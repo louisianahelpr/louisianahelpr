@@ -70,6 +70,8 @@ export const ADMIN_RPC_ERROR_COPY = {
   },
   shops_admin_pay_shop: {
     admin_only: "Only admins can decide a Shops order.",
+    // SHO-421: never the admin's own order or strike.
+    own_case: "Another admin must decide this, because it is your own order or strike.",
     invalid_note: "Add a note of up to 500 characters. Other admins see it.",
     invalid_method: "That action isn't available. Reload and try again.",
     invalid_payout: "Something went wrong paying the shop. Reload and try again.",
@@ -155,11 +157,15 @@ export const ADMIN_RPC_ERROR_COPY = {
   },
   shops_admin_remove_strike: {
     admin_only: "Only admins can remove a Shops strike.",
+    // SHO-421: never the admin's own order or strike.
+    own_case: "Another admin must decide this, because it is your own order or strike.",
     invalid_note: "Add a note of up to 500 characters. Other admins see it.",
     strike_not_found: "That strike was already removed or has ended. Refresh the list.",
   },
   shops_admin_give_strike: {
     admin_only: "Only admins can give a Shops strike.",
+    // SHO-421: never the admin's own order or strike.
+    own_case: "Another admin must decide this, because it is your own order or strike.",
     invalid_note: "Add a note of up to 500 characters. Other admins see it.",
     invalid_side: "Pick the buyer or the shop.",
     member_gone: "That member's account is gone, so there is nobody to give a strike to.",

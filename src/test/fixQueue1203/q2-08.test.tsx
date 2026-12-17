@@ -29,7 +29,7 @@
  * @mutate src/lib/shops/handoverWords.ts |   buyerGotIt: wordInLang("sho.ho.goods.buyerGotIt", "I got it"), |   buyerGotIt: "I got it",
  * @mutate src/lib/shops/handoverWords.ts | return order.handover_mode === "porch" ? wordInLang("sho.ho.introPorch", "Left out for pickup.") | return order.handover_mode === "porch" ? "Left out for pickup."
  * @mutate src/components/shops/ShopTalk.tsx | {t.side === "buyer" ? tr("msg.shop.privacyBuyer") : tr("msg.shop.privacyShop")} | Only you and the shop can read this.
- * @mutate src/components/shops/ShopTalk.tsx | <SheetSecondaryAction onClick={onClose}>{tr("msg.shop.close")}</SheetSecondaryAction> | <SheetSecondaryAction onClick={onClose}>Close</SheetSecondaryAction>
+ * @mutate src/components/shops/ShopTalk.tsx | aria-label={send.isPending ? tr("msg.shop.sending") : tr("msg.shop.send")} | aria-label={send.isPending ? "Sending…" : "Send"}
  * @mutate src/components/shops/ShopTalk.tsx | if (!t.shop_off) return tr("msg.shop.closedRead"); | if (!t.shop_off) return "This chat is closed. You can still read it.";
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";

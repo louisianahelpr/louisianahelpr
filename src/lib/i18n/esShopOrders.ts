@@ -126,6 +126,9 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.sheet.dayPickup": "Elija el día en que lo va a recoger",
   "sho.sheet.noOpenDays": "No hay días abiertos en los próximos 90 días",
   "sho.sheet.preorderNow": "Esto es una preventa: usted paga todo ahora.",
+  // SHO-382.
+  "sho.sheet.allPreorders": "Las preventas se pagan completas al hacer el pedido.",
+  "sho.sheet.somePreorders": "Las preventas se pagan completas ahora y se piden por separado.",
   "sho.sheet.each": "{price} cada uno",
   "sho.sheet.preorderAlone": "Las preventas se piden por separado.",
   "sho.sheet.notWithPreorder": "Pida esto aparte de su preventa.",

@@ -902,8 +902,8 @@ function parseBillingAddress(v: unknown): PickupTaxAddress | "invalid" {
 /**
  * DIGITAL DOWNLOADS (owner 11-08; migrations 20261108182917 + 20261108185110): buy one download.
  *   buy_digital { item_id, billing: {line1, city, state, postal_code} }  THE BUYER.
- * shops_request_digital_order runs AS THE BUYER (every rule is SQL's, including the ID check at the first purchase
- * and the one-time setup fee, both INSERT triggers). The page is a card HOLD like every Shops page; stripe-webhook
+ * shops_request_digital_order runs AS THE BUYER (every rule is SQL's, including the one-time setup fee, an INSERT
+ * trigger; Shops has no ID check since 20261120203904, owner 2026-11-20). The page is a card HOLD like every Shops page; stripe-webhook
  * marks it paid (shop_digital_mark_paid) and captures it at once, so the buyer can download as soon as the charge is
  * taken. The tax is figured at the buyer's billing address (a digital product is sourced to the purchaser: La.
  * Acts 2024 3rd Ex. Sess. No. 10; codes in salesTax.ts) and committed at capture as every Shops order is.

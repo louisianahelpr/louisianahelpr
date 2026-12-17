@@ -252,10 +252,13 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   // Settle a held Shops refund with a refund made in Stripe (admin, Payouts held for review; run-3 review).
   not_held_for_review: "This refund isn't held for review any more. Another admin may have handled it. Refresh the list.",
   hand_refund_short: "That Stripe refund is less than this refund owes. Once the buyer has the rest, use \"other:\" with the refund ids.",
+  // SHO-421 (20261216043552): an admin's own order or strike (refund through shop-checkout's admin_refund).
+  own_case: "Another admin must decide this, because it is your own order or strike.",
   // Shops H1 (20261105185006): messages with a shop.
   talk_not_found: "This chat isn't available.",
   talk_closed: "This shop isn't on Helpr right now, so the chat is closed.",
-  talk_blocked: "You can't message each other because one of you blocked the other.",
+  // SHO-399: one neutral line, like the closed chat (S2-026): a block is never named.
+  talk_blocked: "You can't message in this chat right now.",
   // SHO-386 (20261206172128): Block from a shop chat when the two share a job (block_user_and_settle would settle it).
   talk_block_shared_job: "You have a job with this person, so nothing changed. To block them, open that job. You'll see any fee first.",
   invalid_message: "Write a message of up to 1,000 characters.",
@@ -399,6 +402,12 @@ export const SHOPS_ERROR_KEYS = {
   review_blocked: "shb.err.reviewBlocked",
   // SHO-386 (12-06): the shop chat's block refusal lives with the chat's words (enMessages / esMessages, msg.shop.*).
   talk_block_shared_job: "msg.shop.blockSharedJob",
+  // SHO-392: the rest of the chat's refusals in the member's language too.
+  talk_not_found: "msg.shop.errNotFound",
+  talk_closed: "msg.shop.errClosed",
+  talk_blocked: "msg.shop.errBlocked",
+  invalid_message: "msg.shop.errInvalidMessage",
+  message_rate_limited: "msg.shop.errRateLimited",
   feature_disabled: "shb.err.featurePaused",
   // SHO-255 (12-08): the problem's two sides.
   side_note_required: "shb.err.sideNoteRequired",
@@ -510,6 +519,19 @@ export function isShopNotFound(err: unknown): boolean {
   const e = err as { message?: unknown; code?: unknown } | null;
   if (e?.code === "PT404" || e?.code === "22P02") return true;
   return typeof e?.message === "string" && /(^|[^a-z0-9_])shop_not_found($|[^a-z0-9_])/.test(e.message);
+const SHOP_CHAT_LEAK: ReadonlyArray<readonly [RegExp, MsgKey, string]> = [
+  [/^Phone number/, "msg.shop.leakPhone", "Take the phone number out to send this. Keeping the chat in the app keeps your order protected."],
+  [/^Email address/, "msg.shop.leakEmail", "Take the email address out to send this. Keeping the chat in the app keeps your order protected."],
+  [/^Off-platform payment/, "msg.shop.leakPay", "Shop orders are paid through Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send."],
+];
+/** SHO-394: the shop chat filter's reason (contact_leak_reason) as one plain line; null for a reason with none. */
+export function shopChatLeakWords(reason: string): string | null {
+  for (const [re, key, english] of SHOP_CHAT_LEAK) {
+    if (!re.test(reason)) continue;
+    const words = t(key);
+    return words && words !== key ? words : english;
+  }
+  return null;
 }
 
 /** The plain-words message for any error a Shops call threw or returned. */
@@ -563,6 +585,10 @@ function shopsErrorWords(err: unknown): string {
   // _in_shop_item, 20261017061157) speak to the member already.
   // SHO-296 (12-03): whatever code rides on it (a refusal from shop-checkout may carry none), the sentence is the
   // member's own words, never "Check your connection".
+  // SHO-394: the chat's refusal ("Off-platform payment intent detected in the message. ... contact details in
+  // Shops.") in plain words by its reason, the same words the sheet shows live under the box while typing.
+  const chat = /^(.+) in the message\. Keep phone numbers, emails and payment out of the chat; /.exec(message);
+  if (chat && /does not allow contact details in Shops\.$/.test(message)) return shopChatLeakWords(chat[1]) ?? message;
   if (/does not allow contact details in Shops\.$/.test(message)) return message;
   // Social pages (20261203192627, 12-03): the shop text and FAQ refusals now point at the Social pages box.
   if (e.code === "23514" && / Add your social pages under Social pages instead\.$/.test(message)) return socialPagesRefusal(message);

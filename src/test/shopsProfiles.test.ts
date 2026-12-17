@@ -210,6 +210,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261203155133_shops_ready_date_bounds_the_answer.sql": ["ready_date_passed", "accepted_after_ready_date"],
       // Fix queue 12-03 Q1-24: a download's problem is reported once (SHO-354).
       "20261206165330_shops_digital_report_once.sql": ["already_reported"],
+      // Deep audit 12-03 SHO-421: no admin decides their own order or strike.
+      "20261216043552_shops_admin_own_case.sql": ["own_case"],
       // Fix queue 12-03 Q1-27: no review across a block (SHO-416).
       "20261206172033_shops_reviews_block_and_one_per_buyer.sql": ["review_blocked"],
       // Fix queue 12-03 Q5-106 SHO-428: a review is refused once the order's 30-day window is shut or a problem is open.

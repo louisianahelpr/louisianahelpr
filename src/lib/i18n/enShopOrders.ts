@@ -133,6 +133,9 @@ export const enShopOrders = {
   "sho.sheet.dayPickup": "Pick the day you'll pick it up",
   "sho.sheet.noOpenDays": "No open days in the next 90 days",
   "sho.sheet.preorderNow": "This is a preorder: you pay in full now.",
+  // SHO-382: before a line is chosen, the header never promises a card hold a preorder does not use.
+  "sho.sheet.allPreorders": "Preorders are paid in full when you order.",
+  "sho.sheet.somePreorders": "Preorders are paid in full now and ordered on their own.",
   "sho.sheet.each": "{price} each",
   "sho.sheet.preorderAlone": "Preorders are ordered on their own.",
   "sho.sheet.notWithPreorder": "Order this separately from your preorder.",

@@ -46,7 +46,7 @@ import { orderMovedOn, shopAcceptErrorMessage, shopsErrorMessage } from "@/lib/s
 import { parseLocalDate } from "@/lib/dateUtils";
 import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
 import { ShopOrderCard } from "./ShopOrderCard";
-import { ShopTalkFromLink } from "./ShopTalk";
+import { ShopTalkFromLink, ShopTalksDashRow } from "./ShopTalk";
 import CancelPolicyPicker from "./ShopCancelPolicyPicker";
 import ShopPayoutRow, { useShopPayoutRowSettled } from "./ShopPayoutRow";
 import ShopMyStrikes from "./ShopMyStrikes";
@@ -273,6 +273,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
         <ShopPayoutRow />
         {/* Q2110: the member's own Shops strikes and when each ends (nothing when there are none). */}
         <ShopMyStrikes />
+        {/* SHO-403: the shop's chats, one row to Messages -> Shops (not while the Shops switch is off: the list refuses). */}
+        {!paused && <ShopTalksDashRow />}
         {/* Q1947: the chat an order card's Message opens (?talk=). */}
         <ShopTalkFromLink />
         {/* Area 07 M4: every group's head is one style, the chip's own words with its count ("Done · 7"). */}

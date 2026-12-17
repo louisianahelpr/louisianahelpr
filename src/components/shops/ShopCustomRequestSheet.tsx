@@ -3,6 +3,8 @@
  * while the shop takes custom orders (shops.custom_orders, the shop's own setting) and never to the owner; the
  * server checks every rule again (shops_send_custom_request). The shop is told and answers with a price.
  */
+import ShopMyStrikes from "./ShopMyStrikes";
+import { useShopsPausedForMe } from "./ShopEditNotices";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { DatePickerField } from "@/components/DatePickerField";
@@ -37,6 +39,8 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
   // "Wanted by", and an unanswered request ends on that day.
   const [needBy, setNeedBy] = useState("");
   const bounds = wantedDateBounds();
+  // SHO-420: at the Shops strike limit the server refuses a request (shop_strikes_blocked); say so up front instead.
+  const struck = useShopsPausedForMe();
   const send = useMutation({
     mutationFn: () => sendCustomRequest(shopId, text, needBy || null),
     onSuccess: () => {
@@ -51,7 +55,9 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
   const trimmed = text.trim();
   return (
     <ShopCard id="shop-custom-request" title={t("shb.sp.cr.title")}>
-      {sent ? (
+      {struck ? (
+        <ShopMyStrikes />
+      ) : sent ? (
         <div className="space-y-2" role="status">
           {/* S2-021: "from there" now links to where the price shows up. */}
           <p className="text-ds-13">

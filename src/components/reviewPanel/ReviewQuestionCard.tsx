@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { StarRow } from "./StarRow";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -10,9 +10,22 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * completed card's Review (ReviewForm), in both directions, so a poster rating
  * a Helpr and a Helpr rating a poster see the same layout with their own tags.
  *
- * Tags are toggled into the free text as "A, B" (the shape both writers have
- * always stored in `reviews.feedback`).
+ * JOB-400: the tags are pills only, never typed into the text box. The card keeps the words and the picked tags
+ * apart and hands its caller one string, "words, Tag, Tag" (tags always trailing), which reviewSubmitFields splits
+ * into reviews.feedback and reviews.tags. A tag tapped before typing used to land in the box and be saved as prose.
  */
+export function composeReviewFeedback(words: string, tags: readonly string[]): string {
+  const prose = words.trim();
+  return [...(prose ? [prose] : []), ...tags].join(", ");
+}
+
+/** The words and the picked tags of a feedback string (the trailing run of known tags), words untrimmed. */
+export function splitCardFeedback(feedback: string, known: readonly string[]): { words: string; tags: string[] } {
+  const parts = feedback.split(", ");
+  let cut = parts.length;
+  while (cut > 0 && known.includes(parts[cut - 1])) cut -= 1;
+  return { words: parts.slice(0, cut).join(", "), tags: parts.slice(cut) };
+}
 export function ReviewQuestionCard({
   question,
   rating,
@@ -34,10 +47,15 @@ export function ReviewQuestionCard({
   /** Extra inputs under the text box (ReviewForm's photo row). */
   children?: ReactNode;
 }) {
-  const selected = (tag: string) => feedback.split(", ").includes(tag);
+  // Seeded once from the caller's string; from then on the card owns the words and the tags (JOB-400).
+  const [initial] = useState(() => splitCardFeedback(feedback, tags));
+  const [words, setWords] = useState(initial.words);
+  const [picked, setPicked] = useState<string[]>(initial.tags);
+  const selected = (tag: string) => picked.includes(tag);
   const toggle = (tag: string) => {
-    const parts = feedback.split(", ").filter(Boolean);
-    onFeedback(parts.includes(tag) ? parts.filter((p) => p !== tag).join(", ") : [...parts, tag].join(", "));
+    const next = picked.includes(tag) ? picked.filter((p) => p !== tag) : [...picked, tag];
+    setPicked(next);
+    onFeedback(composeReviewFeedback(words, next));
   };
   return (
     <div
@@ -74,8 +92,11 @@ export function ReviewQuestionCard({
       <Textarea
         aria-label="A few words (optional)"
         placeholder={wordInLang("rv.placeholderPublic", "Add a few words (shown on their profile)")}
-        value={feedback}
-        onChange={(e) => onFeedback(e.target.value)}
+        value={words}
+        onChange={(e) => {
+          setWords(e.target.value);
+          onFeedback(composeReviewFeedback(e.target.value, picked));
+        }}
         rows={2}
         className="rounded-ds-md font-sans text-ds-16"
       />

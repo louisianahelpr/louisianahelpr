@@ -120,9 +120,18 @@ export function DataExportCard() {
           carries its own "contact support" link (VN-47): the policy's
           PolicyFooter directly below already ends with "Questions? Contact
           support", and two links to one place read as a mistake. */}
-      <p className="text-ds-11 leading-relaxed px-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        Under the EU GDPR and California CCPA, you have specific rights about how Helpr handles your personal data.
-      </p>
+      {/* V-618 (first-time audit 12-16): the sentence floated loose between "Your rights" and "Cookies & tracking"
+          (always for a guest, who gets no card above it), reading as stray text, and led with two acronyms a Louisiana
+          reader doesn't feel apply to them. It sits in its own quiet card now and leads with the plain rule that
+          applies to everyone (the Your rights rows above: see, correct, download, delete); the law's names follow. */}
+      <div className="rounded-[20px] border border-border bg-muted/40 px-4 py-3 space-y-1" data-rights-note="">
+        <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }}>
+          Wherever you live, you can see, correct, download or delete your data.
+        </p>
+        <p className="text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+          Under the EU GDPR and California CCPA, you have specific rights about how Helpr handles your personal data.
+        </p>
+      </div>
     </section>
   );
 }

@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { resolveLegalTab } from "@/lib/publicPageMeta.mjs";
 import { useAuthReady } from "@/hooks/useAuthReady";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enPublic";
 import {
   type TabKey,
   VALID_TABS,
@@ -79,6 +81,10 @@ const Legal = () => {
   // Q2836 (owner 11-29, "One look for both"): the in-app branch below is for every screen but the wide desktop browser.
   const isWebDesktop = useIsWebDesktop();
   const homeTo = user ? "/home" : "/";
+  // V-605/V-614 (first-time audit 12-16): the heading said only "Legal", which named neither what is on the page nor
+  // matched the "Rules" link a visitor tapped. It names the three documents now; still one static title for all tabs.
+  const { t: tr } = useLanguage();
+  const pageTitle = tr("legal.pageTitle");
 
   // Cross-section policy search. The query feeds PolicySearchContext, which
   // every PolicySection / PolicyRowItem self-filters against. `hasResults`
@@ -211,7 +217,7 @@ const Legal = () => {
   // still drive the DOCUMENT title and canonical via usePageMeta, which is what
   // SEO and the browser tab read.
   const nativeHeaderRow = (
-    <PageHeader title="Legal" backTo={homeTo} width="none" topInsetHandled />
+    <PageHeader title={pageTitle} backTo={homeTo} width="none" topInsetHandled />
   );
 
   // WEB header: the same compact row every other public page opens with —
@@ -316,7 +322,8 @@ const Legal = () => {
             onKeyDown={(e) => {
               if (e.key === "Escape") closeSearch();
             }}
-            placeholder="Search"
+            // V-614/V-620: the field says what it searches (all three documents, not the site).
+            placeholder="Search all policies"
             className="w-full h-10 rounded-ds-md pl-9 pr-11 text-ds-13 font-sans bg-card"
             style={{
               border: "1px solid hsl(var(--bark) / 0.18)",
@@ -341,6 +348,7 @@ const Legal = () => {
           data-search-trigger
           onClick={openSearch}
           aria-label="Search all policies"
+          title="Search Terms, Rules and Privacy"
           aria-expanded={searchOpen}
           /* No box. The bordered chip put a second outlined control on a row
              whose only real control is the tab group, so the magnifier read as
@@ -539,7 +547,7 @@ const Legal = () => {
     // an ancestor of the tab controls/content below — it doesn't need to
     // wrap the header, so it moves inside the shell's children instead of
     // outside it.
-    <PublicHeaderPage phoneAppChrome guestJoin title="Legal" backTo="/" bottomPaddingClassName="pb-8">
+    <PublicHeaderPage phoneAppChrome guestJoin title={pageTitle} backTo="/" bottomPaddingClassName="pb-8">
       <Tabs value={tab} onValueChange={setTab} className="w-full">
           <div className="page-measure mx-auto space-y-3">
             {/* Opaque, not just blurred. `backdrop-blur-md` alone left the

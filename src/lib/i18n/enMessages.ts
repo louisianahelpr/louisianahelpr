@@ -56,6 +56,7 @@ export const enMessages = {
   "msg.viewPinned": "Pinned",
   "msg.mt.foreverPill": "Muted until you turn it back on",
   "msg.mt.muted": "Muted",
+  "msg.mt.what": "No alerts for new messages from {name} about this job. Messages still arrive here, and job alerts like starting soon or cancelled still reach you.",
   "msg.mt.1h": "For 1 hour",
   "msg.mt.8h": "For 8 hours",
   "msg.mt.tomorrow": "Until tomorrow 8 AM",

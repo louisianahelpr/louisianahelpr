@@ -50,6 +50,7 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.viewPinned": "Fijadas",
   "msg.mt.foreverPill": "Silenciado hasta que lo vuelva a activar",
   "msg.mt.muted": "Silenciado",
+  "msg.mt.what": "No recibirá avisos de mensajes nuevos de {name} sobre este trabajo. Los mensajes siguen llegando aquí, y los avisos del trabajo, como que está por empezar o que se canceló, le siguen llegando.",
   "msg.mt.1h": "Por 1 hora",
   "msg.mt.8h": "Por 8 horas",
   "msg.mt.tomorrow": "Hasta mañana a las 8 a. m.",

@@ -609,7 +609,7 @@ describe("stripe-webhook edge function", () => {
       await fn.fetch(webhookRequest(fn, "{}"));
       const notif = scenario.writes.find((w) => w.table === "notifications");
       expect(notif).toBeDefined();
-      expect((notif?.payload as Record<string, unknown>).link).toBe("/post-job");
+      expect((notif?.payload as Record<string, unknown>).link).toBe("/post-job?finish=job-1");
     });
 
     // ME-046: ACH session is "complete" immediately at Checkout but the debit can
@@ -642,7 +642,7 @@ describe("stripe-webhook edge function", () => {
       // Notification must fire.
       const notif = scenario.writes.find((w) => w.table === "notifications");
       expect(notif).toBeDefined();
-      expect((notif?.payload as Record<string, unknown>).link).toBe("/post-job");
+      expect((notif?.payload as Record<string, unknown>).link).toBe("/post-job?finish=job-1");
       // stripe_session_id must be cleared so create-payment can mint a new checkout.
       const jobWrite = scenario.writes.find((w) => w.table === "jobs" && w.op === "update");
       expect((jobWrite?.payload as Record<string, unknown>).stripe_session_id).toBeNull();
@@ -1003,7 +1003,7 @@ describe("stripe-webhook edge function", () => {
       ];
       await fn.fetch(webhookRequest(fn, "{}"));
       const notif = scenario.writes.find((w) => w.table === "notifications");
-      expect((notif?.payload as Record<string, unknown>).link).toBe("/post-job");
+      expect((notif?.payload as Record<string, unknown>).link).toBe("/post-job?finish=job-1");
     });
 
     it("the session expiring on an abandoned (unpaid) job sends nothing", async () => {

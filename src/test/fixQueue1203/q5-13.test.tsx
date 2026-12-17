@@ -68,7 +68,9 @@ describe("Q5-13", () => {
 
   it("FTU-0313: the payment-failed notice names the control that exists", () => {
     const src = readFileSync("supabase/functions/stripe-webhook/handlers/checkoutSessionExpired.ts", "utf8");
-    expect(src).toContain("Open Post a job and tap Pick up your draft to try again with another card.");
+    // JOB-117 (b): the notice opens the job's finish link with the details filled in, on any device.
+    expect(src).toContain("Tap to try again with another card; your details are filled in.");
+    expect(src).toContain("link: checkoutNudgeLink(String(released.id)),");
     expect(src).not.toContain("load your draft");
   });
 

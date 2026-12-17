@@ -104,7 +104,8 @@ describe("a job nobody paid for never shows in Posts or Post a job", () => {
   // retryable inside the open session) to checkout.session.expired.
   it("a declined card sends the poster to Post a job, not to a hidden post", () => {
     const src = read("supabase/functions/stripe-webhook/handlers/checkoutSessionExpired.ts");
-    expect(src).toMatch(/link:\s*"\/post-job"/);
+    // JOB-117 (b): Post a job's finish link for this job (/post-job?finish=<id>), never Posts.
+    expect(src).toMatch(/link:\s*checkoutNudgeLink\(/);
     expect(src).not.toMatch(/link:\s*`\/posts\?job=/);
   });
 

@@ -1,7 +1,7 @@
 import type Stripe from "https://esm.sh/stripe@18.5.0";
 import type { WebhookContext } from "../context.ts";
 import { insertNotifications } from "../../_shared/insertNotifications.ts";
-import { sendCheckoutNudge } from "../../_shared/checkoutNudge.ts";
+import { checkoutNudgeLink, sendCheckoutNudge } from "../../_shared/checkoutNudge.ts";
 
 // A recipient started paying the shortfall on a gift card (their
 // credit was smaller than the job budget), so create-payment's gift card branch
@@ -78,11 +78,11 @@ export async function handleCheckoutSessionExpired(
         // and notificationDestination keeps "/post-job" (not an Activity path).
         job_id: released.id,
         title: "Payment failed",
-        message: `Your payment for "${released.title}" didn't go through, so the job isn't posted. Open Post a job and tap Pick up your draft to try again with another card.`,
+        message: `Your payment for "${released.title}" didn't go through, so the job isn't posted. Tap to try again with another card; your details are filled in.`,
         type: "warning",
-        // Post a Job, never My Posts: a never-paid job does not exist in Posts
-        // (owner, 2026-09-27), and the draft is kept through checkout.
-        link: "/post-job",
+        // Post a Job, never My Posts: a never-paid job does not exist in Posts (owner, 2026-09-27). JOB-117 (b): the
+        // finish link loads this job's own row on any device, not a draft kept only on the device that made it.
+        link: checkoutNudgeLink(String(released.id)),
       });
       logStep("Notified poster: declined checkout expired, job not posted", { jobId });
     }

@@ -34,6 +34,9 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+// JOB-464: a released job reads the refund ledger for a part refund; none unless a test sets one.
+const ledger = vi.hoisted(() => ({ cents: null as number | null }));
+vi.mock("@/hooks/useJobRefundedCents", () => ({ useJobRefundedCents: (_id: string, on = true) => (on ? ledger.cents : null) }));
 
 import { PosterPrice, PosterMoneyNotes } from "./JobPageParts";
 import { __resetHelprTakesTipsCache } from "@/hooks/useHelprTakesTips";
@@ -101,5 +104,12 @@ describe("the poster's money after the release (F32)", () => {
     document.body.innerHTML = "";
     show(row({ status: "open", payment_status: "unpaid" }));
     expect(notes()).toContain("Not posted yet. Pay to post it so Helprs can see it.");
+  });
+
+  it("JOB-464: a released job that also refunded part says what came back", () => {
+    ledger.cents = 2000;
+    show(row({ payment_status: "released" }));
+    expect(notes()).toContain("$20 of it came back to you.");
+    ledger.cents = null;
   });
 });

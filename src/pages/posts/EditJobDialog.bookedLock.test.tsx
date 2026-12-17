@@ -102,6 +102,23 @@ describe("a booked job's place and details are not offered for editing (Q1204)",
     expect(update.mock.calls[0][0]).toMatchObject({ title: "Shelves, three", location: "Baton Rouge", require_photo_proof: true });
   });
 
+  // FTU-0256 (audit 12-16): turning photo proof off and closing asks first, and the confirm says who is told.
+  it("photo proof off, then close: the discard prompt shows instead of losing it", () => {
+    const onClose = vi.fn();
+    render(<EditJobDialog job={job({ helper_id: "h1" })} onClose={onClose} onSaved={() => {}} />);
+    fireEvent.click(screen.getByRole("switch", { name: "Require before and after photos" }));
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(screen.getByText("Discard your changes?")).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("an open job's save confirm says applicants are told", async () => {
+    render(<EditJobDialog job={job({})} onClose={() => {}} onSaved={() => {}} />);
+    fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Shelves, three" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(await screen.findByText("Applicants are told when you change the date, time, place or details.")).toBeTruthy();
+  });
+
   // Board 172 (owner 2026-10-21): the price never edits after posting, and the dialog says why.
   it("shows the price as locked, with the way to change it", () => {
     const src = require("node:fs").readFileSync("src/pages/posts/EditJobDialog.tsx", "utf8") as string;

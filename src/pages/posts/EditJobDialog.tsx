@@ -15,6 +15,7 @@ import {
   DialogContent,
   DialogFooter,
   DialogHero,
+  DialogBody,
   DialogPrimaryAction,
   DialogSecondaryAction,
 } from "@/components/ui/dialog";
@@ -269,7 +270,9 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
     startTime !== (job.start_time || "") ||
     isFlexible !== (job.is_flexible_schedule ?? false) ||
     materialsNote !== (job.materials_note || "") ||
-    accessNote.trim() !== savedAccess.trim()
+    accessNote.trim() !== savedAccess.trim() ||
+    // FTU-0256 (audit 12-16): turning photo proof off (the one change a booked job takes) is an edit too.
+    requirePhotoProof !== ((job as { require_photo_proof?: boolean | null }).require_photo_proof ?? true)
   );
 
   const handleClose = (nextOpen: boolean) => {
@@ -501,9 +504,15 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
 
     <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
       <DialogContent role="alertdialog">
+        {/* FTU-0256: the second tap says what it does (jobs_open_edit_tells_applicants, 20261021111723 / 20261203200000). */}
         <DialogHero
           title="Save these changes?"
         />
+        {!hasHelper && (
+          <DialogBody>
+            <p data-edit-confirm-body="">Applicants are told when you change the date, time, place or details.</p>
+          </DialogBody>
+        )}
         <DialogFooter>
           <DialogSecondaryAction>Cancel</DialogSecondaryAction>
           <DialogPrimaryAction onClick={save}>Save changes</DialogPrimaryAction>

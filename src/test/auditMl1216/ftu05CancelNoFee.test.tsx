@@ -46,3 +46,20 @@ describe("FTU-0556 the Working card's title fallback is a heading", () => {
     expect(s).not.toContain('title={job.title || "a job"}');
   });
 });
+
+describe("FTU-0531 the Helpr's cancel says which strike it would be", () => {
+  it("puts the Helpr's own rung first, then the ladder", async () => {
+    const { helperCancelCallout, nthStrikeLine } = await import("@/pages/jobs/appliedJobCard/helperCancelCopy");
+    const now = new Date("2026-10-30T18:00:00Z").getTime();
+    const first = helperCancelCallout("2026-10-31", "09:00", now, 0);
+    expect(first.startsWith("This would be your 1st strike: recorded, no penalty. Cancelling a job you committed to counts as a reliability strike: ")).toBe(true);
+    expect(first).not.toContain("—");
+    expect(nthStrikeLine(1)).toBe("This would be your 2nd strike: a final warning.");
+    expect(nthStrikeLine(2)).toMatch(/3rd strike: your account is suspended for 7 days/);
+    expect(nthStrikeLine(3)).toMatch(/^This would be your 4th strike: your account is restricted for 7 days/);
+    expect(nthStrikeLine(5)).toMatch(/^This would be strike 6:/);
+    // Unknown count: the general sentence alone. Over 24 hours out: not a strike, whatever the count.
+    expect(helperCancelCallout("2026-10-31", "09:00", now, null).startsWith("Cancelling a job")).toBe(true);
+    expect(helperCancelCallout("2026-11-05", "09:00", now, 0)).toMatch(/isn't a strike/);
+  });
+});

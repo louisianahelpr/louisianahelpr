@@ -1,7 +1,7 @@
 /**
  * Design audit area 09 (Settings, You, profiles, account; 11-18). The screens that were still English in Spanish
  * (H1) read their words from src/lib/i18n/enAccount.ts, the Spanish has every key, and the smaller fixes hold:
- * one "Match phone" / "Color and text" name (L8), "and" not "&" in Settings' sentence copy (L19), 44px rows in the
+ * one "Match device" / "Color and text" name (L8), "and" not "&" in Settings' sentence copy (L19), 44px rows in the
  * visitor's More menu (L16), a heart that says its state (L17).
  *
  * @mutate src/components/profile/WarningsTab.tsx |         title={t("acct.warningsTitle")} |         title="Warnings and strikes"
@@ -89,7 +89,7 @@ describe("design audit area 09: the account screens follow the member's language
     await spanish();
     const { container } = renderAll();
     const text = container.textContent ?? "";
-    for (const english of ["Warnings and strikes", "Account standing", "Good standing", "of 3 strikes", "Color and text", "Color mode", "Light", "Dark", "Match phone", "Show my profile in search engines"]) {
+    for (const english of ["Warnings and strikes", "Account standing", "Good standing", "of 3 strikes", "Color and text", "Color mode", "Light", "Dark", "Match device", "Show my profile in search engines"]) {
       expect(text, english).not.toContain(english);
     }
     expect(text).toContain("Estado de su cuenta");
@@ -120,13 +120,13 @@ describe("design audit area 09: the account screens follow the member's language
 });
 
 describe("design audit area 09: one name each, and plain 'and' (L8, L19)", () => {
-  it("the screen, its tab title and Settings' row say Color and text; system is Match phone", async () => {
+  it("the screen, its tab title and Settings' row say Color and text; system is Match device", async () => {
     expect(TAB_TITLES.accessibility).toBe("Color and text");
     expect(enSettings["settings.colorMode"]).toBe("Color and text");
-    expect(enSettings["settings.matchPhone"]).toBe("Match phone");
-    expect(src("src/components/profile/SettingsTab.tsx")).toContain('system: "Match phone"');
+    expect(enSettings["settings.matchPhone"]).toBe("Match device");
+    expect(src("src/components/profile/SettingsTab.tsx")).toContain('system: "Match device"');
     const { container } = renderAll();
-    expect(container.textContent).toContain("Match phone");
+    expect(container.textContent).toContain("Match device");
     expect(container.textContent).not.toContain("Auto");
   });
 

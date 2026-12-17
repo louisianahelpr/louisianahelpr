@@ -147,6 +147,8 @@ export function BrowseTasksActions({
         onClick={() => { filters.setSearchOpen(!filters.searchOpen); if (filters.filtersOpen) filters.setFiltersOpen(false); }}
         className={`btn-press focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${filters.searchOpen || filters.searchQuery ? HEADER_ICON_ON : HEADER_ICON_OFF}`}
         aria-label="Search jobs"
+        // V-100 (visual audit 12-03): each bare icon in the Jobs row says what it is on hover (the map's already did).
+        title="Search jobs"
         aria-expanded={filters.searchOpen}
       >
         <Search className="w-5 h-5" />
@@ -172,6 +174,7 @@ export function sheetFilterCount(filters: { activeFilterCount: number; searchQue
 
 export function BrowseFiltersButton({ filters, filtersButtonRef }: Pick<BrowseTasksActionsProps, "filters" | "filtersButtonRef">) {
   const count = sheetFilterCount(filters);
+  const name = count > 0 ? `Filters (${count} active)` : "Filters";
   return (
     <Button
       ref={filtersButtonRef}
@@ -179,7 +182,8 @@ export function BrowseFiltersButton({ filters, filtersButtonRef }: Pick<BrowseTa
       size="iconCompact"
       onClick={() => { filters.setFiltersOpen(!filters.filtersOpen); if (filters.searchOpen) filters.setSearchOpen(false); }}
       className={`btn-press relative focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${filters.filtersOpen || count > 0 ? HEADER_ICON_ON : HEADER_ICON_OFF}`}
-      aria-label={count > 0 ? `Filters (${count} active)` : "Filters"}
+      aria-label={name}
+      title={name}
       aria-expanded={filters.filtersOpen}
     >
       <SlidersHorizontal className="w-5 h-5" />

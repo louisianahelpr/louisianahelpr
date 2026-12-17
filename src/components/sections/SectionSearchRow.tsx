@@ -90,13 +90,16 @@ export function SectionSearchRow({
     e.preventDefault();
     onSubmit?.();
   };
+  const filtersName = filtersLabel ?? (active ? wordInLang("section.filtersActive", `Filters (${filterCount} active)`, { n: filterCount }) : wordInLang("section.filters", "Filters"));
   const filterButton = onFilters && (
     <button
       ref={filtersButtonRef}
       type="button"
       onClick={onFilters}
       // SHO-014: "Filtros" in Español (shared by every section's search row).
-      aria-label={filtersLabel ?? (active ? wordInLang("section.filtersActive", `Filters (${filterCount} active)`, { n: filterCount }) : wordInLang("section.filters", "Filters"))}
+      aria-label={filtersName}
+      // V-100 (visual audit 12-03): the sliders icon says what it is on hover, as the search icon beside it does.
+      title={filtersName}
       aria-expanded={filtersOpen}
       data-state={active ? "active" : "inactive"}
       className={`btn-press relative shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${active || filtersOpen ? "bg-[hsl(var(--bark)/0.12)] text-[hsl(var(--bark))]" : "text-muted-foreground"}`}

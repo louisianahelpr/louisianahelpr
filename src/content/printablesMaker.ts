@@ -192,6 +192,8 @@ export const PRINTABLES_WORDS = {
   sectionBanners: "Banners",
   design: "Design",
   designHint: "Pick a design. Press and hold one, or use its magnifier, to see it bigger.",
+  // V-038 (visual audit 12-03): no press and hold with a mouse.
+  designHintDesktop: "Pick a design. Click its magnifier to see it bigger.",
   zoom: (name: string) => `Bigger look at ${name}`,
   useDesign: "Use this design",
   close: "Close",

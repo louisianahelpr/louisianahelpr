@@ -60,6 +60,8 @@ export interface IconActionButtonProps {
   compact?: boolean;
   /** Greys the button out and ignores taps (the applicant card's Compare once 3 are picked). */
   disabled?: boolean;
+  /** A hover tooltip (V-115: the job page's bare flag read as a bookmark until it said "Report this job"). */
+  title?: string;
 }
 
 const RESTING_SHADOW =
@@ -81,6 +83,7 @@ export const IconActionButton = forwardRef<HTMLButtonElement, IconActionButtonPr
       bare = false,
       compact = false,
       disabled = false,
+      title,
     },
     ref,
   ) {
@@ -115,6 +118,7 @@ export const IconActionButton = forwardRef<HTMLButtonElement, IconActionButtonPr
         variant="ghost"
         size="icon"
         aria-label={ariaLabel}
+        title={title}
         aria-pressed={ariaPressed}
         disabled={disabled}
         onClick={onClick}

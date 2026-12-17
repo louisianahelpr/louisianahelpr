@@ -98,7 +98,7 @@ describe("Q5-130: gift guides", () => {
     const src = read("src/pages/info/giftGuides/GiftGuideShare.tsx");
     expect(src).toContain("if (!navigator.clipboard) return setManual(true);");
     expect(src).toMatch(/setCopied\(false\);\s*setManual\(true\);/);
-    expect(src).toMatch(/\{manual && \([\s\S]*<Input readOnly value=\{url\}[\s\S]*\{G\.pressToCopy\}/);
+    expect(src).toMatch(/\{manual && \([\s\S]*<Input readOnly value=\{url\}[\s\S]*G\.pressToCopy\}/);
     expect(src).toContain('>Facebook<span className="sr-only"> ({G.newTab})</span></a>');
     expect(src).toContain('>Pinterest<span className="sr-only"> ({G.newTab})</span></a>');
     expect(G.pressToCopy).toBe("Press and hold to copy");

@@ -64,6 +64,15 @@ describe("photo-first Browse job cards", () => {
     expect(face?.textContent).toContain("4.8");
   });
 
+  // V-105/V-106 (visual audit 12-03): one review and fifty looked the same.
+  it("the rating shows how many reviews it is from", () => {
+    const face = draw(job({ posterReviewCount: 12 })).querySelector("[data-testid=job-card-poster]");
+    expect(face?.querySelector("[data-poster-review-count]")?.textContent).toBe("(12)");
+    expect(face?.querySelector("[role=img]")?.getAttribute("aria-label")).toBe("rated 4.8 from 12 reviews");
+    const one = draw(job({ posterReviewCount: 1 })).querySelector("[data-testid=job-card-poster] [role=img]");
+    expect(one?.getAttribute("aria-label")).toBe("rated 4.8 from 1 review");
+  });
+
   it("no rating without reviews; the row keeps its place with no name", () => {
     expect(draw(job({ posterReviewCount: 0 })).querySelector("[data-testid=job-card-poster]")?.textContent).not.toContain("4.8");
     const empty = draw(job({ posterName: "a neighbor" })).querySelector("[data-testid=job-card-poster]");

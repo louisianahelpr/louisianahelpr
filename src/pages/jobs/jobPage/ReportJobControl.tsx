@@ -37,11 +37,13 @@ export function ReportJobControl({ jobId, posterId, posterFirst, hired = false, 
   const [reportOpen, setReportOpen] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);
   const name = posterFirst ?? "the person who posted it";
+  const label = hired ? t("rep.listingAria") : "Report this job";
   return (
     <>
       {/* FTU-0528 (audit 12-03): for the hired Helpr this flag reports the LISTING; a pay or work problem is the job
           card's Report a problem (a dispute), and the dialog says so with a link to that card. */}
-      <IconActionButton ariaLabel={hired ? t("rep.listingAria") : "Report this job"} onClick={() => setReportOpen(true)} bare icon={<Flag className="w-4 h-4" />} />
+      {/* V-115 (visual audit 12-03): the bare flag beside Share read as save or bookmark; it says what it does on hover. */}
+      <IconActionButton ariaLabel={label} title={label} onClick={() => setReportOpen(true)} bare icon={<Flag className="w-4 h-4" />} />
       <Suspense fallback={null}>
         {reportOpen && (
           <ReportDialog

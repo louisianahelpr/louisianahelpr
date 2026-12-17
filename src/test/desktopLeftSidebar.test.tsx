@@ -144,6 +144,15 @@ describe("the LEFT sidebar (board 11)", () => {
     expect(document.querySelector('[data-sidebar-item="/messages"] [data-sidebar-badge]')?.textContent).toBe("12"); // area 02 #16: the shared 99+ cap, as the header
   });
 
+  // V-033 (visual audit 12-03): a red number with no words; hovering it says what it counts.
+  it("each count says what it counts on hover", () => {
+    state.shared = 16;
+    mount();
+    expect(document.querySelector('[data-sidebar-item="/messages"] [data-sidebar-badge]')?.getAttribute("title")).toBe("Inbox, 16 unread");
+    const jobs = document.querySelector('[data-sidebar-item="/jobs"] [data-sidebar-badge]');
+    expect(jobs?.getAttribute("title")).toBe(`${jobs?.textContent} to do`);
+  });
+
   it("owner polish 11-20: each count sits at the right end of its row, never on the icon", () => {
     state.shared = 9;
     mount();

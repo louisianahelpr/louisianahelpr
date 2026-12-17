@@ -45,7 +45,7 @@ export const SECTION_BLURB: Record<SectionKey, string> = {
 
 const SECTIONS_NOTE = "Off hides a section from your tabs and Home. Nothing is deleted. Turn it back on here.";
 
-const COLOR_MODE_LABEL: Record<Theme, string> = { light: "Light", dark: "Dark", system: "Match phone" };
+const COLOR_MODE_LABEL: Record<Theme, string> = { light: "Light", dark: "Dark", system: "Match device" };
 
 /** Rows that moved here off the You tab when it became board 18's four rows. */
 const MORE_KEYS = ["subscription", "referral", "gift-card", "report_bug", "legal", "admin"] as const;

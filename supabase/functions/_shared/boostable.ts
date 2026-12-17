@@ -9,6 +9,7 @@
  * end of the day when there is no start time.
  */
 import { jobLocalStartMs } from "./cancellationFee.ts";
+import { LISTED_PAYMENT_STATUSES } from "./listedPaymentStatus.ts";
 
 export interface BoostableJob {
   payment_status: string | null;
@@ -16,9 +17,6 @@ export interface BoostableJob {
   date_needed: string | null;
   start_time: string | null;
 }
-
-/** public.job_payment_is_listed: funded or a held card. */
-export const LISTED_PAYMENT_STATUSES: readonly string[] = ["escrow", "payout_pending", "released", "held"];
 
 function startCutoffMs(dateNeeded: string | null, startTime: string | null): number | null {
   if (!dateNeeded) return null;
@@ -30,8 +28,8 @@ function startCutoffMs(dateNeeded: string | null, startTime: string | null): num
 
 /** The member-facing reason this open job cannot be boosted, or null when it can. */
 export function boostRefusal(job: BoostableJob, now: number = Date.now()): string | null {
-  if (!LISTED_PAYMENT_STATUSES.includes(job.payment_status ?? "")) {
-    return "This job isn't posted yet. Finish paying for it first, then you can boost it.";
+  if (!(LISTED_PAYMENT_STATUSES as readonly string[]).includes(job.payment_status ?? "")) {
+    return "This job isn't live yet. You can boost it once its payment goes through.";
   }
   if (job.expires_at && new Date(job.expires_at).getTime() <= now) {
     return "This listing has closed, so a boost wouldn't reach anyone.";

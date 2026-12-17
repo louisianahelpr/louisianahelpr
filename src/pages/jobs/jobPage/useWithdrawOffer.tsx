@@ -10,7 +10,6 @@
  * Guard: src/test/posterWithdrawOffer.test.ts.
  */
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -36,21 +35,14 @@ export function offerIsOut(job: WithdrawableJob | null | undefined): boolean {
 
 /**
  * JOB-187 (audit 12-03): the server says whether the job is listed for everyone now ({kind, open_to_everyone},
- * 20261102103429). A job whose payment never arrived stays unlisted, so it is never called "open" then.
+ * 20261102103429). A job whose payment has not arrived stays unlisted, so it is never called "open" then (and, owner
+ * 09-27, there is no "Finish paying" surface: it goes live when the money lands).
  */
-export function withdrawnToast(
-  data: unknown,
-  jobId: string,
-  navigate: (to: string) => void,
-): [string, { action?: { label: string; onClick: () => void } }?] {
+export function withdrawnToast(data: unknown): string {
   const listed = (data as { open_to_everyone?: boolean } | null)?.open_to_everyone;
-  if (listed === false) {
-    return [
-      "Offer withdrawn. Finish paying for the job to list it for everyone.",
-      { action: { label: "Finish paying", onClick: () => navigate(`/post-job?finish=${encodeURIComponent(jobId)}`) } },
-    ];
-  }
-  return ["Offer withdrawn. Your job is open to other Helprs again."];
+  return listed === false
+    ? "Offer withdrawn. Your job opens to other Helprs once its payment arrives."
+    : "Offer withdrawn. Your job is open to other Helprs again.";
 }
 
 export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprFirst: string | null, onChanged: () => void): {
@@ -59,7 +51,6 @@ export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprF
 } {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const navigate = useNavigate();
   if (!job || !offerIsOut(job)) return { action: null, dialog: null };
   const who = helprFirst || "your Helpr";
 
@@ -75,7 +66,7 @@ export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprF
         return;
       }
       setOpen(false);
-      toast(...withdrawnToast(data, job.id, navigate));
+      toast(withdrawnToast(data));
       onChanged();
     } finally {
       setBusy(false);

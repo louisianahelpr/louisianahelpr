@@ -7,7 +7,6 @@ export const esTodos: Record<keyof typeof enTodos, string> = {
   "todo.shopMeta": "Su tienda · esperando su respuesta",
   "todo.answerOrderAction": "Responder pedido",
   "todo.reviewOne": "Revise 1 solicitante",
-  "todo.answerNewTime": "Responda a la nueva hora",
   "todo.reviewN": "Revise {n} solicitantes",
   "todo.youHired": "Usted contrató",
   "todo.youPosted": "Usted publicó",

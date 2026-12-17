@@ -4,14 +4,13 @@
  * page's More order and boosts. One block per finding id.
  *
  * @mutate src/pages/post-job/DirectOfferBanner.tsx |   const fit = OFFER_RESPONSE_WINDOWS.filter((o) => Number(o.value) < hoursLeft); |   const fit = OFFER_RESPONSE_WINDOWS;
- * @mutate src/pages/jobs/jobPage/useWithdrawOffer.tsx |   if (listed === false) { |   if (false) {
- * @mutate src/components/job-card/activityFilters.ts |   if (scheduleAskedOfMe(j)) return "needs_you"; |
+ * @mutate src/pages/jobs/jobPage/useWithdrawOffer.tsx |   return listed === false |   return false
  * @mutate src/components/job-card/activityFilters.ts |   return step.who === "you" ? "needs_you" : step.who === "them" ? "waiting" : "scheduled"; |   return null;
  * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx |   const paid = jobs.filter((j) => !neverPaid(j)); |   const paid = jobs;
- * @mutate supabase/functions/_shared/boostable.ts |   if (!LISTED_PAYMENT_STATUSES.includes(job.payment_status ?? "")) { |   if (false) {
+ * @mutate supabase/functions/_shared/boostable.ts |   if (!(LISTED_PAYMENT_STATUSES as readonly string[]).includes(job.payment_status ?? "")) { |   if (false) {
  * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |     sos: actions.filter((a) => a.key === "sos"), |     sos: [],
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -75,13 +74,9 @@ describe("JOB-186: a lapsed direct offer's Helpr is told", () => {
 });
 
 describe("JOB-187: the withdraw toast follows open_to_everyone", () => {
-  it("an unlisted job is told to finish paying, with the link", () => {
-    const go = vi.fn();
-    const [words, opts] = withdrawnToast({ kind: "direct", open_to_everyone: false }, "j1", go);
-    expect(words).toBe("Offer withdrawn. Finish paying for the job to list it for everyone.");
-    opts!.action!.onClick();
-    expect(go).toHaveBeenCalledWith("/post-job?finish=j1");
-    expect(withdrawnToast({ kind: "hire", open_to_everyone: true }, "j1", go)[0]).toBe("Offer withdrawn. Your job is open to other Helprs again.");
+  it("an unlisted job is never called open", () => {
+    expect(withdrawnToast({ kind: "direct", open_to_everyone: false })).toBe("Offer withdrawn. Your job opens to other Helprs once its payment arrives.");
+    expect(withdrawnToast({ kind: "hire", open_to_everyone: true })).toBe("Offer withdrawn. Your job is open to other Helprs again.");
   });
 });
 
@@ -179,22 +174,6 @@ describe("JOB-205: a continue day files the lists the way Home does", () => {
   });
 });
 
-describe("JOB-206: a date/time request asked of me is Needs you", () => {
-  it("on both lists, and Home lists it", async () => {
-    const asked = { ...baseJob, schedule_change_asked_of_me: true } as unknown as Job;
-    expect(postedActivityBucket(baseJob)).not.toBe("needs_you");
-    expect(postedActivityBucket(asked)).toBe("needs_you");
-    expect(appliedActivityBucket({ id: "a1", job_id: "j1", helper_id: "h1", status: "accepted", job: asked } as unknown as AppliedApp)).toBe("needs_you");
-    const { deriveNeedsYouTodos } = await import("@/pages/home/homeDashboard/needsYouTodos");
-    const base = { postedJobs: [baseJob], pendingApplicantCounts: {}, appliedApps: [], shopOrders: [], backout: new Map() };
-    const none = deriveNeedsYouTodos(base as never);
-    const todos = deriveNeedsYouTodos({ ...base, scheduleAsks: ["j1"] } as never);
-    expect(none.find((t) => t.id === "p-j1")).toBeUndefined();
-    expect(todos.find((t) => t.id === "p-j1")?.title).toBe("Answer the new time");
-    expect(src("src/pages/home/homeDashboard/useNeedsYouTodos.ts")).toContain('queryKey: ["activity", "scheduleAsks", uid]');
-  });
-});
-
 describe("JOB-208 / JOB-212 / JOB-213: live and honest lists", () => {
   it("JOB-208: the job page listens to its job and tracking", () => {
     const s = src("src/pages/jobs/jobPage/useJobPage.ts");
@@ -204,7 +183,8 @@ describe("JOB-208 / JOB-212 / JOB-213: live and honest lists", () => {
   });
   it("JOB-212: a failed refresh is said, with a retry over the cards", () => {
     expect(src("src/hooks/useActivityData.ts")).toMatch(/if \(failed\) \{[\s\S]*toast\.error\(wordInLang\("sys\.refreshFailed"/);
-    expect(src("src/components/job-card/JobListPage.tsx")).toMatch(/\{loadError && \([\s\S]*data-list-refresh-failed=""/);
+    expect(src("src/components/job-card/JobListPage.tsx")).toContain("{loadError && <ListRefreshFailed onRetry={() => void refresh()} />}");
+    expect(src("src/components/job-card/ListRefreshFailed.tsx")).toContain('data-list-refresh-failed=""');
   });
   it("JOB-213: crew rows are published and bound on their own channel", () => {
     expect(raw("supabase/migrations/20261216232925_group_job_helpers_realtime.sql")).toContain("ALTER PUBLICATION supabase_realtime ADD TABLE public.group_job_helpers;");
@@ -265,7 +245,7 @@ describe("JOB-222: boosts only for jobs Helprs can see, and an included boost sa
   it("refuses an unpaid, closed or started job", () => {
     expect(boostRefusal(ok, now)).toBeNull();
     expect(boostRefusal({ ...ok, payment_status: "held" }, now)).toBeNull();
-    expect(boostRefusal({ ...ok, payment_status: "unpaid" }, now)).toMatch(/isn't posted yet/);
+    expect(boostRefusal({ ...ok, payment_status: "unpaid" }, now)).toMatch(/isn't live yet/);
     expect(boostRefusal({ ...ok, expires_at: "2026-12-16T14:00:00Z" }, now)).toMatch(/listing has closed/);
     expect(boostRefusal({ ...ok, date_needed: "2026-12-16", start_time: "08:00" }, now)).toMatch(/start time has passed/);
   });

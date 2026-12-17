@@ -140,6 +140,9 @@ const CHANNEL_INVENTORY = [
   "lib/jobRealtimeBus.ts | tracking-${jobId} | job_tracking * | job_id=eq.${jobId}",
   "lib/jobRealtimeBus.ts | tracking-${jobId} | jobs UPDATE | id=eq.${jobId}",
   "components/messages/useMessageReactions.ts | message_reactions:${jobId} | message_reactions * | job_id=eq.${jobId}",
+  // JOB-213: crew rows on their own channel (a table outside the publication must not poison activity-realtime).
+  "hooks/useActivityData.ts | activity-crew | group_job_helpers * | helper_id=eq.${userId}",
+  "hooks/useActivityData.ts | activity-crew | group_job_helpers * | job_id=in.(${crewJobKey})",
   "hooks/useActivityData.ts | activity-realtime | job_tracking * | helper_id=eq.${userId}",
   "hooks/useActivityData.ts | activity-realtime | jobs * | helper_id=eq.${userId}",
   "hooks/useActivityData.ts | activity-reviews | reviews INSERT | reviewee_id=eq.${userId}",
@@ -255,6 +258,7 @@ describe("realtime channel inventory (Q105)", () => {
       "components/notificationPanel/notificationFeed.ts",
       "hooks/useActivityData.ts",
       "pages/home/homeDashboard/useNeedsYouTodos.ts",
+      "pages/jobs/jobPage/useJobPage.ts", // JOB-208: the poster's job page refetches on a new notice
       "pages/messages/useMessagesRealtime.ts",
     ]);
   });

@@ -25,7 +25,7 @@ import { JobReportDialog } from "@/components/job-card/JobReportDialog";
 import { useActivityActions } from "@/components/job-card/useActivityActions";
 import { POSTED_STATUS_FILTERS, APPLIED_STATUS_FILTERS, useActivityFilters, postedActivityBucket, workingChip, jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { workingChipForFilter } from "@/lib/activityBuckets";
-import { ActivityEmptyState } from "@/components/job-card/ActivityEmptyState";
+import { ActivityEmptyState, ListRefreshFailed } from "@/components/job-card/ActivityEmptyState";
 import { useActivityUrlMirror } from "./useActivityUrlMirror";
 import { useTipReturn } from "./useTipReturn";
 import { JobListQuotesSlot } from "@/components/quotes/JobListQuotesSlot";
@@ -452,16 +452,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
               // + the floating "+ Post a job" pill's room while it shows (F150, SectionCreateFab).
               style={{ paddingBottom: `calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + ${toastClearance}px + var(--section-fab-clearance, 0px))` }}
             >
-          {/* JOB-212 (audit 12-03): the cards on screen are the last ones read; a failed refresh says so, with a retry. */}
-          {loadError && (
-            <div role="status" className="mb-3 flex items-center justify-between gap-3 rounded-ds-md border border-[hsl(var(--destructive)/0.3)] bg-[hsl(var(--destructive)/0.06)] px-3 py-2 font-sans text-ds-13 text-foreground" data-list-refresh-failed="">
-              <span>{wordInLang("sys.refreshFailed", "Couldn't refresh. Showing what we had.")}</span>
-              <button type="button" onClick={() => void refresh()} className="min-h-11 shrink-0 font-semibold underline">
-                {wordInLang("sys.refreshFailedRetry", "Try again")}
-              </button>
-            </div>
-          )}
-          <JobListQuotesSlot tab={tab} />{/* the member's quotes, behind the 'quotes' switch (owner 2026-10-19) */}
+          {loadError && <ListRefreshFailed onRetry={() => void refresh()} />}{/* JOB-212 */}<JobListQuotesSlot tab={tab} />{/* the member's quotes, behind the 'quotes' switch (owner 2026-10-19) */}
           {/* Jobs waiting for the poster's bank payment: shown, never bucketed. */}
           {tab === "posted" && <PendingBankPayments jobs={postedJobs} className="mb-3" />}
           {tab === "posted" && !postedTabIn && <PostedTitleBones jobs={filteredPostedJobs} filter={statusFilter} pending={pendingApplicantCounts} />}

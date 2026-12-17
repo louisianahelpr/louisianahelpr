@@ -322,7 +322,7 @@ export const PostedJobsTab = ({
         </Button>
       )}
       {!bulkDismiss.selectionMode && hiddenCount > 0 && visibleJobs.length > 0 && (
-        <Button type="button" variant="link" size="sm" data-bulk-show-hidden="" onClick={bulkDismiss.undismissAll} className="self-end px-1 -my-2 text-ds-13 font-semibold text-muted-foreground">
+        <Button type="button" variant="link" size="sm" data-bulk-show-hidden="" onClick={bulkDismiss.undismissAll} className="self-end px-1 -my-2 text-ds-11 font-semibold text-muted-foreground">
           {t("jp.bulkShowHidden", { n: hiddenCount })}
         </Button>
       )}

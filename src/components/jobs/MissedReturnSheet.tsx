@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ImagePlus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -93,9 +93,12 @@ export function MissedReturnSheet({
               {files.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
                   {files.map((f, i) => (
-                    <li key={`${f.name}-${i}`} className="flex items-center gap-1 rounded-ds-md border px-2 py-1 text-ds-12">
-                      <span className="max-w-[10rem] truncate">{f.name}</span>
-                      <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${f.name}`} disabled={busy} onClick={() => setFiles((p) => p.filter((_, j) => j !== i))}>
+                    // JOB-284: a 64px picture of each photo, as PhotoProof shows them, never a file name.
+                    <li key={`${f.name}-${i}`} className="relative mr-2 mt-2 h-16 w-16" data-missed-photo-thumb="">
+                      <PickedThumb file={f} alt={`Photo ${i + 1}`} />
+                      <Button type="button" variant="ghost" size="iconCompact" aria-label={`Remove photo ${i + 1}`} disabled={busy}
+                        className="absolute -right-4 -top-4 rounded-full"
+                        onClick={() => setFiles((p) => p.filter((_, j) => j !== i))}>
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </Button>
                     </li>
@@ -112,9 +115,13 @@ export function MissedReturnSheet({
             </div>
           )}
           <label className="block space-y-1">
-            <span className="text-ds-14 font-semibold">Note{poster ? " (optional)" : ""}</span>
+            {/* JOB-284: the Helpr's note is required (Send stays grey without it), so the label says so. */}
+            <span className="text-ds-14 font-semibold">{poster ? "Note (optional)" : "Why you can't come back (required)"}</span>
             <Textarea value={note} maxLength={1000} rows={3} onChange={(e) => setNote(e.target.value)}
               placeholder={poster ? "What's left to do" : "Why you can't come back"} />
+            {!poster && !note.trim() && (
+              <span className="block text-ds-12 text-muted-foreground" data-missed-note-hint="">Write a short reason to send this.</span>
+            )}
           </label>
           <SheetFooter>
             <SheetPrimaryAction disabled={busy || (!poster && !note.trim())} onClick={() => void send()}>
@@ -125,4 +132,15 @@ export function MissedReturnSheet({
       </SheetContent>
     </Sheet>
   );
+}
+
+/** A picked photo's preview; its object URL is released when the photo is removed or the sheet closes. */
+function PickedThumb({ file, alt }: { file: File; alt: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  return url ? <img src={url} alt={alt} className="h-16 w-16 rounded-ds-md border object-cover" /> : <div className="h-16 w-16 rounded-ds-md border bg-muted" />;
 }

@@ -142,7 +142,7 @@ export const enShopOrders = {
   "sho.sheet.deliveryFor": "Delivery, {price}",
   "sho.sheet.deliveryFree": "Delivery, free",
   "sho.sheet.helpr": "Helpr delivery",
-  "sho.sheet.helprAbout": "A Helpr picks it up at the shop and brings it to you: $6 plus $1.50 a mile, within 50 miles. The shop and the Helpr see your address only after the shop accepts.",
+  "sho.sheet.helprAbout": "A Helpr picks it up at the shop and brings it to you: {base} plus {perMile} a mile, within {miles} miles. The shop and the Helpr see your address only after the shop accepts.",
   "sho.sheet.shopAbout": "The shop delivers within {n} miles. It sees your address only after it accepts the order.",
   "sho.sheet.apt": "Apt, suite (optional)",
   "sho.sheet.zip": "ZIP",

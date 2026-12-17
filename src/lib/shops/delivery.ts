@@ -33,6 +33,24 @@ const DELIVERY_FEE_MIN_CENTS = 500;
 const DELIVERY_FEE_MAX_CENTS = 15_000;
 export const DELIVERY_RADIUS_MAX_MILES = 50;
 
+/**
+ * SHO-102: Helpr delivery for a shop order, as the server prices it (shop_helpr_delivery_quote and
+ * shop_set_order_helpr_delivery call declutter_delivery_price_cents(miles, '{small}') = 600 + 150 a mile, 20261101175628;
+ * Declutter's own flat $5/$50 of 20261211182617 does not touch it) within 50 road miles of the shop. The owner's and the
+ * buyer's words read these, so a price change is one edit here and a red pin (src/lib/shops/shopHelprDeliveryPrice.test.ts).
+ */
+export const SHOP_HELPR_DELIVERY_BASE_CENTS = 600;
+export const SHOP_HELPR_DELIVERY_PER_MILE_CENTS = 150;
+export const SHOP_HELPR_DELIVERY_MAX_MILES = 50;
+
+/** "$6" for whole dollars, "$1.50" otherwise. */
+const money = (cents: number) => (cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`);
+
+/** The {base} {perMile} {miles} values the Helpr-delivery words take (shb.set.helprSub, sho.sheet.helprAbout). */
+export function shopHelprDeliveryWords(): { base: string; perMile: string; miles: number } {
+  return { base: money(SHOP_HELPR_DELIVERY_BASE_CENTS), perMile: money(SHOP_HELPR_DELIVERY_PER_MILE_CENTS), miles: SHOP_HELPR_DELIVERY_MAX_MILES };
+}
+
 export function deliveryFeeProblem(cents: number): string | null {
   if (!Number.isInteger(cents) || cents % 100 !== 0) return "Use whole dollars.";
   if (cents !== 0 && (cents < DELIVERY_FEE_MIN_CENTS || cents > DELIVERY_FEE_MAX_CENTS)) return "Make it free, or $5 to $150.";
@@ -54,9 +72,13 @@ function rpcFail(error: { message: string }, words: string | null | undefined): 
 
 /** The shop's offer, from the column grant on shops. */
 export async function fetchDeliveryOffer(shopId: string): Promise<DeliveryOffer> {
-  const row = unwrap(await supabase.from("shops")
-    .select("delivers, delivery_fee_cents, delivery_radius_miles, helpr_delivery").eq("id", shopId).maybeSingle()) as
-    { delivers?: boolean; delivery_fee_cents?: number; delivery_radius_miles?: number; helpr_delivery?: boolean } | null;
+  return deliveryOfferOf(unwrap(await supabase.from("shops")
+    .select("delivers, delivery_fee_cents, delivery_radius_miles, helpr_delivery").eq("id", shopId).maybeSingle()));
+}
+
+/** SHO-106: one row's reading, shared by this fetch and the dashboard's one settings read (shopSettings.ts). */
+export function deliveryOfferOf(raw: unknown): DeliveryOffer {
+  const row = raw as { delivers?: boolean; delivery_fee_cents?: number; delivery_radius_miles?: number; helpr_delivery?: boolean } | null;
   return {
     delivers: row?.delivers === true, fee_cents: row?.delivery_fee_cents ?? 0, radius_miles: row?.delivery_radius_miles ?? 10,
     helpr_delivery: row?.helpr_delivery === true,

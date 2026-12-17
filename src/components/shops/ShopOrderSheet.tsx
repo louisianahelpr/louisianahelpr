@@ -34,7 +34,7 @@ import { DatePickerField } from "@/components/DatePickerField";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchShopItems, formatItemPrice, hasNothingToDeliver } from "@/lib/shops/items";
 import { fetchItemOptions } from "@/lib/shops/variants";
-import { deliveryAddressProblem, fetchDeliveryOffer, fetchHelprDeliveryQuote, type HelprQuote } from "@/lib/shops/delivery";
+import { deliveryAddressProblem, fetchDeliveryOffer, fetchHelprDeliveryQuote, shopHelprDeliveryWords, type HelprQuote } from "@/lib/shops/delivery";
 import {
   buyerFeeCents,
   cancelPolicyText,
@@ -437,7 +437,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
             <div className="space-y-2">
               <p className="text-ds-11 text-muted-foreground">
                 {helpring
-                  ? tr("sho.sheet.helprAbout")
+                  ? tr("sho.sheet.helprAbout", shopHelprDeliveryWords())
                   : tr("sho.sheet.shopAbout", { n: offer.data?.radius_miles ?? 0 })}
               </p>
               <div className="space-y-1">

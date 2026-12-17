@@ -1,5 +1,6 @@
 import { ShopsGate } from "@/components/shops/shopsUi";
 import ShopDashboardView from "@/components/shops/ShopDashboardView";
+import { MyShopActions, ShopSettings } from "@/components/shops/ShopTabExtras";
 import AppPage from "@/components/AppPage";
 import { FullProfileGate } from "@/components/FullProfileGate";
 import { useLanguage } from "@/lib/i18n/language";
@@ -16,7 +17,8 @@ export default function ShopDashboardPage() {
           Shops section's Shop tab shows (owner, 2026-10-19). */}
       <FullProfileGate>
         <AppPage title={t("shb.dash.pageTitle")} backTo="/shops">
-          <ShopDashboardView embedded />
+          {/* SHO-099: the same header and footer the Shop tab passes (See my shop / Share my shop, Licensed & Insured). */}
+          <ShopDashboardView embedded header={(id) => <MyShopActions shopId={id} />} footer={<ShopSettings />} />
         </AppPage>
       </FullProfileGate>
     </ShopsGate>

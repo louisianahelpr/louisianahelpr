@@ -100,6 +100,7 @@ describe("SHO-353: an at-home service shop is not asked for a pickup address", (
     expect(editor).toMatch(/if \(next === "live"\) void nudgePickupAddress\(qc, d\.kind === "service" && item\?\.at_buyer === true\);/);
     expect(editor).toMatch(/setShopItemAtBuyer\(id as string, v\),\s*onSuccess: \(\) => \{\s*refresh\(\);\s*refreshShopTakesOrders\(qc\);/);
     const section = src("src/components/shops/ShopItemsSection.tsx");
-    expect(section).toMatch(/withdrawShopItem\(itemId\),\s*onSuccess: \(\) => \{(?:(?!onError)[\s\S])*refreshShopTakesOrders\(qc\);/);
+    // SHO-136: the mutation now removes a download draft's files first, then withdraws (item.id).
+    expect(section).toMatch(/await withdrawShopItem\(item\.id\);\s*\},\s*onSuccess: \(\) => \{(?:(?!onError)[\s\S])*refreshShopTakesOrders\(qc\);/);
   });
 });

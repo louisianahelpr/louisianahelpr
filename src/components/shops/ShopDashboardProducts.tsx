@@ -5,13 +5,16 @@
  * and Take down, on Edit my shop). Read only: every change still happens in ShopItemsSection.
  * Its own file and query, the same key ShopItemsSection reads (one fetch), so it loads on its own like the pickers.
  */
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
-import { fetchShopItems, formatItemPrice, type ShopItemStatus } from "@/lib/shops/items";
+import { fetchShopItems, formatItemPrice, readinessLabel, type ShopItem, type ShopItemStatus } from "@/lib/shops/items";
+import { fetchItemOptions } from "@/lib/shops/variants";
+import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -22,9 +25,33 @@ import { ShopSectionHead } from "./shopSettingsUi";
 const SHOWN = 5;
 const statusKey = (s: ShopItemStatus) => `shb.prod.${s}` as MsgKey;
 
+/** SHO-125: an item with options sells from its lowest option price, so it says "From $X" (here and on Edit my shop). */
+export function itemPriceWords(item: Pick<ShopItem, "price_cents">, hasOptions: boolean, t: (k: MsgKey, v?: Record<string, string | number>) => string): string {
+  const price = formatItemPrice(item.price_cents);
+  return hasOptions ? t("shb.sp.from", { price }) : price;
+}
+
+/** SHO-107: true while the element is on screen (no IntersectionObserver: treated as on screen). */
+function useOnScreen<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, on] as const;
+}
+
 export default function ShopDashboardProducts({ shopId }: { shopId: string }) {
   const { t } = useLanguage();
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId) });
+  // The same read (and key) Edit my shop's list uses; not in the gate: until it lands a price shows without "From".
+  const options = useQuery({ queryKey: ["shops", "item-options", shopId], queryFn: () => fetchItemOptions(shopId) });
+  // SHO-107: the floating "+ Add an item" steps aside while this section's own Add an item is on screen.
+  const [addRef, addOnScreen] = useOnScreen<HTMLAnchorElement>();
   // The same rows ShopItemsSection lists: every item that is not taken down.
   const rows = (items.data ?? []).filter((i) => i.status !== "withdrawn");
   return (
@@ -41,11 +68,15 @@ export default function ShopDashboardProducts({ shopId }: { shopId: string }) {
           ) : (
             <ul className="divide-y divide-border/70 rounded-2xl border border-border/60">
               {rows.slice(0, SHOWN).map((i) => (
-                <li key={i.id} className="flex items-baseline gap-3 px-4 py-3" data-shop-product-row="">
-                  <span className="min-w-0 flex-1 truncate text-ds-15 font-semibold" title={i.title}>{i.title}</span>
-                  <span className="shrink-0 text-ds-13 text-muted-foreground">
-                    {t("shb.prod.line", { status: t(statusKey(i.status)), price: formatItemPrice(i.price_cents) })}
-                  </span>
+                <li key={i.id} data-shop-product-row="">
+                  {/* SHO-125: each row opens its own item (the Edit item screen, SHO-127), and says if it is sold out. */}
+                  <Link to={`/shops/mine#edit-item=${encodeURIComponent(i.id)}`} className="btn-press flex min-h-11 items-baseline gap-3 px-4 py-3">
+                    <span className="min-w-0 flex-1 truncate text-ds-15 font-semibold" title={i.title}>{i.title}</span>
+                    <span className="shrink-0 text-ds-13 text-muted-foreground">
+                      {t("shb.prod.line", { status: t(statusKey(i.status)), price: itemPriceWords(i, !!options.data?.has(i.id), t) })}
+                      {i.kind !== "service" && i.kind !== "rental" && i.kind !== "digital" ? ` · ${readinessLabel(i)}` : ""}
+                    </span>
+                  </Link>
                 </li>
               ))}
               {rows.length > SHOWN && (
@@ -53,15 +84,17 @@ export default function ShopDashboardProducts({ shopId }: { shopId: string }) {
               )}
             </ul>
           )}
+          <HideSectionCreateFab active={addOnScreen} />
           <div className="flex flex-wrap items-center gap-3">
             <SectionActionPill asChild>
-              <Link to="/shops/mine#add-item" data-testid="shop-dashboard-add-item">
+              <Link ref={addRef} to="/shops/mine#add-item" data-testid="shop-dashboard-add-item">
                 <Plus className="h-4 w-4" aria-hidden /> {t("shb.prod.add")}
               </Link>
             </SectionActionPill>
             {rows.length > 0 && (
               // Audit 12-01 #220: a 44px tap target at phone width (it was a 19px text link), like shop-settings-jump.
-              <Link to="/shops/mine" className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold" data-testid="shop-dashboard-edit-products">
+              // SHO-125: lands on the items list itself (ShopEditView scrolls #shop-my-items into view), not the shop form.
+              <Link to="/shops/mine#shop-my-items" className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold" data-testid="shop-dashboard-edit-products">
                 {t("shb.prod.manage")}
               </Link>
             )}

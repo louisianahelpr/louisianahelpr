@@ -230,6 +230,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       // (20261209061500); a report taken back can't be sent again (20261209091011).
       "20261209061500_shops_problem_side_and_withdraw.sql": ["problem_not_open", "problem_not_yours"],
       "20261209091011_shops_no_report_after_withdraw.sql": ["withdrawn_report"],
+      // SHO-121 (audit 12-15): putting an item's photos in order, when another tab changed them.
+      "20261216031130_shops_reorder_item_photos.sql": ["photos_changed"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

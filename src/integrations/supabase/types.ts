@@ -25589,6 +25589,10 @@ export type Database = {
         Returns: string
       }
       shops_remove_item_photo: { Args: { p_photo_id: string }; Returns: string }
+      shops_reorder_item_photos: {
+        Args: { p_item_id: string; p_photo_ids: string[] }
+        Returns: undefined
+      }
       shops_remove_photo: { Args: { p_photo_id: string }; Returns: string }
       shops_save_my_pickup_address: {
         Args: {

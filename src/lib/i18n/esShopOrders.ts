@@ -134,7 +134,7 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.sheet.deliveryFor": "Entrega, {price}",
   "sho.sheet.deliveryFree": "Entrega, gratis",
   "sho.sheet.helpr": "Entrega con Helpr",
-  "sho.sheet.helprAbout": "Un Helpr lo recoge en la tienda y se lo lleva: $6 más $1.50 por milla, hasta 50 millas. La tienda y el Helpr ven su dirección solo después de que la tienda acepte.",
+  "sho.sheet.helprAbout": "Un Helpr lo recoge en la tienda y se lo lleva: {base} más {perMile} por milla, hasta {miles} millas. La tienda y el Helpr ven su dirección solo después de que la tienda acepte.",
   "sho.sheet.shopAbout": "La tienda entrega a menos de {n} millas. Ve su dirección solo después de aceptar el pedido.",
   "sho.sheet.apt": "Apto., oficina (opcional)",
   "sho.sheet.zip": "C. postal",

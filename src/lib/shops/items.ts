@@ -358,6 +358,11 @@ export async function removeShopItemPhoto(photoId: string): Promise<void> {
   await removeObjects(path ? [path as string] : []);
 }
 
+/** SHO-121: the item's photos in this order (every one of them, each once); the first is the cover. */
+export async function reorderShopItemPhotos(itemId: string, photoIds: string[]): Promise<void> {
+  rpcData(await supabase.rpc("shops_reorder_item_photos", { p_item_id: itemId, p_photo_ids: photoIds }), (e) => rpcErrorMessage("shops_reorder_item_photos", e));
+}
+
 export async function withdrawShopItem(itemId: string): Promise<void> {
   const paths = rpcData(await supabase.rpc("shops_withdraw_item", { p_item_id: itemId }), (e) => rpcErrorMessage("shops_withdraw_item", e));
   await removeObjects((paths ?? []) as string[]);

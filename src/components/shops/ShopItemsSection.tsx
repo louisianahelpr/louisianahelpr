@@ -14,21 +14,24 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import {
   fetchShopItems,
-  formatItemPrice,
+  itemPhotoUrl,
   readinessLabel,
   SHOP_ITEM_TYPE_LABEL,
   withdrawShopItem,
   type ShopItem,
+  type ShopItemKind,
   type ShopItemStatus,
 } from "@/lib/shops/items";
 import { shopWords } from "@/lib/shops/shopWords";
+import { fetchMyDigitalFiles, removeDigitalFile } from "@/lib/shops/digitalFiles";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import ShopItemEditor from "./ShopItemEditor";
+import ShopItemEditor, { type ShopSellNeeds } from "./ShopItemEditor";
 import ShopItemOptionsEditor from "./ShopItemOptionsEditor";
 import ShopItemPreorderEditor from "./ShopItemPreorderEditor";
 import { fetchItemOptions } from "@/lib/shops/variants";
 import { fetchItemPreorders } from "@/lib/shops/preorders";
 import ShopDailyCap from "./ShopDailyCap";
+import { itemPriceWords } from "./ShopDashboardProducts";
 import { useReportUnsaved } from "./unsavedSections";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -44,20 +47,49 @@ const STATUS_LABEL: Record<ShopItemStatus, MsgKey> = {
   rejected: "sed.it.status.rejected",
 };
 
-function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopItem; onEdit: () => void; onTakeDown: () => void; busy: boolean; editLocked: boolean }) {
+// SHO-142: status as a pill, so Listed and Not approved never look alike.
+const STATUS_TONE: Record<ShopItemStatus, string> = {
+  live: "bg-primary/10 text-primary",
+  pending_review: "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
+  rejected: "bg-destructive/10 text-destructive-ink",
+  draft: "bg-muted text-muted-foreground",
+  withdrawn: "bg-muted text-muted-foreground",
+};
+
+/** SHO-141: only a listed item is "taken down"; a draft, a waiting item or a not-approved one was never on the shop. */
+export const itemIsDeleted = (status: ShopItemStatus) => status !== "live";
+
+function ItemRow({ item, onEdit, onTakeDown, busy, editLocked, hasOptions = false }: { item: ShopItem; onEdit: () => void; onTakeDown: () => void; busy: boolean; editLocked: boolean; hasOptions?: boolean }) {
   const { t } = useLanguage();
+  // An older list read may come without photos: no thumbnail, no count, never a crash.
+  const cover = item.photos?.[0];
+  const lessPhotos = item.status === "draft" && item.photos ? 3 - item.photos.length : 0;
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:flex-row sm:items-center">
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold [overflow-wrap:anywhere]">{item.title}</p>
-        <p className="text-ds-11 text-muted-foreground">
-          {t(STATUS_LABEL[item.status])} · {formatItemPrice(item.price_cents)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}
-        </p>
+    <li className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:flex-row sm:items-center" data-testid="shop-item-row">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        {/* SHO-142: the first photo, so the owner finds the item by sight. */}
+        {cover ? (
+          <img src={itemPhotoUrl(cover.storage_path)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" data-testid="shop-item-thumb" />
+        ) : (
+          <span className="block h-12 w-12 shrink-0 rounded-lg bg-muted" aria-hidden data-testid="shop-item-thumb" />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold [overflow-wrap:anywhere]">{item.title}</p>
+          <p className="text-ds-11 text-muted-foreground">
+            <span className={`mr-1.5 inline-flex rounded-full px-2 py-0.5 font-medium ${STATUS_TONE[item.status]}`} data-testid="shop-item-status">{t(STATUS_LABEL[item.status])}</span>
+            {itemPriceWords(item, hasOptions, t)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}
+          </p>
+          {lessPhotos > 0 && (
+            <p className="text-ds-11 text-muted-foreground" data-testid="shop-item-needs">
+              {lessPhotos === 1 ? t("sed.ie.addPhoto1") : t("sed.ie.addPhotos", { n: lessPhotos })}
+            </p>
+          )}
+        </div>
       </div>
       <div className="flex shrink-0 gap-2">
         <Button type="button" size="sm" variant="outline" onClick={onEdit} disabled={busy || editLocked}>{t("sed.it.edit")}</Button>
         <Button type="button" size="sm" variant="outline" onClick={onTakeDown} disabled={busy}>
-          {item.status === "draft" ? t("sed.it.delete") : t("sed.it.takeDown")}
+          {itemIsDeleted(item.status) ? t("sed.it.delete") : t("sed.it.takeDown")}
         </Button>
       </div>
     </li>
@@ -78,9 +110,13 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopIte
  * paints at once; it needs none of the list's reads.
  * SHO-122: unsaved option lists or preorder settings count as unsaved edits for the page too (useReportUnsaved).
  */
-export default function ShopItemsSection({ shopId, ownerId, startAdding = false, startEditing = null, onTitle, onLeave, lockedNote = null, capLockedNote = null, onAdd, onEdit }: {
+export default function ShopItemsSection({ shopId, ownerId, newKind = "made", shopNeeds, startAdding = false, startEditing = null, onTitle, onLeave, lockedNote = null, capLockedNote = null, onAdd, onEdit }: {
   shopId: string;
   ownerId: string;
+  /** SHO-138: a new item's starting kind, from the shop's category group (newItemKind). */
+  newKind?: ShopItemKind;
+  /** SHO-123: what the shop still needs before an item can sell (Edit my shop reads it). */
+  shopNeeds?: ShopSellNeeds;
   startAdding?: boolean;
   startEditing?: string | null;
   onEdit?: (itemId: string) => void;
@@ -102,6 +138,8 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   // One gate (oneLoadingGatePerScreen): the rows and which of them have options paint together.
   const listLoading = items.isLoading || options.isLoading;
   const [editing, setEditing] = useState<string | "new" | null>(startEditing ?? (startAdding ? "new" : null));
+  // SHO-131: the kind or type the owner picked before the first save survives the editor's remount for the saved item.
+  const [pickedBeforeSave, setPickedBeforeSave] = useState(false);
   // The item editor is this screen's only content (#add-item, #edit-item=<id>).
   const ownScreen = startAdding || !!startEditing;
   const screenTitle = editing === "new" ? t("sed.it.add") : t("sed.it.editTitle");
@@ -121,7 +159,18 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   ];
   const [takeDown, setTakeDown] = useState<ShopItem | null>(null);
   const withdraw = useMutation({
-    mutationFn: (itemId: string) => withdrawShopItem(itemId),
+    mutationFn: async (item: ShopItem) => {
+      // SHO-136: a download draft's files sit in the private bucket; deleting the draft cascades their rows away and
+      // left the objects behind. Remove them first (shop-digital 'remove' deletes the row and the object), best effort.
+      if (item.status === "draft" && item.kind === "digital") {
+        const files = await fetchMyDigitalFiles(item.id).catch((err: unknown) => {
+          console.warn("[shops] could not list the draft's files before deleting it", err);
+          return [];
+        });
+        await Promise.all(files.map((f) => removeDigitalFile(f.id).catch((err: unknown) => console.warn("[shops] a draft file was not removed", err))));
+      }
+      await withdrawShopItem(item.id);
+    },
     onSuccess: () => {
       setTakeDown(null);
       toast.success(t("sed.it.takenDown"));
@@ -184,7 +233,10 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
             ownerId={ownerId}
             item={open}
             hasOptions={!!open && !!options.data?.has(open.id)}
-            onCreated={(itemId) => setEditing(itemId)}
+            onCreated={(itemId, how) => { setPickedBeforeSave(how.kindPicked); setEditing(itemId); }}
+            initialKindPicked={pickedBeforeSave}
+            newKind={newKind}
+            shopNeeds={shopNeeds}
             onDone={stopEditing}
             titleHidden={ownScreen}
             publishHolds={publishHolds}
@@ -193,7 +245,10 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
                 {/* Variants (20261106165310): option lists for a saved item. S2-003: not for a download, whose checkout
                     charges one price and never asks for an option. SHO-109: above Publish, so they are seen first. */}
                 {/* SHO-357: nor for a preorder, which has one price (an item that already has both keeps the editor, to fix it). */}
-                {open.kind !== "digital" && (preorders.data?.has(open.id) && !options.data?.has(open.id) ? (
+                {/* SHO-124: a not-approved item's options can't be saved (item_not_editable) until Save draft makes it a draft. */}
+                {open.kind !== "digital" && (open.status === "rejected" ? (
+                  <p className="text-ds-13 text-muted-foreground" data-testid="shop-item-options-rejected">{t("sed.it.optionsAfterSave")}</p>
+                ) : preorders.data?.has(open.id) && !options.data?.has(open.id) ? (
                   <p className="text-ds-13 text-muted-foreground" data-testid="shop-item-options-preorder">{t("shb.err.optionsOnPreorder")}</p>
                 ) : (
                   <ShopItemOptionsEditor shopId={shopId} itemId={open.id} basePriceCents={open.price_cents} onDirtyChange={setOptionsDirty} noStock={open.kind === "rental"} />
@@ -221,7 +276,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
           ) : (
             <ul className="space-y-2">
               {list.map((i) => (
-                <ItemRow key={i.id} item={i} busy={withdraw.isPending} editLocked={!!lockedNote} onEdit={() => (onEdit ? onEdit(i.id) : setEditing(i.id))} onTakeDown={() => setTakeDown(i)} />
+                <ItemRow key={i.id} item={i} hasOptions={!!options.data?.has(i.id)} busy={withdraw.isPending} editLocked={!!lockedNote} onEdit={() => (onEdit ? onEdit(i.id) : setEditing(i.id))} onTakeDown={() => setTakeDown(i)} />
               ))}
             </ul>
           )}
@@ -236,14 +291,14 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
         onOpenChange={(next) => {
           if (!next && !withdraw.isPending) setTakeDown(null);
         }}
-        title={takeDown?.status === "draft" ? t("sed.it.deleteTitle") : t("sed.it.takeDownTitle")}
-        description={t("sed.it.takeDownBody")}
-        primaryLabel={withdraw.isPending ? t("sed.it.working") : takeDown?.status === "draft" ? t("sed.it.delete") : t("sed.it.takeDown")}
+        title={takeDown && itemIsDeleted(takeDown.status) ? t("sed.it.deleteTitle") : t("sed.it.takeDownTitle")}
+        description={takeDown && itemIsDeleted(takeDown.status) ? t("sed.it.deleteBody") : t("sed.it.takeDownBody")}
+        primaryLabel={withdraw.isPending ? t("sed.it.working") : takeDown && itemIsDeleted(takeDown.status) ? t("sed.it.delete") : t("sed.it.takeDown")}
         primaryTone="sienna"
         primaryDisabled={withdraw.isPending}
         onPrimary={(e) => {
           e.preventDefault();
-          if (takeDown) withdraw.mutate(takeDown.id);
+          if (takeDown) withdraw.mutate(takeDown);
         }}
         secondaryLabel={t("sed.it.keep")}
       />

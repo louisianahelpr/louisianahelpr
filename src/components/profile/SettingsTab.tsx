@@ -274,7 +274,7 @@ export function SettingsTab({
             a job, when hired or at the first payout). A test account has no check.
             Guard: src/test/noProactiveIdEntryPoints.test.ts. */}
         {idOn && profile && profile.is_seed !== true && ["verified", "checking", "with_team"].includes(identityView(profile.idv_status)) && (
-          <Row testId="id" label="ID" sub={ID_ROW_SUB[identityView(profile.idv_status)]} right={identityView(profile.idv_status) === "verified" ? <Check className="w-4 h-4 shrink-0 text-primary" aria-hidden /> : undefined} />
+          <Row testId="id" label="ID check" sub={ID_ROW_SUB[identityView(profile.idv_status)]} right={identityView(profile.idv_status) === "verified" ? <Check className="w-4 h-4 shrink-0 text-primary" aria-hidden /> : undefined} />
         )}
         {/* Fix queue 1203 V-319: "Account standing" (TAB_TITLES), a calm name for a new member; strikes are named only on the page it opens.
             The subtitle is true for every member: Settings does not load warnings or strikes (that query runs only on the
@@ -418,12 +418,12 @@ function PaymentMethodsRow() {
   );
 }
 
-/** The ID row's status line, from the same states as the ID sheet. */
+/** The ID row's status line, from the same states as the ID sheet. FTU-0620/0763: one name ("ID check") and a time frame. */
 const ID_ROW_SUB: Record<IdentityView, string> = {
   start: "Not verified yet",
   continue: "Not finished",
-  checking: "Stripe is checking",
-  with_team: "With our team",
+  checking: "Stripe is checking, usually a few minutes",
+  with_team: "With our team, usually within 24 hours",
   failed: "Couldn't verify",
   verified: "Verified",
 };

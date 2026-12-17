@@ -627,7 +627,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "pef.publicName": "Los vecinos ven “{name}”. Su nombre completo queda privado.",
   "pef.photoPublic": "Cualquiera puede ver esta foto. Nunca use una foto de una identificación, licencia o documento.",
   "pef.trustPhone": "Teléfono",
-  "pef.trustPhotoId": "Identificación con foto",
+  "pef.trustPhotoId": "Verificación de identidad",
   "pef.trustAdded": "Agregado",
   "pef.trustAdd": "Agregar",
   "pef.trustVerified": "Verificada",

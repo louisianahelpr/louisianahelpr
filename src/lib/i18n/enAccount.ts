@@ -672,7 +672,7 @@ export const enAccount = {
   "pef.publicName": "Neighbors see “{name}” Your full name stays private.",
   "pef.photoPublic": "Anyone can see this photo. Never use a photo of an ID, license or document.",
   "pef.trustPhone": "Phone",
-  "pef.trustPhotoId": "Photo ID",
+  "pef.trustPhotoId": "ID check",
   "pef.trustAdded": "Added",
   "pef.trustAdd": "Add",
   "pef.trustVerified": "Verified",

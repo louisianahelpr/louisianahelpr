@@ -65,7 +65,6 @@ const NOT_GATED: Readonly<Record<string, string>> = {
   "src/components/admin/settings/RentalsOwnershipCard.tsx": "admin card for Homes' kept review",
   // SHO-014 (12-07): the badge's words moved from shopsUi.tsx into the Shops dictionary (English and Spanish).
   "src/lib/i18n/enShopsBrowse.ts": "the 'ID checked' shop badge (shb.badge.id_checked), drawn only by shopsUi.tsx's ShopBadgeList when shop_badges says the owner really verified",
-  "src/lib/shops/errors.ts": "Shops refusal words (Shops is testers-only and on hold)",
   "src/lib/quotes/errors.ts": "words for identity_required_to_offer (the poster's ID at the offer, 20261120205350), which the server raises only while the switch is on (s2)",
   "src/lib/helprTasks/errorCopy.ts": "words for helper_identity_unverified, which the server raises only while the switch is on (s2)",
   "src/lib/lifecycleErrorCopy.ts": "FTU-0743 (Q4-40): the crew's on-the-way / check-in words for identity_required_to_start, which the server raises only while the switch is on (s2)",

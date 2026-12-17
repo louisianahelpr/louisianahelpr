@@ -266,7 +266,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.noShowReported": "Se reportó que no llegó. Su Helpr ya no está en su trabajo.",
   "jw.refundWaitingOn": "Esperando la respuesta de {name} a su pedido de reembolso",
   "jw.refundWaiting": "Esperando la respuesta de su Helpr a su pedido de reembolso",
-  "jw.noShowNext": "Para contratar a otra persona, elija una nueva fecha en el trabajo enseguida. Si no, se cancela y le devolvemos la mayor parte de su pago.",
+  "jw.noShowNext": "Para contratar a otra persona, elija una nueva fecha en el trabajo enseguida. Si no, se cancela y le devolvemos todo su pago.",
   "jw.crewShareBack": "La mayor parte de la parte de un lugar vacío vuelve a su tarjeta después del trabajo.",
   "jw.crewNoShowShareBack": "La mayor parte de su parte vuelve a su tarjeta después del trabajo.",
   "jw.seriesDateBack": "Una fecha que nadie toma no se cobra. Si ya estaba pagada, la mayor parte vuelve a su tarjeta.",

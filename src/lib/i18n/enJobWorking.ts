@@ -290,7 +290,7 @@ export const enJobWorking = {
   // JOB-287: the Posted card's Approve while a refund request waits for the Helpr's answer (the job page hides it).
   "jw.refundWaitingOn": "Waiting on {name}'s answer to your refund request",
   "jw.refundWaiting": "Waiting on your Helpr's answer to your refund request",
-  "jw.noShowNext": "To hire someone else, pick a new date on the job right away. Otherwise it's cancelled and most of your payment comes back.",
+  "jw.noShowNext": "To hire someone else, pick a new date on the job right away. Otherwise it's cancelled and you get a full refund.",
   "jw.crewShareBack": "Most of an empty spot's share comes back to your card after the job.",
   "jw.crewNoShowShareBack": "Most of their share comes back to your card after the job.",
   "jw.seriesDateBack": "A date nobody takes isn't charged. If it was already paid, most of it comes back to your card.",

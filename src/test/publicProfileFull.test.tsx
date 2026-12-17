@@ -11,7 +11,7 @@
  *     npx tsx src/test/pglite/publicProfileByHandle.pglite.mjs --replay
  *
  * @mutate src/pages/u/PublicProfilePage.tsx | const listingsShown = allListings ? p.listings : p.listings.slice(0, LISTINGS_FIRST); | const listingsShown = p.listings.slice(0, LISTINGS_FIRST);
- * @mutate src/pages/u/PublicProfilePage.tsx | title={`For sale · ${listingTotal}`} | title="For sale"
+ * @mutate src/pages/u/PublicProfilePage.tsx | title={wordInLang("yp.pp.forSaleN", `For sale · ${listingTotal}`, { n: listingTotal })} | title="For sale"
  * @mutate src/pages/u/PublicProfilePage.tsx | {p.bio && <PublicProfileBio | {false && <PublicProfileBio
  * @mutate src/pages/u/PublicProfilePage.tsx | <HelperWorkPhotos urls={work} title="Work photos" sectionHeading /> | {null}
  * @mutate src/pages/u/PublicProfilePage.tsx | {ctaReady && !isMe && (team ? <MessageSupportButton | {!isMe && (team ? <MessageSupportButton

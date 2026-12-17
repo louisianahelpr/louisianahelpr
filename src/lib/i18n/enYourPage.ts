@@ -112,6 +112,19 @@ export const enYourPage = {
   "yp.badge.licensedWhat": "A trade licence is on file and has been checked by Helpr.",
   "yp.badge.insured": "Insured",
   "yp.badge.insuredWhat": "A certificate of insurance is on file and has been checked by Helpr.",
+  // FTU-0204: the rest of /u/<handle> in the reader's language.
+  "yp.pp.hireMe": "Hire me",
+  "yp.pp.shareMine": "Share my profile",
+  "yp.pp.shareThis": "Share this profile",
+  "yp.pp.shareOf": "Share {name}'s profile",
+  "yp.pp.skills": "Skills",
+  "yp.pp.forSale": "For sale",
+  "yp.pp.forSaleN": "For sale · {n}",
+  "yp.pp.jobsDone": "Jobs done",
+  "yp.pp.wanted": "Wanted",
+  "yp.pp.workPhotos": "Work photos",
+  "yp.pp.iHaveThis": "I have this",
+  "yp.pp.loadFailed": "We couldn't load this profile.",
 } as const;
 
 addEnglish(enYourPage);

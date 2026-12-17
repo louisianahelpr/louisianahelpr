@@ -279,7 +279,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "Is Louisiana Helpr available everywhere in Louisiana?", // FTU-1547
-        a: "We're growing across Louisiana's 64 parishes. If your area isn't busy yet, posting a job is the best way to attract local Helprs.",
+        a: "We're growing across Louisiana's 64 parishes. If your area isn't busy yet, posting a job is the best way to attract local Helprs. Jobs and Declutter items are in Louisiana only, but you can live anywhere and still buy on Declutter.", // FTU-1560: the Terms' "Buyers may live anywhere."
       },
       {
         q: "Can I both post jobs and do them?",

@@ -227,7 +227,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Louisiana Helpr está disponible en toda Luisiana?",
-        a: "Estamos creciendo en las 64 parroquias de Luisiana. Si en su zona todavía no hay mucho movimiento, publicar un trabajo es la mejor manera de atraer a Helprs de la zona.",
+        a: "Estamos creciendo en las 64 parroquias de Luisiana. Si en su zona todavía no hay mucho movimiento, publicar un trabajo es la mejor manera de atraer a Helprs de la zona. Los trabajos y los artículos de Declutter son solo en Luisiana, pero puede vivir en cualquier lugar y aun así comprar en Declutter.",
       },
       {
         q: "¿Puedo publicar trabajos y también hacerlos?",

@@ -59,6 +59,14 @@ const UTC_DAY_STRING = /\.toISOString\(\)\s*(?:\.\s*(?:slice|substring|substr)\(
 const UTC_DAY_TRUNCATION = /Date\.UTC\(\s*([\w.$]+)\.getUTCFullYear\(\)\s*,\s*\1\.getUTCMonth\(\)\s*,\s*\1\.getUTCDate\(\)\s*\)/g;
 /** Exact count of UTC date-string producers allowed per file, each with the reason it is not a Louisiana-day comparison. */
 const EXCEPTIONS: Record<string, { count: number; reason: string }> = {
+  "supabase/functions/_shared/boostEligibility.ts": {
+    count: 1,
+    reason: "listingClosesMs adds one calendar day to a bare date_window_end/date_needed (Date.UTC on its own y/m/d, so the UTC slice is that date plus one, never an instant); jobLocalStartMs then places it in America/Chicago.",
+  },
+  "supabase/functions/_shared/boostable.ts": {
+    count: 1,
+    reason: "startCutoffMs adds one calendar day to a bare date_needed (Date.UTC on its own y/m/d, so the UTC slice is that date plus one, never an instant); jobLocalStartMs then places it in America/Chicago.",
+  },
   "supabase/functions/listing-photo/index.ts": {
     count: 1,
     reason: "the key of a once-per-UTC-day Slack alert on a storage failure (dedupe of ops pages); it is never compared with a job, visit or rent date.",

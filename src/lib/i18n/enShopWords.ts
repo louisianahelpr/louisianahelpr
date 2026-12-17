@@ -169,7 +169,7 @@ export const enShopWords = {
   "she.feature_disabled": "Shops is paused for now. Orders you already have still finish.",
   "she.not_authenticated": "Please sign in again to continue.",
   "she.account_restricted": "Your account is restricted, so Shops is not available right now.",
-  "she.shop_strikes_blocked": "You have 3 Shops strikes, so Shops is paused for you: you can't sell or buy in Shops until one ends. Each strike ends a year after it's given.",
+  "she.shop_strikes_blocked": "You have 3 Shops strikes, so you can't order or sell in Shops until one ends. Each strike ends a year after it's given.",
   "she.shop_not_found": "This shop isn't available.",
   "she.own_shop": "This is your own shop.",
   "she.item_not_found": "This item isn't available.",

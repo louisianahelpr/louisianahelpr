@@ -44,6 +44,8 @@ export const reasonKey = (label: string) =>
   `rep.r.${label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "")}` as MsgKey;
 /** Listing-like reports get a listing placeholder (design audit r3 #12); people and messages keep "when it happened". */
 const LISTING_TYPES: readonly ReportedType[] = ["declutter_item", "declutter_wanted", "shop_item", "home_listing"];
+/** SHO-437: a shop page and a review get their own placeholder ("when it happened" made no sense for either). */
+const REVIEW_TYPES: readonly ReportedType[] = ["shop_review", "declutter_review"];
 
 /**
  * WHY THIS IS ONE COLUMN OF FULL-WIDTH ROWS, NOT A GRID OF CHIPS
@@ -277,7 +279,7 @@ const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock, note
               <Textarea
                 id={detailsId}
                 aria-describedby={detailsHintId}
-                placeholder={LISTING_TYPES.includes(reportedType) ? t("rep.phListing") : reportedType === "job" ? t("rep.phJob") : t("rep.ph")}
+                placeholder={reportedType === "shop" ? t("rep.phShop") : REVIEW_TYPES.includes(reportedType) ? t("rep.phReview") : LISTING_TYPES.includes(reportedType) ? t("rep.phListing") : reportedType === "job" ? t("rep.phJob") : t("rep.ph")}
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, MAX_LENGTH))}
                 rows={3}

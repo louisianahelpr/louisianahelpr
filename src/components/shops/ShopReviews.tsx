@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { clearReviewPrompt, reviewPromptWaiting } from "@/lib/declutter/reviewPrompt";
-import { fetchMyOrderReview, fetchShopReviews, leaveShopReview, myOrderReviewKey, shopReviewsKey } from "@/lib/shops/reviews";
+import { fetchMyOrderReview, fetchShopReviews, leaveShopReview, myOrderReviewKey, SHOP_REVIEWS_PAGE, shopReviewsKey, type ShopReview } from "@/lib/shops/reviews";
 import { ShopCard } from "./ShopProfile";
 import { ShopRating } from "./shopsUi";
 import { ReviewStars } from "@/components/profile/reviewCard";
@@ -137,7 +137,23 @@ export function ShopReviewsCard({ shopId }: { shopId: string }) {
   const { t, lang } = useLanguage();
   const reviews = useQuery({ queryKey: shopReviewsKey(shopId), queryFn: () => fetchShopReviews(shopId) });
   const [reporting, setReporting] = useState<string | null>(null);
+  // SHO-432: older reviews past the first 100, read on "Show more reviews".
+  const [older, setOlder] = useState<{ rows: ShopReview[]; done: boolean; loading: boolean; failed: boolean }>({ rows: [], done: false, loading: false, failed: false });
   const d = reviews.data;
+  const shown = d ? [...d.reviews, ...older.rows] : [];
+  const canShowMore = !!d && !older.done && (older.rows.length > 0 || d.reviews.length >= SHOP_REVIEWS_PAGE);
+  const showMore = async () => {
+    const last = shown[shown.length - 1];
+    if (!last) return;
+    setOlder((o) => ({ ...o, loading: true, failed: false }));
+    try {
+      const page = await fetchShopReviews(shopId, { created_at: last.created_at, id: last.id });
+      setOlder((o) => ({ rows: [...o.rows, ...page.reviews], done: page.reviews.length < SHOP_REVIEWS_PAGE, loading: false, failed: false }));
+    } catch {
+      // Shown, not swallowed: the alert below says it failed and Show more stays to try again (a read, no money).
+      setOlder((o) => ({ ...o, loading: false, failed: true }));
+    }
+  };
   return (
     <ShopCard id="shop-reviews" title={t("shb.rev.title")}>
       {reviews.isError ? (
@@ -154,7 +170,7 @@ export function ShopReviewsCard({ shopId }: { shopId: string }) {
         <div className="space-y-3" data-shop-reviews="">
           <ShopRating rating={d.rating} count={d.review_count} />
           <ul className="divide-y divide-border">
-            {d.reviews.map((r) => (
+            {shown.map((r) => (
               // S052 (Shops audit 11-12): the profile review row's star icons (ReviewStars, "N of 5 stars" for screen
               // readers) and date on top, the words under them; it was the gray text "5 stars · Nov 2026" under them.
               // SHO-165: the buyer's "First L." (shops_shop_reviews' reviewer_name, "A neighbor" for a blocked, banned,
@@ -179,6 +195,12 @@ export function ShopReviewsCard({ shopId }: { shopId: string }) {
               </li>
             ))}
           </ul>
+          {canShowMore && (
+            <Button type="button" variant="outline" className="w-full" onClick={() => void showMore()} disabled={older.loading} data-testid="shop-reviews-more">
+              {older.loading ? t("shb.rev.moreLoading") : t("shb.rev.more")}
+            </Button>
+          )}
+          {older.failed && <p className="text-ds-13 text-destructive-ink" role="alert">{t("shb.rev.moreFailed")}</p>}
         </div>
       )}
       {reporting && (

@@ -35,8 +35,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   account_restricted: "Your account is restricted, so Shops is not available right now.",
   under_18: "You must be 18 or older to have a shop.",
   shop_strikes_blocked:
-    // SHO-315: the one strike wording (the cancel dialog, the strike notice): paused, what stops, when it ends.
-    "You have 3 Shops strikes, so Shops is paused for you: you can't sell or buy in Shops until one ends. Each strike ends a year after it's given.",
+    // SHO-315 / SHO-433: one strike wording: what stops (never "paused": that is the shop's own Pause) and when it ends.
+    "You have 3 Shops strikes, so you can't order or sell in Shops until one ends. Each strike ends a year after it's given.",
   // SHO-064: no Shops RPC raises this any more (payout setup stopped gating a shop 2026-10-27; no ID check for Shops
   // since 2026-11-20), so no Shops table maps it; kept only for the coverage test reading 20261017061155's old raise.
   payout_setup_incomplete: "Set up payouts in Settings to get paid for this sale.",
@@ -526,6 +526,8 @@ export function isShopNotFound(err: unknown): boolean {
   const e = err as { message?: unknown; code?: unknown } | null;
   if (e?.code === "PT404" || e?.code === "22P02") return true;
   return typeof e?.message === "string" && /(^|[^a-z0-9_])shop_not_found($|[^a-z0-9_])/.test(e.message);
+}
+
 const SHOP_CHAT_LEAK: ReadonlyArray<readonly [RegExp, MsgKey, string]> = [
   [/^Phone number/, "msg.shop.leakPhone", "Take the phone number out to send this. Keeping the chat in the app keeps your order protected."],
   [/^Email address/, "msg.shop.leakEmail", "Take the email address out to send this. Keeping the chat in the app keeps your order protected."],

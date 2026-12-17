@@ -6,7 +6,7 @@ import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import type { ReportQueueFilter } from "@/components/admin/adminQueueKeys";
 import { hydrateReportedListings, listingCanComeDown, listingSaleCanStop, listingSubject, LISTING_REPORT } from "@/components/admin/adminReports/reportedListings";
 import { hydrateReportedWanted, wantedSubject, WANTED_REPORT } from "@/components/admin/adminReports/reportedWanted";
-import { hydrateReportedQuestions, isQuestionReport, questionAuthor, questionSubject } from "@/components/admin/adminReports/reportedQuestions";
+import { hydrateReportedQuestions, isQuestionReport, questionAuthor, questionShopId, questionSubject } from "@/components/admin/adminReports/reportedQuestions";
 import { hydrateReportedShops, isShopReport, shopSubject } from "@/components/admin/adminReports/reportedShops";
 import { hydrateReportedHomes, homeSubject, HOME_LISTING_REPORT, HOME_TALK_MESSAGE_REPORT } from "@/components/admin/adminReports/reportedHomes";
 import { hydrateReportedJobWords, isJobWordsReport, jobWordsSubject } from "@/components/admin/adminReports/reportedJobWords";
@@ -177,6 +177,7 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       reporter_name: r.reported_type === WANTED_REPORT && !r.reporter_id ? "Automatic check" : nameFor(r.reporter_id),
       reported_wanted: r.reported_type === WANTED_REPORT ? wantedPosts.get(r.reported_id) : undefined,
       reported_question_gone: isQuestionReport(r.reported_type) && questions.get(r.reported_id)?.removed === true,
+      reported_review_shop_id: questionShopId(r.reported_type, questions.get(r.reported_id)),
       reported_shop: isShopReport(r.reported_type) ? shops.get(r.reported_id) : undefined,
       reported_home: r.reported_type === HOME_LISTING_REPORT ? homes.get(r.reported_id) : undefined,
       reported_name: subjectFor(r),

@@ -364,6 +364,9 @@ describe("one footer convention", () => {
     // Audit 1122 #137: the Declutter order chat is a chat, not a form: the message box and its Send stay pinned at the
     // bottom (on screen at 375), like Messages' own thread.
     "src/components/declutter/DeclutterOrderTalk.tsx": "an order chat: the pinned message box with its Send is the action row; the sheet's X is the exit",
+    // SHO-393 (Shops train audit-ml-1216): the shop chat is built like the order chat: one pinned row (message box and
+    // icon Send), the sheet's own X as the only close.
+    "src/components/shops/ShopTalk.tsx": "the shop chat: the pinned message box with its Send is the action row; the sheet's X is the exit",
     // FTU-0821 review (fix queue 12-03): the handover chat is now built like the order chat: its pinned message box and
     // Send replace the old footer row.
     "src/components/declutter/DeclutterHandoverTalk.tsx": "the handover chat: the pinned message box with its Send is the action row; the sheet's X is the exit",

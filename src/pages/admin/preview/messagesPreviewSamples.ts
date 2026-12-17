@@ -194,6 +194,8 @@ export function messagesPreviewSample(stage: MessagesPreviewStage, side: Message
       thread_pins: [],
       tips: [],
       gift_cards: [],
+      // The Shops section shows for a member with an open shop order even with Shops off (useMessageSections): none here.
+      shop_orders: [],
       // The nav's Customize row (Q2199): none, so the nav keeps its default order and nothing is read from prod.
       member_section_prefs: [],
     },

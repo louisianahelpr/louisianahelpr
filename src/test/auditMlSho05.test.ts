@@ -3,7 +3,8 @@
  * Here: the new price notice reads in Spanish (SHO-348), and the migration keeps its pieces.
  */
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { noticeInSpanish } from "../../supabase/functions/_shared/noticeEs";

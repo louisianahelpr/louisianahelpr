@@ -260,6 +260,14 @@ describe("Shops slice 2: items, hidden and gated (20261017061157)", () => {
     expect(readinessLabel({ stock_count: 0, lead_time_days: 2 })).toBe("Sold out for now");
     expect(readinessLabel({ stock_count: null, lead_time_days: 0 })).toBe("Ready the same day");
     expect(readinessLabel({ stock_count: null, lead_time_days: 1 })).toBe("Ready in 1 day");
+    // SHO-367: by kind.
+    expect(readinessLabel({ kind: "digital", stock_count: null, lead_time_days: 0 })).toBe("Instant download");
+    expect(readinessLabel({ kind: "service", stock_count: null, lead_time_days: 0 })).toBe("Book for any open day");
+    expect(readinessLabel({ kind: "service", stock_count: null, lead_time_days: 1 })).toBe("Book 1 day ahead");
+    expect(readinessLabel({ kind: "service", stock_count: null, lead_time_days: 2 })).toBe("Book 2 days ahead");
+    expect(readinessLabel({ kind: "rental", stock_count: 3, lead_time_days: 1 })).toBe("3 to rent");
+    expect(readinessLabel({ kind: "rental", stock_count: 0, lead_time_days: 1 })).toBe("Sold out for now");
+    expect(readinessLabel({ kind: "made", stock_count: null, lead_time_days: 0 })).toBe("Ready the same day");
     expect(formatItemPrice(1800)).toBe("$18");
     expect(formatItemPrice(1850)).toBe("$18.50");
     // S027 (Shops audit 11-12): thousands get a comma, as everywhere else in the app.

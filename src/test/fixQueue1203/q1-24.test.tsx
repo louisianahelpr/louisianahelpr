@@ -161,13 +161,13 @@ describe("SHO-354: a download's problem is reported once", () => {
     handover.fetchHandovers.mockResolvedValue(problem());
     draw("shop");
     expect((await screen.findByTestId("shop-handover-problem")).textContent).toContain(enShopOrders["sho.side.titleBuyer"]);
-    expect(screen.getByTestId("shop-digital-order-shop").textContent).not.toMatch(/72 hours after the sale/);
+    expect(screen.getByTestId("shop-digital-order-shop").textContent).not.toMatch(/You're paid|72 hours after the sale/);
   });
 
   it("SHO-354: with no report the shop still reads the 72-hour line", async () => {
     draw("shop");
     await waitFor(() => expect(handover.fetchHandovers).toHaveBeenCalled());
-    expect(screen.getByTestId("shop-digital-order-shop").textContent).toMatch(/72 hours after the sale unless the buyer reports a problem/);
+    expect(screen.getByTestId("shop-digital-order-shop").textContent).toMatch(/^Digital download\. You're paid \$\d+\.\d\d on \w{3}, \w{3} \d{1,2} at \d{1,2}:\d\d [AP]M, unless the buyer reports a problem with the file\.$/);
   });
 
   it("SHO-354: the newest shops_report_digital_problem refuses a second report before any notice", () => {

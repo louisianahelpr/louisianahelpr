@@ -16,7 +16,7 @@ import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { formatCents, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
+import { digitalPayoutAt, formatCents, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
 import {
   digitalDownloadUrl,
   digitalReportHoursLeft,
@@ -67,6 +67,14 @@ function useRefreshDigital(order: ShopOrder, side: "buyer" | "shop") {
   };
 }
 
+/** "Sat, Dec 6 at 3:10 PM", Louisiana time. */
+function payoutWhen(capturedAt: string): string {
+  const at = digitalPayoutAt(capturedAt);
+  const day = at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
+  const time = at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  return `${day} at ${time}`;
+}
+
 function ShopSide({ order }: { order: ShopOrder }) {
   const handover = useDigitalHandover(order);
   const refresh = useRefreshDigital(order, "shop");
@@ -74,9 +82,13 @@ function ShopSide({ order }: { order: ShopOrder }) {
   const reported = order.status === "accepted" && !!h?.problem_at;
   return (
     <div className="space-y-2">
+      {/* SHO-368: a whole sentence that says when the shop is paid. */}
       <p className="text-ds-11 text-muted-foreground" data-testid="shop-digital-order-shop">
-        Digital download. Your price: {formatCents(order.items_cents)}
-        {reported ? "." : order.status === "accepted" ? ", 72 hours after the sale unless the buyer reports a problem with the file." : "."}
+        {order.status === "accepted" && !reported && order.captured_at
+          ? `Digital download. You're paid ${formatCents(order.items_cents)} on ${payoutWhen(order.captured_at)}, unless the buyer reports a problem with the file.`
+          : order.status === "handed_over"
+            ? `Digital download. Paid to you: ${formatCents(order.items_cents)}.`
+            : `Digital download. Your price: ${formatCents(order.items_cents)}.`}
       </p>
       {/* The shop viewing its own order is its seller, so the side's photo goes under the seller's own folder. */}
       {reported && order.seller_id && <ShopProblemSide order={order} h={h} userId={order.seller_id} canAnswer onChanged={refresh} />}

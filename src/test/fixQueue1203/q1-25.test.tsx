@@ -495,7 +495,7 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
     const notices = await screen.findAllByTestId("shop-handover-problem");
     expect(notices).toHaveLength(1);
     expect(notices[0].textContent).toContain("The buyer reported a problem");
-    expect(screen.getByTestId("shop-digital-order-shop").textContent).not.toMatch(/72 hours after the sale/);
+    expect(screen.getByTestId("shop-digital-order-shop").textContent).not.toMatch(/You're paid|72 hours after the sale/);
     fireEvent.click(screen.getByRole("button", { name: "Tell us your side" }));
     fireEvent.change(screen.getByLabelText("What happened?"), { target: { value: "The file opens fine in Acrobat." } });
     fireEvent.click(screen.getByRole("button", { name: "confirm Send" }));

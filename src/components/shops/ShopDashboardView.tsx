@@ -203,8 +203,10 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
 
   const all = orders.data ?? [];
   const waiting = all.filter((o) => o.status === "held");
-  const accepted = all.filter((o) => o.status === "accepted");
-  const earlier = all.filter((o) => o.status !== "held" && o.status !== "accepted");
+  // SHO-368: a download has nothing to make or hand over; once sold it sits with the done orders, not "To make".
+  const toMake = (o: (typeof all)[number]) => o.status === "accepted" && !o.is_digital;
+  const accepted = all.filter(toMake);
+  const earlier = all.filter((o) => o.status !== "held" && !toMake(o));
 
   const head = (g: ShopGroup, n: number) => ({ id: `shop-group-${g}`, label: t(SHOP_GROUP_KEY[g]), count: n });
   const toSettings = () => document.getElementById("shop-settings")?.scrollIntoView({ behavior: "smooth", block: "start" });

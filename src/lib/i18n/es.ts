@@ -784,6 +784,7 @@ export const es: Record<MsgKey, string> = {
   "gu.notDoneRight": "No quedó bien",
   "jobPage.yourHelpr": "Su Helpr",
   "jobPage.whenRow": "Cuándo",
+  "jobPage.scheduledRow": "Programado para",
   "jobPage.whereRow": "Dónde",
   "jobPage.noApplicants": "Aún no hay solicitudes",
   "jobPage.sentToOne": "Enviado a 1 Helpr hasta ahora.",

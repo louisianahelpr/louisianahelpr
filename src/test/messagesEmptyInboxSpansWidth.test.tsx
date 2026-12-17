@@ -36,6 +36,13 @@ describe("desktop Inbox with no conversations (owner 11-17)", () => {
     expect(screen.queryByTestId("messages-chat-pane")).toBeNull();
   });
 
+  it("V-261: the empty inbox's readable column starts at the left edge, under the title, not centred", () => {
+    draw({ hasConversations: false, empty: true });
+    const col = screen.getByTestId("messages-list-pane").querySelector("[data-list-column]")!;
+    expect(col.className.split(/\s+/)).toContain("max-w-2xl");
+    expect(col.className.split(/\s+/)).not.toContain("mx-auto");
+  });
+
   it("conversations, none open: two panes, the right one resting on 'Pick a conversation'", () => {
     draw({ hasConversations: true, empty: false });
     expect(screen.getByTestId("messages-list-pane").className.split(/\s+/)).toContain("w-[360px]");

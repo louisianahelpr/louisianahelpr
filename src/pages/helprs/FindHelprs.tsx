@@ -12,7 +12,7 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { ChoicePill } from "@/components/ui/ChoicePill";
-import { ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE, IdVerifiedShield } from "@/components/profile/IdVerifiedPill";
+import { ID_VERIFIED_DESCRIPTION, ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE, IdVerifiedShield } from "@/components/profile/IdVerifiedPill";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Input } from "@/components/ui/input";
@@ -247,6 +247,13 @@ export default function FindHelprs() {
             {helprsCountLine(q.data.helprs.length, town)}
           </p>
         )}
+        {/* V-167 (visual audit 12-3): nothing said who checked the ID or what was checked. The pill's own one claim. */}
+        {q.data && q.data.helprs.slice(0, shownHelprs).some((h) => h.is_id_verified) && (
+          <p className="flex items-center gap-1.5 text-ds-13 text-muted-foreground" data-helprs-id-key="">
+            <IdVerifiedShield className="h-3.5 w-3.5 shrink-0" />
+            <span><span className="font-semibold text-foreground">{ID_VERIFIED_LABEL}:</span> {ID_VERIFIED_DESCRIPTION.split(". ")[0]}.</span>
+          </p>
+        )}
         {q.data && q.data.helprs.length > 0 && (
           <ul className="grid gap-3 lg:grid-cols-2" data-testid="find-helprs-list">
             {q.data.helprs.slice(0, shownHelprs).map((h) => {
@@ -256,12 +263,12 @@ export default function FindHelprs() {
                 <li key={h.user_id} className="rounded-2xl border border-border/60 bg-card p-4 shadow-[var(--card-shadow)]" data-testid="find-helprs-card">
                   <div className="flex items-start gap-3">
                     <Link to={memberProfilePath(h.user_id)} className="shrink-0" aria-label={`${f.name}'s profile`}>
-                      <UserAvatar userId={h.user_id} src={h.avatar_url} name={f.name} pixelSize={48} aria-hidden className="h-12 w-12" />
+                      <UserAvatar userId={h.user_id} src={h.avatar_url} name={f.name} pixelSize={56} aria-hidden className="h-14 w-14" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       {/* Polish 12-02 #188: the name is the profile link; tap-44 gives it a 44px hit area (it was about
                           24px) without growing the card row the way min-h-11 would. */}
-                      <Link to={memberProfilePath(h.user_id)} className="tap-44 inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground link-standard">
+                      <Link to={memberProfilePath(h.user_id)} className="tap-44 inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-18 font-bold text-foreground link-standard">
                         {f.name}
                         {h.is_id_verified && (
                           <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ds-11 font-semibold" style={ID_VERIFIED_PILL_STYLE}>
@@ -275,7 +282,7 @@ export default function FindHelprs() {
                         )}
                         {/* Design audit 11-17 #31: "☆ New" with an empty star read like a zero rating; New is a chip. */}
                         {f.rating === "New" ? (
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-foreground" data-helpr-new="">New</span>
+                          <span className="rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-foreground" data-helpr-new="">{w("pub.helprs.noReviews", "No reviews yet")}</span>
                         ) : (
                           <span className="inline-flex items-center gap-1">
                             <Star className="h-3.5 w-3.5" aria-hidden />
@@ -291,12 +298,12 @@ export default function FindHelprs() {
                       {f.skills.length > 0 && (
                         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={w("pub.helprs.skills", "Skills")}>
                           {(skillsOpen ? f.allSkills : f.skills).map((s) => (
-                            <li key={s} className="rounded-full border border-border/70 px-2.5 py-0.5 text-ds-12 text-foreground">{s}</li>
+                            <li key={s} className="rounded-full border border-foreground/30 px-2.5 py-0.5 text-ds-13 text-foreground">{s}</li>
                           ))}
                           {/* Exec review 12-07 E8: "+8 more" was plain text with nothing to tap; it opens the rest. */}
                           {f.moreSkills > 0 && (
                             <li>
-                              <InlineTextButton className="tap-44 px-1 py-0.5 text-ds-12 font-semibold text-foreground underline decoration-current underline-offset-2"
+                              <InlineTextButton className="tap-44 rounded-full border border-foreground/30 px-2.5 py-0.5 text-ds-13 font-semibold text-foreground underline decoration-current underline-offset-2"
                                 aria-expanded={skillsOpen} onClick={() => toggleSkills(h.user_id)} data-helpr-more-skills="">
                                 {skillsOpen ? w("pub.helprs.fewerCardSkills", "Fewer") : w("pub.helprs.moreCardSkills", "+{n} more", { n: f.moreSkills }).replace("{n}", String(f.moreSkills))}
                               </InlineTextButton>
@@ -309,10 +316,12 @@ export default function FindHelprs() {
                   {/* Audit 11-21 (S33): two buttons a card (60 on the page). The photo and the name already open the
                       profile, so the card keeps its one action. */}
                   <div className="mt-3 flex gap-2">
+                    {/* V-164 (visual audit 12-3): twelve full-width filled buttons read as stripes and hid the people;
+                        an outline button lets the photo and name lead the card. */}
                     <Button
-                      variant="primary"
+                      variant="outline"
                       size="sm"
-                      className="flex-1"
+                      className="flex-1 lg:flex-none"
                       onClick={ageGate("post", () => navigate(`/post-job?offerTo=${h.user_id}`))}
                       {...ageGatedProps("post")}
                     >

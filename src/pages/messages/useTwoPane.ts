@@ -20,8 +20,14 @@ export const MESSAGES_LIST_PANE_PX = 360;
  */
 export const MESSAGES_LIST_PANE_WIDE_PX = 420;
 export const MESSAGES_LIST_PANE_WIDE_FROM = 1300;
+/**
+ * V-258 (visual audit 12-3): at 1440 the 420px list cut chat titles to ~15 letters ("SEED Trim two cr...") beside
+ * ~900px of empty chat pane. 480px from 1400px (chat there: 1400 - 298 - 480 = 622, over the 480 floor).
+ */
+export const MESSAGES_LIST_PANE_WIDEST_PX = 480;
+export const MESSAGES_LIST_PANE_WIDEST_FROM = 1400;
 /** The list pane's width classes (the pane and its loading skeleton share them, so nothing shifts). */
-export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[420px]";
+export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[420px] min-[1400px]:w-[480px]";
 const QUERY = `(min-width: ${TWO_PANE_MIN_WIDTH}px)`;
 
 function wide(): boolean {

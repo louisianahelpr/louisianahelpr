@@ -2,7 +2,7 @@
 // the pinned-filter chip, the Hide button, the swipe trails, the Mute sheet's
 // unmute row, the hidden-unread dot, the composer lock and the smart-reply
 // chips (builder1g, 2026-10-21). The only rust left in Messages is a PRICE.
-// @mutate src/components/messages/PinnedChip.tsx |         background: "hsl(var(--bark))", |         background: "hsl(var(--burnt-sienna))",
+// @mutate src/components/messages/PinnedChip.tsx | style={{ color: "hsl(var(--muted-foreground))" }} | style={{ color: "hsl(var(--burnt-sienna))" }}
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

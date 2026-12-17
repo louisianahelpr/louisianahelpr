@@ -41,6 +41,8 @@ export const enJobs = {
   "jobPage.yourHelpr": "Your Helpr",
   // Design audit r3 #9: the job page's fact rows, the no-applicants card and the poster's Edit / Cancel buttons.
   "jobPage.whenRow": "When",
+  // V-143 (visual audit 12-3): once work has started the row is the PLAN, so an early finish reads as a fact.
+  "jobPage.scheduledRow": "Scheduled for",
   "jobPage.whereRow": "Where",
   "jobPage.noApplicants": "No applicants yet",
   "jobPage.sentToOne": "Sent to 1 Helpr so far.",

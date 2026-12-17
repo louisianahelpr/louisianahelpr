@@ -284,6 +284,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.tabWorkReviews": "Trabajo y reseñas",
   "pub.pp.tabWork": "Trabajo",
   "pub.helprs.seeProfile": "Ver perfil y reseñas",
+  "pub.helprs.noReviews": "Sin reseñas aún",
   "pub.helprs.count": "{n} Helprs en la lista",
   "pub.helprs.countOne": "1 Helpr en la lista",
   "pub.helprs.countIn": "{n} Helprs en {town}",

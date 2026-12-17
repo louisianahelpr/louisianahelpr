@@ -21,7 +21,7 @@ import "@/lib/i18n/enMessages";
  *
  * Owner 2026-11-17 (signed-in tweaks, item 6): with no conversations at all (`empty`: loaded, none, not a filter's
  * zero) the right pane was a huge blank. The inbox pane then spans the full width (its content kept to a readable
- * column) and there is no chat pane; the moment a conversation exists, the two panes return.
+ * column, left-aligned with the page title: V-261) and there is no chat pane; the moment a conversation exists, the two panes return.
  */
 export function MessagesTwoPane({ list, chat, hasConversations, empty = false }: { list: ReactNode; chat: ReactNode; hasConversations: boolean; empty?: boolean }) {
   const spanAll = empty && !chat;
@@ -34,7 +34,9 @@ export function MessagesTwoPane({ list, chat, hasConversations, empty = false }:
           data-span-all={spanAll ? "" : undefined}
           className={`min-h-0 flex flex-col ${spanAll ? "flex-1 min-w-0" : `shrink-0 border-r border-border ${MESSAGES_LIST_PANE_CLASS}`}`}
         >
-          <div className={`flex-1 min-h-0 flex flex-col px-4 pt-2${spanAll ? " mx-auto w-full max-w-2xl" : ""}`}>
+          {/* V-261 (visual audit 12-3): the readable column starts at the page's left edge, under the "Inbox" title, not
+              centred ~260px to its right. */}
+          <div data-list-column="" className={`flex-1 min-h-0 flex flex-col px-4 pt-2${spanAll ? " w-full max-w-2xl" : ""}`}>
             <SectionBoundary label={wordInLang("sys.sect.conversations", "conversations")}>{list}</SectionBoundary>
           </div>
         </div>

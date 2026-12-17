@@ -133,7 +133,7 @@ describe("/messages and /declutter route skeletons (Q2705 B)", () => {
     const { getByTestId } = draw(<MessagesRouteSkeleton />);
     const rows = getByTestId("messages-skeleton-rows");
     const pane = rows.closest(".border-r") as HTMLElement | null;
-    expect(pane?.className.split(/\s+/)).toEqual(expect.arrayContaining(["w-[360px]", "min-[1300px]:w-[420px]"]));
+    expect(pane?.className.split(/\s+/)).toEqual(expect.arrayContaining(["w-[360px]", "min-[1300px]:w-[420px]", "min-[1400px]:w-[480px]"]));
     expect(rows.querySelectorAll('[data-testid="skeleton-line-1"]').length).toBe(6);
   });
 

@@ -340,7 +340,7 @@ export function ConversationList({
   const moreMenu = (
     <MessagesMoreMenu
       {...inboxViewItems}
-      isDefaultFilter={isDefaultInboxFilter}
+      isDefaultFilter={isDefaultInboxFilter || archivedView} // V-263: the Archived chip already shows the view; no dot
       showTabs={!sectionEmpty}
       inboxTab={inboxTab}
       onTab={setInboxFilter}

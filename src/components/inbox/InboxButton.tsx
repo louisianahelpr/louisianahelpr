@@ -88,7 +88,13 @@ export default function InboxButton({ className, showLabel = false }: { classNam
         <span
           data-top-bar-badge="inbox"
           aria-hidden
-          className="absolute top-0.5 -right-0.5 min-w-[16px] h-4 rounded-full text-ds-10 flex items-center justify-center font-bold px-1 ring-2 ring-background"
+          // V-141 (visual audit 12-3): pinned by its RIGHT edge, a wide "99+" grew leftward over the tray and hid it.
+          // With the word shown (desktop) the count sits in the row after "Inbox", covering nothing; on the icon-only
+          // button it is pinned by its LEFT edge just right of the icon's middle, so it grows outward.
+          className={cn(
+            "min-w-[16px] h-4 rounded-full text-ds-10 flex items-center justify-center font-bold px-1 whitespace-nowrap",
+            showLabel ? "shrink-0" : "absolute top-0.5 left-1/2 ml-1 ring-2 ring-background",
+          )}
           // Count badges are --alert, never rust (spec v2 §1.1), as the bell's and the Messages button's were.
           style={{ background: "hsl(var(--alert))", color: "#fff" }}
         >

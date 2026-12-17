@@ -900,6 +900,8 @@ describe("job page, the poster's Helpr is on the way (owner 2026-11-01)", () => 
     expect(screen.getAllByRole("button", { name: "Message Rhonda" })).toHaveLength(1);
     const card = await screen.findByRole("region", { name: "Your Helpr" });
     expect(card.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // V-142: the card says who this is, in words on screen.
+    expect(card.querySelector("[data-hired-helpr-heading]")?.textContent).toBe("Your Helpr");
   });
 
   it("no card action: Message alone; two or more: [Message | More options]", async () => {
@@ -1223,6 +1225,13 @@ describe("job page, the street address follows the Working card", () => {
     expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 
+  it("V-143: once work has started the When row reads Scheduled for (an early finish is a fact, not an error)", () => {
+    state.job = row({ helper_id: ME, status: "in_progress", helper_confirmed_at: "2026-10-20T12:00:00Z" });
+    state.party = true;
+    renderPage();
+    expect(factLabel(document.querySelector("[data-job-meta]"))).toBe("Scheduled for");
+  });
+
   it("the hired, working Helpr sees the street too", () => {
     state.job = row({ helper_id: ME, status: "in_progress", helper_confirmed_at: "2026-10-20T12:00:00Z" });
     state.party = true;
@@ -1249,7 +1258,7 @@ describe("job page, the street address follows the Working card", () => {
 
   // Owner 11-01 kept the category on its own line; owner pick 11-08 (JP1) moved the day, time and town out of a muted
   // line of dots into label/value facts rows under it (When / Where), poster and Helpr alike.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx |             {when && <FactRow label={t("jobPage.whenRow")} data-job-meta="">{when}</FactRow>} |             {false && <FactRow label={t("jobPage.whenRow")} data-job-meta="">{when}</FactRow>}
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx |             {when && <FactRow label={t(WHEN_IS_PLAN_STATUSES.has(job.status) ? "jobPage.scheduledRow" : "jobPage.whenRow")} data-job-meta="">{when}</FactRow>} |             {false && <FactRow label={t(WHEN_IS_PLAN_STATUSES.has(job.status) ? "jobPage.scheduledRow" : "jobPage.whenRow")} data-job-meta="">{when}</FactRow>}
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |               <p data-job-category="" className="text-ds-14 font-semibold text-primary">{eyebrow}</p> |               <p data-job-category="" className="text-ds-14 font-semibold text-primary">{eyebrow}{when ? ` · ${when}` : ""}</p>
   it("the head: the category alone on its line, then the When and Where rows (poster and Helpr)", () => {
     for (const job of [row({ customer_id: ME }), row({ helper_id: ME, status: "accepted", helper_confirmed_at: null, date_needed: DAY })]) {

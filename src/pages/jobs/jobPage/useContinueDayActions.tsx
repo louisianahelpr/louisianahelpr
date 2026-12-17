@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { CONTINUE_DAY_REFRESH_MS } from "@/hooks/useContinueDays";
 import { toast } from "sonner";
 import { userFacingError } from "@/lib/userFacingError";
 import { ContinueDaySheet } from "@/components/jobs/ContinueDaySheet";
@@ -64,6 +65,7 @@ export function useContinueDayActions({
     queryFn: () => fetchContinueDay(job!.id),
     enabled: live,
     staleTime: 30_000,
+    refetchInterval: CONTINUE_DAY_REFRESH_MS, // JOB-278: the other side's answer shows live on this page
   });
   // Owner #4 (11-08): an open "Didn't come back" / "Can't come back" report (Louisiana Helpr is reviewing the job).
   const missedQ = useQuery({

@@ -1,6 +1,7 @@
 /** JOB-274: job_tracking.eta_minutes has a server writer, so the "~N min" on the tracker can show. */
 import { describe, expect, it } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 
 const dir = "supabase/migrations";
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();

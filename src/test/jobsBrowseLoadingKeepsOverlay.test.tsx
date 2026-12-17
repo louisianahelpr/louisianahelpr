@@ -12,7 +12,7 @@
  *  2. Wired: Dashboard's phone loading branch (DashboardLoadingBody.tsx since 11-15) draws ScrollAwaySpacer before
  *     DashboardSkeleton, and its title card class lets the rows overflow the card as the loaded page's does.
  *
- * @mutate src/pages/home/DashboardLoadingBody.tsx |           <ScrollAwaySpacer />\n          <DashboardSkeleton /> |           <DashboardSkeleton />
+ * @mutate src/pages/home/DashboardLoadingBody.tsx |           <ScrollAwaySpacer />\n          <SlowLoadLine />\n          <DashboardSkeleton /> |           <SlowLoadLine />\n          <DashboardSkeleton />
  * @mutate src/pages/home/Dashboard.tsx |         <DashboardLoadingBody isWebDesktop={isWebDesktop} mapVisible={mapVisible} /> |         <DashboardLoadingBody isWebDesktop={true} mapVisible={mapVisible} />
  * @mutate src/pages/home/Dashboard.tsx |         titleCardClassName={!isWebDesktop ? "!overflow-visible z-10" : ""} |         titleCardClassName=""
  */

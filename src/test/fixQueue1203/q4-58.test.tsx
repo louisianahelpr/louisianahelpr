@@ -33,7 +33,7 @@
  * @mutate src/components/ResponseDeadlineDialog.tsx | t(capped ? "jp.hire.heldSafetyCapped" | t(false ? "jp.hire.heldSafetyCapped"
  * @mutate src/pages/jobs/jobPage/useWithdrawOffer.tsx | title={wordInLang("jp.wd.title", "Withdraw your offer?")} | title="Withdraw your offer?"
  * @mutate src/pages/post-job/DirectOfferBanner.tsx | aria-label={wordInLang("pub.offerBanner.cancel", `Stop offering this job to ${name}`, { name })} | aria-label="Cancel direct offer"
- * @mutate src/pages/post-job/DirectOfferBanner.tsx | {wordInLang("pub.offerBanner.body", `They'll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })} | They'll have {windowWords(responseHours)} to accept before this job opens to all Helprs.
+ * @mutate src/pages/post-job/DirectOfferBanner.tsx | : wordInLang("pub.offerBanner.body", `They'll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })} | : `They'll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`}
  * @mutate src/components/AwardGateDialog.tsx | label={wordInLang("jh.gate.payoutRow", "Payout account connected")} | label="Payout account connected"
  * @mutate src/lib/awardGate.ts |     body: wordInLang(key, english), |     body: english,
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | wordInLang("mny.hp.pausedTitle", HIRED_PAYOUT_PAUSED_TITLE) | HIRED_PAYOUT_PAUSED_TITLE
@@ -44,8 +44,8 @@
  * @mutate supabase/functions/_shared/noticeEs.ts | ["{name} has new openings. Tap to offer them a job.", | ["{name} has new openings. Tap to send a direct offer.",
  * @mutate src/lib/i18n/esJobsHelpr.ts | "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Acepte o no, no cuenta como falta.", | "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Sin falta, diga lo que diga.",
  * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql |              AND j.helper_confirmed_at IS NOT NULL |              AND true
- * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql | \n             AND o.helper_confirmed_at IS NOT NULL | \n             AND true
- * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql |                AND o.helper_confirmed_at IS NOT NULL |                AND true
+ * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | \n             AND o.helper_confirmed_at IS NOT NULL | \n             AND true
+ * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | a booking.\n             AND o.helper_confirmed_at IS NOT NULL | a booking.\n             AND true
  * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql | estimated_hours, helper_confirmed_at ON public.jobs | estimated_hours ON public.jobs
  * @mutate src/pages/user/UserProfile.tsx | showInvite={!isOwnProfile && !!currentUserId && !declutterFirst} | showInvite={!isOwnProfile && !!currentUserId}
  * @mutate src/pages/user/UserProfile.tsx | {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar | {!isOwnProfile && currentUserId && <InviteToJobBar
@@ -180,7 +180,8 @@ describe("JOB-181: an offer clock that runs to the start never promises a reopen
 
   it("JOB-181: a job 10 hours out opens on 8 hours, and the line still says it reopens (there's time)", () => {
     sheet(hireJob(10.5));
-    expect(line()).toBe("If they don't respond within 8 hours, the job will be reopened automatically.");
+    // JOB-190 (same train): the line names the answer-by time.
+    expect(line()).toMatch(/^They have until .+ to answer\. If they don't, your job reopens automatically\.$/);
   });
 
   it("JOB-181: a job 90 minutes out runs to the start, and the line says there won't be time to hire someone else", () => {
@@ -234,7 +235,7 @@ describe("JOB-178: the Hire sheet and the offer card in Spanish", () => {
     expect(screen.getByRole("button", { name: "Contratar a Andre" })).toBeTruthy();
     expect(screen.getByText(/¿Cuánto tiempo tiene/)).toBeTruthy();
     expect(screen.getByText("Andre puede rechazarlo o no contestar, y nunca cuenta en su contra.")).toBeTruthy();
-    expect(line()).toBe("Si no contesta en 24 horas, el trabajo se vuelve a abrir solo.");
+    expect(line()).toMatch(/^Tiene hasta .+ para contestar\. Si no contesta, su trabajo se vuelve a abrir solo\.$/);
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/How long should|Include a message|can turn this down/);
   });
@@ -245,7 +246,7 @@ describe("JOB-178: the Hire sheet and the offer card in Spanish", () => {
     expect(screen.getByRole("button", { name: /Aceptar trabajo/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Rechazar/ })).toBeTruthy();
     expect(container.querySelector("[data-countdown-note]")?.textContent).toBe("Si no contesta a tiempo, el trabajo vuelve a estar abierto para todos. No cuenta como falta.");
-    expect(container.querySelector('[data-countdown-row="answer"]')?.textContent).toMatch(/para contestar$/);
+    expect(container.querySelector('[data-countdown-row="answer"]')?.textContent).toMatch(/para aceptar$/); // JOB-197 (same train): "left to accept"
     expect(container.textContent).not.toMatch(/left to answer|Accept job|If you don't answer/);
   });
 });
@@ -369,7 +370,7 @@ describe("JOB-178 (review): the rest of the offer flow in Spanish", () => {
     expect(screen.getByText("Le está ofreciendo este trabajo a Lexi L.")).toBeTruthy();
     expect(screen.getByText("Tiene 24 horas para aceptar antes de que el trabajo se abra para todos los Helprs.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Dejar de ofrecerle este trabajo a Lexi L." })).toBeTruthy();
-    expect(screen.getByText("Lo ve primero por")).toBeTruthy();
+    expect(screen.getByText("Tiempo para aceptar")).toBeTruthy(); // JOB-191 (same train): "Time to accept"
     expect(container.textContent).not.toMatch(/They'll have|accept before|First look|hours\b/);
   });
 
@@ -423,9 +424,9 @@ describe("JOB-178 (review): the rest of the offer flow in Spanish", () => {
     const clash = { otherJobId: "j2", otherTitle: "Fence", otherDate: "2026-12-06", otherStartTime: "09:00:00" };
     expect(scheduleClashText(clash)).toMatch(/^You're also booked for "Fence" \(Dec 6 at 9:00 AM\) at an overlapping time\./);
     await spanish();
-    expect(scheduleClashText(clash)).toBe('También tiene "Fence" (dom 6 dic, 9:00 AM) a una hora que se cruza con esta. Pida que cambien la fecha de uno de los dos trabajos.');
+    expect(scheduleClashText(clash)).toBe('También tiene "Fence" (dom 6 dic, 9:00 AM) a una hora que se cruza con esta. Abra cualquiera de los dos trabajos y toque "Pedir otra fecha u hora".');
     expect(scheduleClashText({ ...clash, otherTitle: null, otherDate: null, otherStartTime: null }))
-      .toBe("También tiene otro trabajo a una hora que se cruza con esta. Pida que cambien la fecha de uno de los dos trabajos.");
+      .toBe('También tiene otro trabajo a una hora que se cruza con esta. Abra cualquiera de los dos trabajos y toque "Pedir otra fecha u hora".');
   });
 
   it("JOB-178: the files are on the dictionary guard's list", () => {

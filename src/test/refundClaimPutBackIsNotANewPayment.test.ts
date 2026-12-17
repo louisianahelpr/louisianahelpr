@@ -21,9 +21,9 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
  * 'cancelling' in its newest (effective) definition. Behaviour is proved in
  * PGlite by src/test/pglite/refundClaimPutBackIsNotANewPayment.pglite.mjs.
  *
- * @mutate supabase/migrations/20261207154035_helpr_booked_notice_title.sql | AND OLD.payment_status IS DISTINCT FROM 'chargeback'\n     AND OLD.payment_status IS DISTINCT FROM 'cancelling'\n     AND COALESCE | AND OLD.payment_status IS DISTINCT FROM 'chargeback'\n     AND COALESCE
- * @mutate supabase/migrations/20261207154035_helpr_booked_notice_title.sql | AND OLD.payment_status IS DISTINCT FROM 'cancelling' THEN\n    IF true THEN | THEN\n    IF true THEN
- * @mutate supabase/migrations/20261207154035_helpr_booked_notice_title.sql | AND OLD.payment_status IS DISTINCT FROM 'cancelling' THEN\n    FOR v_member IN | THEN\n    FOR v_member IN
+ * @mutate supabase/migrations/20261217000852_poster_card_charged_and_bank_arrived_notices.sql | AND OLD.payment_status IS DISTINCT FROM 'chargeback'\n     AND OLD.payment_status IS DISTINCT FROM 'cancelling'\n     AND COALESCE | AND OLD.payment_status IS DISTINCT FROM 'chargeback'\n     AND COALESCE
+ * @mutate supabase/migrations/20261217000852_poster_card_charged_and_bank_arrived_notices.sql | AND OLD.payment_status IS DISTINCT FROM 'cancelling' THEN\n    IF true THEN | THEN\n    IF true THEN
+ * @mutate supabase/migrations/20261217000852_poster_card_charged_and_bank_arrived_notices.sql | AND OLD.payment_status IS DISTINCT FROM 'cancelling' THEN\n    FOR v_member IN | THEN\n    FOR v_member IN
  */
 
 const REPO = resolve(__dirname, "../..");

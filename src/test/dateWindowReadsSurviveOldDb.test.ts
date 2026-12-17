@@ -13,7 +13,7 @@
  * @mutate src/lib/jobColumns.ts | "tax_kind", "date_window_end"] as const; | "tax_kind"] as const;
  * @mutate src/lib/jobColumns.ts | ["helper_fee_percent", "scope_video_url", "date_window_end"] as const; | ["helper_fee_percent", "scope_video_url"] as const;
  * @mutate src/hooks/useDashboardJobsCount.ts |   if (result.error && result.status === 400) result = await build(false); |   void build;
- * @mutate src/pages/jobs/jobPage/useJobPage.ts |     await readJobsAheadOfDb(PARTY_COLUMNS, (columns) => supabase.from("jobs").select(columns).eq("id", id).maybeSingle<Record<string, unknown>>()), |     await supabase.from("jobs").select(PARTY_COLUMNS).eq("id", id).maybeSingle(),
+ * @mutate src/pages/jobs/jobPage/useJobPage.ts |     readJobsAheadOfDb(PARTY_COLUMNS, (columns) => supabase.from("jobs").select(columns).eq("id", id).maybeSingle<Record<string, unknown>>()), |     supabase.from("jobs").select(PARTY_COLUMNS).eq("id", id).maybeSingle(),
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

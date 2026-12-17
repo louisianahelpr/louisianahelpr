@@ -9,7 +9,7 @@
 // @mutate src/components/schedule/ScheduleChangeControl.tsx |                 const s = await withdrawScheduleChange(pending.id); |                 const s = "withdrawn";
 // @mutate src/components/schedule/ScheduleChangeControl.tsx |               Suggest another time |               Another day
 // @mutate src/components/schedule/ScheduleChangeControl.tsx |       {(!hideAsk \|\| askedOfMe) && ( |       {!hideAsk && (
-// @mutate supabase/migrations/20261021110847_withdraw_job_schedule_change.sql |   IF v_uid IS DISTINCT FROM v_req.requested_by\n |   IF false\n
+// @mutate supabase/migrations/20261216235500_schedule_change_notices_name_the_person.sql |   IF v_uid IS DISTINCT FROM v_req.requested_by\n |   IF false\n
 // @mutate supabase/migrations/20261021111244_detail_change_address_in_louisiana.sql |   BEFORE INSERT ON public.job_detail_change_requests |   BEFORE UPDATE ON public.job_detail_change_requests
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";

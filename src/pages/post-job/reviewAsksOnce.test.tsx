@@ -82,12 +82,14 @@ describe("A3-96: Review breaks down only what has parts, and asks once", () => {
     expect(screen.getByText(/or bank on a secure page/)).toBeTruthy();
   });
 
-  // JOB-122 (audit 12-03): "One-time account setup (first job only)" never said what the $2 is.
-  // @mutate src/lib/i18n/enPostJob.ts | "postJob.co.firstJobOnly": "Once per account. It covers your ID check when you hire.", | "postJob.co.firstJobOnly": "(first job only)",
-  it("a first post's $2 row says what it is: once per account, for the ID check", () => {
+  // JOB-122 (audit 12-03): the $2 row is named like the Stripe line. The sub-line that said the fee "covers your ID
+  // check when you hire" was left out at landing: it named a fee's purpose and put the poster's ID at hire (owner rule:
+  // the poster's ID is asked at the offer).
+  // @mutate src/lib/i18n/enPostJob.ts | "postJob.co.setupFee": "One-time setup fee", | "postJob.co.setupFee": "One-time account setup",
+  it("a first post's $2 row is named like the Stripe line, once per account", () => {
     render(<CheckoutStepView form={makeForm({ onboardingFeeAmount: 2, totalCharge: 42 })} />);
     expect(screen.getByText("One-time setup fee")).toBeTruthy();
-    expect(screen.getByText("Once per account. It covers your ID check when you hire.")).toBeTruthy();
+    expect(screen.getByText("(first job only)")).toBeTruthy();
   });
 
   it("unticked: the button keeps its own words and stays tappable (FTU-0280, Q4-68); it never repeats the checkbox", () => {

@@ -6,7 +6,7 @@
  *
  * @mutate src/components/CancellationDialog.tsx |           <details data-cancel-policy="" className="group"> |           <details open data-cancel-policy="" className="group">
  * @mutate src/components/cancellationDialog/CancelDialogNotices.tsx |     <div data-cancel-money-row="helpr-time" className="border-b border-border py-3"> |     <div data-cancel-money-row="helpr-time" className="border-b border-border py-3" style={{ background: "hsl(var(--destructive) / 0.07)" }}>
- * @mutate src/components/cancellationDialog/CancelDialogNotices.tsx |     <p data-cancel-helpr-told="" className="font-sans text-ds-12 text-muted-foreground"> |     <p data-cancel-helpr-told="" className="font-sans text-ds-12 text-muted-foreground rounded-ds-md p-3" style={{ background: "hsl(var(--success-ink) / 0.08)" }}>
+ * @mutate src/components/cancellationDialog/CancelDialogNotices.tsx |     <p data-cancel-helpr-told="" className="font-sans text-ds-12 text-muted-foreground">\n      <span className="font-semibold text-foreground">Your Helpr is told |     <p data-cancel-helpr-told="" className="font-sans text-ds-12 text-muted-foreground rounded-ds-md p-3" style={{ background: "hsl(var(--success-ink) / 0.08)" }}>\n      <span className="font-semibold text-foreground">Your Helpr is told
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

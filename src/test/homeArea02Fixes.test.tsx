@@ -165,7 +165,7 @@ describe("area 02 #4: the Declutter to-dos speak Spanish", () => {
  * #8: See all lists the other to-dos, not the one on the card again.
  * @mutate src/pages/home/HomeDashboard.tsx | {summary.todos.slice(listed.length).map((td, i, arr) => ( | {summary.todos.map((td, i, arr) => (
  * #11: a member whose posted jobs were all cancelled is not "Your first job posted"; the checklist sits on a card.
- * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx | posted: jobs.some((j) => !ENDED_UNDONE.has(j.status ?? "")), | posted: jobs.length > 0,
+ * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx | posted: paid.some((j) => !ENDED_UNDONE.has(j.status ?? "")), | posted: paid.length > 0,
  * #15: the rail's Home row reads Home / Inicio, as the dock.
  * @mutate src/lib/i18n/enCore.ts |   "nav.home": "Home", |   "nav.home": "Dashboard",
  * #16: the rail's badge uses the shared 99+ cap.

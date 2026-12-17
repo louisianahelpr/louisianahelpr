@@ -15,7 +15,7 @@
  * @mutate src/components/sections/StatusBoxes.tsx | {chip(ALL, allLabel, allCount ?? 0, value === null, () => { if (value !== null) onToggle(value); })} |
  * @mutate src/pages/home/useDetailJob.ts |         if (!next.has("tab")) next.set("tab", "browse"); |
  * @mutate src/pages/jobs/JobsSection.tsx |   const tab = params.get("tab") ? resolveJobsTab(params, picked) : openedOnLegacyLink ? "working" : "browse"; |   const tab = resolveJobsTab(params, picked);
- * @mutate src/components/job-card/embeddedActivity.tsx | label={tab === "posted" ? "Search posted jobs" | label={tab === "posted" ? "Search all sections"
+ * @mutate src/components/job-card/embeddedActivity.tsx | label={tab === "posted" ? inLang("cl.search.posted", "Search posted jobs") | label={tab === "posted" ? inLang("cl.search.posted", "Search all sections")
  * @mutate src/pages/jobs/JobsSection.tsx | <SectionTabs label={tr("jobs.tabsLabel")} tabs={tabs} value={tab} onChange={onTab} browseCount={browse?.count} /> | {null}
  */
 import { describe, it, expect, vi, afterEach } from "vitest";

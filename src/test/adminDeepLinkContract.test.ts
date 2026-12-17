@@ -66,7 +66,7 @@ import { readdirSync } from "./helpers/trackedFiles";
  * while opening nothing. See the "not yet honoured" note at the foot.
  *
  * @mutate supabase/functions/stalled-completion-reminder/index.ts | `/admin?view=stalled&job=${job.id}` | `/admin?job=${job.id}`
- * @mutate src/components/admin/AdminJobs.tsx | const target = searchParams.get("job"); | const target = searchParams.get("jobIdParamRemoved");
+ * @mutate src/components/admin/adminJobs/useAdminJobDeepLink.ts | const target = searchParams.get("job"); | const target = searchParams.get("jobIdParamRemoved");
  */
 
 const REPO = resolve(__dirname, "..", "..");

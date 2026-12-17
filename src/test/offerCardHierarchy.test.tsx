@@ -34,12 +34,12 @@
  * @mutate src/pages/jobs/AppliedJobCard.tsx | {isOffered && isExpanded && ( | {false && (
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {!isExpired && acceptPending && ( |       {false && (
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | : acceptPending ? wordInLang("jh.offer.finishAccepting", "Finish accepting") | : acceptPending ? wordInLang("jh.offer.finishAccepting", "Finish Stripe Setup")
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | { id: "answer", at: deadline, text: "left to answer", expiredText: wordInLang("jh.offer.deadlinePassed", "Response deadline expired") }, |
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | { id: "answer", at: deadline, text: "left to accept", expiredText: wordInLang("jh.offer.deadlinePassed", "Offer expired") }, |
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |             startClock,\n          ]}\n          note={\n            hardDeadline |           ]}\n          note={\n            hardDeadline
  * @mutate src/pages/posts/postedJobCard/PostedHelperTile.tsx |       eyebrow={offerUnanswered ? "Offered to" : "Helpr"} |       eyebrow="Helpr"
  * @mutate src/pages/posts/postedJobCard/posterOfferClocks.ts |   const answerDeadline = offerUnanswered ? posterDeadline("unconfirmed", job) : null; |   const answerDeadline = null;
  * @mutate src/pages/posts/postedJobCard/posterOfferClocks.ts |   const posterConfirmOpens = offerUnanswered ? null : confirmationOpensClock(job.date_needed, job.status, true, undefined, job.start_time ?? null); |   const posterConfirmOpens = confirmationOpensClock(job.date_needed, job.status, true, undefined, job.start_time ?? null);
- * @mutate src/components/job-card/jobStatusLine.ts | "left to accept", "Offer expired"); // JOB-197 | "left to confirm", "Offer expired"); // JOB-197
+ * @mutate src/components/job-card/jobStatusLine.ts | inLang("cl.clk.leftAccept", "left to accept"), inLang("cl.clk.offerExpired", "Offer expired")); // JOB-197 | inLang("cl.clk.leftAccept", "left to confirm"), inLang("cl.clk.offerExpired", "Offer expired")); // JOB-197
  * @mutate src/components/job-card/jobStatusLine.ts | unconfirmed: { detail: "Offer sent — they haven't accepted yet" }, | unconfirmed: { detail: "They haven't confirmed" },
  * @mutate src/components/job-card/JobStatusStrip.tsx |   const deadlineInline = line.id === "unconfirmed" && !!line.deadline; |   const deadlineInline = false;
  * @mutate src/pages/posts/postedJobCard/PosterStatusStrip.tsx | const clocks = showStartClock ? collapsedClocks(job, true) : []; | const clocks: never[] = [];

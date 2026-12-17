@@ -203,7 +203,7 @@ export function BlockUserDialog({
                 )}
                 {lookup === "failed" && (
                   <div role="alert" data-testid="block-lookup-failed" className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/40">
-                    <p className="font-sans font-semibold text-ds-14 text-foreground">{t("msg.blk.lookupFailed", { name: blockedUserName })}</p>
+                    <p className="font-sans font-semibold text-ds-14 text-foreground">{t("msg.blk.lookupFailed", { name: blockedUserName.replace(/[.!?]+$/, "") })}</p>
                     <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => setLookupNonce((n) => n + 1)}>
                       {t("msg.blk.tryAgain")}
                     </Button>

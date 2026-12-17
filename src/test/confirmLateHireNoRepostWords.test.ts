@@ -12,7 +12,7 @@
  * @mutate supabase/functions/_shared/confirmDeadline.ts |   if (hiredMs > startMs - CONFIRM_NO_REPOST_INSIDE_MINUTES * 60_000) return startMs; |
  * @mutate src/components/jobConfirmationWords.ts |   if (!confirmReposts(deadlineMs, dateNeeded, startTime ?? null)) { |   if (false) {
  * @mutate src/components/job-card/jobStatusLine.ts |   const reposted = job.is_group_job !== true && job.parent_job_id === null && confirmJobReposts(job); |   const reposted = job.is_group_job !== true && job.parent_job_id === null;
- * @mutate supabase/migrations/20261216002531_confirm_repost_late_hires_combined.sql | > r.starts_at - interval '2 hours 30 minutes', false) | > r.starts_at - interval '2 hours', false)
+ * @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql | > r.starts_at - interval '2 hours 30 minutes', false) | > r.starts_at - interval '2 hours', false)
  */
 import { describe, expect, it } from "vitest";
 import { join, resolve } from "node:path";

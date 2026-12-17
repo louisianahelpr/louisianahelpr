@@ -312,6 +312,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.offer.untilStart": "para que empiece el trabajo",
   "jh.offer.startArrived": "Es la hora de empezar",
   "jh.offer.leftToAnswer": "para contestar",
+  "jh.offer.leftToAccept": "para aceptar",
   "jh.offer.deadlinePassed": "La oferta se venció",
   "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Acepte o no, no cuenta como falta.",
   "jh.offer.reopensNote": "Si no contesta a tiempo, el trabajo vuelve a estar abierto para todos. No cuenta como falta.",
@@ -382,7 +383,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.gate.waitBody": "El trabajo no es suyo hasta que eso esté listo. Entonces su aceptación se completa y le avisamos a la persona que lo publicó. Toque Aceptar trabajo para ver lo que falta.",
   // JOB-178 (Q4-58): the you're-hired payout pop-up (HiredPayoutSetupDialog.tsx); the English is payoutAfterHire.ts's, word for word.
   "jh.payout.title": "Ya tiene el trabajo. Configure sus pagos para cobrar.",
-  "jh.payout.body": "El trabajo es suyo. Stripe revisa su identificación y agrega su banco en un solo paso corto, de unos minutos, una sola vez. Su pago por este trabajo se guarda seguro hasta que termine.",
+  "jh.payout.body": "El trabajo es suyo. Configure sus pagos con Stripe (sus datos y su banco, unos minutos, una sola vez) para que su pago le llegue. Su pago por este trabajo se guarda seguro hasta entonces.",
   "jh.payout.pausedTitle": "Ya tiene el trabajo.",
   "jh.payout.pausedBody": "El trabajo es suyo. Su pago por este trabajo se guarda seguro hasta que su cuenta de pagos esté lista.",
   "jh.payout.finish": "Terminar de configurar pagos",

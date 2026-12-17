@@ -727,7 +727,7 @@ serve(async (req) => {
     // ─── ONBOARD: Create account + return Account Link URL ───
     // JOB-330: update_onboarding with no account on file (the stale-account path just cleared it, or a cached
     // screen) used to throw "No account connected" into the generic 500. It takes the onboard path instead.
-    let onboardNow = action === "onboard";
+    let noAccountYet = false;
     if (action === "update_onboarding") {
       const { data: onFile, error: onFileErr } = await supabaseAdmin
         .from("profiles")
@@ -735,9 +735,9 @@ serve(async (req) => {
         .eq("user_id", user.id)
         .single();
       if (onFileErr) throw new Error("Could not load your profile — please try again");
-      if (!onFile?.stripe_account_id) onboardNow = true;
+      if (!onFile?.stripe_account_id) noAccountYet = true;
     }
-    if (onboardNow) {
+    if (noAccountYet || action === "onboard") {
       const { return_url, collect } = body;
       const business = businessOrRefusal(body);
       if (business instanceof Response) return business;

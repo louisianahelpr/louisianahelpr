@@ -18,7 +18,7 @@
  *     handles that path).
  *
  * @mutate src/pages/post-job/useJobSubmit.ts | \n        safeStorage.setItem(DRAFT_CHECKOUT_JOB_KEY, jobId); | \n        void jobId;
- * @mutate src/pages/post-job/EntryChoice.tsx | form.hasDraft && draftCheckout !== "paid" && | form.hasDraft &&
+ * @mutate src/pages/post-job/EntryChoice.tsx |       {form.hasDraft && draftCheckout !== "paid" && (\n        startCard( |       {form.hasDraft && (\n        startCard(
  * @mutate src/pages/post-job/useDraftCheckoutState.ts | return row.stripe_session_id ? "open" : "none"; | return "none";
  * @mutate src/pages/post-job/useDraftCheckoutState.ts | safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY) ? "open" : "none", | "none",
  */

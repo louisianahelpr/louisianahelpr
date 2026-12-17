@@ -19,8 +19,8 @@
  * @mutate src/components/postjob/LogisticsSection.tsx | onClick={() => chooseWhen(true)} | onClick={() => chooseWhen(false)}
  * @mutate src/components/postjob/LogisticsSection.tsx | onClick={() => pickTime(t.value)} | onClick={() => pickTime("")}
  * @mutate src/components/postjob/LogisticsSection.tsx | onClick={() => pickDay(d.iso)} | onClick={() => pickDay(strip[0].iso)}
- * @mutate src/components/postjob/LogisticsSection.tsx |     if (!streetAddress.trim() && !zipCode.trim()) {\n      applySaved(savedAddress); |     if (!streetAddress.trim() && !zipCode.trim()) {\n      void 0;
- * @mutate src/components/postjob/LogisticsSection.tsx |     if (!streetAddress.trim() && !zipCode.trim()) { |     if (true) {
+ * @mutate src/components/postjob/LogisticsSection.tsx | if (!streetAddress.trim() && !zipCode.trim() && !(aiTown && !sameTown(aiTown, savedAddress.city))) {\n      applySaved(savedAddress); | if (!streetAddress.trim() && !zipCode.trim() && !(aiTown && !sameTown(aiTown, savedAddress.city))) {\n      void 0;
+ * @mutate src/components/postjob/LogisticsSection.tsx | if (!streetAddress.trim() && !zipCode.trim() && !(aiTown && !sameTown(aiTown, savedAddress.city))) { | if (true) {
  * @mutate src/components/postjob/LogisticsSection.tsx |       setStreetAddress("");\n      setZipCode(""); |       void 0;
  * @mutate src/pages/post-job/useSavedJobAddress.ts |     if (!f.streetAddress.trim() \|\| !f.city?.trim() \|\| !f.zipCode?.trim()) continue; |     if (!f.city?.trim()) continue;
  * @mutate src/pages/post-job/useSavedJobAddress.ts |     if ((f.addrState ?? "").toUpperCase() !== "LA") continue; |

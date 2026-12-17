@@ -11,7 +11,7 @@
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     !arrivalEstablished(job) && |     !job.helper_arrived_at &&
  * @mutate supabase/migrations/20261217005926_crew_no_show_alert_names_real_button.sql |       AND j.status IN ('accepted', 'in_progress') |       AND j.status = 'accepted'
  * @mutate src/components/notificationPanel/quickActions.ts |     return { label: seeApplicantsLabel, href: destinationOf(n) ?? "/posts" }; |     return { label: postAgainLabel, href: "/post-job" };
- * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Job auto-cancelled") { |   if (n.message.toLowerCase().includes("auto-cancel")) {
+ * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Your job expired" \|\| n.title === "Job auto-cancelled") { |   if (n.message.toLowerCase().includes("auto-cancel")) {
  * @mutate src/components/profile/accountStanding.ts |   job_denial: {\n    actions: ["none", "warning", "temp_ban", "pending_ban_review"], |   job_denial: THREE_RUNG, _old: {\n    actions: ["none", "warning", "temp_ban", "pending_ban_review"],
  * @mutate src/components/profile/WarningsTab.tsx |       s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: t(s.nowKey) }) : "", |       s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: s.nowKey }) : "",
  * @mutate src/lib/i18n/esAccount.ts |   "acct.rungJobDenial2": "última advertencia", |   "acct.rungJobDenial2": "final warning",

@@ -6,7 +6,7 @@
  * no number is shown.
  *
  * @mutate src/components/job-card/NoShowDialog.tsx | void fetchPosterCancelQuote(jobId, { asNoShow: true }) | void fetchPosterCancelQuote(jobId)
- * @mutate src/components/job-card/NoShowDialog.tsx | ? `If you don't pick a new date, you get a full refund of $${formatPriceExact(backCents / 100)}.` | ? `If you don't pick a new date, you get a full refund.`
+ * @mutate src/components/job-card/NoShowDialog.tsx | `If you don't pick a new date, you get a full refund of ${amount}.`, { amount }); | `If you don't pick a new date, you get a full refund.`, { amount });
  * @mutate src/components/job-card/NoShowDialog.tsx |   const who = helperName?.trim().split(/\s+/)[0] \|\| "The Helpr"; |   const who = "The Helpr";
  */
 import { describe, expect, it, vi, afterEach } from "vitest";

@@ -256,7 +256,7 @@ describe("FTU-0322: the hired Helpr's job page asks for the ID check, as the Wor
       expect(document.querySelector("[data-job-id-needed]")).toBeNull();
       cleanup();
       renderPage("stranger", { status: "open", helper_id: null, helper_confirmed_at: null, helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: jobLocalDateISO(2), payment_status: null });
-      await screen.findByRole("button", { name: "Apply" });
+      await screen.findByRole("button", { name: "Apply now" }); // JOB-167: "Apply now", as on Browse
       expect(document.querySelector("[data-job-id-needed]")).toBeNull();
     } finally {
       setIdentityCheckOn(false);

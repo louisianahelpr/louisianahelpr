@@ -37,12 +37,12 @@ interface DirectOfferBannerProps {
  * JOB-185 (audit 12-03): the windows that end before the job's start, as the server will apply them. When the start
  * cuts any of them off, the banner says "until it starts" instead of promising hours the Helpr never gets.
  */
-export function directOfferWindows(dateNeeded: string | null | undefined, startTime: string | null | undefined, now = Date.now()) {
+export function directOfferWindows(dateNeeded: string | null | undefined, startTime: string | null | undefined, now = Date.now(), locale = "en-US") {
   const cutoff = dateNeeded ? jobOfferCutoff(dateNeeded, startTime ?? null) : null;
   const hoursLeft = cutoff ? (cutoff.getTime() - now) / 3_600_000 : Infinity;
   const fit = OFFER_RESPONSE_WINDOWS.filter((o) => Number(o.value) < hoursLeft);
   const startLabel = cutoff
-    ? cutoff.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })
+    ? cutoff.toLocaleString(locale, { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })
     : null;
   return { fit: fit.length ? fit : OFFER_RESPONSE_WINDOWS.slice(0, 1), hoursLeft, startLabel };
 }
@@ -75,8 +75,8 @@ export function DirectOfferBanner({
   // wrong for an offer from a public profile the poster never saved).
   const name = formatName(offerToHelperName, "this Helpr");
   // JOB-178 (fix queue 1203 Q4-58): the whole banner in the poster's language, not a Spanish title over English lines.
-  useLanguage();
-  const { fit, hoursLeft, startLabel } = directOfferWindows(dateNeeded, startTime, now);
+  const { lang } = useLanguage();
+  const { fit, hoursLeft, startLabel } = directOfferWindows(dateNeeded, startTime, now, lang === "es" ? "es-US" : "en-US");
   // The server's own LEAST(chosen, start): a window past the start runs only until the start.
   const cutByStart = responseHours >= hoursLeft && !!startLabel;
   const windows = cutByStart && !fit.some((o) => Number(o.value) === responseHours)

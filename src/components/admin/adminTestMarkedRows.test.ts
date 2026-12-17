@@ -6,7 +6,7 @@
  *
  * @mutate src/components/admin/seedRows.ts | const TEST_TEXT_MARKER = /\bSEED audit fixture\b\|\bE2E[-\s]/; | const TEST_TEXT_MARKER = /\bSEED audit fixture\b/;
  * @mutate src/components/admin/AdminAuditLog.tsx |   const entries = showTest ? allEntries : allEntries.filter((e) => !e.test_marked); |   const entries = allEntries;
- * @mutate src/components/admin/AdminReports.tsx |   const reports = showTest ? allReports : countedReports(allReports); |   const reports = allReports;
+ * @mutate src/components/admin/AdminReports.tsx |   const statusRows = showTest ? allReports : countedReports(allReports); |   const statusRows = allReports;
  * @mutate src/components/admin/adminRailBadges.ts | reports.data.filter((r) => !r.test_marked).length | reports.data.length
  * @mutate src/components/admin/adminReports/fetchReports.ts | test_marked: mentionsTestMarker(r.reason, r.description) | test_marked: false
  */

@@ -5,7 +5,7 @@
  * Where step (form page 3), at the ZIP field, instead of leaving them on Review with only a toast.
  * JOB-063: a post that goes through clears every prefilled-link mark, so a later Repost of the same job fills the form.
  *
- * @mutate src/pages/post-job/useJobSubmit.ts |         params.setFormPage?.(3); |         params.setFormPage?.(4);
+ * @mutate src/pages/post-job/useJobSubmit.ts | if (notLouisiana) {\n        setStep("form");\n        params.setFormPage?.(3); | if (notLouisiana) {\n        setStep("form");\n        params.setFormPage?.(4);
  * @mutate src/pages/post-job/useJobSubmit.ts |       if (notLouisiana) {\n        setStep("form"); |       if (false) {\n        setStep("form");
  * @mutate src/pages/post-job/useJobSubmit.ts |     clearPrefillMarks();\n | \n
  */

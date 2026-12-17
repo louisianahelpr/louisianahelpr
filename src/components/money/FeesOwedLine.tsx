@@ -41,7 +41,7 @@ function FeesOwedBody({ data, names }: { data: FeeOwed[]; names?: Record<string,
       : r.label;
   const rows: { label: string; when: string; items: typeof data }[] = [
     // FTU-1369: in the member's language.
-    { label: wordInLang("mny.rc.owedFault", "Card fee from one of your jobs, after our team's decision"), when: t("mny.x.owedFaultWhen"), items: fault },
+    { label: wordInLang("mny.rc.owedFault", "Card cost from one of your jobs, after our team's decision"), when: t("mny.x.owedFaultWhen"), items: fault },
     { label: t("mny.x.owedSeller"), when: t("mny.x.owedSellerWhen"), items: seller },
   ].filter((r) => r.items.length > 0);
   return (

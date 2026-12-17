@@ -20,7 +20,7 @@
  *
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |             hideNext={refundOpen \|\| (isPoster && (!continueDay.row \|\| continueDay.row.status === "set") && !noShowLead && showsNow(dayJob, trackingStatus)) \|\| (isPoster && open && applicants.isError)} |             hideNext={(isPoster && (!continueDay.row \|\| continueDay.row.status === "set") && !noShowLead && showsNow(dayJob, trackingStatus)) \|\| (isPoster && open && applicants.isError)}
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     const cardLead = !step && cardSteps && flows.leadCount > 0 && !disputeOpen; |     const cardLead = !step && cardSteps && flows.leadCount > 0;
- * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const notRight = posterWait === "approve" && flows.ready && !disputeOpen ? flows.notRight : null; |   const notRight = posterWait === "approve" && flows.ready ? flows.notRight : null;
+ * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const notRight = approveWait && flows.ready && !disputeOpen ? flows.notRight : null; |   const notRight = approveWait && flows.ready ? flows.notRight : null;
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const disputeOpen = status === "disputed" \|\| !!job.has_active_dispute \|\| refundOpen; |   const disputeOpen = status === "disputed" \|\| !!job.has_active_dispute;
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";

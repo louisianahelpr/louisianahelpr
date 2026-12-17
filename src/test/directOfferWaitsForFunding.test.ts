@@ -42,7 +42,7 @@
  *
  * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql | AND public.job_payment_is_listed(NEW.payment_status)\n     -- Only a live job | AND true\n     -- Only a live job
  * @mutate supabase/migrations/20261105102419_applicant_jobs_hide_private_columns.sql | AND public.job_payment_is_listed(j.payment_status) | AND true
- * @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql | AND public.job_payment_is_listed(payment_status) | AND true
+ * @mutate supabase/migrations/20261216232924_direct_offer_lapse_tells_helpr.sql | AND public.job_payment_is_listed(payment_status) | AND true
  * @mutate supabase/migrations/20261018024631_direct_offer_waits_for_funding.sql | AFTER INSERT OR UPDATE OF offered_to_helper_id, payment_status ON public.jobs | AFTER INSERT OR UPDATE OF offered_to_helper_id ON public.jobs
  * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql |        OR OLD.payment_status IN ('unpaid', 'abandoned', 'failed')\n       -- A funded job |        OR NOT public.job_payment_is_funded(OLD.payment_status)\n       -- A funded job
  * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql |      -- cancelled row).\n     AND NEW.status::text = 'open' |      -- cancelled row).\n     AND true
@@ -50,12 +50,12 @@
  * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql | NEW.direct_offer_expires_at := LEAST( | NEW.direct_offer_expires_at := GREATEST(
  * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |      AND (OLD.payment_status IS NULL\n          OR OLD.payment_status IN ('unpaid', 'abandoned', 'failed'))\n  THEN |   THEN
  * @mutate supabase/migrations/20261018024631_direct_offer_waits_for_funding.sql |   BEFORE UPDATE OF payment_status ON public.jobs |   BEFORE UPDATE OF status ON public.jobs
- * @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql |             OR public.job_offer_cutoff(COALESCE(date_window_end, date_needed), start_time) > now()) |             OR true)
+ * @mutate supabase/migrations/20261216232924_direct_offer_lapse_tells_helpr.sql |             OR public.job_offer_cutoff(COALESCE(date_window_end, date_needed), start_time) > now()) |             OR true)
  * @mutate supabase/migrations/20261102070622_late_cancel_notice_whole_dollars.sql |            v_job.id\n           WHERE public.job_payment_is_funded(v_job.payment_status); |            v_job.id\n           WHERE true;
  * @mutate supabase/migrations/20261102070622_late_cancel_notice_whole_dollars.sql |          CASE WHEN public.job_payment_is_funded(v_job.payment_status) THEN\n            format('The person you offered |          CASE WHEN true THEN\n            format('The person you offered
  * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |              CASE WHEN public.job_payment_is_listed(NEW.payment_status) THEN |              CASE WHEN true THEN
  * @mutate supabase/migrations/20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql |          CASE WHEN public.job_payment_is_listed(payment_status) THEN\n           'Your direct offer |          CASE WHEN true THEN\n           'Your direct offer
- * @mutate supabase/migrations/20261202015407_support_cancel_says_helpr_support.sql |      AND public.job_payment_is_listed(NEW.payment_status) THEN | AND true THEN
+ * @mutate supabase/migrations/20261217004857_backout_notices_accept_rehire_ack_all.sql |      AND public.job_payment_is_listed(NEW.payment_status) THEN | AND true THEN
  * Behaviour (real Postgres): src/test/pglite/offerNoticesWaitForFunding.pglite.mjs
  * (12 PASS on the fix; with --before U1-U5 FAIL, and G: the fixture grants
  * nothing, prod never let anon run these functions).
@@ -167,7 +167,7 @@ describe("a direct offer waits for the money (owner, 2026-10-17)", () => {
   // Q2132 (lh-money-escrow@25dc6611c#2): the ban settlement closes an offer TO the banned account as
   // 'declined'; the banned Helpr declined nothing, so the offer branch returns before it files
   // "declined your offer". PGlite: src/test/pglite/bannedOffereeFilesNoDeclinedNotice.pglite.mjs.
-  // @mutate supabase/migrations/20261202015407_support_cancel_says_helpr_support.sql |             AND bp.ban_status IN ('banned', 'permanently_banned')) THEN | AND false) THEN
+  // @mutate supabase/migrations/20261217004857_backout_notices_accept_rehire_ack_all.sql |             AND bp.ban_status IN ('banned', 'permanently_banned')) THEN | AND false) THEN
   it("a banned offeree's closed offer files no 'declined your offer' back-out notice (Q2132)", () => {
     const body = bodyOf(defs.get("record_backout_notice")!.stmt);
     const branch = /ELSIF\s+OLD\.direct_offer_status\s*=\s*'pending'[\s\S]*?(?=\bELSIF\b)/i.exec(body)?.[0] ?? "";

@@ -4,7 +4,7 @@
 // @mutate src/components/GuestBrowseSkeleton.tsx | {Array.from({ length: 6 }).map((_, i) => ( | {Array.from({ length: 0 }).map((_, i) => (
 // @mutate src/pages/home/DashboardGuest.tsx | ) : !feedReady ? ( | ) : false ? (
 // @mutate src/components/ui/skeletons/EmptyStateSkeleton.tsx | if (data != null) n = Math.max(n, count(data)); | n = 0;
-// @mutate src/pages/post-job/EntryChoice.tsx | return ENTRY_BASE_CARD_COUNT + (known.draftCard ? 1 : 0) + (known.repostCard ? 1 : 0); | return 5;
+// @mutate src/pages/post-job/EntryChoice.tsx |   return base + (known.draftCard ? 1 : 0) + (known.repostCard ? 1 : 0); |   return 5;
 // @mutate src/components/profile/ProfileTabFallback.tsx |   if (tab === "reviews") return <ReviewRowReserve />;\n |
 // @mutate src/components/profile/ProfileTabFallback.tsx |       <Skeleton className="h-3.5 w-5/6" />\n      <Skeleton className="h-3 w-1/2" /> |       <Skeleton className="h-3 w-1/2" />
 // @mutate src/components/profile/ProfileTabFallback.tsx | wrapped: [{ h: 333 }], | wrapped: [{ h: 744 }],

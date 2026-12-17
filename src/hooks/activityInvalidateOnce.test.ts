@@ -4,7 +4,7 @@
  */
 // @mutate src/hooks/useActivityData.ts | if (slot.timer) clearTimeout(slot.timer); | if (false) clearTimeout(slot.timer);
 // @mutate src/hooks/useActivityData.ts | if (slot.holders === 0 && slot.timer) { | if (slot.timer) {
-// @mutate src/hooks/useActivityData.ts | const invalidate = () => scheduleActivityInvalidate(queryClient); | const invalidate = () => { queryClient.invalidateQueries({ queryKey: queryKeys.activity.all }); };
+// @mutate src/hooks/useActivityData.ts | holdActivityInvalidate(queryClient);\n    const invalidate = () => scheduleActivityInvalidate(queryClient); | holdActivityInvalidate(queryClient);\n    const invalidate = () => { queryClient.invalidateQueries({ queryKey: queryKeys.activity.all }); };
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";

@@ -244,3 +244,13 @@ describe("FTU-1115 + FTU-1116: the 25 Days hero on a small phone and while loadi
     expect(page).toMatch(/data-sponsor-skeleton[\s\S]{0,400}\{C\.hero\.headline\}[\s\S]{0,400}lh25-spinner/);
   });
 });
+
+describe("FTU-1022: the price-alert emails never promise a list another device can't open", () => {
+  it("the button opens the gift guides, and says so", async () => {
+    const { PRICE_ALERT_COPY } = await import("../../supabase/functions/_shared/giftPriceAlerts");
+    expect(PRICE_ALERT_COPY.button).toBe("Open the gift guides");
+    const tpl = src("supabase/functions/_shared/email-templates/giftPriceAlert.tsx");
+    expect(tpl).not.toContain("/gift-guides/planner");
+    expect(tpl.match(/<BrandButton href=\{`\$\{appUrl\}\/gift-guides`\} label=\{C\.button\}/g)?.length).toBe(2);
+  });
+});

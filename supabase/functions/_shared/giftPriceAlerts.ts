@@ -242,7 +242,9 @@ export const PRICE_ALERT_COPY = {
   reminderIntro: "Just a friendly nudge: Dec 15 is right around the corner, and that's about the last safe day to order for Christmas delivery.",
   reminderListLead: "Here's what's on your list:",
   reminderDropped: "Price dropped",
-  button: "See your gift list",
+  // FTU-1022 (audit 12-3): the planner lives on the device it was made on (unless signed in), so "See your gift list"
+  // opened an empty planner on another phone. The email already lists the gifts; the button opens the guides.
+  button: "Open the gift guides",
   was: (n: number) => `was ${money(n)}`,
   closing: "Happy shopping,",
   signOff: "Louisiana Helpr",

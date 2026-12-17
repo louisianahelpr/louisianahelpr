@@ -90,15 +90,26 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
     refresh();
   };
 
+  // SHO-267: the toast follows what the server did. A retake (ready_at already set) tells nobody again, and a tap
+  // after the buyer finished the order changes nothing.
   const ready = useMutation({
-    mutationFn: async (file: File | null) => markReady(order.id, file ? await uploadReadyPhoto(userId, order.id, file) : null),
-    onSuccess: () => { toast.success(tr("sho.ho.readyToast")); refresh(); },
+    mutationFn: async (file: File | null) => {
+      const retake = !!handover.data?.ready_at;
+      const result = await markReady(order.id, file ? await uploadReadyPhoto(userId, order.id, file) : null);
+      return { result, retake };
+    },
+    onSuccess: ({ result, retake }) => {
+      toast.success(result === "already_handed_over" ? tr("sho.ho.alreadyFinished") : retake ? tr("sho.ho.photoUpdated") : tr("sho.ho.readyToast"));
+      refresh();
+    },
     onError,
   });
   const handedOver = useMutation({
     mutationFn: () => markHandedOver(order.id),
-    onSuccess: () => {
-      toast(w.shopDoneToast);
+    onSuccess: (result) => {
+      toast(result === "already_handed_over" ? tr("sho.ho.alreadyFinished")
+        : result === "already_marked" ? (service ? tr("sho.ho.alreadyMarkedDone") : tr("sho.ho.alreadyMarkedHandedOver"))
+          : w.shopDoneToast);
       setHandingOver(false);
       refresh();
     },
@@ -234,7 +245,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   return (
     <div className="space-y-2" data-testid="shop-handover-actions">
       <p className="text-ds-11 text-muted-foreground">
-        {handoverIntro(order)}{" "}
+        {handoverIntro(order, side)}{" "}
         {h?.ready_at ? (side === "buyer" ? tr("sho.ho.shopMarkedReady") : tr("sho.ho.youMarkedReady")) : ""}
         {side === "buyer" && h?.shop_confirmed_at ? w.buyerShopSaysDone : ""}
       </p>

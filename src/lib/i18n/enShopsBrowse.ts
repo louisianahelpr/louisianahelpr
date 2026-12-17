@@ -132,8 +132,9 @@ export const enShopsBrowse = {
   "shb.dash.acceptedSoon": "Accepted. The charge finishes within a few minutes.",
   "shb.dash.declined": "Declined. The buyer's card was not charged.",
   "shb.dash.acceptTitle": "Accept this order?",
-  "shb.dash.acceptBody": "The buyer's card is charged now, and you're paid {amount} for it. Only accept if you can have it ready on the date.",
-  "shb.dash.acceptBodyDelivery": "The buyer's card is charged now, and you're paid {amount} for it, delivery included. Only accept if you can have it ready on the date.",
+  "shb.dash.acceptBody": "The buyer's card is charged now. Your price for it is {amount}. Only accept if you can have it ready by {date}.",
+  "shb.dash.acceptBodyDelivery": "The buyer's card is charged now. Your price for it is {amount}, delivery included. Only accept if you can have it ready by {date}.",
+  "shb.dash.acceptTitleName": "Accept {name}'s order?",
   "shb.dash.accepting": "Accepting…",
   // SHO-091 / SHO-084 / SHO-090: the accept dialog's money lines, and a held order while Shops is paused for strikes.
   "shb.dash.acceptDebt": "If you owe a card cost from an earlier cancel, it comes out first.",

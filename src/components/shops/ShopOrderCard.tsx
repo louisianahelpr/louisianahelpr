@@ -207,7 +207,7 @@ function DepositRest({ order, side }: { order: ShopOrder; side: "buyer" | "shop"
   );
 }
 
-function readyDateText(iso: string): string {
+export function readyDateText(iso: string): string {
   return parseLocalDate(iso).toLocaleDateString(undefined, { weekday: "short", month: "long", day: "numeric" });
 }
 

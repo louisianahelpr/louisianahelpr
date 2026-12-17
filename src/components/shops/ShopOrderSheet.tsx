@@ -70,6 +70,8 @@ const NOTE_MAX = 500;
 // SHO-198: after the phone payment page closes, read the order every 1.5 s for up to 15 s (11 reads).
 const AFTER_PAY_EVERY_MS = 1500;
 const AFTER_PAY_READS = 11;
+// SHO-216: the order section's heading matches the page's other section heads (ShopCard, Items): 16px bold.
+const SHEET_HEAD = "font-sans text-base font-bold not-italic text-foreground";
 
 /**
  * SHO-192 (12-03 review): the hint a stock, closed-today or delivery-distance refusal carries, in the member's language.
@@ -157,7 +159,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   if (items.isLoading || terms.isLoading || options.isLoading || preorders.isLoading) {
     return (
       <section className="space-y-2" aria-labelledby={headId} role="status" aria-label={tr("sho.sheet.loading")}>
-        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2>
+        <h2 id={headId} className={SHEET_HEAD}>{tr("sho.sheet.yourOrder")}</h2>
         <Skeleton className="h-32 w-full rounded-2xl" />
       </section>
     );
@@ -165,7 +167,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   if (terms.isError || !t || options.isError || preorders.isError) {
     return (
       <section className="space-y-2" aria-labelledby={headId}>
-        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2>
+        <h2 id={headId} className={SHEET_HEAD}>{tr("sho.sheet.yourOrder")}</h2>
         <div role="alert" className="space-y-2">
           <p className="text-ds-13">{shopsErrorMessage(terms.error ?? options.error ?? preorders.error)}</p>
           <Button type="button" variant="outline" size="sm" onClick={() => { void terms.refetch(); void options.refetch(); void preorders.refetch(); }} disabled={terms.isFetching || options.isFetching || preorders.isFetching}>
@@ -313,9 +315,9 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   };
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-4" aria-labelledby={headId}>
+    <section className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm" aria-labelledby={headId} data-testid="shop-order-sheet-card">
       <div className="space-y-1">
-        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2>
+        <h2 id={headId} className={SHEET_HEAD}>{tr("sho.sheet.yourOrder")}</h2>
         {preorder ? <p className="text-ds-11 text-muted-foreground">{tr("sho.sheet.preorderNow")}</p> : (
           <p className="text-ds-11 text-muted-foreground">{shopWords(ORDER_HOLD_TEXT)}</p>
         )}

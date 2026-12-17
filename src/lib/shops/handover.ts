@@ -159,22 +159,35 @@ export async function readyPhotoUrl(path: string): Promise<string | null> {
 }
 
 /** The shop: ready (left out: photoPath required; in person: optional). */
-export async function markReady(orderId: string, photoPath: string | null): Promise<void> {
-  const { error } = await supabase.rpc("shops_mark_ready", { p_order_id: orderId, p_photo_path: photoPath as string });
+/**
+ * SHO-267: the server's answer ('ready', or 'already_handed_over' when the buyer finished the order first), so the
+ * toast never says "The buyer is told" for a tap that told nobody.
+ */
+export async function markReady(orderId: string, photoPath: string | null): Promise<string | null> {
+  const { data, error } = await supabase.rpc("shops_mark_ready", { p_order_id: orderId, p_photo_path: photoPath as string });
   if (error) rpcFail(error, rpcErrorMessage("shops_mark_ready", error));
+  return rpcResult(data);
+}
+
+/** The `result` of a handover RPC's jsonb answer (null when it has none). */
+function rpcResult(data: unknown): string | null {
+  const r = (data as { result?: unknown } | null)?.result;
+  return typeof r === "string" ? r : null;
 }
 
 /** The shop (in person): "Handed over". Never finishes the order: the buyer has 48 hours to report a problem. */
-export async function markHandedOver(orderId: string): Promise<void> {
-  const { error } = await supabase.rpc("shops_mark_handed_over", { p_order_id: orderId });
-  if (!error) return;
+export async function markHandedOver(orderId: string): Promise<string | null> {
+  // SHO-267: 'marked', 'already_marked', or 'already_handed_over' (the buyer tapped "I got it" first): no error on the
+  // last two, so the caller words the toast from the answer, never "The buyer has 48 hours" on a finished order.
+  const { data, error } = await supabase.rpc("shops_mark_handed_over", { p_order_id: orderId });
+  if (!error) return rpcResult(data);
   // Custom orders (50% deposit): the rest is not paid yet. The tap tries the saved card once, then hands over only
   // if it took; otherwise the refusal's own words stand (the buyer has been asked to pay it).
   if (/balance_not_paid/.test(error.message ?? "")) {
     const { paid } = await chargeOrderRest(orderId);
     if (paid) {
       const again = await supabase.rpc("shops_mark_handed_over", { p_order_id: orderId });
-      if (!again.error) return;
+      if (!again.error) return rpcResult(again.data);
       rpcFail(again.error, rpcErrorMessage("shops_mark_handed_over", again.error));
     }
   }

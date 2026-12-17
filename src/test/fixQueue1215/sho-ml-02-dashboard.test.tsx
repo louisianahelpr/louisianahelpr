@@ -3,6 +3,8 @@
  * Red before: each @mutate below puts that line back as it was on origin/main 8f25f17911, measured by running this file.
  *
  * SHO-077: accepting the first order did not ask the payout-row answers again (60 s staleTime).
+ * SHO-239 (12-16): the accept dialog names the ready date and says "Your price", not a paid promise.
+ * @mutate src/components/shops/ShopDashboardView.tsx | , date: readyDateText(accepting.ready_date) }), | , date: "the date" }),
  * @mutate src/components/shops/ShopDashboardView.tsx |         void qc.invalidateQueries({ queryKey: queryKeys.activity.payoutSetupHire(user.id) }); |         void 0;
  * SHO-084: the accept dialog never said where the money goes with no payout account; the row read "Finish setting up".
  * @mutate src/components/shops/ShopDashboardView.tsx |                 payoutsOff ? t("shb.dash.acceptPayoutSetup") : null, |                 null,
@@ -24,6 +26,7 @@ import type { ReactNode } from "react";
 import type { ShopOrder } from "@/lib/shops/orders";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} })); // SHO-267: the Shops live refresh opens no channel here
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u2" }, isReady: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u2" }, profile: {}, isLoading: false }) }));
@@ -95,7 +98,10 @@ describe("the Shop tab, lane 02", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
     const dialog = await screen.findByRole("alertdialog").catch(() => screen.findByRole("dialog"));
     const text = dialog.textContent ?? "";
-    expect(text).toContain("you're paid $20.00 for it");
+    expect(text).toContain("Your price for it is $20.00.");
+    // SHO-239 (12-16): the ready date is named, never "the date".
+    expect(text).toContain("Only accept if you can have it ready by Wed, December 23.");
+    expect(text).not.toMatch(/ready on the date|you're paid/);
     expect(text).toContain("A one-time $2 setup fee comes out of your first payout.");
     expect(text).toContain("If you owe a card cost from an earlier cancel, it comes out first.");
     expect(text).toContain("To get this money, add your payout account afterward.");

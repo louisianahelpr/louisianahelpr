@@ -27,7 +27,7 @@
  * @mutate src/components/shops/ShopHandoverActions.tsx | title={service ? tr("sho.ho.workDoneQ") : tr("sho.ho.gotOrderQ")} | title={service ? "Is the work done?" : "Got your order?"}
  * @mutate src/components/shops/ShopHandoverActions.tsx | {tr("sho.ho.restOwed")} | Waiting for the buyer to pay the rest.
  * @mutate src/lib/shops/handoverWords.ts |   buyerGotIt: wordInLang("sho.ho.goods.buyerGotIt", "I got it"), |   buyerGotIt: "I got it",
- * @mutate src/lib/shops/handoverWords.ts | return order.handover_mode === "porch" ? wordInLang("sho.ho.introPorch", "Left out for pickup.") | return order.handover_mode === "porch" ? "Left out for pickup."
+ * @mutate src/lib/shops/handoverWords.ts | return order.handover_mode === "porch" ? wordInLang("sho.ho.introPorch", "The shop leaves it out for you to pick up.") | return order.handover_mode === "porch" ? "The shop leaves it out for you to pick up."
  * @mutate src/components/shops/ShopTalk.tsx | {t.side === "buyer" ? tr("msg.shop.privacyBuyer") : tr("msg.shop.privacyShop")} | Only you and the shop can read this.
  * @mutate src/components/shops/ShopTalk.tsx | <SheetSecondaryAction onClick={onClose}>{tr("msg.shop.close")}</SheetSecondaryAction> | <SheetSecondaryAction onClick={onClose}>Close</SheetSecondaryAction>
  * @mutate src/components/shops/ShopTalk.tsx | if (!t.shop_off) return tr("msg.shop.closedRead"); | if (!t.shop_off) return "This chat is closed. You can still read it.";
@@ -475,7 +475,7 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
     await spanish();
     hv.row = row({ ready_at: "2026-10-09T12:00:00Z", ready_photo_path: "p/x.jpg", shop_confirmed_at: "2026-10-10T12:00:00Z" });
     const box = await show(order(), "buyer");
-    await vi.waitFor(() => expect(box.textContent).toMatch(/^Se recoge en persona\. La tienda lo marcó como listo\. La tienda dice que usted ya lo tiene/));
+    await vi.waitFor(() => expect(box.textContent).toMatch(/^Usted lo recoge en la tienda\. La tienda lo marcó como listo\. La tienda dice que usted ya lo tiene/));
     expect(screen.getByRole("button", { name: "Ver la foto de la tienda" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "No lo recibí" }));
     expect(await screen.findByText("¿No recibió su pedido?")).toBeTruthy();
@@ -497,7 +497,7 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
     hv.row = row();
     const porch = await show(order({ handover_mode: "porch" }), "buyer");
     await vi.waitFor(() => expect(screen.getByTestId("shop-handover-safety").textContent).toMatch(/^Si la tienda no ha subido su foto de listo/));
-    expect(porch.textContent).toMatch(/^Se deja afuera para recoger/);
+    expect(porch.textContent).toMatch(/^La tienda se lo deja afuera para que lo recoja/);
     expect(readAll(document.body)).toEqual([]);
     cleanup();
 
@@ -549,7 +549,7 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
   it("SHO-511: English is word for word the same, and every handover key has its Spanish", async () => {
     hv.row = row({ ready_at: "2026-10-09T12:00:00Z", shop_confirmed_at: "2026-10-10T12:00:00Z" });
     const box = await show(order(), "buyer");
-    await vi.waitFor(() => expect(box.textContent).toMatch(/^Pick up in person\. The shop marked it ready\. The shop says you have it\. If you didn't get it, tell us within 48 hours\./));
+    await vi.waitFor(() => expect(box.textContent).toMatch(/^You pick it up from the shop\. The shop marked it ready\. The shop says you have it\. If you didn't get it, tell us within 48 hours\./));
     expect(screen.getByRole("button", { name: "I got it" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "I didn't get it" })).toBeTruthy();
     cleanup();

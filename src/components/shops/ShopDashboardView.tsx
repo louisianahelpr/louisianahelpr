@@ -24,6 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useShopsFollowNotices } from "./useShopsFollowNotices";
 import { useSellerSetupFeeDue } from "@/hooks/useSellerSetupFeeDue";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { formatPriceExact } from "@/lib/format";
@@ -45,7 +46,7 @@ import {
 } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
-import { ShopOrderCard } from "./ShopOrderCard";
+import { readyDateText, ShopOrderCard } from "./ShopOrderCard";
 import { ShopTalkFromLink } from "./ShopTalk";
 import CancelPolicyPicker from "./ShopCancelPolicyPicker";
 import ShopPayoutRow, { useShopPayoutRowSettled } from "./ShopPayoutRow";
@@ -106,6 +107,8 @@ function useMinuteTick(): number {
  */
 export default function ShopDashboardView({ embedded = false, header, footer }: { embedded?: boolean; header?: (shopId: string) => ReactNode; footer?: ReactNode } = {}) {
   const { user } = useCurrentUser();
+  // SHO-267: the other side's tap shows here without a reload.
+  useShopsFollowNotices(user?.id);
   const { t } = useLanguage();
   const qc = useQueryClient();
   const now = useMinuteTick();
@@ -388,13 +391,14 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
       <BrandConfirmDialog
         open={!!accepting}
         onOpenChange={(open) => { if (!open) setAccepting(null); }}
-        title={t("shb.dash.acceptTitle")}
+        // SHO-239: the title names who ordered (first name, when the read has it).
+        title={accepting && buyerNames.data?.[accepting.id] ? t("shb.dash.acceptTitleName", { name: buyerNames.data[accepting.id] }) : t("shb.dash.acceptTitle")}
         description={
           accepting
             // S047 (Shops audit 11-12): a shop-delivered order also pays the shop its delivery fee (the order card's amount).
             // Area 07 H1: the words come from the dictionary; the amount is the same expression as before.
             ? [
-                t(accepting.fulfillment === "shop_delivers" ? "shb.dash.acceptBodyDelivery" : "shb.dash.acceptBody", { amount: formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)) }),
+                t(accepting.fulfillment === "shop_delivers" ? "shb.dash.acceptBodyDelivery" : "shb.dash.acceptBody", { amount: formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)), date: readyDateText(accepting.ready_date) }),
                 setupFeeDue ? t("shb.dash.welcomeSetupFee", { fee: `$${formatPriceExact(setupFeeCents / 100)}` }) : null,
                 t("shb.dash.acceptDebt"),
                 payoutsOff ? t("shb.dash.acceptPayoutSetup") : null,

@@ -9,9 +9,9 @@
 --      each insert one, and every later order with that shop then failed until the 2-hour sweep. With this index the
 --      second concurrent insert fails once (the buyer tries again and it supersedes), and the state the writers
 --      can't handle never exists. Any duplicates already there are superseded first, keeping the newest.
---   4. SHO-376: shops_mark_handed_over RESTATED from 20261112081213 (newest): a preorder already marked ready can be
---      marked handed over before its ready-by date. MONEY: the 48-hour buyer window (and so the payout) can start
---      earlier for such a preorder only; nothing else changes.
+--   4. SHO-376: shops_mark_handed_over RESTATED from 20261112081213 (newest). The lane let a preorder marked ready be
+--      handed over before ready-by; that was REVERTED in the landing train (it starts the payout clock early), so the
+--      body is origin/main's. MONEY: none.
 --   5. SHO-366: shop_items_variant_rollup RESTATED from 20261106165310 (its only definition). When an item gets its
 --      first option list, its own price and stock are kept (base_price_cents, base_stock_count); when the lists are
 --      cleared they come back, instead of the cheapest combination's price and the summed stock staying on the item.
@@ -218,12 +218,9 @@ BEGIN
     RAISE EXCEPTION 'porch_uses_photo' USING ERRCODE = '22023',
       HINT = 'This order is left out for pickup. Take the ready photo instead; it tells the buyer.';
   END IF;
-  -- CHANGED (SHO-376): a preorder already marked ready (allowed from 14 days before ready-by) can be handed over from
-  -- that tap: a buyer who collects early otherwise left the shop's money waiting until ready-by + 48 hours. The buyer's
-  -- 48-hour window still runs from this tap. Every other order still waits for its ready date.
-  IF public.shop_local_today() < o.ready_date
-     AND NOT (o.preorder_item_id IS NOT NULL
-              AND EXISTS (SELECT 1 FROM public.shop_handovers x WHERE x.order_id = o.id AND x.ready_at IS NOT NULL)) THEN
+  -- SHO-376 reverted in the landing train: an early handover starts the payout clock early, a money-timing change
+  -- for the owner to decide. Every order (preorders too) still waits for its ready date, as on origin/main.
+  IF public.shop_local_today() < o.ready_date THEN
     RAISE EXCEPTION 'not_ready_date_yet' USING ERRCODE = '55000',
       HINT = 'You can mark it handed over from the ready date on.';
   END IF;

@@ -79,8 +79,6 @@ function applyProps() {
     platformFee: 10,
     applyMessage: "",
     setApplyMessage: vi.fn(),
-    applyFiles: [] as File[],
-    setApplyFiles: vi.fn(),
     applyLoading: false,
     handleApplyConfirm: vi.fn(),
   };

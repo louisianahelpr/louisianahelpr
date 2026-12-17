@@ -21,7 +21,11 @@ export function calendarEventUrl(
   endIso: string,
   details: string,
   location: string,
+  /** JOB-164: true when startIso/endIso are real clock times (the job has a start time), so the event is timed. */
+  timed = false,
 ): string {
+  // UTC stamp "20261219T150000Z", the form both Google's dates= and an .ics DTSTART read as an exact moment.
+  const toUtcStamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   if (isNativePlatform) {
     // VALUE=DATE all-day format (YYYYMMDD) — matches the granularity the
     // web branch's `dates=` param already used.
@@ -32,8 +36,8 @@ export function calendarEventUrl(
       "VERSION:2.0",
       "BEGIN:VEVENT",
       `SUMMARY:${escapeIcs(title)}`,
-      `DTSTART;VALUE=DATE:${toIcsDate(startIso)}`,
-      `DTEND;VALUE=DATE:${toIcsDate(endIso)}`,
+      timed ? `DTSTART:${toUtcStamp(startIso)}` : `DTSTART;VALUE=DATE:${toIcsDate(startIso)}`,
+      timed ? `DTEND:${toUtcStamp(endIso)}` : `DTEND;VALUE=DATE:${toIcsDate(endIso)}`,
       `DESCRIPTION:${escapeIcs(details)}`,
       `LOCATION:${escapeIcs(location)}`,
       "END:VEVENT",
@@ -41,7 +45,7 @@ export function calendarEventUrl(
     ].join("\r\n");
     return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
   }
-  const dateStartIso = startIso.slice(0, 10).replace(/-/g, "");
-  const dateEndIso = endIso.slice(0, 10).replace(/-/g, "");
+  const dateStartIso = timed ? toUtcStamp(startIso) : startIso.slice(0, 10).replace(/-/g, "");
+  const dateEndIso = timed ? toUtcStamp(endIso) : endIso.slice(0, 10).replace(/-/g, "");
   return `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dateStartIso}/${dateEndIso}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
 }

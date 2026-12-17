@@ -395,7 +395,9 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     // poster is told; otherwise it is remembered and the thank-you dialog
     // lists only what is missing. The live Stripe read first writes Stripe's
     // current verdict onto the profile; its own verdict no longer stops the tap.
-    if (accept) await checkHelperAwardEligibility();
+    // JOB-184: the accept no longer waits on the live Stripe read (an edge cold start plus a Stripe call whose answer
+    // the accept never used: payout_after_hire is on for everyone). It runs once the RPC has answered, before the
+    // payout prompt reads the profile, and never alongside the accept's row locks.
 
     // Shipped by migration 20260820000000; the accept since 20261003214350.
     // Q2399: accepting a direct offer on a held card is the hire: the card is charged first.
@@ -447,6 +449,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       return;
     }
 
+    // JOB-184: Stripe's current verdict onto the profile, after the accept, before anything reads it.
+    if (accept) await checkHelperAwardEligibility();
     const answer = (data ?? {}) as { action?: string; missing?: AcceptMissing[] };
     if (accept && answer.action === "pending_setup") {
       const missing = answer.missing ?? [];
@@ -537,10 +541,12 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       // live Stripe read first writes Stripe's current verdict onto the profile
       // (useStripeConnectCheck), so a Helpr who just finished setup is judged
       // on it; its own verdict no longer stops the tap.
-      await checkHelperAwardEligibility();
+      // JOB-184: the live Stripe read no longer runs before the accept (the tap waited on an edge cold start for an
+      // answer the accept never used). It runs once the accept has answered, before the payout prompt reads it.
       // Q2399: the accept on a held card is the hire: the card is charged first.
       const { data: acceptData, error: acceptError, holdMessage } = await withCardHoldCapture(app.job_id, () => supabase.rpc("accept_job_offer", { p_job_id: app.job_id }), { knownHeld: heldCard(app) });
       if (!acceptError) {
+        await checkHelperAwardEligibility();
         const result = (acceptData ?? {}) as { state?: string; missing?: AcceptMissing[] };
         if (result.state === "pending_setup") {
           const missing = result.missing ?? [];

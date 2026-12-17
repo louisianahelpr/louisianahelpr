@@ -334,7 +334,7 @@ describe("Q3-33 someone looking at the job", () => {
 
   it("V-111 V-112: the person card is headed 'Posted by'; under Apply it says it's free and what happens next", async () => {
     renderPage("stranger", open);
-    await screen.findByRole("button", { name: "Apply" });
+    await screen.findByRole("button", { name: "Apply now" });
     const heading = document.querySelector("[data-posted-by-heading]");
     expect(heading?.textContent).toBe("Posted by");
     expect(heading?.className).toMatch(/text-muted-foreground/);
@@ -343,12 +343,12 @@ describe("Q3-33 someone looking at the job", () => {
 
   it("V-114: a short description shows in full; a long one is cut at eight lines with a regular-weight Show more", async () => {
     renderPage("stranger", { ...open, description: "Move a couch, a bed frame and a dresser between rooms and load the old mattress. About 1-2 hours; two people is ideal. Moving blankets provided." });
-    await screen.findByRole("button", { name: "Apply" });
+    await screen.findByRole("button", { name: "Apply now" });
     expect(document.querySelector("[data-details-text]")?.hasAttribute("data-clamped")).toBe(false);
     expect(document.querySelector("[data-details-more]")).toBeNull();
     cleanup();
     renderPage("stranger", { ...open, description: "Long words here. ".repeat(40) });
-    await screen.findByRole("button", { name: "Apply" });
+    await screen.findByRole("button", { name: "Apply now" });
     expect(document.querySelector("[data-details-text]")?.className).toMatch(/line-clamp-\[8\]/);
     const more = document.querySelector("[data-details-more]") as HTMLElement;
     expect(more.className).toMatch(/font-normal/);
@@ -400,7 +400,7 @@ describe("Q3-33 FTU-0359: the page shows the sheet's facts", () => {
   it("FTU-0359: an open crew job shows Closes, open spots, who can apply and urgent, and a Save bookmark", async () => {
     const closes = new Date(Date.now() + 2 * 86_400_000 + 3_600_000).toISOString();
     renderPage("stranger", { ...open, expires_at: closes, is_group_job: true, helpers_needed: 3, crew_spots_open: 2, credential_tier: 2, is_urgent: true });
-    await screen.findByRole("button", { name: "Apply" });
+    await screen.findByRole("button", { name: "Apply now" });
     const facts = factsOf();
     expect(facts.Closes).toBe("2 days left");
     expect(facts.Helprs).toBe("2 spots open");
@@ -414,7 +414,7 @@ describe("Q3-33 FTU-0359: the page shows the sheet's facts", () => {
 
   it("FTU-0359: a plain job shows none of the extra rows; the hired Helpr and the poster get no Save", async () => {
     renderPage("stranger", { ...open });
-    await screen.findByRole("button", { name: "Apply" });
+    await screen.findByRole("button", { name: "Apply now" });
     expect(Object.keys(factsOf())).toEqual(["When", "Where"]);
     cleanup();
     renderPage("helpr", {});

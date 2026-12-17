@@ -5,6 +5,9 @@ import { isNetworkFailure } from "@/lib/networkFailure";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { formatShortDate } from "@/lib/format";
 import { jobStartTimeLabel } from "@/lib/jobDate";
+import { formatJobDateShort } from "@/lib/dateUtils";
+import { getLang } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * DOUBLE BOOKING IS ALLOWED, AND SAID (owner, 2026-10-12, Q1326): a Helpr may
@@ -40,9 +43,16 @@ export async function fetchMyScheduleClashes(): Promise<Map<string, ScheduleClas
   return out;
 }
 
-/** The notice's words. */
+/**
+ * The notice's words. JOB-178 (fix queue 1203 Q4-58): a Spanish reader gets the whole sentence in Spanish (jh.clash.*
+ * in enJobsHelpr.ts), with a Spanish date ("dom 6 dic, 9:00 AM"); English as before.
+ */
 export function scheduleClashText(c: ScheduleClash): string {
-  const when = [formatShortDate(c.otherDate), jobStartTimeLabel(c.otherStartTime)].filter(Boolean).join(" at ");
+  const es = getLang() === "es";
+  const date = c.otherDate ? (es ? formatJobDateShort(c.otherDate) : formatShortDate(c.otherDate)) : "";
+  const when = [date, jobStartTimeLabel(c.otherStartTime)].filter(Boolean).join(es ? ", " : " at ");
   const other = c.otherTitle ? `"${c.otherTitle}"` : "another job";
-  return `You're also booked for ${other}${when ? ` (${when})` : ""} at an overlapping time. Please get one of these jobs rescheduled.`;
+  const english = `You're also booked for ${other}${when ? ` (${when})` : ""} at an overlapping time. Please get one of these jobs rescheduled.`;
+  const key = c.otherTitle ? (when ? "jh.clash.namedWhen" : "jh.clash.named") : (when ? "jh.clash.otherWhen" : "jh.clash.other");
+  return wordInLang(key, english, { title: c.otherTitle ?? "", when });
 }

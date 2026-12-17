@@ -141,23 +141,28 @@ export async function fetchJobPage(id: string): Promise<{ job: JobPageRow; party
   // job, check your connection" with a Retry that can never work. No such job exists: the page says it isn't available.
   // The check reads the database's own verdict rather than a client-side uuid regex, so a test double (or any backend
   // that accepts the id) answers with the row.
+  // JOB-146: the party read and the browse read run together, not one after the other. A stranger from a shared link
+  // always misses the jobs read, so waiting for it before asking open_jobs_browse cost a whole round trip before the
+  // Apply bar could show. The party row still wins when both answer; a browse failure only counts when no party row came.
+  const [ownRes, browseRes] = await Promise.allSettled([
+    // Q2408: readJobsAheadOfDb, because PARTY_COLUMNS names date_window_end (20261104073000).
+    readJobsAheadOfDb(PARTY_COLUMNS, (columns) => supabase.from("jobs").select(columns).eq("id", id).maybeSingle<Record<string, unknown>>()),
+    // readJobsAheadOfDb: BASE_COLUMNS names helper_fee_percent, which the view gains in 20261025235701 (Q2400).
+    // direct_offer_status (owner 11-20 review): the view admits a pending offeree, so the page must see "pending" here to
+    // offer Accept / Decline; the fallback below is not reached for a funded offer.
+    readJobsAheadOfDb(`${BASE_COLUMNS}, expires_at, direct_offer_status`, (columns) => supabase.from("open_jobs_browse").select(columns).eq("id", id).maybeSingle<Record<string, unknown>>(), { browseView: true }),
+  ]);
   let own: Record<string, unknown> | null;
   try {
-    own = unwrap<Record<string, unknown> | null>(
-      // Q2408: readJobsAheadOfDb, because PARTY_COLUMNS names date_window_end (20261104073000).
-      await readJobsAheadOfDb(PARTY_COLUMNS, (columns) => supabase.from("jobs").select(columns).eq("id", id).maybeSingle<Record<string, unknown>>()),
-    );
+    if (ownRes.status === "rejected") throw ownRes.reason;
+    own = unwrap<Record<string, unknown> | null>(ownRes.value);
   } catch (e) {
     if (isNoSuchJobId(e)) return null;
     throw e;
   }
   if (own) return { job: toRow(own), party: true };
-  const browse = unwrap<Record<string, unknown> | null>(
-    // readJobsAheadOfDb: BASE_COLUMNS names helper_fee_percent, which the view gains in 20261025235701 (Q2400).
-    // direct_offer_status (owner 11-20 review): the view admits a pending offeree, so the page must see "pending" here to
-    // offer Accept / Decline; the fallback below is not reached for a funded offer.
-    await readJobsAheadOfDb(`${BASE_COLUMNS}, expires_at, direct_offer_status`, (columns) => supabase.from("open_jobs_browse").select(columns).eq("id", id).maybeSingle<Record<string, unknown>>(), { browseView: true }),
-  );
+  if (browseRes.status === "rejected") throw browseRes.reason;
+  const browse = unwrap<Record<string, unknown> | null>(browseRes.value);
   if (browse && !(typeof browse.expires_at === "string" && new Date(browse.expires_at) <= new Date())) {
     return { job: toRow(browse), party: false };
   }
@@ -356,7 +361,9 @@ export function useJobPage(id: string | undefined, userId: string | undefined) {
   const myApplication = useQuery({
     queryKey: [...queryKeys.jobs.all, "page-my-application", id ?? "", userId ?? ""],
     queryFn: () => fetchMyApplication(id!, userId!),
-    enabled: !!job.data && !isPoster && !!userId,
+    // JOB-146: alongside the job read, not after it (a poster's own job answers no application; isPoster turns it off
+    // once the job is known), so the Apply bar does not wait a further round trip.
+    enabled: !!id && !isPoster && !!userId,
     staleTime: 30 * 1000,
   });
   // The tracking row, for a job someone is hired on (the Working card's own progress input, helperProgress).

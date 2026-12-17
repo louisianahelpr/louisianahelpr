@@ -13,7 +13,7 @@
  * the Working chip mapping, and the poster's "not sharing" line.
  *
  * @mutate supabase/migrations/20261203220648_arrival_without_job_pin_needs_poster.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
- * @mutate supabase/migrations/20261209235000_job_visits.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
+ * @mutate supabase/migrations/20261216234212_job180_offer_endings_email.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | {job.category === "pet_care" && <JobPetCareSheet jobId={app.job_id} />} | {null}
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx | notice={job.category === "pet_care" ? <JobPetCareSheet jobId={app.job_id} /> : undefined} | notice={undefined}
  * @mutate src/lib/i18n/enJobLines.ts |   "jl.petBehavior": "Behavior", |   "jl.petBehavior": "Behaviour",
@@ -249,8 +249,8 @@ describe("Q1-13 Day of the job", () => {
   it("JOB-169: a direct job offer is on the email list under the Job offers switch", () => {
     // 20261207154035 (FTU-0567, Q3-16) restates it verbatim but for the 'You''re booked' title; 20261209214119 (Q4-61
     // JOB-610) restates that verbatim but for the 'Running late' line; 20261209235000 (job visits) verbatim but for the
-    // visit titles' line.
-    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261209235000_/);
+    // visit titles' line; 20261216234212 (JOB-180) verbatim but for the offer endings.
+    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261216234212_/);
     const m = body("jobs_notice_email_type");
     expect(m).toMatch(/WHEN p_type = 'new_offers' AND p_title IN \('You got a direct job offer!'\) THEN 'new_offers'/);
     // Restated over 20261203183925 (JOB-371), so review-nag-cron's reminders stay on the list.

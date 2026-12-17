@@ -138,6 +138,12 @@ export const AppliedJobsTab = ({
 
   const confirmWithdraw = useCallback(async () => {
     if (!withdrawTarget) return;
+    // JOB-166: the reason is optional, like the decline sheet's.
+    if (withdrawReason === "other" && withdrawDetail.trim().length < 3) {
+      hapticError();
+      toast.error("Add a bit more detail.");
+      return;
+    }
     const { appId, jobId } = withdrawTarget;
     setWithdrawingAppId(appId);
     // Signal the destructive intent with an error haptic at the moment
@@ -165,8 +171,8 @@ export const AppliedJobsTab = ({
       toast.error("Couldn't withdraw that one — give it another try?");
       return;
     }
-    // Best-effort log — fire-and-forget, never blocks the toast. Only when a reason was picked (JOB-138).
-    if (withdrawReason) logWithdrawReason(appId, { reason: withdrawReason }, jobId);
+    // Best-effort log — fire-and-forget, never blocks the toast. Only when a reason was picked (JOB-138, JOB-166).
+    if (withdrawReason) logWithdrawReason(appId, { reason: withdrawReason, detail: withdrawDetail }, jobId);
     // JOB-138: a withdraw that landed says so (the sheet used to just close).
     hapticSuccess();
     toast.success(wordInLang("jw.withdrawn", "Application withdrawn"));
@@ -468,10 +474,9 @@ export const AppliedJobsTab = ({
               ghost caption, so the eye landed on the irreversible action and
               the escape hatch read as fine print. Side by side, safe action
               filled and leading — the same pair DeclineApplicantSheet uses.
-              Withdraw stays enabled and validates on press, which is also what
-              makes the two guard toasts in confirmWithdraw reachable; they were
-              dead code behind a disabled button, so a helper who hadn't picked
-              a reason got no explanation at all. */}
+              Withdraw stays enabled and validates on press, which keeps the
+              "Other" detail toast in confirmWithdraw reachable. The reason
+              itself is optional (JOB-166). */}
           {/* THE SHARED POPUP FOOTER. This was a hand-rolled
               `flex gap-2` row of two `flex-1` buttons — a third footer
               arrangement, alongside the stacked one every dialog uses and the

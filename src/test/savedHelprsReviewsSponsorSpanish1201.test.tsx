@@ -3,7 +3,8 @@
  * job", the Reviews tab title read "Reviews" and the /25days loader read "Loading…". Each reads the dictionary now.
  *
  * @mutate src/components/profile/savedHelpersTab/lastJobLine.ts |   return wordInLang("sh.lastJob", `Last job ${when}`, { when }); |   return `Last job ${when}`;
- * @mutate src/components/profile/savedHelpersTab/SavedHelperCard.tsx |           {wordInLang("sh.offer", "Offer a job")} |           Offer a job
+ * @mutate src/components/profile/savedHelpersTab/SavedHelperCard.tsx |           {offerJobLabel(h.full_name)} |           Offer a job
+ * @mutate src/components/profile/savedHelpersTab/SavedHelperCard.tsx |           size="wrapSm"\n          onClick={ageGate("post" |           size="sm"\n          onClick={ageGate("post"
  * @mutate src/components/profile/savedHelpersTab/SavedHelperCard.tsx | <X className="w-3.5 h-3.5" /> {wordInLang("sh.cancel", "Cancel")} | <X className="w-3.5 h-3.5" /> Cancel
  * @mutate src/lib/i18n/esAccount.ts |   "sh.offer": "Dar trabajo", |   "sh.offer": "Ofrecer un trabajo",
  * @mutate src/components/profile/ReviewsTab.tsx |         title={wordInLang("acct.reviewsTitle", TAB_TITLES.reviews)} |         title={TAB_TITLES.reviews}
@@ -44,6 +45,18 @@ describe("audit 12-1 #46 / #66: Saved Helprs rows, Reviews title, /25days loader
     expect((esAccount as Record<string, string>)["sh.offer"].length).toBeLessThanOrEqual(12);
   });
 
+  it("JOB-182 / FTU-0200 (Q4-58): the Offer button names the Helpr, so it wraps instead of overflowing its row", () => {
+    // "Offer Lexi a job" / "Ofrecerle un trabajo a Lexi" grow with the name: no fixed character budget holds, so the
+    // CTA is the growing `sm` (wrapSm: whitespace-normal, h-auto from the 44px floor), centred and allowed to shrink.
+    const card = src("src/components/profile/savedHelpersTab/SavedHelperCard.tsx");
+    const cta = card.match(/<Button\s+variant="primary"[\s\S]*?<\/Button>/)?.[0] ?? "";
+    expect(cta).toContain("offerJobLabel(h.full_name)");
+    expect(cta).toMatch(/\bsize="wrapSm"/);
+    for (const c of ["text-center", "min-w-0"]) expect(cta, c).toMatch(new RegExp(`className="[^"]*\\b${c}\\b`));
+    const sizes = src("src/components/ui/button.tsx");
+    expect(sizes).toMatch(/wrapSm: "h-auto min-h-11 [^"]*whitespace-normal/);
+  });
+
   it("English keeps its words", () => {
     expect(jobsTogetherLine(180)).toBe("180 jobs together");
     expect(jobsTogetherLine(1)).toBe("1 job together");
@@ -64,7 +77,8 @@ describe("audit 12-1 #46 / #66: Saved Helprs rows, Reviews title, /25days loader
 
   it("the card, the Reviews title and the /25days loader go through the dictionary", () => {
     const card = src("src/components/profile/savedHelpersTab/SavedHelperCard.tsx");
-    for (const k of ["sh.offer", "sh.remove", "sh.noteLabel", "sh.addNote", "sh.cancel", "sh.notePlaceholder", "sh.save"]) expect(card, k).toContain(`wordInLang("${k}"`);
+    expect(card).toContain("offerJobLabel(h.full_name)"); // JOB-182 (Q4-58): pub.helprs.offerNamed / offerAny
+    for (const k of ["sh.remove", "sh.noteLabel", "sh.addNote", "sh.cancel", "sh.notePlaceholder", "sh.save"]) expect(card, k).toContain(`wordInLang("${k}"`);
     expect(card).not.toMatch(/\/>\s*Cancel\b|placeholder="e\.g\./);
     expect(card).toContain("lastJobLine(h.last_job_at)");
     expect(card).toContain("jobsTogetherLine(h.completed_jobs_together)");

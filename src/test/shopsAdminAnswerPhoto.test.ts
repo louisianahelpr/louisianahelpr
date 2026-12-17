@@ -7,7 +7,7 @@
  *   - the column is NOT in shop_handovers' column grant to authenticated (only an admin reads it, through the queue);
  *   - Admin -> Shops shows it (AdminShopsOrders.test.tsx case 8).
  *
- * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |              h.ready_photo_path, h.ready_at, h.problem_photo_path, o.is_seed |              h.ready_photo_path, h.ready_at, o.is_seed
+ * @mutate supabase/migrations/20261217022307_shops_admin_queue_test_subjects.sql |              h.ready_photo_path, h.ready_at, h.problem_photo_path, |              h.ready_photo_path, h.ready_at,
  * @mutate supabase/migrations/20261209050000_shops_paused_helpr_no_show_answer.sql | COALESCE(public.shop_handovers.problem_at, EXCLUDED.problem_at),\n                                       problem_note = COALESCE(public.shop_handovers.problem_note, EXCLUDED.problem_note),\n                                       problem_photo_path = CASE WHEN public.shop_handovers.problem_at IS NULL\n                                                                 THEN EXCLUDED.problem_photo_path | COALESCE(public.shop_handovers.problem_at, EXCLUDED.problem_at),\n                                       problem_note = COALESCE(public.shop_handovers.problem_note, EXCLUDED.problem_note),\n                                       problem_photo_path = CASE WHEN public.shop_handovers.problem_at IS NULL\n                                                                 THEN NULL
  * @mutate supabase/migrations/20261209050000_shops_paused_helpr_no_show_answer.sql | COALESCE(public.shop_handovers.problem_at, EXCLUDED.problem_at),\n                                       problem_note = COALESCE(public.shop_handovers.problem_note, EXCLUDED.problem_note),\n                                       problem_photo_path = CASE WHEN public.shop_handovers.problem_at IS NULL\n                                                                 THEN EXCLUDED.problem_photo_path\n                                                                 ELSE public.shop_handovers.problem_photo_path END; | COALESCE(public.shop_handovers.problem_at, EXCLUDED.problem_at),\n                                       problem_note = COALESCE(public.shop_handovers.problem_note, EXCLUDED.problem_note),\n                                       problem_photo_path = CASE WHEN public.shop_handovers.problem_at IS NULL\n                                                                 THEN EXCLUDED.problem_photo_path\n                                                                 ELSE EXCLUDED.problem_photo_path END;
  */
@@ -45,7 +45,7 @@ describe("the Helpr's answer photo reaches the Shops admin queue", () => {
 
   it("the admin queue returns it beside the note, and stays admin only", () => {
     const f = flat("shops_admin_queue");
-    expect(f).toContain("h.problem_note, h.ready_photo_path, h.ready_at, h.problem_photo_path, o.is_seed");
+    expect(f).toContain("h.problem_note, h.ready_photo_path, h.ready_at, h.problem_photo_path, (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id)) AS is_seed");
     expect(f).toContain("IF v_uid IS NULL OR NOT public.has_role(v_uid, 'admin') THEN RAISE EXCEPTION 'admin_only'");
   });
 

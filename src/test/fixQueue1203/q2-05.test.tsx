@@ -15,7 +15,7 @@
  * @mutate supabase/migrations/20261206201740_shops_helpr_task_open_until_eve.sql | ((o.ready_date - 1)::timestamp | ((o.ready_date - 9)::timestamp
  * @mutate src/components/shops/ShopMyOrdersView.tsx |       <ShopMyStrikes />\n |
  * @mutate src/components/shops/ShopMyStrikes.tsx | {s.member_note && | {false &&
- * @mutate supabase/migrations/20261206202741_shops_my_strikes_notes_and_strike_links.sql |       CASE WHEN p_side = 'shop' THEN '/shops/dashboard' ELSE '/shops/orders' END); |       '/shops/orders');
+ * @mutate supabase/migrations/20261217022211_shops_strike_notice_cant_order_or_sell.sql |       CASE WHEN p_side = 'shop' THEN '/shops/dashboard' ELSE '/shops/orders' END); |       '/shops/orders');
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, waitFor } from "@testing-library/react";
@@ -185,7 +185,7 @@ describe("Q2-05 SHO-418: a strike says why, and its notice opens a page that sho
 
   it("SHO-418: the notices link each side's own strikes page and name the reason; the admin dialog says the member sees the note", () => {
     const give = flat("shop_give_strike");
-    expect(DEFS.get("shop_give_strike")?.file).toMatch(/_shops_my_strikes_notes_and_strike_links\.sql$/);
+    expect(DEFS.get("shop_give_strike")?.file).toMatch(/_shops_strike_notice_cant_order_or_sell\.sql$/); // restated verbatim by SHO-433 (notice words only)
     expect(give).toContain("CASE WHEN p_side = 'shop' THEN '/shops/dashboard' ELSE '/shops/orders' END");
     expect(give).toContain("WHEN 'admin_strike' THEN 'given by Louisiana Helpr support'");
     expect(flat("shops_admin_remove_strike")).toContain("CASE WHEN s.offender_side = 'shop' THEN '/shops/dashboard' ELSE '/shops/orders' END");

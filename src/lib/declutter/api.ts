@@ -1596,6 +1596,8 @@ export async function removeReportedQuestion(questionId: string, part: "question
 export type ReportedReview = {
   review_id: string; reviewer_id: string | null; reviewee_id: string | null; reviewer_side: string;
   stars: number; comment: string | null; removed: boolean; is_seed: boolean;
+  /** SHO-473: a Shops review only (shops_admin_reported_reviews, 20261217022409): the shop it is about. */
+  shop_id?: string | null; shop_name?: string | null;
 };
 
 /** A3-75 (audit 11-01): the Declutter reviews behind review reports, read as admin (members can't read the table). */

@@ -340,7 +340,7 @@ const AdminReports = () => {
                 <p className="text-ds-11 text-muted-foreground bg-muted/50 rounded-ds-sm p-3">{report.description}</p>
               )}
               {/* The reported message or Declutter question as it read when it was reported (kept even if later deleted). */}
-              <ReportedCopy report={report} onDone={loadReports} gone={report.reported_question_gone} />
+              <ReportedCopy report={report} onDone={loadReports} gone={report.reported_question_gone} shopId={report.reported_review_shop_id} />
               {isShopReport(report.reported_type) && <ShopReportPanel shop={report.reported_shop} reportId={report.id} content={report.reported_content} open={report.status !== "resolved" && report.status !== "dismissed"} onDone={loadReports} />}
               {report.reported_type === HOME_LISTING_REPORT && <HomeReportPanel home={report.reported_home} reportId={report.id} content={report.reported_content} open={report.status !== "resolved" && report.status !== "dismissed"} onDone={loadReports} />}
 

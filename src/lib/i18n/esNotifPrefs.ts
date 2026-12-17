@@ -71,7 +71,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.test.none": "Las notificaciones push aún no están activas en este teléfono, así que la prueba llega por correo y a su Buzón.",
   "np.test.one": "Aviso a 1 teléfono o navegador, más correo y en la app.",
   "np.test.many": "Aviso a {n} teléfonos o navegadores, más correo y en la app.",
-  "np.test.button": "Probar",
+  "np.test.button": "Enviar prueba",
   "np.test.sending": "Enviando",
   "np.test.aria": "Enviar notificación de prueba",
   "np.jr.title": "Recordatorios de trabajos",

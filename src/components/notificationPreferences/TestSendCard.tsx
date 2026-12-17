@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifPrefs";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { Loader2, Send } from "lucide-react";
 
 /** The Notifications tab's "Send a test" card (moved out of NotificationPreferences.tsx, Q806); the send is useSendTestPush. */
@@ -48,28 +49,26 @@ export function TestSendCard({ loaded, sendingTest, sendTestPush, pushTokenCount
           </p>
         </div>
       </div>
-      <button
+      {/* FTU-0506 (audit 12-03): the shared outline Button (44px), not a hand-made 22px button with 10px text. */}
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={sendTestPush}
         disabled={!loaded || sendingTest}
-        className="shrink-0 ml-2 inline-flex items-center gap-1 rounded-ds-sm px-2 py-1 text-ds-10 font-sans font-semibold active:scale-[0.96] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-        style={{
-          background: "hsl(var(--bark))",
-          color: "hsl(var(--parchment))",
-          border: "1px solid hsl(var(--bark))",
-        }}
+        className="shrink-0 ml-2 gap-1.5"
         aria-label={t("np.test.aria")}
       >
         {sendingTest ? (
           <>
-            <Loader2 className="w-3 h-3 animate-spin" /> {t("np.test.sending")}
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> {t("np.test.sending")}
           </>
         ) : (
           <>
-            <Send className="w-3 h-3" /> {t("np.test.button")}
+            <Send className="w-4 h-4" aria-hidden /> {t("np.test.button")}
           </>
         )}
-      </button>
+      </Button>
     </div>
     </>
   );

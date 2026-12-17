@@ -12,7 +12,7 @@
  */
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ChevronRight, ExternalLink, Share2, ShieldCheck } from "lucide-react";
 import { SectionScreen } from "@/components/sections/SectionScreen";
@@ -141,11 +141,16 @@ export default function ShopsHomeView() {
   // the bell and the photo; "+ Open a shop" floats. V-438: the tabs row shows on a phone too, as Jobs' and Declutter's
   // do (F152/F153, owner 11-09: "show them under the search bar"), so a buyer finds Orders from the Shops screen
   // itself; "My Shops" under the photo keeps the same lists with the shop's to-do count.
-  const tabs = <SectionTabs label={t("shb.title")} tabs={tabsShown} value={tab} onChange={setTab} />;
+  // SHO-029: the Shop tab carries the shop's to-do count (orders waiting on the 24-hour answer), as Declutter's tabs
+  // carry theirs, so a maker on the desktop sees it too (the phone's My Shops menu already did).
+  const tabsCounted = tabsShown.map((x) => (x.value === "shop" ? { ...x, count: shopToDo } : x));
+  const tabs = <SectionTabs label={t("shb.title")} tabs={tabsCounted} value={tab} onChange={setTab} />;
   return (
-    // ONE search on Browse ("Search shops"); Explore's "Search all sections" only on the other tabs on desktop (owner 2026-10-21).
+    // ONE search on Browse ("Search shops"). SHO-035 (owner 11-21, "search is an icon" everywhere; supersedes the 10-21
+    // desktop field): no always-open "Search all sections" field on Orders or Shop either, the same as Declutter.
+    // Searching every section stays in the top bar's search icon.
     // Q3-47 (V-437): Browse says in one line what Shops is; How Shops works (below) gives the steps.
-    <SectionScreen section="shops" title={t("nav.shops")} subtitle={tab === "browse" ? t("shb.subtitle") : undefined} tabs={tabs} globalSearch={desktop && tab !== "browse"}
+    <SectionScreen section="shops" title={t("nav.shops")} subtitle={tab === "browse" ? t("shb.subtitle") : undefined} tabs={tabs} globalSearch={false}
       searchSlot={tab === "browse"} search={desktop || tab === "browse" ? undefined : <SectionSearchBar noun="shops" home="/shops" />}
       mine={desktop ? undefined : myShops(shopToDo)} showAdd={known} add={add}
       fab={desktop || !known ? undefined : <SectionCreateFab section="shops" text={t("shb.openShop")} add={add} />}>
@@ -160,11 +165,45 @@ export default function ShopsHomeView() {
   );
 }
 
+/**
+ * SHO-022: Browse's bones are the card each width draws: below sm ShopBrowseCard is a compact row (a 56px round logo
+ * and the name, category/hours and place lines), from sm up a 2:1 photo card. A phone's first paint no longer drops by
+ * several hundred px when the rows land. CSS picks the shape, so no width read can disagree with the card's own classes.
+ */
+function ShopsBrowseBones() {
+  return (
+    <>
+      {[0, 1, 2].map((i) => (
+        <li key={i} aria-hidden>
+          <div data-shop-row-bone="" className="flex items-center gap-3 sm:hidden">
+            <Skeleton className="h-14 w-14 shrink-0 rounded-full" />
+            <div className="min-w-0 flex-1 space-y-1.5 px-0.5">
+              <Skeleton className="h-4 w-2/5" />
+              <Skeleton className="h-3.5 w-3/5" />
+              <Skeleton className="h-3.5 w-1/3" />
+            </div>
+          </div>
+          <div data-shop-card-bone="" className="hidden sm:block">
+            <Skeleton className="aspect-[2/1] w-full rounded-2xl" />
+            <div className="space-y-1.5 px-0.5 pt-8">
+              <Skeleton className="h-4 w-2/5" />
+              <Skeleton className="h-3.5 w-3/5" />
+              <Skeleton className="h-3.5 w-1/3" />
+            </div>
+          </div>
+        </li>
+      ))}
+    </>
+  );
+}
+
 function ShopsBrowse() {
   const { t } = useLanguage();
   // SHO-013: the words and category live in the URL (?q=, ?group=), so Back from a shop finds them; the loaded pages
   // come back from the query cache under the same key.
   const [params, setParams] = useSearchParams();
+  // SHO-023: the Orders/Shop tabs' search icon comes here asking for the field open and focused.
+  const arrivedToSearch = !!(useLocation().state as { focusSectionSearch?: boolean } | null)?.focusSectionSearch;
   const [start] = useState(() => browseParamsFrom(params));
   const [group, setGroup] = useState<string | null>(start.group);
   // No location prompt on landing: miles come from what the app already knows. SHO-012: "Use my location" is on the
@@ -235,6 +274,7 @@ function ShopsBrowse() {
         value={query}
         onChange={setQuery}
         placeholder={t("shb.search")}
+        openOnArrive={arrivedToSearch}
         filterCount={group ? 1 : 0}
         filtersLabel={groupLabel ? t("shb.filtersWith", { group: groupLabel }) : undefined}
         filtersOpen={sheetOpen}
@@ -248,6 +288,12 @@ function ShopsBrowse() {
         value={group}
         options={categoryGroups(categories.data).map((g) => ({ value: g.slug, label: g.label }))}
         onChange={setGroup}
+        // SHO-033: a failed category read said nothing; the sheet held only "All shops". It says so, with Try again.
+        footer={categories.isError ? (
+          <div className="mt-3">
+            <ErrorState variant="inline" title={t("shb.catLoadFailed")} onRetry={() => void categories.refetch()} />
+          </div>
+        ) : undefined}
       />
       <DeclutterMilesFrom ask={ask} useLocText={t("shb.mf.useLoc")} />
       {!loading && !shops.isError && shown.length > 0 && <HowShopsWorks userId={userId} hasShop={!noShop} />}
@@ -255,16 +301,7 @@ function ShopsBrowse() {
         <ErrorState variant="inline" title={t("shb.loadFailed")} body={shopsErrorMessage(shops.error)} onRetry={() => void shops.refetch()} />
       ) : loading ? (
         <ul className={SHOP_GRID} role="status" aria-label={t("shb.loading")}>
-          {[0, 1, 2].map((i) => (
-            <li key={i} aria-hidden>
-              <Skeleton className="aspect-[2/1] w-full rounded-2xl" />
-              <div className="space-y-1.5 px-0.5 pt-8">
-                <Skeleton className="h-4 w-2/5" />
-                <Skeleton className="h-3.5 w-3/5" />
-                <Skeleton className="h-3.5 w-1/3" />
-              </div>
-            </li>
-          ))}
+          <ShopsBrowseBones />
         </ul>
       ) : phase === "offline-empty" || emptyHeld ? (
         <OfflineEmptyState body={t("shb.offline")} onRetry={() => void shops.refetch()} />

@@ -109,7 +109,7 @@ function mount(at = "/shops") {
   );
 }
 
-const field = () => screen.getByPlaceholderText("Search shops") as HTMLInputElement;
+const field = () => screen.getByPlaceholderText("Search shops or items") as HTMLInputElement;
 async function pickGroup(label: string) {
   fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
   fireEvent.click(await screen.findByText(label));
@@ -181,7 +181,7 @@ describe("Q2-03 Shops Browse", () => {
     state.rows = [{ id: "a", name: "Bayou Boards", category: "woodwork", area_label: "Mid-City" }];
     mount();
     await screen.findByText("Bayou Boards");
-    fireEvent.click(screen.getByRole("button", { name: "Search shops" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search shops or items" }));
     fireEvent.change(field(), { target: { value: "King Cake" } });
     await pickGroup("Food to order");
     await waitFor(() => expect(state.rpc.some((a) => a.p_query === "king cake" && a.p_group === "food_to_order")).toBe(true));
@@ -220,7 +220,7 @@ describe("Q2-03 Shops Browse", () => {
     mount();
     await screen.findByText("Bayou Boards");
     await pickGroup("Food to order");
-    fireEvent.click(screen.getByRole("button", { name: "Search shops" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search shops or items" }));
     fireEvent.change(field(), { target: { value: "zzz" } });
     expect(await screen.findByText("No shops match “zzz” in Food to order")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show all shops" }));

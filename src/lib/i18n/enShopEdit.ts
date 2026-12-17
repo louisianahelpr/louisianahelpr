@@ -30,7 +30,10 @@ export const enShopEdit = {
   "sed.parishesDone": "Done adding parishes",
   "sed.parishesAdd": "Add other parishes",
   "sed.sos": "Louisiana Secretary of State number (optional)",
-  "sed.sosAsk": "Add your Louisiana business number (optional)",
+  "sed.sosAsk": "Registered with the Louisiana Secretary of State? Add the number (optional)",
+  "sed.nameHint": "Your business name, or your own, like \"Miss Debbie's Pralines\".",
+  "sed.aboutCount": "{n} of 2,000",
+  "sed.sosChanged": "Changing this number takes your \"Registered business\" badge off until we check the new one.",
   "sed.saving": "Saving…",
   "sed.save": "Save my shop",
   "sed.open": "Open my shop",
@@ -47,14 +50,16 @@ export const enShopEdit = {
   "sed.tryAgain": "Try again",
   "sed.remove": "Remove",
   // ShopOpenIntro
-  // V-471 (audit 12-16): "business profile" meant nothing to a newcomer; short sentences, one idea each.
-  "sed.intro": "Opening a shop is free. Sell what you make to people nearby. Your shop is also the page people see when they look up your business. You need to be 18 or older.",
+  "sed.introTitle": "Open your shop. It's free.",
+  "sed.intro": "Your shop is your page for the things you make or the work you do. Used things go in Declutter.",
   // V-463 (audit 12-3): how the money works, said before the form (true to shop_complete_handover and the dashboard
   // welcome, shb.dash.welcomeKeep / welcomePaid). No fee is named for a sale: the shop keeps its full price.
   "sed.introMoney": "You keep the full price you set. Buyers pay in the app, and we send your money to your bank after the buyer gets their order.",
+  "sed.introHold": "When a buyer orders, their card is held, not charged. You have 24 hours to accept, and the card is charged only if you do.",
+  "sed.introAddress": "Your street address stays private until you accept an order.",
+  "sed.introLive": "Your shop shows to members as soon as you tap Open my shop. Next you add photos and your first item.",
   "sed.introPayouts": "You add your bank details when you make your first sale.",
   "sed.introPayoutsFee": "You add your bank details when you make your first sale, and a one-time {fee} account setup fee comes out of your first payout.",
-  "sed.introPayoutsFeeNoAmount": "You add your bank details when you make your first sale, and a one-time account setup fee comes out of your first payout.",
   // ShopCategoryQuickPick
   "sed.more": "More",
   "sed.chooseCategory": "Choose another category",
@@ -181,9 +186,16 @@ export const enShopEdit = {
   "she.pickup_outside_louisiana": "We found that address outside Louisiana. Check the street, city and ZIP code.",
   // Fix queue 12-03 Q3-26 (V-466, V-467, V-468, V-469, V-470): the open-a-shop form says what is optional and what comes next.
   "sed.optional": "(optional)",
-  "sed.categoryHint": "Pick what you mostly sell. You can change this later.",
+  "sed.catNote.plants": "Heads up: plants, seedlings and cut flowers can't be listed yet (they need a plant dealer permit). Services and things you make are fine.",
+  "sed.catNote.soap": "Heads up: soap, lotions and balms can't be listed yet. Candles are fine.",
+  "sed.catNote.meat": "Heads up: home-kitchen food can't have meat or fish in it yet (that needs a health permit).",
+  "sed.closeOpenOrders1": "You have 1 open order. Finish it before closing your shop.",
+  "sed.closeOpenOrders": "You have {n} open orders. Finish them before closing your shop.",
+  "sed.closeSeeOrders": "See your orders",
+  "sed.photosHeld": "Your photos are put away while your shop can't be seen. They come back when it can.",
+  "sed.categoryHint": "Buyers browse shops by this. Pick what you mostly sell; you can change it later.",
   "sed.aboutPlaceholder": "e.g. Fresh king cakes and cookies baked in my home kitchen in Broussard. Order 2 days ahead.",
-  "sed.sosHelp": "Only if your business is registered with the Louisiana Secretary of State. Once we check it, your shop shows \"Registered business\". You don't need one to open.",
+  "sed.sosHelp": "Your charter or organization ID from the Louisiana Secretary of State, not your federal EIN. Once we check it, your shop shows \"Registered business\". You don't need one to open.",
   "sed.openNext": "Next you'll see your shop page, where you add your first item. You can change anything here later.",
   // Fix queue 12-03 Q3-26 (V-464): without a storefront the open days fold to one line with a Change button.
   "sed.hoursDays": "{from} to {to}",

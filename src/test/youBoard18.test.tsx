@@ -54,6 +54,15 @@ vi.mock("@/components/sections/useSectionPrefs", async () => {
 import { YourActivity, ACTIVITY_TILES } from "@/components/profile/profileLanding/YourActivity";
 import { openingSoonLine } from "@/components/mobileNav/useSectionTabs";
 import { PROFILE_PAGE_TITLE } from "@/components/profile/profileLanding/headingContract";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
+// SHO-030: YourActivity reads the cached has-a-shop answer; the shop's id comes from this stub, never the network.
+const myShop = vi.hoisted(() => ({ id: "shop-1" as string | null }));
+vi.mock("@/lib/shops/api", () => ({ fetchMyShopId: async () => myShop.id }));
+function QC({ children }: { children: ReactNode }) {
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
 
 let path = "";
 function Where() { path = useLocation().pathname + useLocation().search; return null; }
@@ -70,7 +79,7 @@ describe("You matches board 18", () => {
   });
 
   it("both sides of each OPEN section; real non-zero counts only; one line for the rest", () => {
-    render(<MemoryRouter><YourActivity /><Where /></MemoryRouter>);
+    render(<QC><MemoryRouter><YourActivity /><Where /></MemoryRouter></QC>);
     const tiles = screen.getAllByRole("button");
     expect(Object.values(ACTIVITY_TILES).flat().length).toBe(8);
     expect(tiles.map((t) => t.textContent)).toEqual([
@@ -84,21 +93,38 @@ describe("You matches board 18", () => {
   it("owner 11-17: a tester's unlaunched section (on for them, not open to everyone) has no tiles; launched, it has", () => {
     // Shops is on for this viewer (useFeature mock); only Declutter is open to everyone.
     openAnswer.value = new Set(["declutter"]);
-    const { container, unmount } = render(<MemoryRouter><YourActivity /><Where /></MemoryRouter>);
+    const { container, unmount } = render(<QC><MemoryRouter><YourActivity /><Where /></MemoryRouter></QC>);
     const keys = () => [...container.querySelectorAll("[data-activity-tile]")].map((t) => (t as HTMLElement).dataset.activityTile!);
     expect(keys().length).toBeGreaterThan(3);
     expect(keys().filter((k) => k.startsWith("shops:"))).toEqual([]);
     expect(container.querySelector("[data-preview-pill]")).toBeNull();
     unmount();
     openAnswer.value = new Set(["declutter", "shops"]);
-    const again = render(<MemoryRouter><YourActivity /><Where /></MemoryRouter>);
+    const again = render(<QC><MemoryRouter><YourActivity /><Where /></MemoryRouter></QC>);
     const shops = [...again.container.querySelectorAll("[data-activity-tile]")].map((t) => (t as HTMLElement).dataset.activityTile!).filter((k) => k.startsWith("shops:"));
     expect(shops).toEqual(["shops:Orders", "shops:My shop"]);
   });
 
+  // SHO-030: with no shop, the tile says "Open a shop" and opens the form, not "You don't have a shop yet".
+  // @mutate src/components/profile/profileLanding/YourActivity.tsx |             const openShop = noShop && t.label === "My shop"; |             const openShop = false;
+  it("SHO-030: no shop: 'Open a shop' -> /shops/mine; a shop: 'My shop' -> its tab", async () => {
+    openAnswer.value = new Set(["declutter", "shops"]);
+    myShop.id = null;
+    const first = render(<QC><MemoryRouter initialEntries={["/profile"]}><YourActivity /><Where /></MemoryRouter></QC>);
+    fireEvent.click(await screen.findByRole("button", { name: /^Shops\s*Open a shop$/ }));
+    expect(path).toBe("/shops/mine");
+    first.unmount();
+    myShop.id = "shop-1";
+    render(<QC><MemoryRouter initialEntries={["/profile"]}><YourActivity /><Where /></MemoryRouter></QC>);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByRole("button", { name: /Open a shop/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Shops\s*My shop$/ }));
+    expect(path).toBe("/shops?tab=shop");
+  });
+
   it("owner 11-17: a 0 count says 'None yet' only once its read has answered; still loading, the tile is its label", () => {
     known.value = { ...everyCountAnswered(), working: false };
-    render(<MemoryRouter><YourActivity /><Where /></MemoryRouter>);
+    render(<QC><MemoryRouter><YourActivity /><Where /></MemoryRouter></QC>);
     const tiles = screen.getAllByRole("button").map((t) => t.textContent);
     expect(tiles.length).toBeGreaterThan(3);
     expect(tiles).toContain("Jobs I'm doing");
@@ -106,7 +132,7 @@ describe("You matches board 18", () => {
   });
 
   it("an open tile routes to its tab; a closed section has no tile to tap", () => {
-    render(<MemoryRouter initialEntries={["/profile"]}><YourActivity /><Where /></MemoryRouter>);
+    render(<QC><MemoryRouter initialEntries={["/profile"]}><YourActivity /><Where /></MemoryRouter></QC>);
     fireEvent.click(screen.getByRole("button", { name: /^Jobs\s*I posted\s*2 live$/ }));
     expect(path).toBe("/jobs?tab=posted");
     expect(screen.queryByRole("button", { name: /Homes/ })).toBeNull();
@@ -122,7 +148,7 @@ describe("You matches board 18", () => {
   });
 
   it("F449: a tile's count line wraps rather than cutting off (no truncate on it)", () => {
-    const { container } = render(<MemoryRouter><YourActivity /><Where /></MemoryRouter>);
+    const { container } = render(<QC><MemoryRouter><YourActivity /><Where /></MemoryRouter></QC>);
     const tile = container.querySelector('[data-activity-tile="declutter:Buying"]') as HTMLElement;
     const line = [...tile.querySelectorAll("span")].find((el) => el.textContent?.includes("in progress")) as HTMLElement;
     expect(line.textContent).toBe("I'm buying · 3 in progress");

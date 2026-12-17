@@ -75,7 +75,8 @@ export const enShopOrders = {
   "shv.follow": "Follow",
   "shv.hidden": "Louisiana Helpr has hidden your shop.",
   "shv.pausedVisitor": "This shop is paused for now.",
-  "shv.pausedBody": "Members can still see it, but your shared link says it isn't available until you open it again.",
+  "shv.pausedBody": "New orders and custom requests are stopped. Orders you already have still need to be made and handed over. Members can still see your shop, and your shared link says it's paused.",
+  "shv.pausedVisitorBody": "It isn't taking new orders right now. You can still message the shop.",
   "shv.noItems": "No items listed yet.",
   "shv.addFirst": "Add your first item",
   "shv.shareMine": "Share my shop",
@@ -87,7 +88,7 @@ export const enShopOrders = {
   "shv.about": "About",
   "shv.parishes": "Parishes served",
   "shv.openAgain": "Open my shop again",
-  "shv.pause": "Pause my shop (vacation)",
+  "shv.pause": "Pause new orders",
   // Fix queue 12-03 Q1-24 (SHO-352, SHO-354): digital downloads.
   "sho.dl.openFailed": "We couldn't open the download. Try again.",
   "sho.dl.reportedBuyer": "You reported a problem on {date}. Louisiana Helpr is looking at it, and the shop isn't paid until then.",

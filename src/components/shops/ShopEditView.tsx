@@ -82,6 +82,8 @@ const SHOP_FORM_MEASURE = "max-w-[40rem]";
 
 /** SHO-038: the parts of Edit my shop a link can open at (ShopSetupCard). */
 const SECTION_HASHES = new Set(["#pickup", "#photos", "#questions"]);
+/** SHO-063: the item screen opened from Edit my shop's own list comes back to it. */
+const FROM_EDIT = { from: "/shops/mine" } as const;
 
 /**
  * Q2558: the placeholder IS the "Open a shop" form (the shorter of the two shapes), rendered invisible under one
@@ -106,6 +108,10 @@ export default function ShopEditView() {
   // The shop page's "Add an item" (an owner's empty shop) opens the item editor here.
   const location = useLocation();
   const startAdding = location.hash === "#add-item";
+  // SHO-063: a finished (or cancelled) item screen goes back where it was opened from: Edit my shop's own list passes
+  // { from: "/shops/mine" }; every other way in (the shop page's "Add your first item", the Shops "+", the Create
+  // sheet, the dashboard) lands on the shop page, where the owner sees the new item live.
+  const cameFrom = (location.state as { from?: unknown } | null)?.from;
   // SHO-127 (fix queue 12-03 Q4-75): a row's Edit is its own screen too, /shops/mine#edit-item=<id>.
   const editHash = /^#edit-item=(.+)$/.exec(location.hash);
   const startEditing = editHash ? decodeURIComponent(editHash[1]) : null;
@@ -114,6 +120,7 @@ export default function ShopEditView() {
   const { user, profile } = useCurrentUser();
   const categories = useShopCategories();
   const myId = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId });
+  const itemBackTo = typeof cameFrom === "string" && cameFrom.startsWith("/shops/") ? cameFrom : myId.data ? `/shops/${myId.data}` : "/shops/mine";
   const shop = useQuery({
     queryKey: ["shops", "page", myId.data],
     queryFn: () => fetchShop(myId.data as string),
@@ -365,6 +372,8 @@ export default function ShopEditView() {
       <Label htmlFor="shop-name">{t("sed.name")}</Label>
       <Input id="shop-name" value={form.name} maxLength={60} onChange={(e) => set("name", e.target.value)} required {...invalidProps("name", errors)} />
       <FieldError field="name" errors={errors} />
+      {/* SHO-065: someone without a business name sees their own name is fine. */}
+      <p className="text-ds-11 text-muted-foreground">{t("sed.nameHint")}</p>
     </div>
     <div className="space-y-1.5">
       <Label htmlFor="shop-category">{t("sed.category")}</Label>
@@ -378,6 +387,8 @@ export default function ShopEditView() {
       <Label htmlFor="shop-about">{t("sed.about")} <OptionalMark /></Label>
       <Textarea id="shop-about" value={form.about} maxLength={2000} rows={5} placeholder={t("sed.aboutPlaceholder")} onChange={(e) => set("about", e.target.value)} {...invalidProps("about", errors)} />
       <FieldError field="about" errors={errors} />
+      {/* SHO-065: the 2,000 cap shows before it bites. */}
+      {form.about.length >= 1800 && <p className="text-ds-11 text-muted-foreground tabular-nums" data-about-count="" aria-live="polite">{t("sed.aboutCount", { n: form.about.length.toLocaleString("en-US") })}</p>}
       <p className="text-ds-11 text-muted-foreground">{t("sed.aboutRules")}</p>
     </div>
     <ShopSocialPagesFields values={form} errors={errors} onChange={set} lockedNote={hidden ? t("shb.edit.lockedHidden") : null} />
@@ -398,6 +409,10 @@ export default function ShopEditView() {
         <Input id="shop-sos" value={form.sosNumber} maxLength={20} onChange={(e) => set("sosNumber", e.target.value)} {...invalidProps("sos", errors)} />
         <FieldError field="sos" errors={errors} />
         <ShopSosStatus status={form.sosNumber.trim() === (shop.data?.sos_number ?? "") ? shop.data?.sos_status : null} />
+        {/* SHO-065: shops_save_my_shop clears the check when the number changes; say so before Save. */}
+        {shop.data?.sos_status === "registered" && form.sosNumber.trim() !== (shop.data?.sos_number ?? "") && (
+          <p className="text-ds-11 text-muted-foreground" data-sos-changed="">{t("sed.sosChanged")}</p>
+        )}
       </div>
     ) : (
       // V-469: a plain text link that says the number is optional, with what it does and who it is for.
@@ -460,7 +475,7 @@ export default function ShopEditView() {
         {/* The item editor's fields carry the shop form's line measure (Q1958 pass: ~1540px wide at 1440). */}
         <div className={`w-full ${SHOP_FORM_MEASURE}`}>
           {!lockedNote ? (
-            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} onTitle={setItemTitle} onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })} />
+            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} onTitle={setItemTitle} onLeave={() => navigate(itemBackTo, { replace: leaveGuardOnTop() })} />
           ) : (
             <div className="space-y-3 pb-8" data-testid="shop-add-item-locked">
               <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />
@@ -508,7 +523,7 @@ export default function ShopEditView() {
       {formEl}
       {myId.data && (
         <div className={`pb-6 ${SHOP_FORM_MEASURE}`}>
-          <ShopEditPhotos photos={photos} busy={busy} adding={photo.isPending} lockedNote={lockedNote} removeLocked={hidden} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
+          <ShopEditPhotos photos={photos} busy={busy} adding={photo.isPending} lockedNote={lockedNote} removeLocked={hidden} held={hidden || !!paused} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
         </div>
       )}
       {/* The private pickup address (M1b part 2): saves on its own, needed before orders. */}
@@ -520,8 +535,8 @@ export default function ShopEditView() {
       {/* Items (slice 2): outside the shop form, each item saves on its own. */}
       {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} lockedNote={lockedNote} capLockedNote={pausedNote}
         // The shop form stays filled behind "Add an item"; the parts that save on their own do not, so those ask first.
-        onAdd={() => (dirtySections.length > 0 ? askToLeave("/shops/mine#add-item") : navigate("/shops/mine#add-item"))}
-        onEdit={(id) => { const to = `/shops/mine#edit-item=${encodeURIComponent(id)}`; if (dirtySections.length > 0) askToLeave(to); else navigate(to); }} />}
+        onAdd={() => (dirtySections.length > 0 ? askToLeave("/shops/mine#add-item") : navigate("/shops/mine#add-item", { state: FROM_EDIT }))}
+        onEdit={(id) => { const to = `/shops/mine#edit-item=${encodeURIComponent(id)}`; if (dirtySections.length > 0) askToLeave(to); else navigate(to, { state: FROM_EDIT }); }} />}
       {myId.data && <ShopNotificationsRow className={`pb-6 ${SHOP_FORM_MEASURE}`} /> /* SHO-498 */}
       {myId.data && <ShopCloseCard shopId={myId.data} hidden={hidden} className={`mb-8 ${SHOP_FORM_MEASURE}`} /> /* SHO-059: last */}
       </UnsavedSectionsProvider>

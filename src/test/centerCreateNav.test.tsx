@@ -11,7 +11,7 @@
  *   Post a job, under the under-18 gate; Declutter: Sell an item; Shops / Homes: their add).
  * - The Create sheet (mock-up 20): ONE ROW PER SECTION in Customize order, each with ONE main button (owner 10-31,
  *   LEAD-CREATE-SHEET-TRIM), except Declutter's, which also offers Give away free and Post a Wanted (owner UI audit
- *   11-09, F135). "Open a shop" becomes "Add a product or service" once the member has a shop. A section
+ *   11-09, F135). "Open a shop" becomes "Add an item" once the member has a shop. A section
  *   closed to the viewer is a greyed "Coming soon" row with no actions; it never routes into a closed section.
  * - A section's phone top bar shows the section's own title (the Explore chips row left with Explore: the bottom bar
  *   switches sections). Explore (/explore, still a route for old links) opens the section last in, else the first
@@ -44,7 +44,7 @@
  * @mutate src/components/sections/AppTopBar.tsx |   const title = sectionTitle; |   const title = explore ? "Explore" : sectionTitle;
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
@@ -110,7 +110,7 @@ const code = (rel: string) => blankComments(readFileSync(resolve(ROOT, rel), "ut
 
 function Where() {
   const l = useLocation();
-  return <span data-testid="where">{l.pathname + l.search}</span>;
+  return <span data-testid="where">{l.pathname + l.search + l.hash}</span>;
 }
 /** The phone screen's chrome: the top bar (Dashboard's: no title, the logo) above, the dock below, and the page's
  *  floating create pill (Dashboard's opens the Create sheet; a section's is its own create). */
@@ -296,12 +296,15 @@ describe("the create sheet (mock-up 20: one row per section)", () => {
     expect(actionLabels("declutter")).toEqual(["Sell an item", "Give away free"]);
   });
 
-  it("a member with a shop gets 'Add a product or service'", async () => {
+  // SHO-021: the same words and the same item editor as every other add-item entry.
+  // @mutate src/components/create/CreateSheet.tsx | path: hasShop ? "/shops/mine#add-item" : "/shops/mine" | path: "/shops/mine"
+  it("a member with a shop gets 'Add an item', which opens the item editor (SHO-021)", async () => {
     shop.id = "shop-1";
     renderDock();
     openSheet();
-    expect(await screen.findByText("Add a product or service")).toBeTruthy();
+    fireEvent.click(await screen.findByText("Add an item"));
     expect(screen.queryByText("No shop yet")).toBeNull();
+    expect(where()).toBe("/shops/mine#add-item");
   });
 
   // F135: Declutter's two outline buttons open the free Sell flow and the Wanted form.
@@ -324,9 +327,11 @@ describe("the create sheet (mock-up 20: one row per section)", () => {
     ["declutter", "/declutter/sell"],
     ["shops", "/shops/mine"],
     ["homes", "/rentals?tab=own&add=1"],
-  ])("the %s main action goes to %s", (key, path) => {
+  ])("the %s main action goes to %s", async (key, path) => {
     renderDock();
     openSheet();
+    // SHO-021: Shops' button waits (a bone) for the has-a-shop read.
+    await waitFor(() => expect(action(key)).not.toBeNull());
     fireEvent.click(action(key));
     expect(where()).toBe(path);
     expect(toasts).toEqual([]);
@@ -334,7 +339,7 @@ describe("the create sheet (mock-up 20: one row per section)", () => {
 
   // M8/M9 (owner 11-16): "hide Shops and Homes from members everywhere ... until they launch". A section switched
   // OFF for the viewer has no row at all (it was a greyed "Coming soon" row), and the line counts the rows shown.
-  it("a section switched OFF for the viewer has no row, and the line counts the sections shown (M8)", () => {
+  it("a section switched OFF for the viewer has no row, and the line counts the sections shown (M8)", async () => {
     switches.on = new Set(["shops"]);
     // Shops launched; Declutter's switch reads off (and this file's real useAuthReady reads a guest, for whom an
     // open-to-everyone Declutter is live, so the answer leaves Declutter out here).
@@ -347,6 +352,7 @@ describe("the create sheet (mock-up 20: one row per section)", () => {
     expect(row("declutter").getAttribute("aria-disabled")).toBe("true");
     expect(row("declutter").querySelectorAll("[data-create-action]").length).toBe(0);
     expect(screen.getByText("One account, three ways to get things done.")).toBeTruthy();
+    await waitFor(() => expect(action("shops")).not.toBeNull());
     fireEvent.click(action("shops"));
     expect(where()).toBe("/shops/mine");
     cleanup();

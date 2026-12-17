@@ -27,6 +27,15 @@ vi.mock("@/components/sections/useSectionPrefs", async () => {
 });
 
 import { YourActivity } from "@/components/profile/profileLanding/YourActivity";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
+// SHO-030: YourActivity reads the cached has-a-shop answer; the shop's id comes from this stub, never the network.
+const myShop = vi.hoisted(() => ({ id: "shop-1" as string | null }));
+vi.mock("@/lib/shops/api", () => ({ fetchMyShopId: async () => myShop.id }));
+function QC({ children }: { children: ReactNode }) {
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
 
 const FAR = "2099-01-02";
 const job = (over: Partial<Job>): Job =>
@@ -62,7 +71,7 @@ describe("12-1 #8: the You page's Working tile counts every booked job, under wa
 
   it("a Helpr with jobs under way reads 'Working · 2 booked', not 'None yet'", () => {
     applied.value = [UNDER_WAY, SUBMITTED, STILL_APPLIED];
-    render(<MemoryRouter><YourActivity /></MemoryRouter>);
+    render(<QC><MemoryRouter><YourActivity /></MemoryRouter></QC>);
     const tiles = screen.getAllByRole("button").map((t) => t.textContent);
     expect(tiles).toContain("Jobs I'm doing · 2 booked");
     expect(tiles).not.toContain("Jobs I'm doing · None yet");

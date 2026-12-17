@@ -185,7 +185,8 @@ describe("SHO-046: an item being typed asks before any way out", () => {
     await typeTitle("Pralines");
     fireEvent.click(await button("Cancel"));
     fireEvent.click(await button("Leave"));
-    expect(await button("Add an item")).toBeTruthy();
+    // SHO-063: opened straight at #add-item (the shop page's "Add your first item", the "+"), it goes back to the shop.
+    expect(await screen.findByText("Shop page")).toBeTruthy();
     expect(screen.queryByText(QUESTION)).toBeNull();
     expect(tap("/messages")).toBe(false);
   });
@@ -229,5 +230,41 @@ describe("SHO-046: useLeaveGuard on a page that moved on", () => {
     act(() => { window.history.back(); });
     await waitFor(() => expect(ask).toHaveBeenCalledWith(null));
     h.unmount();
+  });
+});
+
+// SHO-063: finishing (or cancelling) an item goes back where the item screen was opened: Edit my shop's own list comes
+// back to the list; any other way in lands on the shop page, where the new item shows live.
+// @mutate src/components/shops/ShopEditView.tsx | onLeave={() => navigate(itemBackTo, { replace: leaveGuardOnTop() })} /> | onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })} />
+// @mutate src/components/shops/ShopEditView.tsx | navigate(to, { state: FROM_EDIT }); } | navigate(to); }
+describe("SHO-063: an item screen goes back where it was opened", () => {
+  it("opened from Edit my shop's list (Edit), its Cancel comes back to the list", async () => {
+    renderAt("/shops/mine");
+    fireEvent.click(await button("Edit"));
+    await title();
+    expect(where()).toBe("/shops/mine#edit-item=i1");
+    fireEvent.click(await button("Cancel"));
+    await waitFor(() => expect(where()).toBe("/shops/mine"));
+  });
+  it("opened straight (the shop page's Add your first item), Cancel lands on the shop page", async () => {
+    renderAt("/shops/mine#add-item");
+    await title();
+    fireEvent.click(await button("Cancel"));
+    await waitFor(() => expect(where()).toBe("/shops/s1"));
+  });
+});
+
+// SHO-065: shops_save_my_shop clears a checked Secretary of State number's badge when the number changes; the form
+// says so before Save.
+// @mutate src/components/shops/ShopEditView.tsx |         {shop.data?.sos_status === "registered" && form.sosNumber.trim() !== (shop.data?.sos_number ?? "") && ( |         {false && (
+describe("SHO-065: editing a checked business number warns about the badge", () => {
+  it("unchanged: no note; changed: the note", async () => {
+    api.fetchShop.mockReset().mockResolvedValue({ ...page(), sos_number: "34567890K", sos_status: "registered" });
+    renderAt("/shops/mine");
+    const box = (await screen.findByLabelText(/Secretary of State number/)) as HTMLInputElement;
+    await waitFor(() => expect(box.value).toBe("34567890K"));
+    expect(document.querySelector("[data-sos-changed]")).toBeNull();
+    fireEvent.change(box, { target: { value: "34567891K" } });
+    expect(document.querySelector("[data-sos-changed]")?.textContent).toMatch(/takes your "Registered business" badge off/);
   });
 });

@@ -20,7 +20,7 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 const sw = vi.hoisted(() => ({ on: { declutter: true, shops: false, declutter_manager: true } as Record<string, boolean> }));
 const gr = vi.hoisted(() => ({ data: [] as unknown[] | undefined, isError: false }));
 const shopRows = vi.hoisted(() => ({ list: [] as unknown[] }));
-vi.mock("@/lib/shops/api", async (orig) => ({ ...(await orig<object>()), browseShops: async () => shopRows.list }));
+vi.mock("@/lib/shops/api", async (orig) => ({ ...(await orig<object>()), browseShops: async () => shopRows.list, fetchMyShopId: async () => null }));
 vi.mock("@/components/declutter/useDeclutterOrigin", () => ({ useDeclutterOrigin: () => ({ origin: { status: "none" } }) }));
 vi.mock("@/components/shops/ShopBrowseCard", () => ({ ShopBrowseCard: ({ shop }: { shop: { name: string } }) => <p>{shop.name}</p> }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => !!sw.on[k] }));

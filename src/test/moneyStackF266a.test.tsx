@@ -50,7 +50,7 @@ describe("F266a: what each row of the stack counts", () => {
 });
 
 // FTU-1736 (audit 12-16): mid-job, Money read "$0.00 · Nothing on its way yet" while the card said the $35 was held.
-// @mutate src/components/profile/earningsTab/earningsTabHelpers.ts |   !j.helper_completed_at &&\n  !j.poster_completed_at &&\n  AWAITING | \n  AWAITING
+// @mutate src/components/profile/earningsTab/earningsTabHelpers.ts |   && !j.helper_completed_at && !j.poster_completed_at && AWAITING |   && !j.poster_completed_at && AWAITING
 describe("FTU-1736: pay held for a job in progress", () => {
   it("counts a booked or working job before Mark done, never one marked done, disputed, approved or refunded", () => {
     expect(isHeldInProgress(job({ helper_completed_at: null }))).toBe(true);

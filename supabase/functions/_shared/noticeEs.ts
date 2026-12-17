@@ -925,6 +925,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Louisiana Helpr removed your question on "{q}".', 'Louisiana Helpr quitó su pregunta en "{q}".'],
   ['Louisiana Helpr removed your answer on "{q}". Why: {any}', 'Louisiana Helpr quitó su respuesta en "{q}". Motivo: {any}'],
   ['Louisiana Helpr removed your answer on "{q}".', 'Louisiana Helpr quitó su respuesta en "{q}".'],
+  // SHO-450/SHO-452 (20261217022541): an admin paid the shop on an open report.
+  ["We looked into your report", "Revisamos su reporte"],
+  ['We looked into the problem reported on your {date} order from "{q}" and paid the shop. If something is still wrong, contact Louisiana Helpr support.', 'Revisamos el problema reportado en su pedido del {date} de "{q}" y le pagamos a la tienda. Si algo sigue mal, comuníquese con el soporte de Louisiana Helpr.'],
+  // SHO-439/SHO-467 (20261217022409): a removed Shops review tells the reviewer, with the admin's reason.
+  ['Louisiana Helpr removed your review of "{q}". Why: {any}', 'Louisiana Helpr quitó su reseña de "{q}". Motivo: {any}'],
+  ['Louisiana Helpr removed your review of "{q}".', 'Louisiana Helpr quitó su reseña de "{q}".'],
+  ["Louisiana Helpr removed your review of a buyer. Why: {any}", "Louisiana Helpr quitó su reseña de un comprador. Motivo: {any}"],
+  ["Louisiana Helpr removed your review of a buyer.", "Louisiana Helpr quitó su reseña de un comprador."],
   ['Louisiana Helpr removed your review on "{q}" and "{q2}". Why: {any}', 'Louisiana Helpr quitó su reseña sobre "{q}" y "{q2}". Motivo: {any}'],
   ['Louisiana Helpr removed your review on "{q}" and {n} more items. Why: {any}', 'Louisiana Helpr quitó su reseña sobre "{q}" y {n} artículos más. Motivo: {any}'],
   ['Louisiana Helpr removed your review on "{q}". Why: {any}', 'Louisiana Helpr quitó su reseña sobre "{q}". Motivo: {any}'],

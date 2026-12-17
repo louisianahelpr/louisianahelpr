@@ -142,7 +142,7 @@ describe("SHO-041: every save the server refuses is off before anything is typed
   });
 
   it.each([
-    ["3 strikes", PAUSED, /Shops is paused for you until/],
+    ["3 strikes", PAUSED, /You can't order or sell in Shops until/],
     ["hidden", HIDDEN, /Louisiana Helpr has hidden your shop/],
   ])("SHO-041 the add-item screen while locked (%s)", async (which, note, title) => {
     if (which === "hidden") api.fetchShop.mockResolvedValue(page({ hidden: true, hidden_reason: "Selling alcohol." }));

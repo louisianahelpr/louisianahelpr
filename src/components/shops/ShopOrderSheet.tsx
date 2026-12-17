@@ -67,14 +67,12 @@ import ShopOrderOptions, { QuantityStepper } from "./ShopOrderOptions";
 import { chosenLines, isItemKey, markShopCartSent, MAX_PER_LINE, maxFor, orderableItems, preorderMax, useHasShopCart, useShopCart } from "./shopCart";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { fetchItemPreorders, preorderLabel, requestPreorder } from "@/lib/shops/preorders";
-import { fetchHandoverMode } from "@/lib/shops/handover";
 import { PreorderChargeBox } from "./ShopPreorderBits";
 import { orderMissingLine, refundTimeLine } from "./shopOrderSheetWords";
 
 const NOTE_MAX = 500;
 // SHO-186: the order card wears the page's card look (ShopCard: shadow-sm, the same heading), in every state.
 const SHEET_CARD = "rounded-2xl border border-border bg-card p-4 shadow-sm";
-const SHEET_HEAD = "font-sans text-base font-bold not-italic text-foreground";
 // SHO-205: at 1440 the form keeps a readable width instead of stretching across the page column.
 const SHEET_WIDTH = "lg:max-w-2xl";
 // SHO-198: after the phone payment page closes, read the order every 1.5 s for up to 15 s (11 reads).

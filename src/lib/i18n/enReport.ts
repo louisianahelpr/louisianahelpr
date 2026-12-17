@@ -13,6 +13,8 @@ export const enReport = {
   "rep.ph": "Start with when it happened…",
   "rep.phListing": "What's wrong with this listing?",
   "rep.phJob": "What's wrong with this job?",
+  "rep.phShop": "What did you see? For example: sells plate lunches from a home kitchen.",
+  "rep.phReview": "What's wrong with it? For example: they never ordered here.",
   "rep.needOne": "1 more character needed",
   "rep.needN": "{n} more characters needed",
   "rep.atLeast": "At least {n} characters",

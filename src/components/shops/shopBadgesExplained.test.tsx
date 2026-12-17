@@ -1,0 +1,31 @@
+/**
+ * SHO-431: a newcomer could not learn what "Permit on file" or "Registered business" meant or who checked it. On the
+ * shop page each badge opens one "What the badges mean" sheet; a browse card (already one link) keeps plain pills.
+ *
+ * @mutate src/components/shops/shopsUi.tsx |               <button type="button" className={`${pill} min-h-11 hover:bg-muted`} onClick={() => setExplaining(true)} aria-haspopup="dialog"> |               <button type="button" className={`${pill} min-h-11 hover:bg-muted`} onClick={() => undefined} aria-haspopup="dialog">
+ */
+import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { ShopBadgeList } from "./shopsUi";
+import type { ShopBadges } from "@/lib/shops/api";
+
+const badges = { id_checked: false, licensed: false, insured: false, permit: true, registered: true } as ShopBadges;
+
+describe("SHO-431: badges explain themselves", () => {
+  it("on the shop page a badge opens the sheet, with every badge's meaning and the footer", async () => {
+    render(<ShopBadgeList badges={badges} />);
+    fireEvent.click(screen.getByRole("button", { name: "Permit on file" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByText("What the badges mean")).toBeTruthy();
+    const text = within(sheet).getByTestId("shop-badges-explained").textContent ?? "";
+    expect(text).toContain("Permit on file: We checked the shop's permit, and it hasn't expired.");
+    expect(text).toContain("Registered business: We found the business on the Louisiana Secretary of State list.");
+    expect(text).toContain("A shop without badges can still be a good shop.");
+  });
+
+  it("a browse card's pills are plain words, never buttons", () => {
+    render(<ShopBadgeList badges={badges} compact />);
+    expect(screen.getByText("Permit on file")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});

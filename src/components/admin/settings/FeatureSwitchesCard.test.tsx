@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { ReactNode } from "react";
-import { render, screen, waitFor, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, cleanup, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 /**
@@ -170,6 +170,21 @@ describe("FeatureSwitchesCard", () => {
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledTimes(1));
     expect(requireBiometricMock.mock.calls[0][0]).toBe("Confirm setting Switch canary to Everyone");
     expect(String(toastSuccess.mock.calls[0][0])).toBe("Switch canary is now Everyone.");
+  });
+
+  // @mutate src/components/admin/settings/FeatureSwitchesCard.tsx | pending.key === "shops" && pending.to === "everyone" ? | false ?
+  it("SHO-460: setting Shops to Everyone says it opens Shops to every member; other switches don't", async () => {
+    withShops = true;
+    render(wrap(<FeatureSwitchesCard />));
+    const shopsItem = (await screen.findByText("shops")).closest("li")!;
+    fireEvent.click(within(shopsItem).getByRole("button", { name: "Everyone" }));
+    expect(await screen.findByText(/^This opens Shops to every member\. Every signed-in member sees it/)).toBeTruthy();
+    cleanup();
+    render(wrap(<FeatureSwitchesCard />));
+    const canaryItem = (await screen.findByText("switch_canary")).closest("li")!;
+    fireEvent.click(within(canaryItem).getByRole("button", { name: "Everyone" }));
+    await screen.findByText("Set Switch canary to Everyone?");
+    expect(screen.queryByText(/This opens Shops/)).toBeNull();
   });
 
   it("an answer that is not the audience asked for is reported as a failure, not a success", async () => {

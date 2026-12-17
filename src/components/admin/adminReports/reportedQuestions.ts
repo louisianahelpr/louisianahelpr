@@ -49,9 +49,19 @@ const PART: Record<string, string> = { declutter_answer: "Answer", declutter_que
 /** What the card calls it: the part reported and its listing, or a review and its stars. */
 export function questionSubject(type: string, q: Reported | undefined, failed: boolean): string {
   const part = PART[type] ?? "Question";
-  if (q) return isReview(q) ? `${type === SHOP_REVIEW_REPORT ? "Shop" : "Declutter"} review · ${q.stars} star${q.stars === 1 ? "" : "s"}` : `${part} on "${q.item_title}"`;
+  if (q && isReview(q)) {
+    const stars = `${q.stars} star${q.stars === 1 ? "" : "s"}`;
+    // SHO-473: a Shops review names its shop ("Review of Bayou Bakes", or "Review by" when the shop reviewed its buyer).
+    if (type === SHOP_REVIEW_REPORT && q.shop_name) return `Review ${q.reviewer_side === "shop" ? "by" : "of"} ${q.shop_name} · ${stars}`;
+    return `${type === SHOP_REVIEW_REPORT ? "Shop" : "Declutter"} review · ${stars}`;
+  }
+  if (q) return `${part} on "${q.item_title}"`;
   return failed ? `${part} unavailable` : `Deleted ${part.toLowerCase()}`;
 }
+
+/** SHO-473: the shop a reported Shops review is about, for the card's View Shop link. */
+export const questionShopId = (type: string, q: Reported | undefined): string | null =>
+  type === SHOP_REVIEW_REPORT && q && isReview(q) ? q.shop_id ?? null : null;
 
 /** The person behind the reported words: the asker for a question, the seller for an answer, the reviewer for a review. */
 export const questionAuthor = (type: string, q: Reported | undefined): string | null =>

@@ -60,6 +60,7 @@ describe("S2-021 the request form", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send to the shop" }));
     await waitFor(() => expect(sent.calls).toHaveLength(1));
     expect(sent.calls[0]).toEqual(["s1", "A cake", null]);
+  });
   it("SHO-337: an out-of-range date says why Send is greyed out; Clear date empties it", async () => {
     render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><ShopCustomRequestSheet shopId="s1" /></QueryClientProvider></MemoryRouter>);
     fireEvent.change(await screen.findByLabelText("What you'd like"), { target: { value: "A cake" } });

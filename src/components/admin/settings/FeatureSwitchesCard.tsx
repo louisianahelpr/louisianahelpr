@@ -33,6 +33,8 @@ const AUDIENCE_CONSEQUENCE: Record<FeatureAudience, string> = {
 
 /** SHO-004 (12-07): the Shops switch's Off line. Admin screens are English only, like the rest of this card. */
 const SHOPS_OFF_LINE = "Off: open orders still finish. No new shops or orders.";
+/** SHO-460: for Shops, Everyone is the launch itself, so the confirm says so in plain words. */
+const SHOPS_EVERYONE_LINE = "This opens Shops to every member.";
 
 /**
  * Hidden feature switches (owner decision 2026-10-11): every switch in
@@ -175,7 +177,7 @@ export function FeatureSwitchesCard() {
         open={!!pending}
         onOpenChange={(open) => { if (!open && !saving) setPending(null); }}
         title={pending ? `Set ${featureSwitchTitle(pending.key)} to ${FEATURE_AUDIENCE_LABEL[pending.to]}?` : "Change switch?"}
-        description={pending ? AUDIENCE_CONSEQUENCE[pending.to] : ""}
+        description={pending ? (pending.key === "shops" && pending.to === "everyone" ? `${SHOPS_EVERYONE_LINE} ` : "") + AUDIENCE_CONSEQUENCE[pending.to] : ""}
         primaryLabel={saving ? "Saving…" : pending ? `Set to ${FEATURE_AUDIENCE_LABEL[pending.to]}` : "Confirm"}
         primaryTone={pending?.to === "everyone" ? "sienna" : "bark"}
         primaryDisabled={saving}

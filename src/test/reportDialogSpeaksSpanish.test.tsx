@@ -10,7 +10,8 @@
  * @mutate src/components/ReportDialog.tsx |                 {t("rep.cancel")} |                 Cancel
  * @mutate src/components/ReportDialog.tsx |                   t("rep.send")\n |                   "Send report"\n
  * @mutate src/components/ReportDialog.tsx |               {t("rep.privacy")} |               The Louisiana Helpr team reviews every report.
- * @mutate src/components/ReportDialog.tsx | placeholder={LISTING_TYPES.includes(reportedType) ? t("rep.phListing") : reportedType === "job" ? t("rep.phJob") : t("rep.ph")} | placeholder={t("rep.ph")}
+ * @mutate src/components/ReportDialog.tsx | placeholder={reportedType === "shop" ? t("rep.phShop") : REVIEW_TYPES.includes(reportedType) ? t("rep.phReview") : LISTING_TYPES.includes(reportedType) ? t("rep.phListing") : reportedType === "job" ? t("rep.phJob") : t("rep.ph")} | placeholder={t("rep.ph")}
+ * @mutate src/components/ReportDialog.tsx | placeholder={reportedType === "shop" ? t("rep.phShop") : REVIEW_TYPES.includes(reportedType) ? t("rep.phReview") : | placeholder={
  * @mutate src/components/ReportDialog.tsx | reportedType === "job" ? t("rep.phJob") : t("rep.ph")} | t("rep.ph")}
  * @mutate src/components/ReportDialog.tsx |                   {t("rep.count", { len: description.length, max: MAX_LENGTH })} |                   {charsLeft}
  * @mutate src/lib/i18n/es.ts |   ...esReport,\n |
@@ -78,6 +79,20 @@ describe("Report dialog in Spanish (design audit r3 #8)", () => {
     await act(async () => { setLang("es"); await ensureLangLoaded(); });
     render(<ReportDialog open onClose={vi.fn()} reportedType="job" reportedId="j1" />);
     expect(screen.getByPlaceholderText("¿Cuál es el problema con este trabajo?")).toBeTruthy();
+  });
+
+  it("SHO-437: a shop report and a review report get their own placeholder, in both languages", async () => {
+    render(<ReportDialog open onClose={vi.fn()} reportedType="shop" reportedId="s1" />);
+    expect(screen.getByPlaceholderText("What did you see? For example: sells plate lunches from a home kitchen.")).toBeTruthy();
+    cleanup();
+    for (const ty of ["shop_review", "declutter_review"] as const) {
+      render(<ReportDialog open onClose={vi.fn()} reportedType={ty} reportedId="r1" />);
+      expect(screen.getByPlaceholderText("What's wrong with it? For example: they never ordered here."), ty).toBeTruthy();
+      cleanup();
+    }
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    render(<ReportDialog open onClose={vi.fn()} reportedType="shop_review" reportedId="r1" />);
+    expect(screen.getByPlaceholderText("¿Qué tiene de malo? Por ejemplo: nunca hicieron un pedido aquí.")).toBeTruthy();
   });
 
   it("in Español the listing report has no English left", async () => {

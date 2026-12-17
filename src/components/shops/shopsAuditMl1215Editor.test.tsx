@@ -94,7 +94,7 @@ describe("SHO-143: the stock-only save is for a waiting item", () => {
 });
 
 describe("SHO-144: a live item's new kind asks first", () => {
-  it("Keep it listed saves nothing; Change and take it off saves and says it is off the shop", async () => {
+  it("Keep it listed saves nothing; Save and take it off saves and says it is off the shop", async () => {
     api.updateShopItem.mockResolvedValue("draft");
     editor();
     fireEvent.change(screen.getByLabelText("What kind of item"), { target: { value: "farm" } });
@@ -104,7 +104,7 @@ describe("SHO-144: a live item's new kind asks first", () => {
     await waitFor(() => expect(screen.queryByText("Take it off your shop to change the kind?")).toBeNull());
     expect(api.updateShopItem).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Change and take it off" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save and take it off" }));
     await waitFor(() => expect(api.updateShopItem).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Off your shop until you publish it again."));
   });

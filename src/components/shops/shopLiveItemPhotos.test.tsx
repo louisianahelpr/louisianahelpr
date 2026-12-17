@@ -5,7 +5,7 @@
  * 20261112204756_shops_live_item_photos.sql, proven by src/test/pglite/shopsLiveItemPhotos.pglite.mjs.
  *
  * @mutate src/components/shops/ShopItemEditor.tsx |   const photosEditable = draft \|\| status === "live"; |   const photosEditable = draft;
- * @mutate src/components/shops/ShopItemEditor.tsx |     if (status !== "live" \|\| !id) return; |     return;
+ * @mutate src/components/shops/useShopItemPhotos.ts |     if (status !== "live" \|\| !id) return; |     return;
  * @mutate src/components/shops/ShopItemPhotosSection.tsx |                 disabled={busy \|\| (!draft && photos.length <= 3)} |                 disabled={busy}
  */
 import { MemoryRouter } from "react-router-dom";

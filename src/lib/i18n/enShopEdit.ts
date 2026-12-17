@@ -232,7 +232,7 @@ export const enShopEdit = {
   "sed.ie.offShop": "Off your shop until you publish it again.",
   "sed.ie.kindTitle": "Take it off your shop to change the kind?",
   "sed.ie.kindBody": "A new kind needs its own confirmations. It comes off your shop until you tick them and publish again.",
-  "sed.ie.kindGo": "Change and take it off",
+  "sed.ie.kindGo": "Save and take it off",
   "sed.ie.kindKeep": "Keep it listed",
   "sed.ie.leadHint": "0 means the same day. Up to 60.",
   "sed.ie.salesTaxHelp": "We add the sales tax at checkout. This box asks that you're also registered with your parish's sales tax office. Not yet? That office can register you.",

@@ -210,7 +210,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.ie.offShop": "Fuera de su tienda hasta que lo publique otra vez.",
   "sed.ie.kindTitle": "¿Quitarlo de su tienda para cambiar el tipo?",
   "sed.ie.kindBody": "Un tipo nuevo necesita sus propias confirmaciones. Sale de su tienda hasta que las marque y lo publique otra vez.",
-  "sed.ie.kindGo": "Cambiar y quitarlo",
+  "sed.ie.kindGo": "Guardar y quitarlo",
   "sed.ie.kindKeep": "Dejarlo publicado",
   "sed.ie.leadHint": "0 significa el mismo día. Hasta 60.",
   "sed.ie.salesTaxHelp": "Agregamos el impuesto de ventas al pagar. Esta casilla pide que también esté registrado en la oficina de impuestos de ventas de su parroquia. ¿Todavía no? Esa oficina puede registrarlo.",

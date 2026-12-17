@@ -14,7 +14,7 @@ import ts from "typescript";
 // @mutate src/lib/userBlocks.ts | const lifecycleErrors = () => loadModule(() => import("@/lib/lifecycleErrors")); | import * as lifecycleErrorsNow from "@/lib/lifecycleErrors";\nconst lifecycleErrors = async () => lifecycleErrorsNow;
 // @mutate src/components/create/CreateSheet.tsx | const shopsApi = () => loadModule(() => import("@/lib/shops/api")); | import { fetchMyShopId } from "@/lib/shops/api";\nconst shopsApi = async () => ({ fetchMyShopId });
 // @mutate src/hooks/useActivityData.ts | const scheduleChangeApi = () => loadModule(() => import("@/lib/scheduleChange")); | import * as scheduleChangeNow from "@/lib/scheduleChange";\nconst scheduleChangeApi = async () => scheduleChangeNow;
-// @mutate src/pages/home/HomeDashboard.tsx | const CustomizeSheet = lazy(() => import("@/components/sections/CustomizeSheet").then((m) => ({ default: m.CustomizeSheet }))); | import { CustomizeSheet } from "@/components/sections/CustomizeSheet";
+// @mutate src/pages/home/homeDashboard/homeFirstExtras.tsx | const CustomizeSheet = lazy(() => import("@/components/sections/CustomizeSheet").then((m) => ({ default: m.CustomizeSheet }))); | import { CustomizeSheet } from "@/components/sections/CustomizeSheet";
 // @mutate src/components/sections/AppTopBar.tsx | loadModule(() => import("@/components/inbox/InboxButton")) | loadModule(() => import("@/components/NotificationPanel"))
 // @mutate src/components/notificationPanel/NotificationBell.tsx |     const mod = await loadModule(() => import("@/components/NotificationPanel")); |     const mod = await Promise.resolve(NotificationPanelNow);
 // @mutate src/components/tour/TourReplayHost.tsx | const ShortTour = lazy(() => import("./ShortTour")); | import ShortTour from "./ShortTour";
@@ -66,7 +66,7 @@ describe("Home loads section data code lazily", () => {
     const lazyAt: [string, string][] = [
       ["src/hooks/useActivityData.ts", "@/lib/scheduleChange"],
       ["src/hooks/useActivityData.ts", "@/lib/scheduleClashes"],
-      ["src/pages/home/HomeDashboard.tsx", "@/components/sections/CustomizeSheet"],
+      ["src/pages/home/homeDashboard/homeFirstExtras.tsx", "@/components/sections/CustomizeSheet"],
     ];
     for (const [f, m] of lazyAt) {
       expect(staticValueImports(f, [m]), f).toEqual([]);

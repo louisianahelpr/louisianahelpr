@@ -53,9 +53,6 @@ import "@/lib/i18n/enSections";
 // Loaded the first time it opens, never with Home's first screen (AUD31-60, B61): it brings Sheet and Switch.
 // The Holiday gift guides banner (owner mockup A, 11-18): its own chunk, last in the side column, so nothing moves.
 const GiftGuidesPromo = lazy(() => import("@/components/GiftGuidesPromo"));
-import { isBirthdayToday } from "@/lib/birthdayToday";
-// FTU-0130 (audit 12-16): the birthday greeting lives on Home (was the Jobs tab only); chunk loads on the birthday only.
-const BirthdayPopup = lazy(() => import("@/components/BirthdayPopup"));
 import { giftPromoShows, giveawayLinkShows, giveawayStripShows } from "@/components/giftGuidesPromoGate";
 import { isNativePlatform } from "@/lib/nativeInit";
 // Owner polish 11-20: Recent messages and Your active listings and jobs, under Your sections. Their own chunk, asked
@@ -69,7 +66,6 @@ let firstExtras: FirstExtras | null = null;
 // single card and the 44px hold, and the next mount tries again; the chunk-reload recovery is main.tsx's.
 // loadModule (dynamicImportThenDoesNoWork): an empty module (a prevented preload) answers null, the same as not loaded yet.
 const loadFirstExtras = () => loadModule(() => import("./homeDashboard/homeFirstExtras")).then((m) => (m ? (firstExtras = m) : null));
-const CustomizeSheet = lazy(() => import("@/components/sections/CustomizeSheet").then((m) => ({ default: m.CustomizeSheet })));
 // Drawn only when a Coming up read fails, so the error card (and EmptyState under it) loads on its own and never rides
 // Home's first load (/home's critical-path budget, 2026-11-14).
 const ErrorState = lazy(() => loadModule(() => import("@/components/ui/ErrorState")).then((m) => (m ? { default: m.ErrorState } : untilReload())));
@@ -582,7 +578,8 @@ function HomeDashboardScreen() {
         </div>}
 
       </div>
-      {customizeMounted && <Suspense fallback={null}><CustomizeSheet open={customize} onOpenChange={setCustomize} userId={user?.id} /></Suspense>}
+      {/* The Customize sheet's lazy import rides in homeFirstExtras (Q178: off /home's critical path). */}
+      {customizeMounted && extras && <extras.HomeCustomizeSheet open={customize} onOpenChange={setCustomize} userId={user?.id} />}
       {/* Help's "Take the tour again" (owner 2026-10-20). Never opens by itself: the first-run picker
           is gone (owner 2026-11-24, C11), so a new account just lands on Home. */}
       <TourReplayHost userId={user?.id} onActiveChange={setTourActive} />
@@ -591,10 +588,8 @@ function HomeDashboardScreen() {
       {/* FTU-0087 (fix queue 12-03): not on a brand-new member's first visit; only once they have done something
           (posted, applied, listed or bought). */}
       {!tourActive && !customize && (firstJob?.isNew === false || summary.usesDeclutter) && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /></Suspense>}
-      {/* FTU-0130: named by the profile's own name, never the email's local part (an Apple relay address read as a name). */}
-      {isBirthdayToday(profile?.date_of_birth) && (<Suspense fallback={null}>
-        <BirthdayPopup dateOfBirth={profile?.date_of_birth} firstName={(profile?.full_name ?? "").trim().split(" ")[0] ?? ""} deferred={tourActive} />
-      </Suspense>)}
+      {/* FTU-0130: the birthday greeting (homeFirstExtras, off the critical path), named by the profile's own name. */}
+      {extras && <extras.BirthdayGreeting dateOfBirth={profile?.date_of_birth} fullName={profile?.full_name} deferred={tourActive} />}
     </SectionScreen>
   );
 }

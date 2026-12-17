@@ -199,6 +199,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Job completed!", "¡Trabajo terminado!"],
   ["How was your experience?", "¿Cómo fue su experiencia?"],
   ["Last reminder — how was your experience?", "Último recordatorio: ¿cómo fue su experiencia?"],
+  // FTU-0442 (12-16): the review reminders name the person and the job.
+  ['How did your crew do on "{q}"?', '¿Cómo le fue a su equipo en "{q}"?'],
+  ['How did your Helpr do on "{q}"?', '¿Cómo le fue a su Helpr en "{q}"?'],
+  ['How did {name} do on "{q}"?', '¿Cómo le fue a {name} en "{q}"?'],
+  ['How was working on "{q}"?', '¿Cómo le fue trabajando en "{q}"?'],
+  ['How was working for {name}?', '¿Cómo le fue trabajando para {name}?'],
   ["{name} has arrived", "{name} llegó"],
   ["{name} is on the way", "{name} va en camino"],
   // FTU-0567: "Trabajo pagado" read as "job paid" (the money had reached them). Old rows keep this title; new ones are
@@ -417,6 +423,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} checked in for "{q}". Tap Confirm they\'ve arrived on the job so they can start.', '{name} marcó su llegada a "{q}". Toque Confirmar que llegó en el trabajo para que pueda empezar.'],
   ['{name} has arrived for "{q}"', '{name} llegó para "{q}"'],
   ["Your message was hidden from the other person because it looked like contact info or taking the job off-platform. This is a warning; a second one is a final warning.", "Su mensaje se ocultó a la otra persona porque parecía un dato de contacto o un intento de llevar el trabajo fuera de la app. Esta es una advertencia; la segunda es la advertencia final."],
+  ['Take 30 seconds to rate your crew for "{q}". Reviews help the next person feel safe choosing. You can review until {date}.', 'Tome 30 segundos para calificar a su equipo por "{q}". Las reseñas ayudan a la próxima persona a elegir con confianza. Puede dejar su reseña hasta el {date}.'],
+  ['Take 30 seconds to rate your Helpr for "{q}". Reviews help the next person feel safe choosing. You can review until {date}.', 'Tome 30 segundos para calificar a su Helpr por "{q}". Las reseñas ayudan a la próxima persona a elegir con confianza. Puede dejar su reseña hasta el {date}.'],
+  ['Take 30 seconds to rate the person who posted this job for "{q}". Reviews help the next person feel safe choosing. You can review until {date}.', 'Tome 30 segundos para calificar a la persona que publicó "{q}". Las reseñas ayudan a la próxima persona a elegir con confianza. Puede dejar su reseña hasta el {date}.'],
+  ['Take 30 seconds to rate {name} for "{q}". Reviews help the next person feel safe choosing. You can review until {date}.', 'Tome 30 segundos para calificar a {name} por "{q}". Las reseñas ayudan a la próxima persona a elegir con confianza. Puede dejar su reseña hasta el {date}.'],
   ['Take 30 seconds to rate the person who posted this job for "{q}". Reviews help the next person feel safe choosing.', 'Tome 30 segundos para calificar a la persona que publicó "{q}". Las reseñas ayudan a la próxima persona a elegir con confianza.'],
   ['Take 30 seconds to rate your Helpr for "{q}". Reviews help the next person feel safe choosing.', 'Tome 30 segundos para calificar a su Helpr por "{q}". Las reseñas ayudan a la próxima persona a elegir con confianza.'],
   ['Thanks for approving "{q}". Your Helpr is paid {date}.', 'Gracias por aprobar "{q}". A su Helpr se le paga el {date}.'],

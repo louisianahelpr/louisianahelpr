@@ -62,6 +62,8 @@ import { cronError, cronResult, defectTracker } from "../_shared/cron-result.ts"
 import { scanAll, scanDefect } from "../_shared/paginate.ts";
 import { seedBoundaryDropsRow } from "../_shared/seedBoundary.ts";
 import { forEachBounded, SWEEP_CONCURRENCY } from "../_shared/forEachBounded.ts";
+import { memberDisplayName } from "../_shared/memberDisplayName.ts";
+import { reviewNagCopy, reviewUntilLabel } from "../_shared/reviewNagCopy.ts";
 
 /**
  * Width of each nag window, in hours. MUST be >= the cron period, or jobs fall
@@ -205,6 +207,27 @@ serve(async (req) => {
     const helprsOf = (j: NagJob): string[] =>
       j.is_group_job === true ? (crewMembers.get(j.id) ?? []) : j.helper_id ? [j.helper_id] : [];
 
+    // FTU-0442: the reminders name the person. One read per member, shared across jobs; a failed read is plain words.
+    const firstNames = new Map<string, Promise<string | null>>();
+    const firstNameOf = (userId: string): Promise<string | null> => {
+      let got = firstNames.get(userId);
+      if (!got) {
+        got = (async () => {
+          try {
+            const { data, error } = await supabase.from("profiles").select("full_name").eq("user_id", userId).maybeSingle();
+            if (error) return null;
+            return memberDisplayName((data as { full_name?: string | null } | null)?.full_name, "").split(/\s+/)[0] || null;
+          } catch (err) {
+            // A name in a reminder only: the reminder still goes out in plain words ("your Helpr"), and is logged.
+            console.warn("[review-nag-cron] name read failed:", err);
+            return null;
+          }
+        })();
+        firstNames.set(userId, got);
+      }
+      return got;
+    };
+
     // nags_sent counts in-app reminder rows proven written (the trigger emails
     // each one; email_send_log / notification_logs hold how each email went).
     let nags_sent = 0;
@@ -284,25 +307,31 @@ serve(async (req) => {
       //     (AppliedJobsTab -> onHelperReview -> the sibling ReviewForm).
       // Both routes parse `?job=` (src/components/job-card/JobListPage.tsx) and open on the
       // right bucket for that job.
-      const parties: Array<{ user_id: string | null; reviewing: string; surface: string; reviewees: string[] }> = [
-        { user_id: job.customer_id, reviewing: crew ? "your crew" : "your Helpr", surface: "/posts", reviewees: helprs },
+      const parties: Array<{ user_id: string | null; side: "poster" | "helpr"; surface: string; reviewees: string[] }> = [
+        { user_id: job.customer_id, side: "poster", surface: "/posts", reviewees: helprs },
         ...helprs.map((h) => ({
           user_id: h,
-          reviewing: "the person who posted this job",
+          side: "helpr" as const,
           surface: "/jobs",
           reviewees: job.customer_id ? [job.customer_id] : [],
         })),
       ];
+      // The reviews policy's own anchor (COALESCE(poster_completed_at, helper_completed_at, ...)).
+      const until = reviewUntilLabel(job.poster_completed_at ?? job.helper_completed_at ?? job.completed_at ?? null);
       for (const party of parties) {
         if (!party.user_id) continue;
         if (party.reviewees.length === 0) continue;
         if (!owesReview(party.user_id, party.reviewees)) continue;
         if (await alreadyNagged(party.user_id)) continue;
 
-        const title = inFirstWindow
-          ? "How was your experience?"
-          : "Last reminder — how was your experience?";
-        const message = `Take 30 seconds to rate ${party.reviewing} for "${job.title}". Reviews help the next person feel safe choosing.`;
+        const onlyReviewee = party.side === "helpr" || (!crew && party.reviewees.length === 1) ? party.reviewees[0] : null;
+        const { title, message } = reviewNagCopy({
+          side: party.side,
+          jobTitle: job.title,
+          revieweeFirst: onlyReviewee ? await firstNameOf(onlyReviewee) : null,
+          crew: party.side === "poster" && crew,
+          until,
+        });
         // Every nag used to point at `/profile?tab=reviews&job=<id>`. That page
         // is READ-ONLY — it lists reviews RECEIVED — and Profile.tsx never
         // reads `?job=` at all, so the id was inert. So a notification whose

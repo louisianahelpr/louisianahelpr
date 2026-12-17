@@ -242,6 +242,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/memberDisplayName.ts";`,
   );
 
+  // FTU-0442: `_shared/reviewNagCopy.ts` (the review reminders' words) has ZERO imports: the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/reviewNagCopy\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/reviewNagCopy.ts";`,
+  );
+
   // PayPal (Q2525): `_shared/payments/{paypalClient,registry,paypalWebhookVerify}.ts`
   // import only their siblings and `../caughtMessage.ts` (no network at import),
   // so point at the REAL modules; a test stubs global fetch for PayPal's API.

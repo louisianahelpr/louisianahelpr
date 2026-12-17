@@ -16,7 +16,7 @@ describe("JOB-590: the admin_audit_log insert policy stamps the caller", () => {
     for (const f of readdirSync(DIR).filter((x) => x.endsWith(".sql")).sort()) {
       for (const m of readFileSync(`${DIR}/${f}`, "utf8").matchAll(POLICY)) newest = m[0];
     }
-    expect(newest).toMatch(/WITH CHECK \(public\.has_role\(auth\.uid\(\), 'admin'\) AND admin_id = auth\.uid\(\)\)/);
+    expect(newest).toMatch(/WITH CHECK \(public\.has_role\(\(select auth\.uid\(\)\), 'admin'\) AND admin_id = \(select auth\.uid\(\)\)\)/);
   });
 
   it("logAdminAction sends the signed-in user's id", () => {

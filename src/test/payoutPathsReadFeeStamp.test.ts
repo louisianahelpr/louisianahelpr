@@ -242,6 +242,8 @@ describe("payout paths read the jobs fee-model stamp (F3)", () => {
       "src/lib/browseShellCards.mjs",
       "src/lib/guestJobsQuery.ts",
       "src/pages/home/QuickApplyHandler.tsx",
+      // FTU-0378 (12-16): the apply confirm's out-of-feed read (open_jobs_browse) names the percent and the stamp.
+      "src/pages/home/useApplyFlow.ts",
       // The guest job preview's take-home (lead 10-31): the guest card's own figure, so it names the stamp too.
       "src/pages/jobs/JobDetail.tsx",
       "src/pages/jobs/jobPage/useJobPage.ts",

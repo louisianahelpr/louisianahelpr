@@ -115,7 +115,10 @@ describe("deferred complete-profile (owner 11-14)", () => {
     expect(step.querySelectorAll('input:not([type="checkbox"]):not([aria-hidden="true"]), textarea')).toHaveLength(0);
     expect(screen.queryByLabelText(/city/i)).toBeNull();
     const cont = screen.getByRole("button", { name: /continue/i });
-    expect(cont).toBeDisabled();
+    // FTU-0024 (audit 12-16): Continue stays tappable; with the boxes unticked it saves nothing.
+    fireEvent.click(cont);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(updates).toHaveLength(0);
     fireEvent.click(screen.getByRole("checkbox", { name: /agree/i }));
     fireEvent.click(screen.getByRole("checkbox", { name: /confirm I am 18/ }));
     fireEvent.click(cont);
@@ -131,7 +134,9 @@ describe("deferred complete-profile (owner 11-14)", () => {
     const step = screen.getByTestId("complete-profile-consent-step");
     expect(step.querySelectorAll('[role="checkbox"]')).toHaveLength(2);
     fireEvent.click(screen.getByRole("checkbox", { name: /agree/i }));
-    expect(screen.getByRole("button", { name: /continue/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /continue/i }));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(updates).toHaveLength(0);
     fireEvent.click(screen.getByRole("checkbox", { name: /confirm I am 18/ }));
     fireEvent.click(screen.getByRole("button", { name: /continue/i }));
     await waitFor(() => expect(updates).toHaveLength(1));

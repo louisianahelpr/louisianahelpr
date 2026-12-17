@@ -192,8 +192,8 @@
           imagesizes="40px" />
     <script>
       (function () {
-        var noEmblem = ["/signup-pending", "/complete-profile", "/account-banned", "/forgot-password", "/reset-password", "/payment-success", "/unsubscribe"];
-        var cardEmblem = ["/login", "/signup"];
+        var noEmblem = ["/signup-pending", "/complete-profile", "/forgot-password", "/reset-password", "/payment-success", "/unsubscribe"];
+        var cardEmblem = ["/account-banned", "/login", "/signup"];
         var link = document.getElementById("emblem-preload");
         var path = location.pathname.replace(/\/+$/, "") || "/";
         if (link && cardEmblem.indexOf(path) !== -1) link.setAttribute("imagesizes", "56px");

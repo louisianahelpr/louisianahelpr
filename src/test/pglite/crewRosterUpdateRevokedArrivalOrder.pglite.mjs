@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217005627_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql (audit 1216 lane job-12):
+ * PGlite proof for 20261217005627_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql (audit ml lane job-12, 2026-12-16):
  *   JOB-526  the poster can no longer PATCH a crew member's roster row: the policy "Job owner can update group helpers"
  *            is gone and authenticated / anon hold no UPDATE on public.group_job_helpers.
  *   JOB-527  rpc_group_member_mark_arrival refuses on_the_way_required when the member never tapped On my way; after

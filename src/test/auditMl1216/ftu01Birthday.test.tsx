@@ -36,7 +36,10 @@ describe("FTU-0130 birthday greeting", () => {
 
   it("Home mounts it, by the profile's name; the Jobs tab no longer does", () => {
     const home = blankComments(readFileSync("src/pages/home/HomeDashboard.tsx", "utf8"));
-    expect(home).toMatch(/isBirthdayToday\(profile\?\.date_of_birth\) && \([\s\S]{0,80}<BirthdayPopup dateOfBirth=\{profile\?\.date_of_birth\} firstName=\{\(profile\?\.full_name \?\? ""\)/);
+    expect(home).toMatch(/<extras\.BirthdayGreeting dateOfBirth=\{profile\?\.date_of_birth\} fullName=\{profile\?\.full_name\}/);
+    // The greeting and its lazy import ride in homeFirstExtras, off /home's critical path (Q178).
+    const extras = blankComments(readFileSync("src/pages/home/homeDashboard/homeFirstExtras.tsx", "utf8"));
+    expect(extras).toMatch(/if \(!isBirthdayToday\(dateOfBirth\)\) return null;[\s\S]{0,80}<BirthdayPopup dateOfBirth=\{dateOfBirth\} firstName=\{\(fullName \?\? ""\)/);
     expect(blankComments(readFileSync("src/pages/home/DashboardDialogs.tsx", "utf8"))).not.toMatch(/<BirthdayPopup/);
     expect(blankComments(readFileSync("src/pages/home/Dashboard.tsx", "utf8"))).not.toMatch(/emailLocal/);
   });

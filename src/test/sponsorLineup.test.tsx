@@ -11,7 +11,7 @@
 // @mutate src/components/sponsor/ClaimSection.tsx | {C.claim.daysNote} | {null}
 // @mutate src/pages/sponsor/SponsorPage.tsx | <HowItWorks />\n          <Lineup /> | <HowItWorks />\n          {null}
 // @mutate src/pages/sponsor/SponsorPage.tsx | <div className="lh25-main">\n          <Lineup shopLink /> | <div className="lh25-main">\n          {null}
-// @mutate src/components/sponsor/Sections.tsx |   return new Set(partners.map((p) => p.brand)).size; |   return partners.length;
+// @mutate src/lib/sponsor/lineup.ts |   return new Set(partners.map((p) => p.brand)).size; |   return partners.length;
 /**
  * 25 Days of Louisiana Giveaways: the final lineup (owner 2026-11-16, "update the page ... you'll need to
  * change like each person will have their own day"; Dec 14 gained The Sculpt Society the same day; 2026-11-15, "We can't really do their own day anymore,

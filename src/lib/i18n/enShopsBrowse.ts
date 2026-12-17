@@ -97,7 +97,7 @@ export const enShopsBrowse = {
   "shb.pub.opensSoon": "Ordering from shops opens to everyone soon.",
   "shb.pub.signUp": "Sign up to order or message",
   "shb.pub.member": "Already a member?",
-  "shb.pub.signIn": "Sign in",
+  "shb.pub.signIn": "Log in", // FTU-1600: the app says Log in everywhere else
   "shb.pub.about": "About",
   "shb.pub.items": "Items",
   "shb.pub.parishes": "Parishes served",
@@ -612,7 +612,7 @@ export const enShopsBrowse = {
   "shb.sp.cancelling": "Cancelling",
   "shb.sp.paying": "Paying",
   "shb.sp.reportAsk": "Something wrong with this shop?",
-  "shb.sp.reportSignIn": "Sign in to report it",
+  "shb.sp.reportSignIn": "Log in to report it",
   "shb.sp.reportShop": "Report this shop",
   "shb.sp.reportItem": "Report {title}",
   "shb.sp.loadingItems": "Loading items",

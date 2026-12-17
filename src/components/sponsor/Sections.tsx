@@ -231,7 +231,10 @@ export function About() {
         {group ? <ExternalButton href={group} icon="facebook" variant="solid">{C.about.groupButton}</ExternalButton> : null}
         {!group && preview ? <span className="lh25-btn lh25-btn-outline"><mark className="lh25-ph">{C.about.groupButton} {C.links.facebookGroup}</mark></span> : null}
         <ExternalButton href={C.links.facebookPage} icon="facebook">{C.about.pageButton}</ExternalButton>
-        <ExternalButton href={C.links.website} icon="globe">{C.about.websiteButton}</ExternalButton>
+        {/* FTU-1112: our own site opens in the same tab, like every other in-app link. */}
+        <Link className="lh25-btn lh25-btn-outline" to="/" data-testid="sponsor-explore-site">
+          <Icon name="globe" size={18} /> <span>{C.about.websiteButton}</span>
+        </Link>
       </div>
     </section>
   );
@@ -538,6 +541,27 @@ export function Testimonials({ items }: { items: SponsorPublicState["testimonial
 
 /* ── M) FAQ ──────────────────────────────────────────────────────────── */
 
+/**
+ * FTU-1108 (audit 12-3): an answer that points somewhere links there. "our Facebook post" opens our Facebook Page
+ * (where the day's post is) and an email address is a mailto link. The words stay exactly as written (the
+ * twentyFiveDaysRulesOnFacebook guard reads the text). A placeholder answer keeps Txt's preview marks.
+ */
+const FAQ_LINKS = /(our Facebook post|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,})/;
+export function FaqAnswer({ text }: { text: string }) {
+  if (hasPlaceholder(text) || !FAQ_LINKS.test(text)) return <Txt text={text} />;
+  return (
+    <>
+      {text.split(FAQ_LINKS).map((part, i) => {
+        if (i % 2 === 0) return part ? <span key={i}>{part}</span> : null;
+        if (part === "our Facebook post") {
+          return <a key={i} href={C.links.facebookPage} target="_blank" rel="noopener noreferrer" data-faq-link="facebook">{part}</a>;
+        }
+        return <a key={i} href={`mailto:${part.replace(/\.$/, "")}`} data-faq-link="email">{part}</a>;
+      })}
+    </>
+  );
+}
+
 export function Faq() {
   const preview = useContext(PlaceholderPreview);
   const items = C.faq.items.filter((i) => preview || (!hasPlaceholder(i.q) && !hasPlaceholder(i.a)));
@@ -552,7 +576,7 @@ export function Faq() {
               <Icon name="chevron" size={18} />
             </summary>
             <p>
-              <Txt text={i.a} />
+              <FaqAnswer text={i.a} />
             </p>
           </details>
         ))}

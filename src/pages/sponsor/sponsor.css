@@ -382,6 +382,14 @@ a.lh25-lineup-brand::after { content: "↗" / ""; margin-left: .35em; font-weigh
 
 
 /* ── Wider screens ───────────────────────────────────────────────────── */
+/* FTU-1115 (audit 12-3): on a small phone (Facebook's browser on a 667pt iPhone shows ~550px) the Enter button sat at
+   the fold. A smaller logo and tighter eyebrow and subhead spacing lift it about 70px. */
+@media (max-width: 639px) {
+  .lh25-hero { padding-top: 28px; }
+  .lh25-logo { width: 56px; height: 56px; padding: 6px; margin-bottom: 14px; }
+  .lh25-eyebrow { margin: 10px 0 8px; }
+  .lh25-subhead { font-size: 16px; margin-bottom: 20px; }
+}
 @media (min-width: 640px) {
   .lh25-trust { grid-template-columns: repeat(4, auto); justify-content: center; gap: 10px 36px; }
   .lh25-calendar { gap: 10px; grid-template-columns: repeat(5, minmax(0, 1fr)); }

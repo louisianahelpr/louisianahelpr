@@ -7,7 +7,7 @@
 // on the raw request, and the database function sponsor_create_signup checks
 // the days, the cap and the lengths again.
 
-import { GIVEAWAY_FIRST_DAY, SPONSOR_EVENT_YEAR } from "./giveawayClock.ts";
+import { GIVEAWAY_FIRST_DAY, SPONSOR_EVENT_YEAR, giveawayDayClosesUtc } from "./giveawayClock.ts";
 
 export const SPONSOR_LIMITS = {
   brandName: 120,
@@ -145,12 +145,21 @@ export function cleanDays(input: unknown): number[] | null {
 export { SPONSOR_EVENT_YEAR, giveawayDayClosesUtc } from "./giveawayClock.ts";
 
 /**
- * Days that can no longer be picked (audit 12-1 #12): today and every earlier day, in Louisiana time. December is
- * always Central Standard Time (UTC-6), so Dec N starts at 06:00 UTC. Today's giveaway is already announced, so a
- * brand that signs up now can only join a day still to come. The page and sponsor-25days both use this one rule.
+ * Days that can no longer be picked (audit 12-1 #12): every day whose post is already up, in Louisiana time (today and
+ * earlier, and tomorrow from 7:00 PM tonight, FTU-1094). A brand that signs up now can only join a day still to
+ * come. The page and sponsor-25days both use this one rule.
  */
 export function closedGiveawayDays(days: readonly number[], nowMs: number): number[] {
-  return days.filter((d) => Date.UTC(SPONSOR_EVENT_YEAR, 11, d, 6, 0, 0) <= nowMs);
+  return days.filter((d) => dayPickClosesUtc(d) <= nowMs);
+}
+
+/**
+ * FTU-1094 (audit 12-3): Day N's post goes up at about 7:05 PM the evening before, when Day N-1's entries close, so
+ * Day N stops being pickable then (giveawayDayClosesUtc(N - 1)), not at midnight. Day 1 has no evening before in the
+ * giveaway: it closes at Louisiana midnight on Dec 1.
+ */
+export function dayPickClosesUtc(day: number): number {
+  return day > GIVEAWAY_FIRST_DAY ? giveawayDayClosesUtc(day - 1) : Date.UTC(SPONSOR_EVENT_YEAR, 11, day, 6, 0, 0);
 }
 
 /** Every giveaway day, December 1-25. */

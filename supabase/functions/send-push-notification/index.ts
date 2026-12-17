@@ -69,7 +69,7 @@ import {
   isOperatorNotification,
 } from '../_shared/alertPolicy.ts'
 import { logPush } from '../_shared/notificationLog.ts'
-import { inferCategoryFromLink, type PushCategory } from './category.ts'
+import { categoryForNotice, type PushCategory } from './category.ts'
 import { isInQuietHours, QUIET_HOURS_TIME_ZONE } from './quietHours.ts'
 import { serve } from "../_shared/buildStamp.ts";
 import { sendWebPush, type VapidKeys } from '../_shared/webPush.ts'
@@ -102,7 +102,9 @@ interface PushPayload {
 
 function inferCategory(payload: PushPayload): PushCategory | undefined {
   if (payload.category) return payload.category
-  return inferCategoryFromLink(payload.link)
+  // JOB-557: thread_id is the notice's type on a fanned-out push; the type decides the buttons, the link only where
+  // the type allows it (category.ts categoryForNotice).
+  return categoryForNotice(payload.thread_id, payload.title, payload.link)
 }
 
 interface PushToken {

@@ -86,3 +86,35 @@ export function inferCategoryFromLink(link: string | null | undefined): PushCate
 
   return undefined
 }
+
+/**
+ * JOB-557 (audit 1216): the category from the NOTICE, not only its link. inferCategoryFromLink gave every /posts and
+ * /jobs link Message / View, so "Your card was not charged", "Refund issued", "Application withdrawn" and "Job
+ * cancelled" carried a Message button into a closed thread. A fanned-out push carries `notifications.type` as its
+ * thread_id (fan_out_push_on_notification), so:
+ *   - 'message' → MESSAGE (Reply)
+ *   - 'job_match' → JOB_APPLY (a new job in the feed)
+ *   - 'transit_updates', 'work_status', 'job_update', 'job_updates' on a job link → JOB_ACCEPTED, unless the notice is
+ *     about a cancel, a withdrawal, a refund or a payment (the job isn't live, or the notice is about money)
+ *   - every other type (money, applications, offers, reviews, account): no category, a plain tappable push; a chat-like
+ *     notice linking into /messages still gets Reply.
+ * No type (a direct caller): the link alone decides, as before.
+ */
+const LIVE_JOB_TYPES = new Set(['transit_updates', 'work_status', 'job_update', 'job_updates'])
+const NOT_LIVE_TITLE = /cancel|withdr|refund|payment|charge|not charged|paid/i
+
+export function categoryForNotice(
+  type: string | null | undefined,
+  title: string | null | undefined,
+  link: string | null | undefined,
+): PushCategory | undefined {
+  if (!type) return inferCategoryFromLink(link)
+  const path = (link?.toLowerCase() ?? '').split('?')[0]
+  if (type === 'message') return 'MESSAGE'
+  if (type === 'job_match') return 'JOB_APPLY'
+  if (LIVE_JOB_TYPES.has(type)) {
+    if (NOT_LIVE_TITLE.test(title ?? '')) return undefined
+    return path.startsWith('/posts') || path.startsWith('/jobs') ? 'JOB_ACCEPTED' : undefined
+  }
+  return path.startsWith('/messages') ? 'MESSAGE' : undefined
+}

@@ -159,7 +159,9 @@ export function SeriesDatesPanel({
   const allHeld = held + (firstAhead && firstVisitHasHelpr ? 1 : 0);
   const allOpen = openDates.length + (firstAhead && !firstVisitHasHelpr ? 1 : 0);
   const summary = isPoster
-    ? `${allHeld} of ${allDates} upcoming date${allDates === 1 ? "" : "s"} have a Helpr${allOpen ? ` · ${allOpen} open` : ""}`
+    // JOB-535 (audit 1216): "0 of 12 upcoming dates have a Helpr · 12 open" was cut off at 375 (the Helpr's line was
+    // shortened the same way, A3-43); the open count moved into the open list's header.
+    ? `${allHeld} of ${allDates} ${allDates === 1 ? "has" : "have"} a Helpr`
     : pickUpCount > 0
       ? "A date opened up — pick it up"
       // A3-43: short enough for 375 ("6 op…" was cut off), and the viewer's own booked visit counts as theirs.
@@ -286,7 +288,9 @@ export function SeriesDatesPanel({
 
           {isPoster && (
             <section className="space-y-2">
-              <h4 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">Visits</h4>
+              <h4 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                Visits{allOpen > 0 && <span data-series-open-count="" className="normal-case tracking-normal">{` · ${allOpen} still need${allOpen === 1 ? "s" : ""} a Helpr`}</span>}
+              </h4>
               <ul>{view.dates.map((d) => row(d, false))}</ul>
               {openDates.length > 0 && (
                 <div className="space-y-1">

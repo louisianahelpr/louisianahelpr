@@ -338,6 +338,8 @@ export const enJobWorking = {
   "jw.crewHeader": "Your crew · {accepted} of {total} accepted",
   "jw.crewOfferOut": "1 offer out",
   "jw.crewOffersOut": "{n} offers out",
+  "jw.crewOpenSpot": "1 open spot",
+  "jw.crewOpenSpots": "{n} open spots",
   "jw.crewShortPost": "If fewer Helprs sign up, the ones hired still do the job.",
   "jw.seriesPickStep": "Pick the dates you'll take",
   "jw.seriesOpenCount": "{n} open",

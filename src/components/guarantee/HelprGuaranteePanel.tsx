@@ -11,7 +11,7 @@ import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { endSentence } from "@/lib/endSentence";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, ShieldCheck, X } from "lucide-react";
+import { Check, ImagePlus, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -322,7 +322,11 @@ function HelprView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) {
           <p className="text-ds-13 text-muted-foreground">{endSentence(t("gu.h.answerBy", { when: when(claim.helpr_answer_by) }))} {t("gu.h.pickDay")}</p>
           <div role="radiogroup" aria-label={t("gu.h.dayToFix")} className="flex flex-wrap gap-2">
             {days.map((d) => (
-              <Button key={d} type="button" size="sm" role="radio" aria-checked={day === d} variant={day === d ? "primary" : "outline"} className="rounded-full" onClick={() => setDay(d)}>
+              // JOB-492 (audit 1216): the picked day was a solid "primary" button beside the "Accept fix" primary, so the
+              // Helpr saw two primaries. It is an outline chip with a check now; "Accept fix" is the only primary.
+              <Button key={d} type="button" size="sm" role="radio" aria-checked={day === d} variant="outline" data-fix-day-selected={day === d ? "" : undefined}
+                className={day === d ? "rounded-full border-2 border-primary text-foreground" : "rounded-full"} onClick={() => setDay(d)}>
+                {day === d ? <Check className="h-4 w-4" aria-hidden="true" /> : null}
                 {fixDateLabel(d)}
               </Button>
             ))}

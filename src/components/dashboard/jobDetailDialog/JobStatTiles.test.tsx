@@ -206,3 +206,12 @@ describe("A3-94: the deadline tile names whichever comes first, the start or the
     expect(screen.getByText("1 day left")).toBeTruthy();
   });
 });
+
+// JOB-519 (audit 1216): the crew tile says it's a crew and that the pay is split, not a bare "Helprs" / "3 Helprs".
+describe("JobStatTiles: the crew tile explains the split (JOB-519)", () => {
+  it("the crew tile says 'Pay is split' under the count", () => {
+    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 3, crew_spots_open: 3 })} distMilesForDriving={null} drivingLabel={null} />);
+    expect(screen.getByText("3 Helprs")).toBeTruthy();
+    expect(screen.getByText("Pay is split")).toBeTruthy();
+  });
+});

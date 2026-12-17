@@ -102,7 +102,8 @@ interface PushPayload {
 
 function inferCategory(payload: PushPayload): PushCategory | undefined {
   if (payload.category) return payload.category
-  return inferCategoryFromLink(payload.link)
+  // thread_id is notifications.type when the fan-out sent it (FTU-1578: the buttons follow what the push is about).
+  return inferCategoryFromLink(payload.link, payload.thread_id)
 }
 
 interface PushToken {

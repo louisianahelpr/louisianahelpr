@@ -243,6 +243,15 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // SHO-041: shops_admin_set_hidden always tells the owner (20261206204013).
   ["Your shop is hidden", "Su tienda está oculta"],
   ["Your shop is showing again", "Su tienda se muestra de nuevo"],
+  // SHO-480 (lane sho-07 12-16): the Shops titles still English. The shop's order reminders (sweep_needs_you_reminders),
+  // the buyer's no-show notices (shops_report_no_show) and the follow alert (shop_items_tell_followers, 20261217022321).
+  ["Answer the new order", "Responda el pedido nuevo"],
+  ["Order drops soon", "El pedido vence pronto"],
+  ["Missed pickup", "No recogió el pedido"],
+  ["Missed delivery", "No estuvo para la entrega"],
+  ["Missed appointment", "No estuvo para la cita"],
+  ["New from a shop you follow", "Novedad de una tienda que sigue"],
+  ["New from {name}", "Novedad de {name}"],
   // SHO-036: shops_close_my_shop tells each buyer whose custom order request it closed (20261207103734).
   ["Custom order request closed", "Su pedido personalizado se cerró"],
   ["Louisiana Helpr hid your shop. Why: {any}. You can still fix its details on My shop. Contact support if you think this is a mistake.", "Louisiana Helpr ocultó su tienda. Motivo: {any}. Todavía puede corregir sus datos en Mi tienda. Contacte a soporte si cree que es un error."],
@@ -382,6 +391,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["You and the friend you invited have both finished a job or a Declutter sale or purchase that was picked up or delivered, so you each earned $5 cash!", "Usted y el amigo que invitó ya terminaron un trabajo o una venta o compra en Declutter que se recogió o se entregó, así que cada uno ganó $5 en efectivo."],
   // SHO-036: shops_close_my_shop, to each buyer with an open custom order request (20261207103734).
   ["{name} closed its shop, so your custom order request is closed. Nothing was charged.", "{name} cerró su tienda, así que su pedido personalizado se cerró. No se cobró nada."],
+  // SHO-480: the shop's order reminder (sweep_needs_you_reminders; {name} is the shop's name, the time ends "today" or
+  // "tomorrow"), the buyer's no-show notices (shops_report_no_show; {day} is "December 12") and the follow alert.
+  ["A new order at {name} is waiting on you. Next: accept or decline it by {time} today, or it drops and the buyer's hold is released.", "Hay un pedido nuevo en {name} esperando su respuesta. Siguiente: acéptelo o rechácelo hoy antes de las {time}, o vence y se libera la retención del comprador."],
+  ["A new order at {name} is waiting on you. Next: accept or decline it by {time} tomorrow, or it drops and the buyer's hold is released.", "Hay un pedido nuevo en {name} esperando su respuesta. Siguiente: acéptelo o rechácelo mañana antes de las {time}, o vence y se libera la retención del comprador."],
+  ["The shop says you did not pick up your order for {day}. A missed pickup counts as a late cancel: nothing is refunded and the shop is paid. If you did pick it up, contact Louisiana Helpr support.", "La tienda dice que usted no recogió su pedido para el {day}. No recogerlo cuenta como una cancelación tardía: no se reembolsa nada y a la tienda se le paga. Si sí lo recogió, contacte a soporte de Louisiana Helpr."],
+  ["The shop says you weren't there for the delivery of your order for {day}. A missed delivery counts as a late cancel: nothing is refunded and the shop is paid. If you were there, contact Louisiana Helpr support.", "La tienda dice que usted no estuvo para la entrega de su pedido para el {day}. No estar para la entrega cuenta como una cancelación tardía: no se reembolsa nada y a la tienda se le paga. Si sí estuvo, contacte a soporte de Louisiana Helpr."],
+  ["The shop says you weren't there for your order on {day}. A missed appointment counts as a late cancel: nothing is refunded and the shop is paid. If you were there, contact Louisiana Helpr support.", "La tienda dice que usted no estuvo para su pedido el {day}. No estar para la cita cuenta como una cancelación tardía: no se reembolsa nada y a la tienda se le paga. Si sí estuvo, contacte a soporte de Louisiana Helpr."],
+  ["{name} added new items.", "{name} agregó artículos nuevos."],
   ['"{q}" was just posted in {place}.', 'Se acaba de publicar "{q}" en {place}.'],
   // SHO-112: shops_notify_item_held (20261206185508), one per word-check sentence, then the photo and 30-day reasons.
   ['"{q}" is waiting for a check. Mentions alcohol (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona alcohol (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],

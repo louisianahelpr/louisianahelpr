@@ -7,6 +7,7 @@ import { en } from "@/lib/i18n/en";
 import { es } from "@/lib/i18n/es";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "./helpers/blankNonCode";
+import { noticeInSpanish } from "../../supabase/functions/_shared/noticeEs";
 
 const code = (p: string) => readFileSync(p, "utf8");
 
@@ -74,5 +75,41 @@ describe("SHO-493: Shops receipts are emailed by title, and a strike is not a re
     expect(DEFS.get("shop_balance_paid")?.stmt).toContain("'Order paid in full'");
     expect(DEFS.get("shop_mark_order_held")?.stmt).toContain("'New preorder'");
     expect(DEFS.get("shops_report_no_show")?.stmt).toContain("'Missed pickup'");
+  });
+});
+
+describe("SHO-480: the Shops notices still in English read in Spanish", () => {
+  it("the shop's order reminders, the buyer's no-show notices and the follow alert", () => {
+    for (const t of ["Answer the new order", "Order drops soon", "Missed pickup", "Missed delivery", "Missed appointment",
+      "New from a shop you follow", "New from Mimi's Kitchen", "Mimi's Kitchen added new items.",
+      "A new order at Mimi's Kitchen is waiting on you. Next: accept or decline it by 3:40 PM today, or it drops and the buyer's hold is released.",
+      "A new order at Mimi's Kitchen is waiting on you. Next: accept or decline it by 9:00 AM tomorrow, or it drops and the buyer's hold is released.",
+      "The shop says you did not pick up your order for December 12. A missed pickup counts as a late cancel: nothing is refunded and the shop is paid. If you did pick it up, contact Louisiana Helpr support.",
+      "The shop says you weren't there for the delivery of your order for December 12. A missed delivery counts as a late cancel: nothing is refunded and the shop is paid. If you were there, contact Louisiana Helpr support.",
+      "The shop says you weren't there for your order on December 12. A missed appointment counts as a late cancel: nothing is refunded and the shop is paid. If you were there, contact Louisiana Helpr support."]) {
+      const es = noticeInSpanish(t);
+      expect(es, t).not.toBe(t);
+      expect(es, t).not.toMatch(/—/);
+    }
+    expect(noticeInSpanish("New from Mimi's Kitchen")).toBe("Novedad de Mimi's Kitchen");
+    expect(noticeInSpanish("A new order at Mimi's Kitchen is waiting on you. Next: accept or decline it by 3:40 PM today, or it drops and the buyer's hold is released."))
+      .toContain("hoy antes de las 3:40 PM");
+  });
+  it("GUARD: every literal Shops notice title in a newest shop function body has a Spanish shape", () => {
+    const DEFS = effectiveDefs("supabase/migrations");
+    const re = /declutter_notify(?:_strict)?\(\s*[^,]+,\s*'[^']*',\s*'([^']+)',[\s\S]*?'\/shops\//g;
+    const titles = new Set<string>();
+    for (const [name, d] of DEFS) {
+      if (!/^shops?_/.test(name)) continue;
+      for (const m of d.stmt.matchAll(re)) titles.add(m[1].replace(/''/g, "'"));
+    }
+    expect(titles.size).toBeGreaterThan(60);
+    expect([...titles].filter((t) => noticeInSpanish(t) === t)).toEqual([]);
+  });
+
+  it("the words match what the newest functions write", () => {
+    const DEFS = effectiveDefs("supabase/migrations");
+    expect(DEFS.get("sweep_needs_you_reminders")?.stmt).toContain("format('A new order at %s is waiting on you. Next: accept or decline it by %s, or it drops and the buyer''s hold is released.', r.what, v_by)");
+    expect(DEFS.get("shops_report_no_show")?.stmt).toContain("format('The shop says you did not pick up your order for %s. A missed pickup counts as a late cancel: nothing is refunded and the shop is paid. If you did pick it up, contact Louisiana Helpr support.',");
   });
 });

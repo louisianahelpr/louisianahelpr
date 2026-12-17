@@ -253,7 +253,7 @@ describe("Declutter Add a Helpr", () => {
     const form = code("src/pages/post-job/usePostJobForm.ts");
     expect(form).toContain("const { noDraft, declutterOrderId } = useDeclutterIntent(searchParams);");
     expect(code("src/pages/post-job/useDeclutterIntent.ts")).toContain('return { declutterOrderId, noDraft: !!(declutterOrderId || searchParams.get("haulAway")) };');
-    expect(form).toContain("const saveDraft = useCallback<typeof saveAnyDraft>((d) => { if (!noDraft) saveAnyDraft(d); }, [noDraft, saveAnyDraft]);");
+    expect(form).toContain("const saveDraft = useCallback<typeof saveAnyDraft>((d) => { if (!noDraft) { saveAnyDraft(d); setDraftSavedThisVisit(true); } }, [noDraft, saveAnyDraft]);");
     expect(form).toContain("const flushDraft = useCallback(() => { if (!noDraft) flushAnyDraft(); }, [noDraft, flushAnyDraft]);");
     // A failed link is told to the buyer, not only logged (lh-silent-failure review #1).
     // Q1942: and remembered first, so PaymentSuccess tries again and tells it on a screen that stays.

@@ -353,13 +353,14 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
           { label: wordInLang("jh.a.presetWeekdays", "Set weekdays 9–5"), apply: weekdays9to5 },
           { label: wordInLang("jh.a.presetWeekendsOff", "Turn weekends off"), apply: weekendsOff },
           { label: wordInLang("jh.a.presetCopyMon", "Copy Mon to all"), apply: mondayToAll },
-        ].map((preset) => (
+        // V-340 (audit 12-16): a preset that would change nothing is not drawn at all. Disabled, it was a faded pill
+        // with no reason given that looked broken, and on a phone the third pill wrapped alone onto its own line.
+        ].filter((preset) => changesWeek(preset.apply)).map((preset) => (
           <button
             key={preset.label}
             type="button"
             onClick={() => setSlots(preset.apply)}
-            disabled={!changesWeek(preset.apply)}
-            className="shrink-0 inline-flex items-center rounded-full px-3.5 min-h-9 text-ds-13 font-sans font-semibold text-foreground border active:scale-[0.96] transition-all disabled:opacity-50 disabled:active:scale-100"
+            className="shrink-0 inline-flex items-center rounded-full px-3.5 min-h-9 text-ds-13 font-sans font-semibold text-foreground border active:scale-[0.96] transition-all"
             style={{ background: "hsl(var(--card))", borderColor: "hsl(var(--border))" }}
           >
             {preset.label}

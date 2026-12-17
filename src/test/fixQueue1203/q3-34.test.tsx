@@ -183,7 +183,8 @@ describe("FTU-1401: the weekly-hours block is all Spanish for a Spanish reader",
     await act(async () => { await ensureLangLoaded(); });
     const { container } = render(<MemoryRouter><HelperAvailability userId="u-1" /></MemoryRouter>);
     await screen.findByText(esJobsHelpr["jh.a.purpose"]);
-    fireEvent.click(screen.getByRole("button", { name: "Entre semana de 9 a 5" }));
+    // V-340: on the default week "weekdays 9 to 5" changes nothing, so it is hidden; copying Monday is shown.
+    expect(screen.queryByRole("button", { name: "Entre semana de 9 a 5" })).toBeNull();
     expect(screen.getAllByText("Día libre").length).toBe(2); // Sunday and Saturday off
     for (const d of ["Dom", "Lun", "Mié", "Sáb"]) expect(screen.getByText(d)).toBeTruthy();
     expect(screen.getByRole("switch", { name: "Activar o desactivar Lunes" })).toBeTruthy();

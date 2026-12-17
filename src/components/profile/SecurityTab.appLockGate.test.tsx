@@ -259,12 +259,12 @@ describe("Sign out Everywhere: an unconfirmed sign-out sends the person to sign 
         </QueryClientProvider>
       </MemoryRouter>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: /Log out everywhere/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Log out of all devices/ }));
     fireEvent.click(await screen.findByRole("button", { name: "Log out everywhere" }));
     expect(await screen.findByText("login page")).toBeInTheDocument();
     expect(signOutWithPushCleanup).toHaveBeenCalledWith({ scope: "global" });
     expect(toastError).toHaveBeenCalledWith(
-      "Logged out on this device. We couldn't confirm your other devices. Log in and use Log out everywhere again.",
+      "Logged out on this device. We couldn't confirm your other devices. Log in and use Log out of all devices again.",
     );
   });
 });

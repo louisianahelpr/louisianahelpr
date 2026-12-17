@@ -89,9 +89,13 @@ function Group({ title: english, note, noteId, children }: { title: string; note
 /** Design audit area 09 L7: the same facts as two lines, the email on its own truncated line (it wrapped mid-word). */
 export function accountLines(email: string | null | undefined, identities: { provider: string }[] | null | undefined): string[] | null {
   // Design audit r2 #37: "Password" in the reader's language (Google and Apple are names).
-  const NAMES: Record<string, string> = { email: wordInLang("settings.password", "Password"), google: "Google", apple: "Apple" };
+  // V-328 (audit 12-16): the methods line was a bare "Password", like a label missing its value; it now reads as a
+  // sentence ("Log in with password, Google").
+  const NAMES: Record<string, string> = { email: wordInLang("settings.passwordMethod", "password"), google: "Google", apple: "Apple" };
   const methods = [...new Set((identities ?? []).map((i) => NAMES[i.provider]).filter(Boolean))];
-  const lines = [email || null, methods.length ? methods.join(", ") : null].filter((l): l is string => !!l);
+  const list = methods.join(", ");
+  const methodLine = methods.length ? wordInLang("settings.logInWith", `Log in with ${list}`, { list }) : null;
+  const lines = [email || null, methodLine].filter((l): l is string => !!l);
   return lines.length ? lines : null;
 }
 
@@ -214,7 +218,7 @@ export function SettingsTab({
         {/* Polish audit 11-27 #134: "Bigger text and buttons" lives only on the Color and text screen this row opens (it
             was a second switch here). Guard: src/test/biggerTextOnePlace1127.test.tsx. */}
         {/* Spanish language option (2026-10-29): the ONE shared switch, remembered on this device. Guard: src/test/settingsLanguageSwitch.test.tsx. */}
-        <Row testId="language" label={t("lang.label")} right={<LanguageToggle />} />
+        <Row testId="language" label={t("lang.label")} right={<LanguageToggle variant="segmented" />} />
       </Group>
 
       {/* FTU-0605 (fix queue 1203): says what Off does (it hides the section from the tabs and Home, useSectionPrefs). */}
@@ -256,7 +260,7 @@ export function SettingsTab({
 
       <Group title="Updates">
         <Row testId="notifications" label={TAB_TITLES.notifications} sub="What we tell you, and how" onClick={() => onSelectTab("notifications")} />
-        <Row testId="saved-searches" label={TAB_TITLES.saved_searches} sub="Get told when something new matches" onClick={() => onSelectTab("saved_searches")} />
+        <Row testId="saved-searches" label={TAB_TITLES.saved_searches} sub="Get a heads-up when something new matches a search you saved" onClick={() => onSelectTab("saved_searches")} />
       </Group>
 
       <Group title="Your account">
@@ -292,7 +296,7 @@ export function SettingsTab({
         )}
         <ShareJobPhotosRow profile={profile} />
         {/* A3-C16: unblock without having to find the person's profile first. */}
-        <Row testId="blocked" label={TAB_TITLES.blocked} sub="People you blocked, and unblock" onClick={() => onSelectTab("blocked")} />
+        <Row testId="blocked" label={TAB_TITLES.blocked} sub="See or unblock people you've blocked" onClick={() => onSelectTab("blocked")} />
         <SavedAddressRow />
         <PaymentMethodsRow />
         {/* A3-I4: downloads here, through the same export as the Privacy policy's card (useDataExport), instead of opening the whole policy. */}

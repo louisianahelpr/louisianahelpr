@@ -4,7 +4,8 @@
  * (src/components/LanguageToggle.tsx). Choosing Español there switches the
  * app (and <html lang>) and is remembered on this device (helpr_lang).
  *
- * @mutate src/components/profile/SettingsTab.tsx | right={<LanguageToggle />} | right={<span />}
+ * @mutate src/components/profile/SettingsTab.tsx | right={<LanguageToggle variant="segmented" />} | right={<span />}
+ * @mutate src/components/profile/SettingsTab.tsx | right={<LanguageToggle variant="segmented" />} | right={<LanguageToggle />}
  * @mutate src/components/profile/SettingsTab.tsx | <Row testId="language" | <Row testId="lang-hidden"
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
@@ -53,6 +54,20 @@ describe("You › Settings › Language", () => {
     const buttons = within(toggle).getAllByRole("button");
     expect(buttons.map((b) => b.textContent)).toEqual(["English", "Español"]);
     expect(buttons.length).toBeGreaterThan(1);
+  });
+
+  it("V-329: Settings draws the choice as two full-size pills, the chosen one filled (not small link text)", () => {
+    renderSettings();
+    const row = document.querySelector('[data-settings-row="language"]') as HTMLElement;
+    const toggle = within(row).getByTestId("language-toggle");
+    expect(toggle.getAttribute("data-lang-variant")).toBe("segmented");
+    expect(toggle.querySelector("svg"), "no translate icon or check glyph").toBeNull();
+    expect(toggle.textContent).not.toContain("\u00b7");
+    const [en, es] = within(toggle).getAllByRole("button");
+    expect(en.className).toContain("min-h-[44px]");
+    expect(en.getAttribute("aria-pressed")).toBe("true");
+    expect(en.className).toContain("bg-[hsl(var(--bark))]");
+    expect(es.className).not.toContain("bg-[hsl(var(--bark))]");
   });
 
   it("choosing Español switches the app, <html lang> and the saved choice", () => {

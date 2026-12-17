@@ -330,7 +330,7 @@ describe("fix queue 12-3 Q4-09", () => {
     expect(screen.queryByRole("heading", { name: "Add a password" })).toBeNull();
     expect(screen.getByText("No password yet? We'll email a link to set or reset one.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Email me a link to set or reset a password" })).toHaveTextContent("Email me a link");
-    expect(screen.queryByText("Reset via secure email link.")).toBeNull();
+    expect(screen.queryByText("We'll email you a secure link to set a new one.")).toBeNull();
     const pwRow = screen.getByText("Email and password").closest("li")!;
     expect(pwRow.textContent).not.toContain("Not connected");
     expect(pwRow.textContent).toContain("Set or reset it on the Password card");
@@ -355,7 +355,7 @@ describe("fix queue 12-3 Q4-09", () => {
     );
     expect(screen.getByRole("heading", { name: "Password" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Email me a password reset link" })).toHaveTextContent("Change password"); // V-402 (Q4-07): the pill says what it does.
-    expect(screen.getByText("Reset via secure email link.")).toBeInTheDocument();
+    expect(screen.getByText("We'll email you a secure link to set a new one.")).toBeInTheDocument();
     const pwRow = screen.getByText("Email and password").closest("li")!;
     expect(pwRow.textContent).toContain("Connected");
     expect(pwRow.textContent).not.toContain("Password card");

@@ -60,7 +60,7 @@ describe("JOB-086: the open-job cap notice is calm, readable and says what frees
     expect(body.className).toContain("text-ds-13");
     expect(container.innerHTML).not.toMatch(/destructive/);
     expect(container.textContent).not.toMatch(/complete/i);
-    expect(screen.getByRole("link", { name: "See my posts" }).getAttribute("href")).toBe("/posts");
+    expect(screen.getByRole("link", { name: "Go to Posts" }).getAttribute("href")).toBe("/posts");
     expect(container.querySelector("[data-open-job-limit]")?.getAttribute("tabindex")).toBe("-1");
   });
 });

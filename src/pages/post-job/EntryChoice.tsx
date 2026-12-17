@@ -276,6 +276,9 @@ export function EntryChoice({ form }: EntryChoiceProps) {
     notice?.scrollIntoView?.({ behavior: "smooth", block: "center" });
     notice?.focus({ preventScroll: true });
   };
+  // FTU-0301: at the cap the other ways to start (template, saved Helpr, AI, repost, the kept draft) bring the notice
+  // back too, instead of opening a whole form that stops at the end.
+  const capped = (open: () => void) => () => (atOpenJobLimit ? showLimitNotice() : open());
   const liveTap: EntryTapHandlers = {
     setCategory: form.setCategory,
     setTitle: form.setTitle,
@@ -502,10 +505,10 @@ export function EntryChoice({ form }: EntryChoiceProps) {
             ? "You started paying for this one. If you finished, it will show in Posts shortly, so check there before paying again."
             // Audit 11-21 (P25): a guest cannot add a video, so their draft line asks only for the photos again.
             : draftCardLine(form.draft, t(form.isGuest ? "postJob.draftBodyGuest" : "postJob.draftBody")),
-          () => {
+          capped(() => {
             // F25: a draft with its category picked opens at Details, as a template does.
             if (form.loadDraftAndContinue()) form.setFormPage(2);
-          },
+          }),
         )
       )}
       {/* JOB-083: a draft the poster doesn't want can be thrown away (else it stays 7 days and the server sends
@@ -534,21 +537,21 @@ export function EntryChoice({ form }: EntryChoiceProps) {
             words", came last of the links; it leads them now. */}
         {/* 4 — AI JOB BUILDER */}
         {/* Owner 11-20: a guest starting a post has no saved Helprs and no AI builder (both read the account). */}
-        {!form.isGuest && entryLink("ai", START_ICON.ai, t("postJob.describeAi"), () => form.setEntryPanel("ai"))}
+        {!form.isGuest && entryLink("ai", START_ICON.ai, t("postJob.describeAi"), capped(() => form.setEntryPanel("ai")))}
         {/* 2 — USE A TEMPLATE */}
-        {entryLink("templates", START_ICON.templates, t("postJob.useTemplate"), () => {
+        {entryLink("templates", START_ICON.templates, t("postJob.useTemplate"), capped(() => {
           track("post_job_entry_choice", { choice: "use_template_open" });
           form.setEntryPanel("templates");
-        })}
+        }))}
         {/* 3 — OFFER TO A SAVED HELPR */}
         {/* FTU-1721 (audit 12-16): with no saved Helprs the link led to an empty list, a dead end for a first-time
             poster. It shows once there is someone to offer to (the same read OfferToSavedHelpr paints from). */}
-        {!form.isGuest && hasSavedHelpers && entryLink("offer", START_ICON.offer, t("postJob.hireSaved"), () => form.setEntryPanel("offer"))}
+        {!form.isGuest && hasSavedHelpers && entryLink("offer", START_ICON.offer, t("postJob.hireSaved"), capped(() => form.setEntryPanel("offer")))}
         {/* 6 — REPOST A RECENT TASK */}
-        {hasRecent && entryLink("repost", START_ICON.repost, t("postJob.repost"), () => {
+        {hasRecent && entryLink("repost", START_ICON.repost, t("postJob.repost"), capped(() => {
           track("post_job_entry_choice", { choice: "repost_open" });
           form.setEntryPanel("repost");
-        })}
+        }))}
       </nav>
     </div>
   );

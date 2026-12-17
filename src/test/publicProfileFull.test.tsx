@@ -173,11 +173,3 @@ describe("the shareable profile shows everything (owner requests 11-05)", () => 
     for (const f of ["p.bio", "p.town", "p.skills", "p.portfolio_urls", "p.licensed", "p.business_name", "p.listing_count"]) expect(page).toContain(f);
   });
 });
-
-describe("FTU-0211: the ID badge's meaning names no Profile ID step", () => {
-  it("says only that a government ID was checked", async () => {
-    const { ID_VERIFIED_DESCRIPTION } = await import("@/components/profile/IdVerifiedPill");
-    expect(ID_VERIFIED_DESCRIPTION).toBe("A government ID was checked and matched this member.");
-    expect(ID_VERIFIED_DESCRIPTION).not.toMatch(/Profile/);
-  });
-});

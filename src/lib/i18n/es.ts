@@ -742,7 +742,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.draftBody": "Continúe el trabajo que empezó. Sus palabras están guardadas; agregue otra vez sus fotos y video.",
   "postJob.limit.title": "Tiene {n} trabajos esperando a un Helpr",
   "postJob.limit.body": "Contrate a alguien para uno, o cierre uno que no necesite, y podrá publicar otro.",
-  "postJob.limit.link": "Ver mis publicaciones",
+  "postJob.limit.link": "Ir a Publicaciones",
   "postJob.addr.location": "Ubicación",
   "postJob.addr.change": "Cambiar",
   "postJob.addr.address": "Dirección",

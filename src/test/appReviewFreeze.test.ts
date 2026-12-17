@@ -84,6 +84,7 @@ const EXEMPT: Record<string, string> = {
   "20261102082018_phone_save_rpc_rate_limited.sql": "in build 7601 (3c21370); shipped with the submitted build, live before it was frozen",
   "20261103014109_crew_share_held_reason.sql": "in build 7601 (3c21370); shipped with the submitted build, live before it was frozen",
   "20261209120000_idv_failure_code.sql": "REVOKEs UPDATE only on profiles.idv_failure_code, a column this same migration adds (server-written by stripe-idv-webhook); build 7601 has never read or written it, and the restated profiles_locked_update_columns() keeps every older column as it was, so nothing it uses narrows",
+  "20261217005627_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql": "REVOKEs only UPDATE on group_job_helpers (JOB-526); build 7601 (f12108c099) never updates or upserts that table from the client (every roster write is a SECURITY DEFINER RPC), so nothing it uses narrows",
   "20261106194913_shops_helpr_delivery.sql": "REVOKEs SELECT only on shop_pickup_addresses.lat, lng and point_at, columns this same migration adds; build 7601 has never read them (Shops is testers-only), so nothing it uses narrows",
 };
 

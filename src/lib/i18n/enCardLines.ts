@@ -68,7 +68,7 @@ export const enCardLines = {
   "cl.h.today": "It's time — tap I'm on my way",
   "cl.h.on_the_way": "You're on the way",
   "cl.h.before_photo": "Take the before photo",
-  "cl.h.start_working": "Tap Start when you begin",
+  "cl.h.start_working": "Tap Start working when you begin",
   "cl.h.arrival_unconfirmed": "Waiting on them to confirm you arrived",
   "cl.h.after_photo": "Take the after photo",
   "cl.h.working": "Finish and mark it done",

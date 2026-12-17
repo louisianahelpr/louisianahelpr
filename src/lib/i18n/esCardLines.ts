@@ -61,7 +61,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.h.today": "Es la hora: toque Voy en camino",
   "cl.h.on_the_way": "Va en camino",
   "cl.h.before_photo": "Tome la foto del antes",
-  "cl.h.start_working": "Toque Empezar cuando comience",
+  "cl.h.start_working": "Toque Empezar a trabajar cuando comience",
   "cl.h.arrival_unconfirmed": "Esperando a que confirmen que llegó",
   "cl.h.after_photo": "Tome la foto del después",
   "cl.h.working": "Termine y márquelo como hecho",

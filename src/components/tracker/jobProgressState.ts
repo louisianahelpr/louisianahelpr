@@ -308,7 +308,7 @@ export function jobProgress(job: ProgressJob, o: ProgressOpts): JobProgressState
     tone: bar.tone,
     ...(bar.label ? { label: bar.label } : {}),
     word: sameStep || offPath ? base.word : bar.label ?? ((JOB_PROGRESS_STEPS as readonly string[])[bar.stage] ?? "Done"),
-    // JOBS3-48: arrived and not started, the Helpr's bar is on Working, but the line is the card's ("Tap Start when you begin"), never the finish.
+    // JOBS3-48: arrived and not started, the Helpr's bar is on Working, but the line is the card's ("Tap Start working when you begin"), never the finish.
     // JA-12 / JA-13: the poster's late line wins over the card's calm one while the bar is on On the way.
     // Owner 11-01 (job 7b1da54b): after photos in, not marked done: the base's line says so, unless the card owes the
     // poster a step first (confirm the arrival) or the Helpr is waiting on one.

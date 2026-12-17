@@ -102,6 +102,8 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('shop_state_ok',                 'allow',    'SH2b (20261019042744): the shared shop-state rule (not hidden, no seed shop while seeds hidden, owner in good standing)'),
   ('shop_state_ok_for',             'allow',    'SHO-002 (20261203154420): shop_state_ok for the shop chat RPCs, with the test-shop clause relaxed only for a viewer who sees test rows; a NULL shop or NULL viewer is FALSE (20261203181624); service_role only'),
   ('shop_takes_custom',             'allow',    'SHO-322 (20261203154755): TRUE = this shop can take a custom order (switch on, a pickup address, an open day); the custom request and price RPCs refuse without it; a NULL shop matches no row (FALSE); service_role only'),
+  ('shops_helpr_delivery_ready',    'allow',    'SHO-093 (20261216191530): TRUE = a buyer can really pick Helpr delivery from this shop (helpr_delivery on and the pickup address found on the map); COALESCE(..., false), so a NULL shop is FALSE'),
+  ('shop_talk_has_open_order',      'allow',    'SHO-404 (20261217022619): TRUE = this member is the buyer or the shop of a talk with an open order (held, accepted or handed over), so the talk reads and sends while Shops is off; p_uid IS NOT NULL AND EXISTS, so a NULL talk or member is FALSE; service_role only'),
   ('shop_takes_orders',             'allow',    'SHO-038 (20261204072422), SHO-353 (20261209051000): TRUE = this shop has a pickup address, or its live items are all services done at the buyer''s place, so it takes orders (the order trigger''s own rule); shops_get_shop reports it as takes_orders; a NULL shop matches no row (FALSE); service_role only'),
   ('shop_link_visible',             'allow',    'SH2b (20261019042744): anyone with the link may see this shop (shop_state_ok, not paused, Shops not switched off)'),
   ('shop_extras_readable',          'allow',    'SH12 (20261019072541): this caller may read the shop FAQs and policies (owner, admin, or shop_link_visible)'),
@@ -188,6 +190,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('money_ref_in_use',              'deny',     'TRUE = this Stripe id is already on a money row, so settle-by-hand refuses it (ref_already_used); its only caller tests it inside IF v_stripe IS NOT NULL, and a NULL ref matches no row (FALSE) (20261019070737)'),
   ('payout_hold_for_review',        'action',   'VOLATILE: the payout run holds one pending/failed payout or refund for admin review and reports whether it did (service only; a NULL id matches no row and answers FALSE, a NULL kind raises invalid_kind; 20261019070737)'),
   ('rentals_set_saved_home',        'action',   'VOLATILE: the caller saves or unsaves a Homes listing (the heart) and gets the new state back; a NULL p_saved unsaves and answers FALSE, a NULL listing raises listing_not_found on save (20261019185722)'),
+  ('shop_hold_needs_hand_refund',   'action',   'SHO-243 (20261216120400): VOLATILE, service_role only; stamps a closed order whose hold could not be released (it was captured) so it is paged once for a hand refund, TRUE when it stamped; a NULL order matches no row (FALSE)'),
   ('shop_refund_reversed',          'action',   'VOLATILE: the webhook reopens the Shops refund row that recorded a refund Stripe later failed, TRUE = it did (service only; a NULL id or refund id matches no row and answers FALSE; 20261019071055)'),
   ('shop_order_unaccounted_hand_refund','deny', 'TRUE = a refund made in Stripe the app has not accounted for stands on the order: every Shops queue, the order lock and the admin release refuse it (service only; 20261019071055)'),
   ('declutter_release_order_gift',  'action',   'DEC-125 (20261205190716): VOLATILE, service_role only; gives back a gift held on the buyer''s own unpaid order with no card page and reports whether it did (a NULL argument releases nothing and answers FALSE, PGlite q4-45ReleaseOrderGift)'),
@@ -445,6 +448,10 @@ INSERT INTO q140_case (fn, sub, args, null_at) VALUES
   ('shop_takes_custom',             NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
   -- SHO-038: the 'shop' fixture step gives S a pickup address.
   ('shop_takes_orders',             NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
+  -- SHO-093: the 'shop' fixture step turns on S's Helpr delivery and puts its pickup address on the map.
+  ('shops_helpr_delivery_ready',    NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
+  -- SHO-404: talk 0406 is B's talk with S, and B's order 0402 from S is handed over (an open order).
+  ('shop_talk_has_open_order',      NULL, ARRAY['''00000000-0000-4000-8140-000000000406''::uuid', '''00000000-0000-4000-8140-00000000000b''::uuid'], ARRAY[1,2]),
   ('shop_link_visible',             NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
   -- SH12: S is link-visible (above), so even a caller with no uid reads it.
   ('shop_extras_readable',          NULL, ARRAY['''00000000-0000-4000-8140-000000000401''::uuid'], ARRAY[1]),
@@ -480,7 +487,7 @@ BEGIN
   FOREACH step IN ARRAY ARRAY['public.profiles', 'public.user_roles', 'public.jobs', 'public.applications', 'public.group_job_helpers',
                               'public.declutter_items', 'public.declutter_cart_items', 'public.declutter_pickup_windows', 'public.declutter_meetup_spots',
                               'public.declutter_orders', 'public.declutter_payouts', 'public.shops', 'public.feature_switches',
-                              'public.shop_orders', 'public.shop_reviews', 'public.shop_pickup_addresses', 'public.shop_hours', 'public.job_visits'] LOOP
+                              'public.shop_orders', 'public.shop_reviews', 'public.shop_pickup_addresses', 'public.shop_hours', 'public.job_visits', 'public.shop_talks'] LOOP
     BEGIN
       EXECUTE format('ALTER TABLE %s DISABLE TRIGGER USER', step);
     EXCEPTION WHEN OTHERS THEN
@@ -752,6 +759,23 @@ BEGIN
                    VALUES ('00000000-0000-4000-8140-000000000403', '00000000-0000-4000-8140-000000000402',
                            '00000000-0000-4000-8140-000000000401', '00000000-0000-4000-8140-00000000000b',
                            '00000000-0000-4000-8140-00000000000a', 'buyer', 5)$q$;
+        END IF;
+        -- SHO-404 (20261217022619): talk 0406 between B and S, so shop_talk_has_open_order(0406, B) is TRUE with
+        -- order 0402 above.
+        IF to_regclass('public.shop_talks') IS NOT NULL THEN
+          EXECUTE $q$INSERT INTO public.shop_talks (id, shop_id, buyer_id)
+                   VALUES ('00000000-0000-4000-8140-000000000406', '00000000-0000-4000-8140-000000000401',
+                           '00000000-0000-4000-8140-00000000000b')$q$;
+        END IF;
+        -- SHO-093 (20261216191530): S has Helpr delivery on and its pickup address on the map, so
+        -- shops_helpr_delivery_ready(S) is TRUE.
+        IF EXISTS (SELECT 1 FROM information_schema.columns
+                    WHERE table_schema = 'public' AND table_name = 'shops' AND column_name = 'helpr_delivery')
+           AND EXISTS (SELECT 1 FROM information_schema.columns
+                    WHERE table_schema = 'public' AND table_name = 'shop_pickup_addresses' AND column_name = 'point_at') THEN
+          EXECUTE $q$UPDATE public.shops SET helpr_delivery = true WHERE id = '00000000-0000-4000-8140-000000000401'$q$;
+          EXECUTE $q$UPDATE public.shop_pickup_addresses SET lat = 30.45, lng = -91.15, point_at = now()
+                   WHERE shop_id = '00000000-0000-4000-8140-000000000401'$q$;
         END IF;
         -- Shops digital downloads (20261108182917): download order 0404 from S to B, charged and final, so
         -- shop_digital_access_ok(0404, B) is TRUE.

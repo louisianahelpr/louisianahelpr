@@ -15032,6 +15032,8 @@ export type Database = {
         Row: {
           admin_approved_at: string | null
           at_buyer: boolean
+          base_price_cents: number | null
+          base_stock_count: number | null
           created_at: string
           description: string
           followers_told_at: string | null
@@ -15041,6 +15043,7 @@ export type Database = {
           lead_time_days: number
           live_at: string | null
           option_names: string[]
+          options_base_saved: boolean
           owner_id: string
           preorder_cap: number | null
           preorder_goal: number | null
@@ -15063,6 +15066,8 @@ export type Database = {
         Insert: {
           admin_approved_at?: string | null
           at_buyer?: boolean
+          base_price_cents?: number | null
+          base_stock_count?: number | null
           created_at?: string
           description?: string
           followers_told_at?: string | null
@@ -15072,6 +15077,7 @@ export type Database = {
           lead_time_days?: number
           live_at?: string | null
           option_names?: string[]
+          options_base_saved?: boolean
           owner_id: string
           preorder_cap?: number | null
           preorder_goal?: number | null
@@ -15094,6 +15100,8 @@ export type Database = {
         Update: {
           admin_approved_at?: string | null
           at_buyer?: boolean
+          base_price_cents?: number | null
+          base_stock_count?: number | null
           created_at?: string
           description?: string
           followers_told_at?: string | null
@@ -15103,6 +15111,7 @@ export type Database = {
           lead_time_days?: number
           live_at?: string | null
           option_names?: string[]
+          options_base_saved?: boolean
           owner_id?: string
           preorder_cap?: number | null
           preorder_goal?: number | null
@@ -25124,6 +25133,10 @@ export type Database = {
       }
       shop_takes_custom: { Args: { p_shop_id: string }; Returns: boolean }
       shop_takes_orders: { Args: { p_shop_id: string }; Returns: boolean }
+      shop_talk_has_open_order: {
+        Args: { p_talk_id: string; p_uid: string }
+        Returns: boolean
+      }
       shop_talk_side: { Args: { p_talk_id: string; p_uid: string }; Returns: string }
       shop_text_clean: { Args: { p_text: string }; Returns: string }
       shop_visible_to: {
@@ -25441,6 +25454,7 @@ export type Database = {
         Returns: string
       }
       shops_assert_owner_eligible: { Args: never; Returns: string }
+      shops_assert_owner_settings_eligible: { Args: never; Returns: string }
       shops_attest_item: {
         Args: { p_item_id: string; p_statements: string[] }
         Returns: string

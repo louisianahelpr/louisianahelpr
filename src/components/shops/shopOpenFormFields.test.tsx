@@ -178,10 +178,11 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
     renderForm();
     await screen.findByRole("button", { name: "Open my shop" });
     showDays();
-    const copy = (await screen.findByRole("button", { name: "Copy Monday's hours to all open days" })) as HTMLButtonElement;
-    expect(copy.disabled).toBe(true);
+    // V-477 (audit 12-16): hidden while every open day already has Monday's hours, never a greyed-out button.
+    expect(screen.queryByRole("button", { name: "Copy Monday's hours to all open days" })).toBeNull();
     fireEvent.change(screen.getByLabelText("Monday opens"), { target: { value: "07:00" } });
     fireEvent.change(screen.getByLabelText("Monday closes"), { target: { value: "15:30" } });
+    const copy = screen.getByRole("button", { name: "Copy Monday's hours to all open days" }) as HTMLButtonElement;
     expect(copy.disabled).toBe(false);
     fireEvent.click(copy);
     for (const d of ["Tuesday", "Wednesday", "Thursday", "Friday"]) {
@@ -189,7 +190,7 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
       expect((screen.getByLabelText(`${d} closes`) as HTMLInputElement).value).toBe("15:30");
     }
     expect(screen.queryByLabelText("Saturday opens")).toBeNull();
-    expect(copy.disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Copy Monday's hours to all open days" })).toBeNull();
   });
 });
 

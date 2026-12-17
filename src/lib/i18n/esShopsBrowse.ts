@@ -4,6 +4,7 @@ import type { enShopsBrowse } from "./enShopsBrowse";
 export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.tab.orders": "Pedidos",
   "shb.tab.shop": "Tienda",
+  "shb.dash.pageTitle": "Mi tienda",
   "shb.title": "Tiendas",
   "shb.myShops": "Mis tiendas",
   "shb.openShop": "Abrir una tienda",
@@ -43,7 +44,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.ord.done": "Terminados",
   "shb.ord.waitingTitle": "Esperando a la tienda",
   "shb.ord.none": "Todavía no tiene pedidos.",
-  "shb.ord.noneBody": "Haga un pedido a una tienda local y aparecerá aquí.",
+  "shb.ord.noneBody": "Compre postres, artesanías, plantas y más de pequeños negocios cerca de usted. Sus pedidos aparecen aquí.",
   "shb.ord.browse": "Ver tiendas",
   "shb.ord.withdrawn": "Pedido retirado. No se cobró nada.",
   "shb.ord.aShop": "Una tienda",
@@ -391,6 +392,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   // SHO-014: Shops Browse en español (horario, insignias, reseñas, Muy pronto, categorías y grupos por slug).
   "shb.hours.openUntil": "Abierto ahora · hasta las {time}",
   "shb.hours.opensAt": "Cerrado · abre {when} a las {time}",
+  "shb.hours.orderLater": "Igual puede pedir ahora para otro día.",
   "shb.hours.today": "hoy",
   "shb.hours.tomorrow": "mañana",
   "shb.hours.closed": "Cerrado",
@@ -542,7 +544,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.welcomeCardFee": "Si cancela un pedido después de aceptarlo, el costo de la tarjeta sale de su próximo pago.",
   "shb.dash.welcomePaid": "Le mandamos su dinero al banco después de que el comprador recibe su pedido. Usted configura los pagos una sola vez en Ajustes.",
   "shb.dash.welcomePaidPaused": "Le mandamos su dinero al banco después de que el comprador recibe su pedido. La configuración de pagos está en pausa por ahora, y le avisaremos cuando vuelva.",
-  "shb.edit.quotesServicesHint": "El comprador le dice lo que necesita, como una limpieza de casa o un trabajo de jardín, y usted le manda un precio. Usted elige cómo pagan en su pestaña Tienda.",
+  "shb.edit.quotesServicesHint": "El comprador le dice lo que necesita, como una limpieza de casa o un trabajo de jardín, y usted le manda un precio. Lo paga en la app. Usted elige cómo pagan en su pestaña Tienda.",
   // Q3-47 (V-437, V-445, V-451, V-449, V-450).
   "shb.subtitle": "Haga su pedido a artesanos y pequeños negocios de Luisiana cerca de usted.",
   "shb.un.bodyGuest": "Puede que la tienda haya cerrado, o que el enlace esté mal.",
@@ -586,7 +588,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.sp.cr.intro": "Describa lo que quiere. Si lo pide al precio de la tienda, se paga como cualquier otro pedido.",
   "shb.sp.cr.label": "Lo que quiere",
   "shb.sp.cr.placeholder": "Tamaño, colores, sabores y para cuándo lo necesita",
-  "shb.sp.cr.count": "{n}/{max}. Sin teléfonos, correos ni enlaces.",
+  "shb.sp.cr.count": "{n}/{max}. Por su seguridad, no ponga teléfonos, correos ni enlaces. La tienda le escribe aquí.",
   "shb.sp.cr.needBy": "Lo necesito para (opcional)",
   "shb.sp.cr.needByHint": "Si la tienda no ha contestado para ese día, la solicitud se termina.",
   "shb.sp.cr.sending": "Enviando…",

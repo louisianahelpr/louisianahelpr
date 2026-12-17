@@ -69,9 +69,10 @@ function hasRecentOrder(rows: ShopOrder[] | undefined, now: number = Date.now())
 function NoOrdersYet() {
   const { t } = useLanguage();
   return (
-    <ShopsNotice title={t("shb.ord.none")}>
+    <ShopsNotice title={t("shb.ord.none")} empty>
       <p>{t("shb.ord.noneBody")}</p>
-      <Button asChild variant="outline" size="sm" className="mt-2 rounded-full">
+      {/* V-478 (audit 12-16): the only action is solid, as "Open a shop" is on the Shop tab. */}
+      <Button asChild size="sm" className="btn-grad-primary mt-3 rounded-full">
         <Link to="/shops">{t("shb.ord.browse")}</Link>
       </Button>
     </ShopsNotice>

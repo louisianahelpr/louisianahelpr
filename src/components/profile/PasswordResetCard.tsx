@@ -60,7 +60,7 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
               button set the row height, the one-line title floated in the
               middle of it, and the prose landed below with a dead strip
               above AND below: three cards, three silhouettes. */}
-          <p className="text-ds-11 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+          <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {socialOnly ? t("sec.pwBodySocial") : t("sec.pwBody")}
           </p>
         </div>

@@ -16,7 +16,7 @@
  * @mutate src/components/shops/ShopDashboardView.tsx | <ShopsNotice title={tr("shb.dash.welcomeTitle")}> | <ShopsNotice title={tr("shb.dash.noShop")}>
  * @mutate src/components/shops/ShopEditView.tsx |       <p className="text-ds-11 text-muted-foreground">{t("sed.categoryHint")}</p>\n |
  * @mutate src/components/shops/ShopEditView.tsx | {!myId.data && !paused && <p | {false && <p
- * @mutate src/components/shops/ShopParishesField.tsx | <legend className="text-ds-13 font-medium">{t("sed.parishes")} <OptionalMark /></legend> | <legend className="text-ds-13 font-medium">{t("sed.parishes")}</legend>
+ * @mutate src/components/shops/ShopParishesField.tsx | <legend className={SHOP_FORM_LEGEND}>{t("sed.parishes")} <OptionalMark /></legend> | <legend className={SHOP_FORM_LEGEND}>{t("sed.parishes")}</legend>
  * @mutate src/components/shops/ShopEditView.tsx |         <p className="text-ds-11 text-muted-foreground">{t("sed.sosHelp")}</p>\n |
  * @mutate src/components/shops/ShopEditView.tsx |  placeholder={t("sed.aboutPlaceholder")} |
  * @mutate src/components/shops/ShopOffersFields.tsx | {t("shb.edit.quotesServicesHint")} | {t("shb.edit.quotesHint")}

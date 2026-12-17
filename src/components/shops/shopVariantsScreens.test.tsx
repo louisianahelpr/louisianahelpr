@@ -110,7 +110,7 @@ describe("the order sheet with option lists", () => {
     expect(screen.getByTestId("shop-order-total").textContent).toBe("$72.10");
 
     fireEvent.click(screen.getByRole("button", { name: "day 2026-10-21" }));
-    fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send order request" }));
     await waitFor(() => expect(ext.openExternalUrl).toHaveBeenCalled());
     expect(orders.requestOrder.mock.calls[0][0].lines).toEqual([
       { item_id: "c1", variant_id: "v-sf", quantity: 2 },

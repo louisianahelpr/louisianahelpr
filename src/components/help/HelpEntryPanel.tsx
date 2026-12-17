@@ -1,5 +1,5 @@
 import { type RefObject } from "react";
-import { BookOpen, Compass, LifeBuoy } from "lucide-react";
+import { BookOpen, LifeBuoy, PlayCircle } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent, PopoverDismissLayer, PopoverPortal } from "@/components/ui/popover";
@@ -73,7 +73,7 @@ export default function HelpEntryPanel({
             className="inline-flex min-h-11 items-center gap-1.5 text-ds-14 font-semibold underline underline-offset-2"
             style={{ color: "hsl(var(--bark))" }}
           >
-            <Compass className="w-4 h-4" aria-hidden="true" />
+            <PlayCircle className="w-4 h-4" aria-hidden="true" />
             {wordInLang("acct.help.tour", "Take a quick tour")}
           </Link>
         </div>

@@ -405,7 +405,7 @@ export async function buildWorkRecordPdf(input: WorkRecordDocumentInput): Promis
   const memberSince = formatMonthYear(input.memberSince);
   const cols: [string, string][] = [
     ["Issued to", displayName(input)],
-    ["ID verified", input.identityVerified ? "Verified" : "Not verified"],
+    ["ID verified", input.identityVerified ? "Verified" : "Not checked yet"], // V-424: the sheet's words (WORK_RECORD_ID_NOT_YET)
     ...(memberSince ? ([["Member since", memberSince]] as [string, string][]) : []),
   ];
   cols.forEach(([l, v], i) => {

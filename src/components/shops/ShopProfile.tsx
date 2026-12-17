@@ -43,19 +43,28 @@ function hoursText(h: { opens: string; closes: string }): string {
   return tr("shb.hours.range", { opens: fmtTime(h.opens), closes: fmtTime(h.closes) });
 }
 
-function OpenNowPill({ hours }: { hours: ShopHour[] }) {
+/**
+ * V-454 (audit 12-16): the closed pill is dark text (grey on grey was hard to read), and where the visitor can order,
+ * one line under it says closed now does not mean no orders (orders are for a later day anyway).
+ */
+function OpenNowPill({ hours, orderLater = false }: { hours: ShopHour[]; orderLater?: boolean }) {
   const s = openStatus(hours);
   if (!s) return null;
   return (
+    <>
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-ds-11 font-semibold ${
-        s.open ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100" : "bg-muted text-muted-foreground"
+        s.open ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100" : "bg-muted text-foreground"
       }`}
       data-testid="shop-open-status"
     >
       <span className={`h-1.5 w-1.5 rounded-full ${s.open ? "bg-emerald-600 dark:bg-emerald-300" : "bg-muted-foreground"}`} aria-hidden />
       {s.label}
     </span>
+    {!s.open && orderLater && (
+      <span className="basis-full text-ds-13 text-muted-foreground" data-testid="shop-order-later">{tr("shb.hours.orderLater")}</span>
+    )}
+    </>
   );
 }
 
@@ -101,6 +110,8 @@ export function ShopHero(props: {
   actions?: ReactNode;
   /** A small round control over the cover's top-right corner (the public page's Share, Airbnb-style). */
   coverAction?: ReactNode;
+  /** V-454: the visitor can order here, so a closed shop says orders still go in for a later day. */
+  orderLater?: boolean;
 }) {
   const { t } = useLanguage();
   const cover = props.photos.find((p) => p.kind === "cover");
@@ -132,7 +143,7 @@ export function ShopHero(props: {
           <span className="min-w-0 break-words">{props.areaLabel}{props.storefront ? ` · ${t("shb.profile.storefront")}` : ""}</span>
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <OpenNowPill hours={props.hours} />
+          <OpenNowPill hours={props.hours} orderLater={props.orderLater} />
           {(props.reviewCount ?? 0) > 0 && props.rating != null ? <ShopRating rating={props.rating} count={props.reviewCount ?? 0} /> : null}
         </div>
         <div className="mt-3">

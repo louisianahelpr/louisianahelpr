@@ -224,7 +224,7 @@ async function sendFromSheet() {
   );
   fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
   fireEvent.click(screen.getByText("day 2026-10-21"));
-  fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
+  fireEvent.click(screen.getByRole("button", { name: "Send order request" }));
 }
 
 describe("SHO-198: the buyer sees the right state after the payment page", () => {

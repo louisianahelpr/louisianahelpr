@@ -8,7 +8,7 @@
  * (fetchOwnShopIdWhilePaused) and never asks the RPC; products, settings and custom requests (all need Shops on) are
  * not drawn.
  *
- * @mutate src/pages/shops/ShopDashboardPage.tsx |     <ShopsGate title={t("shb.tab.shop")} backTo="/shops" allowOpenOrders> |     <ShopsGate title={t("shb.tab.shop")} backTo="/shops">
+ * @mutate src/pages/shops/ShopDashboardPage.tsx |     <ShopsGate title={t("shb.dash.pageTitle")} backTo="/shops" allowOpenOrders> |     <ShopsGate title={t("shb.dash.pageTitle")} backTo="/shops">
  * @mutate src/pages/shops/ShopsPage.tsx | const OPEN_ORDER_TABS = ["orders", "shop"]; | const OPEN_ORDER_TABS = ["orders"];
  * @mutate src/components/shops/ShopDashboardView.tsx |         <ShopsPausedNotice />\n        {/* SHO-038 | {/* SHO-038
  * @mutate src/components/shops/ShopDashboardView.tsx |     queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId, |     queryFn: fetchMyShopId,

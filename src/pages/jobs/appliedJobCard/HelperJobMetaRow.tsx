@@ -6,7 +6,7 @@ import type { Job } from "../../../components/job-card/activityConstants";
    * TITLE row; phone keeps it below. Mirrors PostedJobCard exactly, which is
    * the point: these two cards sit in the same two tabs of the same screen.
    */
-export function HelperJobMetaRow({ job, isOffered, isConfirmed, isActive, isDisputed, isExpanded, isPending }: {
+export function HelperJobMetaRow({ job, isConfirmed, isActive, isDisputed, isExpanded, isPending }: {
   job: Job; isOffered: boolean; isConfirmed: boolean; isActive: boolean; isDisputed: boolean; isExpanded: boolean; isPending: boolean;
 }) {
   return (
@@ -75,7 +75,10 @@ export function HelperJobMetaRow({ job, isOffered, isConfirmed, isActive, isDisp
            server that leaked could not leak through it; printing `location`
            whole removes that. Keeping the old mount's condition keeps it.
            src/test/enRouteAddressVisible.test.tsx pins both halves. */
-        showFullAddress={isOffered || isConfirmed || isActive || isDisputed} oneLine={!isExpanded}
+        /* JOB-194 (audit 12-03): not on an offer. Since 20261120205350 an offered Helpr is handed the town and
+           rounded coordinates until they accept, so there is no street address to print; OfferedActions says it
+           comes with Accept. */
+        showFullAddress={isConfirmed || isActive || isDisputed} oneLine={!isExpanded}
         latitude={job.latitude}
         longitude={job.longitude}
         expiresAt={isPending && !job.helper_id ? job.expires_at : null}

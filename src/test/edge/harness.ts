@@ -753,6 +753,13 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/tierNames.ts";`,
   );
 
+  // JOB-222: `_shared/boostable.ts` imports only cancellationFee and listedPaymentStatus (both import-free), so the
+  // REAL refusal serves: these tests hold which jobs a boost may be bought for.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/boostable\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/boostable.ts";`,
+  );
+
   // Tier PERKS: `_shared/tierPerks.ts` has ZERO imports and is a plain truth
   // table plus its resolvers, so the generated file points at the REAL module.
   // Pointing a MOCK at it would defeat the purpose — the entitlement gates in

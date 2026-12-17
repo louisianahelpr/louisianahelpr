@@ -28,6 +28,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+// JOB-208: the page's live channels (useJobPageLive) are not under test here.
+vi.mock("@/lib/jobRealtimeBus", async (orig) => ({ ...(await orig<typeof import("@/lib/jobRealtimeBus")>()), subscribeJobRealtime: () => () => {} }));
+vi.mock("@/lib/userRealtimeBus", async (orig) => ({ ...(await orig<typeof import("@/lib/userRealtimeBus")>()), subscribeUserRealtime: () => () => {} }));
 vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({ user: { id: "11111111-1111-4111-8111-111111111111" }, isLoading: false, isAdmin: true, adminStatus: "admin", profile: null, profileQuery: { status: "success", fetchStatus: "idle" }, refresh: async () => undefined }),
 }));

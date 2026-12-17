@@ -11,6 +11,7 @@ import { boostRefusal } from "../_shared/boostEligibility.ts";
 import { TIER_DISPLAY_NAMES, tierDisplayName } from "../_shared/tierNames.ts";
 import { hasPerk, monthlyFreeBoostAllowance } from "../_shared/tierPerks.ts";
 import { featureEnabledForUser } from "../_shared/featureSwitch.ts";
+import { boostRefusal as boostVisibleRefusal } from "../_shared/boostable.ts";
 import { stripeModeForParties, stripeModeRefusedResponse, StripeModeRefused, stripeSecretKeyFor } from "../_shared/stripeMode.ts";
 import { withWalletCustomer, StripeCustomerUnavailable } from "../_shared/stripeCustomer.ts";
 
@@ -159,12 +160,15 @@ serve(async (req) => {
     // Verify the caller owns this job and it's still open (no point boosting closed work)
     const { data: job, error: jobErr } = await supabaseAdmin
       .from("jobs")
-      .select("id, customer_id, status, title, boost_expires_at, payment_status, date_needed, date_window_end, start_time")
+      .select("id, customer_id, status, title, boost_expires_at, payment_status, expires_at, date_needed, date_window_end, start_time")
       .eq("id", job_id)
       .single();
     if (jobErr || !job) return fail(404, "We couldn't find that job.");
     if (job.customer_id !== user.id) return fail(403, "You can only boost your own jobs.");
     if (job.status !== "open") return fail(409, "Only open jobs can be boosted.");
+    // JOB-222 (audit 12-03): never sell a boost for a job no Helpr can see (unpaid, closed listing, start passed).
+    const notVisible = boostVisibleRefusal(job);
+    if (notVisible) return fail(409, notVisible);
     if (job.boost_expires_at && new Date(job.boost_expires_at) > new Date()) {
       return fail(409, "This job is already boosted.");
     }
@@ -234,7 +238,7 @@ serve(async (req) => {
         JSON.stringify({
           free: true,
           boost_expires_at: boostExpires.toISOString(),
-          message: `Job boosted — included with ${TIER_DISPLAY_NAMES.elite}`,
+          message: `Job boosted. It's included with ${TIER_DISPLAY_NAMES.elite}.`,
         }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -325,8 +329,8 @@ serve(async (req) => {
             free: true,
             boost_expires_at: boostExpires.toISOString(),
             message: allowance > 1
-              ? `Job boosted — free ${tierDisplayName(subTier)} boost ${claim.used ?? 1} of ${allowance} this month`
-              : `Job boosted — your free ${tierDisplayName(subTier)} boost this month`,
+              ? `Job boosted. That's free ${tierDisplayName(subTier)} boost ${claim.used ?? 1} of ${allowance} this month.`
+              : `Job boosted. That's your free ${tierDisplayName(subTier)} boost this month.`,
           }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 },
         );

@@ -1,6 +1,7 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronDown, Heart, Search, UserCheck } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -93,7 +94,10 @@ export function OfferToSavedHelpr({
 
   const { data: helpers, isError, error, refetch, isFetching } = useSavedHelpersLite();
 
-  if (isError) report(error, { tags: { source: "OfferToSavedHelpr.get_my_saved_helpers" } });
+  // JOB-193 (audit 12-03): once per failure, not on every render while the read is failing.
+  useEffect(() => {
+    if (isError) report(error, { tags: { source: "OfferToSavedHelpr.get_my_saved_helpers" } });
+  }, [isError, error]);
 
   // Never hidden (owner, 2026-10-01): it used to return null once the list
   // came back empty, so the entry screen had five cards for one account and
@@ -219,10 +223,11 @@ export function OfferToSavedHelpr({
             Offer it to a saved Helpr
           </span>
           <span
-            className="block font-sans mt-0.5 text-ds-11"
+            className="block font-sans mt-0.5 text-ds-13"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
-            They get first refusal for a window you set before it opens to everyone.
+            {/* JOB-185: plain words, at a readable size (it was 11 px "first refusal"). */}
+            {wordInLang("postJob.offerH", "They get the job first, for a time you pick. Then it opens to everyone.")}
           </span>
         </span>
         <ChevronDown

@@ -14,8 +14,8 @@
  * So the expectation is tied to the source: the suffix the journey expects on
  * the offer is the suffix OfferedActions' answer clock renders.
  *
- * @mutate e2e/journeys/02-marketplace.spec.ts | c.getByText("1m left to answer") | c.getByText("1m remaining")
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | { id: "answer", at: deadline, text: "left to answer" | { id: "answer", at: deadline, text: "to answer"
+ * @mutate e2e/journeys/02-marketplace.spec.ts | c.getByText("1m left to accept") | c.getByText("1m remaining")
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | { id: "answer", at: deadline, text: "left to accept" | { id: "answer", at: deadline, text: "to answer"
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

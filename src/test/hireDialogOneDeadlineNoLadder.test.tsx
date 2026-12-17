@@ -80,7 +80,9 @@ describe("the hire dialog (F16)", () => {
     open(jobStartingIn(24 * 5));
     const trigger = screen.getByRole("combobox", { name: /response deadline/i });
     expect(trigger.textContent).toBe("24 hours (recommended)");
-    expect(document.querySelector("[data-offer-deadline-line]")!.textContent).toMatch(/within 24 hours/);
+    // JOB-190 (audit 12-03): the one answer-by time (24 h from now, Louisiana time), as the Helpr's notice says it.
+    const by = new Date(Date.now() + 24 * 3_600_000).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).replace(",", "");
+    expect(document.querySelector("[data-offer-deadline-line]")!.textContent).toContain(`They have until ${by} to answer.`);
     // Area 11b M9: the picker's "(recommended)" tag stays in the picker, not in the sentence under it.
     expect(document.querySelector("[data-offer-deadline-line]")!.textContent).not.toMatch(/recommended/);
   });

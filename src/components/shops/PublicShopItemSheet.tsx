@@ -12,6 +12,7 @@ import { shopWords } from "@/lib/shops/shopWords";
 import { publicPhotoUrl, type PublicShop } from "@/lib/shops/publicShop";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import { PreorderCardLines } from "./ShopPreorderBits";
 
 type PublicItem = PublicShop["items"][number];
 
@@ -40,7 +41,15 @@ export default function PublicShopItemSheet({ item, signupTo, onClose }: { item:
               )}
               <div className="space-y-0.5">
                 <p className="text-base font-bold">{item.has_options ? t("shb.sp.from", { price: formatItemPrice(item.price_cents) }) : formatItemPrice(item.price_cents)}</p>
-                <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}</p>
+                {/* SHO-375: a preorder says so (ready-by, goal), as on a member's page. */}
+                {item.preorder ? (
+                  <>
+                    <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))}</p>
+                    <PreorderCardLines preorder={item.preorder} />
+                  </>
+                ) : (
+                  <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}</p>
+                )}
               </div>
               {item.description.trim() && <p className="whitespace-pre-line break-words text-ds-13">{item.description}</p>}
               {item.home_kitchen && (

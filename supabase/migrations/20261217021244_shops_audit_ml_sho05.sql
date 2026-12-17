@@ -17,6 +17,8 @@
 --      cleared they come back, instead of the cheapest combination's price and the summed stock staying on the item.
 --      A service, rental or download never carries a stock count, so for those the count comes back empty. Items that
 --      had options before this keep today's behaviour (nothing saved to restore).
+--   6. SHO-375: shops_public_shop RESTATED from 20261203192627 (newest): each item carries 'preorder' (the same fields
+--      shops_item_preorders gives a signed-in member), so a signed-out visitor sees "Preorder · ready by" and the goal.
 -- MONEY: none moves otherwise. AUTHZ: same callers, same grants. REPLAY-SAFE: CREATE OR REPLACE.
 
 CREATE OR REPLACE FUNCTION public.shops_my_custom_requests()
@@ -299,3 +301,95 @@ BEGIN
 END;
 $fn$;
 REVOKE ALL ON FUNCTION public.shop_items_variant_rollup() FROM PUBLIC, anon, authenticated;
+
+-- SHO-375: the public page's items say when they are preorders.
+CREATE OR REPLACE FUNCTION public.shops_public_shop(p_shop_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+DECLARE
+  v_s public.shops%ROWTYPE;
+BEGIN
+  IF p_shop_id IS NULL OR NOT public.shop_link_visible(p_shop_id) THEN
+    -- NEW (S044): a PAUSED shop that is otherwise link-visible (the switch is on, not hidden, not a hidden test
+    -- shop, the owner in good standing) answers its name and paused = true, nothing else, so a guest with a
+    -- shared link reads "<Shop> is paused for now" instead of "not found". Every other refusal stays NULL.
+    IF p_shop_id IS NOT NULL
+       AND EXISTS (SELECT 1 FROM public.feature_switches f
+                    WHERE f.key = 'shops' AND f.audience IN ('testers', 'everyone'))
+       AND public.shop_state_ok(p_shop_id) THEN
+      SELECT * INTO v_s FROM public.shops WHERE id = p_shop_id AND paused;
+      IF FOUND THEN
+        RETURN jsonb_build_object('id', v_s.id, 'name', v_s.name, 'paused', true);
+      END IF;
+    END IF;
+    RETURN NULL;
+  END IF;
+  SELECT * INTO v_s FROM public.shops WHERE id = p_shop_id;
+  RETURN jsonb_build_object(
+    'id', v_s.id,
+    'name', v_s.name,
+    'about', v_s.about,
+    'category', v_s.category,
+    'category_label', (SELECT c.label FROM public.shop_categories c WHERE c.slug = v_s.category),
+    'group_label', (SELECT c.group_label FROM public.shop_categories c WHERE c.slug = v_s.category),
+    'parishes_served', to_jsonb(v_s.parishes_served),
+    'area_label', v_s.area_label,
+    'storefront', v_s.storefront,
+    'offers_selling', v_s.offers_selling,
+    'offers_quotes', v_s.offers_quotes,
+    'badges', public.shop_badges(v_s.id),
+    -- CHANGED (Shops H9, Q2207): the SHOP's own rating from its buyers' reviews, only at 3 or more reviews
+    -- (shop_review_rating returns no average below that), never the owner's person rating.
+    'rating', (SELECT rr.rating FROM public.shop_review_rating(v_s.id) rr),
+    'review_count', (SELECT CASE WHEN rr.rating IS NULL THEN 0 ELSE rr.review_count END FROM public.shop_review_rating(v_s.id) rr),
+    -- NEW (Social pages, 12-03): only while the shop is open (shop_link_visible already refuses a hidden or
+    -- paused shop; said again here so a later change to that rule cannot show them).
+    'links', CASE WHEN NOT v_s.paused AND v_s.hidden_at IS NULL
+                  THEN jsonb_build_object('instagram', v_s.instagram_url, 'facebook', v_s.facebook_url,
+                                          'tiktok', v_s.tiktok_url) END,
+    'hours', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+                 'weekday', h.weekday, 'opens', to_char(h.opens_local, 'HH24:MI'), 'closes', to_char(h.closes_local, 'HH24:MI'))
+               ORDER BY h.weekday, h.opens_local) FROM public.shop_hours h WHERE h.shop_id = v_s.id), '[]'::jsonb),
+    'photos', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+                 'id', ph.id, 'kind', ph.photo_kind, 'position', ph.position)
+               ORDER BY ph.photo_kind, ph.position) FROM public.shop_photos ph WHERE ph.shop_id = v_s.id), '[]'::jsonb),
+    'items', CASE WHEN v_s.offers_selling THEN COALESCE((
+               SELECT jsonb_agg(jsonb_build_object(
+                        'id', i.id,
+                        'kind', i.kind,
+                        'subtype', i.subtype,
+                        'status', 'live',
+                        'title', i.title,
+                        'description', i.description,
+                        'price_cents', i.price_cents,
+                        'lead_time_days', i.lead_time_days,
+                        'stock_count', i.stock_count,
+                        -- NEW (S2-038): the item has option lists, so price_cents is its lowest option ("From $18").
+                        'has_options', cardinality(i.option_names) > 0,
+                        'home_kitchen', i.kind = 'home_food',
+                        -- NEW (SHO-375): a signed-out visitor sees that an item is a preorder (ready-by, goal, how many
+                        -- ordered, still open), as shops_item_preorders gives a signed-in member.
+                        'preorder', CASE WHEN i.preorder_ready_by IS NULL THEN NULL ELSE jsonb_build_object(
+                          'item_id', i.id, 'ready_by', i.preorder_ready_by, 'goal', i.preorder_goal::integer,
+                          'goal_by', i.preorder_goal_by, 'cap', i.preorder_cap::integer,
+                          'ordered', public.shop_preorder_units(i.id, true),
+                          'goal_met', i.preorder_goal_met_at IS NOT NULL, 'goal_missed', i.preorder_goal_missed_at IS NOT NULL,
+                          'moved', i.preorder_moved_at IS NOT NULL,
+                          'open', (i.preorder_goal_missed_at IS NULL AND i.preorder_ready_by > public.shop_local_today()
+                                   AND (i.preorder_goal_by IS NULL OR i.preorder_goal_by >= public.shop_local_today())
+                                   AND (i.preorder_cap IS NULL OR public.shop_preorder_units(i.id, false) < i.preorder_cap))) END,
+                        'photos', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', ph.id, 'position', ph.position)
+                                                     ORDER BY ph.position)
+                                              FROM public.shop_item_photos ph WHERE ph.item_id = i.id), '[]'::jsonb))
+                      ORDER BY i.live_at DESC NULLS FIRST, i.created_at DESC, i.id)
+                 FROM public.shop_items i
+                WHERE i.shop_id = v_s.id AND i.status = 'live'), '[]'::jsonb)
+             ELSE '[]'::jsonb END);
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.shops_public_shop(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.shops_public_shop(uuid) TO anon, authenticated, service_role;

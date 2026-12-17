@@ -55,6 +55,8 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
   // S2-038 (Shops audit 2): "From $18" for an item with options, as members read it; signed out, an item opens a
   // read-only sheet with "Sign up to order" (signed in without Shops, the cards stay as they were).
   const withOptions = useMemo(() => new Map(shop.items.filter((i) => i.has_options).map((i) => [i.id, true])), [shop.items]);
+  // SHO-375: a signed-out visitor sees "Preorder · ready by" and the goal, from the public read.
+  const preorders = useMemo(() => new Map(shop.items.flatMap((i) => (i.preorder ? [[i.id, i.preorder] as const] : []))), [shop.items]);
   const [openId, setOpenId] = useState<string | null>(null);
   const opened = shop.items.find((i) => i.id === openId) ?? null;
   // FTU-0884 / FTU-1593 / FTU-0889: while Shops isn't open to everyone, a new account still can't order, so a guest is
@@ -111,7 +113,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
       <ShopAboutCard title={t("shb.pub.about")} about={shop.about} links={shop.links} />
       {shop.offers_selling && (
         <ShopCard id="shop-items" title={t("shb.pub.items")}>
-          <ShopItemsGrid items={shop.items} reportable={signedIn} withOptions={withOptions} onOpen={signedIn ? undefined : setOpenId} />
+          <ShopItemsGrid items={shop.items} reportable={signedIn} withOptions={withOptions} preorders={preorders} onOpen={signedIn ? undefined : setOpenId} />
         </ShopCard>
       )}
       {/* S030 follow-up (Shops audit 11-12): the "Quotes" card promised "Asking for one here opens soon." (a dead end;

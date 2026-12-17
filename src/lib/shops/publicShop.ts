@@ -16,6 +16,7 @@ import { shareNative, type ShareOutcome } from "@/lib/nativeShare";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import type { ShopBadges, ShopHour, ShopPhotoKind } from "./api";
 import type { ShopItem } from "./items";
+import type { ItemPreorder } from "./preorders";
 import type { ShopLinks } from "./links";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
@@ -59,7 +60,9 @@ export function isPausedShop(shop: PublicShop | PausedPublicShop): shop is Pause
 }
 
 /** S2-038 (20261112210500): has_options says the item has option lists, so price_cents is its lowest option ("From"). */
-type PublicShopItem = Omit<ShopItem, "photos"> & { photos: { id: string; position: number }[]; has_options?: boolean };
+type PublicShopItem = Omit<ShopItem, "photos"> & { photos: { id: string; position: number }[]; has_options?: boolean;
+  /** SHO-375 (20261217021244): the item's preorder, as shops_item_preorders gives a member; null or missing otherwise. */
+  preorder?: ItemPreorder | null };
 
 /**
  * A public page photo, by id, through the shop-photo edge function: it serves

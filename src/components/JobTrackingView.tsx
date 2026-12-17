@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { takeHelperStepRequest } from "@/components/job-card/helperStepRequest";
+import { GpsBenefitLine } from "@/components/GpsBenefitLine";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { TrackerConfirmNote } from "@/components/TrackerConfirmNote";
 import { APPROVAL_WINDOW_HOURS } from "../../supabase/functions/_shared/escrowTiming";
@@ -483,13 +484,7 @@ export function JobTrackingView(m: JobTrackingModel) {
          * that is a nudge about the poster's behaviour, not a benefit we can
          * promise. What is left is the one thing Location actually buys them.
          */
-        const gpsBenefitEl = gpsNudgeHere ? (
-          <p className="text-ds-11 text-center text-muted-foreground">
-            {/* JOB-266: the benefit and how to get it (a refresh re-checks); the amber line above says it also unlocks
-                the next step. Never framed as a way round the poster (owner 09-19 guard, arrivalReversal test). */}
-            Turn Location on and pull down to refresh to add GPS proof you're here.
-          </p>
-        ) : null;
+        const gpsBenefitEl = gpsNudgeHere ? <GpsBenefitLine /> : null; // JOB-266
 
         const reasonEl = disabledReason || gpsBenefitEl ? (
           <>

@@ -67,6 +67,8 @@ export type PushCategory = 'JOB_APPLY' | 'MESSAGE' | 'JOB_ACCEPTED'
  * add one. And MESSAGE's Reply is a plain `UNNotificationAction`, NOT a text
  * input: AppDelegate deliberately does not register `UNTextInputNotification-
  * Action` because nothing consumes the typed string.
+ *
+ * @public (the edge push-routing tests call it directly; it is also the fallback when a notice has no type)
  */
 export function inferCategoryFromLink(link: string | null | undefined): PushCategory | undefined {
   // Strip the query string first: many live links carry `?job=<uuid>`.

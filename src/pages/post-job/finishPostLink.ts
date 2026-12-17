@@ -8,6 +8,15 @@ import { useEffect, useRef } from "react";
  */
 export const FINISH_POST_PARAM = "finish";
 
+/**
+ * JOB-078: the job page's Pay to post opens the finish link (FTU-0292), not the repost one: it keeps this job's day,
+ * time and window and says "finish posting", where ?rebook= said "We copied your last job" and asked for the date
+ * again. Still a copy paid at its own checkout.
+ */
+export function finishPostHref(jobId: string): string {
+  return `/post-job?${FINISH_POST_PARAM}=${encodeURIComponent(jobId)}`;
+}
+
 /** The job id a Post a job link loads into the form: a repost's, else a finish link's. */
 export function prefillJobId(searchParams: URLSearchParams): string | null {
   return searchParams.get("rebook") || searchParams.get(FINISH_POST_PARAM) || null;

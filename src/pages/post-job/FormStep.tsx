@@ -22,7 +22,8 @@ import { focusFirstPlaceholder } from "./focusFirstPlaceholder";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { usePrefillOpensDetails } from "./usePrefillOpensDetails";
 import { AgeGateNote } from "@/components/AgeGateNote";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useShowFormPage } from "./useShowFormPage";
 import { JobCategoryGroups } from "@/components/postjob/JobCategoryGroups";
 import { PostJobStepHeader } from "@/components/postjob/PostJobStepHeader";
 import { PostJobPreviewCard, previewDetailsOf } from "@/components/postjob/PostJobPreviewCard";
@@ -151,18 +152,7 @@ export function FormStep({ form }: FormStepProps) {
   const [placeholdersRefused, setPlaceholdersRefused] = useState(false);
   // FTU-0287: "Add photos" on the resumed post's card opens Details with the photos fold open.
   const [photosAsked, setPhotosAsked] = useState(false);
-  // scrollToField (postJobFormHelpers) asks a hidden screen to open when the
-  // submit pass refuses a field on it.
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const onShow = (e: Event) => {
-      const n = Number((e.target as HTMLElement).dataset.formPage);
-      if (n >= 1 && n <= 4) setPage?.(n);
-    };
-    root.addEventListener("lh:show-form-page", onShow);
-    return () => root.removeEventListener("lh:show-form-page", onShow);
-  }, [setPage]);
+  useShowFormPage(rootRef, setPage); // a refused field on a hidden screen opens that screen
 
   const openGroup = form.categoryGroup ? JOB_CATEGORY_GROUPS.find((g) => g.id === form.categoryGroup) ?? null : null;
   let pageLabel = t("postJob.continue");

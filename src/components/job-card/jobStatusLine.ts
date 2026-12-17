@@ -764,7 +764,7 @@ const APPLICANT_CLOSED_DETAIL = "No longer open";
  * payment_status 'cancelled' when it lets a card hold go (the most common case), and before that sweep runs (up to
  * an hour) the job still reads 'escrow' or 'held'. The card said nothing about money in either case.
  */
-export function cancelledMoneyWords(job: Job): string | null {
+function cancelledMoneyWords(job: Job): string | null {
   const ps = job.payment_status;
   if (ps === "cancelled") {
     return job.cancellation_fee_status === "charged"

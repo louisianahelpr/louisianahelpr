@@ -21,7 +21,7 @@ import { usePosterFaceAction } from "./postedJobCard/posterFaceAction"; import {
 import { useContinueDayOnCard } from "@/components/jobs/ContinueDayOnCard";
 import { JobCardLeadContext } from "@/components/job-card/jobCardLead";
 import { posterStatusLine, type PosterWait } from "@/components/job-card/jobStatusLine";
-import { useHelprTakesTips } from "@/hooks/useHelprTakesTips";
+import { useDoneMeta } from "./postedJobCard/useDoneMeta";
 import { PostedJobMetaRow } from "./postedJobCard/PostedJobMetaRow";
 import { JobCardPersonContext, personSlotValue, useJobCardPersonSlot } from "../../components/job-card/jobCardPerson";
 import { PostedJobDetails } from "./postedJobCard/PostedJobDetails";
@@ -155,11 +155,7 @@ function PostedJobCardInner({
   const [arriveAsk, setArriveAsk] = useState<string | null>(null);
   const onConfirmArrival = (id: string) => setArriveAsk(id);
   const arriveFirst = job.helper_id && helperNames[job.helper_id] ? helperName.trim().split(/\s+/)[0] : "";
-  // JOB-398: an untipped solo done job asks whether the Helpr can take a tip (the face's own cached read), so the
-  // line never says a tip is open while the card says a tip can't reach them.
-  const rawMeta = completedJobMeta[job.id];
-  const takesTips = useHelprTakesTips(job.helper_id, job.status === "completed" && !job.is_group_job && !!rawMeta && !rawMeta.tipped);
-  const doneMeta = rawMeta && takesTips === false ? { ...rawMeta, tipsBlocked: true } : rawMeta;
+  const doneMeta = useDoneMeta(job, completedJobMeta[job.id]); // JOB-398
   const cardLine = withClosedApplicants(posterStatusLine(withDisputeSettling(job, unsettledDisputeJobIds), pendingApplicantCounts?.[job.id] ?? 0, undefined, doneMeta), closedApplicantSummaries?.[job.id] ?? null);
   const { faceAction, completionRequest, revisionRequest } = usePosterFaceAction({
     job, isExpanded, helperName, toggle: toggleExpandedJobId, navigate, wait: cardLine.id as PosterWait,

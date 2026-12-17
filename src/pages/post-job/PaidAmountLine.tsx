@@ -12,7 +12,7 @@ import { formatPriceExact } from "@/lib/format";
  * poster paid more in all (sales tax, the one-time setup fee), one more sentence says the total and what is in it,
  * so the receipt is exact about both.
  */
-export function paidInAllSentence(held: number | null, paidInAll: number | null, setupFee: number | null, salesTax: number | null): string | null {
+function paidInAllSentence(held: number | null, paidInAll: number | null, setupFee: number | null, salesTax: number | null): string | null {
   if (held == null || paidInAll == null || !(paidInAll - held > 0.005)) return null;
   const parts: string[] = [];
   if (setupFee != null && setupFee > 0) parts.push(`the one-time $${formatPriceExact(setupFee)} setup fee`);

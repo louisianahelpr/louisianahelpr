@@ -21,6 +21,7 @@ import {
   type SnoozePreset,
 } from "@/lib/threadMutes";
 import type { Conversation } from "./types";
+import "@/lib/i18n/enMessages";
 
 interface MuteSheetProps {
   open: boolean;

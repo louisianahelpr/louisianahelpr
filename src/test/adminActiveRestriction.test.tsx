@@ -1,6 +1,6 @@
 /**
  * JOB-579: an admin could not see or lift an application restriction (helper_shadowbans). User detail > Actions now
- * shows the active one (end date, reason, who set it) and Lift Restriction, behind a confirm, calls
+ * shows the active one (end date, reason, who set it) and End restriction, behind a confirm, calls
  * admin_lift_helper_restriction; nothing shows when none is active.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,10 +56,10 @@ describe("JOB-579: active application restriction", () => {
     mount();
     expect(await screen.findByText(/Reason: Spam applications/)).toBeTruthy();
     expect(screen.getByTestId("active-restriction").textContent).toMatch(/Can't apply to jobs until .+set by an admin/);
-    fireEvent.click(screen.getByRole("button", { name: "Lift Restriction" }));
+    fireEvent.click(screen.getByRole("button", { name: "End restriction" }));
     expect(await screen.findByText("Lift this restriction?")).toBeTruthy();
     expect(h.rpc).not.toHaveBeenCalled();
-    const buttons = screen.getAllByRole("button", { name: "Lift Restriction" });
+    const buttons = screen.getAllByRole("button", { name: "End restriction" });
     fireEvent.click(buttons[buttons.length - 1]);
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith("admin_lift_helper_restriction", { p_helper_id: "u-1" }));
     await waitFor(() => expect(h.success).toHaveBeenCalledWith("Restriction lifted. Sam can apply to jobs again."));
@@ -69,8 +69,8 @@ describe("JOB-579: active application restriction", () => {
     h.rows = [{ id: "r1", reason: "x", expires_at: "2026-12-30T00:00:00Z", started_at: "2026-12-15T00:00:00Z", created_by: "system" }];
     h.rpc.mockResolvedValue({ data: null, error: { message: "restriction_not_found", code: "P0001" } });
     mount();
-    fireEvent.click(await screen.findByRole("button", { name: "Lift Restriction" }));
-    const buttons = await screen.findAllByRole("button", { name: "Lift Restriction" });
+    fireEvent.click(await screen.findByRole("button", { name: "End restriction" }));
+    const buttons = await screen.findAllByRole("button", { name: "End restriction" });
     fireEvent.click(buttons[buttons.length - 1]);
     await waitFor(() => expect(h.error).toHaveBeenCalledWith(expect.stringMatching(/no active restriction/)));
   });

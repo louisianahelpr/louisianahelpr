@@ -40,7 +40,7 @@
  * @mutate src/components/postjob/LogisticsSection.tsx |     if (!dateNeeded) pickDay(firstDay); |
  * @mutate src/components/postjob/LogisticsSection.tsx |   const dateLabel = isRecurring \|\| weekWindow ? | const dateLabel = isRecurring ?
  * @mutate src/components/postjob/LogisticsSection.tsx |     setDateWindowEnd?.(null);\n    if (isToday && strip[1]) pickDay(strip[1].iso);\n  };\n  // Q2408 | if (isToday && strip[1]) pickDay(strip[1].iso);\n  };\n  // Q2408
- * @mutate src/components/postjob/LogisticsSection.tsx |     if (dateWindowEnd && dateNeeded && dateWindowEnd !== weekWindowEnd(dateNeeded)) setDateWindowEnd?.(weekWindowEnd(dateNeeded)); |
+ * @mutate src/components/postjob/useWeekWindowFollowsDay.ts |     if (dateWindowEnd && dateNeeded && dateWindowEnd !== weekWindowEnd(dateNeeded)) setDateWindowEnd?.(weekWindowEnd(dateNeeded)); |
  * @mutate src/pages/post-job/jobSubmitHelpers.ts | dateWindowEnd && !isRecurring && !(GROUP_JOBS_ENABLED && isGroupJob) && firstVisit | dateWindowEnd && !(GROUP_JOBS_ENABLED && isGroupJob) && firstVisit
  * @mutate src/components/postjob/LogisticsSection.tsx | const windowOk = !isRecurring && windowAllowed && | const windowOk = !isRecurring && true &&
  * @mutate src/pages/post-job/FormStep.tsx | windowAllowed={!askingQuotes} | windowAllowed={true}

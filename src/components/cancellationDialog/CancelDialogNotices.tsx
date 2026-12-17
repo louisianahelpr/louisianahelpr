@@ -128,20 +128,20 @@ export function cancelFeeTierLabel(percent: number, hoursUntilJob: number): stri
  * JOB-435: create-payment's cancel_quote waived a fee the ladder would charge (waiver_reason). Say the real reason,
  * visible before Confirm, instead of "the start is more than 24 hours away".
  */
-export function cancelWaiverLine(reason: string | null | undefined): string | null {
+function cancelWaiverLine(reason: string | null | undefined): string | null {
   if (reason === "id_pending") return "No charge and no strike: your Helpr hasn't finished their ID check.";
   if (reason === "payee_frozen") return "No charge and no strike: your Helpr's account is on hold.";
   return null;
 }
 
-export function CancelWaiverNotice({ reason }: { reason: string | null | undefined }) {
+function CancelWaiverNotice({ reason }: { reason: string | null | undefined }) {
   const line = cancelWaiverLine(reason);
   if (!line) return null;
   return <p data-testid="cancel-waiver" className="font-sans text-ds-12 text-primary font-medium">{line}</p>;
 }
 
 /** JOB-440: the server's quote says this job can't be cancelled (can_cancel false). Say why; Confirm stays off. */
-export function CancelNotAllowed({ reason }: { reason: string | null | undefined }) {
+function CancelNotAllowed({ reason }: { reason: string | null | undefined }) {
   return (
     <div role="alert" data-testid="cancel-not-allowed" className="rounded-ds-md border border-destructive/30 bg-destructive/5 p-3">
       <p className="font-sans font-semibold text-ds-13 text-foreground">
@@ -157,7 +157,7 @@ export function CancelNotAllowed({ reason }: { reason: string | null | undefined
 }
 
 /** JOB-446: an offer is out to a named Helpr who has not accepted; cancelling takes it back and tells them. */
-export function CancelOfferWithdrawnLine({ helperName }: { helperName: string }) {
+function CancelOfferWithdrawnLine({ helperName }: { helperName: string }) {
   return (
     <p data-testid="cancel-offer-withdrawn" className="font-sans text-ds-12 text-muted-foreground">
       {helperName}&rsquo;s offer is taken back and they&rsquo;re told.

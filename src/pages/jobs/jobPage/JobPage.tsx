@@ -85,7 +85,7 @@ import { RefundRequestPanel } from "@/components/refund/RefundRequestPanel";
 import { useRefundRequest } from "@/components/refund/refundParts";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 import { takesApplications } from "@/lib/takesApplications";
-import { FINISH_POST_PARAM } from "@/pages/post-job/finishPostLink";
+import { finishPostHref } from "@/pages/post-job/finishPostLink";
 
 const DisputeTimelineDialog = lazy(() => import("@/components/DisputeTimelineDialog").then((m) => ({ default: m.DisputeTimelineDialog })));
 const ReviewForm = lazy(() => import("@/components/ReviewPanel").then((m) => ({ default: m.ReviewForm })));
@@ -274,10 +274,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     // JOBS-9: an unpaid job is on no list (owner 2026-09-27), so Manage job opened a list without it. Area 03 H2: it says
     // what it does, "Pay to post" (the copy, paid at its own checkout; owner 2026-09-27: no "finish paying" on a server
     // row), never "Post this job again" on a job that reads open.
-    // JOB-078: the finish link (FTU-0292), not the repost one: it keeps this job's day, time and window and says
-    // "finish posting", where ?rebook= said "We copied your last job" and asked for the date again. Still a copy paid
-    // at its own checkout.
-    ? { label: t("jp.payToPost"), go: () => navigate(`/post-job?${FINISH_POST_PARAM}=${encodeURIComponent(job.id)}`) }
+    ? { label: t("jp.payToPost"), go: () => navigate(finishPostHref(job.id)) } // JOB-078: the finish link, not the repost one
     // LEAD-JOBPAGE-LAYOUT (owner 2026-10-31): the step due now, or the next useful thing; never "Manage job"
     // (posterPageActions.tsx: confirm, approve, cancel and the card's steps all on this page).
     : undefined;
@@ -335,9 +332,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     void queryClient.invalidateQueries({ queryKey: [...queryKeys.jobs.all, "page-offered-to-me", job.id] });
   };
   // Shown only while the Working row is read, or if it has none for this job: the old way to the offer.
-  const seeOffer = (
-    <Button variant="primary" size="lg" className="w-full rounded-full text-ds-16" onClick={() => navigate(highlight)}>See the offer</Button>
-  );
+  const seeOffer = <Button variant="primary" size="lg" className="w-full rounded-full text-ds-16" onClick={() => navigate(highlight)}>See the offer</Button>;
   // Everyone else's one button: Apply, View application, Open in working.
   const primary: ViewerPrimary | null = isPoster || hiredFace
     ? null

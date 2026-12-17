@@ -3,7 +3,6 @@ import { STREET_ADDRESS_RULE } from "@/lib/streetAddressRule";
 import { DatePickerField } from "@/components/DatePickerField";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { PetPicker } from "@/components/postjob/PetPicker";
 import { MapPin, Shield, SlidersHorizontal, Zap } from "lucide-react";
 import { OptionalExtras } from "@/components/postjob/OptionalExtras";
@@ -20,8 +19,10 @@ import { samePlace as sameAddress, type SavedAddress } from "@/pages/post-job/us
 import { GroupJobCard } from "@/components/postjob/GroupJobCard";
 
 import { FieldError } from "@/components/ui/FieldError";
-import { contactLeakFieldError } from "@/lib/contactLeakField";
 import { sameTown } from "@/lib/louisianaCities";
+import { useAiTownPlace } from "@/components/postjob/useAiTownPlace";
+import { AccessNotesField } from "@/components/postjob/AccessNotesField";
+import { useWeekWindowFollowsDay } from "@/components/postjob/useWeekWindowFollowsDay";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { GROUP_JOBS_ENABLED } from "@/lib/groupJobs";
 import { SCHEDULE_TOO_SOON_COPY, TODAY_CLOSED_COPY } from "@/lib/jobScheduleCopy";
@@ -192,7 +193,6 @@ export function LogisticsSection({
   const { t: tr, lang } = useLanguage();
   const materialsToggleRelevant =
     !!category && MATERIALS_RELEVANT_CATEGORIES.has(category);
-  const accessLeak = contactLeakFieldError(specialRequirements, "access and parking notes"); // JOB-072
 
   // WHEN (board 45). The day strip is Louisiana's next days: jobs.date_needed
   // is a Louisiana calendar day (src/lib/jobDate.ts), so the strip starts on
@@ -248,11 +248,7 @@ export function LogisticsSection({
     // Need it today is its own choice (Q2615): the week then starts tomorrow (the effect below moves the end).
     if (isToday && strip[1]) pickDay(strip[1].iso);
   };
-  // The window follows the first day: picking another day on the strip moves the whole week with it.
-  useEffect(() => {
-    if (dateWindowEnd && dateNeeded && dateWindowEnd !== weekWindowEnd(dateNeeded)) setDateWindowEnd?.(weekWindowEnd(dateNeeded));
-    if (dateWindowEnd && !windowOk) setDateWindowEnd?.(null);
-  }, [dateNeeded, dateWindowEnd, windowOk, setDateWindowEnd]);
+  useWeekWindowFollowsDay(dateNeeded, dateWindowEnd, windowOk, setDateWindowEnd);
   const needItToday = () => {
     if (!sameDayStart) return;
     setIsFlexibleSchedule(false);
@@ -282,22 +278,7 @@ export function LogisticsSection({
     }
     // Once, when the saved address first arrives; never again over the poster's own typing.
   }, [savedAddress]);
-  // JOB-092: the AI-built job says "...in Broussard" while the last job's address is in Lafayette: start on
-  // "Somewhere else" with Broussard in the town, never the other town's street (the poster's job page shows only the
-  // town, so a wrong address was easy to miss).
-  useEffect(() => {
-    if (!aiTown || sameTown(aiTown, city)) return;
-    // The saved place IS in that town: use it.
-    if (savedAddress && sameTown(aiTown, savedAddress.city)) {
-      setWhereElse(false);
-      applySaved(savedAddress);
-      return;
-    }
-    setWhereElse(true);
-    setStreetAddress("");
-    setZipCode("");
-    setCity(aiTown);
-  }, [aiTown]);
+  useAiTownPlace({ aiTown, city, savedAddress, applySaved, setWhereElse, setStreetAddress, setZipCode, setCity }); // JOB-092
   // GROW-4: the newest place first, then the poster's other places (a rebook for another property is one tap).
   const places = savedAddress ? [savedAddress, ...otherSavedAddresses] : NO_OTHER_PLACES;
   const placeIndex = whereElse ? -1 : places.findIndex((p) => sameAddress({ streetAddress, city, zipCode }, p));
@@ -606,12 +587,7 @@ export function LogisticsSection({
         <PetPicker selectedIds={selectedPetIds ?? []} onToggle={onTogglePet ?? (() => {})} />
       )}
 
-      <div className="space-y-2.5">
-        <Label htmlFor="requirements">{tr("postJob.w.access")}</Label>
-        <Textarea id="requirements" value={specialRequirements} onChange={(e) => setSpecialRequirements(e.target.value)} placeholder={tr("postJob.w.accessPh")} rows={2} maxLength={500} autoCapitalize="sentences" aria-invalid={!!accessLeak || undefined} aria-describedby={accessLeak ? "requirements-contact-leak" : undefined} />
-        {/* JOB-072: the same scan the server runs on these notes, inline, before Pay. */}
-        {accessLeak && <FieldError id="requirements-contact-leak">{accessLeak}</FieldError>}
-      </div>
+      <AccessNotesField specialRequirements={specialRequirements} setSpecialRequirements={setSpecialRequirements} />
 
       {materialsToggleRelevant && setIncludeMaterials && (
         <MaterialsToggle includeMaterials={includeMaterials} setIncludeMaterials={setIncludeMaterials} materialsNote={materialsNote} setMaterialsNote={setMaterialsNote} />

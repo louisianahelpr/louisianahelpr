@@ -21,7 +21,7 @@
  */
 // @mutate src/components/PhotoProof.tsx | .upload(path, file, { cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL }); | .upload(path, file);
 // @mutate src/lib/portfolioStorage.ts | { upsert: false, contentType, cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL }); | { upsert: false, contentType });
-// @mutate src/pages/post-job/useJobMediaUpload.ts | const { error: vidErr } = await supabase.storage\n          .from(SCOPE_VIDEO_BUCKET)\n          .upload(path, scopeVideoFile, { upsert: true, cacheControl: MUTABLE_OBJECT_CACHE_CONTROL }); | const { error: vidErr } = await supabase.storage\n          .from(SCOPE_VIDEO_BUCKET)\n          .upload(path, scopeVideoFile, { upsert: true, cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL });
+// @mutate src/pages/post-job/useJobMediaUpload.ts | const { error: upErr } = await supabase.storage\n      .from(SCOPE_VIDEO_BUCKET)\n      .upload(path, scopeVideoFile, { upsert: true, cacheControl: MUTABLE_OBJECT_CACHE_CONTROL }); | const { error: upErr } = await supabase.storage\n      .from(SCOPE_VIDEO_BUCKET)\n      .upload(path, scopeVideoFile, { upsert: true, cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL });
 // @mutate supabase/functions/complete-signup/index.ts | cacheControl: "31536000", // unique key per upload (Q655)\n        });\n      if (licErr) | cacheControl: "3600",\n        });\n      if (licErr)
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -33,8 +33,7 @@ import { blankComments } from "./helpers/blankNonCode";
 const ROOT = resolve(__dirname, "../..");
 
 const MUTABLE_KEY_UPLOADS = [
-  "src/pages/post-job/useJobMediaUpload.ts#1", // `${jobId}/scope-video.<ext>`
-  "src/pages/post-job/useJobMediaUpload.ts#2", // same key, the edit-job path
+  "src/pages/post-job/useJobMediaUpload.ts#1", // `${jobId}/scope-video.<ext>` (JOB-075: its one upload)
   "supabase/functions/complete-signup/index.ts#0", // `<uid>/avatar.<ext>`, URL stored without ?t=
 ];
 const UPSERT_BUT_VERSIONED = [

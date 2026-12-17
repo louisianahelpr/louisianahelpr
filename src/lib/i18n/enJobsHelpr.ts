@@ -28,7 +28,7 @@ export const enJobsHelpr = {
   "jh.f.boostedHint": "Promoted by the person who posted it",
   "jh.f.boostedAria": "Show boosted jobs only",
   "jh.f.urgent": "Urgent jobs",
-  "jh.f.urgentHint": "Pays a bonus on top of the price",
+  "jh.f.urgentHint": "Pays extra to get it done fast. The price you see includes it.",
   "jh.f.urgentAria": "Show urgent jobs only",
   "jh.f.guestSaveLine": "Sign up to save jobs, hours and searches.",
   "jh.f.myHours": "During my hours",

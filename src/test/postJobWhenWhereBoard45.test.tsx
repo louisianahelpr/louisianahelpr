@@ -90,6 +90,8 @@ function Host(props: {
   week?: boolean;
   /** Q2408 (lead review 11-04): the job asks for quotes, so no window (FormStep passes windowAllowed={!askingQuotes}). */
   quotes?: boolean;
+  /** JOB-092: the town an AI-built job named. */
+  aiTown?: string | null;
 }) {
   const s = props.start ?? {};
   const [streetAddress, setStreetAddress] = useState(s.street ?? "");
@@ -132,6 +134,7 @@ function Host(props: {
       materialsNote="" setMaterialsNote={noop}
       savedAddress={props.saved}
       otherSavedAddresses={props.others}
+      aiTown={props.aiTown}
     />
   );
 }
@@ -456,5 +459,25 @@ describe("Q2408 Any time this week", () => {
     expect("date_window_end" in row({ dateWindowEnd: "2026-11-17" })).toBe(false); // past the week
     expect("date_window_end" in row({ dateWindowEnd: "2026-11-10" })).toBe(false); // not a window
     expect("date_window_end" in row({ dateWindowEnd: "2026-11-16", isRecurring: true, recurrenceDays: [2], recurrenceWeeks: 2 })).toBe(false);
+  });
+});
+
+describe("JOB-092: the AI builder's town beats the last job's address in another town", () => {
+  afterEach(cleanup);
+  it("a town named in the job's words starts on Somewhere else with that town", () => {
+    render(<Host saved={HOME} aiTown="Broussard" />);
+    expect(seen.streetAddress, "the other town's street was pre-selected").toBe("");
+    expect(seen.city).toBe("Broussard");
+  });
+  it("the same town keeps the saved address", () => {
+    render(<Host saved={HOME} aiTown="Delcambre" />);
+    expect(seen.streetAddress).toBe("12 Bayou Rd");
+  });
+  it("only a place phrase with the name capitalised reads as a town", async () => {
+    const { townNamedIn } = await import("@/lib/louisianaCities");
+    expect(townNamedIn("Pressure wash my driveway this Saturday morning in Broussard.")).toBe("Broussard");
+    expect(townNamedIn("Clean out my shed near New Iberia")).toBe("New Iberia");
+    expect(townNamedIn("in many ways it is a big job")).toBeNull();
+    expect(townNamedIn("")).toBeNull();
   });
 });

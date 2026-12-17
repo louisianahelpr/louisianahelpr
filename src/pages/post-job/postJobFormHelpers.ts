@@ -126,6 +126,14 @@ export function scrollToField(id: string, tries = 0) {
     setTimeout(() => scrollToField(id, tries + 1), 50);
     return;
   }
+  // JOB-062: the field may sit in a closed "More options" fold (OptionalExtras): it opens first, the way a hidden
+  // page does, so a repost's empty repeat days can be found.
+  const fold = el.closest<HTMLElement>("[data-flat-group]");
+  if (fold && !fold.hasAttribute("data-open") && tries < 5) {
+    fold.dispatchEvent(new CustomEvent("lh:open-fold"));
+    setTimeout(() => scrollToField(id, tries + 1), 50);
+    return;
+  }
   el.scrollIntoView({ behavior: "smooth", block: "center" });
   if (typeof (el as HTMLInputElement).focus === "function" && el.tagName !== "DIV") {
     setTimeout(() => (el as HTMLInputElement).focus(), 350);

@@ -25,7 +25,7 @@ import { AgeGateNote } from "@/components/AgeGateNote";
 import { useEffect, useRef, useState } from "react";
 import { JobCategoryGroups } from "@/components/postjob/JobCategoryGroups";
 import { PostJobStepHeader } from "@/components/postjob/PostJobStepHeader";
-import { PostJobPreviewCard } from "@/components/postjob/PostJobPreviewCard";
+import { PostJobPreviewCard, previewDetailsOf } from "@/components/postjob/PostJobPreviewCard";
 import { POST_JOB_DESKTOP_GRID, PostJobStepRail } from "@/components/postjob/PostJobStepRail";
 import { FORM_PAGE_OF, screenOfFormPage, type PostJobScreen } from "@/components/postjob/postJobScreens";
 import { jobCategoryLabel } from "@/lib/jobCategories";
@@ -96,6 +96,8 @@ export function FormStep({ form }: FormStepProps) {
     // Ticking "Flexible Schedule" IS the answer to this question, so keeping
     // the label here left the CTA demanding a field the form no longer wants.
     else if (!form.startTime && !form.isFlexibleSchedule) logisticsBlock = t("postJob.pickStart");
+    // JOB-072: a phone number or email in the materials or access notes (the server refuses those at Pay).
+    else if (form.notesLeak) logisticsBlock = t("postJob.removeContact");
     // The schedule is filled in but has already gone by. This branch is why
     // `scheduleInPast` is surfaced separately from `logisticsComplete`: the
     // button used to read "Review & pay · $72" in exactly this state and then
@@ -418,6 +420,7 @@ export function FormStep({ form }: FormStepProps) {
             materialsNote={form.materialsNote}
             setMaterialsNote={form.setMaterialsNote}
             savedAddress={form.savedAddress}
+            aiTown={form.aiTown}
             otherSavedAddresses={form.otherSavedAddresses}
           />
         </div>
@@ -477,6 +480,7 @@ export function FormStep({ form }: FormStepProps) {
               category={form.category}
               photo={form.imagePreviews?.[0]}
               budget={form.budgetNum}
+              details={previewDetailsOf(form)}
             /></div>
           )}
         </div>
@@ -585,7 +589,7 @@ export function FormStep({ form }: FormStepProps) {
       </form>
       </div>
       <aside className="hidden xl:block sticky top-6">
-        <PostJobPreviewCard title={form.title} category={form.category} photo={form.imagePreviews?.[0]} budget={askingQuotes ? 0 : form.budgetNum} />
+        <PostJobPreviewCard title={form.title} category={form.category} photo={form.imagePreviews?.[0]} budget={askingQuotes ? 0 : form.budgetNum} details={previewDetailsOf(form)} />
       </aside>
     </div>
   );

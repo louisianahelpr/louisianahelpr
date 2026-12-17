@@ -54,13 +54,13 @@ export const enPostJob = {
   "postJob.groupsQ": "What do you need done?",
   "postJob.groupsH": "Search, or pick a category.",
   "postJob.kindH": "Tap one to keep going.",
-  "postJob.kindQ.moving_errands": "What kind of moving or errand?",
+  "postJob.kindQ.moving_errands": "Which kind of move or errand?",
   "postJob.kindQ.events": "What kind of event help?",
   "postJob.kindQ.trades": "What kind of trade job?",
   "postJob.kindQ.home": "What kind of home job?",
   "postJob.kindQ.yard": "What kind of yard job?",
   "postJob.kindQ.auto": "What kind of auto job?",
-  "postJob.kindQ.pets": "What kind of pets job?",
+  "postJob.kindQ.pets": "What kind of pet care?",
   "postJob.kindQ.other": "What kind of something else job?",
   "postJob.detailsQ": "Tell us about it",
   // FTUD-153: haul-away's banner and toasts on Post a job.
@@ -84,6 +84,8 @@ export const enPostJob = {
   // Steps 3-6 field words (design audit r2 #32)
   "postJob.f.jobTitle": "Job title",
   "postJob.f.description": "Description",
+  // JOB-091: a hint in the empty box for a category with no checklist.
+  "postJob.f.descriptionPh": "What needs doing, how big it is, and anything the Helpr should bring or know.",
   "postJob.f.tip": "Tip: {tips}",
   "postJob.f.whoCanApply": "Who can apply?",
   "postJob.f.whoCanApplyH": "Require credentials for licensed trade work.",
@@ -196,6 +198,31 @@ export const enPostJob = {
   "postJob.noRecent": "No recent jobs to repost yet.",
   "postJob.draftTitle": "Pick up your draft",
   "postJob.draftBody": "Continue the request you saved earlier. A draft keeps your words, so add your photos and video again.",
+  // JOB-086: the 5-open-job cap, in calm words (an open job has no Helpr, so hiring or closing frees a slot).
+  "postJob.limit.title": "You have {n} jobs waiting for a Helpr",
+  "postJob.limit.body": "Hire someone for one, or close one you don't need, and you can post another.",
+  "postJob.limit.link": "See my posts",
+  // JOB-059: the address block (AddressBlock.tsx).
+  "postJob.addr.location": "Location",
+  "postJob.addr.change": "Change",
+  "postJob.addr.address": "Address",
+  "postJob.addr.searchPh": "Start typing, then pick your address",
+  "postJob.addr.pickOrEnter": "Pick your address from the list, or enter it yourself.",
+  "postJob.addr.enterYourself": "Enter it yourself",
+  "postJob.addr.searchInstead": "Search for it instead",
+  "postJob.addr.street": "Street address",
+  "postJob.addr.city": "City",
+  "postJob.addr.state": "State",
+  "postJob.addr.stateLa": "State (Louisiana)",
+  "postJob.addr.zip": "ZIP",
+  "postJob.addr.zipCode": "ZIP code",
+  "postJob.addr.addZip": "Add the zip code to continue.",
+  "postJob.addr.onlyCity": "Only your city is shown until you pick a Helpr.",
+  "postJob.addr.laOnly": "Helpr works in Louisiana only. Pick a Louisiana address.",
+  // JOB-083: throw away a kept draft, with Undo.
+  "postJob.draftDiscard": "Discard this draft",
+  "postJob.draftDiscarded": "Draft discarded",
+  "postJob.draftUndo": "Undo",
   "postJob.draftBodyGuest": "Continue the request you saved earlier. A draft keeps your words, so add your photos again.",
 
   // The Continue button
@@ -208,9 +235,13 @@ export const enPostJob = {
   "postJob.pickDate": "Pick a date to continue",
   "postJob.pickStart": "Pick a start time to continue",
   "postJob.pickLater": "Pick a later start to continue",
+  // JOB-072: a phone number or email in the materials or access notes.
+  "postJob.removeContact": "Remove contact details to continue",
   "postJob.review": "Review",
   "postJob.w.when": "When",
   "postJob.w.flexible": "Flexible",
+  // JOB-088: the line under the Flexible chip (the chip label is board 45's).
+  "postJob.w.flexibleNote": "Any time that day. The Helpr picks the time, or add a start time if you'd like one.",
   "postJob.w.weekNote": "Any day from {from} through {to}. Helprs say which day suits them, and hiring one books that day.",
   "postJob.w.today": "Today. Free: Helprs nearby who are free now see it first. It closes when it starts.",
   "postJob.w.todayAt": "Today, starting {time}. Free: Helprs nearby who are free now see it first. It closes when it starts.",
@@ -226,6 +257,9 @@ export const enPostJob = {
   "postJob.ctaUrgent": "+ ${amount} urgent",
   "postJob.preview.head": "How your post will look",
   "postJob.preview.noTitle": "Your job title",
+  // JOB-077: the tags Browse shows on the card.
+  "postJob.preview.crew": "Crew of {n}",
+  "postJob.preview.repeats": "Repeats",
   "postJob.m.postPromise": "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until you approve the work.",
   "postJob.m.chargedAtPost": "You're charged when you post. The money is held until you approve the work.",
   "postJob.m.checkJob": "Check your job. {rest}",

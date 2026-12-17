@@ -3,6 +3,8 @@ import { endPrefillFirstMount, wasPrefilled } from "./prefillOnce";
 import { zipBlocks, zipProblem, zipProblemWords } from "./zipCheck";
 import { useFeature } from "@/hooks/useFeature";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { notesContactLeak } from "@/lib/contactLeakField";
 import { track } from "@/lib/analytics";
 import { guestPostSignupUrl, wantsDraftResume } from "@/lib/guestPostDraft";
 import { taxKindFor } from "@/lib/salesTax";
@@ -16,7 +18,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import type { EntryPanel, Step } from "./postJobFormTypes";
 import { JOB_CATEGORY_GROUPS, jobCategoryGroupOf, type JobCategoryGroupId } from "@/lib/jobCategoryGroups";
 import { useJobMediaUpload } from "./useJobMediaUpload";
-import { useJobSubmit } from "./useJobSubmit";
+import { POST_JOB_COOLDOWN_KEY, useJobSubmit } from "./useJobSubmit";
 import { useJobEntry } from "./useJobEntry";
 import { useJobDerived } from "./useJobDerived";
 import { useJobFormEffects } from "./useJobFormEffects";
@@ -49,7 +51,15 @@ export function usePostJobForm() {
   const { profile, user, isLoading: authLoading } = useCurrentUser();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
-  const { draft, hasDraft, draftLoaded, saveDraft: saveAnyDraft, flushDraft: flushAnyDraft } = useDraftJob();
+  const { draft, hasDraft, draftLoaded, saveDraft: saveAnyDraft, flushDraft: flushAnyDraft, clearDraft: clearAnyDraft } = useDraftJob();
+  /** JOB-083: throw away the kept draft (device and account, so no 'Finish your job post?' reminder), with Undo. */
+  const discardDraft = useCallback((undo: { done: string; undo: string }) => {
+    const kept = draft;
+    clearAnyDraft();
+    toast(undo.done, {
+      action: { label: undo.undo, onClick: () => { saveAnyDraft(kept); flushAnyDraft(); } },
+    });
+  }, [draft, clearAnyDraft, saveAnyDraft, flushAnyDraft]);
   // A Declutter haul-away or "Add a Helpr" job is never saved as a draft: a
   // draft cannot carry its items or its order, so a job posted again from it
   // would be paid with no link to them (lh-money-escrow review 2026-10-16;
@@ -331,6 +341,8 @@ export function usePostJobForm() {
   // Direct Offer state — set when arriving via /post-job?offerTo=<helperId>
   const [offerToHelperId, setOfferToHelperId] = useState<string | null>(null);
   const [offerToHelperName, setOfferToHelperName] = useState<string>("");
+  /** JOB-092: the town an AI-built job names, or null. */
+  const [aiTown, setAiTown] = useState<string | null>(null);
   // How long the targeted helpr gets first refusal. Poster-chosen in
   // DirectOfferBanner; 24h is the historic (and still default) window.
   const [offerResponseHours, setOfferResponseHours] = useState<number>(
@@ -453,6 +465,7 @@ export function usePostJobForm() {
     applyTemplateFields,
     clearOffer,
   } = useJobEntry({
+    setAiTown,
     draft,
     hasDraft,
     setStep,
@@ -528,6 +541,8 @@ export function usePostJobForm() {
         return;
       }
       setCheckoutCancelled(true);
+      // JOB-074: nothing was paid, so the 30-second "You recently submitted one" guard must not refuse paying now.
+      safeStorage.removeItem(POST_JOB_COOLDOWN_KEY);
       if (hasDraft) {
         if (loadDraftAndContinue()) setStep("checkout");
         else setFormPage(1);
@@ -662,6 +677,7 @@ export function usePostJobForm() {
     helprActivity,
   } = useJobDerived({
     zipBlocked: zipBlocks(zipProblem(zipCode, zipNotFound)),
+    notesBlocked: !!notesContactLeak({ includeMaterials, materialsNote, specialRequirements }),
     budget,
     isUrgent,
     urgentFee,
@@ -731,6 +747,13 @@ export function usePostJobForm() {
       requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
+    } else if ((location.state as { fromPostEntry?: boolean } | null)?.fromPostEntry) {
+      // JOB-089: a Repost tile or a saved-Helpr pick opened this form from the ways-to-start screen: Back returns
+      // there (the entry it was opened from), not to Home. The fields it filled are cleared by the next start.
+      setFormPage(1);
+      setCategoryGroup(null);
+      setStep("entry");
+      navigate(-1);
     } else {
       navigate("/home");
     }
@@ -819,6 +842,7 @@ export function usePostJobForm() {
     draftLoaded,
     draftConsumed,
     loadDraft,
+    discardDraft,
     // entry landing
     startFresh,
     loadDraftAndContinue,
@@ -928,6 +952,7 @@ export function usePostJobForm() {
      *  Shown as a "Send to [name] first?" card at checkout. */
     // ai builder
     applyAiJob,
+    aiTown,
     // derived values
     budgetNum,
     urgentFeeNum,
@@ -947,6 +972,8 @@ export function usePostJobForm() {
     categoryLabel,
     detailsComplete,
     logisticsComplete,
+    /** JOB-072: the materials or access notes carry contact details (When and where's button says so). */
+    notesLeak: !!notesContactLeak({ includeMaterials, materialsNote, specialRequirements }),
     /** The chosen date + start time has already gone by. Kept beside
      *  `logisticsComplete` (which it also turns off) so the CTA and the
      *  schedule field can each say WHY, instead of the form silently

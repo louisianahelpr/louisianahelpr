@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import "@/lib/i18n/enPostJob";
+import { t, useLanguage } from "@/lib/i18n/language";
 
 /**
  * Open-job limit notice — surfaced BEFORE the poster starts writing, not after.
@@ -12,34 +14,28 @@ import { Link } from "react-router-dom";
  *
  * It says WHICH jobs are in the way by linking to My Posts, because "you have
  * 5 open jobs" without a route to them is a refusal with no next step.
+ *
+ * JOB-086 (audit 12-03): the shared notice's calm surface (Notice info: card and border, 13px body), not alarm red at
+ * 11px. An open job has no Helpr yet, so it can't be "completed": hiring someone or closing one is what frees a slot.
+ * Words in enPostJob / es.ts. `tabIndex={-1}`: EntryChoice focuses it when a tile is tapped at the cap.
  */
 export function OpenJobLimitNotice({ count = 5 }: { count?: number }) {
+  useLanguage();
   return (
     <div
-      className="rounded-ds-md p-4 flex items-start gap-3"
-      style={{
-        background: "hsl(var(--destructive) / 0.07)",
-        border: "1px solid hsl(var(--destructive) / 0.35)",
-      }}
-      role="alert"
+      className="rounded-2xl border border-border bg-card p-4 text-foreground"
+      role="status"
       tabIndex={-1}
       data-open-job-limit=""
     >
-      <div className="flex-1 min-w-0">
-        <p className="text-ds-13 font-semibold" style={{ color: "hsl(var(--destructive-ink))" }}>
-          You have {count} open jobs
-        </p>
-        <p className="text-ds-11 text-muted-foreground mt-0.5">
-          Helpr allows a maximum of 5 open jobs at a time. Close or complete an existing job before posting a new one.
-        </p>
-        <Link
-          to="/posts"
-          className="inline-flex items-center mt-2 text-ds-11 font-semibold underline underline-offset-2 min-h-[32px]"
-          style={{ color: "hsl(var(--destructive-ink))" }}
-        >
-          Go to my posts
-        </Link>
-      </div>
+      <p className="font-sans text-ds-15 font-semibold">{t("postJob.limit.title", { n: count })}</p>
+      <p className="mt-1 font-sans text-ds-13 text-muted-foreground">{t("postJob.limit.body")}</p>
+      <Link
+        to="/posts"
+        className="mt-2 inline-flex min-h-[44px] items-center font-sans text-ds-13 font-semibold text-[hsl(var(--bark))] underline underline-offset-2"
+      >
+        {t("postJob.limit.link")}
+      </Link>
     </div>
   );
 }

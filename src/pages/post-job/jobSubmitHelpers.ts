@@ -271,7 +271,7 @@ export function buildJobInsertPayload(input: BuildJobInsertPayloadInput): JobIns
     sales_tax_amount: lockedSalesTaxAmount,
     // credential_tier column ships in migration 20260612150000. Only include
     // when > 0 so a pre-push prod INSERT still succeeds (DB default of 0
-    // is applied automatically on the column). Retry path strips withExtras.
+    // is applied automatically on the column).
     ...(credentialTier > 0 ? ({ credential_tier: credentialTier } as Record<string, unknown>) : {}),
     // require_photo_proof ships in migration 20260912021641. Omitted when true
     // (the column default) so a pre-push prod INSERT still succeeds; written

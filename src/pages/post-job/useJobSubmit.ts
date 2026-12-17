@@ -9,16 +9,16 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { track, AhaEvent } from "@/lib/analytics";
 import { safeStorage } from "@/lib/safeStorage";
-import { contactLeakFieldError, contactLeakRejectionMessage } from "@/lib/contactLeakField";
+import { contactLeakFieldError, contactLeakRejectionMessage, notesContactLeak } from "@/lib/contactLeakField";
 import { TITLE_MAX, DESCRIPTION_MAX } from "@/components/postjob/detailsSection/detailsSectionConstants";
 import { withDonationLine, type DonationPartner } from "./donationLine";
 import { report } from "@/lib/errorLogger";
 import { backgroundImport } from "@/lib/chunkReload";
 import { requireOnline } from "@/lib/requireOnline";
 import { assertWritable } from "@/hooks/useImpersonation";
-import { hapticSuccess, hapticError } from "@/lib/haptics";
+import { hapticError } from "@/lib/haptics";
 import { geocodeJobAddress } from "@/lib/geocode";
-import { maybeFireFirstPostConfetti } from "./firstPostConfetti";
+import { POST_PARTIAL_COPY, rememberPostPartial } from "./postPartialProblems";
 import { recordJobActionForPermissionPrompt } from "@/hooks/useNotificationPermissionPrompt";
 import { buildJobInsertPayload } from "./jobSubmitHelpers";
 import { hasUnfilledPlaceholders } from "@/lib/postingTemplates";
@@ -414,13 +414,17 @@ export interface UseJobSubmitParams {
   /** Rentals S1: the approved maintenance request this post was opened from (`?maintenance=`), linked to the new job. */
   maintenanceRequestId?: string | null;
   // Media upload callbacks
-  uploadAndAttachPhotos: (jobId: string) => Promise<void>;
+  /** Resolves to how many picked photos did not end up on the job (JOB-056); void from older callers. */
+  uploadAndAttachPhotos: (jobId: string) => Promise<number | void>;
   uploadAndAttachScopeVideo: (jobId: string) => Promise<void>;
   /** jobs_poster_fee is on for this poster (owner 2026-10-18); absent = off. */
   posterFeeOn?: boolean;
   /** JOB-096 follow-up: the checkout sheet closed on a job that is paid; show its payment-success page. */
   goToPaidJob?: (jobId: string) => void;
 }
+
+/** The 30-second double-post guard's stamp (set after the insert). JOB-074: cleared when the poster backs out of checkout. */
+export const POST_JOB_COOLDOWN_KEY = "helpr_last_job_submit";
 
 export function useJobSubmit(params: UseJobSubmitParams) {
   const {
@@ -547,7 +551,10 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       scrollToField("start-time");
       return;
     }
-    // The Access & Parking notes are optional — no validation needed
+    // The Access & Parking notes are optional, but (JOB-072) never carry contact details: the server refuses those
+    // (the materials note at insert, the access notes after the job is paid, where the toast is lost to Stripe).
+    const notesLeak = notesContactLeak({ includeMaterials, materialsNote: materialsNoteInput, specialRequirements });
+    if (notesLeak) { toast.error(notesLeak.message); scrollToField(notesLeak.id); return; }
     // The budget is always required and always bounded now. It used to be
     // skipped entirely in "Accept bids" mode, which is how a bid job reached
     // checkout carrying a stale hidden budget and got charged for it.
@@ -571,7 +578,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // says why.
     if (isRecurring && recurrenceDays.length === 0) {
       toast.error("Pick at least one day this job repeats on.");
-      scrollToField("date");
+      // JOB-062: the weekday picker itself (in the "More options" fold, which scrollToField opens), not the date strip.
+      scrollToField("recurrence-days");
       return;
     }
     setConfirmed(false);
@@ -591,6 +599,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // for THAT job (create-payment retires the old Checkout Session, and refuses a job that got paid meanwhile)
     // instead of posting job #2 behind a second card checkout.
     if (handedOffRef.current) attemptRef.current = handedOffRef.current;
+    // JOB-074: backing out of checkout posted nothing, so "You recently submitted one" must not refuse the re-pay.
+    safeStorage.removeItem(POST_JOB_COOLDOWN_KEY);
   };
   usePageRestored(backFromCheckout);
   /** Sends the poster to a paid job's payment-success page (the in-app route create-payment's gift answer opens too). */
@@ -626,7 +636,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
   const attemptRef = useRef<{ key: string; sig: string; jobId: string | null } | null>(null);
   /** JOB-096 review: the attempt last handed to checkout, put back in attemptRef when the poster comes back from it. */
   const handedOffRef = useRef<{ key: string; sig: string; jobId: string | null } | null>(null);
-  const COOLDOWN_KEY = "helpr_last_job_submit";
+  const COOLDOWN_KEY = POST_JOB_COOLDOWN_KEY;
   const COOLDOWN_MS = 30_000; // 30 second cooldown
 
   /**
@@ -688,6 +698,13 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     return user;
   };
 
+  /** JOB-052: back to When and where (form page 3), on the start time. */
+  const sendBackToStartTime = () => {
+    setStep("form");
+    params.setFormPage?.(3);
+    setTimeout(() => scrollToField("start-time"), 60);
+  };
+
   const handleSubmit = async () => {
     if (!requireOnline()) return;
     const user = await runPreSubmitChecks();
@@ -700,7 +717,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     const materialsNote = materialsNoteForPost({ includeMaterials, materialsNote: materialsNoteInput });
     const accessNotes = specialRequirements.trim();
 
-    const buildPayload = (opts: { withExtras: boolean }) =>
+    const buildPayload = () =>
       buildJobInsertPayload({
         userId: user.id,
         // Always NULL. There are no business accounts: `businesses` and
@@ -724,11 +741,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         dateWindowEnd: dateWindowEnd ?? null,
         estimatedHours,
         budget,
-        // Stripped on the deploy-lag retry, like credentialTier: that retry
-        // exists for a prod that predates the column.
-        materialsNote: opts.withExtras ? materialsNote : null,
-        // Stripped on the deploy-lag retry too (a prod that predates the column).
-        taxKind: opts.withExtras ? (params.taxKind ?? null) : null,
+        materialsNote,
+        taxKind: params.taxKind ?? null,
         isRecurring,
         recurrenceInterval,
         recurrenceEndDate,
@@ -744,19 +758,15 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         salesTaxRate,
         offerToHelperId,
         offerResponseHours,
-        credentialTier: opts.withExtras ? credentialTier : 0,
-        // Stripped on the retry path for the same reason credentialTier is:
-        // that retry exists for a prod that predates the column, and sending
-        // an unknown column would fail the INSERT a second time. `true` is the
-        // column default, so the deploy-lag window loses an opt-OUT only.
-        requirePhotoProof: opts.withExtras ? requirePhotoProof : true,
+        credentialTier,
+        requirePhotoProof,
         department: null,
       });
 
     // `expires_at` is left out: it is floored to now + 1 hour, so for a job
     // starting within the hour it differs on every press, and a retry would
     // read as an edit and post a second job.
-    const { expires_at: _expiresAt, ...sigFields } = buildPayload({ withExtras: true });
+    const { expires_at: _expiresAt, ...sigFields } = buildPayload();
     void _expiresAt;
     // The access notes are not on the payload, but they are part of what was
     // posted: editing them between attempts is an edit.
@@ -872,19 +882,20 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       return;
     }
 
-    // `withExtras: false` is the deploy-lag retry below; it drops the key too,
-    // so a prod that predates jobs.client_request_id still takes the post.
-    const insertJob = (withExtras: boolean) =>
+    // JOB-080: one insert, always with the key. A deploy-lag retry used to post again without tax_kind,
+    // credential_tier, require_photo_proof, materials_note and client_request_id; every one of those columns is on
+    // prod, so that retry could only post a less safe, untaxed, non-idempotent job. A missing column is an error.
+    const insertJob = () =>
       supabase
         .from("jobs")
         .insert({
-          ...buildPayload({ withExtras }),
-          ...(withExtras ? { client_request_id: attempt.key } : {}),
+          ...buildPayload(),
+          client_request_id: attempt.key,
         })
         .select("id")
         .single();
 
-    let { data: jobData, error } = await insertJob(true);
+    let { data: jobData, error } = await insertJob();
 
     // The retry of an INSERT that already landed (its response was lost): the
     // key's unique index refuses the copy. The existing row IS this post.
@@ -893,27 +904,6 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       if (existingId) {
         jobData = { id: existingId };
         error = null;
-      }
-    }
-
-    if (error) {
-      // A column this payload opts into may not exist on prod yet (migration
-      // unapplied). `withExtras: false` is what the retry actually strips:
-      // jobs.credential_tier (migration 20260612150000). Strip it and retry so
-      // the post still lands.
-      //
-      // This used to also cover a `status = 'pending_approval'` write — hence
-      // 22P02 (invalid_text_representation), which fired when the job_status
-      // enum on an old prod lacked that label. Nothing writes `status` from the
-      // post flow any more (see jobSubmitHelpers), so 22P02 is no longer
-      // reachable from that cause; it is kept only because retrying on it is
-      // harmless and a future enum-valued field would want it.
-      const code = (error as { code?: string }).code;
-      const missingNew = code === "PGRST204" || code === "42703" || code === "22P02";
-      if (missingNew) {
-        const retry = await insertJob(false);
-        jobData = retry.data;
-        error = retry.error;
       }
     }
 
@@ -938,9 +928,13 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       const isPolicyRefusal = (error as { code?: string } | null)?.code === "42501";
       const leakRejection = contactLeakRejectionMessage(error);
       const notLouisiana = !leakRejection && /job_address_not_louisiana/.test((error as { message?: string } | null)?.message ?? "");
+      // JOB-052: the server's 2-hour notice rule. A retry can never pass it; the poster needs a later start.
+      const tooSoon = !leakRejection && /job_start_too_soon/.test((error as { message?: string } | null)?.message ?? "");
       toast.error(
         leakRejection
           ? leakRejection
+          : tooSoon
+            ? SCHEDULE_TOO_SOON_COPY
           // Q2291: the server's Louisiana-only address rule, in its own words.
           : notLouisiana
             ? (lifecycleErrorMessage(error) ?? "Helpr is in Louisiana only for now. Use a Louisiana address.")
@@ -950,6 +944,9 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer).
           : isPosterIdRefusal(error)
             ? posterIdAtOfferCopy()
+          // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked).
+          : isPolicyRefusal && offerToHelperId
+            ? "You can't send an offer to this member. Post it without the offer, or pick someone else."
           : isPolicyRefusal
             ? "We couldn't post this job from your account. Refresh the page and try again."
             // Q270: never the raw text. A dropped connection gets connection
@@ -957,10 +954,12 @@ export function useJobSubmit(params: UseJobSubmitParams) {
             // anything else goes through the shared internal-text filter.
             : isNetworkFailure(error)
               ? CONNECTION_TROUBLE_COPY
-              : userFacingError(error, "Couldn't post your job just yet — give it another try?"),
+              // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line.
+              : (lifecycleErrorMessage(error) ?? userFacingError(error, "Couldn't post your job just yet — give it another try?")),
       );
       setSaving(false);
       submittingRef.current = false;
+      if (tooSoon) sendBackToStartTime();
       // JOB-050: back to the Where step, on the ZIP the server could not place in Louisiana.
       if (notLouisiana) {
         setStep("form");
@@ -992,6 +991,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         toast.error("Your job posted, but the access and parking notes didn't save", {
           description: leak ?? "Open the job and add them from Edit so your Helpr can see them.",
         });
+        // JOB-056: told again on /payment-success; this toast leaves for Stripe a second later.
+        rememberPostPartial(jobData.id, "access");
       }
     }
 
@@ -1011,9 +1012,11 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           tags: { source: "useJobSubmit.attachPets" },
           context: { job_id: jobData.id, pet_count: selectedPetIds.length },
         });
+        // JOB-055: Edit has no pets field, so point at a path that exists.
         toast.error("Your job posted, but the pet details didn't attach", {
-          description: "Open the job and add them from Edit so your Helpr can see them.",
+          description: POST_PARTIAL_COPY.pets,
         });
+        rememberPostPartial(jobData.id, "pets");
       }
     }
 
@@ -1110,11 +1113,10 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       track(AhaEvent.FirstJobPosted, { job_id: jobData.id, category, parish });
     }
 
-    await uploadAndAttachPhotos(jobData.id);
+    const photosMissing = await uploadAndAttachPhotos(jobData.id);
+    if (typeof photosMissing === "number" && photosMissing > 0) rememberPostPartial(jobData.id, "photos");
     await uploadAndAttachScopeVideo(jobData.id);
-
-    hapticSuccess();
-    void maybeFireFirstPostConfetti();
+    // JOB-076: the success haptic and the first-post confetti wait for PaymentSuccess, once the money is held.
 
     // Geocode the address and patch the job row with lat/lng so it shows
     // up on /browse?view=map. Kicked off here so it runs concurrently with

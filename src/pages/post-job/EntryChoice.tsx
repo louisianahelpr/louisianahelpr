@@ -82,8 +82,10 @@ export function draftCardLine(draft: { title: string; budget: string }, line: st
 }
 
 /** Data-dependent rows (links, plus the draft card) the column will hold, from what is known so far. */
-export function entryCardCount(known: { draftCard: boolean; repostCard: boolean }): number {
-  return ENTRY_BASE_CARD_COUNT + (known.draftCard ? 1 : 0) + (known.repostCard ? 1 : 0);
+export function entryCardCount(known: { draftCard: boolean; repostCard: boolean; isGuest?: boolean }): number {
+  // JOB-082: a guest gets only the template link (no saved Helprs, no AI builder), so their bones draw one row.
+  const base = known.isGuest ? 1 : ENTRY_BASE_CARD_COUNT;
+  return base + (known.draftCard ? 1 : 0) + (known.repostCard ? 1 : 0);
 }
 
 /** Audit 11-21 (S39): at 1440 the first screen stretched its search field and group cards across 1152px. It keeps a
@@ -210,7 +212,8 @@ export function EntryChoice({ form }: EntryChoiceProps) {
     // `budget` seeded by a gift link would be overwritten a moment later
     // anyway. Drop it rather than leave a stale number racing the prefill.
     next.delete("budget");
-    navigate(`/post-job?${next.toString()}`);
+    // JOB-089: Back from the form it opens returns here, not to Home.
+    navigate(`/post-job?${next.toString()}`, { state: { fromPostEntry: true } });
   };
 
   const hasRecent = recentPosted && recentPosted.length > 0;
@@ -306,6 +309,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
     const count = entryCardCount({
       draftCard,
       repostCard: postedBefore === true,
+      isGuest: form.isGuest,
     });
     return (
       <div className={ENTRY_COLUMN}>
@@ -347,7 +351,8 @@ export function EntryChoice({ form }: EntryChoiceProps) {
       repost: { q: t("postJob.repost"), h: t("postJob.repostH") },
     }[panel];
     return (
-      <div className="space-y-section">
+      // JOB-085: the same 768px reading column as the screen it opens from (ENTRY_COLUMN), not the full 1,130px.
+      <div className="space-y-section lg:max-w-3xl">
         <PostJobStepHeader screen="groups" question={head.q} helper={head.h} barAtEveryWidth />
         {panel === "templates" && (
           <>
@@ -500,6 +505,20 @@ export function EntryChoice({ form }: EntryChoiceProps) {
             if (form.loadDraftAndContinue()) form.setFormPage(2);
           },
         )
+      )}
+      {/* JOB-083: a draft the poster doesn't want can be thrown away (else it stays 7 days and the server sends
+          "Finish your job post?" about it). Outside the card: the card is itself a button. */}
+      {form.hasDraft && draftCheckout !== "paid" && (
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          data-testid="discard-draft"
+          className="-mt-1 w-fit px-0 font-sans text-ds-13 text-muted-foreground underline-offset-2 hover:underline"
+          onClick={() => form.discardDraft({ done: t("postJob.draftDiscarded"), undo: t("postJob.draftUndo") })}
+        >
+          {t("postJob.draftDiscard")}
+        </Button>
       )}
 
       {/* 1 — START FRESH (the group grid; a tap starts the form) */}

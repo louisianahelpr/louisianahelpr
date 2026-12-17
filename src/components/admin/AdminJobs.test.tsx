@@ -50,17 +50,41 @@ const job = {
 const invokeMock = vi.fn();
 /** The jobs read's rows (the refund cases read the one job above). */
 const jobRows = vi.hoisted(() => ({ list: [] as Record<string, unknown>[] }));
+/** JOB-572: the server's reviewed flags, and every rpc the screen called. */
+const flagReviews = vi.hoisted(() => ({ rows: [] as { job_id: string }[] }));
+const rpcCalls = vi.hoisted(() => [] as unknown[][]);
+/** JOB-570/571: what the jobs read asked for, and a switch that fails it. */
+const jobsReadState = vi.hoisted(() => ({ calls: [] as unknown[][], fail: false }));
+const jobsRead = vi.hoisted(() => () => {
+  const filters: [string, unknown][] = [];
+  const q: Record<string, unknown> = {};
+  q.eq = (col: string, val: unknown) => { filters.push([col, val]); jobsReadState.calls.push(["eq", col, val]); return q; };
+  q.order = () => q;
+  q.limit = (n: number) => { jobsReadState.calls.push(["limit", n]); return q; };
+  q.then = (ok: (v: unknown) => unknown) => Promise.resolve(jobsReadState.fail
+    ? { data: null, error: { message: "boom", code: "500" } }
+    : { data: jobRows.list
+      // A row marked _older is past the list's cap: only a read by id reaches it.
+      .filter((r) => !r._older || filters.some(([c]) => c === "id"))
+      .filter((r) => filters.every(([c, v]) => c === "is_seed" ? r.is_seed !== true : r[c] === v)), error: null }).then(ok);
+  return q;
+});
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: { getUser: async () => ({ data: { user: { id: "admin-1" } } }) },
     functions: { invoke: (...args: unknown[]) => invokeMock(...args) },
     // Q157 seed-boundary question asked before each notification: a real job.
-    rpc: async () => ({ data: false, error: null }),
+    rpc: async (fn: string, args?: Record<string, unknown>) => {
+      rpcCalls.push([fn, args]);
+      return { data: false, error: null };
+    },
     from: (table: string) => {
+      // JOB-572: the reviewed flags are read from the server.
+      if (table === "admin_job_flag_reviews") return { select: async () => ({ data: flagReviews.rows, error: null }) };
       if (table === "jobs") {
         return {
-          select: () => ({ order: async () => ({ data: jobRows.list, error: null }) }),
+          select: () => jobsRead(),
           update: () => ({ eq: () => ({ select: async () => ({ data: [{ id: JOB_ID }], error: null }) }) }),
         };
       }
@@ -120,6 +144,10 @@ async function openRefundDialog() {
 
 beforeEach(() => {
   jobRows.list = [job];
+  jobsReadState.calls = [];
+  flagReviews.rows = [];
+  rpcCalls.length = 0;
+  jobsReadState.fail = false;
   invokeMock.mockReset();
   invokeMock.mockResolvedValue({ data: { ok: true }, error: null });
   toastError.mockReset();
@@ -217,5 +245,66 @@ describe("AdminJobs — Flagged is live jobs only (NOID-24)", () => {
     expect(await screen.findByText("Open flagged job")).toBeTruthy();
     expect(screen.queryByText("Finished flagged job")).toBeNull();
     expect(screen.queryByText("Cancelled flagged job")).toBeNull();
+  });
+});
+
+describe("JOB-570 / JOB-571 / JOB-581: the Jobs queue's read, its deep link, and a disputed job", () => {
+  it("JOB-571: the read leaves test jobs out on the server and is capped", async () => {
+    render(<MemoryRouter initialEntries={["/admin?view=jobs"]}><AdminJobs /></MemoryRouter>);
+    await screen.findByRole("button", { name: /Active/ });
+    expect(jobsReadState.calls).toContainEqual(["eq", "is_seed", false]);
+    expect(jobsReadState.calls.some(([k, n]) => k === "limit" && typeof n === "number" && n <= 1000)).toBe(true);
+  });
+
+  it("JOB-570: a failed read shows an error with Try again, never 'No active jobs'", async () => {
+    jobsReadState.fail = true;
+    render(<MemoryRouter initialEntries={["/admin?view=jobs"]}><AdminJobs /></MemoryRouter>);
+    expect(await screen.findByText("We couldn't load the jobs.")).toBeTruthy();
+    expect(screen.queryByText("No active jobs")).toBeNull();
+    jobsReadState.fail = false;
+    fireEvent.click(screen.getByRole("button", { name: /Try again/i }));
+    expect(await screen.findByRole("button", { name: /Active/ })).toBeTruthy();
+  });
+
+  it("JOB-571: a ?job= link to a job outside the list is read by id and opened", async () => {
+    const older = { ...job, id: "job-older", title: "Old fence job", payment_status: "unpaid", status: "open", _older: true };
+    jobRows.list = [job, older];
+    // The list read is newest-first and capped; this job is reachable only by its id.
+    render(<MemoryRouter initialEntries={["/admin?view=jobs&job=job-older"]}><AdminJobs /></MemoryRouter>);
+    expect(await screen.findByRole("heading", { name: "Old fence job" })).toBeTruthy();
+  });
+
+  it("JOB-571: a ?job= link to a job that does not exist says so", async () => {
+    render(<MemoryRouter initialEntries={["/admin?view=jobs&job=job-missing"]}><AdminJobs /></MemoryRouter>);
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("That job could not be found."));
+  });
+
+  it("JOB-581: a disputed job offers Open Disputes, never Refund, Remove or Override", async () => {
+    jobRows.list = [{ ...job, status: "disputed", payment_status: "escrow" }];
+    render(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}><AdminJobs /></MemoryRouter>);
+    expect(await screen.findByRole("button", { name: /Open Disputes/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Refund Poster/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Remove Job/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Manual Override/ })).toBeNull();
+  });
+});
+
+describe("JOB-572: Mark Resolved lives on the server, not in this browser", () => {
+  const flagged = { ...job, status: "open", payment_status: "escrow", flag_reasons: ["Contains phone number"] };
+
+  it("a flag another admin reviewed shows as resolved here (read from admin_job_flag_reviews)", async () => {
+    jobRows.list = [flagged];
+    flagReviews.rows = [{ job_id: JOB_ID }];
+    render(<MemoryRouter initialEntries={["/admin?view=jobs"]}><AdminJobs /></MemoryRouter>);
+    expect(await screen.findByRole("button", { name: /Resolved \(1\)/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Flagged \(0\)/ })).toBeTruthy();
+  });
+
+  it("Mark Resolved calls admin_set_job_flag_review and writes nothing to localStorage", async () => {
+    jobRows.list = [flagged];
+    render(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}><AdminJobs /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Mark Resolved/ }));
+    await waitFor(() => expect(rpcCalls).toContainEqual(["admin_set_job_flag_review", { p_job_id: JOB_ID, p_reviewed: true }]));
+    expect(window.localStorage.getItem("admin_resolved_job_flags")).toBeNull();
   });
 });

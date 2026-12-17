@@ -15,6 +15,8 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { logAdminAction } from "@/lib/adminAudit";
 import { disputeFilterCounts } from "./adminDisputes/disputeFilterCounts";
 import { DisputeListEmpty } from "./adminDisputes/DisputeListEmpty";
+import { AdminLoadFailed } from "./AdminLoadFailed";
+import { quickReleaseDescription } from "./adminDisputes/quickReleaseCopy";
 import { DisputeFilters } from "./adminDisputes/DisputeFilters";
 import { DisputeTabs } from "./adminDisputes/DisputeTabs";
 import { DisputeCard } from "./adminDisputes/DisputeCard";
@@ -44,6 +46,7 @@ const AdminDisputes = () => {
   const [profiles, setProfiles] = useState<Record<string, string>>({});
   const [tiers, setTiers] = useState<Record<string, string | null>>({});
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false); // JOB-570: a failed read is never the empty all-clear
   const [resolving, setResolving] = useState<string | null>(null);
   // `resolving` is state and is only set AFTER the biometric await (a no-op on
   // web), so two same-frame taps both reached create-payment. The ref is set
@@ -76,9 +79,8 @@ const AdminDisputes = () => {
   const [retrying, setRetrying] = useState<string | null>(null);
 
   const loadDisputes = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setLoadFailed(false);
     // Load all three independent reads in ONE round trip.
-    //
     // The unsettled-disputes probe used to run AFTER this pair, even though
     // it depends on nothing either query returns — it filters `disputes` by
     // status alone. That made the queue's opening cost three serial
@@ -101,7 +103,7 @@ const AdminDisputes = () => {
 
     if (openRes.error) {
       report(openRes.error, { tags: { source: "AdminDisputes.loadOpen" } });
-      toast.error("Couldn't load disputes — refresh to retry.");
+      setLoadFailed(true);
       setLoading(false);
       return;
     }
@@ -122,7 +124,6 @@ const AdminDisputes = () => {
     // green badge — while the escrow has not moved. They belong in the WORK
     // queue until `execution_status` says 'executed', so they are pulled back
     // into `openJobs` here and struck out of the Decided audit list below.
-    //
     // The `.or` admits NULL as well as 'pending': the backfill in
     // 20260907194838 stamps every historical row, but a client running against
     // a database where that migration has not landed yet must still find them.
@@ -499,7 +500,7 @@ const AdminDisputes = () => {
   };
 
   if (loading) return <p className="text-muted-foreground">Loading disputes…</p>;
-
+  if (loadFailed) return <AdminLoadFailed what="disputes" onRetry={() => void loadDisputes()} />;
   const { openFiltered, ageCount, partyCount, categoryCount, filtersActive } =
     disputeFilterCounts({ disputes, disputeRecords, ageFilter, partyFilter, categoryFilter });
   // Decided is deliberately unfiltered — it is an audit log, not a work queue.
@@ -569,7 +570,7 @@ const AdminDisputes = () => {
             // the cent. Raw `${budget}` rendered a $1,200.40 job as "$1200.4"
             // — no thousands separator, a truncated cent — on the one screen
             // where an admin is asked to confirm moving that exact sum.
-            ? `This releases the escrowed $${formatPriceExact(confirm?.job.budget ?? 0)} to ${profiles[confirm?.job.helper_id || ""] || "the Helpr"} and closes the dispute. This moves real money and can't be undone here.`
+            ? quickReleaseDescription(confirm?.job, profiles[confirm?.job.helper_id || ""] || "the Helpr") // JOB-591: states the take-home
             : `This refunds what ${profiles[confirm?.job.customer_id || ""] || "the poster"} paid for this $${formatPriceExact(confirm?.job.budget ?? 0)} job, less the card processing fee (and a first job's one-time $2 setup fee), and closes the dispute. This moves real money and can't be undone here.`
         }
         primaryLabel={confirm && resolving === confirm.job.id ? "Working…" : (confirm?.action === "release" ? "Release Payment" : "Refund Poster")}

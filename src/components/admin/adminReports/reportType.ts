@@ -39,6 +39,10 @@ export type Report = {
   /** Q366: the person behind the subject — `reported_id` for a user report,
    *  the application's helper for an application report, null otherwise. */
   subject_user_id?: string | null;
+  /** JOB-567: a job report's poster's name (reported_name is the job's title). */
+  subject_person_name?: string;
+  /** JOB-567: the job a job / application / review / message report is about, opened in Admin > Jobs. */
+  related_job_id?: string | null;
   /** Q368: the reported person/job or the reporter is a seed row. */
   is_test?: boolean;
   /** Design audit area 10 #5: its text carries a test-run marker ("SEED audit fixture", "E2E-…"); hidden unless

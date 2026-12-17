@@ -89,6 +89,7 @@ describe("Q2408: reads that name date_window_end survive a database without it",
       ...BOOT_PREFETCH,
       "src/components/admin/AdminAnalytics.tsx",
       "src/components/admin/AdminJobs.tsx",
+      "src/components/admin/adminJobs/useAdminJobDeepLink.ts", // JOB-571: reads a ?job= outside the loaded list by id
       "src/components/browseMap/fetchJobForPin.ts",
       "src/pages/search/SearchPage.tsx",
       "src/hooks/useActivityData.ts",

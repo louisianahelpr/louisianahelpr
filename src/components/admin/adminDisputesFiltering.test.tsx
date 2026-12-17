@@ -46,6 +46,8 @@ const openJob = (id: string, hoursAgo: number, disputedBy: string) => ({
 });
 
 let openRows: ReturnType<typeof openJob>[] = [];
+/** JOB-570: fail the open-queue read. */
+let failOpenRead = false;
 
 // AdminDisputes issues: jobs(status=disputed), jobs(dispute_resolved_at not
 // null), disputes(job_id in ...), profiles(user_id in ...). Each is a thenable
@@ -69,7 +71,9 @@ vi.mock("@/integrations/supabase/client", () => {
     }
     // The open-jobs read is the only one keyed on status=disputed.
     b.then = (res: (v: unknown) => void) =>
-      res({ data: table === "jobs" ? (b.__open ? openRows : []) : rowsFor(), error: null });
+      res(table === "jobs" && b.__open && failOpenRead
+        ? { data: null, error: { message: "boom", code: "500" } }
+        : { data: table === "jobs" ? (b.__open ? openRows : []) : rowsFor(), error: null });
     b.eq = vi.fn((col: string, val: string) => {
       if (col === "status" && val === "disputed") b.__open = true;
       return b;
@@ -141,3 +145,20 @@ describe("AdminDisputes — Open count and the two empty states", () => {
 
 // The Open tab count describing a list the admin can no longer see.
 // @mutate src/components/admin/AdminDisputes.tsx | openCount={openFiltered.length} | openCount={disputes.length}
+
+describe("JOB-570: a failed read of the open queue is never the all-clear", () => {
+  it("shows an error with Try again instead of 'No active disputes'", async () => {
+    openRows = [];
+    failOpenRead = true;
+    try {
+      render(<AdminDisputes />);
+      expect(await screen.findByText("We couldn't load the disputes.")).toBeTruthy();
+      expect(screen.queryByText(/No active disputes/i)).toBeNull();
+      failOpenRead = false;
+      fireEvent.click(screen.getByRole("button", { name: /Try again/i }));
+      await waitFor(() => expect(screen.queryByText("We couldn't load the disputes.")).toBeNull());
+    } finally {
+      failOpenRead = false;
+    }
+  });
+});

@@ -54,6 +54,7 @@ vi.mock("@/components/admin/userDetail/UserAuditLog", () => ({ UserAuditLog: () 
 vi.mock("@/components/admin/userDetail/DeclutterAmountsOwed", () => ({ DeclutterAmountsOwed: () => null }));
 vi.mock("@/components/admin/userDetail/DeclutterManagers", () => ({ DeclutterManagers: () => null }));
 vi.mock("@/components/admin/userDetail/DeclutterMemberStrikes", () => ({ DeclutterMemberStrikes: () => null }));
+vi.mock("@/components/admin/userDetail/ActiveRestriction", () => ({ ActiveRestriction: () => null }));
 vi.mock("@/components/admin/RestrictApplicationsDialog", () => ({ RestrictApplicationsDialog: () => null }));
 vi.mock("@/components/admin/AdminMessageUserDialog", () => ({ AdminMessageUserDialog: () => null }));
 
@@ -251,8 +252,9 @@ describe("Q3-36 admin ban tools", () => {
 
   it("FTU-1655: status override and removal notices use member words, not the raw status or 'admin'", () => {
     const s = src("src/components/admin/AdminJobs.tsx");
-    expect(s).toContain('title: "Our team updated your job"');
-    expect(s).toContain('title: "Our team removed your job"');
+    // JOB-573: one name for the actor in every member-facing admin notice, the backout notice's "Helpr support".
+    expect(s).toContain('title: "Helpr support updated your job"');
+    expect(s).toContain('title: "Helpr support removed your job"');
     expect(s).toContain("jobStatusLabel(overrideStatus).toLowerCase()");
     expect(s).not.toContain("was set to ${overrideStatus} by an admin");
     expect(s).not.toContain("Job removed by admin");

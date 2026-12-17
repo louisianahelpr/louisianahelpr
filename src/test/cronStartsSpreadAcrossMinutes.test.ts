@@ -100,7 +100,8 @@ describe("cron starts spread across minutes (Q786)", () => {
 
   it("the moved jobs keep their new, earlier minute", () => {
     expect(schedules.get("sweep-daily-job-digest")).toBe("56 13 * * *");
-    expect(schedules.get("stalled-completion-reminder")).toBe("46 13 * * *");
+    // JOB-592 (20261217013405): hourly through the day, still on minute 46.
+    expect(schedules.get("stalled-completion-reminder")).toBe("46 13-23,0-2 * * *");
     expect(schedules.get("sweep-old-email-send-log")).toBe("46 3 * * *");
   });
 

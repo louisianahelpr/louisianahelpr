@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHero } from "@/components/ui/dialog";
-import { MapPin, Calendar, Clock, DollarSign, User, Trash2, AlertTriangle, Shield, CheckCircle2, History as HistoryIcon } from "lucide-react";
+import { MapPin, Calendar, Clock, DollarSign, User, Trash2, AlertTriangle, Shield, CheckCircle2, History as HistoryIcon, Scale } from "lucide-react";
+import { useInRouterContext, useNavigate } from "react-router-dom";
 import { StatusBadge } from "@/components/StatusBadge";
 import { jobPaymentStatusLabel } from "@/lib/statusLabels";
 import { categoryLabels, paymentColors, type Job } from "./types";
@@ -66,6 +67,7 @@ export const JobDetailDialog = ({
   const accessNote = useJobAccessNote(detailJob?.id, !!detailJob && !deleteOpen);
   // JOB-564: an admin on this job (poster, Helpr, crew) can't remove, override or refund it; the server refuses her.
   const viewerIsParty = useViewerIsJobParty(detailJob) === true;
+  const disputed = detailJob?.status === "disputed";
   return (
     <Dialog open={!!detailJob && !deleteOpen} onOpenChange={onClose}>
       <DialogContent>
@@ -231,7 +233,12 @@ export const JobDetailDialog = ({
                 )}
                 {/* JOB-562: no Remove once the money is paid or about to be (Refund Poster moves it); admin_cancel_job refuses it too. */}
                 {!viewerIsParty && !adminCanCancelJob(detailJob) && detailJob.status !== "cancelled" && (
-                  <p className="w-full text-ds-13 text-muted-foreground" data-testid="admin-job-no-cancel">{t(detailJob.status === "disputed" ? "jp.adminCancelDispute" : "jp.adminNoCancelPaid")}</p>
+                  <p className="w-full text-ds-13 text-muted-foreground" data-testid="admin-job-no-cancel">{t(disputed ? "jp.adminDisputeDecideThere" : "jp.adminNoCancelPaid")}</p>
+                )}
+                {/* JOB-581: a disputed job's money is decided in Disputes, where both people are told the split. Refund,
+                    Remove and Override are hidden here (admin_cancel_job and create-payment refuse them anyway). */}
+                {!viewerIsParty && disputed && (
+                  <OpenDisputesButton />
                 )}
                 {!viewerIsParty && adminCanCancelJob(detailJob) && (
                 <Button
@@ -243,7 +250,7 @@ export const JobDetailDialog = ({
                   <Trash2 className="w-3.5 h-3.5" /> Remove Job
                 </Button>
                 )}
-                {!viewerIsParty && (
+                {!viewerIsParty && !disputed && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -259,8 +266,8 @@ export const JobDetailDialog = ({
                     JOB-565 (audit 12-03): 'payout_pending' = approved, waiting on the 3-day payout; the server's
                     full refund takes it (and cancels the payout), so the button shows for it too. Never on a
                     disputed job: that money is decided in the dispute. */}
-                {!viewerIsParty && (detailJob.payment_status === "escrow" || detailJob.payment_status === "released" ||
-                  (detailJob.payment_status === "payout_pending" && detailJob.status !== "disputed")) && (
+                {!viewerIsParty && !disputed && (detailJob.payment_status === "escrow" || detailJob.payment_status === "released" ||
+                  detailJob.payment_status === "payout_pending") && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -291,3 +298,21 @@ export const JobDetailDialog = ({
     </Dialog>
   );
 };
+
+const DISPUTES_PATH = "/admin?view=disputes";
+
+/** JOB-581: Admin > Disputes. The dialog is also rendered outside a router (its own tests), so a plain link there. */
+function OpenDisputesButton() {
+  return useInRouterContext() ? <RoutedOpenDisputes /> : <OpenDisputesBody onOpen={() => window.location.assign(DISPUTES_PATH)} />;
+}
+function RoutedOpenDisputes() {
+  const navigate = useNavigate();
+  return <OpenDisputesBody onOpen={() => navigate(DISPUTES_PATH)} />;
+}
+function OpenDisputesBody({ onOpen }: { onOpen: () => void }) {
+  return (
+    <Button variant="outline" size="sm" className="gap-1.5" onClick={onOpen}>
+      <Scale className="w-3.5 h-3.5" /> {t("jp.adminOpenDisputes")}
+    </Button>
+  );
+}

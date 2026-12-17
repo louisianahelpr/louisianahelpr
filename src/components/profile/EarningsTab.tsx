@@ -129,7 +129,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const salesPayoutChecking = usePayoutChecking(!payoutAccountReady(profile) && (salePayouts ?? []).some((r) => r.status === "pending"));
   // Latched: the card advances the last-seen marker as it opens, so the gate then reads false.
   const celebrateRef = useRef(false);
-  if (!celebrateRef.current && hasPayoutToCelebrate(payoutLedger)) celebrateRef.current = true;
+  if (!celebrateRef.current && hasPayoutToCelebrate(payoutLedger, user?.id)) celebrateRef.current = true;
   const celebrate = celebrateRef.current;
 
   // ONE PAINT for the page's OWN data (Q169): the earnings rows, then (capped)
@@ -286,7 +286,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         <div className="absolute inset-x-0 top-0">
           {celebrate && (
             <Suspense fallback={null}>
-              <PayoutCelebration payouts={payoutLedger} />
+              <PayoutCelebration payouts={payoutLedger} userId={user?.id} />
             </Suspense>
           )}
         </div>

@@ -474,7 +474,8 @@ const AdminReports = () => {
               decision already sent TipDialog's, ReviewForm's, InstantPayoutDialog's
               and W9CollectionDialog's. */}
           <DialogDescription>
-            This permanently deletes the review. The reviewee's star rating recalculates immediately — this can't be undone.
+            {/* JOB-373: removal hides the review (status 'removed'); it is not deleted, so the reviewer can't post it again. */}
+            This hides the review from everyone. The reviewee's star rating updates right away, the reviewer is told, and they can't post it again.
           </DialogDescription>
           <DialogFooter>
             <DialogSecondaryAction disabled={deletingReview}>Cancel</DialogSecondaryAction>

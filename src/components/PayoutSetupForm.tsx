@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { functionErrorBody, functionErrorMessage } from "@/lib/supabaseResult";
@@ -9,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PayoutBusinessFields } from "@/components/payouts/PayoutBusinessFields";
 import { PayoutStatusBones } from "./PayoutStatusBones";
 import {
-  CheckCircle, AlertCircle, Loader2, Building2, CreditCard, ExternalLink, RefreshCw,
+  CheckCircle, AlertCircle, Banknote, Loader2, Building2, CreditCard, ExternalLink, RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { hapticError } from "@/lib/haptics";
@@ -380,7 +381,8 @@ export function PayoutSetupForm({ onSettled }: {
 
       {!setupPaused && !status?.connected && (
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--burnt-sienna))" }} />
+          {/* JOB-362: a first-time setup is not an error, so no red alert icon. */}
+          <Banknote data-payout-where-icon="" className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--bark))" }} aria-hidden />
           <div>
             <p
               className="font-display font-bold leading-tight text-ds-16"
@@ -452,7 +454,9 @@ export function PayoutSetupForm({ onSettled }: {
             </p>)}
             {didNotConnect && (
               <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-                {wordInLang("mny.ps.stillStuck", "Still stuck? Talk to a real person from You → Help.")}
+                {/* JOB-358: a stuck member gets something to press, not directions to a menu. */}
+                {wordInLang("mny.ps.stillStuckLead", "Still stuck?")}{" "}
+                <Link to="/support?topic=message" className="link-standard" data-payout-talk-person="">{wordInLang("mny.ps.talkPerson", "Talk to a real person.")}</Link>
               </p>
             )}
           </div>
@@ -491,7 +495,8 @@ export function PayoutSetupForm({ onSettled }: {
             <div role="alert" data-testid="payout-start-error" className="rounded-ds-md px-3 py-2.5 text-ds-13 leading-snug" style={{ background: "hsl(var(--destructive) / 0.08)", color: "hsl(var(--ink-deep))" }}>
               <p className="font-semibold">{startError}</p>
               <p className="mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                {wordInLang("mny.ps.nothingChanged", "Nothing was changed. Try again, or talk to a real person from You → Help.")}
+                {wordInLang("mny.ps.nothingChangedLead", "Nothing was changed. Try again, or")}{" "}
+                <Link to="/support?topic=message" className="link-standard" data-payout-talk-person="">{wordInLang("mny.ps.talkPersonLower", "talk to a real person.")}</Link>
               </p>
             </div>
           )}

@@ -21,6 +21,7 @@ import { usePosterFaceAction } from "./postedJobCard/posterFaceAction"; import {
 import { useContinueDayOnCard } from "@/components/jobs/ContinueDayOnCard";
 import { JobCardLeadContext } from "@/components/job-card/jobCardLead";
 import { posterStatusLine, type PosterWait } from "@/components/job-card/jobStatusLine";
+import { useHelprTakesTips } from "@/hooks/useHelprTakesTips";
 import { PostedJobMetaRow } from "./postedJobCard/PostedJobMetaRow";
 import { JobCardPersonContext, personSlotValue, useJobCardPersonSlot } from "../../components/job-card/jobCardPerson";
 import { PostedJobDetails } from "./postedJobCard/PostedJobDetails";
@@ -154,7 +155,12 @@ function PostedJobCardInner({
   const [arriveAsk, setArriveAsk] = useState<string | null>(null);
   const onConfirmArrival = (id: string) => setArriveAsk(id);
   const arriveFirst = job.helper_id && helperNames[job.helper_id] ? helperName.trim().split(/\s+/)[0] : "";
-  const cardLine = withClosedApplicants(posterStatusLine(withDisputeSettling(job, unsettledDisputeJobIds), pendingApplicantCounts?.[job.id] ?? 0, undefined, completedJobMeta[job.id]), closedApplicantSummaries?.[job.id] ?? null);
+  // JOB-398: an untipped solo done job asks whether the Helpr can take a tip (the face's own cached read), so the
+  // line never says a tip is open while the card says a tip can't reach them.
+  const rawMeta = completedJobMeta[job.id];
+  const takesTips = useHelprTakesTips(job.helper_id, job.status === "completed" && !job.is_group_job && !!rawMeta && !rawMeta.tipped);
+  const doneMeta = rawMeta && takesTips === false ? { ...rawMeta, tipsBlocked: true } : rawMeta;
+  const cardLine = withClosedApplicants(posterStatusLine(withDisputeSettling(job, unsettledDisputeJobIds), pendingApplicantCounts?.[job.id] ?? 0, undefined, doneMeta), closedApplicantSummaries?.[job.id] ?? null);
   const { faceAction, completionRequest, revisionRequest } = usePosterFaceAction({
     job, isExpanded, helperName, toggle: toggleExpandedJobId, navigate, wait: cardLine.id as PosterWait,
     pendingApplicants: pendingApplicantCounts?.[job.id] ?? 0,
@@ -205,7 +211,7 @@ function PostedJobCardInner({
                   variant="line"
                   pendingApplicantCount={pendingApplicantCounts?.[job.id] ?? 0}
                   closedApplicants={closedApplicantSummaries?.[job.id] ?? null}
-                  completedMeta={completedJobMeta[job.id]}
+                  completedMeta={doneMeta}
                   showStartClock={job.status === "accepted"}
                   helperName={job.helper_id ? helperNames[job.helper_id] ?? null : null}
                   progress={faceProgress}

@@ -12,7 +12,7 @@
 // @mutate src/lib/i18n/enScreens.ts | "login.confirmEmailFirst": "Confirm your email first. The link is in your inbox.", | "login.confirmEmailFirst": "Check your inbox first — you'll need to confirm your email before signing in.",
 // @mutate src/lib/i18n/enMoneyTiles.ts | "mt.pf.update": "Update payout account", | "mt.pf.update": "Fix bank",
 // @mutate src/content/sponsorPage.ts | your sign-up wasn't saved. | your sign-up was NOT saved.
-// @mutate src/pages/profile/Receipts.tsx | "Card cost owed after a ruling on one of your jobs" | "Amount owed from a job you were ruled at fault on"
+// @mutate src/pages/profile/Receipts.tsx | "Card fee from one of your jobs, after our team's decision" | "Amount owed from a job you were ruled at fault on"
 // @mutate src/pages/auth/SignupPending.tsx | toast.error(wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE)); | toast.error("Too many requests — try again in a minute.");
 // @mutate src/lib/i18n/enJobLines.ts | "jl.approveLeftV2": "{left} left to tap Approve and release or Something's not right. Your money stays held until you approve.", | "jl.approveLeftV2": "{left} left, then Helpr support steps in",
 // @mutate src/pages/jobs/jobPage/JobPageParts.tsx | `Paid. Your Helpr's pay goes out ${payoutWhen(at)}.` | `Paid and released to your Helpr. Their pay goes out ${payoutWhen(at)}.`
@@ -57,7 +57,7 @@ describe("area 11 gap-closer copy", () => {
   it("L19: the fault debt is named for what it is", () => {
     for (const s of [files.receipts, files.fees]) {
       expect(s).not.toMatch(/ruled at fault on/);
-      expect(s).toContain("Card cost owed after a ruling on one of your jobs");
+      expect(s).toContain("Card fee from one of your jobs, after our team's decision");
     }
   });
   it("L13: one rate-limit sentence across login, sign-up resend and forgot password", () => {

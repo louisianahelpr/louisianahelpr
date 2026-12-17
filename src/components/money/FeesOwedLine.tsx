@@ -41,7 +41,7 @@ function FeesOwedBody({ data, names }: { data: FeeOwed[]; names?: Record<string,
       : r.label;
   const rows: { label: string; when: string; items: typeof data }[] = [
     // FTU-1369: in the member's language.
-    { label: wordInLang("mny.rc.owedFault", "Card cost owed after a ruling on one of your jobs"), when: t("mny.x.owedFaultWhen"), items: fault },
+    { label: wordInLang("mny.rc.owedFault", "Card fee from one of your jobs, after our team's decision"), when: t("mny.x.owedFaultWhen"), items: fault },
     { label: t("mny.x.owedSeller"), when: t("mny.x.owedSellerWhen"), items: seller },
   ].filter((r) => r.items.length > 0);
   return (
@@ -56,7 +56,10 @@ function FeesOwedBody({ data, names }: { data: FeeOwed[]; names?: Record<string,
           r.items.map((d) => (
             <li key={d.id} className="flex items-start justify-between gap-3 text-ds-13">
               <span className="leading-snug">
-                <span className="block text-foreground">{label(r, d)}</span>
+                {/* JOB-361: a job debt opens the job it came from. */}
+                {d.kind === "fault" && d.jobId && inRouter
+                  ? <Link to={`/jobs/${d.jobId}`} className="block text-foreground link-standard" data-fees-owed-job="">{label(r, d)}</Link>
+                  : <span className="block text-foreground">{label(r, d)}</span>}
                 <span className="block text-ds-12 text-muted-foreground">{r.when}</span>
               </span>
               <span className="shrink-0 font-bold tabular-nums" style={{ color: "hsl(var(--accent-ink))" }}>

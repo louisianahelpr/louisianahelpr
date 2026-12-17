@@ -739,8 +739,13 @@ Reconciled 2026-09-23; detail in the archive at the line shown.
 ### CLOSED 2026-09-22 — functions-deploy called eight discarded edge-function deploys a success
 Reconciled 2026-09-23; detail in the archive at the line shown.
 
-### OPEN — no REAL (non-seed) user has ever been paid out (2026-09-22)
+### PARTLY CLOSED 2026-12-03 — real (non-seed) members have been paid out (opened 2026-09-22 as "no REAL user has ever been paid out")
 Reconciled 2026-09-23; detail in the archive at the line shown.
+Closed by measurement (Jobs deep audit 12-03, JOB-355, prod read 2026-12-03): payout_transfers holds 3 paid transfers to
+real, non-test members on non-seed jobs: $8.00 on 2026-10-11 (scheduled_payout), $92.00 on 2026-10-25 (scheduled_payout)
+and $89.00 on 2026-11-17 (release-payout). stripe_webhook_events holds one Connect payout.paid (2026-11-19).
+Still OPEN, unproven on prod: a bank payout.paid for each real payee, a failed-payout round trip, and the Stripe
+dashboard / bank-change path once it is fixed.
 
 ### CLOSED — the money loop was red for 15 days and a push closed the report each time (fixed 2026-09-22, a17f27d92; loop green 17:23 and 17:25 UTC)
 Reconciled 2026-09-23; detail in the archive at the line shown.

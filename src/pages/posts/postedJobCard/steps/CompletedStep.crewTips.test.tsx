@@ -77,4 +77,12 @@ describe("CompletedStep: one Tip per crew member", () => {
     expect(screen.queryByRole("list", { name: "Tip your crew" })).toBeNull();
     expect(screen.getAllByRole("button", { name: /^Tip/ }).length).toBeGreaterThan(0);
   });
+
+  // JOB-391: a Helpr who deleted their account leaves helper_id NULL; create-payment answers "No Helpr assigned".
+  it("offers no Tip on a solo job whose Helpr deleted their account", async () => {
+    const gone = { ...crewJob, is_group_job: false, helper_id: null } as unknown as Job;
+    wrap(<CompletedStep {...ctx(gone, { "job-crew": { tipped: false, reviewed: false } })} />);
+    await openMore().catch(() => undefined);
+    expect(screen.queryAllByRole("button", { name: /^Tip/ })).toHaveLength(0);
+  });
 });

@@ -140,7 +140,7 @@ export const enJobsHelpr = {
   "jh.ap.useSaved": "Use saved message",
   "jh.ap.useNextTime": "Use this message next time",
   "jh.ap.paidWhen": "Paid {n} days after the job is approved.",
-  "jh.ap.setupFee": "Includes the one-time ${fee} setup fee, taken from your first payout.",
+  "jh.ap.setupFee": "Includes the one-time ${fee} account setup fee, taken from your first payout.",
   "jh.ap.applying": "Applying…",
   "jh.ap.tryAgain": "Try again",
   "jh.ap.offline": "You're offline",

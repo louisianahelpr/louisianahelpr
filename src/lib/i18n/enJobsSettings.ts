@@ -14,6 +14,12 @@ export const enJobsSettings = {
   "jset.saved_helpers.desc": "Helprs you saved. Offer one a job first",
   "jset.auto-tip.label": "After a job",
   "jset.auto-tip.desc": "Pick an automatic tip, and choose to approve jobs as soon as they’re marked done",
+  // JOB-393: what is set now, on the row.
+  "jset.auto-tip.onPercent": "Auto-tip {n}%",
+  "jset.auto-tip.onFixed": "Auto-tip {amount}",
+  "jset.auto-tip.off": "Auto-tip off",
+  "jset.auto-tip.releaseOn": "Approve for me on",
+  "jset.auto-tip.releaseOff": "Approve for me off",
   "jset.str-settings.label": "Airbnb & VRBO cleanings",
   "jset.str-settings.desc": "Get a cleaning job ready to post after each Airbnb / VRBO checkout",
   "jset.pets.label": "My pets",

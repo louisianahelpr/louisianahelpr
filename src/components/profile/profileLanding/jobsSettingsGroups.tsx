@@ -12,7 +12,8 @@ import { TAB_TITLES } from "@/pages/profile/types";
  * "Jobs settings") and from My Jobs under your photo (phone); FTU-0627. Each row still opens its
  * existing /profile?tab= page, so every old link keeps working.
  *
- * Static on purpose: no profile field changes a row, so the page paints whole.
+ * Static on purpose: no profile field changes a row, so the page paints whole. (JOB-393: JobsSettings swaps the
+ * "After a job" line for what is set, read from the own profile already cached; no new read.)
  */
 export const JOBS_SETTINGS_GROUPS: { title: string; items: MenuItem[] }[] = [
   // FTU-1434: Schedule lists jobs you posted and jobs you help on, so it sits in its own first group, not under

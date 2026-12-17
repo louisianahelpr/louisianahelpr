@@ -167,9 +167,11 @@ const TWO_METHODS = [
 function renderForm() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <QueryClientProvider client={qc}>
-      <PayoutSetupForm />
-    </QueryClientProvider>,
+    <MemoryRouter>
+      <QueryClientProvider client={qc}>
+        <PayoutSetupForm />
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -438,6 +440,16 @@ describe("PayoutSetupForm, board 87's four states", () => {
     expect(screen.getByRole("button", { name: /Add your bank \(with Stripe\)/ })).toBeInTheDocument();
   });
 
+  it("JOB-362: the first-time setup prompt wears a calm money icon, not the red alert", async () => {
+    statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [] };
+    renderForm();
+    await screen.findByText("Where should we send your money?");
+    const icon = document.querySelector("[data-payout-where-icon]") as HTMLElement | null;
+    expect(icon).not.toBeNull();
+    expect(icon!.getAttribute("style")).toContain("--bark");
+    expect(icon!.getAttribute("class")).toContain("lucide-banknote");
+  });
+
   // Audit 2026-10-28 P4-1: the line named Jobs, Declutter and your shop for
   // every member while Declutter and Shops were still hidden from them.
   it("START: names Declutter and your shop only while their switch is on for the viewer", async () => {
@@ -478,7 +490,9 @@ describe("PayoutSetupForm, board 87's four states", () => {
     renderForm();
     await screen.findByText("That bank didn't connect");
     expect(text()).toContain("Nothing was charged and nothing is lost.");
-    expect(text()).toContain("Still stuck? Talk to a real person from You → Help.");
+    expect(text()).toContain("Still stuck? Talk to a real person.");
+    // JOB-358: the help is something to press.
+    expect(screen.getByRole("link", { name: "Talk to a real person." })).toHaveAttribute("href", "/support?topic=message");
     expect(screen.getByRole("button", { name: /Complete Stripe verification/ })).toBeInTheDocument();
   });
 
@@ -535,7 +549,8 @@ describe("PayoutSetupForm — a refused start says why, on screen", () => {
     const alert = await screen.findByTestId("payout-start-error");
     expect(alert.getAttribute("role")).toBe("alert");
     expect(alert.textContent).toContain(REFUSAL);
-    expect(alert.textContent).toMatch(/Try again, or talk to a real person from You → Help\./);
+    expect(alert.textContent).toMatch(/Try again, or talk to a real person\./);
+    expect(screen.getByRole("link", { name: "talk to a real person." })).toHaveAttribute("href", "/support?topic=message");
     expect(openExternalUrlMock).not.toHaveBeenCalled();
 
     // The next press starts clean: a success leaves no stale refusal behind.

@@ -7,5 +7,5 @@ import { formatPriceExact } from "@/lib/format";
  * job showing $111 never reads as if the $2 were the whole difference.
  */
 export function setupFeeWords(firstPayoutFee: number): string {
-  return `Includes the one-time $${formatPriceExact(firstPayoutFee)} setup fee, taken from your first payout.`;
+  return `Includes the one-time $${formatPriceExact(firstPayoutFee)} account setup fee, taken from your first payout.`;
 }

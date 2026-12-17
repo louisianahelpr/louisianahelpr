@@ -188,12 +188,12 @@ describe("Q5-144", () => {
     expect(noticeInSpanish(payDelayMessage("Mow", "sending"))).toContain('Su pago por "Mow" se retrasó porque no pudimos enviarlo.');
     expect(noticeInSpanish("Your pay is delayed")).toBe("Su pago se retrasó");
     // Part 3: the owed line names the job the ruling was on (job title read with the debt), on Money and Receipts.
-    expect(src("src/components/money/payoutProblems.ts")).toContain('.select("id, card_fee_remaining_cents, jobs(title)")');
+    expect(src("src/components/money/payoutProblems.ts")).toContain('.select("id, job_id, card_fee_remaining_cents, jobs(title)")');
     owedRows = [{ id: "a", kind: "fault", cents: 310, jobTitle: "Move a couch" }, { id: "b", kind: "fault", cents: 90, jobTitle: null }];
     const owed = rtlRender(<FeesOwedLine />);
-    expect(owed.container.textContent).toContain('Card cost owed after a ruling on "Move a couch"');
+    expect(owed.container.textContent).toContain('Card fee from "Move a couch", after our team\'s decision');
     // No readable title: the old general line, never an empty quote.
-    expect(owed.container.textContent).toContain("Card cost owed after a ruling on one of your jobs");
+    expect(owed.container.textContent).toContain("Card fee from one of your jobs, after our team's decision");
     expect(owed.container.textContent).not.toContain('""');
     owed.unmount();
     expect(src("src/pages/profile/Receipts.tsx")).toContain('d.kind === "fault" && d.jobTitle\n                        ? t("mny.rc.owedFaultJob", { title: d.jobTitle })');

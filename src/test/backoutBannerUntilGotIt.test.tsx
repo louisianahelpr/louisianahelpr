@@ -15,7 +15,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { appliedActivityBucket, postedActivityBucket } from "@/components/job-card/activityFilters";
-import { backoutBannerText, backoutNoticeApplies } from "@/lib/backoutNotices";
+import { backoutNoticeApplies } from "@/lib/backoutNotices";
+import { backoutBannerText } from "@/lib/backoutBannerText";
 import type { AppliedApp } from "@/components/job-card/activityConstants";
 
 const notice = (backout_kind: string, actor_name: string | null = "Lexi") => ({ id: "n", job_id: "j", backout_kind, actor_name });

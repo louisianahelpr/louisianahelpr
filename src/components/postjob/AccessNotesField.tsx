@@ -3,6 +3,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/components/ui/FieldError";
 import { contactLeakFieldError } from "@/lib/contactLeakField";
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enPostJob";
 
 /** The post-job Access & Parking notes (LogisticsSection's extras). */
 export function AccessNotesField({ specialRequirements, setSpecialRequirements }: { specialRequirements: string; setSpecialRequirements: (v: string) => void }) {

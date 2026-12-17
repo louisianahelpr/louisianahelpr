@@ -27,7 +27,7 @@ import { RevisionStep } from "./steps/RevisionStep";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
 import { beforePhotoIsThePrimary } from "@/components/job-card/primaryPhotoAsk";
 import { useContinueDay } from "@/hooks/useContinueDays";
-import { continueDayOwesAfterPhoto } from "@/lib/continueDayWords";
+import { continueDayOwesAfterPhoto } from "@/lib/continueDayCardWords";
 
 /** The floor a job has to sit above before its payout can be requested. Same
  *  30 minutes JobTracking's Done gate and completeJob's re-check enforce. */

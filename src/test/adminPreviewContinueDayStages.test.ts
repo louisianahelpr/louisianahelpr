@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { PREVIEW_STAGES, previewSample } from "@/pages/admin/preview/jobPreviewSamples";
-import { continueDayOwesAfterPhoto } from "@/lib/continueDayWords";
+import { continueDayOwesAfterPhoto } from "@/lib/continueDayCardWords";
 
 const WANT = ["continue_day", "continue_day_proposed", "continue_day_today", "continue_day_photo_owed", "continue_day_done_no_photo",
   "continue_day_evening", "continue_day_lapsed", "continue_day_declined"] as const;

@@ -8,7 +8,8 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
-import { continueDayAnswer, continueDayNextStep, continueDayWords, type ContinueDay } from "@/lib/continueDayWords";
+import { continueDayNextStep, continueDayWords, type ContinueDay } from "@/lib/continueDayWords";
+import { continueDayAnswer } from "@/lib/continueDayCardWords";
 import { enJobLines } from "@/lib/i18n/enJobLines";
 import { esJobLines } from "@/lib/i18n/esJobLines";
 

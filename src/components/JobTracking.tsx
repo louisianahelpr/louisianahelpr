@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { doneFloorStart, useDoneFloorActive } from "@/components/job-card/useDoneFloor";
 import { useContinueDay } from "@/hooks/useContinueDays";
-import { CONTINUE_DAY_PHOTO_NOTE, continueDayAhead, continueDayDoneNote, continueDayOwesAfterPhoto, jobOnContinueDay, onContinueDay } from "@/lib/continueDayWords";
+import { continueDayAhead, continueDayDoneNote, jobOnContinueDay, onContinueDay } from "@/lib/continueDayWords";
+import { CONTINUE_DAY_PHOTO_NOTE, continueDayOwesAfterPhoto } from "@/lib/continueDayCardWords";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { subscribeJobRealtime } from "@/lib/jobRealtimeBus";

@@ -9,7 +9,7 @@ import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { crewPrimaryPhotoAsk, photoProofRequired, primaryPhotoAsk } from "@/components/job-card/primaryPhotoAsk";
 import { requestHelperStep } from "@/components/job-card/helperStepRequest";
 import { useContinueDay } from "@/hooks/useContinueDays";
-import { continueDayOwesAfterPhoto } from "@/lib/continueDayWords";
+import { continueDayOwesAfterPhoto } from "@/lib/continueDayCardWords";
 
 /**
  * ONE photo ask, belonging to the step the card is on — AS A CONTROL ON THE

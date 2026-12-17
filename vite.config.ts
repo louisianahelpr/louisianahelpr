@@ -241,6 +241,9 @@ const bootSet = bootModules(process.cwd());
 // (Legal's public page table, ...) rode app-shared onto every page's boot. Build: boot 204 -> 202 KB gz,
 // /home 285 -> 282, /posts 205 -> 202, no route worse, rounds unchanged.
 const homeSet = staticReach(process.cwd(), homePageRoots(process.cwd()));
+// What Home's first screen runs: homePageRoots without its lazily loaded derivation (homeDerive.ts, through
+// useNeedsYouTodos' loadModule), so signed-in-shared-away below can keep the derivation's own reads off /home's path.
+const homeFirstPaintSet = staticReach(process.cwd(), homePageRoots(process.cwd()).filter((r) => !/[\\/]homeDashboard[\\/]homeDerive\.ts$/.test(r)));
 // B86: the part of homeLate the dock itself runs (MobileNav's static reach). In one signed-in-late chunk with the
 // other every-page roots' code (Legal's data export, the ID sheet's switch reads, award copy), the dock waited for all of it.
 const dockSet = staticReach(process.cwd(), [path.join(process.cwd(), "src/components/MobileNav.tsx")]);
@@ -2032,6 +2035,17 @@ export default defineConfig(({ mode, command }) => ({
               test: (id: string) => signedInOnly.has(norm(id)) && (jobsReach.has(norm(id)) || REALTIME_BUS.test(norm(id))),
               minShareCount: 2,
               priority: 15.05,
+              minSize: 0,
+              includeDependenciesRecursively: false /* the modules alone, as in signed-in-shared */,
+            },
+            // FTU train (12-17): the part of signed-in-shared /home's first screen never runs (its to-do derivation's
+            // Declutter to-dos and tabs, status words, tips, the share text: ~15 KB raw). /home downloaded it all on its
+            // critical path; the derivation's lazy load and the screens that run it fetch it beside signed-in-shared.
+            {
+              name: "signed-in-shared-away",
+              test: (id: string) => signedInOnly.has(norm(id)) && !homeFirstPaintSet.has(norm(id)) && !jobsReach.has(norm(id)),
+              minShareCount: 2,
+              priority: 15.01,
               minSize: 0,
               includeDependenciesRecursively: false /* the modules alone, as in signed-in-shared */,
             },

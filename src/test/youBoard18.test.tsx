@@ -43,8 +43,12 @@ vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await ori
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k !== "rentals" }));
 // Audit 12-1 #8: Working is counted from the applied read on the You page itself (youWorkingCountsBookedWork1201).
 vi.mock("@/hooks/useActivityData", () => ({ useActivityData: () => ({ appliedApps: [] }) }));
+// SHO-500: the member's shop id (undefined = not known, null = no shop) and the shops to-dos Home lists.
+const myShop = vi.hoisted(() => ({ value: undefined as string | null | undefined }));
+const shopTodos = vi.hoisted(() => ({ value: [] as { section: string }[] }));
+vi.mock("@/components/profile/profileLanding/useMyShopId", () => ({ useMyShopId: () => myShop.value }));
 vi.mock("@/pages/home/homeDashboard/useHomeSummary", () => ({
-  useHomeSummary: () => ({ counts: { posted: 2, working: 0, selling: 1, shopOrders: 0, buying: 3 }, countsKnown: known.value }),
+  useHomeSummary: () => ({ counts: { posted: 2, working: 0, selling: 1, shopOrders: 0, buying: 3 }, countsKnown: known.value, todos: shopTodos.value }),
 }));
 vi.mock("@/components/sections/useSectionPrefs", async () => {
   const { SECTIONS } = await import("@/components/sections/sectionsConfig");
@@ -66,7 +70,7 @@ function QC({ children }: { children: ReactNode }) {
 
 let path = "";
 function Where() { path = useLocation().pathname + useLocation().search; return null; }
-afterEach(() => { cleanup(); toast.mockClear(); openAnswer.value = null; known.value = everyCountAnswered(); });
+afterEach(() => { cleanup(); toast.mockClear(); openAnswer.value = null; known.value = everyCountAnswered(); myShop.value = undefined; shopTodos.value = []; });
 
 describe("You matches board 18", () => {
   it("is named You: the h1 constant, rendered by ProfileLanding, and the browser tab", () => {
@@ -120,6 +124,21 @@ describe("You matches board 18", () => {
     expect(screen.queryByRole("button", { name: /Open a shop/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^Shops\s*My shop$/ }));
     expect(path).toBe("/shops?tab=shop");
+  it("SHO-500: My shop reads 'Open a shop' with no shop, and '2 to answer' for a shop with orders waiting", () => {
+    openAnswer.value = new Set(["declutter", "shops"]);
+    myShop.value = null;
+    const tile = () => document.querySelector('[data-activity-tile="shops:My shop"]')?.textContent;
+    const a = render(<MemoryRouter><YourActivity /></MemoryRouter>);
+    expect(tile()).toBe("Shops Open a shop");
+    a.unmount();
+    myShop.value = "shop-1";
+    shopTodos.value = [{ section: "shops" }, { section: "shops" }, { section: "jobs" }];
+    const b = render(<MemoryRouter><YourActivity /></MemoryRouter>);
+    expect(tile()).toBe("Shops My shop · 2 to answer");
+    b.unmount();
+    shopTodos.value = [];
+    render(<MemoryRouter><YourActivity /></MemoryRouter>);
+    expect(tile()).toBe("Shops My shop");
   });
 
   it("owner 11-17: a 0 count says 'None yet' only once its read has answered; still loading, the tile is its label", () => {

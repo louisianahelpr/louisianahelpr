@@ -11,6 +11,10 @@
  *
  *   node src/test/pglite/shopsDownloadReceiptEmail.pglite.mjs                     # ALL PASS (applied 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsDownloadReceiptEmail.pglite.mjs  # RED: the receipt is never emailed
+ *
+ * SHO-493 (12-16): 20261217024500_shops_order_emails_receipts_by_title.sql restates the trigger after this one: it adds
+ * 'Order paid in full' (buyer) and 'New preorder' (shop), and leaves the no-show strike notices out of the refund-words
+ * branch. SHO493=skip leaves that file out (RED on the SHO-493 checks).
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";
@@ -19,6 +23,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const url = (p) => new URL(`../../../supabase/migrations/${p}`, import.meta.url).pathname;
 const MIGRATION = readFileSync(process.env.MIGRATION_PATH ?? url("20261206171832_shops_download_receipt_email.sql"), "utf8");
+const SHO493 = readFileSync(url("20261217024500_shops_order_emails_receipts_by_title.sql"), "utf8");
 
 function cutFn(file, name) {
   const s = readFileSync(url(file), "utf8");
@@ -77,6 +82,7 @@ const db = new PGlite();
 await db.exec(SCHEMA);
 if (process.env.NEW_MIGRATION !== "skip") {
   for (let i = 0; i < 3; i++) await db.exec(MIGRATION);
+  if (process.env.SHO493 !== "skip") for (let i = 0; i < 3; i++) await db.exec(SHO493);
 }
 const q = async (sql) => (await db.query(sql)).rows;
 const notify = (user, type, title, link, words = "words") =>
@@ -102,6 +108,18 @@ await notify(SELLER, "payment", "You sold a download", "/shops/dashboard");
 ok((await mailed("You sold a download", SELLER)) === 0, "the shop's 'You sold a download' notice is not emailed (unchanged)");
 await notify(BUYER, "payment", "Your download is ready", "/jobs/1");
 ok((await mailed("Your download is ready", BUYER)) === 1, "the same title on a non-Shops link is not emailed");
+
+// SHO-493: receipts by intent.
+await notify(BUYER, "payment", "Order paid in full", "/shops/orders", "Your card was charged the rest of your custom order.");
+ok((await mailed("Order paid in full", BUYER)) === 1, "SHO-493: the buyer's 'Order paid in full' card-charge receipt is emailed");
+await notify(SELLER, "new_offers", "New preorder", "/shops/dashboard", "A new preorder for \"Pralines\" came in, ready by December 12.");
+ok((await mailed("New preorder", SELLER)) === 1, "SHO-493: the shop's 'New preorder' (an accepted sale) is emailed like 'New order'");
+for (const t of ["Missed pickup", "Missed delivery", "Missed appointment"]) {
+  await notify(BUYER, "warning", t, "/shops/orders", "A missed pickup counts as a late cancel: nothing is refunded and the shop is paid.");
+  ok((await mailed(t, BUYER)) === 0, `SHO-493: the buyer's '${t}' strike notice ("nothing is refunded") is not mailed as a receipt`);
+}
+await notify(BUYER, "payment", "Preorder refunded", "/shops/orders", "Your preorder was refunded to your card.");
+ok((await mailed("Preorder refunded", BUYER)) === 1, "SHO-493: a real refund notice is still emailed by its words");
 
 console.log(`\n${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

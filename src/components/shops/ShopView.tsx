@@ -102,7 +102,12 @@ export default function ShopView() {
       return { before };
     },
     onSuccess: (_data, next) => {
-      if (next && shop.data) toast(t("shv.followedToast", { name: shop.data.name }));
+      // SHO-497: following turns on alerts; say so, and where to turn them off. The action lets it past toastPolicy.
+      if (next && shop.data) {
+        toast.success(t("shv.followToast", { name: shop.data.name }), {
+          action: { label: t("shv.followSettings"), onClick: () => navigate("/profile?tab=notifications&show=shops") },
+        });
+      }
     },
     onError: (err, _next, ctx) => {
       if (ctx?.before) qc.setQueryData(["shops", "page", id], ctx.before);

@@ -46,6 +46,7 @@ vi.mock("@/components/sections/useSectionPrefs", async () => {
 });
 const summary = vi.hoisted(() => ({ counts: { posted: 0, working: 0, selling: 0, shopOrders: 0, buying: 0 } as Record<string, number> }));
 vi.mock("@/hooks/useActivityData", () => ({ useActivityData: () => ({ appliedApps: [] }) }));
+vi.mock("@/components/profile/profileLanding/useMyShopId", () => ({ useMyShopId: () => undefined }));
 vi.mock("@/pages/home/homeDashboard/useHomeSummary", () => ({
   useHomeSummary: () => ({ counts: summary.counts, countsKnown: { posted: true, working: true, selling: true, shopOrders: true, buying: true } }),
 }));

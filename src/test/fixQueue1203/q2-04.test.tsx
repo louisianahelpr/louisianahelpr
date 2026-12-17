@@ -11,8 +11,8 @@
  *   SHO-478  a 409 refusal was a toast; step 2 showed nothing.
  *   SHO-008  a found shop answered "noindex, follow" even with Shops open to everyone; vercel.json noindexed /shops/*.
  *
- * @mutate supabase/migrations/20261215120200_sho244_order_notice_words.sql |     EXCEPTION WHEN OTHERS THEN\n      v_task_err := SQLERRM; |     EXCEPTION WHEN no_data_found THEN\n      v_task_err := SQLERRM;
- * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |     ELSIF r.step = 'shop_order' AND v_last_call AND r.deadline <= v_night_end THEN | ELSIF false THEN
+ * @mutate supabase/migrations/20261217025000_shops_captured_words_name_the_gift.sql |     EXCEPTION WHEN OTHERS THEN\n      v_task_err := SQLERRM; |     EXCEPTION WHEN no_data_found THEN\n      v_task_err := SQLERRM;
+ * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |     ELSIF r.step = 'shop_order' AND v_last_call AND r.deadline <= v_night_end THEN | ELSIF false THEN
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && failed && !checking) return <ShopsCheckFailed | if (false) return <ShopsCheckFailed
  * @mutate src/pages/shops/ShopPage.tsx |   if (failed && lastAnswer === null) return | if (false) return
  * @mutate src/hooks/useDeleteAccount.ts |       if (refused) setRefusal(refused); |       if (false) setRefusal(refused);
@@ -110,8 +110,7 @@ beforeEach(() => {
 describe("SHO-257: Accept records the capture even when the Helpr task can't open", () => {
   it("SHO-257: shop_order_captured opens the task inside its own EXCEPTION block and falls back to a pickup", () => {
     const d = defs.get("shop_order_captured");
-    // 20261206193851 or a later restatement of it (SHO-244, 20261215120200, changed only the Order accepted words).
-    expect((d?.file ?? "").split("/").pop()! >= "20261206193851_shops_capture_falls_back_to_pickup.sql").toBe(true);
+    expect(d?.file).toContain("20261217025000_shops_captured_words_name_the_gift.sql"); // SHO-485 restated it (words only)
     const f = def("shop_order_captured");
     const open = f.indexOf("PERFORM public.shop_delivery_open_task(o.id);");
     expect(open).toBeGreaterThan(0);
@@ -132,7 +131,7 @@ describe("SHO-257: Accept records the capture even when the Helpr task can't ope
 // ── SHO-226 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 describe("SHO-226: quiet hours no longer eat a shop's order reminders", () => {
   it("SHO-226: the sweep sends a shop order's overnight rung in the last half hour before quiet hours", () => {
-    expect(defs.get("sweep_needs_you_reminders")?.file).toContain("20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql"); // restated by Q4-46 (DEC-242 / DEC-461), shop lines verbatim
+    expect(defs.get("sweep_needs_you_reminders")?.file).toContain("20261217023052_shops_order_notices_retire.sql"); // restated by Q4-46 (DEC-242 / DEC-461), then SHO-492 (the shop reminder's ref); these lines verbatim
     const f = def("sweep_needs_you_reminders");
     expect(f).toContain("v_last_call boolean := (p_now AT TIME ZONE 'America/Chicago')::time >= time '20:20';");
     expect(f).toContain("v_night_end timestamptz := (((p_now AT TIME ZONE 'America/Chicago')::date + 1) + time '08:00') AT TIME ZONE 'America/Chicago';");
@@ -275,7 +274,7 @@ describe("SHO-478: a refused deletion stays on screen, says what to do, and link
     const purge = code("supabase/functions/_shared/accountPurge.ts");
     expect(purge).toContain('detail: `shop payout ${owed.data[0].id}`, reason: "shop_payout" };');
     expect(code("supabase/functions/delete-own-account/index.ts")).toMatch(/active\.reason === "shop_payout"\s*\?\s*SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE/);
-    expect(code("supabase/functions/admin-delete-user/index.ts")).toMatch(/active\.reason === "shop_payout"\s*\?\s*"This user's shop is still owed a payout/);
+    expect(code("supabase/functions/admin-delete-user/index.ts")).toMatch(/active\.reason === "shop_payout"\s*\?\s*`This user's shop is still owed a payout/);
 
     const { DeleteAccountDialog } = await import("@/components/profile/DeleteAccountDialog");
     const props = {

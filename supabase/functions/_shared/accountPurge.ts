@@ -457,7 +457,7 @@ export const DECLUTTER_WHY_MESSAGES: Readonly<Record<DeclutterWhy, string>> = {
 
 /** SHO-478: a shop still owed a payout for an order (shop_payouts pending, failed or held for review). */
 export const SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE =
-  "Your shop is still owed a payout for an order. You can delete your account once it's paid.";
+  "Your shop is still owed a payout for an order. Set up or fix payouts in Settings so we can send it, or contact support if it's being looked at. You can delete your account once it's paid.";
 
 export const SHOPS_BLOCKS_DELETION_MESSAGE =
   "You have a Shops order in progress: a card hold waiting for the shop's answer, or an accepted order. Withdraw an order you're waiting on (or, for your own shop, accept or decline it), and let accepted orders finish, before deleting your account.";
@@ -683,7 +683,7 @@ async function findMoneyOwedToMember(admin: PurgeCapableClient, userId: string):
  * come out of the member's next payout.
  */
 export const FEE_DEBT_BLOCKS_DELETION_MESSAGE =
-  "You still owe money from a refunded job or Declutter sale. It comes out of your next payout. You can delete your account once it is paid off; if no payout is coming, contact support to settle it.";
+  "You still owe money from a refunded job, Declutter sale or Shops order. It comes out of your next payout. You can delete your account once it is paid off; if no payout is coming, contact support to settle it.";
 
 /**
  * A Helpr-at-fault ruling the member still owes on: a card fee left to pay

@@ -81,6 +81,9 @@ export const enJobPoster = {
   "jp.bulkHideAria": "Hide {n} posts from this list",
   "jp.bulkHidden": "Hidden from this list",
   "jp.bulkUndo": "Undo",
+  // JOB-218: the way back to hidden cancelled posts.
+  "jp.bulkShowHidden": "Show {n} hidden",
+  "jp.bulkAllHidden": "All your cancelled jobs here are hidden",
   // FTU-1436 / FTU-1701 (audit 12-03): the Hire and Book now sheets, for a poster whose ID is not verified yet.
   "jp.idFirstOffer": "Your first offer: Stripe checks a photo ID and a selfie before it goes out. It takes about 2 minutes, once.",
   // FTU-1701 (audit 12-03): the applicants list's ID line (awardGate APPLICANTS_ID_NOTE / APPLICANTS_ID_NOTE_WITH_POSTER).
@@ -189,6 +192,7 @@ export const enJobPoster = {
   "jp.hire.tooSoon": "This job starts too soon for your Helpr to answer an offer. Change its date or time first, then hire.",
   "jp.hire.cappedLine": "{name} has until {when}, when the job starts, to answer. If they don't, the offer ends and there won't be time to hire someone else.",
   "jp.hire.windowLine": "If they don't respond within {window}, the job will be reopened automatically.",
+  "jp.hire.untilLine": "They have until {when} to answer. If they don't, your job reopens automatically.",
   "jp.hire.includeMsg": "Include a message",
   "jp.hire.optional": "(optional)",
   "jp.hire.msgAria": "Message to Helpr (optional)",
@@ -208,6 +212,7 @@ export const enJobPoster = {
   "jp.wd.notReady": "Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.",
   "jp.wd.failed": "Your offer wasn't withdrawn. Try again.",
   "jp.wd.done": "Offer withdrawn. Your job is open to other Helprs again.",
+  "jp.wd.doneUnpaid": "Offer withdrawn. Your job opens to other Helprs once its payment arrives.",
   "jp.wd.action": "Withdraw offer",
   "jp.wd.title": "Withdraw your offer?",
   "jp.wd.body": "{name} won't be able to accept it. Your job opens to other Helprs again, and your payment stays with the job.",

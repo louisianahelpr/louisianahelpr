@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { SearchX } from "lucide-react";
+import { EyeOff, SearchX } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { type Job, type EnrichedApplication } from "../../components/job-card/activityConstants";
 import { PostedJobCard } from "./PostedJobCard";
@@ -162,6 +162,8 @@ export const PostedJobsTab = ({
   // can be hidden: the status box and the nav badge kept counting a card
   // that was gone, with no way to bring it back.
   const canDismiss = (j: Job) => postedJobDismissible(j, pendingApplicantCounts?.[j.id] ?? 0);
+  // JOB-218: how many of these posts are hidden right now (the "Show {n} hidden" way back).
+  const hiddenCount = jobs.filter((j) => bulkDismiss.dismissed.has(j.id) && canDismiss(j)).length;
   const visibleJobs = useMemo(
     () => jobs.filter((j) => !postedJobDismissible(j, pendingApplicantCounts?.[j.id] ?? 0) || !bulkDismiss.dismissed.has(j.id)),
     [jobs, bulkDismiss.dismissed, pendingApplicantCounts],
@@ -244,6 +246,18 @@ export const PostedJobsTab = ({
       labels={postedGroupWords(t)}
       revealKey={highlightJobId ?? null}
     />
+  ) : visibleJobs.length === 0 && hiddenCount > 0 ? (
+    // JOB-218 (audit 12-03): every card here is one the poster hid; say so, with the way back.
+    <EmptyState
+      variant="inline"
+      icon={EyeOff}
+      title={t("jp.bulkAllHidden")}
+      action={
+        <Button type="button" variant="outline" size="sm" data-bulk-show-hidden="" onClick={bulkDismiss.undismissAll}>
+          {t("jp.bulkShowHidden", { n: hiddenCount })}
+        </Button>
+      }
+    />
   ) : visibleJobs.length === 0 ? (
     <EmptyState
       variant="inline"
@@ -305,6 +319,11 @@ export const PostedJobsTab = ({
       {!bulkDismiss.selectionMode && visibleJobs.some(canDismiss) && (
         <Button type="button" variant="link" size="sm" data-bulk-hide-start="" onClick={() => bulkDismiss.enterSelectionMode()} className="self-end px-1 -my-2 text-ds-11 font-semibold text-muted-foreground">
           {t("jp.bulkSelect")}
+        </Button>
+      )}
+      {!bulkDismiss.selectionMode && hiddenCount > 0 && visibleJobs.length > 0 && (
+        <Button type="button" variant="link" size="sm" data-bulk-show-hidden="" onClick={bulkDismiss.undismissAll} className="self-end px-1 -my-2 text-ds-11 font-semibold text-muted-foreground">
+          {t("jp.bulkShowHidden", { n: hiddenCount })}
         </Button>
       )}
       {listView}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useJobRescheduled } from "@/hooks/useJobRescheduled";
-import { CalendarClock, MessageSquare, XCircle } from "lucide-react";
+import { CalendarClock, MessageSquare, Undo2, XCircle } from "lucide-react";
+import { useWithdrawOffer } from "@/pages/jobs/jobPage/useWithdrawOffer";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
 import { PosterConfirmationPrimary } from "./PosterConfirmationPrimary";
@@ -46,6 +47,7 @@ export function ScheduledStep({
   onConfirmWorking,
   confirmingArrivalJobId,
   confirmingWorkingJobId,
+  onActionComplete,
 }: PosterStepCtx) {
   // The Helpr's answer-by clock is no longer drawn here: every clock on the
   // card is one CountdownRows above the tracker (owner, 2026-10-07, Q1399).
@@ -62,6 +64,8 @@ export function ScheduledStep({
   // "Yusef" from "Yusef H." (helperNames is already First L.); nothing invented when it is missing.
   const helperFirst = ((job.helper_id && helperNames?.[job.helper_id]) || "").trim().split(/\s+/)[0] || null;
   const rescheduled = useJobRescheduled(job.id, job.status === "accepted");
+  // JOB-188 (audit 12-03): an offer not yet accepted can be taken back here too, not only on the job page.
+  const withdrawOffer = useWithdrawOffer(job, helperFirst, onActionComplete);
   const messageHelpr = () => navigate(job.helper_id ? `/messages?jobId=${job.id}&userId=${job.helper_id}` : "/messages");
   return (
     <JobStepCard
@@ -133,6 +137,16 @@ export function ScheduledStep({
           tone="message"
           onClick={messageHelpr}
         />,
+        withdrawOffer.action && (
+          <JobActionChip
+            key="withdraw"
+            icon={Undo2}
+            label="Withdraw offer"
+            tone="danger"
+            disabled={withdrawOffer.action.disabled}
+            onClick={withdrawOffer.action.go}
+          />
+        ),
         <JobActionChip
           key="cancel"
           icon={XCircle}
@@ -143,7 +157,9 @@ export function ScheduledStep({
         />,
       ]}
       dialogs={
-        canAsk && (
+        <>
+        {withdrawOffer.dialog}
+        {canAsk && (
           // Board 66: one sheet, "Pick a new time" (the existing request RPC) or "Cancel the job" (the existing dialog).
           <ChangeJobSheet
             open={askOpen}
@@ -156,7 +172,8 @@ export function ScheduledStep({
             startTime={job.start_time ?? null}
             onCancelJob={() => onCancel(job)}
           />
-        )
+        )}
+        </>
       }
     />
   );

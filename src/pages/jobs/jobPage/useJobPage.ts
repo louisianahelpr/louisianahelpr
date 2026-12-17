@@ -13,7 +13,9 @@
  * city only (no address before a hire, spec §1.6).
  */
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { subscribeJobRealtime } from "@/lib/jobRealtimeBus";
+import { subscribeUserRealtime } from "@/lib/userRealtimeBus";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { readJobsAheadOfDb } from "@/lib/jobColumns";
@@ -342,6 +344,37 @@ export function useRecordJobPageView(jobId: string | null, posterId: string | nu
   }, [jobId, posterId, userId]);
 }
 
+/** The page's own reads of this job (useJobPage's keys): what a live change refetches. */
+export const JOB_PAGE_LIVE_KEYS = ["page", "page-applicants", "page-my-application", "page-tracking", "page-on-crew"] as const;
+
+/**
+ * JOB-208 (audit 12-03): the page follows the job live, as the lists do. The job row and its tracking come on the
+ * job's shared channel (jobRealtimeBus, the one JobTracking already opens), and a poster's notices (a new applicant)
+ * on the member's own channel; each refetches the page's reads of this job. The 30 s poll stays as the fallback.
+ */
+export function useJobPageLive(id: string | undefined, userId: string | undefined, loaded: boolean, isPoster: boolean): void {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!id || !userId || !loaded) return;
+    const refetch = () => {
+      void queryClient.invalidateQueries({
+        predicate: (q) => {
+          const k = q.queryKey;
+          return k[0] === queryKeys.jobs.all[0] && (JOB_PAGE_LIVE_KEYS as readonly unknown[]).includes(k[1]) && k[2] === id;
+        },
+      });
+    };
+    const unsubs = [
+      subscribeJobRealtime(id, "job", refetch, { onRecovered: refetch }),
+      subscribeJobRealtime(id, "tracking", refetch, { onRecovered: refetch }),
+      ...(isPoster ? [subscribeUserRealtime(userId, "notifications:insert", refetch, { onRecovered: refetch })] : []),
+    ];
+    return () => {
+      for (const u of unsubs) u();
+    };
+  }, [id, userId, loaded, isPoster, queryClient]);
+}
+
 export function useJobPage(id: string | undefined, userId: string | undefined) {
   const job = useQuery({
     queryKey: [...queryKeys.jobs.all, "page", id ?? "", userId ?? ""],
@@ -386,5 +419,6 @@ export function useJobPage(id: string | undefined, userId: string | undefined) {
     staleTime: 30 * 1000,
   });
   useRecordJobPageView(job.data?.job.id ?? null, job.data?.job.customer_id ?? null, userId);
+  useJobPageLive(id, userId, !!job.data, isPoster);
   return { job, applicants, isPoster, myApplication, tracking, onCrew: onCrew.data?.on === true, crewConfirmed: onCrew.data?.confirmed === true, closedForMe };
 }

@@ -258,6 +258,8 @@ export const enMessages = {
   "msg.closes.soon": "This chat closes in under an hour, 24 hours after the job was finished.",
   // JOB-551: ask before you accept a direct offer.
   "msg.offer.askNamed": "Message {name}",
+  // JOB-194: an offer shows the town only until Accept.
+  "msg.offer.addressAfterAccept": "You'll see the street address and any gate or parking notes as soon as you accept.",
   "msg.offer.ask": "Ask a question first",
   "msg.offer.emptyAsk": "Ask anything before you accept.",
   "msg.offJob.self": "You're no longer on this job, so this chat is closed. You can still read it.",

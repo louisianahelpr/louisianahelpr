@@ -66,7 +66,7 @@ vi.mock("@/lib/activityCores", async (importOriginal) => ({
   fetchLeanPostedCores: async () => null,
 }));
 vi.mock("@/lib/jobSeriesState", () => ({ fetchJobSeriesState: async () => new Map() }));
-vi.mock("@/lib/activityCoreContinueDays", () => ({ keepActiveContinueDays: () => {} }));
+vi.mock("@/lib/activityCoreContinueDays", () => ({ keepActiveContinueDays: () => {}, activeContinueDayByJob: () => new Map() }));
 
 const { useDashboardFilters } = await import("@/hooks/useDashboardFilters");
 const { useDashboardJobsCount } = await import("@/hooks/useDashboardJobsCount");

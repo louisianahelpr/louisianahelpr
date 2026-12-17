@@ -25,7 +25,7 @@ import { JobReportDialog } from "@/components/job-card/JobReportDialog";
 import { useActivityActions } from "@/components/job-card/useActivityActions";
 import { POSTED_STATUS_FILTERS, APPLIED_STATUS_FILTERS, useActivityFilters, postedActivityBucket, workingChip, jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { workingChipForFilter } from "@/lib/activityBuckets";
-import { ActivityEmptyState } from "@/components/job-card/ActivityEmptyState";
+import { ActivityEmptyState, ListRefreshFailed } from "@/components/job-card/ActivityEmptyState";
 import { useActivityUrlMirror } from "./useActivityUrlMirror";
 import { useTipReturn } from "./useTipReturn";
 import { JobListQuotesSlot } from "@/components/quotes/JobListQuotesSlot";
@@ -453,7 +453,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
               // + the floating "+ Post a job" pill's room while it shows (F150, SectionCreateFab).
               style={{ paddingBottom: `calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + ${toastClearance}px + var(--section-fab-clearance, 0px))` }}
             >
-          <JobListQuotesSlot tab={tab} />{/* the member's quotes, behind the 'quotes' switch (owner 2026-10-19) */}
+          {loadError && <ListRefreshFailed onRetry={() => void refresh()} />}{/* JOB-212 */}<JobListQuotesSlot tab={tab} />{/* the member's quotes, behind the 'quotes' switch (owner 2026-10-19) */}
           {/* Jobs waiting for the poster's bank payment: shown, never bucketed. */}
           {tab === "posted" && <PendingBankPayments jobs={postedJobs} className="mb-3" />}
           {tab === "posted" && !postedTabIn && <PostedTitleBones jobs={filteredPostedJobs} filter={statusFilter} pending={pendingApplicantCounts} />}

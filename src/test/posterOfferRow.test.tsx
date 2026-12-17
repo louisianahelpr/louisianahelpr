@@ -69,14 +69,15 @@ if (!Element.prototype.scrollTo) Element.prototype.scrollTo = () => {};
 describe("11. the date-change ask is a button left of Message", () => {
   // Owner, 2026-10-21: while nothing is confirmable, "Message <Helpr>" IS the row's primary, so More
   // no longer carries Message (primaryChipKey); the primary is asserted here too.
-  it("an unanswered offer has no ask yet: Message is the primary, Cancel sits on the row (one extra is not a menu)", async () => {
+  it("an unanswered offer has no ask yet: Message is the primary, More holds Withdraw offer | Cancel", async () => {
     renderRow(job);
-    // Owner 2026-11-01: ONE extra action is not a menu; it sits on the row beside the primary, and there is no More.
-    expect(document.querySelector("[data-job-step-overflow]")).toBeNull();
-    const labels = [...document.querySelectorAll("button")]
+    // JOB-188 (audit 12-03): a waiting offer can be withdrawn from the card too, so there are two extras, and two
+    // extras are a menu (owner 2026-11-01: only ONE extra sits on the row).
+    await openMore();
+    const labels = [...document.querySelectorAll("[data-job-step-overflow-panel] button")]
       .map((b) => b.textContent?.trim() ?? "")
-      .filter((t) => /Ask for a new date or time|^Cancel/.test(t));
-    expect(labels).toEqual(["Cancel"]);
+      .filter((t) => /Ask for a new date or time|Withdraw offer|^Cancel/.test(t));
+    expect(labels).toEqual(["Withdraw offer", "Cancel"]);
     expect(document.querySelector("[data-job-step-primary]")?.textContent ?? "").toMatch(/^Message /);
   });
 

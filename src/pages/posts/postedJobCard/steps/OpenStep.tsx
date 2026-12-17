@@ -1,4 +1,5 @@
-import { CalendarClock, Rocket, Pencil, Users, XCircle } from "lucide-react";
+import { CalendarClock, Rocket, Pencil, Undo2, Users, XCircle } from "lucide-react";
+import { useWithdrawOffer } from "@/pages/jobs/jobPage/useWithdrawOffer";
 import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JOB_ACTION_CHIP_CLASS, jobActionChipStyle } from "../../../../components/job-card/JobActionRow";
@@ -8,6 +9,7 @@ import { posterDeadline } from "@/components/job-card/jobStatusLine";
 import type { PosterStepCtx } from "./posterStepContract";
 import { boostPurchasePausedHere } from "@/lib/storePurchasePause";
 import { hasJobStarted } from "@/lib/dateUtils";
+import { cardLocale, inLang } from "@/components/job-card/cardLineLang";
 
 /**
  * POSTER STEP 1 — open, nobody hired yet.
@@ -40,7 +42,10 @@ export function applicantsPrimaryLabel(a: { count: number; pending?: number }): 
   return `Applicants (${a.count})`;
 }
 
-export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicantsPrimary: applicants }: PosterStepCtx) {
+export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicantsPrimary: applicants, helperNames, onActionComplete }: PosterStepCtx) {
+  // JOB-188 (audit 12-03): a pending direct offer can be taken back from the card too, as on the job page.
+  const offeredFirst = ((job.offered_to_helper_id && helperNames?.[job.offered_to_helper_id]) || "").trim().split(/\s+/)[0] || null;
+  const withdrawOffer = useWithdrawOffer(job, offeredFirst, onActionComplete);
   // JOBS-5: past the start nobody can be hired (job_starts_too_soon), which is where a no-show report leaves a job, and
   // auto-expire-jobs cancels it when the listing runs out. The two real moves are a new date (Edit) or cancelling. A
   // booked crew cannot be edited (Q707) and a series parent's date is not one visit's, so they keep the normal row.
@@ -101,16 +106,20 @@ export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicant
             <Rocket className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--gold-warm))" }} />
             <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
               <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>
-                Boosted until {boostExp.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })}.
+                {inLang("cl.boost.until", `Boosted until ${boostExp.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })}.`, { when: boostExp.toLocaleString(cardLocale(), { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) })}
               </span>{" "}
-              Re-boost available after expiry.
+              {inLang("cl.boost.again", "Re-boost available after expiry.")}
             </p>
           </div>
           )}
           </>
         ) : null
       }
+      dialogs={withdrawOffer.dialog}
       actions={[
+        withdrawOffer.action && (
+          <JobActionChip key="withdraw" icon={Undo2} label="Withdraw offer" tone="danger" disabled={withdrawOffer.action.disabled} onClick={withdrawOffer.action.go} />
+        ),
         <JobActionChip key="cancel" icon={XCircle} label="Cancel" ariaLabel="Cancel job" tone="danger" onClick={() => onCancel(job)} />,
         ...(startPassed ? [] : [<ShareJobButton
           key="share"

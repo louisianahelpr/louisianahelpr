@@ -343,6 +343,9 @@ export const enPublic = {
   "sys.sect.couldntLoad": "Couldn’t load {label}.",
   // FTU-1130 / FTU-1610 review: the member-facing section names that fill {label} above.
   "sys.sect.yourPosts": "your posts",
+  // JOB-212: a failed pull-to-refresh of Posted / Working with cards already on screen.
+  "sys.refreshFailed": "Couldn't refresh. Showing what we had.",
+  "sys.refreshFailedRetry": "Try again",
   "sys.sect.yourJobs": "your jobs",
   "sys.sect.jobFeed": "the job feed",
   "sys.sect.conversations": "conversations",
@@ -415,8 +418,9 @@ export const enPublic = {
   "pub.offerBanner.title": "Offering this job to {name}",
   // JOB-178 / JOB-182 (fix queue 1203 Q4-58): the rest of the Post a job direct-offer banner (DirectOfferBanner.tsx).
   "pub.offerBanner.body": "They'll have {window} to accept before this job opens to all Helprs.",
+  "pub.offerBanner.bodyUntilStart": "They'll have until it starts ({when}) to accept before this job opens to all Helprs.",
   "pub.offerBanner.cancel": "Stop offering this job to {name}",
-  "pub.offerBanner.firstLook": "First look for",
+  "pub.offerBanner.firstLook": "Time to accept",
 } as const;
 
 addEnglish(enPublic);

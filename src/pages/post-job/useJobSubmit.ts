@@ -948,6 +948,10 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked).
           : isPolicyRefusal && offerToHelperId
             ? "You can't send an offer to this member. Post it without the offer, or pick someone else."
+          // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account.
+          // It is about the Helpr, not the poster's account, and a refresh cannot help.
+          : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? "")
+            ? "This Helpr can't be offered a job. Pick someone else."
           : isPolicyRefusal
             ? "We couldn't post this job from your account. Refresh the page and try again."
             // Q270: never the raw text. A dropped connection gets connection

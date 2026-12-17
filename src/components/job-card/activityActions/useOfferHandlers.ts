@@ -477,6 +477,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       // FTU-0318: the Active chip, never the hidden legacy "accepted" filter (All lit, other cards gone).
       setStatusFilter("active");
     } else {
+      // JOB-189 (audit 12-03): the decline is confirmed in words, as the application-offer decline is.
+      toast("Offer declined. No strike.");
       await refresh();
     }
   };

@@ -306,6 +306,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "sys.scrollTop": "Volver arriba",
   "sys.sect.couldntLoad": "No se pudo cargar {label}.",
   "sys.sect.yourPosts": "la lista de sus publicaciones",
+  "sys.refreshFailed": "No se pudo actualizar. Le mostramos lo que teníamos.",
+  "sys.refreshFailedRetry": "Intentar de nuevo",
   "sys.sect.yourJobs": "la lista de sus trabajos",
   "sys.sect.jobFeed": "la lista de trabajos",
   "sys.sect.conversations": "la lista de conversaciones",
@@ -369,6 +371,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.offerBanner.title": "Le está ofreciendo este trabajo a {name}",
   // JOB-178 / JOB-182 (fix queue 1203 Q4-58): the rest of the Post a job direct-offer banner (DirectOfferBanner.tsx).
   "pub.offerBanner.body": "Tiene {window} para aceptar antes de que el trabajo se abra para todos los Helprs.",
+  "pub.offerBanner.bodyUntilStart": "Tiene hasta que empiece ({when}) para aceptar antes de que el trabajo se abra para todos los Helprs.",
   "pub.offerBanner.cancel": "Dejar de ofrecerle este trabajo a {name}",
-  "pub.offerBanner.firstLook": "Lo ve primero por",
+  "pub.offerBanner.firstLook": "Tiempo para aceptar",
 };

@@ -404,7 +404,7 @@ describe("Q3-17: /sms-opt-in", () => {
     const body = document.body.textContent ?? "";
     expect(screen.getByText(/^Get a text when a neighbor messages you/).textContent).toMatch(/We don’t charge for texts\..*Reply STOP/);
     expect(body).not.toMatch(/Profile, Notifications, Text alerts/);
-    expect(body.match(/You › Notifications › Text alerts/g)?.length).toBe(3);
+    expect(body.match(/You › Notifications › Text alerts/g)?.length).toBe(2); // V-656 (vis-08): the "What you’ll see" paragraph no longer repeats the path the steps give
     const popup = document.querySelector("[data-sms-opt-in-popup]")!.textContent!;
     expect(popup).toContain(SMS_PHONE_PROMPT_TITLE);
     expect(popup).toContain(SMS_TEXTS_PROMPT_TITLE);

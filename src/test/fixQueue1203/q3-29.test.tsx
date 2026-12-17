@@ -24,7 +24,7 @@
  * @mutate src/pages/search/SearchHelprs.tsx |       {t("srch.where")} {t("srch.hireLead")}{" "} |       {t("srch.hireLead")}{" "}
  * @mutate src/components/Navbar.tsx | <Link to="/helprs" data-testid="nav-find-helpr"> | <Link to="/" data-testid="nav-find-helpr">
  * @mutate src/pages/helprs/FindHelprs.tsx |                         {w("pub.helprs.seeProfile", "See profile and reviews")}\n |
- * @mutate src/pages/helprs/FindHelprs.tsx | text-ds-16 font-bold text-foreground link-standard"> | text-ds-16 font-bold text-foreground">
+ * @mutate src/pages/helprs/FindHelprs.tsx | text-ds-18 font-bold text-foreground link-standard"> | text-ds-18 font-bold text-foreground">
  * @mutate src/pages/helprs/FindHelprs.tsx |   return line.replace("{n}", shown).replace("{town}", town); |   return line;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

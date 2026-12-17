@@ -17,7 +17,7 @@
  * @mutate src/components/payouts/PayoutBusinessFields.tsx |   if (!profile \|\| profile.stripe_account_id) return null; |   if (!profile) return null;
  * @mutate src/components/payouts/PayoutSetupJobNotice.tsx | {business && !profile.stripe_account_id && <PayoutBusinessFields | {false && <PayoutBusinessFields
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | wordInLang("mny.hp.later", "Later") | "Later"
- * @mutate src/components/payouts/PayoutSetupJobNotice.tsx | text: wordInLang("mny.hp.finish", step.text), | text: step.text,
+ * @mutate src/components/payouts/PayoutSetupJobNotice.tsx | text: wordInLang(started ? "mny.hp.finish" : "mny.hp.setUp", step.text), | text: step.text,
  * @mutate src/lib/i18n/enMoneyTiles.ts | "mt.reaches": "In your Stripe balance {day}, then your bank within 2 business days" | "mt.reaches": "Reaches your wallet {day}"
  * @mutate src/lib/i18n/enMoneyTiles.ts | "mt.firstReaches": "First pay in your Stripe balance {day}, then your bank within 2 business days" | "mt.firstReaches": "First reaches your wallet {day}"
  * @mutate src/lib/i18n/esMoneyTiles.ts | "mt.firstReaches": "El primer pago en su saldo de Stripe el {day}, luego en su banco en un plazo de 2 días hábiles" | "mt.firstReaches": "El primero llega a su billetera el {day}"
@@ -181,14 +181,14 @@ describe("JOB-340 / FTU-0683: the hire prompt and the job card can make a busine
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
     fireEvent.click(screen.getByRole("checkbox", { name: /registered business/ }));
     fireEvent.change(screen.getByLabelText("Business legal name"), { target: { value: "  Bayou Lawns LLC " } });
-    fireEvent.click(screen.getByRole("button", { name: FINISH_PAYOUT_SETUP_LABEL }));
+    fireEvent.click(screen.getByRole("button", { name: SET_UP_PAYOUTS_LABEL }));
     await waitFor(() => expect(onboardBodies()).toHaveLength(1));
     expect(onboardBodies()[0]).toMatchObject({ action: "onboard", business_type: "company", company_name: "Bayou Lawns LLC" });
   });
 
   it("JOB-340: Face ID is asked before Stripe is called, and a failed check calls nothing", async () => {
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: FINISH_PAYOUT_SETUP_LABEL }));
+    fireEvent.click(screen.getByRole("button", { name: SET_UP_PAYOUTS_LABEL }));
     await waitFor(() => expect(onboardBodies()).toHaveLength(1));
     expect(h.order).toEqual(["bio:Confirm it's you to add your bank", "invoke:stripe-connect"]);
     expect(onboardBodies()[0]).not.toHaveProperty("business_type");
@@ -197,7 +197,7 @@ describe("JOB-340 / FTU-0683: the hire prompt and the job card can make a busine
     h.order.length = 0;
     h.invoke.mockClear();
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: FINISH_PAYOUT_SETUP_LABEL }));
+    fireEvent.click(screen.getByRole("button", { name: SET_UP_PAYOUTS_LABEL }));
     await waitFor(() => expect(h.order).toEqual(["bio:Confirm it's you to add your bank"]));
     expect(h.invoke).not.toHaveBeenCalled();
   });
@@ -205,7 +205,7 @@ describe("JOB-340 / FTU-0683: the hire prompt and the job card can make a busine
   it("FTU-0683: a business with no name is stopped before Face ID and Stripe", async () => {
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
     fireEvent.click(screen.getByRole("checkbox", { name: /registered business/ }));
-    fireEvent.click(screen.getByRole("button", { name: FINISH_PAYOUT_SETUP_LABEL }));
+    fireEvent.click(screen.getByRole("button", { name: SET_UP_PAYOUTS_LABEL }));
     await waitFor(() => expect(h.toast.error).toHaveBeenCalledWith("Enter your business's legal name, as it appears on its tax papers."));
     expect(h.order).toEqual([]);
   });
@@ -251,12 +251,12 @@ describe("JOB-345: the hire prompt, the job card step and the payout errors in S
     expect(screen.getByText(esMoneyPages["mny.hp.title"])).toBeTruthy();
     expect(screen.getByText(esMoneyPages["mny.hp.body"])).toBeTruthy();
     expect(screen.getByRole("button", { name: "Después" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: esMoneyPages["mny.hp.finish"] })).toBeTruthy();
+    expect(screen.getByRole("button", { name: esMoneyPages["mny.hp.setUp"] })).toBeTruthy();
     cleanup();
     render(<PayoutSetupJobNotice amountLabel="$40" />);
-    expect(document.body.textContent).toContain("se guarda $40 hasta entonces");
+    expect(document.body.textContent).toContain("$40 se paga después del trabajo, una vez que agregue su banco");
     expect(screen.getByRole("button", { name: esMoneyPages["mny.hp.setUp"] })).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/You're hired|Finish payout setup|Set up payouts|is held until then/);
+    expect(document.body.textContent).not.toMatch(/You're hired|Finish payout setup|Set up payouts|is held until then|paid after the job/);
   });
 });
 

@@ -221,8 +221,9 @@ describe("Q3-33 hired Helpr", () => {
     S.profile = { id: HELPR, stripe_account_id: null, stripe_payouts_enabled: false };
     renderPage("helpr");
     const notice = await waitFor(() => { const n = document.querySelector("[data-job-payout-held] [data-payout-setup-job]"); expect(n).toBeTruthy(); return n as HTMLElement; });
-    expect(notice.textContent).toMatch(/finish payout setup/i);
-    expect(notice.textContent).toMatch(/your \$\d+ is held until then/);
+    // FTU-0339: no Stripe account yet, so "Set up payouts", and the pay is paid after the job, not on setup.
+    expect(notice.textContent).toMatch(/set up payouts/i);
+    expect(notice.textContent).toMatch(/your \$\d+ is paid after the job, once your bank is added/);
     expect(within(notice).getByRole("button", { name: "Set up payouts" }).className).not.toMatch(/btn-grad-primary/);
     cleanup();
     S.profile = { id: HELPR, stripe_account_id: "acct_1", stripe_payouts_enabled: true };

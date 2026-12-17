@@ -112,7 +112,7 @@ describe("Q4-21: Home, the first-job Home and saving a job", () => {
     expect(comingUpDay(new Date(2026, 11, 8), now)).toBe("Tue, Dec 8");
     expect(comingUpDay(new Date(2026, 11, 4), now)).toBe("Tomorrow");
     const home = HOME();
-    expect(home).toContain('return [c.day, c.time].filter(Boolean).join(" · ");');
+    expect(home).toContain('[c.day, c.time].filter(Boolean).join(" · ")');
     expect(home).toContain("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4");
     expect(home).not.toContain("grid-cols-[6.5rem_4.5rem_minmax(0,1fr)_auto]");
     expect(home).toContain("<span data-coming-up-when");

@@ -5,7 +5,7 @@
  *
  * V-651 (audit 12-03): for a signed-out reader the button says "Log in to turn on text alerts".
  * @mutate src/pages/info/SmsOptInBody.tsx |               <Link to={SMS_OPT_IN_ACTION_HREF}>{w("pub.sms.loginButton", "Log in to turn on text alerts")}</Link> |               <Link to="/login">{w("pub.sms.loginButton", "Log in to turn on text alerts")}</Link>
- * @mutate src/pages/info/SmsOptInBody.tsx |         <h2 id="sms-opt-in-steps" className="font-display text-ds-20 font-semibold">Three steps</h2> |         <p>Three steps</p>
+ * @mutate src/pages/info/SmsOptInBody.tsx |         <h2 id="sms-opt-in-steps" className="font-display text-ds-20 font-semibold">{w("pub.sms.stepsTitle", "Three steps")}</h2> |         <p>{w("pub.sms.stepsTitle", "Three steps")}</p>
  */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";

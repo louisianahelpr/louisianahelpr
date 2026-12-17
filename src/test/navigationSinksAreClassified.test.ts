@@ -154,6 +154,7 @@ const CLASSIFIED: Record<string, string> = {
   "components/sponsor/Sections.tsx::enterUrl": "EntrantHero's entry link (20261119200128): SponsorPage passes giveaway_entry_url() through safeEntryUrl() (^https://\\S+$ only; the column is CHECK-constrained to https too), else the constant C.links.facebookPage",
   "components/sponsor/Sections.tsx::group": "filledUrl(C.links.facebookGroup): our content file value, only when it matches ^https?:// with no placeholder",
   "components/sponsor/Sections.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts",
+  "components/sponsor/ClaimSection.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts (the sign-up thank-you's Follow us on Facebook, FTU audit 1216)",
   "components/sponsor/EntrantAbout.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts",
   "components/sponsor/EntrantWinnersNote.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts (the FTU-1087 winners note, split out of Sections.tsx)",
   "pages/sponsor/SponsorPage.tsx::C.links.facebookPage": "FTU-1143 ended state: a constant https:// URL in src/content/sponsorPage.ts",

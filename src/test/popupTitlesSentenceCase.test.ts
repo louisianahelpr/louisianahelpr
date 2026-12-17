@@ -271,7 +271,9 @@ describe("every pop-up title is sentence case", () => {
     // 280 (DEC-492, train 12-15): +1 "Appeal this strike", the member's strike appeal sheet (DeclutterStrikeAppeal.tsx,
     // SheetHero t("dsl.strike.appealTitle")).
     // 281 (FTU-0130, audit 12-16): +1 "Happy birthday", the birthday greeting when no name is saved (fd.bday.titleNoName).
-    expect(all.length).toBe(281);
+    // 280 (ftu train 12-16): -1, "Application sent" (ApplicationSentDialog) now reads w("jh.sent.title", ...) for Spanish
+    // (FTU-0376), a form this inventory does not read; its English stays sentence case.
+    expect(all.length).toBe(280);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

@@ -16,6 +16,8 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 import { es } from "@/lib/i18n/es";
 
 // Train merge with ftu-12 (FTU-1744): the pop-up reads the member's payout account through useCurrentUser.
+// Train merge (FTU-1744): Application sent reads the member's payout account and the payout-setup switch.
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => "needs_hire", usePayoutSetupPaused: () => true }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "h" }, profile: { stripe_account_id: null, stripe_payouts_enabled: false }, loading: false }) }));
 
 afterEach(() => { cleanup(); __resetLangForTests(); });

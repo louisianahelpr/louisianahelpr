@@ -8,7 +8,7 @@
  *
  * @mutate src/pages/admin/sponsors/SbsReviewPanel.tsx |   if (q.isPending \|\| (q.isSuccess && pending.length === 0)) return null; |   if (q.isPending \|\| (q.isSuccess && rows.length === 0)) return null;
  * @mutate src/pages/admin/sponsors/SbsReviewPanel.tsx | Shop Small is over. Approved listings no longer show on the site. | Approved ones show on 25 Days sponsors, Louisiana shops.
- * @mutate src/content/giftGuideLive.mjs | , "small-business-saturday": "25-days-sponsors#louisiana-shops" }; | };
+ * @mutate src/content/giftGuideLive.mjs | , "small-business-saturday": "25-days-sponsors?from=sbs#louisiana-shops" }; | };
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";

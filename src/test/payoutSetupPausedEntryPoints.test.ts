@@ -115,6 +115,7 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   // Fix queue 12-03 Q1-11 (JOB-286): the job card's dictionary carries the job page's Set up payouts button label.
   "src/lib/i18n/enJobWorking.ts": "the job card's words; jw.payout.setUpBtn is drawn only by JobPageParts' HelprBankSetup, which reads usePayoutSetupPaused() and shows the paused notice instead of the button",
   // Fix queue 12-03 Q4-09: the account dictionary's one payout phrase is a privacy note on Edit profile's trust card.
+  "src/lib/i18n/enJobsHelpr.ts": "Jobs (Helpr side) words; jh.sent.setupLine (FTU-1744) is drawn only by ApplicationSentDialog.tsx, which reads usePayoutSetupBlock() and leaves it out while setup is paused; it describes the step after a hire and links nowhere",
   "src/lib/i18n/enJobPoster.ts": "job poster words; its payout words, jp.gate.* (FTU-1454), are drawn only by awardGate.ts' awardBlockCopy / helperApplyBlockNotice, a COPY_MODULES entry whose callers read usePayoutSetupPaused()",
   "src/lib/i18n/enAccount.ts": "account words; its only payout words, pef.trustPrivate (\"Only the Louisiana Helpr team sees your phone and payout bank\"), say who can see the bank on TrustMarksCard; they send nobody to setup",
   // Fix queue 12-03 Q4-32 / Shops admin: the admin orders screen's status labels moved into their own words module.

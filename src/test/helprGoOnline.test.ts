@@ -9,8 +9,8 @@
  *   - members read only their own row and write none.
  * Backend proof, six planted defects each RED: src/test/pglite/helprGoOnline.pglite.mjs.
  *
- * @mutate supabase/migrations/20261215090000_dec197_delivery_reopen_offers_and_unfilled_alert.sql |      WHERE h.online_until > now() AND h.near_lat IS NOT NULL |      WHERE h.near_lat IS NOT NULL
- * @mutate supabase/migrations/20261215090000_dec197_delivery_reopen_offers_and_unfilled_alert.sql |        AND NOT public.are_users_blocked(h.user_id, NEW.customer_id)\n |        AND true\n
+ * @mutate supabase/migrations/20261217034521_delivery_offer_links_its_card.sql |      WHERE h.online_until > now() AND h.near_lat IS NOT NULL |      WHERE h.near_lat IS NOT NULL
+ * @mutate supabase/migrations/20261217034521_delivery_offer_links_its_card.sql |        AND NOT public.are_users_blocked(h.user_id, NEW.customer_id)\n |        AND true\n
  * @mutate supabase/migrations/20261027203030_helpr_go_online_for_deliveries.sql |     v_lat := round(p_lat, 2); |     v_lat := p_lat;
  * @mutate supabase/migrations/20261027203030_helpr_go_online_for_deliveries.sql |   v_uid := public.helpr_task_assert_helpr();\n  IF p_hours |   v_uid := (SELECT auth.uid());\n  IF p_hours
  */

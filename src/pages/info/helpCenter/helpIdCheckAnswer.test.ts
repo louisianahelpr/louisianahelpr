@@ -1,6 +1,6 @@
 // AUD31-57: Help's "Do I need an account to browse jobs?" said posting or applying needs "a quick identity check
 // through Stripe" while the identity_check switch is off (owner 2026-10-23) and the Terms say no ID is checked.
-// @mutate src/pages/info/helpCenter/helpCenterContent.ts |           return helpIdOn() |           return true
+// @mutate src/pages/info/helpCenter/helpCenterContent.ts |           return helpIdOn()\n            ? "No, you can browse without signing up. |           return true\n            ? "No, you can browse without signing up.
 import { afterEach, describe, expect, it } from "vitest";
 import { FAQ_SECTIONS } from "./helpCenterContent";
 import { setHelpIdOn as setIdentityCheckOn } from "./helpIdViewer";

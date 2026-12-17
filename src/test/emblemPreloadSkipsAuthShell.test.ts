@@ -1,6 +1,6 @@
 // @mutate index.html | var noEmblem = ["/signup-pending", "/complete-profile", | var noEmblem = ["/complete-profile",
 // @mutate index.html | <link id="emblem-preload" rel="preload" as="image" media="not all" | <link id="emblem-preload" rel="preload" as="image"
-// @mutate index.html | var cardEmblem = ["/login", "/signup"]; | var cardEmblem = ["/login"];
+// @mutate index.html | var cardEmblem = ["/account-banned", "/login", "/signup"]; | var cardEmblem = ["/account-banned", "/login"];
 // @mutate index.html | link.setAttribute("imagesizes", "56px"); | link.setAttribute("imagesizes", "40px");
 // @mutate index.html | var noEmblem = ["/signup-pending", | var noEmblem = ["/login", "/signup-pending",
 

@@ -17,7 +17,7 @@
  * @mutate src/components/ReportDialog.tsx | <div className={REPORT_FOOTER_PINNED} data-report-footer=""> | <div data-report-footer="">
  * Audit 11-21 (P22): the "we never tell" line rides in the pinned block, so the footer never covers it.
  * @mutate src/components/ReportDialog.tsx |             <div className={REPORT_FOOTER_PINNED} data-report-footer="">\n            <p | <p
- * @mutate src/components/PayoutSetupForm.tsx | Set up payouts | Set up payouts with Stripe
+ * @mutate src/components/PayoutSetupForm.tsx | {wordInLang("mny.ps.addBank", "Set up payouts")} | {wordInLang("mny.ps.addBank", "Set up payouts with Stripe")}
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";

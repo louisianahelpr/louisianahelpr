@@ -28,8 +28,8 @@
  * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |                ELSE '" and it went back to everyone. No strike.' |                ELSE '" and it went back to everyone. Letting an offer expire counts the same as declining it.'
  * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |                ELSE '" and you lost your spot. No strike.' |                ELSE '" and you lost your spot.'
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql | One more — backing out of a job you accepted — and | One more — declining, ignoring, or cancelling a job you committed to — and
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | Declining isn't a strike." | Backing out now counts against your account."
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | Declining isn't a strike.` | Backing out now counts against your account.`
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | opens to everyone again. Declining isn't a strike.` | opens to everyone again. Backing out now counts against your account.`
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | picked you from the applicants. Declining isn't a strike.` | picked you from the applicants. Backing out now counts against your account.`
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | "If you don't answer in time, the job reopens to everyone. No strike." | "No answer counts the same as declining, and the job reopens to everyone."
  * @mutate src/components/ResponseDeadlineDialog.tsx | {They} can turn this down or not answer, and it never counts against them. | {They} will face consequences for declining jobs repeatedly.
  * @mutate src/pages/info/legal/CommunitySection.tsx | <li>Declining an offer, or letting one expire, does not count. Only backing out <em>after</em> you accept does.</li> | <li>Declining multiple offers counts.</li>

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -36,6 +38,7 @@ export const BatchRow = ({
   const ageDays = Math.floor((Date.now() - new Date(batch.oldest_completed_at).getTime()) / 86_400_000);
   const isStale = ageDays >= 3;
   const isHeld = !!hold;
+  const [confirmRelease, setConfirmRelease] = useState(false);
   return (
     <div className="rounded-ds-md liquid-glass p-card flex flex-col sm:flex-row sm:items-center gap-3">
       {/* The checkbox slot is ALWAYS reserved on the Ready tab, and only
@@ -124,11 +127,23 @@ export const BatchRow = ({
             <Button
               size="sm"
               variant="outline"
-              onClick={() => onRelease(batch.helper_id)}
+              onClick={() => setConfirmRelease(true)}
               className="gap-1"
             >
               <Play className="w-3 h-3" /> Release
             </Button>
+            {/* JOB-586: Release lifted a hold in one tap; it now asks first, like the Declutter hold card. */}
+            <BrandConfirmDialog
+              open={confirmRelease}
+              onOpenChange={setConfirmRelease}
+              title="Release this hold?"
+              description={`Payouts to ${batch.helper_name?.trim() || "this Helpr"} start again at the next run. It's logged for every admin.`}
+              primaryLabel="Release Hold"
+              primaryTone="sienna"
+              primaryHaptic="warning"
+              onPrimary={() => { setConfirmRelease(false); onRelease(batch.helper_id); }}
+              secondaryLabel="Cancel"
+            />
             <Button
               size="sm"
               variant="outline"

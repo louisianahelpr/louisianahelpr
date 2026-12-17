@@ -38,6 +38,7 @@ import { fetchSeedUserIds, withoutTestRows } from "@/components/admin/seedRows";
 import { userFacingError } from "@/lib/userFacingError";
 import { releaseBatchJobs } from "./adminPayoutBatches/releaseBatchJobs";
 import { usePayoutHolds } from "./adminPayoutBatches/usePayoutHolds";
+import { toastBulkPayoutSent, toastPayoutSent, withHoldFeedback } from "./adminPayoutBatches/payoutFeedback";
 import { HeldForReview } from "./adminPayoutBatches/HeldForReview";
 import { HoldsWithNoJobPay } from "./adminPayoutBatches/HoldsWithNoJobPay";
 import { splitRealAndTest, bulkPayoutDescription, singlePayoutDescription, isTestMoney } from "./adminPayoutBatches/adminPayoutBatchesHelpers";
@@ -58,7 +59,9 @@ const AdminPayoutBatches = () => {
   // window.prompt offered so a one-tap deny still records a sensible note.
   const [denyDraft, setDenyDraft] = useState<{ helperId: string; reason: string } | null>(null);
 
-  const { holdRows, holds, holdsLoading, holdsError, refetchHolds, addHold: addHoldRow, releaseHold, denyHold } = usePayoutHolds(adminId);
+  const holdWrites = usePayoutHolds(adminId);
+  const { holdRows, holds, holdsLoading, holdsError, refetchHolds } = holdWrites;
+  const { addHold: addHoldRow, releaseHold, denyHold } = withHoldFeedback(holdWrites, (id) => batches.find((b) => b.helper_id === id)?.helper_name); // JOB-586
   const addHold = async (helperId: string, reason: string) => {
     if (!(await addHoldRow(helperId, reason))) return;
     setSelected((prev) => {
@@ -133,13 +136,8 @@ const AdminPayoutBatches = () => {
       // the URL as `in.(<uuid>,null)`, Postgres rejects `null` as a uuid
       // literal, and the response is HTTP 400 `22P02 invalid input syntax for
       // type uuid: "null"` — for the WHOLE request, not one row. Wrapped in
-      // `unwrap()` that throws, so a single departed helper would put the
-      // entire payout ledger into an error state rather than blanking one
-      // name. Verified against prod: `in.(<uuid>,null)` → 400, the same query
-      // without the null → 200.
-      //
-      // The row itself still renders; `nameMap.get(null)` misses and
-      // LedgerList falls back to its "Unknown Helpr" label.
+      // `unwrap()` that throws, so one departed helper errored the whole ledger (prod: `in.(<uuid>,null)` → 400).
+      // The row itself still renders; LedgerList falls back to its "Unknown Helpr" label.
       const helperIds = [...new Set(rows.map((r) => r.helper_id).filter((id): id is string => !!id))];
       const profileRows = helperIds.length
         ? unwrap(
@@ -194,6 +192,7 @@ const AdminPayoutBatches = () => {
             `they stay in the batch, and retrying is safe.`,
         );
       }
+      toastPayoutSent(batch.helper_name, Number(batch.total_payout || 0), paid);
       qc.invalidateQueries({ queryKey });
     } catch (err: unknown) {
       report(err, { tags: { source: "AdminPayoutBatches.triggerPayout" } });
@@ -248,6 +247,7 @@ const AdminPayoutBatches = () => {
     const ok = await requireBiometric("Confirm this bulk payout run");
     if (!ok) return;
     setBulkPaying(true);
+    const sent = { people: 0, dollars: 0 };
     for (const batch of selectedBatches) {
       try {
         // Same path as the per-batch button (Q758): job ids, then
@@ -270,12 +270,14 @@ const AdminPayoutBatches = () => {
               `they stay in the batch, and retrying is safe.`,
           );
         }
+        sent.people += 1; sent.dollars += Number(batch.total_payout || 0);
       } catch (err: unknown) {
         report(err, { tags: { source: "AdminPayoutBatches.triggerBulkPayout" } });
         toast.error(userFacingError(err, `Couldn't process the payout for ${batch.helper_name} — try again?`));
       }
     }
     setBulkPaying(false);
+    toastBulkPayoutSent(sent.people, sent.dollars);
     setSelected(new Set());
     qc.invalidateQueries({ queryKey });
   };
@@ -480,7 +482,7 @@ const AdminPayoutBatches = () => {
               <p>
                 Stops every payout to this Helpr until an admin releases the
                 hold: Send Payout, Bulk Approve, scheduled payouts, cash-outs
-                and tips. Every admin sees it. Logged to admin_audit_log.
+                and tips. Every admin sees it. Logged to the admin log.
               </p>
             </DialogBody>
             <Textarea
@@ -515,7 +517,7 @@ const AdminPayoutBatches = () => {
           <div className="space-y-3">
             <DialogBody>
               <p>
-                Records the denial decision to admin_audit_log and tags the
+                Records the denial decision in the admin log and tags the
                 hold as denied. No Stripe transfer is fired or reversed.
               </p>
               {/* FTU-1634: the deny sends this reason to the Helpr (bell + push, 20261215235305). No pre-filled reason. */}

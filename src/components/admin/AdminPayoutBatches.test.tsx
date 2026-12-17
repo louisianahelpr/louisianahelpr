@@ -245,10 +245,16 @@ describe("AdminPayoutBatches — server-side payout holds (Q764)", () => {
     renderScreen();
     fireEvent.click(await screen.findByRole("tab", { name: /Hold for Review/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Release/ }));
+    // JOB-586: Release asks first; nothing is released until the admin confirms.
+    expect(await screen.findByText("Release this hold?")).toBeInTheDocument();
+    expect(rpcMock).not.toHaveBeenCalledWith("admin_release_payout_hold", expect.anything());
+    fireEvent.click(screen.getByRole("button", { name: "Release Hold" }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("admin_release_payout_hold", { p_helper_id: HELPER_ID }));
     await waitFor(() =>
       expect(invokeMock).toHaveBeenCalledWith("payout-hold-stripe-sync", { body: { helper_id: HELPER_ID } }),
     );
+    // JOB-586: and says it worked.
+    await waitFor(() => expect(toastSuccess.mock.calls.some(([m]) => /^Hold released\. Payouts to .+ start again at the next run\.$/.test(String(m)))).toBe(true));
   });
 
   it("an unreadable hold list offers nothing for payout", async () => {
@@ -267,6 +273,8 @@ describe("AdminPayoutBatches — the per-batch payout", () => {
     await waitFor(() => expect(transferCalls()).toHaveLength(1));
     expect(requireBiometricMock).toHaveBeenCalledTimes(1);
     expect(invokeMock).toHaveBeenCalledWith("release-payout", { body: { job_id: JOB_ID } });
+    // JOB-586: a payout that went through says so, with the amount and the Helpr.
+    await waitFor(() => expect(toastSuccess.mock.calls.some(([m]) => /^Sent \$[\d,.]+ to .+ \(1 job\)\.$/.test(String(m)))).toBe(true));
   });
 
   it("a refused Face ID prompt sends nothing — zero edge calls, the batch stays queued", async () => {

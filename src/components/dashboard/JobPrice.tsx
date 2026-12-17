@@ -49,6 +49,11 @@ export interface JobPriceProps {
    * `sm` so nothing there changes size.
    */
   size?: "sm" | "lg";
+  /**
+   * JOB-518 (audit 1216): a series job's figure is per visit. A screen reader hears " a visit" after it; on screen
+   * the figure stands alone (owner 2026-11-27) and the repeat chip beside it says the job repeats.
+   */
+  perVisit?: boolean;
 }
 
 /**
@@ -112,6 +117,7 @@ export function JobPrice({
   showBudget = false,
   className,
   size = "sm",
+  perVisit = false,
 }: JobPriceProps) {
   // Q753: a viewer who has not paid the one-time setup fee loses it from their
   // first payout, so the chip and the detail pill must not read higher.
@@ -162,6 +168,7 @@ export function JobPrice({
     return (
       <div className={chipClass} style={chipSurface}>
         {amountNode}
+        {perVisit && <span className="sr-only" data-per-visit="">{" a visit"}</span>}
         {/* Owner 2026-11-27 (signed-out Jobs list at 390): "Remove after fees from the money part." The figure stands
             alone on the list row and in the job pop-up, replacing 11-22's small "after fees" label here.
             Guard: src/test/jobRowsPriceAlone1127.test.tsx. */}

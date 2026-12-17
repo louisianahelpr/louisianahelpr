@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import type { EnrichedJob } from "../types";
 import { JobPrice } from "../JobPrice";
 import { JobPriceTakeHome } from "../helprTakeHome";
+import { seriesVisitCount } from "@/lib/format";
 
 /* Moved verbatim from JobDetailDialog.tsx (Q806 god-component ratchet, a pure move: the sheet's DOM is byte-identical). */
 
@@ -95,6 +96,12 @@ export function JobDetailTitleRow({ hero, job, viewerUserId, descExpanded, setDe
           {viewerUserId && viewerUserId !== job.customer_id && (
             <div className="shrink-0 self-start pt-0.5" data-job-sheet-pay="">
               <JobPriceTakeHome job={job} bare />
+              {/* JOB-518 (audit 1216): a series pays this figure per visit; say so, with the count. */}
+              {job.is_recurring && (
+                <p data-per-visit-line="" className="mt-1 font-sans text-ds-12 text-muted-foreground text-right whitespace-nowrap">
+                  {(() => { const n = seriesVisitCount(job); return n ? `for each visit · ${n} visit${n === 1 ? "" : "s"}` : "for each visit"; })()}
+                </p>
+              )}
             </div>
           )}
           {!(viewerUserId && viewerUserId !== job.customer_id) && (

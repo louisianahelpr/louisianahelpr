@@ -297,6 +297,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
             feeStamp={job}
             showBudget={showBudget}
             variant="chip"
+            perVisit={!!job.is_recurring}
             className="shrink-0 self-start"
           />
         </div>
@@ -513,10 +514,13 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               // it is the right thing to drop first.
               <>
                 {!row && <span className="shrink-0 opacity-30 hidden [@media(min-width:400px)]:inline">·</span>}
-                <span className="shrink-0 hidden [@media(min-width:400px)]:flex items-center gap-1">
-                  <Repeat className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
-                  <span className="font-sans">
-                    {seriesSummary(job) ?? formatRecurrenceInterval(job.recurrence_interval)}
+                {/* JOB-518 (audit 1216): below 400px the whole chip was hidden, so a 12-visit series looked like a
+                    one-off on a phone. The Repeat icon (about 12px) stays at every width; the words show from 400px
+                    up and a screen reader always hears them. */}
+                <span className="shrink-0 flex items-center gap-1" data-repeat-chip="">
+                  <Repeat className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} aria-hidden="true" />
+                  <span className="font-sans sr-only [@media(min-width:400px)]:not-sr-only">
+                    <span className="sr-only">Repeats: </span>{seriesSummary(job) ?? formatRecurrenceInterval(job.recurrence_interval)}
                   </span>
                 </span>
               </>

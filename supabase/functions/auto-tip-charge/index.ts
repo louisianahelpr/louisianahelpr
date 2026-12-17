@@ -569,6 +569,10 @@ serve(async (req) => {
         // The poster is told either way. Whether we managed to record the
         // failure has no bearing on whether it happened to them.
         if (!notify) return;
+        // JOB-392: once per JOB, as recordUnsentTip: a crew job has one candidate per member, and a split under the
+        // tip minimum gave the poster one identical "didn't go through" notice per member.
+        if (agedOutNotified.has(jobId)) return;
+        agedOutNotified.add(jobId);
         // The one thing this function must never do is fail silently. A
         // poster who configured an automatic tip and got nothing — no charge,
         // no message — would reasonably believe their helper was tipped.

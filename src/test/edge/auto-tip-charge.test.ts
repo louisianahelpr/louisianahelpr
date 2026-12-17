@@ -184,6 +184,20 @@ describe("auto-tip-charge edge function", () => {
     expect(String(notice.message)).toMatch(/\$2\.50, under the \$3 tip minimum, so nothing was charged/);
   });
 
+  // JOB-392: a crew split under the minimum gave the poster one identical notice per member.
+  it("a crew job whose split shares are all under the minimum tells the poster once", async () => {
+    const fn = await loadConfigured();
+    scenario.rpc.auto_tip_candidates = [
+      { job_id: "job-1", customer_id: "poster-1", helper_id: "helper-1", budget: 40, tip_amount: 2.5, tip_state: "chargeable" },
+      { job_id: "job-1", customer_id: "poster-1", helper_id: "helper-2", budget: 40, tip_amount: 2.5, tip_state: "chargeable" },
+    ];
+    scenario.reads.profiles = { rows: [{ stripe_account_id: "acct_helper" }] };
+    const res = await fn.fetch(cronRequest(fn));
+    expect(res.status).toBe(200);
+    expect(scenario.writes.filter((w) => w.table === "tips" && w.op === "update")).toHaveLength(2);
+    expect(scenario.writes.filter((w) => w.table === "notifications")).toHaveLength(1);
+  });
+
   // Owner 2026-10-30: no tip until the Helpr has verified their ID. Not claimed and not charged.
   it("a Helpr who has not verified their ID: no tips row, no charge, stays a candidate", async () => {
     const fn = await loadConfigured();

@@ -1,10 +1,10 @@
 /**
  * "Permit on file" for the shop owner (docs/NOT-LAUNCHED.md Q1952; spec L47, L52; migration 20261110195956).
- * Optional. A shop that sells home food under a permit, or rents out inflatables (bounce houses), sends a copy and
+ * Optional. A shop that holds a food permit sends a copy and
  * its expiry date; once an admin checks it, the shop page shows "Permit on file" until that date. A turned-down copy
  * shows the admin's reason and can be sent again. Saves on its own, outside the shop form (like the pickup address).
  */
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useReportUnsaved } from "./unsavedSections";
 import { getLang, t, useLanguage } from "@/lib/i18n/language";
@@ -17,8 +17,9 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { heicToJpeg, isHeicFile } from "@/lib/heicToJpeg";
 import type { MsgKey } from "@/lib/i18n/en";
-import { fetchMyPermits, PERMIT_DOC_EXT_BY_TYPE, PERMIT_KIND_LABEL, submitPermit, type MyPermit, type PermitKind } from "@/lib/shops/permits";
+import { fetchMyPermits, PERMIT_DOC_EXT_BY_TYPE, submitPermit, type MyPermit, type PermitKind } from "@/lib/shops/permits";
 
 const KEY = ["shops", "my-permits"] as const;
 
@@ -49,9 +50,12 @@ function todayIso(): string {
 export default function ShopPermitSection({ userId, lockedNote = null }: { userId: string; lockedNote?: string | null }) {
   const qc = useQueryClient();
   const { t: tp } = useLanguage();
-  const ids = { kind: useId(), file: useId(), date: useId() };
+  const ids = { file: useId(), date: useId() };
+  const fileInput = useRef<HTMLInputElement>(null);
   const current = useQuery({ queryKey: KEY, queryFn: fetchMyPermits });
-  const [kind, setKind] = useState<PermitKind>("food_permit");
+  // SHO-425/SHO-438: only a food permit can be sent for now. Inflatables can't be listed yet (Q1949), so offering their
+  // registration confused newcomers; the kind stays on the server, and a registration already sent still shows above.
+  const kind: PermitKind = "food_permit";
   const [file, setFile] = useState<File | null>(null);
   const [expires, setExpires] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
@@ -59,7 +63,17 @@ export default function ShopPermitSection({ userId, lockedNote = null }: { userI
   useReportUnsaved(tp("shb.unsaved.permit"), !!file || expires !== "");
 
   const send = useMutation({
-    mutationFn: () => submitPermit(userId, kind, file as File, expires),
+    mutationFn: async () => {
+      // SHO-466: a HEIC photo can't be drawn in Chrome or Firefox, so the admin would see nothing. It goes up as a JPEG,
+      // or, when this browser can't read it either, the owner is told to send another format.
+      let doc = file as File;
+      if (isHeicFile(doc)) {
+        const jpg = await heicToJpeg(doc);
+        if (!jpg) throw Object.assign(new Error("heic_unreadable"), { userMessage: tp("sed.pm.heicFailed") });
+        doc = jpg;
+      }
+      await submitPermit(userId, kind, doc, expires);
+    },
     onSuccess: () => {
       toast(tp("sed.pm.sentToast"));
       setFile(null);
@@ -103,16 +117,15 @@ export default function ShopPermitSection({ userId, lockedNote = null }: { userI
           )}
           <form className="space-y-3" onSubmit={onSubmit} noValidate>
             <div className="space-y-1.5">
-              <Label htmlFor={ids.kind}>{tp("sed.pm.type")}</Label>
-              <select id={ids.kind} className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-ds-13" value={kind}
-                onChange={(e) => setKind(e.target.value as PermitKind)}>
-                {(Object.keys(PERMIT_KIND_LABEL) as PermitKind[]).map((k) => <option key={k} value={k}>{tp(PERMIT_KIND_KEY[k])}</option>)}
-              </select>
-            </div>
-            <div className="space-y-1.5">
               <Label htmlFor={ids.file}>{tp("sed.pm.file")}</Label>
-              <Input id={ids.file} type="file" accept="application/pdf,image/png,image/jpeg,image/webp,image/heic"
+              {/* SHO-438: the app's own button in place of the browser's "Choose File / No file chosen". */}
+              <input ref={fileInput} id={ids.file} type="file" className="sr-only" tabIndex={-1}
+                accept="application/pdf,image/png,image/jpeg,image/webp,image/heic"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <Button type="button" variant="outline" className="w-full" onClick={() => fileInput.current?.click()} aria-describedby={file ? `${ids.file}-chosen` : undefined}>
+                {tp("sed.pm.choose")}
+              </Button>
+              {file && <p id={`${ids.file}-chosen`} className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]" data-testid="shop-permit-chosen">{tp("sed.pm.chosen", { name: file.name })}</p>}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor={ids.date}>{tp("sed.pm.expires")}</Label>

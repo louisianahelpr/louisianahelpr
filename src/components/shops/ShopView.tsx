@@ -306,7 +306,9 @@ export default function ShopView() {
             {takesCustom && !s.mine && !s.paused && <ShopCustomRequestSheet shopId={s.id} />}
             {/* Shops H9: the buyers' reviews and the shop's own rating (shown at 3 or more). */}
             {/* SHO-153: a custom-only shop shows its reviews and cancel rule too. */}
-            {(s.offers_selling || takesCustom) && <ShopReviewsCard shopId={s.id} />}
+            {/* SHO-435: a shop that has reviews keeps them on its page even after it stops selling and taking custom
+                orders, so switching those off is never a way to bury its reviews. */}
+            {(s.offers_selling || takesCustom || (s.review_count ?? 0) > 0) && <ShopReviewsCard shopId={s.id} />}
             <ShopGallery photos={s.photos} name={s.name} />
           </div>
           <div className="min-w-0 space-y-4 lg:sticky lg:top-4" data-testid="shop-page-side">

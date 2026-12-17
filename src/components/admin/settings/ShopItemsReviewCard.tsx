@@ -15,7 +15,8 @@ import {
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { AdminCard } from "../AdminViewShell";
 import { withoutTestRows } from "../seedRows";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Link } from "react-router-dom";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
 
@@ -112,19 +113,31 @@ function PendingItem({ row }: { row: PendingShopItem }) {
       )}
       {row.description && <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{row.description}</p>}
       <ItemOptions row={row} />
+      {/* SHO-472: the shop's page, so the admin can judge the item in context. */}
+      <Link to={`/shops/${row.shop_id}`} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
+        View shop
+      </Link>
       <label className="block text-xs font-medium" htmlFor={`shop-item-note-${row.item_id}`}>Reason, if you reject it (the owner sees this)</label>
-      <Input
+      {/* SHO-472: a reason can run past one line, and an empty box says why Reject is greyed out. */}
+      <Textarea
         id={`shop-item-note-${row.item_id}`}
         className="w-full"
+        rows={2}
         maxLength={500}
         value={note}
         onChange={(e) => setNote(e.target.value)}
+        aria-describedby={note.trim() ? undefined : `shop-item-note-hint-${row.item_id}`}
       />
+      {!note.trim() && (
+        <p id={`shop-item-note-hint-${row.item_id}`} className="text-xs text-muted-foreground" data-testid="shop-item-reject-hint">
+          Type a reason to reject. The owner reads it, and their next items are checked for 30 days.
+        </p>
+      )}
       <div className="flex gap-2">
+        <Button onClick={() => decide.mutate(true)} disabled={decide.isPending}>Approve</Button>
         <Button variant="outline" onClick={() => decide.mutate(false)} disabled={decide.isPending || !note.trim()}>
           Reject
         </Button>
-        <Button onClick={() => decide.mutate(true)} disabled={decide.isPending}>Approve</Button>
       </div>
     </li>
   );

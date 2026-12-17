@@ -164,7 +164,7 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.feature_disabled": "Tiendas está en pausa por ahora. Los pedidos que ya tiene todavía se terminan.",
   "she.not_authenticated": "Inicie sesión otra vez para continuar.",
   "she.account_restricted": "Su cuenta está restringida, así que Shops no está disponible ahora.",
-  "she.shop_strikes_blocked": "Tiene 3 faltas en Shops, así que Shops está en pausa para usted: no puede vender ni comprar en Shops hasta que una termine. Cada falta termina un año después de darse.",
+  "she.shop_strikes_blocked": "Tiene 3 faltas en Shops, así que no puede pedir ni vender en Shops hasta que una termine. Cada falta termina un año después de darse.",
   "she.shop_not_found": "Esta tienda no está disponible.",
   "she.own_shop": "Esta es su propia tienda.",
   "she.item_not_found": "Este artículo no está disponible.",

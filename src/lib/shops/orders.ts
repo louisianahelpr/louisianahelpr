@@ -732,6 +732,8 @@ function acceptedStageWords(
     return o.handover_mode === "porch" ? "Left out for you" : "Ready for pickup";
   }
   return null;
+}
+
 /** SHO-368: a download's shop is paid 72 hours after the sale (the capture), unless the buyer reports a problem. */
 export const DIGITAL_PAYOUT_HOURS = 72;
 export function digitalPayoutAt(capturedAt: string): Date {

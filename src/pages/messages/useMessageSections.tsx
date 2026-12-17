@@ -111,9 +111,18 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   const hasLiveListing = (myListings.data ?? []).some((i) => i.status === "live");
   // S2-016 (Shops audit 2): the member's shop chats count under All, Unread and the badge (same key as the badge, so
   // one request). Read whenever the member has the shops switch, so a tester reaches them before Shops opens.
-  const shopSummary = useQuery({ queryKey: SHOP_TALKS_SUMMARY_KEY, queryFn: fetchShopTalkSummary, enabled: shopsOn, staleTime: 30_000 });
-  const hasShopTalks = shopsOn && (shopSummary.data?.total ?? 0) > 0;
-  const shopUnread = shopsOn ? shopSummary.data?.unread ?? 0 : 0;
+  // SHO-404: with the Shops switch off, a member with an open shop order (held or accepted) still reaches that order's
+  // chats (owner decision L91; the chat RPCs let them through, 20261217022619). ShopsGate's own key, so one read.
+  const shopsOpenOrder = useQuery({
+    queryKey: ["shops", "has-open-order", uid],
+    queryFn: async () => ((await loadModule(() => import("@/lib/shops/orders"))) ?? (await untilReload())).fetchHasOpenShopOrder(uid),
+    enabled: !shopsOn && !!uid,
+    staleTime: 60_000,
+  });
+  const shopsChats = shopsOn || shopsOpenOrder.data === true;
+  const shopSummary = useQuery({ queryKey: SHOP_TALKS_SUMMARY_KEY, queryFn: fetchShopTalkSummary, enabled: shopsChats, staleTime: 30_000 });
+  const hasShopTalks = shopsChats && (shopSummary.data?.total ?? 0) > 0;
+  const shopUnread = shopsChats ? shopSummary.data?.unread ?? 0 : 0;
   // The badge takes each fresh count from here (opening a chat refreshes this query), not only on its own reads.
   const freshShopUnread = shopSummary.data?.unread;
   useEffect(() => {

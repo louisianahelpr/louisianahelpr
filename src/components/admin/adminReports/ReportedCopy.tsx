@@ -10,6 +10,7 @@
  */
 import { useState } from "react";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogDestructiveAction, DialogFooter, DialogHero, DialogSecondaryAction } from "@/components/ui/dialog";
@@ -38,18 +39,20 @@ const DONE: Record<Part, string> = {
   review: "Review removed. The report is resolved.",
 };
 
-// DEC-575: each removal asks first, with the reason the author reads (the shop review's reason stays in our log).
+// DEC-575: each removal asks first, with the reason the author reads (SHO-439/SHO-467: a shop review's reviewer too).
 const ASK: Record<Part, string> = {
   question: "Remove this question?",
   answer: "Remove this answer?",
   review: "Remove this review?",
 };
 
-export function ReportedCopy({ report, onDone, gone = false }: {
+export function ReportedCopy({ report, onDone, gone = false, shopId = null }: {
   report: { id: string; reported_type: string; reported_id: string; reported_content?: string | null; status: string };
   onDone: () => void;
   /** The question or review is already removed: nothing left to take down. */
   gone?: boolean;
+  /** SHO-473: a Shops review's shop, so the admin can judge it in context. */
+  shopId?: string | null;
 }) {
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<Part | null>(null);
@@ -90,6 +93,11 @@ export function ReportedCopy({ report, onDone, gone = false }: {
       <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><span className="font-semibold">{label}</span>{copy.text}</p>
       {copy.photos.length > 0 && <ListingPhotoRow paths={copy.photos} label="Photos when it was reported" />}
       {gone && removable && <p className="font-semibold">{isReview ? "This review was removed." : "This question was removed."}</p>}
+      {isShopReview && shopId && (
+        <Button size="sm" variant="outline" asChild>
+          <Link to={`/shops/${shopId}`}>View Shop</Link>
+        </Button>
+      )}
       {removable && open && !gone && (
         <div className="flex flex-wrap gap-2">
           {isReview ? removeButton("review", "Remove Review") : (
@@ -105,10 +113,10 @@ export function ReportedCopy({ report, onDone, gone = false }: {
           <DialogHero title={asking ? ASK[asking] : ""} />
           <DialogDescription>
             {isShopReview
-              ? "It comes off the shop's page and out of its rating. This can't be undone."
+              ? "It comes off the shop's page and out of its rating, and can't be undone. We tell the reviewer and they read your reason."
               : `It comes off now and can't be undone. We tell the ${asking === "answer" ? "seller" : asking === "review" ? "reviewer" : "member who asked"} and they read your reason.`}
           </DialogDescription>
-          <Textarea aria-label={isShopReview ? "Reason, for our records" : "Reason they read"} value={reason} maxLength={500} rows={3} onChange={(e) => setReason(e.target.value)} />
+          <Textarea aria-label="Reason they read" value={reason} maxLength={500} rows={3} onChange={(e) => setReason(e.target.value)} />
           <DialogFooter>
             <DialogSecondaryAction disabled={busy}>Cancel</DialogSecondaryAction>
             <DialogDestructiveAction onClick={() => { if (asking) void remove(asking); }} disabled={busy || !reason.trim()}>

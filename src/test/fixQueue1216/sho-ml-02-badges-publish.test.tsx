@@ -3,12 +3,14 @@
  * SHO-182: the shop's badges were inert chips; a newcomer couldn't tell a checked badge from the shop's own claim.
  * SHO-139: after Publish the owner landed at the top of the Edit my shop form, not where the new item shows.
  *
- * @mutate src/components/shops/shopsUi.tsx |         <p id={whyId} className="text-ds-11 text-muted-foreground" data-testid="shop-badge-why">{tr(shown.why)}</p> |         null
+ * In the train (audit-ml-1216-shops) SHO-182's inline line gave way to SHO-431's one "What the badges mean" sheet
+ * (lane sho-06, src/components/shops/shopBadgesExplained.test.tsx pins it); the plain browse-card pills and the
+ * Spanish lines stay pinned here.
  * @mutate src/components/shops/ShopItemEditor.tsx |       if (next === "live" && onListed) onListed(); |       if (false) onListed?.();
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { ShopBadgeList } from "@/components/shops/shopsUi";
 import type { ShopBadges } from "@/lib/shops/api";
 
@@ -17,18 +19,6 @@ afterEach(cleanup);
 const BADGES = { id_checked: true, licensed: false, insured: true, permit: true, registered: true } as ShopBadges;
 
 describe("SHO-182: each badge says what was checked and by whom", () => {
-  it("tapping a badge shows its line under the row; tapping again hides it", () => {
-    render(<ShopBadgeList badges={BADGES} />);
-    expect(screen.queryByTestId("shop-badge-why")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Permit on file" }));
-    expect(screen.getByTestId("shop-badge-why").textContent).toBe("Permit on file: Louisiana Helpr checked a current health department permit.");
-    expect(screen.getByRole("button", { name: "Permit on file" }).getAttribute("aria-expanded")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "ID checked" }));
-    expect(screen.getByTestId("shop-badge-why").textContent).toBe("ID checked: the owner's photo ID was checked through Stripe.");
-    fireEvent.click(screen.getByRole("button", { name: "ID checked" }));
-    expect(screen.queryByTestId("shop-badge-why")).toBeNull();
-  });
-
   it("the compact badges on a browse card stay plain (the card is the link)", () => {
     render(<ShopBadgeList badges={BADGES} compact />);
     expect(screen.queryAllByRole("button")).toHaveLength(0);

@@ -10,6 +10,9 @@
  * @mutate src/components/admin/adminReports/ReportedCopy.tsx |   const removable = (report.reported_type.startsWith("declutter_") && !isListing) \|\| isShopReview; |   const removable = (report.reported_type.startsWith("declutter_") && !isListing);
  * @mutate src/components/admin/adminReports/reportedQuestions.ts |     for (const r of srs) questions.set(r.review_id, r); |     void srs;
  * @mutate src/components/admin/adminReports/reportedQuestions.ts | ${type === SHOP_REVIEW_REPORT ? "Shop" : "Declutter"} review | Declutter review
+ * SHO-473: a shop review report names its shop and offers View Shop.
+ * @mutate src/components/admin/adminReports/reportedQuestions.ts |     if (type === SHOP_REVIEW_REPORT && q.shop_name) return | if (false) return
+ * @mutate src/components/admin/adminReports/ReportedCopy.tsx |       {isShopReview && shopId && ( |       {false && (
  * @mutate src/lib/shops/reviews.ts | supabase.rpc("shops_admin_remove_review", | supabase.rpc("declutter_admin_remove_review",
  *
  * S052 (Shops audit 11-12): each review row shows star icons (the profile's ReviewStars, "N of 5 stars") and the date,
@@ -30,7 +33,7 @@ vi.mock("@/integrations/supabase/client", () => ({
         return { data: { rating: null, review_count: 1, reviews: [{ id: "srv1", stars: 2, comment: "Late and cold", created_at: "2026-11-01T12:00:00Z" }] }, error: null };
       }
       if (name === "shops_admin_reported_reviews") {
-        return { data: [{ review_id: "srv1", reviewer_id: "b1", reviewee_id: "o1", reviewer_side: "buyer", stars: 2, comment: "Late and cold", removed: false, is_seed: false }], error: null };
+        return { data: [{ review_id: "srv1", reviewer_id: "b1", reviewee_id: "o1", reviewer_side: "buyer", stars: 2, comment: "Late and cold", removed: false, is_seed: false, shop_id: "s1", shop_name: "Bayou Bakes" }], error: null };
       }
       if (name === "shops_admin_remove_review") return { data: "removed", error: null };
       return { data: null, error: { message: `unexpected ${name}` } };
@@ -52,7 +55,8 @@ vi.mock("@/components/ReportDialog", () => ({
 
 import { ShopReviewsCard } from "./ShopReviews";
 import { ReportedCopy } from "@/components/admin/adminReports/ReportedCopy";
-import { hydrateReportedQuestions, isQuestionReport, questionAuthor, questionSubject } from "@/components/admin/adminReports/reportedQuestions";
+import { MemoryRouter } from "react-router-dom";
+import { hydrateReportedQuestions, isQuestionReport, questionAuthor, questionShopId, questionSubject } from "@/components/admin/adminReports/reportedQuestions";
 
 beforeEach(() => { calls.rpc = []; calls.declutterRemoved = []; calls.dialog = []; });
 
@@ -85,7 +89,11 @@ describe("Q1948: a Shops review can be reported and taken down", () => {
     expect(failed).toBe(false);
     expect(calls.rpc).toEqual([["shops_admin_reported_reviews", { p_review_ids: ["srv1"] }]]);
     const rv = questions.get("srv1");
-    expect(questionSubject("shop_review", rv, false)).toBe("Shop review · 2 stars");
+    expect(questionSubject("shop_review", rv, false)).toBe("Review of Bayou Bakes · 2 stars");
+    expect(questionShopId("shop_review", rv)).toBe("s1");
+    // A shop's review of its buyer says "by"; a row with no shop name (an older server) keeps the plain subject.
+    expect(questionSubject("shop_review", { ...rv!, reviewer_side: "shop" } as typeof rv, false)).toBe("Review by Bayou Bakes · 2 stars");
+    expect(questionSubject("shop_review", { ...rv!, shop_name: null } as typeof rv, false)).toBe("Shop review · 2 stars");
     expect(questionSubject("shop_review", undefined, false)).toBe("Deleted review");
     expect(questionAuthor("shop_review", rv)).toBe("b1");
   });
@@ -95,12 +103,18 @@ describe("Q1948: a Shops review can be reported and taken down", () => {
     render(<ReportedCopy report={{ id: "r1", reported_id: "srv1", reported_type: "shop_review", status: "pending", reported_content: "2 stars: Late and cold" }} onDone={done} />);
     expect(screen.getByText(/Reported shop review:/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove Review" }));
-    // DEC-575 (Q4-55): it asks first, with a reason kept in the admin log.
-    fireEvent.change(screen.getByLabelText("Reason, for our records"), { target: { value: "Fake review" } });
+    // DEC-575 (Q4-55): it asks first. SHO-439/SHO-467: the reviewer is told, and reads the reason.
+    expect(screen.getByText(/We tell the reviewer and they read your reason\./)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Reason they read"), { target: { value: "Fake review" } });
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     await waitFor(() => expect(calls.rpc).toEqual([["shops_admin_remove_review", { p_review_id: "srv1", p_note: "Fake review", p_report_id: "r1" }]]));
     expect(calls.declutterRemoved).toEqual([]);
     expect(done).toHaveBeenCalled();
+  });
+
+  it("SHO-473: a shop review report links to the shop", () => {
+    render(<MemoryRouter><ReportedCopy report={{ id: "r1", reported_id: "srv1", reported_type: "shop_review", status: "pending", reported_content: "2 stars" }} shopId="s1" onDone={() => undefined} /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "View Shop" }).getAttribute("href")).toBe("/shops/s1");
   });
 
   it("a removed shop review says so, with no take-down", () => {

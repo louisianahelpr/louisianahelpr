@@ -28,7 +28,7 @@ const src = blankComments(readFileSync(resolve(__dirname, "../..", "src/pages/in
 
 describe("Q912: the filled /legal search refuses the re-press that would reopen it", () => {
   it("reads the real page", () => {
-    expect(src).toContain('aria-label="Search all policies"');
+    expect(src).toContain('aria-label={t("legal.searchAll")}'); // FTU-0955: the words are enPublic's "Search all policies"
     expect(src.length).toBeGreaterThan(5000);
   });
 

@@ -185,8 +185,8 @@ export const sponsorPage = {
     features: [
       // /browse, not /jobs: /jobs asks a guest to sign in first (design audit area 01 #3, 2026-11-18).
       { icon: "briefcase", title: "Jobs", body: "Hire local help or find work near you.", href: "/browse", soonLabel: null },
-      // The section is called Homes everywhere in the app (owner 2026-10-18; src/test/homesNotRentalsInCopy.test.ts).
-      { icon: "home", title: "Homes", body: "Local homes and rentals, from your neighbors.", href: null, soonLabel: "Coming soon" },
+      // FTU-1112 (audit 12-3): no "Homes · Coming soon" card here; brands read what is open today. (The section is called
+      // Homes everywhere in the app, owner 2026-10-18, when it returns to this list.)
       { icon: "bag", title: "Declutter", body: "Buy and sell used things with Louisiana neighbors.", href: "/declutter", soonLabel: null },
     ],
     groupButton: "Visit our Facebook Group",
@@ -820,8 +820,9 @@ export const sponsorPage = {
       email: "Email",
       phone: "Phone (optional)",
       website: "Website (optional)",
-      instagram: "Instagram (optional)",
-      facebook: "Facebook (optional)",
+      // FTU-1118: say why (the owner tags every sponsor's Page in each post, 12-1).
+      instagram: "Instagram (optional, so we can tag you)",
+      facebook: "Facebook page link (optional, so we can tag you)",
       tiktok: "TikTok (optional)",
       prizeDescription: "Prize description",
       prizeDescriptionHint: "e.g. a candle gift set, a $50 gift card, a holiday bundle",

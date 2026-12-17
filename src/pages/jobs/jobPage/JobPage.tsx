@@ -9,6 +9,7 @@ import { InstantBookPanel } from "@/components/jobs/InstantBookPanel";
 import { useFeature } from "@/hooks/useFeature";
 import { InstantBookingCard } from "@/components/jobs/InstantBookingCard";
 import { Link, useNavigate } from "react-router-dom";
+import { NO_SHOW_ROW_ANCHOR } from "@/lib/reliabilityLadder";
 import { Briefcase } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import { CountdownRows } from "@/components/job-card/CountdownRows";
@@ -526,7 +527,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
                 while every other stage is one full-width card. */}
             {!isPoster && job.customer_id && <PostedBy posterId={job.customer_id} />}
             {/* Reported as a no-show (closed_reason 'no_show'): where the strikes are explained. */}
-            {myApplication.data?.closed_reason === "no_show" && <Link to="/rules#strikes-bans" className="text-ds-14 font-medium text-primary underline underline-offset-2">How no-show strikes work</Link>}
+            {myApplication.data?.closed_reason === "no_show" && <Link to={`/rules#${NO_SHOW_ROW_ANCHOR}`} className="text-ds-14 font-medium text-primary underline underline-offset-2">How no-show strikes work</Link>}
             {/* The note sent with a new day is shown here to the two parties only, never in a notice (Q223). */}
             {continueDay.row?.note && (
               <p data-continue-day-note="" className="text-ds-14 text-muted-foreground break-words">Note with the new day: {continueDay.row.note}</p>

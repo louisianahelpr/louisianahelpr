@@ -1,4 +1,5 @@
-// @mutate supabase/functions/_shared/sponsorSignup.ts |   return days.filter((d) => Date.UTC(SPONSOR_EVENT_YEAR, 11, d, 6, 0, 0) <= nowMs); |   return days.filter((d) => Date.UTC(SPONSOR_EVENT_YEAR, 11, d, 6, 0, 0) < nowMs - 86_400_000);
+// @mutate supabase/functions/_shared/sponsorSignup.ts |   return days.filter((d) => dayPickClosesUtc(d) <= nowMs); |   return days.filter((d) => dayPickClosesUtc(d) < nowMs - 86_400_000);
+// @mutate supabase/functions/_shared/sponsorSignup.ts | day > GIVEAWAY_FIRST_DAY ? giveawayDayClosesUtc(day - 1) : | day > 99 ? giveawayDayClosesUtc(day - 1) :
 // @mutate src/components/sponsor/ClaimSection.tsx |           const full = atCap \|\| fullDays.has(d) \|\| closed; |           const full = atCap \|\| fullDays.has(d);
 // @mutate src/components/sponsor/ClaimSection.tsx |           const shown = closed ? C.claim.done : full ? C.claim.full : label; |           const shown = full ? C.claim.full : label;
 // @mutate supabase/functions/sponsor-25days/index.ts |   if (closed.length > 0) { |   if (closed.length > 999) {
@@ -32,12 +33,21 @@ function renderAt(nowMs: number) {
 const tile = (d: number) => screen.getByRole("button", { name: new RegExp(`^December ${d},`) }) as HTMLButtonElement;
 
 describe("audit 12-1 #12: past days and today are closed", () => {
-  it("the rule is Louisiana midnight (06:00 UTC in December) and the year matches the page", () => {
+  it("today and earlier are closed (Day 1 from Louisiana midnight) and the year matches the page", () => {
     expect(SPONSOR_EVENT_YEAR).toBe(sponsorPage.event.year);
     expect(closedGiveawayDays(ALL, Date.UTC(2026, 11, 1, 5, 59))).toEqual([]); // Nov 30, 11:59 PM in Louisiana
     expect(closedGiveawayDays(ALL, Date.UTC(2026, 11, 1, 6, 0))).toEqual([1]);
     expect(closedGiveawayDays([3, 9, 20], Date.UTC(2026, 11, 9, 18))).toEqual([3, 9]);
     expect(closedGiveawayDays(ALL, Date.UTC(2026, 11, 26, 7))).toHaveLength(25);
+  });
+
+  it("FTU-1094: tomorrow closes at 7:00 PM tonight, when its post goes up (Day 1 at midnight)", () => {
+    // Dec 3, 6:59 PM in Louisiana: Dec 4 can still be picked. 7:00 PM: Dec 4's post is going up, so it can't.
+    expect(closedGiveawayDays([3, 4, 5], Date.UTC(2026, 11, 4, 0, 59))).toEqual([3]);
+    expect(closedGiveawayDays([3, 4, 5], Date.UTC(2026, 11, 4, 1, 0))).toEqual([3, 4]);
+    // Day 2 follows Day 1's 8 PM close.
+    expect(closedGiveawayDays([2], Date.UTC(2026, 11, 2, 1, 59))).toEqual([]);
+    expect(closedGiveawayDays([2], Date.UTC(2026, 11, 2, 2, 0))).toEqual([2]);
   });
 
   it("on Dec 2 the Dec 1 and Dec 2 tiles say Done and can't be picked; Dec 3 still can", () => {

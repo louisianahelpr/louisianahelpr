@@ -116,9 +116,11 @@ export function SupportSendingAs({ name, email }: { name?: string | null; email?
       }}
     >
       <p
-        className="font-sans text-ds-11 uppercase tracking-[0.14em]"
+        className="font-sans font-semibold text-ds-13"
         style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+        data-support-sending-as=""
       >
+        {/* FTU-0964: sentence case, no uppercase tracked label (spec v2). */}
         {wordInLang("fd.sup.sendingAs", "Sending as")}
       </p>
       <p

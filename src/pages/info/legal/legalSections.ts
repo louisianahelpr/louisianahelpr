@@ -57,10 +57,10 @@ export const TAB_ICONS: Record<TabKey, LucideIcon> = {
 };
 
 // Full origin labels for the per-result chip shown during a cross-tab
-// search ("Community Rules" rather than the terse strip label "Community").
+// search ("Community rules" rather than the terse strip label "Community").
 export const TAB_ORIGIN_LABELS: Record<TabKey, string> = {
   terms: "Terms",
-  community: "Community Rules",
+  community: "Community rules",
   privacy: "Privacy",
 };
 

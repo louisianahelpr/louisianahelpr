@@ -10,13 +10,23 @@
  */
 export function prizeWithoutBrand(brand: string, prize: string): string {
   const b = brand.trim();
-  const p = prize.trim();
+  const p = withoutTrackerNotes(prize);
   if (p.toLowerCase() === b.toLowerCase()) return "";
   if (p.toLowerCase().startsWith(`${b.toLowerCase()} `)) {
     const rest = p.slice(b.length).replace(/^[\s:–—-]+/, "");
     return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : "";
   }
   return p;
+}
+
+/**
+ * FTU-1101 (audit 12-3, presentation only; the lineup data stays the tracker's): notes written for sponsors or the
+ * owner ("(one each day)", "(ships to winner)", "(digital, emailed by the sponsor)", a trailing "per winner") mean
+ * nothing to an entrant reading an undated list, so the public lineup leaves them out.
+ */
+const TRACKER_NOTES = /\s*\((?:one (?:each|per) day|one per winner[^)]*|ships to (?:the )?winner|digital, emailed by the sponsor)\)/gi;
+export function withoutTrackerNotes(prize: string): string {
+  return prize.replace(TRACKER_NOTES, "").replace(/\s+per winner\s*$/i, "").replace(/\s+/g, " ").trim();
 }
 
 /**
@@ -47,7 +57,12 @@ export function dedupePrizes(prizes: string[]): string[] {
     const had = kept.get(k);
     if (had === undefined || p.length > had.length) kept.set(k, p);
   }
-  return [...kept.values()];
+  // FTU-1101: a prize that is only the start of another of the brand's prizes ("Gift set" and "Gift set + candle") is
+  // the same prize said shorter; show the fuller one.
+  const keys = [...kept.keys()];
+  return [...kept.entries()]
+    .filter(([k]) => !keys.some((o) => o !== k && o.length > k.length && o.startsWith(k)))
+    .map(([, p]) => p);
 }
 
 /**

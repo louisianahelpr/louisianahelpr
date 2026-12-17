@@ -21,8 +21,9 @@ export const enIdentity = {
   "idv.why.post": "Helprs go to your home, so we confirm who's hiring.",
   "idv.why.start": "You'll be in someone's home, so we confirm who's coming.",
   "idv.why.deliver": "Sellers and buyers hand you their things, so we confirm who's driving.",
-  "idv.privacy": "Stripe keeps your ID photos. We only get the result, and other members just see an 'ID verified' badge.",
+  "idv.privacy": "Stripe, the payments company Helpr uses, checks it. Helpr never sees or keeps your ID photos; other members only see the ID verified badge. Nothing is charged.",
   "idv.desktopPhone": "On a computer, Stripe can send the photo steps to your phone.",
+  "idv.webHandoff": "Opens Stripe's secure page, then brings you back here.",
   // FTU-0744: a job soon and a check with our team.
   "idv.with_team.soon": "Your job is soon? Contact support and we'll look at yours first.",
   "idv.continue.title": "Finish your ID check",
@@ -49,6 +50,8 @@ export const enIdentity = {
   "idv.err.start": "We couldn't start the ID check. Try again in a moment.",
   "idv.err.startShort": "We couldn't start the ID check",
   "idv.verified.bodyOffer": "Your ID check is done. Send your offer again.",
+  "idv.verified.bodyDeliver": "You're verified. Tap Accept delivery to take it.",
+  "idv.checking.bodyDeliver": "Stripe is still checking. This delivery stays open to other Helprs until you accept it.",
   // FTU-0755 (12-7): after our team asks for new photos.
   "idv.retakeTitle": "Retake your ID photos",
   "idv.retakeLead": "Our team couldn't read your last photos{note}. Stripe will ask for a new photo of your ID and a selfie.",
@@ -77,6 +80,8 @@ export const enIdentity = {
   "idv.card.failedBody": "Get in touch and we'll help you sort it out.",
   "idv.card.failedCta": "See what to do",
   "idv.card.aria": "Verify your ID",
+  "idv.card.compactStartTitle": "Verify your ID before you head out",
+  "idv.card.compactCheckingTitle": "Stripe is checking your ID. You'll be told when you can head out.",
   "idv.err.unavailable": "We couldn't open the ID check. Reload the page and try again.",
 } as const;
 

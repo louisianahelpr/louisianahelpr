@@ -15,6 +15,8 @@ import { useEffect } from "react";
 import type { StripePayoutData } from "@/components/profile/earningsTab/types";
 
 let profileRow: Record<string, unknown> = {};
+// FTU-1367: the balances row has its own reads (src/test/moneyBalancesFtu1367.test.tsx); not this file's subject.
+vi.mock("@/components/profile/earningsTab/MoneyBalances", () => ({ MoneyBalances: () => null }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "helper-1" }, profile: profileRow, loading: false }) }));
 vi.mock("@/components/money/FeesOwedLine", () => ({ FeesOwedLine: () => null }));
 vi.mock("@/components/money/PayoutFailedCard", () => ({ PayoutFailedCard: () => null }));

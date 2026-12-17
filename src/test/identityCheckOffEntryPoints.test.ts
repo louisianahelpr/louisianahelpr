@@ -77,11 +77,12 @@ const NOT_GATED: Readonly<Record<string, string>> = {
   "src/lib/i18n/enIdentity.ts": "audit 12-1 High #2: the ID check sheet's English dictionary; its idv.* words are drawn only by IdentityCheckSheet.tsx, which reads useIdentityCheckStatus()",
   "src/lib/i18n/enJobWorking.ts": "Q3-23 review: jw.hired.otwDetailId is drawn only by PaymentHeldDialog.tsx's helprDaySteps when useIdentityCheckOnStore() is true (jw.hired.otwDetail while the switch is off)",
   "src/lib/i18n/esJobWorking.ts": "Q3-23 review: the Spanish of jw.hired.otwDetailId, drawn only by PaymentHeldDialog.tsx's helprDaySteps when useIdentityCheckOnStore() is true",
+  "src/pages/jobs/appliedJobCard/heldFaceNote.ts": "FTU (audit 1216): jw.face.verifyId shows only when its caller AppliedJobCard.tsx passes idOwed = needsIdentityCheck(viewerProfile), which returns false while identityCheckOn() is off",
   "src/lib/i18n/enSettings.ts": "FTU-0620 (audit 1216): settings.id ('ID check') is the Settings ID status row's label, drawn only by SettingsTab.tsx when useIdentityCheckOnStore() is true and a check already exists (read-only status)",
   "src/lib/i18n/enSellForm.ts": "FTU-0842: sf.hl.idLine is drawn only by HelprListExplainSheet.tsx's useHelprListRows, which adds the row only while useIdCheckOnForViewer() is true",
   "src/lib/i18n/enAccount.ts": "FTU-0595 (fix queue 1203 Q3-28): pef.trustPhotoId is the Photo ID row's label, drawn only by TrustMarksCard.tsx, which reads useIdentityCheckOnStore() and shows that row only for a verified ID or while the switch is on",
   "src/components/cancellationDialog/CancelDialogNotices.tsx": "JOB-435: the 'hasn't finished their ID check' waiver line is drawn only when create-payment cancel_quote returns waiver_reason 'id_pending', which it sets only when payout_waits_on_identity holds the fee, and that RPC answers true only while the switch is on (identity_check_exempt)",
-  "src/components/landing/LandingBrowseShell.tsx": "F260q: the Spanish lookup for the line its caller passes; the ID line is picked by proofLine(useIdentityCheckOnStore()) in LandingProof.tsx",
+  "src/components/landing/LandingBrowseShell.tsx": "F260q: the Spanish lookup for the line its caller passes; the ID line is picked by proofLine(useIdCheckOnForViewer()) in LandingProof.tsx",
   "src/lib/i18n/enJobsHelpr.ts": "JOB-178 (fix queue 1203 Q4-58): the accept gate's ID words (jh.gate.idTitle / idBody / idRow / verifyMyId / pendBoth / pendId / waitBoth / waitId / pausedPendingId) are drawn only through awardGate.ts (stripe_id is listed only when identityCheckOn(), acceptMissingFromProfile) and AwardGateDialog.tsx (reads useIdentityCheckOnStore()); jh.payout.body is HIRED_PAYOUT_BODY's Spanish twin, drawn only by HiredPayoutSetupDialog.tsx",
 };
 

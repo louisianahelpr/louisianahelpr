@@ -22,7 +22,7 @@
  * @mutate src/components/ErrorBoundary.tsx | style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }} | style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.025em" }}
  * @mutate src/components/ErrorBoundary.tsx |             className="w-[88px] h-[88px] rounded-full flex items-center justify-center" |             className="w-14 h-14 rounded-full flex items-center justify-center"
  * @mutate src/components/ErrorBoundary.tsx |               backgroundColor: "var(--empty-bubble-bg)", |               backgroundColor: "hsl(var(--burnt-sienna) / 0.12)",
- * @mutate src/components/identity/IdentityPromptCard.tsx |         title: wl("idv.card.startTitle", "Verify your ID with Stripe"), |         title: "Verify your ID with Stripe",
+ * @mutate src/components/identity/IdentityPromptCard.tsx |         ? wl("idv.card.compactStartTitle", "Verify your ID before you head out") |         ? "Verify your ID before you head out"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -201,7 +201,8 @@ describe("Q4-28: loading, banners, the ID line and legal rows", () => {
     setLang("es");
     await ensureLangLoaded();
     render(<IdentityPromptCard idvStatus={null} compact />);
-    expect(screen.getByText("Verifique su identidad con Stripe")).toBeInTheDocument();
+    // FTU-1452: the compact line says by when (before heading out).
+    expect(screen.getByText("Verifique su identidad antes de salir")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Verificar mi identidad" })).toBeInTheDocument();
     expect(wordInLang("idv.err.unavailable", "x")).toMatch(/^No pudimos abrir la verificación de identidad/);
   });

@@ -59,10 +59,10 @@ describe("FTU-0652/0653: Schedule", () => {
     expect(within(cal).queryByTitle("Blocked: job in progress")).toBeNull();
   });
 
-  it("past 10 upcoming jobs, a See all in Jobs link", () => {
+  it("past 10 upcoming jobs, a See all link (FTU-1397 words)", () => {
     const many = Array.from({ length: 11 }, (_, i) => job({ id: `j${i}`, title: `Job ${i}`, date_needed: isoInDays(1 + i) }));
     renderTab(many);
-    expect(screen.getByTestId("schedule-see-all")).toHaveTextContent("See all in Jobs");
+    expect(screen.getByTestId("schedule-see-all")).toHaveTextContent("See all");
   });
 
   it("no link at 10 or fewer", () => {

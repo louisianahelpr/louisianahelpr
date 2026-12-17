@@ -67,7 +67,8 @@ function expectProofIsFirstCard() {
   expect(grid.firstElementChild?.contains(proof)).toBe(true);
   expect(h2.compareDocumentPosition(proof) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.getAllByTestId("landing-proof")).toHaveLength(1);
-  expect(screen.getByText(proofLine(false))).toBeTruthy();
+  // FTU-1449: a signed-out visitor reads the guest ID answer (on before the server answers), not "off".
+  expect(screen.getByText(proofLine(true))).toBeTruthy();
 }
 
 describe("owner 11-09: the finished job is a card in the Jobs section, not a block above it", () => {

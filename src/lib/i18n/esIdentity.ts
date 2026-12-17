@@ -15,8 +15,9 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.why.post": "Los Helprs van a su casa, así que confirmamos quién contrata.",
   "idv.why.start": "Usted estará en la casa de alguien, así que confirmamos quién llega.",
   "idv.why.deliver": "Vendedores y compradores le entregan sus cosas, así que confirmamos quién maneja.",
-  "idv.privacy": "Stripe guarda las fotos de su identificación. Nosotros solo recibimos el resultado, y los demás miembros solo ven la insignia 'Identidad verificada'.",
+  "idv.privacy": "Stripe, la empresa de pagos que usa Helpr, hace la revisión. Helpr nunca ve ni guarda las fotos de su identificación; los demás miembros solo ven la insignia de identidad verificada. No se cobra nada.",
   "idv.desktopPhone": "En una computadora, Stripe puede enviar los pasos de las fotos a su teléfono.",
+  "idv.webHandoff": "Abre la página segura de Stripe y luego lo trae de vuelta aquí.",
   "idv.with_team.soon": "¿Su trabajo es pronto? Comuníquese con soporte y revisaremos el suyo primero.",
   "idv.continue.title": "Termine su verificación de identidad",
   "idv.continue.body": "Empezó una verificación de identidad con Stripe. Siga donde se quedó; toma unos 2 minutos.",
@@ -42,6 +43,8 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.err.start": "No pudimos empezar la verificación de identidad. Intente de nuevo en un momento.",
   "idv.err.startShort": "No pudimos empezar la verificación de identidad",
   "idv.verified.bodyOffer": "Su verificación de identidad está lista. Envíe su oferta otra vez.",
+  "idv.verified.bodyDeliver": "Ya está verificado. Toque Aceptar entrega para tomarla.",
+  "idv.checking.bodyDeliver": "Stripe todavía está revisando. Esta entrega sigue abierta para otros Helprs hasta que usted la acepte.",
   // FTU-0755 (12-7).
   "idv.retakeTitle": "Vuelva a tomar las fotos de su identificación",
   "idv.retakeLead": "Nuestro equipo no pudo leer sus últimas fotos{note}. Stripe le pedirá una foto nueva de su identificación y una selfie.",
@@ -69,5 +72,7 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.card.failedBody": "Escríbanos y le ayudamos a resolverlo.",
   "idv.card.failedCta": "Ver qué hacer",
   "idv.card.aria": "Verifique su identidad",
+  "idv.card.compactStartTitle": "Verifique su identidad antes de salir",
+  "idv.card.compactCheckingTitle": "Stripe está revisando su identidad. Le avisaremos cuando pueda salir.",
   "idv.err.unavailable": "No pudimos abrir la verificación de identidad. Vuelva a cargar la página e intente de nuevo.",
 };

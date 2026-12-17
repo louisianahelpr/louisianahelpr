@@ -316,7 +316,10 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "Can I deliver Declutter items?",
-        a: "Yes, if you aren't banned, have fewer than 3 Declutter strikes and aren't the buyer or seller. You see your take-home pay before you take a delivery, pick the pickup time, take a photo at pickup and at the door. Large items need a truck; extra-large items a truck and a second person. You set up payouts after you take your first delivery.",
+        // FTU-1440: a delivery Helpr verifies a photo ID once, at the first delivery (owner rule), said while the check is on.
+        get a() {
+          return `Yes, if you aren't banned, have fewer than 3 Declutter strikes and aren't the buyer or seller. You see your take-home pay before you take a delivery, pick the pickup time, take a photo at pickup and at the door. Large items need a truck; extra-large items a truck and a second person.${helpIdOn() ? " You verify a photo ID and a selfie with Stripe once, when you take your first delivery." : ""} You set up payouts after you take your first delivery.`;
+        },
       },
       {
         // FTU-0941 / V-639 (owner 2026-11-20): Declutter never asks for an ID.
@@ -416,6 +419,13 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "What happens after I'm hired?",
         get a() {
           return `Once you accept, the job shows its street address. The first time you're hired, ${helpIdOn() ? "we ask for a photo ID with Stripe (needed before you can tap I'm on my way) and " : ""}you set up payouts with Stripe, where your pay goes. You can accept right away; your pay is held until payouts are set up. When you arrive, tap I've arrived. If your location doesn't confirm it, the person who posted the job taps Confirm they've arrived before you can start.`;
+        },
+      },
+      {
+        // FTU-1440: the two Stripe steps after a hire, and what payout setup asks for (no setup fee: retired 12-15).
+        q: "What do I need once I'm hired?",
+        get a() {
+          return `${helpIdOn() ? "Two short Stripe steps, once each: add your bank (Stripe asks for your name, date of birth, home address and the last 4 of your Social Security number), and verify a photo ID and a selfie before you head out." : "One short Stripe step, once: add your bank (Stripe asks for your name, date of birth, home address and the last 4 of your Social Security number)."} Your pay for the job is held safely until it's done.`;
         },
       },
       {

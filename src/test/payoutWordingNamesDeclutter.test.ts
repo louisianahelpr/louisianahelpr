@@ -29,9 +29,11 @@ describe("AUD31-56: payout wording names everything the bank is paid for", () =>
     }
   });
 
-  it("both senders of 'Payout account verified' say the same words, naming Declutter sales and deliveries", () => {
-    const words = SITES.slice(0, 2).map((f) => /"Your payout account is fully set up! ([^"]+)"/.exec(code(f))?.[1]);
-    expect(words[0]).toBe("You can now get paid for jobs, Declutter sales and deliveries.");
+  // FTU-1446: "Payouts are on" (was "Payout account verified ... You can now get paid").
+  it("both senders of 'Payouts are on' say the same words, naming Declutter sales and deliveries", () => {
+    const words = SITES.slice(0, 2).map((f) => /"Your bank is added\. ([^"]+)"/.exec(code(f))?.[1]);
+    expect(words[0]).toBe("Pay for jobs, Declutter sales and deliveries goes there.");
+    for (const f of SITES.slice(0, 2)) expect(code(f)).not.toMatch(/You can now get paid|Payout account verified"/);
     expect(words[1]).toBe(words[0]);
     // Q4-71 review (JOB-341): the card now says job pay and Declutter sales and deliveries in two plain sentences.
     expect(code(SITES[2])).toContain("Job pay goes to your Stripe balance");

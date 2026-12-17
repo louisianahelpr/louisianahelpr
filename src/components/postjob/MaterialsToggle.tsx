@@ -2,6 +2,8 @@ import { Wrench } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { FieldError } from "@/components/ui/FieldError";
+import { contactLeakFieldError } from "@/lib/contactLeakField";
 
 /*
  * Moved out of LogisticsSection.tsx unchanged (Q2615, componentSizeRatchet).
@@ -19,6 +21,8 @@ export function MaterialsToggle({ includeMaterials, setIncludeMaterials, materia
   materialsNote?: string;
   setMaterialsNote?: (v: string) => void;
 }) {
+  // JOB-072: reject_contact_leak_in_job scans materials_note; say so here, not at Pay.
+  const leak = includeMaterials ? contactLeakFieldError(materialsNote ?? "", "materials note") : null;
   return (
     <div
       className={`rounded-ds-md border p-4 space-y-3 ${
@@ -51,7 +55,10 @@ export function MaterialsToggle({ includeMaterials, setIncludeMaterials, materia
             rows={2}
             maxLength={500}
             autoCapitalize="sentences"
+            aria-invalid={!!leak || undefined}
+            aria-describedby={leak ? "materials-note-contact-leak" : undefined}
           />
+          {leak && <FieldError id="materials-note-contact-leak">{leak}</FieldError>}
           <p className="text-ds-11 text-muted-foreground">
             Listed on the job so applicants know what they don't need to bring.
           </p>

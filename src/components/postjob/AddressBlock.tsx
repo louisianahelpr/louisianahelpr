@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/FieldError";
+import "@/lib/i18n/enPostJob";
+import { useLanguage } from "@/lib/i18n/language";
 
 // Normalize a geocoder's state value (full name or abbreviation) to the canonical 2-letter code the
 // form stores. "Louisiana" -> "LA"; any other 2-letter code is upper-cased and passed through; anything
@@ -49,6 +51,8 @@ interface AddressBlockProps {
  */
 export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, addrState, setAddrState, zipCode, setZipCode, zipWarning = null, privacyLine = true }: AddressBlockProps) {
   const mapKitReady = useMapKitJs() === "ready";
+  // JOB-059: the address words in the member's language (enPostJob / es.ts postJob.addr.*).
+  const { t } = useLanguage();
   const [manual, setManual] = useState(false);
   const [changing, setChanging] = useState(false);
   // A pick outside Louisiana is refused here rather than stored: Helpr works in Louisiana only.
@@ -61,7 +65,7 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
   return (
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <Label id="location-label">Location <span className="text-[hsl(var(--destructive-ink))]">*</span></Label>
+          <Label id="location-label">{t("postJob.addr.location")} <span className="text-[hsl(var(--destructive-ink))]">*</span></Label>
           {/* "Use my current location" — Capacitor/web Geolocation +
               MapKit reverse-geocode in one tap. Falls back to a tasteful
               error toast if location is denied or no street can be
@@ -87,17 +91,17 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
             <p className="min-w-0 flex-1 font-sans text-ds-14 text-foreground">
               {streetAddress.trim()}, {city.trim()}, {addrState || "LA"} {zipCode.trim()}
             </p>
-            <Button type="button" variant="link" size="sm" className={link} onClick={() => setChanging(true)}>Change</Button>
+            <Button type="button" variant="link" size="sm" className={link} onClick={() => setChanging(true)}>{t("postJob.addr.change")}</Button>
           </div>
         ) : oneBox ? (
           <>
-            <Label htmlFor="streetAddress" className="text-ds-11 text-muted-foreground">Address</Label>
+            <Label htmlFor="streetAddress" className="text-ds-11 text-muted-foreground">{t("postJob.addr.address")}</Label>
             <AddressAutocomplete
               id="streetAddress"
               value={streetAddress}
               onChange={setStreetAddress}
-              ariaLabel="Address"
-              placeholder="Start typing, then pick your address"
+              ariaLabel={t("postJob.addr.address")}
+              placeholder={t("postJob.addr.searchPh")}
               onPick={({ street, city: pickedCity, state: pickedState, zipCode: pickedZip }) => {
                 const st = pickedState ? normalizeStateCode(pickedState) : "";
                 setOutOfState(!!st && st !== "LA");
@@ -111,26 +115,31 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
                 setChanging(false);
               }}
             />
-            {outOfState && <FieldError>Helpr works in Louisiana only. Pick a Louisiana address.</FieldError>}
+            {outOfState && <FieldError>{t("postJob.addr.laOnly")}</FieldError>}
             {!outOfState && streetAddress.trim().length > 0 && !complete && (
-              <FieldError>Pick your address from the list, or enter it yourself.</FieldError>
+              <FieldError>{t("postJob.addr.pickOrEnter")}</FieldError>
             )}
           </>
         ) : null}
         {oneBox ? (
-          <Button type="button" variant="link" size="sm" className={link} onClick={() => setManual(true)}>Enter it yourself</Button>
+          <Button type="button" variant="link" size="sm" className={link} onClick={() => setManual(true)}>{t("postJob.addr.enterYourself")}</Button>
         ) : (
           <>
           {mapKitReady && (
-            <Button type="button" variant="link" size="sm" className={link} onClick={() => { setManual(false); setChanging(true); }}>Search for it instead</Button>
+            <Button type="button" variant="link" size="sm" className={link} onClick={() => { setManual(false); setChanging(true); }}>{t("postJob.addr.searchInstead")}</Button>
           )}
-          <Label htmlFor="streetAddress" className="text-ds-11 text-muted-foreground">Street address</Label>
+          <Label htmlFor="streetAddress" className="text-ds-11 text-muted-foreground">{t("postJob.addr.street")}</Label>
           {mapKitReady ? (
             <AddressAutocomplete
               id="streetAddress"
               value={streetAddress}
               onChange={setStreetAddress}
               onPick={({ street, city: pickedCity, state: pickedState, zipCode: pickedZip }) => {
+                // JOB-073: the same Louisiana rule as the one box. State is read-only here, so a TX pick could
+                // never be fixed on the form and was refused only at Pay.
+                const st = pickedState ? normalizeStateCode(pickedState) : "";
+                setOutOfState(!!st && st !== "LA");
+                if (st && st !== "LA") return;
                 setStreetAddress(street);
                 // Only overwrite the city/zip when MapKit actually gave
                 // us a value — otherwise we'd blank a user-typed field.
@@ -140,8 +149,9 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
               }}
             />
           ) : (
-            <Input id="streetAddress" value={streetAddress} onChange={(e) => setStreetAddress(e.target.value)} required maxLength={200} autoComplete="street-address" autoCapitalize="words" aria-label="Street address" />
+            <Input id="streetAddress" value={streetAddress} onChange={(e) => setStreetAddress(e.target.value)} required maxLength={200} autoComplete="street-address" autoCapitalize="words" aria-label={t("postJob.addr.street")} />
           )}
+          {outOfState && <FieldError>{t("postJob.addr.laOnly")}</FieldError>}
           {/* Weighted, not thirds. Three equal columns gave City the same 81px
               the two-letter State got, and "Baton Rouge" — the city most posts
               are in — rendered as "Baton R" at 375 (measured 2026-09-07). City
@@ -154,7 +164,7 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
                 card display + filtering stay consistent; free-typed
                 values are still accepted and title-cased. */}
             <div className="space-y-1.5 min-w-0">
-              <Label htmlFor="city" className="text-ds-11 text-muted-foreground">City</Label>
+              <Label htmlFor="city" className="text-ds-11 text-muted-foreground">{t("postJob.addr.city")}</Label>
               <CityAutocomplete
                 id="city"
                 value={city}
@@ -166,19 +176,19 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
             {/* State is locked to LA — Helpr only operates in Louisiana,
                 so this is a fixed field rather than a free input. */}
             <div className="space-y-1.5 min-w-0">
-              <Label htmlFor="state" className="text-ds-11 text-muted-foreground">State</Label>
+              <Label htmlFor="state" className="text-ds-11 text-muted-foreground">{t("postJob.addr.state")}</Label>
               <Input
                 id="state"
                 value={addrState || "LA"}
                 readOnly
                 tabIndex={-1}
-                aria-label="State (Louisiana)"
+                aria-label={t("postJob.addr.stateLa")}
                 className="px-3 text-ds-14 bg-muted/50 text-muted-foreground cursor-default"
               />
             </div>
             <div className="space-y-1.5 min-w-0">
-              <Label htmlFor="zipCode" className="text-ds-11 text-muted-foreground">ZIP</Label>
-              <Input id="zipCode" value={zipCode} onChange={(e) => setZipCode(e.target.value)} required maxLength={10} inputMode="numeric" autoComplete="postal-code" aria-label="ZIP code" aria-invalid={(streetAddress.trim().length > 0 && !zipCode.trim()) || !!zipWarning} className="px-3 text-ds-14" />
+              <Label htmlFor="zipCode" className="text-ds-11 text-muted-foreground">{t("postJob.addr.zip")}</Label>
+              <Input id="zipCode" value={zipCode} onChange={(e) => setZipCode(e.target.value)} required maxLength={10} inputMode="numeric" autoComplete="postal-code" aria-label={t("postJob.addr.zipCode")} aria-invalid={(streetAddress.trim().length > 0 && !zipCode.trim()) || !!zipWarning} className="px-3 text-ds-14" />
             </div>
           </div>
           {/* Address-gate hint — the submit button stays disabled until Zip is
@@ -188,9 +198,7 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
               field a poster can still be missing here; name it inline using the
               same error treatment as the description placeholder guard (LH-23). */}
           {streetAddress.trim().length > 0 && !zipCode.trim() && (
-            <FieldError>
-              Add the zip code to continue.
-            </FieldError>
+            <FieldError>{t("postJob.addr.addZip")}</FieldError>
           )}
           </>
         )}
@@ -200,7 +208,7 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
         {privacyLine && (
           <p className="text-ds-11 text-muted-foreground flex items-center gap-1.5">
             <Shield className="w-3 h-3 shrink-0" />
-            Only your city is shown until you pick a Helpr.
+            {t("postJob.addr.onlyCity")}
           </p>
         )}
         {/* Apple MapKit JS embedded preview — confirms visually that the

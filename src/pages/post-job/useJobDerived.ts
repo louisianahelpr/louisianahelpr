@@ -22,6 +22,8 @@ import { buildFeeQuote } from "@/lib/jobCheckout";
 export interface UseJobDerivedParams {
   /** JOB-050: the ZIP is short, or one Louisiana doesn't have (zipCheck.ts zipBlocks). */
   zipBlocked?: boolean;
+  /** JOB-072: the materials or access notes carry contact details (contactLeakField notesContactLeak). */
+  notesBlocked?: boolean;
   budget: string;
   isUrgent: boolean;
   urgentFee: string;
@@ -231,7 +233,7 @@ export function useJobDerived(params: UseJobDerivedParams) {
   // Continue" for exactly the poster who had just said they did not have one.
   // `isScheduleInThePast` returns false on an empty time, so the past-schedule
   // conjunct below stays correct without a second branch.
-  const logisticsComplete = !!(streetAddress.trim() && city.trim() && addrState.trim() && zipCode.trim() && !params.zipBlocked && dateNeeded && (startTime || isFlexibleSchedule) && !scheduleInPast);
+  const logisticsComplete = !!(streetAddress.trim() && city.trim() && addrState.trim() && zipCode.trim() && !params.zipBlocked && dateNeeded && (startTime || isFlexibleSchedule) && !scheduleInPast && !params.notesBlocked);
   // The budget is always required now. It used to be optional in "Accept bids"
   // mode, where helpers named the price — that mode is gone
   // (PRICING_MODE_REMOVED in BudgetSection).

@@ -11,7 +11,7 @@
 // the class and the field, and it is the authority.
 import { scanMessage } from "./messageScanner";
 
-export type ContactLeakField = "job title" | "job description" | "bio";
+export type ContactLeakField = "job title" | "job description" | "bio" | "materials note" | "access and parking notes";
 
 /** Inline error for a public text field, or null when it is clean. */
 export function contactLeakFieldError(text: string, field: ContactLeakField): string | null {
@@ -22,6 +22,18 @@ export function contactLeakFieldError(text: string, field: ContactLeakField): st
     ? "Keep contact details and payment off your profile; hiring and payment happen in the app."
     : "Keep contact details and payment off the post; hiring and payment happen in the app.";
   return `${hits[0].label} in ${where} ("${hits[0].match}"). ${fix}`;
+}
+
+/**
+ * JOB-072: the two When-and-where notes the server scans too (reject_contact_leak_in_job reads materials_note; the
+ * job_access_notes scan reads the access notes). The first one carrying contact details, with its field id and the
+ * inline words, or null. The materials note counts only while "I'll provide materials" is on (else it isn't posted).
+ */
+export function notesContactLeak(notes: { includeMaterials?: boolean; materialsNote?: string; specialRequirements: string }): { id: "materials-note" | "requirements"; message: string } | null {
+  const access = contactLeakFieldError(notes.specialRequirements, "access and parking notes");
+  if (access) return { id: "requirements", message: access };
+  const materials = notes.includeMaterials ? contactLeakFieldError(notes.materialsNote ?? "", "materials note") : null;
+  return materials ? { id: "materials-note", message: materials } : null;
 }
 
 /**

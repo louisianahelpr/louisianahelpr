@@ -1201,6 +1201,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["You already paid the one-time account setup fee, so this order's page should not have included it. Nothing was charged and the hold on your card is released. Order again and the fee will not be on it.", "Usted ya pagó el cargo único de inicio de la cuenta, así que la página de este pedido no debía incluirlo. No se cobró nada y se liberó la retención de su tarjeta. Haga el pedido de nuevo y el cargo no aparecerá."],
   ["You already paid the one-time account setup fee, so this page should not have included it. Nothing was charged and the hold on your card is released. Buy again and the fee will not be on it.", "Usted ya pagó el cargo único de inicio de la cuenta, así que esta página no debía incluirlo. No se cobró nada y se liberó la retención de su tarjeta. Compre de nuevo y el cargo no aparecerá."],
   ["You cancelled after the shop's cancel-for-a-refund time, so nothing is refunded and the shop is paid.", "Usted canceló después del plazo de la tienda para cancelar con reembolso, así que no se reembolsa nada y se le paga a la tienda."],
+  // Lane ml-sho-04 (12-16, 20261217023142): a changed custom price (SHO-330).
+  ["Your custom order has a new price", "Su pedido personalizado tiene un precio nuevo"],
+  ["{name} changed the price to {amount} for your custom order, ready from {day}. It stands for 7 days.", "{name} cambió el precio a {amount} por su pedido personalizado, listo desde el {day}. Vale por 7 días."],
+  ["{name} changed the price to {amount} for your custom order. It stands for 7 days.", "{name} cambió el precio a {amount} por su pedido personalizado. Vale por 7 días."],
   // Lane ml-sho-04 (12-16, 20261217022201): custom request endings (SHO-335).
   ["Your price for a custom request ended without an order. There is nothing to do.", "Su precio para una solicitud personalizada venció sin un pedido. No tiene que hacer nada."],
   ["{name} stopped taking custom orders, so your request closed. Nothing was charged.", "{name} dejó de aceptar pedidos personalizados, así que su solicitud se cerró. No se cobró nada."],

@@ -102,3 +102,20 @@ describe("SHO-326 SHO-335: custom request and price endings (20261217022201)", (
     expect(b).toMatch(/CONTINUE WHEN public\.are_users_blocked\(r\.buyer_id, v_uid\)/);
   });
 });
+
+describe("SHO-330: a shop can change an open price (20261217023142)", () => {
+  const b = body("shops_quote_custom_request");
+  it("an open, unexpired price can be sent again; anything else is still refused", () => {
+    expect(b).toMatch(/v_requote := r\.status = 'quoted' AND r\.expires_at > now\(\);/);
+    expect(b).toMatch(/IF r\.status <> 'requested' AND NOT v_requote THEN\s+RAISE EXCEPTION 'request_not_open'/);
+  });
+  it("the old price's unpaid page is superseded, order_id cleared, and the buyer told it changed", () => {
+    expect(b).toMatch(/IF v_requote THEN\s+UPDATE public\.shop_orders o SET status = 'superseded'/);
+    expect(b).toMatch(/SET status = 'quoted', order_id = NULL,/);
+    expect(b).toContain("'%s changed the price to %s for your custom order%s. It stands for 7 days.'");
+  });
+  it("the owner-only and eligibility checks still come first", () => {
+    expect(b.indexOf("shops_assert_owner_eligible()")).toBeLessThan(b.indexOf("v_requote :="));
+    expect(b).toMatch(/s\.owner_id IS DISTINCT FROM v_uid/);
+  });
+});

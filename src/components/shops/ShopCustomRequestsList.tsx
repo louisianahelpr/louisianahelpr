@@ -113,7 +113,8 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
       {/* SHO-323: the first day the shop can have it ready, on both sides' cards. */}
       {r.ready_from && <p className="text-ds-13">{t("shb.custom.readyFromDay", { date: customDayText(r.ready_from) })}</p>}
       {r.quote_note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">Shop's note: {r.quote_note}</p>}
-      {openId === r.id && side === "shop" && r.status === "requested" && (
+      {/* SHO-330: an open price can be changed (a typo like $4 for $40), through the same form. */}
+      {openId === r.id && side === "shop" && (r.status === "requested" || r.status === "quoted") && (
         <ShopCustomQuoteForm requestId={r.id} shopId={r.shop_id} wantedDate={r.wanted_date} onDone={() => setOpenId(null)} />
       )}
       {openId === r.id && side === "buyer" && r.status === "quoted" && (
@@ -123,6 +124,9 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
         <div className="flex flex-wrap gap-2">
           {side === "shop" && r.status === "requested" && (
             <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>Send a price</Button>
+          )}
+          {side === "shop" && r.status === "quoted" && (
+            <Button type="button" size="sm" variant="outline" onClick={() => setOpenId(r.id)}>Change price</Button>
           )}
           {side === "buyer" && r.status === "quoted" && (
             <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>Order at this price</Button>

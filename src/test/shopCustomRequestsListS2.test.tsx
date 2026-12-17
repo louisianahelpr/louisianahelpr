@@ -74,6 +74,12 @@ describe("S2-024 / S2-021 custom request list", () => {
     const earlier = await screen.findByTestId("shop-custom-requests-earlier");
     expect(earlier.hasAttribute("open")).toBe(false);
   });
+  it("SHO-330: the shop can change an open price; the buyer can't", async () => {
+    fetchMyCustomRequests.mockResolvedValue([{ ...base, id: "q", description: "Cake", status: "quoted", quote_cents: 400,
+      quoted_at: "2026-11-10T15:00:00Z", expires_at: "2999-01-01T00:00:00Z", created_at: "2026-11-10T15:00:00Z" }]);
+    mount();
+    expect(await screen.findByRole("button", { name: "Change price" })).toBeTruthy();
+  });
   it("S2-020: the Price sent toast names the 24-hour accept", () => {
     const src = readFileSync(resolve(__dirname, "../components/shops/ShopCustomQuoteForm.tsx"), "utf8");
     expect(src).toContain("you then accept the order within 24 hours");

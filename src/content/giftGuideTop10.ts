@@ -18,6 +18,19 @@ const TOP10_MIN_CLICKS = 20;
 /** The guides the Top 10 draws from (their chunks hold every pick it can show). */
 export const TOP10_GUIDES = ["her", "him", "kids"] as const;
 
+/**
+ * FTU-0912: the guides the Top 10 really needs loaded: the ones its spots name, or all of TOP10_GUIDES once any spot
+ * may auto-replace (a clicked pick can come from any of them). Today every spot is Her's, so the landing waits on
+ * her.json alone instead of all three files.
+ */
+export function top10GuidesFor(slots: readonly Top10Slot[]): readonly string[] {
+  const kept = slots.slice(0, TOP10_SIZE);
+  if (kept.some((s) => s.autoReplace)) return TOP10_GUIDES;
+  const named = new Set(kept.map((s) => s.guide));
+  return TOP10_GUIDES.filter((g) => named.has(g));
+}
+export const TOP10_NEEDED_GUIDES: readonly string[] = top10GuidesFor(TOP10_SLOTS);
+
 export type Top10Pick = CatalogPick & { guide: string };
 
 /**

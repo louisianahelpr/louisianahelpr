@@ -90,7 +90,7 @@ describe("the gift guides hub's first screen in the HTML (audit 12-1 #27)", () =
 
   it("the hub keeps it until its own Top 10 is drawn", () => {
     const page = src("src/pages/info/GiftGuides.tsx");
-    expect(page).toContain("const hubWaits = !rawSlug && code === undefined && !TOP10_GUIDES.every((s) => picksReady(s));");
+    expect(page).toContain("const hubWaits = !rawSlug && code === undefined && !TOP10_NEEDED_GUIDES.every((s) => picksReady(s));");
     expect(page).toMatch(/if \(hubWaits\) return \(\) => dropGuideShell\(\);\s*if \(!guideSlug \|\| listDrawn\) dropGuideShell\(\);/);
   });
 });

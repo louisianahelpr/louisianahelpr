@@ -6,7 +6,7 @@ import { giftGuidePageMeta } from "@/lib/giftGuidePageMeta.mjs";
 import { giftGuides as G } from "@/content/giftGuides";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { STORES, guideBySlug, guidePicksVersion, loadGuidePicks, newSlugFor, picksReady, subscribeGuidePicks, type CatalogGuide } from "@/content/giftGuideCatalog";
-import { TOP10_GUIDES } from "@/content/giftGuideTop10";
+import { TOP10_NEEDED_GUIDES } from "@/content/giftGuideTop10";
 import { GIFT_GUIDES_CSS } from "./giftGuides/giftGuidesStyles";
 import { GuidesMenuHint, MENU_HINT_GUIDES } from "./giftGuides/GiftGuideMenuHint";
 import { GIFT_WISH_CSS } from "./giftGuides/giftWishStyles";
@@ -318,7 +318,8 @@ export default function GiftGuides() {
   const guideSlug = guide?.slug;
   const listDrawn = guideSlug ? picksReady(guideSlug) : false;
   // Audit 12-1 #27: the hub's server-drawn screen ends on its Top 10, so the hub keeps it until its own Top 10 is drawn.
-  const hubWaits = !rawSlug && code === undefined && !TOP10_GUIDES.every((s) => picksReady(s));
+  // FTU-0912: only the guides its spots name (today Her's alone), not all three files.
+  const hubWaits = !rawSlug && code === undefined && !TOP10_NEEDED_GUIDES.every((s) => picksReady(s));
   useEffect(() => {
     // Audit 12-1: gifts opened from the shell before the app was up count like GiftOut's own opens.
     flushShellGiftOuts((href) => track("gift_out_click", { href }));

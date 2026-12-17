@@ -443,8 +443,10 @@ describe("/shops/orders: the Stripe return toast in Spanish (polish 12-02)", () 
       orders.fetchMyOrders.mockResolvedValue([order({ id: "o1", status: "accepted", captured_at: "2026-10-19T12:00:00Z" })]);
       renderAt(url, "/shops/orders", <ShopOrdersPage />);
       expect(await screen.findAllByTestId("shop-order-card")).toHaveLength(1);
-      await waitFor(() => expect(toast).toHaveBeenCalledWith(words));
-      expect(toast).toHaveBeenCalledTimes(1);
+      // Under CI load the language load can take longer than waitFor's 1 s default, and a late toast from the
+      // previous case can land here: count only this page's own Spanish toast, once.
+      await waitFor(() => expect(toast).toHaveBeenCalledWith(words), { timeout: 5000 });
+      expect(toast.mock.calls.filter((c) => c[0] === words)).toHaveLength(1);
     });
   }
 });

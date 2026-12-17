@@ -134,7 +134,7 @@ export const DisputeTimelineDialog = ({
       setLoading(true);
       setLoadError(false);
       const { data, error } = await supabase.from("disputes")
-        .select("id, job_id, opener_id, reason, evidence_urls, status, created_at, decided_at, decided_by, decision_text, payout_split, execution_status, execution_helper_cents, execution_refund_cents, execution_error, poster_answer")
+        .select("id, job_id, opener_id, reason, evidence_urls, status, created_at, decided_at, decided_by, decided_via, decision_text, payout_split, execution_status, execution_helper_cents, execution_refund_cents, execution_error, poster_answer")
         .eq("job_id", jobId)
         .order("created_at", { ascending: false })
         .limit(1)
@@ -444,7 +444,10 @@ export const DisputeTimelineDialog = ({
                     // No opener and not a re-open: our team filed it from a Helpr Guarantee request (JOB-459), or the
                     // filer's account is gone.
                     ? guaranteePhotos ? wordInLang("jw.dispute.openedFromGuarantee", "opened by our team from the Helpr Guarantee request") : "filed on this job"
-                    : isOpener ? "filed by you" : "filed by the other person"}
+                    : dispute?.decided_via === "agreement"
+                      // JOB-478: an agreed refund was not "filed" against anyone; both sides agreed it.
+                      ? wordInLang("jw.dispute.agreedBoth", "you both agreed")
+                      : isOpener ? "filed by you" : "filed by the other person"}
               </p>
               {!withdrawn && <DisputeTrack step={decidedAt ? 2 : 1} />}
               {settleBy && (

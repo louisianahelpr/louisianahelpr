@@ -338,6 +338,8 @@ export const enJobWorking = {
   "jw.cx.midJobCallout": "Cancelling now counts as a reliability strike: {ladder}. Please cancel here instead of not showing up. The person who posted it hears right away and can find someone else.",
   "jw.cx.reliabilityLadder": "a second is a final warning, a third suspends your account for 7 days, and a fourth restricts it for 7 days while an admin decides on a permanent ban",
   "jw.dispute.decidedByTeam": "From our team",
+  "jw.dispute.signedAgreed": "Agreed by you both",
+  "jw.dispute.agreedBoth": "you both agreed",
   "jw.dispute.decidedAfterDeadline": "From our team, after the deadline",
   "jw.dispute.helprLede": "This opens a dispute on the job. Tell us what went wrong. Nothing moves while this is open.",
   // Q4-23 (FTU-0430 review): the tip button (tipPayLabel) names the card charge in the reader's language.

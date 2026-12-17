@@ -409,7 +409,8 @@ describe("admin deep links emitted by edge functions", () => {
     // The sub-view params this repo deep-links on, proven to come from the
     // components themselves (AdminJobs / AdminUsers) rather than from a list
     // in this file — which is what stops the guard grading its own homework.
-    expect(console_.paramSource.get("job")).toBe("src/components/admin/AdminJobs.tsx");
+    // JOB-571: AdminJobs reads ?job= through useAdminJobDeepLink (which also opens a job outside the loaded list).
+    expect(console_.paramSource.get("job")).toBe("src/components/admin/adminJobs/useAdminJobDeepLink.ts");
     expect(console_.paramSource.get("user")).toBe("src/components/admin/AdminUsers.tsx");
     expect(console_.consoleParams.size).toBeGreaterThanOrEqual(4);
   });

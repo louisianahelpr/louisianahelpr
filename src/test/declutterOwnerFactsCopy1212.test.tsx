@@ -17,7 +17,7 @@
  *
  * @mutate supabase/functions/_shared/email-templates/account-status.tsx | . You can send offers, head out on jobs you&apos;re hired for, and take | , so you&apos;re all set to post jobs, take jobs, and buy and sell on Declutter. You can take
  * @mutate supabase/functions/admin-user-actions/index.ts | message: 'Our team checked your ID. You can send offers, | message: 'Our team checked your ID. You\'re all set to post jobs and buy and sell on Declutter. You can send offers,
- * @mutate src/components/admin/AdminIDVReview.tsx | "Approved. They can now send offers and get paid." | "Approved. They can post and accept jobs now."
+ * @mutate src/components/admin/AdminIDVReview.tsx | "Approved. They can send offers and be hired now." | "Approved. They can post and accept jobs now."
  * @mutate src/lib/i18n/enPublic.ts | a driver before their first delivery." | a driver before their first delivery. Declutter buyers and sellers too."
  * @mutate src/lib/i18n/enPublic.ts |  Buying and selling on Declutter never needs an ID.", | ",
  * @mutate src/lib/i18n/enPublic.ts | plus a service fee of {pct}% | plus a buyer's fee of {pct}%
@@ -70,7 +70,8 @@ describe("12-12 owner facts: ID check wording", () => {
     }
     expect(code(files[0])).toContain("You can send offers, head out on jobs you&apos;re hired for, and take");
     expect(code(files[1])).toContain("message: 'Our team checked your ID. You can send offers, head out on jobs you\\'re hired for, and take deliveries.',");
-    expect(code(files[2])).toContain('"Approved. They can now send offers and get paid."');
+    // JOB-584: names both sides (posters send offers, Helprs are hired).
+    expect(code(files[2])).toContain('"Approved. They can send offers and be hired now."');
     const words = code("supabase/functions/_shared/email-templates/authEmailWords.ts");
     expect(words).not.toContain("list an item or buy one");
     expect(words).toContain("Buying and selling on Declutter never needs one.");

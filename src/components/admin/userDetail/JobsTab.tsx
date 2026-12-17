@@ -20,10 +20,9 @@ const ROW_CLASS = "block w-full text-left p-3 rounded-2xl bg-secondary/30 border
 
 /** JOB-588: each row opens the job in Admin > Jobs (Remove, Refund, Override live there). */
 function AdminJobRowButton({ jobId, title, children }: { jobId: string; title: string; children: ReactNode }) {
-  const href = `/admin?view=jobs&job=${encodeURIComponent(jobId)}`;
   return useInRouterContext()
-    ? <RoutedRow href={href} title={title}>{children}</RoutedRow>
-    : <button type="button" className={ROW_CLASS} aria-label={`Open ${title} in Jobs`} onClick={() => window.location.assign(href)}>{children}</button>;
+    ? <RoutedRow href={`/admin?view=jobs&job=${encodeURIComponent(jobId)}`} title={title}>{children}</RoutedRow>
+    : <button type="button" className={ROW_CLASS} aria-label={`Open ${title} in Jobs`} onClick={() => window.location.assign(`/admin?view=jobs&job=${encodeURIComponent(jobId)}`)}>{children}</button>;
 }
 function RoutedRow({ href, title, children }: { href: string; title: string; children: ReactNode }) {
   const navigate = useNavigate();

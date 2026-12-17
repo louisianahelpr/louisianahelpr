@@ -142,7 +142,7 @@ const CHANNEL_INVENTORY = [
   "components/messages/useMessageReactions.ts | message_reactions:${jobId} | message_reactions * | job_id=eq.${jobId}",
   // JOB-213: crew rows on their own channel (a table outside the publication must not poison activity-realtime).
   "hooks/useActivityData.ts | activity-crew | group_job_helpers * | helper_id=eq.${userId}",
-  "hooks/useActivityData.ts | activity-crew | group_job_helpers * | job_id=in.(${crewJobKey})",
+  "hooks/useActivityData.ts | activity-crew-job-${crewJobId} | group_job_helpers * | job_id=eq.${crewJobId}",
   "hooks/useActivityData.ts | activity-realtime | job_tracking * | helper_id=eq.${userId}",
   "hooks/useActivityData.ts | activity-realtime | jobs * | helper_id=eq.${userId}",
   "hooks/useActivityData.ts | activity-reviews | reviews INSERT | reviewee_id=eq.${userId}",

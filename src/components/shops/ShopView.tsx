@@ -30,7 +30,7 @@ import { fetchShop, setShopFollow, setShopPaused, shopPhotoUrl } from "@/lib/sho
 import { fetchShopItems } from "@/lib/shops/items";
 import { shareShop } from "@/lib/shops/publicShop";
 import { saveShopFlyer } from "@/lib/shops/shopFlyer";
-import { shopsErrorMessage } from "@/lib/shops/errors";
+import { isShopNotFound, shopsErrorMessage } from "@/lib/shops/errors";
 import { categoryLabel, shopCategoryWord, ShopsNotice, ShopUnavailable, useShopCategories } from "./shopsUi";
 import { ShopAboutCard, ShopCard, ShopGallery, ShopHero, ShopHoursCard } from "./ShopProfile";
 import ShopFaqs from "./ShopFaqs";
@@ -103,10 +103,24 @@ export default function ShopView() {
   // isPending, not isLoading: a read paused offline is pending but not loading,
   // and must stay the skeleton rather than claim the shop "isn't available".
   if (shop.isPending || (needsCategories && categories.isPending)) return <ShopSkeleton />;
+  // SHO-157: only a real "no such shop" is a dead link. A timeout, an offline moment or a 5xx keeps "Shop" as the
+  // title and offers Try again (the PublicShopView pattern), so a good link is never called broken.
+  if (shop.isError && !isShopNotFound(shop.error)) {
+    return (
+      <AppPage title={t("shv.title")} backTo="/shops">
+        <ShopsNotice title={t("shb.pub.loadFailed")} tone="warn">
+          <p data-shop-load-failed="">{shopsErrorMessage(shop.error)}</p>
+          <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => void shop.refetch()}>
+            {t("shb.pub.retry")}
+          </Button>
+        </ShopsNotice>
+      </AppPage>
+    );
+  }
   if (shop.isError || !shop.data) {
     return (
-      // Q3-47 (V-445): a link to no shop is titled so; a failed read keeps "Shop" (the shop may be fine).
-      <AppPage title={shop.isError ? t("shv.title") : t("shb.un.pageTitle")} backTo="/shops">
+      // Q3-47 (V-445): a link to no shop is titled so.
+      <AppPage title={t("shb.un.pageTitle")} backTo="/shops">
         <ShopUnavailable body={shop.isError ? shopsErrorMessage(shop.error) : undefined} />
       </AppPage>
     );
@@ -196,6 +210,8 @@ export default function ShopView() {
           reviewCount={s.review_count}
           badges={s.badges}
           hours={s.hours}
+          paused={s.paused}
+          pickupLine={s.offers_selling}
           actions={
             <>
               {ownerEmpty && (
@@ -242,32 +258,40 @@ export default function ShopView() {
             </InlineTextButton>
           )}
         </div>
-        {s.mine && <ShopTalksCard />}
-        <ShopTalkFromLink />
-        <ShopAboutCard title={t("shv.about")} about={s.about} links={s.links} />
-        {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />}
-        {s.offers_selling && canOrder && <ShopDigitalBuy shopId={s.id} />}
-        {s.offers_selling && canOrder && <ShopOrderSheet shopId={s.id} hours={s.hours} areaLabel={s.area_label} />}
-        {s.offers_selling && canOrder && <ShopReviewOrderBar shopId={s.id} />}
-        {/* Custom orders: shown only while the shop takes them (its own setting, read by the sheet). */}
-        {takesCustom && !s.mine && !s.paused && <ShopCustomRequestSheet shopId={s.id} />}
-        {/* Shops H9: the buyers' reviews and the shop's own rating (shown at 3 or more). */}
-        {/* SHO-153: a custom-only shop shows its reviews and cancel rule too. */}
-        {(s.offers_selling || takesCustom) && <ShopReviewsCard shopId={s.id} />}
-        <ShopHoursCard hours={s.hours} />
-        {s.parishes_served.length > 0 && (
-          <ShopCard id="shop-parishes" title={t("shv.parishes")}>
-            <ul className="flex flex-wrap gap-1.5">
-              {s.parishes_served.map((p) => (
-                <li key={p} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-11">{t("shv.parishLabel", { name: p })}</li>
-              ))}
-            </ul>
-          </ShopCard>
-        )}
-        <ShopGallery photos={s.photos} />
-        {(s.offers_selling || takesCustom) && <ShopPolicies shopId={s.id} />}
-        <ShopFaqs shopId={s.id} />
-        {!s.mine && <ShopReportShop shopId={s.id} />}
+        {/* SHO-168: from lg up, the shop's own story on the left and its facts (hours, parishes, policies, questions,
+            report) in a 340px side column, so nothing stretches 1190px wide. A phone keeps one column. */}
+        <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6 lg:space-y-0" data-testid="shop-page-columns">
+          <div className="min-w-0 space-y-4">
+            {s.mine && <ShopTalksCard />}
+            <ShopTalkFromLink />
+            <ShopAboutCard title={t("shv.about")} about={s.about} links={s.links} />
+            {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />}
+            {s.offers_selling && canOrder && <ShopDigitalBuy shopId={s.id} />}
+            {s.offers_selling && canOrder && <ShopOrderSheet shopId={s.id} hours={s.hours} areaLabel={s.area_label} />}
+            {s.offers_selling && canOrder && <ShopReviewOrderBar shopId={s.id} />}
+            {/* Custom orders: shown only while the shop takes them (its own setting, read by the sheet). */}
+            {takesCustom && !s.mine && !s.paused && <ShopCustomRequestSheet shopId={s.id} />}
+            {/* Shops H9: the buyers' reviews and the shop's own rating (shown at 3 or more). */}
+            {/* SHO-153: a custom-only shop shows its reviews and cancel rule too. */}
+            {(s.offers_selling || takesCustom) && <ShopReviewsCard shopId={s.id} />}
+            <ShopGallery photos={s.photos} />
+          </div>
+          <div className="min-w-0 space-y-4 lg:sticky lg:top-4" data-testid="shop-page-side">
+            <ShopHoursCard hours={s.hours} storefront={s.storefront} />
+            {s.parishes_served.length > 0 && (
+              <ShopCard id="shop-parishes" title={t("shv.parishes")}>
+                <ul className="flex flex-wrap gap-1.5">
+                  {s.parishes_served.map((p) => (
+                    <li key={p} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-11">{t("shv.parishLabel", { name: p })}</li>
+                  ))}
+                </ul>
+              </ShopCard>
+            )}
+            {(s.offers_selling || takesCustom) && <ShopPolicies shopId={s.id} />}
+            <ShopFaqs shopId={s.id} />
+            {!s.mine && <ShopReportShop shopId={s.id} />}
+          </div>
+        </div>
         {s.mine && (
           <Button type="button" variant="outline" disabled={pause.isPending} onClick={() => pause.mutate(!s.paused)}>
             {s.paused ? t("shv.openAgain") : t("shv.pause")}

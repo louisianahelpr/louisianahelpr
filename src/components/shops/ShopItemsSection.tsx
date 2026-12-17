@@ -229,6 +229,7 @@ export default function ShopItemsSection({ shopId, ownerId, newKind = "made", sh
       ) : editing ? (
         <>
           <ShopItemEditor
+            shopId={shopId}
             key={editing}
             ownerId={ownerId}
             item={open}

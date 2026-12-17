@@ -3,7 +3,7 @@
  * quotes. Asking for one here opens soon." / "Sign in to ask for one when quotes open here." — the same dead-end
  * promise S030 removed for members. The page can't read custom_orders, so the Quotes card is dropped.
  *
- * @mutate src/components/shops/PublicShopView.tsx |       <ShopHoursCard hours={shop.hours} /> |       {shop.offers_quotes && <ShopCard id="shop-quotes" title="Quotes"><p>Asking for one here opens soon.</p></ShopCard>}<ShopHoursCard hours={shop.hours} />
+ * @mutate src/components/shops/PublicShopView.tsx |       <ShopHoursCard hours={shop.hours} storefront={shop.storefront} /> |       {shop.offers_quotes && <ShopCard id="shop-quotes" title="Quotes"><p>Asking for one here opens soon.</p></ShopCard>}<ShopHoursCard hours={shop.hours} storefront={shop.storefront} />
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

@@ -90,7 +90,10 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDir
       cap: f.withCap ? whole(f.cap, "preorder_cap") : null,
     }),
     onSuccess: (_v, off) => {
-      toast(off ? wordInLang("sed.po.toastOff", "Preorder turned off.") : wordInLang("sed.po.toastSaved", "Preorder saved. Buyers can preorder it now."));
+      // SHO-146: "now" only when the item is listed; a draft or a waiting item can't be preordered yet.
+      toast(off ? wordInLang("sed.po.toastOff", "Preorder turned off.")
+        : item.status === "live" ? wordInLang("sed.po.toastSaved", "Preorder saved. Buyers can preorder it now.")
+        : wordInLang("sed.po.toastSavedLater", "Preorder saved. Buyers can preorder it once the item is listed."));
       setEditing(false);
       refresh();
     },
@@ -118,6 +121,8 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDir
     : item.stock_count != null ? wordInLang("sed.po.blockedStock", "Turn off \"I have some ready now\" and save, then you can sell it as a preorder.") : null;
   const pushDay = pushTo ? shortDate(pushTo) : "";
   const busy = save.isPending || push.isPending;
+  // SHO-146: with buyers' orders in, the server refuses a change (preorder_running); the line under the buttons says why.
+  const running = !!current && !ended && current.ordered > 0;
 
   return (
     <section className="space-y-3 rounded-2xl border border-border p-4" aria-labelledby={headId} data-testid="shop-item-preorder">
@@ -148,10 +153,10 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDir
             ].filter(Boolean).join(" ")}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setF(formFrom(base)); setEditing(true); }}>
+            <Button type="button" size="sm" variant="outline" disabled={busy || running} onClick={() => { setF(formFrom(base)); setEditing(true); }}>
               {ended ? t("shb.pre.startNew") : wordInLang("sed.po.change", "Change")}
             </Button>
-            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => save.mutate(true)}>
+            <Button type="button" size="sm" variant="outline" disabled={busy || running} onClick={() => save.mutate(true)}>
               {ended ? t("shb.pre.sellNormal") : wordInLang("sed.po.turnOff", "Turn off")}
             </Button>
           </div>

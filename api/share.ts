@@ -471,7 +471,8 @@ function unavailableJobMeta(url: string): Meta {
  * The card reads shops_public_shop, the same anon RPC the signed-out page
  * reads (migration 20261019042744): only what the public page shows, never
  * the owner id, the pin, the SoS number or the pickup address. NULL (hidden,
- * paused, owner switched off, no such shop) is `absent`.
+ * owner switched off, no such shop) is `absent`; a paused shop answers
+ * {id, name, paused: true} (S044) and gets its own "paused for now" card (SHO-176).
  */
 interface PublicShopCard {
   name: string;
@@ -590,6 +591,18 @@ async function metaForShop(id: string, url: string): Promise<Meta | null> {
   // Q2-04 review: a paused shop answers {id, name, paused: true} (S044). It stays noindex after the flip, as
   // PublicShopView does after JS loads, so Google never indexes a thin "<Shop> is paused" page.
   const indexable = shopsOpen && (shop as { paused?: unknown }).paused !== true;
+  // SHO-176: the paused card says what the page says (shb.pub.paused / shb.pub.pausedBody), not a live shop's card.
+  if ((shop as { paused?: unknown }).paused === true) {
+    return {
+      title: `${name} is paused for now — Helpr`,
+      ogTitle: `${name} is paused for now`,
+      description: "The shop isn't taking orders right now. Check back later, or find another local shop.",
+      url,
+      robots: SHOP_ROBOTS,
+      noindexHeader: true,
+      cdnCache: SHOP_CDN_CACHE,
+    };
+  }
   return {
     title: `${name} — Helpr`,
     ogTitle: name,

@@ -28,7 +28,7 @@ export function wholeNumber(s: string, code: string): number {
 export const dollars = (c: number) => `$${(c / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 
 /** The field a refusal is about, by its code as a whole word in the message (S041: lead time and stock too). */
-export type ItemField = "title" | "price" | "lead" | "stock";
+export type ItemField = "title" | "price" | "lead" | "stock" | "description";
 const FIELD_OF_CODE: Record<string, ItemField> = {
   invalid_title: "title", invalid_price: "price", invalid_lead_time: "lead", invalid_stock: "stock",
   // SHO-111: an order moved the count since the form opened; said under the stock box.
@@ -36,6 +36,12 @@ const FIELD_OF_CODE: Record<string, ItemField> = {
 };
 export function itemFieldOfError(err: unknown): ItemField | null {
   const msg = String((err as { message?: unknown } | null)?.message ?? "");
+  // SHO-152: the contact-detail refusal (check_violation 23514, reject_contact_leak_in_shop_item: "... in the title." /
+  // "... in the description.") shows under the field it names, not as a bottom toast.
+  if (/contact details in Shops\./.test(msg) || / under Social pages instead\.$/.test(msg.trim())) {
+    const where = / in the (title|description)\. /.exec(msg)?.[1];
+    if (where === "title" || where === "description") return where;
+  }
   for (const [code, field] of Object.entries(FIELD_OF_CODE)) {
     if (new RegExp(`(^|[^a-z_])${code}($|[^a-z_])`).test(msg)) return field;
   }

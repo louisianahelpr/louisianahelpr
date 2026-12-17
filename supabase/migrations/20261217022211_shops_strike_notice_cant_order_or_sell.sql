@@ -57,6 +57,7 @@ BEGIN
   END IF;
   RETURN v_id;
 END;
-$fn$;
+$fn$
+;
 REVOKE ALL ON FUNCTION public.shop_give_strike(uuid, text, text, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.shop_give_strike(uuid, text, text, uuid) TO service_role;

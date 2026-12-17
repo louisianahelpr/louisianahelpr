@@ -14,6 +14,7 @@ AS $fn$
 DECLARE
   v_shop public.shops%ROWTYPE;
   v_link text;
+  v_shop_link text;
 BEGIN
   IF NEW.status IS DISTINCT FROM 'live' OR NEW.followers_told_at IS NOT NULL THEN
     RETURN NEW;
@@ -32,15 +33,19 @@ BEGIN
        OR NOT public.shop_state_ok(v_shop.id) OR public.is_test_subject(v_shop.owner_id) THEN
       RETURN NEW;
     END IF;
-    v_link := '/shops/' || v_shop.id::text;
+    -- CHANGED (SHO-149): the notice opens the new item (?item=<id> opens its sheet on the shop page). The
+    -- 24-hour collapse still matches any notice of this shop, old (/shops/<id>) or new (/shops/<id>?item=...), and a
+    -- collapsed "added new items" notice links to the shop itself.
+    v_shop_link := '/shops/' || v_shop.id::text;
+    v_link := v_shop_link || '?item=' || NEW.id::text;
     -- Collapse (SHO-490): ANY notice for this shop from the last 24 hours, read or not, becomes "added new items" and
     -- unread again. A rewrite is an UPDATE, so no new push: at most one notice (and one push) per shop a day.
     UPDATE public.notifications n
-       SET message = v_shop.name || ' added new items.', read = false
+       SET message = v_shop.name || ' added new items.', read = false, link = v_shop_link
       FROM public.shop_follows f
      WHERE f.shop_id = v_shop.id
        AND n.user_id = f.user_id
-       AND n.type = 'shops_following' AND n.link = v_link
+       AND n.type = 'shops_following' AND (n.link = v_shop_link OR n.link LIKE v_shop_link || '?item=%')
        AND n.created_at > now() - interval '24 hours'
        AND f.user_id <> v_shop.owner_id
        AND NOT public.are_users_blocked(f.user_id, v_shop.owner_id)
@@ -58,7 +63,7 @@ BEGIN
        AND public.feature_enabled_for_user('shops', f.user_id)
        AND NOT EXISTS (
          SELECT 1 FROM public.notifications n
-          WHERE n.user_id = f.user_id AND n.type = 'shops_following' AND n.link = v_link
+          WHERE n.user_id = f.user_id AND n.type = 'shops_following' AND (n.link = v_shop_link OR n.link LIKE v_shop_link || '?item=%')
             AND n.created_at > now() - interval '24 hours');
   EXCEPTION WHEN OTHERS THEN
     RAISE WARNING 'shop_items_tell_followers: %', SQLERRM;

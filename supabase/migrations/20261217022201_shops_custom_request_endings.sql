@@ -135,6 +135,10 @@ BEGIN
   END IF;
 
   -- Asking again before paying replaces the unpaid page (its page is expired by shop-checkout).
+  -- SHO-213 (deep audit 12-03): one buyer's requests to one seller run one at a time, so two tabs asking at the
+  -- same instant cannot each insert an unpaid order (two payable pages), and the next ask never meets two rows here
+  -- ("query returned more than one row"). The same key in all four requesters.
+  PERFORM pg_advisory_xact_lock(hashtextextended('shop_request:' || v_uid::text || ':' || s.owner_id::text, 0));
   UPDATE public.shop_orders SET status = 'superseded', close_reason = 'superseded', closed_at = now()
    WHERE buyer_id = v_uid AND seller_id = s.owner_id AND status = 'awaiting_hold'
   RETURNING stripe_checkout_session_id INTO v_old_session;

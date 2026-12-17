@@ -116,10 +116,12 @@ BEGIN
    WHERE id = r.id;
   PERFORM public.declutter_notify(r.buyer_id, 'info',
     CASE WHEN v_requote THEN 'Your custom order has a new price' ELSE 'Your custom order has a price' END,
-    format(CASE WHEN v_requote THEN '%s changed the price to %s for your custom order%s. It stands for 7 days.'
-                ELSE '%s sent a price of %s for your custom order%s. It stands for 7 days.' END, s.name,
+    -- CHANGED (SHO-348): the day and time the price ends, in Louisiana time, instead of "It stands for 7 days".
+    format(CASE WHEN v_requote THEN '%s changed the price to %s for your custom order%s. Order it by %s in Shops > Orders.'
+                ELSE '%s sent a price of %s for your custom order%s. Order it by %s in Shops > Orders.' END, s.name,
            to_char(p_quote_cents / 100.0, 'FM$999,990.00'),
-           CASE WHEN p_ready_from IS NULL THEN '' ELSE ', ready from ' || to_char(p_ready_from, 'FMMonth FMDD') END),
+           CASE WHEN p_ready_from IS NULL THEN '' ELSE ', ready from ' || to_char(p_ready_from, 'FMMonth FMDD') END,
+           to_char((v_now + interval '7 days') AT TIME ZONE 'America/Chicago', 'FMMonth FMDD "at" FMHH12:MI AM')),
     '/shops/orders', v_uid);
   RETURN jsonb_build_object('request_id', r.id, 'status', 'quoted', 'quote_cents', p_quote_cents,
     'subtype', p_subtype, 'ready_from', p_ready_from, 'expires_at', v_now + interval '7 days');

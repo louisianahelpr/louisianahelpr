@@ -5,6 +5,7 @@
  *   SHO-348 the price notice names the day and time it ends, not "It stands for 7 days".
  *   SHO-340 only one unpaid (awaiting_hold) order per buyer and shop: a second concurrent insert is refused, the
  *           writers' UPDATE ... RETURNING INTO never sees two rows, and old duplicates are superseded (newest kept).
+ *   SHO-376 a preorder already marked ready can be marked handed over before its ready-by date; nothing else can.
  *
  *   node src/test/pglite/auditMlSho05.pglite.mjs                     # ALL PASS
  *   NEW_MIGRATION=skip node src/test/pglite/auditMlSho05.pglite.mjs  # RED: the bodies before it
@@ -57,7 +58,11 @@ CREATE TABLE public.shop_custom_requests (id uuid PRIMARY KEY, shop_id uuid, buy
 CREATE TABLE public.shop_cottage_confirmations (owner_id uuid, limit_year integer);
 CREATE TABLE public.shop_orders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), shop_id uuid, buyer_id uuid, seller_id uuid,
   status text DEFAULT 'awaiting_hold', close_reason text, closed_at timestamptz, stripe_checkout_session_id text,
-  created_at timestamptz DEFAULT now());
+  created_at timestamptz DEFAULT now(), captured_at timestamptz, fulfillment text DEFAULT 'pickup', helpr_unfilled_at timestamptz,
+  handover_mode text DEFAULT 'in_person', ready_date date, preorder_item_id uuid);
+CREATE TABLE public.shop_handovers (order_id uuid PRIMARY KEY, ready_at timestamptz, shop_confirmed_at timestamptz,
+  confirmed_at timestamptz, problem_at timestamptz);
+CREATE FUNCTION public.shop_order_is_service(uuid) RETURNS boolean LANGUAGE sql AS 'SELECT false';
 CREATE TABLE public.notes (who uuid, title text, body text);
 CREATE FUNCTION public.require_feature(text) RETURNS void LANGUAGE sql AS 'SELECT NULL::void';
 CREATE FUNCTION public.is_caller_banned() RETURNS boolean LANGUAGE sql AS 'SELECT false';
@@ -84,6 +89,7 @@ for (let n = 0; n < 3; n++) {
   await db.exec(fnFrom(src, "shops_quote_custom_request"));
   await db.exec(fnFrom(readerSrc, "shops_my_custom_requests"));
   if (!skip) await db.exec(blockFrom(FIX, "-- SHO-340: clear any duplicate", "WHERE status = 'awaiting_hold';"));
+  await db.exec(fnFrom(skip ? "20261112081213_shops_notice_words_s011_s017.sql" : FIX, "shops_mark_handed_over"));
 }
 
 const as = (uid) => db.exec(`SELECT set_config('test.uid', '${uid}', false)`);
@@ -117,6 +123,20 @@ check(/^Benches by Bea sent a price of \$40\.00 for your custom order, ready fro
 await as(BUYER);
 const mine = (await db.query(`SELECT public.shops_my_custom_requests() AS r`)).rows[0].r;
 check(mine[0]?.kind === "made" && mine[0]?.subtype === "woodwork", "SHO-343 the buyer's list carries the priced kind", mine[0]);
+
+// SHO-376 (today is 2026-12-06 in this world)
+await db.exec(`INSERT INTO public.shop_orders (id, buyer_id, seller_id, status, captured_at, ready_date, preorder_item_id) VALUES
+  ('${U(201)}', '${U(8)}', '${SELLER}', 'accepted', now(), '2026-12-15', '${U(300)}'),
+  ('${U(202)}', '${U(8)}', '${SELLER}', 'accepted', now(), '2026-12-15', '${U(300)}'),
+  ('${U(203)}', '${U(7)}', '${SELLER}', 'accepted', now(), '2026-12-15', NULL)`);
+await db.exec(`INSERT INTO public.shop_handovers (order_id, ready_at) VALUES ('${U(201)}', now()), ('${U(203)}', now())`);
+await as(SELLER);
+const early = await tryQ(`SELECT public.shops_mark_handed_over('${U(201)}') AS r`);
+check(early.row?.r?.result === "marked", "SHO-376 a preorder marked ready is handed over before ready-by", early.err ?? early.row);
+const notReady = await tryQ(`SELECT public.shops_mark_handed_over('${U(202)}') AS r`);
+check(/not_ready_date_yet/.test(notReady.err ?? ""), "SHO-376 a preorder not marked ready still waits for ready-by", notReady.err ?? notReady.row);
+const plain = await tryQ(`SELECT public.shops_mark_handed_over('${U(203)}') AS r`);
+check(/not_ready_date_yet/.test(plain.err ?? ""), "SHO-376 an ordinary order still waits for its ready date", plain.err ?? plain.row);
 
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

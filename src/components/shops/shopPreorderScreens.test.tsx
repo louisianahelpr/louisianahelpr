@@ -165,6 +165,16 @@ describe("the shop's ready tap on a preorder", () => {
     expect((await screen.findByTestId("shop-preorder-ready-from")).textContent).toBe("This is a preorder. You can mark it ready from Dec 1.");
     expect(screen.queryByRole("button", { name: "Mark ready" })).toBeNull();
   });
+  it("SHO-376: a preorder already marked ready can be handed over before ready-by; a regular order can't", async () => {
+    handover.fetchHandovers.mockResolvedValue(new Map([["o1", { ready_at: "2026-11-09T00:00:00Z" }]]));
+    const { unmount } = wrap(<ShopHandoverActions order={order({ ready_date: "2099-12-15" })} side="shop" userId="s1" />);
+    expect(await screen.findByTestId("shop-handed-over")).toBeTruthy();
+    unmount();
+    wrap(<ShopHandoverActions order={order({ ready_date: "2099-12-15", preorder_item_id: null })} side="shop" userId="s1" />);
+    await waitFor(() => expect(handover.fetchHandovers).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByTestId("shop-handed-over")).toBeNull();
+  });
   it("S032: a regular order's ready tap waits until the day before its ready date", async () => {
     wrap(<ShopHandoverActions order={order({ ready_date: "2099-12-15", preorder_item_id: null })} side="shop" userId="s1" />);
     expect((await screen.findByTestId("shop-preorder-ready-from")).textContent).toBe("You can mark it ready from Dec 14, the day before it's due.");

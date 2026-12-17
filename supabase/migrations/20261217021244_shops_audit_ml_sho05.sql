@@ -9,7 +9,10 @@
 --      each insert one, and every later order with that shop then failed until the 2-hour sweep. With this index the
 --      second concurrent insert fails once (the buyer tries again and it supersedes), and the state the writers
 --      can't handle never exists. Any duplicates already there are superseded first, keeping the newest.
--- MONEY: none moves. AUTHZ: same callers, same grants. REPLAY-SAFE: CREATE OR REPLACE.
+--   4. SHO-376: shops_mark_handed_over RESTATED from 20261112081213 (newest): a preorder already marked ready can be
+--      marked handed over before its ready-by date. MONEY: the 48-hour buyer window (and so the payout) can start
+--      earlier for such a preorder only; nothing else changes.
+-- MONEY: none moves otherwise. AUTHZ: same callers, same grants. REPLAY-SAFE: CREATE OR REPLACE.
 
 CREATE OR REPLACE FUNCTION public.shops_my_custom_requests()
  RETURNS jsonb
@@ -168,3 +171,81 @@ UPDATE public.shop_orders o SET status = 'superseded', close_reason = 'supersede
                   AND (n.created_at, n.id) > (o.created_at, o.id));
 CREATE UNIQUE INDEX IF NOT EXISTS shop_orders_one_awaiting_hold_per_pair
   ON public.shop_orders (buyer_id, seller_id) WHERE status = 'awaiting_hold';
+
+CREATE OR REPLACE FUNCTION public.shops_mark_handed_over(p_order_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+DECLARE
+  v_uid uuid := (SELECT auth.uid());
+  o public.shop_orders;
+  h public.shop_handovers;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';
+  END IF;
+  IF public.is_caller_banned() THEN
+    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO o FROM public.shop_orders WHERE id = p_order_id FOR UPDATE;
+  IF NOT FOUND OR o.seller_id IS DISTINCT FROM v_uid THEN
+    RAISE EXCEPTION 'order_not_found' USING ERRCODE = 'PT404';
+  END IF;
+  IF o.status = 'handed_over' THEN
+    RETURN jsonb_build_object('result', 'already_handed_over', 'order_id', o.id);
+  END IF;
+  IF o.status <> 'accepted' OR o.captured_at IS NULL THEN
+    RAISE EXCEPTION 'order_not_charged_yet' USING ERRCODE = '55000',
+      HINT = 'The buyer''s card is not charged yet, so this order cannot be handed over.';
+  END IF;
+  -- S015 (Shops audit 11-12): on a Helpr-delivered order the Helpr's drop-off is the handover (the buyer's or the
+  -- task's confirm completes it), so the shop's own "Handed over" tap would start the 48-hour auto-pay even if the
+  -- Helpr never delivered. Refused, unless no Helpr took it and it became a pickup (helpr_unfilled_at).
+  IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN
+    RAISE EXCEPTION 'helpr_delivers_handover' USING ERRCODE = '55000',
+      HINT = 'A Helpr delivers this order. It finishes when the buyer has it, so there is nothing to mark.';
+  END IF;
+  IF o.handover_mode = 'porch' THEN
+    RAISE EXCEPTION 'porch_uses_photo' USING ERRCODE = '22023',
+      HINT = 'This order is left out for pickup. Take the ready photo instead; it tells the buyer.';
+  END IF;
+  -- CHANGED (SHO-376): a preorder already marked ready (allowed from 14 days before ready-by) can be handed over from
+  -- that tap: a buyer who collects early otherwise left the shop's money waiting until ready-by + 48 hours. The buyer's
+  -- 48-hour window still runs from this tap. Every other order still waits for its ready date.
+  IF public.shop_local_today() < o.ready_date
+     AND NOT (o.preorder_item_id IS NOT NULL
+              AND EXISTS (SELECT 1 FROM public.shop_handovers x WHERE x.order_id = o.id AND x.ready_at IS NOT NULL)) THEN
+    RAISE EXCEPTION 'not_ready_date_yet' USING ERRCODE = '55000',
+      HINT = 'You can mark it handed over from the ready date on.';
+  END IF;
+  SELECT * INTO h FROM public.shop_handovers WHERE order_id = o.id;
+  IF h.problem_at IS NOT NULL THEN
+    RAISE EXCEPTION 'problem_open' USING ERRCODE = '55000',
+      HINT = 'The buyer reported a problem with this order. Louisiana Helpr looks at it before anyone is paid.';
+  END IF;
+  IF h.shop_confirmed_at IS NOT NULL THEN
+    RETURN jsonb_build_object('result', 'already_marked', 'order_id', o.id);
+  END IF;
+  INSERT INTO public.shop_handovers (order_id, shop_confirmed_at) VALUES (o.id, now())
+  ON CONFLICT (order_id) DO UPDATE SET shop_confirmed_at = now()
+   WHERE public.shop_handovers.shop_confirmed_at IS NULL AND public.shop_handovers.confirmed_at IS NULL;
+  -- S017 (Shops audit 11-12): a service is "done" ("It's done" / "Something's wrong"), a shop delivery "delivered".
+  PERFORM public.declutter_notify(o.buyer_id, 'payment',
+    CASE WHEN public.shop_order_is_service(o.id) THEN 'The shop says the work is done' ELSE 'The shop says you have your order' END,
+    CASE
+      WHEN public.shop_order_is_service(o.id) THEN
+        format('The shop marked your order for %s as done. If it is, tap "It''s done". If something''s wrong, tap "Something''s wrong" within 48 hours; after that the shop is paid.',
+               to_char(o.ready_date, 'FMMonth FMDD'))
+      WHEN o.fulfillment = 'shop_delivers' THEN
+        format('The shop marked your order for %s as delivered. If you have it, tap "I got it". If you didn''t get it, tap "I didn''t get it" within 48 hours; after that the shop is paid.',
+               to_char(o.ready_date, 'FMMonth FMDD'))
+      ELSE
+        format('The shop marked your order for %s as handed over. If you have it, tap "I got it". If you didn''t get it, tap "I didn''t get it" within 48 hours; after that the shop is paid.',
+               to_char(o.ready_date, 'FMMonth FMDD'))
+    END,
+    '/shops/orders', o.seller_id);
+  RETURN jsonb_build_object('result', 'marked', 'order_id', o.id);
+END;
+$fn$;

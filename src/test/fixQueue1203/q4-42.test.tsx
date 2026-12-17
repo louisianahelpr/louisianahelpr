@@ -122,7 +122,7 @@ describe("Q4-42 admin confirmations", () => {
     const onSuccess = vi.fn();
     render(<FormalWarningDialog profile={marie} onClose={vi.fn()} onSuccess={onSuccess} />);
     await screen.findByText(/On record: 2 strikes/);
-    fireEvent.change(screen.getByPlaceholderText(/left gate open/i), { target: { value: "Rude to the poster." } });
+    fireEvent.change(screen.getByPlaceholderText(/You left the poster's gate open/i), { target: { value: "Rude to the poster." } });
     fireEvent.click(screen.getByRole("button", { name: "Issue strike 3: suspend 7 days" }));
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
     expect(toastSuccess).toHaveBeenCalledWith("Strike 3: suspended for 7 days. The email didn't go out, so tell them directly.", undefined);

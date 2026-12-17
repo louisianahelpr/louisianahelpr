@@ -153,6 +153,8 @@ export function PayoutSetupForm({ onSettled }: {
       report(err, { severity: "warning", tags: { source: "PayoutSetupForm.onboard" } });
       setStartError(userFacingError(err, wordInLang("mny.ps.startFailed", "We couldn't start payout setup. Try again in a moment.")));
       setOnboarding(false);
+      // JOB-330: the server may have just cleared a dead account (409). Re-read so the next tap sends the right action.
+      loadData();
     }
   };
 
@@ -222,6 +224,8 @@ export function PayoutSetupForm({ onSettled }: {
       hapticError();
       toast.error(userFacingError(err, wordInLang("mny.ps.resetFailed", "We couldn't reset your account just now. Try again in a moment.")));
       setResetting(false);
+      loadData(); // JOB-330
+
     }
   };
 

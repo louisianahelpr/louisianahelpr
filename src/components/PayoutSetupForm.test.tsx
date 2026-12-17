@@ -287,6 +287,19 @@ describe("PayoutSetupForm — the gate on the Stripe dashboard login link", () =
   });
 });
 
+describe("JOB-330: a failed setup tap re-reads the payout status", () => {
+  it("after the server clears a dead account, the next screen offers Add your bank (not a stale update_onboarding)", async () => {
+    statusFixture = CONNECTED_INCOMPLETE;
+    methodsFixture = [];
+    invokeMock.mockResolvedValue({ data: { error: "Your previous payout account is no longer valid. Tap Add your bank to set up a fresh one." }, error: null });
+    renderForm();
+    const btn = await screen.findByRole("button", { name: /Complete Stripe verification/ });
+    statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [] };
+    fireEvent.click(btn);
+    expect(await screen.findByRole("button", { name: /Add your bank \(with Stripe\)/ })).toBeInTheDocument();
+  });
+});
+
 describe("JOB-329: no Remove button on a payout method (Express banks change on Stripe)", () => {
   beforeEach(() => {
     statusFixture = FULLY_ONBOARDED;

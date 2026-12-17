@@ -30,7 +30,7 @@ const fnError = (status: number, body: unknown) =>
     context: new Response(typeof body === "string" ? body : JSON.stringify(body), { status }),
   });
 
-const CLEARED = { error: "Your previous payout account is no longer valid. Tap Connect again to set up a fresh one.", recoverable: true };
+const CLEARED = { error: "Your previous payout account is no longer valid. Tap Add your bank to set up a fresh one.", recoverable: true };
 
 describe("a cleared payout account is the no-account answer, not an error", () => {
   it("stripe-connect's 409 { recoverable: true } is a cleared account", async () => {

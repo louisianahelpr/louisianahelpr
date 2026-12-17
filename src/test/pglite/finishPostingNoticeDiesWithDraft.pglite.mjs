@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217013000_finish_posting_notice_dies_with_its_draft.sql (JOB-558, audit 1216):
+ * PGlite proof for 20261217013030_finish_posting_notice_dies_with_its_draft.sql (JOB-558, audit 1216):
  *   D1 deleting an unpaid job deletes its UNREAD "Finish posting your job" nudge
  *   D2 a READ nudge stays, with its link nulled (as before)
  *   D3 every other notice naming the job keeps its row, link nulled (as before)
@@ -16,7 +16,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const dir = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const BASE = readFileSync(`${dir}20260923034829_notification_links_die_with_their_job.sql`, "utf8");
-const MIG = readFileSync(`${dir}20261217013000_finish_posting_notice_dies_with_its_draft.sql`, "utf8");
+const MIG = readFileSync(`${dir}20261217013030_finish_posting_notice_dies_with_its_draft.sql`, "utf8");
 const skip = process.env.NEW_MIGRATION === "skip";
 
 const db = new PGlite();

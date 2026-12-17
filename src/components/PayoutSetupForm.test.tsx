@@ -434,7 +434,7 @@ describe("PayoutSetupForm, board 87's four states", () => {
     expect(text()).toContain("Add a bank once. Every payout from Jobs goes there.");
     expect(text()).toContain("Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login");
     // DEC-296: say up front what Stripe may ask for, so an SSN question never reads like a scam.
-    expect(text()).toContain("Stripe may ask for your name, birthday, home address, the last 4 of your Social Security number and your bank.");
+    expect(text()).toContain("Stripe may ask for your name, birthday, home address, the last 4 of your Social Security number and your bank, and sometimes a photo of your ID.");
     expect(screen.getByRole("button", { name: /Add your bank \(with Stripe\)/ })).toBeInTheDocument();
   });
 

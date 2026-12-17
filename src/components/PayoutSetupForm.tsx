@@ -37,6 +37,7 @@ import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetu
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import { useOpenPayoutFailures } from "@/components/money/payoutProblems";
 import { PAYOUT_START_POINTS, usePayoutSourcesLine } from "@/components/payouts/payoutSourcesLine";
+import { SetupFeeStartLine } from "@/components/payouts/SetupFeeStartLine";
 import { payoutAccountState } from "@/components/payouts/payoutAccountState";
 import { PayoutAccountNotes } from "@/components/payouts/PayoutAccountNotes";
 
@@ -399,6 +400,7 @@ export function PayoutSetupForm({ onSettled }: {
                   {wordInLang(key, english)}
                 </li>
               ))}
+              <SetupFeeStartLine />
             </ul>
           </div>
         </div>

@@ -6,7 +6,7 @@ import { useFeature } from "@/hooks/useFeature";
 // Audit 12-1 #45: each line has its Spanish twin (enMoneyPages/esMoneyPages "mny.ps.pt*"). Lives here, beside the
 // card's other line, to keep PayoutSetupForm.tsx under the 600-line component ratchet.
 export const PAYOUT_START_POINTS = [
-  ["mny.ps.pt1", "Stripe may ask for your name, birthday, home address, the last 4 of your Social Security number and your bank. Banking rules require it for anyone paid online. About 5 minutes."],
+  ["mny.ps.pt1", "Stripe may ask for your name, birthday, home address, the last 4 of your Social Security number and your bank, and sometimes a photo of your ID. Banking rules require it for anyone paid online. About 5 minutes."],
   ["mny.ps.pt2", "Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login"],
   ["mny.ps.pt3", "Paid 3 days after the job is approved. Your bank shows it within 2 business days."],
 ] as const;

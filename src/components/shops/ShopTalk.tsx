@@ -163,7 +163,7 @@ export function ShopTalksDashRow() {
     <ListRowLink to="/messages?section=shops" data-shop-talks-dash="">
       <span className="flex min-w-0 items-center gap-2">
         <MessageCircle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-        <span className={`truncate text-ds-14 ${fresh > 0 ? "font-bold" : "font-semibold"}`}>
+        <span className={`min-w-0 break-words text-ds-14 ${fresh > 0 ? "font-bold" : "font-semibold"}`}>
           {fresh > 0 ? tr("msg.shop.dashNew", { n: fresh }) : tr("msg.shop.cardTitle")}
         </span>
       </span>

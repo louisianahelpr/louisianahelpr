@@ -93,7 +93,7 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
             />
             <p className="text-ds-11 text-muted-foreground">{t("shb.sp.cr.count", { n: text.length, max: CUSTOM_REQUEST_MAX })}</p>
             {error && (
-              <p id="shop-custom-request-error" role="alert" className="text-ds-11 text-destructive">{error}</p>
+              <p id="shop-custom-request-error" role="alert" className="text-ds-11 text-destructive-ink">{error}</p>
             )}
           </div>
           <div className="space-y-1.5">
@@ -107,7 +107,7 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
                 <Button type="button" variant="ghost" size="sm" onClick={() => setNeedBy("")} data-testid="shop-custom-request-clear-date">{t("shb.sp.cr.needByClear")}</Button>
               )}
             </div>
-            <p id="shop-custom-request-need-by-hint" className={needByOut ? "text-ds-11 text-destructive" : "text-ds-11 text-muted-foreground"}>
+            <p id="shop-custom-request-need-by-hint" className={needByOut ? "text-ds-11 text-destructive-ink" : "text-ds-11 text-muted-foreground"}>
               {needByOut ? t("shb.sp.cr.needByRange") : t("shb.sp.cr.needByHint")}
             </p>
           </div>

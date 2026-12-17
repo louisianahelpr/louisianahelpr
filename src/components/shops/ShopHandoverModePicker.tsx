@@ -15,10 +15,15 @@ import { SettingBusy, SettingListBone, ShopSettingSaved, useSettingPick } from "
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
+/** The shop's handover mode: one read (and key) for the picker and the order note. */
+function useHandoverMode(shopId: string) {
+  return useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
+}
+
 export default function HandoverModePicker({ shopId }: { shopId: string }) {
   const { t } = useLanguage();
   const qc = useQueryClient();
-  const mode = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
+  const mode = useHandoverMode(shopId);
   const pick = useSettingPick(mode.data);
   const options = HANDOVER_MODES.map((m) => ({ value: m, label: shopWords(HANDOVER_MODE_TEXT[m].shop.label), sub: shopWords(HANDOVER_MODE_TEXT[m].shop.detail) }));
   const save = useMutation({
@@ -64,7 +69,7 @@ export function HandoverModeNote({ shopId, areaLabel, inPerson = false }: {
   inPerson?: boolean;
 }) {
   const { t } = useLanguage();
-  const read = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
+  const read = useHandoverMode(shopId);
   if (!read.data) return null;
   const mode = { data: inPerson ? ("in_person" as const) : read.data };
   const area = areaLabel?.trim();

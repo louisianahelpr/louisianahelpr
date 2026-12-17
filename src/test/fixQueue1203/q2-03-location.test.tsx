@@ -29,6 +29,7 @@ vi.mock("@/lib/shops/api", async (orig) => ({
   fetchMyShopId: () => Promise.resolve(null),
   browseShops: () => Promise.resolve([]),
   fetchShopCategories: () => Promise.resolve([]),
+  fetchMyFollowedShops: () => Promise.resolve([]),
 }));
 
 import ShopsHomeView from "@/components/shops/ShopsHomeView";

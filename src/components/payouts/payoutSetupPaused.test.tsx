@@ -102,7 +102,7 @@ describe("PayoutSetupForm while payout setup is paused", () => {
     expect(toastError).not.toHaveBeenCalled();
   });
 
-  it("half set up: no notice, no 'Complete Stripe verification', no reset", async () => {
+  it("half set up: no notice, no 'Finish payout setup', no reset", async () => {
     statusFixture = INCOMPLETE;
     wrap(<PayoutSetupForm />);
     await drain();
@@ -126,7 +126,7 @@ describe("PayoutSetupForm while payout setup is paused", () => {
     statusFixture = NOT_CONNECTED;
     wrap(<PayoutSetupForm />);
     await drain();
-    expect(await screen.findByRole("button", { name: /add your bank \(with stripe\)/i })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^set up payouts$/i })).toBeTruthy();
     expect(screen.queryByText(PAYOUT_SETUP_PAUSED_COPY)).toBeNull();
   });
 });

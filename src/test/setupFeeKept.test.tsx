@@ -66,9 +66,9 @@ describe("Q1674: a first job's $2 setup fee is kept on every refund", () => {
   it("the receipt (Spent row) says the fee was kept, read from the money, never from the status", () => {
     // Live shape (job 1e16c281, read on live Stripe 2026-10-12): 4120c = 3500 job + 420 service fee + 200 setup fee.
     const first = { budget: 35, customer_fee_amount: 4.2, onboarding_fee_amount: 2 };
-    expect(setupFeeReceiptNote(first, 0)).toBe(" · includes $2.00 one-time setup fee");
+    expect(setupFeeReceiptNote(first, 0)).toBe(" · includes $2.00 one-time account setup fee");
     // Cancelled under Q1674: 3500 back, the fee stayed on the charge.
-    expect(setupFeeReceiptNote(first, 3500)).toBe(" · $2.00 one-time setup fee kept (not refundable)");
+    expect(setupFeeReceiptNote(first, 3500)).toBe(" · $2.00 one-time account setup fee kept (not refundable)");
     // The two real jobs cancelled BEFORE Q1674 got the $2 back: their receipt
     // must not claim it was kept (lh-money-escrow review). 1e16c281: 3700 of
     // 4120 back; 4d7f3085: 1200 of 1320 back.
@@ -76,7 +76,7 @@ describe("Q1674: a first job's $2 setup fee is kept on every refund", () => {
     expect(setupFeeReceiptNote({ budget: 10, customer_fee_amount: 1.2, onboarding_fee_amount: 2 }, 1200)).toBe("");
     // A dispute the poster won returns the service fee too, keeping Stripe's
     // cost (149c on 4120c) and the $2.
-    expect(setupFeeReceiptNote({ ...first, dispute_status: "resolved" }, 4120 - 149 - 200)).toBe(" · $2.00 one-time setup fee kept (not refundable)");
+    expect(setupFeeReceiptNote({ ...first, dispute_status: "resolved" }, 4120 - 149 - 200)).toBe(" · $2.00 one-time account setup fee kept (not refundable)");
     expect(setupFeeReceiptNote({ ...first, onboarding_fee_amount: null }, 3500)).toBe("");
     const spent = code("src/components/profile/earningsTab/SpentSection.tsx");
     expect(spent.length).toBeGreaterThan(1000);
@@ -89,14 +89,14 @@ describe("Q1674: a first job's $2 setup fee is kept on every refund", () => {
     // 2026-10-14): 1320 charged, 1120 back (the client cannot read Stripe's
     // real fee, so the $2 alone is enough to show the line).
     const tenDollar = { budget: 10, customer_fee_amount: 1.2, onboarding_fee_amount: 2 };
-    expect(setupFeeReceiptNote(tenDollar, 1120, true)).toBe(" · $2.00 one-time setup fee kept (not refundable)");
+    expect(setupFeeReceiptNote(tenDollar, 1120, true)).toBe(" · $2.00 one-time account setup fee kept (not refundable)");
     expect(setupFeeReceiptNote(tenDollar, 1120, false)).toBe("");
     // Since 2026-10-14 an admin's full refund keeps the CARD fee too ("if admin
     // refunds we keep the fee also"). A no-service-fee first job (platform_fee_percent
     // 0, $1.06 card cost, $2 setup fee; 2806 charged): the admin refund returns
     // 2500 and keeps 306, and the receipt says the $2 was kept.
     const cardCostFirst = { budget: 25, customer_fee_amount: 1.06, onboarding_fee_amount: 2, platform_fee_percent: 0 };
-    expect(setupFeeReceiptNote(cardCostFirst, 2500, true)).toBe(" · $2.00 one-time setup fee kept (not refundable)");
+    expect(setupFeeReceiptNote(cardCostFirst, 2500, true)).toBe(" · $2.00 one-time account setup fee kept (not refundable)");
     // ...and the Spent row is what stayed on the card: the card fee and the $2.
     const cardJob = { id: "j9", ...cardCostFirst, payment_status: "refunded", stripe_payment_intent_id: "pi_9" };
     const [cardRow] = spentRows([cardJob], [{ job_id: "j9", amount_cents: 2500, stripe_payment_intent_id: "pi_9", source: "admin_refund_general" }], []);
@@ -171,7 +171,7 @@ describe("Q1674: a first job's $2 setup fee is kept on every refund", () => {
 
 // @mutate supabase/functions/_shared/posterFees.ts |   return Number.isFinite(dollars) && dollars > 0 ? Math.round(dollars * 100) : 0; |   return 0;
 // @mutate src/components/CancellationDialog.tsx |           {!nobodyLeft && keptFeeSentence && ( |           {false && keptFeeSentence && (
-// @mutate src/lib/posterSpend.ts |   if (!(refundedCents > 0)) return ` · includes ${amount} one-time setup fee`; |   if (!(refundedCents > 0)) return "";
+// @mutate src/lib/posterSpend.ts |   if (!(refundedCents > 0)) return ` · includes ${amount} one-time account setup fee`; |   if (!(refundedCents > 0)) return "";
 // @mutate src/components/profile/earningsTab/SpentSection.tsx | {moneyNote(r.job ? setupFeeReceiptNote(r.job, r.refundedCents, r.adminRefunded) : "", lang)} |
 // @mutate src/lib/disputeSplitPreview.ts |   const posterGross = Math.round(Math.max(0, capturedCents - keptSetupFeeCents) * posterShare) / 100; |   const posterGross = Math.round(capturedCents * posterShare) / 100;
 // @mutate src/hooks/useActivityData.ts | materials_note, onboarding_fee_amount, poster_marked_done_at, date_window_end` | materials_note, poster_marked_done_at, date_window_end`

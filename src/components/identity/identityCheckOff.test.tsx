@@ -36,17 +36,17 @@ const inRouter = (n: React.ReactNode) => render(<MemoryRouter>{n}</MemoryRouter>
 describe("ID check off", () => {
   it("Trust marks: no Photo ID row for an unverified member, on or off (owner 2026-10-30: never an ask)", () => {
     inRouter(<TrustMarksCard profile={UNVERIFIED} phone="(337) 555-0142" />);
-    expect(screen.queryByText("Photo ID")).toBeNull();
+    expect(screen.queryByText("ID check")).toBeNull();
     cleanup();
     setIdentityCheckOn(true);
     inRouter(<TrustMarksCard profile={UNVERIFIED} phone="(337) 555-0142" />);
     expect(screen.queryByText("Verify now")).toBeNull();
-    expect(screen.queryByText("Photo ID")).toBeNull();
+    expect(screen.queryByText("ID check")).toBeNull();
   });
 
   it("Trust marks: a member who really verified still reads Done", () => {
     inRouter(<TrustMarksCard profile={{ ...UNVERIFIED, idv_status: "verified" } as Profile} phone="" />);
-    expect(screen.getByText("Photo ID")).toBeTruthy();
+    expect(screen.getByText("ID check")).toBeTruthy();
   });
 
   it("the Home / job-card ID prompt draws nothing (on: it asks)", () => {

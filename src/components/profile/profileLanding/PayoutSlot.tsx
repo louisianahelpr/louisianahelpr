@@ -32,7 +32,7 @@ export function PayoutSlot({ onSetUp }: { onSetUp: () => void }) {
   const prompt = row === "pending" ? RESERVE : payoutPrompt;
   return (
     /* NO CARD BEHIND THIS BANNER. Owner, 2026-09-11: remove the white card
-       behind "Finish setting up". `PayoutStatusRow` draws its own bordered,
+       behind "Set up payouts.". `PayoutStatusRow` draws its own bordered,
        sienna-tinted surface, so a `liquid-glass` box behind it would be a box
        inside a box. */
     <div className="space-y-2">

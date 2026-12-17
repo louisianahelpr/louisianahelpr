@@ -365,6 +365,14 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         },
       },
       {
+        q: "¿Por qué tengo que verificar mi identidad, y quién la ve?",
+        get a() {
+          return helpIdOn()
+            ? "Solo cuando envía su primera oferta, lo contratan o hace una entrega. Stripe revisa una identificación con foto y una selfie y guarda las fotos; nosotros solo recibimos el resultado, y los demás miembros ven la insignia 'Identidad verificada'. Comprar, vender y los artículos gratis en Declutter nunca la necesitan. Si Stripe no puede confirmarla, una persona de nuestro equipo la revisa, por lo general en menos de 24 horas."
+            : "Por ahora no pedimos identificación. Comprar, vender y los artículos gratis en Declutter nunca la necesitan.";
+        },
+      },
+      {
         q: "¿Qué significa la tasa de cancelación en un perfil?",
         a: "Mostramos el historial de cancelaciones de un Helpr en su perfil cuando ha participado en 5 trabajos o más, contando los dos lados y cualquier resultado. Pocas cancelaciones es una buena señal de confianza.",
       },

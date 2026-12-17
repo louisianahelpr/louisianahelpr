@@ -46,8 +46,8 @@ const live = async () => ({ mode: "live", detail: "cs_live_ probe" });
 
 /** Every visible label of a control that makes the app write to Stripe, and the file that renders it. */
 const STRIPE_WRITE_LABELS: Array<[label: string, source: string]> = [
-  ["Add your bank (with Stripe)", "src/components/PayoutSetupForm.tsx"], // stripe-connect onboard → accounts.create (run 36784893957)
-  ["Complete Stripe verification", "src/components/PayoutSetupForm.tsx"], // update_onboarding → accountLinks.create
+  ["Set up payouts", "src/components/PayoutSetupForm.tsx"], // stripe-connect onboard → accounts.create (run 36784893957)
+  ["Finish payout setup", "src/components/PayoutSetupForm.tsx"], // update_onboarding → accountLinks.create
   ["Manage payouts on Stripe", "src/components/PayoutSetupForm.tsx"], // dashboard → accounts.update + login link
   ["Fix your bank on Stripe", "src/components/PayoutSetupForm.tsx"], // FTU-0671 / JOB-326: the same dashboard button while a payout failure is open
   ["Set up a new payout account with Stripe", "src/components/PayoutSetupForm.tsx"], // JOB-324: onboard → freshIfRejected → accounts.create

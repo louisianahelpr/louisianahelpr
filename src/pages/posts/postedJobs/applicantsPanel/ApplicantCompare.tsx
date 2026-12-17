@@ -90,7 +90,8 @@ function compareRows(
   const rows: { label: string; value: (a: EnrichedApplication) => string }[] = [
     { label: "Rating", value: (a) => ((a.reviewCount ?? 0) > 0 ? `${(a.avgRating ?? 0).toFixed(1)} from ${a.reviewCount}` : "No reviews yet") },
     ...(completedCount ? [{ label: "Jobs done", value: (a: EnrichedApplication) => String(completedCount(a)) }] : []),
-    { label: "ID checked", value: (a) => (a.profiles?.is_id_verified === true ? "Yes" : idOn ? "Not yet" : "No") },
+    // FTU-0762: one ID wording; nobody is checked before hire, so "After hire", not a red-flag not-yet.
+    { label: "ID verified", value: (a) => (a.profiles?.is_id_verified === true ? "Yes" : idOn ? "After hire" : "No") },
     { label: "Distance", value: (a) => distanceOf(a) ?? NONE },
     { label: "Their note", value: (a) => (a.message && !a.flagged_hidden ? `"${a.message}"` : NONE) },
   ];
@@ -118,7 +119,7 @@ export function CompareBar({
   completedCount?: (a: EnrichedApplication) => number;
 }) {
   const [open, setOpen] = useState(false);
-  // "Not yet" promises a check; with the ID check off (owner 2026-10-23) it is a plain "No".
+  // "After hire" promises a check; with the ID check off (owner 2026-10-23) it is a plain "No".
   const idOn = useIdentityCheckOnStore();
   const picked = ids.map((id) => apps.find((a) => a.id === id)).filter((a): a is EnrichedApplication => !!a);
   if (picked.length < 1) return null;

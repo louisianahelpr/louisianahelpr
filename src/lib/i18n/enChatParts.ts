@@ -17,7 +17,7 @@ export const enChatParts = {
   "cp.dayAgo": "{n}d ago",
   "cp.showProgress": "Show progress",
   "cp.safety": "Keep chats and payments on Helpr. The money is held until the work is approved, and you can report a problem from the job.",
-  "cp.verified": "Verified neighbor",
+  "cp.verified": "ID verified",
   "cp.review": "{n} review",
   "cp.reviews": "{n} reviews",
   "cp.chip.open": "Open",

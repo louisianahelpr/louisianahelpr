@@ -33,10 +33,16 @@ const LEAD: Record<IdentityCheckReason, MsgKey> = {
   start: "idv.lead.start",
   post: "idv.lead.post",
   accept: "idv.lead.accept",
-  shop_buy: "idv.lead.shop_buy",
-  shop_list: "idv.lead.shop_list",
   deliver: "idv.lead.deliver",
   general: "idv.lead.general",
+};
+
+/** FTU-0745: why this member is asked, per reason (none for the general link). */
+const WHY: Partial<Record<IdentityCheckReason, MsgKey>> = {
+  post: "idv.why.post",
+  start: "idv.why.start",
+  accept: "idv.why.start",
+  deliver: "idv.why.deliver",
 };
 
 type Words = { title: MsgKey; body: MsgKey };
@@ -63,9 +69,9 @@ const IDV_POLL_TICKS = 20;
 /**
  * THE Identity sheet (spec v2 §3: a bottom sheet on phone, a centred 480px
  * dialog on desktop), mounted once in App. Every entry point opens it through
- * openIdentityCheck(): the job card before On the way, the day-of confirm, Post
- * a job, the accept dialog, Home, Settings, and the one notice
- * (`/home?verify_id=1`). Stripe sends the member back with `idv=complete`, which
+ * openIdentityCheck(): the job card before On the way, the day-of confirm, a
+ * refused offer on Post a job, the accept dialog, a delivery, and the one notice
+ * (`/home?verify_id=1`). Never Home or Settings, which only show status (FTU-0766). Stripe sends the member back with `idv=complete`, which
  * reopens it on the honest state the webhook has written.
  */
 export function IdentityCheckHost() {
@@ -107,7 +113,9 @@ export function IdentityCheckHost() {
     // Owner 2026-11-20: the Declutter reasons (claim, get_paid) are gone; an older link still opens the sheet, in its general words.
     // FTU-0747: a poster sent to Stripe by a refused offer comes back with verify_reason=post (start() below adds it to
     // return_path), so the done view tells them to send the offer again instead of "You're all set".
-    const entryReason: IdentityCheckReason = params.get("verify_reason") === "post" ? "post" : "general";
+    // FTU-0760: the hired-Helpr reminders carry verify_reason=start, a delivery deliver; anything else reads general.
+    const linkReason = params.get("verify_reason");
+    const entryReason: IdentityCheckReason = linkReason === "post" || linkReason === "start" || linkReason === "deliver" ? linkReason : "general";
     next.delete("verify_id");
     next.delete("verify_reason");
     next.delete("idv");
@@ -271,11 +279,17 @@ export function IdentityCheckHost() {
                 ? t("idv.retakeLead", { note: retakeShown ? `: ${retakeShown}` : "" })
                 : <>{t(LEAD[reason])} {t("idv.startTail")}</>}
             </p>
+            {!retake && WHY[reason] && <p data-idv-why="" className="text-ds-14 text-muted-foreground">{t(WHY[reason]!)}</p>}
             <ul className="space-y-3" aria-label={t("idv.needAria")}>
               <Step icon={<IdCard className="w-4 h-4" />} text={t("idv.needId")} />
               <Step icon={<Camera className="w-4 h-4" />} text={t("idv.needSelfie")} />
-              <Step icon={<ShieldCheck className="w-4 h-4" />} text={t("idv.needStripe")} />
             </ul>
+            {/* FTU-0745: who sees the ID, outside the "What you'll need" list (it is not something you need). */}
+            <p data-idv-privacy="" className="flex items-start gap-2 text-ds-13 text-muted-foreground">
+              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-primary" aria-hidden />
+              <span>{t("idv.privacy")}</span>
+            </p>
+            {!isNativePlatform && <p data-idv-desktop-phone="" className="hidden min-[1024px]:block text-ds-13 text-muted-foreground">{t("idv.desktopPhone")}</p>}
           </div>
         ) : (
           <div className="flex items-start gap-3">
@@ -284,6 +298,8 @@ export function IdentityCheckHost() {
             </span>
             <p className="text-ds-15 text-foreground">
               {missKey ? `${t(missKey)} ` : ""}{t(copy!.body)}{waitLine ? ` ${t("idv.with_team.wait")}` : ""}
+              {/* FTU-0744: a hired Helpr waiting on a hand review can ask support to look at theirs first. */}
+              {view === "with_team" && reason === "start" ? <> {t("idv.with_team.soon")}{" "}<button type="button" data-idv-soon-support="" className="link-standard" onClick={() => { closeIdentityCheck(); navigate("/support"); }}>{t("idv.btn.support")}</button></> : null}
             </p>
           </div>
         )}

@@ -254,7 +254,7 @@ const rust = { color: "hsl(var(--accent-ink))" };
 const label = "text-ds-11 font-semibold uppercase tracking-wide";
 
 export default function Receipts({ onBack }: { onBack?: () => void }) {
-  const { user } = useCurrentUser();
+  const { user, profile } = useCurrentUser();
   const uid = user?.id;
   const spend = usePosterSpendData(uid);
   const orders = useQuery<PaidOrderRow[]>({
@@ -343,7 +343,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
   receipts.push(...giftPurchaseReceipts(giftPurchases(sentGifts.data ?? [])));
   receipts.sort((a, b) => b.ms - a.ms);
 
-  const year = new Date().getFullYear();
+  const hasPayoutAccount = !!profile?.stripe_account_id;
   const { t, lang } = useLanguage();
 
   return (
@@ -459,11 +459,15 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
           </div>
         )}
 
-        <div data-receipts-tax="" className={`${card} px-4 py-3`}>
-          <p className={label} style={quiet}>{t("mny.rc.taxForms")}</p>
-          <p className="mt-1.5 text-ds-14 font-semibold" style={ink}>{t("mny.rc.summary", { year })}</p>
-          <p className="text-ds-12 mt-0.5" style={quiet}>{t("mny.rc.january")}</p>
-        </div>
+        {/* FTU-0675: the form Stripe really sends, and only to a member with a payout account (Stripe issues the
+            1099-K to connected accounts; nothing is generated here). */}
+        {hasPayoutAccount && (
+          <div data-receipts-tax="" className={`${card} px-4 py-3`}>
+            <p className={label} style={quiet}>{t("mny.rc.taxForms")}</p>
+            <p className="mt-1.5 text-ds-14 font-semibold" style={ink}>{t("mny.rc.summary")}</p>
+            <p className="text-ds-12 mt-0.5" style={quiet}>{t("mny.rc.january")}</p>
+          </div>
+        )}
       </div>
       )}
     </ProfileTabBody>

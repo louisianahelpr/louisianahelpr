@@ -68,6 +68,8 @@ describe("Q3-28 pages", () => {
     hook = { ...base, helpers: [HELPER], filtered: [HELPER] };
     render(<MemoryRouter><SavedHelpersTab onBack={() => {}} /></MemoryRouter>);
     expect(document.querySelector("[data-saved-offer-note]")!.textContent).toBe("Offer a job sends it to that Helpr first, for a time you choose.");
+    // FTU-0661 (audit 1216): the opt-in nudge is findable from here.
+    expect(document.querySelector("[data-saved-nudge-link]")!.getAttribute("href")).toBe("/profile?tab=notifications");
     expect(esAccount["sh.saved.offerNote"]).toContain("Dar trabajo");
     expect(esAccount["sh.saved.emptyBody"]).toContain("Dar trabajo");
   });

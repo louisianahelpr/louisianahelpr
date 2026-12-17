@@ -12,7 +12,7 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.dayAgo": "hace {n} d",
   "cp.showProgress": "Ver el progreso",
   "cp.safety": "Mantenga los chats y los pagos en Helpr. El dinero se guarda hasta que se apruebe el trabajo, y puede reportar un problema desde el trabajo.",
-  "cp.verified": "Vecino verificado",
+  "cp.verified": "Identidad verificada",
   "cp.review": "{n} reseña",
   "cp.reviews": "{n} reseñas",
   "cp.chip.open": "Abierto",

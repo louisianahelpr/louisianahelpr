@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatName } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,6 +86,17 @@ function platformYear(dateStr: string): number {
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return NaN;
   return Number(d.toLocaleDateString("en-CA", { timeZone: PLATFORM_TIME_ZONE }).slice(0, 4));
+}
+
+/**
+ * FTU-0644: work that is not about a home (a dog walk, an errand, a delivery) is not part of a home's service record.
+ * It stays one tap away ("Show all finished jobs"), never deleted.
+ */
+export const NON_HOME_CATEGORIES: ReadonlySet<string> = new Set(["errands", "delivery", "pet_care", "events", "declutter_help", "auto_repair"]);
+
+/** FTU-0644: the place a record is filed under, the same words the card prints. */
+export function recordPlace(job: Pick<Job, "parish" | "location">): string | null {
+  return job.parish ?? job.location ?? null;
 }
 
 function groupByYear(jobs: CompletedJobWithHelper[]): { year: number; jobs: CompletedJobWithHelper[] }[] {
@@ -241,7 +252,17 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
     },
   });
 
-  const grouped = useMemo(() => groupByYear(data ?? []), [data]);
+  // FTU-0644: home work first; other finished jobs behind one toggle; a place filter once records span places.
+  const [showAll, setShowAll] = useState(false);
+  const [place, setPlace] = useState<string | null>(null);
+  const homeJobs = useMemo(() => (data ?? []).filter((j) => !NON_HOME_CATEGORIES.has(j.category ?? "other")), [data]);
+  // With no home work at all, the other jobs show (an empty page with a hidden list helps no one).
+  const otherCount = homeJobs.length > 0 ? (data ?? []).length - homeJobs.length : 0;
+  const kindJobs = showAll || otherCount === 0 ? (data ?? []) : homeJobs;
+  const places = useMemo(() => [...new Set(kindJobs.map(recordPlace).filter((p): p is string => !!p))], [kindJobs]);
+  const placeOn = place !== null && places.includes(place) ? place : null;
+  const shown = useMemo(() => (placeOn ? kindJobs.filter((j) => recordPlace(j) === placeOn) : kindJobs), [kindJobs, placeOn]);
+  const grouped = useMemo(() => groupByYear(shown), [shown]);
   const loading = isLoading && !data;
   // Q571: offline with nothing loaded is not "No finished jobs yet".
   const offlineEmpty = useFeedPhase({ status, fetchStatus }) === "offline-empty";
@@ -404,6 +425,23 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
           </div>
         )}
 
+        {/* FTU-0644: one pill per place once the record spans more than one (a home and a rental, say). */}
+        {!loading && !isError && places.length > 1 && (
+          <div data-home-history-places="" role="group" aria-label="Filter by place" className="flex flex-wrap gap-2">
+            {[null, ...places].map((p) => (
+              <button
+                key={p ?? "all"}
+                type="button"
+                aria-pressed={placeOn === p}
+                onClick={() => setPlace(p)}
+                className={`min-h-[44px] px-3.5 rounded-full text-ds-13 font-semibold transition-colors ${placeOn === p ? "btn-grad-primary text-[hsl(var(--parchment))]" : "bg-secondary/60 text-foreground ctl-tint"}`}
+              >
+                {p ?? "All places"}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* The year rule is a DIVIDER, so it only earns its place when there
             is something to divide. With a single year on the page it labels
             the whole list twice over — every card already prints its own full
@@ -492,8 +530,11 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
                                 {label}
                               </span>
                             </div>
+                            {/* FTU-0644: a record opens its job (receipt, photos, the Helpr). */}
                             <p className="text-ds-14 font-semibold leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>
-                              {job.title}
+                              <Link to={`/jobs/${job.id}`} data-home-history-open="" className="hover:underline underline-offset-2">
+                                {job.title}
+                              </Link>
                             </p>
                             {job.helperNames.length > 0 && (
                               <p className="text-ds-11 text-muted-foreground mt-0.5">
@@ -561,6 +602,15 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
             </div>
           </section>
         ))}
+
+        {/* FTU-0644: the finished jobs that are not home work (pet care, errands, deliveries), one tap away. */}
+        {!loading && !isError && otherCount > 0 && (
+          <div className="flex justify-center">
+            <Button type="button" variant="ghost" data-home-history-show-all="" aria-pressed={showAll} onClick={() => setShowAll((v) => !v)}>
+              {showAll ? "Show home jobs only" : `Show all finished jobs (${otherCount} more)`}
+            </Button>
+          </div>
+        )}
       </div>
     </ProfileTabBody>
   );

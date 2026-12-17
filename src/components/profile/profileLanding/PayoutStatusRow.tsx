@@ -55,7 +55,7 @@ function StackedCopy({ shown }: { shown: Shown | null }) {
         {/* Accept-first (owner, 2026-10-07, Q1399): payouts are how you get
             PAID; they never stand between a Helpr and accepting a job. */}
         <span className={cell("setup")} data-payout-copy="setup">
-          <span className="font-semibold">{wordInLang("yp.payout.setupLead", "Finish setting up")}</span> {wordInLang("yp.payout.setupRest", "— add your payout account so you can get paid.")}
+          <span className="font-semibold">{wordInLang("yp.payout.setupLead", "Set up payouts.")}</span> {wordInLang("yp.payout.setupRest", "Add your bank so you can get paid.")}
         </span>
         {/* Burnt-sienna, not destructive red: we have NOT established that
             anything is wrong with the account — only that we couldn't ask. The

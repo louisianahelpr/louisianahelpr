@@ -587,6 +587,8 @@ export const enAccount = {
   "ref.shareText": "Join me on Louisiana Helpr: hire help, find work, or buy and sell locally. Use my code {code} and we each get $5 once we have both done a job or a Declutter sale or purchase.",
   "sh.saved.emptyBody": "Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.",
   "sh.saved.offerNote": "Offer a job sends it to that Helpr first, for a time you choose.",
+  // FTU-0661: the saved-Helpr nudge is opt-in, and this page is where a poster would look for it.
+  "sh.saved.nudgeLink": "Get told when a saved Helpr opens new days",
   "cred.optionalFree": "Optional and free. We usually check it {sla}.",
   "cred.licenseIntro": "For trade work like electrical, plumbing, HVAC, roofing or contracting. For example, a Louisiana contractor or trade license. A driver's license doesn't count. Add a photo or PDF.",
   "cred.licenseAttach": "Attach your trade license as a photo or PDF, then send it for review to earn the badge.",
@@ -676,7 +678,7 @@ export const enAccount = {
   "pef.publicName": "Neighbors see “{name}” Your full name stays private.",
   "pef.photoPublic": "Anyone can see this photo. Never use a photo of an ID, license or document.",
   "pef.trustPhone": "Phone",
-  "pef.trustPhotoId": "Photo ID",
+  "pef.trustPhotoId": "ID check",
   "pef.trustAdded": "Added",
   "pef.trustAdd": "Add",
   "pef.trustVerified": "Verified",

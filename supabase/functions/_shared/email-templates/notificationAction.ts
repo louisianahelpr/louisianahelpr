@@ -51,6 +51,11 @@ const ACTION_BY_TITLE: Record<string, string> = {
   // FTU-0574: the daily roundup links the jobs LIST; a new application is about who applied.
   "More jobs near you": "See new jobs",
   "New application": "See who applied",
+  // FTU-0760: the ID reminders and the retake ask name the one action, not the app.
+  "You're hired. Verify your ID before you head out.": "Verify my ID",
+  "Verify your ID before you head out": "Verify my ID",
+  "Verify your ID to get paid": "Verify my ID",
+  "Please retake your ID photos": "Retake my ID photos",
 };
 
 /**
@@ -80,6 +85,8 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "See who applied": "Ver quién aplicó",
   "Set up payouts": "Configurar mis pagos",
   "Open Louisiana Helpr": "Abrir Louisiana Helpr",
+  "Verify my ID": "Verificar mi identidad",
+  "Retake my ID photos": "Volver a tomar las fotos de mi identificación",
 };
 
 export function actionLabelInLanguage(label: string, lang: "en" | "es"): string {

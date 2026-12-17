@@ -4,7 +4,7 @@
 // first notes line (ClaimSection.tsx withDelivery). Each of the four choices now gets its own line.
 //
 // @mutate supabase/functions/_shared/email-templates/sponsorDelivery.ts | if (/digital gift card/i.test(m[1])) return 'digital' | if (false) return 'digital'
-// @mutate supabase/functions/_shared/email-templates/sponsorDelivery.ts | if (/pickup\|pick up\|will call/i.test(m[1])) return 'pickup' | if (false) return 'pickup'
+// @mutate supabase/functions/_shared/email-templates/sponsorDelivery.ts | if (/pickup\|picks? (it )?up\|will call/i.test(m[1])) return 'pickup' | if (false) return 'pickup'
 // @mutate supabase/functions/_shared/email-templates/sponsor-25days.tsx | <DeliveryRow s={s} adminEmail={adminEmail} /> | <Detail label="Ship your prize to">{SPONSOR_SHIP_ADDRESS}</Detail>
 // @mutate supabase/functions/_shared/email-templates/sponsor-25days.tsx | {sponsorDeliveryAdminLabel(s)} | Not chosen yet
 import { describe, expect, it } from "vitest";

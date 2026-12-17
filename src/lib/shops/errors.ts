@@ -35,7 +35,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   account_restricted: "Your account is restricted, so Shops is not available right now.",
   under_18: "You must be 18 or older to have a shop.",
   shop_strikes_blocked:
-    "You have 3 Shops strikes, so Shops is paused for you. It opens again when one of them expires.",
+    // SHO-315: the one strike wording (the cancel dialog, the strike notice): paused, what stops, when it ends.
+    "You have 3 Shops strikes, so Shops is paused for you: you can't sell or buy in Shops until one ends. Each strike ends a year after it's given.",
   // SHO-064: no Shops RPC raises this any more (payout setup stopped gating a shop 2026-10-27; no ID check for Shops
   // since 2026-11-20), so no Shops table maps it; kept only for the coverage test reading 20261017061155's old raise.
   payout_setup_incomplete: "Set up payouts in Settings to get paid for this sale.",
@@ -131,7 +132,9 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   cottage_limit_reached:
     "This home kitchen has reached its yearly sales limit, so home-kitchen food can't be ordered or accepted this year.",
   order_not_found: "This order isn't available.",
-  order_not_open: "This order isn't waiting for an answer any more.",
+  // SHO-312: raised by accept/decline AND by a cancel the other side just beat (shop_lock_open_charged_order), so the
+  // words fit both.
+  order_not_open: "This order is already closed or answered. Refresh to see where it stands.",
   order_expired: "The time to accept this order has passed, so it dropped. Nothing was charged.",
   // SHO-191 (20261203155133): an order is never accepted, or called a no-show, for a day that is already over.
   ready_date_passed: "This order's ready date has passed. Decline it so the buyer's hold is released.",
@@ -161,6 +164,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   request_not_found: "This request is no longer here. Reload the page.",
   request_not_open: "This request has already been answered or closed.",
   quote_not_open: "This price is no longer open. Ask the shop again.",
+  // SHO-326 (20261217022201): a second tap after the hold landed.
+  quote_already_ordered: "You already ordered this price. It's in your orders.",
   deposit_orders_closed: "Half up front isn't open yet. Pick custom orders paid in full for now.",
   deposit_not_ready: "Paying half up front isn't open yet. Send the shop a new request and it will be paid in full.",
   // Custom orders, 50% deposit (20261106212437, 20261106215722).

@@ -288,11 +288,13 @@ function shopAnswerByWhen(acceptBy: string | null | undefined): string | null {
 export function cancelDateLine(
   order: Pick<ShopOrder, "status" | "handed_over_at" | "preorder_item_id" | "cancel_policy" | "ready_tap_cancel" | "ready_date">,
   now: Date = new Date(),
+  /** SHO-308: the shop's ready tap (shop_handovers.ready_at), which can end the refund time early. */
+  readyAt?: string | null,
 ): string | null {
   if ((order.status !== "held" && order.status !== "accepted") || order.handed_over_at) return null;
-  if (order.preorder_item_id || order.cancel_policy === "until_accept") return orderCancelLine(order, now);
-  const cutoff = refundCutoffMs(order);
-  if (!Number.isFinite(cutoff)) return orderCancelLine(order, now);
+  if (order.preorder_item_id || order.cancel_policy === "until_accept") return orderCancelLine(order, now, readyAt);
+  const cutoff = refundCutoffMs(order, readyAt);
+  if (!Number.isFinite(cutoff)) return orderCancelLine(order, now, readyAt);
   const until = handoverUntil(cutoff);
   if (order.status === "accepted" && now.getTime() >= cutoff) return tr("sho.cancelEnded", { until });
   if (order.cancel_policy === "until_handover") {
@@ -338,8 +340,10 @@ export function ShopOrderCard({
     queryKey: ["shops", "handover", order.id],
     queryFn: () => fetchHandover(order.id),
     // SHO-269: a paid, accepted order reads it too, for its pill (ShopHandoverActions reads the same key: no extra request).
+    // SHO-308: the same read gives the shop's ready tap, which can end the refund time early.
     enabled: (order.status === "handed_over" || (order.status === "accepted" && !!order.captured_at)) && !order.is_digital,
   });
+  const readyAt = order.status === "accepted" ? handover.data?.ready_at ?? null : null;
   // Work done at the buyer's place never needs the shop's private pickup address (shops audit 11-08 #2; the server
   // read, shops_order_pickup_address, refuses it too).
   const atBuyer = order.shop_order_lines.some((l) => l.at_buyer);
@@ -365,8 +369,8 @@ export function ShopOrderCard({
       )}
       <p className="text-ds-13">{orderDateLine(order)}</p>
       {/* SHO-304: the refund deadline is a date on its own line, not a rule at the end of the money sentence. */}
-      {side === "buyer" && CANCEL_RULE_VISIBLE.has(order.status) && cancelDateLine(order) && (
-        <p className="text-ds-13 text-foreground" data-testid="shop-order-cancel-line">{cancelDateLine(order)}</p>
+      {side === "buyer" && CANCEL_RULE_VISIBLE.has(order.status) && cancelDateLine(order, new Date(), readyAt) && (
+        <p className="text-ds-13 text-foreground" data-testid="shop-order-cancel-line">{cancelDateLine(order, new Date(), readyAt)}</p>
       )}
       {/* Area 07 L9: the moved-date note is the shared warning notice (it was bold body text). */}
       {order.preorder_item_id && order.preorder_moved_at && order.status === "accepted" && (

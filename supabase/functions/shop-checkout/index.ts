@@ -38,8 +38,8 @@
  *           (no Stripe call: the shop is paid by the payout step).
  *   admin_refund { order_id, reason, note }  AN ADMIN (M4, L43/L75).
  *   preorder_cancel { order_id }  THE BUYER of a preorder (20261108184654), before the shop marks it ready:
- *           shops_cancel_preorder decides (a full refund after the shop pushed the date; otherwise everything back but
- *           Stripe's card fee and its tax), then the refund is sent as above. 'order' with preorder: true and ONE line
+ *           shops_cancel_preorder decides (S2-019, 20261112220952: always a full refund, a claimed setup fee
+ *           included, the card processing cost charged to the shop as fee debt), then the refund is sent as above. 'order' with preorder: true and ONE line
  *           asks for a preorder (shops_request_preorder); its hold is accepted at once and captured by the webhook.
  * 'order' may carry the cancel terms the buyer read (terms: {cancel_policy,
  * ready_tap_cancel}); an order frozen under other terms is closed before any
@@ -1415,7 +1415,7 @@ async function closeRequest(body: Record<string, unknown>, asMember: Db, admin: 
  * After a member RPC committed a refund row: send it now. A failure here is not
  * the member's: the row is pending and declutter-money sends it within 10 minutes.
  */
-async function sendRefundNow(admin: Db, orderId: string, refundId: unknown): Promise<"sent" | "pending" | null> {
+async function sendRefundNow(admin: Db, orderId: string, refundId: unknown): Promise<"sent" | "pending" | "held" | null> {
   if (typeof refundId !== "string" || !UUID_RE.test(refundId)) return null;
   try {
     const { data, error } = await admin.rpc("shop_refund_to_send", { p_refund_id: refundId });
@@ -1426,7 +1426,8 @@ async function sendRefundNow(admin: Db, orderId: string, refundId: unknown): Pro
       // here; the member is not told it was sent.
       const { data: held, error: heldErr } = await admin.from("shop_refunds").select("status").eq("id", refundId).maybeSingle();
       if (heldErr) throw new Error(`shop refund status read failed: ${heldErr.message}`);
-      return (held as { status?: string } | null)?.status === "held_for_review" ? "pending" : "sent";
+      // SHO-320: 'held' (not 'pending', which declutter-money retries on its own) so the app can say our team sends it.
+      return (held as { status?: string } | null)?.status === "held_for_review" ? "held" : "sent";
     }
     const o = await readOrder(admin, orderId);
     if (!o) throw new Error("order vanished");
@@ -1438,7 +1439,7 @@ async function sendRefundNow(admin: Db, orderId: string, refundId: unknown): Pro
   }
 }
 
-type DecidedRow = { result?: string; refund_id?: string | null; refund_cents?: number } | null;
+type DecidedRow = { result?: string; refund_id?: string | null; refund_cents?: number; delivery_refund_cents?: number } | null;
 
 async function buyerCancel(body: Record<string, unknown>, asBuyer: Db, admin: Db) {
   const orderId = typeof body.order_id === "string" ? body.order_id : "";
@@ -1449,7 +1450,9 @@ async function buyerCancel(body: Record<string, unknown>, asBuyer: Db, admin: Db
   if (error) return rpcRefusal(error);
   const d = data as DecidedRow;
   const refund = await sendRefundNow(admin, orderId, d?.refund_id);
-  return json({ cancelled: true, result: d?.result ?? null, refund_cents: d?.refund_cents ?? 0, refund });
+  // SHO-309: a late cancel's Helpr delivery coming back on its own (shop_delivery_refunds, sent by declutter-money).
+  return json({ cancelled: true, result: d?.result ?? null, refund_cents: d?.refund_cents ?? 0,
+    delivery_refund_cents: d?.delivery_refund_cents ?? 0, refund });
 }
 
 /** Preorders: the buyer cancels a paid preorder before it is marked ready (shops_cancel_preorder decides the amount). */

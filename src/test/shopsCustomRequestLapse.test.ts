@@ -29,7 +29,8 @@ describe("S045 custom requests lapse", () => {
     const sql = read(MIG + f);
     expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.shop_custom_request_sweep\(\) FROM PUBLIC, anon, authenticated;/);
     expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.shop_custom_request_sweep\(\) TO service_role;/);
-    expect(sql).toMatch(/status IN \('declined', 'withdrawn', 'lapsed'\)/);
+    // The CHECK that takes 'lapsed' lives in the sweep's first migration (later restatements carry only the function).
+    expect(read(MIG + "20261112091830_shops_custom_request_lapse.sql")).toMatch(/status IN \('declined', 'withdrawn', 'lapsed'\)/);
   });
   it("the request list says what a lapsed request is, to both sides", () => {
     const src = read("src/components/shops/ShopCustomRequestsList.tsx");

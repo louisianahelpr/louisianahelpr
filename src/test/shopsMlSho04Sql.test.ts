@@ -1,0 +1,121 @@
+/**
+ * Shops deep audit 12-03, lane ml-sho-04 (12-16), migration 20261217014349: the cancel and refund notices' words, who
+ * is told, and which shop notices are emailed. Read from the effective (newest) definitions, so a later restatement
+ * that drops a fix turns this red.
+ *
+ * @mutate supabase/migrations/20261217014349_shops_cancel_refund_words_and_emails.sql | 'Order cancelled late', 'No-show recorded', | 'No-show recorded',
+ * @mutate supabase/migrations/20261217014349_shops_cancel_refund_words_and_emails.sql |   IF v_outcome IN ('closed_refunded', 'closed_partially_refunded') THEN | IF false THEN
+ */
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { blankSqlComments } from "./helpers/blankNonCode";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
+
+const DIR = join(process.cwd(), "supabase/migrations");
+const DEFS = effectiveDefs(DIR);
+const body = (fn: string) => blankSqlComments(DEFS.get(fn)?.stmt ?? "");
+const MIG = readFileSync(join(DIR, "20261217014349_shops_cancel_refund_words_and_emails.sql"), "utf8");
+
+describe("SHO-311: a restricted buyer can still cancel for the refund they are owed", () => {
+  it("shops_buyer_cancel_order has no ban refusal, and still checks the order is the caller's", () => {
+    const b = body("shops_buyer_cancel_order");
+    expect(b).not.toMatch(/is_caller_banned/);
+    expect(b).toMatch(/o\.buyer_id IS DISTINCT FROM v_uid/);
+  });
+});
+
+describe("SHO-314 SHO-318 SHO-309: the cancel notices' words", () => {
+  const b = body("shops_buyer_cancel_order");
+  it("the buyer's free-cancel notice names one small card processing cost and no sales tax", () => {
+    expect(b).toContain("A small card processing cost isn''t refunded. Card refunds usually show up in 5 to 10 business days.");
+    expect(b).not.toMatch(/sales tax on it/);
+  });
+  it("the shop is told the items went back into stock, or that it needn't hand a late-cancelled order over", () => {
+    expect(b).toContain("Don''t make it; the items went back into your stock.");
+    expect(b).toContain("You don''t need to hand it over.");
+  });
+  it("a late cancel with a delivery refund says so and returns delivery_refund_cents", () => {
+    expect(b).toMatch(/FROM public\.shop_delivery_refunds d WHERE d\.order_id = o\.id/);
+    expect(b).toContain("Your delivery money is coming back separately.");
+    expect(b).toMatch(/'delivery_refund_cents', v_delivery/);
+  });
+});
+
+describe("SHO-315: one strike wording", () => {
+  it("the strike notice says paused, what stops, and that each strike ends a year after it's given", () => {
+    const b = body("shop_give_strike");
+    expect(b).not.toMatch(/closes for you|is closed for you/);
+    expect(b).toContain("Shops is paused for you: you can''t sell or buy in Shops");
+    expect(b).toContain("Each strike ends a year after it''s given.");
+  });
+});
+
+describe("SHO-310: a refund made by hand in Stripe tells the buyer", () => {
+  it("shop_record_hand_refund notifies the buyer on a closed refund, linking My orders", () => {
+    const b = body("shop_record_hand_refund");
+    const at = b.indexOf("IF v_outcome IN ('closed_refunded', 'closed_partially_refunded') THEN");
+    expect(at).toBeGreaterThan(0);
+    const tail = b.slice(at, at + 600);
+    expect(tail).toMatch(/declutter_notify\(o\.buyer_id, 'payment', 'Order refunded'/);
+    expect(tail).toContain("'/shops/orders'");
+  });
+});
+
+describe("SHO-306: the shop's cancel and refund notices are emailed", () => {
+  it("the newest trg_email_shop_order_notice lists the shop's titles on /shops/dashboard", () => {
+    const last = MIG.slice(MIG.lastIndexOf("CREATE TRIGGER trg_email_shop_order_notice"));
+    for (const title of ["Order cancelled", "Order cancelled late", "No-show recorded", "Order refunded", "Preorder cancelled"]) {
+      expect(last, title).toMatch(new RegExp(`NEW\\.title IN \\([^)]*'${title}'[^)]*\\)\\s+AND NEW\\.link LIKE '/shops/dashboard%'`));
+    }
+    // This is the newest restatement of the trigger.
+    const later = readdirLater("trg_email_shop_order_notice");
+    expect(later).toEqual([]);
+  });
+});
+
+function readdirLater(name: string): string[] {
+  return readdirSync(DIR)
+    .filter((f) => f > "20261217014349_shops_cancel_refund_words_and_emails.sql" && f.endsWith(".sql"))
+    .filter((f) => readFileSync(join(DIR, f), "utf8").includes(`CREATE TRIGGER ${name}`));
+}
+
+describe("SHO-326 SHO-335: custom request and price endings (20261217022201)", () => {
+  it("a price already ordered says so, before the not-open refusal", () => {
+    const b = body("shops_order_custom_quote");
+    const already = b.indexOf("IF r.status = 'accepted' THEN");
+    expect(already).toBeGreaterThan(0);
+    expect(b.slice(already, already + 200)).toMatch(/RAISE EXCEPTION 'quote_already_ordered'/);
+    expect(already).toBeLessThan(b.indexOf("RAISE EXCEPTION 'quote_not_open'"));
+  });
+  it("the sweep tells the shop its price ended, and never ends a price whose page is still open", () => {
+    const b = body("shop_custom_request_sweep");
+    expect(b).toContain("'Your price for a custom request ended without an order. There is nothing to do.'");
+    expect(b).toMatch(/o\.status = 'awaiting_hold'\s+AND o\.created_at > now\(\) - interval '31 minutes'/);
+  });
+  it("switching custom orders off closes open requests, supersedes their pages and tells each buyer", () => {
+    const b = body("shops_set_custom_orders");
+    expect(b).toMatch(/IF p_mode = 'off' THEN/);
+    expect(b).toMatch(/SET status = 'declined'[\s\S]*c\.status IN \('requested', 'quoted'\)/);
+    expect(b).toMatch(/SET status = 'superseded'/);
+    expect(b).toContain("stopped taking custom orders, so your request closed. Nothing was charged.");
+    expect(b).toMatch(/CONTINUE WHEN public\.are_users_blocked\(r\.buyer_id, v_uid\)/);
+  });
+});
+
+describe("SHO-330: a shop can change an open price (20261217023142)", () => {
+  const b = body("shops_quote_custom_request");
+  it("an open, unexpired price can be sent again; anything else is still refused", () => {
+    expect(b).toMatch(/v_requote := r\.status = 'quoted' AND r\.expires_at > now\(\);/);
+    expect(b).toMatch(/IF r\.status <> 'requested' AND NOT v_requote THEN\s+RAISE EXCEPTION 'request_not_open'/);
+  });
+  it("the old price's unpaid page is superseded, order_id cleared, and the buyer told it changed", () => {
+    expect(b).toMatch(/IF v_requote THEN\s+UPDATE public\.shop_orders o SET status = 'superseded'/);
+    expect(b).toMatch(/SET status = 'quoted', order_id = NULL,/);
+    expect(b).toContain("'%s changed the price to %s for your custom order%s. It stands for 7 days.'");
+  });
+  it("the owner-only and eligibility checks still come first", () => {
+    expect(b.indexOf("shops_assert_owner_eligible()")).toBeLessThan(b.indexOf("v_requote :="));
+    expect(b).toMatch(/s\.owner_id IS DISTINCT FROM v_uid/);
+  });
+});

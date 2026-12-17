@@ -338,7 +338,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
     items: [
       {
         q: "¿Cómo retiene Louisiana Helpr mi pago?",
-        a: `Una tarjeta se retiene o se guarda cuando se publica el trabajo y se cobra cuando un Helpr acepta la oferta; un pago bancario o un regalo se paga cuando se publica el trabajo. Louisiana Helpr guarda ese dinero (por medio de Stripe) hasta que el trabajo esté terminado, y a usted se le paga ${STANDARD_PAYOUT_PHRASE_ES}. Ninguna de las dos partes puede tocarlo a mitad del trabajo.`,
+        a: `Una tarjeta se retiene o se guarda cuando se publica el trabajo y se cobra cuando un Helpr acepta la oferta; un pago bancario o un regalo se paga cuando se publica el trabajo. Louisiana Helpr guarda ese dinero (por medio de Stripe) hasta que el trabajo esté terminado, y al Helpr se le paga ${STANDARD_PAYOUT_PHRASE_ES}. Ninguna de las dos partes puede tocarlo a mitad del trabajo.`,
       },
       {
         q: "¿Qué cobra Louisiana Helpr?",

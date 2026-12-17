@@ -179,3 +179,18 @@ describe("F260q: server-written notices in Spanish", () => {
     expect(blankComments(readFileSync("supabase/functions/send-push-notification/index.ts", "utf8"))).toContain("pushTextInLanguage(");
   });
 });
+
+describe("JOB-115 / JOB-120 (20261217000852): the poster's charged and bank-arrived notices read in Spanish", () => {
+  it("titles and every message shape the trigger writes", () => {
+    expect(noticeInSpanish("Your card was charged")).toBe("Se cobró a su tarjeta");
+    expect(noticeInSpanish("Your bank payment arrived")).toBe("Llegó su pago bancario");
+    expect(noticeInSpanish('Hallie H. accepted "Paint", so your card was charged $52.00, including the one-time $2.00 setup fee. We hold it until you approve the work.'))
+      .toBe('Hallie H. aceptó "Paint", así que se cobró $52.00 a su tarjeta, incluida la tarifa única de configuración de $2.00. Lo retenemos hasta que usted apruebe el trabajo.');
+    expect(noticeInSpanish('Hallie H. accepted "Mow", so your card was charged $40.00. We hold it until you approve the work.'))
+      .toBe('Hallie H. aceptó "Mow", así que se cobró $40.00 a su tarjeta. Lo retenemos hasta que usted apruebe el trabajo.');
+    expect(noticeInSpanish('Your bank payment for "Rake" arrived, so your job is posted. Nearby Helprs can see it now.'))
+      .toBe('Llegó su pago bancario por "Rake", así que su trabajo está publicado. Los Helprs cercanos ya lo pueden ver.');
+    expect(noticeInSpanish('Your bank payment for "Haul" arrived. We hold it until you approve the work.'))
+      .toBe('Llegó su pago bancario por "Haul". Lo retenemos hasta que usted apruebe el trabajo.');
+  });
+});

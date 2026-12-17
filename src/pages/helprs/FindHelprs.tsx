@@ -23,7 +23,7 @@ import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { JOB_CATEGORY_VALUES, skillChipLabel } from "@/lib/jobCategories";
-import { directoryCardFacts, type DirectoryHelpr, type DirectoryStats } from "./findHelprsModel";
+import { directoryCardFacts, directoryProfilePath, type DirectoryHelpr, type DirectoryStats } from "./findHelprsModel";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { wordInLang as w } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
@@ -159,7 +159,7 @@ export default function FindHelprs() {
       titleActions={townShown ? undefined : <SearchIconButton ref={townIconRef} label={w("pub.helprs.byTown", "Find a Helpr by town")} data-helprs-search-icon="" onClick={() => { townFocus.current = "field"; setTownOpen(true); }} />}>
       <div className="space-y-4 pb-6" data-testid="find-helprs">
         <p className="text-ds-14 text-muted-foreground">
-          {w("pub.helprs.intro", "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.")}
+          {w("pub.helprs.intro", "Pick a skill, add your town, then offer someone your job at your price. If they pass, it opens to everyone.")}
         </p>
         {/* V-161 (first-time audit 12-03): the page said "at your price" but never what it costs to use. Words from the
             Fees page and the town pages (members see no fee rate for jobs: membersSeeNoFeeWords). */}
@@ -214,7 +214,7 @@ export default function FindHelprs() {
             many cards it holds, so bones would promise a size and shape the list
             may not have (loadingStateShape). */}
         {q.isLoading && (
-          <p role="status" className="text-ds-14 text-muted-foreground" data-testid="find-helprs-loading">{w("pub.helprs.loading", "Finding Helprs near you…")}</p>
+          <p role="status" className="text-ds-14 text-muted-foreground" data-testid="find-helprs-loading">{w("pub.helprs.loading", "Finding Helprs…")}</p>
         )}
         {/* A refusal the server words (signed out, restricted, unconfirmed email, too long) says so; anything else is the retry card. */}
         {q.isError && (rpcErrorMessage("find_helprs", q.error) ? (
@@ -255,13 +255,13 @@ export default function FindHelprs() {
               return (
                 <li key={h.user_id} className="rounded-2xl border border-border/60 bg-card p-4 shadow-[var(--card-shadow)]" data-testid="find-helprs-card">
                   <div className="flex items-start gap-3">
-                    <Link to={memberProfilePath(h.user_id)} className="shrink-0" aria-label={`${f.name}'s profile`}>
+                    <Link to={directoryProfilePath(h, memberProfilePath)} className="shrink-0" aria-label={`${f.name}'s profile`}>
                       <UserAvatar userId={h.user_id} src={h.avatar_url} name={f.name} pixelSize={48} aria-hidden className="h-12 w-12" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       {/* Polish 12-02 #188: the name is the profile link; tap-44 gives it a 44px hit area (it was about
                           24px) without growing the card row the way min-h-11 would. */}
-                      <Link to={memberProfilePath(h.user_id)} className="tap-44 inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground link-standard">
+                      <Link to={directoryProfilePath(h, memberProfilePath)} className="tap-44 inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground link-standard">
                         {f.name}
                         {h.is_id_verified && (
                           <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ds-11 font-semibold" style={ID_VERIFIED_PILL_STYLE}>
@@ -285,7 +285,7 @@ export default function FindHelprs() {
                         {f.jobsDone && <span>{f.jobsDone}</span>}
                       </p>
                       {/* V-165: nothing said the photo and name open the profile; a plain link says it and where. */}
-                      <Link to={memberProfilePath(h.user_id)} className="tap-44 mt-1 inline-block text-ds-13 font-semibold text-foreground underline underline-offset-2" data-helpr-profile-link="">
+                      <Link to={directoryProfilePath(h, memberProfilePath)} className="tap-44 mt-1 inline-block text-ds-13 font-semibold text-foreground underline underline-offset-2" data-helpr-profile-link="">
                         {w("pub.helprs.seeProfile", "See profile and reviews")}
                       </Link>
                       {f.skills.length > 0 && (

@@ -22097,6 +22097,7 @@ export type Database = {
         Returns: {
           avatar_url: string
           full_name: string
+          handle: string
           is_id_verified: boolean
           parish: string
           skills: string

@@ -57,6 +57,9 @@ function isDefiniteRefusal(err: unknown): boolean {
  * out of the window silently. One day of margin covers missed hourly ticks.
  */
 const AUTO_TIP_HELD_RECORD_AFTER_MS = 13 * 24 * 60 * 60 * 1000;
+/** JOB-368: the Helpr's one notice that an automatic tip waits on their payout setup. */
+const TIP_WAITING_TITLE = "A tip is waiting for you";
+const TIP_WAITING_MESSAGE = "The person who posted this job has an automatic tip for you. Finish payout setup so it can be sent to you.";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -233,6 +236,35 @@ serve(async (req) => {
       const completedMs = heldJob?.completed_at ? Date.parse(heldJob.completed_at as string) : NaN;
       if (!Number.isFinite(completedMs) || Date.now() - completedMs < AUTO_TIP_HELD_RECORD_AFTER_MS) return;
       await recordUnsentTip(c, tipDollars, failureReason, posterMessage, "heldAgedOut");
+    };
+
+    /**
+     * JOB-368: a Helpr with no payout account yet (payout_after_hire) holds the tip back. They are told once per job
+     * that a tip is waiting, so they can finish setup inside the window. Notifications only; nothing is charged.
+     * A read error skips the notice this tick (the next tick asks again); it never blocks the tip.
+     */
+    const tellHelprTipWaiting = async (c: Record<string, unknown>): Promise<void> => {
+      const { data: told, error: toldErr } = await supabase
+        .from("notifications")
+        .select("id")
+        .eq("user_id", c.helper_id)
+        .eq("job_id", c.job_id)
+        .eq("title", TIP_WAITING_TITLE)
+        .limit(1);
+      if (toldErr) {
+        log("could not read whether the Helpr was told a tip is waiting — skipping the notice this tick", { jobId: c.job_id, error: toldErr.message });
+        return;
+      }
+      if ((told ?? []).length > 0) return;
+      const { error: waitErr } = await supabase.from("notifications").insert({
+        user_id: c.helper_id,
+        job_id: c.job_id,
+        type: "financial_alerts",
+        title: TIP_WAITING_TITLE,
+        message: TIP_WAITING_MESSAGE,
+        link: "/profile?tab=payment",
+      });
+      if (waitErr) log("ERROR writing the tip-waiting notice", { jobId: c.job_id, error: waitErr.message });
     };
 
     for (const c of candidates ?? []) {
@@ -537,6 +569,10 @@ serve(async (req) => {
         // The poster is told either way. Whether we managed to record the
         // failure has no bearing on whether it happened to them.
         if (!notify) return;
+        // JOB-392: once per JOB, as recordUnsentTip: a crew job has one candidate per member, and a split under the
+        // tip minimum gave the poster one identical "didn't go through" notice per member.
+        if (agedOutNotified.has(jobId)) return;
+        agedOutNotified.add(jobId);
         // The one thing this function must never do is fail silently. A
         // poster who configured an automatic tip and got nothing — no charge,
         // no message — would reasonably believe their helper was tipped.
@@ -608,6 +644,16 @@ serve(async (req) => {
           if (await featureEnabledForUser(supabase, "payout_after_hire", { id: c.helper_id as string })) {
             log("helper has no payout account yet (payout_after_hire) — deleting claim for retry", { jobId });
             await releaseClaimForRetry("helper payout account not set up yet");
+            // JOB-368: never a silent drop. The Helpr hears a tip is waiting; on the window's last day the tip is
+            // recorded as not sent and the poster told, as the payout-hold, ID, dispute and ban-review paths do.
+            // The claim row is already deleted, so recordUnsentTip's insert does not collide with it.
+            await tellHelprTipWaiting(c);
+            await ageOutHeldTip(
+              c,
+              tipDollars,
+              "payout_setup: the Helpr had not finished payout setup for the whole automatic-tip window; nothing was charged",
+              "Your Helpr hasn't finished payout setup, so your automatic tip for this job was not charged. Nothing was taken from your card. You can tip them from the job once they do.",
+            );
             continue;
           }
           await giveUp("helper_not_connected", false);

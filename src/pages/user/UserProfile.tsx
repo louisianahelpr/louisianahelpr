@@ -467,7 +467,7 @@ const UserProfile = () => {
                 reviews"). ReviewsSection owns the real "No reviews yet" state,
                 so the two supplementary panels stand down and the user gets one
                 honest answer instead of three blank ones. */}
-            {showReviews && reviews.length > 0 && <RatingBreakdown reviews={reviews} />}
+            {showReviews && reviews.length > 0 && <RatingBreakdown reviews={reviews} counts={stats.starCounts} />}
 
             {/* No "As a job poster — N jobs posted" panel (owner: "remove, it
                 already says this above"). It opened from the "Posted" stat box

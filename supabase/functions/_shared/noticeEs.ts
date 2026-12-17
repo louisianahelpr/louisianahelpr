@@ -310,6 +310,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Sold: waiting for the buyer to pay", "Vendido: esperando que el comprador pague"],
   ["We've asked support to step in", "Le pedimos al equipo de ayuda que intervenga"],
   ["New review from {name}", "Nueva reseña de {name}"],
+  // JOB-378: respond_to_review tells the reviewer once (20261217004500).
+  ["{name} replied to your review", "{name} respondió a su reseña"],
+  // JOB-368: auto-tip-charge tells a Helpr with no payout account yet that a tip waits.
+  ["A tip is waiting for you", "Tiene una propina esperándole"],
+  ["The person who posted this job has an automatic tip for you. Finish payout setup so it can be sent to you.", "La persona que publicó este trabajo tiene una propina automática para usted. Termine de configurar sus pagos para que se la podamos enviar."],
+  ["Your Helpr hasn't finished payout setup, so your automatic tip for this job was not charged. Nothing was taken from your card. You can tip them from the job once they do.", "Su Helpr no ha terminado de configurar sus pagos, así que no se cobró su propina automática por este trabajo. No se le cobró nada a su tarjeta. Puede darle propina desde el trabajo cuando lo haga."],
   ["Helpr support replied", "El equipo de ayuda de Helpr respondió"],
   ["Back on your job in 2 hours", "Regresa a su trabajo en 2 horas"],
   ["Your Helpr is back in 2 hours", "Su Helpr regresa en 2 horas"],
@@ -530,6 +536,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} started working on "{q}".', '{name} empezó a trabajar en "{q}".'],
   ['The helpr has fixed the revision for "{q}". You have 72 hours to approve it or open a dispute. If we don\'t hear from you by then, Helpr support will reach out. Your payment stays held until it\'s approved.', 'El Helpr hizo la corrección de "{q}". Tiene 72 horas para aprobarla o abrir una disputa. Si no sabemos de usted para entonces, el equipo de ayuda de Helpr se comunicará. Su pago sigue retenido hasta que lo apruebe.'],
   ['{name} sent the fix for "{q}". Check it, then tap Approve and release, or Something\'s not right if it still isn\'t right. If we don\'t hear from you in 72 hours, our team steps in. Your payment stays held until then.', '{name} envió la corrección de "{q}". Revísela y toque Aprobar y liberar, o Algo no está bien si todavía no está bien. Si no sabemos de usted en 72 horas, nuestro equipo interviene. Su pago sigue retenido hasta entonces.'],
+  ['We removed your review of {name} for "{q}". It broke our review rules, so it no longer shows to anyone.', 'Quitamos su reseña de {name} por "{q}". No cumplía nuestras reglas de reseñas, así que ya no la ve nadie.'],
+  ['{name} replied to your review for "{q}". Replies show on their profile.', '{name} respondió a su reseña por "{q}". Las respuestas se ven en su perfil.'],
   ['{name} reviewed you for "{q}". It unlocks once you review them too, or in 14 days.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o en 14 días.'],
   // DEC-496 / FTU-0426 (Q4-34): a Declutter review tells the person it is about (declutter_review_notify_reviewee).
   ['{name} reviewed you for "{q}". It shows once you review them too, or 14 days after the handover.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o 14 días después de la entrega.'],

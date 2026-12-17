@@ -13,7 +13,7 @@
  * @mutate supabase/migrations/20261209235000_job_visits.sql |   USING ((SELECT auth.uid()) = helper_id\n         OR EXISTS | USING (true\n         OR EXISTS
  * @mutate supabase/migrations/20261209235000_job_visits.sql | 'address', CASE WHEN v.status = 'accepted' AND v_job.status::text = 'open' | 'address', CASE WHEN v_job.status::text = 'open'
  * @mutate supabase/migrations/20261209235000_job_visits.sql | REVOKE ALL ON FUNCTION public.get_job_visits(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.get_job_visits(uuid) FROM PUBLIC;
- * @mutate supabase/migrations/20261216234212_job180_offer_endings_email.sql | 'Visit request declined', 'Visit time declined', 'Visit cancelled', 'Visit called off', 'Visit in 2 hours') THEN 'job_updates' | 'Visit request declined', 'Visit time declined', 'Visit cancelled', 'Visit in 2 hours') THEN 'job_updates'
+ * @mutate supabase/migrations/20261217002811_review_notices_emailed.sql | 'Visit request declined', 'Visit time declined', 'Visit cancelled', 'Visit called off', 'Visit in 2 hours') THEN 'job_updates' | 'Visit request declined', 'Visit time declined', 'Visit cancelled', 'Visit in 2 hours') THEN 'job_updates'
  * @mutate supabase/migrations/20261209235000_job_visits.sql | false, 'remind_job_visit', 'job_updates', 'Visit in 2 hours', NULL, 145) | true, NULL, 'job_updates', 'Visit in 2 hours', NULL, 145)
  * @mutate supabase/migrations/20261209235001_job_visits_open_messaging.sql |           AND v.helper_id = _sender\n          AND v.status = 'accepted' |           AND v.helper_id = _sender
  * @mutate supabase/migrations/20261209235001_job_visits_open_messaging.sql |                AND v.helper_id = _receiver\n               AND v.status = 'accepted' |                AND v.helper_id = _receiver
@@ -105,7 +105,8 @@ describe("job visits: messaging opens only on an accepted visit", () => {
 describe("job visits: notices, email and the reminder", () => {
   it("every visit notice is emailed under Job updates by the live email map", () => {
     const { file, body } = live("jobs_notice_email_type");
-    expect(file).toBe("20261216234212_job180_offer_endings_email.sql"); // JOB-180 restated it verbatim plus the offer endings
+    // 20261217002811 (JOB-377) restates the map with the review notices; the visit line is unchanged.
+    expect(file).toBe("20261217002811_review_notices_emailed.sql");
     const line = body.slice(body.indexOf("'Visit request', 'Visit confirmed'"));
     for (const t of VISIT_TITLES) expect(line.slice(0, 260), t).toContain(`'${t}'`);
     expect(VISIT_TITLES.length).toBeGreaterThan(7);

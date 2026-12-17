@@ -12,9 +12,10 @@
  *   - the admins' "Job disputed" is never on it (test disputes must never mail the owner);
  *   - the three restated senders never skip the in-app row on a switch (#6).
  *
- * @mutate supabase/migrations/20261216234212_job180_offer_endings_email.sql |       'Date or time request withdrawn', 'New date or time not applied', 'Your new time wasn''t answered') THEN 'job_updates' |       'Date or time request withdrawn', 'New date or time not applied') THEN 'job_updates'
- * @mutate supabase/migrations/20261216234212_job180_offer_endings_email.sql |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work') THEN 'work_status' |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work', 'Job disputed') THEN 'work_status'
- * @mutate supabase/migrations/20261216234212_job180_offer_endings_email.sql |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!') THEN p_type |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!', 'Nobody sends this') THEN p_type
+ * @mutate supabase/migrations/20261217002811_review_notices_emailed.sql |       'Date or time request withdrawn', 'New date or time not applied', 'Your new time wasn''t answered') THEN 'job_updates' |       'Date or time request withdrawn', 'New date or time not applied') THEN 'job_updates'
+ * @mutate supabase/migrations/20261217002811_review_notices_emailed.sql |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work') THEN 'work_status' |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work', 'Job disputed') THEN 'work_status'
+ * @mutate supabase/migrations/20261217002811_review_notices_emailed.sql |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!') THEN p_type |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!', 'Nobody sends this') THEN p_type
+ * @mutate supabase/migrations/20261217002811_review_notices_emailed.sql |     WHEN p_type = 'review' AND (p_title IN ('You have a new review') OR p_title LIKE 'New review from %') THEN 'review' |     WHEN p_type = 'review' AND p_title IN ('Nobody gets this') THEN 'review'
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -56,8 +57,9 @@ describe("Jobs notices email (Jobs audit 11-08 #2)", () => {
     // 'You''re booked' in place of 'Job funded'. 20261209214119 (Q4-61 JOB-610) restates that with the 'Running late'
     // notice on the Job updates switch. 20261209235000 (job visits, owner 12-09) restates that with the visit notices'
     // titles on the Job updates switch.
-    // 20261216234212 (JOB-180) restates that with the offer endings (accepted, withdrawn, lost) and the booking clash.
-    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261216234212_/);
+    // 20261216234212 (JOB-180) restates that with the offer endings (accepted, withdrawn, lost) and the booking clash;
+    // 20261217002811 (JOB-377) restates that with the review notices themselves.
+    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261217002811_/);
   });
   it("every listed title is written by a live sender (SQL or edge)", () => {
     const missing = listed.filter((t) => !ALL_SQL.includes(`'${t.replace(/'/g, "''")}'`) && !EDGE.includes(`"${t}"`));
@@ -84,6 +86,13 @@ describe("Jobs notices email (Jobs audit 11-08 #2)", () => {
     expect(titles.size).toBeGreaterThan(8);
     expect([...titles].filter((t) => !listed.includes(t))).toEqual([]);
     for (const t of ["You're booked", "Payout released", "A dispute was opened", "Revision deadline passed: dispute opened"]) expect(listed).toContain(t);
+  });
+  it("JOB-377: the review notices notify_user_on_review writes are emailed under the Reviews switch", () => {
+    const review = body("notify_user_on_review");
+    expect(review).toContain("'You have a new review'");
+    expect(review).toContain("'New review from ' ||");
+    expect(listed).toContain("You have a new review");
+    expect(matcher).toMatch(/p_type = 'review' AND \(p_title IN \('You have a new review'\) OR p_title LIKE 'New review from %'\) THEN 'review'/);
   });
   it("never the admins' dispute notice", () => {
     expect(listed).not.toContain("Job disputed");

@@ -66,7 +66,7 @@ describe("Q1674: a first job's $2 setup fee is kept on every refund", () => {
   it("the receipt (Spent row) says the fee was kept, read from the money, never from the status", () => {
     // Live shape (job 1e16c281, read on live Stripe 2026-10-12): 4120c = 3500 job + 420 service fee + 200 setup fee.
     const first = { budget: 35, customer_fee_amount: 4.2, onboarding_fee_amount: 2 };
-    expect(setupFeeReceiptNote(first, 0)).toBe(" · includes $2.00 one-time setup fee");
+    expect(setupFeeReceiptNote(first, 0)).toBe(" · includes $2.00 one-time account setup fee");
     // Cancelled under Q1674: 3500 back, the fee stayed on the charge.
     expect(setupFeeReceiptNote(first, 3500)).toBe(" · $2.00 one-time setup fee kept (not refundable)");
     // The two real jobs cancelled BEFORE Q1674 got the $2 back: their receipt
@@ -171,7 +171,7 @@ describe("Q1674: a first job's $2 setup fee is kept on every refund", () => {
 
 // @mutate supabase/functions/_shared/posterFees.ts |   return Number.isFinite(dollars) && dollars > 0 ? Math.round(dollars * 100) : 0; |   return 0;
 // @mutate src/components/CancellationDialog.tsx |           {!nobodyLeft && keptFeeSentence && ( |           {false && keptFeeSentence && (
-// @mutate src/lib/posterSpend.ts |   if (!(refundedCents > 0)) return ` · includes ${amount} one-time setup fee`; |   if (!(refundedCents > 0)) return "";
+// @mutate src/lib/posterSpend.ts |   if (!(refundedCents > 0)) return ` · includes ${amount} one-time account setup fee`; |   if (!(refundedCents > 0)) return "";
 // @mutate src/components/profile/earningsTab/SpentSection.tsx | {moneyNote(r.job ? setupFeeReceiptNote(r.job, r.refundedCents, r.adminRefunded) : "", lang)} |
 // @mutate src/lib/disputeSplitPreview.ts |   const posterGross = Math.round(Math.max(0, capturedCents - keptSetupFeeCents) * posterShare) / 100; |   const posterGross = Math.round(capturedCents * posterShare) / 100;
 // @mutate src/hooks/useActivityData.ts | materials_note, onboarding_fee_amount, poster_marked_done_at, date_window_end` | materials_note, poster_marked_done_at, date_window_end`

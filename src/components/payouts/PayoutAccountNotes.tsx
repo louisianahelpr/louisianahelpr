@@ -61,7 +61,7 @@ export function PayoutAccountNotes({ acct, setupPaused, failures, bankLast4, dea
               {wordInLang("mny.ps.checkingTitle", "Checking your bank")}
             </p>
             <p className={body} style={quiet}>
-              {wordInLang("mny.ps.checkingBody", "This can take a minute. Money you earn meanwhile is kept for you.")}
+              {wordInLang("mny.ps.checkingBody", "This usually takes a few minutes, sometimes a day. Money you earn meanwhile is kept for you.")}
             </p>
           </div>
         </div>

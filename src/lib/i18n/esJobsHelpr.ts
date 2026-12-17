@@ -132,7 +132,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.ap.useSaved": "Usar el mensaje guardado",
   "jh.ap.useNextTime": "Usar este mensaje la próxima vez",
   "jh.ap.paidWhen": "Se le paga {n} días después de que se apruebe el trabajo.",
-  "jh.ap.setupFee": "Incluye el cargo único de configuración de ${fee}, descontado de su primer pago.",
+  "jh.ap.setupFee": "Incluye el cargo único de configuración de la cuenta de ${fee}, descontado de su primer pago.",
   "jh.ap.applying": "Enviando…",
   "jh.ap.tryAgain": "Intentar de nuevo",
   "jh.ap.offline": "Sin conexión",

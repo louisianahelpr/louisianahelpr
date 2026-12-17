@@ -22743,6 +22743,11 @@ export type Database = {
           review_count: number
           revision_rate: number
           revision_sample: number
+          star_1_count: number
+          star_2_count: number
+          star_3_count: number
+          star_4_count: number
+          star_5_count: number
           user_id: string
         }[]
       }

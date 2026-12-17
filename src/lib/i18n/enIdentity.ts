@@ -21,7 +21,7 @@ export const enIdentity = {
   "idv.why.post": "Helprs go to your home, so we confirm who's hiring.",
   "idv.why.start": "You'll be in someone's home, so we confirm who's coming.",
   "idv.why.deliver": "Sellers and buyers hand you their things, so we confirm who's driving.",
-  "idv.privacy": "Stripe, the payments company Helpr uses, checks it. Helpr never sees or keeps your ID photos; other members only see the ID verified badge. Nothing is charged.",
+  "idv.privacy": "Stripe, the payments company Helpr uses, checks it. Helpr never stores your ID photos; other members only see the ID verified badge. Nothing is charged.",
   "idv.desktopPhone": "On a computer, Stripe can send the photo steps to your phone.",
   "idv.webHandoff": "Opens Stripe's secure page, then brings you back here.",
   // FTU-0744: a job soon and a check with our team.

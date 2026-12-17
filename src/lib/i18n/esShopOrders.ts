@@ -129,8 +129,6 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.sheet.pickupDay": "Día de recogida",
   "sho.sheet.deliveryDay": "Día de entrega",
   "sho.sheet.serviceDay": "Día del servicio",
-  "sho.sheet.pickupDay": "Día de recogida",
-  "sho.sheet.deliveryDay": "Día de entrega",
   "sho.sheet.next": "Qué pasa después",
   "sho.sheet.withdrawFree": "Antes de que la tienda acepte, puede retirar su pedido gratis.",
   "sho.need.strikes": "Puede volver a pedir en las tiendas el {date}.",

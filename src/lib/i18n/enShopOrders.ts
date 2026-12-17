@@ -138,8 +138,6 @@ export const enShopOrders = {
   "sho.sheet.pickupDay": "Pickup day",
   "sho.sheet.deliveryDay": "Delivery day",
   "sho.sheet.serviceDay": "Day of the service",
-  "sho.sheet.pickupDay": "Pickup day",
-  "sho.sheet.deliveryDay": "Delivery day",
   "sho.sheet.next": "What happens next",
   "sho.sheet.withdrawFree": "Before the shop accepts, you can withdraw for free.",
   "sho.need.strikes": "You can order from shops again on {date}.",

@@ -142,5 +142,6 @@ function PickedThumb({ file, alt }: { file: File; alt: string }) {
     setUrl(u);
     return () => URL.revokeObjectURL(u);
   }, [file]);
-  return url ? <img src={url} alt={alt} className="h-16 w-16 rounded-ds-md border object-cover" /> : <div className="h-16 w-16 rounded-ds-md border bg-muted" />;
+  // Only a local blob: preview is drawn (CodeQL: never feed other text to <img src>).
+  return url?.startsWith("blob:") ? <img src={url} alt={alt} className="h-16 w-16 rounded-ds-md border object-cover" /> : <div className="h-16 w-16 rounded-ds-md border bg-muted" />;
 }

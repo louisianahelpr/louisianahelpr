@@ -266,7 +266,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
               className="border-[hsl(var(--border)/0.6)] focus-visible:border-primary/40"
             />
             {emailError && (
-              <p className="text-ds-11 font-sans" role="alert" style={{ color: "hsl(var(--alert-ink))" }}>
+              <p className="text-ds-13 font-sans" role="alert" style={{ color: "hsl(var(--alert-ink))" }}>
                 {emailError}
               </p>
             )}
@@ -406,7 +406,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
               <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
                 {t("sec.faceTitle")}
               </h2>
-              <p className="text-ds-11 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+              <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                 {t("sec.faceBody")}
               </p>
             </div>
@@ -441,7 +441,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
           {appLockOn && (
             <div className="pl-11 space-y-1.5">
               <p
-                className="text-ds-11 font-sans"
+                className="text-ds-13 font-sans"
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
                 {t("sec.lockAgain")}
@@ -469,7 +469,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
                 onChange={handleGraceChange}
               />
               <p
-                className="text-ds-11 font-sans"
+                className="text-ds-13 font-sans"
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
                 {graceMs === 0
@@ -492,7 +492,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
               {/* Fix queue 1203 V-404: plain words, and the last-active time only (no sign-in counts). */}
               {t("sec.whereLoggedIn")}
             </h2>
-            <p className="text-ds-11 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {t("sec.whereLoggedInBody")}
             </p>
           </div>
@@ -505,7 +505,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
             ))}
           </div>
         ) : sessionGroups.length === 0 ? (
-          <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+          <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {sessionsOffline
               ? t("sec.offline")
               : sessionsFetchFailed
@@ -564,7 +564,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
                       )}
                     </p>
                     <p
-                      className="text-ds-11 font-sans mt-0.5"
+                      className="text-ds-13 font-sans mt-0.5"
                       style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                     >
                       {sessionSeenInLang(sessionSeenWords({ isThisDevice, lastSeenAt: group.lastSeenAt, ipAddress: group.ipAddress }), lang)}

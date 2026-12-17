@@ -17,7 +17,9 @@ import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
-import { WORK_RECORD_ID_FIELD, WORK_RECORD_WHAT } from "@/components/profile/WorkRecordReserve";
+import {
+  WORK_RECORD_FACT_ROW, WORK_RECORD_FACTS_GRID, WORK_RECORD_ID_FIELD, WORK_RECORD_ID_NOT_YET, WORK_RECORD_NO_JOBS_YET, WORK_RECORD_WHAT,
+} from "@/components/profile/WorkRecordReserve";
 import "@/lib/i18n/enAccount";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { shareNative, shareFileNative } from "@/lib/nativeShare";
@@ -251,16 +253,18 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                     thirds of the sheet empty and read as a fragment of a row
                     rather than the row itself (owner: "space this out
                     better"). */}
-                <div className="grid grid-cols-3 gap-x-4 gap-y-3">
-                  <div>
+                {/* V-428 (audit 12-16): at 375 the three columns broke names and "October / 2026" onto two lines.
+                    On a phone each fact is its own row, label left and value right; from sm up, three columns. */}
+                <div className={WORK_RECORD_FACTS_GRID}>
+                  <div className={WORK_RECORD_FACT_ROW}>
                     <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">
                       Issued to
                     </p>
-                    <p className="text-ds-14 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
+                    <p className="text-ds-14 font-semibold text-right sm:text-left min-w-0 break-words" style={{ color: "hsl(var(--ink-deep))" }}>
                       {data.profile.full_name ?? "Helpr Member"}
                     </p>
                   </div>
-                  <div>
+                  <div className={WORK_RECORD_FACT_ROW}>
                     <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">
                       {WORK_RECORD_ID_FIELD}
                     </p>
@@ -271,7 +275,8 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                           <span style={{ color: "hsl(var(--bark))" }}>Verified</span>
                         </>
                       ) : (
-                        <span style={{ color: "hsl(var(--olivewood) / 0.8)" }}>Not verified</span>
+                        // V-424 (audit 12-16): "Not verified" read as a red flag; the footer already says "has not been checked yet".
+                        <span style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{WORK_RECORD_ID_NOT_YET}</span>
                       )}
                     </p>
                   </div>
@@ -280,11 +285,11 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                       absent row reads as "not shown"; the literal string reads
                       as a fact about the person. */}
                   {formatMonthYear(data.profile.created_at) && (
-                    <div>
+                    <div className={WORK_RECORD_FACT_ROW}>
                       <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">
                         Member since
                       </p>
-                      <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
+                      <p className="text-ds-13 text-right sm:text-left" style={{ color: "hsl(var(--ink-deep))" }}>
                         {formatMonthYear(data.profile.created_at)}
                       </p>
                     </div>
@@ -354,7 +359,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                       value={
                         data.workDays
                           ? `${formatWorkDayMonthYear(data.workDays.first)} – ${formatWorkDayMonthYear(data.workDays.last)}`
-                          : "—"
+                          : WORK_RECORD_NO_JOBS_YET // V-427 (audit 12-16): a lone dash looked like missing data
                       }
                     />
                     {/* Rating */}

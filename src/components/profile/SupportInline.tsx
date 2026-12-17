@@ -32,7 +32,7 @@ import {
   X,
   Loader2,
   BookOpen,
-  ChevronRight, Compass, ShoppingBag, Briefcase, CreditCard, KeyRound, Flag } from "lucide-react";
+  ChevronRight, PlayCircle, ShoppingBag, Briefcase, CreditCard, KeyRound, Flag } from "lucide-react";
 import { toast } from "sonner";
 import { SUPPORT_SCREENSHOT_TYPES, isAllowedUploadType, unsupportedUploadCopy } from "@/lib/uploadTypes";
 import { hapticError, hapticLight } from "@/lib/haptics";
@@ -571,7 +571,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
           boxShadow: "var(--elev-inset-gloss)",
         }}
       >
-        <Compass className="w-4 h-4 text-primary shrink-0" aria-hidden />
+        <PlayCircle className="w-4 h-4 text-primary shrink-0" aria-hidden />
         <p className="flex-1 min-w-0 font-sans text-ds-12 leading-snug font-semibold" style={{ color: "hsl(var(--bark))" }}>
           {wordInLang("acct.help.tour", "Take a quick tour")}
         </p>

@@ -77,7 +77,8 @@ export const SUPPORT_TOPICS: readonly SupportTopic[] = [
     // Design audit areas 11-18 #22: the form's intro already says a real person reads every message, and the
     // placeholder was a canned greeting.
     description: "Ask our team anything.",
-    messagePlaceholder: "Tell us what happened.",
+    // V-418 (audit 12-16): a plain question ("How do I get paid?") fits too, not just a complaint.
+    messagePlaceholder: "Type your question, or tell us what happened.",
     messageLabel: "Your message",
     submitLabel: "Send message",
     reportLabel: "Admin Message",

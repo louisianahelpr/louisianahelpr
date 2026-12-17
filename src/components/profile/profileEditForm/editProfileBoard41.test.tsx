@@ -68,14 +68,14 @@ describe("TRUST MARKS (board 41)", () => {
   it("all three done: Added, Verified, Added (design audit 11-17 #9)", () => {
     inRouter(<TrustMarksCard profile={P({ idv_status: "verified", stripe_payouts_enabled: true })} phone="(337) 555-0142" />);
     expect(text()).toContain("PhoneAdded");
-    expect(text()).toContain("Photo IDVerified");
+    expect(text()).toContain("ID checkVerified");
     expect(text()).toContain("Bank for getting paidAdded"); // V-375 (fix queue 12-3 Q3-28): was "Payout bank"
   });
 
   it("nothing done: each row is its next step", () => {
     inRouter(<TrustMarksCard profile={P({})} phone="" />);
     // Never an ask (owner 2026-10-30): no Photo ID row until there is a check to report.
-    expect(text()).not.toContain("Photo ID");
+    expect(text()).not.toContain("ID check");
     expect(idCheck.opened).toEqual([]);
     expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Set up" }));
@@ -84,7 +84,7 @@ describe("TRUST MARKS (board 41)", () => {
 
   it("an ID check under way says Checking and offers nothing to press", () => {
     inRouter(<TrustMarksCard profile={P({ idv_status: "manual_review" })} phone="" />);
-    expect(text()).toContain("Photo IDChecking");
+    expect(text()).toContain("ID checkChecking");
     expect(screen.queryByRole("button", { name: "Verify now" })).toBeNull();
   });
 });

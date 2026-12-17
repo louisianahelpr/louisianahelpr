@@ -10,11 +10,9 @@
  * 'shops' switch is on for the member (ShopsGate). No boosts and no "Ad"
  * cards yet (L57-L68, a later slice).
  */
-import { SectionActionPill } from "@/components/ui/SectionActionPill";
 import { useEffect, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ChevronRight, ExternalLink, Share2, ShieldCheck } from "lucide-react";
 import { SectionScreen } from "@/components/sections/SectionScreen";
 import { ChoiceSheet } from "@/components/sections/ChoiceFilterRow";
 import { SectionSearchRow } from "@/components/sections/SectionSearchRow";
@@ -30,11 +28,11 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { useNeedsYouCounts } from "@/lib/needsYouStore";
 import ShopMyOrdersView from "./ShopMyOrdersView";
 import ShopDashboardView from "./ShopDashboardView";
+import { MyShopActions, ShopSettings } from "./ShopTabExtras";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
-import { browseShops, fetchMyShopId, fetchShop, SHOPS_BROWSE_PAGE, SHOPS_SEARCH_WAIT_MS } from "@/lib/shops/api";
+import { browseShops, fetchMyShopId, SHOPS_BROWSE_PAGE, SHOPS_SEARCH_WAIT_MS } from "@/lib/shops/api";
 import { takeShopsFirstPage } from "@/lib/shops/bootPrefetch";
-import { shareShop } from "@/lib/shops/publicShop";
 import { DeclutterMilesFrom } from "@/components/declutter/DeclutterMilesFrom";
 import { browseParamsFrom, browseParamsWith, HowShopsWorks, ShopsBrowseEmpty, ShopsBrowseEnd } from "./ShopsBrowseParts";
 import { Button } from "@/components/ui/button";
@@ -59,53 +57,6 @@ const SHOPS_TABS = [
 /** The tabs with their words in the member's language. */
 const shopsTabs = (t: (k: MsgKey) => string) => SHOPS_TABS.map((x) => ({ value: x.value, label: t(x.labelKey) }));
 const SHOPS_TAB_VALUES = SHOPS_TABS.map((t) => t.value);
-
-/** See my shop + Share my shop, on top of the Shop tab. */
-// SHO-043: the ONE share helper (publicShop.shareShop): without Web Share it copies the link and SAYS so (shareNative's
-// visible confirmation), with the shop's name and what it is. Its page read is the setup card's, so no extra request.
-function MyShopActions({ shopId }: { shopId: string }) {
-  const { t } = useLanguage();
-  const shop = useQuery({ queryKey: ["shops", "page", shopId], queryFn: () => fetchShop(shopId) });
-  const categories = useShopCategories();
-  const share = () => {
-    const s = shop.data;
-    void shareShop({ id: shopId, name: s?.name || t("shb.shareTitle"), category_label: s && categories.data ? categoryLabel(categories.data, s.category) : null, area_label: s?.area_label ?? null });
-  };
-  return (
-    <div className="flex gap-2" data-testid="my-shop-actions">
-      <SectionActionPill asChild variant="outline" className="flex-1">
-        <Link to={`/shops/${shopId}`}>
-          <ExternalLink className="w-4 h-4" aria-hidden /> {t("shb.seeMyShop")}
-        </Link>
-      </SectionActionPill>
-      <SectionActionPill className="flex-1" onClick={share}>
-        <Share2 className="w-4 h-4" aria-hidden /> {t("shb.shareMyShop")}
-      </SectionActionPill>
-    </div>
-  );
-}
-
-/** Shop settings (the last row under the dashboard's "Shop settings" head): Licensed & Insured moved here from the Profile list (owner, 2026-10-19); same route. */
-function ShopSettings() {
-  const { t } = useLanguage();
-  return (
-    <section className="flex flex-col gap-2" aria-label={t("shb.settings")}>
-      {/* Area 07 M5/M4: no head of its own; it sits under the dashboard's one "Shop settings" head (ShopSectionHead). */}
-      <div className="liquid-glass overflow-hidden">
-        <Link to="/profile?tab=credentials" className="btn-press flex items-center gap-3 px-4 py-3" data-testid="shop-licensed-insured">
-          <span className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-[18px] h-[18px]" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-ds-15 font-semibold">{t("shb.licensed")}</span>
-            <span className="block text-ds-13 text-muted-foreground">{t("shb.licensedSub")}</span>
-          </span>
-          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden />
-        </Link>
-      </div>
-    </section>
-  );
-}
 
 /** "My Shops" (owner 11-08): Shop carries my shop's orders waiting for its answer (Home's to-dos, needsYouStore). */
 /**

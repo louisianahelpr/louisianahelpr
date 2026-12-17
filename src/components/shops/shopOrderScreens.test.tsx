@@ -50,7 +50,7 @@
  * @mutate src/components/shops/ShopDashboardView.tsx |   return name ? tr("shb.dash.title", { name, item }) : item; |   return item;
  * @mutate src/components/shops/ShopDashboardView.tsx |   const item = rest.length > 0 ? tr("shb.dash.more", { item: one, n: rest.length }) : one; |   const item = one;
  * @mutate src/components/shops/ShopDashboardView.tsx |   const from = (o: ShopOrder) => orderTitle(o, buyerNames.data?.[o.id]); |   const from = (_o: ShopOrder) => "New order";
- * @mutate src/pages/shops/ShopDashboardPage.tsx |         <ShopDashboardView embedded />\n | \n
+ * @mutate src/pages/shops/ShopDashboardPage.tsx |           <ShopDashboardView embedded header={(id) => <MyShopActions shopId={id} />} footer={<ShopSettings />} />\n | \n
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

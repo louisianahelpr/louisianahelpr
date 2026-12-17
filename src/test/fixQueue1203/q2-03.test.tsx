@@ -8,7 +8,7 @@
  * @mutate src/components/shops/ShopsHomeView.tsx |       if (next.toString() !== params.toString()) setParams(next, { replace: true, preventScrollReset: true }); |       void next;
  * @mutate src/components/shops/ShopsBrowseParts.tsx |   if (groupLabel) {\n    return <BrowseEmptyState icon={Store} title={t("shb.noGroup", { group: groupLabel })} body={t("shb.noGroupBody")} action={showAll} />;\n  }\n |
  * @mutate src/components/shops/ShopsBrowseParts.tsx |     safeStorage.setItem(key, "1");\n |
- * @mutate src/components/shops/ShopsHomeView.tsx |       <SectionActionPill className="flex-1" onClick={share}> |       <SectionActionPill className="flex-1" onClick={() => void navigator.clipboard.writeText(shopId)}>
+ * @mutate src/components/shops/ShopTabExtras.tsx |       <SectionActionPill className="flex-1" onClick={share}> |       <SectionActionPill className="flex-1" onClick={() => void navigator.clipboard.writeText(shopId)}>
  * @mutate src/components/shops/ShopsHomeView.tsx |   const loading = (emptyHeld && shops.fetchStatus !== "paused") \|\| origin.status |   const loading = origin.status
  * @mutate src/components/shops/ShopsHomeView.tsx | phase === "offline-empty" \|\| emptyHeld ? | phase === "offline-empty" ?
  * @mutate src/components/shops/ShopsHomeView.tsx | searched={searched ? typed \|\| searched : ""} | searched={searched ? typed : ""}

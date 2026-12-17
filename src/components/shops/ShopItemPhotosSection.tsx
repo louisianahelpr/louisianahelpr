@@ -3,7 +3,8 @@
  * A live item's photos can change too (S009): new ones get the quick photo check, and it keeps at least 3. Split out
  * of ShopItemEditor.tsx (componentSizeRatchet, train 1112-j); S2-010 stops the picker at 12, S2-012 names each Remove.
  */
-import { Sparkles } from "lucide-react";
+import { ChevronLeft, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { itemPhotoUrl, type ShopItem } from "@/lib/shops/items";
@@ -11,13 +12,18 @@ import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enShopEdit";
 
-export default function ShopItemPhotosSection({ photos, draft, busy, suggesting, onSuggest, onAdd, onRemove }: {
+export default function ShopItemPhotosSection({ photos, draft, busy, suggesting, onSuggest, onAdd, onRemove, progress = null, onReorder }: {
+  /** SHO-121: the photos in a new order (all their ids); the first is the cover buyers see. */
+  onReorder?: (photoIds: string[]) => void;
   photos: ShopItem["photos"];
   draft: boolean;
   busy: boolean;
   suggesting: boolean;
   onSuggest: () => void;
-  onAdd: (f: File) => void;
+  /** SHO-132: every photo picked at once (the picker takes several, up to the 12 an item holds). */
+  onAdd: (files: File[]) => void;
+  /** SHO-132: "Adding photo 3 of 8" while a pick uploads. */
+  progress?: { done: number; total: number } | null;
   onRemove: (photoId: string) => void;
 }) {
   useLanguage(); // SHO-049: draws again in the member's language when it changes (sed.ie.*)
@@ -27,20 +33,26 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
       <h4 id="item-photos" className="text-ds-13 font-medium">{wordInLang("sed.ie.photosTitle", "Photos (3 to 12)")}</h4>
       <div className="flex flex-wrap gap-2">
         <label className="inline-flex">
-          <span className="sr-only">{wordInLang("sed.ie.addPhoto", "Add a photo")}</span>
+          <span className="sr-only">{wordInLang("sed.ie.addPhotos2", "Add photos")}</span>
           {/* S2-010: an item holds up to 12 photos; the control says so and stops at 12. */}
           <HiddenFileInput
             peer
             accept="image/*"
+            multiple
             disabled={busy || full}
             onChange={(e) => {
-              const f = e.target.files?.[0];
+              const picked = Array.from(e.target.files ?? []);
               e.target.value = "";
-              if (f) onAdd(f);
+              // SHO-132: several at once, up to the 12 an item holds; the rest are named, as the start panel does.
+              const room = 12 - photos.length;
+              const over = picked.length - room;
+              if (over > 0) toast(wordInLang(over === 1 ? "sed.ie.leftOut1" : "sed.ie.leftOut", `An item can have up to 12 photos. ${over} of them ${over === 1 ? "was" : "were"} left out.`, { n: over }));
+              if (picked.length > 0 && room > 0) onAdd(picked.slice(0, room));
             }}
           />
           <span className={`inline-flex h-11 items-center rounded-md border border-input bg-background px-3 text-ds-13 peer-focus-visible:ring-2 peer-focus-visible:ring-ring ${full ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer"}`} aria-hidden>
-            {full ? wordInLang("sed.ie.photosFull", "12 photos (the most)") : wordInLang("sed.ie.addPhoto", "Add a photo")}
+            {progress ? wordInLang("sed.ie.addingPhoto", `Adding photo ${progress.done + 1} of ${progress.total}`, { n: progress.done + 1, total: progress.total })
+              : full ? wordInLang("sed.ie.photosFull", "12 photos (the most)") : wordInLang("sed.ie.addPhotos2", "Add photos")}
           </span>
         </label>
         {draft && (
@@ -50,12 +62,32 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
           </Button>
         )}
       </div>
-      {!draft && <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.liveCheck", "New photos get our quick photo check. The item stays on your shop unless it flags one.")}</p>}
+      <p className="sr-only" role="status" aria-live="polite">
+        {progress ? wordInLang("sed.ie.addingPhoto", `Adding photo ${progress.done + 1} of ${progress.total}`, { n: progress.done + 1, total: progress.total }) : ""}
+      </p>
+      {!draft && <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.liveCheck", "New photos get our quick photo check. The item stays on your shop unless it flags one, or an item of yours was turned down in the last 30 days.")}</p>}
       {photos.length > 0 && (
         <ul className="grid grid-cols-3 gap-2">
           {photos.map((p, i) => (
-            <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
+            <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted" data-testid="item-photo-tile">
               <img src={itemPhotoUrl(p.storage_path)} alt="" className="h-full w-full object-cover" />
+              {/* SHO-121: the first photo is the cover (every buyer card and the follower notice lead with it). */}
+              {i === 0 ? (
+                <span className="absolute left-1 top-1 rounded-full bg-background/90 px-2 py-0.5 text-ds-11 font-semibold">{wordInLang("sed.ie.cover", "Cover")}</span>
+              ) : onReorder ? (
+                <>
+                  <Button type="button" size="sm" variant="outline" className="absolute left-1 top-1 px-2 text-ds-11" disabled={busy}
+                    aria-label={wordInLang("sed.ie.makeCoverN", `Make photo ${i + 1} the cover`, { n: i + 1 })}
+                    onClick={() => onReorder([p.id, ...photos.filter((x) => x.id !== p.id).map((x) => x.id)])}>
+                    {wordInLang("sed.ie.makeCover", "Make cover")}
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" className="absolute bottom-1 left-1 px-2" disabled={busy}
+                    aria-label={wordInLang("sed.ie.moveEarlierN", `Move photo ${i + 1} earlier`, { n: i + 1 })}
+                    onClick={() => { const ids = photos.map((x) => x.id); [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; onReorder(ids); }}>
+                    <ChevronLeft className="h-4 w-4" aria-hidden />
+                  </Button>
+                </>
+              ) : null}
               <Button
                 type="button"
                 size="sm"

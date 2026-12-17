@@ -349,9 +349,10 @@ export async function fetchOrderTerms(shopId: string): Promise<OrderTerms> {
 }
 
 /** The cancel preset the member's own shop shows buyers (shops.cancel_policy, readable by column grant). */
+/** SHO-106: one row's reading, shared by this fetch and the dashboard's one settings read (shopSettings.ts). */
+export const cancelPolicyOf = (row: unknown): CancelPolicy => ((row as { cancel_policy?: CancelPolicy } | null)?.cancel_policy ?? "until_24h_before_ready");
 export async function fetchCancelPolicy(shopId: string): Promise<CancelPolicy> {
-  const row = unwrap(await supabase.from("shops").select("cancel_policy").eq("id", shopId).maybeSingle());
-  return ((row as { cancel_policy?: CancelPolicy } | null)?.cancel_policy ?? "until_24h_before_ready");
+  return cancelPolicyOf(unwrap(await supabase.from("shops").select("cancel_policy").eq("id", shopId).maybeSingle()));
 }
 
 export async function setCancelPolicy(policy: CancelPolicy): Promise<CancelPolicy> {
@@ -361,9 +362,9 @@ export async function setCancelPolicy(policy: CancelPolicy): Promise<CancelPolic
 }
 
 /** The member's own shop's ready-tap choice (shops.ready_tap_cancel, readable by column grant). */
+export const readyTapCancelOf = (row: unknown): ReadyTapCancel => ((row as { ready_tap_cancel?: ReadyTapCancel } | null)?.ready_tap_cancel ?? "from_day_before");
 export async function fetchReadyTapCancel(shopId: string): Promise<ReadyTapCancel> {
-  const row = unwrap(await supabase.from("shops").select("ready_tap_cancel").eq("id", shopId).maybeSingle());
-  return ((row as { ready_tap_cancel?: ReadyTapCancel } | null)?.ready_tap_cancel ?? "from_day_before");
+  return readyTapCancelOf(unwrap(await supabase.from("shops").select("ready_tap_cancel").eq("id", shopId).maybeSingle()));
 }
 
 /** Custom orders (20261106202917): whether buyers may ask this shop for something made to order, and how it is paid. */
@@ -386,10 +387,12 @@ export const CUSTOM_ORDER_TEXT: Record<CustomOrderMode, { label: string; hint: s
   },
 };
 
-export async function fetchCustomOrders(shopId: string): Promise<CustomOrderMode> {
-  const row = unwrap(await supabase.from("shops").select("custom_orders").eq("id", shopId).maybeSingle());
+export function customOrdersOf(row: unknown): CustomOrderMode {
   const v = (row as { custom_orders?: string } | null)?.custom_orders;
   return (CUSTOM_ORDER_MODES as readonly string[]).includes(v ?? "") ? (v as CustomOrderMode) : "off";
+}
+export async function fetchCustomOrders(shopId: string): Promise<CustomOrderMode> {
+  return customOrdersOf(unwrap(await supabase.from("shops").select("custom_orders").eq("id", shopId).maybeSingle()));
 }
 
 /** Sets it for the caller's OWN shop only (shops_set_custom_orders: WHERE owner_id = the caller). */

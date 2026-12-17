@@ -11,6 +11,7 @@
  * check flags, waits for an admin (L52), and the form says so.
  */
 import { useRef, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import ShopItemStartPhotos from "./ShopItemStartPhotos";
 import ShopItemPhotosSection from "./ShopItemPhotosSection";
 import { cents, dollars, fromItem, itemFieldOfError, useLoadedStock, wholeNumber, type Draft, type ItemField } from "./shopItemEditorInputs";
@@ -33,6 +34,7 @@ import {
   HOME_KITCHEN_NOTICE,
   publishShopItem,
   removeShopItemPhoto,
+  reorderShopItemPhotos,
   requestShopItemAiCheck,
   requestShopItemAiDraft,
   requestShopItemAiDraftFromPhotos,
@@ -66,6 +68,8 @@ import "@/lib/i18n/enShopEdit";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { shopWords } from "@/lib/shops/shopWords";
 
+/** SHO-116: the longest Publish waits for the photo check (owner rule: nothing slow). */
+export const PUBLISH_CHECK_WAIT_MS = 6000;
 // SHO-049: every word on Add an item / Edit item reads in Spanish in Español (sed.ie.*, esShopEdit); English as written.
 const stockHint = () => wordInLang("sed.ie.stockHint", "Every order still comes to you to accept.");
 /** Audit 11-10 F11: each thing a draft still needs before Publish, in plain words (the server's own limits). */
@@ -75,6 +79,8 @@ export function publishBlockers(x: {
   digitalFiles?: number | null;
   /** S2-005: files whose upload never finished its check; any one blocks Publish (files_required). */
   digitalWaiting?: number;
+  /** SHO-130: this year's home-kitchen limit is reached, so a home-kitchen item can't publish (cottage_cap_reached). */
+  cottageReached?: boolean;
 }): string[] {
   const out: string[] = [];
   const less = 3 - x.photos;
@@ -96,6 +102,7 @@ export function publishBlockers(x: {
   if (x.unticked > 0) out.push(wordInLang(x.unticked === 1 ? "sed.ie.tick1" : "sed.ie.tick", `Tick ${x.unticked === 1 ? "the confirmation" : `the ${x.unticked} confirmations`} above.`, { n: x.unticked }));
   if (x.cottageNeedsTick) out.push(wordInLang("sed.ie.cottageTick", "Confirm this year's home-kitchen sales above."));
   if (x.cottageUnknown) out.push(wordInLang("sed.ie.cottageWait", "Wait for this year's home-kitchen limit to load."));
+  if (x.cottageReached) out.push(wordInLang("sed.ie.capReachedBlocker", "Home-kitchen items can be listed again in January."));
   return out;
 }
 
@@ -104,12 +111,21 @@ export function publishBlockers(x: {
  * null for a new item; the parent remounts this form (key) when it changes
  * which item is open, and `onCreated` hands it the new item's id.
  */
-export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOptions = false, titleHidden = false, beforePublish, publishHolds = [] }: {
+/** SHO-123: what the SHOP still needs before any item can sell (read by Edit my shop; unknown parts are false). */
+export interface ShopSellNeeds { sellingOff: boolean; noHours: boolean; noPickup: boolean }
+
+export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOptions = false, titleHidden = false, beforePublish, publishHolds = [], initialKindPicked = false, newKind = "made", shopNeeds }: {
+  /** SHO-123: the shop-level needs, shown up front as "Before you can sell" (Edit my shop passes them). */
+  shopNeeds?: ShopSellNeeds;
+  /** SHO-131: the owner picked the kind or type before the first save; the remount for the saved item keeps that. */
+  initialKindPicked?: boolean;
+  /** SHO-138: a new item's starting kind, from the shop's category group (newItemKind). */
+  newKind?: ShopItemKind;
   /** The item has option lists: its stock is set per combination in the Options section (20261106165310). */
   hasOptions?: boolean;
   ownerId: string;
   item: ShopItem | null;
-  onCreated: (itemId: string) => void;
+  onCreated: (itemId: string, how: { kindPicked: boolean }) => void;
   onDone: () => void;
   /** The page itself is titled "Add an item" / "Edit item" (shops audit 11-10 F4): the heading stays for screen readers only. */
   titleHidden?: boolean;
@@ -122,13 +138,13 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   const { t: tr } = useLanguage();
   const id = item?.id ?? null;
   const status = item?.status ?? "draft";
-  const [d, setD] = useState<Draft>(() => fromItem(item));
+  const [d, setD] = useState<Draft>(() => fromItem(item, newKind));
   const stockBase = useLoadedStock(item, setD);
   // The form as of the last render, for an AI answer that lands after more typing (S2-006).
   const dRef = useRef(d);
   dRef.current = d;
   // S2-006: true once the owner picks a kind or type themselves; a suggestion then leaves both alone.
-  const [kindPicked, setKindPicked] = useState(false);
+  const [kindPicked, setKindPicked] = useState(initialKindPicked);
   const [ticked, setTicked] = useState<string[]>([]);
   const [underCap, setUnderCap] = useState(false);
   // S054 (Shops audit 11-12): a NEW item's photos, held on the device (Declutter's photos-first draft). The AI reads
@@ -138,7 +154,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   // stock too, from Save, Publish and "Save stock and ready time" alike.
   const [fieldError, setFieldError] = useState<{ field: ItemField; msg: string } | null>(null);
   // S2-007 (Shops audit 2): leaving with typed changes or held photos asks first (Cancel), and closing the tab warns.
-  const unsaved = held.length > 0 || publishHolds.length > 0 || JSON.stringify(d) !== JSON.stringify(fromItem(item));
+  const unsaved = held.length > 0 || publishHolds.length > 0 || JSON.stringify(d) !== JSON.stringify(fromItem(item, newKind));
   const [confirmLeave, setConfirmLeave] = useState(false);
   useWarnBeforeUnload(unsaved);
   // SHO-046: Edit my shop asks before any other way out drops them too (its leave guard reads this).
@@ -166,6 +182,9 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   const fieldErrorLine = (f: ItemField) =>
     fieldError?.field === f ? <p id={`item-${f}-error`} className="text-ds-13 text-destructive-ink" role="alert">{fieldError.msg}</p> : null;
   const digital = d.kind === "digital";
+  // SHO-126: the lead box is untouched until the owner types in it; "ready now" then counts as notice before pickup.
+  const [leadTouched, setLeadTouched] = useState(false);
+  const readyShown = d.readyNow && !hasOptions && d.kind !== "service" && d.kind !== "rental";
   const refresh = () => void qc.invalidateQueries({ queryKey: ["shops", "items"] });
 
   const cottage = useQuery({ queryKey: ["shops", "cottage"], queryFn: fetchCottageStatus, enabled: d.kind === "home_food" });
@@ -199,7 +218,9 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       // S054: the photos held before the first save go onto the new item now, in order.
       if (!id && held.length > 0) {
         let failed = 0;
-        for (const f of held) {
+        // SHO-132: the Save button counts them ("Adding photo 3 of 8"); still one after another, in the order picked.
+        for (const [i, f] of held.entries()) {
+          setPhotoProgress({ done: i, total: held.length });
           try {
             await addShopItemPhoto(ownerId, savedId, f);
           } catch (err) {
@@ -207,6 +228,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
             console.warn("[shops] a held photo did not upload", err);
           }
         }
+        setPhotoProgress(null);
         setHeld([]);
         if (failed > 0) toast.error(failed === 1 ? wordInLang("sed.ie.photoFailed1", "1 photo didn't upload. Add it again under Photos.") : wordInLang("sed.ie.photoFailed", `${failed} photos didn't upload. Add them again under Photos.`, { n: failed }));
       }
@@ -216,7 +238,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       }
       // Wait for the list to hold the new item before the form switches to it.
       await qc.invalidateQueries({ queryKey: ["shops", "items"] });
-      if (!id) onCreated(savedId);
+      if (!id) onCreated(savedId, { kindPicked });
       else stockBase.reseed(sent);
     },
     onError: errorUnderFieldOrToast,
@@ -248,29 +270,48 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
 
   // S009 (Shops audit 11-12): a LIVE item's photos change too. The change clears its photo check, so it runs again
   // on the live item (best effort, as at Publish: no answer leaves it live). Only a flag takes it off the shop.
+  // SHO-116: the check runs in the background (the grid refreshes as soon as the photo is in; the 5-minute sweep
+  // covers a check that never answers). SHO-133: inside the 30-day hold a clean check also sends it for a check, and
+  // the owner is told.
   const recheckLive = async () => {
     if (status !== "live" || !id) return;
     try {
       const v = await requestShopItemAiCheck(id);
       if (v.flagged) toast.warning(wordInLang("sed.ie.photoFlagged", "Our checks flagged a photo. The item is off your shop until our team looks at it."));
+      await qc.invalidateQueries({ queryKey: ["shops", "items"] });
+      const now = qc.getQueriesData<ShopItem[]>({ queryKey: ["shops", "items"] }).flatMap(([, list]) => list ?? []).find((i) => i.id === id);
+      if (!v.flagged && now?.status === "pending_review") toast(wordInLang("sed.ie.photoHeld", "It's waiting for a quick check before it shows again."));
     } catch (checkErr) {
       console.warn("[shops] photo check did not run on the live item; it stays live", checkErr);
     }
   };
+  // SHO-132: several photos per pick, one after another (each takes the next position, so the order picked is the
+  // order shown and the first stays the cover), with "Adding photo 3 of 8" while they go.
+  const [photoProgress, setPhotoProgress] = useState<{ done: number; total: number } | null>(null);
   const addPhoto = useMutation({
-    mutationFn: async (file: File) => {
-      await addShopItemPhoto(ownerId, id as string, file);
-      await recheckLive();
+    mutationFn: async (files: File[]) => {
+      try {
+        for (let i = 0; i < files.length; i++) {
+          setPhotoProgress({ done: i, total: files.length });
+          await addShopItemPhoto(ownerId, id as string, files[i]);
+        }
+      } finally {
+        setPhotoProgress(null);
+      }
     },
+    onSuccess: () => { refresh(); void recheckLive(); },
+    // A refusal part way keeps the photos already added: the list refreshes to show them.
+    onError: (err) => { refresh(); toast.error(shopsErrorMessage(err)); },
+  });
+  // SHO-121: the owner puts the photos in order; the same photos, so no new check.
+  const reorderPhotos = useMutation({
+    mutationFn: (photoIds: string[]) => reorderShopItemPhotos(id as string, photoIds),
     onSuccess: () => refresh(),
-    onError: (err) => toast.error(shopsErrorMessage(err)),
+    onError: (err) => { refresh(); toast.error(shopsErrorMessage(err)); },
   });
   const removePhoto = useMutation({
-    mutationFn: async (photoId: string) => {
-      await removeShopItemPhoto(photoId);
-      await recheckLive();
-    },
-    onSuccess: () => refresh(),
+    mutationFn: (photoId: string) => removeShopItemPhoto(photoId),
+    onSuccess: () => { refresh(); void recheckLive(); },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
 
@@ -301,6 +342,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
 
+  const [publishPhase, setPublishPhase] = useState<"checking" | "publishing" | null>(null);
   const need = requiredStatements(d.kind, d.subtype);
   const allTicked = need.every((k) => ticked.includes(k));
   const publish = useMutation({
@@ -311,11 +353,15 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       await attestShopItem(itemId, need);
       if (d.kind === "home_food" && cottage.data && !cottage.data.confirmed) await confirmCottageYear();
       // The photo check is best effort: if it does not answer, the word check decides (the server fails open, as Declutter).
-      try {
-        await requestShopItemAiCheck(itemId);
-      } catch (checkErr) {
-        console.warn("[shops] photo check did not run; the word check decides", checkErr);
-      }
+      // SHO-116: it never holds Publish more than PUBLISH_CHECK_WAIT_MS (it took up to ~50 s). It still runs BEFORE the
+      // publish, because the first time an item goes live its followers are told (shop_items_tell_followers); an answer
+      // that lands later is recorded on the live item, and the 5-minute sweep checks one that never answered.
+      setPublishPhase("checking");
+      await Promise.race([
+        requestShopItemAiCheck(itemId).catch((checkErr: unknown) => console.warn("[shops] photo check did not run; the word check decides", checkErr)),
+        new Promise<void>((done) => setTimeout(done, PUBLISH_CHECK_WAIT_MS)),
+      ]);
+      setPublishPhase("publishing");
       return publishShopItem(itemId);
     },
     onSuccess: (next) => {
@@ -328,12 +374,13 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       if (next === "live") void nudgePickupAddress(qc, d.kind === "service" && item?.at_buyer === true);
     },
     onError: errorUnderFieldOrToast,
+    onSettled: () => setPublishPhase(null),
   });
 
   const draft = status === "draft";
   // S009: photos can change on a draft or a live item (not while it waits for an admin).
   const photosEditable = draft || status === "live";
-  const busy = save.isPending || publish.isPending || addPhoto.isPending || removePhoto.isPending || ai.isPending || aiPhotos.isPending;
+  const busy = save.isPending || publish.isPending || addPhoto.isPending || removePhoto.isPending || reorderPhotos.isPending || ai.isPending || aiPhotos.isPending;
   const shown = item?.photos ?? [];
   const cottageNeedsTick = d.kind === "home_food" && !!cottage.data && !cottage.data.confirmed;
   // Home food cannot publish until the yearly status is known (review should-fix 5).
@@ -355,14 +402,42 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     unticked: need.filter((k) => !ticked.includes(k)).length,
     cottageNeedsTick: cottageNeedsTick && !underCap,
     cottageUnknown,
+    cottageReached: d.kind === "home_food" && !!cottage.data?.reached,
   }).concat(publishHolds);
+  // SHO-123: the shop's own needs, said before any typing. Selling switched off is refused at Save and Publish
+  // (shop_not_selling), no open days at Publish (order_days_required, not for a download); both hold Publish. A missing
+  // pickup address is only said: the server lets the item go live and refuses at checkout (SHO-038 nudges after),
+  // and an at-home service needs none (SHO-353).
+  const atHomeService = d.kind === "service" && (id ? item?.at_buyer === true : (newAtBuyer ?? defaultAtBuyer(d.subtype)));
+  const needs = [
+    ...(shopNeeds?.sellingOff ? [{ key: "selling", words: wordInLang("sed.ie.needSelling", "Turn on 'Buy from your price list' (What buyers can do)."), to: "/shops/mine", blocks: true }] : []),
+    ...(shopNeeds?.noHours && !digital ? [{ key: "hours", words: wordInLang("sed.ie.needHours", "Add the days your shop fills orders."), to: "/shops/mine#shop-hours", blocks: true }] : []),
+    ...(shopNeeds?.noPickup && !digital && !atHomeService ? [{ key: "pickup", words: wordInLang("sed.ie.needPickup", "Add your pickup address so buyers can order."), to: "/shops/mine#pickup", blocks: false }] : []),
+  ];
+  for (const n of needs) if (n.blocks) blockers.push(n.words);
 
   return (
     <section className="space-y-4 rounded-2xl border border-border p-4" aria-labelledby="item-editor-title">
       <h3 id="item-editor-title" className={titleHidden ? "sr-only" : "text-base font-semibold"}>{id ? wordInLang("sed.it.editTitle", "Edit item") : wordInLang("sed.it.add", "Add an item")}</h3>
+      {needs.length > 0 && status !== "live" && (
+        <ShopsNotice title={wordInLang("sed.ie.needsTitle", "Before you can sell")} tone="warn">
+          <ul className="list-disc space-y-1 pl-5" data-testid="item-shop-needs">
+            {needs.map((n) => (
+              <li key={n.key}>
+                {n.words}{" "}
+                <Link to={n.to} className="link-standard font-semibold underline underline-offset-2">{wordInLang("sed.ie.needGo", "Go there")}</Link>
+              </li>
+            ))}
+          </ul>
+        </ShopsNotice>
+      )}
       {review.data?.review_note && (
         <ShopsNotice title={wordInLang("sed.ie.notApproved", "An admin didn't approve this item.")} tone="warn">
           <p className="[overflow-wrap:anywhere]">{review.data.review_note}</p>
+          {/* SHO-124: what to do next. Save draft turns it back into a draft, which opens its photos and Publish. */}
+          {status === "rejected" && (
+            <p className="mt-1" data-testid="item-rejected-next">{wordInLang("sed.ie.rejectedNext", "Fix what the note says, then tap Save draft. It becomes a draft again, so you can change its photos and publish it.")}</p>
+          )}
         </ShopsNotice>
       )}
       {/* S2-008 (Shops audit 2): the live line only on a live item; a waiting item is told what Save draft does. */}
@@ -448,17 +523,30 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           </div>
         ) : (
         <div className="space-y-1.5">
-          <Label htmlFor="item-price">{wordInLang("sed.ie.priceDollars", "Price (dollars)")}</Label>
-          <Input id="item-price" inputMode="decimal" value={d.price} placeholder={wordInLang("sed.ie.pricePlaceholder", "e.g. 18")} onChange={(e) => set("price", e.target.value)}
-            aria-invalid={fieldError?.field === "price" || undefined} aria-describedby={fieldError?.field === "price" ? "item-price-error" : undefined} />
+          {/* SHO-129: a service or a rental price says what it buys (one booking, one rental); the unit itself waits
+              on a price_unit column. The "$" sits inside the box for every kind. */}
+          <Label htmlFor="item-price">{d.kind === "service" ? wordInLang("sed.ie.priceService", "Price for one booking ($)") : d.kind === "rental" ? wordInLang("sed.ie.priceRental", "Price for one rental ($)") : wordInLang("sed.ie.priceDollars", "Price (dollars)")}</Label>
+          {(d.kind === "service" || d.kind === "rental") && (
+            <p id="item-price-hint" className="text-ds-13 text-muted-foreground" data-testid="item-price-hint">
+              {d.kind === "service" ? wordInLang("sed.ie.priceServiceHint", "Say in the description what one booking includes (for example, one room or up to 2 hours).") : wordInLang("sed.ie.priceRentalHint", "Say in the description how long one rental lasts and when it comes back.")}
+            </p>
+          )}
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted-foreground" aria-hidden>$</span>
+            <Input id="item-price" inputMode="decimal" className="pl-7" value={d.price} placeholder={wordInLang("sed.ie.pricePlaceholder", "e.g. 18")} onChange={(e) => set("price", e.target.value)}
+              aria-invalid={fieldError?.field === "price" || undefined}
+              aria-describedby={[fieldError?.field === "price" ? "item-price-error" : "", d.kind === "service" || d.kind === "rental" ? "item-price-hint" : ""].filter(Boolean).join(" ") || undefined} />
+          </div>
           {fieldError?.field === "price" && <p id="item-price-error" className="text-ds-13 text-destructive-ink" role="alert">{fieldError.msg}</p>}
         </div>
         )}
         {!digital && (
         <div className="space-y-1.5">
           {/* Launch pass 1: a service or a rental isn't made, so it asks for notice instead. */}
-          <Label htmlFor="item-lead">{d.kind === "service" || d.kind === "rental" ? wordInLang("sed.ie.noticeDays", "Days' notice you need") : wordInLang("sed.ie.makeDays", "Days you need to make it")}</Label>
-          <Input id="item-lead" type="number" min={0} max={60} value={d.lead} onChange={(e) => set("lead", e.target.value)} {...fieldErrorProps("lead")} />
+          <Label htmlFor="item-lead">{d.kind === "service" || d.kind === "rental" ? wordInLang("sed.ie.noticeDays", "Days' notice you need") : readyShown ? wordInLang("sed.ie.pickupNoticeDays", "Days' notice before pickup") : wordInLang("sed.ie.makeDays", "Days you need to make it")}</Label>
+          <Input id="item-lead" type="number" min={0} max={60} value={d.lead} onChange={(e) => { setLeadTouched(true); set("lead", e.target.value); }} {...fieldErrorProps("lead")}
+            aria-describedby={fieldError?.field === "lead" ? "item-lead-error" : readyShown ? "item-lead-hint" : undefined} />
+          {readyShown && <p id="item-lead-hint" className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.pickupNoticeHint", "0 means buyers can pick it up today, on a day you're open.")}</p>}
           {fieldErrorLine("lead")}
         </div>
         )}
@@ -475,7 +563,12 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         // The hint is the label's second line, so the label keeps its 44px tap height with no dead band under one
         // line of text (11-10 shot: 44px from "I have some ready now" to the hint below it).
         <div className="flex items-center gap-2" data-testid="item-ready-row">
-          <Checkbox id="item-ready" checked={d.readyNow} onCheckedChange={(v) => set("readyNow", v === true)} aria-describedby="item-ready-hint" />
+          <Checkbox id="item-ready" checked={d.readyNow} onCheckedChange={(v) => {
+            set("readyNow", v === true);
+            // SHO-126: ready now means no making time; the untouched default of 1 day would push the buyer's first
+            // pickup day to tomorrow (the order sheet and checkout use the lead time for in-stock items too).
+            if (v === true && !leadTouched && d.lead === "1") set("lead", "0");
+          }} aria-describedby="item-ready-hint" />
           <Label htmlFor="item-ready" className="flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
             <span>{wordInLang("sed.ie.readyNow", "I have some ready now")}</span>
             <span id="item-ready-hint" className="text-ds-11 text-muted-foreground">{stockHint()}</span>
@@ -499,12 +592,20 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       {!id && (
         <p className="text-ds-13 text-muted-foreground" data-testid="item-new-next-steps">
           {/* M10: a download also needs its file (shops_publish_item: 3 to 12 photos, and 1 to 5 files for digital). */}
-          {digital ? wordInLang("sed.ie.nextDigital", "Saves it as a draft. Next: 3 or more photos and the file, then Publish.") : wordInLang("sed.ie.next", "Saves it as a draft. Next: 3 or more photos, then Publish.")}
+          {/* SHO-140: the line counts the photos already picked. */}
+          {held.length >= 3
+            ? (digital
+              ? wordInLang("sed.ie.nextHeldDigital", `Saves it as a draft with your ${held.length} photos. Next: add the file, tick the confirmations, then Publish.`, { n: held.length })
+              : wordInLang("sed.ie.nextHeld", `Saves it as a draft with your ${held.length} photos. Next: tick the confirmations, then Publish.`, { n: held.length }))
+            : held.length > 0
+              ? wordInLang(3 - held.length === 1 ? "sed.ie.nextMore1" : "sed.ie.nextMore", `Saves it as a draft with your ${held.length} photo${held.length === 1 ? "" : "s"}. Next: ${3 - held.length} more photo${3 - held.length === 1 ? "" : "s"}, then Publish.`, { n: held.length, more: 3 - held.length })
+              : digital ? wordInLang("sed.ie.nextDigital", "Saves it as a draft. Next: 3 or more photos and the file, then Publish.") : wordInLang("sed.ie.next", "Saves it as a draft. Next: 3 or more photos, then Publish.")}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant={id ? "outline" : "default"} className={id ? undefined : "btn-grad-primary"} disabled={busy} onClick={() => save.mutate()}>
-          {save.isPending ? wordInLang("sed.ie.saving", "Saving…") : !id ? wordInLang("sed.ie.saveContinue", "Save and continue") : status === "live" ? wordInLang("sed.ie.saveChanges", "Save changes") : wordInLang("sed.ie.saveDraft", "Save draft")}
+          {save.isPending && photoProgress ? wordInLang("sed.ie.addingPhoto", `Adding photo ${photoProgress.done + 1} of ${photoProgress.total}`, { n: photoProgress.done + 1, total: photoProgress.total })
+            : save.isPending ? wordInLang("sed.ie.saving", "Saving…") : !id ? wordInLang("sed.ie.saveContinue", "Save and continue") : status === "live" ? wordInLang("sed.ie.saveChanges", "Save changes") : wordInLang("sed.ie.saveDraft", "Save draft")}
         </Button>
         {id && !draft && status !== "rejected" && !digital && (
           <Button type="button" variant="outline" disabled={stock.isPending} onClick={() => stock.mutate()}>
@@ -525,7 +626,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
 
       {id && photosEditable && (
         <ShopItemPhotosSection photos={shown} draft={draft} busy={busy} suggesting={ai.isPending} onSuggest={() => ai.mutate()}
-          onAdd={(f) => addPhoto.mutate(f)} onRemove={(photoId) => removePhoto.mutate(photoId)} />
+          onAdd={(files) => addPhoto.mutate(files)} onRemove={(photoId) => removePhoto.mutate(photoId)} progress={photoProgress}
+          onReorder={(ids) => reorderPhotos.mutate(ids)} />
       )}
 
       {id && digital && item?.kind === "digital" && status !== "rejected" && <ShopDigitalFiles itemId={id} />}
@@ -586,7 +688,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
             disabled={busy || blockers.length > 0 || !allTicked || cottageUnknown || (cottageNeedsTick && !underCap)}
             onClick={() => publish.mutate()}
           >
-            {publish.isPending ? wordInLang("sed.ie.publishing", "Publishing…") : wordInLang("sed.ie.publish", "Publish")}
+            {publish.isPending ? (publishPhase === "checking" ? wordInLang("sed.ie.checkingPhotos", "Checking your photos…") : wordInLang("sed.ie.publishing", "Publishing…")) : wordInLang("sed.ie.publish", "Publish")}
           </Button>
           <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.publishNote", "Your item shows on your shop right away. Anything our checks flag gets a quick review first. After a rejection, new items are checked by an admin for 30 days. Edits to a live item keep it live, unless you change what kind of item it is or its type.")}</p>
         </fieldset>

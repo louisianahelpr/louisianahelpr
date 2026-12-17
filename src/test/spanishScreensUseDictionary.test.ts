@@ -151,6 +151,8 @@ const CONVERTED = [
   "src/components/shops/ShopView.tsx",
   // Area 07 H1 (design audit 11-18): Shops (browse, its cards, the buyer's orders, reviews, the public shop page; enShopsBrowse.ts).
   "src/components/shops/ShopsHomeView.tsx",
+  // SHO-099: the Shop tab's See my shop / Share my shop and Licensed & Insured, shared with /shops/dashboard.
+  "src/components/shops/ShopTabExtras.tsx",
   "src/components/shops/ShopsBrowseParts.tsx",
   "src/components/shops/ShopBrowseCard.tsx",
   "src/components/shops/ShopMyOrdersView.tsx",

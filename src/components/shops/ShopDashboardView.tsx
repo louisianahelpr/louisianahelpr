@@ -51,7 +51,9 @@ import ShopDeliveryPicker from "./ShopDeliveryPicker";
 import CustomOrdersPicker from "./ShopCustomOrdersPicker";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import { ShopHandoverActions } from "./ShopHandoverActions";
-import { shopPayoutLineShows } from "@/lib/shops/handover";
+import { fetchHandoverMode, shopPayoutLineShows, type HandoverMode } from "@/lib/shops/handover";
+import { fetchDeliveryOffer, type DeliveryOffer } from "@/lib/shops/delivery";
+import { prefetchShopSettings } from "@/lib/shops/shopSettings";
 import { useShopPayoutsByOrder } from "./useShopPayouts";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import ShopDashboardProducts from "./ShopDashboardProducts";
@@ -115,6 +117,11 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
     queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId,
     enabled: !paused || !!user?.id,
   });
+  // SHO-106: the settings pickers' five reads become one, started as soon as the shop's id is known (not after the
+  // orders gate), seeding each picker's own key. Not while Shops is paused: the settings don't show then.
+  useEffect(() => {
+    if (myId.data && !paused) void prefetchShopSettings(qc, myId.data);
+  }, [myId.data, paused, qc]);
   const orders = useQuery({
     // S028: its own key; the badge read seeds the shared one with shorter rows (see shopDashboardOrdersKey).
     queryKey: shopDashboardOrdersKey(user?.id ?? null),
@@ -431,9 +438,28 @@ function NoShopYet({ embedded, placeholder = false }: { embedded: boolean; place
   );
 }
 
+/** SHO-103: the closed row's second line, from the saved handover mode and delivery offer. */
+export function handoverSummary(mode: HandoverMode, offer: DeliveryOffer): string {
+  const helpr = offer.helpr_delivery === true;
+  if (mode === "in_person" && !offer.delivers && !helpr) return tr("shb.set.sumDefault");
+  const parts = [tr(mode === "porch" ? "shb.set.sumPorch" : "shb.set.sumInPerson")];
+  if (offer.delivers) {
+    parts.push(offer.fee_cents > 0
+      ? tr("shb.set.sumDeliverFee", { n: offer.radius_miles, fee: `$${Math.round(offer.fee_cents / 100)}` })
+      : tr("shb.set.sumDeliverFree", { n: offer.radius_miles }));
+  }
+  if (helpr) parts.push(tr("shb.set.sumHelpr"));
+  return parts.join(" · ");
+}
+
 /** Before the first order: the handover and delivery choices behind one closed row (the defaults hold meanwhile). */
 function HandoverSettingsRow({ shopId }: { shopId: string }) {
   const [open, setOpen] = useState(false);
+  // SHO-103: the closed row says what is set (the pickers' own reads, so opening them is instant), never "Buyers pick
+  // up from you" after the owner turned delivery on. Until both reads are in (or if one fails) it keeps the default line.
+  const mode = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
+  const offer = useQuery({ queryKey: ["shops", "delivery-offer", shopId], queryFn: () => fetchDeliveryOffer(shopId) });
+  const summary = mode.isSuccess && offer.isSuccess ? handoverSummary(mode.data, offer.data) : tr("shb.set.handoverSub");
   return (
     <section className="space-y-3" aria-label={tr("shb.set.handover")}>
       <button
@@ -446,7 +472,7 @@ function HandoverSettingsRow({ shopId }: { shopId: string }) {
       >
         <span className="min-w-0 flex-1">
           <span className="block text-ds-13 font-semibold">{tr("shb.set.handover")}</span>
-          <span className="block text-ds-11 text-muted-foreground">{tr("shb.set.handoverSub")}</span>
+          <span className="block text-ds-11 text-muted-foreground" data-testid="shop-handover-summary">{summary}</span>
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform${open ? " rotate-180" : ""}`} aria-hidden />
       </button>

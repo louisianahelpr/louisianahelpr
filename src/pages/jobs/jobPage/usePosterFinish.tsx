@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PosterFinishSheet } from "@/components/jobs/PosterFinishSheet";
 import { continueDayMissedOpen } from "@/lib/continueDayMissed";
 import { posterFinishOpen, type PosterFinishDay, type PosterFinishJob } from "../../../../supabase/functions/_shared/posterFinish";
@@ -58,6 +58,12 @@ export function usePosterFinish({
   notArrived?: boolean;
 }): { lead: PagePrimary | null; inMenu: PagePrimary | null; sheet: React.ReactNode } {
   const [open, setOpen] = useState(false);
+  // JOB-301: the sheet stays open reading "Releasing…" and closes when the release finishes (busy true, then false).
+  const wasCompleting = useRef(false);
+  useEffect(() => {
+    if (wasCompleting.current && !flows.completing) setOpen(false);
+    wasCompleting.current = flows.completing;
+  }, [flows.completing]);
   if (!enabled || !job || refundOpen || !posterFinishOpen(job, day)) return { lead: null, inMenu: null, sheet: null };
   // The approve sheet's rule (InProgressStep): the job price is the whole release only with no rush fee.
   const jobPrice = !(job.urgent_fee && job.urgent_fee > 0) && job.budget ? Number(job.budget) : null;
@@ -79,7 +85,7 @@ export function usePosterFinish({
         missedOffered={!!day && day.status === "set" && continueDayMissedOpen({ status: day.status, new_date: day.new_date ?? "", new_start_time: day.new_start_time }, job.helper_completed_at)}
         busy={flows.completing}
         notArrived={notArrived}
-        onConfirm={() => { setOpen(false); flows.finish(); }}
+        onConfirm={() => { flows.finish(); }}
       />
     ),
   };

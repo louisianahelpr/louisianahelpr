@@ -128,10 +128,12 @@ export function usePosterPageActions({
   // Q2694 (lead 11-02): the same while a refund request waits for the Helpr's answer: the panel's "Waiting on Eli"
   // is the one next line, so Approve is not offered beside it (withdraw the request first).
   const disputeOpen = status === "disputed" || !!job.has_active_dispute || refundOpen;
+  // JOB-292: "Lexi sent the fix, check it" is the same decision as the first approval.
+  const approveWait = posterWait === "approve" || posterWait === "revision_fixed";
   const primaryOrMessage: PagePrimary | null =
     posterWait === "confirm_still_on"
       ? { label: tr("jp.confirmStillOn"), go: () => setConfirmAsk((n) => n + 1) }
-      : posterWait === "approve" && !disputeOpen
+      : approveWait && !disputeOpen
       // The card's own CompletionChoiceSheet (the confirm), then create-payment's release (usePosterPageFlows).
       ? { label: tr("jp.approveRelease"), go: flows.approve, disabled: !flows.ready || flows.completing }
       // FTU-0382: an open job whose start has passed (a no-show repost keeps the old date) is listed to nobody; the
@@ -182,7 +184,7 @@ export function usePosterPageActions({
   };
   // The card's own step controls, mounted (hidden) whenever the row is read, so "Approve and release" opens the
   // card's CompletionChoiceSheet and each card action keeps its own confirm step.
-  const panel = cardStepsAll || posterWait === "approve" ? flows.panel : null;
+  const panel = cardStepsAll || approveWait ? flows.panel : null;
 
   const dialogs = (
     <>
@@ -231,6 +233,6 @@ export function usePosterPageActions({
   );
   // Q2694 (lead 11-02): one path at a time: not while a refund request waits; back once it is withdrawn or answered.
   // While a case is open (Q2593) the complaint is already made: "See the case" is offered instead.
-  const notRight = posterWait === "approve" && flows.ready && !disputeOpen ? flows.notRight : null;
+  const notRight = approveWait && flows.ready && !disputeOpen ? flows.notRight : null;
   return { primary: primaryOrMessage, row, panel, dialogs, edit: flows.edit, notRight };
 }

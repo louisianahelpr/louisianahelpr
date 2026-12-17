@@ -17,7 +17,7 @@
 import { wordInLang } from "@/lib/i18n/inLang";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { storageExtFor } from "@/lib/storageExt";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ChevronLeft, X, Upload, AlertTriangle } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -97,6 +97,11 @@ interface CompletionChoiceSheetProps {
    * (the poster may accept the work as it is), but the sheet must not say "<who> says it's done".
    */
   fixOwed?: boolean;
+  /**
+   * JOB-301: the release is running (the card's completingJobId). The sheet stays open reading "Releasing…" and
+   * closes itself when the release finishes, instead of closing first and leaving a dead grey button.
+   */
+  busy?: boolean;
 }
 
 export function CompletionChoiceSheet({
@@ -116,6 +121,7 @@ export function CompletionChoiceSheet({
   startMode = "choice",
   onReportProblem,
   fixOwed = false,
+  busy = false,
 }: CompletionChoiceSheetProps) {
   // Who the sheet is about. A crew job has no one `helper_id` (it is null), so naming that slot printed "Former
   // member says it's done" (audit 2026-10-28 A2-B7): the crew is named instead. Guard: src/test/crewCopyNamesTheCrew.test.tsx.
@@ -168,10 +174,16 @@ export function CompletionChoiceSheet({
   };
 
   const handleConfirm = () => {
+    if (busy) return;
     hapticMedium();
-    handleClose();
     onConfirm();
   };
+  // JOB-301: close once the release this sheet started has finished (busy went true, then false).
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy && open) handleClose();
+    wasBusy.current = busy;
+  }, [busy]);
 
   const handleRevisionSubmit = async () => {
     if (!description.trim()) {
@@ -301,7 +313,7 @@ export function CompletionChoiceSheet({
   };
 
   return (
-    <Sheet open={open} onOpenChange={handleClose}>
+    <Sheet open={open} onOpenChange={() => { if (!busy) handleClose(); }}>
       {/* No bespoke padding or ground. `side="bottom"` is a centred modal at
           every width now, not a floor-anchored sheet, so the safe-area bottom
           inset each sheet had written differently is dead weight — and
@@ -361,8 +373,8 @@ export function CompletionChoiceSheet({
               )}
               {/* Full width on the phone (board 65): the shell's commit button sizes to its label. */}
               <div className="flex flex-col [&>button]:w-full">
-                <SheetPrimaryAction onClick={handleConfirm}>
-                  {releaseActionLabel(jobPrice)}
+                <SheetPrimaryAction onClick={handleConfirm} disabled={busy}>
+                  {busy ? "Releasing…" : releaseActionLabel(jobPrice)}
                 </SheetPrimaryAction>
               </div>
               <Button

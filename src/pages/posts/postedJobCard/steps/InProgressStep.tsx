@@ -192,7 +192,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
         showApprove ? (
           <JobStepPrimaryButton
             icon={CheckCircle2}
-            label={job.poster_completed_at ? "Approved" : RELEASE_ACTION}
+            label={job.poster_completed_at ? "Approved" : completingJobId === job.id ? "Releasing…" : RELEASE_ACTION /* JOB-301 */}
             ariaLabel={
               job.poster_completed_at
                 ? "Approved — you already released payment for this job"
@@ -422,6 +422,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
             startMode={completionStartMode}
             onReportProblem={() => onDispute(job)}
             fixOwed={workIsBackWithHelper(job)}
+            busy={completingJobId === job.id}
           />
           ) : null}
         </>

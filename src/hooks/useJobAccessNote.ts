@@ -18,6 +18,9 @@ import { report } from "@/lib/errorLogger";
  */
 const ACCESS_NOTES_NOT_DEPLOYED = new Set(["42P01", "PGRST205"]);
 
+/** JOB-277: how often an open surface re-reads the note while in view (one primary-key read). */
+export const ACCESS_NOTE_REFRESH_MS = 120_000;
+
 export async function fetchJobAccessNote(jobId: string): Promise<string | null> {
   const { data, error } = await supabase.from("job_access_notes").select("notes").eq("job_id", jobId).maybeSingle();
   if (error) {
@@ -40,11 +43,22 @@ export function useJobAccessNote(jobId: string | null | undefined, enabled: bool
   useEffect(() => {
     if (!jobId || !enabled) return;
     let live = true;
-    fetchJobAccessNote(jobId).then(
+    const read = () => fetchJobAccessNote(jobId).then(
       (notes) => { if (live) setNote({ jobId, notes }); },
       (err: unknown) => report(err, { severity: "warning", tags: { source: "useJobAccessNote" }, context: { job_id: jobId } }),
     );
-    return () => { live = false; };
+    void read();
+    // JOB-277: a gate code changed on the job day reaches an open card. Re-read when the app comes back into view
+    // (the Helpr opening the phone at the door) and every ACCESS_NOTE_REFRESH_MS while it is in view.
+    const visible = () => typeof document === "undefined" || document.visibilityState === "visible";
+    const onVisible = () => { if (visible()) void read(); };
+    document.addEventListener("visibilitychange", onVisible);
+    const timer = setInterval(() => { if (visible()) void read(); }, ACCESS_NOTE_REFRESH_MS);
+    return () => {
+      live = false;
+      document.removeEventListener("visibilitychange", onVisible);
+      clearInterval(timer);
+    };
   }, [jobId, enabled]);
   // A note read for another job (the surface was reused) is never shown.
   return note && note.jobId === jobId ? note.notes : null;

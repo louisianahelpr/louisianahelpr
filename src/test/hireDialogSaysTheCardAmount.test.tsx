@@ -26,7 +26,8 @@ describe("the hire dialog names what a held card is charged", () => {
   it("states the hold's own amount", async () => {
     read.mockResolvedValue({ scheduled: false, amountCents: 10570 });
     draw();
-    await waitFor(() => expect(line()).toBe("Your card is charged $105.70 when Hallie accepts."));
+    // FTU-0241: with the safety sentence the funded note has.
+    await waitFor(() => expect(line()).toBe("Your card is charged $105.70 when Hallie accepts. Louisiana Helpr holds it and releases it to Hallie after the job is done. If Hallie says no or doesn't answer, the job reopens and your card isn't charged."));
     expect(read).toHaveBeenCalledWith("j1");
     expect(screen.queryByText(/nothing new is charged/)).not.toBeInTheDocument();
   });
@@ -35,12 +36,12 @@ describe("the hire dialog names what a held card is charged", () => {
     read.mockResolvedValue({ scheduled: false, amountCents: null });
     draw();
     await waitFor(() => expect(read).toHaveBeenCalled());
-    expect(line()).toBe("Your card is charged when Hallie accepts.");
+    expect(line()).toBe("Your card is charged when Hallie accepts. Louisiana Helpr holds it and releases it to Hallie after the job is done. If Hallie says no or doesn't answer, the job reopens and your card isn't charged.");
   });
 
   it("a crew's total is not this one Helpr's, and a paid job has no hold to read", () => {
     draw({ is_group_job: true });
-    expect(line()).toBe("Your card is charged when Hallie accepts.");
+    expect(line()).toBe("Your card is charged when Hallie accepts. Louisiana Helpr holds it and pays each Helpr on the crew their share after the job is done.");
     draw({ payment_status: "escrow" });
     expect(read).not.toHaveBeenCalled();
   });

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
 import { ViolationDialog } from "@/components/richMessageInput/ViolationDialog";
 import { MessageSquare, TriangleAlert } from "lucide-react";
@@ -124,6 +125,9 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   const [picked, setHours] = useState<string | null>(null);
   const hours = picked && options.some((o) => o.value === picked) ? picked : defaultHours;
   const [message, setMessage] = useState("");
+  // FTU-0260 (audit 12-16): the optional message sits behind one link so Hire fits on a phone; words kept from a
+  // draft show the box at once.
+  const [messageOpen, setMessageOpen] = useState(false);
   // FTU-1701: back from the ID check (Stripe on the web leaves this page), the poster's words and window are still here.
   useEffect(() => {
     if (!open) return;
@@ -290,6 +294,11 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
               {heldCents !== null && heldCents > 0
                 ? <>Your card is charged <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(heldCents / 100)}</strong> when {them} accepts.</>
                 : <>Your card is charged when {them} accepts.</>}
+              {/* FTU-0241 (audit 12-16): the held card gets the funded note's safety sentence too. Not "held" about the
+                  card itself: a job more than 6 days out has its card only saved. */}
+              {job?.is_group_job
+                ? " Louisiana Helpr holds it and pays each Helpr on the crew their share after the job is done."
+                : ` Louisiana Helpr holds it and releases it to ${them} after the job is done. If ${them} says no or doesn't answer, the job reopens and your card isn't charged.`}
             </p>
           )}
           {funded && (
@@ -352,12 +361,26 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
           </div>
 
           {/* Optional message with offer */}
+          {!messageOpen && !message ? (
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="self-start px-0 font-sans text-ds-13 font-semibold text-[hsl(var(--bark))]"
+              onClick={() => setMessageOpen(true)}
+              data-offer-add-message=""
+            >
+              <MessageSquare className="w-4 h-4" aria-hidden />
+              + Add a message (optional)
+            </Button>
+          ) : (
           <div className="space-y-2">
             <div className="flex items-center gap-1.5 text-ds-13 font-medium text-foreground">
               <MessageSquare className="w-4 h-4" />
               Include a message <span className="text-muted-foreground font-normal">(optional)</span>
             </div>
             <Textarea
+              autoFocus={messageOpen && !message}
               aria-label="Message to Helpr (optional)"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -366,6 +389,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
               className="resize-none"
             />
           </div>
+          )}
 
           {/* F16 (audit 2026-10-28): this was the Helpr strike ladder under "Denial policy", rules about
               the other person's account on the poster's money screen. What the poster needs is that an

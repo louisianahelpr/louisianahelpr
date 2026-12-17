@@ -206,3 +206,13 @@ describe("A3-94: the deadline tile names whichever comes first, the start or the
     expect(screen.getByText("1 day left")).toBeTruthy();
   });
 });
+
+// FTU-0370: the Date tile opens a calendar event (owner 2026-08-30) but looked like the plain Time tile.
+// @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx |             sub: calendarUrl ? wordInLang("jh.addToCal", "Add to calendar") : null, |             sub: null,
+describe("JobStatTiles: the Date tile says it adds to your calendar (FTU-0370)", () => {
+  it("a dated job's Date tile is a link whose sub-line reads Add to calendar", () => {
+    renderTiles(makeJob());
+    const link = screen.getByRole("link", { name: /^Date:/ });
+    expect(link.textContent).toContain("Add to calendar");
+  });
+});

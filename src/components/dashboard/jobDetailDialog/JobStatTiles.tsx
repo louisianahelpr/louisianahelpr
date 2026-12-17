@@ -129,7 +129,8 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
             Icon: Calendar,
             label: "Date",
             value: dateValid ? jobDayLabel(job) : "—",
-            sub: null,
+            // FTU-0370: the tile is the owner's 2026-08-30 calendar action; say so, so it reads as an action.
+            sub: calendarUrl ? wordInLang("jh.addToCal", "Add to calendar") : null,
             href: calendarUrl,
             onClick: undefined,
             expanded: undefined,

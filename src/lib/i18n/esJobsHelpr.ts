@@ -99,6 +99,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.end.widenBtn": "Ampliar la distancia",
   "jh.dl.closes": "Cierra",
   "jh.dl.starts": "Empieza",
+  "jh.addToCal": "Añadir al calendario",
   "jh.dl.days": "en {n} días",
   "jh.dl.day": "en 1 día",
   "jh.dl.hours": "en {n} horas",

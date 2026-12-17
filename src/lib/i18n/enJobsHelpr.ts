@@ -108,6 +108,8 @@ export const enJobsHelpr = {
   "jh.end.widenBtn": "Widen distance",
   "jh.dl.closes": "Closes",
   "jh.dl.starts": "Starts",
+  // FTU-0370: the Date tile adds an event; its sub-line says so, so it no longer looks like plain text.
+  "jh.addToCal": "Add to calendar",
   "jh.dl.days": "{n} days left",
   "jh.dl.day": "1 day left",
   "jh.dl.hours": "{n} hours left",

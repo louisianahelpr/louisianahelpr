@@ -541,7 +541,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               (Q2138/Q2139); with none it charges nothing and asks the poster to tip by hand. */}
           <p className={captionClass} data-auto-tip-card="">
             Your Helpr gets 100% of every tip. It goes on the card you saved most recently. If you
-            haven't saved a card, we'll ask you to confirm the tip instead of charging it.
+            haven't saved a card, we'll ask you to confirm the tip instead of charging it. To save one, tick the
+            "next time" box when you pay for your next job.
           </p>
         </div>
 

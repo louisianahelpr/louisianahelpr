@@ -22,7 +22,7 @@ describe("SHO-100: custom-order words match the one choice that exists", () => {
   });
   it("the custom-orders picker says new REQUESTS use a saved choice", () => {
     expect(enShopsBrowse["shb.set.savedRequests"]).toBe("Saved. New requests use it.");
-    expect(code("src/components/shops/ShopCustomOrdersPicker.tsx")).toMatch(/<ShopSettingSaved show=\{save\.isSuccess\} text=\{t\("shb\.set\.savedRequests"\)\} \/>/);
+    expect(code("src/components/shops/ShopCustomOrdersPicker.tsx")).toMatch(/<ShopSettingSaved show=\{save\.isSuccess && pick\.landed\} text=\{t\("shb\.set\.savedRequests"\)\} \/>/);
   });
 });
 

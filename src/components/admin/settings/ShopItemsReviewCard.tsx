@@ -114,7 +114,7 @@ function PendingItem({ row }: { row: PendingShopItem }) {
       {row.description && <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{row.description}</p>}
       <ItemOptions row={row} />
       {/* SHO-472: the shop's page, so the admin can judge the item in context. */}
-      <Link to={`/shops/${row.shop_id}`} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
+      <Link to={`/shops/${row.shop_id}`} className="link-standard text-sm font-medium">
         View shop
       </Link>
       <label className="block text-xs font-medium" htmlFor={`shop-item-note-${row.item_id}`}>Reason, if you reject it (the owner sees this)</label>

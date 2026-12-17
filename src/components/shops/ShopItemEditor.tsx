@@ -587,7 +587,9 @@ export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDon
               ? wordInLang("sed.ie.nextHeldDigital", `Saves it as a draft with your ${held.length} photos. Next: add the file, tick the confirmations, then Publish.`, { n: held.length })
               : wordInLang("sed.ie.nextHeld", `Saves it as a draft with your ${held.length} photos. Next: tick the confirmations, then Publish.`, { n: held.length }))
             : held.length > 0
-              ? wordInLang(3 - held.length === 1 ? "sed.ie.nextMore1" : "sed.ie.nextMore", `Saves it as a draft with your ${held.length} photo${held.length === 1 ? "" : "s"}. Next: ${3 - held.length} more photo${3 - held.length === 1 ? "" : "s"}, then Publish.`, { n: held.length, more: 3 - held.length })
+              ? (3 - held.length === 1
+                ? wordInLang("sed.ie.nextMore1", `Saves it as a draft with your ${held.length} photos. Next: 1 more photo, then Publish.`, { n: held.length })
+                : wordInLang("sed.ie.nextMore", `Saves it as a draft with your ${held.length} photo. Next: ${3 - held.length} more photos, then Publish.`, { n: held.length, more: 3 - held.length }))
               : digital ? wordInLang("sed.ie.nextDigital", "Saves it as a draft. Next: 3 or more photos and the file, then Publish.") : wordInLang("sed.ie.next", "Saves it as a draft. Next: 3 or more photos, then Publish.")}
         </p>
       )}

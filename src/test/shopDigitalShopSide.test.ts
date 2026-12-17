@@ -21,7 +21,7 @@ describe("SHO-368", () => {
   it("a sold download sits with the done orders, never under To make", () => {
     const src = readFileSync("src/components/shops/ShopDashboardView.tsx", "utf8");
     expect(src).toContain('const toMake = (o: (typeof all)[number]) => o.status === "accepted" && !o.is_digital;');
-    expect(src).toContain("const accepted = all.filter(toMake);");
+    expect(src).toContain("const accepted = all.filter(toMake).sort(byReadyDate);"); // (train) the to-make list keeps its ready-date order
     expect(src).toContain('const earlier = all.filter((o) => o.status !== "held" && !toMake(o));');
   });
 });

@@ -84,12 +84,12 @@ describe("SHO-093: Helpr delivery only when the shop's pickup point is on the ma
     const first = wrap(<ShopOrderSheet shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }, { timeout: 5000 }));
     await screen.findByTestId("shop-order-handover-mode");
-    expect(screen.queryByText("Helpr delivery")).toBeNull();
+    expect(screen.queryByText(/^Helpr delivery · /)).toBeNull();
     first.unmount();
     offer.ready = true;
     wrap(<ShopOrderSheet shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }, { timeout: 5000 }));
-    expect(await screen.findByText("Helpr delivery")).toBeTruthy();
+    expect(await screen.findByText(/^Helpr delivery · /)).toBeTruthy();
   });
 });
 

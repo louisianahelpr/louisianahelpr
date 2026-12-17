@@ -16,6 +16,9 @@ import { ALREADY_BANNED_MESSAGE } from '../_shared/banStatus.ts'
 import { ACCOUNT_ACTION_MISTAKE_LINE, accountActionNotice } from './accountActionNotice.ts'
 import { getGreetingName } from '../_shared/greetingName.ts'
 
+/** FTU-1641: what an ID rejection says when the admin's reason is missing (the client requires one). */
+const ID_REJECT_FALLBACK = 'Our team couldn\'t approve your ID. Message us and we\'ll help.'
+
 /** A strike email's reason line when the admin left the note blank (F182, owner's message review 11-09). */
 const STRIKE_NO_NOTE_LINE = 'Our team found a break of the community rules. Reply to this email if you\'d like to know more.'
 
@@ -566,7 +569,7 @@ serve(async (req) => {
       // next admin have to go on.
       const { data: rejectRows, error: rejectErr } = await admin.from('profiles').update({
         idv_status: 'failed',
-        idv_failure_reason: note || 'Our team reviewed this verification and could not approve it.',
+        idv_failure_reason: note || ID_REJECT_FALLBACK,
       } as any).eq('user_id', targetUserId).select('user_id')
       if (rejectErr) throw new Error(`Failed to reject verification: ${rejectErr.message}`)
       if (!rejectRows || rejectRows.length === 0) {
@@ -582,15 +585,46 @@ serve(async (req) => {
       })
       if (auditErr) console.error('[admin-user-actions] audit log write FAILED — privileged action has no trail:', auditErr.message)
 
+      // FTU-1641: the bell notice, an email (manual_verify and request_id_reupload both email), the admin's reason in
+      // both, and one next step: write to us, with the topic and subject filled in.
+      const idSupportPath = '/support?topic=message&subject=ID%20check'
       await notifyUser({
         user_id: targetUserId,
-        title: 'We couldn\'t verify your ID',
-        message: note || 'Our team reviewed your verification and could not approve it. Contact support if you think this is wrong.',
+        title: 'We couldn\'t approve your ID',
+        message: note || ID_REJECT_FALLBACK,
         type: 'warning',
-        link: '/support',
+        link: idSupportPath,
       }, 'idv_reject')
 
-      return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      const { html, text } = await renderEmail(
+        React.createElement(AdminActionEmail, {
+          preheader: ID_REJECT_FALLBACK,
+          title: 'We couldn\'t approve your ID',
+          greetingName,
+          paragraphs: [
+            'Our team looked at your ID check and couldn\'t approve it. Message us and we\'ll help you sort it out.',
+          ],
+          // Admin-authored text as a JSX child (React escapes it), as in request_id_reupload.
+          callouts: note
+            ? [{ tone: 'note' as const, body: [{ b: 'Why:' }, ' ', note] }]
+            : [],
+          ctaUrl: `${appUrl}${idSupportPath}`,
+          ctaLabel: 'Write to us',
+        }),
+      )
+      const emailResult = await queueEmail(admin, {
+        to: profile.email,
+        subject: 'Louisiana Helpr: we couldn\'t approve your ID',
+        html,
+        text,
+        templateName: 'admin_idv_reject',
+        replyTo: SUPPORT_EMAIL,
+      })
+      if (!emailResult.ok) console.error('[admin-user-actions] idv_reject email not queued:', emailResult.error)
+
+      return new Response(JSON.stringify({ success: true, ...emailStatusFields(emailResult) }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
 
     if (action === 'request_id_reupload') {

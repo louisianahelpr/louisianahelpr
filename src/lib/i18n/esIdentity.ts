@@ -23,6 +23,7 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.with_team.body": "Stripe no pudo confirmarla por sí solo, así que una persona de nuestro equipo la está revisando. Le avisaremos cuando termine, normalmente en menos de 24 horas. También puede empezar una verificación nueva con Stripe ahora.",
   "idv.failed.title": "No pudimos verificar esta identificación",
   "idv.failed.body": "Comuníquese con nosotros y le ayudaremos a resolverlo.",
+  "idv.failed.why": "Motivo: {note}",
   "idv.verified.title": "Su identidad está verificada",
   "idv.verified.body": "Gracias. Ya está listo y no se le volverá a pedir.",
   "idv.stale.title": "Intente su verificación de nuevo",

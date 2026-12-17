@@ -95,7 +95,8 @@ describe("audit 12-1 #45: the payout account card in Spanish", () => {
     await screen.findByText("Banco que termina en 6789.");
     expect(text()).toContain("Predeterminado");
     expect(text()).toContain("Administrar los pagos en Stripe");
-    expect(screen.getByRole("button", { name: "Quitar el método de pago que termina en 6789" })).toBeTruthy();
+    // JOB-329: no Remove button; the card says where to change a bank, in Spanish.
+    expect(text()).toContain("Para cambiar o quitar un banco, toque Administrar los pagos en Stripe.");
     for (const w of ENGLISH_LEFT) expect(text(), w).not.toContain(w);
   });
 });

@@ -71,4 +71,17 @@ describe("one address box (friction 4)", () => {
     expect(screen.getByRole("textbox", { name: "ZIP code" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Search for it instead" })).toBeInTheDocument();
   });
+
+  // FTU-0314: while MapKit loads the one box is already there (it gains suggestions when MapKit arrives), so the
+  // block never swaps from four fields to one box under someone typing.
+  // @mutate src/components/postjob/AddressBlock.tsx |   const oneBox = mapKitUsable && !manual; |   const oneBox = mapKitReady && !manual;
+  it("while MapKit loads, the one box shows from the first paint and stays when MapKit is ready (FTU-0314)", () => {
+    mk.status = "loading";
+    const { rerender } = render(<Host />);
+    expect(screen.getByRole("button", { name: "pick in Address" })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "ZIP code" })).toBeNull();
+    mk.status = "ready";
+    rerender(<Host />);
+    expect(screen.getByRole("button", { name: "pick in Address" })).toBeInTheDocument();
+  });
 });

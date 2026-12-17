@@ -44,7 +44,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.tryAgain": "Intentar otra vez",
   "sed.remove": "Quitar",
   "sed.introTitle": "Abra su tienda. Es gratis.",
-  "sed.intro": "Su tienda es su página para las cosas que hace o el trabajo que ofrece. Las cosas usadas van en Declutter.",
+  "sed.intro": "Venda lo que hace a gente cerca de usted. Su tienda también es la página que la gente ve cuando busca su negocio. Las cosas usadas van en Declutter.",
   "sed.introMoney": "Usted recibe el precio completo que fija. Los compradores pagan en la app, y enviamos su dinero a su banco después de que el comprador recibe su pedido.",
   "sed.introHold": "Cuando un comprador hace un pedido, su tarjeta se retiene, no se cobra. Usted tiene 24 horas para aceptar, y la tarjeta se cobra solo si acepta.",
   "sed.introAddress": "Su dirección se mantiene privada hasta que acepte un pedido.",

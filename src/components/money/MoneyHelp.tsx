@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronRight, HelpCircle } from "lucide-react";
 import { ListRow } from "@/components/ui/ListRow";
 import { Textarea } from "@/components/ui/textarea";
-import { askSupportAiOutcome } from "@/pages/info/SupportAi";
+import { loadModule } from "@/lib/loadModule";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 
@@ -48,7 +48,9 @@ export function MoneyHelp() {
         e.preventDefault();
         if (tooShort || asking) return;
         setAsking(true);
-        const outcome = await askSupportAiOutcome(MONEY_HELP_SUBJECT, question.trim());
+        // The Support helper's code loads on the first question, off the /profile critical path (Q178 budget).
+        const ai = await loadModule(() => import("@/pages/info/SupportAi"));
+        const outcome = ai ? await ai.askSupportAiOutcome(MONEY_HELP_SUBJECT, question.trim()) : { answer: null, unreachable: true };
         setUnreachable(outcome.unreachable);
         setAnswer(outcome.answer);
         setAsking(false);

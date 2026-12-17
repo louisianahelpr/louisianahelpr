@@ -191,7 +191,7 @@ describe("the order sheet (Shops deep audit 12-03)", () => {
     expect(await screen.findByTestId("shop-my-strikes")).toBeTruthy();
     expect(strikes.fetchMyShopStrikes).toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "One more Fig candle" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Hold my card and send the order" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Send order request" })).toBeNull();
   });
 
   it("SHO-212: the order is kept for this shop when the page goes away, and comes back", async () => {
@@ -210,7 +210,7 @@ describe("the order sheet (Shops deep audit 12-03)", () => {
     await screen.findByTestId("shop-order-empty");
     fireEvent.click(screen.getByRole("button", { name: "card add Fig" }));
     fireEvent.click(await screen.findByTestId("day"));
-    fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send order request" }));
     await waitFor(() => expect(ext.openExternalUrl).toHaveBeenCalled());
     expect(window.sessionStorage.getItem("shop-cart:s1")).not.toBeNull();
     clearSentShopCart();
@@ -229,7 +229,7 @@ describe("the order sheet (Shops deep audit 12-03)", () => {
     fireEvent.change(screen.getByLabelText("City"), { target: { value: "Lafayette" } });
     fireEvent.change(screen.getByLabelText(/ZIP/), { target: { value: "70501" } });
     fireEvent.click(screen.getByTestId("day"));
-    fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send order request" }));
     await waitFor(() => expect(orders.requestOrder).toHaveBeenCalled());
     expect(orders.requestOrder.mock.calls[0][0]).toMatchObject({ delivery: { line1: "100 Main St" }, shopDeliveryCents: 500 });
   });

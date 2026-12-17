@@ -100,7 +100,7 @@ describe("SHO-074: a handover switch between reading the sheet and paying is cau
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }, { timeout: 5000 }));
     await screen.findByTestId("shop-order-handover-mode");
     fireEvent.click(screen.getByTestId("day"));
-    fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send order request" }));
     await waitFor(() => expect(orders.requestOrder).toHaveBeenCalledTimes(1));
     expect(orders.requestOrder.mock.calls[0][0].terms).toEqual({ cancel_policy: "until_24h_before_ready", ready_tap_cancel: "from_day_before", handover_mode: "porch" });
   });

@@ -56,3 +56,12 @@ export function orderMissingLine(o: {
   }
   return o.noteTooLong ? tr("sho.need.note") : null;
 }
+
+/** The day picker's help line: why the picked day can't be used, or the standing hint (greyed days are closed or full). */
+export function dateHelpLine(problem: ReadyDateProblem | null): string {
+  if (problem === "too_soon") return tr("sho.sheet.tooSoon");
+  if (problem === "closed") return tr("sho.sheet.closedDay");
+  if (problem === "full") return tr("sho.sheet.dayFull");
+  if (problem === "too_far") return tr("sho.sheet.tooFar");
+  return tr("sho.sheet.greyed");
+}

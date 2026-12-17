@@ -92,11 +92,12 @@ describe("S030: 'gives quotes' shows only while the shop takes custom orders, an
   it("custom orders off: no quotes promise; the card says only what the shop sells", async () => {
     api.fetchShop.mockResolvedValue(page());
     renderAt("/shops/s1");
-    const meta = await screen.findByTestId("shop-offers");
+    await screen.findByText("Bayou Cakes");
     await vi.waitFor(() => expect(orders.reads).toBeGreaterThan(0));
     await new Promise((r) => setTimeout(r, 20));
-    // V-453 (audit 12-16): no "0 followers" and no bare "Sells items." line.
-    expect(meta.textContent).not.toMatch(/followers|Sells items\./);
+    // V-453 (audit 12-16): no "0 followers" and no bare "Sells items." line; SHO-184: with nothing to say, no line at all.
+    expect(screen.queryByTestId("shop-offers")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/0 followers|Sells items\./);
     expect(screen.queryByRole("heading", { name: "What this shop offers" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/open here soon|gives quotes/i);
     expect(screen.queryByRole("button", { name: "Ask for a custom order" })).toBeNull();

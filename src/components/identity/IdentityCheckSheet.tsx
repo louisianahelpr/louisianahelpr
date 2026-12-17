@@ -274,8 +274,10 @@ export function IdentityCheckHost() {
             <ul className="space-y-3" aria-label={t("idv.needAria")}>
               <Step icon={<IdCard className="w-4 h-4" />} text={t("idv.needId")} />
               <Step icon={<Camera className="w-4 h-4" />} text={t("idv.needSelfie")} />
-              <Step icon={<ShieldCheck className="w-4 h-4" />} text={t("idv.needStripe")} />
             </ul>
+            {/* FTU-1442: who checks it, who sees the photos, and that nothing is charged (stripe-idv-start skipFeeGate). */}
+            <p className="text-ds-13 text-muted-foreground" data-testid="identity-check-privacy">{t("idv.privacy")}</p>
+            {!isNativePlatform && <p className="text-ds-13 text-muted-foreground" data-testid="identity-check-web-handoff">{t("idv.webHandoff")}</p>}
           </div>
         ) : (
           <div className="flex items-start gap-3">

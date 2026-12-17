@@ -92,4 +92,15 @@ describe("audit 12-1 #2: the ID check sheet reads Spanish in Spanish", () => {
     }
     expect(Object.keys(enIdentity).length).toBeGreaterThan(30);
   });
+
+  // FTU-1442: the start view says who checks it, who sees the photos, that nothing is charged, and (web) that Stripe brings them back.
+  it("start view (English): privacy and web hand-off lines, and 'Stripe runs the check' is not listed as a need", async () => {
+    const text = await sheetText(null);
+    expect(text).toContain(enIdentity["idv.privacy"]);
+    expect(text).toContain("Nothing is charged.");
+    expect(text).toContain(enIdentity["idv.webHandoff"]);
+    const list = document.querySelector('[data-testid="identity-check-sheet"] ul')!;
+    expect(list.querySelectorAll("li").length).toBe(2);
+    expect(list.textContent).not.toMatch(/Stripe/);
+  });
 });

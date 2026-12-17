@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PayoutBusinessFields } from "@/components/payouts/PayoutBusinessFields";
 import { PayoutStatusBones } from "./PayoutStatusBones";
 import {
-  CheckCircle, AlertCircle, Loader2, Trash2, Building2, CreditCard, ExternalLink, RefreshCw,
+  CheckCircle, AlertCircle, Loader2, Building2, CreditCard, ExternalLink, RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { hapticError } from "@/lib/haptics";
@@ -36,6 +37,7 @@ import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetu
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import { useOpenPayoutFailures } from "@/components/money/payoutProblems";
 import { PAYOUT_START_POINTS, usePayoutSourcesLine } from "@/components/payouts/payoutSourcesLine";
+import { SetupFeeStartLine } from "@/components/payouts/SetupFeeStartLine";
 import { payoutAccountState } from "@/components/payouts/payoutAccountState";
 import { PayoutAccountNotes } from "@/components/payouts/PayoutAccountNotes";
 
@@ -54,7 +56,6 @@ export function PayoutSetupForm({ onSettled }: {
   // button until the next press. Audit 2026-10-28 P4-5: a refused start (stripe-connect 403) left
   // nothing on screen after the toast faded; the words now stay where the member is looking.
   const [startError, setStartError] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState<string | null>(null);
   // M14 (audit 1105): an LLC or corporation sets up a business payout account
   // (Stripe `company`), named for the business. Read only when a NEW account
   // is made; an account already on file keeps its type.
@@ -154,6 +155,8 @@ export function PayoutSetupForm({ onSettled }: {
       report(err, { severity: "warning", tags: { source: "PayoutSetupForm.onboard" } });
       setStartError(userFacingError(err, wordInLang("mny.ps.startFailed", "We couldn't start payout setup. Try again in a moment.")));
       setOnboarding(false);
+      // JOB-330: the server may have just cleared a dead account (409). Re-read so the next tap sends the right action.
+      loadData();
     }
   };
 
@@ -182,37 +185,9 @@ export function PayoutSetupForm({ onSettled }: {
     }
   };
 
-  const handleDeleteMethod = async (methodId: string) => {
-    if (methods.length <= 1) {
-      hapticError();
-      toast.error(wordInLang("mny.ps.keepOne", "Keep at least one payout method. Change it from your Stripe dashboard instead."));
-      return;
-    }
-    // Face ID / Touch ID gate before a destructive, irreversible change to where
-    // this helper gets paid. Runs AFTER the last-method guard so a blocked delete
-    // never raises an OS prompt for nothing. No-op on web. On device it prompts
-    // whenever the device can authenticate its owner at all — falling back to the
-    // passcode when biometry is unavailable or locked out (see requireBiometric).
-    const ok = await requireBiometric(wordInLang("mny.ps.bioRemove", "Confirm removing this payout method"));
-    if (!ok) return;
-    setDeleting(methodId);
-    try {
-      const { data, error } = await supabase.functions.invoke("stripe-connect", {
-        body: { action: "delete_payout_method", method_id: methodId },
-      });
-      // A non-2xx leaves `error` a FunctionsHttpError whose .message is
-      // "Edge Function returned a non-2xx status code"; the function's own
-      // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.removeFailed", "We couldn't remove that payout method. Try again in a moment.")));
-      if (data?.error) throw new Error(data.error);
-      loadData();
-    } catch (err: unknown) {
-      hapticError();
-      toast.error(userFacingError(err, wordInLang("mny.ps.removeFailed", "We couldn't remove that payout method. Try again in a moment.")));
-    } finally {
-      setDeleting(null);
-    }
-  };
+  // JOB-329: no Remove (trash) button. Stripe deletes a bank from a connected account only when the platform collects
+  // its requirements (requirement_collection "application"); these are Express accounts, so delete_payout_method
+  // could never succeed and the member got a setup error. Banks are changed on Stripe (Manage payouts on Stripe).
 
   const handleReset = async () => {
     setConfirmReset(false);
@@ -251,6 +226,8 @@ export function PayoutSetupForm({ onSettled }: {
       hapticError();
       toast.error(userFacingError(err, wordInLang("mny.ps.resetFailed", "We couldn't reset your account just now. Try again in a moment.")));
       setResetting(false);
+      loadData(); // JOB-330
+
     }
   };
 
@@ -319,6 +296,27 @@ export function PayoutSetupForm({ onSettled }: {
             ))}
           </div>
         )}
+      </div>
+    );
+  }
+
+  // JOB-349: an account stripe-connect will not use. Its own sentence and Help, never "couldn't reach Stripe" + Retry.
+  if (status?.blocked) {
+    return (
+      <div className="flex items-start gap-3" data-payout-blocked>
+        <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--burnt-sienna))" }} />
+        <div className="flex-1 min-w-0">
+          <p
+            className="font-display font-bold leading-tight text-ds-16"
+            style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
+          >
+            {wordInLang("mny.ps.blockedTitle", "This payout account can't be used")}
+          </p>
+          <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            {wordInLang("mny.ps.blockedBody", "Please contact support and a real person will look at it with you.")}{" "}
+            <Link to="/help" className="font-bold" style={{ color: "hsl(var(--bark))" }}>{wordInLang("mny.ps.getHelp", "Get help")}</Link>
+          </p>
+        </div>
       </div>
     );
   }
@@ -402,6 +400,7 @@ export function PayoutSetupForm({ onSettled }: {
                   {wordInLang(key, english)}
                 </li>
               ))}
+              <SetupFeeStartLine />
             </ul>
           </div>
         </div>
@@ -430,20 +429,26 @@ export function PayoutSetupForm({ onSettled }: {
       )}
 
       {!setupPaused && needsMoreInfo && (
-        <div className="flex items-start gap-3" data-payout-needs={didNotConnect ? "did-not-connect" : "more-info"}>
+        <div className="flex items-start gap-3" data-payout-needs={didNotConnect ? "did-not-connect" : acct.idCheckDue ? "id-check" : "more-info"}>
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--amber-solid))" }} />
           <div>
             <p
               className="font-display font-bold leading-tight text-ds-16"
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
             >
-              {didNotConnect ? wordInLang("mny.ps.noConnectTitle", "That bank didn't connect") : wordInLang("mny.ps.moreStepTitle", "One more step")}
+              {didNotConnect
+                ? wordInLang("mny.ps.noConnectTitle", "That bank didn't connect")
+                : acct.idCheckDue
+                  ? wordInLang("mny.ps.idCheckTitle", "Stripe needs to check your ID")
+                  : wordInLang("mny.ps.moreStepTitle", "One more step")}
             </p>
             {/* JOB-326 review: a payout that came back is not "nothing was charged"; the failed-payout note above says it. */}
             {(!didNotConnect || !openPayoutFailure) && (<p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {didNotConnect
                 ? wordInLang("mny.ps.noConnectBody", "Nothing was charged and nothing is lost. Your earnings are safe while you try again.")
-                : wordInLang("mny.ps.moreStepBody", "Stripe needs a few more details before payouts can run. Pick up where you left off below.")}
+                : acct.idCheckDue
+                  ? wordInLang("mny.ps.idCheckBody", "Your bank is fine. Stripe asked for an ID item, like a photo of your ID or your SSN. Your earnings are safe; send it below.")
+                  : wordInLang("mny.ps.moreStepBody", "Stripe needs a few more details before payouts can run. Pick up where you left off below.")}
             </p>)}
             {didNotConnect && (
               <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
@@ -529,22 +534,13 @@ export function PayoutSetupForm({ onSettled }: {
                   )}
                 </div>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleDeleteMethod(m.id)}
-                disabled={deleting === m.id}
-                aria-label={wordInLang("mny.ps.removeAria", `Remove payout method ending in ${m.last4}`, { last4: m.last4 })}
-                className="text-muted-foreground hover:text-destructive-ink"
-              >
-                {deleting === m.id ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Trash2 className="w-4 h-4" />
-                )}
-              </Button>
             </div>
           ))}
+          {acct.payoutsOn && (
+            <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
+              {wordInLang("mny.ps.changeBankHint", "To change or remove a bank, tap Manage payouts on Stripe.")}
+            </p>
+          )}
         </div>
       )}
 

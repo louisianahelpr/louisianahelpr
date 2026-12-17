@@ -116,7 +116,7 @@ describe("Q1-01 follow-ups: the approval queue keeps a way to pay the Helpr", ()
     const approves = screen.getAllByRole("button", { name: "Approve for the poster" });
     expect(approves).toHaveLength(2);
     fireEvent.click(approves[1]);
-    fireEvent.click(await screen.findByRole("button", { name: "Approve and pay" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Approve and release" }));
     await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("create-payment", {
       body: { action: "release", jobId: "job-2", forPoster: true },
     }));

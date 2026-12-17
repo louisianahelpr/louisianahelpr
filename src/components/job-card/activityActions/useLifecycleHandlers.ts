@@ -71,6 +71,7 @@ export interface LifecycleHandlersDeps extends OptimisticJobCache {
    */
   completeInFlight: MutableRefObject<Set<string>>;
   /** JOB-232: an in-app route change (react-router). Absent: a plain page load (tests, a caller outside a router). */
+  /** In-app navigation (react-router). Without it, a pushState + popstate the router hears. */
   navigate?: (to: string) => void;
 }
 
@@ -139,6 +140,49 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
       return;
     }
     setCancelDialogJob(job);
+  };
+
+  // JOB-317: the offer belongs to the poster's approval that completes the job (bothDone). It sat in the !bothDone
+  // branch, which a poster's normal approval never reaches. In-app navigation, never a full reload.
+  const goTo = (to: string) => {
+    if (deps.navigate) {
+      deps.navigate(to);
+      return;
+    }
+    // The router listens for popstate and re-reads the URL, so this moves in the app with no full reload.
+    window.history.pushState(null, "", to);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  };
+  const offerInstantRelease = async (jobId: string) => {
+    // One-time Instant Release offer (owner, 2026-08-24): the toggle
+    // lives on the Auto-Tip page where nobody stumbles onto it — the
+    // moment adoption actually happens is right after a poster's second
+    // smooth approval. Offered once, tracked locally; every guard fails
+    // toward silence (a missed offer costs nothing, a nagging one does).
+    try {
+      const OFFER_KEY = "helpr_instant_release_offered";
+      if (user?.id && !safeStorage.getItem(OFFER_KEY)) {
+        const [{ count }, { data: prof }] = await Promise.all([
+          supabase.from("jobs").select("id", { count: "exact", head: true })
+            .eq("customer_id", user.id).eq("status", "completed"),
+          supabase.from("profiles").select("auto_release_on_complete")
+            .eq("user_id", user.id).maybeSingle(),
+        ]);
+        if ((count ?? 0) >= 2 && !prof?.auto_release_on_complete) {
+          safeStorage.setItem(OFFER_KEY, new Date().toISOString());
+          toast("Enjoying smooth jobs?", {
+            description:
+              // V-333: the switch's own name (was "Instant Release").
+              `Turn on "${AUTO_APPROVE_LABEL}" to approve automatically when your Helpr marks done with photo proof. They're paid 3 days later.`,
+            duration: 10_000,
+            action: { label: "Turn it on", onClick: () => goTo("/profile?tab=auto_tip") },
+          });
+        }
+      }
+    } catch (err) {
+      // Non-fatal — the perk offer is a nice-to-have.
+      report(err, { severity: "warning", tags: { area: "activity", op: "completeJob.perkOffer" }, context: { jobId } });
+    }
   };
 
   /**
@@ -285,6 +329,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
               isHelper: false,
             });
           }
+          await offerInstantRelease(jobId);
         }
 
         // Home-autopilot reminder write removed 2026-09-04 — cut, not
@@ -300,7 +345,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
         hapticMedium();
         await refresh();
         // JOB-297 (audit 12-03): the Helpr's own Mark it done says what happens next (board 81's sheet when its host is
-        // mounted, else a toast), and the poster-only Instant Release offer below is not theirs to see.
+        // mounted, else a toast). The poster-only Instant Release offer runs on the poster's bothDone path (JOB-317).
         if (isHelper) {
           const posterFirst = posterFirstName(appliedApps.find((a) => a.job_id === jobId && a.helper_id === user?.id)?.posterName);
           announceTransition(
@@ -311,39 +356,6 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
             { jobId, at: new Date().toISOString(), posterFirst: posterFirst || null },
           );
           return;
-        }
-        // One-time Instant Release offer (owner, 2026-08-24): the toggle
-        // lives on the Auto-Tip page where nobody stumbles onto it — the
-        // moment adoption actually happens is right after a poster's second
-        // smooth approval. Offered once, tracked locally; every guard fails
-        // toward silence (a missed offer costs nothing, a nagging one does).
-        try {
-          const OFFER_KEY = "helpr_instant_release_offered";
-          if (user?.id && !safeStorage.getItem(OFFER_KEY)) {
-            const [{ count }, { data: prof }] = await Promise.all([
-              supabase.from("jobs").select("id", { count: "exact", head: true })
-                .eq("customer_id", user.id).eq("status", "completed"),
-              supabase.from("profiles").select("auto_release_on_complete")
-                .eq("user_id", user.id).maybeSingle(),
-            ]);
-            if ((count ?? 0) >= 2 && !prof?.auto_release_on_complete) {
-              safeStorage.setItem(OFFER_KEY, new Date().toISOString());
-              toast("Enjoying smooth jobs?", {
-                description:
-                  // V-333: the switch's own name (was "Instant Release").
-                  `Turn on "${AUTO_APPROVE_LABEL}" to approve automatically when your Helpr marks done with photo proof. They're paid 3 days later.`,
-                duration: 10_000,
-                // JOB-232: a route change, not a reload of the whole app (a cold boot in the iOS web view); sentence case.
-                action: {
-                  label: "Turn it on",
-                  onClick: () => { if (navigate) navigate("/profile?tab=auto_tip"); else window.location.href = "/profile?tab=auto_tip"; },
-                },
-              });
-            }
-          }
-        } catch (err) {
-          // Non-fatal — the perk offer is a nice-to-have.
-          report(err, { severity: "warning", tags: { area: "activity", op: "completeJob.perkOffer" }, context: { jobId } });
         }
       }
     } catch (err) {

@@ -52,6 +52,8 @@ interface HelperRevisionCardProps {
    * `job_revisions.status`.
    */
   onAcceptedChange?: (accepted: boolean) => void;
+  /** JOB-319: the poster's first name ("" when unknown), so the header says who asked. */
+  posterFirst?: string;
 }
 
 /** Stable empty array: a fresh `[]` each render would be a new identity, and
@@ -86,6 +88,7 @@ export function HelperRevisionCard({
   onAccepted,
   onAcceptedChange,
   posterFirst = null,
+  posterFirst = "",
 }: HelperRevisionCardProps) {
   const [revision, setRevision] = useState<RevisionRow | null>(null);
   const [accepting, setAccepting] = useState(false);
@@ -238,7 +241,8 @@ export function HelperRevisionCard({
           className="font-display font-bold leading-snug mt-0.5 text-ds-15"
           style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.012em" }}
         >
-          A small fix was requested
+          {/* JOB-319: who asked, and no "small" (the size is theirs to judge, not ours). */}
+          {posterFirst ? `${posterFirst} asked for a fix` : "A fix was requested"}
         </p>
       </div>
 
@@ -248,6 +252,11 @@ export function HelperRevisionCard({
         style={{ color: "hsl(var(--olivewood) / 0.85)" }}
       >
         "{revision.description}"
+      </p>
+
+      {/* JOB-319: a Helpr who disagrees has a stated path before any dispute. */}
+      <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.75)" }}>
+        Don't agree? Message {posterFirst || "them"} about it first. If you still can't agree, tap Report a problem and our team will look.
       </p>
 
       {/* Photos */}
@@ -316,7 +325,7 @@ export function HelperRevisionCard({
           <JobStepRowSlot slot="primary">
             <JobStepPrimaryButton
               icon={Wrench}
-              label={accepting ? "Acknowledged…" : "I'll fix it"}
+              label={accepting ? "Saving…" : "I'll fix it"}
               onClick={() => { void handleAccept(); }}
               disabled={accepting}
             />
@@ -339,7 +348,7 @@ export function HelperRevisionCard({
           }}
         >
           {acknowledged ? <Check className="w-3.5 h-3.5 mr-1" /> : <Wrench className="w-3.5 h-3.5 mr-1" />}
-          {acknowledged ? "On it" : accepting ? "Acknowledged…" : "I'll fix it"}
+          {acknowledged ? "On it" : accepting ? "Saving…" : "I'll fix it"}
         </Button>
       </div>
       )}

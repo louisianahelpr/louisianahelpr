@@ -45,9 +45,9 @@ const COUNTED: Record<string, RegExp[]> = {
     /label: pillLabel\("Awaiting a human", counts\.get\(false\)\)/,
     /label: pillLabel\("Including resolved", counts\.get\(true\)\)/,
   ],
-  // JOB-566: the approval queue's own Awaiting a human / Including reviewed, below Stuck Jobs.
+  // JOB-566: the approval queue's own Needs a decision (JOB-321) / Including reviewed, below Stuck Jobs.
   "src/components/admin/AdminApprovalEscalations.tsx": [
-    /label: pillLabel\("Awaiting a human", counts\.get\(false\)\)/,
+    /label: pillLabel\("Needs a decision", counts\.get\(false\)\)/,
     /label: pillLabel\("Including reviewed", counts\.get\(true\)\)/,
   ],
   "src/components/admin/adminDisputes/DisputeTabs.tsx": [

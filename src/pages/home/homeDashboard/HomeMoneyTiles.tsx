@@ -43,6 +43,8 @@ function comingCaption(c: NonNullable<HomeMoney["coming"]>, setupPaused: boolean
   }
   // FTU-0105: Home's Needs you card already asks for the payout account; the tile says the plain state, not a second ask.
   if (!c.hasPayoutAccount) return t("mt.addPayout");
+  // JOB-332: an account whose payouts Stripe has off is not paid yet: no wallet date, and no "not sent" with no reason.
+  if (c.payoutsOff) return t("mt.payoutsOff");
   if (c.overdue) return t("mt.notSent");
   if (c.at) return t(c.severalDates ? "mt.firstReaches" : "mt.reaches", { day: walletDay(c.at) });
   // escrowTiming's STANDARD_PAYOUT_PHRASE, in the dictionary with the same day count.

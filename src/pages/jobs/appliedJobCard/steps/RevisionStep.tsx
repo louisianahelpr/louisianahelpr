@@ -1,3 +1,4 @@
+import { posterFirstName } from "@/lib/deletedPerson";
 import { Check, RefreshCw } from "lucide-react";
 import DeadlineCountdown from "@/components/job-card/DeadlineCountdown";
 import { HelperRevisionCard } from "@/pages/jobs/HelperRevisionCard";
@@ -54,6 +55,7 @@ export function RevisionStep({
       legacyRevisionNote={job.revision_note ?? null}
       onAccepted={() => { /* optimistically keep showing the card — parent refetches */ }}
       onAcceptedChange={onRevisionAcceptedChange}
+      posterFirst={posterFirstName(app.posterName)}
     />
   );
 

@@ -11,6 +11,7 @@ import { postSlackOpsAlert } from "../../_shared/slack-alerts.ts";
 import { clawbackForTransfer } from "../../_shared/chargebackClawback.ts";
 import { isHeldTipReversal } from "../../_shared/heldTipRepay.ts";
 import { holdDeclutterTransfer } from "./_declutterTransfer.ts";
+import { tellHelprPayoutReversed } from "./_payoutReversedNotice.ts";
 
 export async function handleTransferReversed(
   event: Stripe.Event,
@@ -82,7 +83,7 @@ export async function handleTransferReversed(
       metadata: { ...priorMetadata, amount_reversed_cents: recordedReversedCents, fully_reversed: recordedFullyReversed },
     })
     .eq("stripe_transfer_id", transfer.id)
-    .select("job_id")
+    .select("job_id, helper_id")
     .maybeSingle();
 
   if (ledgerUpdateErr) {
@@ -224,6 +225,14 @@ export async function handleTransferReversed(
       logStep("Reversed transfer — job frozen (payout_pending + disputed_at) for manual reconciliation", {
         jobId: reversedLedger.job_id,
       });
+      // JOB-312: the Helpr hears why their pay is held (Slack alone told no one).
+      const reversedHelperId = (reversedLedger as { helper_id?: string | null }).helper_id;
+      const told = await tellHelprPayoutReversed(supabase, {
+        helperId: reversedHelperId,
+        jobId: reversedLedger.job_id,
+        amountCents: amountReversedCents,
+      });
+      if (!told) logStep("Reversed transfer — Helpr notice NOT written", { jobId: reversedLedger.job_id });
     }
   }
 

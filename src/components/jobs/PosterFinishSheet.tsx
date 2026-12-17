@@ -60,7 +60,8 @@ export function PosterFinishSheet({
             This doesn't charge your card again: it releases that money to {who}, whose pay goes out {payoutDayLabel(standardPayoutAtIso(null)) ?? STANDARD_PAYOUT_PHRASE}.
           </p>
           <p className="text-muted-foreground">
-            {onContinueDay ? "This marks the job done and ends the continue day. " : "This marks the job done. "}
+            {/* JOB-320: members never see "continue day"; the control reads "Not finished? Set a day". */}
+            {onContinueDay ? "This marks the job done and cancels the extra day that was set. " : "This marks the job done. "}
             You can't undo it.
           </p>
           {missedOffered && (

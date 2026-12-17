@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { act, cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import { PayoutSetupForm } from "./PayoutSetupForm";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { enMoneyPages } from "@/lib/i18n/enMoneyPages";
@@ -287,64 +288,50 @@ describe("PayoutSetupForm — the gate on the Stripe dashboard login link", () =
   });
 });
 
-describe("PayoutSetupForm — the gate on removing a payout method", () => {
+describe("JOB-330: a failed setup tap re-reads the payout status", () => {
+  it("after the server clears a dead account, the next screen offers Add your bank (not a stale update_onboarding)", async () => {
+    statusFixture = CONNECTED_INCOMPLETE;
+    methodsFixture = [];
+    invokeMock.mockResolvedValue({ data: { error: "Your previous payout account is no longer valid. Tap Add your bank to set up a fresh one." }, error: null });
+    renderForm();
+    const btn = await screen.findByRole("button", { name: /Complete Stripe verification/ });
+    statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [] };
+    fireEvent.click(btn);
+    expect(await screen.findByRole("button", { name: /Add your bank \(with Stripe\)/ })).toBeInTheDocument();
+  });
+});
+
+describe("JOB-349: a blocked payout account", () => {
+  it("shows the real sentence with Help, and no Retry or setup button", async () => {
+    statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [], blocked: true };
+    methodsFixture = [];
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><MemoryRouter><PayoutSetupForm /></MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByText("This payout account can't be used")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Get help" })).toHaveAttribute("href", "/help");
+    expect(screen.queryByRole("button", { name: /Retry/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add your bank/ })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/couldn't reach Stripe/);
+  });
+});
+
+describe("JOB-329: no Remove button on a payout method (Express banks change on Stripe)", () => {
   beforeEach(() => {
     statusFixture = FULLY_ONBOARDED;
     methodsFixture = TWO_METHODS;
   });
 
-  /** The remove button on each method row. Icon-only — no accessible name to
-   *  query by — so it is located structurally, one per method row. */
-  const trashButtons = () =>
-    [...document.querySelectorAll("div.rounded-ds-sm.liquid-glass")]
-      .map((row) => row.querySelector("button"))
-      .filter((b): b is HTMLButtonElement => !!b);
-
-  it("a passed confirmation removes the method once", async () => {
+  it("each bank row is read-only, and the card says where to change it", async () => {
     renderForm();
     await screen.findByText(/Chase ····6789/);
-    await waitFor(() => expect(trashButtons().length).toBe(2));
-    fireEvent.click(trashButtons()[0]);
-
-    await waitFor(() => expect(writeCalls("delete_payout_method")).toHaveLength(1));
-    expect(writeCalls("delete_payout_method")[0][1]).toMatchObject({
-      body: { method_id: "ba_1" },
-    });
-  });
-
-  it("a refused prompt removes NOTHING", async () => {
-    requireBiometricMock.mockResolvedValue(false);
-    renderForm();
-    await screen.findByText(/Chase ····6789/);
-    await waitFor(() => expect(trashButtons().length).toBe(2));
-    fireEvent.click(trashButtons()[0]);
-
-    await waitFor(() => expect(requireBiometricMock).toHaveBeenCalledTimes(1));
+    const rows = [...document.querySelectorAll("div.rounded-ds-sm.liquid-glass")];
+    expect(rows.length).toBe(2);
+    for (const row of rows) expect(row.querySelector("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Remove payout method/ })).toBeNull();
+    expect(document.body.textContent).toContain("To change or remove a bank, tap Manage payouts on Stripe.");
+    expect(screen.getByRole("button", { name: /Manage payouts on Stripe/ })).toBeInTheDocument();
     await drain();
-
-    expect(writeCalls()).toHaveLength(0);
-    expect(toastSuccess).not.toHaveBeenCalled();
-    // Both methods are still on screen, and the row is not stuck on its
-    // deleting spinner.
-    expect(screen.getByText(/Chase ····6789/)).toBeInTheDocument();
-    expect(screen.getByText(/Capital One ····4321/)).toBeInTheDocument();
-    expect(trashButtons()).toHaveLength(2);
-    expect(trashButtons()[0]).toBeEnabled();
-  });
-
-  it("the last remaining method is refused BEFORE any OS prompt is raised", async () => {
-    // Ordering, not decoration: a blocked delete must not raise a Face ID
-    // sheet for an action that was never going to run.
-    methodsFixture = [TWO_METHODS[0]];
-    renderForm();
-    await screen.findByText(/Chase ····6789/);
-    await waitFor(() => expect(trashButtons().length).toBe(1));
-    fireEvent.click(trashButtons()[0]);
-    await drain();
-
-    expect(requireBiometricMock).not.toHaveBeenCalled();
-    expect(writeCalls()).toHaveLength(0);
-    expect(toastError).toHaveBeenCalled();
+    expect(writeCalls("delete_payout_method")).toHaveLength(0);
   });
 });
 
@@ -412,8 +399,8 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
 });
 
 /*
- * FOUR GATES, FOUR MUTATIONS — one per `if (!ok) return;`, because a single
- * registration would leave the other three deletable with this file green.
+ * THREE GATES, THREE MUTATIONS (JOB-329 removed the remove-method gate) — one per `if (!ok) return;`, because a single
+ * registration would leave the other two deletable with this file green.
  * Each is anchored on the line that FOLLOWS the guard so the four otherwise
  * identical `if (!ok) return;` lines stay individually addressable.
  *
@@ -422,7 +409,6 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
  */
 // @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(bioPrompt);\n    if (!ok) return; | const ok = await requireBiometric(bioPrompt);
 // @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioDashboard", "Confirm access to your Stripe payout dashboard"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm access to your Stripe payout dashboard");
-// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioRemove", "Confirm removing this payout method"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm removing this payout method");
 // @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioReset", "Confirm resetting your payout account"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm resetting your payout account");
 
 /**
@@ -434,7 +420,8 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
 // @mutate src/components/PayoutSetupForm.tsx |               {payoutSources} |               Add a bank once. Every payout from Jobs, Declutter and your shop goes there.
 // @mutate src/components/payouts/payoutSourcesLine.ts |   if (shops) names.push("your shop"); |   names.push("your shop");
 // @mutate src/components/payouts/payoutAccountState.ts |   const checking = underReview \|\| (connected && submitted && !payoutsOn && due === 0 && (reason === null \|\| reason === "requirements.pending_verification")); |   const checking = false;
-// @mutate src/components/payouts/payoutAccountState.ts |   const didNotConnect = needsMoreInfo && submitted && due > 0; |   const didNotConnect = false;
+// @mutate src/components/payouts/payoutAccountState.ts |   const didNotConnect = afterSubmit && reqs.some((r) => BANK_ITEM.test(r)); |   const didNotConnect = false;
+// @mutate src/components/payouts/payoutAccountState.ts |   const didNotConnect = afterSubmit && reqs.some((r) => BANK_ITEM.test(r)); |   const didNotConnect = afterSubmit;
 // @mutate src/components/PayoutSetupForm.tsx |                 {wordInLang("mny.ps.bankEnding", `Bank ending ${payoutBank.last4}.`, { last4: payoutBank.last4 })} |                 Bank ending.
 // @mutate src/components/PayoutSetupForm.tsx |       {!setupPaused && !isFullyOnboarded && !checking && ( |       {!setupPaused && !isFullyOnboarded && (
 describe("PayoutSetupForm, board 87's four states", () => {
@@ -447,7 +434,7 @@ describe("PayoutSetupForm, board 87's four states", () => {
     expect(text()).toContain("Add a bank once. Every payout from Jobs goes there.");
     expect(text()).toContain("Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login");
     // DEC-296: say up front what Stripe may ask for, so an SSN question never reads like a scam.
-    expect(text()).toContain("Stripe may ask for your name, birthday, home address, the last 4 of your Social Security number and your bank.");
+    expect(text()).toContain("Stripe may ask for your name, birthday, home address, the last 4 of your Social Security number and your bank, and sometimes a photo of your ID.");
     expect(screen.getByRole("button", { name: /Add your bank \(with Stripe\)/ })).toBeInTheDocument();
   });
 
@@ -493,6 +480,24 @@ describe("PayoutSetupForm, board 87's four states", () => {
     expect(text()).toContain("Nothing was charged and nothing is lost.");
     expect(text()).toContain("Still stuck? Talk to a real person from You → Help.");
     expect(screen.getByRole("button", { name: /Complete Stripe verification/ })).toBeInTheDocument();
+  });
+
+  it("JOB-331: an ID item after submit is not a bank that failed", async () => {
+    for (const req of ["individual.verification.document", "individual.id_number", "individual.ssn_last_4"]) {
+      cleanup();
+      statusFixture = { connected: true, details_submitted: true, payouts_enabled: false, requirements: [req] };
+      renderForm();
+      await screen.findByText("Stripe needs to check your ID");
+      expect(text()).not.toContain("That bank didn't connect");
+      expect(text()).toContain("Your bank is fine.");
+    }
+  });
+
+  it("JOB-331: any other item after submit reads One more step", async () => {
+    statusFixture = { connected: true, details_submitted: true, payouts_enabled: false, requirements: ["tos_acceptance.date"] };
+    renderForm();
+    await screen.findByText("One more step");
+    expect(text()).not.toContain("That bank didn't connect");
   });
 
   it("an unfinished setup still reads One more step", async () => {

@@ -8,6 +8,7 @@ import { addEnglish } from "./enRegistry";
 export const enMoneyTiles = {
   "mt.kept": "Kept for you",
   "mt.addPayout": "Kept for you until you add a payout account",
+  "mt.payoutsOff": "Kept for you until Stripe turns on your payouts",
   "mt.notSent": "Approved, not sent yet",
   "mt.reaches": "In your Stripe balance {day}, then your bank within 2 business days",
   "mt.firstReaches": "First pay in your Stripe balance {day}, then your bank within 2 business days",

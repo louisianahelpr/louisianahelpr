@@ -2,7 +2,6 @@
 // @mutate scripts/audit/press-every-control.mjs |         if (isStripeWriteRequest(req.url(), req.postData()) && (await stripeMode()).mode !== "test") { |         if (false) {
 // @mutate scripts/audit/pressProdSafety.mjs |   "stripe-connect", |   "stripe-connectX",
 // @mutate scripts/audit/pressProdSafety.mjs |reset & start fresh\| |
-// @mutate src/components/PayoutSetupForm.tsx |                 aria-label={wordInLang("mny.ps.removeAria", `Remove payout method ending in ${m.last4}`, { last4: m.last4 })}\n | \n
 // @mutate scripts/audit/pressProdSafety.mjs |         method: "GET", headers: { Authorization: `Bearer ${secret}` }, |         method: "POST", headers: { Authorization: `Bearer ${secret}` },
 // @mutate scripts/audit/pressProdSafety.mjs |     if (!secret) return (cached = { mode: "unknown", |     if (!secret) return (cached = { mode: "test",
 // @mutate scripts/audit/pressProdSafety.mjs |       cached = { mode: m === "live" \|\| m === "test" ? m : "unknown", |       cached = { mode: "test",
@@ -58,7 +57,7 @@ const STRIPE_WRITE_LABELS: Array<[label: string, source: string]> = [
   // "Reset & start fresh" matched DESTRUCTIVE_RX but not PAYMENT_RX, so on
   // /profile (SELF_ROUTE_RX) it was pressed. Only the network backstop stopped
   // delete_payout_method and reset (stripe.accounts.del) on live.
-  ["Remove payout method", "src/components/PayoutSetupForm.tsx"], // delete_payout_method → deleteExternalAccount
+  // JOB-329: the trash button ("Remove payout method", delete_payout_method) is gone; banks change on Stripe.
   ["Having issues? Reset & start fresh", "src/components/PayoutSetupForm.tsx"], // opens the reset confirm
   ["Reset & start fresh", "src/components/PayoutSetupForm.tsx"], // confirm → stripe-connect reset → accounts.del
 ];
@@ -76,13 +75,10 @@ describe("press never writes to Stripe while Stripe is live", () => {
     }
   });
 
-  it("the icon-only remove-payout-method button carries the name the gate matches (Q896)", () => {
+  it("JOB-329: the payout form has no remove-payout-method control left to press", () => {
     const src = blankComments(readFileSync(join(ROOT, "src/components/PayoutSetupForm.tsx"), "utf8"));
-    // The aria-label must sit on the same <Button> that renders the Trash2 icon.
-    const btn = /<Button\b(?:(?!<\/Button>)[\s\S])*?<Trash2\b/.exec(src)?.[0] ?? "";
-    expect(btn, "the Trash2 button exists").not.toBe("");
-    // Audit 12-1 #45: English (what the presser reads) stays "Remove payout method …", through wordInLang.
-    expect(btn).toMatch(/aria-label=\{wordInLang\("mny\.ps\.removeAria", `Remove payout method\b/);
+    expect(src).toContain("Manage payouts on Stripe");
+    expect(src).not.toMatch(/<Trash2\b|delete_payout_method/);
   });
 
   it("read-only payout controls stay pressable (the fix does not shrink the inventory)", () => {

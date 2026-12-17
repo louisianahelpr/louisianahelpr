@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { safeStorage } from "@/lib/safeStorage";
 import "@/lib/i18n/enMoneyPages";
 
 interface MonthlyGoalCardProps {
@@ -15,6 +16,8 @@ interface MonthlyGoalCardProps {
   completedJobs: Array<{ created_at: string; netPayout: number }>;
   /** FTU-1358: the Earned card's own figure for this month (dollars). When given, the goal measures it, in cents. */
   thisMonthDollars?: number;
+  /** JOB-353: the goal is this member's, not the device's (two accounts on one phone each keep their own). */
+  userId?: string;
 }
 
 /** FTU-1358: the member's LOCAL calendar month ("YYYY-MM"), the same month the Earned card's Month range covers.
@@ -28,7 +31,32 @@ const localMonthKey = (d: Date): string => `${d.getFullYear()}-${String(d.getMon
 // budget, so the same goal reported two different completion percentages. The
 // duplicate is gone — the goal is set here, next to the take-home dollars it
 // is measured against.
-const GOAL_KEY = "helpr:earnings_goal";
+const LEGACY_GOAL_KEY = "helpr:earnings_goal";
+/**
+ * JOB-353: the goal lives in safeStorage (mirrored to durable Preferences: WebKit evicts localStorage on iOS) under
+ * the member's own key. The old global key is adopted once by the first member who opens the card, then removed, so it
+ * never shows on a second account.
+ */
+const goalKey = (userId: string | undefined) => (userId ? `helpr_earnings_goal_${userId}` : LEGACY_GOAL_KEY);
+
+function readGoal(userId: string | undefined): number | null {
+  try {
+    const key = goalKey(userId);
+    let stored = safeStorage.getItem(key);
+    if (stored == null && userId) {
+      const legacy = safeStorage.getItem(LEGACY_GOAL_KEY);
+      if (legacy != null) {
+        safeStorage.setItem(key, legacy);
+        safeStorage.removeItem(LEGACY_GOAL_KEY);
+        stored = legacy;
+      }
+    }
+    const n = stored ? Number(stored) : NaN;
+    return Number.isFinite(n) && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
 
 function getMonthlyEarnings(
   jobs: Array<{ created_at: string; netPayout: number }>
@@ -72,15 +100,10 @@ function countStreak(monthlyMap: Record<string, number>): number {
   return streak;
 }
 
-export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoalCardProps) {
-  const [goal, setGoal] = useState<number | null>(() => {
-    try {
-      const stored = localStorage.getItem(GOAL_KEY);
-      return stored ? Number(stored) : null;
-    } catch {
-      return null;
-    }
-  });
+export function MonthlyGoalCard({ completedJobs, thisMonthDollars, userId }: MonthlyGoalCardProps) {
+  const [goal, setGoal] = useState<number | null>(() => readGoal(userId));
+  // A different member signed in on the same screen reads their own goal.
+  useEffect(() => { setGoal(readGoal(userId)); }, [userId]);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [celebrated, setCelebrated] = useState(false);
@@ -117,11 +140,11 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
     }
     setGoal(val);
     try {
-      localStorage.setItem(GOAL_KEY, String(val));
+      safeStorage.setItem(goalKey(userId), String(val));
     } catch { /* best-effort */ }
     hapticLight();
     setEditing(false);
-  }, [draft, t]);
+  }, [draft, t, userId]);
 
   const monthName = new Date().toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long" });
 

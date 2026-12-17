@@ -28,6 +28,8 @@ export type PayoutAccountStatus = {
   requirements: string[];
   /** DEC-285: this very check cleared an account Stripe no longer accepts, so the member is told why setup is back. */
   cleared?: boolean;
+  /** JOB-349: stripe-connect refused this account (403 payout_account_blocked); retrying gets the same answer. */
+  blocked?: boolean;
   /** JOB-324: Stripe's reason payouts are off (rejected.*, under_review, requirements.pending_verification...); null when none. */
   disabled_reason?: string | null;
   /** JOB-328: what is overdue, and when Stripe pauses payouts if what is due is not sent (unix seconds). */
@@ -61,6 +63,13 @@ export async function payoutAccountWasCleared(err: unknown): Promise<boolean> {
   const ctx = (err as { context?: unknown } | null)?.context;
   if (!(ctx instanceof Response) || ctx.status !== 409) return false;
   return (await functionErrorBody(err))?.recoverable === true;
+}
+
+/** JOB-349: stripe-connect's 403 for an account it will not use (ban-evasion match). */
+export async function payoutAccountBlocked(err: unknown): Promise<boolean> {
+  const ctx = (err as { context?: unknown } | null)?.context;
+  if (!(ctx instanceof Response) || ctx.status !== 403) return false;
+  return (await functionErrorBody(err))?.code === "payout_account_blocked";
 }
 
 /** The edge function's own no-account answer (stripe-connect "status", no stripe_account_id). */
@@ -119,6 +128,8 @@ export async function fetchPayoutStatus(ctx?: PayoutQueryContext): Promise<Payou
       clearedFor.add(viewerOf(ctx));
       return { ...NO_PAYOUT_ACCOUNT, cleared: true };
     }
+    // JOB-349: a blocked account is an answer, not a failure: every Retry would get the same 403.
+    if (await payoutAccountBlocked(err)) return { ...NO_PAYOUT_ACCOUNT, blocked: true };
     // The edge function's own reason, not the SDK's generic non-2xx message
     // (Sentry JAVASCRIPT-1Q: its 2026-10-26 event came from this path).
     const detail = await functionErrorMessage(err, "(no edge-fn body)");

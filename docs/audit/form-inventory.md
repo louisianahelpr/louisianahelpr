@@ -644,7 +644,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/shops/ShopCustomQuoteForm.tsx` | input×1, textarea×1, checkbox/switch/radio×2 | text |  | shop-custom-quote-form · 40 · What |
 | `src/components/shops/ShopDigitalOrder.tsx` | textarea×1 |  | 500 | shop-digital-order · shop-digital-order-shop · shop-digital-reported · shop-digital-report |
 | `src/components/shops/ShopHandoverActions.tsx` | input×1, textarea×1 | file |  | shop-problem-photo · shop-problem-photo-name · shop-payout-line · shop-handover-admin-paid · shop-handover-actions · shop-handover-safety · shop-handover-rest-owed · shop-preorder-ready-from |
-| `src/components/shops/ShopOrderCancel.tsx` | textarea×1 |  |  | shop-buyer-cancel · shop-cancel-terms-changed · shop-cancel-actions · shop-seller-cancel · shop-cancel-refusal |
+| `src/components/shops/ShopOrderCancel.tsx` | textarea×1 |  |  | shop-buyer-cancel-loading · shop-buyer-cancel · shop-cancel-summary · shop-cancel-terms-changed · shop-cancel-actions · shop-no-show-soon · shop-seller-cancel · shop-cancel-no-show-hint |
 | `src/components/shops/ShopProblemSides.tsx` | textarea×1 |  |  | shop-handover-problem · shop-problem-side-open · shop-problem-side-photo · shop-problem-withdraw |
 
 ## /signup

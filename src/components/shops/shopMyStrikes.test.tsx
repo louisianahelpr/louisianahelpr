@@ -65,7 +65,8 @@ describe("a member's own Shops strikes (Q2110)", () => {
     const body = blankSqlComments(defs.get("shop_give_strike")?.stmt ?? "").replace(/\s+/g, " ");
     // SHO-418 (20261206202741): the notice also names the reason (": %s").
     expect(body).toContain("CASE WHEN v_count < 3 THEN format('You got a Shops strike (%s of 3): %s.");
-    expect(body).toContain("ELSE format('You got a Shops strike: %s. You now have %s, so Shops is closed for you until you are back under 3.");
+    // SHO-315 (20261217014349): one wording, "paused", what stops, and when each strike ends.
+    expect(body).toContain("ELSE format('You got a Shops strike: %s. You now have %s, so Shops is paused for you: you can''t sell or buy in Shops until you are back under 3.");
   });
 
   it("shows nothing with no strikes or when the read fails", async () => {

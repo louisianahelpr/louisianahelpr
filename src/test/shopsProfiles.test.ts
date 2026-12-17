@@ -225,6 +225,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       // Fix queue 12-03 (registered here 12-07, the copy landed with them): a no-show after the handover
       // (20261206184543), a rental has no stock and a changed stock count (20261206180247).
       "20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql": ["already_marked_handed_over"],
+      // Lane ml-sho-04 SHO-326: a second tap on a price already ordered.
+      "20261217022201_shops_custom_request_endings.sql": ["quote_already_ordered"],
       "20261206180247_shops_items_q2_01.sql": ["rental_no_stock", "stock_changed"],
       // Fix queue 12-03 Q1-08 SHO-036: a soft close waits for an open problem report or payout.
       "20261207103734_shops_close_keeps_reviews.sql": ["shop_has_unsettled_orders"],

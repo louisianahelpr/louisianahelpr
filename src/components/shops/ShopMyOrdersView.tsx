@@ -111,6 +111,12 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     enabled: !!user?.id,
     refetchInterval: (q) => (stripeWait === "waiting" && !hasRecentOrder(q.state.data) ? 2000 : false),
   });
+  // SHO-326: an ordered custom price only reads Ordered once the hold lands, so while waiting the requests re-read
+  // with the orders (the buyer never sees "Order at this price" on a price they just paid for).
+  useEffect(() => {
+    if (stripeWait !== "waiting") return;
+    void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
+  }, [stripeWait, orders.dataUpdatedAt, qc]);
   useEffect(() => {
     if (stripeWait !== "waiting") return;
     const id = window.setTimeout(() => setStripeWait("slow"), 30_000);
@@ -124,7 +130,8 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     if (said.param === "sent") clearSentShopCart();
     // Stripe's return is a fresh page load: wait for the Spanish words if Spanish is on (resolves at once in English,
     // and falls back to English if they can't load), so the toast never fires in English ahead of them.
-    void ensureLangLoaded().then(() => toast.success(t(said.words)));
+    // SHO-326: the bare toast renders (toast.success is silent app-wide), so the buyer reads it.
+    void ensureLangLoaded().then(() => toast(t(said.words)));
     if (said.param !== "paid") {
       setWaitIsHold(said.words === "shb.ord.sentToast");
       setStripeWait("waiting");

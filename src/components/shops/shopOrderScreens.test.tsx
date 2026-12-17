@@ -70,7 +70,7 @@ vi.mock("@/lib/shops/useShopOrdersFollowNotices", () => ({ useShopOrdersFollowNo
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 vi.mock("@/components/AppPage", () => ({
   default: ({ title, children, titleActions }: { title: string; children: ReactNode; titleActions?: ReactNode }) => (
@@ -402,7 +402,8 @@ describe("/shops/orders", () => {
     orders.cancelOrderRequest.mockResolvedValue(undefined);
     renderAt("/shops/orders?sent=1", "/shops/orders", <ShopOrdersPage />);
     expect(await screen.findAllByTestId("shop-order-card")).toHaveLength(2);
-    expect(toast.success).toHaveBeenCalledWith("Order sent. The shop has 24 hours to answer, or until your ready date ends if that's sooner. Your card is held, not charged.");
+    // SHO-326: the bare toast (rendered), not the suppressed toast.success.
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("Order sent. The shop has 24 hours to answer, or until your ready date ends if that's sooner. Your card is held, not charged."));
     const withdraw = screen.getAllByRole("button", { name: "Withdraw order" });
     expect(withdraw).toHaveLength(1);
     fireEvent.click(withdraw[0]);
@@ -423,14 +424,14 @@ describe("/shops/orders: what each Stripe return says (launch pass 1)", () => {
       orders.fetchMyOrders.mockResolvedValue([order({ id: "o1", status: "accepted", captured_at: "2026-10-19T12:00:00Z" })]);
       renderAt(url, "/shops/orders", <ShopOrdersPage />);
       expect(await screen.findAllByTestId("shop-order-card")).toHaveLength(1);
-      await waitFor(() => expect(toast.success).toHaveBeenCalledWith(words));
-      expect(toast.success).not.toHaveBeenCalledWith(expect.stringContaining("held, not charged"));
+      await waitFor(() => expect(toast).toHaveBeenCalledWith(words));
+      expect(toast).not.toHaveBeenCalledWith(expect.stringContaining("held, not charged"));
     });
   }
 });
 
 describe("/shops/orders: the Stripe return toast in Spanish (polish 12-02)", () => {
-  // @mutate src/components/shops/ShopMyOrdersView.tsx | void ensureLangLoaded().then(() => toast.success(t(said.words))); | void ensureLangLoaded().then(() => toast.success(said.words));
+  // @mutate src/components/shops/ShopMyOrdersView.tsx | void ensureLangLoaded().then(() => toast(t(said.words))); | void ensureLangLoaded().then(() => toast(said.words));
   // @mutate src/lib/i18n/esShopsBrowse.ts |   "shb.ord.paidToast": "El resto de su pedido personalizado está pagado.", |   "shb.ord.paidToast": "The rest of your custom order is paid.",
   afterEach(() => __resetLangForTests());
   for (const [url, words] of [
@@ -442,8 +443,8 @@ describe("/shops/orders: the Stripe return toast in Spanish (polish 12-02)", () 
       orders.fetchMyOrders.mockResolvedValue([order({ id: "o1", status: "accepted", captured_at: "2026-10-19T12:00:00Z" })]);
       renderAt(url, "/shops/orders", <ShopOrdersPage />);
       expect(await screen.findAllByTestId("shop-order-card")).toHaveLength(1);
-      await waitFor(() => expect(toast.success).toHaveBeenCalledWith(words));
-      expect(toast.success).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(toast).toHaveBeenCalledWith(words));
+      expect(toast).toHaveBeenCalledTimes(1);
     });
   }
 });

@@ -102,6 +102,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.pm.sentToast": "Permiso enviado. Lo revisaremos pronto.",
   "sed.pm.needFile": "Elija una foto o un PDF del permiso.",
   "sed.pm.badFile": "Suba una foto (JPG, PNG, WEBP, HEIC) o un PDF.",
+  "sed.pm.heicFailed": "Este navegador no puede leer esa foto HEIC. Envíe un JPG, PNG o PDF.",
   "sed.pm.needDate": "Escriba la fecha en que vence el permiso.",
   "sed.pm.loadFailed": "No pudimos cargar sus permisos.",
   "sed.pm.loading": "Cargando sus permisos",

@@ -118,6 +118,7 @@ export const enShopEdit = {
   "sed.pm.sentToast": "Permit sent. We'll check it soon.",
   "sed.pm.needFile": "Choose a photo or PDF of the permit.",
   "sed.pm.badFile": "Upload a photo (JPG, PNG, WEBP, HEIC) or a PDF.",
+  "sed.pm.heicFailed": "This browser can't read that HEIC photo. Send a JPG, PNG or PDF instead.",
   "sed.pm.needDate": "Enter the date the permit expires.",
   "sed.pm.loadFailed": "We couldn't load your permits.",
   "sed.pm.loading": "Loading your permits",

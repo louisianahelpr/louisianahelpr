@@ -53,12 +53,20 @@ function dateLabel(isoDate: string): string {
   return new Date(y, (m ?? 1) - 1, d ?? 1).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
+/** Today as a calendar day ("2026-12-16"), local, to compare with a date column. */
+function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export default function ShopsPaperworkCard() {
   const qc = useQueryClient();
   const noteId = useId();
   const q = useQuery({ queryKey: KEY, queryFn: load });
   const [turningDown, setTurningDown] = useState<PendingPermit | null>(null);
   const [note, setNote] = useState("");
+  // SHO-466/SHO-469: Approve waits until the admin opened that permit's document in this session.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
 
   const done = () => void qc.invalidateQueries({ queryKey: KEY });
   const decide = useMutation({
@@ -82,7 +90,8 @@ export default function ShopsPaperworkCard() {
   });
   const photoViewer = useSinglePhotoViewer();
   const docs = useDocumentViewer();
-  const view = async (path: string) => {
+  const view = async (permitId: string, path: string) => {
+    setOpened((s) => (s.has(permitId) ? s : new Set(s).add(permitId)));
     // Owner 2026-11-15: a photo of the permit opens in the app's own viewer, never a new tab on the storage URL.
     if (isBrowserImagePath(path)) {
       await photoViewer.showSigned(() => permitDocumentUrl(path), "Permit document", (msg) => toast.error(msg));
@@ -111,14 +120,25 @@ export default function ShopsPaperworkCard() {
           <h3 id="shops-permits-h" className="text-sm font-semibold">Permits to check</h3>
           {permits.length === 0 ? <p className="text-sm text-muted-foreground">No permits waiting.</p> : (
             <ul className="space-y-3">
-              {permits.map((p) => (
+              {permits.map((p) => {
+                const expired = p.expires_on < todayIso();
+                const seen = opened.has(p.permit_id);
+                const hintId = `shops-permit-hint-${p.permit_id}`;
+                return (
                 <li key={p.permit_id} className="space-y-2 text-sm" data-testid="admin-shops-permit">
                   <p className="[overflow-wrap:anywhere]">
                     <span className="font-semibold">{p.shop_name}</span> · {PERMIT_KIND_LABEL[p.kind]} · expires {dateLabel(p.expires_on)}
                   </p>
+                  {/* SHO-469: an expired permit would give no badge, and approving it without a look would be a rubber stamp. */}
+                  {expired ? (
+                    <p id={hintId} className="text-xs font-medium text-destructive-ink">Expired. Turn it down and ask for a new copy.</p>
+                  ) : !seen ? (
+                    <p id={hintId} className="text-xs text-muted-foreground">Open the document first.</p>
+                  ) : null}
                   <div className="flex flex-wrap gap-2">
-                    <Button type="button" size="sm" variant="outline" onClick={() => void view(p.document_path)}>View document</Button>
-                    <Button type="button" size="sm" className="btn-grad-primary" disabled={decide.isPending}
+                    <Button type="button" size="sm" variant="outline" onClick={() => void view(p.permit_id, p.document_path)}>View document</Button>
+                    <Button type="button" size="sm" className="btn-grad-primary" disabled={decide.isPending || expired || !seen}
+                      aria-describedby={expired || !seen ? hintId : undefined}
                       onClick={() => decide.mutate({ id: p.permit_id, approve: true, why: "" })}>Approve</Button>
                     <Button type="button" size="sm" variant="outline" disabled={decide.isPending}
                       onClick={() => { setNote(""); setTurningDown(p); }}>Turn down</Button>
@@ -126,7 +146,8 @@ export default function ShopsPaperworkCard() {
                     <ShopVisibilityButton shopId={p.shop_id} shopName={p.shop_name} hidden={false} />
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </section>
@@ -159,7 +180,7 @@ export default function ShopsPaperworkCard() {
   }
 
   return (
-    <AdminCard title="Shop paperwork" subtitle={'Permits and Secretary of State numbers. A checked permit shows "Permit on file" until it expires.'}>
+    <AdminCard title="Shop paperwork" subtitle={'Food permits, inflatable registrations and Secretary of State numbers. A checked permit shows "Permit on file" until it expires. Insurance and trade licenses are checked in Queues → License & insurance.'}>
       {body}
       {photoViewer.viewer}
       {docs.viewer}

@@ -21,6 +21,11 @@ vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
+const heic = vi.hoisted(() => ({ result: null as File | null }));
+vi.mock("@/lib/heicToJpeg", async (orig) => ({
+  ...(await orig<typeof import("@/lib/heicToJpeg")>()),
+  heicToJpeg: vi.fn(async () => heic.result),
+}));
 
 import ShopPermitSection from "./ShopPermitSection";
 
@@ -79,6 +84,28 @@ describe("ShopPermitSection (Q1952)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send for a check" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/can't be in the past/);
     expect(remove).toHaveBeenCalledWith([(upload.mock.calls[0] as unknown as [string])[0]]);
+  });
+
+  // @mutate src/components/shops/ShopPermitSection.tsx |       if (isHeicFile(doc)) { |       if (false) {
+  it("SHO-466: a HEIC photo goes up as a JPEG; one this browser can't read is refused with words", async () => {
+    heic.result = new File(["jpg"], "permit.jpg", { type: "image/jpeg" });
+    renderIt();
+    await screen.findAllByTestId("shop-permit-row");
+    fireEvent.change(screen.getByLabelText("Photo or PDF of the permit"), { target: { files: [new File(["h"], "permit.heic", { type: "image/heic" })] } });
+    fireEvent.change(screen.getByLabelText("Expires on"), { target: { value: "2027-06-30" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send for a check" }));
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const [path, sent] = upload.mock.calls[0] as unknown as [string, File, { contentType: string }];
+    expect(path).toMatch(/\.jpg$/);
+    expect(sent.type).toBe("image/jpeg");
+
+    upload.mockClear();
+    heic.result = null;
+    fireEvent.change(screen.getByLabelText("Photo or PDF of the permit"), { target: { files: [new File(["h"], "permit.heic", { type: "image/heic" })] } });
+    fireEvent.change(screen.getByLabelText("Expires on"), { target: { value: "2027-06-30" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send for a check" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("This browser can't read that HEIC photo. Send a JPG, PNG or PDF instead.");
+    expect(upload).not.toHaveBeenCalled();
   });
 
   it("asks for a file before sending anything", async () => {

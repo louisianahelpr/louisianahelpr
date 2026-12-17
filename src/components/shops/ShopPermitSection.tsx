@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { heicToJpeg, isHeicFile } from "@/lib/heicToJpeg";
 import type { MsgKey } from "@/lib/i18n/en";
 import { fetchMyPermits, PERMIT_DOC_EXT_BY_TYPE, PERMIT_KIND_LABEL, submitPermit, type MyPermit, type PermitKind } from "@/lib/shops/permits";
 
@@ -59,7 +60,17 @@ export default function ShopPermitSection({ userId, lockedNote = null }: { userI
   useReportUnsaved(tp("shb.unsaved.permit"), !!file || expires !== "");
 
   const send = useMutation({
-    mutationFn: () => submitPermit(userId, kind, file as File, expires),
+    mutationFn: async () => {
+      // SHO-466: a HEIC photo can't be drawn in Chrome or Firefox, so the admin would see nothing. It goes up as a JPEG,
+      // or, when this browser can't read it either, the owner is told to send another format.
+      let doc = file as File;
+      if (isHeicFile(doc)) {
+        const jpg = await heicToJpeg(doc);
+        if (!jpg) throw Object.assign(new Error("heic_unreadable"), { userMessage: tp("sed.pm.heicFailed") });
+        doc = jpg;
+      }
+      await submitPermit(userId, kind, doc, expires);
+    },
     onSuccess: () => {
       toast(tp("sed.pm.sentToast"));
       setFile(null);

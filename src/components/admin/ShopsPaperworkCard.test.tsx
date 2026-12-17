@@ -91,6 +91,12 @@ describe("Admin > Shops: paperwork (Q1952)", () => {
   it("Approve sends approve=true; Turn down needs a reason", async () => {
     renderView();
     const permit = await screen.findByTestId("admin-shops-permit");
+    // SHO-466/SHO-469: Approve waits until the document was opened.
+    expect((within(permit).getByRole("button", { name: "Approve" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(permit).getByText("Open the document first.")).toBeTruthy();
+    fireEvent.click(within(permit).getByRole("button", { name: "View document" }));
+    await waitFor(() => expect((within(permit).getByRole("button", { name: "Approve" }) as HTMLButtonElement).disabled).toBe(false));
+    expect(within(permit).queryByText("Open the document first.")).toBeNull();
     fireEvent.click(within(permit).getByRole("button", { name: "Approve" }));
     await waitFor(() => expect(rpcCall("shops_admin_review_permit")).toBeTruthy());
     expect(rpcCall("shops_admin_review_permit")![1]).toEqual({ p_permit_id: "pm1", p_approve: true, p_note: "" });
@@ -131,6 +137,22 @@ describe("Admin > Shops: paperwork (Q1952)", () => {
     // Owner 2026-11-15: a PDF permit opens inside the app, never a new tab on the storage URL.
     expect(open).not.toHaveBeenCalled();
     open.mockRestore();
+  });
+
+  // @mutate src/components/admin/ShopsPaperworkCard.tsx | disabled={decide.isPending || expired || !seen} | disabled={decide.isPending || !seen}
+  it("SHO-469: a permit past its expiry can't be approved and says to turn it down; the subtitle points to License & insurance", async () => {
+    rpc.mockImplementation(async (name: string) => {
+      if (name === "shops_admin_queue") return { data: { problems: [], refunds: [], payouts: [], strikes: [] }, error: null };
+      if (name === "shops_admin_paperwork") return { data: { permits: [{ ...PAPERWORK.permits[0], expires_on: "2020-01-01" }], registrations: [] }, error: null };
+      return { data: null, error: null };
+    });
+    renderView();
+    const permit = await screen.findByTestId("admin-shops-permit");
+    expect(within(permit).getByText("Expired. Turn it down and ask for a new copy.")).toBeTruthy();
+    fireEvent.click(within(permit).getByRole("button", { name: "View document" }));
+    await screen.findByRole("dialog", { name: "Document viewer" });
+    expect((within(permit).getByRole("button", { name: "Approve" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/Insurance and trade licenses are checked in Queues → License & insurance\./)).toBeTruthy();
   });
 
   it("a paperwork RPC not deployed yet says so", async () => {

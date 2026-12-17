@@ -7,6 +7,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { BadgeCheck, FileCheck2, IdCard, Landmark, ShieldCheck, Star, Store } from "lucide-react";
+import { STAR_ON_CLS } from "@/lib/starColor";
 import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -138,7 +139,7 @@ export function ShopRating({ rating, count }: { rating: number | null; count: nu
   const shown = Number(rating).toFixed(1);
   return (
     <span className="inline-flex items-center gap-1 text-ds-11">
-      <Star className="h-3.5 w-3.5 text-amber-500" fill="currentColor" aria-hidden />
+      <Star className={`h-3.5 w-3.5 ${STAR_ON_CLS}`} aria-hidden />
       <span className="font-semibold" aria-hidden>{Number(rating).toFixed(1)}</span>
       <span className="text-muted-foreground" aria-hidden>({count})</span>
       <span className="sr-only">{count === 1 ? tr("shb.rating.sr1", { rating: shown }) : tr("shb.rating.sr", { rating: shown, count })}</span>

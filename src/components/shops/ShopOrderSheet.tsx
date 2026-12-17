@@ -53,20 +53,27 @@ import { isLouisianaZip } from "@/lib/shipping/policy";
 import type { ShopHour } from "@/lib/shops/api";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { shopWords } from "@/lib/shops/shopWords";
-import { t as tr, useLanguage } from "@/lib/i18n/language";
+import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopOrders";
 import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 import { ShopsNotice } from "./shopsUi";
 import ShopMyStrikes from "./ShopMyStrikes";
+import { fetchMyShopStrikes, SHOP_STRIKE_LIMIT } from "@/lib/shops/strikes";
+import { fetchHandoverMode } from "@/lib/shops/handover";
 import { HandoverModeNote } from "./ShopHandoverModePicker";
 import ShopOrderOptions, { QuantityStepper } from "./ShopOrderOptions";
-import { chosenLines, MAX_PER_LINE, maxFor, orderableItems, preorderMax, useShopCart } from "./shopCart";
+import { chosenLines, isItemKey, markShopCartSent, MAX_PER_LINE, maxFor, orderableItems, preorderMax, useShopCart } from "./shopCart";
 import { fetchItemPreorders, preorderLabel, requestPreorder } from "@/lib/shops/preorders";
 import { PreorderChargeBox } from "./ShopPreorderBits";
 import { orderMissingLine, refundTimeLine } from "./shopOrderSheetWords";
 
 const NOTE_MAX = 500;
+// SHO-186: the order card wears the page's card look (ShopCard: shadow-sm, the same heading), in every state.
+const SHEET_CARD = "rounded-2xl border border-border bg-card p-4 shadow-sm";
+const SHEET_HEAD = "font-sans text-base font-bold not-italic text-foreground";
+// SHO-205: at 1440 the form keeps a readable width instead of stretching across the page column.
+const SHEET_WIDTH = "lg:max-w-2xl";
 // SHO-198: after the phone payment page closes, read the order every 1.5 s for up to 15 s (11 reads).
 const AFTER_PAY_EVERY_MS = 1500;
 const AFTER_PAY_READS = 11;
@@ -128,6 +135,12 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   const [svc, setSvc] = useState({ line1: "", city: "", postal_code: "" });
   // Delivery: the shop's offer (its own query; a failed read just offers pickup), the buyer's choice and address.
   const offer = useQuery({ queryKey: ["shops", "delivery-offer", shopId], queryFn: () => fetchDeliveryOffer(shopId), enabled: !!shopId });
+  // SHO-218: the pickup box (HandoverModeNote) and the strikes notice read these; the sheet waits for them too, so
+  // nothing pops in and pushes the form under the buyer's finger. Same keys as those components (one read each).
+  const handover = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId), enabled: !!shopId });
+  // SHO-209: same key and options as ShopMyStrikes. At the limit the server refuses (shop_strikes_blocked), so the
+  // button says so before the buyer fills the sheet in. Not waited on: a side note, and a failed read never blocks.
+  const strikes = useQuery({ queryKey: ["shops", "my-strikes"], queryFn: fetchMyShopStrikes, staleTime: 60_000, retry: false });
   const [wantsDelivery, setWantsDelivery] = useState(false);
   const [addr, setAddr] = useState({ line1: "", line2: "", city: "", postal_code: "" });
   // Helpr delivery: the buyer's choice and the server's price for ONE address (a changed address needs a new price).
@@ -151,19 +164,22 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   const dateProblem = t && readyDate ? readyDateProblem(readyDate, t, leadDays) : null;
   const firstDate = t ? firstOpenReadyDate(t, leadDays) : null;
 
-  if (items.isLoading || terms.isLoading || options.isLoading || preorders.isLoading) {
+  if (items.isLoading || terms.isLoading || options.isLoading || preorders.isLoading || offer.isLoading || handover.isLoading) {
     return (
-      <section className="space-y-2" aria-labelledby={headId} role="status" aria-label={tr("sho.sheet.loading")}>
+      <section className={`space-y-3 ${SHEET_CARD} ${SHEET_WIDTH}`} aria-labelledby={headId} role="status" aria-label={tr("sho.sheet.loading")}>
         {/* V-452 (audit 12-16): the order heading is a section heading like About and Items, and the hold line is readable. */}
-        <h2 id={headId} className="font-sans text-base font-bold text-foreground">{tr("sho.sheet.yourOrder")}</h2>
-        <Skeleton className="h-32 w-full rounded-2xl" />
+        <h2 id={headId} className={SHEET_HEAD}>{tr("sho.sheet.yourOrder")}</h2>
+        {/* SHO-218: the sheet's rough shape (lines, day, totals), not one short block everything jumps below. */}
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-12 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
       </section>
     );
   }
   if (terms.isError || !t || options.isError || preorders.isError) {
     return (
-      <section className="space-y-2" aria-labelledby={headId}>
-        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2>
+      <section className={`space-y-2 ${SHEET_CARD} ${SHEET_WIDTH}`} aria-labelledby={headId}>
+        <h2 id={headId} className={SHEET_HEAD}>{tr("sho.sheet.yourOrder")}</h2>
         <div role="alert" className="space-y-2">
           <p className="text-ds-13">{shopsErrorMessage(terms.error ?? options.error ?? preorders.error)}</p>
           <Button type="button" variant="outline" size="sm" onClick={() => { void terms.refetch(); void options.refetch(); void preorders.refetch(); }} disabled={terms.isFetching || options.isFetching || preorders.isFetching}>
@@ -207,13 +223,17 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   const service = chosen.some((l) => l.item.kind === "service" || l.item.at_buyer === true);
   const dayPlaceholder = service ? tr("sho.sheet.dayService")
     : delivering || helpring ? tr("sho.sheet.dayDelivery") : tr("sho.sheet.dayPickup");
-  const canSend = preorder
+  // SHO-209: at the strike limit, the day Shops opens again (the soonest strike that brings the count under the limit).
+  const strikeRows = strikes.data ?? [];
+  const strikeBlocked = strikeRows.length >= SHOP_STRIKE_LIMIT;
+  const opensAgain = strikeBlocked ? strikeRows[strikeRows.length - SHOP_STRIKE_LIMIT]?.expires_at ?? null : null;
+  const canSend = strikeBlocked ? false : preorder
     ? note.length <= NOTE_MAX && !opening
     : !preorderChosen && chosen.length > 0 && !!readyDate && dateProblem === null && note.length <= NOTE_MAX && !opening && addrProblem === null
       && (!atHome || (svcOk && !atHomeMixed)) && (!helpring || helprCents !== null);
   // SHO-195: the refund cutoff for the day picked. SHO-200: why the button below can't be tapped yet.
   const refundLine = preorder || dateProblem !== null ? null : refundTimeLine(t, readyDate);
-  const missing = opening ? null : orderMissingLine({
+  const missing = opening ? null : strikeBlocked ? tr("sho.need.strikes", { date: opensAgain ? new Date(opensAgain).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" }) : "" }) : orderMissingLine({
     preorder: !!preorder, preorderMixed: !preorder && preorderChosen, items: chosen.length, service, anyOpenDay: firstDate !== null, readyDate, dateProblem,
     atHome, atHomeMixed, workAddressOk: svcOk, addressProblem: addrProblem, needsHelprPrice: helpring && helprCents === null,
     noteTooLong: note.length > NOTE_MAX,
@@ -277,12 +297,15 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         // The cancel terms shown above: shop-checkout refuses (terms_changed) if the shop changed them since.
         terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel },
         ...(atHome ? { serviceAddress: { line1: svc.line1.trim(), city: svc.city.trim(), postal_code: svc.postal_code.trim() } } : {}),
+        // SHO-214: the shop's fee the buyer saw goes with it; shop-checkout refuses (delivery_rate_changed) if it moved.
         ...(delivering
-          ? { delivery: dropoff }
+          ? { delivery: dropoff, shopDeliveryCents: deliveryCents }
           : {}),
         ...(helpring && helprCents !== null ? { delivery: dropoff, helprCents } : {}),
         onOrderId: (id) => { orderId = id; },
       });
+      // SHO-212: My orders' "order sent" return clears this shop's saved order.
+      markShopCartSent(shopId);
       await openExternalUrl(url, () => {
         void afterPaymentPage(orderId, preorder ? "preorder" : "1");
       });
@@ -297,7 +320,11 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
       const detailMessage = orderRefusalDetail(err);
       toast.error(detailMessage ? `${said} ${detailMessage}` : said);
       // delivery_rate_changed: the old Helpr price is gone; the buyer looks it up again before sending.
-      if ((err as { message?: unknown } | null)?.message === "delivery_rate_changed") setQuote(null);
+      if ((err as { message?: unknown } | null)?.message === "delivery_rate_changed") {
+        setQuote(null);
+        // SHO-214: a shop that changed its own delivery fee: the button and the total show the new one.
+        void qc.invalidateQueries({ queryKey: ["shops", "delivery-offer", shopId] });
+      }
       // SHO-192: the note filter's refusal puts the buyer back in the note, with what they typed kept.
       if ((err as { code?: unknown } | null)?.code === "23514") document.getElementById("shop-order-note")?.focus();
       setOpening(false);
@@ -307,9 +334,9 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   };
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-4" aria-labelledby={headId}>
+    <section className={`space-y-4 ${SHEET_CARD} ${SHEET_WIDTH}`} aria-labelledby={headId}>
       <div className="space-y-1">
-        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2>
+        <h2 id={headId} className={SHEET_HEAD}>{tr("sho.sheet.yourOrder")}</h2>
         {preorder ? <p className="text-ds-14 text-foreground">{tr("sho.sheet.preorderNow")}</p> : (
           <p className="text-ds-14 text-foreground" data-testid="shop-order-hold-text">{shopWords(ORDER_HOLD_TEXT)}</p>
         )}
@@ -323,6 +350,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
           if (opts) {
             return (
               <ShopOrderOptions key={i.id} item={i} options={opts} qty={qty} maxPerLine={MAX_PER_LINE}
+                // SHO-204: like a plain item (and the item sheet), an item with options can't join a preorder.
+                locked={preorderChosen && !Object.entries(qty).some(([k, n]) => n > 0 && isItemKey(k, i.id))}
                 onQty={(key, n) => setQty((q) => ({ ...q, [key]: n }))} />
             );
           }
@@ -342,72 +371,6 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
           );
         })}
       </ul>
-
-      {preorder ? null : (
-      <div className="space-y-1">
-        <Label htmlFor="shop-order-date">{service ? tr("sho.sheet.serviceDay") : delivering || helpring ? tr("sho.sheet.deliveryDay") : tr("sho.sheet.pickupDay")}</Label>
-        <DatePickerField
-          id="shop-order-date"
-          value={readyDate}
-          onChange={setReadyDate}
-          min={earliestReadyDate(t, leadDays)}
-          isDateDisabled={(iso) => readyDateProblem(iso, t, leadDays) !== null}
-          placeholder={firstDate ? dayPlaceholder : tr("sho.sheet.noOpenDays")}
-          aria-invalid={dateProblem !== null}
-          aria-describedby="shop-order-date-help"
-        />
-        <p id="shop-order-date-help" className="text-ds-11 text-muted-foreground">
-          {dateProblem === "too_soon"
-            ? tr("sho.sheet.tooSoon")
-            : dateProblem === "closed"
-              ? tr("sho.sheet.closedDay")
-              : dateProblem === "full"
-                ? tr("sho.sheet.dayFull")
-                : dateProblem === "too_far"
-                  ? tr("sho.sheet.tooFar")
-                  : tr("sho.sheet.greyed")}
-        </p>
-      </div>
-      )}
-
-      {atHome && (
-        <fieldset className="space-y-2" data-testid="shop-order-service-address">
-          <legend className="text-ds-13 font-semibold">{tr("sho.sheet.where")}</legend>
-          {atHomeMixed && (
-            <p className="text-ds-11 text-destructive-ink">{tr("sho.sheet.mixed")}</p>
-          )}
-          <div className="space-y-1">
-            <Label htmlFor="shop-order-svc-line1">{tr("sho.sheet.street")}</Label>
-            <Input id="shop-order-svc-line1" autoComplete="address-line1" maxLength={120} value={svc.line1}
-              onChange={(e) => setSvc((a) => ({ ...a, line1: e.target.value }))} />
-          </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="shop-order-svc-city">{tr("sho.sheet.city")}</Label>
-              <Input id="shop-order-svc-city" autoComplete="address-level2" maxLength={60} value={svc.city}
-                onChange={(e) => setSvc((a) => ({ ...a, city: e.target.value }))} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="shop-order-svc-zip">{tr("sho.sheet.zipCode")}</Label>
-              <Input id="shop-order-svc-zip" autoComplete="postal-code" inputMode="numeric" maxLength={5} value={svc.postal_code}
-                onChange={(e) => setSvc((a) => ({ ...a, postal_code: e.target.value }))} />
-            </div>
-          </div>
-          <p className="text-ds-11 text-muted-foreground">{tr("sho.sheet.svcHelp")}</p>
-        </fieldset>
-      )}
-
-      <div className="space-y-1">
-        <Label htmlFor="shop-order-note">{tr("sho.sheet.note")}</Label>
-        <Textarea
-          id="shop-order-note"
-          value={note}
-          maxLength={NOTE_MAX}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder={service ? tr("sho.sheet.notePhService") : tr("sho.sheet.notePh")}
-        />
-        <p className="text-ds-11 text-muted-foreground">{tr("shb.ord.noteHint", { n: note.length, max: NOTE_MAX })}</p>
-      </div>
 
       {delivers || helprOffered ? (
         <div className="space-y-2" data-testid="shop-order-delivery">
@@ -480,21 +443,98 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         </div>
       ) : null}
 
-      {delivering || helpring ? null : service ? (
-        // SHO-196: a service is done, not picked up or left out.
-        <p className="rounded-xl bg-muted/60 p-3 text-ds-11 text-muted-foreground" data-testid="shop-order-service-how">
-          {atHome ? tr("sho.sheet.serviceHowHome") : tr("sho.sheet.serviceHow")}
-        </p>
-      ) : <HandoverModeNote shopId={shopId} areaLabel={areaLabel} />}
-      {preorder ? <PreorderChargeBox preorder={preorder} /> : (
-        <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-cancel-policy">
-          <p className="text-ds-13 font-semibold">{policy.label}</p>
-          <p className="text-ds-11 text-muted-foreground">{policy.detail}</p>
-          {refundLine && <p className="text-ds-11 font-semibold" data-testid="shop-order-refund-time">{refundLine}</p>}
-        </div>
+      {atHome && (
+        <fieldset className="space-y-2" data-testid="shop-order-service-address">
+          <legend className="text-ds-13 font-semibold">{tr("sho.sheet.where")}</legend>
+          {atHomeMixed && (
+            <p className="text-ds-11 text-destructive-ink">{tr("sho.sheet.mixed")}</p>
+          )}
+          <div className="space-y-1">
+            <Label htmlFor="shop-order-svc-line1">{tr("sho.sheet.street")}</Label>
+            <Input id="shop-order-svc-line1" autoComplete="address-line1" maxLength={120} value={svc.line1}
+              onChange={(e) => setSvc((a) => ({ ...a, line1: e.target.value }))} />
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="shop-order-svc-city">{tr("sho.sheet.city")}</Label>
+              <Input id="shop-order-svc-city" autoComplete="address-level2" maxLength={60} value={svc.city}
+                onChange={(e) => setSvc((a) => ({ ...a, city: e.target.value }))} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="shop-order-svc-zip">{tr("sho.sheet.zipCode")}</Label>
+              <Input id="shop-order-svc-zip" autoComplete="postal-code" inputMode="numeric" maxLength={5} value={svc.postal_code}
+                onChange={(e) => setSvc((a) => ({ ...a, postal_code: e.target.value }))} />
+            </div>
+          </div>
+          <p className="text-ds-11 text-muted-foreground">{tr("sho.sheet.svcHelp")}</p>
+        </fieldset>
       )}
 
-      <dl className="space-y-1 text-ds-13">
+      {preorder ? null : (
+      <div className="space-y-1">
+        {/* SHO-203: the day is named for what happens on it, now that the choice above it is made. */}
+        <Label htmlFor="shop-order-date">{service ? tr("sho.sheet.serviceDay") : delivering || helpring ? tr("sho.sheet.deliveryDay") : tr("sho.sheet.pickupDay")}</Label>
+        <DatePickerField
+          id="shop-order-date"
+          value={readyDate}
+          onChange={setReadyDate}
+          min={earliestReadyDate(t, leadDays)}
+          // SHO-210: the calendar opens on the month of the first day the shop can do it.
+          openAt={firstDate ?? undefined}
+          isDateDisabled={(iso) => readyDateProblem(iso, t, leadDays) !== null}
+          placeholder={firstDate ? dayPlaceholder : tr("sho.sheet.noOpenDays")}
+          aria-invalid={dateProblem !== null}
+          aria-describedby="shop-order-date-help"
+        />
+        <p id="shop-order-date-help" className="text-ds-11 text-muted-foreground">
+          {dateProblem === "too_soon"
+            ? tr("sho.sheet.tooSoon")
+            : dateProblem === "closed"
+              ? tr("sho.sheet.closedDay")
+              : dateProblem === "full"
+                ? tr("sho.sheet.dayFull")
+                : dateProblem === "too_far"
+                  ? tr("sho.sheet.tooFar")
+                  : tr("sho.sheet.greyed")}
+        </p>
+      </div>
+      )}
+
+      <div className="space-y-1">
+        <Label htmlFor="shop-order-note">{tr("sho.sheet.note")}</Label>
+        <Textarea
+          id="shop-order-note"
+          value={note}
+          maxLength={NOTE_MAX}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder={service ? tr("sho.sheet.notePhService") : tr("sho.sheet.notePh")}
+        />
+        <p className="text-ds-11 text-muted-foreground">{tr("shb.ord.noteHint", { n: note.length, max: NOTE_MAX })}</p>
+      </div>
+
+      {/* SHO-203: one "What happens next" group: how the handover goes, then the cancel rule. */}
+      <div className="space-y-2" data-testid="shop-order-next">
+        <p className="text-ds-13 font-semibold">{tr("sho.sheet.next")}</p>
+        {delivering || helpring ? null : service ? (
+          // SHO-196: a service is done, not picked up or left out.
+          <p className="rounded-xl bg-muted/60 p-3 text-ds-11 text-muted-foreground" data-testid="shop-order-service-how">
+            {atHome ? tr("sho.sheet.serviceHowHome") : tr("sho.sheet.serviceHow")}
+          </p>
+        ) : <HandoverModeNote shopId={shopId} areaLabel={areaLabel} />}
+        {preorder ? <PreorderChargeBox preorder={preorder} /> : (
+          <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-cancel-policy">
+            <p className="text-ds-13 font-semibold">{policy.label}</p>
+            {/* SHO-219: before the shop accepts the card is only held, so withdrawing is free under every rule (My orders'
+                "Withdraw order", shops_cancel_order_request). until_accept's own words already say so. */}
+            <p className="text-ds-11 text-muted-foreground">
+              {t.cancel_policy === "until_accept" ? policy.detail : `${tr("sho.sheet.withdrawFree")} ${policy.detail}`}
+            </p>
+            {refundLine && <p className="text-ds-11 font-semibold" data-testid="shop-order-refund-time">{refundLine}</p>}
+          </div>
+        )}
+      </div>
+
+      <dl className="space-y-1 text-ds-13 lg:ml-auto lg:max-w-sm">
         <div className="flex justify-between"><dt>{tr("sho.sheet.items")}</dt><dd>{formatCents(itemsCents)}</dd></div>
         {delivering ? <div className="flex justify-between"><dt>{tr("sho.sheet.shopDelivery")}</dt><dd>{deliveryCents > 0 ? formatCents(deliveryCents) : tr("sho.sheet.free")}</dd></div> : null}
         {helpring && helprCents !== null ? <div className="flex justify-between"><dt>{tr("sho.sheet.helpr")}</dt><dd>{formatCents(helprCents)}</dd></div> : null}

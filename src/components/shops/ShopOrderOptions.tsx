@@ -31,11 +31,13 @@ export function QuantityStepper({ label, max, value, onChange }: { label: string
   );
 }
 
-export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty }: {
+export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty, locked = false }: {
   item: ShopItem;
   options: ShopItemOptions;
   qty: Record<string, number>;
   maxPerLine: number;
+  /** SHO-204: a preorder is in the order, so this item is ordered separately (no stepper, the reason instead). */
+  locked?: boolean;
   onQty: (key: string, n: number) => void;
 }) {
   const { t } = useLanguage();
@@ -65,7 +67,9 @@ export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty
         <p className="text-ds-11 text-muted-foreground">
           {!variant ? t("sho.opt.notOffered") : !inStock ? t("sho.item.soldOut") : t("sho.sheet.each", { price: formatItemPrice(variant.price_cents) })}
         </p>
-        {variant && inStock && (
+        {locked ? (
+          <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-options-locked">{t("sho.sheet.notWithPreorder")}</p>
+        ) : variant && inStock && (
           <QuantityStepper
             label={`${item.title} (${variantLabel(variant.values)})`}
             max={variant.stock_count == null ? maxPerLine : Math.min(maxPerLine, variant.stock_count)}

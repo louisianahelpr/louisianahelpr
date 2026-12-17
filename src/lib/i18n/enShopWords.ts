@@ -163,7 +163,7 @@ export const enShopWords = {
   "she.under_18_to_order": "You must be 18 or older to order from Shops.",
   "she.too_many_order_requests": "You've started a lot of orders in the last hour. Wait a while and try again.",
   "she.pickup_address_missing": "This shop isn't taking orders yet. It still needs to add its pickup address.",
-  "she.pickup_address_unusable": "This shop's pickup address needs fixing before it can take orders. Try again later.",
+  "she.pickup_address_unusable": "This shop can't take orders right now. We've let the shop know. Nothing was charged.",
   "she.service_address_needed": "Add the address where the work will be done.",
   "she.invalid_service_address": "Check the address: a street address, a city and a Louisiana ZIP code.",
   "she.service_address_unusable": "We couldn't use that address for sales tax. Check it and try again.",

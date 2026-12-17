@@ -367,6 +367,12 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   if (byHelpr && (!delivery || !Number.isInteger(shownHelprCents) || shownHelprCents <= 0)) {
     return json({ error: "invalid_delivery_choice" }, 400);
   }
+  // SHO-214 (deep audit 12-03): the shop's own delivery fee the buyer was shown, when the app sent it (an older app
+  // sends none and is not checked). A fee the shop changed since the sheet loaded is refused, never charged unseen.
+  const shownShopCents = !byHelpr && delivery && body.delivery_cents !== undefined ? Number(body.delivery_cents) : null;
+  if (shownShopCents !== null && (!Number.isInteger(shownShopCents) || shownShopCents < 0)) {
+    return json({ error: "invalid_delivery_choice" }, 400);
+  }
   // Q2105 step 3 (lh-money-escrow 11-18, Medium 2): a Helpr's delivery pay is sent from the order's card charge
   // (helpr_task_payouts_due has no gift part), which a gift makes smaller or removes. Until that path is gift-aware,
   // a gift card never pays for an order a Helpr delivers; refused before anything freezes.
@@ -531,6 +537,11 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       const { error: closeErr } = await asBuyer.rpc("shops_cancel_order_request", { p_order_id: frozen.order_id });
       if (closeErr) console.error(`[shop-checkout] order ${frozen.order_id} not closed after its delivery was refused: ${closeErr.message}`);
       return rpcRefusal(delErr);
+    }
+    // SHO-214: the shop's fee as frozen (shop_set_order_delivery answers it) must be the one the buyer saw.
+    if (!byHelpr && shownShopCents !== null && frozenHelprCents !== shownShopCents) {
+      await closeFrozen("the shop changed its delivery price");
+      return json({ error: "delivery_rate_changed", delivery_cents: Number.isInteger(frozenHelprCents) ? frozenHelprCents : null }, 409);
     }
     // The tax follows the order to where the buyer takes it: the drop-off (tax memo Q3).
     taxAddress = { line1: delivery.line1, ...(delivery.line2 ? { line2: delivery.line2 } : {}), city: delivery.city, state: "LA",
@@ -811,50 +822,61 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   }
   const expiresAt = Math.floor(Date.now() / 1000) + PAGE_LIFETIME_S;
   // Q2140: a stored customer Stripe no longer has is replaced once and the page retried (":new-wallet" key).
-  const session = await withStoredWalletCustomer(admin, stripe, user, mode, customerId, (payer, walletRetry) => stripe.checkout.sessions.create(
-    {
-      mode: "payment",
-      payment_method_types: ["card"],
-      line_items: lineItems,
-      // H6: no automatic_tax. The tax is the "Sales tax" line above, figured at the pickup address and
-      // committed to Stripe Tax only when the hold is captured (stripe-webhook, payment_intent.succeeded).
-      billing_address_collection: "required",
-      ...(payer ? { customer: payer, customer_update: { address: "auto" } } : { customer_email: user.email ?? undefined }),
-      ...(depositPlan && !payer ? { customer_creation: "always" as const } : {}),
-      client_reference_id: o.id,
-      metadata: meta,
-      payment_intent_data: {
-        metadata: meta, capture_method: "manual", transfer_group: `shop_order_${o.id}`,
-        ...(depositPlan ? { setup_future_usage: "off_session" as const } : {}),
+  // SHO-207 (deep audit 12-03): a payment page Stripe could not make closes the frozen order at once (S038), so it never
+  // waits 2 hours unpaid and shows up "Closed" on both sides; the buyer taps again.
+  let session: Stripe.Checkout.Session;
+  try {
+    session = await withStoredWalletCustomer(admin, stripe, user, mode, customerId, (payer, walletRetry) => stripe.checkout.sessions.create(
+      {
+        mode: "payment",
+        payment_method_types: ["card"],
+        line_items: lineItems,
+        // H6: no automatic_tax. The tax is the "Sales tax" line above, figured at the pickup address and
+        // committed to Stripe Tax only when the hold is captured (stripe-webhook, payment_intent.succeeded).
+        billing_address_collection: "required",
+        ...(payer ? { customer: payer, customer_update: { address: "auto" } } : { customer_email: user.email ?? undefined }),
+        ...(depositPlan && !payer ? { customer_creation: "always" as const } : {}),
+        client_reference_id: o.id,
+        metadata: meta,
+        payment_intent_data: {
+          metadata: meta, capture_method: "manual", transfer_group: `shop_order_${o.id}`,
+          ...(depositPlan ? { setup_future_usage: "off_session" as const } : {}),
+        },
+        ...(depositPlan ? {
+          custom_text: { submit: { message: "Half is charged when the shop accepts. The rest is charged to this card on the ready date." } },
+        } : {}),
+        ...(preorderLine ? { custom_text: { submit: { message: PREORDER_PAGE_TEXT } } } : {}),
+        ...(!depositPlan && !preorderLine ? { custom_text: { submit: { message: HOLD_PAGE_TEXT } } } : {}),
+        // Q202: 3D Secure from $300 up (the whole charge, tax included).
+        payment_method_options: threeDSecureOptions(chargedCents - giftCents),
+        expires_at: expiresAt,
+        // A preorder is charged in full at once, so its return says so (ShopMyOrdersView reads sent=preorder).
+        // Two literal targets, not one conditional argument: deepLinkOneRouter.test.ts proves each is a served route.
+        success_url: preorderLine
+          ? buildRedirectUrl("/shops/orders?sent=preorder", native)
+          : buildRedirectUrl("/shops/orders?sent=1", native),
+        cancel_url: buildRedirectUrl(`/shops/${shopId}`, native),
       },
-      ...(depositPlan ? {
-        custom_text: { submit: { message: "Half is charged when the shop accepts. The rest is charged to this card on the ready date." } },
-      } : {}),
-      ...(preorderLine ? { custom_text: { submit: { message: PREORDER_PAGE_TEXT } } } : {}),
-      ...(!depositPlan && !preorderLine ? { custom_text: { submit: { message: HOLD_PAGE_TEXT } } } : {}),
-      // Q202: 3D Secure from $300 up (the whole charge, tax included).
-      payment_method_options: threeDSecureOptions(chargedCents - giftCents),
-      expires_at: expiresAt,
-      // A preorder is charged in full at once, so its return says so (ShopMyOrdersView reads sent=preorder).
-      // Two literal targets, not one conditional argument: deepLinkOneRouter.test.ts proves each is a served route.
-      success_url: preorderLine
-        ? buildRedirectUrl("/shops/orders?sent=preorder", native)
-        : buildRedirectUrl("/shops/orders?sent=1", native),
-      cancel_url: buildRedirectUrl(`/shops/${shopId}`, native),
-    },
-    { idempotencyKey: `shop-order-${o.id}${walletRetry ? ":new-wallet" : ""}` },
-  ));
+      { idempotencyKey: `shop-order-${o.id}${walletRetry ? ":new-wallet" : ""}` },
+    ));
+  } catch (pageErr) {
+    console.error(`[shop-checkout] order ${o.id} payment page failed: ${pageErr instanceof Error ? pageErr.message : String(pageErr)}`);
+    await closeFrozen("the payment page failed");
+    return json({ error: TRY_AGAIN }, 503);
+  }
   if (session.amount_subtotal !== chargedCents - giftCents) {
     await expirePage(session.id);
     console.error(`[shop-checkout] Stripe subtotal ${session.amount_subtotal} != order ${chargedCents} less gift ${giftCents}`);
     // Q2105 (review note 3): a gift set aside for this order goes back now, not at the 2-hour unpaid sweep.
-    if (giftCents > 0) await closeOrder("its page did not match");
+    // SHO-207: and an order with no gift closes now too (S038), not at the sweep.
+    await closeFrozen("its page did not match");
     return json({ error: TRY_AGAIN }, 500);
   }
   const { error: attachErr } = await admin.rpc("shop_attach_checkout_session", { p_order_id: o.id, p_session_id: session.id });
   if (attachErr) {
     await expirePage(session.id);
-    if (giftCents > 0) await closeOrder("its page was not attached");
+    // SHO-207: closed whether or not a gift was set aside (S038).
+    await closeFrozen("its page was not attached");
     return json({ error: TRY_AGAIN }, 409);
   }
   return json({ url: session.url, order_id: o.id });

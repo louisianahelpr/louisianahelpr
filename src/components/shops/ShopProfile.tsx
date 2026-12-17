@@ -78,11 +78,12 @@ function OpenNowPill({ hours, orderLater = false, paused }: { hours: ShopHour[];
     <>
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-ds-11 font-semibold ${
-        s.open ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100" : "bg-muted text-foreground"
+        // SHO-187: brand tokens (success tint + ink), not Tailwind's emerald.
+        s.open ? "bg-[hsl(var(--success-tint))] text-[hsl(var(--success-ink-deep))]" : "bg-muted text-foreground"
       }`}
       data-testid="shop-open-status"
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${s.open ? "bg-emerald-600 dark:bg-emerald-300" : "bg-muted-foreground"}`} aria-hidden />
+      <span className={`h-1.5 w-1.5 rounded-full ${s.open ? "bg-[hsl(var(--success-ink))]" : "bg-muted-foreground"}`} aria-hidden />
       {s.label}
     </span>
     {!s.open && orderLater && (
@@ -163,9 +164,10 @@ export function ShopHero(props: {
             <Store className="h-8 w-8 text-muted-foreground" aria-hidden />
           )}
         </div>
-        <p className="font-sans text-xl font-bold not-italic leading-tight text-foreground [overflow-wrap:anywhere]" data-testid="shop-hero-name">
+        {/* SHO-181: the shop's name is the page's heading under "Shop", so screen readers land on it. */}
+        <h2 className="font-sans text-xl font-bold not-italic leading-tight text-foreground [overflow-wrap:anywhere]" data-testid="shop-hero-name">
           {props.name}
-        </p>
+        </h2>
         <p className="mt-0.5 text-ds-13 font-medium text-primary">{props.categoryLabel}</p>
         <p className="mt-1 flex items-center gap-1 text-ds-13 text-muted-foreground">
           <MapPin className="h-4 w-4 shrink-0" aria-hidden />
@@ -324,7 +326,9 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
                     {t("shb.items.addToOrder")}
                   </Button>
                 )}
-                {reportable && <ShopReportItem itemId={item.id} title={item.title} />}
+                {/* SHO-183: where a tap opens the item's sheet, Report lives in the sheet; a card keeps it only where no sheet
+                    opens (a shop not taking orders, the public page signed in), so every visitor can still report. */}
+                {reportable && !onOpen && <ShopReportItem itemId={item.id} title={item.title} />}
               </div>
             </li>
           );
@@ -334,16 +338,16 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
   );
 }
 
-export function ShopGallery({ photos }: { photos: Photo[] }) {
+export function ShopGallery({ photos, name }: { photos: Photo[]; /** SHO-189: names each photo for screen readers. */ name: string }) {
   const { t } = useLanguage();
   const gallery = photos.filter((p) => p.kind === "gallery");
   if (gallery.length === 0) return null;
   return (
     <ShopCard id="shop-photos" title={t("shb.profile.photos")}>
       <ul className="grid grid-cols-3 gap-2">
-        {gallery.map((p) => (
+        {gallery.map((p, i) => (
           <li key={p.id} className="aspect-square overflow-hidden rounded-xl bg-muted">
-            <img loading="lazy" src={shopSrc(p, 320)} alt="" className="h-full w-full object-cover" />
+            <img loading="lazy" src={shopSrc(p, 320)} alt={t("shb.profile.galleryAlt", { n: i + 1, name })} className="h-full w-full object-cover" />
           </li>
         ))}
       </ul>

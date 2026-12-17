@@ -44,7 +44,8 @@ export default function ShopReviewOrderBar({ shopId }: { shopId: string }) {
   // The order sheet's own sum (ShopOrderSheet: itemsCents + feeCents + setupFeeCents before any delivery).
   const cents = itemsCents > 0 ? itemsCents + buyerFeeCents(itemsCents) + setupFeeOwed : 0;
   return (
-    <div className="sticky bottom-3 z-20" data-shop-review-bar="">
+    // SHO-205: at 1440 the bar is a pill, not a 1,000px stripe across the page column.
+    <div className="sticky bottom-3 z-20 mx-auto w-full max-w-md" data-shop-review-bar="">
       <Button
         type="button"
         size="md"

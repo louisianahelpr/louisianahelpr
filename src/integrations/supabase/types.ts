@@ -83,6 +83,32 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_job_flag_reviews: {
+        Row: {
+          job_id: string
+          reviewed_at: string
+          reviewed_by: string | null
+        }
+        Insert: {
+          job_id: string
+          reviewed_at?: string
+          reviewed_by?: string | null
+        }
+        Update: {
+          job_id?: string
+          reviewed_at?: string
+          reviewed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_job_flag_reviews_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_user_notes: {
         Row: {
           admin_id: string
@@ -18275,6 +18301,10 @@ export type Database = {
         Returns: Json
       }
       admin_ban_settlement_reviews: { Args: never; Returns: Json }
+      admin_set_job_flag_review: {
+        Args: { p_job_id: string; p_reviewed: boolean }
+        Returns: boolean
+      }
       admin_cancel_job: {
         Args: {
           p_expected_status: string

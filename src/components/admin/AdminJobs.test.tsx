@@ -50,6 +50,9 @@ const job = {
 const invokeMock = vi.fn();
 /** The jobs read's rows (the refund cases read the one job above). */
 const jobRows = vi.hoisted(() => ({ list: [] as Record<string, unknown>[] }));
+/** JOB-572: the server's reviewed flags, and every rpc the screen called. */
+const flagReviews = vi.hoisted(() => ({ rows: [] as { job_id: string }[] }));
+const rpcCalls = vi.hoisted(() => [] as unknown[][]);
 /** JOB-570/571: what the jobs read asked for, and a switch that fails it. */
 const jobsReadState = vi.hoisted(() => ({ calls: [] as unknown[][], fail: false }));
 const jobsRead = vi.hoisted(() => () => {
@@ -72,8 +75,13 @@ vi.mock("@/integrations/supabase/client", () => ({
     auth: { getUser: async () => ({ data: { user: { id: "admin-1" } } }) },
     functions: { invoke: (...args: unknown[]) => invokeMock(...args) },
     // Q157 seed-boundary question asked before each notification: a real job.
-    rpc: async () => ({ data: false, error: null }),
+    rpc: async (fn: string, args?: Record<string, unknown>) => {
+      rpcCalls.push([fn, args]);
+      return { data: false, error: null };
+    },
     from: (table: string) => {
+      // JOB-572: the reviewed flags are read from the server.
+      if (table === "admin_job_flag_reviews") return { select: async () => ({ data: flagReviews.rows, error: null }) };
       if (table === "jobs") {
         return {
           select: () => jobsRead(),
@@ -137,6 +145,8 @@ async function openRefundDialog() {
 beforeEach(() => {
   jobRows.list = [job];
   jobsReadState.calls = [];
+  flagReviews.rows = [];
+  rpcCalls.length = 0;
   jobsReadState.fail = false;
   invokeMock.mockReset();
   invokeMock.mockResolvedValue({ data: { ok: true }, error: null });
@@ -276,5 +286,25 @@ describe("JOB-570 / JOB-571 / JOB-581: the Jobs queue's read, its deep link, and
     expect(screen.queryByRole("button", { name: /Refund Poster/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Remove Job/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Manual Override/ })).toBeNull();
+  });
+});
+
+describe("JOB-572: Mark Resolved lives on the server, not in this browser", () => {
+  const flagged = { ...job, status: "open", payment_status: "escrow", flag_reasons: ["Contains phone number"] };
+
+  it("a flag another admin reviewed shows as resolved here (read from admin_job_flag_reviews)", async () => {
+    jobRows.list = [flagged];
+    flagReviews.rows = [{ job_id: JOB_ID }];
+    render(<MemoryRouter initialEntries={["/admin?view=jobs"]}><AdminJobs /></MemoryRouter>);
+    expect(await screen.findByRole("button", { name: /Resolved \(1\)/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Flagged \(0\)/ })).toBeTruthy();
+  });
+
+  it("Mark Resolved calls admin_set_job_flag_review and writes nothing to localStorage", async () => {
+    jobRows.list = [flagged];
+    render(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}><AdminJobs /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: /Mark Resolved/ }));
+    await waitFor(() => expect(rpcCalls).toContainEqual(["admin_set_job_flag_review", { p_job_id: JOB_ID, p_reviewed: true }]));
+    expect(window.localStorage.getItem("admin_resolved_job_flags")).toBeNull();
   });
 });

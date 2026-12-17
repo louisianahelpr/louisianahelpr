@@ -43,6 +43,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       },
     },
     from: (table: string) => {
+      if (table === "admin_job_flag_reviews") return { select: async () => ({ data: [], error: null }) };
       if (table === "jobs") {
         return { select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [jobRow], error: null }) }) }) }) };
       }

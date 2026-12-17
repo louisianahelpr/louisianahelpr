@@ -91,6 +91,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       return seedAnswer[String(args.p_recipient)] ?? { data: false, error: null };
     },
     from: (table: string) => {
+      if (table === "admin_job_flag_reviews") return { select: async () => ({ data: [], error: null }) };
       if (table === "jobs") {
         return {
           select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [job], error: null }) }) }) }),

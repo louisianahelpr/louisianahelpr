@@ -521,6 +521,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // FTU-0568: no applicants yet, so the line says nobody applied (not "nobody's been picked").
   ['Nobody has applied to "{q}" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.', '"{q}" todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean.'],
   ["Nobody has applied to your job yet, and it closes in less than 24 hours. Share the link so more Helprs see it.", "Su trabajo todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean."],
+  ['1 person has applied to "{q}", and it closes in less than 24 hours. Pick someone before it closes.', '1 persona se postuló a "{q}" y vence en menos de 24 horas. Elija a alguien antes de que cierre.'],
+  ['{n} people have applied to "{q}", and it closes in less than 24 hours. Pick someone before it closes.', '{n} personas se postularon a "{q}" y vence en menos de 24 horas. Elija a alguien antes de que cierre.'],
   ['The deadline passed on "{q}" when the job started, so it went back to everyone. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que volvió a estar abierto para todos. Sin penalización.'],
   ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin penalización.'],
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],

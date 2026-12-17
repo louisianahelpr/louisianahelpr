@@ -43,7 +43,8 @@ export function expiringJobCopy(title: string | null, waiting: number, when: "da
     const people = waiting === 1 ? "1 person has" : `${waiting} people have`;
     return when === "final"
       ? { title: "Pick someone today", message: `${people} applied to ${what}, and it expires in a few hours. Pick someone before it closes.` }
-      : { title: "Your job expires soon", message: `${people} applied to ${what}. Pick someone before it expires tomorrow.` };
+      // JOB-451 (audit 12-03): this runs for anything closing within 24 h, often in a few hours, so never "tomorrow".
+      : { title: "Your job expires soon", message: `${people} applied to ${what}, and it closes in less than 24 hours. Pick someone before it closes.` };
   }
   // F194 (owner UI audit 11-09, Part 3): the role is "Helpr"; no jargon ("visibility") and no "!".
   // FTU-0244 (audit 12-03): never "Boost it". A Boost can't be bought in the iPhone app (create-boost-payment refuses

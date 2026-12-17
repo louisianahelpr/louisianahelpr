@@ -7,6 +7,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { noticeInSpanish } from "../../../supabase/functions/_shared/noticeEs";
 
 const src = readFileSync("supabase/functions/expiring-jobs-push/index.ts", "utf8");
 const copyFn = src.slice(src.indexOf("export function expiringJobCopy"), src.indexOf("/** Pending applications per job"));
@@ -17,8 +18,15 @@ const expiringJobCopy = new Function(
 
 describe("hire nudge", () => {
   it("a job with applicants names how many, a day out and in the last hours", () => {
-    expect(expiringJobCopy("Clean a house", 43, "day").message).toBe('43 people have applied to "Clean a house". Pick someone before it expires tomorrow.');
+    expect(expiringJobCopy("Clean a house", 43, "day").message).toBe('43 people have applied to "Clean a house", and it closes in less than 24 hours. Pick someone before it closes.');
+    // JOB-451: the day run covers jobs closing in hours, so it never promises "tomorrow".
+    expect(expiringJobCopy("Clean a house", 1, "day").message).not.toMatch(/tomorrow/);
     expect(expiringJobCopy("Clean a house", 1, "final")).toEqual({ title: "Pick someone today", message: '1 person has applied to "Clean a house", and it expires in a few hours. Pick someone before it closes.' });
+  });
+
+  it("the day copy has its Spanish (JOB-451)", () => {
+    expect(noticeInSpanish(expiringJobCopy("Mow", 3, "day").message)).toBe('3 personas se postularon a "Mow" y vence en menos de 24 horas. Elija a alguien antes de que cierre.');
+    expect(noticeInSpanish(expiringJobCopy("Mow", 1, "day").message)).toBe('1 persona se postuló a "Mow" y vence en menos de 24 horas. Elija a alguien antes de que cierre.');
   });
 
   it("a job nobody applied to says nobody applied and asks for a share, never a Boost the iPhone app can't sell (FTU-0244, FTU-0568)", () => {

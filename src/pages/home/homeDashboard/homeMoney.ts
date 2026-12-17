@@ -1,5 +1,6 @@
 import type { User as SupaUser } from "@supabase/supabase-js";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { useFeature } from "@/hooks/useFeature";
 import type { CartLine } from "@/lib/declutter/api";
 import { useProfileEarnings } from "@/hooks/useProfileTabData";
@@ -22,6 +23,11 @@ export interface HomeMoney {
    */
   coming: {
     cents: number; at: string | null; overdue: boolean; severalDates: boolean; hasPayoutAccount: boolean;
+    /**
+     * JOB-332: an account exists but Stripe has payouts off (payoutAccountReady false). The payout run holds job pay
+     * until they are on, so the tile names no wallet date. hasPayoutAccount stays "an account exists" (DEC-293 review).
+     */
+    payoutsOff?: boolean;
     /**
      * DEC-293 (You › Money: withSalesComing; Home: fetchSalesToSend): the Declutter sale money still to send, counted in `cents`;
      * `afterHandoverCents` is the part from paid sales not handed over yet. `count` is the number of sales (one per
@@ -119,7 +125,7 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
     const st = moneyStack(earnings.data.jobs, pct);
     if (st.waitingCents > 0 || st.disputeCents > 0) stack = st;
     // No payout account: the cron leaves the money payout_pending and asks for one (process-scheduled-payouts).
-    if (c.cents > 0) coming = { ...c, hasPayoutAccount: !!profile.stripe_account_id };
+    if (c.cents > 0) coming = { ...c, hasPayoutAccount: !!profile.stripe_account_id, payoutsOff: !!profile.stripe_account_id && !payoutAccountReady(profile) };
   }
   // FTU-0082: a Declutter seller's unsent sale payouts join Coming to you and so Home's payout ask, under the same
   // account rule as the job pay above (the payout run waits for an account). A failed read adds nothing.

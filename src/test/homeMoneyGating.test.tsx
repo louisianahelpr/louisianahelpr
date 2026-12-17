@@ -11,7 +11,8 @@
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |     if (c.cents > 0) coming = { |     coming = {
  * @mutate src/hooks/useFirstPayoutFee.ts |   return profile.onboarding_fee_paid === true \|\| fee.isSuccess; |   return profile.onboarding_fee_paid === true \|\| !fee.isPending;
  * @mutate src/hooks/useOnboardingFee.ts |       const data = unwrap(res); |       const data = res.error ? null : res.data;
- * @mutate src/pages/home/homeDashboard/homeMoney.ts | hasPayoutAccount: !!profile.stripe_account_id | hasPayoutAccount: true
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts | hasPayoutAccount: !!profile.stripe_account_id, payoutsOff | hasPayoutAccount: true, payoutsOff
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts | payoutsOff: !!profile.stripe_account_id && !payoutAccountReady(profile) | payoutsOff: false
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const failed = !!uid && (spend.isError \|\| earnings.isError); |   const failed = false;
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |     if (st.waitingCents > 0 \|\| st.disputeCents > 0) stack = st; |
  */
@@ -55,7 +56,7 @@ const hired = { id: "p", status: "accepted", payment_status: "escrow", stripe_pa
 const spendOf = (jobs: unknown[]) => ({ jobs, refunds: [], gifts: [], tips: [], blockFees: [] });
 
 beforeEach(() => {
-  state.profile = { subscription_tier: "free", subscription_expires_at: null, onboarding_fee_paid: true, stripe_account_id: "acct_x" };
+  state.profile = { subscription_tier: "free", subscription_expires_at: null, onboarding_fee_paid: true, stripe_account_id: "acct_x", stripe_payouts_enabled: true };
   state.earnings = { data: { jobs: [approved], tips: [] }, isError: false };
   state.spend = { data: spendOf([hired]), isError: false };
   state.feePending = false;
@@ -100,7 +101,7 @@ describe("Home money tiles: a real number or no tile", () => {
   });
 
   it("setup fee still owed and its amount not loaded yet: no Coming to you (it would read $2 high)", () => {
-    state.profile = { subscription_tier: "free", subscription_expires_at: null, onboarding_fee_paid: false, stripe_account_id: "acct_x" };
+    state.profile = { subscription_tier: "free", subscription_expires_at: null, onboarding_fee_paid: false, stripe_account_id: "acct_x", stripe_payouts_enabled: true };
     state.feePending = true;
     expect(renderHook(() => useHomeMoney(user)).result.current.coming).toBeNull();
     state.feePending = false;
@@ -109,7 +110,7 @@ describe("Home money tiles: a real number or no tile", () => {
   });
 
   it("the setup-fee read FAILED: not an answer, so still no Coming to you (lh-money-escrow, 2026-10-20)", () => {
-    state.profile = { subscription_tier: "free", subscription_expires_at: null, onboarding_fee_paid: false, stripe_account_id: "acct_x" };
+    state.profile = { subscription_tier: "free", subscription_expires_at: null, onboarding_fee_paid: false, stripe_account_id: "acct_x", stripe_payouts_enabled: true };
     state.feeFailed = true;
     expect(renderHook(() => useHomeMoney(user)).result.current.coming).toBeNull();
   });
@@ -123,5 +124,14 @@ describe("Home money tiles: a real number or no tile", () => {
   it("no payout account: the tile knows, so it never names a wallet date", () => {
     state.profile = { subscription_tier: "free", subscription_expires_at: null, onboarding_fee_paid: true, stripe_account_id: null };
     expect(renderHook(() => useHomeMoney(user)).result.current.coming?.hasPayoutAccount).toBe(false);
+  });
+
+  it("JOB-332: an account with payouts off is flagged, so the tile names no wallet date", () => {
+    state.profile = { subscription_tier: "free", subscription_expires_at: null, onboarding_fee_paid: true, stripe_account_id: "acct_x", stripe_payouts_enabled: false };
+    const c = renderHook(() => useHomeMoney(user)).result.current.coming;
+    expect(c?.hasPayoutAccount).toBe(true);
+    expect(c?.payoutsOff).toBe(true);
+    state.profile = { ...state.profile, stripe_payouts_enabled: true };
+    expect(renderHook(() => useHomeMoney(user)).result.current.coming?.payoutsOff).toBe(false);
   });
 });

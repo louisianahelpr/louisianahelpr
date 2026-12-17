@@ -19,7 +19,7 @@
  * @mutate supabase/functions/auto-release-payment/index.ts |       if (instantIds.has(job.id) && !job.poster_completed_at && (!noNewPhoto.ok \|\| noNewPhoto.jobs.has(job.id))) { |       if (false) {
  * @mutate src/lib/jobProgressIndex.ts |   const helperArrivedAt = onContinueDay ? null : arrivedStamp; |   const helperArrivedAt = arrivedStamp;
  * @mutate src/lib/jobProgressIndex.ts |     trackingIdx = STATUS_IDX.job_confirmed; |     trackingIdx = STATUS_IDX.done;
- * @mutate src/lib/continueDayWords.ts |   return row?.status === "set" && requirePhotoProof !== false && row.new_after_photo_at === null; |   return false;
+ * @mutate src/lib/continueDayCardWords.ts |   return row?.status === "set" && requirePhotoProof !== false && row.new_after_photo_at === null; |   return false;
  * @mutate src/components/JobTracking.tsx |     onContinueDay: newDay,\n  }); |   });
  * @mutate src/components/JobTrackingView.tsx | \|\| doneTooEarly \|\| doneBeforeContinueDay \|\| doneNeedsNewDayPhoto; | \|\| doneTooEarly \|\| doneBeforeContinueDay;
  * @mutate src/components/statusUpdate.ts |     if (isHelper && newStatus === "working" && !statusTransitioned && !onContinueDay) { |     if (isHelper && newStatus === "working" && !statusTransitioned) {
@@ -29,7 +29,7 @@ import { readFileSync } from "node:fs";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { STATUS_IDX, deriveCurrentStatusIdx } from "@/lib/jobProgressIndex";
-import { continueDayOwesAfterPhoto } from "@/lib/continueDayWords";
+import { continueDayOwesAfterPhoto } from "@/lib/continueDayCardWords";
 
 const MIG_DIR = "supabase/migrations";
 const defs = effectiveDefs(MIG_DIR);

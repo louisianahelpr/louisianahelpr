@@ -12,7 +12,7 @@
  * @mutate src/hooks/useFirstPayoutFee.ts |   return profile.onboarding_fee_paid === true \|\| fee.isSuccess; |   return profile.onboarding_fee_paid === true \|\| !fee.isPending;
  * @mutate src/hooks/useOnboardingFee.ts |       const data = unwrap(res); |       const data = res.error ? null : res.data;
  * @mutate src/pages/home/homeDashboard/homeMoney.ts | hasPayoutAccount: !!profile.stripe_account_id, payoutsOff | hasPayoutAccount: true, payoutsOff
- * @mutate src/pages/home/homeDashboard/homeMoney.ts | payoutsOff: !!profile.stripe_account_id && !payoutAccountReady(profile) | payoutsOff: false
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts | payoutsOff: !!profile.stripe_account_id && profile.stripe_payouts_enabled !== true | payoutsOff: false
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const failed = !!uid && (spend.isError \|\| earnings.isError); |   const failed = false;
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |     if (st.waitingCents > 0 \|\| st.disputeCents > 0) stack = st; |
  */

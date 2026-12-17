@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { toast } from "sonner";
 import { saveOrShareFile } from "@/lib/fileExport";
-import { buildPayoutsCsv } from "@/components/profile/earningsTab/earningsTabHelpers";
+import { buildPayoutsCsv } from "@/components/profile/earningsTab/payoutsCsv";
 import { fetchPayoutsForYear, pageCoversYear } from "@/components/profile/earningsTab/payoutsForYear";
 import { report } from "@/lib/errorLogger";
 import type { StripePayout } from "@/components/profile/earningsTab/types";

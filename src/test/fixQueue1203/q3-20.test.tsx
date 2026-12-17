@@ -2,7 +2,7 @@
  * Fix queue 12-03, packet Q3-20: Money (payments, payouts, gift cards). One test per finding, named by its id.
  *
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (openFailure) return tr("mny.w.heldBank"); |
- * @mutate src/components/profile/earningsTab/earningsTabHelpers.ts | (what you took home). ${SALES_TAX_NOTE}` | (what you took home). Sales tax is the Helpr's responsibility.`
+ * @mutate src/components/profile/earningsTab/payoutsCsv.ts | (what you took home). ${SALES_TAX_NOTE}` | (what you took home). Sales tax is the Helpr's responsibility.`
  * @mutate src/pages/post-job/PaymentStateMark.tsx |       ) : confirmState === "unknown" ? ( |       ) : false ? (
  * @mutate src/pages/post-job/PaymentWhatsNext.tsx |   if (cardHold && !cardHold.scheduled) return t("postJob.ret.nextHoldReleased"); |
  * @mutate src/pages/profile/giftCards/useShowReceivedGifts.ts |   const wanted = params.get("show") === "received" \|\| fromClaim; |   const wanted = params.get("show") === "received";
@@ -31,7 +31,7 @@ vi.mock("react-router-dom", async () => {
 
 import { WalletCard, availableLine } from "@/components/profile/earningsTab/WalletCard";
 import type { StripePayoutData } from "@/components/profile/earningsTab/types";
-import { buildPayoutsCsv } from "@/components/profile/earningsTab/earningsTabHelpers";
+import { buildPayoutsCsv } from "@/components/profile/earningsTab/payoutsCsv";
 import { SALES_TAX_NOTE } from "@/lib/taxWords";
 import { withSalesComing } from "@/components/profile/earningsTab/salesComing";
 import type { HomeMoney } from "@/pages/home/homeDashboard/homeMoney";

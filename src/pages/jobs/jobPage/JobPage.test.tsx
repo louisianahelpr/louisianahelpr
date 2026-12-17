@@ -2495,7 +2495,7 @@ describe("JA-17: Accept and Decline on the job page", () => {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const continuingOn = continueDayHeader(continueDay.row); |   const continuingOn = null as string \| null;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | <MineFaceNote note={continueDay.doneAheadNote ?? hiredFace?.note} /> | <MineFaceNote note={hiredFace?.note} />
  * Q2680 (audit 1102e row 17): the header and the line under it in one format.
- * @mutate src/lib/continueDayWords.ts |   return when ? `Continuing ${when}` : "Continuing " + formatJobDate(row.new_date); |   return "Continuing " + formatJobDate(row.new_date);
+ * @mutate src/lib/continueDayCardWords.ts |   return when ? `Continuing ${when}` : "Continuing " + formatJobDate(row.new_date); |   return "Continuing " + formatJobDate(row.new_date);
  */
 describe("job page: a day set to finish, still ahead (Auditor 11, 11-01)", () => {
   const ahead = jobLocalDateISO(3);

@@ -1,6 +1,5 @@
 import type { User as SupaUser } from "@supabase/supabase-js";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { useFeature } from "@/hooks/useFeature";
 import type { CartLine } from "@/lib/declutter/api";
 import { useProfileEarnings } from "@/hooks/useProfileTabData";
@@ -125,7 +124,8 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
     const st = moneyStack(earnings.data.jobs, pct);
     if (st.waitingCents > 0 || st.disputeCents > 0) stack = st;
     // No payout account: the cron leaves the money payout_pending and asks for one (process-scheduled-payouts).
-    if (c.cents > 0) coming = { ...c, hasPayoutAccount: !!profile.stripe_account_id, payoutsOff: !!profile.stripe_account_id && !payoutAccountReady(profile) };
+    // payoutsOff is payoutAccountReady's test inlined: importing it put the leaves chunk (+8 KB gz) on Home (Q178).
+    if (c.cents > 0) coming = { ...c, hasPayoutAccount: !!profile.stripe_account_id, payoutsOff: !!profile.stripe_account_id && profile.stripe_payouts_enabled !== true };
   }
   // FTU-0082: a Declutter seller's unsent sale payouts join Coming to you and so Home's payout ask, under the same
   // account rule as the job pay above (the payout run waits for an account). A failed read adds nothing.

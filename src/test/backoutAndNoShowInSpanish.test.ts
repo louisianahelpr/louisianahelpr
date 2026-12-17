@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
-import { backoutBannerText } from "@/lib/backoutNotices";
+import { backoutBannerText } from "@/lib/backoutBannerText";
 import { backoutMoneyLine } from "@/components/job-card/BackoutBanner";
 import { noShowRefundLine } from "@/components/job-card/NoShowDialog";
 import { enJobWorking } from "@/lib/i18n/enJobWorking";

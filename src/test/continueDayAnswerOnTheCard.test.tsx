@@ -10,7 +10,7 @@
  * collapsed (the face's button + a Message chip + Decline under it) and open (the step row's primary slot, every other
  * primary standing down), from ONE rule shared with the job page (continueDayAnswer).
  *
- * @mutate src/lib/continueDayWords.ts | const waitsOnMe = side === "poster" ? row.proposer !== "poster" : row.proposer === "poster"; | const waitsOnMe = side === "poster";
+ * @mutate src/lib/continueDayCardWords.ts | const waitsOnMe = side === "poster" ? row.proposer !== "poster" : row.proposer === "poster"; | const waitsOnMe = side === "poster";
  * @mutate src/pages/posts/PostedJobCard.tsx | action={isExpanded ? null : continueDayAnswer.faceAction ?? faceAction} | action={isExpanded ? null : faceAction}
  * @mutate src/pages/jobs/AppliedJobCard.tsx | action={isExpanded ? null : continueDayAnswer.faceAction ?? faceAction} | action={isExpanded ? null : faceAction}
  * @mutate src/pages/posts/PostedJobCard.tsx | <JobCardLeadContext.Provider value={continueDayAnswer.lead}> | <JobCardLeadContext.Provider value={null}>
@@ -37,7 +37,7 @@ vi.mock("@/lib/continueDay", async (orig) => ({ ...(await orig<object>()), answe
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 
 const { useContinueDayOnCard } = await import("@/components/jobs/ContinueDayOnCard");
-const { continueDayAnswer } = await import("@/lib/continueDayWords");
+const { continueDayAnswer } = await import("@/lib/continueDayCardWords");
 const { JobStepCard } = await import("@/components/job-card/JobStepCard");
 const { JobStepPrimaryButton } = await import("@/components/job-card/JobActionRow");
 const { JobStepRowSlot } = await import("@/components/job-card/jobStepRow");

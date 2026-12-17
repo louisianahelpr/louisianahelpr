@@ -1926,8 +1926,42 @@ export default defineConfig(({ mode, command }) => ({
             // and the payout reads, and through NextStep's import the whole signed-in-shared chunk (20.6 KB gz).
             {
               name: "jobs-leaves",
-              test: (id: string) => profileSharedLeaves.has(norm(id)) && jobsReach.has(norm(id)),
+              test: (id: string) => (profileSharedLeaves.has(norm(id)) && jobsReach.has(norm(id)))
+                // storageCacheControl / storageExt (12-17 jobs train, Q178): JOB-163 took the apply sheet's dead upload out of
+                // useApplyFlow, so /jobs no longer reaches them. They fell into leaves, and the Declutter first screens'
+                // static import put leaves (+5.2 KB gz) on /declutter. Here, a chunk those screens already fetch, as on main.
+                || /[\\/]src[\\/]lib[\\/](storageCacheControl|storageExt)\.ts$/.test(id.split("?")[0]),
               priority: 15.85, // above leaves (15.8); native-push sits at 18
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            // Three small modules that fell into signed-in-deep on the 12-17 jobs train (Q178), each its own chunk, ranked above
+            // signed-in-deep (16) at gift-purchases' 20 (src/test/earningsSkipsSignedInDeep.test.ts):
+            // - uploadTypes: the JOB-163 cut above left no first screen reaching it, and the rentals reads Home loads
+            //   lazily then pulled signed-in-deep's whole closure into Home's preload list.
+            // - celebrate: the first-post confetti moved from useJobSubmit to PaymentSuccess, so no first screen reaches it,
+            //   and EarningsTab's milestones (useHelperMilestones) put signed-in-deep and its closure on
+            //   /profile?tab=earnings (+299 KB gz, 7 rounds).
+            // - taxWords: the payouts CSV left earningsTabHelpers (Home's money tiles read that file), so its sales tax
+            //   note now rides only the Money tab's CSV and the earnings export.
+            {
+              name: "upload-types",
+              test: /[\\/]src[\\/]lib[\\/]uploadTypes\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            {
+              name: "celebrate",
+              test: /[\\/]src[\\/]lib[\\/]celebrate\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            {
+              name: "tax-words",
+              test: /[\\/]src[\\/]lib[\\/]taxWords\.ts$/,
+              priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false
             },

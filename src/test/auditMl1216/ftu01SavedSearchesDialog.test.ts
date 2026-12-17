@@ -1,25 +1,23 @@
 /**
  * FTU-0203 (audit 12-16 lane ftu-01): the filter sheet's Saved searches dialog no longer works differently from the
- * "Save this search" sheet and Settings: its email alert is a visible switch (written to notify_email, not left to the
- * column's default), and its trash icon asks first ("Delete?") before deleting.
+ * "Save this search" sheet and Settings: its trash icon asks first ("Delete?") before deleting. Train merge with ftu-03
+ * (FTU-0358): the dialog's own save form (where ftu-01 had added the email switch) is gone; saving happens only in the
+ * "Save this search" sheet, which already shows the email switch.
  *
- * @mutate src/components/SavedSearches.tsx |             notify_email: emailOn,\n |
+ * @mutate src/components/SavedSearches.tsx | <p data-saved-search-how="" | <p
  * @mutate src/components/SavedSearches.tsx |     if (confirmingId !== id) { |     if (false) {
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "../helpers/blankNonCode";
-import { en } from "@/lib/i18n/en";
 import { es } from "@/lib/i18n/es";
 
 const dialog = blankComments(readFileSync("src/components/SavedSearches.tsx", "utf8"));
 
 describe("FTU-0203 one way to save a search", () => {
-  it("the dialog shows the email switch and saves what it says", () => {
-    expect(dialog).toMatch(/<Switch checked=\{emailOn\} onCheckedChange=\{setEmailOn\}/);
-    expect(dialog).toMatch(/notify_email: emailOn,/);
-    expect(en["jh.ss.emailMe"]).toBe("Email me new matches, at most one a day");
-    expect((es as Record<string, string>)["jh.ss.emailMe"]).toBeTruthy();
+  it("the dialog has no second save form: it points to Save this search", () => {
+    expect(dialog).toMatch(/<p data-saved-search-how=""/);
+    expect(dialog).not.toMatch(/\.from\("saved_searches"\)\s*\.insert\(/);
   });
 
   it("delete asks first: the first tap only arms the confirm", () => {

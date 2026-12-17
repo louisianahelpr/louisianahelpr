@@ -469,6 +469,9 @@ describe("review-turnaround promises come from reviewSla", () => {
       // src/components/IDVPromptDialog.tsx ("usually within 24 hours") was
       // deleted with the identity requirement (owner, 2026-10-01; migration
       // 20261001222911_remove_idv_requirement), so it left the inventory.
+      "src/pages/info/helpCenter/helpCenterContent.ts":
+        "FTU-0745 (ftu-06): the ID answer's manual review, 'usually within 24 hours', the same window as the Terms' manual ID " +
+        "review (TermsSection.tsx) and the ID sheet's with-team words; not an account review turnaround",
       "src/pages/info/legal/TermsSection.tsx":
         "manual ID review — 'within 24 hours'; it once matched the deleted IDVPromptDialog, retyped, " +
         "and this one is binding copy in a legal document",

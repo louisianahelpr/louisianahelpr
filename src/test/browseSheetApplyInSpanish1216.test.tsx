@@ -6,7 +6,7 @@
  * @mutate src/components/dashboard/jobDetailDialog/JobDetailBadgeRow.tsx |               {wordInLang("jobCard.recommended", "Recommended")} |               Recommended
  * @mutate src/components/dashboard/BrowseTasksFeed.tsx |           title={wordInLang("jh.cantLoad", "Can't load jobs right now.")} |           title="Can't load jobs right now."
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,6 +14,9 @@ import { ApplicationSentDialog } from "@/components/dashboard/ApplicationSentDia
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { es } from "@/lib/i18n/es";
+
+// Train merge with ftu-12 (FTU-1744): the pop-up reads the member's payout account through useCurrentUser.
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "h" }, profile: { stripe_account_id: null, stripe_payouts_enabled: false }, loading: false }) }));
 
 afterEach(() => { cleanup(); __resetLangForTests(); });
 

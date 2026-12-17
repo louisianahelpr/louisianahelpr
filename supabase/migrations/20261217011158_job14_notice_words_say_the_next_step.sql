@@ -14,7 +14,7 @@
 -- Train merge (audit-ml-1216 jobs train): the same functions were restated earlier in this train, so each body here
 -- also carries those changes: 20261216233021 (JOB-174, request/respond_job_schedule_change), 20261216235000 and
 -- 20261216235500 (JOB-247/JOB-248, nudge_confirm and the schedule-change words), 20261217001543 (JOB-275/JOB-293,
--- notify_poster_on_status_change), 20261217005648 (JOB-449) and 20261217010500 (JOB-529, sms_kind_for).
+-- notify_poster_on_status_change), 20261217005648 (JOB-449) and 20261217010530 (JOB-529, sms_kind_for).
 -- Spanish: supabase/functions/_shared/noticeEs.ts. Guards: src/test/auditMl1216Job14Sql.test.ts.
 -- Replay-safe: CREATE OR REPLACE with the same signatures; grants restated by role name.
 
@@ -699,7 +699,7 @@ AS $fn$
     WHEN p_type = 'warning' AND p_title IN ('Your payout didn''t go through', 'Payout account needs attention',
                                             'Payment failed', 'Your bank payment failed', 'Job payment failed')
       THEN 'money_problem'
-    -- CHANGED 20261217010500 (JOB-529): the failed-bank job notices moved off 'warning' (the poster's to 'payment', the
+    -- CHANGED 20261217010530 (JOB-529): the failed-bank job notices moved off 'warning' (the poster's to 'payment', the
     -- Helpr's to 'job_updates'); they text exactly as before.
     WHEN p_type = 'payment' AND p_title IN ('Payment failed', 'Your bank payment failed') THEN 'money_problem'
     WHEN p_type = 'job_updates' AND p_title = 'Job payment failed' THEN 'money_problem'

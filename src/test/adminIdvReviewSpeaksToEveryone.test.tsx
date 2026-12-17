@@ -37,7 +37,7 @@ describe("JOB-584 / JOB-587: identity review", () => {
     fireEvent.click(screen.getByRole("button", { name: "Approve 1" }));
     expect(await screen.findByText(/Only approve people whose ID you've checked in Stripe/)).toBeTruthy();
     expect(invoke).not.toHaveBeenCalled();
-    fireEvent.click(screen.getAllByRole("button", { name: "Approve 1" }).at(-1)!);
+    fireEvent.click(screen.getAllByRole("button", { name: "Approve 1" }).slice(-1)[0]!);
     await waitFor(() => expect(invoke).toHaveBeenCalledTimes(1));
   });
 

@@ -18,7 +18,7 @@
  *
  * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql | v_message := COALESCE(v_applicant, 'Someone') \|\| ' applied to "' | v_message := 'Someone applied to "'
  * @mutate supabase/migrations/20261108201000_jobs_notices_email.sql | v_title := COALESCE(v_tipper, 'Someone') \|\| ' tipped you ' \|\| v_amount; | v_title := 'Someone tipped you ' \|\| v_amount;
- * @mutate supabase/functions/_shared/heldTipRepay.ts | title: `${tipperName} tipped you${amt}`, | title: `Someone tipped you${amt}`,
+ * @mutate supabase/functions/_shared/heldTipNotice.ts | title: `${tipperName} tipped you${amt}`, | title: `Someone tipped you${amt}`,
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync } from "node:fs";

@@ -187,7 +187,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   // The line under the picker says the window back without the picker's "(recommended)" tag (area 11b M9).
   const selectedLabel = options.find((o) => o.value === hours)?.window ?? t("jp.hire.hoursN", { n: hours });
   const planned = job ? offerResponseDeadline(parseInt(hours), job) : null;
-  const capped = !!planned?.cappedByStart;
+  const capped = !!planned?.ok && planned.cappedByStart;
   // Sentence start: "Hallie can…", "Your Helpr can…".
   const They = them.charAt(0).toUpperCase() + them.slice(1);
 
@@ -362,7 +362,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
             <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-offer-deadline-line="">
               {planned && !planned.ok ? (
                 t("jp.hire.tooSoon")
-              ) : planned?.cappedByStart && startLabel ? (
+              ) : capped && startLabel ? (
                 // JOB-181: at the start nobody else can be hired, so this never promises the job reopens.
                 withBold(t("jp.hire.cappedLine", { name: They, when: SLOT }), <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{startLabel}</span>)
               ) : (

@@ -30,7 +30,7 @@ describe("JOB-224: continue-another-day words in the reader's language", () => {
 
   it("Spanish reads Spanish, date included", async () => {
     setLang("es");
-    await ensureLangLoaded("es");
+    await ensureLangLoaded();
     const poster = continueDayNextStep(row, { side: "poster", otherFirst: "Yusef", now });
     expect(poster?.text).toBe("Confirme el nuevo día de Yusef");
     expect(poster?.by).not.toMatch(/Thu|Nov/);

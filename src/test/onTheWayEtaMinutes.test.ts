@@ -8,7 +8,7 @@ const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
 
 describe("JOB-274", () => {
   it("a BEFORE trigger on job_tracking computes eta_minutes from the position and the job's pin", () => {
-    const f = files.filter((x) => readFileSync(`${dir}/${x}`, "utf8").includes("FUNCTION public.job_tracking_set_eta_minutes")).at(-1);
+    const f = files.filter((x) => readFileSync(`${dir}/${x}`, "utf8").includes("FUNCTION public.job_tracking_set_eta_minutes")).slice(-1)[0];
     expect(f).toBeTruthy();
     const sql = readFileSync(`${dir}/${f}`, "utf8");
     expect(sql).toContain("NEW.eta_minutes := NULL;");

@@ -252,6 +252,7 @@ export const PostedJobsTab = ({
       variant="inline"
       icon={EyeOff}
       title={t("jp.bulkAllHidden")}
+      body={null}
       action={
         <Button type="button" variant="outline" size="sm" data-bulk-show-hidden="" onClick={bulkDismiss.undismissAll}>
           {t("jp.bulkShowHidden", { n: hiddenCount })}

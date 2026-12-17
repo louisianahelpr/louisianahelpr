@@ -20,7 +20,7 @@ export function backoutBannerText(n: Pick<BackoutNotice, "backout_kind" | "actor
     case "offer_expired":
       return "Your offer expired without an answer. It's open to everyone again.";
     case "helper_cancelled":
-      return `${n.actor_name ?? "Your Helpr"} cancelled. They won't be coming.`;
+      return `${n.actor_name ?? "Your Helpr"} cancelled. They won't be coming. Your job is open again for other Helprs.`;
     case "helper_unconfirmed":
       return `${n.actor_name ?? "Your Helpr"} didn't confirm, so we reposted your job to other Helprs.`;
     case "poster_cancelled":

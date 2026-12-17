@@ -77,7 +77,12 @@ export function ApplicantsPanel({
     setDeclineSending(true);
     // Build the full note: prepend the selected reason chip if one was tapped.
     const fullNote = [declineReason, declineNote.trim()].filter(Boolean).join(" — ");
-    await onDeclineApplication(declineTarget, fullNote, selectedJob.title);
+    // JOB-132: a decline that didn't go through keeps the sheet open with the reason and note the poster typed.
+    const ok = await onDeclineApplication(declineTarget, fullNote, selectedJob.title);
+    if (ok === false) {
+      setDeclineSending(false);
+      return;
+    }
     setDeclineTarget(null);
     setDeclineNote("");
     setDeclineReason(null);

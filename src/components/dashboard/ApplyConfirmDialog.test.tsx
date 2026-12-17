@@ -458,4 +458,13 @@ describe("ApplyConfirmDialog offline toast (Q131)", () => {
     expect(field.getAttribute("aria-describedby")).toBe(help.id);
     expect(help.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  // JOB-143 (audit 12-03): nothing said applying is free and books nothing, or that the note is the way to ask
+  // a question before hire (the applicant can't message first).
+  // @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx | <span data-apply-free=""> | <span data-apply-free="" hidden>
+  it("says applying is free and books nothing, and that the note is where to ask, naming the poster", () => {
+    render(<ApplyConfirmDialog {...makeProps({ confirmApplyJob: makeJob({ posterName: "Travis Boudreaux" }) })} />);
+    expect(screen.getByText("Applying is free. Nothing is booked until Travis offers you the job and you accept.")).toBeVisible();
+    expect(screen.getByText(/Got a question about the job\? Ask it here\. You can message Travis once they write to you or offer you the job\./)).toBeInTheDocument();
+  });
 });

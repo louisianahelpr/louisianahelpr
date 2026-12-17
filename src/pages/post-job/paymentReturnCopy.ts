@@ -4,6 +4,7 @@
 // state stays in PaymentSuccess.tsx.
 import "@/lib/i18n/enPostJob";
 import { t } from "@/lib/i18n/language";
+import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
 
 // bank_pending (fix queue 12-03 JOB-097, FTU-0267): a bank (ACH) Checkout finished and the job holds its
 // PaymentIntent, but the bank has not settled (jobAwaitsBankPayment). Not an error, so not "unknown".
@@ -21,7 +22,16 @@ export type UnknownReason = "no-reference" | "unreachable" | "not-found" | "pend
  * Helpr (lh-money-escrow review 2026-10-21). A held payment on a job past
  * that point says only what is true about the money.
  */
-export function paymentPageTitle(state: ConfirmState, live: boolean): string {
+/**
+ * JOB-102 / JOB-104 (audit 12-03): two held-or-not cases say something else.
+ *   offer     a held direct offer: sent to one Helpr, not live for everyone, and not just "Payment confirmed".
+ *   released  a card hold released because nobody was hired: nothing failed and nothing was charged.
+ */
+export type PaymentVariant = "offer" | "released" | null;
+
+export function paymentPageTitle(state: ConfirmState, live: boolean, variant: PaymentVariant = null): string {
+  if (state === "held" && variant === "offer") return "Offer sent — Helpr";
+  if (state === "not_held" && variant === "released") return "Card not charged — Helpr";
   return state === "held"
     ? live ? "Your job is live — Helpr" : "Payment confirmed — Helpr"
     : state === "not_held"
@@ -35,15 +45,18 @@ export function paymentPageTitle(state: ConfirmState, live: boolean): string {
             : "Payment status unconfirmed — Helpr";
 }
 
-export function paymentHeading(state: ConfirmState, live: boolean): string {
+// JOB-123: headings carry no trailing period ("Your job is live" never did).
+export function paymentHeading(state: ConfirmState, live: boolean, variant: PaymentVariant = null): string {
+  if (state === "held" && variant === "offer") return "Your offer is sent";
+  if (state === "not_held" && variant === "released") return CARD_HOLD_COPY.releasedTitle;
   return state === "held"
-    ? live ? "Your job is live" : "Payment confirmed."
+    ? live ? "Your job is live" : "Payment confirmed"
     : state === "checking"
       ? "Confirming your payment…"
       : state === "not_held"
-        ? "Your payment didn't go through."
+        ? "Your payment didn't go through"
         : state === "not_yours"
-          ? "This payment belongs to a different account."
+          ? "This payment belongs to a different account"
         : state === "bank_pending" ? t("postJob.ret.bankHeading")
           // V-292 (fix queue 12-03 Q3-20): not knowing is not a failure, so the heading is calm.
           : t("postJob.ret.unknownHeading");
@@ -68,7 +81,7 @@ export function bankPendingBody(): string {
   return t("postJob.ret.bankBody");
 }
 
-/** FTU-0268: the body under "Your payment didn't go through." The retry is Post a job's draft card, not Posts. */
+/** FTU-0268: the body under "Your payment didn't go through". The retry is Post a job's draft card, not Posts. */
 export function notHeldBody(): string {
   return t("postJob.ret.notHeldBody");
 }

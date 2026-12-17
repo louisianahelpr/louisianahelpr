@@ -189,6 +189,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Job cancelled", "Trabajo cancelado"],
   ["Payment secured", "Pago asegurado"],
   ["Payment secured in escrow", "Pago asegurado y retenido"],
+  // JOB-115 / JOB-120 (20261217000852): the poster's card charged at the hire, and a bank payment arriving.
+  ["Your card was charged", "Se cobró a su tarjeta"],
+  ["Your bank payment arrived", "Llegó su pago bancario"],
   // FTU-0755 / FTU-1638 (12-7): admin notices.
   ["Please retake your ID photos", "Vuelva a tomar las fotos de su identificación"],
   ["We couldn't read your last ID photos. Stripe will ask for a new photo of your ID and a selfie.", "No pudimos leer sus últimas fotos de identificación. Stripe le pedirá una foto nueva de su identificación y una selfie."],
@@ -403,7 +406,15 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['A new {cat} job was just posted in {place}: "{q}"', 'Se acaba de publicar un trabajo nuevo ({cat}) en {place}: "{q}"'],
   ["Your card is on hold for {amount}. You're only charged when you hire someone.", "Su tarjeta tiene una retención de {amount}. Solo se le cobra cuando contrata a alguien."],
   ['Nobody was hired for "{q}", so the hold on your card was released. Your card was not charged.', 'No se contrató a nadie para "{q}", así que se liberó la retención de su tarjeta. No se le cobró a su tarjeta.'],
+  // JOB-127: the released notice now says the bank may show the hold as pending for a few days.
+  ['Nobody was hired for "{q}", so we released the hold on your card. You weren\'t charged. Your bank may show it as pending for a few days before it drops off.', 'No se contrató a nadie para "{q}", así que liberamos la retención de su tarjeta. No se le cobró. Su banco puede mostrarla como pendiente unos días antes de que desaparezca.'],
   ['{name} cancelled "{q}". Don\'t go.', '{name} canceló "{q}". No vaya.'],
+  // JOB-115 / JOB-120 (20261217000852).
+  ['{name} accepted "{q}", so your card was charged {amount}, including the one-time {amount2} setup fee. We hold it until you approve the work.', '{name} aceptó "{q}", así que se cobró {amount} a su tarjeta, incluida la tarifa única de configuración de {amount2}. Lo retenemos hasta que usted apruebe el trabajo.'],
+  ['{name} accepted "{q}", so your card was charged {amount}. We hold it until you approve the work.', '{name} aceptó "{q}", así que se cobró {amount} a su tarjeta. Lo retenemos hasta que usted apruebe el trabajo.'],
+  ['{name} accepted "{q}", so your card was charged. We hold it until you approve the work.', '{name} aceptó "{q}", así que se cobró a su tarjeta. Lo retenemos hasta que usted apruebe el trabajo.'],
+  ['Your bank payment for "{q}" arrived, so your job is posted. Nearby Helprs can see it now.', 'Llegó su pago bancario por "{q}", así que su trabajo está publicado. Los Helprs cercanos ya lo pueden ver.'],
+  ['Your bank payment for "{q}" arrived. We hold it until you approve the work.', 'Llegó su pago bancario por "{q}". Lo retenemos hasta que usted apruebe el trabajo.'],
   ['Your payment for "{q}" is safely held and will be released after the job is completed.', 'Su pago por "{q}" está retenido de forma segura y se libera cuando se termine el trabajo.'],
   ['Your payment for "{q}" is safely held in escrow and will release after the job is completed.', 'Su pago por "{q}" está retenido de forma segura y se libera cuando se termine el trabajo.'],
   ['{name} accepted "{q}". You\'re all set.', '{name} aceptó "{q}". Todo listo.'],

@@ -5,7 +5,10 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 // moves — so it must follow the config the cron actually enforces. Imported
 // straight from the Deno _shared module, the same pattern the parity tests use.
 import { APPROVAL_WINDOW_HOURS } from "../../../supabase/functions/_shared/escrowTiming";
-import { cardHoldSentence, readCardHoldLine, type CardHoldLine } from "@/lib/cardHoldRead";
+import { readCardHoldLine, readCardHoldState, type CardHoldLine } from "@/lib/cardHoldRead";
+import type { PosterChargedJob } from "@/lib/posterJobCost";
+import { PaymentReturnBody } from "./PaymentReturnBody";
+import { checkoutNudgeLink } from "../../../supabase/functions/_shared/checkoutNudge";
 import { Button } from "@/components/ui/button";
 import { Share2, RotateCcw } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -22,8 +25,6 @@ import { isJobPoster } from "@/lib/checkoutReturnOwner";
 import { safeStorage } from "@/lib/safeStorage";
 import { offerPushAskAfterPostReturn } from "@/hooks/useNotificationPermissionPrompt";
 import { dropDraftPaidAs } from "@/hooks/useDraftJob";
-// The paid-amount sentence (formatPriceExact: a sum ACTUALLY SITTING IN ESCROW) lives in PaidAmountLine.
-import { PaidAmountLine } from "./PaidAmountLine";
 import { GoToDashboardButton } from "./GoToDashboardButton";
 import { ContactSupportButton } from "./ContactSupportButton";
 import { MaterialsPanel } from "@/components/postjob/MaterialsPanel";
@@ -32,8 +33,6 @@ import { shareNative } from "@/lib/nativeShare";
 import { PaymentLifecycleSteps, lifecycleStepFor } from "@/components/postjob/PaymentLifecycleSteps";
 import { fetchJobOfferTargets } from "@/lib/jobOfferTargets";
 import {
-  bankPendingBody,
-  notHeldBody,
   paymentHeading,
   paymentPageTitle,
   unknownPaymentBody,
@@ -117,6 +116,9 @@ const NOT_HELD_STATUSES = new Set(["failed", "cancelled", "abandoned"]);
  */
 const PENDING_POLL_ATTEMPTS = 4;
 const PENDING_POLL_INTERVAL_MS = 1_500;
+// JOB-126 (audit 12-03): after the quick polls the page says so calmly and keeps checking (backing off to 30 s, ~5 min).
+const BACKGROUND_POLL_MAX_MS = 30_000;
+const BACKGROUND_POLL_ATTEMPTS = 14;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -142,6 +144,10 @@ const PaymentSuccess = () => {
   // unconfirmed payment would re-introduce exactly the claim this screen is
   // no longer allowed to make.
   const [escrowAmount, setEscrowAmount] = useState<number | null>(null);
+  // JOB-103: what the poster paid in all, for its own line.
+  const [chargedJob, setChargedJob] = useState<PosterChargedJob | null>(null);
+  // JOB-104: a card hold released because nobody was hired ends 'cancelled'; nothing failed, so it says so.
+  const [releasedHoldTitle, setReleasedHoldTitle] = useState<string | null>(null);
   // Job category, read in the same lookup, purely to pick the materials list.
   // Null (or a category with no entry in categoryMaterials) renders nothing.
   const [category, setCategory] = useState<string | null>(null);
@@ -169,7 +175,9 @@ const PaymentSuccess = () => {
   const applicants = usePostedJobApplicants(resolvedJobId, isHeld && lifecycleStep === 0); // FTU-0282
   const declutterOrderId = useDeclutterOrderIdForJob(resolvedJobId, isHeld); // DEC-534: back to the purchase
 
-  usePageTitle(paymentPageTitle(confirmState, live));
+  // JOB-102: a held direct offer is sent to one Helpr, not live for everyone.
+  const variant = confirmState === "held" && directOffer ? "offer" : confirmState === "not_held" && releasedHoldTitle != null ? "released" : null;
+  usePageTitle(paymentPageTitle(confirmState, live, variant));
   // Q1942: a Declutter "Add a Helpr" job whose order link failed at posting is linked again, and told here if not.
   useTellPendingSetupLink(resolvedJobId);
   // JOB-056: notes, pets or photos that did not attach at posting, told where they can be read.
@@ -257,11 +265,12 @@ const PaymentSuccess = () => {
     }
   };
 
-  // FTU-0268: a payment that didn't go through is retried from Post a job, where the draft card is. Posts never
-  // shows a job that isn't paid (neverPaidStatuses.ts), so "See your posted jobs" was a dead end here.
+  // FTU-0268: a failed payment is retried from Post a job (Posts never shows an unpaid job). JOB-104: the finish link
+  // loads the server row on any device, not a draft that only lives on the device that made it.
   const handleTryPaymentAgain = () => {
     void hapticLight();
-    navigate("/post-job");
+    // A released hold's job was posted and closed with nobody hired, so it is posted again (a repost), not finished.
+    navigate(!resolvedJobId ? "/post-job" : releasedHoldTitle != null ? `/post-job?rebook=${resolvedJobId}` : checkoutNudgeLink(resolvedJobId));
   };
 
   const handleRetryConfirm = useCallback(() => {
@@ -329,18 +338,25 @@ const PaymentSuccess = () => {
       // (not-found): right after Stripe a just-paid poster's first read can briefly come back empty (the session
       // settling, a lagging replica), so an empty read keeps polling (lh-money-escrow review).
       let lastNoRow = false;
+      let shownPending = false;
       // Who is asking: only the job's poster may be told this payment is held.
       const { data: auth, error: authError } = await supabase.auth.getSession();
       if (cancelled) return;
       const viewerId = authError ? null : auth.session?.user?.id ?? null;
-      for (let attempt = 0; attempt < PENDING_POLL_ATTEMPTS; attempt += 1) {
-        if (attempt > 0) {
+      for (let attempt = 0; attempt < PENDING_POLL_ATTEMPTS + BACKGROUND_POLL_ATTEMPTS; attempt += 1) {
+        if (attempt >= PENDING_POLL_ATTEMPTS) {
+          // JOB-126: the quick polls ran out on a row that still reads unpaid. Say so calmly, keep checking.
+          if (lastNoRow) break;
+          if (!shownPending) { shownPending = true; fireReturnEvents(); setUnknownReason("pending"); setConfirmState("unknown"); }
+          await sleep(Math.min(BACKGROUND_POLL_MAX_MS, PENDING_POLL_INTERVAL_MS * 2 ** (attempt - PENDING_POLL_ATTEMPTS + 1)));
+          if (cancelled) return;
+        } else if (attempt > 0) {
           await sleep(PENDING_POLL_INTERVAL_MS);
           if (cancelled) return;
         }
         const { data, error } = await supabase
           .from("jobs")
-          .select("budget, category, payment_status, customer_id, status, stripe_payment_intent_id")
+          .select("budget, urgent_fee, customer_fee_amount, sales_tax_amount, onboarding_fee_amount, title, category, payment_status, customer_id, status, stripe_payment_intent_id")
           .eq("id", resolvedJobId)
           .maybeSingle();
         if (cancelled) return;
@@ -369,7 +385,9 @@ const PaymentSuccess = () => {
         }
         fireReturnEvents();
 
-        if (typeof data.budget === "number") setEscrowAmount(data.budget);
+        // JOB-103: escrow holds the budget plus the urgent bonus for the Helpr; tax and the setup fee are not held.
+        if (typeof data.budget === "number") setEscrowAmount(data.budget + (typeof data.urgent_fee === "number" ? data.urgent_fee : 0));
+        setChargedJob(data);
         if (typeof data.category === "string") setCategory(data.category);
         // Q1788: the stepper and the primary follow the job's real stage.
         setJobStatus(typeof data.status === "string" ? data.status : null);
@@ -380,20 +398,21 @@ const PaymentSuccess = () => {
         if (status === "held" || (status && HELD_STATUSES.has(status))) {
           if (status === "released") setAlreadyReleased(true);
           if (status === "payout_pending") setPayingOut(true);
-          if (status === "held") { // only a card hold (Q2399): its own line, never the escrow copy
-            const line = await readCardHoldLine(resolvedJobId);
-            if (cancelled) return;
-            setCardHold(line);
-          }
           // Once, only when held, and awaited before the held state: a direct offer never flashes
-          // "Your job is live" first (money review notes, 2026-10-21).
-          const offerTargets = await fetchJobOfferTargets([resolvedJobId]);
+          // "Your job is live" first (money review notes, 2026-10-21). JOB-126: the two reads run together.
+          // Only a card hold (Q2399) reads its own line, never the escrow copy.
+          const [line, offerTargets] = await Promise.all([status === "held" ? readCardHoldLine(resolvedJobId) : Promise.resolve(null), fetchJobOfferTargets([resolvedJobId])]);
           if (cancelled) return;
+          if (line) setCardHold(line);
           setDirectOffer(offerTargets.has(resolvedJobId));
           setConfirmState("held");
           return;
         }
         if (status && NOT_HELD_STATUSES.has(status)) {
+          // JOB-104: a cancelled job whose card hold was released was never a failed payment.
+          const holdReleased = status === "cancelled" && (await readCardHoldState(resolvedJobId)) === "released";
+          if (cancelled) return;
+          if (holdReleased) setReleasedHoldTitle(typeof data.title === "string" ? data.title : "");
           setConfirmState("not_held");
           return;
         }
@@ -429,7 +448,7 @@ const PaymentSuccess = () => {
     }
   }, [isHeld, resolvedJobId]);
 
-  const heading = paymentHeading(confirmState, live);
+  const heading = paymentHeading(confirmState, live, variant);
   const unknownBody = unknownPaymentBody(unknownReason);
 
   return (
@@ -458,31 +477,10 @@ const PaymentSuccess = () => {
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
             aria-live="polite"
           >
-            {/* `formatPriceExact`, NOT `formatPrice`. These two sentences assert
-                a specific sum of money that is really in escrow — "$X is held
-                securely", "$X was paid and has already been released". A
-                rounded assertion about a real balance is just a false one:
-                `formatPrice` rounds to the nearest dollar, so a $136.40 escrow
-                read "$136 is held securely" (understating what the poster paid)
-                and a $136.60 escrow read "$137" (claiming 40c that is not
-                there). This is a receipt, which is exactly what
-                `formatPriceExact` is for. */}
-            {isHeld && cardHold ? cardHoldSentence(cardHold) : isHeld ? (
-              <PaidAmountLine amount={escrowAmount} released={alreadyReleased} payingOut={payingOut} />
-            ) : confirmState === "checking" ? (
-              <>Hang tight — we're checking this payment against our records.</>
-            ) : confirmState === "not_held" ? (
-              notHeldBody()
-            ) : confirmState === "bank_pending" ? (
-              bankPendingBody()
-            ) : confirmState === "not_yours" ? (
-              <>
-                You're signed in to an account that didn't post this job, so its payment isn't shown
-                here. If you posted it, sign in to that account to see it.
-              </>
-            ) : (
-              unknownBody
-            )}
+            <PaymentReturnBody
+              confirmState={confirmState} cardHold={cardHold} escrowAmount={escrowAmount} chargedJob={chargedJob}
+              releasedHoldTitle={releasedHoldTitle} alreadyReleased={alreadyReleased} payingOut={payingOut} unknownBody={unknownBody}
+            />
           </p>
         </div>
 
@@ -495,8 +493,8 @@ const PaymentSuccess = () => {
           <>
             <div className="space-y-3 text-left">
               {/* mt-3: the space-y-3 gap the hidden eyebrow gave it (Q1129). */}
-              <PaymentLifecycleSteps current={lifecycleStep} />
-              {lifecycleStep === 0 && <PaymentWhatsNext jobId={resolvedJobId} cardHold={cardHold} />}
+              <PaymentLifecycleSteps current={lifecycleStep} directOffer={directOffer} />
+              {lifecycleStep === 0 && !directOffer && <PaymentWhatsNext jobId={resolvedJobId} cardHold={cardHold} />}
               <p className="text-ds-11 font-sans leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                 Nothing is released until you approve the work. If you haven't answered within {APPROVAL_WINDOW_HOURS} hours of your Helpr marking it done, Helpr support will reach out.
               </p>
@@ -516,7 +514,8 @@ const PaymentSuccess = () => {
                 className="w-full rounded-full"
               >
                 {/* Q1788: applicants only matter while the job is still open. */}
-                {lifecycleStep === 0 ? (applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants") : "View job"}
+                {/* JOB-102: a direct offer has no applicants; it waits on one Helpr. */}
+                {lifecycleStep === 0 ? (directOffer ? "View offer" : applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants") : "View job"}
               </Button>
               {/* Secondary CTA row — share + post-another-like-this. Side by
                   side only where both labels fit at full size (12rem a
@@ -559,7 +558,7 @@ const PaymentSuccess = () => {
               >
                 {/* JOB-097: a bank payment on its way waits in Posts (PendingBankPayments), so it points there. */}
                 {/* V-293: with no job in the link, the two buttons say in plain words which payment each one checks. */}
-                {confirmState === "not_held" ? t("postJob.ret.tryAgain") : resolvedJobId ? "See your posted jobs" : t("postJob.ret.jobIPosted")}
+                {confirmState === "not_held" ? (releasedHoldTitle != null ? t("postJob.ret.postAgain") : t("postJob.ret.tryAgain")) : resolvedJobId ? "See your posted jobs" : t("postJob.ret.jobIPosted")}
               </Button>
               {/* F141 (owner UI audit 11-09): opened with no job reference, this page cannot tell a job's checkout from
                   a Declutter one, so it offers both lists. */}

@@ -351,6 +351,10 @@ export function ApplyBody({
         {/* The scanner above blocks these before sending (Messages' rule, 85). F279a (audit 11-10): ABOVE the field,
             not under it: under it, the sticky Apply row covered the line while the member typed (Bigger text at 375). */}
         <p id="apply-message-help" className="font-sans text-ds-12 text-muted-foreground">
+          {/* JOB-143 (audit 12-03): the note is the only way to ask before hire (the applicant can't message first). */}
+          {posterFirst
+            ? wordInLang("jh.ap.askHereNamed", `Got a question about the job? Ask it here. You can message ${posterFirst} once they write to you or offer you the job.`, { name: posterFirst })
+            : wordInLang("jh.ap.askHere", "Got a question about the job? Ask it here. You can message the person who posted it once they write to you or offer you the job.")}{" "}
           {wordInLang("jh.ap.keepOnHelpr", "Keep it on Helpr. Phone numbers, emails and links can't be sent until you're hired.")}
         </p>
         <Textarea
@@ -532,6 +536,12 @@ export function ApplyBody({
           It sits ABOVE the button, so nothing is stranded under the CTA on a sheet that fits
           (e2e/happy-path/apply-sticky-overlap.spec.ts: under it the gap measured 50.9px, over the 48px cap). */}
       <p className="pt-2 font-sans text-ds-12 text-muted-foreground" data-apply-addr-when="">
+        {/* JOB-143 (audit 12-03): a stranger can't tell whether applying commits them or costs anything. */}
+        <span data-apply-free="">
+          {posterFirst
+            ? wordInLang("jh.ap.freeNamed", `Applying is free. Nothing is booked until ${posterFirst} offers you the job and you accept.`, { name: posterFirst })
+            : wordInLang("jh.ap.free", "Applying is free. Nothing is booked until the person who posted it offers you the job and you accept.")}
+        </span>{" "}
         {wordInLang("jh.ap.addrAfterAccept", "You'll get the street address after you accept the job.")}
       </p>
       <div className="flex gap-1.5 pt-2">

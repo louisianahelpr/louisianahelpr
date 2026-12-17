@@ -272,6 +272,8 @@ export const enPostJob = {
   "postJob.m.saveCardStripe": "Stripe stores it securely. It's charged only when you pay, or automatically where you turned on automatic charges.",
   "postJob.m.saveCardRepeat": "A repeating job saves your card: each later visit is charged to it a few days ahead. It's also charged automatically where you turned on automatic charges.",
   "postJob.m.payNext": "Next: pay by {ways} or bank on a secure page.",
+  // JOB-118: a card-hold job more than 6 days out (a saved card, held about 4 days before; no bank on that page).
+  "postJob.m.payNextSaved": "Next: pay by {ways} or {last} on a secure page. Your card is saved now and held about 4 days before the job.",
   "postJob.m.card": "card",
   "postJob.tax.row": "Sales tax:",
   "postJob.tax.none": "none",
@@ -303,11 +305,13 @@ export const enPostJob = {
   // Fix queue 12-03 Q1-09 (JOB-097, FTU-0267, FTU-0268): the checkout return screen (PaymentSuccess).
   "postJob.ret.bankHeading": "Your bank payment is on its way",
   "postJob.ret.bankBody": "Bank payments take up to 4 business days. Your job posts as soon as the money arrives, and until then you'll see it waiting in your posted jobs. Please don't pay again.",
-  "postJob.ret.notHeldBody": "The job isn't posted and nothing is held for it. Tap Try again, then Pick up your draft on Post a job. If you think this is wrong, contact support.",
+  "postJob.ret.notHeldBody": "This payment didn't go through, so the job isn't posted and nothing was charged. Tap Try again and your details are already filled in. If you think this is wrong, contact support.",
   "postJob.ret.tryAgain": "Try again",
+  // JOB-104: a card hold released because nobody was hired; the job is posted again from its details.
+  "postJob.ret.postAgain": "Post it again",
   "postJob.ret.unknownNoRef": "We don't have a reference for this payment, so we can't tell you if it went through. Please don't pay again. Once a payment is confirmed, its job shows in your posted jobs. You can also contact support and we'll look it up for you.",
   "postJob.ret.unknownNotFound": "We couldn't confirm this job on your account yet. That does not mean your payment failed. Please don't pay again. Check back in a few minutes, or contact support and we'll look it up for you.",
-  "postJob.ret.unknownPending": "Your payment hasn't been confirmed on our side yet. It usually lands within a minute. Please don't pay again. Once it's confirmed, the job shows in your posted jobs. Contact support if it still isn't confirmed in a few minutes.",
+  "postJob.ret.unknownPending": "Stripe is still confirming your payment. This page updates by itself. Please don't pay again. Contact support if it still isn't confirmed in a few minutes.",
   "postJob.ret.unknownUnreachable": "We couldn't reach our records to check this payment. That does not mean it failed. We just can't tell you either way right now. Please don't pay again. Try again in a moment, or contact support if it still isn't clear.",
   // Fix queue 12-03 Q1-09 (JOB-100): under a card hold the card is kept for the hire anyway; the switch only adds next time.
   "postJob.m.saveCardHoldLabel": "Use this card next time",
@@ -391,13 +395,13 @@ export const enPostJob = {
   "postJob.f.urgentSameDay": "Same-day jobs fill faster with a bonus.",
   // Fix queue 12-03 Q4-68 (JOB-107): the Review money card's words, so a Spanish reader gets them in Spanish.
   "postJob.co.breakdown": "Payment breakdown",
-  "postJob.co.yourCharges": "Your charges",
   "postJob.co.jobBudget": "Job budget",
   "postJob.co.serviceFee": "Service fee",
   "postJob.co.urgentBonus": "Urgent bonus",
   "postJob.co.urgentCardFee": "Urgent bonus card fee",
-  "postJob.co.setupFee": "One-time account setup",
-  "postJob.co.firstJobOnly": "(first job only)",
+  // JOB-122 (audit 12-03): named like the Stripe line, and says what it is for.
+  "postJob.co.setupFee": "One-time setup fee",
+  "postJob.co.firstJobOnly": "Once per account. It covers your ID check when you hire.",
   "postJob.co.giftApplied": "Gift applied",
   "postJob.co.total": "Total",
   "postJob.co.totalBeforeTax": "Total before tax",

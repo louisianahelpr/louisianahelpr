@@ -135,7 +135,10 @@ export function PendingApplicationSection({
           /* Read-back: the sentence only. The pencil that rode its end duplicated the "Edit application" button
              right under it (design audit area 04 #25, 11-18): one control opens the editor, the button. */
           <p className="font-sans text-ds-14 leading-relaxed text-foreground min-w-0">
-            {app.message || <span className="text-muted-foreground">{wordInLang("jw.noMessageYet", "No message yet. Tap Edit application to add one.")}</span>}
+            {/* JOB-136 (audit 12-03): a note the server withheld says so, never "No message yet". */}
+            {app.message || (app.flagged_hidden
+              ? <span className="text-muted-foreground" data-note-withheld="">{wordInLang("jw.noteWithheld", "Your note wasn't included: it looked like contact or payment details.")}</span>
+              : <span className="text-muted-foreground">{wordInLang("jw.noMessageYet", "No message yet. Tap Edit application to add one.")}</span>)}
           </p>
         )}
       </section>

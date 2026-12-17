@@ -5,7 +5,7 @@
  * messages with the SAME validator the server runs
  * (supabase/functions/_shared/sponsorSignup.ts); the server decides.
  */
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { daysLabel } from "@/lib/sponsor/dates";
 import type { SponsorPublicState, SponsorSignupPayload, SponsorSubmitResult } from "@/lib/sponsor/types";
@@ -151,9 +151,15 @@ export function ClaimSection({
   }, [state, extraFull]);
 
   // audit 12-1 #12: today and earlier days are over (read once per render of the page; sponsor-25days refuses them too).
-  const closedDays = useMemo(() => new Set([...closedGiveawayDays(DAYS, Date.now()), ...extraClosed]), [extraClosed]);
+  // FTU-1474: the clock is re-read every minute, so a page left open past 7 PM stops offering the day just posted.
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const closedDays = useMemo(() => new Set([...closedGiveawayDays(DAYS, nowMs), ...extraClosed]), [extraClosed, nowMs]);
   // FTU-1093 (audit 12-3): every December day is done: no calendar, no any-day box; the sign-up is for next December.
-  const over = useMemo(() => giveawaysOver(Date.now()), []);
+  const over = useMemo(() => giveawaysOver(nowMs), [nowMs]);
 
   const toggleDay = (d: number) => {
     if (fullDays.has(d) || closedDays.has(d)) return;

@@ -7,7 +7,7 @@
 // on the raw request, and the database function sponsor_create_signup checks
 // the days, the cap and the lengths again.
 
-import { GIVEAWAY_FIRST_DAY, SPONSOR_EVENT_YEAR } from "./giveawayClock.ts";
+import { GIVEAWAY_FIRST_DAY, SPONSOR_EVENT_YEAR, giveawayDayClosesUtc } from "./giveawayClock.ts";
 
 export const SPONSOR_LIMITS = {
   brandName: 120,
@@ -145,19 +145,29 @@ export function cleanDays(input: unknown): number[] | null {
 export { SPONSOR_EVENT_YEAR, giveawayDayClosesUtc } from "./giveawayClock.ts";
 
 /**
- * Days that can no longer be picked (audit 12-1 #12): today and every earlier day, in Louisiana time. December is
- * always Central Standard Time (UTC-6), so Dec N starts at 06:00 UTC. Today's giveaway is already announced, so a
- * brand that signs up now can only join a day still to come. The page and sponsor-25days both use this one rule.
+ * Days that can no longer be picked (audit 12-1 #12): every day whose post is already up, in Louisiana time
+ * (FTU-1474: tomorrow's day closes when its post goes up, about 7 PM tonight; see giveawayDayPostedUtc). A brand
+ * that signs up now can only join a day still to come. The page and sponsor-25days both use this one rule.
  */
 export function closedGiveawayDays(days: readonly number[], nowMs: number): number[] {
-  return days.filter((d) => Date.UTC(SPONSOR_EVENT_YEAR, 11, d, 6, 0, 0) <= nowMs);
+  return days.filter((d) => giveawayDayPostedUtc(d) <= nowMs);
+}
+
+/**
+ * FTU-1474 (audit 12-3): when Day `day`'s post is up, so a brand can no longer join it. Day N's post goes up when Day
+ * N-1's entries close (giveawayDayClosesUtc, about 7 PM the night before), which is earlier than midnight on Dec N.
+ * Day 1 has no day before it: Louisiana midnight on December 1.
+ */
+export function giveawayDayPostedUtc(day: number): number {
+  const midnight = Date.UTC(SPONSOR_EVENT_YEAR, 11, day, 6, 0, 0);
+  return day > 1 ? Math.min(midnight, giveawayDayClosesUtc(day - 1)) : midnight;
 }
 
 /** Every giveaway day, December 1-25. */
 const ALL_GIVEAWAY_DAYS: readonly number[] = Array.from({ length: 25 }, (_, i) => i + 1);
 
 /**
- * FTU-1093 (audit 12-3): true once every December day is closed (from Louisiana midnight on Dec 25). Sign-ups never
+ * FTU-1093 (audit 12-3): true once every December day is closed (from the Day 25 post, about 7 PM on Dec 24). Sign-ups never
  * close (owner 2026-11-18), so the page then asks for next December, and sponsor-25days saves it as any day with
  * NEXT_YEAR_NOTE on the notes' first line and sends the next-year thank-you.
  */

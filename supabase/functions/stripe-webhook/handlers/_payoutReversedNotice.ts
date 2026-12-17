@@ -5,6 +5,7 @@
 // Never throws: the ledger flip and the freeze already happened when this runs,
 // and a retried webhook must not re-run a freeze over a notice failure.
 import { insertNotifications } from "../../_shared/insertNotifications.ts";
+import { caughtMessage } from "../../_shared/caughtMessage.ts";
 
 // deno-lint-ignore no-explicit-any
 type Db = any;
@@ -43,7 +44,7 @@ export async function tellHelprPayoutReversed(
       job_id: jobId,
     });
   } catch (e) {
-    console.error("[transfer.reversed] Helpr notice failed", { message: e instanceof Error ? e.message : String(e) });
+    console.error("[transfer.reversed] Helpr notice failed", { message: caughtMessage(e) });
     return false;
   }
 }

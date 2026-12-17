@@ -967,6 +967,7 @@ export const GAPS: Record<string, string> = {
   "src/components/profile/SettingsTab.tsx": "no text input: two-state switches (bigger text, section on/off, refused when it would hide the last section) and navigation rows; nothing a messy string can reach",
   // Shops M3/M4 (2026-10-19, shops-m3): cancels, no-shows and the admin Shops orders screen.
   "src/components/admin/AdminShopsOrders.tsx": "admin-only, needs a charged Shops order (journeys never pay on live Stripe); the note (1-500), refund reason (four values), re_ id and amount are refused by shops_admin_* / shop-checkout admin_record_hand_refund as pinned by src/test/pglite/shopsRefunds.pglite.mjs and src/test/edge/shop-refunds.test.ts",
+  "src/components/admin/adminJobs/AdminJobsSearch.tsx": "JOB-567 (audit-ml-1216 jobs train): Admin -> Jobs' Search jobs by title or id. Admin-only; a sweep account is not an admin. The box only filters the already-loaded list in the browser (AdminJobs.tsx: trimmed, lowercased title match or exact id); nothing is sent or stored.",
   "src/components/admin/AdminShopsDirectory.tsx": "SHO-444 (fix queue 12-03 Q2-05, land #5177): Admin -> Shops orders' Find a shop or order. Admin-only; a sweep account is not an admin. The search box caps at 100 characters and only filters a READ (shops_admin_directory writes nothing): the server trims it, escapes LIKE wildcards and matches shop, owner, buyer or an order id prefix; the Hidden shops only box is an on/off filter. Proven by src/test/fixQueue1203/q2-05-directory.test.tsx and src/test/pglite/shopsAdminDirectory.pglite.mjs.",
   "src/components/admin/AdminShopsHide.tsx": "SHO-444 (fix queue 12-03 Q2-05, land #5177): Hide shop / Show again on a shop row. Admin-only and not swept on prod (a save hides a real shop from every buyer and tells its owner). Messy text is refused in code: the note box caps at 500 characters and Hide stays off under 3; shops_admin_set_hidden refuses a hide reason under 3 characters after trimming (hide_reason_required) and stores left(btrim(reason), 500) (20261206204013_shops_hide_always_tells_owner.sql). The box rule is proven by src/test/fixQueue1203/q2-05-directory.test.tsx (Hide stays off without a reason).",
   "src/components/admin/AdminShopsRefundTools.tsx": "admin-only, needs a charged Shops order (journeys never pay on live Stripe); the note (1-500), refund reason (four values), re_ id and amount are refused by shops_admin_* / shop-checkout admin_record_hand_refund as pinned by src/test/pglite/shopsRefunds.pglite.mjs and src/test/edge/shop-refunds.test.ts",
@@ -1245,11 +1246,13 @@ export const EXPLORE_CREDITED: readonly string[] = [
   "src/components/postjob/AddressAutocomplete.tsx",
   // Split out of LogisticsSection (Builder 2f s8, friction 4): the same screen-4 address box, reached by the same explore pass.
   "src/components/postjob/AddressBlock.tsx",
+  // Split out of LogisticsSection (audit-ml-1216 jobs train, size ratchet): the same screen-4 access-notes box
+  // (#requirements, maxLength 500, contact-leak check), reached by the same explore pass.
+  "src/components/postjob/AccessNotesField.tsx",
   "src/components/postjob/BudgetSection.tsx",
   // Split out of LogisticsSection (Lander 65, 11-04): the Group job card's helpers-needed stepper on the same
   // When-and-where screen, reached by the same explore pass.
   "src/components/postjob/GroupJobCard.tsx",
-  "src/components/postjob/LogisticsSection.tsx",
   "src/components/profile/SecurityTab.tsx",
   // Split out of SecurityTab (visual train 12-17, size ratchet): the app-lock "lock again after" picker on the same tab.
   "src/components/profile/AppLockGracePicker.tsx",

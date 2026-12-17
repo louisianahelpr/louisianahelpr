@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -203,6 +203,15 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [exportMounted, setExportMounted] = useState(false);
   if (exportDialogOpen && !exportMounted) setExportMounted(true);
+  // FTU-1366: Receipts' tax row links here with ?export=1 to open the earnings statement dialog, once.
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get("export") !== "1") return;
+    setExportDialogOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete("export");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
   /* Which slice of time the summary's numbers cover. Opens on "lifetime" —
      the wallet balance is always lifetime; selecting "week" or "month" opts
      into the forward-looking cards those ranges fold in (see EarningsRangeToggle). */

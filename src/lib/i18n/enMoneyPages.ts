@@ -155,8 +155,9 @@ export const enMoneyPages = {
   "mny.rc.owedSale": "Amount owed from a refunded sale",
   "mny.rc.owedFrom": "Taken from your next payout",
   "mny.rc.taxForms": "Tax forms",
-  "mny.rc.summary": "{year} earnings summary",
-  "mny.rc.january": "Available in January if you qualify",
+  "mny.rc.summary": "Form 1099-K (sent by Stripe)",
+  "mny.rc.january": "In January, if you pass the IRS threshold",
+  "mny.rc.taxExport": "Download your earnings statement",
   // Payout history
   "mny.ph.none": "No payouts yet. When Stripe sends money to your bank, it shows here.",
   "mny.ph.notSetUp": "Set up payouts on the Money page and your bank payouts will show here.",

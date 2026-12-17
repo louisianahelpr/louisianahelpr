@@ -251,7 +251,8 @@ const card = "rounded-2xl liquid-glass";
 const ink = { color: "hsl(var(--ink-deep))" };
 const quiet = { color: "hsl(var(--olivewood) / 0.7)" };
 const rust = { color: "hsl(var(--accent-ink))" };
-const label = "text-ds-11 font-semibold uppercase tracking-wide";
+// FTU-1366: sentence-case labels like the rest of the page (the uppercase eyebrow is gone elsewhere).
+const label = "text-ds-13 font-semibold";
 
 export default function Receipts({ onBack }: { onBack?: () => void }) {
   const { user } = useCurrentUser();
@@ -463,6 +464,10 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
           <p className={label} style={quiet}>{t("mny.rc.taxForms")}</p>
           <p className="mt-1.5 text-ds-14 font-semibold" style={ink}>{t("mny.rc.summary", { year })}</p>
           <p className="text-ds-12 mt-0.5" style={quiet}>{t("mny.rc.january")}</p>
+          {/* FTU-1366: the export that does exist, in Money's earnings statement dialog. */}
+          <Link to="/profile?tab=earnings&export=1" data-receipts-tax-export="" className="mt-1 inline-flex min-h-11 items-center text-ds-13 font-semibold underline" style={ink}>
+            {t("mny.rc.taxExport")}
+          </Link>
         </div>
       </div>
       )}

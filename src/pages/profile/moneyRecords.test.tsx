@@ -185,7 +185,11 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
     await screen.findByText("Amounts owed");
     expect(text()).toContain("Taken from your next payout");
     expect(text()).toContain("$3.10");
-    expect(text()).toContain("Available in January if you qualify");
+    // FTU-1366: names the real form and links the export that exists.
+    expect(text()).toContain("Form 1099-K (sent by Stripe)");
+    expect(text()).toContain("In January, if you pass the IRS threshold");
+    expect(text()).not.toContain("earnings summary");
+    expect(document.querySelector("[data-receipts-tax-export]")?.getAttribute("href")).toBe("/profile?tab=earnings&export=1");
   });
 
   // F090 (owner UI audit 11-09): a job receipt could not be opened. It opens to the day it was paid, the total and the

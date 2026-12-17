@@ -224,12 +224,10 @@ export const ScheduleCard = ({
             <span aria-hidden className="flex-1 min-w-0">
               <JobMetaLine className="text-ds-11 text-muted-foreground" place={job.location ? getCity(job.location) : null} day={jobDayLabel(job)} time={shortTime(time)} />
             </span>
-            {/* The one secondary action. Rendered unconditionally:
-                `useProfileSchedule` only ever fetches open / accepted /
-                in_progress jobs, so there is no settled row here to hide it
-                from — and a branch that can never render is a branch that can
-                never be verified. */}
-            <button
+            {/* The one secondary action. FTU-0652: the Schedule now also shows
+                finished jobs (on past days), and a done job has nothing to add
+                to a calendar, so it shows only while the job is still ahead. */}
+            {job.status !== "completed" && <button
               type="button"
               aria-label="Add to calendar"
               onClick={(e) => {
@@ -250,7 +248,7 @@ export const ScheduleCard = ({
                   "N…" or dropped. Measured on the cloud branch at 375: the city
                   vanished; at 1024: "N…". */}
               <span className="hidden min-[480px]:inline min-[1024px]:hidden min-[1280px]:inline">Add to calendar</span>
-            </button>
+            </button>}
           </div>
           {/* The two chips that say what this job IS — STATUS (where the job
               is in its life, `StatusBadge`, once) and ROLE (which side of the

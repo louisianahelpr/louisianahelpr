@@ -230,3 +230,38 @@ describe("/home-history can leave the app", () => {
 // application anywhere — loses its "done by" line silently, which is the
 // original defect.
 // @mutate src/pages/profile/HomeHistory.tsx | for (const j of jobs) addHelper(j.id, j.helper_id); |
+
+// Audit 1216 lane ftu-06, FTU-0644: a dog walk is not part of a home's record; records span places; a record opens.
+describe("FTU-0644: home work, by place, and each record opens its job", () => {
+  const DOG_WALK: SeedJob = {
+    ...JOBS[0], id: "hh-dog", title: "Walk Biscuit", category: "pet_care", description: "",
+    poster_completed_at: "2026-07-28T15:00:00Z",
+  };
+  beforeEach(() => {
+    jobs = [...JOBS, DOG_WALK];
+  });
+
+  it("files pet care behind 'Show all finished jobs'", async () => {
+    renderPage();
+    await screen.findByText("Deep clean before move-out");
+    expect(screen.queryByText("Walk Biscuit")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show all finished jobs (1 more)" }));
+    expect(await screen.findByText("Walk Biscuit")).toBeTruthy();
+  });
+
+  it("offers one pill per place, and a pill narrows the list", async () => {
+    renderPage();
+    await screen.findByText("Deep clean before move-out");
+    fireEvent.click(screen.getByRole("button", { name: "Jefferson" }));
+    expect(screen.getByText("Emergency water-heater swap")).toBeTruthy();
+    expect(screen.queryByText("Deep clean before move-out")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "All places" }));
+    expect(screen.getByText("Deep clean before move-out")).toBeTruthy();
+  });
+
+  it("each record's title opens its job", async () => {
+    renderPage();
+    const title = await screen.findByText("Emergency water-heater swap");
+    expect(title.closest("a")?.getAttribute("href")).toBe("/jobs/hh-instant");
+  });
+});

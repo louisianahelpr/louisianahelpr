@@ -20,7 +20,7 @@
  * (only useCurrentUser is stubbed), so a gate that comes back through that
  * mirror fails here.
  *
- * @mutate src/components/profile/profileLanding/PayoutStatusRow.tsx | add your payout account so you can get paid. | add your payout account to accept jobs and get paid.
+ * @mutate src/components/profile/profileLanding/PayoutStatusRow.tsx | Add your bank so you can get paid. | Add your bank to accept jobs and get paid.
  * @mutate src/lib/awardGate.ts | so this job is fully yours once your payout account is set up | so your payout account has to exist before a job can become yours
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {isExpired ? null : ( |       {isExpired \|\| gate.reason ? null : (
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |           disabled={busy}\n          aria-busy={busy}\n          data-offer-primary="accept" |           disabled={busy \|\| gate.loading}\n          aria-busy={busy}\n          data-offer-primary="accept"

@@ -9,7 +9,7 @@ import { identityView, openIdentityCheckOrSay, type IdentityCheckReason } from "
  * The prompt's line, honest about where the check stands (the sheet's states). FTU-0759: in the member's language
  * (idv.card.* in enIdentity.ts / esIdentity.ts); the English here is what an English reader sees.
  */
-function lineFor(view: string): { title: string; body: string; cta: string | null } {
+function lineFor(view: string, beforeDay?: string | null): { title: string; body: string; cta: string | null } {
   switch (view) {
     case "continue":
       return { title: wl("idv.card.continueTitle", "Finish your ID check"), body: wl("idv.card.continueBody", "You started it with Stripe. Pick up where you left off."), cta: wl("idv.card.continueCta", "Continue") };
@@ -26,7 +26,8 @@ function lineFor(view: string): { title: string; body: string; cta: string | nul
       return { title: wl("idv.card.failedTitle", "We couldn't verify this ID"), body: wl("idv.card.failedBody", "Get in touch and we'll help you sort it out."), cta: wl("idv.card.failedCta", "See what to do") };
     default:
       return {
-        title: wl("idv.card.startTitle", "Verify your ID with Stripe"),
+        // FTU-0744: on a hired job card, say WHEN: "Verify your ID before Sat, Dec 6".
+        title: beforeDay ? wl("idv.card.startTitleDay", `Verify your ID before ${beforeDay}`, { day: beforeDay }) : wl("idv.card.startTitle", "Verify your ID with Stripe"),
         body: wl("idv.card.startBody", "Before your next job, Stripe checks a photo ID and a selfie. It takes about 2 minutes, once."),
         cta: wl("idv.card.startCta", "Verify my ID"),
       };
@@ -43,17 +44,20 @@ export function IdentityPromptCard({
   idvStatus,
   reason = "general",
   compact = false,
+  beforeDay = null,
 }: {
   idvStatus: string | null | undefined;
   reason?: IdentityCheckReason;
   compact?: boolean;
+  /** FTU-0744: the hired job's one day ("Sat, Dec 6"), for the start line's title; none for a window or no date. */
+  beforeDay?: string | null;
 }) {
   // ID check off (switch `identity_check`, owner 2026-10-23): no prompt at all.
   const idOn = useIdentityCheckOnStore();
   useLanguage(); // re-draws when the language (or the Spanish words) arrive
   const view = identityView(idvStatus);
   if (!idOn || view === "verified") return null;
-  const line = lineFor(view);
+  const line = lineFor(view, beforeDay);
   const open = () => openIdentityCheckOrSay(reason);
   if (compact) {
     return (

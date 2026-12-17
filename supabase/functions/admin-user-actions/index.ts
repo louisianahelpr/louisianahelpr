@@ -578,15 +578,43 @@ serve(async (req) => {
       })
       if (auditErr) console.error('[admin-user-actions] audit log write FAILED — privileged action has no trail:', auditErr.message)
 
+      // FTU-0756: what the member can still do, and what needs the ID; the admin's reason leads when given.
+      const rejectLead = note ? note.trim().replace(/[.\s]*$/, '.') : 'Our team couldn\'t approve your ID check.'
+      const rejectTail = 'You can still post jobs and use Declutter. Contact support and we\'ll help you sort it out.'
       await notifyUser({
         user_id: targetUserId,
         title: 'We couldn\'t verify your ID',
-        message: note || 'Our team reviewed your verification and could not approve it. Contact support if you think this is wrong.',
+        message: `${rejectLead} ${rejectTail}`,
         type: 'warning',
         link: '/support',
       }, 'idv_reject')
 
-      return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      // FTU-0756: an email too, as manual_verify sends (the sheet's "with our team" words promise one either way).
+      const { html: rejectHtml, text: rejectText } = await renderEmail(
+        React.createElement(AdminActionEmail, {
+          preheader: 'Our team couldn\'t approve your ID check. You can still post jobs and use Declutter.',
+          title: 'We couldn\'t verify your ID',
+          greetingName: fullName,
+          paragraphs: [
+            [rejectLead],
+            ['You can still post jobs and use Declutter. Sending offers, working jobs and taking deliveries need a verified ID.'],
+            ['Contact support and we\'ll help you sort it out.'],
+          ],
+          ctaUrl: `${appUrl}/support`,
+          ctaLabel: 'Contact support',
+        }),
+      )
+      const rejectEmail = await queueEmail(admin, {
+        to: profile.email,
+        subject: 'About your ID check on Louisiana Helpr',
+        html: rejectHtml,
+        text: rejectText,
+        templateName: 'admin_idv_reject',
+        replyTo: SUPPORT_EMAIL,
+      })
+      if (!rejectEmail.ok) console.error('[admin-user-actions] idv_reject email not queued:', rejectEmail.error)
+
+      return new Response(JSON.stringify({ success: true, ...emailStatusFields(rejectEmail) }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 
     if (action === 'request_id_reupload') {

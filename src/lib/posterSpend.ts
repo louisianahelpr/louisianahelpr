@@ -279,7 +279,7 @@ export function setupFeeReceiptNote(
   // (measured 2026-10-14: 11 admin_refund_general rows, all is_seed, none on a
   // job with onboarding_fee_amount).
   const otherKeptCents = adminRefunded ? cardCostFeeCents(job) : job.dispute_status ? stripeCents : Math.max(cents(job.customer_fee_amount ?? 0), stripeCents);
-  return chargedCents - refundedCents + 1 >= feeCents + otherKeptCents ? ` · ${amount} one-time setup fee kept (not refundable)` : "";
+  return chargedCents - refundedCents + 1 >= feeCents + otherKeptCents ? ` · ${amount} one-time account setup fee kept (not refundable)` : "";
 }
 
 /**

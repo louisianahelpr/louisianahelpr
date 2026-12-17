@@ -49,11 +49,11 @@ function cronRequest(fn: EdgeHarness) {
  * `saved_helper_availability = true` — the mock ignores filters, so the
  * scenario stands in for the filtered result).
  */
-function seed(customerId: string, customerHasProfile: boolean, optedIn = true) {
+const SATURDAY = { helper_id: HELPER, updated_at: "2026-09-10T00:00:00Z", is_available: true, day_of_week: 6, start_time: "09:00:00", end_time: "17:00:00", specific_date: null };
+
+function seed(customerId: string, customerHasProfile: boolean, optedIn = true, seen: Record<string, string> = {}, slots: Array<Record<string, unknown>> = [SATURDAY]) {
   scenario.reads.favorite_helpers = { rows: [{ customer_id: customerId, helper_id: HELPER }] };
-  scenario.reads.helper_availability = {
-    rows: [{ helper_id: HELPER, updated_at: "2026-09-10T00:00:00Z", is_available: true }],
-  };
+  scenario.reads.helper_availability = { rows: slots };
   scenario.reads.profiles = {
     // The helper-name read (`user_id, full_name`) falls through to `rows`.
     rows: [{ user_id: HELPER, full_name: "Lexi Lombas" }],
@@ -63,7 +63,7 @@ function seed(customerId: string, customerHasProfile: boolean, optedIn = true) {
         includes: "saved_helper_seen",
         result: {
           rows: customerHasProfile
-            ? [{ user_id: customerId, saved_helper_seen: {}, full_name: "Pat P." }]
+            ? [{ user_id: customerId, saved_helper_seen: seen, full_name: "Pat P." }]
             : [],
         },
       },
@@ -154,6 +154,58 @@ describe("saved-helper-availability-push", () => {
     // …and the read is still scoped to the customers this run is about.
     expect(prefReads[0].filters.map((f) => f.column)).toContain("user_id");
   });
+
+  // FTU-0661 (audit 1216): Save re-inserts the whole week, so fresh timestamps are not news. The cursor is a
+  // fingerprint of the open slots; only a day turning on or hours widening sends a nudge (in JOB-182's words, which have a Spanish shape).
+  it("FTU-0661: a day that opened sends the nudge", async () => {
+    seed("customer-1", true);
+    const fn = await loadConfigured();
+    await cronRequest(fn);
+    const rows = notificationInserts()[0].payload as Array<Record<string, unknown>>;
+    expect(rows[0].title).toBe("Lexi updated availability");
+    expect(rows[0].message).toBe("Lexi has new openings. Tap to offer them a job.");
+  });
+
+  it("FTU-0661: an unchanged Save (fresh timestamps, same slots) sends nothing", async () => {
+    seed("customer-1", true, true, { [HELPER]: "v2:6@09:00-17:00" }, [{ ...SATURDAY, updated_at: "2026-12-16T00:00:00Z" }]);
+    const fn = await loadConfigured();
+    const res = await cronRequest(fn);
+    expect(res.status).toBe(200);
+    expect(notificationInserts()).toHaveLength(0);
+  });
+
+  it("FTU-0661: an old timestamp cursor is replaced quietly, no burst at the switch-over", async () => {
+    seed("customer-1", true, true, { [HELPER]: "2026-09-10T00:00:00Z" });
+    const fn = await loadConfigured();
+    await cronRequest(fn);
+    expect(notificationInserts()).toHaveLength(0);
+    const bump = scenario.writes.find((w) => w.table === "profiles" && w.op === "update");
+    expect((bump?.payload as { saved_helper_seen: Record<string, string> }).saved_helper_seen[HELPER]).toBe("v2:6@09:00-17:00");
+  });
+
+  it("FTU-0661: wider hours on a day already open send the nudge", async () => {
+    seed("customer-1", true, true, { [HELPER]: "v2:6@10:00-14:00" });
+    const fn = await loadConfigured();
+    await cronRequest(fn);
+    const rows = notificationInserts()[0].payload as Array<Record<string, unknown>>;
+    expect(rows[0].message).toBe("Lexi has new openings. Tap to offer them a job.");
+  });
 });
 
 // @mutate supabase/functions/saved-helper-availability-push/index.ts | .eq("saved_helper_availability", true) |
+
+describe("FTU-0661: openings fingerprint", () => {
+  it("reads weekly slots only, several days in order", async () => {
+    const { availabilityFingerprint, openingsChange } = await import("../../../supabase/functions/saved-helper-availability-push/openings");
+    const fp = availabilityFingerprint([
+      { day_of_week: 0, start_time: "10:00:00", end_time: "14:00:00", is_available: true },
+      { day_of_week: 6, start_time: "09:00:00", end_time: "17:00:00", is_available: true },
+      { day_of_week: null, specific_date: "2026-12-25", is_available: true },
+    ]);
+    expect(fp).toBe("v2:0@10:00-14:00,6@09:00-17:00");
+    const change = openingsChange("v2:", fp);
+    expect(change).toEqual({ kind: "opened", newDays: [0, 6], widerDays: [] });
+    // A day turned off is not news.
+    expect(openingsChange(fp, "v2:6@09:00-17:00")).toEqual({ kind: "none" });
+  });
+});

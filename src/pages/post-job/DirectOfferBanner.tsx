@@ -18,6 +18,7 @@ import { useLanguage } from "@/lib/i18n/language";
 function windowWords(hours: number): string {
   return hours === 1 ? wordInLang("jp.hire.hour1", offerWindowLabel(1)) : wordInLang("jp.hire.hoursN", offerWindowLabel(hours), { n: hours });
 }
+import { posterIdFirstLine, usePosterIdComesFirst } from "@/lib/posterIdAtOffer";
 
 interface DirectOfferBannerProps {
   offerToHelperName: string;
@@ -82,6 +83,9 @@ export function DirectOfferBanner({
   const windows = cutByStart && !fit.some((o) => Number(o.value) === responseHours)
     ? [...fit, { value: String(responseHours), label: wordInLang("jp.hire.untilStarts", `Until it starts, ${startLabel}`, { when: startLabel ?? "" }), until: true }]
     : fit;
+  // FTU-0753: a post that names a Helpr is an offer, and an unverified poster's offer waits on the ID check. Say so
+  // here, before every step is filled, not only at the last tap. Shown only while the check is on and still owed.
+  const idFirst = usePosterIdComesFirst(true);
   return (
     // Spec v2 rebuild (audit 2026-10-21): the one card, sentence case. It was a
     // thick olive-bordered tinted box titled "Direct Offer to …".
@@ -99,6 +103,7 @@ export function DirectOfferBanner({
               ? wordInLang("pub.offerBanner.bodyUntilStart", `They’ll have until it starts (${startLabel}) to accept before this job opens to all Helprs.`, { when: startLabel ?? "" })
               : wordInLang("pub.offerBanner.body", `They’ll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })}
           </p>
+          {idFirst && <p data-direct-offer-id-first="" className="text-ds-13 text-muted-foreground mt-1">{posterIdFirstLine()}</p>}
         </div>
         <Button
           type="button"

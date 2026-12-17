@@ -55,7 +55,7 @@ const ExportCardOnSearch = ({ children }: { children: ReactNode }) => {
 /**
  * The ID words follow the ID check switch (owner 2026-10-30). L003 (landing audit 11-09): read for THIS viewer, guests
  * included (useIdCheckOnForViewer), and, while it is on, say the real rule: one photo ID check per account, at the
- * first job posted, hire or delivery, listing or purchase (OWNER-DECISIONS.md "ID check + $2 setup fee").
+ * first offer sent, hire or delivery; never on Declutter or Shops (owner 2026-11-20; FTU-0766).
  */
 // V-615/V-617 (first-time audit 12-16): the first bullet was one 40-word run-on (a list, two colons and the ID rule).
 // The ID rule is its own bullet now, right above the Stripe reassurance, and "usage data" says what it means.

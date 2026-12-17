@@ -49,3 +49,12 @@ export function isInLookAhead(checkoutDate: Date, now: Date, days = 7): boolean 
   const { from, to } = lookAheadWindow(now, days);
   return checkoutDate >= from && checkoutDate <= to;
 }
+
+/**
+ * FTU-0639: the checkout day as a host reads it ("Fri, Dec 5"), not "2026-12-05".
+ * `checkoutDate` is UTC midnight of the calendar day (parseIcalDate), so it is
+ * formatted in UTC: formatting in America/Chicago would show the day before.
+ */
+export function checkoutDayLabel(checkoutDate: Date): string {
+  return checkoutDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+}

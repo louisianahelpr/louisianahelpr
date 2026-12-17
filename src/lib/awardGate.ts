@@ -8,9 +8,10 @@
  * Identity = photo ID + selfie only since 2026-10-21): tapping Accept before
  * that records the accept as pending and opens the thank-you dialog listing
  * only what is missing; the accept completes by itself when both are done, and
- * only then is the poster told. Stripe Identity also gates a member's job post
- * and a Helpr's On the way (migration 20261021081258); the poster's Hire,
- * confirm and release are never gated on it.
+ * only then is the poster told. Stripe Identity also gates a poster's offer
+ * (owner 2026-11-20, identity_required_to_offer; never the post itself) and a
+ * Helpr's On the way (migration 20261021081258); confirm and release are never
+ * gated on it (FTU-0766).
  *
  * THE ENFORCEMENT IS NOT HERE. It is `accept_job_offer`, `jobs_award_gate` and
  * `helper_accept_block_reason` (migration 20261003193541). This module exists

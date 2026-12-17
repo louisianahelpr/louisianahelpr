@@ -195,7 +195,7 @@ beforeEach(() => {
 describe("PayoutSetupForm — the gate on starting/continuing Stripe onboarding", () => {
   it("a passed confirmation opens the onboarding link once", async () => {
     renderForm();
-    const btn = await screen.findByRole("button", { name: /Complete Stripe verification/ });
+    const btn = await screen.findByRole("button", { name: /Finish payout setup/ });
     fireEvent.click(btn);
 
     await waitFor(() => expect(writeCalls("update_onboarding")).toHaveLength(1));
@@ -206,7 +206,7 @@ describe("PayoutSetupForm — the gate on starting/continuing Stripe onboarding"
   it("a refused prompt hands out NO onboarding link — no invoke, no funnel event", async () => {
     requireBiometricMock.mockResolvedValue(false);
     renderForm();
-    const btn = await screen.findByRole("button", { name: /Complete Stripe verification/ });
+    const btn = await screen.findByRole("button", { name: /Finish payout setup/ });
     fireEvent.click(btn);
 
     // Wait for the GATE to have resolved, then drain. Asserting the absence
@@ -224,7 +224,7 @@ describe("PayoutSetupForm — the gate on starting/continuing Stripe onboarding"
     expect(toastSuccess).not.toHaveBeenCalled();
     // …and the button is still offering the action, not stuck on its
     // in-flight label. A refusal must leave the screen usable.
-    expect(screen.getByRole("button", { name: /Complete Stripe verification/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Finish payout setup/ })).toBeEnabled();
     expect(screen.queryByText(/Redirecting to Stripe/)).not.toBeInTheDocument();
   });
 
@@ -232,7 +232,7 @@ describe("PayoutSetupForm — the gate on starting/continuing Stripe onboarding"
     // A vague reason string on the sheet is how people learn to approve every
     // prompt without reading it.
     renderForm();
-    fireEvent.click(await screen.findByRole("button", { name: /Complete Stripe verification/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Finish payout setup/ }));
     await waitFor(() => expect(requireBiometricMock).toHaveBeenCalled());
     expect(String(requireBiometricMock.mock.calls[0][0])).toMatch(/payout account/i);
   });
@@ -241,7 +241,7 @@ describe("PayoutSetupForm — the gate on starting/continuing Stripe onboarding"
   it("FTUD-282: with no account yet, the prompt says it is to add your bank", async () => {
     statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [] };
     renderForm();
-    fireEvent.click(await screen.findByRole("button", { name: /Add your bank \(with Stripe\)/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Set up payouts/ }));
     await waitFor(() => expect(requireBiometricMock).toHaveBeenCalled());
     expect(String(requireBiometricMock.mock.calls[0][0])).toBe("Confirm it's you to add your bank");
   });
@@ -437,7 +437,7 @@ describe("PayoutSetupForm, board 87's four states", () => {
     expect(text()).toContain("Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login");
     // DEC-296: say up front what Stripe may ask for, so an SSN question never reads like a scam.
     expect(text()).toContain("Stripe may ask for your name, birthday, home address, the last 4 of your Social Security number and your bank, and sometimes a photo of your ID.");
-    expect(screen.getByRole("button", { name: /Add your bank \(with Stripe\)/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Set up payouts/ })).toBeInTheDocument();
   });
 
   it("JOB-362: the first-time setup prompt wears a calm money icon, not the red alert", async () => {
@@ -474,7 +474,7 @@ describe("PayoutSetupForm, board 87's four states", () => {
     renderForm();
     await screen.findByText("Checking your bank");
     expect(text()).toContain("Money you earn meanwhile is kept for you.");
-    expect(screen.queryByRole("button", { name: /Add your bank \(with Stripe\)|Complete Stripe verification/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Set up payouts|Finish payout setup/ })).toBeNull();
   });
 
   it("READY: payouts are on, with the default bank's last 4", async () => {
@@ -493,7 +493,7 @@ describe("PayoutSetupForm, board 87's four states", () => {
     expect(text()).toContain("Still stuck? Talk to a real person.");
     // JOB-358: the help is something to press.
     expect(screen.getByRole("link", { name: "Talk to a real person." })).toHaveAttribute("href", "/support?topic=message");
-    expect(screen.getByRole("button", { name: /Complete Stripe verification/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Finish payout setup/ })).toBeInTheDocument();
   });
 
   it("JOB-331: an ID item after submit is not a bank that failed", async () => {
@@ -544,7 +544,7 @@ describe("PayoutSetupForm — a refused start says why, on screen", () => {
       opts?.body?.action === "onboard" ? refused() : { data: statusFixture, error: null });
     vi.spyOn(console, "error").mockImplementation(() => {});
     renderForm();
-    fireEvent.click(await screen.findByRole("button", { name: /Add your bank \(with Stripe\)/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Set up payouts/ }));
 
     const alert = await screen.findByTestId("payout-start-error");
     expect(alert.getAttribute("role")).toBe("alert");
@@ -555,7 +555,7 @@ describe("PayoutSetupForm — a refused start says why, on screen", () => {
 
     // The next press starts clean: a success leaves no stale refusal behind.
     invokeMock.mockImplementation(async () => ({ data: { url: "https://connect.stripe.com/setup/x" }, error: null }));
-    fireEvent.click(screen.getByRole("button", { name: /Add your bank \(with Stripe\)/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Set up payouts/ }));
     await waitFor(() => expect(openExternalUrlMock).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId("payout-start-error")).toBeNull();
   });
@@ -574,7 +574,7 @@ describe("PayoutSetupForm, the start button fits at 320", () => {
   it("the start/continue button wraps its label rather than running it past its edges", async () => {
     statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [] };
     renderForm();
-    const button = await screen.findByRole("button", { name: /Add your bank \(with Stripe\)/ });
+    const button = await screen.findByRole("button", { name: /Set up payouts/ });
     expect(button.className).toMatch(/\bwhitespace-normal\b/);
     expect(button.className).toMatch(/\bh-auto\b/);
     expect(button.className).not.toMatch(/\bwhitespace-nowrap\b/);
@@ -611,7 +611,7 @@ describe("PayoutSetupForm, a registered business sets up a business payout accou
     renderForm();
     fireEvent.click(await screen.findByRole("checkbox", { name: /registered business \(LLC or corporation\)/ }));
     fireEvent.change(screen.getByLabelText("Business legal name"), { target: { value: "  Dana's Bakery LLC " } });
-    fireEvent.click(screen.getByRole("button", { name: /Add your bank \(with Stripe\)/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Set up payouts/ }));
 
     await waitFor(() => expect(onboardBodies().length).toBeGreaterThan(0));
     expect(onboardBodies()[0]).toMatchObject({ action: "onboard", business_type: "company", company_name: "Dana's Bakery LLC" });
@@ -620,7 +620,7 @@ describe("PayoutSetupForm, a registered business sets up a business payout accou
   it("unticked, the onboard call carries no business fields", async () => {
     statusFixture = noAccount;
     renderForm();
-    fireEvent.click(await screen.findByRole("button", { name: /Add your bank \(with Stripe\)/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Set up payouts/ }));
 
     await waitFor(() => expect(onboardBodies().length).toBeGreaterThan(0));
     expect(onboardBodies()[0]).not.toHaveProperty("business_type");
@@ -631,7 +631,7 @@ describe("PayoutSetupForm, a registered business sets up a business payout accou
     statusFixture = noAccount;
     renderForm();
     fireEvent.click(await screen.findByRole("checkbox", { name: /registered business/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Add your bank \(with Stripe\)/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Set up payouts/ }));
 
     expect((await screen.findByTestId("payout-start-error")).textContent).toMatch(/business's legal name/);
     expect(onboardBodies()).toEqual([]);
@@ -641,7 +641,35 @@ describe("PayoutSetupForm, a registered business sets up a business payout accou
   it("an account already on file shows no business choice", async () => {
     statusFixture = { connected: true, details_submitted: false, payouts_enabled: false, transfers_status: null, requirements: ["external_account"] };
     renderForm();
-    await screen.findByRole("button", { name: /Complete Stripe verification/ });
+    await screen.findByRole("button", { name: /Finish payout setup/ });
     expect(screen.queryByRole("checkbox", { name: /registered business/ })).toBeNull();
+  });
+});
+
+// Audit 1216 lane ftu-06: FTU-0684 (one label per action), FTU-0691 (no alarm icon on the first step),
+// FTU-0701 (one refresh control once payouts are on).
+describe("PayoutSetupForm, one label, a calm first step, one refresh", () => {
+  it("FTU-0684/0691: no account yet: 'Set up payouts' with a money icon, not a warning", async () => {
+    statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [] };
+    renderForm();
+    await screen.findByText("Where should we send your money?");
+    expect(screen.getByRole("button", { name: /^Set up payouts$/ })).toBeInTheDocument();
+    expect(document.querySelector("[data-payout-where-icon]")).not.toBeNull();
+    expect(document.querySelector(".lucide-circle-alert")).toBeNull();
+  });
+
+  it("FTU-0684: an account already started says 'Finish payout setup'", async () => {
+    statusFixture = { connected: true, details_submitted: true, payouts_enabled: false, requirements: ["external_account"] };
+    renderForm();
+    expect(await screen.findByRole("button", { name: /^Finish payout setup$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Refresh status/ })).toBeInTheDocument();
+  });
+
+  it("FTU-0701: once payouts are on, no 'Refresh status' chip", async () => {
+    statusFixture = { connected: true, details_submitted: true, payouts_enabled: true, charges_enabled: true, transfers_status: "active", requirements: [] };
+    methodsFixture = [{ id: "ba_1", type: "bank_account", bank_name: "Chase", last4: "6789", default_for_currency: true }];
+    renderForm();
+    await screen.findAllByText(/6789/);
+    expect(screen.queryByRole("button", { name: /Refresh status/ })).toBeNull();
   });
 });

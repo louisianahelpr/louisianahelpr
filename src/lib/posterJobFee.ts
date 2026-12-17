@@ -1,8 +1,15 @@
 // posterJobFee (client mirror) — THE jobs fee for every job funded on the
 // poster-fee model, for the app (checkout, receipts and take-home displays).
 //
+// PARKED (JOB-121, audit 12-03): owner 2026-11-01 "KEEP HELPR PAYS". The
+// jobs_poster_fee switch stays OFF and NO job is funded on this model; the live
+// jobs fee is helprFlatFee.ts (the poster pays the job price, the Helpr pays
+// 10% + 70c). Do not "fix" live code toward this file. Kept for the stamped
+// columns and in case the owner reverses it (docs/OWNER-DECISIONS.md "Jobs fee
+// model").
+//
 // OWNER DECISION, 2026-10-18 (confirmed twice, "one fee everywhere", the
-// Declutter rule, roadmap F1): the job POSTER pays 5% of the job price
+// Declutter rule, roadmap F1; REVERSED 2026-11-01, above): the job POSTER pays 5% of the job price
 // (budget + urgent bonus) + $0.70, once per checkout. Stripe's card cost comes
 // OUT of that fee, and the HELPR keeps 100% of their pay. It replaces the F3
 // flat model (_shared/helprFlatFee.ts: the poster paid the price only and the

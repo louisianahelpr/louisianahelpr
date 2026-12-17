@@ -3,10 +3,18 @@
 //
 // OWNER DECISION, 2026-10-14/15 (pop-ups, roadmap F3 "the percentages should
 // be the same across the board"): the job POSTER pays exactly the job price,
-// with no service fee and no card-cost line. The HELPR pays a flat 5% + $0.70
-// out of their pay, replacing the tiered Helpr commission (12/11/10/9/8). The
-// card cost Stripe keeps (~2.9% + 30c) comes OUT of that 5% + 70c: the
-// platform absorbs nothing beyond it. On a $100 job the Helpr receives $94.30.
+// with no service fee and no card-cost line. The HELPR pays a flat
+// HELPR_FLAT_FEE_PERCENT (10%) + $0.70 out of their pay, replacing the tiered
+// Helpr commission (12/11/10/9/8). The card cost Stripe keeps (~2.9% + 30c)
+// comes OUT of that fee: the platform absorbs nothing beyond it. On a $100 job
+// the Helpr receives $89.30.
+//
+// FEE HISTORY (JOB-121, audit 12-03; docs/OWNER-DECISIONS.md "Jobs fee model"):
+//   2026-10-15  flat 5% + 70c (this model introduced);
+//   2026-10-25  10% + 70c on jobs funded from then on (commit 29c5180cbd); a job
+//               keeps the percent stamped at its funding (helper_fee_percent);
+//   2026-11-01  owner: KEEP HELPR PAYS. The poster-pays model (posterJobFee.ts,
+//               switch jobs_poster_fee) stays OFF; this file is the live model.
 //
 // NEW jobs only. A job is on this model when create-payment stamped
 // `jobs.helper_fee_flat_cents` (non-null) at funding; a job funded before the

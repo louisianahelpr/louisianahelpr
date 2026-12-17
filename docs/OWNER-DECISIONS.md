@@ -1,6 +1,10 @@
 
 - 2026-11-18 ~8:50 AM (owner, pop-up): gift guides affiliate disclosure moves to the bottom of /gift-guides (small muted line), not the top. Owner chose this after being told FTC 16 CFR Part 255 guidance says bottom-only notices are unlikely to be seen and affiliate programs can drop non-compliant sites. Gift guides page goes public (no ?preview=1); each guide gets a #hash link for Pinterest pins.
 
+## Jobs fee model (recorded 2026-12-16 from the 10-25 commit and the 11-01 pop-up; audit JOB-121)
+- 2026-10-25 (owner): the Helpr's jobs fee is 10% + $0.70 on jobs funded from then on (was 5% + $0.70 from 10-15); the poster pays the job price. HELPR_FLAT_FEE_PERCENT = 10 in src/lib/helprFlatFee.ts and supabase/functions/_shared/helprFlatFee.ts (commit 29c5180cbd "feat(fees): Helpr fee is 10% + 70c on new jobs, and members never see a fee"). A job keeps the percent stamped at its funding.
+- 2026-11-01 (owner, pop-up, relayed by the lead; archived OPEN Q2082): KEEP HELPR PAYS. The poster-pays switch jobs_poster_fee (poster 5% + $0.70, Helpr keeps 100%; posterJobFee.ts) stays OFF; nothing to build. posterJobFee.ts is marked PARKED.
+
 ## Setup fee retired: words removed (2026-12-15 ~7:45 PM, owner pop-up; audit V-006)
 - 2026-12-15 ~7:45 PM (owner, pop-up): "It's gone, fix the words." The one-time account setup fee is retired: platform_settings.onboarding_fee_cents is 0 and nothing has been charged since 10-30. The words that still promised it are removed: the /fees line ("A small one-time setup fee applies to your first paid job."), its search-page and AI site-map copies, every Terms mention (short version, Fee model row and its "Total platform take", the setup-fee row, the ID-check, Declutter, free-item, Add-a-Helpr and Job posters sentences) in English and in the Spanish summary, and the Help Center answers and steps (English and Spanish), with the support AI's knowledge regenerated. The charging code and the 0 setting are unchanged. This supersedes the setup-fee parts of "ID check + $2 setup fee" below. Guards src/test/termsStripe1099AndSetupFee.test.ts, src/test/feeAmountsFromCheckout.test.tsx, src/test/feesAndSafetyPages.test.tsx.
 

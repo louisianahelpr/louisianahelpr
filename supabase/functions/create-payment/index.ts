@@ -935,7 +935,7 @@ serve(async (req) => {
       };
 
       // The whole job's flat Helpr fee, in cents (Q1845): each Helpr pays
-      // 5% + 70c on THEIR OWN share of budget + bonus, so a crew of N records
+      // the flat fee (10% + 70c) on THEIR OWN share of budget + bonus, so a crew of N records
       // the SUM of the N members' fees (the same largest-remainder split the
       // payout uses), not one 70c for the whole job.
       const escrowHelprCount = job.is_group_job && job.helpers_needed ? job.helpers_needed : 1;
@@ -944,12 +944,12 @@ serve(async (req) => {
 
       // ─── Fee model stamp (roadmap F3, owner 2026-10-14/15) ───
       // Every job funded from here on is on the FLAT model: the poster pays
-      // exactly the job price and the Helpr pays 5% + $0.70 out of their pay
+      // exactly the job price and the Helpr pays 10% + $0.70 out of their pay
       // (_shared/helprFlatFee.ts). Stamped BEFORE any funding branch (gift,
       // gift shortfall, card) so every way a job is funded carries it, and
       // only while the job is still unfunded: a job already funded keeps the
       // model it was funded under. Both parties come out ahead of the old
-      // model on an unfunded job (no card-cost line for the poster; 5% + 70c
+      // model on an unfunded job (no card-cost line for the poster; 10% + 70c
       // instead of 8-12% for the Helpr), so a job posted before the change
       // and funded after it is stamped too. FAIL CLOSED on a write error:
       // an unstamped job would be paid out on the legacy tier commission
@@ -1204,7 +1204,7 @@ serve(async (req) => {
         }
         // Roadmap F3 (owner 2026-10-15): the urgent bonus is part of the job
         // price, with NO card-fee line of its own for the poster (it replaced
-        // Q362's "Urgent bonus card fee" here). The Helpr's flat 5% + $0.70 is
+        // Q362's "Urgent bonus card fee" here). The Helpr's flat 10% + $0.70 is
         // priced on budget + bonus at payout (jobHelprCommissionDollars).
         const diffLineItems: any[] = taxOnly ? [] : [{
           price_data: {
@@ -1366,7 +1366,7 @@ serve(async (req) => {
       // line at all. The poster pays exactly the job price, and the urgent
       // bonus is PART of that price (owner 2026-10-15): no "Urgent bonus card
       // fee" line any more (it replaced Q362 / MQ11 for flat-model jobs).
-      // Stripe's card cost comes out of the Helpr's flat 5% + $0.70, priced on
+      // Stripe's card cost comes out of the Helpr's flat 10% + $0.70, priced on
       // budget + bonus at payout. customer_fee_amount is 0, so a refund keeps
       // Stripe's actual card fee (refundToPayerCents) and returns the rest.
       // Poster-fee model (owner 2026-10-18): the poster's 5% + 70c (9% + 70c
@@ -2282,7 +2282,7 @@ serve(async (req) => {
         job.helper_id,
         job.helper_fee_percent ?? DEFAULT_TIER_FEE_PERCENT,
       );
-      // Roadmap F3: the job's own model (flat 5% + 70c when stamped).
+      // Roadmap F3: the job's own model (flat 10% + 70c when stamped; 5% on jobs funded before 2026-10-25).
       const helperCommission = jobHelprCommissionDollars(job, perHelperBudget, jobHelperFeePercent, netUrgentFeeDollars(job.urgent_fee) / helpersCount);
       // Urgent fee is collected from the poster ONCE, so on a group job it is
       // split across the roster like the budget — else N helpers each get the

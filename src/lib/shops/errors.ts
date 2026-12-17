@@ -36,7 +36,9 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   under_18: "You must be 18 or older to have a shop.",
   shop_strikes_blocked:
     "You have 3 Shops strikes, so Shops is paused for you. It opens again when one of them expires.",
-  payout_setup_incomplete: "Set up your payouts first. Opening a shop needs payout setup, which includes an ID check.",
+  // SHO-064: no Shops RPC raises this any more (payout setup stopped gating a shop 2026-10-27; no ID check for Shops
+  // since 2026-11-20), so no Shops table maps it; kept only for the coverage test reading 20261017061155's old raise.
+  payout_setup_incomplete: "Set up payouts in Settings to get paid for this sale.",
   invalid_name: "Give your shop a name of 2 to 60 characters.",
   about_too_long: "Keep the About section under 2,000 characters.",
   invalid_area: "Add your town or neighborhood (2 to 80 characters).",
@@ -424,7 +426,47 @@ const SOCIAL_PAGES_TAILS: ReadonlyArray<readonly [string, MsgKey]> = [
   [" Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.", "shb.err.faqSocialPages"],
 ];
 
+/**
+ * SHO-052: the shop text refusal (reject_contact_leak_in_shop) says "<reason> in the <name|about|area>. ...", machine
+ * words ("Website link detected in the about."). This names the field and the problem as a member would, then the
+ * one way on. English is the second argument of each word; Spanish comes from the dictionary (shb.leak.*).
+ */
+const LEAK_FIELD: Record<string, readonly [string, string]> = {
+  name: ["shb.leak.name", "Your shop name"],
+  about: ["shb.leak.about", "Your About"],
+  area: ["shb.leak.area", "Your town or neighborhood"],
+};
+const LEAK_REASON: Record<string, readonly [string, string]> = {
+  "Phone number detected": ["shb.leak.phone", "has a phone number in it"],
+  "Email address detected": ["shb.leak.email", "has an email address in it"],
+  "Website link detected": ["shb.leak.website", "has a website in it"],
+  "Social media handle detected": ["shb.leak.social", "names a social media account"],
+  "Social media account mentioned": ["shb.leak.social", "names a social media account"],
+  "Off-platform payment service mentioned": ["shb.leak.payApp", "names a payment app like Venmo or Cash App"],
+  "Off-platform payment intent detected": ["shb.leak.payOutside", "asks buyers to pay or reach you outside the app (like \"cash only\" or \"text me\")"],
+};
+const LEAK_HEAD = /^(.+) in the (name|about|area)\. /;
+
+/** The field a shop text refusal is about ("name", "about", "area"), or null when the sentence names none. */
+export function shopContactLeakField(message: string): "name" | "about" | "area" | null {
+  const m = LEAK_HEAD.exec(message);
+  return m ? (m[2] as "name" | "about" | "area") : null;
+}
+
+/** SHO-052: the shop text refusal in a member's words, or null when the sentence is not one we know. */
+export function shopContactLeakWords(message: string): string | null {
+  const m = LEAK_HEAD.exec(message);
+  const field = m ? LEAK_FIELD[m[2]] : undefined;
+  const reason = m ? LEAK_REASON[m[1]] : undefined;
+  if (!field || !reason) return null;
+  const takeOut = wordInLang("shb.leak.takeOut", "Take it out: buyers message you and pay in the app.");
+  const social = wordInLang("shb.leak.socialPages", "Add your social pages under Social pages instead");
+  return `${wordInLang(field[0], field[1])} ${wordInLang(reason[0], reason[1])}. ${takeOut} ${social}.`;
+}
+
 function socialPagesRefusal(message: string): string {
+  const plain = shopContactLeakWords(message);
+  if (plain) return plain;
   for (const [tail, key] of SOCIAL_PAGES_TAILS) {
     if (!message.endsWith(tail)) continue;
     // The dictionary's tail copy is whole sentences that end in "." (en and es), so it owns the toast's ending.

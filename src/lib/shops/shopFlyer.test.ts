@@ -95,25 +95,20 @@ afterEach(() => {
 const texts = () => drawn.map((d) => d.text);
 
 describe("saveShopFlyer: the printable sign", () => {
-  it("says the name, what and where, the call to action and the link split site / path", async () => {
-    const out = await saveShopFlyer({ id: "shop-42", name: "Bayou Bakes", category_label: "Bakery", area_label: "Lafayette" });
+  // SHO-061: no 36-character shop id to type off paper; the site in big type and how to find the shop there.
+  // @mutate src/lib/shops/shopFlyer.ts |   ctx.fillText(flyerSite(), W / 2, y + 130); |   ctx.fillText(shopLink(shop.id ?? ""), W / 2, y + 130);
+  it("says the name, what and where, the call to action, the site, and how to find the shop there (SHO-061)", async () => {
+    const out = await saveShopFlyer({ id: "3f2a9c1e-7b4d-4e2a-9f1c-0a1b2c3d4e5f", name: "Bayou Bakes", category_label: "Bakery", area_label: "Lafayette" });
     expect(out).toBe("downloaded");
-    const [site, path] = (() => {
-      const url = shopLink("shop-42").replace(/^https:\/\/www\./, "");
-      const cut = url.indexOf("/shops/");
-      return [url.slice(0, cut) + "/shops/", url.slice(cut + "/shops/".length)];
-    })();
-    expect(texts()).toEqual([
-      "Bayou Bakes",
-      "Bakery · Lafayette",
-      "Order and message us on Louisiana Helpr",
-      site,
-      path,
-      'Or search "Bayou Bakes" in the app',
-    ]);
-    expect(path).toBe("shop-42");
-    expect(site.endsWith("/shops/")).toBe(true);
-    expect(site.startsWith("https://www.")).toBe(false);
+    const site = new URL(shopLink("x")).host.replace(/^www\./, "");
+    expect(site).toMatch(/^[a-z0-9.-]+\.[a-z]+$/);
+    expect(texts().slice(0, 4)).toEqual(["Bayou Bakes", "Bakery · Lafayette", "Order and message us on Louisiana Helpr", site]);
+    expect(texts().slice(4).join(" ")).toBe('Open Louisiana Helpr, tap Shops and search "Bayou Bakes"');
+    // Nothing on the sign carries the shop's id.
+    for (const t of texts()) expect(t).not.toMatch(/3f2a9c1e|\/shops\//);
+    // The site is as big as the old link; the find line is no longer the smallest gray one.
+    expect(drawn.find((d) => d.text === site)?.font).toMatch(/^800 72px /);
+    for (const d of drawn.slice(4)) expect(d.font).toMatch(/^700 48px /);
     // The name is the biggest text on the sign.
     expect(drawn[0].font).toMatch(/^800 110px /);
   });

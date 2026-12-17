@@ -6,7 +6,7 @@
  * shops_remove_photo checks no strikes, so an owner at 3 strikes can still take a picture down.
  */
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { ImageOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
@@ -52,13 +52,29 @@ function RemoveButton({ disabled, onClick, className = "" }: { disabled: boolean
   );
 }
 
-export default function ShopEditPhotos({ photos, busy: working, adding = false, lockedNote = null, removeLocked = false, onAdd, onRemove }: {
+/**
+ * SHO-050: while a shop is held (hidden by Helpr, or Shops paused for its owner at 3 strikes) the photo mover puts
+ * every photo in the private shop-photos-held bucket, so the public URL is a broken image and a remove would delete
+ * from the wrong bucket (an orphan). A held shop shows a plain tile per photo, says why, and Remove is off.
+ */
+function HeldOrImg({ held, path, className }: { held: boolean; path: string; className: string }) {
+  if (!held) return <img src={shopPhotoUrl(path)} alt="" className={className} />;
+  return (
+    <div className={`${className} flex items-center justify-center bg-muted text-muted-foreground`} data-photo-held="">
+      <ImageOff className="h-6 w-6" aria-hidden />
+    </div>
+  );
+}
+
+export default function ShopEditPhotos({ photos, busy: working, adding = false, lockedNote = null, removeLocked = false, held = false, onAdd, onRemove }: {
   photos: { id: string; kind: ShopPhotoKind; storage_path: string }[];
   busy: boolean;
   /** SHO-058: a photo is on its way up (re-encode, upload, check, attach). */
   adding?: boolean;
   lockedNote?: string | null;
   removeLocked?: boolean;
+  /** SHO-050: the photos sit in the private held bucket (hidden shop, or 3 Shops strikes). */
+  held?: boolean;
   onAdd: (kind: ShopPhotoKind, file: File) => void;
   onRemove: (photoId: string) => void;
 }) {
@@ -69,11 +85,12 @@ export default function ShopEditPhotos({ photos, busy: working, adding = false, 
   const cover = photos.find((p) => p.kind === "cover") ?? null;
   const gallery = photos.filter((p) => p.kind === "gallery");
   const galleryFull = gallery.length >= GALLERY_MAX;
-  const removeOff = working || removeLocked;
+  const removeOff = working || removeLocked || held;
   return (
     <section id="photos" className="scroll-mt-20 space-y-4 rounded-2xl border border-border bg-card p-4" aria-labelledby="shop-edit-photos">
       <h2 id="shop-edit-photos" className="text-base font-semibold">{t("sed.photos")}</h2>
       {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-photos-locked">{lockedNote}</p>}
+      {held && photos.length > 0 && <p className="text-ds-11 text-muted-foreground" data-testid="shop-photos-held">{t("sed.photosHeld")}</p>}
       {adding && (
         <p role="status" className="flex items-center gap-2 text-ds-13" data-testid="shop-photo-adding">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {t("sed.photoAdding")}
@@ -83,7 +100,7 @@ export default function ShopEditPhotos({ photos, busy: working, adding = false, 
         {/* The shop page draws the cover as a 160px strip across the full width (ShopProfile), so it is previewed so. */}
         {cover && (
           <div className="relative">
-            <img src={shopPhotoUrl(cover.storage_path)} alt="" className="h-40 w-full rounded-xl object-cover" />
+            <HeldOrImg held={held} path={cover.storage_path} className="h-40 w-full rounded-xl object-cover" />
             <RemoveButton disabled={removeOff} onClick={() => setAsking(cover.id)} className="absolute bottom-2 right-2" />
           </div>
         )}
@@ -93,7 +110,7 @@ export default function ShopEditPhotos({ photos, busy: working, adding = false, 
       <div className="space-y-2" data-testid="shop-photo-logo">
         {logo && (
           <div className="flex items-center gap-3">
-            <img src={shopPhotoUrl(logo.storage_path)} alt="" className="h-20 w-20 rounded-2xl object-cover" />
+            <HeldOrImg held={held} path={logo.storage_path} className="h-20 w-20 rounded-2xl object-cover" />
             <RemoveButton disabled={removeOff} onClick={() => setAsking(logo.id)} />
           </div>
         )}
@@ -105,7 +122,7 @@ export default function ShopEditPhotos({ photos, busy: working, adding = false, 
           <ul className="grid grid-cols-3 gap-2">
             {gallery.map((p) => (
               <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
-                <img src={shopPhotoUrl(p.storage_path)} alt="" className="h-full w-full object-cover" />
+                <HeldOrImg held={held} path={p.storage_path} className="h-full w-full object-cover" />
                 <RemoveButton disabled={removeOff} onClick={() => setAsking(p.id)} className="absolute bottom-1 right-1" />
               </li>
             ))}

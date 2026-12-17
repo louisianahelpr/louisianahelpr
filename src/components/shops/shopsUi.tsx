@@ -7,7 +7,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { BadgeCheck, FileCheck2, IdCard, Landmark, ShieldCheck, Star, Store } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -23,6 +23,7 @@ import { fetchShopCategories, type ShopBadges, type ShopCategory } from "@/lib/s
 import type { MsgKey } from "@/lib/i18n/en";
 import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
 import { fetchHasOpenShopOrder } from "@/lib/shops/orders";
+import { hideUnopenedInApp } from "@/lib/hideUnopenedInApp";
 
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -104,6 +105,29 @@ export function ShopBadgeList({ badges, compact = false }: { badges: ShopBadges 
   );
 }
 
+/** The words of each badge a shop has earned, in BADGES order (the member's language). */
+export function earnedBadgeWords(badges: ShopBadges | null | undefined, tr: (k: MsgKey) => string): string[] {
+  return BADGES.filter((b) => badges?.[b.key]).map((b) => tr(b.label));
+}
+
+/**
+ * SHO-026: the phone's Browse row has no room for the badge list, so it shows ONE compact trust mark: the first earned
+ * badge's icon and word, and "+n" for the rest. Nothing when none is earned. sm and up keep the full ShopBadgeList.
+ */
+export function ShopBadgeMark({ badges, className = "" }: { badges: ShopBadges | null | undefined; className?: string }) {
+  const { t: tr } = useLanguage();
+  const earned = BADGES.filter((b) => badges?.[b.key]);
+  if (earned.length === 0) return null;
+  const { label: firstLabel, icon: Icon } = earned[0];
+  return (
+    <span data-card-badge-mark="" className={`inline-flex shrink-0 items-center gap-0.5 text-foreground ${className}`}>
+      <Icon className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--bark))]" aria-hidden />
+      <span>{tr(firstLabel)}</span>
+      {earned.length > 1 && <span className="text-muted-foreground">+{earned.length - 1}</span>}
+    </span>
+  );
+}
+
 /** The owner's one star rating (G11), or "No reviews yet". */
 export function ShopRating({ rating, count }: { rating: number | null; count: number }) {
   // SHO-014: the rating words read the dictionary (they were English in Español).
@@ -177,6 +201,9 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
   const checking = settled && allowOpenOrders && !!uid && openOrder.isPending && openOrder.fetchStatus !== "idle";
   // After the open-order branch (Q2-04 review): a member with an open order keeps it on a failed switch read.
   if (settled && failed && !checking) return <ShopsCheckFailed title={title} backTo={backTo} sectionRoot={!!skeleton} onRetry={tryAgain} />;
+  // SHO-032: the iPhone app lists no closed section and says nothing is "coming soon" (owner 10-31); an old
+  // notification or a shared /shops link opened there goes Home instead.
+  if (settled && !checking && hideUnopenedInApp()) return <Navigate to="/home" replace />;
   if (settled && !checking) return <ShopsOpensSoon title={title} backTo={backTo} sectionRoot={!!skeleton} />;
   // A section's own root (/shops) passes its section frame: a sub-screen's AppPage draws a back arrow there.
   if (skeleton) return <>{skeleton}</>;

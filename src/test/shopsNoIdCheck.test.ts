@@ -66,4 +66,16 @@ describe("Shops asks for no ID (owner 2026-11-20)", () => {
     const asks = shopFiles.filter((f) => /openIdentityCheck|openShopsIdentityCheckFor|identity_required_to_|useIdentityCheck(?:Status|On)|[Vv]erify your ID/.test(src(f)));
     expect(asks).toEqual([]);
   });
+
+  // SHO-064: no Shops words say "ID check" (the leftover payout_setup_incomplete line did), and no Shops RPC table maps
+  // a refusal that no Shops function raises any more.
+  // @mutate src/lib/shops/errors.ts |   payout_setup_incomplete: "Set up payouts in Settings to get paid for this sale.", |   payout_setup_incomplete: "Set up your payouts first. Opening a shop needs payout setup, which includes an ID check.",
+  it("SHO-064: no Shops copy says 'ID check', and no Shops RPC maps payout_setup_incomplete", () => {
+    const words = [src("src/lib/shops/errors.ts"), src("src/lib/i18n/enShopsBrowse.ts"), src("src/lib/i18n/esShopsBrowse.ts")];
+    expect(words.every((w) => w.length > 500)).toBe(true);
+    for (const w of words) expect(w).not.toMatch(/\bID check\b|verificación de identidad/i);
+    const table = src("src/lib/shops/rpcErrorCopy.ts");
+    expect(table.length).toBeGreaterThan(2000);
+    expect(table).not.toContain("payout_setup_incomplete");
+  });
 });

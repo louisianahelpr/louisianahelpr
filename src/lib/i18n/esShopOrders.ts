@@ -72,7 +72,8 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "shv.follow": "Seguir",
   "shv.hidden": "Louisiana Helpr ocultó su tienda.",
   "shv.pausedVisitor": "Esta tienda está en pausa por ahora.",
-  "shv.pausedBody": "Los miembros todavía pueden verla, pero su enlace compartido dice que no está disponible hasta que la abra otra vez.",
+  "shv.pausedBody": "Los pedidos nuevos y los pedidos personalizados están detenidos. Los pedidos que ya tiene todavía hay que hacerlos y entregarlos. Los miembros todavía pueden ver su tienda, y su enlace compartido dice que está en pausa.",
+  "shv.pausedVisitorBody": "No está aceptando pedidos nuevos ahora. Todavía puede enviarle un mensaje a la tienda.",
   "shv.noItems": "Todavía no hay artículos.",
   "shv.addFirst": "Agregue su primer artículo",
   "shv.shareMine": "Compartir mi tienda",
@@ -84,7 +85,7 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "shv.about": "Acerca de",
   "shv.parishes": "Parroquias que atiende",
   "shv.openAgain": "Abrir mi tienda otra vez",
-  "shv.pause": "Pausar mi tienda (vacaciones)",
+  "shv.pause": "Pausar pedidos nuevos",
   // Fix queue 12-03 Q1-24 (SHO-352, SHO-354): digital downloads.
   "sho.dl.openFailed": "No pudimos abrir la descarga. Intente otra vez.",
   "sho.dl.reportedBuyer": "Usted reportó un problema el {date}. Louisiana Helpr lo está revisando, y a la tienda no se le paga hasta entonces.",

@@ -36,6 +36,23 @@ describe("S2-043: compact row on phones", () => {
     expect(rowLogo.textContent).toBe("TB"); // V-440 (Q4-94): the shop's initials, not one bare letter
     const cover = (link.querySelector("[data-shop-logo]") as HTMLElement).parentElement as HTMLElement;
     expect(cover.className.split(/\s+/)).toEqual(expect.arrayContaining(["hidden", "sm:block"]));
-    expect(screen.getByText("ID checked").closest(".hidden")).not.toBeNull();
+    expect(link.querySelector('ul[aria-label="Badges"]')?.closest(".hidden")).not.toBeNull();
+  });
+});
+
+// SHO-026: a buyer on a phone tells a checked shop from any other: one compact mark (first badge, +n) in the row.
+// @mutate src/components/shops/ShopBrowseCard.tsx |               <ShopBadgeMark badges={shop.badges} className="sm:hidden" /> |
+describe("SHO-026: the phone row shows one trust mark", () => {
+  it("first earned badge and +1, phone only", () => {
+    render(<MemoryRouter><ShopBrowseCard shop={shop} category="Bakery and cakes" group={null} /></MemoryRouter>);
+    const mark = screen.getByRole("link").querySelector("[data-card-badge-mark]") as HTMLElement;
+    expect(mark).not.toBeNull();
+    expect(mark.textContent).toBe("ID checked+1");
+    expect(mark.className.split(/\s+/)).toContain("sm:hidden");
+  });
+  it("no badge, no mark", () => {
+    const none = { ...shop, badges: { id_checked: false, licensed: false, insured: false, registered: false, permit: false } };
+    render(<MemoryRouter><ShopBrowseCard shop={none} category="Bakery and cakes" group={null} /></MemoryRouter>);
+    expect(document.querySelector("[data-card-badge-mark]")).toBeNull();
   });
 });

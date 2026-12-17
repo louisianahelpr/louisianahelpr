@@ -1793,17 +1793,17 @@
     },
     {
       "file": "src/components/SuggestCategory.tsx",
-      "line": 56,
+      "line": 59,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "tr(area === \"declutter\" ? \"sug.thanksDeclutter\" : \"sug.thanks\")"
+        "text": "tr(otherIsOther ? \"sug.thanksDeclutter\" : \"sug.thanks\")"
       },
       "renders": true
     },
     {
       "file": "src/components/SuggestCategory.tsx",
-      "line": 61,
+      "line": 64,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17659,7 +17659,7 @@
     },
     {
       "file": "src/components/shops/ShopCloseCard.tsx",
-      "line": 29,
+      "line": 35,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -17669,7 +17669,7 @@
     },
     {
       "file": "src/components/shops/ShopCloseCard.tsx",
-      "line": 33,
+      "line": 39,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18021,7 +18021,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 293,
+      "line": 300,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18041,7 +18041,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 294,
+      "line": 301,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -18051,7 +18051,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 331,
+      "line": 338,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18061,7 +18061,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 336,
+      "line": 343,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19456,7 +19456,7 @@
     },
     {
       "file": "src/components/shops/ShopView.tsx",
-      "line": 219,
+      "line": 220,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

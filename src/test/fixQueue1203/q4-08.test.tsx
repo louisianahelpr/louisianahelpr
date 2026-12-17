@@ -218,10 +218,13 @@ describe("Q4-08", () => {
   it("JOB-617 (review): a late hire is asked once: the day-before ask skips a Helpr who got a confirm ask in the last 3 hours", () => {
     // Proved in PGlite (confirmRemindersSayTheDeadline: hired 20h out, one repost-sweep run then one day-before run).
     const body = fn("sweep_dayof_confirm_reminders");
-    const pass1 = body.slice(0, body.indexOf("'Still on for tomorrow?'"));
+    // JOB-250: the title is v_title ("today" or "tomorrow"); the Helpr's insert is where pass 1's ask goes out.
+    const ask = body.indexOf("VALUES (rec.helper_id, 'job_update', v_title,");
+    expect(ask).toBeGreaterThan(0);
+    const pass1 = body.slice(0, ask);
     expect(pass1).toMatch(/IF rec\.helper_dayof_confirmed_at IS NULL AND rec\.helper_confirmed_at IS NOT NULL\s+AND NOT EXISTS \(SELECT 1 FROM public\.notifications n\s+WHERE n\.user_id = rec\.helper_id AND n\.job_id = rec\.id\s+AND n\.title IN \('Confirm you''ll be there', 'Please confirm'\)\s+AND n\.created_at > now\(\) - interval '3 hours'\) THEN/);
     // The job is still stamped whether or not the Helpr's ask went out, so it is not re-asked next run.
-    expect(body.slice(body.indexOf("'Still on for tomorrow?'"))).toMatch(/UPDATE public\.jobs SET dayof_confirm_reminder_sent_at = NOW\(\) WHERE id = rec\.id;/);
+    expect(body.slice(ask)).toMatch(/UPDATE public\.jobs SET dayof_confirm_reminder_sent_at = NOW\(\) WHERE id = rec\.id;/);
   });
 
   it("JOB-239: at the repost the poster gets a bell row at once, in the banner's words, and the banner is marked pushed", () => {

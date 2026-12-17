@@ -2,8 +2,8 @@
 -- that is today (booked the same day, re-hired after a repost, moved), under a body naming today.
 --   sweep_dayof_confirm_reminders       restated from 20261205202617_dayof_confirm_skips_a_fresh_ask.sql: the title
 --                                       is "Still on for today?" when date_needed is today in Louisiana (pass 1).
---   sweep_confirm_reminders_and_repost  restated from 20261205180016_confirm_repost_keeps_no_strike_line.sql: its
---                                       3-hour dedupe counts the new title too.
+--   sweep_confirm_reminders_and_repost  restated from 20261216002531_confirm_repost_late_hires_combined.sql: its
+--                                       two 3-hour dedupes count the new title too.
 --   job_reminder_types                  a row for the new title, so job_reminder_kind recognises it (always on,
 --                                       like dayof_confirm: the same pushes, texts and email as before).
 -- REPLAY-SAFETY: CREATE OR REPLACE; the INSERT is ON CONFLICT DO NOTHING.
@@ -206,11 +206,13 @@ DECLARE
   v_reposted integer := 0;
   v_name text;
   v_by text;
+  v_due timestamptz;
+  v_late boolean;
   v_notice record;
   v_text record;
 BEGIN
   FOR r IN
-    SELECT j.id, j.title, j.customer_id, j.helper_id, j.dayof_confirm_reminder_sent_at,
+    SELECT j.id, j.title, j.customer_id, j.helper_id, j.dayof_confirm_reminder_sent_at, j.accepted_at, j.helper_confirmed_at,
            (j.date_needed + COALESCE(j.start_time, '00:00'::time)) AT TIME ZONE 'America/Chicago' AS starts_at
       FROM public.jobs j
      WHERE j.status = 'accepted'
@@ -227,9 +229,24 @@ BEGIN
   LOOP
     -- JOB-244: one job's failure is logged and skipped; it never rolls back the others.
     BEGIN
+      -- CHANGED (FTU-1728): the deadline is 2 hours before the start, or 1 hour after the hire when that is later
+      -- (posters can hire up to 15 minutes before the start), never past the start. A Helpr hired 2h09m out had 9
+      -- minutes; one hired inside 2 hours was reposted by the next run. A job whose deadline is its start is never
+      -- reposted here (this loop only reads jobs that have not started). Same rule as confirmDeadlineMs
+      -- (supabase/functions/_shared/confirmDeadline.ts, CONFIRM_GRACE_AFTER_HIRE_MINUTES).
+      v_due := LEAST(r.starts_at, GREATEST(r.starts_at - interval '2 hours', COALESCE(r.accepted_at + interval '1 hour', r.starts_at - interval '2 hours')));
       -- JOB-612: the deadline as a clock time ("Thu 7:00 AM"), the moment the repost happens.
-      v_by := to_char((r.starts_at - interval '2 hours') AT TIME ZONE 'America/Chicago', 'FMDy FMHH12:MI AM');
-      IF r.starts_at <= now() + interval '2 hours' THEN
+      v_by := to_char(v_due AT TIME ZONE 'America/Chicago', 'FMDy FMHH12:MI AM');
+      -- COMBINED (JOB-236, owner Q1 answer A): a Helpr hired (helper_confirmed_at / accepted_at, the accept stamps) or
+      -- whose time was moved (an accepted job_schedule_change_requests row) inside the last 2.5 hours before the start
+      -- is never reposted; they are asked every 30 minutes instead. Everyone else keeps FTU-1728's deadline above.
+      -- GREATEST skips a NULL stamp (accepted_at is NULL on older rows) and COALESCE keeps v_late a real boolean, so
+      -- NOT v_late never reads NULL and silently skips a repost that is due.
+      v_late := COALESCE(GREATEST(r.helper_confirmed_at, r.accepted_at) > r.starts_at - interval '2 hours 30 minutes', false)
+        OR EXISTS (SELECT 1 FROM public.job_schedule_change_requests c
+                    WHERE c.job_id = r.id AND c.status = 'accepted'
+                      AND c.decided_at > r.starts_at - interval '2 hours 30 minutes');
+      IF now() >= v_due AND v_due < r.starts_at AND NOT v_late THEN
         -- THE REPOST. The flag tells record_backout_notice this is not a cancel.
         PERFORM set_config('app.repost_unconfirmed', '1', true);
         UPDATE public.jobs
@@ -263,6 +280,17 @@ BEGIN
           v_reposted := v_reposted + 1;
         ELSE
           PERFORM set_config('app.repost_unconfirmed', '0', true);
+        END IF;
+      ELSIF v_late THEN
+        IF NOT EXISTS (SELECT 1 FROM public.notifications n
+                        WHERE n.user_id = r.helper_id AND n.job_id = r.id
+                          AND n.title IN ('Still on for tomorrow?', 'Still on for today?', 'Confirm you''ll be there', 'Please confirm')
+                          AND n.created_at > now() - interval '30 minutes') THEN
+          INSERT INTO public.notifications (user_id, title, message, type, link, job_id)
+          VALUES (r.helper_id, 'Confirm you''ll be there',
+                  'Open "' || COALESCE(r.title, 'the job') || '" and tap Confirm so the person who posted it knows you''re coming.',
+                  'job_update', '/jobs?job=' || r.id::text, r.id);
+          v_reminded := v_reminded + 1;
         END IF;
       -- JOB-617: "Still on for tomorrow?" (sweep_dayof_confirm_reminders) is the first ask; this one follows every
       -- 3 hours after it. The T-23h30m fallback keeps a Helpr that sweep skipped reminded.

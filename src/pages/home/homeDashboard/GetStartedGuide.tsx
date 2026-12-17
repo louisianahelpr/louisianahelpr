@@ -36,7 +36,6 @@ import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
-import { PAID_OR_NO_CHECKOUT } from "@/lib/neverPaidStatuses";
 
 // FTU-0095: the saved state lives in getStartedState.ts so Customize can bring a hidden guide back.
 export { getStartedKey } from "./getStartedState";

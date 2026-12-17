@@ -37,7 +37,7 @@
  * @mutate vite.config.ts | const { browseOnly, homeShared: browseHomeShared } = guestBrowseSplit(process.cwd()); | const { homeShared: browseOnly, browseOnly: browseHomeShared } = guestBrowseSplit(process.cwd());
  * @mutate vite.config.ts | name: "browse-home-shared", | name: "browse-home-shared-off",
  * @mutate scripts/perf/bootReach.mjs |     browseOnly: new Set([...all].filter((f) => !home.has(f))), |     browseOnly: all,
- * @mutate vite.config.ts | test: /[\\/]src[\\/](lib[\\/]parishCentroids\|hooks[\\/]useUserLocation)\.ts$/, | test: /[\\/]src[\\/](lib[\\/]parishCentroids\|hooks[\\/](useDashboardFilters\|useUserLocation))\.ts$/,
+ * @mutate vite.config.ts | test: /[\\/]src[\\/](lib[\\/]parishCentroids\|lib[\\/]deriveFallbackLocation\|hooks[\\/]useUserLocation)\.ts$/, | test: /[\\/]src[\\/](lib[\\/]parishCentroids\|lib[\\/]deriveFallbackLocation\|hooks[\\/](useDashboardFilters\|useUserLocation))\.ts$/,
  *
  * LEAD-POSTS-BOOT-SHRINK (10-31): code only guest /browse reaches (guestBrowseOnlyModules) has its own
  * `browse-first-screen` chunk; the built-bundle half is check-deferred-vendors.mjs ("only guest /browse reaches").

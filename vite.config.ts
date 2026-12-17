@@ -1447,7 +1447,9 @@ export default defineConfig(({ mode, command }) => ({
             // (468 KB gz vs 441); it rides in browse-first-screen now.
             {
               name: "parish-data",
-              test: /[\\/]src[\\/](lib[\\/]parishCentroids|hooks[\\/]useUserLocation)\.ts$/,
+              // deriveFallbackLocation left useUserLocation (FTU audit 2026-12-16) and statically
+              // imports parishCentroids, so it rides here as it did inside the hook.
+              test: /[\\/]src[\\/](lib[\\/]parishCentroids|lib[\\/]deriveFallbackLocation|hooks[\\/]useUserLocation)\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
@@ -1767,7 +1769,8 @@ export default defineConfig(({ mode, command }) => ({
             // components/sponsor/Sections.tsx) joins them, as the page's own read.
             {
               name: "sponsor-page-reads",
-              test: /[\\/]src[\\/](lib[\\/]sponsor[\\/](api|dates|placeholders|prizeText)|content[\\/]sponsorPage)\.ts$/,
+              // 12-16 (FTU train): lib/sponsor/lineup (the lineup data, split out of Sections.tsx for the size ratchet) joins them.
+              test: /[\\/]src[\\/](lib[\\/]sponsor[\\/](api|dates|placeholders|prizeText|lineup)|content[\\/]sponsorPage)\.ts$/,
               priority: 16.7 /* = public-page-reads (written apart so that group's @mutate find stays unique) */,
               minSize: 0,
               includeDependenciesRecursively: false /* the modules alone, as public-page-reads */,
@@ -1962,6 +1965,16 @@ export default defineConfig(({ mode, command }) => ({
               name: "tax-words",
               test: /[\\/]src[\\/]lib[\\/]taxWords\.ts$/,
               priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            // FTU train 12-16 (Q178): the spendable-gift-cards read, which Money's balance row (MoneyBalances) added to
+            // EarningsTab's reach. In leaves it rode onto plain /profile (+0.6 KB gz over the band); left to the bundler it
+            // went into declutter-item-pages and pulled that onto /profile?tab=earnings. It rides alone.
+            {
+              name: "gift-cards-read",
+              test: /[\\/]src[\\/]hooks[\\/]useSpendableGiftCards\.ts$/,
+              priority: 15.9,
               minSize: 0,
               includeDependenciesRecursively: false
             },

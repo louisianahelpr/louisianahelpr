@@ -5,13 +5,35 @@
  * to-do card it already has and a 44px placeholder in Coming up, so nothing moves when it arrives.
  * Guards: src/test/homeBoard7.test.ts, src/test/homeComingUpCta1120.test.tsx.
  */
-import type { ComponentType } from "react";
+import { lazy, Suspense, type ComponentType } from "react";
+import { isBirthdayToday } from "@/lib/birthdayToday";
 import { Button } from "@/components/ui/button";
 import type { TodoItem } from "./needsYouTodos";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enHome";
 
 export { ComingUpCta } from "./ComingUpCta";
+
+// Home's Customize sheet (B61: loads the first time it opens). Its lazy import rides here, not in HomeDashboard, so the
+// import's file list stays off /home's critical path (Q178 budget, FTU train 2026-12-16).
+const CustomizeSheet = lazy(() => import("@/components/sections/CustomizeSheet").then((m) => ({ default: m.CustomizeSheet })));
+export function HomeCustomizeSheet(props: { open: boolean; onOpenChange: (open: boolean) => void; userId: string | undefined }) {
+  return <Suspense fallback={null}><CustomizeSheet {...props} /></Suspense>;
+}
+
+// FTU-0130 (audit 12-16): the birthday greeting lives on Home (was the Jobs tab only); its chunk loads on the birthday
+// only. It rides here, not in HomeDashboard, so the lazy import stays off /home's critical path (Q178 budget).
+const BirthdayPopup = lazy(() => import("@/components/BirthdayPopup"));
+
+/** Named by the profile's own name, never the email's local part (an Apple relay address read as a name). */
+export function BirthdayGreeting({ dateOfBirth, fullName, deferred }: { dateOfBirth?: string | null; fullName?: string | null; deferred: boolean }) {
+  if (!isBirthdayToday(dateOfBirth)) return null;
+  return (
+    <Suspense fallback={null}>
+      <BirthdayPopup dateOfBirth={dateOfBirth} firstName={(fullName ?? "").trim().split(" ")[0] ?? ""} deferred={deferred} />
+    </Suspense>
+  );
+}
 
 export function NeedsYouList({ todos, rest, open, onToggle, sectionOf, onGo }: {
   todos: readonly TodoItem[];

@@ -34,6 +34,9 @@ describe("Bigger text and buttons: one description (Q2657)", () => {
     expect(src).not.toMatch(/>\s*Bigger text and buttons\s*</);
   });
   it("the description names what it changes", () => {
-    expect(BIGGER_TEXT_SUB).toMatch(/text/i);
+    // V-330 (audit 12-16): plain words ("words and buttons"), not "text" and "tap targets".
+    expect(BIGGER_TEXT_SUB).toMatch(/words/i);
+    expect(BIGGER_TEXT_SUB).toMatch(/buttons/i);
+    expect(BIGGER_TEXT_SUB).not.toMatch(/tap targets/i);
   });
 });

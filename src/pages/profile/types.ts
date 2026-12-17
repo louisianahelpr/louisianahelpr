@@ -63,10 +63,12 @@ export const TAB_TITLES: Record<Exclude<Tab, "landing">, string> = {
   // from Profile, so each was a tab already (owner: "anything in profile tab
   // should not be a stand alone tab").
   work_record: "Work record",
-  home_history: "Home history",
+  // V-356 (audit 12-16): "Home history" read like the Home page or browsing history.
+  home_history: "My home's job history",
   // Fix queue 1203 V-410: says who it is for ("Host automation" was jargon).
   str_settings: "Airbnb & VRBO cleanings",
-  auto_tip: "After a job",
+  // V-336 (audit 12-16): says what the page holds (it was "After a job").
+  auto_tip: "Tips and approvals",
   // ONE ANSWER IN BOTH PLACES, and it is computed, not typed.
   //
   // This said the literal "Helpr Wrapped" while the screen's own <h1> said

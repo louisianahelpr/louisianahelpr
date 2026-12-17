@@ -6,7 +6,7 @@
  * No "Pause my account": it does not exist (lead 2026-10-21).
  *
  * @mutate src/components/profile/SettingsTab.tsx | <Row testId="delete-account" label="Delete account" sub="Permanent" danger onClick={onRequestDelete} /> | {null}
- * @mutate src/components/profile/SettingsTab.tsx |   const NAMES: Record<string, string> = { email: wordInLang("settings.password", "Password"), google: "Google", apple: "Apple" }; |   const NAMES: Record<string, string> = {};
+ * @mutate src/components/profile/SettingsTab.tsx |   const NAMES: Record<string, string> = { email: wordInLang("settings.passwordMethod", "password"), google: "Google", apple: "Apple" }; |   const NAMES: Record<string, string> = {};
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
@@ -54,8 +54,8 @@ const renderIt = (profile: Partial<Profile> | null, onRequestDelete = vi.fn()) =
 describe("You › Settings › Your account, board 120", () => {
   it("the account line is the real email and sign-in methods, each only when known", () => {
     // Design audit area 09 L7: two lines, the email on its own (it wrapped mid-word beside the methods).
-    expect(accountLines("lexi@example.com", [{ provider: "email" }, { provider: "google" }])).toEqual(["lexi@example.com", "Password, Google"]);
-    expect(accountLines(null, [{ provider: "apple" }])).toEqual(["Apple"]);
+    expect(accountLines("lexi@example.com", [{ provider: "email" }, { provider: "google" }])).toEqual(["lexi@example.com", "Log in with password, Google"]);
+    expect(accountLines(null, [{ provider: "apple" }])).toEqual(["Log in with Apple"]);
     expect(accountLines(undefined, [])).toBeNull();
   });
 
@@ -63,7 +63,7 @@ describe("You › Settings › Your account, board 120", () => {
     const onDelete = renderIt(null);
     const email = screen.getByText("lexi@example.com");
     expect(email.className).toContain("truncate");
-    expect(screen.getByText("Password, Google")).toBeTruthy();
+    expect(screen.getByText("Log in with password, Google")).toBeTruthy();
     expect(screen.queryByText("ID")).toBeNull();
     const del = screen.getByText("Delete account");
     expect(del.getAttribute("style")).toContain("--alert-ink");

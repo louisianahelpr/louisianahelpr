@@ -21,8 +21,8 @@
  * @mutate src/lib/pageColumn.ts | export const PAGE_COLUMN = "page-column"; | export const PAGE_COLUMN = "page-column max-w-[640px]";
  * @mutate src/index.css |     --page-column-max: none; |     --page-column-max: 640px;
  * @mutate src/components/job-card/JobListPage.tsx | className={`min-h-full flex flex-col ${PAGE_COLUMN}`} | className="min-h-full flex flex-col w-full lg:mx-auto lg:max-w-[960px]"
- * @mutate src/pages/profile/types.ts |   auto_tip: "After a job", |   auto_tip: "After a Job",
- * @mutate src/components/profile/profileLanding/jobsSettingsGroups.tsx | label: "After a job" | label: "After a Job"
+ * @mutate src/pages/profile/types.ts |   auto_tip: "Tips and approvals", |   auto_tip: "Tips and Approvals",
+ * @mutate src/components/profile/profileLanding/jobsSettingsGroups.tsx | label: "Tips and approvals" | label: "After a job"
  */
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -78,9 +78,9 @@ describe("one page column for every signed-in page (owner 2026-10-21)", () => {
     expect(hits).toEqual([]);
   });
 
-  it('"After a job" is sentence case in the tab title and the settings row', () => {
-    expect(TAB_TITLES.auto_tip).toBe("After a job");
+  it('"Tips and approvals" (V-336, was "After a job") is sentence case in the tab title and the settings row', () => {
+    expect(TAB_TITLES.auto_tip).toBe("Tips and approvals");
     const row = JOBS_SETTINGS_GROUPS.flatMap((g) => g.items).find((i) => i.key === "auto-tip");
-    expect(row?.label).toBe("After a job");
+    expect(row?.label).toBe("Tips and approvals");
   });
 });

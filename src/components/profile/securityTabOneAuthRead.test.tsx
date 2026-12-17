@@ -128,11 +128,11 @@ describe("the Security tab costs one auth /user round trip (Q1648)", () => {
       </MemoryRouter>,
     );
     // The cards the tab mounts behind its gate, each with data from the one read.
-    await screen.findByRole("heading", { name: "Sign-in methods" });
+    await screen.findByRole("heading", { name: "Ways to log in" });
     await waitFor(() => expect(container.querySelectorAll(".animate-pulse, [data-skeleton]").length).toBe(0));
     // Inventory floor: the real tab, every card painted (not a placeholder).
     const headings = screen.getAllByRole("heading").map((h) => h.textContent);
-    expect(headings).toEqual(expect.arrayContaining(["Email address", "Sign-in methods", "Where you're logged in"]));
+    expect(headings).toEqual(expect.arrayContaining(["Email address", "Ways to log in", "Where you're logged in"]));
     expect(headings.length).toBeGreaterThan(4);
     // Two-step reads the verified factor from the same User (an "On" state, not "Turn on").
     expect(screen.getByRole("button", { name: /turn off/i })).toBeTruthy();
@@ -164,7 +164,7 @@ describe("a failed auth read is unknown on both cards, never a false 'off' (Q177
           </QueryClientProvider>
         </MemoryRouter>,
       );
-      await screen.findByRole("heading", { name: "Sign-in methods" });
+      await screen.findByRole("heading", { name: "Ways to log in" });
       await screen.findByText("We couldn't check your status.");
       expect(screen.getByRole("button", { name: "Retry checking two-step verification status" })).toBeTruthy();
       expect(screen.queryByRole("button", { name: /turn on two-step/i })).toBeNull();

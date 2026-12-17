@@ -503,7 +503,7 @@ describe("design audit r2 #37: the stragglers follow the reader's language", () 
       setLang("es");
       await ensureLangLoaded();
       expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 trabajos abiertos", declutter: "241 en venta" });
-      expect(accountLines("a@b.co", [{ provider: "email" }])).toEqual(["a@b.co", "Contraseña"]);
+      expect(accountLines("a@b.co", [{ provider: "email" }])).toEqual(["a@b.co", "Inicie sesión con contraseña"]);
     } finally {
       setLang("en");
     }

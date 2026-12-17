@@ -355,7 +355,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
 
   return (
     <ProfileTabBody>
-      <ProfileTabHeader title="After a job" onBack={onBack} />
+      <ProfileTabHeader title="Tips and approvals" onBack={onBack} />
       {/* Profile.tsx owns the shell — AppShell plus the single centered content
           column. This tab contributes nothing but its own vertical rhythm. */}
       <div className="space-y-section">
@@ -373,6 +373,13 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               <p id="auto-tip-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
                 {on && example != null ? (isPercent ? `Tips ${numericValue}% ($${formatPriceExact(example)} on a $150 job${cappedByMax ? ", held to your max" : ""}). ` : `Tips $${formatPriceExact(numericValue)} per job. `) : offPreview}
                 Charged after the job is finished, never before.
+              </p>
+              {/* V-334: which card. auto-tip-charge charges only the wallet's DEFAULT card, the card saved most recently
+                  (Q2138/Q2139); with none it charges nothing and asks the poster to tip by hand.
+                  V-335 (audit 12-16): inside this card, under its line, so it is not read as part of Instant release. */}
+              <p className={`${captionClass} mt-1.5`} data-auto-tip-card="">
+                Your Helpr gets 100% of every tip. It goes on the card you saved most recently. If you
+                haven't saved a card, we'll ask you to confirm the tip instead of charging it.
               </p>
             </div>
             <Switch
@@ -521,12 +528,6 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
             </div>
           )}
 
-          {/* V-334: which card. auto-tip-charge charges only the wallet's DEFAULT card, the card saved most recently
-              (Q2138/Q2139); with none it charges nothing and asks the poster to tip by hand. */}
-          <p className={captionClass} data-auto-tip-card="">
-            Your Helpr gets 100% of every tip. It goes on the card you saved most recently. If you
-            haven't saved a card, we'll ask you to confirm the tip instead of charging it.
-          </p>
         </div>
 
         {/* Instant release: its own card, same row shape as the auto-tip switch

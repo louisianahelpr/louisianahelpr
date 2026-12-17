@@ -31,6 +31,7 @@ import { useFeedPhase } from "@/hooks/useFeedPhase";
 import { JOB_READABLE_COLUMNS, readJobsAheadOfDb, readableJobRows, type ReadableJobRow } from "@/lib/jobColumns";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { useAgeGate } from "@/hooks/useAgeGate";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // jobs.offered_to_helper_id is not selectable (20260915045110): named columns.
 type Job = ReadableJobRow;
@@ -320,7 +321,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
     // matching every other tab. Profile.tsx owns the AppShell and the centered
     // content column that used to come from AppPage.
     <ProfileTabBody>
-      <ProfileTabHeader title="Home history" onBack={onBack} />
+      <ProfileTabHeader title="My home's job history" onBack={onBack} />
       {/* The shared section rhythm (--section-gap, Q191) between the
           per-year timeline sections — was a hand-typed space-y-5. */}
       <div className="space-y-section">
@@ -355,11 +356,28 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
             variant="inline"
             icon={Home}
             title="No finished jobs yet"
-            body="When a job is done it lands here for good — who came out, what it cost, and when. It's your home's permanent service history."
+            // V-354 (audit 12-16): no line starting with a dash. V-355: a faded example row and one line on why the
+            // list helps, so a first-timer can picture the page once it fills in.
+            body={
+              <>
+                <span className="block">Every finished job is saved here: who did it, what it cost, and the date. It's your home's service record.</span>
+                <span data-home-history-sample="" className="mt-3 block rounded-xl border border-dashed border-border px-3 py-2 text-left">
+                  <span className="block text-ds-11 font-semibold uppercase tracking-[0.06em] text-muted-foreground">Example</span>
+                  <span className="block text-ds-13 text-muted-foreground">Lawn mowing · Mar 3 · $60 · done by Jordan B.</span>
+                </span>
+                <span className="mt-3 block">Handy for warranties, insurance, or selling your house.</span>
+              </>
+            }
             action={
-              <BarkPillButton onClick={ageGate("post", () => navigate("/post-job"))} {...ageGatedProps("post")}>
-                Post your first job
-              </BarkPillButton>
+              <span className="flex flex-col items-center gap-2">
+                <BarkPillButton onClick={ageGate("post", () => navigate("/post-job"))} {...ageGatedProps("post")}>
+                  Post your first job
+                </BarkPillButton>
+                {/* V-357 (audit 12-16): what posting costs, in the words the town pages already use (pub.town.free). */}
+                <span data-home-history-cost="" className="text-ds-13 text-muted-foreground">
+                  {wordInLang("pub.town.free", "Posting is free and you set the price. You see the full total before you pay.")}
+                </span>
+              </span>
             }
           />
         )}

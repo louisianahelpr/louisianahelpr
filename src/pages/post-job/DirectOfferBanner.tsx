@@ -10,6 +10,7 @@ import {
 import { X, UserCheck } from "lucide-react";
 import { OFFER_RESPONSE_WINDOWS, offerWindowLabel } from "@/lib/offerResponseWindow";
 import { formatName } from "@/lib/utils";
+import { posterIdFirstLine, usePosterIdComesFirst } from "@/lib/posterIdAtOffer";
 
 interface DirectOfferBannerProps {
   offerToHelperName: string;
@@ -43,6 +44,10 @@ export function DirectOfferBanner({
   // "this Helpr" (audit 11-21, P2: it read "this H." when the name was formatted twice, and "your saved Helpr" was
   // wrong for an offer from a public profile the poster never saved).
   const name = formatName(offerToHelperName, "this Helpr");
+  // FTU-0277 (audit 12-16): a direct offer is an offer, so an unverified poster reads the Hire sheet's one ID line
+  // (FTU-1436) here too, at the start of the flow instead of at the last tap. Information only: nothing here starts
+  // the check, and it is off once verified, for a test account and while the ID switch is off (posterIdComesFirst).
+  const idFirst = usePosterIdComesFirst(true);
   return (
     // Spec v2 rebuild (audit 2026-10-21): the one card, sentence case. It was a
     // thick olive-bordered tinted box titled "Direct Offer to …".
@@ -59,6 +64,11 @@ export function DirectOfferBanner({
             They'll have {offerWindowLabel(responseHours)} to accept before this job
             opens to all Helprs.
           </p>
+          {idFirst && (
+            <p className="mt-1 text-ds-13 text-muted-foreground" data-direct-offer-id-first="">
+              {posterIdFirstLine()}
+            </p>
+          )}
         </div>
         <Button
           type="button"

@@ -1,18 +1,21 @@
 import { Star } from "lucide-react";
 import type { ProfileReview } from "./types";
+import type { StarCounts } from "./useUserProfileData";
 
 type Props = {
   reviews: ProfileReview[];
+  /** JOB-397: the server's histogram over every counted review (get_public_profile_stats). Wins over `reviews`, which
+   *  is only the first loaded page (20), so the bars add up to the review count the header shows. */
+  counts?: StarCounts | null;
 };
 
-export const RatingBreakdown = ({ reviews }: Props) => {
-  if (reviews.length < 3) return null;
-
+export const RatingBreakdown = ({ reviews, counts }: Props) => {
   const buckets = [5, 4, 3, 2, 1].map((star) => ({
     star,
-    count: reviews.filter((r) => Math.round(r.rating) === star).length,
+    count: counts ? counts[star as 1 | 2 | 3 | 4 | 5] : reviews.filter((r) => Math.round(r.rating) === star).length,
   }));
-  const total = reviews.length;
+  const total = buckets.reduce((sum, b) => sum + b.count, 0);
+  if (total < 3) return null;
 
   // Sub-rating breakdown (Punctuality/Quality/Communication) removed (owner,
   // 2026-08-30: one overall rating only). Only the overall star distribution

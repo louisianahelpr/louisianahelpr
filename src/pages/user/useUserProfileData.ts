@@ -71,7 +71,23 @@ type PublicProfileStatsRow = {
   has_stripe_account: boolean | null;
   is_background_checked: boolean | null;
   has_pending_credentials: boolean | null;
+  /** JOB-397 (20261217014000): the star histogram over the rows review_count counts. Absent before that deploy. */
+  star_5_count?: number | null;
+  star_4_count?: number | null;
+  star_3_count?: number | null;
+  star_2_count?: number | null;
+  star_1_count?: number | null;
 };
+
+/** Stars 5..1 to their count, from the server's histogram; null when the server did not send one. */
+export type StarCounts = Record<1 | 2 | 3 | 4 | 5, number>;
+export function starCountsFrom(row: Partial<PublicProfileStatsRow> | null | undefined): StarCounts | null {
+  if (!row) return null;
+  const vals = [row.star_1_count, row.star_2_count, row.star_3_count, row.star_4_count, row.star_5_count];
+  if (vals.some((v) => typeof v !== "number" || !Number.isFinite(v))) return null;
+  const [a, b, c, d, e] = vals as number[];
+  return { 1: a, 2: b, 3: c, 4: d, 5: e };
+}
 
 type PublicProfileReviewRow = {
   id: string;
@@ -534,6 +550,8 @@ export function useUserProfileData(userId: string | undefined, currentUserId: st
             ? allRatings.reduce((a: number, b: number) => a + b, 0) / allRatings.length
             : 0),
         reviewCount: int(publicStats?.review_count) ?? 0,
+        // JOB-397: the breakdown's bars come from every counted review, not the first page of 20.
+        starCounts: starCountsFrom(publicStats),
       };
 
       /* CANCELLATION RATE — GONE. The tile it fed was deleted by the owner on
@@ -913,7 +931,7 @@ export function useUserProfileData(userId: string | undefined, currentUserId: st
     setLocalReviews(reviewsFromQuery);
   }, [data?.reviews]);
   const reviews = (localReviews ?? reviewsFromQuery) as typeof reviewsFromQuery;
-  const stats = data?.stats ?? { completedJobs: 0, avgRating: 0, reviewCount: 0 };
+  const stats = data?.stats ?? { completedJobs: 0, avgRating: 0, reviewCount: 0, starCounts: null };
 
   // Pagination state for "load more reviews".
   const reviewsTotalCount = data?.reviewsTotalCount ?? stats.reviewCount;

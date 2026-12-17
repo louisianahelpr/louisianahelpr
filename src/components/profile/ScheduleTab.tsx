@@ -1,7 +1,8 @@
 import { PopoverPillTrigger } from "@/components/ui/PopoverPillTrigger";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "react-router-dom";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { SCHEDULE_LAYOUT_CLASS } from "@/components/profile/scheduleLayout";
@@ -9,8 +10,6 @@ import { ChevronLeft, ChevronRight, CalendarDays, Search, Plus, ListFilter } fro
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-import { supabase } from "@/integrations/supabase/client";
-import { report } from "@/lib/errorLogger";
 import type { ReadableJobRow } from "@/lib/jobColumns";
 import { todayLocalISO } from "@/lib/dateUtils";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
@@ -40,6 +39,9 @@ interface ScheduleTabProps {
 }
 
 type UpcomingFilter = "all" | "posted" | "working";
+/** FTU-1397: the Upcoming list shows this many, then "Showing the next 10" with a link to the full list. */
+const UPCOMING_CAP = 10;
+
 const UPCOMING_FILTERS: { value: UpcomingFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "posted", label: "Posted" },
@@ -77,7 +79,7 @@ const UPCOMING_FILTERS: { value: UpcomingFilter; label: string }[] = [
  */
 export { SCHEDULE_LAYOUT_CLASS }; // re-exported for the layout test; lives in ./scheduleLayout so the placeholder draws the same grid (Q2013)
 
-export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack, hideHeader = false, loadError = false, onRetry }: ScheduleTabProps) {
+export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHeader = false, loadError = false, onRetry }: ScheduleTabProps) {
   // The viewer's own tier rate — the fallback used for assigned jobs whose
   // stamped fee isn't yet authoritative. Resolved once here rather than per
   // card. Same ladder the Money tab and Work Record use.
@@ -111,39 +113,10 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
   // not raw applications.
   const [upcomingFilter, setUpcomingFilter] = useState<UpcomingFilter>("all");
 
-  // Self-blocked dates — rows in helper_availability with a
-  // specific_date and is_available=false. These are the "I marked
-  // myself unavailable" exceptions. Surfaced as grey-out cells with a
-  // hover tooltip so the poster of the page knows *why* a date is
-  // grey at a glance.
-  const { data: blockedDates = new Map<string, "marked_unavailable">() } = useQuery<
-    Map<string, "marked_unavailable">
-  >({
-    queryKey: ["schedule", "blocked", userId],
-    queryFn: async () => {
-      if (!userId) return new Map();
-      const { data, error } = await supabase
-        .from("helper_availability")
-        .select("specific_date, is_available")
-        .eq("helper_id", userId)
-        .not("specific_date", "is", null)
-        .eq("is_available", false);
-      if (error) {
-        // Degrade to "no blocked dates" but observably — a dropped error
-        // here silently un-greys days the helper marked unavailable.
-        report(error, { severity: "warning", tags: { source: "ScheduleTab.blockedDates" } });
-        return new Map();
-      }
-      const m = new Map<string, "marked_unavailable">();
-      (data as Array<{ specific_date: string | null }>).forEach((row) => {
-        if (row.specific_date) m.set(row.specific_date, "marked_unavailable");
-      });
-      return m;
-    },
-    enabled: !!userId,
-    staleTime: 60_000,
-    gcTime: 5 * 60_000,
-  });
+  // FTU-1397: the self-marked "unavailable" dates read is gone: no screen writes a dated helper_availability row
+  // (HelperAvailability.tsx saves weekly slots only), so the legend no longer promises a block nobody can make.
+  const { lang } = useLanguage();
+  const locale = lang === "es" ? "es-US" : "en-US";
 
   // True when the user has navigated away from the current month — used
   // to surface a "Today" reset button only when it's actually useful.
@@ -177,7 +150,11 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
     upcomingFilter === "posted" ? postedJobs :
     upcomingFilter === "working" ? assignedJobs :
     allJobs;
-  const upcomingJobs = upcomingSource.filter((j) => j.date_needed >= today).sort((a, b) => a.date_needed.localeCompare(b.date_needed)).slice(0, 10);
+  const upcomingAll = upcomingSource.filter((j) => j.date_needed >= today).sort((a, b) => a.date_needed.localeCompare(b.date_needed));
+  const upcomingJobs = upcomingAll.slice(0, UPCOMING_CAP);
+  // FTU-1397: past the cap, say so and link the full list (Posted for posted jobs, Working otherwise).
+  const morePosted = upcomingFilter === "posted" || (upcomingFilter === "all" && upcomingAll.every((j) => postedIds.has(j.id)));
+  const upcomingMoreHref = upcomingAll.length > UPCOMING_CAP ? (morePosted ? "/jobs?tab=posted" : "/jobs?tab=working") : null;
 
   return (
     // V-397: room the height of the floating bottom bar (plus a floating pill, when one shows) under the last card, so
@@ -235,7 +212,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                     trust. Splitting the year onto the numeric face removes
                     the ambiguity without changing a single value. */}
                 <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}>
-                  {currentMonth.toLocaleDateString("en-US", { month: "long" })}{" "}
+                  {currentMonth.toLocaleDateString(locale, { month: "long" })}{" "}
                   <span className="font-sans not-italic font-semibold tabular-nums" style={{ letterSpacing: "0.01em" }}>
                     {currentMonth.getFullYear()}
                   </span>
@@ -254,14 +231,14 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                       border: "1px solid hsl(var(--bark) / 0.22)",
                     }}
                   >
-                    Today
+                    {wordInLang("sch.today", "Today")}
                   </button>
                 )}
               </div>
               <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setCurrentMonth(new Date(year, month + 1, 1))} aria-label="Next month"><ChevronRight className="w-3.5 h-3.5" /></Button>
             </div>
             <div className="grid grid-cols-7 gap-0.5 mb-0.5 min-[1024px]:gap-1 min-[1024px]:mb-1">
-              {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+              {(lang === "es" ? ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]).map((d) => (
                 <div key={d} className="text-center font-sans font-semibold py-0.5 text-ds-11 min-[1024px]:py-1 min-[1024px]:text-ds-12 text-muted-foreground">
                   {d}
                 </div>
@@ -281,12 +258,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                 // a soft block. Either way we render the cell greyed
                 // out + carry a `title` tooltip explaining why.
                 const inProgressOnDay = dayJobs.some((j) => j.status === "in_progress" || j.status === "accepted");
-                const selfMarked = blockedDates.has(dateStr);
-                const blockedReason: string | null = inProgressOnDay
-                  ? "Blocked: job in progress"
-                  : selfMarked
-                    ? "Blocked: you marked yourself unavailable"
-                    : null;
+                const blockedReason: string | null = inProgressOnDay ? wordInLang("sch.blockedJob", "Blocked: job in progress") : null;
                 const isBlocked = blockedReason !== null;
                 return (
                   <button
@@ -356,18 +328,17 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
               const monthHasBlocked = days.some((d) => {
                 if (d === null) return false;
                 const ds = getDateStr(d);
-                if (blockedDates.has(ds)) return true;
                 return (jobsByDate.get(ds) ?? []).some((j) => j.status === "in_progress" || j.status === "accepted");
               });
               return (
                 <div className="mt-3 pt-3 flex items-center gap-4 flex-wrap font-sans text-ds-11" style={{ borderTop: "0.5px solid hsl(var(--olivewood) / 0.10)", color: "hsl(var(--olivewood) / 0.8)" }}>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-3 h-3 rounded ring-2 ring-primary/70 ring-inset bg-primary/8" aria-hidden />
-                    Today
+                    {wordInLang("sch.today", "Today")}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden />
-                    Has a job
+                    {wordInLang("sch.hasJob", "Has a job")}
                   </span>
                   {monthHasBlocked && (
                     <span className="inline-flex items-center gap-1.5">
@@ -379,7 +350,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                         }}
                         aria-hidden
                       />
-                      Blocked
+                      {wordInLang("sch.blocked", "Blocked")}
                     </span>
                   )}
                 </div>
@@ -400,7 +371,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
             <div className="space-y-3">
               <div>
                 <h3 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}>
-                  {new Date(selectedDate + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+                  {new Date(selectedDate + "T12:00:00").toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}
                 </h3>
               </div>
               {selectedJobs.length === 0 ? (
@@ -515,9 +486,17 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                   </div>
                 </div>
               ) : (
-                upcomingJobs.map((job) => (
-                  <ScheduleCard key={job.id} job={job} isPosted={postedIds.has(job.id)} viewerFeePercent={viewerFeePercent} />
-                ))
+                <>
+                  {upcomingJobs.map((job) => (
+                    <ScheduleCard key={job.id} job={job} isPosted={postedIds.has(job.id)} viewerFeePercent={viewerFeePercent} />
+                  ))}
+                  {upcomingMoreHref && (
+                    <p className="font-sans text-ds-13 text-center" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-schedule-more="">
+                      {wordInLang("sch.showingNext", "Showing the next 10.")}{" "}
+                      <Link to={upcomingMoreHref} className="link-standard font-semibold">{wordInLang("sch.seeAll", "See all")}</Link>
+                    </p>
+                  )}
+                </>
               )}
             </div>
           )}

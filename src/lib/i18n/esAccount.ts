@@ -562,6 +562,13 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.str.forWho": "Para quienes rentan una casa en Airbnb o VRBO",
   "sec.off": "Desactivada",
   "acct.wr.shareLater": "Podrá compartir o imprimir este registro después de su primer trabajo terminado.",
+  // FTU-1397: Schedule calendar words.
+  "sch.today": "Hoy",
+  "sch.hasJob": "Tiene un trabajo",
+  "sch.blocked": "Ocupado",
+  "sch.blockedJob": "Ocupado: trabajo en curso",
+  "sch.showingNext": "Mostrando los próximos 10.",
+  "sch.seeAll": "Ver todos",
   "acct.wr.footMade": "Hecho con los trabajos terminados de este miembro en Louisiana Helpr el {date}.",
   "acct.wr.footIdChecked": "Stripe, nuestro socio de pagos seguro, revisó la identificación de este miembro.",
   "acct.wr.footIdNot": "La identificación de este miembro aún no se ha revisado. Stripe, nuestro socio de pagos seguro, hace esas revisiones.",

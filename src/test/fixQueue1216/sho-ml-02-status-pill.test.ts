@@ -3,6 +3,8 @@
  * SHO-269: the status pill read "Accepted and paid" from accept until the order finished, through ready, the shop's
  * "Handed over" and a reported problem.
  *
+ * SHO-147: jewelry and bags/accessories are "Made by me" types.
+ * @mutate supabase/functions/declutter-ai-draft/shopItemSanitize.ts | "art", "jewelry", "accessories"], | "art"],
  * @mutate src/lib/shops/orders.ts |       if (o.captured_at && stage) { |       if (o.captured_at && stage && false) {
  * @mutate src/components/shops/ShopOrderCard.tsx | handover.data?.confirmed_how, order.status === "accepted" ? handover.data : null)} /> | handover.data?.confirmed_how)} />
  */
@@ -46,5 +48,20 @@ describe("SHO-269: the pill follows the handover", () => {
     for (const k of ["problem_reported_money_on_hold", "ready_for_pickup", "left_out_for_you", "ready_waiting_for_the_buyer", "the_shop_says_you_have_it"]) {
       expect(es).toContain(`"shw.${k}":`);
     }
+  });
+});
+
+describe("SHO-147: jewelry and bags and accessories are maker types", () => {
+  it("the app, the AI whitelist and the migration agree, with labels in both languages", async () => {
+    const { SHOP_ITEM_TYPES, SHOP_ITEM_TYPE_LABEL } = await import("@/lib/shops/items");
+    expect(SHOP_ITEM_TYPES.made).toEqual(expect.arrayContaining(["jewelry", "accessories"]));
+    expect(SHOP_ITEM_TYPE_LABEL.jewelry).toBe("Jewelry");
+    expect(SHOP_ITEM_TYPE_LABEL.accessories).toBe("Bags and accessories");
+    const sql = readFileSync("supabase/migrations/20261217013748_shops_item_jewelry_accessories.sql", "utf8");
+    expect(sql).toContain("('jewelry', 'made', 'Jewelry', 106, NULL)");
+    expect(sql).toContain("('accessories', 'made', 'Bags and accessories', 107, NULL)");
+    const es = readFileSync("src/lib/i18n/esShopWords.ts", "utf8");
+    expect(es).toContain('"shw.jewelry": "Joyería"');
+    expect(es).toContain('"shw.bags_and_accessories": "Bolsos y accesorios"');
   });
 });

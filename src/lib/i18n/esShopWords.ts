@@ -95,6 +95,8 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "shw.you_can_cancel_until_the_shop_marks_it_ready_for_a_full_refund": "Puede cancelar hasta que la tienda lo marque listo, y se le devuelve todo.",
   "shw.candles": "Velas",
   "shw.crafts": "Manualidades",
+  "shw.jewelry": "Joyería",
+  "shw.bags_and_accessories": "Bolsos y accesorios",
   "shw.decor": "Decoración",
   "shw.furniture": "Muebles",
   "shw.clothing_adult": "Ropa (adultos)",

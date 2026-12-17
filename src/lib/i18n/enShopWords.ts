@@ -100,6 +100,8 @@ export const enShopWords = {
   "shw.you_can_cancel_until_the_shop_marks_it_ready_for_a_full_refund": "You can cancel until the shop marks it ready, for a full refund.",
   "shw.candles": "Candles",
   "shw.crafts": "Crafts",
+  "shw.jewelry": "Jewelry",
+  "shw.bags_and_accessories": "Bags and accessories",
   "shw.decor": "Decor",
   "shw.furniture": "Furniture",
   "shw.clothing_adult": "Clothing (adult)",

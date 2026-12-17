@@ -1029,11 +1029,14 @@ async function buyDigital(body: Record<string, unknown>, user: { id: string; ema
       client_reference_id: o.id,
       metadata: meta,
       payment_intent_data: { metadata: meta, capture_method: "manual", transfer_group: `shop_order_${o.id}` },
-      custom_text: { submit: { message: "Your download is ready in Shops > Orders as soon as the payment goes through." } },
+      // SHO-362: the card page's billing address must match the one typed (the tax was figured there); a different one
+      // releases the hold, so say so where the buyer types it.
+      custom_text: { submit: { message: "Use the same billing address you typed before: a different one stops the purchase and nothing is charged. Your download is ready in Shops > Orders as soon as the payment goes through." } },
       payment_method_options: threeDSecureOptions(chargedCents),
       expires_at: Math.floor(Date.now() / 1000) + PAGE_LIFETIME_S,
       success_url: buildRedirectUrl("/shops/orders?bought=1", false),
-      cancel_url: buildRedirectUrl(`/shops/${item.shop_id}?item=${itemId}`, false),
+      // SHO-369: backing out of Stripe reopens the same address step (?buy= is what the shop page reads).
+      cancel_url: buildRedirectUrl(`/shops/${item.shop_id}?buy=${itemId}`, false),
     },
     { idempotencyKey: digitalPageKey(o.id, isRetry) },
   ));
@@ -1288,6 +1291,11 @@ async function readOwedRest(admin: Db, orderId: string): Promise<BalanceRow | nu
  * payment_intent.succeeded (_shared/shopBalance.ts recordShopBalance); a second payment is refunded, never kept.
  */
 async function payBalance(body: Record<string, unknown>, user: { id: string; email?: string }, admin: Db) {
+  // SHO-339: the Shops switch first, as on every other Shops action (chargeRest has it). No ban or lockout check here,
+  // on purpose: paying a balance the buyer already owes is a settlement (exempt like the terms check at the
+  // dispatcher), and refusing it would strand the shop's money.
+  const balanceOff = await requireFeature(admin, "shops", user, corsHeaders);
+  if (balanceOff) return balanceOff;
   const orderId = typeof body.order_id === "string" ? body.order_id : "";
   if (!UUID_RE.test(orderId)) return json({ error: "order_not_found" }, 404);
   const o = await readOwedRest(admin, orderId);

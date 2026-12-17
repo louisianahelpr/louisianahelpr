@@ -219,6 +219,8 @@ export const enShopOrders = {
   "sho.opt.more": "One more {item}",
   "sho.opt.for": "{name} for {item}",
   "sho.opt.notOffered": "That combination isn't offered.",
+  "sho.opt.soldOutChoice": "{value} (sold out)",
+  "sho.opt.soldOutIn": "Sold out in {choice}. Pick another choice.",
   "sho.opt.also": "Also in this order: {list}",
   "sho.bar.review": "Review order ({n})",
   "sho.bar.plusTax": "{price} + tax",

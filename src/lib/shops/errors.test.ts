@@ -152,4 +152,9 @@ describe("shopsErrorMessage", () => {
     expect(shopsErrorMessage(new Error("item_changed"))).toBe(SHOPS_ERROR_COPY.item_changed);
     expect(SHOPS_ERROR_COPY.item_changed).toMatch(/changed this item/);
   });
+
+  it("SHO-351: the too-soon and custom-orders refusals fit custom orders (no 'items', no 'three choices')", () => {
+    expect(shopsErrorMessage(new Error("ready_date_too_soon"))).toBe("That date is too soon. Pick a later day.");
+    expect(SHOPS_ERROR_COPY.invalid_custom_orders).toBe("Pick one of the choices for custom orders.");
+  });
 });

@@ -19,7 +19,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: db.rpc } }))
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
-import ShopCustomQuoteForm, { quoteCents } from "./ShopCustomQuoteForm";
+import ShopCustomQuoteForm, { quoteCents, quoteDefaults } from "./ShopCustomQuoteForm";
 import { requiredStatements } from "@/lib/shops/items";
 
 const onDone = vi.fn();
@@ -48,6 +48,7 @@ beforeEach(() => {
   toast.success.mockClear();
   toast.error.mockClear();
   onDone.mockClear();
+  localStorage.clear();
 });
 
 describe("quoteCents", () => {
@@ -112,7 +113,7 @@ describe("the shop's price form", () => {
     tickAll();
     fireEvent.click(sendBtn());
     await waitFor(() => expect(onDone).toHaveBeenCalled());
-    const names = db.rpc.mock.calls.map(([n]) => n).filter((n) => n !== "shops_my_cottage_status" && n !== "shops_order_terms");
+    const names = db.rpc.mock.calls.map(([n]) => n).filter((n) => n !== "shops_my_cottage_status" && n !== "shops_order_terms" && n !== "shops_shop_items");
     expect(names).toEqual(["shops_confirm_cottage_year", "shops_quote_custom_request"]);
   });
 
@@ -127,5 +128,50 @@ describe("the shop's price form", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(String(toast.error.mock.calls[0][0])).not.toMatch(/attestation_incomplete/);
     expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it("SHO-344: the price help says nothing comes out of the shop's price; home food says it is checking the yearly total", async () => {
+    let release: (v: unknown) => void = () => {};
+    db.rpc.mockImplementation(async (name: string) => {
+      if (name === "shops_order_terms") return { data: TERMS, error: null };
+      if (name === "shops_my_cottage_status") return new Promise((r) => { release = r; });
+      return { data: null, error: null };
+    });
+    show();
+    await daysIn();
+    expect(screen.getByText("This is your price. What's added to the buyer's total, like sales tax, doesn't come out of it. From $1 to $5,000.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("What kind of order"), { target: { value: "home_food" } });
+    expect(await screen.findByText("Checking this year's home-kitchen total…")).toBeTruthy();
+    release({ data: { confirmed: true, reached: false, cap_cents: 2000000 }, error: null });
+    await waitFor(() => expect(screen.queryByText("Checking this year's home-kitchen total…")).toBeNull());
+  });
+
+  it("SHO-345: a new price starts on the kind and type the shop usually sells, else the last one it sent", async () => {
+    db.rpc.mockImplementation(async (name: string) => {
+      if (name === "shops_order_terms") return { data: TERMS, error: null };
+      if (name === "shops_shop_items") return { data: [
+        { kind: "home_food", subtype: "baked_goods", status: "live" },
+        { kind: "home_food", subtype: "baked_goods", status: "live" },
+        { kind: "made", subtype: "candles", status: "live" },
+        { kind: "made", subtype: "candles", status: "draft" },
+        { kind: "made", subtype: "candles", status: "draft" },
+      ], error: null };
+      return { data: { confirmed: true, reached: false, cap_cents: 2000000 }, error: null };
+    });
+    show();
+    await waitFor(() => expect((screen.getByLabelText("What kind of order") as HTMLSelectElement).value).toBe("home_food"));
+    expect((screen.getByLabelText("Type") as HTMLSelectElement).value).toBe("baked_goods");
+  });
+});
+
+describe("quoteDefaults (SHO-345)", () => {
+  it("falls back to the last kind sent on this device, then Made by me; a bad saved value is ignored", () => {
+    expect(quoteDefaults([]).kind).toBe("made");
+    localStorage.setItem("lh.shops.quote.lastKind", JSON.stringify({ kind: "farm", subtype: "nope" }));
+    expect(quoteDefaults(undefined).kind).toBe("made");
+    localStorage.setItem("lh.shops.quote.lastKind", JSON.stringify({ kind: "rental", subtype: "x" }));
+    expect(quoteDefaults(undefined).kind).toBe("made");
+    localStorage.setItem("lh.shops.quote.lastKind", "{bad json");
+    expect(quoteDefaults(undefined).kind).toBe("made");
   });
 });

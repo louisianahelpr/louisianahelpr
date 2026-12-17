@@ -21,6 +21,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { readFileSync } from "node:fs";
 import type { ShopItem } from "@/lib/shops/items";
 import type { OrderTerms } from "@/lib/shops/orders";
 import type { ShopItemOptions } from "@/lib/shops/variants";
@@ -50,6 +51,7 @@ vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import(
 import ShopOrderSheet from "./ShopOrderSheet";
 import ShopItemsList from "./ShopItemsList";
 import ShopItemOptionsEditor, { splitChoices } from "./ShopItemOptionsEditor";
+import { choiceSoldOut, firstPick } from "./ShopOrderOptions";
 
 const item = (over: Partial<ShopItem>): ShopItem => ({
   id: "i1", kind: "made", subtype: "candles", status: "live", title: "Candle", description: "", price_cents: 1000,
@@ -84,6 +86,24 @@ beforeEach(() => {
   variants.saveItemOptions.mockResolvedValue(undefined);
 });
 
+describe("SHO-371 sold-out choices", () => {
+  it("the lists start on the first combination in stock", () => {
+    const allFigGone: ShopItemOptions = { ...OPTIONS, variants: OPTIONS.variants.map((v) => (v.id === "v-sf" ? { ...v, stock_count: 0 } : v)) };
+    expect(firstPick(allFigGone)).toEqual(["Small", "Vanilla"]);
+    expect(firstPick(OPTIONS)).toEqual(["Small", "Fig"]);
+  });
+  it("a refused order reads the items and their options again (the stock on screen was old)", () => {
+    const src = readFileSync("src/components/shops/ShopOrderSheet.tsx", "utf8");
+    expect(src).toContain('void qc.invalidateQueries({ queryKey: ["shops", "items", shopId] });');
+    expect(src).toContain('void qc.invalidateQueries({ queryKey: ["shops", "item-options", shopId] });');
+  });
+  it("a choice is sold out only when every combination with it and the other picks is", () => {
+    expect(choiceSoldOut(OPTIONS, ["Small", "Fig"], 0, "Large")).toBe(true);
+    expect(choiceSoldOut(OPTIONS, ["Small", "Vanilla"], 0, "Large")).toBe(false);
+    expect(choiceSoldOut(OPTIONS, ["Small", "Fig"], 1, "Vanilla")).toBe(false);
+  });
+});
+
 describe("the order sheet with option lists", () => {
   it("prices the picked combination, hides a sold-out one, and sends each line's variant", async () => {
     renderIt(<ShopOrderSheet shopId="s1" />);
@@ -95,9 +115,11 @@ describe("the order sheet with option lists", () => {
     // Two Small / Fig.
     fireEvent.click(screen.getByRole("button", { name: "One more Soy candle (Small / Fig)" }));
     fireEvent.click(screen.getByRole("button", { name: "One more Soy candle (Small / Fig)" }));
-    // Large / Fig is sold out: no stepper.
+    // SHO-371: with Fig picked, Large is marked sold out (and still selectable).
+    expect([...size.options].map((o) => o.textContent)).toEqual(["Small", "Large (sold out)"]);
+    // Large / Fig is sold out: no stepper, and the line says which choice.
     fireEvent.change(size, { target: { value: "Large" } });
-    expect(screen.getByText("Sold out.")).toBeTruthy();
+    expect(screen.getByText("Sold out in Large / Fig. Pick another choice.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "One more Soy candle (Large / Fig)" })).toBeNull();
     expect(screen.getByText("Also in this order: Small / Fig × 2")).toBeTruthy();
     // One Large / Vanilla at its own price.

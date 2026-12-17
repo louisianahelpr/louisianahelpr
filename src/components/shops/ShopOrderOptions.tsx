@@ -9,7 +9,7 @@ import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/select";
 import { formatItemPrice, type ShopItem } from "@/lib/shops/items";
-import { findVariant, listValues, variantLabel, type ShopItemOptions } from "@/lib/shops/variants";
+import { findVariant, listValues, variantLabel, type ShopItemOptions, type ShopVariant } from "@/lib/shops/variants";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 
@@ -31,6 +31,21 @@ export function QuantityStepper({ label, max, value, onChange }: { label: string
   );
 }
 
+const hasStock = (v: ShopVariant) => v.stock_count == null || v.stock_count > 0;
+
+/** SHO-371: where the lists start: the first combination still in stock (else each list's first value, as before). */
+export function firstPick(options: ShopItemOptions): string[] {
+  const live = options.variants.find((v) => v.active && v.values.length === options.option_names.length && hasStock(v));
+  return live ? [...live.values] : options.option_names.map((_, i) => listValues(options, i)[0] ?? "");
+}
+
+/** SHO-371: a choice is sold out when every offered combination with it and the other current picks is sold out. */
+export function choiceSoldOut(options: ShopItemOptions, picked: string[], index: number, value: string): boolean {
+  const withIt = options.variants.filter((v) => v.active && v.values[index] === value
+    && v.values.every((x, j) => j === index || x === picked[j]));
+  return withIt.length > 0 && withIt.every((v) => !hasStock(v));
+}
+
 export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty, locked = false }: {
   item: ShopItem;
   options: ShopItemOptions;
@@ -41,7 +56,7 @@ export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty
   onQty: (key: string, n: number) => void;
 }) {
   const { t } = useLanguage();
-  const [picked, setPicked] = useState<string[]>(() => options.option_names.map((_, i) => listValues(options, i)[0] ?? ""));
+  const [picked, setPicked] = useState<string[]>(() => firstPick(options));
   const variant = findVariant(options, picked);
   const inStock = variant && (variant.stock_count == null || variant.stock_count > 0);
   const others = options.variants.filter((v) => v.id !== variant?.id && (qty[lineKey(item.id, v.id)] ?? 0) > 0);
@@ -58,14 +73,17 @@ export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty
               value={picked[i]}
               onChange={(e) => setPicked((p) => p.map((x, j) => (j === i ? e.target.value : x)))}
             >
-              {listValues(options, i).map((v) => <option key={v} value={v}>{v}</option>)}
+              {/* SHO-371: sold-out choices are marked, and stay selectable. */}
+              {listValues(options, i).map((v) => (
+                <option key={v} value={v}>{choiceSoldOut(options, picked, i, v) ? t("sho.opt.soldOutChoice", { value: v }) : v}</option>
+              ))}
             </NativeSelect>
           </label>
         ))}
       </div>
       <div className="flex items-center justify-between gap-3">
         <p className="text-ds-11 text-muted-foreground">
-          {!variant ? t("sho.opt.notOffered") : !inStock ? t("sho.item.soldOut") : t("sho.sheet.each", { price: formatItemPrice(variant.price_cents) })}
+          {!variant ? t("sho.opt.notOffered") : !inStock ? t("sho.opt.soldOutIn", { choice: variantLabel(variant.values) }) : t("sho.sheet.each", { price: formatItemPrice(variant.price_cents) })}
         </p>
         {locked ? (
           <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-options-locked">{t("sho.sheet.notWithPreorder")}</p>

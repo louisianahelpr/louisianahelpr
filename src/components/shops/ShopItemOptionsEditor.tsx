@@ -284,7 +284,7 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
         title={wordInLang("sed.io.confirmTitle", "Remove all options?")}
-        description={wordInLang("sed.io.confirmBody", "Every combination and its price and stock is deleted. The item goes back to one price.")}
+        description={wordInLang("sed.io.confirmBody", "Every combination and its price and stock is deleted. The item goes back to the price it had before you added options.")}
         primaryLabel={wordInLang("sed.io.removeAll", "Remove all options")}
         onPrimary={() => { setConfirmRemove(false); save.mutate(true); }}
         secondaryLabel={wordInLang("sed.io.keep", "Keep them")}

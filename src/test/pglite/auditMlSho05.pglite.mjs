@@ -5,6 +5,7 @@
  *   SHO-348 the price notice names the day and time it ends, not "It stands for 7 days".
  *   SHO-340 only one unpaid (awaiting_hold) order per buyer and shop: a second concurrent insert is refused, the
  *           writers' UPDATE ... RETURNING INTO never sees two rows, and old duplicates are superseded (newest kept).
+ *   SHO-366 clearing an item's option lists brings back its own price and stock, not the cheapest combination's.
  *   SHO-376 a preorder already marked ready can be marked handed over before its ready-by date; nothing else can.
  *
  *   node src/test/pglite/auditMlSho05.pglite.mjs                     # ALL PASS
@@ -63,6 +64,9 @@ CREATE TABLE public.shop_orders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), 
 CREATE TABLE public.shop_handovers (order_id uuid PRIMARY KEY, ready_at timestamptz, shop_confirmed_at timestamptz,
   confirmed_at timestamptz, problem_at timestamptz);
 CREATE FUNCTION public.shop_order_is_service(uuid) RETURNS boolean LANGUAGE sql AS 'SELECT false';
+CREATE TABLE public.shop_items (id uuid PRIMARY KEY, kind text, option_names text[] NOT NULL DEFAULT '{}', price_cents integer,
+  stock_count integer, updated_at timestamptz);
+CREATE TABLE public.shop_item_variants (item_id uuid, price_cents integer, stock_count integer, active boolean DEFAULT true);
 CREATE TABLE public.notes (who uuid, title text, body text);
 CREATE FUNCTION public.require_feature(text) RETURNS void LANGUAGE sql AS 'SELECT NULL::void';
 CREATE FUNCTION public.is_caller_banned() RETURNS boolean LANGUAGE sql AS 'SELECT false';
@@ -90,8 +94,12 @@ for (let n = 0; n < 3; n++) {
   await db.exec(fnFrom(readerSrc, "shops_my_custom_requests"));
   if (!skip) await db.exec(blockFrom(FIX, "-- SHO-340: clear any duplicate", "WHERE status = 'awaiting_hold';"));
   await db.exec(fnFrom(skip ? "20261112081213_shops_notice_words_s011_s017.sql" : FIX, "shops_mark_handed_over"));
+  if (skip) await db.exec(fnFrom("20261106165310_shops_item_variants.sql", "shop_items_variant_rollup"));
+  else await db.exec(blockFrom(FIX, "-- SHO-366: the item's own price", "REVOKE ALL ON FUNCTION public.shop_items_variant_rollup() FROM PUBLIC, anon, authenticated;"));
 }
 
+await db.exec(`DROP TRIGGER IF EXISTS trg ON public.shop_items; CREATE TRIGGER trg BEFORE UPDATE ON public.shop_items
+  FOR EACH ROW EXECUTE FUNCTION public.shop_items_variant_rollup()`);
 const as = (uid) => db.exec(`SELECT set_config('test.uid', '${uid}', false)`);
 const tryQ = async (sql) => {
   try { return { row: (await db.query(sql)).rows[0] }; } catch (e) { return { err: e.message }; }
@@ -123,6 +131,25 @@ check(/^Benches by Bea sent a price of \$40\.00 for your custom order, ready fro
 await as(BUYER);
 const mine = (await db.query(`SELECT public.shops_my_custom_requests() AS r`)).rows[0].r;
 check(mine[0]?.kind === "made" && mine[0]?.subtype === "woodwork", "SHO-343 the buyer's list carries the priced kind", mine[0]);
+
+// SHO-366: a $20 candle (5 on hand) gets Small $12 (3) / Large $25 (4), then the lists are cleared.
+for (const [id, kind] of [[U(400), "made"], [U(401), "service"]]) {
+  await db.exec(`INSERT INTO public.shop_items (id, kind, price_cents, stock_count) VALUES ('${id}', '${kind}', 2000, ${kind === "made" ? 5 : "NULL"})`);
+  await db.exec(`UPDATE public.shop_items SET option_names = ARRAY['Size'] WHERE id = '${id}'`);
+  await db.exec(`INSERT INTO public.shop_item_variants (item_id, price_cents, stock_count) VALUES ('${id}', 1200, 3), ('${id}', 2500, 4)`);
+  await db.exec(`UPDATE public.shop_items SET updated_at = now() WHERE id = '${id}'`);
+}
+const rolled = (await db.query(`SELECT price_cents AS p, stock_count AS n FROM public.shop_items WHERE id = '${U(400)}'`)).rows[0];
+check(rolled.p === 1200 && rolled.n === 7, "SHO-366 with options the item shows the cheapest price and summed stock", rolled);
+for (const id of [U(400), U(401)]) {
+  await db.exec(`UPDATE public.shop_items SET option_names = '{}' WHERE id = '${id}'`);
+  await db.exec(`DELETE FROM public.shop_item_variants WHERE item_id = '${id}'`);
+  await db.exec(`UPDATE public.shop_items SET updated_at = now() WHERE id = '${id}'`);
+}
+const back = (await db.query(`SELECT price_cents AS p, stock_count AS n FROM public.shop_items WHERE id = '${U(400)}'`)).rows[0];
+check(back.p === 2000 && back.n === 5, "SHO-366 clearing the lists brings back the item's own $20 and its 5", back);
+const svc = (await db.query(`SELECT price_cents AS p, stock_count AS n FROM public.shop_items WHERE id = '${U(401)}'`)).rows[0];
+check(svc.p === 2000 && svc.n === null, "SHO-366 a service comes back to its price with no stock count", svc);
 
 // SHO-376 (today is 2026-12-06 in this world)
 await db.exec(`INSERT INTO public.shop_orders (id, buyer_id, seller_id, status, captured_at, ready_date, preorder_item_id) VALUES

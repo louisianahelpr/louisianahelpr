@@ -322,7 +322,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.io.removeAll": "Quitar todas las opciones",
   "sed.io.stockBlank": "Deje la cantidad en blanco si hace cada una por encargo.",
   "sed.io.confirmTitle": "¿Quitar todas las opciones?",
-  "sed.io.confirmBody": "Se borra cada combinación con su precio y cantidad. El artículo vuelve a tener un solo precio.",
+  "sed.io.confirmBody": "Se borra cada combinación con su precio y cantidad. El artículo vuelve al precio que tenía antes de agregar opciones.",
   "sed.io.keep": "Dejarlas",
   "sed.io.saved": "Opciones guardadas.",
   "sed.io.savedHeld": "Opciones guardadas. Una palabra en ellas necesita una revisión rápida, así que el artículo queda oculto hasta que Louisiana Helpr la revise.",

@@ -342,7 +342,7 @@ export const enShopEdit = {
   "sed.io.removeAll": "Remove all options",
   "sed.io.stockBlank": "Leave stock blank if you make each one to order.",
   "sed.io.confirmTitle": "Remove all options?",
-  "sed.io.confirmBody": "Every combination and its price and stock is deleted. The item goes back to one price.",
+  "sed.io.confirmBody": "Every combination and its price and stock is deleted. The item goes back to the price it had before you added options.",
   "sed.io.keep": "Keep them",
   "sed.io.saved": "Options saved.",
   "sed.io.savedHeld": "Options saved. A word in them needs a quick check, so the item is hidden until Louisiana Helpr looks at it.",

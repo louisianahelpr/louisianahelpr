@@ -19,4 +19,9 @@ describe("Shops audit lane sho-05", () => {
   it("SHO-340: one unpaid order per buyer and shop", () => {
     expect(MIG).toMatch(/CREATE UNIQUE INDEX IF NOT EXISTS shop_orders_one_awaiting_hold_per_pair\s+ON public\.shop_orders \(buyer_id, seller_id\) WHERE status = 'awaiting_hold';/);
   });
+  it("SHO-366: clearing options brings back the item's own price (proof: auditMlSho05.pglite.mjs), and the dialog says so", () => {
+    expect(MIG).toContain("NEW.price_cents := COALESCE(NEW.base_price_cents, NEW.price_cents);");
+    const ui = readFileSync("src/components/shops/ShopItemOptionsEditor.tsx", "utf8");
+    expect(ui).toContain("The item goes back to the price it had before you added options.");
+  });
 });

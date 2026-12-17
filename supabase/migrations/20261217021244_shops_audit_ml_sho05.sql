@@ -12,6 +12,11 @@
 --   4. SHO-376: shops_mark_handed_over RESTATED from 20261112081213 (newest): a preorder already marked ready can be
 --      marked handed over before its ready-by date. MONEY: the 48-hour buyer window (and so the payout) can start
 --      earlier for such a preorder only; nothing else changes.
+--   5. SHO-366: shop_items_variant_rollup RESTATED from 20261106165310 (its only definition). When an item gets its
+--      first option list, its own price and stock are kept (base_price_cents, base_stock_count); when the lists are
+--      cleared they come back, instead of the cheapest combination's price and the summed stock staying on the item.
+--      A service, rental or download never carries a stock count, so for those the count comes back empty. Items that
+--      had options before this keep today's behaviour (nothing saved to restore).
 -- MONEY: none moves otherwise. AUTHZ: same callers, same grants. REPLAY-SAFE: CREATE OR REPLACE.
 
 CREATE OR REPLACE FUNCTION public.shops_my_custom_requests()
@@ -249,3 +254,48 @@ BEGIN
   RETURN jsonb_build_object('result', 'marked', 'order_id', o.id);
 END;
 $fn$;
+
+-- SHO-366: the item's own price and stock while it has option lists.
+ALTER TABLE public.shop_items ADD COLUMN IF NOT EXISTS base_price_cents integer;
+ALTER TABLE public.shop_items ADD COLUMN IF NOT EXISTS base_stock_count integer;
+ALTER TABLE public.shop_items ADD COLUMN IF NOT EXISTS options_base_saved boolean NOT NULL DEFAULT false;
+
+CREATE OR REPLACE FUNCTION public.shop_items_variant_rollup()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $fn$
+DECLARE
+  v_min integer;
+  v_unlimited boolean;
+  v_sum bigint;
+BEGIN
+  IF cardinality(NEW.option_names) = 0 THEN
+    -- CHANGED (SHO-366): the lists were just cleared: the item's own price (and stock) come back.
+    IF cardinality(COALESCE(OLD.option_names, '{}'::text[])) > 0 AND NEW.options_base_saved THEN
+      NEW.price_cents := COALESCE(NEW.base_price_cents, NEW.price_cents);
+      NEW.stock_count := CASE WHEN NEW.kind IN ('service', 'rental', 'digital') THEN NULL ELSE NEW.base_stock_count END;
+      NEW.base_price_cents := NULL;
+      NEW.base_stock_count := NULL;
+      NEW.options_base_saved := false;
+    END IF;
+    RETURN NEW;
+  END IF;
+  -- CHANGED (SHO-366): the first option list: keep the item's own price and stock before the roll-up replaces them.
+  IF cardinality(COALESCE(OLD.option_names, '{}'::text[])) = 0 AND NOT NEW.options_base_saved THEN
+    NEW.base_price_cents := OLD.price_cents;
+    NEW.base_stock_count := OLD.stock_count;
+    NEW.options_base_saved := true;
+  END IF;
+  SELECT min(v.price_cents), bool_or(v.stock_count IS NULL), sum(v.stock_count)
+    INTO v_min, v_unlimited, v_sum
+    FROM public.shop_item_variants v WHERE v.item_id = NEW.id AND v.active;
+  IF v_min IS NOT NULL THEN
+    NEW.price_cents := v_min;
+    NEW.stock_count := CASE WHEN v_unlimited THEN NULL ELSE least(v_sum, 9999)::integer END;
+  END IF;
+  RETURN NEW;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.shop_items_variant_rollup() FROM PUBLIC, anon, authenticated;

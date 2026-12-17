@@ -192,7 +192,7 @@ const BirthdayPopup = ({ dateOfBirth, firstName, deferred = false }: BirthdayPop
                       (docs/PLATFORM_CONVENTIONS.md:15). This was the only
                       Sentence-case-plus-period title outside the four that
                       have since been fixed. */}
-                  <DialogHero title={wl("fd.bday.title", `Happy birthday, ${firstName}`, { name: firstName })} />
+                  <DialogHero title={firstName ? wl("fd.bday.title", `Happy birthday, ${firstName}`, { name: firstName }) : wl("fd.bday.titleNoName", "Happy birthday")} />
                 </div>
                 {/* The shared glossy primary. This was a hand-rolled 40px
                     (`h-10`, under the 44px tap-target floor) button painting a

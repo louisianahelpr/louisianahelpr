@@ -270,6 +270,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.terms.failed": "No pudimos guardar su aceptación. Inténtelo de nuevo.",
   "fd.terms.rejected": "No pudimos guardar su aceptación. Inténtelo de nuevo o contacte a soporte si sigue pasando.",
   "fd.bday.title": "Feliz cumpleaños, {name}",
+  "fd.bday.titleNoName": "Feliz cumpleaños",
   "fd.bday.thanks": "Gracias",
   "fd.bday.close": "Cerrar",
   "fd.sms.allSet": "Todo listo",

@@ -292,6 +292,7 @@ export const enFrontDoor = {
   "fd.terms.failed": "Couldn’t record your acceptance. Please try again.",
   "fd.terms.rejected": "We couldn’t record your acceptance. Please try again, or contact support if it keeps happening.",
   "fd.bday.title": "Happy birthday, {name}",
+  "fd.bday.titleNoName": "Happy birthday",
   "fd.bday.thanks": "Thank you",
   "fd.bday.close": "Close",
   "fd.sms.allSet": "You’re all set",

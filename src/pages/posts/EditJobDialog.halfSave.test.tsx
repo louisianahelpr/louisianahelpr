@@ -60,7 +60,7 @@ describe("JOB-228: a refused job save after the note saved says so", () => {
     await saveAndConfirm();
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(saveNote).toHaveBeenCalledTimes(1);
-    expect(String(vi.mocked(toast.error).mock.calls[0][0])).toMatch(new RegExp(`^${NOTE_SAVED_REST_NOT.replace(/[.?]/g, "\\$&")}`));
+    expect(String(vi.mocked(toast.error).mock.calls[0][0])).toMatch(new RegExp(`^${NOTE_SAVED_REST_NOT.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}`));
     expect(onSaved).toHaveBeenCalledTimes(1);
   });
 });

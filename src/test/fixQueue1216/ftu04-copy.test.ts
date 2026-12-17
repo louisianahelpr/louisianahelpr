@@ -116,3 +116,26 @@ describe("FTU-0410: the live tracker and the dispute card are readable, and Upda
     expect(code("src/pages/posts/postedJobCard/steps/DisputedStep.tsx")).not.toContain("text-ds-10");
   });
 });
+
+describe("FTU-0440: automatic tip notices name the Helpr and the job, in English and Spanish", () => {
+  it("the success and failure notices say automatic tip and carry the name and title", async () => {
+    const src = code("supabase/functions/auto-tip-charge/index.ts");
+    expect(src).not.toContain("Your auto-tip was sent");
+    expect(src).not.toContain("usually because");
+    expect(src).toContain('title: first ? `Your automatic tip to ${first} was sent` : "Your automatic tip was sent"');
+    expect(src).toContain('title: "Your automatic tip didn\'t go through"');
+    const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
+    expect(noticeInSpanish("Your automatic tip to Andre was sent")).toBe("Su propina automática para Andre se envió");
+    expect(noticeInSpanish('We sent Andre a $15.00 tip for "Mow lawn". They get all of it. Your card was charged $15.79 in total. No action needed.'))
+      .toBe('Le enviamos a Andre una propina de $15.00 por "Mow lawn". Recibe todo. A su tarjeta se le cobró $15.79 en total. No tiene que hacer nada.');
+    expect(noticeInSpanish('You don\'t have a saved card, so your automatic tip for "Mow lawn" wasn\'t sent. Tap to tip Andre now.'))
+      .toContain("No tiene una tarjeta guardada");
+  });
+
+  it("FTU-0387: the stalled reminders read in Spanish too", async () => {
+    const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
+    for (const second of [false, true]) {
+      expect(noticeInSpanish(stalledNudgeBodyPosted("Mow lawn", second))).toContain("Marcar como hecho y pagar");
+    }
+  });
+});

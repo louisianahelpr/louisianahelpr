@@ -108,7 +108,7 @@ describe("auto-tip charges only the poster's own stored wallet customer's defaul
     expect(stripeMock.customers.list).not.toHaveBeenCalled();
     expect(tipUpdate()).toMatchObject({ payment_status: "failed", failure_reason: "no_wallet_customer" });
     const notice = scenario.writes.find((w) => w.table === "notifications")?.payload as Record<string, unknown> | undefined;
-    expect(notice).toMatchObject({ user_id: POSTER, title: "Your tip didn't go through" });
+    expect(notice).toMatchObject({ user_id: POSTER, title: "Your automatic tip didn't go through" });
     expect(res.status).toBe(500);
     expect(String(body.defectReasons)).toMatch(/job-1 \(no stored live customer\)/);
   });

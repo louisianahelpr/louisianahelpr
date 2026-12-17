@@ -7,13 +7,17 @@
  * the card now says so — and that the split panel's presets and figures are the
  * ones an admin can act on.
  */
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DisputeCard } from "@/components/admin/adminDisputes/DisputeCard";
 import type { DisputedJob, DisputeRecord } from "@/components/admin/adminDisputes/types";
 // The Helpr Guarantee note (Q2450) reads its request through React Query; this suite renders the dispute card
 // without a QueryClient and is about other controls, so the note renders nothing here.
 vi.mock("@/components/guarantee/AdminGuaranteeNote", () => ({ AdminGuaranteeNote: () => null }));
+// JOB-465 / JOB-474: the card reads the Guarantee request itself (Quick Refund, the split preview).
+const g = vi.hoisted(() => ({ claim: null as unknown }));
+vi.mock("@/lib/guarantee", async (orig) => ({ ...(await orig<typeof import("@/lib/guarantee")>()), fetchGuaranteeClaim: async () => g.claim }));
 
 const JOB_ID = "bb2c3732-476a-4f66-aae6-372cbdfcfdf6";
 const DISPUTE_ID = "c7a12050-1542-40f0-99b6-189c47a13bd8";
@@ -83,7 +87,8 @@ const renderCard = (over: Partial<React.ComponentProps<typeof DisputeCard>> = {}
     retrying: null as string | null,
     ...over,
   };
-  const { container } = render(<DisputeCard {...props} />);
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { container } = render(<QueryClientProvider client={qc}><DisputeCard {...props} /></QueryClientProvider>);
   // The money figures are assembled from several JSX expressions, so they land
   // as separate text nodes and `getByText` cannot see them whole. What an admin
   // reads is the rendered STRING, so assert against that.
@@ -191,3 +196,28 @@ describe("the split panel an admin decides in", () => {
 // Proof this guard can fail: make the unsettled predicate answer "no" and the
 // card goes back to the green DECIDED badge with no ids, reason or retry.
 // @mutate src/components/admin/adminDisputes/unsettled.ts | return record.execution_status !== "executed"; | return false;
+
+describe("JOB-474 / JOB-465 a dispute from a Helpr Guarantee request", () => {
+  beforeEach(() => { g.claim = null; });
+  const openJob = { ...job, status: "disputed" } as DisputedJob;
+
+  it("an ordinary dispute offers Quick Refund", async () => {
+    renderCard({ job: openJob, disputeRecords: { [JOB_ID]: { ...record, status: "open", decided_at: null } as DisputeRecord } });
+    expect(await screen.findByRole("button", { name: /Quick: Refund Poster/ })).toBeInTheDocument();
+  });
+
+  it("a Guarantee dispute hides Quick Refund (the server refuses it)", async () => {
+    g.claim = { id: "c1", job_id: JOB_ID, status: "disputed" };
+    renderCard({ job: openJob, disputeRecords: { [JOB_ID]: { ...record, status: "open", decided_at: null } as DisputeRecord } });
+    await screen.findByRole("button", { name: /Decide Outcome/ });
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Quick: Refund Poster/ })).toBeNull());
+  });
+
+  it("the split preview's poster figure is the price share, fees kept, as the executor refunds it", async () => {
+    g.claim = { id: "c1", job_id: JOB_ID, status: "disputed" };
+    const { text } = renderCard({ activePanelJobId: JOB_ID, decisionText: "x", helperShare: 50 });
+    // $180 budget, 50%: $90.00 of the price, no tax on this job; the $5 service fee is kept.
+    await waitFor(() => expect(text()).toMatch(/Poster 50%\$90\.00refunded/));
+  });
+});
+

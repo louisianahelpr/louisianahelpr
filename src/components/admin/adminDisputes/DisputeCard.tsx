@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDisputeFromGuarantee } from "./useDisputeFromGuarantee";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -146,7 +147,9 @@ export const DisputeCard = ({
   const paidInTestMode = unsettled && (job.stripe_session_id ?? "").startsWith("cs_test_");
   const [testCloseNote, setTestCloseNote] = useState("");
   // What each side actually receives at the current slider position.
-  const preview = previewDisputeSplit(job, helperShare / 100, job.helper_id ? tiers[job.helper_id] : null);
+  // JOB-465 / JOB-474: from a Guarantee request, the executor refunds the price share and Quick Refund is refused.
+  const { known: guaranteeKnown, fromGuarantee } = useDisputeFromGuarantee(job.id);
+  const preview = previewDisputeSplit(job, helperShare / 100, job.helper_id ? tiers[job.helper_id] : null, { guaranteeClaim: fromGuarantee });
   const isActivePanel = activePanelJobId === job.id;
   const helperName = job.helper_id ? profiles[job.helper_id] || "Unknown" : null;
   const posterName = job.customer_id ? profiles[job.customer_id] || "Unknown" : ADMIN_DELETED_ACCOUNT_LABEL;
@@ -422,9 +425,12 @@ export const DisputeCard = ({
           <Button size="sm" variant="outline" className="w-full sm:w-auto" onClick={() => setConfirm({ job, action: "release" })} disabled={resolving === job.id}>
             <CheckCircle2 className="w-4 h-4 mr-1" /> Quick: Release to Helpr
           </Button>
-          <Button size="sm" variant="outline" className="w-full sm:w-auto text-destructive-ink" onClick={() => setConfirm({ job, action: "refund" })} disabled={resolving === job.id}>
-            <XCircle className="w-4 h-4 mr-1" /> Quick: Refund Poster
-          </Button>
+          {/* JOB-474: never a button the server can only refuse (hidden while unsure, too). */}
+          {guaranteeKnown && !fromGuarantee && (
+            <Button size="sm" variant="outline" className="w-full sm:w-auto text-destructive-ink" onClick={() => setConfirm({ job, action: "refund" })} disabled={resolving === job.id}>
+              <XCircle className="w-4 h-4 mr-1" /> Quick: Refund Poster
+            </Button>
+          )}
           {openHelprFault && (
             <Button size="sm" variant="outline" className="w-full sm:w-auto text-destructive-ink" onClick={() => openHelprFault(job)} disabled={resolving === job.id}>
               <XCircle className="w-4 h-4 mr-1" /> Helpr at fault…

@@ -133,3 +133,12 @@ export const PAYMENT_PROBLEM_COPY: Record<
     body: "The payment was declined, so this job isn't funded and isn't listed for anyone to see.",
   },
 };
+
+/**
+ * JOB-477 (audit 12-03): the poster IS the cardholder, so "The cardholder disputed this charge" gave them no next
+ * step. Their own card says who and what they can do. No claim about the bank still deciding (a lost dispute leaves
+ * 'chargeback' set, see above), and the Helpr's side is unchanged.
+ */
+export const CHARGEBACK_POSTER_BODY =
+  "You or your bank disputed this charge. If that was a mistake, you can ask your bank to drop the dispute, or message Helpr support.";
+

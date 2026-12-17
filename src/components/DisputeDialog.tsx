@@ -1,3 +1,4 @@
+import { EvidenceThumbs } from "@/components/disputeTimeline/EvidenceThumbs";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { storageExtFor } from "@/lib/storageExt";
 import { useRef, useState } from "react";
@@ -11,10 +12,9 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { RadioCardList } from "@/components/ui/RadioCardList";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Upload, X } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 // Reasons, the description floor and the stored-string format live in their
 // own module so disputeFiling.test.ts can read them without importing the
@@ -369,24 +369,7 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
             <Label className="font-sans font-semibold text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
               Photos, up to 5
             </Label>
-            <div className="flex flex-wrap gap-1.5">
-              {evidenceFiles.map((file, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-1 text-ds-11 px-2 py-1 rounded-full"
-                  style={{
-                    background: "hsl(var(--bark) / 0.10)",
-                    color: "hsl(var(--bark))",
-                    border: "0.5px solid hsl(var(--bark) / 0.22)",
-                  }}
-                >
-                  <span className="truncate max-w-[120px] font-sans font-medium">{file.name}</span>
-                  <Button type="button" variant="ghost" size="iconCompact" onClick={() => removeFile(i)} aria-label="Remove file" className="-my-2 -mr-2 [&_svg]:size-3" style={{ color: "hsl(var(--muted-foreground))" }}>
-                    <X className="w-3 h-3" />
-                  </Button>
-                </div>
-              ))}
-            </div>
+            <EvidenceThumbs files={evidenceFiles} onRemove={removeFile} />
             {evidenceFiles.length < 5 && (
               <label
                 className="inline-flex items-center gap-1.5 text-ds-12 font-sans font-semibold cursor-pointer active:opacity-70 focus-within:ring-2 focus-within:ring-[hsl(var(--bark)/0.45)]"

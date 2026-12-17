@@ -9,6 +9,8 @@ export interface DisputeRow {
   created_at: string;
   decided_at: string | null;
   decided_by: string | null;
+  /** JOB-478: 'agreement' when both sides agreed a refund (decided_by is null then, and no one "filed" it). */
+  decided_via?: string | null;
   decision_text: string | null;
   payout_split: { poster?: number; helper?: number } | null;
   /** What the split ACTUALLY settled at, once execute-dispute-split ran. */

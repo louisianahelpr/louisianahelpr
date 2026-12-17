@@ -9,6 +9,7 @@ import {
   cardCostFeeCents as uiCardCostFee,
   crewFeeShareReturnCents as uiCrew,
   posterCancelKeptFeeCents as uiPosterCancelKept,
+  priceRefundWithTaxCents as uiPriceWithTax,
 } from "./refundAmount";
 // The edge module has zero imports, so vitest loads it directly. This is the
 // guard that keeps the admin console's previews and the refunds Stripe is sent
@@ -18,6 +19,7 @@ import {
   cardCostFeeCents as edgeCardCostFee,
   crewFeeShareReturnCents as edgeCrew,
   posterCancelKeptFeeCents as edgePosterCancelKept,
+  priceRefundWithTaxCents as edgePriceWithTax,
 } from "../../supabase/functions/_shared/refundAmount";
 import { stripeProcessingCostCents } from "./stripeFees";
 import { isFlatFeeJob } from "./helprFlatFee";
@@ -137,3 +139,16 @@ describe("refund amount: never absorb a fee (owner, 2026-10-14)", () => {
     expect(n).toBeGreaterThan(700);
   });
 });
+
+describe("JOB-465 the Guarantee price refund is one definition", () => {
+  it("client and edge agree on every case", () => {
+    for (const c of [
+      { priceCents: 4000, taxCents: 0, taxableCents: 4000 },
+      { priceCents: 2000, taxCents: 380, taxableCents: 4000 },
+      { priceCents: 3333, taxCents: 417, taxableCents: 4400 },
+      { priceCents: 0, taxCents: 100, taxableCents: 1000 },
+      { priceCents: 1500, taxCents: null, taxableCents: 0 },
+    ]) expect(uiPriceWithTax(c)).toBe(edgePriceWithTax(c));
+  });
+});
+

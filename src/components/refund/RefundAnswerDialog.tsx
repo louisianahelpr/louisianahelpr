@@ -10,6 +10,7 @@ import { userFacingError } from "@/lib/userFacingError";
 import {
   answerRefundRequest,
   canOfferToFinish,
+  earliestComeBackDate,
   latestComeBackDate,
   refundRushBackCents,
   refundTakeHomeDollars,
@@ -62,9 +63,10 @@ export function RefundAnswerDialog({
   const rushBack = refundRushBackCents(job, request);
   const finishOffered = canOfferToFinish(job);
   const latestDate = latestComeBackDate();
+  const earliestDate = earliestComeBackDate();
   const finishReady =
     answer !== "finish" ||
-    (!!date && date <= latestDate && !(date === job.date_needed && time === (job.start_time ?? "").slice(0, 5)));
+    (!!date && date >= earliestDate && date <= latestDate && !(date === job.date_needed && time === (job.start_time ?? "").slice(0, 5)));
 
   const options: RadioCardOption[] = [
     {
@@ -95,7 +97,10 @@ export function RefundAnswerDialog({
       hapticSuccess();
       toast(
         status === "agreed"
-          ? `Agreed. ${first} gets the refund and you take home your pay on the rest.`
+          ? // JOB-481: an All-of-it refund pays the Helpr nothing, so never "your pay on the rest".
+            request.refund_scope === "all"
+            ? `Agreed. ${first} gets all of it back; you're paid nothing for this job.`
+            : `Agreed. ${first} gets the refund and you take home your pay on the rest.`
           : status === "finish_offered"
           ? `Sent. ${first} can accept or decline the new time.`
           : "Sent. Our team will decide.",
@@ -139,7 +144,7 @@ export function RefundAnswerDialog({
             <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
               <label className="min-w-0 space-y-1 font-sans text-ds-12" style={{ color: "hsl(var(--ink-deep))" }}>
                 <span className="block font-semibold">Date</span>
-                <input type="date" value={date} max={latestDate} onChange={(e) => setDate(e.target.value)} className={`${DATE_TIME_FIELD} min-w-0`} />
+                <input type="date" value={date} min={earliestDate} max={latestDate} onChange={(e) => setDate(e.target.value)} className={`${DATE_TIME_FIELD} min-w-0`} />
               </label>
               <label className="min-w-0 space-y-1 font-sans text-ds-12" style={{ color: "hsl(var(--ink-deep))" }}>
                 <span className="block font-semibold">Start time</span>

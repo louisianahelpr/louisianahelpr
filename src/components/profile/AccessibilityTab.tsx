@@ -67,7 +67,11 @@ export function AccessibilityTab({ seniorMode, onToggleSeniorMode, onBack }: Acc
               <p className="text-ds-15 font-semibold text-foreground leading-tight">{wordInLang("acct.bigger", BIGGER_TEXT_LABEL)}</p>
               <p className="text-ds-13 text-muted-foreground mt-0.5">{wordInLang("acct.biggerSub", BIGGER_TEXT_SUB)}</p>
             </span>
-            <Switch id="a11y-bigger-text" checked={seniorMode} onCheckedChange={onToggleSeniorMode} aria-label={wordInLang("acct.bigger", BIGGER_TEXT_LABEL)} />
+            {/* V-330 (audit 12-16): the state in words beside the switch, for anyone who can't tell a toggle's side. */}
+            <span className="ml-auto flex shrink-0 items-center gap-2">
+              <span aria-hidden data-bigger-state="" className="text-ds-13 font-medium text-muted-foreground">{seniorMode ? wordInLang("sec.on", "On") : wordInLang("sec.off", "Off")}</span>
+              <Switch id="a11y-bigger-text" checked={seniorMode} onCheckedChange={onToggleSeniorMode} aria-label={wordInLang("acct.bigger", BIGGER_TEXT_LABEL)} />
+            </span>
           </label>
         </div>
       )}

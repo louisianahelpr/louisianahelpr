@@ -39,7 +39,7 @@ export const enFrontDoor = {
   "fd.reset.done": "Password updated.",
   "fd.reset.doneBody": "Your new password is set, and you’re logged in on this website. Using the Louisiana Helpr app? Open it and log in with your new password.",
   "fd.reset.othersOut": "Anywhere else you were signed in will ask for the new password next time.",
-  "fd.reset.othersNotOut": "We couldn’t log out your other devices. Use “Log out everywhere” in You › Settings › Account and security.",
+  "fd.reset.othersNotOut": "We couldn’t log out your other devices. Use “Log out of all devices” in You › Settings › Account and security.",
   "fd.reset.checking": "Checking your reset link…",
   "fd.reset.expired": "This password-reset link has expired. Reset links work once and only for a short time. Request a new one below.",
   "fd.reset.used": "This password-reset link has already been used. Request a new one if you still need to change your password.",

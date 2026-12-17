@@ -25,7 +25,7 @@ export const enSettings = {
   "settings.dark": "Dark",
   "settings.matchPhone": "Match phone",
   "settings.biggerText": "Bigger text and buttons",
-  "settings.biggerTextSub": "Larger text and bigger tap targets",
+  "settings.biggerTextSub": "Makes words and buttons bigger and easier to press",
   // Your sections
   "settings.jobs": "Jobs",
   "settings.declutter": "Declutter",
@@ -40,7 +40,7 @@ export const enSettings = {
   "settings.notifications": "Notifications",
   "settings.notificationsSub": "What we tell you, and how",
   "settings.savedSearches": "Saved searches",
-  "settings.savedSearchesSub": "Get told when something new matches",
+  "settings.savedSearchesSub": "Get a heads-up when something new matches a search you saved",
   // Your account
   "settings.editProfile": "Edit profile",
   "settings.editProfileSub": "Photo, about you, what you help with",
@@ -59,7 +59,7 @@ export const enSettings = {
   "settings.sharePhotos": "Let Helpr share my job photos",
   "settings.sharePhotosSub": "Before and after photos may show what Helprs do. Faces and addresses are hidden.",
   "settings.blocked": "Blocked people",
-  "settings.blockedSub": "People you blocked, and unblock",
+  "settings.blockedSub": "See or unblock people you've blocked",
   "settings.warnings": "Account standing",
   "settings.warningsSub": "Your account standing",
   "settings.delete": "Delete account",
@@ -71,7 +71,7 @@ export const enSettings = {
   "settings.giftCard": "Gift cards",
   "settings.giftCardSub": "Send one, or use one you got",
   "settings.reportBug": "Report a bug",
-  "settings.reportBugSub": "Tell us what isn't working",
+  "settings.reportBugSub": "Something not working? Tell us and we'll look into it",
   "settings.legal": "Legal and policies",
   "settings.legalSub": "Terms, rules and privacy",
   "settings.admin": "Admin",
@@ -79,8 +79,11 @@ export const enSettings = {
   "settings.logout": "Log out",
   // Design audit r2 #37: the account line's "Password" and the profile link row.
   "settings.password": "Password",
+  // V-328 (audit 12-16): the account row's sign-in line reads as a sentence.
+  "settings.passwordMethod": "password",
+  "settings.logInWith": "Log in with {list}",
   "settings.profileLink": "Your profile link",
-  "settings.profileLinkSub": "One link to what you post and do",
+  "settings.profileLinkSub": "A link to your public page you can share",
   // Fix queue 1203 Q4-07 (V-318, V-319, V-321).
   "settings.gettingPaid": "Getting paid",
   "settings.gettingPaidSub": "Where your earnings go. Bank account and payout history.",

@@ -274,7 +274,8 @@ function ShopsBrowse() {
         // way back.
         <ShopsBrowseEmpty searched={searched ? typed || searched : ""} groupLabel={group ? (groupLabel ?? group) : null} hasShop={!noShop} onShowAll={showAll} />
       ) : (
-        <ul className={SHOP_GRID}>
+        // V-443 (audit 12-16): a little air between the page title and the first phone row.
+        <ul className={`${SHOP_GRID} pt-2 sm:pt-0`}>
           {shown.map((s) => (
             <li key={s.id} className="min-w-0">
               <ShopBrowseCard

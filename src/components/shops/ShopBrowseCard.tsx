@@ -4,7 +4,7 @@
  * looks the same wherever it shows.
  */
 import { Link } from "react-router-dom";
-import { Store } from "lucide-react";
+import { ChevronRight, Store } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ShopCard } from "@/lib/shops/api";
 import { shopBrowsePhotoUrl } from "@/lib/shops/browsePhoto";
@@ -87,7 +87,8 @@ export function ShopBrowseCard({ shop, category, group }: { shop: ShopCard; cate
       data-shop-card=""
       // S2-043 (Shops audit 2): on phones a compact row (logo, name, rating, category, hours, place), so a screen
       // shows several shops instead of ~2 (each card was ~350px tall at 375); sm and up keep the photo card.
-      className="group flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:block"
+      // V-443 (audit 12-16): the phone row read as plain text, so it is a bordered card with a "›" on phones too.
+      className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:block sm:border-0 sm:bg-transparent sm:p-0"
     >
       <span
         data-shop-logo-row=""
@@ -138,6 +139,7 @@ export function ShopBrowseCard({ shop, category, group }: { shop: ShopCard; cate
           <ShopBadgeList badges={shop.badges} compact />
         </span>
       </span>
+      <ChevronRight data-shop-row-chevron="" aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground sm:hidden" />
     </Link>
   );
 }

@@ -40,7 +40,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.keepEditing": "Seguir editando",
   "sed.tryAgain": "Intentar otra vez",
   "sed.remove": "Quitar",
-  "sed.intro": "Abrir una tienda es gratis, y también es el perfil de su negocio. Debe tener 18 años o más.",
+  "sed.intro": "Abrir una tienda es gratis. Venda lo que hace a gente cerca de usted. Su tienda también es la página que la gente ve cuando busca su negocio. Debe tener 18 años o más.",
   "sed.introMoney": "Usted recibe el precio completo que fija. Los compradores pagan en la app, y enviamos su dinero a su banco después de que el comprador recibe su pedido.",
   "sed.introPayouts": "Usted agrega los datos de su banco cuando haga su primera venta.",
   "sed.introPayoutsFee": "Usted agrega los datos de su banco cuando haga su primera venta, y un cargo único de {fee} por abrir la cuenta sale de su primer pago.",

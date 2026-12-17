@@ -121,11 +121,8 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
       <ShopHoursCard hours={shop.hours} />
       {shop.parishes_served.length > 0 && (
         <ShopCard id="shop-parishes" title={t("shb.pub.parishes")}>
-          <ul className="flex flex-wrap gap-1.5">
-            {shop.parishes_served.map((p) => (
-              <li key={p} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-11">{p}</li>
-            ))}
-          </ul>
+          {/* V-457 (audit 12-16): plain text, not rounded chips that looked tappable and did nothing. */}
+          <p className="text-ds-14 text-foreground" data-testid="shop-parishes-list">{shop.parishes_served.join(", ")}</p>
         </ShopCard>
       )}
       <ShopGallery photos={shop.photos} />

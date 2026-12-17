@@ -128,13 +128,20 @@ export function ShopRating({ rating, count }: { rating: number | null; count: nu
  * card surface; "warn" keeps role="alert" and marks its title with the
  * --alert ink, the one colour the spec gives problems.
  */
-export function ShopsNotice({ title, children, tone = "info" }: { title: string; children?: ReactNode; tone?: "info" | "warn" }) {
+/**
+ * `empty`: V-460 / V-478 (audit 12-16): a page's whole empty state (no shop yet, no orders yet). On a wide screen it
+ * was 13px text in a card stretched across 1,145px; it is a centred card of readable width with a larger title.
+ */
+export function ShopsNotice({ title, children, tone = "info", empty = false }: { title: string; children?: ReactNode; tone?: "info" | "warn"; empty?: boolean }) {
   return (
     <div
       role={tone === "warn" ? "alert" : "status"}
-      className="rounded-[20px] border border-border bg-card p-4 text-ds-13 text-foreground"
+      data-shops-empty={empty ? "" : undefined}
+      className={empty
+        ? "mx-auto w-full max-w-xl rounded-[20px] border border-border bg-card p-5 text-ds-15 text-foreground"
+        : "rounded-[20px] border border-border bg-card p-4 text-ds-13 text-foreground"}
     >
-      <p className="font-semibold" style={tone === "warn" ? { color: "hsl(var(--alert-ink))" } : undefined}>{title}</p>
+      <p className={empty ? "text-ds-18 font-semibold" : "font-semibold"} style={tone === "warn" ? { color: "hsl(var(--alert-ink))" } : undefined}>{title}</p>
       {children && <div className="mt-1 text-muted-foreground">{children}</div>}
     </div>
   );

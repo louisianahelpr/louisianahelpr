@@ -173,7 +173,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
 
   if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled))) {
     return (
-      <Frame title={t("shb.tab.shop")} backTo="/shops">
+      <Frame title={t("shb.dash.pageTitle")} backTo="/shops">
         {/* Q2558: the placeholder IS the "You don't have a shop yet." card (the shorter case), invisible under one
             bone, so it is that card's height at every width (154px measured 2026-11-02 went stale with its words).
             A shop's order list grows below. */}
@@ -188,14 +188,14 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   }
   if (myId.isError) {
     return (
-      <Frame title={t("shb.tab.shop")} backTo="/shops">
+      <Frame title={t("shb.dash.pageTitle")} backTo="/shops">
         <ErrorState variant="inline" title={t("shb.dash.loadShopFailed")} body={shopsErrorMessage(myId.error)} onRetry={() => void myId.refetch()} />
       </Frame>
     );
   }
   if (!myId.data) {
     return (
-      <Frame title={t("shb.tab.shop")} backTo="/shops">
+      <Frame title={t("shb.dash.pageTitle")} backTo="/shops">
         <NoShopYet embedded={embedded} />
       </Frame>
     );
@@ -210,7 +210,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   const toSettings = () => document.getElementById("shop-settings")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <Frame title={t("shb.tab.shop")} backTo={`/shops/${myId.data}`}>
+    <Frame title={t("shb.dash.pageTitle")} backTo={`/shops/${myId.data}`}>
       {/* Area 07 M13 (design audit 11-18: 1440 was a stretched phone column): from lg the orders take the left column
           and Products + Shop settings sit beside them; below lg it is the one column, orders first. */}
       <div className={paused ? "space-y-6 pb-6" : "space-y-6 pb-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-8 lg:space-y-0"} data-testid="shop-dashboard-columns">
@@ -412,7 +412,7 @@ function NoShopYet({ embedded, placeholder = false }: { embedded: boolean; place
   // send the owner to a setup that is not there: the line says setup is paused instead (payoutSetupPausedEntryPoints).
   const setupPaused = usePayoutSetupBlock() === "paused";
   return (
-    <ShopsNotice title={tr("shb.dash.welcomeTitle")}>
+    <ShopsNotice title={tr("shb.dash.welcomeTitle")} empty>
       <ul className="list-disc space-y-1 pl-5" data-testid="shop-welcome-points">
         <li>{tr("shb.dash.welcomeWhat")}</li>
         <li data-testid="shop-welcome-fees">
@@ -426,7 +426,7 @@ function NoShopYet({ embedded, placeholder = false }: { embedded: boolean; place
       <p className="mt-2">{tr("shb.dash.noShopBody")}</p>
       {/* Its own "Open a shop" is here: the floating one steps aside (owner via the lead, 11-08). */}
       {embedded && !placeholder && <HideSectionCreateFab />}
-      <SectionActionPill className="mt-3" onClick={() => navigate("/shops/mine")}>{tr("shb.openShop")}</SectionActionPill>
+      <SectionActionPill className="mt-3 w-full" onClick={() => navigate("/shops/mine")}>{tr("shb.openShop")}</SectionActionPill>
     </ShopsNotice>
   );
 }

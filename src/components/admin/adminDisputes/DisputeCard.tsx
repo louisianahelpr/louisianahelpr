@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { CheckCircle2, XCircle, AlertTriangle, Scale, RefreshCw } from "lucide-react";
+import { CheckCircle2, XCircle, AlertTriangle, Scale, RefreshCw, Star } from "lucide-react";
 import { slaBadge } from "./adminDisputesHelpers";
 import type { DisputedJob, DisputeRecord, FilterTab } from "./types";
-import { formatShortDate } from "@/lib/format";
+import { formatPriceExact, formatShortDate } from "@/lib/format";
 import { hasPerk } from "@/lib/subscriptionTiers";
 import { previewDisputeSplit } from "@/lib/disputeSplitPreview";
 import { isUnsettled, unsettledReason } from "./unsettled";
@@ -175,10 +175,10 @@ export const DisputeCard = ({
                 holds it too since VN-44 (owner, 2026-09-14). Pre-existing gap
                 left as is: `tiers` carries the raw tier with no expiry. */}
             {[job.customer_id, job.helper_id].some((id) => id && hasPerk(tiers[id], "dedicatedSupport")) && (
-              <span className="text-ds-10 px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">💎 Priority</span>
+              <span className="inline-flex items-center gap-1 text-ds-10 px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold"><Star className="w-3 h-3" aria-hidden /> Priority</span>
             )}
           </div>
-          <p className="text-ds-11 text-muted-foreground">${job.budget}</p>
+          <p className="text-ds-11 text-muted-foreground">${formatPriceExact(Number(job.budget ?? 0))}</p>
           <p className="text-ds-11 text-muted-foreground mt-1">
             Poster: <span className="font-medium text-foreground">{posterName}</span>
             {helperName && <> · Helpr: <span className="font-medium text-foreground">{helperName}</span></>}
@@ -266,9 +266,9 @@ export const DisputeCard = ({
             )}
             {record.payout_split && (
               <p className="text-ds-11 text-muted-foreground mt-1">
-                Split: poster <span className="font-semibold text-foreground tabular-nums">{Math.round((record.payout_split.poster ?? 0) * 100)}%</span>
+                Split: Poster <span className="font-semibold text-foreground tabular-nums">{Math.round((record.payout_split.poster ?? 0) * 100)}%</span>
                 {" · "}
-                helper <span className="font-semibold text-foreground tabular-nums">{Math.round((record.payout_split.helper ?? 0) * 100)}%</span>
+                Helpr <span className="font-semibold text-foreground tabular-nums">{Math.round((record.payout_split.helper ?? 0) * 100)}%</span>
               </p>
             )}
             {/* What actually moved. `execution_status` is undefined on rows read

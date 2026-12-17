@@ -38,7 +38,8 @@ describe("test-marked admin rows (design audit area 10 #5)", () => {
     expect(audit).toMatch(/const entries = showTest \? allEntries : allEntries\.filter\(\(e\) => !e\.test_marked\);/);
     expect(audit).toMatch(/Show test rows/);
     const reports = read("src/components/admin/AdminReports.tsx");
-    expect(reports).toMatch(/const reports = showTest \? allReports : countedReports\(allReports\);/);
+    // JOB-593: the kind chips filter the same counted set.
+    expect(reports).toMatch(/const reports = ofKind\(showTest \? allReports : countedReports\(allReports\), kind\);/);
     expect(reports).toMatch(/\(rows\) => countedReports\(rows\)\.length/);
     expect(reports).toMatch(/Show test accounts/);
     expect(read("src/components/admin/adminReports/fetchReports.ts")).toMatch(/test_marked: mentionsTestMarker\(r\.reason, r\.description\)/);

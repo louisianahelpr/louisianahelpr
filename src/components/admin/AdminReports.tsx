@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { useInstantQuery } from "@/hooks/useInstantQuery";
 import { toneBadgeClasses, type Tone } from "@/components/admin/tones";
 import { AdminViewShell, AdminFilterStrip } from "@/components/admin/AdminViewShell";
+import { ReportKindStrip, ofKind, type ReportKind } from "@/components/admin/adminReports/reportKinds";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -91,7 +92,8 @@ const AdminReports = () => {
     fallback: [],
     fetcher: () => fetchReports(filter),
   });
-  const reports = showTest ? allReports : countedReports(allReports);
+  const [kind, setKind] = useState<ReportKind>("all");
+  const reports = ofKind(showTest ? allReports : countedReports(allReports), kind);
 
   // Every status tab: a status change moves a report between tabs, and each pill counts its own (useFilterCounts).
   const loadReports = () => qc.invalidateQueries({ queryKey: ["admin-reports"] });
@@ -246,6 +248,7 @@ const AdminReports = () => {
           </Button>
         ))}
       </AdminFilterStrip>
+      <ReportKindStrip kind={kind} onChange={setKind} />
       <label htmlFor="reports-show-test" className="flex items-center gap-2 text-sm font-medium cursor-pointer self-start">
         Show test accounts
         <Switch id="reports-show-test" checked={showTest} onCheckedChange={setShowTest} />
@@ -265,9 +268,9 @@ const AdminReports = () => {
           variant="inline"
           icon={AlertTriangle}
           // Design audit area 10 #33: the tab's own label ("New"), never the raw status key ("pending").
-          title={filter !== "all" ? `No ${(REPORT_FILTERS.find((f) => f.value === filter)?.label ?? filter).toLowerCase()} reports` : "No reports"}
+          title={kind !== "all" ? "No reports of this kind" : filter !== "all" ? `No ${(REPORT_FILTERS.find((f) => f.value === filter)?.label ?? filter).toLowerCase()} reports` : "No reports"}
           body={
-            filter !== "all"
+            filter !== "all" || kind !== "all"
               ? "Nothing matches this filter — try All."
               : "Nobody has reported anything. That is the good outcome."
           }

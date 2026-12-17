@@ -79,7 +79,7 @@ describe("JOB-166: the withdraw sheet", () => {
     expect(src).toMatch(/if \(withdrawReason\) logWithdrawReason\(/);
   });
   it("says the poster is told and that applying again works", () => {
-    expect(src).toContain("The poster gets a notice that you withdrew. You can apply again while the job is open.");
+    expect(src).toContain("The person who posted this job gets a notice that you withdrew. You can apply again while the job is open.");
   });
 });
 

@@ -27098,14 +27098,6 @@
      ]
     },
     {
-     "cmd": "INSERT",
-     "name": "Helpers can create applications",
-     "permissive": "PERMISSIVE",
-     "roles": [
-      "authenticated"
-     ]
-    },
-    {
      "cmd": "DELETE",
      "name": "Helpers can delete their own pending applications",
      "permissive": "PERMISSIVE",

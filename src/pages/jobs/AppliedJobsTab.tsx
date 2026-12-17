@@ -388,7 +388,7 @@ export const AppliedJobsTab = ({
           {/* JOB-166: what happens next. notify_poster_on_application_withdrawn tells the poster while the job is
               open, and the withdraw deletes the row, so applying again works while the job is open. */}
           <p className="mt-2 text-ds-14 text-muted-foreground" data-testid="withdraw-what-happens">
-            The poster gets a notice that you withdrew. You can apply again while the job is open.
+            The person who posted this job gets a notice that you withdrew. You can apply again while the job is open.
           </p>
 
           <fieldset className="mt-5 space-y-1.5" disabled={!!withdrawingAppId}>

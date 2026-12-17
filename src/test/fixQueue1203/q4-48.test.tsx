@@ -345,8 +345,8 @@ describe("V-359 / V-360 / V-364: Notification settings layout", () => {
     render(<JobRemindersGroup prefs={defaultPrefs} loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
     await screen.findByText("Starting soon");
     const head = document.querySelector("[data-reminder-column-head]");
-    expect(head?.textContent).toBe("App + email + text");
-    expect(esNotifPrefs["np.jr.colHead"]).toBe("App + correo + texto");
+    expect(head?.textContent).toBe("Push + email + text"); // JOB-553 (audit 1216): the App column only ever switched push
+    expect(esNotifPrefs["np.jr.colHead"]).toBe("Push + correo + texto");
     const cells = [...document.querySelectorAll<HTMLElement>("[data-reminder-switch-cell]")];
     expect(cells.length).toBe(2);
     for (const c of cells) expect(c.className).toMatch(/(^| )justify-end( |$)/);

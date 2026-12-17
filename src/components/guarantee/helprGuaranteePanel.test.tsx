@@ -191,6 +191,19 @@ describe("the hired Helpr", () => {
     await waitFor(() => expect(s.calls[1]).toEqual(["answer", "c1", false, null]));
   });
 
+  it("JOB-492: the picked day is an outline chip with a check, so Accept fix is the only primary", async () => {
+    s.claim = claim();
+    renderPanel(job(), "h1", "helpr");
+    await screen.findByText("Two shelves are crooked and a bracket is loose.");
+    const days = screen.getAllByRole("radio");
+    fireEvent.click(days[2]);
+    expect(days[2].getAttribute("aria-checked")).toBe("true");
+    for (const d of days) expect(d.className).not.toContain("btn-grad-primary");
+    expect(days[2].querySelector("svg")).not.toBeNull();
+    expect(days[0].querySelector("svg")).toBeNull();
+    expect(screen.getByRole("button", { name: "Accept fix" }).className).toContain("btn-grad-primary");
+  });
+
   it("a scheduled fix: Mark fixed", async () => {
     s.claim = claim({ status: "fix_scheduled", fix_date: "2026-10-29" });
     renderPanel(job(), "h1", "helpr");

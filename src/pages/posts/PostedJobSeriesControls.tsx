@@ -33,7 +33,9 @@ export function PostedJobSeriesControls({ job, userId }: { job: SeriesCardJob; u
           dateNeeded={job.date_needed ?? null}
           seriesHelperCommitted={!!job.recurring_helper_id}
           seriesEndedOn={job.series_ended_on}
-          canEnd={!!job.recurring_helper_id && job.status !== "cancelled"}
+          // JOB-530 (audit 1216): end_recurring_series lets the poster end a series at any time, so End series shows on
+          // a running series whether or not a Helpr has committed to it.
+          canEnd={job.status !== "cancelled" && !job.series_ended_on}
           jobTitle={job.title}
           userId={userId}
           paidByHand={seriesVisitPaidByHand(visitTotal)}

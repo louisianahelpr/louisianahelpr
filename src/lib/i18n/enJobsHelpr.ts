@@ -113,6 +113,7 @@ export const enJobsHelpr = {
   "jh.end.back": "Check back soon.",
   "jh.end.alerts": "Get job alerts",
   "jh.end.widenBtn": "Widen distance",
+  "jh.crew.sub": "Pay is split",
   "jh.dl.closes": "Closes",
   "jh.dl.starts": "Starts",
   "jh.dl.days": "{n} days left",

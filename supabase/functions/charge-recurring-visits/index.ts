@@ -1343,8 +1343,8 @@ serve(async (req) => {
           paymentIntentId: pi,
           keptCents: feeKept ? Math.max(0, Number(row.amount_cents) - refundMade.cents) : 0,
           extra: feeKept
-            ? `The visit on ${row.visit_date} wasn't booked because the series ended or the date changed hands after it was paid.`
-            : `The visit on ${row.visit_date} couldn't be booked, so we refunded what you paid for it.`,
+            ? `The visit on ${listVisitDates([String(row.visit_date)])} wasn't booked because the series ended or the date changed hands after it was paid.`
+            : `The visit on ${listVisitDates([String(row.visit_date)])} couldn't be booked, so we refunded what you paid for it.`,
         });
         if (problem) fail(`visit payment ${row.id}: ${problem}`);
       } else if (row.payer_id && !alreadyRefunded) {
@@ -1360,13 +1360,13 @@ serve(async (req) => {
             : "Your visit payment was refunded",
           message: kept
             ? ((refundParams.amount ?? 0) > 0
-              ? `The visit on ${row.visit_date} wasn't booked because the series ended or the date changed hands after it was paid. $${
+              ? `The visit on ${listVisitDates([String(row.visit_date)])} wasn't booked because the series ended or the date changed hands after it was paid. $${
                 ((refundParams.amount ?? 0) / 100).toFixed(2)
               } is on its way back to your card.`
-              : `The visit on ${row.visit_date} wasn't booked because the series ended or the date changed hands after it was paid. Nothing from the $${
+              : `The visit on ${listVisitDates([String(row.visit_date)])} wasn't booked because the series ended or the date changed hands after it was paid. Nothing from the $${
                 (Number(row.amount_cents) / 100).toFixed(2)
               } payment could come back to your card. Questions: admin@louisianahelpr.com.`)
-            : `The visit on ${row.visit_date} couldn't be booked, so we refunded what you paid for it.`,
+            : `The visit on ${listVisitDates([String(row.visit_date)])} couldn't be booked, so we refunded what you paid for it.`,
           type: "job_updates",
           link,
         }).select("id");
@@ -2730,7 +2730,7 @@ serve(async (req) => {
               parentJobId: String(parent.id),
               paymentIntentId: intent.id,
               keptCents: Math.max(0, capturedCents - refundMade.cents),
-              extra: `The visit on ${visitDate} wasn't booked because ${
+              extra: `The visit on ${listVisitDates([visitDate])} wasn't booked because ${
                 seriesEndedMidRun ? "the series ended" : "the date changed hands"
               } after it was charged.`,
             });
@@ -2744,10 +2744,10 @@ serve(async (req) => {
               job_id: parent.id,
               title: refundedCents > 0 ? "Your visit charge was refunded" : "Your visit charge couldn't be refunded",
               message: refundedCents > 0
-                ? `The visit on ${visitDate} wasn't booked because ${
+                ? `The visit on ${listVisitDates([visitDate])} wasn't booked because ${
                   seriesEndedMidRun ? "the series ended" : "the date changed hands"
                 } after it was charged. $${(refundedCents / 100).toFixed(2)} is on its way back to your card.`
-                : `The visit on ${visitDate} wasn't booked because ${
+                : `The visit on ${listVisitDates([visitDate])} wasn't booked because ${
                   seriesEndedMidRun ? "the series ended" : "the date changed hands"
                 } after it was charged. Nothing from the $${(withheldCents / 100).toFixed(2)} charge could come back to your card. Questions: admin@louisianahelpr.com.`,
               type: "job_updates",
@@ -3065,13 +3065,15 @@ async function notifyPosterCardProblem(
   // so a seed series never notifies a real party. A zero-row insert it dropped
   // BY DESIGN is not a failure (same rule as the booking rows above, Q158).
   const posterLink = cause === "held" ? "/posts" : "/profile?tab=payment";
+  // JOB-532 (audit 1216): the notices printed the raw "2026-12-05"; they say "Sat Dec 5" like every series notice.
+  const day = listVisitDates([visitDate]);
   const { data: posterRows, error } = await supabase.from("notifications").insert({
     user_id: parent.customer_id,
     job_id: parent.id,
     title: cause === "held" ? "Your next visit isn't booked yet" : "We couldn't charge for your next visit",
     message: cause === "held"
-      ? `"${parent.title}" on ${visitDate} isn't booked yet: we're checking the payment for it by hand. You won't be charged twice, and we'll let you know when it's sorted.`
-      : `"${parent.title}" on ${visitDate} wasn't booked because the payment didn't go through. Update your card and we'll pick the series back up.`,
+      ? `"${parent.title}" on ${day} isn't booked yet: we're checking the payment for it by hand. You won't be charged twice, and we'll let you know when it's sorted.`
+      : `"${parent.title}" on ${day} wasn't booked because the payment didn't go through. Update your card so your next visits can be booked.`,
     type: "job_updates",
     link: posterLink,
   }).select("id");
@@ -3099,7 +3101,7 @@ async function notifyPosterCardProblem(
     user_id: helperId,
     job_id: parent.id,
     title: "Your next visit isn't booked",
-    message: `"${parent.title}" on ${visitDate} couldn't be set up, so it's not on your schedule — please don't head out for it. We'll let you know if it gets booked.`,
+    message: `"${parent.title}" on ${day} couldn't be set up, so it's not on your schedule. Please don't head out for it. We'll let you know if it gets booked.`,
     type: "job_updates",
     // The series parent — there is no child job for a visit that was never
     // created. If the helper has no card for it, Activity leaves the view on

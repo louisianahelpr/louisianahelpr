@@ -49,7 +49,8 @@ describe("JOB-499: a failed bank payment tells everyone it cancels the job under
 
   it("the restatement keeps the grants: only service_role may call it", () => {
     const d = effectiveDefs("supabase/migrations").get(FN)!;
-    expect(d.file).toContain("20261203202032_failed_bank_cancel_tells_unaccepted.sql");
+    // JOB-529 (20261217010500) restates it with the notice types moved off warning; grants restated as they were.
+    expect(d.file).toContain("20261217010500_failed_bank_job_notices_off_warning.sql");
     const sql = blankSqlComments(readFileSync(`supabase/migrations/${d.file.split("/").pop()}`, "utf8"));
     expect(sql).toContain(`REVOKE ALL ON FUNCTION public.${FN}(uuid, text, uuid) FROM PUBLIC, anon, authenticated;`);
     expect(sql).toContain(`GRANT EXECUTE ON FUNCTION public.${FN}(uuid, text, uuid) TO service_role;`);

@@ -93,6 +93,12 @@ describe("the hired Helpr's /jobs/:id carries the series line and Leave series",
     expect(screen.queryByRole("button", { name: "Leave series" })).toBeNull();
   });
 
+  it("JOB-530: the poster gets End series on a running series before any Helpr has committed", async () => {
+    render(<QueryClientProvider client={new QueryClient()}><HiredSeriesSection job={{ ...base(), status: "open", helper_id: null, customer_id: "p9", recurring_helper_id: null } as JobPageRow} userId="p9" isPoster /></QueryClientProvider>);
+    await waitFor(() => expect(screen.getByRole("button", { name: "End series" })).toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: "Leave series" })).toBeNull();
+  });
+
   it("A3-44: the poster sees the line, never Leave series (even as the standing Helpr id's match)", () => {
     render(<QueryClientProvider client={new QueryClient()}><HiredSeriesSection job={{ ...base(), customer_id: "h1", recurring_helper_id: "h1" } as JobPageRow} userId="h1" isPoster /></QueryClientProvider>);
     expect(document.querySelector("[data-job-series]")?.textContent).toContain(LINE);

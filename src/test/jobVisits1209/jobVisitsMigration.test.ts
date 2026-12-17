@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261217002811_review_notices_emailed.sql | 'Visit request declined', 'Visit time declined', 'Visit cancelled', 'Visit called off', 'Visit in 2 hours') THEN 'job_updates' | 'Visit request declined', 'Visit time declined', 'Visit cancelled', 'Visit in 2 hours') THEN 'job_updates'
  * @mutate supabase/migrations/20261209235000_job_visits.sql | false, 'remind_job_visit', 'job_updates', 'Visit in 2 hours', NULL, 145) | true, NULL, 'job_updates', 'Visit in 2 hours', NULL, 145)
  * @mutate supabase/migrations/20261209235001_job_visits_open_messaging.sql |           AND v.helper_id = _sender\n          AND v.status = 'accepted' |           AND v.helper_id = _sender
- * @mutate supabase/migrations/20261209235001_job_visits_open_messaging.sql |                AND v.helper_id = _receiver\n               AND v.status = 'accepted' |                AND v.helper_id = _receiver
+ * @mutate supabase/migrations/20261217014500_message_rate_per_conversation.sql |                AND v.helper_id = _receiver\n               AND v.status = 'accepted' |                AND v.helper_id = _receiver
  * @mutate src/components/notificationPreferences/JobRemindersGroup.tsx |   "remind_job_visit",\n] as const; | ] as const;
  * @mutate supabase/migrations/20261209235000_job_visits.sql |   AFTER INSERT ON public.user_blocks | AFTER INSERT ON public.user_roles
  * @mutate supabase/migrations/20261209235000_job_visits.sql |                               AND NOT public.job_visit_pair_blocked(v_job.customer_id, v.helper_id)\n |
@@ -92,7 +92,8 @@ describe("job visits: messaging opens only on an accepted visit", () => {
   for (const [fn, who] of [["can_message_in_job", "_sender"], ["can_send_message_to_in_job", "_receiver"]] as const) {
     it(`${fn}: the live gate admits ${who} with an ACCEPTED visit on an OPEN job, nothing looser`, () => {
       const { file, body } = live(fn);
-      expect(file).toBe("20261209235001_job_visits_open_messaging.sql");
+      // JOB-561 (20261217014500) restated the receiver gate verbatim except its rate clause.
+      expect(file).toBe(fn === "can_send_message_to_in_job" ? "20261217014500_message_rate_per_conversation.sql" : "20261209235001_job_visits_open_messaging.sql");
       expect(body).toContain(`FROM public.job_visits v JOIN public.jobs j ON j.id = v.job_id WHERE v.job_id = _job_id AND v.helper_id = ${who} AND v.status = 'accepted' AND j.status = 'open'`);
       expect(body.match(/public\.job_visits/g)?.length).toBe(1);
     });

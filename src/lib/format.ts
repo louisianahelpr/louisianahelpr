@@ -205,6 +205,17 @@ export interface SeriesFields {
  * agreed to four visits having seen one). The visits are counted by the same rule the post saved them with
  * (recurringVisitDates: the first visit is date_needed). Null for a one-time job.
  */
+/**
+ * JOB-518 (audit 1216): how many visits a series asks for, or null for a one-time job or a series without its days.
+ * The job sheet says "for each visit · 12 visits" under the pay, since the figure is per visit.
+ */
+export function seriesVisitCount(job: SeriesFields): number | null {
+  const days = job.recurrence_days ?? [];
+  if (!job.date_needed || days.length === 0) return null;
+  const n = recurringVisitDates(job.date_needed, days, job.recurrence_weeks ?? 0).length;
+  return n > 0 ? n : null;
+}
+
 export function seriesSummary(job: SeriesFields): string | null {
   const days = job.recurrence_days ?? [];
   if (!job.date_needed || days.length === 0) return null;

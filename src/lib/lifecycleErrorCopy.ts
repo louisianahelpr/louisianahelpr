@@ -249,6 +249,8 @@ export const RPC_ERROR_COPY = {
     not_on_this_crew: NO_LONGER_BOOKED_STATUS,
     job_not_active: "You can check in once the job is booked. At the start time it goes ahead with whoever's on the crew.",
     helper_not_confirmed: "Accept your spot first, then check in.",
+    // JOB-527 (20261217005627): arrival needs On the way first.
+    on_the_way_required: "Tap I'm on my way first, then check in when you get there.",
     // FTU-0743 (audit 12-03): the ID check opens its sheet (crewLifecycle.ts); the toast says the same, not "try again".
     identity_required_to_start: "Verify your ID with Stripe first. It takes about 2 minutes, once.",
   },

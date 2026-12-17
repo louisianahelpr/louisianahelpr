@@ -247,9 +247,11 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
     expect(block).toMatch(/WHERE r\.role = 'admin'\s+AND v_new_block;/);
     expect(block).toMatch(/GET DIAGNOSTICS v_updated = ROW_COUNT;\s+v_new_block := v_updated > 0;/);
     // Restated verbatim (no-pin branch only) by 20261203220648 (JOB-253), then by 20261206175918 (JOB-494: the GPS verdict and the
-    // named notice); the unconfirmed-arrival refusal is unchanged.
-    expect(EFFECTIVE.get("rpc_group_member_mark_arrival")?.file).toBe("20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql");
+    // named notice), then by 20261217005627 (JOB-527: arrival needs On the way first); the unconfirmed-arrival refusal
+    // is unchanged.
+    expect(EFFECTIVE.get("rpc_group_member_mark_arrival")?.file).toBe("20261217005627_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql");
     expect(body("rpc_group_member_mark_arrival")).toMatch(/IF v_row\.helper_confirmed_at IS NULL THEN\s+RAISE EXCEPTION 'helper_not_confirmed'/);
+    expect(body("rpc_group_member_mark_arrival")).toMatch(/IF v_row\.helper_on_the_way_at IS NULL AND v_row\.helper_arrived_at IS NULL THEN\s+RAISE EXCEPTION 'on_the_way_required'/);
     expect(body("enforce_group_member_lifecycle_server_owned")).toMatch(/'response_deadline'\s+\];[\s\S]*NEW\.response_deadline\s+:= NULL;/);
     const proof = readFileSync(resolve(root, "src/test/pglite/crewBlockAndUnansweredSpot.pglite.mjs"), "utf8");
     expect(proof).toContain("effectiveDefs(DIR, { before: THIS })");

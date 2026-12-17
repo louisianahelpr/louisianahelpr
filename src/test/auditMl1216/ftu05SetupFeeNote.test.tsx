@@ -16,7 +16,7 @@ import { HelperMoneyNotices } from "@/pages/jobs/appliedJobCard/HelperMoneyNotic
 describe("FTU-0551 the setup fee is explained on the Jobs card", () => {
   it("held pay, fee owed: says the fee comes from the first payout", () => {
     render(<HelperMoneyNotices job={{ payment_status: "escrow", status: "accepted" }} hired amountLabel="$48" only="setup" firstPayoutFee={2} />);
-    expect(screen.getByTestId("helpr-setup-fee-note").textContent).toBe("Includes the one-time $2 setup fee, taken from your first payout.");
+    expect(screen.getByTestId("helpr-setup-fee-note").textContent).toBe("Includes the one-time $2 account setup fee, taken from your first payout.");
   });
   it("no fee owed, or the money already moved: nothing", () => {
     const a = render(<HelperMoneyNotices job={{ payment_status: "escrow", status: "accepted" }} hired amountLabel="$48" only="setup" firstPayoutFee={0} />);

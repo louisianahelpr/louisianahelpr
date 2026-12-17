@@ -75,14 +75,13 @@ export function revisionTips(posterFirst: string | null): string[] {
     `Add a photo with the "Add photo of the fix" button. It goes on the job, where ${them} checks it before paying.`,
     `Not sure what they mean? Message ${them}.`,
     `Don't agree with the request? Message ${them}, or tap More > Report a problem and our team will look.`,
-    `When it's fixed, tap Mark fixed. ${They} then ${who ? "has" : "have"} 3 days to check it.`,
+    `When it's fixed, tap Mark fix done. ${They} then ${who ? "has" : "have"} 3 days to check it.`,
   ];
 }
 
 export function HelperRevisionCard({
   jobId,
   posterId,
-  posterName = null,
   legacyRevisionNote,
   onAccepted,
   onAcceptedChange,

@@ -10,7 +10,6 @@ import type { AppliedActivity } from "@/hooks/useActivityData";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { confirmConsequential } from "@/lib/toastPolicy";
 import { APPLICATION_ATTACHMENT_TYPES, isAllowedUploadType, unsupportedUploadCopy } from "@/lib/uploadTypes";
 import { hapticError, hapticLight, hapticSuccess } from "@/lib/haptics";
 import { Button } from "@/components/ui/button";
@@ -416,7 +415,10 @@ export const AppliedJobsTab = ({
           {/* JOB-138 / JOB-166 (audit 12-03): what withdrawing does, before the tap (notify_poster_on_application_withdrawn
               tells the poster; deleting the row lets you apply again while the job is open). */}
           <p className="font-sans text-ds-13 leading-relaxed mt-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-withdraw-what="">
-            {wordInLang("jw.withdrawWhat", "The person who posted it gets a notice that you withdrew. You can apply again while the job is open.")}
+            {/* FTU-0335: by first name when the card knows it. */}
+            {withdrawTarget?.posterFirst
+              ? wordInLang("jw.withdrawWhatNamed", `${withdrawTarget.posterFirst} gets a notice that you withdrew. You can apply again while the job is open.`, { name: withdrawTarget.posterFirst })
+              : wordInLang("jw.withdrawWhat", "The person who posted it gets a notice that you withdrew. You can apply again while the job is open.")}
           </p>
 
           <fieldset className="mt-5 space-y-1.5" disabled={!!withdrawingAppId}>

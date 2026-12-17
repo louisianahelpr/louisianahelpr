@@ -12,7 +12,7 @@ import { report } from "@/lib/errorLogger";
  * Guard: src/test/guestIdWordingFollowsTheSwitch.test.tsx (unmocks it).
  */
 let guestIdCheck: boolean | null = null;
-let guestIdCheckAsked = false;
+let guestIdCheckAsk: Promise<void> | null = null;
 const guestIdCheckListeners = new Set<() => void>();
 
 async function askGuestIdCheck(): Promise<void> {
@@ -30,16 +30,21 @@ async function askGuestIdCheck(): Promise<void> {
 }
 
 /** Once per page session; the flag lives here, not in the effect, so a guest flag that turns on later still asks once. */
-function askGuestIdCheckOnce(): void {
-  if (guestIdCheckAsked) return;
-  guestIdCheckAsked = true;
-  void askGuestIdCheck();
+function askGuestIdCheckOnce(): Promise<void> {
+  guestIdCheckAsk ??= askGuestIdCheck();
+  return guestIdCheckAsk;
+}
+
+/** The guest answer as a value, for a caller that loads this module on demand (LandingProof keeps it off /'s path). */
+export async function readGuestIdCheckAnswer(): Promise<boolean | null> {
+  await askGuestIdCheckOnce();
+  return guestIdCheck;
 }
 
 export function useGuestIdCheckAnswer(guest: boolean): boolean | null {
   // No cleanup, nothing captured but `guest`: the dep only waits for a guest page, the once lives in the helper.
   useEffect(() => {
-    if (guest) askGuestIdCheckOnce();
+    if (guest) void askGuestIdCheckOnce();
   }, [guest]);
   return useSyncExternalStore(
     (l) => {

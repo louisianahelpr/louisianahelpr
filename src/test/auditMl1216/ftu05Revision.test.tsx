@@ -16,7 +16,9 @@ describe("FTU-0524 one name for the fix's done action", () => {
     expect(src("src/pages/jobs/jobPage/hiredHelprFace.ts")).toContain('label: "Mark fix done"');
     const card = src("src/pages/jobs/HelperRevisionCard.tsx");
     expect(card).toContain("Tap Mark fix done when it's fixed.");
-    expect(card).toContain("Add an After photo of the fix");
+    // The jobs train's JOB-305 tips (revisionTips) name the photo button; the last tip names Mark fix done.
+    expect(card).toContain('Add a photo with the "Add photo of the fix" button.');
+    expect(card).toContain("When it's fixed, tap Mark fix done.");
     expect(card).not.toContain("attach it in chat");
     expect(card).not.toMatch(/mark complete/);
   });

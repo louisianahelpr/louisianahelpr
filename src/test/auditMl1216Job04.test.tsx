@@ -7,7 +7,7 @@
  * JOB-167: the job page's Apply is "Apply now", the Browse sheet's words.
  * JOB-168: the "Application sent" pop-up on the job page has no "See the job" (it took the Helpr off the job).
  *
- * @mutate src/components/dashboard/ApplicationSentDialog.tsx | secondary={onView ? { label: "See the job" | secondary={true ? { label: "See the job"
+ * @mutate src/components/dashboard/ApplicationSentDialog.tsx | : onView ? { label: w("jh.sent.seeWorking", "See it in Working") | : true ? { label: w("jh.sent.seeWorking", "See it in Working")
  * @mutate src/lib/calendarLink.ts |   const dateStartIso = timed ? toUtcStamp(startIso) : startIso | const dateStartIso = false ? toUtcStamp(startIso) : startIso
  * @mutate src/lib/i18n/enJobWorking.ts |   "jw.page.apply": "Apply now", |   "jw.page.apply": "Apply",
  */
@@ -23,6 +23,8 @@ import { esJobWorking } from "@/lib/i18n/esJobWorking";
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, loading: false }) }));
+// Train merge (FTU-1744): Application sent reads the payout-setup switch (React Query) for its one-time setup line.
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => "paused", usePayoutSetupPaused: () => true }));
 
 const SRC = (p: string) => readFileSync(resolve(__dirname, "..", "..", p), "utf8");
 
@@ -33,14 +35,15 @@ describe("JOB-168: no 'See the job' on the job page's pop-up", () => {
     expect(screen.queryByRole("button", { name: "See the job" })).toBeNull();
     expect(screen.getByRole("button", { name: "Got it" })).toBeTruthy();
   });
-  it("Browse still has it", () => {
+  it("Browse still has it (FTU-0379: it opens Working, so it says so)", () => {
     render(<ApplicationSentDialog sent={sent} onClose={() => {}} onView={() => {}} />);
-    expect(screen.getByRole("button", { name: "See the job" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "See it in Working" })).toBeTruthy();
   });
   it("the job page's sheet does not pass onView", () => {
     const src = SRC("src/pages/jobs/jobPage/PageApplySheet.tsx");
-    expect(src).toMatch(/<ApplicationSentDialog [^>]*\/>/);
-    expect(src.match(/<ApplicationSentDialog [^>]*\/>/)![0]).not.toMatch(/onView=/);
+    // FTU-1748: it passes onSeeApplications (an arrow function), so the tag is read up to its own "/>".
+    expect(src).toMatch(/<ApplicationSentDialog [\s\S]*?\/>/);
+    expect(src.match(/<ApplicationSentDialog [\s\S]*?\/>/)![0]).not.toMatch(/onView=/);
   });
 });
 
@@ -86,7 +89,7 @@ describe("JOB-166: the withdraw sheet", () => {
 describe("JOB-165: Browse's Report offers Also block", () => {
   it("passes alsoBlock and mounts the Block sheet", () => {
     const src = SRC("src/pages/home/DashboardDialogs.tsx");
-    expect(src).toMatch(/reportedType="job"[\s\S]{0,120}alsoBlock=\{reportedPosterId \?/);
+    expect(src).toMatch(/reportedType="job"[\s\S]{0,120}alsoBlock=\{reportedPosterId && reportedPosterId !== user\?\.id \?/);
     expect(src).toMatch(/<BlockUserDialog open onClose=\{\(\) => setBlockTarget\(null\)\} blockedUserId=\{blockTarget\.id\}/);
   });
 });

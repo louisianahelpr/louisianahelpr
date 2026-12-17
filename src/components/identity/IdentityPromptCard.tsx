@@ -28,7 +28,7 @@ function lineFor(view: string, beforeDay?: string | null): { title: string; body
       return {
         // FTU-0744: on a hired job card, say WHEN: "Verify your ID before Sat, Dec 6".
         title: beforeDay ? wl("idv.card.startTitleDay", `Verify your ID before ${beforeDay}`, { day: beforeDay }) : wl("idv.card.startTitle", "Verify your ID with Stripe"),
-        body: wl("idv.card.startBody", "Before your next job, Stripe checks a photo ID and a selfie. It takes about 2 minutes, once."),
+        body: wl("idv.card.startBody", "Before your next job, Stripe checks a photo ID and a selfie. It takes about 2 minutes, once. Do it now: if Stripe can't confirm it right away, our team checks it by hand, usually within 24 hours."),
         cta: wl("idv.card.startCta", "Verify my ID"),
       };
   }

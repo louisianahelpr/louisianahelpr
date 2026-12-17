@@ -287,8 +287,8 @@ describe("process-scheduled-payouts edge function", () => {
     });
 
     // FTU-0547 (audit ml-1216): the release flip's trigger already wrote "Payout released" for this Helpr, so the run
-    // adds its fee clause to that row and writes no second "Payout sent".
-    // @mutate supabase/functions/process-scheduled-payouts/index.ts |         if (triggerRow) { |         if (false) {
+    // adds its fee note to that row and writes no second "Payout sent" (the jobs train's JOB-308 code, its words).
+    // @mutate supabase/functions/process-scheduled-payouts/index.ts |             toldByTrigger = true; | 
     it("FTU-0547: one payout notice; the setup fee clause goes on the trigger's Payout released row", async () => {
       seedPayableJob(scenario);
       scenario.reads.notifications = { rows: [{ id: "n-released", message: 'Your $86.00 pay for "Mow" is on its way to your bank. It lands on your usual payout schedule.' }] };
@@ -299,7 +299,7 @@ describe("process-scheduled-payouts edge function", () => {
       expect(notes.filter((w) => w.op === "insert" && JSON.stringify(w.payload).includes("Payout sent"))).toEqual([]);
       const upd = notes.find((w) => w.op === "update");
       expect((upd?.payload as { message?: string }).message).toBe(
-        'Your $86.00 pay for "Mow" is on its way to your bank (one-time $2.00 account setup fee deducted). It lands on your usual payout schedule.',
+        'Your $86.00 pay for "Mow" is on its way to your bank. It lands on your usual payout schedule. Note: one-time $2.00 account setup fee deducted.',
       );
     });
 

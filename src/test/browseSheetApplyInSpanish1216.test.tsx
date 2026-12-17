@@ -4,7 +4,8 @@
  * @mutate src/components/dashboard/ApplicationSentDialog.tsx |       title={w("jh.sent.title", "Application sent")} |       title="Application sent"
  * @mutate src/components/dashboard/jobDetailDialog/JobDetailTitleRow.tsx | {descExpanded ? wordInLang("jh.showLess", "Show less") : wordInLang("jh.readMore", "Read more")} | {descExpanded ? "Show less" : "Read more"}
  * @mutate src/components/dashboard/jobDetailDialog/JobDetailBadgeRow.tsx | data-recommended-word="">{t("jobCard.recommended")} | data-recommended-word="">Recommended
- * @mutate src/components/dashboard/BrowseTasksFeed.tsx |           title={wordInLang("jh.cantLoad", "Can't load jobs right now.")} |           title="Can't load jobs right now."
+ * The feed's error and the distance line are the jobs train's JOB-031 / JOB-019 words (pub.jobsLoadFailed, jh.f.within).
+ * @mutate src/components/dashboard/BrowseTasksFeed.tsx |           title={wordInLang("pub.jobsLoadFailed", "We couldn't load jobs.")} |           title="We couldn't load jobs."
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -39,7 +40,7 @@ describe("FTU-0376: Browse, sheet and apply speak Spanish", () => {
   });
 
   it("every new key has its Spanish twin", () => {
-    for (const k of ["jh.cantLoad", "jh.loadMore", "jh.withinMiles", "jh.readMore", "jh.showLess", "jh.sent.title", "jh.sent.thenPaid", "jh.boostedTitle"]) {
+    for (const k of ["pub.jobsLoadFailed", "jh.loadMore", "jh.f.within", "jh.readMore", "jh.showLess", "jh.sent.title", "jh.sent.thenPaid", "jh.boostedTitle"]) {
       expect(es[k as keyof typeof es], k).toBeTruthy();
     }
   });
@@ -50,6 +51,6 @@ describe("FTU-0376: Browse, sheet and apply speak Spanish", () => {
     expect(badges).toContain('wordInLang("jobCard.urgent", "Urgent")');
     expect(badges).toContain('wordInLang("jobCard.boosted", "Boosted")');
     expect(src("src/components/dashboard/BrowseTasksFeed.tsx")).toContain('wordInLang("jh.loadMore", "Load more")');
-    expect(src("src/components/dashboard/JobFilters.tsx")).toContain('wordInLang("jh.withinMiles"');
+    expect(src("src/components/dashboard/JobFilters.tsx")).toContain('wordInLang("jh.f.within"');
   });
 });

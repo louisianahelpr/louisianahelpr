@@ -92,7 +92,7 @@ const COPY = /\bverify (?:your|my|their) (?:id|identity)\b|\bverif(?:y|ies) thei
 // L003 (11-09): useIdCheckOnForViewer (src/lib/useIdCheckOnForViewer.ts) reads useIdentityCheckOnStore, plus the open-to-everyone answer for a guest.
 // FTU-0920: helpIdOn() (src/pages/info/helpCenter/helpIdViewer.ts) is the Help Center's copy of useIdCheckOnForViewer(),
 // published by HelpCenter.tsx on every render.
-const GATED = /\buseIdentityCheck(?:On|OnStore|Status)\s*\(\s*\)|\buseIdCheckOnForViewer\s*\(|\bidentityCheckOn\s*\(\s*\)|\bhelpIdOn\s*\(\s*\)|\bneedsIdentityCheck\s*\(/;
+const GATED = /\buseIdentityCheck(?:On|OnStore|Status|LastAnswerStore)\s*\(\s*\)|\buseIdCheckOnForViewer\s*\(|\bidentityCheckOn\s*\(\s*\)|\bhelpIdOn\s*\(\s*\)|\bneedsIdentityCheck\s*\(/;
 
 export function clientCopyInventory(files: Iterable<[string, string]>): { entry: string[]; bad: string[] } {
   const entry: string[] = [];

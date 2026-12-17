@@ -97,6 +97,8 @@ vi.mock("@/hooks/useStartPayoutSetup", () => ({ useStartPayoutSetup: () => ({ st
 vi.mock("@/lib/payoutSetupQueries", () => ({ fetchPayoutStatus: async () => ({ payouts_enabled: false, connected: false }), payoutStatusQueryOptions: {} }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: vi.fn(), gatedProps: () => ({}) }) }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+// JOB-480: follow-up photos are shrunk first; jsdom cannot decode images, so the shrink hands the file back.
+vi.mock("@/lib/imageCompression", () => ({ compressImage: async (f: File) => f }));
 vi.mock("@/pages/jobs/appliedJobCard/HelperTrackerPanel", () => ({ HelperTrackerPanel: () => null }));
 vi.mock("@/pages/jobs/appliedJobCard/steps/HelperPhotoAsk", () => ({ HelperPhotoAsk: () => null }));
 vi.mock("@/components/job-card/DeadlineCountdown", () => ({ default: () => null }));
@@ -319,7 +321,7 @@ describe("fix queue 12-03 Q1-11", () => {
     await screen.findByText("Add photos");
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(["x"], "kitchen.jpg", { type: "image/jpeg" })] } });
-    fireEvent.click(await screen.findByRole("button", { name: /Upload 1 File/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Attach 1 photo/ })); // JOB-489
     await waitFor(() => expect(mocks.rpcCalls.some((c) => c.fn === "rpc_add_dispute_evidence")).toBe(true));
     const call = mocks.rpcCalls.find((c) => c.fn === "rpc_add_dispute_evidence")!;
     expect(call.args._dispute_id).toBe("d1");

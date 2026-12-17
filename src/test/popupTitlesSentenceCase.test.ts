@@ -279,7 +279,10 @@ describe("every pop-up title is sentence case", () => {
     // 282 (SHO-280, Shops audit 12-03): +1 "Delivered?", a shop delivery's confirm (ShopHandoverActions, t("sho.ho.deliveredQ")).
     // 283 (ml-sho-04, 12-16, SHO-317): +1 "The buyer wasn't there?", the shop's no-show title on an order it delivers
     // (ShopCancelOrder's BrandConfirmDialog, t("sho.cx.noShowTitleDelivery")).
-    expect(all.length).toBe(283);
+    // 285 (train/audit-ml-1216-shops, counted against origin/main's 280): the five above are "Accept {name}'s order?",
+    // "Delivered?", "The buyer wasn't there?", ShopItemEditor's "Take it off your shop to change the kind?" (a live
+    // item's kind change, fix/audit-ml-1215-sho-04) and shopsUi's "What the badges mean" (SHO-431, the badges sheet).
+    expect(all.length).toBe(285);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

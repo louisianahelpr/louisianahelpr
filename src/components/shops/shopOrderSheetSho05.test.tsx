@@ -64,7 +64,7 @@ const deliv = vi.hoisted(() => ({ fetchDeliveryOffer: vi.fn() }));
 vi.mock("@/lib/shops/delivery", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/delivery")>()), ...deliv }));
 
 import ShopOrderSheet from "./ShopOrderSheet";
-import { clearSentShopCart, ShopCartProvider } from "./shopCart";
+import { clearSentShopCart, ShopCartProvider, useShopCart } from "./shopCart";
 
 const item = (over: Partial<ShopItem>): ShopItem => ({
   id: "p1", kind: "made", subtype: "candles", status: "live", title: "Fig candle", description: "", price_cents: 2000,
@@ -75,9 +75,15 @@ const TERMS: OrderTerms = {
   daily_order_cap: null, today: "2026-10-19", last_day: "2027-01-17", full_days: [],
 } as OrderTerms;
 
+// SHO-164 (train): in a shared order the form lists only the chosen lines; a card's Add to order stands in here.
+function AddFig() {
+  const { setQty } = useShopCart();
+  return <button type="button" onClick={() => setQty((q) => ({ ...q, p1: (q.p1 ?? 0) + 1 }))}>card add Fig</button>;
+}
+
 function sheet(withCart = false) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const body = <ShopOrderSheet shopId="s1" />;
+  const body = withCart ? <><AddFig /><ShopOrderSheet shopId="s1" /></> : <ShopOrderSheet shopId="s1" />;
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter>{withCart ? <ShopCartProvider shopId="s1">{body}</ShopCartProvider> : body}</MemoryRouter>
@@ -107,7 +113,8 @@ describe("the order sheet (Shops deep audit 12-03)", () => {
     const section = heading.closest("section") as HTMLElement;
     expect(section.className).toContain("shadow-sm");
     expect(section.className).toContain("lg:max-w-2xl");
-    await screen.findByRole("button", { name: "One more Fig candle" });
+    // SHO-220 (train): the totals show once something is picked.
+    fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
     expect(document.querySelector("dl")?.className).toContain("lg:max-w-sm");
   });
 
@@ -134,7 +141,7 @@ describe("the order sheet (Shops deep audit 12-03)", () => {
     const how = screen.getByTestId("shop-order-delivery");
     // "How you'll get it" sits above the day picker.
     expect(how.compareDocumentPosition(screen.getByTestId("day")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Delivery/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Shop delivers/ }));
     expect(screen.getByText("Delivery day")).toBeTruthy();
     expect(screen.getByTestId("shop-order-next").textContent).toMatch(/^What happens next/);
   });
@@ -177,15 +184,18 @@ describe("the order sheet (Shops deep audit 12-03)", () => {
       { id: "c", offender_side: "buyer", reason: "buyer_no_show", given_at: "2026-10-03T00:00:00Z", expires_at: "2026-11-07T18:00:00Z" },
     ]);
     sheet();
-    fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
-    fireEvent.click(screen.getByTestId("day"));
-    await waitFor(() => expect(screen.getByTestId("shop-order-missing").textContent).toBe("You can order from shops again on Nov 5."));
-    expect((screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement).disabled).toBe(true);
+    // SHO-420 (fix/audit-ml-1215-sho-10): at the limit the sheet keeps the strikes notice and drops the steppers,
+    // the calendar and Send (ml-sho-10-sheet.test.tsx proves the notice's words).
+    await screen.findByRole("heading", { name: "Your order" });
+    await waitFor(() => expect(strikes.fetchMyShopStrikes).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "One more Fig candle" })).toBeNull());
+    expect(screen.queryByRole("button", { name: "Hold my card and send the order" })).toBeNull();
   });
 
   it("SHO-212: the order is kept for this shop when the page goes away, and comes back", async () => {
     const first = sheet(true);
-    fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
+    await screen.findByTestId("shop-order-empty");
+    fireEvent.click(screen.getByRole("button", { name: "card add Fig" }));
     expect(JSON.parse(window.sessionStorage.getItem("shop-cart:s1") ?? "{}")).toEqual({ p1: 1 });
     first.unmount();
     sheet(true);
@@ -195,8 +205,9 @@ describe("the order sheet (Shops deep audit 12-03)", () => {
 
   it("SHO-212: a sent order is cleared when My orders says it was sent; a bad saved value reads as empty", async () => {
     sheet(true);
-    fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
-    fireEvent.click(screen.getByTestId("day"));
+    await screen.findByTestId("shop-order-empty");
+    fireEvent.click(screen.getByRole("button", { name: "card add Fig" }));
+    fireEvent.click(await screen.findByTestId("day"));
     fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
     await waitFor(() => expect(ext.openExternalUrl).toHaveBeenCalled());
     expect(window.sessionStorage.getItem("shop-cart:s1")).not.toBeNull();
@@ -211,7 +222,7 @@ describe("the order sheet (Shops deep audit 12-03)", () => {
     deliv.fetchDeliveryOffer.mockResolvedValue({ delivers: true, fee_cents: 500, radius_miles: 10 });
     sheet();
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
-    fireEvent.click(screen.getByRole("button", { name: /Delivery/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Shop delivers/ }));
     fireEvent.change(screen.getByLabelText("Street address"), { target: { value: "100 Main St" } });
     fireEvent.change(screen.getByLabelText("City"), { target: { value: "Lafayette" } });
     fireEvent.change(screen.getByLabelText(/ZIP/), { target: { value: "70501" } });

@@ -110,7 +110,7 @@ async function startHelprOrder() {
   renderIt(<ShopOrderSheet shopId="s1" />);
   fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
   fireEvent.click(screen.getByText("day 2026-10-21"));
-  fireEvent.click(await screen.findByRole("button", { name: "Helpr delivery" }));
+  fireEvent.click(await screen.findByRole("button", { name: /^Helpr delivery · / }));
   fireEvent.change(screen.getByLabelText("Street address"), { target: { value: "100 Main St" } });
   fireEvent.change(screen.getByLabelText("City"), { target: { value: "Lafayette" } });
   fireEvent.change(screen.getByLabelText("ZIP"), { target: { value: "70501" } });
@@ -158,7 +158,7 @@ describe("the order sheet with Helpr delivery", () => {
     items.fetchShopItems.mockResolvedValue([item({ id: "p1", title: "Rug cleaning", at_buyer: true } as Partial<ShopItem>)]);
     renderIt(<ShopOrderSheet shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "One more Rug cleaning" }));
-    expect(screen.queryByRole("button", { name: "Helpr delivery" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Helpr delivery/ })).toBeNull();
   });
 });
 

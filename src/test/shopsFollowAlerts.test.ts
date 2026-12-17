@@ -56,9 +56,11 @@ describe("Shops: new from shops you follow (L92)", () => {
   it("SHO-490: at most one notice per shop a day: a READ notice from today is rewritten too, never a second row", () => {
     const body = flat(DEFS.get("shop_items_tell_followers")?.stmt ?? "");
     // The rewrite and the insert guard both look at any notice for the shop in the last 24 hours, read or not.
-    expect(body).toContain("AND n.type = 'shops_following' AND n.link = v_link AND n.created_at > now() - interval '24 hours'");
-    expect(body).toContain("WHERE n.user_id = f.user_id AND n.type = 'shops_following' AND n.link = v_link AND n.created_at > now() - interval '24 hours'");
-    expect(body).not.toMatch(/n\.link = v_link AND NOT n\.read/);
+    // SHO-149 (merged in the train): the match is any notice of this shop, the shop link or an item link on it.
+    const shopNotice = "(n.link = v_shop_link OR n.link LIKE v_shop_link || '?item=%')";
+    expect(body).toContain(`AND n.type = 'shops_following' AND ${shopNotice} AND n.created_at > now() - interval '24 hours'`);
+    expect(body).toContain(`WHERE n.user_id = f.user_id AND n.type = 'shops_following' AND ${shopNotice} AND n.created_at > now() - interval '24 hours'`);
+    expect(body).not.toMatch(/AND NOT n\.read/);
     // The settings row's promise this keeps.
     expect(read("src/lib/i18n/enShopOrders.ts")).toContain("at most once a day");
   });

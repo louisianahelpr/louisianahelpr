@@ -7,32 +7,33 @@
  * @mutate src/components/shops/ShopCustomRequestSheet.tsx | max={bounds.max} openAt={bounds.min} | max={bounds.max}
  * @mutate src/components/shops/ShopCustomRequestSheet.tsx | onClick={() => setNeedBy("")} | onClick={() => undefined}
  */
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 
 const sent = vi.hoisted(() => ({ calls: [] as unknown[][] }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
-// SHO-342: the field is the app's DatePickerField; a plain input stands in for its calendar here.
+// SHO-342 / SHO-190: the field is the app's DatePickerField. One stand-in for both lanes' checks: an input (a typed
+// date, SHO-337) that a tap fills with the first allowed day (the calendar opening on it, SHO-190).
 vi.mock("@/components/DatePickerField", () => ({
-  DatePickerField: ({ id, value, onChange, placeholder, ...rest }: { id: string; value: string; onChange: (v: string) => void; placeholder: string; "aria-invalid"?: boolean }) => (
-    <input id={id} value={value} placeholder={placeholder} aria-invalid={rest["aria-invalid"]} onChange={(e) => onChange(e.target.value)} />
+  DatePickerField: ({ id, value, onChange, placeholder, min, openAt, ...rest }: { id: string; value: string; onChange: (v: string) => void; placeholder: string; min: string; openAt?: string; "aria-invalid"?: boolean }) => (
+    <input id={id} data-testid="need-by" data-open-at={openAt ?? ""} data-value={value} value={value} placeholder={placeholder}
+      aria-invalid={rest["aria-invalid"]} onClick={() => onChange(min)} onChange={(e) => onChange(e.target.value)} />
   ),
 }));
+// SHO-420: the form reads the member's Shops strikes; none here.
+vi.mock("@/lib/shops/strikes", async (io) => ({ ...(await io<typeof import("@/lib/shops/strikes")>()), fetchMyShopStrikes: async () => [] }));
 vi.mock("@/lib/shops/orders", async (io) => ({ ...(await io<typeof import("@/lib/shops/orders")>()), fetchCustomOrders: async () => "full_hold" }));
 vi.mock("@/lib/shops/customRequests", async (io) => ({
   ...(await io<typeof import("@/lib/shops/customRequests")>()),
   sendCustomRequest: async (...a: unknown[]) => { sent.calls.push(a); return "r1"; },
 }));
 
-vi.mock("@/components/DatePickerField", () => ({
-  DatePickerField: ({ id, onChange, min, openAt, value }: { id: string; onChange: (v: string) => void; min: string; openAt?: string; value: string }) => (
-    <button type="button" id={id} data-testid="need-by" data-open-at={openAt ?? ""} data-value={value} onClick={() => onChange(min)}>pick</button>
-  ),
-}));
 
 import ShopCustomRequestSheet, { wantedDateBounds } from "@/components/shops/ShopCustomRequestSheet";
+
+afterEach(cleanup);
 
 describe("S2-021 the request form", () => {
   it("bounds are tomorrow to 180 days, in Louisiana's day", () => {
@@ -55,7 +56,7 @@ describe("S2-021 the request form", () => {
     render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><ShopCustomRequestSheet shopId="s1" /></QueryClientProvider></MemoryRouter>);
     fireEvent.change(await screen.findByLabelText("What you'd like"), { target: { value: "A cake" } });
     fireEvent.click(screen.getByTestId("need-by"));
-    fireEvent.click(await screen.findByRole("button", { name: "Clear the date" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Clear date" }));
     expect(screen.getByTestId("need-by").getAttribute("data-value")).toBe("");
     fireEvent.click(screen.getByRole("button", { name: "Send to the shop" }));
     await waitFor(() => expect(sent.calls).toHaveLength(1));

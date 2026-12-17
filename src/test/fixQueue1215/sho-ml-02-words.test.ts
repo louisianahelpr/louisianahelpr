@@ -12,6 +12,8 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { timeLeftText } from "@/lib/shops/orders";
+// The Shop tab's screens register the order words (enShopOrders) before a card reads them; so does this test.
+import "@/lib/i18n/enShopOrders";
 import { deliveryFeeProblem } from "@/lib/shops/delivery";
 
 afterEach(() => { __resetLangForTests(); setLang("en"); });

@@ -149,7 +149,7 @@ describe("M4 + M13: one head style, a fading chip row, two columns from lg", () 
     const dash = code("ShopDashboardView.tsx");
     expect((dash.match(/<ShopSectionHead /g) ?? []).length).toBeGreaterThan(3);
     expect(dash).not.toMatch(/<h2 /);
-    expect(dash).toMatch(/onToggle=\{toggleStatus\}\s*fade\s*\/>/);
+    expect(dash).toMatch(/onToggle=\{toggleStatus\}\s*fade\s*(?:emptyLine=\{false\}\s*)?\/>/); // SHO-242 adds emptyLine
     expect(dash).toMatch(/lg:grid lg:grid-cols-\[minmax\(0,1fr\)_minmax\(0,24rem\)\]/);
     expect(code("ShopsHomeView.tsx")).not.toMatch(/uppercase[^\n]*shb\.settings/);
   });

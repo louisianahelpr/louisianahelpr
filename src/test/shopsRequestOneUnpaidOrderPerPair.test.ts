@@ -45,7 +45,8 @@ describe("SHO-213: one unpaid Shops order per buyer and seller at a time", () =>
 
   it.each(Object.keys(FNS))("%s: the newest body takes the (buyer, seller) lock before the supersede", (name) => {
     const def = DEFS.get(name);
-    expect(def?.file).toBe(NEW);
+    // (train) shops_order_custom_quote is restated later by SHO-335 (20261217022201), which carries this lock too.
+    expect(def?.file).toBe(name === "shops_order_custom_quote" ? "20261217022201_shops_custom_request_endings.sql" : NEW);
     const body = blankSqlComments(def?.stmt ?? "");
     const lock = body.search(LOCK);
     expect(lock).toBeGreaterThan(0);

@@ -84,6 +84,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   admin_activity_on_job: "alerts", // admin bell (20261112061000): a seed row never rings the admins
   admin_activity_on_shop_order: "alerts", // admin bell (20261112061000): a seed row never rings the admins
   shop_items_tell_followers: "alerts", // L92 follow alerts (20261112070000): a seed item or seed shop never tells a follower
+  shop_paperwork_ring_admins: "alerts", // SHO-423 (20261216121500): a seed permit or shop never rings the admin bell
+  shop_review_tell_reviewee: "alerts", // SHO-419 (20261216121500): a seed review never tells the one it is about
   admin_list_category_suggestions: "tags", // SHO-451 (20261203210504): returns is_seed = is_test_subject(suggester) so the owner's card drops test rows; admin-only, gates no money
   admin_booking_sources: "hides", // B66 Book me (20261030013347): a test Helpr or test poster never counts in the admin tally
   declutter_item_sold_visible: "hides", // F061 (20261109194234): a test item's sold card is never shown publicly (seed_hidden_in_discovery)

@@ -247,9 +247,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // the buyer's no-show notices (shops_report_no_show) and the follow alert (shop_items_tell_followers, 20261217022321).
   ["Answer the new order", "Responda el pedido nuevo"],
   ["Order drops soon", "El pedido vence pronto"],
-  ["Missed pickup", "No recogió el pedido"],
-  ["Missed delivery", "No estuvo para la entrega"],
-  ["Missed appointment", "No estuvo para la cita"],
+  // (train) "Missed pickup / delivery / appointment" and the missed-appointment message are SHO-299's, further down.
   ["New from a shop you follow", "Novedad de una tienda que sigue"],
   ["New from {name}", "Novedad de {name}"],
   // SHO-036: shops_close_my_shop tells each buyer whose custom order request it closed (20261207103734).
@@ -278,6 +276,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your listing is live", "Su anuncio está publicado"],
   ["{name} started work", "{name} empezó el trabajo"],
   ["You have a new review", "Tiene una reseña nueva"],
+  // SHO-419 (20261216121500): a Shops review tells the one it is about (shop_review_tell_reviewee).
+  ["You got a review", "Recibió una reseña"],
+  ["See it on your order.", "Véala en su pedido."],
+  ["Leave yours to see it now.", "Deje la suya para verla ahora."],
   ["Refund issued: {amount}", "Reembolso hecho: {amount}"],
   ["Starting soon", "Empieza pronto"],
   ["Your job starts in 2 hours", "Su trabajo empieza en 2 horas"],
@@ -397,7 +399,6 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["A new order at {name} is waiting on you. Next: accept or decline it by {time} tomorrow, or it drops and the buyer's hold is released.", "Hay un pedido nuevo en {name} esperando su respuesta. Siguiente: acéptelo o rechácelo mañana antes de las {time}, o vence y se libera la retención del comprador."],
   ["The shop says you did not pick up your order for {day}. A missed pickup counts as a late cancel: nothing is refunded and the shop is paid. If you did pick it up, contact Louisiana Helpr support.", "La tienda dice que usted no recogió su pedido para el {day}. No recogerlo cuenta como una cancelación tardía: no se reembolsa nada y a la tienda se le paga. Si sí lo recogió, contacte a soporte de Louisiana Helpr."],
   ["The shop says you weren't there for the delivery of your order for {day}. A missed delivery counts as a late cancel: nothing is refunded and the shop is paid. If you were there, contact Louisiana Helpr support.", "La tienda dice que usted no estuvo para la entrega de su pedido para el {day}. No estar para la entrega cuenta como una cancelación tardía: no se reembolsa nada y a la tienda se le paga. Si sí estuvo, contacte a soporte de Louisiana Helpr."],
-  ["The shop says you weren't there for your order on {day}. A missed appointment counts as a late cancel: nothing is refunded and the shop is paid. If you were there, contact Louisiana Helpr support.", "La tienda dice que usted no estuvo para su pedido el {day}. No estar para la cita cuenta como una cancelación tardía: no se reembolsa nada y a la tienda se le paga. Si sí estuvo, contacte a soporte de Louisiana Helpr."],
   ["{name} added new items.", "{name} agregó artículos nuevos."],
   ['"{q}" was just posted in {place}.', 'Se acaba de publicar "{q}" en {place}.'],
   // SHO-112: shops_notify_item_held (20261206185508), one per word-check sentence, then the photo and 30-day reasons.
@@ -747,6 +748,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // SHO-348 (20261217021244): the price's last day, not "stands for 7 days". {day2} at {time} is when it ends.
   ["{name} sent a price of {amount} for your custom order, ready from {day}. Order it by {day2} at {time} in Shops > Orders.", "{name} le mandó un precio de {amount} por su pedido personalizado, listo desde el {day}. Pídalo antes del {day2} a las {time} en Tiendas > Pedidos."],
   ["{name} sent a price of {amount} for your custom order. Order it by {day2} at {time} in Shops > Orders.", "{name} le mandó un precio de {amount} por su pedido personalizado. Pídalo antes del {day2} a las {time} en Tiendas > Pedidos."],
+  // (train) SHO-330's changed price (20261217023142) with SHO-348's order-by words.
+  ["{name} changed the price to {amount} for your custom order, ready from {day}. Order it by {day2} at {time} in Shops > Orders.", "{name} cambió el precio a {amount} por su pedido personalizado, listo desde el {day}. Pídalo antes del {day2} a las {time} en Tiendas > Pedidos."],
+  ["{name} changed the price to {amount} for your custom order. Order it by {day2} at {time} in Shops > Orders.", "{name} cambió el precio a {amount} por su pedido personalizado. Pídalo antes del {day2} a las {time} en Tiendas > Pedidos."],
   ["Your custom order price is still open", "El precio de su pedido personalizado sigue vigente"],
   ["{name}'s price is still open. Pick another day in Shops > Orders.", "El precio de {name} sigue vigente. Elija otro día en Tiendas > Pedidos."],
   ["Order not answered", "Pedido sin respuesta"],

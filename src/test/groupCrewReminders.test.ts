@@ -69,6 +69,7 @@ const SINGLE_HELPER_SELECT =
   /\bj\.helper_id IS NOT NULL\b|\bj\.helper_id\s*=\s*(?:_user_id|p_user_id|t\.user_id|p\.user_id|ANY\s*\(\s*p_user_ids\s*\)|_helper_id|p_helper_id|u\.id|u\.user_id)\b/i;
 
 const NOT_FOR_A_CREW: Record<string, string> = {
+  close_moot_backout_notices: "back-out notices are one-Helpr only: record_backout_notice returns early for a crew job (is_group_job), so no crew notice exists to close (JOB-438)",
   get_payout_batch_job_ids: "admin single-helper release batches (release-payout refuses a crew); a crew is paid only by process-scheduled-payouts' fan-out",
   get_payout_batches: "admin single-helper release batches (release-payout refuses a crew); a crew is paid only by process-scheduled-payouts' fan-out",
   sweep_job_continue_day_reminders: "one-Helpr jobs only: propose_job_continue_day refuses a crew job (is_group_job), so no continue day ever names a crew (20261101231015)",
@@ -120,7 +121,7 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
       const want = fn === "get_public_profile_stats"
         ? [CREW_COUNTS, "20261007033530_seed_switch_hides_test_profiles.sql", "20261015051301_declutter_shared_star_rating.sql", "20261021074131_id_badge_reads_stripe_identity_only.sql", "20261030015205_test_data_never_counts.sql", "20261031234653_public_stats_expired_is_not_cancelled.sql", "20261102040000_declutter_review_report.sql", "20261105171508_public_profile_stats_same_person.sql", "20261208040000_declutter_reviews_badges_close_and_notify.sql", "20261211020000_helpr_task_reviews.sql"]
         : fn === "sweep_no_show_alerts"
-          ? [THIS, "20261029173937_no_show_alert_says_the_start_time.sql", "20261103214229_continuing_job_admin_stalled_and_crew_no_show.sql", "20261206163414_no_show_alert_reaches_hired_helpr.sql"]
+          ? [THIS, "20261029173937_no_show_alert_says_the_start_time.sql", "20261103214229_continuing_job_admin_stalled_and_crew_no_show.sql", "20261206163414_no_show_alert_reaches_hired_helpr.sql", "20261217005926_crew_no_show_alert_names_real_button.sql"]
           : fn === "get_helper_completed_counts"
             ? [THIS, "20261030015205_test_data_never_counts.sql"]
             : fn === "auto_start_due_jobs"

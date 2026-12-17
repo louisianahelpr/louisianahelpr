@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertTriangle, CheckCircle, ArrowRight, ChevronDown } from "lucide-react";
-import { CARD_PART_NOT_RETURNED, CancelBackToYou, CancelCardHeldRow, CancelFeeCallout, CancelHelprToldAndPaid, CancelSeriesNotice, cancelSeriesScope, visitDayLabel, type CancelSeriesScope } from "@/components/cancellationDialog/CancelDialogNotices";
+import { CARD_PART_NOT_RETURNED, CancelBackToYou, CancelCardHeldRow, CancelFeeCallout, CancelHelprToldAndPaid, CancelExtraNotices, CancelSeriesNotice, cancelDialogExtras, cancelFeeTierLabel, cancelSeriesScope, visitDayLabel, type CancelSeriesScope } from "@/components/cancellationDialog/CancelDialogNotices";
 import { cancelButtonLabel, cancelReasonLabel, cancelReasonPlaceholder } from "@/components/cancellationDialog/cancelDialogCopy";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { toast } from "sonner";
@@ -198,11 +198,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
   const cancellationFeePercent = quotedFeeCents !== null && typeof quote?.fee_percent === "number"
     ? quote.fee_percent
     : sharedCancellationFeePercent(hasHelper, hoursUntilJob);
-  const feeTier = cancellationFeePercent === 50
-    ? "Less than 2 hours before job"
-    : cancellationFeePercent === 25
-    ? "Less than 24 hours before job"
-    : "24+ hours before job";
+  const feeTier = cancelFeeTierLabel(cancellationFeePercent, hoursUntilJob);
   // A crew's fee is one equal share per member who confirmed (Q407); the
   // helper-share lines below then describe ONE member's share.
   const crewQuote = crew ? crewCancellationFeeQuote(crew.members, jobBudget, crew.needed, hoursUntilJob) : null;
@@ -246,6 +242,8 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
   const cardPartKept = wasFunded && flatModel && quote?.charge_state === "captured" && backToYouCents !== null;
   // JOBS-14 (owner 10-30): the strike is poster_cancel_job's v_late, the fee ladder's own window.
   const strikeApplies = hasHelper && cancellationFeePercent > 0;
+  // JOB-440 / JOB-435 / JOB-446: can_cancel false, a waived fee's real reason, an offer out to a named Helpr.
+  const { notCancellable, waiverLine, offeredName } = cancelDialogExtras({ quote, hasHelper, fee: cancellationFee, crew: !!crew, helperId: _helperId, helperName });
 
   const handleCancel = async () => {
     setCancelling(true);
@@ -445,6 +443,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
 
 
 
+          <CancelExtraNotices quote={quote} notCancellable={notCancellable} waiverLine={waiverLine} offeredName={offeredName} />
           {/* Fee summary callout: only when a non-zero fee applies (hasHelper + late). */}
           {hasHelper && cancellationFee > 0 && (
             <CancelFeeCallout fee={cancellationFee} crew={!!crewQuote} feeTier={feeTier} helperName={helperName} strike={strikeApplies} />
@@ -460,7 +459,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
           )}
 
           {/* What the Helpr actually gets: gated on the FEE (see CancelHelprToldAndPaid). */}
-          {hasHelper && cancellationFee > 0 && <CancelHelprToldAndPaid helperName={helperName} />}
+          {hasHelper && cancellationFee > 0 && <CancelHelprToldAndPaid helperName={helperName} crew={!!crew} />}
 
           {/* Full Cancellation Policy. Design audit A CS1 (owner approved 11-08): the sheet leads with the money rows below;
               the policy and the strike ladder sit behind ONE link (closed until tapped), words unchanged. */}
@@ -480,7 +479,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
               <div data-cancel-step-number="1" className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-ds-10 font-bold ${!hasHelper ? "bg-primary text-primary-foreground" : "bg-muted-foreground/20 text-muted-foreground"}`}>1</div>
               <div className="flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <p className="text-ds-11 font-semibold text-foreground">Before a Helpr is selected</p>
+                  <p className="text-ds-11 font-semibold text-foreground">{offeredName ? `Before ${offeredName} accepts` : "Before a Helpr is selected"}</p>
                   {!hasHelper && <span className="text-ds-10 font-bold bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full">YOU ARE HERE</span>}
                 </div>
                 {/* Says "budget refunded", not "full refund". The platform
@@ -529,7 +528,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
                 <div className="rounded-ds-sm bg-primary/10 border border-primary/20 p-3 ml-7 flex items-center gap-2">
                   <CheckCircle className="w-3.5 h-3.5 text-primary shrink-0" />
                   <span className="text-ds-11 text-primary font-medium">
-                    No charge for your Helpr's time.{cardPartKept ? ` ${CARD_PART_NOT_RETURNED}` : ""} {CANCEL_OVER_24H_NOT_A_STRIKE}
+                    No charge for your Helpr's time.{cardPartKept ? ` ${CARD_PART_NOT_RETURNED}` : ""} {waiverLine ?? CANCEL_OVER_24H_NOT_A_STRIKE}
                   </span>
                 </div>
               )}
@@ -591,7 +590,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
             Keep the job
           </DialogSecondaryAction>
           {/* Held while the quote loads, so the fee confirmed is the one quoted. */}
-          <DialogDestructiveAction onClick={handleCancel} disabled={cancelling || quoteLoading || quoteFailed}>
+          <DialogDestructiveAction onClick={handleCancel} disabled={cancelling || quoteLoading || quoteFailed || notCancellable}>
             {cancelButtonLabel({ cancelling, fee: cancellationFee, backToYouCents, crew: !!crewQuote, helperName })}
           </DialogDestructiveAction>
         </DialogFooter>

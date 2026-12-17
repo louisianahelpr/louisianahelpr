@@ -143,7 +143,7 @@ describe("the dialog shows the server's number and nothing else", () => {
     unmount();
     invoke.mockResolvedValue({ data: { can_cancel: true, fee_cents: 0, fee_percent: 0, back_to_you_cents: null, unquoted_reason: "not_in_escrow", charge_state: null }, error: null });
     render(<CancellationDialog {...props} />);
-    await waitFor(() => expect(screen.getByTestId("cancel-back-to-you")).toHaveTextContent("This job's payment isn't held in escrow, so there's nothing to refund from it."));
+    await waitFor(() => expect(screen.getByTestId("cancel-back-to-you")).toHaveTextContent("This job's payment hasn't been taken yet, so there's nothing to refund."));
     expect(screen.getByRole("button", { name: /^cancel job$/i })).toBeTruthy();
   });
 

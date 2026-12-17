@@ -54,6 +54,9 @@ export const enYourPage = {
   "yp.you.tile.selling": "Selling",
   "yp.you.tile.orders": "Orders",
   "yp.you.tile.myShop": "My shop",
+  // SHO-500: the My shop tile for a member with no shop yet, and a shop with orders to answer.
+  "yp.you.tile.openShop": "Open a shop",
+  "yp.you.count.shopToAnswer": "{n} to answer",
   "yp.you.tile.renting": "Renting",
   "yp.you.tile.owning": "Owning",
   "yp.you.count.posted": "{n} live",

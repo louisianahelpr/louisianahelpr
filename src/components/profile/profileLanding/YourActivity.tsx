@@ -13,6 +13,7 @@ import { useActivityData } from "@/hooks/useActivityData";
 import { bookedWorkCount } from "@/components/job-card/bookedWork";
 import { ChevronRight } from "lucide-react";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
+import { useMyShopId } from "./useMyShopId";
 
 /** What the member reads on each tile (design audit r2 #31); the English labels stay the tiles' ids.
  *  Fix queue 1203 V-301: the Jobs and Declutter tiles read as a sentence with the section word above them ("Jobs
@@ -103,6 +104,10 @@ export function YourActivity() {
   const applied = useActivityData(user, "applied", { lean: true });
   const counts = { ...summary.counts, working: bookedWorkCount(applied.appliedApps ?? []) };
   const { open, closed } = useOpenActivitySections();
+  // SHO-500: "My shop" says "Open a shop" to a member with no shop, and "2 to answer" to a shop with orders waiting
+  // (the same shops to-dos Home lists).
+  const myShopId = useMyShopId(!!user && open.some((s) => s.key === "shops"));
+  const shopTodos = (summary.todos ?? []).filter((td) => td.section === "shops").length;
   const { t: tr } = useLanguage();
   const sectionName = (s: { path: string; label: string }) => { const k = navKey(s.path, s.label); return k ? tr(k) : s.label; };
 
@@ -121,12 +126,14 @@ export function YourActivity() {
           ACTIVITY_TILES[s.key].map((t) => {
             const n = t.count ? counts[t.count] ?? 0 : 0;
             const word = t.count ? COUNT_WORD[t.count] : "";
-            const label = TILE_KEY[t.label] ? tr(TILE_KEY[t.label]) : t.label;
+            const noShop = t.label === "My shop" && myShopId === null;
+            const label = noShop ? tr("yp.you.tile.openShop") : TILE_KEY[t.label] ? tr(TILE_KEY[t.label]) : t.label;
             const countLine = t.count ? tr(COUNT_KEY[t.count], { n }) : `${n} ${word}`;
             const section = sectionName(s);
             const none = n === 0 && !!t.count && !!summary.countsKnown?.[t.count];
             const next = none && t.count ? NEXT_STEP[t.count] : undefined;
-            const status = n > 0 ? countLine : none ? (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) : "";
+            const shopAnswer = t.label === "My shop" && !!myShopId && shopTodos > 0 ? tr("yp.you.count.shopToAnswer", { n: shopTodos }) : "";
+            const status = shopAnswer || (n > 0 ? countLine : none ? (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) : "");
             return (
               <GlassTileButton
                 key={`${s.key}-${t.label}`}

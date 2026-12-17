@@ -18,6 +18,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: 
 vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useOpenToEveryoneAnswer: () => null }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k !== "rentals" }));
 vi.mock("@/hooks/useActivityData", () => ({ useActivityData: () => ({ appliedApps: applied.value }) }));
+vi.mock("@/components/profile/profileLanding/useMyShopId", () => ({ useMyShopId: () => undefined }));
 vi.mock("@/pages/home/homeDashboard/useHomeSummary", () => ({
   useHomeSummary: () => ({ counts: { posted: 0, selling: 0, shopOrders: 0, buying: 0 }, countsKnown: { posted: true, working: true, selling: true, shopOrders: true, buying: true } }),
 }));

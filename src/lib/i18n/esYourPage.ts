@@ -50,6 +50,8 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.you.tile.selling": "Vendiendo",
   "yp.you.tile.orders": "Pedidos",
   "yp.you.tile.myShop": "Mi tienda",
+  "yp.you.tile.openShop": "Abrir una tienda",
+  "yp.you.count.shopToAnswer": "{n} por responder",
   "yp.you.tile.renting": "Alquilando",
   "yp.you.tile.owning": "Propietario",
   "yp.you.count.posted": "{n} activos",

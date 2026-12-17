@@ -364,6 +364,9 @@ export const ADMIN_RPC_ERROR_COPY = {
     admin_only: "Only an admin can review job flags.",
     job_not_found: "That job isn't there anymore. Reload the list.",
   },
+  // JOB-577 (20261217014814): Admin > Payouts, Job payout holds.
+  admin_job_payout_holds: { admin_only: "Only an admin can see job payout holds." },
+  admin_release_job_payout_hold: { admin_only: "Only an admin can release a job payout hold." },
   // JOB-579 (20261217014603): User detail > Actions, Lift restriction.
   admin_lift_helper_restriction: {
     admin_only: "Only an admin can lift a restriction.",

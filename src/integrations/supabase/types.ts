@@ -18309,6 +18309,20 @@ export type Database = {
         Args: { p_helper_id: string }
         Returns: number
       }
+      admin_job_payout_holds: {
+        Args: never
+        Returns: {
+          budget: number
+          held_at: string
+          held_by_system: boolean
+          is_seed: boolean
+          job_id: string
+          payment_status: string
+          reason: string
+          status: string
+          title: string
+        }[]
+      }
       admin_cancel_job: {
         Args: {
           p_expected_status: string

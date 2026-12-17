@@ -132,7 +132,9 @@ beforeEach(() => {
   rpcMock.mockImplementation(async (fn: string) =>
     fn === "get_payout_batches"
       ? { data: [batch], error: null }
-      : { data: [{ job_id: JOB_ID }], error: null },
+      : fn === "admin_job_payout_holds" // JOB-577's card: no job holds in these tests
+        ? { data: [], error: null }
+        : { data: [{ job_id: JOB_ID }], error: null },
   );
   invokeMock.mockReset();
   invokeMock.mockResolvedValue({ data: { transfer_id: "tr_1" }, error: null });

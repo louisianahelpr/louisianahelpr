@@ -41,6 +41,7 @@ import { usePayoutHolds } from "./adminPayoutBatches/usePayoutHolds";
 import { toastBulkPayoutSent, toastPayoutSent, withHoldFeedback } from "./adminPayoutBatches/payoutFeedback";
 import { HeldForReview } from "./adminPayoutBatches/HeldForReview";
 import { HoldsWithNoJobPay } from "./adminPayoutBatches/HoldsWithNoJobPay";
+import { JobPayoutHolds } from "./adminPayoutBatches/JobPayoutHolds";
 import { splitRealAndTest, bulkPayoutDescription, singlePayoutDescription, isTestMoney } from "./adminPayoutBatches/adminPayoutBatchesHelpers";
 
 const AdminPayoutBatches = () => {
@@ -70,9 +71,7 @@ const AdminPayoutBatches = () => {
       return n;
     });
   };
-  // Admin-scoped key: two admins on the same device should not share
-  // cached views, and the persister must never surface the prior admin's
-  // batch list to a different account on the next sign-in.
+  // Admin-scoped key: two admins on one device never share cached views, and no prior admin's list survives sign-in.
   const queryKey = ["admin-payout-batches", adminId] as const;
   const [paying, setPaying] = useState<string | null>(null);
   const [confirmBatch, setConfirmBatch] = useState<PayoutBatch | null>(null);
@@ -435,6 +434,7 @@ const AdminPayoutBatches = () => {
       <HoldsWithNoJobPay holdRows={holdRows} batchHelperIds={new Set(batches.map((b) => b.helper_id))}
         onRelease={releaseHold} onDeny={(id) => setDenyDraft({ helperId: id, reason: "" })} />
       )}
+      <JobPayoutHolds />{/* JOB-577: holds on one job (an underfunded gift difference), released here. */}
 
       {/* Sticky bulk action bar while a selection is active. It reads the
           shared dock clearance: /admin is a noNavPages route, so

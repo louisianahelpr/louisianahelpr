@@ -170,12 +170,14 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
                 const open = openCrewSpots(job.helpers_needed, job.crew_spots_open);
                 return {
                 Icon: Users,
-                label: "Helprs",
+                // JOB-519 (audit 1216): "Helprs" / "3 Helprs" didn't say the pay is split. The tile is a crew's now,
+                // with a short line under it (the tile truncates, so a long sentence would read "Pay is sp…").
+                label: "Crew",
                 // A bare number reads fine next to "Abbeville"/"Sat, Aug 29"
                 // (both nouns), but a bare "3" answers no visible question —
                 // the word makes it self-contained.
                 value: open != null ? `${open} spot${open === 1 ? "" : "s"} open` : `${job.helpers_needed} Helprs`,
-                sub: null,
+                sub: wordInLang("jh.crew.sub", "Pay is split"),
                 href: null,
                 onClick: undefined,
                 expanded: undefined,
@@ -207,9 +209,9 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
               }]
             : []),
         ];
-        // Where / Date / Time / Helprs are the compact row; the optional
+        // Where / Date / Time / Crew are the compact row; the optional
         // Estimated / Closes entries stay as tiles below it.
-        const ROW_LABELS = ["Where", "Date", "Time", "Helprs"];
+        const ROW_LABELS = ["Where", "Date", "Time", "Crew"];
         const rowItems = tiles.filter((t) => ROW_LABELS.includes(t.label));
         const tileItems = tiles.filter((t) => !ROW_LABELS.includes(t.label));
 

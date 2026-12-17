@@ -57,8 +57,8 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
   // member lands on the same step, not the top of the shop (SHO-411: ?talk=<id> lands back on the chat).
   const { search } = useLocation();
   const back = encodeURIComponent(`/shops/${shop.id}${search}`);
-  // S2-038 (Shops audit 2): "From $18" for an item with options, as members read it; signed out, an item opens a
-  // read-only sheet with "Sign up to order" (signed in without Shops, the cards stay as they were).
+  // S2-038 (Shops audit 2): "From $18" for an item with options, as members read it; an item opens a read-only sheet.
+  // FTU-0888: a signed-in member without Shops opens it too (signing in never shows less); its footer says ordering opens soon.
   const withOptions = useMemo(() => new Map(shop.items.filter((i) => i.has_options).map((i) => [i.id, true])), [shop.items]);
   // SHO-171: a preorder card says "Preorder · ready by ...", as members read it, never "Ready the same day".
   const preorders = useMemo(() => new Map(shop.items.flatMap((i) => (i.preorder ? [[i.id, i.preorder] as const] : []))), [shop.items]);
@@ -123,7 +123,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
       <ShopAboutCard title={t("shb.pub.about")} about={shop.about} links={shop.links} />
       {shop.offers_selling && (
         <ShopCard id="shop-items" title={t("shb.pub.items")}>
-          <ShopItemsGrid items={shop.items} reportable={signedIn} withOptions={withOptions} preorders={preorders} onOpen={signedIn ? undefined : setOpenId} />
+          <ShopItemsGrid items={shop.items} reportable={signedIn} withOptions={withOptions} preorders={preorders} onOpen={setOpenId} />
         </ShopCard>
       )}
       {/* SHO-172: shops_public_shop now says whether the shop takes custom orders (takes_custom); a guest is asked to
@@ -145,7 +145,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
       </>}
       <ShopFaqs shopId={shop.id} />
       <ShopReportShop shopId={shop.id} signedIn={signedIn} />
-      {!signedIn && <PublicShopItemSheet item={opened} signupTo={ordersOpen ? `/signup?redirect=${back}` : null} signinTo={`/login?redirect=${back}`} onClose={() => setOpenId(null)} />}
+      <PublicShopItemSheet item={opened} signupTo={!signedIn && ordersOpen ? `/signup?redirect=${back}` : null} signinTo={signedIn ? undefined : `/login?redirect=${back}`} onClose={() => setOpenId(null)} />
     </div>
   );
 }

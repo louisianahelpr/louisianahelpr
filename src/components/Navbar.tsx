@@ -60,7 +60,8 @@ export function navSection(path: string): "jobs" | "declutter" | "guides" | null
   if (under("/browse") || under("/jobs")) return "jobs";
   if (under("/declutter")) return "declutter";
   // Guide consistency audit 1122 #2: the Holiday Hub is a page of the guides' menu, so the gift guides link is current there.
-  if (under("/gift-guides") || path === "/holidays") return "guides";
+  // FTU-0915: so is its "hire a Helpr" page.
+  if (under("/gift-guides") || path === "/holidays" || path === "/holidays/hire-a-helpr") return "guides";
   return null;
 }
 const NAV_CURRENT_MARK = "aria-[current=page]:text-[hsl(var(--bark))] aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px]";

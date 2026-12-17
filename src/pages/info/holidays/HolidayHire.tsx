@@ -15,7 +15,10 @@ import { MATCHMAKER_PARAM } from "@/lib/matchmakerLink";
 import { browseDestinationFor } from "@/lib/browseDestination";
 import { HIRE_STEPS } from "@/components/landing/hireSteps";
 import { HOLIDAY_HELP, HOLIDAY_HUB_PATH, HOLIDAY_WORDS as W } from "@/content/holidayHub/holidayHub.mjs";
-import { HUB_COLUMN, HUB_HEADER_COLUMN, useHolidayPageView } from "./holidayParts";
+import { useHolidayPageView } from "./holidayParts";
+import { giftGuides as G } from "@/content/giftGuides";
+import { GIFT_GUIDES_CSS } from "../giftGuides/giftGuidesStyles";
+import { GuidesFrame } from "../giftGuides/fun/FunPage";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
@@ -42,8 +45,12 @@ export default function HolidayHire() {
   useLanguage();
   const idOn = useIdentityCheckOnStore();
   return (
-    <PublicHeaderPage title={wl("pub.hol.title", W.hireTitle)} backTo={HOLIDAY_HUB_PATH} wrapTitle bottomPaddingClassName="pb-12 md:pb-16" headerWrapperClassName={HUB_HEADER_COLUMN}>
-      <div className={`${HUB_COLUMN} space-y-section font-sans`} data-holiday-page="hire">
+    // FTU-0915: the guides' one top (GuidesTop: back arrow, green banner, the guides' menu), as the Holiday Hub wears it,
+    // so this page no longer looks like another site. Share alone on the row (tools="share"); no affiliate links here.
+    <PublicHeaderPage title={wl("pub.hol.title", W.hireTitle)} backTo={HOLIDAY_HUB_PATH} wrapTitle hideHeader bottomPaddingClassName="pb-12 md:pb-16">
+      <style>{GIFT_GUIDES_CSS}</style>
+      <GuidesFrame title={wl("pub.hol.title", W.hireTitle)} path="/holidays/hire-a-helpr" banner={G.pageBanners["/holidays/hire-a-helpr"]} tools="share">
+      <div className="space-y-section font-sans" data-holiday-page="hire">
         <section className="space-y-4">
           <p className="max-w-[68ch] text-ds-17 text-foreground">
             {wl("pub.hol.intro", "The holidays are busy. A neighbor can hang the lights, get the house ready and clean up after the party, so you get to enjoy it. Post the job for free and name your price, or find holiday work near you.")}
@@ -101,6 +108,7 @@ export default function HolidayHire() {
           <Link to={HOLIDAY_HUB_PATH} className="link-standard inline-flex min-h-11 items-center font-semibold text-[hsl(var(--bark))]" data-holiday-hire-hub-link="">{wl("pub.hol.hubLink", "Christmas lights and holiday events")}&nbsp;›</Link>
         </nav>
       </div>
+      </GuidesFrame>
     </PublicHeaderPage>
   );
 }

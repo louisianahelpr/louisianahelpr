@@ -373,8 +373,8 @@ import { arrivalGateMessage as job266Gate } from "../../supabase/functions/_shar
 describe("JOB-266: the amber blocker names the location way out", () => {
   it("both unverified sentences say a location check also unlocks it", () => {
     for (const door of ["wrap-up", "start"] as const) {
-      expect(job266Gate({ helper_arrived_at: "2026-01-01T00:00:00Z" } as never, door as never)).toMatch(/or your location has to confirm you're here/);
-      expect(job266Gate({} as never, door as never)).toMatch(/or your location has to confirm you're here/);
+      expect(job266Gate({ helper_arrived_at: "2026-01-01T00:00:00Z" } as never, door as never)).toMatch(/or your location shows you're here/);
+      expect(job266Gate({} as never, door as never)).toMatch(/or your location shows you're here/);
     }
   });
 });

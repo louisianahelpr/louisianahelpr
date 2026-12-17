@@ -157,7 +157,7 @@ describe("arrivalGate — the poster confirms an arrival GPS did not verify (202
     // And it LEADS with the blocker. The only words allowed in front of it are
     // the Helpr's own outstanding move, when they still owe an arrival.
     expect(arrivalGateMessage({ helper_arrived_at: T }, "tracker")).toMatch(
-      /^The person who posted this job has to tap/,
+      /^The person who posted taps "Confirm they.ve arrived"/,
     );
     expect(arrivalGateMessage({}, "tracker")).toMatch(/^Mark yourself arrived/);
   });

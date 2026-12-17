@@ -80,7 +80,7 @@ describe("Report dialog in Spanish (design audit r3 #8)", () => {
     cleanup();
     await act(async () => { setLang("es"); await ensureLangLoaded(); });
     render(<ReportDialog open onClose={vi.fn()} reportedType="job" reportedId="j1" />);
-    expect(screen.getByPlaceholderText("¿Qué viste? Por ejemplo, pide pagos fuera de Helpr.")).toBeTruthy();
+    expect(screen.getByPlaceholderText("¿Qué vio? Por ejemplo, pide pagos fuera de Helpr.")).toBeTruthy();
   });
 
   it("SHO-437: a shop report and a review report get their own placeholder, in both languages", async () => {
@@ -107,7 +107,7 @@ describe("Report dialog in Spanish (design audit r3 #8)", () => {
     expect(screen.getByRole("radio", { name: /Artículo prohibido/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeTruthy();
-    expect(screen.getByPlaceholderText("¿Qué viste? Por ejemplo, no es lo que muestran las fotos.")).toBeTruthy();
+    expect(screen.getByPlaceholderText("¿Qué vio? Por ejemplo, no es lo que muestran las fotos.")).toBeTruthy();
     const english = [
       "Report listing", "Prohibited item", "Scam or fake", "Offensive", "Shares contact info", "Something else",
       "Tell us a little more", "At least 10 characters", "reviews every report", "Send report",

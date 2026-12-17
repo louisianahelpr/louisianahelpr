@@ -128,7 +128,7 @@ describe("ShopPayoutRow (shop dashboard)", () => {
     a.unmount();
     connect.prompt = { kind: "setup" };
     renderWith(<ShopPayoutRow />);
-    fireEvent.click(screen.getByRole("button", { name: /Set up/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Money from a sale is waiting/ }));
     expect(nav).toHaveBeenCalledWith("/profile?tab=payment");
   });
   // Shops audit 11-10 F12: no gray box at all while setup is not offered; while it is, the box holds the slot.

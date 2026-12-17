@@ -33,5 +33,7 @@ export async function prefetchShopSettings(qc: QueryClient, shopId: string): Pro
   seed("ready-tap-cancel", readyTapCancelOf(row));
   seed("custom-orders", customOrdersOf(row));
   seed("handover-mode", handoverModeOf(row));
-  seed("delivery-offer", deliveryOfferOf(row));
+  // SHO-093: with Helpr delivery on, the picker reads its own offer, which adds whether the shop is ready for it.
+  const delivery = deliveryOfferOf(row);
+  if (!delivery.helpr_delivery) seed("delivery-offer", delivery);
 }

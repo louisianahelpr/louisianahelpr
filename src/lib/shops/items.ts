@@ -39,6 +39,9 @@ export const SHOP_ITEM_TYPE_LABEL: Record<string, string> = {
   furniture: "Furniture",
   adult_clothing: "Clothing (adult)",
   art: "Art",
+  // SHO-147 (20261217013748).
+  jewelry: "Jewelry",
+  accessories: "Bags and accessories",
   baked_goods: "Baked goods",
   candy: "Candy",
   cane_syrup: "Cane syrup",

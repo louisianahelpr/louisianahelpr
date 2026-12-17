@@ -14,6 +14,8 @@ interface PayoutStatusRowProps {
    * 2026-10-25: no "paused" notice).
    */
   setupPaused?: boolean;
+  /** SHO-084: a screen's own words for the setup state (lead, rest, action); the Profile's when left out. */
+  setupWords?: { lead: string; rest: string; action: string };
 }
 
 /**
@@ -47,7 +49,7 @@ type Shown = "setup" | "error";
  * the reserve and the skeleton (which renders this row's reserve). Change a
  * copy and every state follows by construction.
  */
-function StackedCopy({ shown }: { shown: Shown | null }) {
+function StackedCopy({ shown, setupWords }: { shown: Shown | null; setupWords?: PayoutStatusRowProps["setupWords"] }) {
   const cell = (s: Shown) => `[grid-area:1/1] ${shown === s ? "" : "invisible"}`.trim();
   return (
     <>
@@ -55,7 +57,7 @@ function StackedCopy({ shown }: { shown: Shown | null }) {
         {/* Accept-first (owner, 2026-10-07, Q1399): payouts are how you get
             PAID; they never stand between a Helpr and accepting a job. */}
         <span className={cell("setup")} data-payout-copy="setup">
-          <span className="font-semibold">{wordInLang("yp.payout.setupLead", "Finish setting up")}</span> {wordInLang("yp.payout.setupRest", "— add your payout account so you can get paid.")}
+          <span className="font-semibold">{setupWords?.lead ?? wordInLang("yp.payout.setupLead", "Finish setting up")}</span> {setupWords?.rest ?? wordInLang("yp.payout.setupRest", "— add your payout account so you can get paid.")}
         </span>
         {/* Burnt-sienna, not destructive red: we have NOT established that
             anything is wrong with the account — only that we couldn't ask. The
@@ -69,7 +71,7 @@ function StackedCopy({ shown }: { shown: Shown | null }) {
         style={{ color: "hsl(var(--burnt-sienna))" }}
       >
         <span className={`${cell("setup")} inline-flex items-center gap-0.5 justify-end`} data-payout-action="setup">
-          {wordInLang("yp.payout.setUp", "Set up")} <ChevronRightIcon className="w-3.5 h-3.5" />
+          {setupWords?.action ?? wordInLang("yp.payout.setUp", "Set up")} <ChevronRightIcon className="w-3.5 h-3.5" />
         </span>
         <span className={`${cell("error")} inline-flex items-center gap-0.5 justify-end`} data-payout-action="error">
           {wordInLang("yp.payout.retry", "Retry")} <RefreshCw className="w-3.5 h-3.5" />
@@ -92,7 +94,7 @@ function StackedCopy({ shown }: { shown: Shown | null }) {
  *     "We couldn't check" is now its own visible state — an unpaid user is
  *     never told, by silence, that everything is fine.
  */
-export function PayoutStatusRow({ prompt, onSetUp, onRetry, setupPaused = false }: PayoutStatusRowProps) {
+export function PayoutStatusRow({ prompt, onSetUp, onRetry, setupPaused = false, setupWords }: PayoutStatusRowProps) {
   if (prompt.kind === "none") return null;
 
   // Setup not offered (switched off, or not hired yet): nothing to tap and no
@@ -114,7 +116,7 @@ export function PayoutStatusRow({ prompt, onSetUp, onRetry, setupPaused = false 
         }}
       >
         <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--burnt-sienna))" }} />
-        <StackedCopy shown="error" />
+        <StackedCopy shown="error" setupWords={setupWords} />
       </button>
     );
   }
@@ -150,7 +152,7 @@ export function PayoutStatusRow({ prompt, onSetUp, onRetry, setupPaused = false 
       }
     >
       <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--burnt-sienna))" }} />
-      <StackedCopy shown={reserving ? null : "setup"} />
+      <StackedCopy shown={reserving ? null : "setup"} setupWords={setupWords} />
     </button>
   );
 }

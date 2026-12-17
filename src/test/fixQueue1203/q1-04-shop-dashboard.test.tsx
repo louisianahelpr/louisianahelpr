@@ -13,7 +13,7 @@
  * @mutate src/components/shops/ShopDashboardView.tsx |         <ShopsPausedNotice />\n        {/* SHO-038 | {/* SHO-038
  * @mutate src/components/shops/ShopDashboardView.tsx |     queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId, |     queryFn: fetchMyShopId,
  * @mutate src/components/shops/ShopDashboardView.tsx |       {!paused && <div className="min-w-0 space-y-6"> |       {<div className="min-w-0 space-y-6">
- * @mutate src/components/shops/ShopDashboardView.tsx |                       {!paused && (\n                        <Button | {true && (\n                        <Button
+ * @mutate src/components/shops/ShopDashboardView.tsx |                       {!paused && !strikeBlocked && (\n                        <Button | {true && (\n                        <Button
  * @mutate src/components/shops/ShopDashboardView.tsx |                     {paused && (\n                      <p | {false && (\n                      <p
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,6 +24,7 @@ import type { ReactNode } from "react";
 import type { ShopOrder } from "@/lib/shops/orders";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} })); // SHO-267: the Shops live refresh opens no channel here
 // Shops switched off for this member, and that answer has settled.
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true, lastAnswer: false }) }));
 vi.mock("@/lib/featureSwitchQuery", async (orig) => ({ ...(await orig<Record<string, unknown>>()), featureSwitchSettled: () => true }));

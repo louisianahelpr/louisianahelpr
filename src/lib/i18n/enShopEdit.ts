@@ -80,12 +80,12 @@ export const enShopEdit = {
   "sed.photo": "Photo",
   // ShopDailyCap
   "sed.cap.unsaved": "Daily order limit",
-  "sed.cap.label": "Most orders you take a day (optional)",
-  "sed.cap.removed": "The daily limit is removed.",
-  "sed.cap.saved": "Saved.",
+  "sed.cap.label": "Most orders due on one day (optional)",
+  "sed.cap.removed": "Limit removed.",
   "sed.cap.removeLimit": "Remove limit",
   "sed.cap.save": "Save",
-  "sed.cap.hint": "Once a day is full, buyers can't pick it. Your order days are your open days above.",
+  "sed.cap.range": "Use 1 to 200, or leave it blank.",
+  "sed.cap.hint": "Counts orders, not items, by their ready date. Once a day has this many, buyers can't pick it. Use 1 to 200, or leave it blank for no limit.",
   // ShopFaqsEditor
   "sed.faq.title": "Questions buyers ask",
   "sed.faq.help": "Answer them once, on your shop page. No phone numbers, emails or links: buyers message you in the app.",
@@ -113,6 +113,10 @@ export const enShopEdit = {
   "sed.pk.state": "State: Louisiana",
   "sed.pk.save": "Save pickup address",
   "sed.pk.add": "Add pickup address",
+  // SHO-075 (12-15): a changed address tells the buyers who can see it (20261216191900).
+  // SHO-076 (12-15): Stripe Tax checked the saved address.
+  "sed.pk.taxOk": "Saved. Stripe can figure sales tax for this address.",
+  "sed.pk.buyersTold": "If you change it, buyers with an accepted pickup order get a notice to check the new address.",
   // ShopPermitSection
   "sed.pm.title": "Permit on file (optional)",
   "sed.pm.help": "Have a food permit or an inflatable (bounce house) registration? Send a copy. Once we check it, your shop shows \"Permit on file\" until it expires. Only our team sees the copy.",
@@ -238,6 +242,7 @@ export const enShopEdit = {
   "sed.ie.suggestedFlagged": "Suggested. Our team may take a quick look before it's listed.",
   "sed.ie.suggested": "Suggested from your photos. Check it, then save.",
   "sed.ie.wordsKept": "Your words are kept. Clear a field to get a suggestion for it.",
+  "sed.ie.viewOnShop": "View on my shop",
   "sed.ie.listed": "Listed on your shop.",
   "sed.ie.seeIt": "See it",
   "sed.ie.notApproved": "Our team didn't approve this item.",
@@ -289,6 +294,12 @@ export const enShopEdit = {
   "sed.ie.capReachedTitle": "You've reached this year's home-kitchen limit.",
   "sed.ie.capReachedBody": "New home-kitchen items can be listed again in January.",
   "sed.ie.capReachedBlocker": "Home-kitchen items can be listed again in January.",
+  // SHO-070 (12-15): the home-kitchen card on the Shop tab.
+  "sed.hk.title": "Home kitchen, {year}",
+  "sed.hk.warnBody": "Once you reach the limit, home-kitchen orders stop until January.",
+  "sed.hk.confirmLead": "Confirm your home-kitchen sales for {year}. Louisiana asks you to stay under the limit each year.",
+  "sed.hk.confirm": "Confirm for this year",
+  "sed.hk.confirmed": "Confirmed for {year}.",
   "sed.ie.capLoadFailed": "We couldn't load this year's home-kitchen limit.",
   "sed.ie.toPublish": "To publish:",
   "sed.ie.needsTitle": "Before you can sell",
@@ -490,6 +501,7 @@ export const enShopEdit = {
   "she.preorder_too_late": "It's too late to move this date. Buyers whose orders aren't marked ready get refunded automatically.",
   "she.preorder_push_range": "Move the date later, by 30 days at most.",
   "she.preorder_not_ready_yet": "You can mark a preorder ready from 14 days before its ready-by date.",
+  "she.ready_too_early": "You can mark an order ready from the day before it's due.",
   // Fix queue 12-03 Q4-75 (SHO-053, SHO-056, SHO-057, SHO-058, SHO-059, SHO-127, SHO-128).
   "sed.aboutRules": "Keep contact details and payment talk out of this box: no phone numbers, emails, websites, social media names (like Instagram or @yourname), Venmo, Cash App, Zelle or PayPal, and no \"cash only\". Your social pages go in the boxes below. Buyers message you and pay in the app.",
   "sed.faq.helpRules": "Answer them once, on your shop page. Leave out phone numbers, emails, links, social media names, Venmo, Cash App, Zelle or PayPal, and \"cash only\". Buyers message you and pay in the app.",

@@ -204,7 +204,7 @@ describe("SHO-511: open a shop and Edit my shop in Spanish", () => {
     </>, "/shops/mine");
     expect(await screen.findByText("Si marca un pedido listo antes de tiempo", { selector: "h3" })).toBeTruthy();
     expect(await screen.findByText("Marcarlo listo cuenta desde el día antes (lo normal)")).toBeTruthy();
-    expect(await screen.findByText("Devolución hasta 24 horas antes de la fecha de entrega")).toBeTruthy();
+    expect(await screen.findByText("Devolución hasta el día antes de la fecha de entrega (lo normal)")).toBeTruthy();
     await settle();
     expect(readAll(document.body)).toEqual([]);
   });

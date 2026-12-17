@@ -23,6 +23,7 @@ import { blankComments } from "../helpers/blankNonCode";
 
 const TALK = "22222222-2222-4222-8222-222222222222";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} })); // SHO-267: the Shops live refresh opens no channel here
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/declutter/orderTalk", () => ({ MY_ORDER_TALKS_KEY: ["declutter", "my-order-talks"], fetchMyOrderTalks: async () => [] }));
 const state = vi.hoisted(() => ({ unread: 1, rowUnread: true }));

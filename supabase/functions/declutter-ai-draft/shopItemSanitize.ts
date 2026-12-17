@@ -7,7 +7,7 @@
  * SHOP_ITEM_TYPES equal to the migration's shop_item_subtypes rows).
  */
 export const SHOP_ITEM_TYPES = {
-  made: ["candles", "crafts", "decor", "furniture", "adult_clothing", "art"],
+  made: ["candles", "crafts", "decor", "furniture", "adult_clothing", "art", "jewelry", "accessories"],
   home_food: ["baked_goods", "candy", "cane_syrup", "dried_mixes", "honey", "jams_jellies", "pickles", "sauces_syrups", "spices"],
   farm: ["eggs", "produce"],
   // Shops H8 (owner 11-05, answer 1; 20261105235833): services and rentals sell too.

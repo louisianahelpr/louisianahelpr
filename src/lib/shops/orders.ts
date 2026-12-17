@@ -17,6 +17,7 @@ import { rpcErrorMessage } from "./rpcErrorCopy";
 import { noteContactRefusal } from "./errors";
 import { louisianaNow } from "./louisianaClock";
 import type { ShopHour } from "./api";
+import type { HandoverMode } from "./handover";
 // SHO-254: orderStatusLabel's one dictionary word (sho.closedByHelprShopPaid) is drawn only by ShopOrderCard, which
 // imports enShopOrders; importing it here would put the order words on Home's lazy shop reads (homeLazyReadsStayLight).
 import { t as tr } from "@/lib/i18n/language";
@@ -36,8 +37,8 @@ export const CANCEL_POLICY_TEXT: Record<CancelPolicy, { label: string; detail: s
     label: "Cancel for a refund until 24 hours before the ready date",
     detail: "After the shop accepts, you can cancel for a refund of the price until 24 hours before the ready date. A small card processing cost isn't refunded.",
     shop: {
-      label: "Refund until 24 hours before the ready date",
-      hint: "After you accept, buyers can cancel for a refund of the price until 24 hours before the ready date.",
+      label: "Refund until the day before the ready date (default)",
+      hint: "After you accept, buyers can cancel and get the price back until 12:00 AM the day before their ready date. You aren't paid for an order cancelled in time. After that, a cancel gets no refund and you're still paid.",
     },
   },
   until_accept: {
@@ -45,7 +46,7 @@ export const CANCEL_POLICY_TEXT: Record<CancelPolicy, { label: string; detail: s
     detail: "Once the shop accepts, the order is final.",
     shop: {
       label: "Free cancel until you accept",
-      hint: "Buyers can cancel for free until you accept. Once you accept, the order is final.",
+      hint: "Buyers can cancel for free until you accept. After you accept, a cancel gets no refund and you're still paid.",
     },
   },
   // Owner 2026-10-18 ~22:30Z (Q2155): free cancel closes when the ready date begins, or earlier when the shop
@@ -55,8 +56,8 @@ export const CANCEL_POLICY_TEXT: Record<CancelPolicy, { label: string; detail: s
     label: "Cancel for a refund until your order is ready",
     detail: "After the shop accepts, you can cancel for a refund of the price until your ready date begins, or until the shop marks your order ready if its rule says so. A small card processing cost isn't refunded.",
     shop: {
-      label: "Refund until the order is ready",
-      hint: "After you accept, buyers can cancel for a refund of the price until the ready date begins. Below, choose whether marking an order ready ends it sooner.",
+      label: "Refund until the ready date",
+      hint: "Once you accept, buyers can cancel and get the price back until 12:00 AM on their ready date. You aren't paid for an order cancelled in time. After that, a cancel gets no refund and you're still paid. Next, choose whether marking it ready ends refunds sooner.",
     },
   },
 };
@@ -84,6 +85,9 @@ export const READY_TAP_CANCEL_TEXT: Record<ReadyTapCancel, { label: string; hint
   },
 };
 export const READY_TAP_CANCELS = Object.keys(READY_TAP_CANCEL_TEXT) as ReadyTapCancel[];
+/** SHO-080: the two a shop can pick. ends_at_tap stays a stored value (old shops and orders) but ends the refund at
+ * the same moment as from_day_before, because Mark ready is offered only from the day before the ready date. */
+export const PICKABLE_READY_TAP_CANCELS: readonly ReadyTapCancel[] = ["from_day_before", "never_shortens"];
 
 /** How paying works, in the words the order sheet and the shop's policies card both show (one source). */
 /** S010 (Shops audit 11-12, lead 11-12 by the 10-25 rule and #20 "Words only"): a buyer total says in words that a
@@ -473,15 +477,23 @@ export const invokeShopCheckoutAction = invokeShopCheckout;
 /** H8 (b): the buyer's service address as the order sheet sends it (Louisiana only; the server checks the same). */
 export interface ServiceAddressInput { line1: string; city: string; postal_code: string }
 
-/** The cancel terms the buyer read, as shop-checkout compares them (one copy for both order kinds). */
-function termsSent(terms: Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel">) {
-  return { cancel_policy: terms.cancel_policy, ready_tap_cancel: terms.ready_tap_cancel ?? "from_day_before" };
+/**
+ * The terms the buyer read, as shop-checkout compares them (one copy for both order kinds). SHO-074 (12-15): with the
+ * shop's handover rule the sheet showed (HandoverModeNote's own read), so a shop that switched to "left out" after the
+ * buyer read "in person" is caught (terms_changed) before any payment page opens.
+ */
+type TermsRead = Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel"> & { handover_mode?: HandoverMode | null };
+function termsSent(terms: TermsRead) {
+  return {
+    cancel_policy: terms.cancel_policy, ready_tap_cancel: terms.ready_tap_cancel ?? "from_day_before",
+    ...(terms.handover_mode === "porch" || terms.handover_mode === "in_person" ? { handover_mode: terms.handover_mode } : {}),
+  };
 }
 
 export async function requestOrder(args: {
   shopId: string; lines: { item_id: string; variant_id?: string; quantity: number }[]; readyDate: string; note: string;
   /** The cancel terms the buyer read (shops_order_terms): shop-checkout answers terms_changed if the shop changed them since. */
-  terms: Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel">;
+  terms: TermsRead;
   /** H8 (b): where an at-home carpet or furniture cleaning is done (taxed there); sent only for such an order. */
   serviceAddress?: ServiceAddressInput | null;
   /** Shop delivers (20261106180902): the drop-off address; none for a pickup. */
@@ -524,7 +536,7 @@ export async function fetchMyOrderStatus(orderId: string): Promise<string | null
 export const CUSTOM_ORDER_LEAD_DAYS = 1;
 export async function requestCustomOrder(args: {
   requestId: string; shopId: string; readyDate: string; note: string;
-  terms: Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel">;
+  terms: TermsRead;
 }): Promise<string> {
   const data = await invokeShopCheckout({
     action: "order", shop_id: args.shopId, custom_request_id: args.requestId, ready_date: args.readyDate, note: args.note,
@@ -666,16 +678,42 @@ const CLOSE_WORDS: Record<string, { buyer: string; shop: string }> = {
   preorder_shop_late: { buyer: "Not ready in time (refunded in full)", shop: "Not marked ready in time (buyer refunded in full)" },
 };
 
+/**
+ * SHO-269: a paid, accepted order's stage after accept, from its handover row (a problem first, then the shop's
+ * "Handed over" / "Mark complete", then ready). null: still just accepted.
+ */
+function acceptedStageWords(
+  o: Partial<Pick<ShopOrder, "handover_mode" | "fulfillment" | "helpr_unfilled_at" | "shop_order_lines">>,
+  side: "buyer" | "shop",
+  h: { ready_at: string | null; shop_confirmed_at?: string | null; problem_at: string | null },
+): string | null {
+  if (h.problem_at) return side === "buyer" ? "Problem reported. Money on hold" : "Buyer reported a problem. Money on hold";
+  const service = (o.shop_order_lines ?? []).some((l) => l.kind === "service" || !!l.at_buyer);
+  if (h.shop_confirmed_at) {
+    if (side === "buyer") return service ? "The shop says it's done" : "The shop says you have it";
+    return service ? "Marked done. Paid in 48 hours unless there's a problem" : "Handed over. Paid in 48 hours unless there's a problem";
+  }
+  if (h.ready_at && !service) {
+    const delivery = o.fulfillment === "shop_delivers" || (o.fulfillment === "helpr_delivers" && !o.helpr_unfilled_at);
+    if (delivery) return "Ready for delivery";
+    if (side === "shop") return "Ready. Waiting for the buyer";
+    return o.handover_mode === "porch" ? "Left out for you" : "Ready for pickup";
+  }
+  return null;
+}
+
 /** "Waiting for the shop", "Accepted", ... in the buyer's (or the shop's) words, in the member's language (SHO-197). */
 export function orderStatusLabel(...args: Parameters<typeof orderStatusWords>): string {
   return shopWords(orderStatusWords(...args));
 }
 
 function orderStatusWords(
-  o: Pick<ShopOrder, "status" | "close_reason" | "captured_at"> & Partial<Pick<ShopOrder, "preorder_item_id">> & { is_digital?: boolean },
+  o: Pick<ShopOrder, "status" | "close_reason" | "captured_at"> & Partial<Pick<ShopOrder, "preorder_item_id" | "handover_mode" | "fulfillment" | "helpr_unfilled_at" | "shop_order_lines">> & { is_digital?: boolean },
   side: "buyer" | "shop" = "buyer",
   /** SHO-254: the handover's confirmed_how; 'admin' = Louisiana Helpr decided a problem report and paid the shop. */
   confirmedHow?: "buyer" | "auto" | "admin" | null,
+  /** SHO-269: the open order's handover row, so the pill follows ready, "Handed over" and a reported problem. */
+  stage?: { ready_at: string | null; shop_confirmed_at?: string | null; problem_at: string | null } | null,
 ): string {
   const closed = o.close_reason ? CLOSE_WORDS[o.close_reason] : undefined;
   // Digital downloads (20261108185110): paid means delivered; nothing is picked up.
@@ -693,6 +731,10 @@ function orderStatusWords(
     case "held": return side === "buyer" ? "Waiting for the shop (card held, not charged)" : "Waiting for your answer (card held, not charged)";
     case "accepted":
       if (o.preorder_item_id) return o.captured_at ? (side === "buyer" ? "Preorder, paid in full" : "Preorder, paid") : "Preorder (charging the card)";
+      if (o.captured_at && stage) {
+        const later = acceptedStageWords(o, side, stage);
+        if (later) return later;
+      }
       return o.captured_at ? "Accepted and paid" : side === "buyer" ? "Accepted (charging your card)" : "Accepted (charging the buyer's card)";
     case "declined": return "Declined (nothing charged)";
     // S031 (Shops audit 11-12): say why the order closed, not only "Closed".

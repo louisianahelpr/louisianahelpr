@@ -12,7 +12,7 @@ import { CANCEL_POLICIES, CANCEL_POLICY_TEXT, fetchCancelPolicy, setCancelPolicy
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { shopWords } from "@/lib/shops/shopWords";
 import ReadyTapCancelPicker from "./ShopReadyTapCancelPicker";
-import { ShopSettingSaved } from "./shopSettingsUi";
+import { SettingBusy, ShopSettingSaved, useSettingPick } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
@@ -22,13 +22,14 @@ export default function CancelPolicyPicker({ shopId }: { shopId: string }) {
   const { t } = useLanguage();
   const qc = useQueryClient();
   const policy = useQuery({ queryKey: ["shops", "cancel-policy", shopId], queryFn: () => fetchCancelPolicy(shopId) });
+  const pick = useSettingPick(policy.data);
   const save = useMutation({
     mutationFn: (p: CancelPolicy) => setCancelPolicy(p),
     // Area 07 M5: the shared inline "Saved" line (ShopSettingSaved), as every shop setting shows; no toast.
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["shops", "cancel-policy", shopId] });
     },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
+    onError: (err) => { pick.reset(); toast.error(shopsErrorMessage(err)); },
   });
   return (
     <section className="space-y-2" aria-labelledby="shop-cancel-rule">
@@ -47,14 +48,16 @@ export default function CancelPolicyPicker({ shopId }: { shopId: string }) {
       ) : policy.isError ? (
         <ErrorState variant="inline" title={t("shb.set.cancelLoadFailed")} body={shopsErrorMessage(policy.error)} onRetry={() => void policy.refetch()} />
       ) : (
-        <RadioCardList
-          label={t("shb.set.cancelLabel")}
-          options={policyOptions()}
-          value={policy.data ?? ""}
-          onChange={(p) => { if (p !== policy.data && !save.isPending) save.mutate(p as CancelPolicy); }}
-        />
+        <SettingBusy busy={save.isPending}>
+          <RadioCardList
+            label={t("shb.set.cancelLabel")}
+            options={policyOptions()}
+            value={pick.shown}
+            onChange={(p) => { if (p !== pick.shown && !save.isPending) { pick.pick(p as CancelPolicy); save.mutate(p as CancelPolicy); } }}
+          />
+        </SettingBusy>
       )}
-      <ShopSettingSaved show={save.isSuccess} />
+      <ShopSettingSaved show={save.isSuccess && pick.landed} />
       {policy.data === "until_handover" && <ReadyTapCancelPicker shopId={shopId} />}
     </section>
   );

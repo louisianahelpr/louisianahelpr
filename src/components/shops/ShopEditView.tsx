@@ -443,7 +443,8 @@ export default function ShopEditView() {
     {formError && <p className="text-ds-13 text-destructive-ink" role="alert">{formError}</p>}
     {stillUnsaved && dirtySections.length > 0 && (
       <p className="rounded-xl bg-muted/70 px-3 py-2 text-ds-13" role="status" data-testid="shop-still-unsaved">
-        {t("sed.stillUnsaved", { parts: stillUnsaved.join(", ") })}
+        {/* SHO-066: the parts still unsaved now (a part saved since drops off), not the list from the save tap. */}
+        {t("sed.stillUnsaved", { parts: dirtySections.join(", ") })}
       </p>
     )}
   </form>
@@ -486,7 +487,8 @@ export default function ShopEditView() {
         {/* The item editor's fields carry the shop form's line measure (Q1958 pass: ~1540px wide at 1440). */}
         <div className={`w-full ${SHOP_FORM_MEASURE}`}>
           {!lockedNote ? (
-            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} newKind={newKind} shopNeeds={shopNeeds} onTitle={setItemTitle} onLeave={() => navigate(itemBackTo, { replace: leaveGuardOnTop() })} />
+            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} newKind={newKind} shopNeeds={shopNeeds} onTitle={setItemTitle} onLeave={() => navigate(itemBackTo, { replace: leaveGuardOnTop() })}
+              onListed={() => navigate(`/shops/${myId.data}`, { replace: leaveGuardOnTop() })} />
           ) : (
             <div className="space-y-3 pb-8" data-testid="shop-add-item-locked">
               <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />
@@ -503,8 +505,10 @@ export default function ShopEditView() {
 
   if (myId.isLoading || categories.isLoading || (myId.data && (shop.isLoading || customMode.isLoading))) {
     // The page shell is returned here (not inside the skeleton) so the shell guard can see it.
+    // SHO-066: the shop id loads first, so once it is known the title is already the one the page keeps.
+    const loadingTitle = myId.isLoading ? t("sed.title.mine") : myId.data ? t("sed.title.edit") : t("sed.title.open");
     return (
-      <AppPage title={t("sed.title.mine")} backTo="/shops">
+      <AppPage title={loadingTitle} backTo="/shops">
         <ShopEditSkeleton>{formEl}</ShopEditSkeleton>
       </AppPage>
     );
@@ -538,13 +542,15 @@ export default function ShopEditView() {
         </div>
       )}
       {/* The private pickup address (M1b part 2): saves on its own, needed before orders. */}
-      {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection lockedNote={pausedNote} /></div>}
+      {/* SHO-090 (12-15): the pickup address and the daily limit stay open at 3 Shops strikes (20261216191800: the
+          server takes them; they start nothing new), so an owner can still fix the address of an accepted order. */}
+      {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}
       {/* FAQs (SH12): save on their own, like the pickup address. */}
       {myId.data && <div id="questions" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopFaqsEditor shopId={myId.data} lockedNote={lockedNote} /></div>}
       {/* Permit on file (Q1952): optional, saves on its own; an admin checks it. */}
       {myId.data && user?.id && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPermitSection userId={user.id} lockedNote={pausedNote} /></div>}
       {/* Items (slice 2): outside the shop form, each item saves on its own. */}
-      {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} lockedNote={lockedNote} capLockedNote={pausedNote}
+      {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} lockedNote={lockedNote}
         // The shop form stays filled behind "Add an item"; the parts that save on their own do not, so those ask first.
         onAdd={() => (dirtySections.length > 0 ? askToLeave("/shops/mine#add-item") : navigate("/shops/mine#add-item", { state: FROM_EDIT }))}
         onEdit={(id) => { const to = `/shops/mine#edit-item=${encodeURIComponent(id)}`; if (dirtySections.length > 0) askToLeave(to); else navigate(to, { state: FROM_EDIT }); }} />}

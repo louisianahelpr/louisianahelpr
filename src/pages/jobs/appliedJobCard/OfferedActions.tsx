@@ -1,6 +1,4 @@
 import { useState } from "react";
-
-import { endSentence } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { CheckCircle2, XCircle, Timer, MessageCircle } from "lucide-react";
@@ -356,8 +354,9 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
         onOpenChange={setConfirmOpen}
         title={direct ? (posterFirst ? `Decline ${posterFirst}’s offer?` : "Decline this offer?") : "Decline this job?"}
         description={direct
-          ? `${endSentence(`The offer goes back to ${posterFirst ?? "the person who posted it"}`)} Declining isn't a strike.`
-          : "You applied for this one and the person who posted it picked you. Declining isn't a strike."}
+          // FTU-0340: a declined direct offer reopens the job to everyone (respond_to_direct_offer), and both name the poster.
+          ? `${posterFirst ? `${posterFirst}’s job` : "The job"} opens to everyone again. Declining isn't a strike.`
+          : `${posterFirst ?? "The person who posted it"} picked you from the applicants. Declining isn't a strike.`}
         callout={{
           // decline_job_offer / respond_to_direct_offer file no strike (Q1281, 20261012184444).
           text: direct ? "This can’t be undone." : "The job goes back to everyone. This can’t be undone.",

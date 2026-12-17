@@ -11,6 +11,8 @@ export const JobDetailDialog = lazy<ComponentType<JobDetailDialogProps>>(() => i
 export const ApplyBody = lazy(() => import("@/components/dashboard/applyConfirmDialog/ApplyBody").then(m => ({ default: m.ApplyBody })));
 export const ApplyConfirmDialog = lazy(() => import("@/components/dashboard/ApplyConfirmDialog").then(m => ({ default: m.ApplyConfirmDialog })));
 export const ReportDialog = lazy<ComponentType<ReportDialogProps>>(() => import("@/components/ReportDialog"));
+// FTU-0373: the job sheet's report hands over to Block, as the job page's does (ReportJobControl).
+export const BlockUserDialog = lazy(() => import("@/components/BlockUserDialog").then((m) => ({ default: m.BlockUserDialog })));
 export const BirthdayPopup = lazy<ComponentType<BirthdayPopupProps>>(() => import("@/components/BirthdayPopup"));
 // The "Application sent" sheet (Q1158, 11-06): shown only after an apply, so off /jobs' first round.
 export const ApplicationSentDialog = lazy(() =>

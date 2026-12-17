@@ -48,13 +48,19 @@ interface AddressBlockProps {
  * that path on purpose (no parish, so no real Helpr is notified).
  */
 export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, addrState, setAddrState, zipCode, setZipCode, zipWarning = null, privacyLine = true }: AddressBlockProps) {
-  const mapKitReady = useMapKitJs() === "ready";
+  const mapKitStatus = useMapKitJs();
+  const mapKitReady = mapKitStatus === "ready";
+  // FTU-0314: the layout is decided once. While MapKit loads, the one box is already there (plainWithoutMapKit) and
+  // gains suggestions when MapKit arrives, so it never swaps from four fields to one box under someone typing. The
+  // four fields are the path only when MapKit can't be used (no token, failed load), "Enter it yourself", or a pick
+  // that needs finishing.
+  const mapKitUsable = mapKitStatus === "ready" || mapKitStatus === "loading" || mapKitStatus === "idle";
   const [manual, setManual] = useState(false);
   const [changing, setChanging] = useState(false);
   // A pick outside Louisiana is refused here rather than stored: Helpr works in Louisiana only.
   const [outOfState, setOutOfState] = useState(false);
   const complete = !!(streetAddress.trim() && city.trim() && zipCode.trim());
-  const oneBox = mapKitReady && !manual;
+  const oneBox = mapKitUsable && !manual;
   // Q2709: the shared link Button, in the same ink and type as Post a job's "More dates".
   const link = "px-0 font-sans text-ds-13 font-semibold text-[hsl(var(--bark))]";
 
@@ -98,6 +104,7 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
               onChange={setStreetAddress}
               ariaLabel="Address"
               placeholder="Start typing, then pick your address"
+              plainWithoutMapKit
               onPick={({ street, city: pickedCity, state: pickedState, zipCode: pickedZip }) => {
                 const st = pickedState ? normalizeStateCode(pickedState) : "";
                 setOutOfState(!!st && st !== "LA");

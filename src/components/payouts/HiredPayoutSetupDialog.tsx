@@ -12,11 +12,11 @@ import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
 import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
 import {
-  FINISH_PAYOUT_SETUP_LABEL,
   HIRED_PAYOUT_BODY,
   HIRED_PAYOUT_PAUSED_BODY,
   HIRED_PAYOUT_PAUSED_TITLE,
   HIRED_PAYOUT_TITLE,
+  SET_UP_PAYOUTS_LABEL,
 } from "@/lib/payoutAfterHire";
 import { useLanguage } from "@/lib/i18n/language";
 import { needsIdentityCheck, useMyIdentityProfile } from "@/lib/identityCheck";
@@ -87,7 +87,9 @@ export function HiredPayoutSetupDialog({
           {!setupPaused && (
             <DialogPrimaryAction onClick={() => void start()} disabled={loading || hireCatchingUp} aria-busy={hireCatchingUp || undefined}>
               {loading || hireCatchingUp ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <BadgeDollarSign className="w-4 h-4 mr-2" />}
-              {wordInLang("mny.hp.finish", FINISH_PAYOUT_SETUP_LABEL)}
+              {/* FTU-0339: the button matches the title ("Set up payouts to get paid") and the card's button; "Finish" read
+                  as if they had started. */}
+              {wordInLang("mny.hp.setUp", SET_UP_PAYOUTS_LABEL)}
             </DialogPrimaryAction>
           )}
         </DialogFooter>

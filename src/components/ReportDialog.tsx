@@ -96,6 +96,8 @@ export interface ReportDialogProps {
   /** FTU-0528: a line above the reasons, with a link, for when this is the wrong form (the hired Helpr's pay or work
    *  problem is a dispute, not a report). */
   note?: { text: string; linkLabel: string; to: string };
+  /** FTU-0373: told once the report is in, so the feed can take the reported job off the reporter's list. */
+  onSent?: () => void;
 }
 
 /**
@@ -110,7 +112,7 @@ export interface ReportDialogProps {
  *
  * Shell: the shared `DialogContent` + `DialogHero` + a real `DialogFooter`.
  */
-const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock, note }: ReportDialogProps) => {
+const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock, note, onSent }: ReportDialogProps) => {
   const { t } = useLanguage();
   // FTU-0930: the receipt's "Add more" is an in-app link under the router, a plain link anywhere else.
   const inRouter = useInRouterContext();
@@ -192,6 +194,7 @@ const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock, note
     const shortId = String(data.id).replace(/-/g, "").slice(0, 8).toUpperCase();
     setCaseNumber(`HLP-${shortId}`);
     setStep("confirmation");
+    onSent?.();
     submitInFlight.current = false;
     setSubmitting(false);
   };

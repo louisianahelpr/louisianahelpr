@@ -16,6 +16,9 @@ import { storageExtFor } from "@/lib/storageExt";
  * The returned `uploadAndAttachPhotos` / `uploadAndAttachScopeVideo` are called
  * by the submit flow after the job row is inserted.
  */
+/** FTU-0308: a failed scope video gets the same toast as failed photos, never silence. */
+export const VIDEO_DIDNT_ATTACH = "Your job posted, but the video didn't attach. You can add it from the job page.";
+
 /** The photo types a job takes (a pick and a prefill alike). */
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
@@ -73,15 +76,21 @@ export function useJobMediaUpload() {
     // Strict MIME allowlist — keeps the broader `image/*` check honest
     // (a maliciously crafted SVG/AVIF could still be image/*) and gives
     // a precise toast for rejected files.
-    const safeFiles = files.filter((file) => allowedImageTypes.has(file.type));
+    let safeFiles = files.filter((file) => allowedImageTypes.has(file.type));
 
     if (safeFiles.length !== files.length) {
       toast.error("Only JPG, PNG, WEBP, and GIF images are allowed.");
     }
 
-    if (imageFiles.length + safeFiles.length > 5) {
-      toast.error("Maximum 5 images allowed.");
+    // FTU-0309: past 5, keep the first ones that fit instead of rejecting the whole batch.
+    const room = Math.max(0, 5 - imageFiles.length);
+    if (room === 0) {
+      if (safeFiles.length > 0) toast.error("Posts can have up to 5 photos.");
       return;
+    }
+    if (safeFiles.length > room) {
+      safeFiles = safeFiles.slice(0, room);
+      toast(`Added ${room} photo${room === 1 ? "" : "s"}. Posts can have up to 5.`);
     }
     // Compress images before storing. The compressImage pipeline re-
     // encodes through a canvas, which also strips EXIF metadata (GPS,
@@ -235,12 +244,15 @@ export function useJobMediaUpload() {
             );
           } catch (attachErr) {
             report(attachErr as Error, { tags: { source: "PostJob.attachScopeVideo" } });
+            toast.error(VIDEO_DIDNT_ATTACH);
           }
         } else {
           report(vidErr, { tags: { source: "PostJob.uploadScopeVideo" } });
+          toast.error(VIDEO_DIDNT_ATTACH);
         }
       } catch (e) {
         report(e as Error, { tags: { source: "PostJob.uploadScopeVideo" } });
+        toast.error(VIDEO_DIDNT_ATTACH);
       }
     }
     setUploading(false);

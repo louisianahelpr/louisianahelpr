@@ -63,7 +63,7 @@ describe("Report dialog in Spanish (design audit r3 #8)", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Send report" })).toBeTruthy();
     expect(screen.getByText("0 / 500")).toBeTruthy();
-    expect(screen.getByPlaceholderText("What's wrong with this listing?")).toBeTruthy();
+    expect(screen.getByPlaceholderText("What did you see? For example, it's not what the photos show.")).toBeTruthy();
   });
 
   it("a person's report keeps the 'when it happened' placeholder", () => {
@@ -71,13 +71,15 @@ describe("Report dialog in Spanish (design audit r3 #8)", () => {
     expect(screen.getByPlaceholderText("Start with when it happened…")).toBeTruthy();
   });
 
-  it("audit 12-1 Low #121: a job report asks what's wrong with the job, in both languages", async () => {
+  // FTU-0380: the details box no longer repeats the reason heading ("What's wrong with this job?") word for word.
+  it("audit 12-1 Low #121 + FTU-0380: a job report's details box asks what they saw, in both languages", async () => {
     render(<ReportDialog open onClose={vi.fn()} reportedType="job" reportedId="j1" />);
-    expect(screen.getByPlaceholderText("What's wrong with this job?")).toBeTruthy();
+    expect(screen.getByPlaceholderText("What did you see? For example, asks for payment outside Helpr.")).toBeTruthy();
+    expect(screen.queryByPlaceholderText("What's wrong with this job?")).toBeNull();
     cleanup();
     await act(async () => { setLang("es"); await ensureLangLoaded(); });
     render(<ReportDialog open onClose={vi.fn()} reportedType="job" reportedId="j1" />);
-    expect(screen.getByPlaceholderText("¿Cuál es el problema con este trabajo?")).toBeTruthy();
+    expect(screen.getByPlaceholderText("¿Qué viste? Por ejemplo, pide pagos fuera de Helpr.")).toBeTruthy();
   });
 
   it("in Español the listing report has no English left", async () => {
@@ -90,7 +92,7 @@ describe("Report dialog in Spanish (design audit r3 #8)", () => {
     expect(screen.getByRole("radio", { name: /Artículo prohibido/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeTruthy();
-    expect(screen.getByPlaceholderText("¿Cuál es el problema con este anuncio?")).toBeTruthy();
+    expect(screen.getByPlaceholderText("¿Qué viste? Por ejemplo, no es lo que muestran las fotos.")).toBeTruthy();
     const english = [
       "Report listing", "Prohibited item", "Scam or fake", "Offensive", "Shares contact info", "Something else",
       "Tell us a little more", "At least 10 characters", "reviews every report", "Send report",

@@ -226,7 +226,7 @@ export const NearbyContent = ({
         <p className="text-ds-11 text-[hsl(var(--destructive-ink))] mt-2">{message || wordInLang("jh.f.noLocation", "Couldn't get your location")}</p>
       )}
       {current !== null && status === "ready" && (
-        <p className="text-ds-11 text-muted-foreground mt-2">Showing jobs within {current} miles of you</p>
+        <p className="text-ds-11 text-muted-foreground mt-2">{wordInLang("jh.withinMiles", `Showing jobs within ${current} miles of you`, { miles: current })}</p>
       )}
     </div>
   );

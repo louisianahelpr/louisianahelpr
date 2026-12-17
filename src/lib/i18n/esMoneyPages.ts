@@ -420,7 +420,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.hp.later": "Después",
   "mny.hp.finish": "Terminar de configurar pagos",
   "mny.hp.setUp": "Configurar pagos",
-  "mny.hp.heldUntil": "se guarda {amount} hasta entonces",
+  "mny.hp.paidAfter": "{amount} se paga después del trabajo, una vez que agregue su banco",
   "mny.hp.pay": "su pago",
   "mny.x.csvDate": "Fecha",
   "mny.x.csvJobTitle": "Título del trabajo",

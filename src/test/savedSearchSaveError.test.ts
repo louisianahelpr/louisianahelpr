@@ -28,8 +28,9 @@ describe("the saved-search limit is said, not 'try again' (SS-3)", () => {
   });
 
   // The fallback may ride the Spanish switch (wordInLang("jh.ss.saveErr", ...), walk 12-1); the English words stay the same.
-  it("both save screens use it", () => {
-    for (const f of ["src/components/savedSearches/SaveSearchSheet.tsx", "src/components/SavedSearches.tsx"]) {
+  it("the save screen uses it", () => {
+    // FTU-0358: the Saved searches dialog has no save form now; the sheet is the one save screen.
+    for (const f of ["src/components/savedSearches/SaveSearchSheet.tsx"]) {
       expect(readFileSync(resolve(ROOT, f), "utf8"), f).toMatch(/toast\.error\(savedSearchSaveError\(err, (?:(?:wordInLang\("jh\.ss\.saveErr", )?"We couldn't save your search|t\("srch\.ss\.saveFailed"\))/);
     }
   });

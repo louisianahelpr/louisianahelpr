@@ -79,7 +79,7 @@ import { PaymentHeldDialog } from "@/components/job-card/PaymentHeldDialog";
 import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
 import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt";
 import { ApplyPayoutSetupNote } from "@/components/payouts/ApplyPayoutSetupNote";
-import { HIRED_PAYOUT_TITLE, FINISH_PAYOUT_SETUP_LABEL } from "@/lib/payoutAfterHire";
+import { HIRED_PAYOUT_TITLE, SET_UP_PAYOUTS_LABEL } from "@/lib/payoutAfterHire";
 import { renderHook } from "@testing-library/react";
 
 const src = (p: string) => blankComments(readFileSync(p, "utf8"));
@@ -219,7 +219,7 @@ describe("Q3-24 money pages", () => {
     expect(screen.getByText(HIRED_PAYOUT_TITLE)).toBeTruthy();
     expect(screen.queryByText(PAYOUT_SETUP_NEEDS_HIRE_COPY)).toBeNull();
     expect(screen.queryByRole("button", { name: "OK" })).toBeNull();
-    const primary = screen.getByRole("button", { name: new RegExp(FINISH_PAYOUT_SETUP_LABEL, "i") });
+    const primary = screen.getByRole("button", { name: new RegExp(SET_UP_PAYOUTS_LABEL, "i") });
     expect(primary.hasAttribute("disabled")).toBe(true);
     expect(primary.getAttribute("aria-busy")).toBe("true");
 

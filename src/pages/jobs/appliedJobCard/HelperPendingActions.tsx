@@ -54,7 +54,7 @@ export function HelperPendingActions({
                 // there was no route to it at all. It's short enough to just
                 // say.
                 <span
-                  className="flex items-center gap-1 text-ds-10 font-medium"
+                  className="flex items-center gap-1 text-ds-11 font-medium"
                   style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                 >
                   <Eye className="w-3 h-3" aria-hidden="true" /> Seen {formatShortDate(viewedApp.poster_viewed_at)}
@@ -93,7 +93,7 @@ export function HelperPendingActions({
                   ariaLabel={t("jw.withdrawAria")}
                   tone="quietDanger"
                   disabled={withdrawingAppId === app.id}
-                  onClick={() => setWithdrawTarget({ appId: app.id, jobTitle: job.title || "a job", jobId: job.id ?? null })}
+                  onClick={() => setWithdrawTarget({ appId: app.id, jobTitle: job.title || "a job", jobId: job.id ?? null, posterFirst: (app.posterName ?? "").split(" ")[0] || null })}
                 />
               </JobActionRow>
               )}

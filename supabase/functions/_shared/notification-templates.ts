@@ -336,8 +336,8 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
       return {
         title: "Application declined",
         message: note
-          ? `${who} declined your application for "${jobTitle(f)}": ${note.slice(0, 500)} Next: find another job in Find work.`
-          : `${who} declined your application for "${jobTitle(f)}". Next: find another job in Find work.`,
+          ? `${who} declined your application for "${jobTitle(f)}": ${note.slice(0, 500)} Next: find another job in Browse.`
+          : `${who} declined your application for "${jobTitle(f)}". Next: find another job in Browse.`,
         type: "info",
         link: `/jobs?job=${f.job.id}`,
       };

@@ -2,7 +2,7 @@ import { Suspense, useState, type Dispatch, type SetStateAction } from "react";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { useDashboardData } from "@/hooks/useDashboardData";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
-import { ApplicationSentDialog, ApplyBody, ApplyConfirmDialog, JobDetailDialog, QuickApplyHandler, ReportDialog } from "./dashboardLazyParts";
+import { ApplicationSentDialog, ApplyBody, ApplyConfirmDialog, BlockUserDialog, JobDetailDialog, QuickApplyHandler, ReportDialog } from "./dashboardLazyParts";
 import type { useApplyFlow } from "./useApplyFlow";
 import type { useDetailJob } from "./useDetailJob";
 import type { useSaveJob } from "./useSaveJob";
@@ -30,6 +30,7 @@ export function DashboardDetailSheet({
   savedJobIds,
   handleToggleSave,
   userLoc,
+  profileLoc,
   userId,
   setConfirmApplyJobId,
   closeDetailJob,
@@ -47,6 +48,8 @@ export function DashboardDetailSheet({
   savedJobIds: Set<string>;
   handleToggleSave: ReturnType<typeof useSaveJob>["handleToggleSave"];
   userLoc: ReturnType<typeof useDashboardFilters>["userLoc"];
+  /** FTU-0355: the profile-derived point, when no device or chip location is known. */
+  profileLoc?: ReturnType<typeof useDashboardFilters>["profileLoc"];
   userId: string | undefined;
   setConfirmApplyJobId: ApplyFlow["setConfirmApplyJobId"];
   closeDetailJob: DetailJob["closeDetailJob"];
@@ -65,8 +68,8 @@ export function DashboardDetailSheet({
         recommended={recommended}
         isSaved={detailJob ? savedJobIds.has(detailJob.id) : false}
         onToggleSave={handleToggleSave}
-        userLat={userLoc?.status === "ready" ? userLoc.lat : null}
-        userLng={userLoc?.status === "ready" ? userLoc.lng : null}
+        userLat={userLoc?.status === "ready" ? userLoc.lat : profileLoc?.lat ?? null}
+        userLng={userLoc?.status === "ready" ? userLoc.lng : profileLoc?.lng ?? null}
         /* Dismissing the sheet abandons the apply too. Without clearing
            the pending id, closing from the apply step left
            confirmApplyJobId set with no detail sheet to host it — and the
@@ -161,7 +164,10 @@ export function DashboardDialogs({
   confirmApplyJob,
   applyFieldProps,
   handleApplyConfirm,
+  onReported,
 }: {
+  /** FTU-0373: a sent report takes the job off the reporter's feed. */
+  onReported?: (jobId: string) => void;
   reportJobId: string | null;
   setReportJobId: Dispatch<SetStateAction<string | null>>;
   searchParams: URLSearchParams;
@@ -189,11 +195,28 @@ export function DashboardDialogs({
   // one link per visit, as before.
   const [quickApplyMounted, setQuickApplyMounted] = useState(false);
   if (searchParams.get("quickApply") && !quickApplyMounted) setQuickApplyMounted(true);
+  // FTU-0373: the same report as the job page's flag (ReportJobControl): "Also block <name>" hands over to Block.
+  const reported = reportJobId ? allJobs.find((j) => j.id === reportJobId) ?? null : null;
+  const posterId = reported?.customer_id ?? null;
+  const posterFirst = (reported?.posterName ?? "").split(" ")[0] || "the person who posted it";
+  const [blockPoster, setBlockPoster] = useState<{ id: string; name: string } | null>(null);
   return (
     <>
     {reportJobId && (
       <Suspense fallback={null}>
-        <ReportDialog open={!!reportJobId} onClose={() => setReportJobId(null)} reportedType="job" reportedId={reportJobId} />
+        <ReportDialog
+          open={!!reportJobId}
+          onClose={() => setReportJobId(null)}
+          reportedType="job"
+          reportedId={reportJobId}
+          alsoBlock={posterId && posterId !== user?.id ? { name: posterFirst, onBlock: () => setBlockPoster({ id: posterId, name: posterFirst }) } : undefined}
+          onSent={() => onReported?.(reportJobId)}
+        />
+      </Suspense>
+    )}
+    {blockPoster && (
+      <Suspense fallback={null}>
+        <BlockUserDialog open onClose={() => setBlockPoster(null)} blockedUserId={blockPoster.id} blockedUserName={blockPoster.name} />
       </Suspense>
     )}
 

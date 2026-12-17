@@ -4,7 +4,7 @@
  * places after it: the "Application sent" sheet, the poster's Hire dialog, and the hired Helpr's own
  * /jobs/:id, which also lacked the standing Helpr's Leave series (their Activity card had it).
  *
- * @mutate src/components/dashboard/ApplicationSentDialog.tsx |   if (series) return date ? `Do the job: ${series}, starting ${date}` : `Do the job: ${series}`; |
+ * @mutate src/components/dashboard/ApplicationSentDialog.tsx |   if (series) return date ? w("jh.sent.doSeriesFrom", `Do the job: ${series}, starting ${date}`, { series, date }) : w("jh.sent.doSeries", `Do the job: ${series}`, { series }); |
  * @mutate src/components/ResponseDeadlineDialog.tsx |   const seriesLine = job ? seriesSummary(job) : null; |   const seriesLine = null;
  * @mutate src/pages/jobs/jobPage/HiredSeriesSection.tsx |   return isSeries && !isPoster && job.recurring_helper_id === userId && job.helper_id === userId && |   return isSeries && job.helper_id === userId &&
  * @mutate src/pages/jobs/jobPage/HiredSeriesSection.tsx |   const line = isSeries ? seriesSummary(job) : null; |   const line = isSeries ? "Repeats" : null;

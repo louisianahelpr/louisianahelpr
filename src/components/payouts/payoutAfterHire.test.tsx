@@ -18,7 +18,7 @@
  * @mutate src/components/payouts/useHiredPayoutPrompt.ts |       if (!payoutAfterHireOn()) return false; | 
  * @mutate src/hooks/useStartPayoutSetup.ts |     if (setupPaused \|\| loading) return; |     if (loading) return;
  * A3-29 (audit 11-01): the job card's notice is the shared next-step line with one button.
- * @mutate src/lib/payoutAfterHire.ts |   return { who: "you", text: "Finish payout setup", by: `your ${amountLabel ?? "pay"} is held until then` }; |   return { who: "you", text: "Finish payout setup", by: "" };
+ * @mutate src/lib/payoutAfterHire.ts | by: `your ${amountLabel ?? "pay"} is paid after the job, once your bank is added` }; | by: "" };
  * @mutate src/components/payouts/PayoutSetupJobNotice.tsx |         <NextStep value={shown} /> |
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |           {!setupPaused && (\n            <DialogPrimaryAction |           {(\n            <DialogPrimaryAction
  */
@@ -57,7 +57,7 @@ import { HelperMoneyNotices } from "@/pages/jobs/appliedJobCard/HelperMoneyNotic
 import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt";
 import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
 import {
-  FINISH_PAYOUT_SETUP_LABEL,
+  SET_UP_PAYOUTS_LABEL,
   HIRED_PAYOUT_BODY,
   HIRED_PAYOUT_PAUSED_TITLE,
   HIRED_PAYOUT_TITLE,
@@ -81,7 +81,7 @@ describe("You're hired: set up payouts", () => {
     expect(screen.getByText(HIRED_PAYOUT_TITLE)).toBeTruthy();
     expect(screen.getByText(HIRED_PAYOUT_BODY)).toBeTruthy();
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: new RegExp(FINISH_PAYOUT_SETUP_LABEL, "i") }));
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(SET_UP_PAYOUTS_LABEL, "i") }));
     });
     expect(onboardCalls()).toHaveLength(1);
     expect(openExternal).toHaveBeenCalledWith("https://connect.stripe.test/onboard");
@@ -112,7 +112,7 @@ describe("You're hired: set up payouts", () => {
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
     expect(screen.getByText(HIRED_PAYOUT_PAUSED_TITLE)).toBeTruthy();
     expect(screen.queryByText(PAYOUT_SETUP_PAUSED_COPY)).toBeNull(); // no "paused" notice (owner 2026-10-25)
-    expect(screen.queryByRole("button", { name: new RegExp(FINISH_PAYOUT_SETUP_LABEL, "i") })).toBeNull();
+    expect(screen.queryByRole("button", { name: new RegExp(SET_UP_PAYOUTS_LABEL, "i") })).toBeNull();
     expect(invokeMock).not.toHaveBeenCalled();
   });
 });
@@ -142,7 +142,7 @@ describe("the job card: Finish payout setup to get paid", () => {
     render(<PayoutSetupJobNotice amountLabel="$40" />);
     // A3-29: the shared next-step line, no deadline (the money waits), and one button.
     const line = document.querySelector("[data-next-step]");
-    expect(line?.textContent).toBe("Next: finish payout setup · your $40 is held until then");
+    expect(line?.textContent).toBe("Next: set up payouts · your $40 is paid after the job, once your bank is added");
     expect(screen.getAllByRole("button")).toHaveLength(1);
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Set up payouts/ }));
@@ -171,7 +171,7 @@ describe("the job card: Finish payout setup to get paid", () => {
 
   it("the card's money band: only a HIRED job whose payment is held", () => {
     const hired = render(<HelperMoneyNotices job={{ payment_status: "escrow", status: "in_progress" }} hired amountLabel="$40" />);
-    expect(hired.container.textContent).toContain("Next: finish payout setup");
+    expect(hired.container.textContent).toContain("Next: set up payouts");
     hired.unmount();
     const applicant = render(<HelperMoneyNotices job={{ payment_status: "escrow", status: "accepted" }} hired={false} amountLabel="$40" />);
     expect(applicant.container.textContent).toBe("");
@@ -180,7 +180,7 @@ describe("the job card: Finish payout setup to get paid", () => {
     expect(paidOut.container.textContent).toBe("");
     paidOut.unmount();
     const waiting = render(<HelperMoneyNotices job={{ payment_status: "payout_pending", status: "completed" }} hired amountLabel="$40" />);
-    expect(waiting.container.textContent).toContain("Next: finish payout setup");
+    expect(waiting.container.textContent).toContain("Next: set up payouts");
   });
 
   // JOBS2-44 (Jobs audit 10-30): the card draws the problem part above the step and the setup part under it.
@@ -189,7 +189,7 @@ describe("the job card: Finish payout setup to get paid", () => {
     expect(top.container.textContent).toBe("");
     top.unmount();
     const under = render(<HelperMoneyNotices job={{ payment_status: "escrow", status: "in_progress" }} hired amountLabel="$40" only="setup" />);
-    expect(under.container.textContent).toContain("Next: finish payout setup");
+    expect(under.container.textContent).toContain("Next: set up payouts");
   });
 });
 
@@ -227,5 +227,16 @@ describe("the prompt is offered after an accept only when it applies", () => {
   it("a fixture test seat (is_seed, no account): never offered", async () => {
     profile = { stripe_account_id: null, stripe_payouts_enabled: false, is_seed: true };
     expect(await offer()).toEqual({ answered: false, open: false });
+  });
+});
+
+// FTU-0339: "Finish payout setup" only once a Stripe account exists.
+describe("FTU-0339: the payout step's verb follows whether setup started", () => {
+  it("Set up payouts before an account exists, Finish payout setup after", async () => {
+    const { jobPayoutNextStep, payoutSetupLabel } = await import("@/lib/payoutAfterHire");
+    expect(jobPayoutNextStep("$40").text).toBe("Set up payouts");
+    expect(jobPayoutNextStep("$40", true).text).toBe("Finish payout setup");
+    expect(payoutSetupLabel(false)).toBe("Set up payouts");
+    expect(jobPayoutNextStep("$40").by).toBe("your $40 is paid after the job, once your bank is added");
   });
 });

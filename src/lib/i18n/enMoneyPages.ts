@@ -459,7 +459,8 @@ export const enMoneyPages = {
   "mny.hp.later": "Later",
   "mny.hp.finish": "Finish payout setup",
   "mny.hp.setUp": "Set up payouts",
-  "mny.hp.heldUntil": "your {amount} is held until then",
+  // FTU-0339: the job card's by-line; the pay also waits for the job to be done and approved.
+  "mny.hp.paidAfter": "your {amount} is paid after the job, once your bank is added",
   "mny.hp.pay": "pay",
   // Q4-71 review (JOB-345): the tax export's files in the member's language, and the reset limit's words.
   "mny.x.csvDate": "Date",

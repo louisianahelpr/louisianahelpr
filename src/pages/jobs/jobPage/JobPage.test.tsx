@@ -471,7 +471,7 @@ describe("job page, Helpr side (boards 42, 169)", () => {
     state.myApplication = { status: "pending", closed_reason: null };
     renderPage();
     expect(await screen.findByText("You applied · Waiting on Rhonda")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apply now" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "View application" }));
     expect(screen.getByTestId("where").textContent).toContain("/jobs?tab=working");
   });
@@ -514,7 +514,7 @@ describe("job page, Helpr side (boards 42, 169)", () => {
     expect(screen.getByText("Home · Pressure washing")).toBeTruthy();
     // A Helpr browsing an open job is not on it yet: no tracker.
     expect(document.querySelector("[data-job-tracker]")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply now" }));
     // F9: the apply sheet opens over THIS page (Home's flow, useApplyFlow), not /home?quickApply.
     const sheet = await screen.findByTestId("apply-sheet");
     expect(screen.queryByTestId("where")).toBeNull();
@@ -531,7 +531,7 @@ describe("job page, Helpr side (boards 42, 169)", () => {
     try {
       state.job = row();
       renderPage();
-      const apply = screen.getByRole("button", { name: "Apply" });
+      const apply = screen.getByRole("button", { name: "Apply now" });
       expect(apply.getAttribute("data-age-gated")).toBe("apply");
       expect(apply.getAttribute("aria-disabled")).toBe("true");
       fireEvent.click(apply);
@@ -1142,7 +1142,7 @@ describe("job page, the booked Helpr's instant booking (CMP-4)", () => {
     expect(within(card!).getByRole("button", { name: "Confirm" })).toBeTruthy();
     expect(within(card!).getByRole("button", { name: "Decline" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "See the offer" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apply now" })).toBeNull();
     expect(document.querySelector("[data-viewer-status]")).toBeNull();
     expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
@@ -1283,7 +1283,7 @@ describe("/jobs/:id for a signed-in member", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(await screen.findByRole("button", { name: "Apply" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Apply now" })).toBeTruthy();
     expect(screen.queryByTestId("where")).toBeNull();
   });
 });

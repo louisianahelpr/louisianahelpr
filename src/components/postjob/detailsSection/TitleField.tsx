@@ -111,6 +111,10 @@ export function TitleField({ title, setTitle, category }: TitleFieldProps) {
       {!overLimit && !leak && cut && (
         <p data-title-paste-cut="" className="text-ds-11 text-muted-foreground">Titles can be {TITLE_MAX} characters, so the end of what you pasted was cut.</p>
       )}
+      {/* FTU-0309: typing stopped at the limit with only the counter changing; say why, and where the rest goes. */}
+      {!overLimit && !leak && !cut && title.length === TITLE_MAX && (
+        <p data-title-at-max="" className="text-ds-11 text-muted-foreground">Titles can be {TITLE_MAX} characters. Put the rest in the description.</p>
+      )}
     </div>
   );
 }

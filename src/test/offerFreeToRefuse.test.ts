@@ -155,12 +155,13 @@ describe("the app says an offer is free to refuse (Q1281)", () => {
   it("the Decline confirm and the countdown line promise no strike, unconditionally", () => {
     const card = src("src/pages/jobs/appliedJobCard/OfferedActions.tsx");
     // Q2605 (3bb6ccd5f6): the confirm now names a direct offer's poster; both branches still promise no strike.
-    // The direct branch nests a template (endSentence(`...`)), so it is read up to the backtick that ends the branch.
-    const description = card.match(/description=\{direct\s*\?\s*(`[\s\S]*?`)\s*:\s*("[^"]*")\}/);
+    // FTU-0340: both branches name the poster; the direct one says the job reopens to everyone (respond_to_direct_offer).
+    const description = card.match(/description=\{direct\s*\?([\s\S]*?)\n\s*callout=/);
     expect(description, "the Decline confirm's description is the direct / applied pair").not.toBeNull();
-    // The name ends its sentence through endSentence (nameEndsSentenceOnce), then the promise.
-    expect(description![1]).toBe("`${endSentence(`The offer goes back to ${posterFirst ?? \"the person who posted it\"}`)} Declining isn't a strike.`");
-    expect(description![2]).toBe(`"You applied for this one and the person who posted it picked you. Declining isn't a strike."`);
+    expect(description![1].match(/Declining isn't a strike\./g)).toHaveLength(2);
+    expect(description![1]).toContain("opens to everyone again.");
+    expect(description![1]).toContain("picked you from the applicants.");
+    expect(description![1]).not.toContain("goes back to");
     expect(card).toContain(`"If you don't answer in time, the job reopens to everyone. No strike."`);
     expect(card).not.toMatch(/RELIABILITY_LADDER_SENTENCE|counts against your account|counts the same as declining/);
   });

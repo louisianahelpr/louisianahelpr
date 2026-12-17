@@ -44,6 +44,10 @@ import { RentalVisitHelprSlot } from "@/components/rentals/RentalVisitHelprSlot"
 import { HelperJobMetaRow } from "./appliedJobCard/HelperJobMetaRow";
 import { HelperPendingActions } from "./appliedJobCard/HelperPendingActions";
 import { HelperDoneBands } from "./appliedJobCard/HelperDoneBands";
+import { heldFaceNote, PAY_HELD, withHeldNote } from "./appliedJobCard/heldFaceNote";
+import { usePayoutAfterHireOn } from "@/lib/payoutAfterHireSwitch";
+import { payoutAccountReady } from "@/lib/payoutAfterHire";
+import { needsIdentityCheck } from "@/lib/identityCheck";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 
 /**
@@ -102,6 +106,7 @@ function AppliedJobCardInner({
   const [photosOpen, setPhotosOpen] = useState(false);
   // Viewer's tier rate (fallback when unstamped), and the one-time fee still due (Q753).
   const { profile: viewerProfile } = useCurrentUser();
+  const payoutAfterHire = usePayoutAfterHireOn();
   const firstPayoutFee = useFirstPayoutFeeDollars();
   // Q344: a decided dispute whose money has not moved is not "Paid out".
   const unsettledDisputeJobIds = useUnsettledDisputeJobIds();
@@ -239,7 +244,9 @@ function AppliedJobCardInner({
   const lineApp = cardOnContinueDay(app, continueDay, initialTracking);
   const lineJob = lineApp.job ?? job;
   const cardLine = helperCardLine(lineApp, lineJob, unsettledDisputeJobIds, initialTracking); // ONE line: the strip, the face's button (board 21), the 8-step bar
-  const faceAction = helperFaceAction({
+  // FTU-0333: the closed face says what the open card's notices say: pay held until the bank, the ID before the job day.
+  const heldNote = isConfirmed && app.status === "accepted" ? heldFaceNote({ amountLabel: `$${formatPriceFloor(payout)}`, payoutOwed: payoutAfterHire && PAY_HELD.has(job.payment_status ?? "") && !!viewerProfile && !payoutAccountReady(viewerProfile), idOwed: !job.helper_on_the_way_at && needsIdentityCheck(viewerProfile) }) : null;
+  const baseFace = helperFaceAction({
     isMinimalCard, isOffered, isPending, message: (isConfirmed || isActive || isDisputed) && !job.is_group_job && posterId ? { name: posterFirstName(app.posterName) || "them", onClick: () => navigate(`/messages?jobId=${job.id}&userId=${posterId}`) } : undefined,
     owesReview: isCompleted && !isFullyDone && canLeaveReview && !helperReviewedJobIds.has(app.job_id),
     posterId, review: (id) => onHelperReview(app.job_id, id, app.posterName || ""), wait: cardLine.id, jobId: job.id, viewDispute: () => onViewDispute(job),
@@ -248,6 +255,7 @@ function AppliedJobCardInner({
     doneFloorMinutes,
     continueDayNote: continueDayDoneNote(continueDay),
   });
+  const faceAction = withHeldNote(baseFace, heldNote);
 
   // The one tracker state for the face (only the hired Helpr's): its bar and (A3-16) its next-step line read it.
   const posterFirst = (app.posterName ?? "").split(" ")[0] || null;

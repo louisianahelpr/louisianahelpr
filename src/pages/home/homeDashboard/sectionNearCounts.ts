@@ -12,19 +12,8 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { safeStorage } from "@/lib/safeStorage";
+import { readDismissedJobIds } from "@/lib/dismissedJobsStorage";
 import { fetchDashboardJobsCount } from "@/hooks/useDashboardJobsCount";
-
-/** Browse's "Not interested" jobs (localStorage, the key Browse writes), so the card does not count what Browse hides. */
-function dismissedJobIds(): string[] {
-  try {
-    const stored = safeStorage.getItem("helpr_dismissed_jobs");
-    const ids: unknown = stored ? JSON.parse(stored) : [];
-    return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string").sort() : [];
-  } catch {
-    return []; // unreadable storage: nothing dismissed, as Browse reads it
-  }
-}
 
 /**
  * Open jobs this member could apply to: Browse's own count read (useDashboardJobsCount) with Browse's default filters
@@ -48,7 +37,7 @@ export function fetchOpenJobsNearCount(userId: string, appliedJobIds: string[]):
     membershipsOn: false,
     appliedJobIds: [...appliedJobIds].sort(),
     blockedUserIds: [],
-    dismissedJobIds: dismissedJobIds(),
+    dismissedJobIds: readDismissedJobIds(userId).sort(),
     savedOnlyJobIds: null,
   });
 }

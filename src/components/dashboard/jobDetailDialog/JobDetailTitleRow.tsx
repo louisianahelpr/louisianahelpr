@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { Button } from "@/components/ui/button";
 import type { EnrichedJob } from "../types";
@@ -84,7 +85,7 @@ export function JobDetailTitleRow({ hero, job, viewerUserId, descExpanded, setDe
                     // "READ MORE", and rust is money only.
                     style={{ color: "hsl(var(--bark))" }}
                   >
-                    {descExpanded ? "Show less" : "Read more"}
+                    {descExpanded ? wordInLang("jh.showLess", "Show less") : wordInLang("jh.readMore", "Read more")}
                   </Button>
                 )}
               </div>

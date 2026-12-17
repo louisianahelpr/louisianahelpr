@@ -29,25 +29,29 @@ const T2 = "2026-11-01T00:08:00Z";
 describe("job_confirmed never asks a side that already confirmed", () => {
   it("Helpr confirms after the poster: the poster is told they're both confirmed, with no ask", () => {
     const n = build("helper", { poster_confirmed_at: T1, helper_dayof_confirmed_at: T2 })!;
-    expect(n.message).toBe('You\'re both confirmed for "Mow and Weed Eat" on Sun, Nov 7.');
+    expect(n.message).toBe('You\'re both confirmed for "Mow and Weed Eat" on Sun, Nov 7. Next: nothing to do until your Helpr is on the way.');
     expect(n.title).toBe("You're both confirmed");
     expect(`${n.title} ${n.message}`).not.toMatch(/confirm your side|tap to confirm/i);
   });
 
   it("poster confirms after the Helpr: the Helpr is told the same", () => {
     const n = build("poster", { poster_confirmed_at: T2, helper_dayof_confirmed_at: T1 })!;
-    expect(n.message).toMatch(/^You're both confirmed for "Mow and Weed Eat" on Sun, Nov 7\.$/);
+    expect(n.message).toMatch(/^You're both confirmed for "Mow and Weed Eat" on Sun, Nov 7\. Next: tap I'm on my way when you leave\.$/); // JOB-628
     expect(n.link).toBe("/jobs/7b1da54b-0000-4000-8000-000000000000"); // the job page (audit 11-01 JA-58)
   });
 
   it("only the sender has confirmed: the other side is still asked", () => {
     // Owner 11-01: the ask is the notice's "Next:" step, with the day it is due by.
-    expect(build("helper", { poster_confirmed_at: null, helper_dayof_confirmed_at: T2 })!.message).toMatch(/Next: confirm your side before Sun, Nov 7\./);
-    expect(build("poster", { poster_confirmed_at: T2, helper_dayof_confirmed_at: null })!.message).toMatch(/Next: confirm your side before Sun, Nov 7\./);
+    // JOB-628: the real deadline, not "before <the job day>": the Helpr's is 2 hours before the start, with the repost.
+    expect(build("helper", { poster_confirmed_at: null, helper_dayof_confirmed_at: T2, start_time: "09:00:00" })!.message).toMatch(/Next: tap Confirm it's still on before it starts Sun 9 AM\.$/);
+    expect(build("poster", { poster_confirmed_at: T2, helper_dayof_confirmed_at: null, start_time: "09:00:00" })!.message).toMatch(/Next: tap Confirm you'll be there by Sun 7 AM, or the job is reposted to other Helprs\.$/);
+    // A series visit is never reposted, so it is never threatened.
+    expect(build("poster", { poster_confirmed_at: T2, helper_dayof_confirmed_at: null, start_time: "09:00:00", parent_job_id: "p" })!.message).toMatch(/Next: tap Confirm you'll be there by Sun 7 AM\.$/);
+    expect(`${build("helper", { poster_confirmed_at: null, helper_dayof_confirmed_at: T2 })!.message}`).not.toMatch(/before Sun, Nov 7/);
   });
 
   it("no date: the both-confirmed line leaves the day out", () => {
-    expect(build("helper", { poster_confirmed_at: T1, helper_dayof_confirmed_at: T2, date_needed: null })!.message).toBe('You\'re both confirmed for "Mow and Weed Eat".');
+    expect(build("helper", { poster_confirmed_at: T1, helper_dayof_confirmed_at: T2, date_needed: null })!.message).toBe('You\'re both confirmed for "Mow and Weed Eat". Next: nothing to do until your Helpr is on the way.');
   });
 
   it("the sender's own stamp missing still sends nothing", () => {

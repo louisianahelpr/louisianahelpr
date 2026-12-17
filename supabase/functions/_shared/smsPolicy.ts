@@ -16,7 +16,7 @@
  */
 export type SmsKind =
   | "message" | "job_offer" | "application" | "starting_soon" | "reschedule"
-  | "dispute" | "job_cancelled" | "money_problem" | "job_update" | "needs_you" | "confirm";
+  | "dispute" | "job_cancelled" | "money_problem" | "job_update" | "needs_you" | "confirm_day" | "confirm";
 
 export const SMS_KIND_PHRASES: Record<SmsKind, string> = {
   message: "You have a new message.",
@@ -34,6 +34,9 @@ export const SMS_KIND_PHRASES: Record<SmsKind, string> = {
   // A3-85 (owner 11-01): a step due before a deadline (answer an offer or a refund step, check out, hand over,
   // approve finished work). Migration 20261102002011.
   needs_you: "A reply or approval is due soon.",
+  // JOB-632 (audit 12-03): the day-before confirm asks ("Still on for tomorrow?", "Confirm you'll be there", "Please
+  // confirm"); a missed confirm reposts the job, so the text says what is due. Migration 20261217011158.
+  confirm_day: "Confirm your job is still on.",
   confirm: "",
 };
 const PHRASES = SMS_KIND_PHRASES;

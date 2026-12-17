@@ -19,8 +19,8 @@
  * @mutate src/lib/i18n/enJobLines.ts |   "jl.petBehavior": "Behavior", |   "jl.petBehavior": "Behaviour",
  * @mutate src/pages/jobs/JobPetCareSheet.tsx |         href={`tel:${dial}`} |         href={undefined}
  * @mutate src/pages/jobs/JobPetCareSheet.tsx | value={withCallLink(p.emergency_contact)} | value={p.emergency_contact}
- * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |     IF NEW.helper_arrival_verified_at IS NOT NULL THEN |     IF true THEN
- * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql | ' checked in for "' \|\| NEW.title \|\| '". Tap Confirm they''ve arrived on the job so they can start.' | ' has arrived for "' \|\| NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.'
+ * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |     IF NEW.helper_arrival_verified_at IS NOT NULL THEN |     IF true THEN
+ * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | ' checked in for "' \|\| NEW.title \|\| '". Tap Confirm they''ve arrived on the job so they can start.' | ' has arrived for "' \|\| NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.'
  * @mutate src/lib/arrivalGate.ts |     case "gps_verified":\n    case "already_verified": |     case "gps_verified":\n    case "no_job_coordinates":\n    case "already_verified":
  * @mutate src/lib/activityBuckets.ts |   if (filter === "accepted" \|\| filter === "in_progress") return "active"; |
  * @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowNotSharing", { name })} | {null}
@@ -216,7 +216,7 @@ describe("Q1-13 Day of the job", () => {
   it("JOB-255: the poster's arrival notice says 'nothing for you to do' only when the location confirmed it, and asks for the tap otherwise", () => {
     const def = defs.get("notify_poster_on_status_change");
     // Restated by 20261209233500 (Q4-67 JOB-298: the done branch is checked first); the arrival lines are unchanged.
-    expect(def?.file).toMatch(/^(20261203233936|20261209233500)_/);
+    expect(def?.file).toMatch(/^(20261203233936|20261209233500|20261217011158)_/); // 20261217011158: JOB-627 restated it
     const b = body("notify_poster_on_status_change");
     const arrived = b.slice(
       b.indexOf("NEW.helper_arrived_at IS DISTINCT FROM OLD.helper_arrived_at"),

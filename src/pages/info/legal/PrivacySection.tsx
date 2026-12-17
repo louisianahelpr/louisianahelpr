@@ -15,6 +15,7 @@ import {
 import { HideOnSearch, TldrCard, PolicyFooter } from "./LegalChrome";
 import { PrivacySummaryEs } from "./PrivacySummaryEs";
 import { useLanguage } from "@/lib/i18n/language";
+import { useAuthReady } from "@/hooks/useAuthReady";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { LAST_UPDATED } from "./legalSections";
 import { DataExportCard, DATA_EXPORT_ANCHOR } from "./DataExportCard";
@@ -74,13 +75,12 @@ const PrivacyShortVersion = () => {
         // (stripe-idv-webhook reads the report, never the files; no bucket or table holds them).
         "Your photo ID is checked by Stripe and never shown to other members.",
         "Stripe handles payments. We never store full card numbers.",
-        // V-616 (audit 12-16): "the Download your data card in this policy" named a card the reader couldn't find (and a
-        // guest never sees: the card is drawn signed in only). Signed in, the words jump to the card; signed out, they
-        // open Your rights, where the deletion and download rights are written.
+        // V-616 (audit 12-16): signed in, the words jump to the card; signed out, they open Your rights.
+        // FTU-1546: the card only downloads; deleting the account is You › Settings › Delete account.
         signedIn ? (
-          <>Delete your account or download your data yourself, anytime, with <a href={`#${DATA_EXPORT_ANCHOR}`} {...link} data-tldr-export-link="">Download your data</a> below. No waiting on support.</>
+          <>Download your data yourself, anytime, with <a href={`#${DATA_EXPORT_ANCHOR}`} {...link} data-tldr-export-link="">Download your data</a> below, and delete your account in You › Settings › Delete account. No waiting on support.</>
         ) : (
-          <>Once you have an account, you can delete it or download your data yourself, anytime. See <a href="#data-retention" {...link} data-tldr-export-link="">Your rights</a> below. No waiting on support.</>
+          <>Once you have an account, you can download your data or delete your account yourself, anytime, in You › Settings. See <a href="#data-retention" {...link} data-tldr-export-link="">Your rights</a> below. No waiting on support.</>
         ),
       ]}
     />
@@ -90,7 +90,8 @@ const PrivacyShortVersion = () => {
 /** Audit 11-30 High #1: the Spanish summary card (as the Terms tab has), open for a Spanish reader. */
 const PrivacySpanishSummary = () => {
   const { lang } = useLanguage();
-  return <PrivacySummaryEs open={lang === "es"} idOn={useIdCheckOnForViewer()} />;
+  const { user } = useAuthReady();
+  return <PrivacySummaryEs open={lang === "es"} idOn={useIdCheckOnForViewer()} signedIn={!!user} />;
 };
 
 /** "We never sell your data." in the reader's language. */

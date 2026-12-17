@@ -145,6 +145,8 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
       </>}
       <ShopFaqs shopId={shop.id} />
       <ShopReportShop shopId={shop.id} signedIn={signedIn} />
+      {/* FTU-1599: a signed-in member reads an item too (signed in gave less than signed out); a member here can't order
+          yet, so the sheet's footer says ordering opens soon, with no sign-up button. */}
       <PublicShopItemSheet item={opened} signupTo={!signedIn && ordersOpen ? `/signup?redirect=${back}` : null} signinTo={signedIn ? undefined : `/login?redirect=${back}`} onClose={() => setOpenId(null)} />
     </div>
   );

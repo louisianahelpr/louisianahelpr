@@ -15,6 +15,7 @@ import { AdminCard } from "@/components/admin/AdminViewShell";
 import { NESTED_EMPTY_SURFACE } from "@/components/admin/adminEmptyState";
 import { toneBadgeClasses } from "@/components/admin/tones";
 import { adminPaymentLabel, jobStatusLabel } from "@/lib/statusLabels";
+import { DOUBT_CHECK_KINDS, DOUBT_CHECK_LABEL } from "@/components/admin/banEvasionKinds";
 
 /**
  * Q1324 (owner, 2026-10-05): the two ban-evasion queues an admin decides.
@@ -35,14 +36,6 @@ import { adminPaymentLabel, jobStatusLabel } from "@/lib/statusLabels";
  *    name would tell them the name belongs to a banned account.
  */
 
-/** The soft (doubt-check) match kinds and how each is named to an admin. */
-const DOUBT_CHECK_LABEL = {
-  name: "Same name",
-  phone: "Same phone number",
-  phone_near: "Same last 7 phone digits",
-  identity_near: "Same name and date of birth on ID",
-} as const;
-const DOUBT_CHECK_KINDS = Object.keys(DOUBT_CHECK_LABEL) as Array<keyof typeof DOUBT_CHECK_LABEL>;
 
 /** FTU-1671: every match kind in plain words (the auto-ban kinds and the doubt-check kinds), never the raw slug. */
 const MATCH_LABEL: Record<string, string> = {

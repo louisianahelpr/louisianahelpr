@@ -15,6 +15,7 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { ScrollText } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { manualVerifyToast, type AdminEmailResult } from "./adminActionToasts";
@@ -31,18 +32,24 @@ interface ManualVerifyDialogProps {
   onSuccess?: () => void;
 }
 
+/** FTU-1643: what the admin checked, required and saved to the audit log (it was sent as an empty note). */
+export const MANUAL_VERIFY_NOTE_PROMPT = "What did you check? (e.g. matched the license photo in the Stripe session)";
+
 export function ManualVerifyDialog({ profile, onClose, onSuccess }: ManualVerifyDialogProps) {
   const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const checked = note.trim();
   // `busy` is state: two clicks in one frame both read false. The ref sees the first.
   const inFlight = useRef(false);
 
   const handleClose = () => {
     if (busy) return;
+    setNote("");
     onClose();
   };
 
   const submit = async () => {
-    if (!profile) return;
+    if (!profile || !checked) return;
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
@@ -51,7 +58,7 @@ export function ManualVerifyDialog({ profile, onClose, onSuccess }: ManualVerify
         body: {
           action: "manual_verify",
           userId: profile.user_id,
-          note: "",
+          note: checked,
           reasonCategory: "",
           bypassStrike: false,
         },
@@ -77,11 +84,20 @@ export function ManualVerifyDialog({ profile, onClose, onSuccess }: ManualVerify
         />
         <div className="space-y-3">
           <DialogBody>
+            {/* FTU-1643: strangers rely on the verified badge, so this is for an ID you have checked yourself (never
+                "someone you know"), and the approval state it used to name no longer exists (Q193). */}
             <p>
-              Use this for someone you know personally, or whose ID is valid but our system couldn't read it.
-              Their identity status will be set to <strong className="text-foreground">verified</strong> and approval will be set to <strong className="text-foreground">approved</strong>, bypassing automated checks.
+              Use this only when you have checked their ID yourself, for example a valid ID Stripe couldn't read.
+              Their ID status will be set to <strong className="text-foreground">verified</strong>.
             </p>
           </DialogBody>
+          <Textarea
+            aria-label={MANUAL_VERIFY_NOTE_PROMPT}
+            placeholder={MANUAL_VERIFY_NOTE_PROMPT}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+          />
           {/* The SHARED notice box. This was a bespoke accent-tinted card —
               a third notice colour beside the sienna callout every other popup
               uses and the amber one EditJobDialog had. Copy unchanged. */}
@@ -93,7 +109,7 @@ export function ManualVerifyDialog({ profile, onClose, onSuccess }: ManualVerify
           <DialogSecondaryAction onClick={handleClose} disabled={busy}>
             Cancel
           </DialogSecondaryAction>
-          <DialogPrimaryAction onClick={submit} disabled={busy}>
+          <DialogPrimaryAction onClick={submit} disabled={busy || !checked}>
             {busy ? "Verifying…" : "Manually Verify"}
           </DialogPrimaryAction>
         </DialogFooter>

@@ -279,7 +279,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "Is Louisiana Helpr available everywhere in Louisiana?", // FTU-1547
-        a: "We're growing across Louisiana's 64 parishes. If your area isn't busy yet, posting a job is the best way to attract local Helprs.",
+        a: "We're growing across Louisiana's 64 parishes. If your area isn't busy yet, posting a job is the best way to attract local Helprs. Jobs and Declutter items are in Louisiana only, but you can live anywhere and still buy on Declutter.", // FTU-1560: the Terms' "Buyers may live anywhere."
       },
       {
         q: "Can I both post jobs and do them?",
@@ -299,7 +299,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "How do I sell?",
-        a: `List your own used household things with 1 to 12 photos you took, a price from $1 to $1,000 and a private lowest price you'll accept. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start off. Turn them on and an unsold item's price drops each evening by 5%, and never goes below your lowest price, which starts at half your asking price. You can pick a bigger step (up to 20%) or turn drops off again in Declutter settings. You set up payouts with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
+        a: `List your own used household things with 1 to 12 photos you took and a price from $1 to $1,000. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start off. Turn them on and an unsold item's price drops each evening by 5%, and never goes below a private lowest price, which starts at half your asking price. You can pick a bigger step (up to 20%) or turn drops off again in Declutter settings. You set up payouts with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
       },
       {
         // FTU-0862: the not-allowed list, findable before a listing is flagged (the Terms row's list, notAllowed.ts).
@@ -490,6 +490,16 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // (item repair, fabric and clothes cleaning, alterations), _shared/salesTax.ts; the list named only the first.
         a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (repairing a movable item, like an appliance, a car or furniture, and cleaning or altering carpets, rugs, upholstery or clothes). If you choose to boost a job so more Helprs see it, the boost price shows before you pay.\n\nOn Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. Job payouts are rounded down to the whole dollar (tips are paid in full).\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
       },
+      // FTU-1549: the Terms "Gift cards" row (termsGiftCards.tsx), in plain words.
+      {
+        q: "How do I use a gift card?",
+        a: "Open the link in the gift card email we sent you and log in, or sign up free if you're new. The credit works toward any job you post or Declutter item you buy, and it never expires. If something you paid for with it is cancelled or refunded in full, that part comes back as gift card credit.",
+      },
+    ],
+  },
+  {
+    topic: "Trust & Safety",
+    items: [
       {
         q: "What if there's a dispute?",
         // The 72-hour deadline was omitted entirely. `auto-resolve-disputes`
@@ -518,16 +528,6 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // to Support about a finished job.
         a: `Open a dispute from the job's card: Jobs > Working for a job you're doing, or Jobs > Posted for a job you posted. On a job you're doing, Report a Problem is there from On the way until the person who posted the job approves it, including during a revision.\n\nOn a job you posted, ask for a change first and give the person doing it time to fix it; the dispute link appears once that time has run out. The person who posted the job has ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change. ${DONE_IS_FINAL}\n\nWhile a dispute is open, our team reviews both sides and can release the payment to either party or split it. Disputes have a 72-hour window: if it isn't settled or escalated in that time, our team decides it, and the payment stays on hold until we do.`,
       },
-      // FTU-1549: the Terms "Gift cards" row (termsGiftCards.tsx), in plain words.
-      {
-        q: "How do I use a gift card?",
-        a: "Open the link in the gift card email we sent you and log in, or sign up free if you're new. The credit works toward any job you post or Declutter item you buy, and it never expires. If something you paid for with it is cancelled or refunded in full, that part comes back as gift card credit.",
-      },
-    ],
-  },
-  {
-    topic: "Trust & Safety",
-    items: [
       {
         q: "How are Helprs verified?",
         // WAS: "Every Helpr submits a government-issued ID. Licensed trade

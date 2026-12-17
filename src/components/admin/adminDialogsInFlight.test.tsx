@@ -4,7 +4,7 @@
 // the same act, no re-render between) both read false and both invoked
 // admin-user-actions. Same class and fix as useApplyFlow.test.tsx.
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, act } from "@testing-library/react";
+import { render, screen, act, fireEvent } from "@testing-library/react";
 
 const invokeMock = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({
@@ -42,7 +42,9 @@ describe("admin dialogs — same-frame double click sends one request", () => {
   beforeEach(() => invokeMock.mockReset());
 
   it("ManualVerifyDialog", () => {
-    render(<ManualVerifyDialog profile={profile} onClose={vi.fn()} />);
+    const { container } = render(<ManualVerifyDialog profile={profile} onClose={vi.fn()} />);
+    // FTU-1643: the button waits for what the admin checked.
+    fireEvent.change(container.ownerDocument.querySelector("textarea") as HTMLTextAreaElement, { target: { value: "Matched the license photo" } });
     doubleClick(screen.getByRole("button", { name: "Manually Verify" }));
     expect(invokeMock).toHaveBeenCalledTimes(1);
   });

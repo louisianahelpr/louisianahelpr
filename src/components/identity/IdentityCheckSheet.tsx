@@ -72,6 +72,8 @@ const STALE_REVIEW: Words = { title: "idv.stale.title", body: "idv.stale.body" }
 /** The server will not start a fresh check (Stripe is still on it, or a person has to finish it). */
 const REVIEW_ONLY: Words = { title: "idv.reviewOnly.title", body: "idv.reviewOnly.body" };
 /** FTU-0746: how often and how long the open sheet re-reads a check Stripe is still processing (3 s, one minute). */
+/** The reason stripe-idv-webhook stores when an ID matches a removed account (never shown as a member's reason). */
+const ID_BAN_MATCH_REASON = "Identity matched a previously removed account.";
 const IDV_POLL_MS = 3_000;
 const IDV_POLL_TICKS = 20;
 
@@ -173,6 +175,12 @@ export function IdentityCheckHost() {
   const retake = retakeNote.length > 0;
   // The RPC's own words when the admin left no note: not a note to show.
   const retakeShown = retakeNote === "ID document was unclear. Please re-upload." ? "" : retakeNote.replace(/[.\s]+$/, "");
+  // FTU-1641: the reason our team gave when it couldn't approve the ID (idv_reject stores it), shown under the title.
+  // Not the ban-match line the IDV webhook writes: that account is sent to /account-banned, and it is no reason to show.
+  const failNote = profile?.idv_status === "failed"
+    ? ((profile as { idv_failure_reason?: string | null }).idv_failure_reason ?? "").trim()
+    : "";
+  const failShown = failNote && failNote !== ID_BAN_MATCH_REASON ? failNote : "";
   const profileUpdatedAt = (profile as { updated_at?: string | null } | null)?.updated_at ?? null;
   useEffect(() => {
     if (!open || view !== "with_team" || !user?.id) return;
@@ -310,11 +318,16 @@ export function IdentityCheckHost() {
             <span className="mt-0.5 shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-primary/10 text-primary" aria-hidden>
               {view === "verified" ? <ShieldCheck className="w-5 h-5" /> : view === "failed" ? <UserRound className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
             </span>
-            <p className="text-ds-15 text-foreground">
-              {missKey ? `${t(missKey)} ` : ""}{t(copy!.body)}{waitLine ? ` ${t("idv.with_team.wait")}` : ""}
-              {/* FTU-0744: a hired Helpr waiting on a hand review can ask support to look at theirs first. */}
-              {view === "with_team" && reason === "start" ? <> {t("idv.with_team.soon")}{" "}<button type="button" data-idv-soon-support="" className="link-standard" onClick={() => { closeIdentityCheck(); navigate("/support"); }}>{t("idv.btn.support")}</button></> : null}
-            </p>
+            <div className="space-y-2">
+              <p className="text-ds-15 text-foreground">
+                {missKey ? `${t(missKey)} ` : ""}{t(copy!.body)}{waitLine ? ` ${t("idv.with_team.wait")}` : ""}
+                {/* FTU-0744: a hired Helpr waiting on a hand review can ask support to look at theirs first. */}
+                {view === "with_team" && reason === "start" ? <> {t("idv.with_team.soon")}{" "}<button type="button" data-idv-soon-support="" className="link-standard" onClick={() => { closeIdentityCheck(); navigate("/support"); }}>{t("idv.btn.support")}</button></> : null}
+              </p>
+              {view === "failed" && failShown ? (
+                <p className="text-ds-15 text-foreground" data-idv-fail-note="">{t("idv.failed.why", { note: failShown })}</p>
+              ) : null}
+            </div>
           </div>
         )}
         {canRestart && !retryLeads ? (

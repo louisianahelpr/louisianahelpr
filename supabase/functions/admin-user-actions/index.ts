@@ -14,6 +14,10 @@ import { centralDateTimeLabel } from '../_shared/centralDateTime.ts'
 import { asSentence, STRIKE_PUSH_LINK, strikePushBody, teamStrikeNextStep } from '../_shared/strikeRule.ts'
 import { ALREADY_BANNED_MESSAGE } from '../_shared/banStatus.ts'
 import { ACCOUNT_ACTION_MISTAKE_LINE, accountActionNotice } from './accountActionNotice.ts'
+import { getGreetingName } from '../_shared/greetingName.ts'
+
+/** FTU-1641: what an ID rejection says when the admin's reason is missing (the client requires one). */
+const ID_REJECT_FALLBACK = 'Our team couldn\'t approve your ID. Message us and we\'ll help.'
 
 /** A strike email's reason line when the admin left the note blank (F182, owner's message review 11-09). */
 const STRIKE_NO_NOTE_LINE = 'Our team found a break of the community rules. Reply to this email if you\'d like to know more.'
@@ -464,6 +468,9 @@ serve(async (req) => {
     // Passed straight into JSX, which escapes it — and only once, so readers
     // never see &#39; in their mail client the way a double-escaped value would.
     const fullName = profile.full_name || 'there'
+    // FTU-1676: member emails greet by first name ("Hey Jane,"), like every other member email; fullName stays for
+    // the operator alert's 'User name'.
+    const greetingName = getGreetingName(profile.full_name)
 
     // ---- Action handlers ----
     if (action === 'grant_admin') {
@@ -527,7 +534,7 @@ serve(async (req) => {
           // F159/F166/F188 (owner's message review 11-09): plain words, the app's name on the button and subject.
           preheader: 'Our team checked your ID. You won\'t be asked again.',
           title: 'Your ID check is done',
-          greetingName: fullName,
+          greetingName,
           paragraphs: [
             [
               'Our team ',
@@ -562,7 +569,7 @@ serve(async (req) => {
       // next admin have to go on.
       const { data: rejectRows, error: rejectErr } = await admin.from('profiles').update({
         idv_status: 'failed',
-        idv_failure_reason: note || 'Our team reviewed this verification and could not approve it.',
+        idv_failure_reason: note || ID_REJECT_FALLBACK,
       } as any).eq('user_id', targetUserId).select('user_id')
       if (rejectErr) throw new Error(`Failed to reject verification: ${rejectErr.message}`)
       if (!rejectRows || rejectRows.length === 0) {
@@ -580,41 +587,50 @@ serve(async (req) => {
 
       // FTU-0756: what the member can still do, and what needs the ID; the admin's reason leads when given.
       const rejectLead = note ? note.trim().replace(/[.\s]*$/, '.') : 'Our team couldn\'t approve your ID check.'
-      const rejectTail = 'You can still post jobs and use Declutter. Contact support and we\'ll help you sort it out.'
+      const rejectTail = 'You can still post a job and use Declutter. Contact support and we\'ll help you sort it out.'
+      // FTU-1641: the bell notice, an email (manual_verify and request_id_reupload both email), the admin's reason in
+      // both, and one next step: write to us, with the topic and subject filled in.
+      const idSupportPath = '/support?topic=message&subject=ID%20check'
       await notifyUser({
         user_id: targetUserId,
-        title: 'We couldn\'t verify your ID',
+        title: 'We couldn\'t approve your ID',
         message: `${rejectLead} ${rejectTail}`,
         type: 'warning',
-        link: '/support',
+        link: idSupportPath,
       }, 'idv_reject')
 
-      // FTU-0756: an email too, as manual_verify sends (the sheet's "with our team" words promise one either way).
-      const { html: rejectHtml, text: rejectText } = await renderEmail(
+      // FTU-0756: what the member can still do, and what needs the ID. FTU-1641: the admin's reason as a callout.
+      const { html, text } = await renderEmail(
         React.createElement(AdminActionEmail, {
-          preheader: 'Our team couldn\'t approve your ID check. You can still post jobs and use Declutter.',
-          title: 'We couldn\'t verify your ID',
-          greetingName: fullName,
+          preheader: 'Our team couldn\'t approve your ID check. You can still post a job and use Declutter.',
+          title: 'We couldn\'t approve your ID',
+          greetingName,
           paragraphs: [
-            [rejectLead],
-            ['You can still post jobs and use Declutter. Sending offers, working jobs and taking deliveries need a verified ID.'],
-            ['Contact support and we\'ll help you sort it out.'],
+            'Our team looked at your ID check and couldn\'t approve it.',
+            'You can still post a job and use Declutter. Sending offers, working jobs and taking deliveries need a verified ID.',
+            'Message us and we\'ll help you sort it out.',
           ],
-          ctaUrl: `${appUrl}/support`,
-          ctaLabel: 'Contact support',
+          // Admin-authored text as a JSX child (React escapes it), as in request_id_reupload.
+          callouts: note
+            ? [{ tone: 'note' as const, body: [{ b: 'Why:' }, ' ', note] }]
+            : [],
+          ctaUrl: `${appUrl}${idSupportPath}`,
+          ctaLabel: 'Write to us',
         }),
       )
-      const rejectEmail = await queueEmail(admin, {
+      const emailResult = await queueEmail(admin, {
         to: profile.email,
-        subject: 'About your ID check on Louisiana Helpr',
-        html: rejectHtml,
-        text: rejectText,
+        subject: 'Louisiana Helpr: we couldn\'t approve your ID',
+        html,
+        text,
         templateName: 'admin_idv_reject',
         replyTo: SUPPORT_EMAIL,
       })
-      if (!rejectEmail.ok) console.error('[admin-user-actions] idv_reject email not queued:', rejectEmail.error)
+      if (!emailResult.ok) console.error('[admin-user-actions] idv_reject email not queued:', emailResult.error)
 
-      return new Response(JSON.stringify({ success: true, ...emailStatusFields(rejectEmail) }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      return new Response(JSON.stringify({ success: true, ...emailStatusFields(emailResult) }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
 
     if (action === 'request_id_reupload') {
@@ -680,7 +696,7 @@ serve(async (req) => {
         React.createElement(AdminActionEmail, {
           preheader: "We couldn't read your last ID photos. Please retake them.",
           title: 'Please retake your ID photos',
-          greetingName: fullName,
+          greetingName,
           paragraphs: [
             "Our team couldn't read the photos from your last ID check. Stripe will ask for a new photo of your ID and a selfie. It takes about 2 minutes.",
           ],
@@ -739,7 +755,7 @@ serve(async (req) => {
           // F162/F159/F188 (owner's message review 11-09): "Tap" like every other email, sentence-case button.
           preheader: 'Our team sent you a password reset link. It expires in 1 hour.',
           title: 'Reset your password',
-          greetingName: fullName,
+          greetingName,
           paragraphs: [
             'Our team sent you a password reset link. Tap the button below to choose a new password. This link expires in 1 hour.',
             // F471 (audit 11-10): what to do when the email was not expected.
@@ -820,7 +836,7 @@ serve(async (req) => {
           React.createElement(AdminActionEmail, {
             preheader: 'A warning from our team. No strike was added to your account.',
             title: noteTitle,
-            greetingName: fullName,
+            greetingName,
             paragraphs: [note ? 'We\'re writing about something on your account that breaks our community rules:' : STRIKE_NO_NOTE_LINE],
             callouts: [
               ...(note ? [{ tone: 'note' as const, body: note }] : []),
@@ -1000,7 +1016,7 @@ serve(async (req) => {
         React.createElement(AdminActionEmail, {
           preheader: emailPreheader,
           title: emailHeading,
-          greetingName: fullName,
+          greetingName,
           // F182 (owner's message review 11-09): with no admin note the colon led straight into the escalation box and
           // the email never said what the strike was for. A blank note now gets a plain sentence that offers to explain.
           paragraphs: [

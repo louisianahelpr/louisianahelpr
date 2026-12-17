@@ -12,7 +12,7 @@ import { PolicySearchContext } from "@/components/policy/CollapsedPolicy";
  */
 const PRIVACY_COURTESY_NOTE_ES = "Traducción de cortesía. La versión en inglés de la Política de Privacidad es la que rige.";
 
-function privacySummaryEsItems(idOn: boolean): string[] {
+function privacySummaryEsItems(idOn: boolean, signedIn: boolean): string[] {
   return [
     `Solo recopilamos lo que necesitamos para conectar trabajos y procesar pagos: nombre, correo electrónico, teléfono, ubicación, datos de uso y ${
       idOn
@@ -21,11 +21,14 @@ function privacySummaryEsItems(idOn: boolean): string[] {
     }.`,
     "Stripe verifica su identificación con foto, y nunca se muestra a otros miembros.",
     "Stripe procesa los pagos. Nunca guardamos números completos de tarjetas.",
-    "Usted mismo puede eliminar su cuenta o descargar sus datos cuando quiera, desde la tarjeta Download your data (Descargar sus datos) de esta política. No tiene que esperar a soporte.",
+    // FTU-1546: the card only downloads and is hidden signed out; deletion is You > Settings > Delete account.
+    signedIn
+      ? "Descargue sus datos con la tarjeta Download your data (Descargar sus datos) más abajo, y elimine su cuenta en You › Settings › Delete account. No tiene que esperar a soporte."
+      : "Inicie sesión para descargar sus datos o eliminar su cuenta (You › Settings). No tiene que esperar a soporte.",
   ];
 }
 
-export function PrivacySummaryEs({ open, idOn }: { open: boolean; idOn: boolean }) {
+export function PrivacySummaryEs({ open, idOn, signedIn = false }: { open: boolean; idOn: boolean; signedIn?: boolean }) {
   const query = useContext(PolicySearchContext);
   if (query.trim()) return null;
   return (
@@ -44,7 +47,7 @@ export function PrivacySummaryEs({ open, idOn }: { open: boolean; idOn: boolean 
         {PRIVACY_COURTESY_NOTE_ES}
       </p>
       <ul className="mt-3 space-y-1.5 text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }}>
-        {privacySummaryEsItems(idOn).map((item) => (
+        {privacySummaryEsItems(idOn, signedIn).map((item) => (
           <li key={item} className="flex gap-2.5 leading-relaxed">
             <span className="shrink-0 w-1.5 h-1.5 rounded-full mt-[8px]" style={{ background: "hsl(var(--bark))" }} />
             <span>{item}</span>

@@ -75,7 +75,7 @@ describe("FTU-0756: a failed check says what still works", () => {
   it("in the sheet and in the admin's reject notice, with an email", () => {
     expect(enIdentity["idv.failed.body"]).toMatch(/You can still browse, post jobs and buy and sell on Declutter/);
     const admin = read("supabase/functions/admin-user-actions/index.ts");
-    expect(admin).toContain("You can still post jobs and use Declutter. Contact support and we\\'ll help you sort it out.");
+    expect(admin).toContain("You can still post a job and use Declutter. Contact support and we\\'ll help you sort it out.");
     expect(admin).toContain("templateName: 'admin_idv_reject'");
   });
 });

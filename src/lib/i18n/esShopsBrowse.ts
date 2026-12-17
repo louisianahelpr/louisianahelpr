@@ -119,7 +119,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   // SHO-167
   "shb.pub.how": "Pida con anticipación a una tienda local. En la mayoría de los pedidos su tarjeta solo queda retenida hasta que la tienda acepte; las preventas y las descargas se pagan al pedir.",
   "shb.pub.paused": "{name} está en pausa por ahora",
-  "shb.pub.pausedBody": "La tienda no está aceptando pedidos ahora. Vuelva más tarde o busque otra tienda local.",
+  "shb.pub.pausedBody": "La tienda no está aceptando pedidos ahora. Vuelva más tarde.",
   "shb.un.title": "Este enlace de tienda no funciona.",
   "shb.un.body": "Puede que la tienda haya cerrado o que el enlace esté mal. Busque otra tienda local.",
   "shb.un.browseShops": "Ver tiendas",

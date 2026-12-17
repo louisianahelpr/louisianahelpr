@@ -92,7 +92,7 @@ describe("area 04 Jobs Helpr, pass 2", () => {
     expect(i).toBeGreaterThan(0);
     const block = src.slice(i, i + 600);
     expect(block).toContain("data-print-hide");
-    expect(block).toMatch(/first hired or at your first payout/);
+    expect(block).toMatch(/when you send your first offer, get hired, or take a delivery/);
     expect(src).toContain("const idCheckOn = useIdentityCheckOnStore();");
   });
 

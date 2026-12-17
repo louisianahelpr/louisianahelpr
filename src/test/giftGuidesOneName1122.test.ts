@@ -1,19 +1,21 @@
 // @mutate src/content/giftGuides.ts | sidebarLabel: "Holiday gift guides" | sidebarLabel: "Gift guides"
 // @mutate src/lib/giftGuidePageMeta.mjs | title: `Holiday gift guides${GUIDE_TITLE_SUFFIX}` | title: `Gift guides${GUIDE_TITLE_SUFFIX}`
-// @mutate src/pages/info/giftGuides/GiftGuideSharedList.tsx | — Helpr`; | — Louisiana Helpr`;
+// @mutate src/pages/info/giftGuides/GiftGuideSharedList.tsx | | Louisiana Helpr`; | — Helpr`;
 // @mutate src/components/DesktopSidebarNav.tsx | label: "Holiday gift guides" | label: "Holiday Gift Guides"
 // @mutate src/components/Navbar.tsx | {wordInLang("landing.giftGuides.title", "Holiday gift guides")} | {wordInLang("landing.giftGuides.title", "Holiday Gift Guides")}
 // @mutate src/lib/i18n/enPublic.ts | "footer.contact": "Contact support" | "footer.contact": "Contact us"
 /**
  * Guides polish audit 1122 #25: one feature, one name. The side menu's name ("Holiday gift guides") is the menu
- * sheet's title and the sidebar's label, every gift-guide tab ends " — Helpr" (the wish list's said "— Louisiana
- * Helpr"), and the footer's "Contact us" is named for the page it opens ("Contact support").
+ * sheet's title and the sidebar's label, every gift-guide tab ends with the guides' GUIDE_TITLE_SUFFIX
+ * (" | Louisiana Helpr"; FTU-1523: the wish lists and fun pages said a bare "— Helpr"), and the footer's "Contact us"
+ * is named for the page it opens ("Contact support").
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { giftGuides } from "@/content/giftGuides";
 import { publicOrGiftGuidePageMetaFor } from "@/lib/giftGuidePageMeta.mjs";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
+import { GUIDE_TITLE_SUFFIX } from "@/content/guideSearch.mjs";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
@@ -24,10 +26,14 @@ describe("one feature name and one tab ending (audit 1122 #25)", () => {
     expect(giftGuides.menuSheetTitle).toBe("Gift guides");
     expect(read("src/pages/info/giftGuides/GiftGuidesPhoneSheet.tsx")).toContain("<SheetHero title={G.menuSheetTitle} />");
   });
-  it("an unknown guide's tab and the wish-list tabs end ' — Helpr'", () => {
+  it("an unknown guide's tab, the wish-list tabs and the fun pages end ' | Louisiana Helpr' (FTU-1523)", () => {
+    expect(GUIDE_TITLE_SUFFIX).toBe(" | Louisiana Helpr");
     expect(publicOrGiftGuidePageMetaFor("/gift-guides/nope", null)?.title).toBe("Holiday gift guides | Louisiana Helpr");
-    expect(read("src/pages/info/giftGuides/GiftGuideSharedList.tsx")).not.toContain("— Louisiana Helpr");
-    expect(read("src/pages/info/GiftGuides.tsx")).not.toContain("— Louisiana Helpr");
+    for (const f of ["src/pages/info/giftGuides/GiftGuideSharedList.tsx", "src/pages/info/GiftGuides.tsx", "src/pages/info/giftGuides/fun/FunPage.tsx"]) {
+      expect(read(f), f).not.toMatch(/— (Louisiana )?Helpr`/);
+      expect(read(f), f).toContain(" | Louisiana Helpr`");
+    }
+    expect(read("api/share.ts")).toContain('title: "A wish list | Louisiana Helpr",');
     expect(PUBLIC_PAGE_META["/gift-guides"].title).toMatch(/ \| Louisiana Helpr$/);
   });
   it("every surface writes the name in the owner's sentence case (nav, menus, promo, landing, page and share titles)", () => {

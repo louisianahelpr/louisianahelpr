@@ -3,6 +3,7 @@ import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useIdCheckOnForViewer } from "@/lib/useIdCheckOnForViewer";
+import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPublic";
 import { INFO_CARD_LIST, INFO_CARD_ROW, INFO_COLUMN, INFO_HEADER_COLUMN } from "./shortInfoCard";
@@ -27,6 +28,8 @@ export default function Safety() {
         <li className={INFO_CARD_ROW}>{t("safety.moneyHeld")}</li>
         {/* Owner 12-7 (exec review H2): no background checks, no job insurance, 911 first. */}
         <li className={INFO_CARD_ROW} data-safety-not-covered="">{t("safety.notCovered")}</li>
+        {/* FTU-1543: the Guarantee a first-timer should know about, after what we don't cover (owner 12-7 keeps that line right under the money-held one). */}
+        <li className={INFO_CARD_ROW} data-safety-guarantee="">{t("safety.guarantee", { hours: GUARANTEE_RULES.claimWindowHours })}</li>
         {/* FTU-0925: where the report controls are, not "from any job" (a job can't be disputed once approved). */}
         <li className={INFO_CARD_ROW} data-safety-report="">
           {t("safety.report")}{" "}

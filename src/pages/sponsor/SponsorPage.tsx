@@ -15,7 +15,7 @@
  * Its own lazy chunk with its own stylesheet (sponsor.css, scoped under
  * .lh25) and font: nothing here is in the main bundle or the app's theme.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -82,12 +82,36 @@ function Head25days() {
   return null;
 }
 
+/** The entrant page (/25days). `wall` is absent while the on/off read is still out (FTU-1479). */
+function EntrantPage({ enterUrl, wall = null }: { enterUrl: string; wall?: ReactNode }) {
+  return (
+    <>
+      <Head25days />
+      <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
+        <SponsorChrome />
+        {/* FTU-1092: after the last day closes, a thank-you instead of the entry button. */}
+        {countdown(Date.now()).phase === "over" ? <EntrantThanks /> : <EntrantHero enterUrl={enterUrl} />}
+        <div className="lh25-main">
+          <Lineup shopLink />
+          {wall}
+          <EntrantAbout />
+          <BusinessAsk />
+        </div>
+        <Footer />
+        <PlaidTrim />
+      </div>
+    </>
+  );
+}
+
 export default function SponsorPage() {
   const [params] = useSearchParams();
   const { pathname } = useLocation();
   const refCode = normalizeRef(params.get("ref"));
   const preview = import.meta.env.DEV && params.has("demo") && params.has("placeholders");
   const backend = useBackend();
+  // FTU-1484: once the brand has signed up, the closing "join" banner gives way (the thank-you card has the next step).
+  const [signedUp, setSignedUp] = useState(false);
 
 
   const stateQ = useQuery({
@@ -119,6 +143,12 @@ export default function SponsorPage() {
 
   const photoUrl = useMemo(() => (stateQ.data?.hasFounderPhoto && backend ? backend.founderPhotoUrl() : null), [stateQ.data, backend]);
 
+  const is25days = pathname.toLowerCase().replace(/\/+$/, "") === "/25days";
+  // FTU-1479 (audit 12-3): /25days draws its hero and lineup (bundled content) at once, reading a pending switch as
+  // on; the wall waits for the read, and only an answer of off swaps the page for the ended state below.
+  if (is25days && (!backend || stateQ.isPending)) {
+    return <EntrantPage enterUrl={enterUrl} />;
+  }
   if (!backend || stateQ.isPending) {
     return (
       <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
@@ -171,25 +201,8 @@ export default function SponsorPage() {
   const state = stateQ.data;
   // Audit 12-1 #77: React Router matches /25Days and /25days/ too (case-insensitive, a trailing slash allowed); each must
   // draw the entrant page, not the brand one.
-  if (pathname.toLowerCase().replace(/\/+$/, "") === "/25days") {
-    return (
-      <>
-        <Head25days />
-        <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
-          <SponsorChrome />
-          {/* FTU-1092: after the last day closes, a thank-you instead of the entry button. */}
-          {countdown(Date.now()).phase === "over" ? <EntrantThanks /> : <EntrantHero enterUrl={enterUrl} />}
-          <div className="lh25-main">
-            <Lineup shopLink />
-            <SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />
-            <EntrantAbout />
-            <BusinessAsk />
-          </div>
-          <Footer />
-          <PlaidTrim />
-        </div>
-      </>
-    );
+  if (is25days) {
+    return <EntrantPage enterUrl={enterUrl} wall={<SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />} />;
   }
   return (
     <PlaceholderPreview.Provider value={preview}>
@@ -209,10 +222,10 @@ export default function SponsorPage() {
           <PreviewCard />
           <SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />
           <Testimonials items={state.testimonials} />
-          <ClaimSection state={state} greetingBrand={state.greetingBrand} refCode={refCode} onSubmit={(p, logo) => backend.submit(p, logo)} />
+          <ClaimSection state={state} greetingBrand={state.greetingBrand} refCode={refCode} onSubmit={(p, logo) => backend.submit(p, logo)} onDone={() => setSignedUp(true)} />
           <Faq />
         </div>
-        <FinalCta />
+        {signedUp ? null : <FinalCta />}
         <Footer />
         <PlaidTrim />
       </div>

@@ -35,7 +35,8 @@ export const THEME_GUIDES_1124 = Object.keys(THEME_GUIDE_NAMES_1124);
  * (vercel.json, api/share.ts, and in the app newSlugFor / the router). Small Business Saturday opens the 25 Days sponsors page's Louisiana Shops & Makers (audit 11-30 #101; it went to the landing). "" would be the /gift-guides landing (Shop Small
  * Louisiana is not live). The data and chunk sources stay. Guard: src/test/seasonalPagesOff1129.test.ts.
  */
-export const ENDED_PAGES_1129 = { "black-friday": "cyber-monday", "sams-club-black-friday": "cyber-monday", "black-friday-cyber-monday": "cyber-monday", "small-business-saturday": "25-days-sponsors#louisiana-shops" };
+// FTU-1512 (audit 12-3): each target carries ?from=, so the page it opens says why (giftGuides.ts endedFrom).
+export const ENDED_PAGES_1129 = { "black-friday": "cyber-monday?from=black-friday", "sams-club-black-friday": "cyber-monday?from=black-friday", "black-friday-cyber-monday": "cyber-monday?from=black-friday", "small-business-saturday": "25-days-sponsors?from=sbs#louisiana-shops" };
 /** Whether a guide slug is an ended deals page (ENDED_PAGES_1129). */
 export const isEndedPage = (slug) => Object.prototype.hasOwnProperty.call(ENDED_PAGES_1129, slug);
 

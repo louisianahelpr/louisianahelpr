@@ -31,7 +31,7 @@ export const funHeader = (title: string) => ({ title, backTo: "/gift-guides", bo
  */
 export function FunBody({ title, path, noindex, banner = G.pageBanners[path], tools = "all", unmarked = false, children }: { title: string; path: FunPath; noindex?: boolean; banner?: PageBanner; tools?: FrameTools; /** No menu row marked current (a private page that is not its path's menu entry). */ unmarked?: boolean; children: ReactNode }) {
   const meta = PUBLIC_PAGE_META[path];
-  usePageMeta(noindex ? { title: `${title} — Helpr`, description: meta.description, robots: "noindex", noCanonical: true } : meta);
+  usePageMeta(noindex ? { title: `${title} | Louisiana Helpr` /* FTU-1523: GUIDE_TITLE_SUFFIX */, description: meta.description, robots: "noindex", noCanonical: true } : meta);
   return (
     <>
       <style>{GIFT_GUIDES_CSS}{GIFT_WISH_CSS}{FUN_CSS}</style>

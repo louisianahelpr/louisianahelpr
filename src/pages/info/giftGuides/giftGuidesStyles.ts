@@ -558,6 +558,8 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
    the search is a bare magnifier like the other icons until tapped. */
 .gg-countrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin:10px 0 2px}
 .gg-countrow-left{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
+/* FTU-1512: why an ended page's old link landed here, one dismissible line under the banner. */
+.gg-ended-from{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;margin:10px 0 2px;font-size:14px;color:var(--gg-ink)}
 .gg-countrow .gg-itemcount{margin:0}
 .gg-countrow .gg-tools{position:relative;margin:0 0 0 auto;flex:0 0 auto;gap:0}
 @media (max-width:479px){.gg-countrow{gap:4px}}

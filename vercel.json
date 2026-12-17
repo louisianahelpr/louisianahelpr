@@ -137,32 +137,32 @@
     },
     {
       "source": "/gift-guides/black-friday",
-      "destination": "/gift-guides/cyber-monday",
+      "destination": "/gift-guides/cyber-monday?from=black-friday",
       "permanent": true
     },
     {
       "source": "/gift-guides/black-friday/:path*",
-      "destination": "/gift-guides/cyber-monday",
+      "destination": "/gift-guides/cyber-monday?from=black-friday",
       "permanent": true
     },
     {
       "source": "/gift-guides/sams-club-black-friday",
-      "destination": "/gift-guides/cyber-monday",
+      "destination": "/gift-guides/cyber-monday?from=black-friday",
       "permanent": true
     },
     {
       "source": "/gift-guides/black-friday-cyber-monday",
-      "destination": "/gift-guides/cyber-monday",
+      "destination": "/gift-guides/cyber-monday?from=black-friday",
       "permanent": true
     },
     {
       "source": "/gift-guides/small-business-saturday",
-      "destination": "/gift-guides/25-days-sponsors#louisiana-shops",
+      "destination": "/gift-guides/25-days-sponsors?from=sbs#louisiana-shops",
       "permanent": true
     },
     {
       "source": "/gift-guides/small-business-saturday/:path*",
-      "destination": "/gift-guides/25-days-sponsors#louisiana-shops",
+      "destination": "/gift-guides/25-days-sponsors?from=sbs#louisiana-shops",
       "permanent": true
     },
     {
@@ -267,7 +267,7 @@
     },
     {
       "source": "/black-friday",
-      "destination": "/gift-guides/cyber-monday",
+      "destination": "/gift-guides/cyber-monday?from=black-friday",
       "permanent": true
     },
     {
@@ -277,7 +277,7 @@
     },
     {
       "source": "/small-business-saturday",
-      "destination": "/gift-guides/25-days-sponsors#louisiana-shops",
+      "destination": "/gift-guides/25-days-sponsors?from=sbs#louisiana-shops",
       "permanent": true
     },
     {

@@ -70,6 +70,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.w.available": "Disponible",
   "mny.w.pending": "Pendiente",
   "mny.w.clearing": "se está liberando · luego queda listo para su banco",
+  "mny.w.waitsOnId": "Su pago espera su verificación de identidad única con Stripe. Se envía en cuanto termine. Busque el aviso de verificación de identidad en sus notificaciones.",
   "mny.w.ready": "listo para retirar",
   "mny.w.afterSetup": "va a su banco cuando termine de configurar los pagos",
   "mny.w.onWay": "enviado a su banco · llega el {day}",

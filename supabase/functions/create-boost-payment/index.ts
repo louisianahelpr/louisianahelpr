@@ -7,6 +7,7 @@ import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { getAppUrl, buildRedirectUrl, isNativeRequest } from "../_shared/appUrl.ts";
 import { NONTAXABLE_TAX_CODE } from "../_shared/salesTax.ts";
 import { BOOST_FEE_CENTS, BOOST_DURATION_HOURS, BOOST_DISCOUNT_PCT, BOOST_MIN_UNIT_AMOUNT_CENTS } from "../_shared/productPrices.ts";
+import { boostRefusal } from "../_shared/boostEligibility.ts";
 import { TIER_DISPLAY_NAMES, tierDisplayName } from "../_shared/tierNames.ts";
 import { hasPerk, monthlyFreeBoostAllowance } from "../_shared/tierPerks.ts";
 import { featureEnabledForUser } from "../_shared/featureSwitch.ts";
@@ -158,7 +159,7 @@ serve(async (req) => {
     // Verify the caller owns this job and it's still open (no point boosting closed work)
     const { data: job, error: jobErr } = await supabaseAdmin
       .from("jobs")
-      .select("id, customer_id, status, title, boost_expires_at")
+      .select("id, customer_id, status, title, boost_expires_at, payment_status, date_needed, date_window_end, start_time")
       .eq("id", job_id)
       .single();
     if (jobErr || !job) return fail(404, "We couldn't find that job.");
@@ -167,6 +168,9 @@ serve(async (req) => {
     if (job.boost_expires_at && new Date(job.boost_expires_at) > new Date()) {
       return fail(409, "This job is already boosted.");
     }
+    // JOB-106 (audit 12-03): only a job the feed shows (a listed payment) whose listing outlasts the boost.
+    const notBoostable = boostRefusal(job);
+    if (notBoostable) return fail(409, notBoostable);
 
     // Elite-tier perk: free boost. If the caller has an active Elite
     // subscription, flip the boost flags directly without redirecting

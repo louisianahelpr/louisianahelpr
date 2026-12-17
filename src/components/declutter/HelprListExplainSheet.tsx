@@ -12,6 +12,7 @@ import { SELL_FOR_ME_PRICE_BANDS, sellForMePostJobPath } from "@/lib/declutter/s
 import { focusSheetItself } from "./focusSheetItself";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { enSellForm } from "@/lib/i18n/enSellForm";
+import { useIdCheckOnForViewer } from "@/lib/useIdCheckOnForViewer";
 
 // FTU-1233 (fix queue 12-03, Q4-56): the rows come from the dictionary, so a Spanish member reads them in Spanish.
 // Audit 11-10 F325 (owner POST-H3, 10-31): the Helpr writes the listings in the app for the seller's account and the
@@ -41,8 +42,11 @@ export const HELPR_LIST_ROWS: readonly { title: string; line: string }[] =
 /** The sheet's rows ("Who helps", then what each side does and pays), in the member's language. */
 export function useHelprListRows(): { title: string; line: string }[] {
   useLanguage(); // FTU-1235 / FTU-1233: every row and button is in both languages
+  const idOn = useIdCheckOnForViewer();
   // FTU-1235 (fix queue 12-03): a newcomer from Facebook doesn't know what a Helpr is, so the sheet says it first.
-  return [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line, PRICE_PARAMS) }))];
+  const rows = [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line, PRICE_PARAMS) }))];
+  // FTU-0842: this is a job, so the poster's one-time ID check at the offer is said here, at the choice (owner 11-20).
+  return idOn ? [...rows, { title: t("sf.hl.idTitle"), line: t("sf.hl.idLine") }] : rows;
 }
 
 /** The rows as a definition list (the sheet below, and folded into Get help selling's hire choice, FTUD-108). */

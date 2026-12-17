@@ -1,15 +1,15 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1416,
-    "files": 419,
-    "rendering": 1342,
+    "calls": 1419,
+    "files": 420,
+    "rendering": 1345,
     "suppressedByPolicy": 74,
     "byKind": {
-      "confirmConsequential": 50,
+      "confirmConsequential": 51,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 317,
+      "toast": 319,
       "toast.error": 912,
       "toast.loading": 1,
       "toast.message": 1,
@@ -17,8 +17,8 @@
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 349,
-      "template": 79,
+      "literal": 350,
+      "template": 81,
       "dynamic": 1049,
       "jsx": 0
     }
@@ -1238,7 +1238,7 @@
     },
     {
       "file": "src/components/ReportDialog.tsx",
-      "line": 152,
+      "line": 154,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1248,7 +1248,7 @@
     },
     {
       "file": "src/components/ReportDialog.tsx",
-      "line": 153,
+      "line": 155,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1258,7 +1258,7 @@
     },
     {
       "file": "src/components/ReportDialog.tsx",
-      "line": 165,
+      "line": 167,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1268,7 +1268,7 @@
     },
     {
       "file": "src/components/ReportDialog.tsx",
-      "line": 170,
+      "line": 172,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1278,7 +1278,7 @@
     },
     {
       "file": "src/components/ReportDialog.tsx",
-      "line": 186,
+      "line": 188,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1288,7 +1288,7 @@
     },
     {
       "file": "src/components/ReportDialog.tsx",
-      "line": 220,
+      "line": 223,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1614,7 +1614,7 @@
     },
     {
       "file": "src/components/SavedSearches.tsx",
-      "line": 197,
+      "line": 178,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1645,121 +1645,7 @@
     },
     {
       "file": "src/components/SavedSearches.tsx",
-      "line": 207,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"jh.ss.nameIt\", \"Name your search to save it.\")",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/SavedSearches.tsx",
-      "line": 218,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"jh.ss.needFilter\", \"Set at least one filter so the search has something to match on.\")",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/SavedSearches.tsx",
-      "line": 260,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"jh.ss.upgrading\", \"Saved searches are being upgraded right now — try again in a few minutes.\")",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/SavedSearches.tsx",
-      "line": 262,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "savedSearchSaveError(err, wordInLang(\"jh.ss.saveErr\", \"We couldn't save your search — please try again.\"))",
-        "from": "src/lib/savedSearches.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "SAVED_SEARCH_CAP_COPY"
-          },
-          {
-            "form": "dynamic",
-            "text": "mutationErrorMessage(err, fallback)"
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/SavedSearches.tsx",
-      "line": 299,
+      "line": 211,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1769,7 +1655,7 @@
     },
     {
       "file": "src/components/SavedSearches.tsx",
-      "line": 335,
+      "line": 254,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1965,7 +1851,7 @@
     },
     {
       "file": "src/components/admin/AdminBanEvasionReview.tsx",
-      "line": 156,
+      "line": 149,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -1975,7 +1861,7 @@
     },
     {
       "file": "src/components/admin/AdminBanEvasionReview.tsx",
-      "line": 166,
+      "line": 159,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -1985,7 +1871,7 @@
     },
     {
       "file": "src/components/admin/AdminBanEvasionReview.tsx",
-      "line": 170,
+      "line": 163,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -1995,7 +1881,7 @@
     },
     {
       "file": "src/components/admin/AdminBanEvasionReview.tsx",
-      "line": 172,
+      "line": 165,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -2005,7 +1891,7 @@
     },
     {
       "file": "src/components/admin/AdminBanEvasionReview.tsx",
-      "line": 177,
+      "line": 170,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2025,7 +1911,7 @@
     },
     {
       "file": "src/components/admin/AdminBanEvasionReview.tsx",
-      "line": 196,
+      "line": 189,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3680,7 +3566,7 @@
     },
     {
       "file": "src/components/admin/ManualVerifyDialog.tsx",
-      "line": 61,
+      "line": 68,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -3697,7 +3583,7 @@
     },
     {
       "file": "src/components/admin/ManualVerifyDialog.tsx",
-      "line": 65,
+      "line": 72,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6084,7 +5970,7 @@
     },
     {
       "file": "src/components/dashboard/BrowseTasksFeed.tsx",
-      "line": 316,
+      "line": 318,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13599,7 +13485,7 @@
     },
     {
       "file": "src/components/identity/IdentityCheckSheet.tsx",
-      "line": 201,
+      "line": 230,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13609,7 +13495,7 @@
     },
     {
       "file": "src/components/identity/IdentityCheckSheet.tsx",
-      "line": 247,
+      "line": 276,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14077,7 +13963,17 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 555,
+      "line": 468,
+      "kind": "toast",
+      "title": {
+        "form": "literal",
+        "text": "Offer declined"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
+      "line": 557,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14087,7 +13983,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 566,
+      "line": 568,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14097,7 +13993,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 572,
+      "line": 574,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14107,7 +14003,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 581,
+      "line": 583,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14117,7 +14013,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 585,
+      "line": 587,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14127,7 +14023,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 618,
+      "line": 620,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14137,7 +14033,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 625,
+      "line": 627,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14147,7 +14043,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 638,
+      "line": 640,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14157,7 +14053,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 653,
+      "line": 655,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -14167,7 +14063,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 661,
+      "line": 663,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -14177,7 +14073,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 685,
+      "line": 687,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -15335,7 +15231,7 @@
     },
     {
       "file": "src/components/profile/MonthlyGoalCard.tsx",
-      "line": 108,
+      "line": 134,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -15345,7 +15241,7 @@
     },
     {
       "file": "src/components/profile/MonthlyGoalCard.tsx",
-      "line": 115,
+      "line": 141,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15375,7 +15271,7 @@
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 100,
+      "line": 98,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15402,7 +15298,7 @@
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 150,
+      "line": 148,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15412,7 +15308,7 @@
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 171,
+      "line": 169,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -20198,7 +20094,7 @@
     },
     {
       "file": "src/lib/identityCheck.ts",
-      "line": 63,
+      "line": 64,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20235,7 +20131,7 @@
     },
     {
       "file": "src/lib/identityCheck.ts",
-      "line": 92,
+      "line": 93,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20657,7 +20553,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 223,
+      "line": 225,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20667,7 +20563,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 234,
+      "line": 236,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20677,7 +20573,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 264,
+      "line": 266,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20765,7 +20661,7 @@
     },
     {
       "file": "src/pages/auth/ResetPassword.tsx",
-      "line": 183,
+      "line": 193,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21100,7 +20996,7 @@
     },
     {
       "file": "src/pages/home/homeDashboard/GetStartedGuide.tsx",
-      "line": 250,
+      "line": 252,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21110,7 +21006,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 127,
+      "line": 131,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21120,7 +21016,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 271,
+      "line": 275,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -21130,7 +21026,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 296,
+      "line": 300,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21140,7 +21036,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 301,
+      "line": 305,
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
@@ -21150,7 +21046,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 307,
+      "line": 311,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21160,7 +21056,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 315,
+      "line": 319,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21170,7 +21066,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 326,
+      "line": 330,
       "kind": "errorToast",
       "title": {
         "form": "literal",
@@ -21194,7 +21090,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 478,
+      "line": 482,
       "kind": "toast.loading",
       "title": {
         "form": "literal",
@@ -21535,7 +21431,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 112,
+      "line": 113,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21545,7 +21441,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 122,
+      "line": 123,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21555,7 +21451,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 125,
+      "line": 126,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21565,7 +21461,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 152,
+      "line": 153,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21575,7 +21471,17 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 164,
+      "line": 160,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "template",
+        "text": "Withdrawn from \"${jobTitle}\""
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/jobs/AppliedJobsTab.tsx",
+      "line": 168,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21592,7 +21498,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 165,
+      "line": 169,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21602,7 +21508,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 173,
+      "line": 177,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21612,7 +21518,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 186,
+      "line": 190,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21622,7 +21528,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 206,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21632,7 +21538,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 215,
+      "line": 219,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -21642,7 +21548,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 227,
+      "line": 231,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21652,17 +21558,17 @@
     },
     {
       "file": "src/pages/jobs/HelperRevisionCard.tsx",
-      "line": 184,
+      "line": 187,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
-        "text": "Got it — the person who posted this job knows you'll fix it. Tap Mark fixed when it's done."
+        "text": "Got it — the person who posted this job knows you'll fix it. Tap Mark fix done when it's fixed."
       },
       "renders": true
     },
     {
       "file": "src/pages/jobs/HelperRevisionCard.tsx",
-      "line": 191,
+      "line": 194,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21862,7 +21768,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/HelperCancelBookingDialog.tsx",
-      "line": 36,
+      "line": 61,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21872,7 +21778,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/HelperCancelBookingDialog.tsx",
-      "line": 54,
+      "line": 79,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -23210,7 +23116,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 46,
+      "line": 49,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23220,7 +23126,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 79,
+      "line": 82,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23230,21 +23136,61 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 83,
+      "line": 88,
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Maximum 5 images allowed."
+        "text": "Posts can have up to 5 photos."
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 216,
+      "line": 93,
+      "kind": "toast",
+      "title": {
+        "form": "template",
+        "text": "Added ${room} photo${room === 1 ? \"\" : \"s\"}. Posts can have up to 5."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobMediaUpload.ts",
+      "line": 225,
       "kind": "toast.error",
       "title": {
         "form": "literal",
         "text": "Your job posted, but the photos didn't attach — you can add them from the job page."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobMediaUpload.ts",
+      "line": 247,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "VIDEO_DIDNT_ATTACH"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobMediaUpload.ts",
+      "line": 251,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "VIDEO_DIDNT_ATTACH"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobMediaUpload.ts",
+      "line": 255,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "VIDEO_DIDNT_ATTACH"
       },
       "renders": true
     },
@@ -24158,7 +24104,7 @@
     },
     {
       "file": "src/pages/profile/HomeHistory.tsx",
-      "line": 302,
+      "line": 258,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -24466,7 +24412,7 @@
     },
     {
       "file": "src/pages/profile/WorkRecord.tsx",
-      "line": 144,
+      "line": 145,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -24480,7 +24426,7 @@
     },
     {
       "file": "src/pages/profile/WorkRecord.tsx",
-      "line": 167,
+      "line": 168,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -24936,6 +24882,16 @@
       "title": {
         "form": "literal",
         "text": "Couldn't save pet profile — please try again."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/profile/receipts/SaveReceiptButton.tsx",
+      "line": 26,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"mny.rc.saveFailed\")"
       },
       "renders": true
     },

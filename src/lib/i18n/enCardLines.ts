@@ -48,7 +48,7 @@ export const enCardLines = {
   "cl.p.done_paid": "Done · paid and closed",
   "cl.p.done_tip_open": "Reviewed · add a tip if you like",
   "cl.p.done_tip_open_review_closed": "Add a tip if you like",
-  "cl.p.done_review_open": "Tip left — review still open",
+  "cl.p.done_review_open": "Review still open",
   "cl.p.done_both_open": "Leave a review · tip optional",
   "cl.p.done_marked": "Done",
   "cl.p.cancelled": "Cancelled",

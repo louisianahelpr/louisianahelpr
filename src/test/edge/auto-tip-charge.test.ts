@@ -184,6 +184,20 @@ describe("auto-tip-charge edge function", () => {
     expect(String(notice.message)).toMatch(/\$2\.50, under the \$3 tip minimum, so nothing was charged/);
   });
 
+  // JOB-392: a crew split under the minimum gave the poster one identical notice per member.
+  it("a crew job whose split shares are all under the minimum tells the poster once", async () => {
+    const fn = await loadConfigured();
+    scenario.rpc.auto_tip_candidates = [
+      { job_id: "job-1", customer_id: "poster-1", helper_id: "helper-1", budget: 40, tip_amount: 2.5, tip_state: "chargeable" },
+      { job_id: "job-1", customer_id: "poster-1", helper_id: "helper-2", budget: 40, tip_amount: 2.5, tip_state: "chargeable" },
+    ];
+    scenario.reads.profiles = { rows: [{ stripe_account_id: "acct_helper" }] };
+    const res = await fn.fetch(cronRequest(fn));
+    expect(res.status).toBe(200);
+    expect(scenario.writes.filter((w) => w.table === "tips" && w.op === "update")).toHaveLength(2);
+    expect(scenario.writes.filter((w) => w.table === "notifications")).toHaveLength(1);
+  });
+
   // Owner 2026-10-30: no tip until the Helpr has verified their ID. Not claimed and not charged.
   it("a Helpr who has not verified their ID: no tips row, no charge, stays a candidate", async () => {
     const fn = await loadConfigured();
@@ -253,7 +267,31 @@ describe("auto-tip-charge edge function", () => {
       expect(res.status).toBe(200);
       expect(tipUpdate(), "no give-up write").toBeUndefined();
       expect(scenario.writes.some((w) => w.table === "tips" && w.op === "delete")).toBe(true);
+      // JOB-368: the Helpr hears once that a tip waits on their payout setup; the poster is not told yet.
+      const notes = scenario.writes.filter((w) => w.table === "notifications");
+      expect(notes).toHaveLength(1);
+      expect(notes[0].payload).toMatchObject({ user_id: "helper-1", job_id: "job-1", title: "A tip is waiting for you", link: "/profile?tab=payment" });
+      // Inside the window nothing is recorded as unsent.
+      expect(scenario.writes.some((w) => w.table === "tips" && w.op === "insert" && (w.payload as Record<string, unknown>).payment_status === "failed")).toBe(false);
+    });
+
+    it("JOB-368: the Helpr already told for this job is not told again", async () => {
+      scenario.rpc.feature_enabled_for_user = (a?: unknown) => (a as { p_key?: string }).p_key === "payout_after_hire";
+      scenario.reads.notifications = { rows: [{ id: "n-1" }] };
+      await runGiveUp();
       expect(scenario.writes.some((w) => w.table === "notifications")).toBe(false);
+    });
+
+    it("JOB-368: on the window's last day the tip is recorded as not sent and the poster told", async () => {
+      scenario.rpc.feature_enabled_for_user = (a?: unknown) => (a as { p_key?: string }).p_key === "payout_after_hire";
+      scenario.reads.notifications = { rows: [{ id: "n-1" }] };
+      scenario.reads.jobs = { rows: [{ id: "job-1", completed_at: new Date(Date.now() - 13.5 * 24 * 60 * 60 * 1000).toISOString() }] };
+      const res = await runGiveUp();
+      expect(res.status).toBe(200);
+      const unsent = scenario.writes.find((w) => w.table === "tips" && w.op === "insert" && (w.payload as Record<string, unknown>).payment_status === "failed");
+      expect((unsent?.payload as Record<string, unknown>)?.failure_reason).toMatch(/^payout_setup:/);
+      const poster = scenario.writes.find((w) => w.table === "notifications" && (w.payload as Record<string, unknown>).user_id === "poster-1");
+      expect((poster?.payload as Record<string, unknown>)?.message).toContain("hasn't finished payout setup");
     });
 
     it("records a DEFECT when the give-up write matches zero rows, so the run answers 500", async () => {

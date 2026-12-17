@@ -273,6 +273,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   facilitated_la_sales_cents: "hides",
   find_helprs: "hides",
   flag_possible_ban_evasion_by_phone: "safety-skip",
+  flag_suspicious_review: "alerts", // JOB-395 (20261217010500): a review on a seed job never raises an admin fraud flag
   get_category_price_stats: "hides",
   get_fill_rate_stats: "hides",
   get_helper_analytics: "hides",

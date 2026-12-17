@@ -17,7 +17,7 @@ import type { MsgKey } from "@/lib/i18n/en";
  */
 type PayoutFailure = { id: string; amount_cents: number; failure_code: string | null; failed_at: string };
 /** jobTitle (fix queue 12-3 FTU-0557): the job a fault debt came from, so the owed line can name it; null when unreadable. */
-export type FeeOwed = { id: string; kind: "fault" | "seller"; cents: number; jobTitle?: string | null };
+export type FeeOwed = { id: string; kind: "fault" | "seller"; cents: number; jobTitle?: string | null; jobId?: string | null };
 
 const payoutProblemKeys = {
   failures: (uid: string | null | undefined) => ["money", "payout-failures", uid] as const,
@@ -47,10 +47,10 @@ export async function fetchFeesOwed(uid: string): Promise<FeeOwed[]> {
   const fault = unwrap(
     await supabase
       .from("job_helpr_fault_rulings")
-      .select("id, card_fee_remaining_cents, jobs(title)")
+      .select("id, job_id, card_fee_remaining_cents, jobs(title)")
       .eq("helper_id", uid)
       .gt("card_fee_remaining_cents", 0),
-  ) as { id: string; card_fee_remaining_cents: number; jobs: { title: string | null } | null }[];
+  ) as { id: string; job_id: string | null; card_fee_remaining_cents: number; jobs: { title: string | null } | null }[];
   const seller = unwrap(
     await supabase
       .from("declutter_seller_fee_debts")
@@ -59,7 +59,7 @@ export async function fetchFeesOwed(uid: string): Promise<FeeOwed[]> {
       .gt("remaining_cents", 0),
   ) as { id: string; remaining_cents: number }[];
   return [
-    ...fault.map((r) => ({ id: r.id, kind: "fault" as const, cents: r.card_fee_remaining_cents, jobTitle: r.jobs?.title?.trim() || null })),
+    ...fault.map((r) => ({ id: r.id, kind: "fault" as const, cents: r.card_fee_remaining_cents, jobTitle: r.jobs?.title?.trim() || null, jobId: r.job_id ?? null })),
     ...seller.map((r) => ({ id: r.id, kind: "seller" as const, cents: r.remaining_cents })),
   ];
 }

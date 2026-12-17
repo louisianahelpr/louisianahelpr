@@ -129,7 +129,8 @@ export function posterFaceAction(
     case "done_tip_open":
     case "done_tip_open_review_closed":
       // A crew is tipped member by member, in the card.
-      return job.is_group_job || h.tipsReady === false
+      // JOB-391: a Helpr who deleted their account (helper_id NULL) cannot be tipped.
+      return job.is_group_job || h.tipsReady === false || job.helper_id === null
         ? { label: POSTER_CONTROLS_LABEL, onClick: h.manage, tone: "secondary" }
         : { label: `Tip ${first(h.helperName)}`, onClick: h.tip, tone: "secondary" }; // outline, as Leave a review (audit 11-30 Low #70)
     case "stalled":

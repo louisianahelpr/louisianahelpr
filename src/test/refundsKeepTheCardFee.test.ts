@@ -939,7 +939,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       declutter_seller_on_time_handovers: "20261208040000_declutter_reviews_badges_close_and_notify.sql f845c0ab236fd435",
       // DEC-207 (20261210130000): the star rating also counts the buyer's public review of the delivery Helpr. Reviewed:
       // a read of helpr_task_reviews and helpr_tasks only; it records no refund and reads no amount, fee or policy.
-      get_public_profile_stats: "20261211020000_helpr_task_reviews.sql 6193b972c148e0dc",
+      // JOB-397 (20261217014000): + the star histogram columns, counted over the same visible reviews; the refunded-in-full
+      // read is unchanged, it records no refund and reads no amount, fee or policy.
+      get_public_profile_stats: "20261217014000_profile_star_histogram.sql ed5671f47e4d14c8",
       public_profile_by_handle: "20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql 5168e8fb0d9924ed",
       // Q4-34 part 2 (20261209150000, DEC-496; reviewed 12-09): read-only of refunds, the same "refunded in full" test as
       // leave_review, to send no review ask for a sale refunded in full. Its only writes are the two *_review_asked_at

@@ -73,7 +73,7 @@ export function JobCardPosterFace({
   // The row always holds its 20px, named or not, so every card (and the
   // pre-boot Browse shell, which never carries a name) is the same height.
   const tag = flexibleTag ? (
-    <span data-flexible-tag="" className="shrink-0 rounded-full border border-border px-1.5 text-ds-10 font-semibold leading-4 text-muted-foreground">Flexible</span>
+    <span data-flexible-tag="" className="shrink-0 rounded-full border border-border px-1.5 text-ds-10 font-semibold leading-4 text-muted-foreground" title="Flexible time">Flexible</span>
   ) : null;
   if (!first || name === "a neighbor") return tag ? <div data-testid="job-card-poster" className={JOB_CARD_FACE_ROW}>{tag}</div> : <div data-testid="job-card-poster" aria-hidden className={JOB_CARD_FACE_ROW} />;
   const rated = (reviewCount ?? 0) > 0 && (avgRating ?? 0) > 0;
@@ -82,9 +82,11 @@ export function JobCardPosterFace({
       <UserAvatar userId={posterId} src={avatarUrl} name={name} pixelSize={40} className="h-5 w-5 shrink-0" />
       <span className="truncate font-sans font-medium text-foreground/80">{first}</span>
       {rated && (
-        <span role="img" className="inline-flex shrink-0 items-center gap-0.5" aria-label={`rated ${(avgRating ?? 0).toFixed(1)} from ${reviewCount} reviews`}>
+        <span role="img" className="inline-flex shrink-0 items-center gap-0.5" aria-label={`rated ${(avgRating ?? 0).toFixed(1)} from ${reviewCount} review${reviewCount === 1 ? "" : "s"}`}>
           <Star aria-hidden className="w-2.5 h-2.5 shrink-0" style={{ color: STAR_ON, fill: STAR_ON }} />
           <span className="font-sans">{(avgRating ?? 0).toFixed(1)}</span>
+          {/* V-105/V-106 (visual audit 12-03): "5.0" from 1 review and from 50 looked the same; the count shows beside it. */}
+          <span data-poster-review-count="" className="font-sans text-muted-foreground">({reviewCount})</span>
         </span>
       )}
       {tag}

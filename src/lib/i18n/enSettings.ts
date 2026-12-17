@@ -23,7 +23,7 @@ export const enSettings = {
   "settings.colorMode": "Color and text",
   "settings.light": "Light",
   "settings.dark": "Dark",
-  "settings.matchPhone": "Match phone",
+  "settings.matchPhone": "Match device",
   "settings.biggerText": "Bigger text and buttons",
   "settings.biggerTextSub": "Larger text and bigger tap targets",
   // Your sections

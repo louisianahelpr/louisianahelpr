@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import "@/lib/i18n/enAccount";
 import { t, useLanguage } from "@/lib/i18n/language";
 
-/** "Match phone": the same words Settings' Color mode row uses for `system` (design audit area 09 L8, was "Auto" here
+/** "Match device" (V-038: a computer has no phone; was "Match phone"): the same words Settings' Color mode row uses for `system` (design audit area 09 L8, was "Auto" here
  *  and "Match my phone" in Settings). Built at render so it follows the reader's language. */
 const colorModes = (): SegmentedOption<Theme>[] => [
   { value: "light", label: t("acct.light"), icon: <Sun className="w-4 h-4" /> },

@@ -5,7 +5,7 @@
  *
  * Design audit A J3 (11-08): the card wears ONE badge (Boosted > Urgent > Today > Just in > Recommended), so each
  * word is read on a card where it is the winner.
- * @mutate src/components/dashboard/JobCardBadges.tsx |     ? { key: "recommended", text: t("jobCard.recommended") } |     ? { key: "recommended", text: "Recommended" }
+ * @mutate src/components/dashboard/JobCardBadges.tsx |     ? { key: "recommended", text: t("jobCard.recommended"), | ? { key: "recommended", text: "Good match",
  * @mutate src/components/dashboard/JobCardBadges.tsx |     ? { key: "urgent", text: t("jobCard.urgent"), | ? { key: "urgent", text: "Urgent",
  * @mutate src/components/dashboard/JobCardBadges.tsx |     ? { key: "today", text: t("jobCard.today"), | ? { key: "today", text: "Today",
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | className="text-ds-16 font-semibold">{t("jobPage.details")}</h2> | className="text-ds-16 font-semibold">Details</h2>
@@ -76,7 +76,9 @@ describe("the job cards and the job page in Spanish", () => {
     expect(screen.getByText("Urgent")).toBeTruthy();
     cleanup();
     card(job({ is_urgent: false }));
-    expect(screen.getByText("Recommended")).toBeTruthy();
+    // V-104 (visual audit 12-03): the tag says it is a match ("Good match", was "Recommended") and its name says why.
+    expect(screen.getByText("Good match")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Good match: it fits your skills or your town" })).toBeTruthy();
     expect([enJobs["jobPage.details"], enJobs["jobPage.showMore"], enJobs["jobPage.title"]]).toEqual(["Details", "Show more", "Job"]);
   });
 

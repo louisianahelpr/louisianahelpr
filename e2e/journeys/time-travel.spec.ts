@@ -355,7 +355,7 @@ test.describe("time travel · deployed app, real backend, moved browser clock", 
         // aria-hidden emoji span before the label), so an exact text match finds nothing while the button is on
         // screen (e2e-journeys 41585440777's error-context lists button "Use a template"). The accessible name
         // drops the aria-hidden emoji, so this is the same control, matched exactly.
-        await expect(page.getByRole("button", { name: "Use a template", exact: true }), "Post a Job never painted its entry choices").toBeVisible({ timeout: 45_000 });
+        await expect(page.getByRole("button", { name: "Start from a common job", exact: true }), "Post a Job never painted its entry choices").toBeVisible({ timeout: 45_000 });
         await expect(
           page.getByText(job.title),
           "an unpaid job is offered in Post a job — the owner removed Finish Paying (2026-09-27)",

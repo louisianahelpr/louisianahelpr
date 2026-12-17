@@ -19,7 +19,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.colorTextTitle": "Color y texto",
   "acct.colorMode": "Modo de color",
   "acct.light": "Claro",
-  "acct.matchPhone": "Igual que el teléfono",
+  "acct.matchPhone": "Igual que el dispositivo",
   "acct.dark": "Oscuro",
   "acct.warningsTitle": "Estado de su cuenta",
   "acct.banned": "Cuenta suspendida para siempre",

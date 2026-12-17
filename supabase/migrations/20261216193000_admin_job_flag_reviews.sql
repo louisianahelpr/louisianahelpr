@@ -62,3 +62,12 @@ END;
 $fn$;
 REVOKE ALL ON FUNCTION public.admin_set_job_flag_review(uuid, boolean) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_set_job_flag_review(uuid, boolean) TO authenticated, service_role;
+
+-- Q807: every public table carries the unconfirmed-email write gate (replay check "every public table keeps its
+-- unconfirmed-email gate"); attach it to the new table.
+DO $$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END $$;

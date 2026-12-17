@@ -39851,14 +39851,6 @@
      ]
     },
     {
-     "cmd": "UPDATE",
-     "name": "Job owner can update group helpers",
-     "permissive": "PERMISSIVE",
-     "roles": [
-      "public"
-     ]
-    },
-    {
      "cmd": "INSERT",
      "name": "System can insert group helpers",
      "permissive": "PERMISSIVE",

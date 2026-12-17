@@ -1164,18 +1164,27 @@ export function useActivityData(
     if (!userId) return;
     const invalidate = () => scheduleActivityInvalidate(queryClient);
     const sub = subscribeWithRecovery(
-      (name) => {
-        let ch = supabase
+      (name) =>
+        supabase
           .channel(name)
-          .on("postgres_changes", { event: "*", schema: "public", table: "group_job_helpers", filter: `helper_id=eq.${userId}` }, invalidate);
-        if (crewJobKey) {
-          ch = ch.on("postgres_changes", { event: "*", schema: "public", table: "group_job_helpers", filter: `job_id=in.(${crewJobKey})` }, invalidate);
-        }
-        return ch;
-      },
+          .on("postgres_changes", { event: "*", schema: "public", table: "group_job_helpers", filter: `helper_id=eq.${userId}` }, invalidate),
       { name: "activity-crew", onRecovered: invalidate },
     );
-    return () => sub.close();
+    // The poster's own crews ride a second nonced channel (one factory per channel, so every channel name is
+    // nonced the way zz-runtime-probe reads it); none when no crew is under way.
+    const crewSub = crewJobKey
+      ? subscribeWithRecovery(
+          (name) =>
+            supabase
+              .channel(name)
+              .on("postgres_changes", { event: "*", schema: "public", table: "group_job_helpers", filter: `job_id=in.(${crewJobKey})` }, invalidate),
+          { name: "activity-crew-jobs", onRecovered: invalidate },
+        )
+      : null;
+    return () => {
+      sub.close();
+      crewSub?.close();
+    };
   }, [userId, queryClient, crewJobKey]);
 
   const postedRefetch = postedCore.refetch;

@@ -7,7 +7,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { dismissedJobsKey, readDismissedJobIds, writeDismissedJobIds } from "@/lib/dismissedJobsStorage";
-import { useDismissJob } from "@/pages/home/useDismissJob";
+import { useDismissJob, useHideReportedJob } from "@/pages/home/useDismissJob";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
@@ -36,6 +36,16 @@ describe("FTU-0374: dismissed jobs belong to one account", () => {
     act(() => result.current("j9"));
     expect(state.has("j9")).toBe(true);
     expect(JSON.parse(localStorage.getItem(dismissedJobsKey("user-a")) ?? "[]")).toEqual(["j9"]);
+    expect(readDismissedJobIds("user-b")).toEqual([]);
+  });
+
+  it("FTU-0373: a reported job is hidden for this account only", () => {
+    let state = new Set<string>();
+    const set = (u: Set<string> | ((p: Set<string>) => Set<string>)) => { state = typeof u === "function" ? u(state) : u; };
+    const { result } = renderHook(() => useHideReportedJob(set, "user-a"));
+    act(() => result.current("j7"));
+    expect(state.has("j7")).toBe(true);
+    expect(readDismissedJobIds("user-a")).toEqual(["j7"]);
     expect(readDismissedJobIds("user-b")).toEqual([]);
   });
 

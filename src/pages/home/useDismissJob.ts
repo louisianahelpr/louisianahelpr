@@ -33,3 +33,16 @@ export function useDismissJob(setDismissedJobIds: Dispatch<SetStateAction<Set<st
     });
   }, [setDismissedJobIds, userId]);
 }
+
+/** FTU-0373: a reported job leaves the reporter's feed quietly (no Undo toast over the report's receipt). */
+export function useHideReportedJob(setDismissedJobIds: Dispatch<SetStateAction<Set<string>>>, userId: string | null | undefined) {
+  return useCallback((jobId: string) => {
+    setDismissedJobIds((prev) => {
+      if (prev.has(jobId)) return prev;
+      const next = new Set(prev);
+      next.add(jobId);
+      writeDismissedJobIds(userId, next);
+      return next;
+    });
+  }, [setDismissedJobIds, userId]);
+}

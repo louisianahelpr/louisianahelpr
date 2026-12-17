@@ -24,7 +24,7 @@ import { isLockedOut } from "@/lib/banStatus";
 
 import { DashboardDetailSheet, DashboardDialogs } from "./DashboardDialogs";
 import { DashboardMapColumn } from "./DashboardMapColumn";
-import { useDismissJob } from "./useDismissJob";
+import { useDismissJob, useHideReportedJob } from "./useDismissJob";
 import SectionBoundary from "@/components/SectionBoundary";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useDashboardData } from "@/hooks/useDashboardData";
@@ -293,6 +293,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   } = useApplyFlow({ user, allJobs });
 
   const handleDismissRequest = useDismissJob(setDismissedJobIds, user?.id); // optimistic dismiss + Undo toast (see the hook)
+  const hideReportedJob = useHideReportedJob(setDismissedJobIds, user?.id); // FTU-0373
 
   // The in-progress pill is no longer rendered in the brand row (owner:
   // "remove"). That row is logo, filter, notification. The job it pointed at is
@@ -560,7 +561,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
         searchParams={searchParams} user={user} allJobs={allJobs} openDetailJob={openDetailJob} clearQuickApplyParam={clearQuickApplyParam}
         applicationSent={applicationSent} closeApplicationSent={closeApplicationSent} viewApplication={viewApplication} platformFee={platformFee}
         confirmApplyJobId={confirmApplyJobId} detailJobId={detailJob?.id} setConfirmApplyJobId={setConfirmApplyJobId} confirmApplyJob={confirmApplyJob}
-        applyFieldProps={applyFieldProps} handleApplyConfirm={handleApplyConfirm}
+        applyFieldProps={applyFieldProps} handleApplyConfirm={handleApplyConfirm} onReported={hideReportedJob}
       />
 
       {/* No payout-setup dialog here. It was mounted behind a

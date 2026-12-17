@@ -41,7 +41,7 @@ BEGIN
       work_visibility = EXCLUDED.work_visibility, work_exempt_reason = EXCLUDED.work_exempt_reason;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
-    PERFORM cron.schedule('job-offer-expiry', '3,8,13,18,22,28,32,37,42,48,53,58 * * * *',
+    PERFORM cron.schedule('job-offer-expiry', '3,8,13,18,22,28,32,37,42,48,54,58 * * * *',
       $c$SELECT public.cron_record_work('job-offer-expiry', to_jsonb(public.sweep_job_offer_expiry()));$c$);
   END IF;
 END

@@ -14,6 +14,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { formatName } from "@/lib/utils";
 import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
@@ -333,8 +334,8 @@ export function useProfileEarnings(userId: string | undefined, enabled: boolean)
 }
 
 /** FTU-0652: the Schedule tab's job states. "completed" keeps past work days on the calendar (Upcoming leaves it out). */
-export const SCHEDULE_POSTED_STATUSES = ["open", "accepted", "in_progress", "completed"];
-export const SCHEDULE_ASSIGNED_STATUSES = ["accepted", "in_progress", "completed"];
+export const SCHEDULE_POSTED_STATUSES: Database["public"]["Enums"]["job_status"][] = ["open", "accepted", "in_progress", "completed"];
+export const SCHEDULE_ASSIGNED_STATUSES: Database["public"]["Enums"]["job_status"][] = ["accepted", "in_progress", "completed"];
 
 /** Schedule tab — posted + assigned jobs (upcoming, plus finished ones for past days). */
 export function useProfileSchedule(userId: string | undefined, enabled: boolean) {

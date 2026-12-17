@@ -31,7 +31,7 @@ describe("FTU-0067 crawlers without JavaScript", () => {
   });
 
   it("the sitemap lists /helprs and leaves the guest forms and search out", () => {
-    const { included } = classify(parseRoutes(readFileSync("src/App.tsx", "utf8")));
+    const { included } = classify(parseRoutes(readFileSync("src/App.tsx", "utf8"))) as { included: string[] };
     expect(included).toContain("/helprs");
     for (const p of ["/post-job", "/declutter/sell", "/search"]) expect(included, p).not.toContain(p);
     expect(readFileSync("public/sitemap.xml", "utf8")).toContain("<loc>https://www.louisianahelpr.com/helprs</loc>");

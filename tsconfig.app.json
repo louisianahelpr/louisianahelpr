@@ -96,6 +96,12 @@
     "supabase/functions/stripe-webhook-config-check/shape.ts",
     "supabase/functions/wish-link-pages/pageDetails.ts",
     "supabase/functions/str-ical-sync/safeFetch.ts",
+    // FTU train (audit 12-16): the pure edge helpers its tests import (no Deno): the greeting name (ftu05Notices), the
+    // saved-Helpr openings (saved-helper-availability-push.test), the iCal sync's error words and dates (strIcalFriendlyWords).
+    "supabase/functions/_shared/greetingFirstName.ts",
+    "supabase/functions/saved-helper-availability-push/openings.ts",
+    "supabase/functions/str-ical-sync/syncError.ts",
+    "supabase/functions/str-ical-sync/dates.ts",
     "supabase/functions/backfill-job-geocode/budget.ts",
     "supabase/functions/_shared/geocodeDropoff.ts",
     "supabase/functions/_shared/declutterBumpReceipt.ts",

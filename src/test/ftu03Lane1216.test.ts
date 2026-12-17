@@ -3,7 +3,7 @@
  *
  * FTU-0335: a withdraw that worked closed the sheet with nothing said, and the sheet never said the poster is told.
  * @mutate src/pages/jobs/AppliedJobsTab.tsx |     toast.success(`Withdrawn from "${jobTitle}"`); |     void jobTitle;
- * @mutate src/pages/jobs/AppliedJobsTab.tsx |  subtitle={`${withdrawTarget?.posterFirst \|\| "The person who posted it"} will see that you withdrew.`} |
+ * @mutate src/pages/jobs/AppliedJobsTab.tsx | {`${withdrawTarget?.posterFirst \|\| "The person who posted it"} will see that you withdrew.`} |
  * FTU-0340: a declined direct offer showed no toast (an application decline toasts "Offer declined").
  * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |       toast("Offer declined");\n      await refresh(); |       await refresh();
  */
@@ -25,7 +25,7 @@ describe("FTU-0335: withdrawing says it worked and who is told", () => {
   });
 
   it("the sheet says the poster will see it, by first name when known", () => {
-    expect(src("src/pages/jobs/AppliedJobsTab.tsx")).toContain('subtitle={`${withdrawTarget?.posterFirst || "The person who posted it"} will see that you withdrew.`}');
+    expect(src("src/pages/jobs/AppliedJobsTab.tsx")).toContain('<p data-withdraw-tells-poster="" className="mt-2 text-ds-14 text-muted-foreground">{`${withdrawTarget?.posterFirst || "The person who posted it"} will see that you withdrew.`}</p>');
     expect(src("src/pages/jobs/appliedJobCard/HelperPendingActions.tsx")).toContain('posterFirst: (app.posterName ?? "").split(" ")[0] || null');
   });
 });

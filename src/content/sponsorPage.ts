@@ -185,7 +185,9 @@ export const sponsorPage = {
       // FTU-1112 (audit 12-3): no "Homes · Coming soon" card here; brands read what is open today. (The section is called
       // Homes everywhere in the app, owner 2026-10-18, when it returns to this list.)
       { icon: "bag", title: "Declutter", body: "Buy and sell used things with Louisiana neighbors.", href: "/declutter", soonLabel: null },
-    ],
+      // Typed wide (not `as const`'s literal nulls) so a "Coming soon" card can come back without the readers' else
+      // branch narrowing to `never` (FTU train typecheck, 2026-12-17).
+    ] as readonly { icon: "briefcase" | "bag" | "home"; title: string; body: string; href: string | null; soonLabel: string | null }[],
     groupButton: "Visit our Facebook Group",
     pageButton: "Visit our Facebook Page",
     websiteButton: "Explore the site",

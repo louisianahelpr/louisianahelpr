@@ -386,8 +386,10 @@ export const AppliedJobsTab = ({
             no longer has) is gone: SheetContent's shared `p-4 sm:p-5` is the
             same padding ramp DialogContent uses. */}
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto">
-          {/* FTU-0335: the poster is told (withdrawn_application_tells_the_poster); the sheet says so before they confirm. */}
-          <SheetHero title="Withdraw application?" subtitle={`${withdrawTarget?.posterFirst || "The person who posted it"} will see that you withdrew.`} />
+          <SheetHero title="Withdraw application?" />
+          {/* FTU-0335: the poster is told (withdrawn_application_tells_the_poster); the sheet says so before they confirm.
+              In the body: SheetHero is title-only ("one main title"), so a subtitle prop never rendered. */}
+          <p data-withdraw-tells-poster="" className="mt-2 text-ds-14 text-muted-foreground">{`${withdrawTarget?.posterFirst || "The person who posted it"} will see that you withdrew.`}</p>
 
           <fieldset className="mt-5 space-y-1.5" disabled={!!withdrawingAppId}>
             {/* Quiet olivewood serif prompt, exactly like

@@ -29,3 +29,16 @@ describe("SHO-479: account deletion refusals for Shops give the way out", () => 
     expect(admin).toMatch(/still owed a payout for an order \(\$\{active\.detail/);
   });
 });
+
+describe("SHO-497: following a shop says it turns on alerts", () => {
+  it("Follow shows an actionable toast (passes toastPolicy) that opens the Shops notification settings", () => {
+    const view = code("src/components/shops/ShopView.tsx");
+    expect(view).toMatch(/toast\.success\(t\("shv\.followToast"[\s\S]{0,200}action: \{ label: t\("shv\.followSettings"\), onClick: \(\) => navigate\("\/profile\?tab=notifications&show=shops"\)/);
+    const E = en as Record<string, string>;
+    const S = es as Record<string, string>;
+    expect(E["shv.followToast"]).toBe("Following. We'll tell you when {name} adds something new, at most once a day.");
+    expect(S["shv.followToast"]).toContain("{name}");
+    expect(S["shv.followSettings"]).toBe("Ajustes");
+    expect(`${E["shv.followToast"]}${S["shv.followToast"]}`).not.toMatch(/—/);
+  });
+});

@@ -88,7 +88,15 @@ export default function ShopView() {
   });
   const follow = useMutation({
     mutationFn: (next: boolean) => setShopFollow(id, next),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["shops", "page", id] }),
+    onSuccess: (_, next) => {
+      void qc.invalidateQueries({ queryKey: ["shops", "page", id] });
+      // SHO-497: following turns on alerts; say so, and where to turn them off. The action lets it past toastPolicy.
+      if (next && shop.data) {
+        toast.success(t("shv.followToast", { name: shop.data.name }), {
+          action: { label: t("shv.followSettings"), onClick: () => navigate("/profile?tab=notifications&show=shops") },
+        });
+      }
+    },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
   const pause = useMutation({

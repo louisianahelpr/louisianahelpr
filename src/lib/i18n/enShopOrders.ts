@@ -74,6 +74,9 @@ export const enShopOrders = {
   "shv.editShop": "Edit shop",
   "shv.following": "Following",
   "shv.follow": "Follow",
+  // SHO-497: the toast after Follow (the action opens the Shops group on Notifications).
+  "shv.followToast": "Following. We'll tell you when {name} adds something new, at most once a day.",
+  "shv.followSettings": "Settings",
   "shv.hidden": "Louisiana Helpr has hidden your shop.",
   "shv.pausedVisitor": "This shop is paused for now.",
   "shv.pausedBody": "Members can still see it, but your shared link says it isn't available until you open it again.",

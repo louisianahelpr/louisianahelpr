@@ -101,3 +101,19 @@ describe("JOB-163: the dead apply attachment path and INSERT policy are gone", (
     expect(sql).toMatch(/DROP POLICY IF EXISTS "Helpers can create applications" ON public\.applications;/);
   });
 });
+
+describe("JOB-173: a lapsed offer ends within minutes, not at the next hourly run", () => {
+  const sql = SRC("supabase/migrations/20261216235505_job173_offer_expiry_every_5_min.sql");
+  it("a SQL cron runs both offer sweeps at most 6 minutes apart, never on :00", () => {
+    const m = /cron\.schedule\('job-offer-expiry', '([0-9,]+) \* \* \* \*'/.exec(sql);
+    expect(m, "job-offer-expiry is scheduled").toBeTruthy();
+    const mins = m![1].split(",").map(Number);
+    expect(mins).not.toContain(0);
+    const gaps = mins.map((v, i) => ((mins[(i + 1) % mins.length] - v + 60) % 60) || 60);
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(6);
+    expect(sql).toContain("cron_record_work('job-offer-expiry', to_jsonb(public.sweep_job_offer_expiry()))");
+    expect(sql).toMatch(/'hire_offers', public\.expire_unanswered_offers\(\)/);
+    expect(sql).toMatch(/'direct_offers', public\.expire_pending_direct_offers\(\)/);
+    expect(sql).toContain("REVOKE ALL ON FUNCTION public.sweep_job_offer_expiry() FROM PUBLIC, anon, authenticated;");
+  });
+});

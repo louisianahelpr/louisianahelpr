@@ -686,7 +686,9 @@ export function timeLeftText(acceptBy: string | null, now: number = Date.now()):
   if (!(ms > 0)) return null;
   const h = Math.floor(ms / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
-  return h > 0 ? `${h} h ${m} min left to answer` : `${m} min left to answer`;
+  // SHO-078 (Shops deep audit 12-03): in the shop owner's language.
+  // wordInLang returns the English as given, so it is passed already filled in; the Spanish fills its own {h} {m}.
+  return h > 0 ? wordInLang("shw.timeLeft.hm", `${h} h ${m} min left to answer`, { h, m }) : wordInLang("shw.timeLeft.m", `${m} min left to answer`, { m });
 }
 
 const DAY_MS = 86_400_000;

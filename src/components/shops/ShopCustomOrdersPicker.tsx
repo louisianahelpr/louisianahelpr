@@ -9,6 +9,7 @@ import { RadioCardList } from "@/components/ui/RadioCardList";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { PICKABLE_CUSTOM_ORDER_MODES, CUSTOM_ORDER_TEXT, fetchCustomOrders, setCustomOrders, type CustomOrderMode } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { shopWords } from "@/lib/shops/shopWords";
 import { fetchShop } from "@/lib/shops/api";
 import { SettingBusy, SettingLoading, ShopSettingSaved, useShopSetting } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
@@ -29,7 +30,7 @@ export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
   // tapped card is picked at once, and "Saved" waits for the refetched choice to match it.
   const setting = useShopSetting<CustomOrderMode>(key, server, setCustomOrders);
   const current = setting.value;
-  const options = PICKABLE_CUSTOM_ORDER_MODES.map((m) => ({ value: m, label: CUSTOM_ORDER_TEXT[m].label, sub: CUSTOM_ORDER_TEXT[m].hint }));
+  const options = PICKABLE_CUSTOM_ORDER_MODES.map((m) => ({ value: m, label: shopWords(CUSTOM_ORDER_TEXT[m].label), sub: shopWords(CUSTOM_ORDER_TEXT[m].hint) }));
   // SHO-322 (12-03): custom orders are on, but buyers can't ask until the shop has a pickup address and an open day.
   const page = useShopPageWhen(shopId, current === "full_hold");
   const needsSetup = current === "full_hold" && page.data?.takes_custom === false;

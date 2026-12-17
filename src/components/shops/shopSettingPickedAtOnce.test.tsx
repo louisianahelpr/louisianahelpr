@@ -111,3 +111,25 @@ describe("SHO-087: each settings placeholder is its own list", () => {
     expect(screen.getByTestId("shop-custom-orders-loading").querySelectorAll('[role="radio"]').length).toBeGreaterThan(1);
   });
 });
+
+// SHO-078: the dashboard's time-left line and the delivery price problems read in Spanish.
+describe("SHO-078: Shops owner words in Spanish", () => {
+  it("time left to answer and the delivery price problems", async () => {
+    const { __resetLangForTests, setLang, ensureLangLoaded } = await import("@/lib/i18n/language");
+    const { timeLeftText } = await vi.importActual<typeof import("@/lib/shops/orders")>("@/lib/shops/orders");
+    const { deliveryFeeProblem } = await vi.importActual<typeof import("@/lib/shops/delivery")>("@/lib/shops/delivery");
+    const now = Date.parse("2026-10-19T10:00:00Z");
+    expect(timeLeftText("2026-10-19T15:01:00Z", now)).toBe("5 h 1 min left to answer");
+    expect(deliveryFeeProblem(250)).toBe("Use whole dollars.");
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      expect(timeLeftText("2026-10-19T15:01:00Z", now)).toBe("Le quedan 5 h 1 min para responder");
+      expect(timeLeftText("2026-10-19T10:09:30Z", now)).toBe("Le quedan 9 min para responder");
+      expect(deliveryFeeProblem(250)).toBe("Use dólares enteros.");
+      expect(deliveryFeeProblem(20_000)).toBe("Hágalo gratis, o de $5 a $150.");
+    } finally {
+      __resetLangForTests();
+    }
+  });
+});

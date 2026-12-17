@@ -171,6 +171,13 @@ const CONVERTED = [
   "src/components/shops/ShopCustomOrdersPicker.tsx",
   "src/components/shops/ShopCancelPolicyPicker.tsx",
   "src/components/shops/shopSettingsUi.tsx",
+  // SHO-078 (Shops deep audit 12-03): the rest of the shop owner's settings (the option words read esShopWords by key).
+  "src/components/shops/ShopReadyTapCancelPicker.tsx",
+  "src/components/shops/ShopHandoverModePicker.tsx",
+  "src/components/shops/ShopDailyCap.tsx",
+  "src/components/shops/ShopPickupAddressSection.tsx",
+  "src/components/shops/ShopPayoutRow.tsx",
+  "src/components/shops/ShopAcceptMoneyNotes.tsx",
   // SHO-511 (fix queue 12-03, buy-path slice): the cancel dialogs, buyer and shop (sho.cx.* in enShopOrders.ts).
   "src/components/shops/ShopOrderCancel.tsx",
   // SHO-511 (fix queue 12-03, buy path, 12-08): the handover step on an order card (sho.ho.* in enShopOrders.ts) and the

@@ -20,7 +20,7 @@ import type { ShopHour } from "./api";
 import type { HandoverMode } from "./handover";
 // SHO-254: orderStatusLabel's one dictionary word (sho.closedByHelprShopPaid) is drawn only by ShopOrderCard, which
 // imports enShopOrders; importing it here would put the order words on Home's lazy shop reads (homeLazyReadsStayLight).
-import { t as tr } from "@/lib/i18n/language";
+import { getLang, t as tr } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { shopWords } from "./shopWords";
 
@@ -732,10 +732,25 @@ function acceptedStageWords(
     return o.handover_mode === "porch" ? "Left out for you" : "Ready for pickup";
   }
   return null;
+/** SHO-368: a download's shop is paid 72 hours after the sale (the capture), unless the buyer reports a problem. */
+export const DIGITAL_PAYOUT_HOURS = 72;
+export function digitalPayoutAt(capturedAt: string): Date {
+  return new Date(Date.parse(capturedAt) + DIGITAL_PAYOUT_HOURS * 3_600_000);
+}
+/** "Dec 6" (or "6 dic"), Louisiana time. */
+export function digitalPayoutDay(capturedAt: string): string {
+  return digitalPayoutAt(capturedAt).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US",
+    { month: "short", day: "numeric", timeZone: "America/Chicago" });
 }
 
 /** "Waiting for the shop", "Accepted", ... in the buyer's (or the shop's) words, in the member's language (SHO-197). */
 export function orderStatusLabel(...args: Parameters<typeof orderStatusWords>): string {
+  const [o, side] = args;
+  // SHO-368: the shop's pill says the day it is paid, not "Paid out" before anything is.
+  if (o.is_digital && o.status === "accepted" && o.captured_at && side === "shop") {
+    const day = digitalPayoutDay(o.captured_at);
+    return wordInLang("shw.soldPaidOn", `Sold · paid to you ${day}`, { day });
+  }
   return shopWords(orderStatusWords(...args));
 }
 

@@ -224,6 +224,9 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
   const byHelpr = order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at;
   const today = louisianaToday();
   const due = today >= order.ready_date;
+  // SHO-376: a preorder already marked ready can be handed over from that tap (a buyer may collect early); the server
+  // allows the same (20261217021244), and the buyer's 48 hours still protect them.
+  const canHandOver = due || (!!order.preorder_item_id && !!h?.ready_at);
   // Preorders (money review 11-08): the ready tap counts only from 14 days before ready-by (the server refuses earlier).
   // S032 (Shops audit 11-12): any other goods order's ready tap counts from the day before its ready date (O2), so an
   // earlier tap is not offered. A service has no ready tap (its "Mark complete" waits for the ready date itself).
@@ -357,7 +360,7 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
                   {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.markReady")}
                 </Button>
               )}
-              {!byHelpr && due && !h?.shop_confirmed_at && (
+              {!byHelpr && canHandOver && !h?.shop_confirmed_at && (
                 <Button type="button" size="sm" variant={h?.ready_at ? "default" : "outline"} className={h?.ready_at ? "btn-grad-primary" : undefined}
                   disabled={busy} onClick={() => setHandingOver(true)} data-testid="shop-handed-over">
                   {w.shopDone}

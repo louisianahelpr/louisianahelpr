@@ -147,7 +147,7 @@ describe("SHO-511: a shop's page in Spanish", () => {
     expect(screen.getByTestId("shop-policy-cancel").textContent).toBe("Cancelar: Cancele con devolución hasta 24 horas antes de la fecha de entrega");
     expect(screen.getByTestId("shop-policy-payment").textContent).toMatch(/^Pagar: Su tarjeta queda retenida/);
     expect(await screen.findByRole("heading", { name: "Pedir algo a la medida" })).toBeTruthy();
-    expect(screen.getByLabelText("Lo que quiere").getAttribute("placeholder")).toBe("Tamaño, colores, sabores y para cuándo lo necesita");
+    expect(screen.getByLabelText("Lo que quiere").getAttribute("placeholder")).toBe("Tamaño, colores, sabores, cuántos y cualquier nombre o palabra que quiera agregar");
     expect(screen.getByText("0/1000. Por su seguridad, no ponga teléfonos, correos ni enlaces. La tienda le escribe aquí.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reportar esta tienda" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Inicie sesión para reportarlo" })).toBeTruthy();
@@ -223,7 +223,7 @@ describe("SHO-511: English is unchanged, and every new key has its Spanish", () 
     expect(await screen.findByRole("heading", { name: "Shop policies" })).toBeTruthy();
     expect(screen.getByTestId("shop-policy-payment").textContent).toBe(`Paying: ${ORDER_HOLD_TEXT}`);
     expect(await screen.findByRole("heading", { name: "Ask for a custom order" })).toBeTruthy();
-    expect(screen.getByText("Describe what you'd like. If you order the shop's price, it's paid like any other order.")).toBeTruthy();
+    expect(screen.getByText("Tell the shop what you'd like made. Asking is free and nothing is charged. The shop has up to 7 days to answer with a price, and then you choose whether to order it.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Report Fig candle" }).textContent).toBe("Report");
     expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "Something wrong with this shop? Sign in to report it")).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Buy · $5" }));

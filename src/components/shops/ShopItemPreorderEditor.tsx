@@ -160,6 +160,9 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDir
               {ended ? t("shb.pre.sellNormal") : wordInLang("sed.po.turnOff", "Turn off")}
             </Button>
           </div>
+          {/* SHO-360: since S2-019 a buyer can cancel for everything back until the order is marked ready, and the card cost on
+              that refund is the shop's (preorder_buyer_cancelled, full_shop_pays_fee). */}
+          {!ended && <p className="text-ds-11 text-muted-foreground" data-testid="shop-item-preorder-cancel-note">{wordInLang("sed.po.cancelNote", "Buyers can cancel until you mark their order ready and get everything back. What the card company keeps on that refund comes out of your next payout.")}</p>}
           <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.po.onlyWhileNone", "You can change or turn off a preorder only while nobody has an open order for it.")}</p>
           {!current.moved && !current.goal_missed && current.ordered > 0 && (
             <div className="space-y-1.5 border-t border-border pt-3">
@@ -240,6 +243,7 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDir
             <p>{wordInLang("sed.po.ruleCharged", "Buyers are charged in full when they order.")}</p>
             {f.withGoal && <p>{wordInLang("sed.po.ruleGoal", "If the goal isn't reached by its date, every buyer gets a full refund automatically, and you don't make it.")}</p>}
             <p>{wordInLang("sed.po.ruleLate", `Mark each order ready by ${PREORDER_LATE_DAYS} days after ready-by, or that buyer gets a full refund automatically.`, { n: PREORDER_LATE_DAYS })}</p>
+            <p>{wordInLang("sed.po.ruleCancel", "Buyers can cancel until you mark their order ready and get everything back.")}</p>
             <p>{wordInLang("sed.po.ruleFees", "On those refunds, what the card company keeps comes out of your next payout.")}</p>
           </div>
           <div className="flex flex-wrap gap-2">

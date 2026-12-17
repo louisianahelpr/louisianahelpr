@@ -14,6 +14,12 @@ import { MemoryRouter } from "react-router-dom";
 
 const sent = vi.hoisted(() => ({ calls: [] as unknown[][] }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
+// SHO-342: the field is the app's DatePickerField; a plain input stands in for its calendar here.
+vi.mock("@/components/DatePickerField", () => ({
+  DatePickerField: ({ id, value, onChange, placeholder, ...rest }: { id: string; value: string; onChange: (v: string) => void; placeholder: string; "aria-invalid"?: boolean }) => (
+    <input id={id} value={value} placeholder={placeholder} aria-invalid={rest["aria-invalid"]} onChange={(e) => onChange(e.target.value)} />
+  ),
+}));
 vi.mock("@/lib/shops/orders", async (io) => ({ ...(await io<typeof import("@/lib/shops/orders")>()), fetchCustomOrders: async () => "full_hold" }));
 vi.mock("@/lib/shops/customRequests", async (io) => ({
   ...(await io<typeof import("@/lib/shops/customRequests")>()),
@@ -54,5 +60,23 @@ describe("S2-021 the request form", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send to the shop" }));
     await waitFor(() => expect(sent.calls).toHaveLength(1));
     expect(sent.calls[0]).toEqual(["s1", "A cake", null]);
+  it("SHO-337: an out-of-range date says why Send is greyed out; Clear date empties it", async () => {
+    render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><ShopCustomRequestSheet shopId="s1" /></QueryClientProvider></MemoryRouter>);
+    fireEvent.change(await screen.findByLabelText("What you'd like"), { target: { value: "A cake" } });
+    fireEvent.change(screen.getByLabelText("Need it by (optional)"), { target: { value: "2000-01-01" } });
+    expect(screen.getByText("Pick a date from tomorrow to 6 months out.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Send to the shop" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Clear date" }));
+    expect(screen.queryByText("Pick a date from tomorrow to 6 months out.")).toBeNull();
+    expect((screen.getByRole("button", { name: "Send to the shop" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+  it("SHO-337: a sent request refreshes the My orders request list", async () => {
+    const qc = new QueryClient();
+    const spy = vi.spyOn(qc, "invalidateQueries");
+    render(<MemoryRouter><QueryClientProvider client={qc}><ShopCustomRequestSheet shopId="s1" /></QueryClientProvider></MemoryRouter>);
+    fireEvent.change(await screen.findByLabelText("What you'd like"), { target: { value: "A cake" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send to the shop" }));
+    await screen.findByRole("link", { name: "My orders" });
+    expect(spy).toHaveBeenCalledWith({ queryKey: ["shops", "custom-requests"] });
   });
 });

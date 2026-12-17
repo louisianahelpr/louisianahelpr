@@ -412,6 +412,8 @@ export const enShopEdit = {
   "sed.po.ruleCharged": "Buyers are charged in full when they order.",
   "sed.po.ruleGoal": "If the goal isn't reached by its date, every buyer gets a full refund automatically, and you don't make it.",
   "sed.po.ruleLate": "Mark each order ready by {n} days after ready-by, or that buyer gets a full refund automatically.",
+  "sed.po.ruleCancel": "Buyers can cancel until you mark their order ready and get everything back.",
+  "sed.po.cancelNote": "Buyers can cancel until you mark their order ready and get everything back. What the card company keeps on that refund comes out of your next payout.",
   "sed.po.ruleFees": "On those refunds, what the card company keeps comes out of your next payout.",
   "sed.po.cancel": "Cancel",
   "sed.po.saving": "Saving…",

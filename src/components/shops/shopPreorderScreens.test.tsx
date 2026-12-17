@@ -83,6 +83,8 @@ describe("the shop's preorder settings", () => {
     wrap(<ShopItemPreorderEditor shopId="sh1" item={ITEM} hasOptions={false} />);
     fireEvent.click(await screen.findByRole("button", { name: "Sell as a preorder" }));
     expect(screen.getByTestId("shop-item-preorder-rules").textContent).toContain("Buyers are charged in full when they order.");
+    // SHO-360: the seller is told buyers can cancel for everything back until the order is marked ready.
+    expect(screen.getByTestId("shop-item-preorder-rules").textContent).toContain("Buyers can cancel until you mark their order ready and get everything back.");
     fireEvent.change(screen.getAllByLabelText(/^date /)[0], { target: { value: "2026-12-15" } });
     fireEvent.click(screen.getByLabelText("Only make it if enough people order (a goal)"));
     fireEvent.change(screen.getByLabelText("How many need to be ordered"), { target: { value: "20" } });
@@ -91,6 +93,13 @@ describe("the shop's preorder settings", () => {
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("shops_set_item_preorder", {
       p_item_id: "i1", p_ready_by: "2026-12-15", p_goal: 20, p_goal_by: "2026-12-01", p_cap: null,
     }));
+  });
+
+  it("SHO-360: a running preorder tells the shop buyers can cancel until it's marked ready", async () => {
+    pre.fetchItemPreorders.mockResolvedValue(new Map([["i1", { ...PRE, ready_by: "2099-12-15", goal_by: "2099-12-01" }]]));
+    wrap(<ShopItemPreorderEditor shopId="sh1" item={ITEM} hasOptions={false} />);
+    expect((await screen.findByTestId("shop-item-preorder-cancel-note")).textContent).toBe(
+      "Buyers can cancel until you mark their order ready and get everything back. What the card company keeps on that refund comes out of your next payout.");
   });
 
   it("a running preorder shows its progress and the one date push", async () => {

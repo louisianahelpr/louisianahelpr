@@ -392,6 +392,8 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.po.ruleCharged": "A los compradores se les cobra todo al pedir.",
   "sed.po.ruleGoal": "Si no se llega a la meta para su fecha, a cada comprador se le devuelve todo automáticamente, y usted no lo hace.",
   "sed.po.ruleLate": "Marque cada pedido como listo a más tardar {n} días después de la fecha, o a ese comprador se le devuelve todo automáticamente.",
+  "sed.po.ruleCancel": "Los compradores pueden cancelar hasta que usted marque su pedido como listo, y se les devuelve todo.",
+  "sed.po.cancelNote": "Los compradores pueden cancelar hasta que usted marque su pedido como listo, y se les devuelve todo. Lo que se queda la compañía de la tarjeta en ese reembolso sale de su próximo pago.",
   "sed.po.ruleFees": "En esos reembolsos, lo que se queda la compañía de la tarjeta sale de su próximo pago.",
   "sed.po.cancel": "Cancelar",
   "sed.po.saving": "Guardando…",

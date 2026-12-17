@@ -259,7 +259,7 @@ export function setupFeeReceiptNote(
   const feeCents = cents(Number(job.onboarding_fee_amount ?? 0));
   if (!Number.isFinite(feeCents) || feeCents <= 0) return "";
   const amount = `$${(feeCents / 100).toFixed(2)}`;
-  if (!(refundedCents > 0)) return ` · includes ${amount} one-time setup fee`;
+  if (!(refundedCents > 0)) return ` · includes ${amount} one-time account setup fee`;
   // What every refund path keeps BESIDES the setup fee: a cancel keeps the
   // service fee (floored at Stripe's cost), a dispute refund only Stripe's
   // cost. The fee was kept when what stayed on the card covers both; the two
@@ -279,7 +279,7 @@ export function setupFeeReceiptNote(
   // (measured 2026-10-14: 11 admin_refund_general rows, all is_seed, none on a
   // job with onboarding_fee_amount).
   const otherKeptCents = adminRefunded ? cardCostFeeCents(job) : job.dispute_status ? stripeCents : Math.max(cents(job.customer_fee_amount ?? 0), stripeCents);
-  return chargedCents - refundedCents + 1 >= feeCents + otherKeptCents ? ` · ${amount} one-time setup fee kept (not refundable)` : "";
+  return chargedCents - refundedCents + 1 >= feeCents + otherKeptCents ? ` · ${amount} one-time account setup fee kept (not refundable)` : "";
 }
 
 /**

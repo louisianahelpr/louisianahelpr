@@ -57,7 +57,7 @@ import { HelperMoneyNotices } from "@/pages/jobs/appliedJobCard/HelperMoneyNotic
 import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt";
 import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
 import {
-  FINISH_PAYOUT_SETUP_LABEL,
+  SET_UP_PAYOUTS_LABEL,
   HIRED_PAYOUT_BODY,
   HIRED_PAYOUT_PAUSED_TITLE,
   HIRED_PAYOUT_TITLE,
@@ -81,7 +81,7 @@ describe("You're hired: set up payouts", () => {
     expect(screen.getByText(HIRED_PAYOUT_TITLE)).toBeTruthy();
     expect(screen.getByText(HIRED_PAYOUT_BODY)).toBeTruthy();
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: new RegExp(FINISH_PAYOUT_SETUP_LABEL, "i") }));
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(SET_UP_PAYOUTS_LABEL, "i") }));
     });
     expect(onboardCalls()).toHaveLength(1);
     expect(openExternal).toHaveBeenCalledWith("https://connect.stripe.test/onboard");
@@ -112,7 +112,7 @@ describe("You're hired: set up payouts", () => {
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
     expect(screen.getByText(HIRED_PAYOUT_PAUSED_TITLE)).toBeTruthy();
     expect(screen.queryByText(PAYOUT_SETUP_PAUSED_COPY)).toBeNull(); // no "paused" notice (owner 2026-10-25)
-    expect(screen.queryByRole("button", { name: new RegExp(FINISH_PAYOUT_SETUP_LABEL, "i") })).toBeNull();
+    expect(screen.queryByRole("button", { name: new RegExp(SET_UP_PAYOUTS_LABEL, "i") })).toBeNull();
     expect(invokeMock).not.toHaveBeenCalled();
   });
 });

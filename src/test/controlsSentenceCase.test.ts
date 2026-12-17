@@ -14,7 +14,7 @@
  * Plus `label: "…"` entries in tab and range arrays (the segmented toggles).
  *
  * @mutate src/pages/info/HelpCenter.tsx | title={wl("fd.help.title", "Help center")} | title={wl("fd.help.title", "Help Center")}
- * @mutate src/components/PayoutSetupForm.tsx | Add your bank (with Stripe) | Add Your Bank (with Stripe)
+ * @mutate src/components/PayoutSetupForm.tsx | "Set up payouts") | "Set Up Payouts")
  * Audit 11-30 High #8: the Money range and section words moved into the dictionary (enMoneyPages.ts); the same rule
  * reads them there.
  * @mutate src/lib/i18n/enMoneyPages.ts |   "mny.r.week": "This week", |   "mny.r.week": "This Week",

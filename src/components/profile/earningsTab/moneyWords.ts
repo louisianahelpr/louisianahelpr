@@ -24,8 +24,8 @@ const MONEY = "(\\$[\\d,]+(?:\\.\\d{2})?)";
 const NOTE_SHAPES: readonly [RegExp, MsgKey][] = [
   [new RegExp(`^${MONEY} refunded$`), "mny.rc.amountRefunded"],
   [new RegExp(`^includes ${MONEY} tip$`), "mny.s.includesTip"],
-  [new RegExp(`^includes ${MONEY} one-time setup fee$`), "mny.s.includesSetup"],
-  [new RegExp(`^${MONEY} one-time setup fee kept \\(not refundable\\)$`), "mny.s.setupKept"],
+  [new RegExp(`^includes ${MONEY} one-time account setup fee$`), "mny.s.includesSetup"],
+  [new RegExp(`^${MONEY} one-time account setup fee kept \\(not refundable\\)$`), "mny.s.setupKept"],
 ];
 
 /** A " · "-joined note (" · Cancelled · $23.97 refunded"): each part in the member's language, amounts unchanged. */

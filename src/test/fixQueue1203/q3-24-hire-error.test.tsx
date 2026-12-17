@@ -22,7 +22,7 @@ vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true }));
 vi.mock("@/hooks/useStartPayoutSetup", () => ({ useStartPayoutSetup: () => ({ start: h.start, loading: false }) }));
 
 import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
-import { FINISH_PAYOUT_SETUP_LABEL, HIRED_PAYOUT_TITLE } from "@/lib/payoutAfterHire";
+import { HIRED_PAYOUT_TITLE, SET_UP_PAYOUTS_LABEL } from "@/lib/payoutAfterHire";
 import { PAYOUT_SETUP_NEEDS_HIRE_COPY } from "@/lib/payoutSetupPaused";
 
 beforeEach(() => {
@@ -42,7 +42,7 @@ describe("Q3-24 review FTU-0324: hired pop-up when the hire read fails", () => {
       </QueryClientProvider>,
     );
     expect(screen.getByText(HIRED_PAYOUT_TITLE)).toBeTruthy();
-    const button = () => screen.getByRole("button", { name: new RegExp(FINISH_PAYOUT_SETUP_LABEL, "i") });
+    const button = () => screen.getByRole("button", { name: new RegExp(SET_UP_PAYOUTS_LABEL, "i") });
     expect(button().hasAttribute("disabled"), "waits while the answer is unsettled").toBe(true);
     expect(button().getAttribute("aria-busy")).toBe("true");
     expect(screen.queryByText(PAYOUT_SETUP_NEEDS_HIRE_COPY)).toBeNull();

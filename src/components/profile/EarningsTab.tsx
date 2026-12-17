@@ -455,7 +455,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               setup-fee line, which is the other thing a next payout is less by; nothing when nothing is owed. */}
           <FeesOwedLine />
 
-          {/* The one-time payout setup fee (Q753), one line under the totals.
+          {/* The one-time account setup fee (Q753), one line under the totals.
               It stood over the payouts list, which is gone (owner,
               2026-10-08: "remove payout", "delete sent to your bank"). */}
           {feeDue > 0 && (

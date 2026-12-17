@@ -4,18 +4,18 @@
  * InlineTextButton with `tap-44` (a 44px thumb target, drawn size unchanged) in the same semibold primary type; the
  * near-you strips used to be a bold link Button with their own padding.
  *
- * @mutate src/components/sections/StatusBoxes.tsx | <InlineTextButton data-fab-clear="" onClick={onSeeAll} className="tap-44 text-ds-13 font-semibold text-primary"> | <InlineTextButton data-fab-clear="" onClick={onSeeAll} className="text-ds-13 font-semibold text-primary">
+ * @mutate src/components/sections/GroupSection.tsx | <InlineTextButton data-fab-clear="" onClick={onSeeAll} className="tap-44 text-ds-13 font-semibold text-primary"> | <InlineTextButton data-fab-clear="" onClick={onSeeAll} className="text-ds-13 font-semibold text-primary">
  * @mutate src/pages/home/homeDashboard/ForSaleNearYou.tsx | className="tap-44 text-ds-13 font-semibold text-primary">{t("home.ns.seeAll")} | className="tap-44 text-ds-13 font-bold text-primary">{t("home.ns.seeAll")}
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
-import { GroupSection } from "@/components/sections/StatusBoxes";
+import { GroupSection } from "@/components/sections/GroupSection";
 import { blankComments } from "./helpers/blankNonCode";
 
 const read = (p: string) => blankComments(readFileSync(p, "utf8")).replace(/\s+/g, " ");
 const SEE_ALL_FILES = [
-  "src/components/sections/StatusBoxes.tsx",
+  "src/components/sections/GroupSection.tsx",
   "src/pages/home/homeDashboard/NewMemberHome.tsx",
   "src/pages/home/homeDashboard/ForSaleNearYou.tsx",
 ];

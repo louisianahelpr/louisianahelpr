@@ -254,7 +254,8 @@ describe("FTU-0176 / FTU-1130 / FTU-1610: shared chrome, error and loading words
     const gone: Array<[string, RegExp]> = [
       ["src/components/OfflineBanner.tsx", />\s*Live updates paused|^\s*You're offline\. Reconnect/m],
       ["src/components/declutter/DeliveryOnlinePill.tsx", /aria-label="Online for deliveries|^\s*Online for deliveries\s*$/m],
-      ["src/components/sections/StatusBoxes.tsx", /aria-label="Filter by status"|allLabel = "All"|seeAllLabel = "See all"|^\s*Nothing in </m],
+      ["src/components/sections/StatusBoxes.tsx", /aria-label="Filter by status"|allLabel = "All"|^\s*Nothing in </m],
+      ["src/components/sections/GroupSection.tsx", /seeAllLabel = "See all"/],
       ["src/components/mobileNav/useSectionTabs.ts", /toast\(`\$\{label\} is coming soon`/],
       ["src/components/RouteErrorBoundary.tsx", /\? "You're offline\."|\? "Reconnect and try again\."|^\s*Try again\s*$/m],
       ["src/components/SectionBoundary.tsx", /\{`Couldn't load|^\s*Try again\s*$/m],

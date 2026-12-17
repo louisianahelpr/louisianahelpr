@@ -806,7 +806,7 @@ export const es: Record<MsgKey, string> = {
   "settings.colorMode": "Color y texto",
   "settings.light": "Claro",
   "settings.dark": "Oscuro",
-  "settings.matchPhone": "Igual que el teléfono",
+  "settings.matchPhone": "Igual que el dispositivo",
   "settings.biggerText": "Texto y botones más grandes",
   "settings.biggerTextSub": "Letra más grande y botones más fáciles de tocar",
   "settings.jobs": "Trabajos",

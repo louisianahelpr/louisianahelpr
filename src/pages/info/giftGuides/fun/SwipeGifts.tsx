@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,6 +85,7 @@ function SwipeGhost({ leaving, onDone }: { leaving: Leaving; onDone: () => void 
 }
 
 export default function SwipeGifts() {
+  const webDesktop = useIsWebDesktop();
   const location = useLocation();
   const santa = readSantaFor(location.state);
   const { user, isReady } = useAuthReady();
@@ -288,7 +290,7 @@ export default function SwipeGifts() {
           <h2 id="swipe-setup" className="sr-only">{W.swipeTitle}</h2>
           {santa && <p className="m-0 font-semibold" data-swipe-santa="">{W.santaFinding(santa.match)}</p>}
           {santa?.budget && <p className="gg-fun-note mt-1" data-swipe-santa-budget="">{W.santaWithin(santa.budget)}</p>}
-          <p className="gg-fun-lead">{W.swipeHelp} {!santa && <span data-swipe-saved-where="">{W.swipeSavedWhere}</span>}</p>
+          <p className="gg-fun-lead" data-swipe-help="">{webDesktop ? W.swipeHelpDesktop : W.swipeHelp} {!santa && <span data-swipe-saved-where="">{W.swipeSavedWhere}</span>}</p>
           {/* FTU-1039 (fix queue 12-03): after "Finding a gift for Bob", never "Who's it for?". */}
           <div role="group" aria-label={santa ? W.santaWhichGuide(santa.match) : W.swipeWho} className="gg-finder-step">
             <p className="gg-finder-q" data-swipe-who-q="">{santa ? W.santaWhichGuide(santa.match) : W.swipeWho}</p>

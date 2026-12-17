@@ -425,6 +425,8 @@ const giftGuidesEnglish = {
   newTab: "opens in a new tab",
   /** FTU-0917: under the link the share menu shows when the phone will not copy it. */
   pressToCopy: "Press and hold to copy",
+  /** V-038 (visual audit 12-03): a computer has no press and hold; the link is already selected. */
+  pressToCopyDesktop: "The link is selected. Press Ctrl+C (or Command+C on a Mac) to copy it.",
   /** A pick photo's alt (Google search setup 11-23, image search). The photo is aria-hidden: the link already reads the name. */
   photoAlt: (name: string) => `${name} gift idea`,
   // Amazon Buy Now on a card (owner 11-21): the cart icon's spoken label.

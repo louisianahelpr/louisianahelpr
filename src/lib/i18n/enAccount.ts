@@ -27,7 +27,7 @@ export const enAccount = {
   "acct.colorTextTitle": "Color and text",
   "acct.colorMode": "Color mode",
   "acct.light": "Light",
-  "acct.matchPhone": "Match phone",
+  "acct.matchPhone": "Match device",
   "acct.dark": "Dark",
   // Warnings and strikes
   "acct.warningsTitle": "Account standing",

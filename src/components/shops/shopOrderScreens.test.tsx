@@ -64,6 +64,7 @@ import type { ShopItem } from "@/lib/shops/items";
 import type { OrderTerms, ShopOrder } from "@/lib/shops/orders";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} })); // SHO-267: the Shops live refresh opens no channel here
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
@@ -95,7 +96,26 @@ vi.mock("@/components/sections/SectionScreen", () => ({
 // The section tabs row shows on the desktop and (V-438) on a phone; a phone also has "My …" (owner 11-08). Phone by default.
 const desktop = vi.hoisted(() => ({ on: false }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => desktop.on }));
-vi.mock("./ShopItemsList", () => ({ default: () => <p>Items list</p> }));
+// SHO-164 (12-16): the cards stand in as one "Add to order" button per item (the real list is tested on its own), so
+// items go into the page's one order the way a buyer adds them; the order form lists the chosen lines only.
+vi.mock("./ShopItemsList", async () => {
+  const { useShopCart } = await import("./shopCart");
+  const { useQuery } = await import("@tanstack/react-query");
+  const { fetchShopItems } = await import("@/lib/shops/items");
+  function CardsStandIn({ shopId }: { shopId: string }) {
+      const { setQty } = useShopCart();
+      const list = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId) });
+      return (
+        <div>
+          <p>Items list</p>
+          {(list.data ?? []).map((i) => (
+            <button key={i.id} type="button" data-testid={`card-${i.id}`} onClick={() => setQty((q) => ({ ...q, [i.id]: 1 }))}>{`card ${i.title}`}</button>
+          ))}
+        </div>
+      );
+  }
+  return { default: CardsStandIn };
+});
 vi.mock("./ShopFaqs", () => ({ default: () => null }));
 vi.mock("./ShopPolicies", () => ({ default: () => null }));
 // The calendar: a button per day of one week, disabled exactly as the sheet asks.
@@ -236,14 +256,23 @@ describe("the shop page mounts the order sheet for buyers only", () => {
   });
 });
 
+/**
+ * SHO-164 (12-16): on the shop page the order form lists only the chosen lines; items go in from their cards (the item
+ * sheet opens at 1, "Add to order"). The form's own steppers then change what was chosen.
+ */
+async function addFromCard(title: string) {
+  fireEvent.click(await screen.findByRole("button", { name: `card ${title}` }));
+  await screen.findByRole("button", { name: `One more ${title}` });
+}
+
 describe("the order sheet", () => {
   it("offers only items in stock, greys out closed, full and too-soon days, totals items + fee, shows the cancel rule, and sends", async () => {
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
-    expect(await screen.findByText("Free to cancel until the shop accepts")).toBeTruthy();
-    expect(screen.getByText("Candle")).toBeTruthy();
-    expect(screen.queryByText("Sold out jam")).toBeNull();
+    expect(await screen.findByTestId("shop-order-empty")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "One more Sold out jam" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "One more Candle" }));
+    await addFromCard("Candle");
+    expect(await screen.findByText("Free to cancel until the shop accepts")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "One more Candle" }));
     // 2 x $10 = $20.00; fee 5% ($1.00) + $0.70.
     expect(screen.getByTestId("shop-order-total").textContent).toBe("$21.70");
@@ -257,7 +286,7 @@ describe("the order sheet", () => {
     expect(day("2026-10-25").disabled).toBe(true); // Sunday: closed
 
     // The cake needs 2 days: Tuesday is now too soon.
-    fireEvent.click(screen.getByRole("button", { name: "One more Cake" }));
+    await addFromCard("Cake");
     expect(day("2026-10-20").disabled).toBe(true);
     expect(day("2026-10-21").disabled).toBe(false);
 
@@ -287,8 +316,8 @@ describe("the order sheet", () => {
     }]]));
     pre.requestPreorder.mockResolvedValue("https://checkout.stripe.com/c/pay/pre");
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
+    await addFromCard("King cake");
     expect(await screen.findByText("$20 each · Preorder · ready by Dec 15")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "One more King cake" }));
     // No day picker; the plain words before paying.
     expect(screen.queryByRole("button", { name: "day 2026-10-21" })).toBeNull();
     const terms = screen.getByTestId("shop-order-preorder-terms").textContent ?? "";
@@ -296,9 +325,8 @@ describe("the order sheet", () => {
     expect(terms).toContain("If it doesn't reach 20 by Dec 1, you get a full refund automatically.");
     expect(terms).toContain("If the shop doesn't have it ready by Dec 22, you get a full refund automatically.");
     expect(screen.queryByTestId("shop-order-cancel-policy")).toBeNull();
-    // Ordered on its own: the other item's stepper is locked while the preorder is chosen.
-    expect(screen.getByText("Order this separately from your preorder.")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "One more Candle" }) as HTMLButtonElement).disabled).toBe(true);
+    // Ordered on its own: the other item is not in this order (SHO-164: the form lists the chosen preorder only).
+    expect(screen.queryByRole("button", { name: "One more Candle" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Pay now and preorder" }));
     await waitFor(() => expect(ext.openExternalUrl).toHaveBeenCalled());
     expect(pre.requestPreorder).toHaveBeenCalledWith({
@@ -315,9 +343,9 @@ describe("the order sheet", () => {
       item({ id: "h", title: "Couch cleaning", kind: "service", subtype: "fabric_cleaning", price_cents: 12000, at_buyer: true }),
     ]);
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
-    expect(await screen.findByText("Couch cleaning")).toBeTruthy();
+    expect(await screen.findByTestId("shop-order-empty")).toBeTruthy();
     expect(screen.queryByTestId("shop-order-service-address")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "One more Couch cleaning" }));
+    await addFromCard("Couch cleaning");
     expect(screen.getByTestId("shop-order-service-address")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "day 2026-10-21" }));
     const send = screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement;
@@ -328,7 +356,7 @@ describe("the order sheet", () => {
     expect(send.disabled).toBe(true); // not a Louisiana ZIP
     fireEvent.change(screen.getByLabelText("ZIP code"), { target: { value: "70501" } });
     expect(send.disabled).toBe(false);
-    fireEvent.click(screen.getByRole("button", { name: "One more Candle" }));
+    await addFromCard("Candle");
     expect(screen.getByText("Work done at your place is ordered on its own. Order the other items separately.")).toBeTruthy();
     expect(send.disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "One less Candle" }));
@@ -340,11 +368,13 @@ describe("the order sheet", () => {
   it("words the shop's ready-tap choice before the buyer pays (owner 2026-10-19)", async () => {
     orders.fetchOrderTerms.mockResolvedValue({ ...TERMS, cancel_policy: "until_handover", ready_tap_cancel: "ends_at_tap" });
     const { unmount } = renderAt("/shops/s1", "/shops/:id", <ShopPage />);
+    await addFromCard("Candle");
     expect(await screen.findByText("Cancel for a refund until the shop marks it ready")).toBeTruthy();
     expect(screen.getByText(/If the shop marks your order ready sooner, the refund ends then\./)).toBeTruthy();
     unmount();
     orders.fetchOrderTerms.mockResolvedValue({ ...TERMS, cancel_policy: "until_handover", ready_tap_cancel: "never_shortens" });
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
+    await addFromCard("Candle");
     expect(await screen.findByText("Cancel for a refund until your ready date")).toBeTruthy();
     expect(screen.getByText(/until your ready date begins, even if the shop marks your order ready sooner\./)).toBeTruthy();
     expect(screen.queryByText(/never before the day before/)).toBeNull();

@@ -60,7 +60,8 @@ import { ShopsNotice } from "./shopsUi";
 import ShopMyStrikes from "./ShopMyStrikes";
 import { HandoverModeNote } from "./ShopHandoverModePicker";
 import ShopOrderOptions, { QuantityStepper } from "./ShopOrderOptions";
-import { chosenLines, MAX_PER_LINE, maxFor, orderableItems, preorderMax, useShopCart } from "./shopCart";
+import { chosenLines, MAX_PER_LINE, maxFor, orderableItems, preorderMax, useHasShopCart, useShopCart } from "./shopCart";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { fetchItemPreorders, preorderLabel, requestPreorder } from "@/lib/shops/preorders";
 import { fetchHandoverMode } from "@/lib/shops/handover";
 import { PreorderChargeBox } from "./ShopPreorderBits";
@@ -126,6 +127,9 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   const preorders = useQuery({ queryKey: ["shops", "item-preorders", shopId], queryFn: () => fetchItemPreorders(shopId), enabled: !!shopId });
   // S026: the page's one order (ShopCartProvider), shared with the item sheet and the Review order bar.
   const { qty, setQty } = useShopCart();
+  // SHO-164: on the shop page (one shared order) items are added from the cards above, so this form lists only the
+  // chosen lines; it is not a second, competing list of every item at 0.
+  const sharesOrder = useHasShopCart();
   const [readyDate, setReadyDate] = useState("");
   const [note, setNote] = useState("");
   const [opening, setOpening] = useState(false);
@@ -147,6 +151,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
     [items.data, preorders.data],
   );
   const chosen = chosenLines(orderable, options.data, qty);
+  const chosenIds = new Set(chosen.map((l) => l.item.id));
+  const listed = sharesOrder ? orderable.filter((i) => chosenIds.has(i.id)) : orderable;
   // A preorder is ordered on its own: one item, no day to pick, pickup only (v1).
   const preorder = chosen.length === 1 ? preorders.data?.get(chosen[0].item.id) ?? null : null;
   const preorderChosen = chosen.some((l) => preorders.data?.has(l.item.id));
@@ -325,8 +331,11 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
       {/* Q2110: a buyer with Shops strikes sees them here, and at the strike limit the day Shops opens again. */}
       <ShopMyStrikes />
 
+      {sharesOrder && chosen.length === 0 ? (
+        <p className="text-ds-13 text-muted-foreground" data-testid="shop-order-empty">{tr("sho.sheet.tapAnItem")}</p>
+      ) : (<>
       <ul className="space-y-3">
-        {orderable.map((i) => {
+        {listed.map((i) => {
           const opts = options.data?.get(i.id);
           if (opts) {
             return (
@@ -344,8 +353,15 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
                 <p className="text-ds-11 text-muted-foreground">{tr("sho.sheet.each", { price: formatItemPrice(i.price_cents) })}{pre ? ` · ${preorderLabel(pre)}` : ""}</p>
                 {locked && <p className="text-ds-11 text-muted-foreground">{pre ? tr("sho.sheet.preorderAlone") : tr("sho.sheet.notWithPreorder")}</p>}
               </div>
-              <QuantityStepper label={i.title} max={locked ? 0 : pre ? preorderMax(pre) : maxFor(i)} value={qty[i.id] ?? 0}
-                onChange={(n) => setQty((q) => ({ ...q, [i.id]: n }))} />
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                <QuantityStepper label={i.title} max={locked ? 0 : pre ? preorderMax(pre) : maxFor(i)} value={qty[i.id] ?? 0}
+                  onChange={(n) => setQty((q) => ({ ...q, [i.id]: n }))} />
+                {sharesOrder ? (
+                  <InlineTextButton className="tap-44 text-ds-11" onClick={() => setQty((q) => ({ ...q, [i.id]: 0 }))} aria-label={tr("sho.sheet.removeItem", { item: i.title })}>
+                    {tr("sho.sheet.remove")}
+                  </InlineTextButton>
+                ) : null}
+              </div>
             </li>
           );
         })}
@@ -519,6 +535,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         {opening ? tr("sho.sheet.opening") : preorder ? tr("sho.sheet.payPreorder") : tr("sho.sheet.send")}
       </Button>
       {missing && <p id="shop-order-missing" className="text-center text-ds-11 text-muted-foreground" data-testid="shop-order-missing">{missing}</p>}
+      </>)}
     </section>
   );
 }

@@ -2,11 +2,13 @@
  * Audit 12-03 Shops, lane sho-02 (12-16): the buyer's order sheet.
  * SHO-216: the order section's heading was 13px semibold on a flat card, the smallest heading on the shop page.
  *
+ * SHO-164: on the shop page (one shared order) the form listed every item again at 0, a second cart below the cards.
+ * @mutate src/components/shops/ShopOrderSheet.tsx |   const listed = sharesOrder ? orderable.filter((i) => chosenIds.has(i.id)) : orderable; |   const listed = orderable;
  * @mutate src/components/shops/ShopOrderSheet.tsx | const SHEET_HEAD = "font-sans text-base font-bold not-italic text-foreground"; | const SHEET_HEAD = "text-ds-13 font-semibold";
  * @mutate src/components/shops/ShopOrderSheet.tsx | bg-card p-4 shadow-sm" aria-labelledby={headId} | bg-card p-4" aria-labelledby={headId}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -36,6 +38,7 @@ vi.mock("@/components/shops/ShopReport", () => ({ ShopReportItem: () => null }))
 vi.mock("@/lib/openExternalUrl", () => ({ openExternalUrl: vi.fn(async () => undefined) }));
 
 import ShopOrderSheet from "@/components/shops/ShopOrderSheet";
+import { ShopCartProvider, useShopCart } from "@/components/shops/shopCart";
 
 const TERMS: OrderTerms = {
   cancel_policy: "until_24h_before_ready", ready_tap_cancel: "from_day_before", paused: false, open_weekdays: [0, 1, 2, 3, 4, 5, 6],
@@ -70,5 +73,31 @@ describe("SHO-216: the order section reads as a section", () => {
     expect(h.className).not.toContain("text-ds-13");
     expect(screen.getByTestId("shop-order-sheet-card").className).toContain("shadow-sm");
     expect(head).toBeTruthy();
+  });
+});
+
+function AddFig() {
+  const { setQty } = useShopCart();
+  return <button type="button" onClick={() => setQty((q) => ({ ...q, p1: 1 }))}>card add Fig</button>;
+}
+
+describe("SHO-164: the order form lists the chosen lines only", () => {
+  it("nothing chosen: one line pointing at the cards, no steppers, date, terms or total", async () => {
+    wrap(<ShopCartProvider><AddFig /><ShopOrderSheet shopId="s1" /></ShopCartProvider>);
+    expect((await screen.findByTestId("shop-order-empty", {}, { timeout: 5000 })).textContent).toBe("Tap an item above to add it to your order.");
+    expect(screen.queryByRole("button", { name: "One more Fig candle" })).toBeNull();
+    expect(screen.queryByTestId("shop-order-total")).toBeNull();
+    expect(screen.queryByTestId("shop-order-cancel-policy")).toBeNull();
+  });
+
+  it("a chosen item shows with its stepper and Remove; the other items stay on the cards", async () => {
+    wrap(<ShopCartProvider><AddFig /><ShopOrderSheet shopId="s1" /></ShopCartProvider>);
+    await screen.findByTestId("shop-order-empty", {}, { timeout: 5000 });
+    fireEvent.click(screen.getByRole("button", { name: "card add Fig" }));
+    expect(await screen.findByRole("button", { name: "One more Fig candle" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "One more Party tent" })).toBeNull();
+    expect(screen.getByTestId("shop-order-total")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Fig candle from your order" }));
+    expect(await screen.findByTestId("shop-order-empty")).toBeTruthy();
   });
 });

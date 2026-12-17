@@ -97,9 +97,15 @@ import ShopOrderRefundLine from "@/components/shops/ShopOrderRefundLine";
 import ShopPausedBanner from "@/components/shops/ShopPausedBanner";
 import ShopPauseRow from "@/components/shops/ShopPauseRow";
 import { ShopCancelOrder } from "@/components/shops/ShopOrderCancel";
-import { ShopCartProvider } from "@/components/shops/shopCart";
+import { ShopCartProvider, useShopCart } from "@/components/shops/shopCart";
 import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
+
+/** SHO-164 (12-16): on a page with one shared order, items go in from their cards; this stands in for a card's "Add to order". */
+function Seed({ id, n = 1 }: { id: string; n?: number }) {
+  const { setQty } = useShopCart();
+  return <button type="button" data-testid={`seed-${id}`} onClick={() => setQty((q) => ({ ...q, [id]: n }))}>{`+${id}`}</button>;
+}
 
 const TERMS: OrderTerms = {
   cancel_policy: "until_accept", paused: false, open_weekdays: [2, 3, 4, 5, 6], daily_order_cap: null,
@@ -189,6 +195,7 @@ describe("SHO-155: the Review order bar's observer attaches on a first visit", (
     orders.fetchOrderTerms.mockReturnValue(new Promise<OrderTerms>((r) => { release = r; }));
     wrap(
       <ShopCartProvider>
+        <Seed id="p1" />
         <ShopOrderSheet shopId="s1" />
         <ShopReviewOrderBar shopId="s1" />
       </ShopCartProvider>,
@@ -199,7 +206,9 @@ describe("SHO-155: the Review order bar's observer attaches on a first visit", (
     expect(anchor).not.toBeNull();
     expect(observed).toContain(anchor);
     await act(async () => { release(TERMS); });
-    fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
+    await screen.findByTestId("shop-order-empty");
+    fireEvent.click(screen.getByTestId("seed-p1"));
+    await screen.findByRole("button", { name: "One more Fig candle" });
     expect(document.getElementById("shop-order-sheet")).toBe(anchor);
     expect(document.querySelector("[data-shop-review-bar]")).not.toBeNull();
     act(() => fire?.([{ isIntersecting: true }]));

@@ -232,6 +232,9 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.cx.report": "Reportar que no vino",
   "sho.cx.notNow": "Ahora no",
   // Q3-47 (V-451).
+  "sho.sheet.tapAnItem": "Toque un artículo de arriba para agregarlo a su pedido.",
+  "sho.sheet.remove": "Quitar",
+  "sho.sheet.removeItem": "Quitar {item} de su pedido",
   "sho.sheet.yourOrder": "Su pedido",
   // SHO-511.
   "sho.ho.shopProblem": "El comprador reportó un problema. Louisiana Helpr lo revisa antes de pagarle a nadie.",

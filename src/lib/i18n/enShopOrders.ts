@@ -243,6 +243,9 @@ export const enShopOrders = {
   "sho.cx.report": "Report a no-show",
   "sho.cx.notNow": "Not now",
   // Q3-47 (V-451): the order form is the one order the item cards add to.
+  "sho.sheet.tapAnItem": "Tap an item above to add it to your order.",
+  "sho.sheet.remove": "Remove",
+  "sho.sheet.removeItem": "Remove {item} from your order",
   "sho.sheet.yourOrder": "Your order",
   // SHO-511 (fix queue 12-03, buy path): the handover step on an order card, buyer and shop (ShopHandoverActions.tsx, handoverWords.ts).
   "sho.ho.shopProblem": "The buyer reported a problem. Louisiana Helpr looks at it before anyone is paid.",

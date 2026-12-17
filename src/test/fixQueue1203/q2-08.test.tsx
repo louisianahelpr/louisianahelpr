@@ -84,7 +84,7 @@ import ShopOrderSheet from "@/components/shops/ShopOrderSheet";
 import ShopReviewOrderBar from "@/components/shops/ShopReviewOrderBar";
 import { BuyerCancelOrder, BuyerCancelPreorder, ShopCancelOrder } from "@/components/shops/ShopOrderCancel";
 import { orderDateLine } from "@/components/shops/ShopOrderCard";
-import { ShopCartProvider } from "@/components/shops/shopCart";
+import { ShopCartProvider, useShopCart } from "@/components/shops/shopCart";
 import { refundTimeLine } from "@/components/shops/shopOrderSheetWords";
 import { SHOP_ITEM_TYPE_LABEL } from "@/lib/shops/items";
 import { cancelPolicyText, CANCEL_POLICIES, ORDER_HOLD_TEXT, orderStatusLabel, READY_TAP_CANCELS, SHOP_SERVICE_FEE_INCLUDED } from "@/lib/shops/orders";
@@ -103,6 +103,12 @@ import { ShopOrderMessageButton, ShopTalkFromLink, ShopTalksCard, closedChatText
 import { enMessages } from "@/lib/i18n/enMessages";
 import { esMessages } from "@/lib/i18n/esMessages";
 import { Route, Routes } from "react-router-dom";
+
+/** SHO-164 (12-16): on a page with one shared order, items go in from their cards; this stands in for a card's "Add to order". */
+function Seed({ id, n = 1 }: { id: string; n?: number }) {
+  const { setQty } = useShopCart();
+  return <button type="button" data-testid={`seed-${id}`} onClick={() => setQty((q) => ({ ...q, [id]: n }))}>{`+${id}`}</button>;
+}
 
 const EN: Record<string, string> = enShopWords;
 const ES: Record<string, string> = esShopWords;
@@ -289,8 +295,10 @@ describe("SHO-197: checkout in Spanish", () => {
     items.fetchShopItems.mockResolvedValue([item("p1", "Vela"), item("p2", "Tapete", { kind: "service", subtype: "fabric_cleaning", at_buyer: true } as Partial<ShopItem>)]);
     strikes.fetchMyShopStrikes.mockResolvedValue([{ id: "k1", offender_side: "buyer", reason: "buyer_no_show", given_at: "2026-10-01T00:00:00Z", expires_at: "2026-12-01T18:00:00Z" }]);
     await spanish();
-    wrap(<ShopCartProvider><ShopOrderSheet shopId="s1" /><ShopReviewOrderBar shopId="s1" /></ShopCartProvider>);
-    fireEvent.click(await screen.findByRole("button", { name: "Uno más de Vela" }));
+    wrap(<ShopCartProvider><Seed id="p1" /><Seed id="p2" /><ShopOrderSheet shopId="s1" /><ShopReviewOrderBar shopId="s1" /></ShopCartProvider>);
+    expect((await screen.findByTestId("shop-order-empty")).textContent).toBe("Toque un artículo de arriba para agregarlo a su pedido.");
+    fireEvent.click(screen.getByTestId("seed-p1"));
+    await screen.findByRole("button", { name: "Uno más de Vela" });
     fireEvent.click(screen.getByTestId("day"));
     expect(await screen.findByText(/^Usted no recogió un pedido\. Termina el 1 dic\.+$/)).toBeTruthy();
     expect(screen.getByTestId("shop-order-cancel-policy").textContent).toMatch(/^Cancele con devolución hasta 24 horas antes de la fecha de entrega/);
@@ -301,8 +309,8 @@ describe("SHO-197: checkout in Spanish", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Entrega con Helpr" }));
     expect(screen.getByTestId("shop-order-missing").textContent).toBe("Escriba la calle y el número.");
     expect(readAll(document.body)).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "Uno menos de Vela" }));
-    fireEvent.click(screen.getByRole("button", { name: "Uno más de Tapete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Quitar Vela de su pedido" }));
+    fireEvent.click(screen.getByTestId("seed-p2"));
     expect(screen.getByTestId("shop-order-service-address")).toBeTruthy();
     expect(readAll(document.body)).toEqual([]);
   });

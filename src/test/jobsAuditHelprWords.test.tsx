@@ -17,7 +17,7 @@
  * @mutate src/components/tracker/workHasBegun.ts | export const HELPR_NOT_STARTED: ReadonlySet<string> = new Set<string>(["start_working", "before_photo"]); | export const HELPR_NOT_STARTED: ReadonlySet<string> = new Set<string>([]);
  * @mutate src/pages/posts/PostedJobCard.tsx | , pendingApplicants: pendingApplicantCounts ? pendingApplicantCounts[job.id] ?? 0 : undefined }) | })
  * @mutate src/components/profile/EarningsTab.tsx |     totalEarningsDollars: paidOutDollars(payoutLedger), |     totalEarningsDollars: 5000,
- * @mutate src/lib/i18n/enPostJob.ts | A draft keeps your words, so add your photos and video again. |
+ * @mutate src/lib/i18n/enPostJob.ts | Your words are saved, so add your photos and video again. |
  * @mutate src/lib/i18n/enPostJob.ts | We copied the title, details, address and price from your last job. Pick a new day and time, and add your photos again. |
  * @mutate src/components/PhotoProof.tsx | Show the job as you found it, before you start. These are your proof if there's ever a question. |
  * @mutate src/pages/jobs/appliedJobCard/crewAcceptCopy.ts | You can head out once the job is booked. At the start time | You can head out once every spot on the crew is filled. At the start time

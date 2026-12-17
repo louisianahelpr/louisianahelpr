@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPostJob";
 import { POST_JOB_STEPS, POST_JOB_SCREEN_COUNT as POST_JOB_STEP_COUNT, screenNumber, type PostJobScreen } from "./postJobScreens";
@@ -15,13 +16,15 @@ interface Props {
   canPick?: (s: PostJobScreen) => boolean;
   /** A screen with no desktop step rail (EntryChoice): the bar shows at every width (audit 11-21 P26). */
   barAtEveryWidth?: boolean;
+  /** FTU-0306: the form's autosave has written the draft this visit: a quiet "Saved" by the step count. */
+  saved?: boolean;
 }
 
 /**
  * The head of every Post a Job screen (boards 23, 44, 3, 45, 46; step 0 and 1b since 2026-10-21): a segmented
  * progress bar with "n of 7", then the screen's question and one helper line.
  */
-export function PostJobStepHeader({ screen, question, helper, onPick, canPick, barAtEveryWidth = false }: Props) {
+export function PostJobStepHeader({ screen, question, helper, onPick, canPick, barAtEveryWidth = false, saved = false }: Props) {
   // Owner 11-20: three steps; Review (the Post screen, step 4) shows the bar full with "Ready to post".
   const rawStep = screenNumber(screen);
   const ready = rawStep > POST_JOB_STEP_COUNT;
@@ -84,6 +87,11 @@ export function PostJobStepHeader({ screen, question, helper, onPick, canPick, b
           {ready ? t("postJob.readyShort") : t("postJob.stepOf", { step, count: POST_JOB_STEP_COUNT })}
         </span>
       </div>
+      {saved && (
+        <p data-draft-saved="" className="-mt-2 flex items-center gap-1 font-sans text-ds-12 text-muted-foreground" role="status">
+          <Check className="h-3.5 w-3.5" aria-hidden /> {t("postJob.draftSaved")}
+        </p>
+      )}
       <div className="space-y-1.5">
         {/* Design audit r2 #4: the app bar's "Post a job" is the page's 28px title; the step question one step down
             (20px semibold), so two 28px bold headings no longer stack within 90px. */}

@@ -29,6 +29,11 @@ BEGIN
   IF NOT public.shop_visible_to(p_shop_id, v_uid) THEN
     RAISE EXCEPTION 'shop_not_found' USING ERRCODE = 'PT404';
   END IF;
+  -- NEW (SHO-159): a member and a shop owner who blocked each other (either way) read each other's shop as not found,
+  -- as Declutter does (declutter_set_watch). The owner never blocks themselves, so their own shop is unchanged.
+  IF COALESCE(public.are_users_blocked(v_uid, (SELECT s.owner_id FROM public.shops s WHERE s.id = p_shop_id)), false) THEN
+    RAISE EXCEPTION 'shop_not_found' USING ERRCODE = 'PT404';
+  END IF;
   SELECT rr.rating, rr.review_count INTO v_rating, v_count FROM public.shop_review_rating(p_shop_id) rr;
   RETURN jsonb_build_object(
     'rating', v_rating,

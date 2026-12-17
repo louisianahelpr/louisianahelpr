@@ -348,6 +348,17 @@ BEGIN
     'review_count', (SELECT CASE WHEN rr.rating IS NULL THEN 0 ELSE rr.review_count END FROM public.shop_review_rating(v_s.id) rr),
     -- NEW (Social pages, 12-03): only while the shop is open (shop_link_visible already refuses a hidden or
     -- paused shop; said again here so a later change to that rule cannot show them).
+    -- NEW (SHO-172): whether the shop takes custom orders now (the member page's own rule, shop_takes_custom), so
+    -- the link page can say "Takes custom orders: sign up to ask".
+    'takes_custom', public.shop_takes_custom(v_s.id),
+    -- NEW (SHO-170): the same public buyer reviews a member reads (shops_shop_reviews: buyer side, shop_review_public,
+    -- newest 100), as stars, words and date only: no id, no reviewer, no name.
+    'reviews', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object('stars', x.stars, 'comment', x.comment, 'created_at', x.created_at)
+                       ORDER BY x.created_at DESC, x.id)
+        FROM (SELECT r.id, r.stars, r.comment, r.created_at FROM public.shop_reviews r
+               WHERE r.shop_id = v_s.id AND r.reviewer_side = 'buyer' AND public.shop_review_public(r.id)
+               ORDER BY r.created_at DESC, r.id LIMIT 100) x), '[]'::jsonb),
     'links', CASE WHEN NOT v_s.paused AND v_s.hidden_at IS NULL
                   THEN jsonb_build_object('instagram', v_s.instagram_url, 'facebook', v_s.facebook_url,
                                           'tiktok', v_s.tiktok_url) END,
@@ -371,7 +382,7 @@ BEGIN
                         -- NEW (S2-038): the item has option lists, so price_cents is its lowest option ("From $18").
                         'has_options', cardinality(i.option_names) > 0,
                         'home_kitchen', i.kind = 'home_food',
-                        -- NEW (SHO-375): a signed-out visitor sees that an item is a preorder (ready-by, goal, how many
+                        -- NEW (SHO-375, also SHO-171): a signed-out visitor sees that an item is a preorder (ready-by, goal, how many
                         -- ordered, still open), as shops_item_preorders gives a signed-in member.
                         'preorder', CASE WHEN i.preorder_ready_by IS NULL THEN NULL ELSE jsonb_build_object(
                           'item_id', i.id, 'ready_by', i.preorder_ready_by, 'goal', i.preorder_goal::integer,

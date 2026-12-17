@@ -35,6 +35,8 @@ DECLARE
   v_pre_units integer;
   v_pre_home_food bigint;
   v_accept_by timestamptz;
+  v_first public.shop_order_lines; -- CHANGED (SHO-244)
+  v_more boolean;                  -- CHANGED (SHO-244)
 BEGIN
   IF p_payment_intent_id IS NULL OR p_payment_intent_id !~ '^pi_' THEN
     RAISE EXCEPTION 'invalid_payment' USING ERRCODE = '22023';
@@ -217,14 +219,19 @@ BEGIN
       '/shops/dashboard', o.buyer_id);
     RETURN jsonb_build_object('result', 'held', 'order_id', o.id, 'preorder', true);
   END IF;
+  -- CHANGED (SHO-244 / SHO-222): the shop's push and email say what was ordered, what the shop gets for it and the
+  -- answer-by time (Louisiana), and what "drops" means. The amount is the shop's own (items, plus its own delivery fee),
+  -- the figure the dashboard card shows, never the buyer's total.
+  SELECT * INTO v_first FROM public.shop_order_lines WHERE order_id = o.id ORDER BY id LIMIT 1;
+  v_more := EXISTS (SELECT 1 FROM public.shop_order_lines WHERE order_id = o.id AND id <> v_first.id);
   PERFORM public.declutter_notice_ref(o.id); -- CHANGED (SHO-492): retired once the shop answers
   PERFORM public.declutter_notify(o.seller_id, 'new_offers', 'New order',
-    -- CHANGED (SHO-191): the notice names the shorter window when the ready date ends first.
-    CASE WHEN v_accept_by < now() + interval '24 hours'
-         THEN format('A new order for %s is waiting. Accept or decline it by the end of %s, or it drops.',
-                     to_char(o.ready_date, 'FMMonth FMDD'), to_char(o.ready_date, 'FMMonth FMDD'))
-         ELSE format('A new order for %s is waiting. Accept or decline it within 24 hours, or it drops.', to_char(o.ready_date, 'FMMonth FMDD'))
-    END,
+    format('New order: %s × "%s"%s for %s, $%s for you. Accept or decline by %s %s, or it''s cancelled and the buyer isn''t charged.',
+           v_first.quantity, v_first.title, CASE WHEN v_more THEN ' and more' ELSE '' END,
+           to_char(o.ready_date, 'FMMonth FMDD'),
+           to_char((o.items_cents + CASE WHEN o.fulfillment = 'shop_delivers' THEN COALESCE(o.delivery_cents, 0) ELSE 0 END) / 100.0, 'FM999999990.00'),
+           to_char(v_accept_by AT TIME ZONE 'America/Chicago', 'FMDy'),
+           to_char(v_accept_by AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM')),
     '/shops/dashboard', o.buyer_id);
   PERFORM public.declutter_notify(o.buyer_id, 'info', 'Order sent',
     CASE WHEN v_accept_by < now() + interval '24 hours'

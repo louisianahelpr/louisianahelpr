@@ -136,8 +136,11 @@ BEGIN
     CASE
       WHEN v_send = 0 THEN
         format('This order paid off the $%s card cost you owed, so there is nothing to send.', to_char(v_debt / 100.0, 'FM999990.00'))
-      WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_account_id IS NOT NULL) THEN
-        format('Set up payouts in Settings to get your $%s. We send it as soon as you do.', to_char((v_send - v_setup_fee) / 100.0, 'FM999990.00'))
+      -- CHANGED (SHO-071): "on its way" only when Stripe has turned payouts on for the account. An account that was
+      -- started and never finished, or that Stripe refused, has an id but cannot be paid (declutter-money defers it),
+      -- so it reads the setup words too.
+      WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_payouts_enabled IS TRUE) THEN
+        format('Set up payouts in You › Money to get your $%s. We send it as soon as you do.', to_char((v_send - v_setup_fee) / 100.0, 'FM999990.00'))
           || public.setup_fee_later_words(v_fee_later)
       -- CHANGED (owner 2026-11-20): no ID check for Shops, so a shop's payout never waits on it and the
       -- "Verify your ID in Settings" branch is gone.
@@ -152,7 +155,9 @@ BEGIN
           ELSE ''
         END) || public.setup_fee_later_words(v_fee_later)
     END,
-    '/shops/dashboard', o.buyer_id);
+    -- CHANGED (SHO-071): the setup words open the payout screen (the Shop tab has no payout setting of its own).
+    CASE WHEN v_send > 0 AND NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_payouts_enabled IS TRUE)
+         THEN '/profile?tab=payment' ELSE '/shops/dashboard' END, o.buyer_id);
   -- CHANGED (digital): the buyer already has the download (told at the charge); nothing more to say.
   IF o.is_digital THEN
     RETURN jsonb_build_object('result', 'handed_over', 'order_id', o.id, 'payout_id', v_payout, 'by', p_how);

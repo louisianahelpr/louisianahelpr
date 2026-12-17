@@ -134,6 +134,18 @@ BEGIN
        WHERE m.talk_id = t.id AND m.sender_id = v_uid AND m.created_at > now() - interval '1 hour') >= 30 THEN
     RAISE EXCEPTION 'message_rate_limited' USING ERRCODE = '42501', HINT = 'Slow down a little, then send again.';
   END IF;
+  -- NEW (SHO-402): a member's first message to a shop is capped at 20 shops a day among chats the shop has not
+  -- answered, so one member cannot message every shop on Helpr. A chat the shop has answered, and every later message
+  -- in a chat already started, are not counted here (the 30-an-hour per-chat limit above still applies).
+  IF v_side = 'buyer'
+     AND NOT EXISTS (SELECT 1 FROM public.shop_talk_messages m WHERE m.talk_id = t.id)
+     AND (SELECT count(*) FROM public.shop_talks ot
+           WHERE ot.buyer_id = v_uid AND ot.id <> t.id
+             AND NOT EXISTS (SELECT 1 FROM public.shop_talk_messages sm WHERE sm.talk_id = ot.id AND sm.sender_side = 'shop')
+             AND (SELECT min(bm.created_at) FROM public.shop_talk_messages bm
+                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 20 THEN
+    RAISE EXCEPTION 'message_rate_limited' USING ERRCODE = '42501', HINT = 'Slow down a little, then send again.';
+  END IF;
   INSERT INTO public.shop_talk_messages (talk_id, sender_id, sender_side, body)
   VALUES (t.id, v_uid, v_side, v_body)
   RETURNING id INTO v_id;
@@ -153,7 +165,8 @@ BEGIN
   ELSIF v_side = 'shop' AND (t.buyer_notified_at IS NULL OR t.buyer_notified_at < now() - interval '15 minutes'
                               OR COALESCE(t.buyer_read_at, '-infinity'::timestamptz) >= t.buyer_notified_at) THEN
     PERFORM public.declutter_notify(t.buyer_id, 'info', 'New message from a shop',
-      format('%s answered you.', s.name), '/shops/' || s.id::text || '?talk=' || t.id::text, v_uid);
+      -- CHANGED (SHO-397): the shop can start the chat (an order or request card), so never "answered you".
+      format('%s sent you a message.', s.name), '/shops/' || s.id::text || '?talk=' || t.id::text, v_uid);
     UPDATE public.shop_talks SET buyer_notified_at = now() WHERE id = t.id;
   END IF;
   RETURN v_id;
@@ -186,6 +199,12 @@ BEGIN
      SET buyer_read_at = CASE WHEN v_side = 'buyer' THEN now() ELSE buyer_read_at END,
          shop_read_at = CASE WHEN v_side = 'shop' THEN now() ELSE shop_read_at END
    WHERE id = p_talk_id;
+  -- NEW (SHO-387): this chat's notices (new message, unread reminders) are read once the chat is.
+  UPDATE public.notifications n
+     SET read = true
+   WHERE n.user_id = v_uid
+     AND n.read = false
+     AND n.link ~ ('[?&]talk=' || p_talk_id::text || '($|&)');
 END;
 $fn$;
 REVOKE ALL ON FUNCTION public.shops_mark_talk_read(uuid) FROM PUBLIC, anon;

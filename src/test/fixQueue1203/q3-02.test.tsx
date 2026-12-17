@@ -9,7 +9,7 @@
  * @mutate src/lib/seoBodies.mjs | add gift ideas and mark what you've bought. Free, no sign-up.", | add gift ideas and mark what you've bought. Your planner stays private.",
  * @mutate src/lib/publicPageMeta.mjs | ogDescription:\n      "Give a prize this December | ogDescription:\n      "Join the giveaways this December
  * @mutate src/pages/info/giftGuides/AnyStoreAdd.tsx |       <p className="gg-price-note" data-anystore-seen="">{WISH.anySeenByUs}</p> | {null}
- * @mutate src/components/sponsor/Sections.tsx | prizes: dedupePrizes([...prizes]) | prizes: [...prizes]
+ * @mutate src/lib/sponsor/lineup.ts | prizes: dedupePrizes([...prizes]) | prizes: [...prizes]
  * @mutate src/content/giftGuideFun1120.ts |   santaLead: "Free, no sign-up. | santaLead: "
  * @mutate src/content/giftGuides.ts | Free to enter. Win gifts from local businesses and brands, with a new giveaway every day from December 1 to 25. | Free to enter: a new Louisiana giveaway every day, December 1 to 25.
  * @mutate src/content/giftGuides.ts |   if (live.length === 0) return { show: false, offer: null }; |   if (live.length === 0) return { show: true, offer: null };

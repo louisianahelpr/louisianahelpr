@@ -7,7 +7,7 @@ import type { ReadableJobRow } from "@/lib/jobColumns";
 import { todayLocalISO } from "@/lib/dateUtils";
 
 /**
- * Audit 1216 lane ftu-06: FTU-0652 (finished jobs stay on past days and never in
+ * Audit ml lane ftu-06 (2026-12-16): FTU-0652 (finished jobs stay on past days and never in
  * Upcoming; an accepted day reads "Booked", not "job in progress"; past 10 a
  * "See all in Jobs" link) and FTU-0653 (phone day cells meet the 44px tap floor).
  */

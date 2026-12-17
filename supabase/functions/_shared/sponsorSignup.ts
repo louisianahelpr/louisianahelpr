@@ -157,6 +157,8 @@ export function closedGiveawayDays(days: readonly number[], nowMs: number): numb
  * FTU-1094 / FTU-1474 (audit 12-3): Day N's post goes up at about 7:05 PM the evening before, when Day N-1's entries
  * close, so Day N stops being pickable then (giveawayDayClosesUtc(N - 1)), not at midnight. Day 1 has no evening before
  * in the giveaway: it closes at Louisiana midnight on Dec 1.
+ *
+ * @public (sponsorPastDays1201.test.tsx calls it directly)
  */
 export function dayPickClosesUtc(day: number): number {
   return day > GIVEAWAY_FIRST_DAY ? giveawayDayClosesUtc(day - 1) : Date.UTC(SPONSOR_EVENT_YEAR, 11, day, 6, 0, 0);

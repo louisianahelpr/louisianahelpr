@@ -1,6 +1,6 @@
 /**
  * First-time user audit 12-03, lane ftu-08 (owner 12-16: "Restart the workflows on all audit findings"): Legal,
- * Help, Support, /sms-opt-in and the 25 Days sponsor page.
+ * Help, Support, /sms-opt-in and the 25 Days sponsor page (2026-12-16).
  *
  * @mutate src/pages/info/legal/LegalTabBar.tsx | btn-grad-primary shadow-[0_1px_2px | btn-grad-primary [box-shadow:inset_0_1px_0_white] shadow-[0_1px_2px
  * @mutate src/pages/info/legal/CommunityRulesLink.tsx |   return useContext(InAppLegalContext) ? IN_APP_COMMUNITY_RULES_HREF : PUBLIC_COMMUNITY_RULES_HREF; |   return PUBLIC_COMMUNITY_RULES_HREF;

@@ -110,7 +110,7 @@ export function confirmLinkUrl(appUrl: string, tokenHash: string, type: ConfirmL
 }
 
 /** FTU-0017: where the scanner-safe password-reset link opens (src/pages/auth/ResetPassword.tsx claims it on tap). */
-export const RESET_LINK_PATH = "/reset-password";
+const RESET_LINK_PATH = "/reset-password";
 
 /** FTU-0017: the scanner-safe reset link: the app's reset page with the token as data, spent only by the member's tap. */
 export function resetLinkUrl(appUrl: string, tokenHash: string): string {

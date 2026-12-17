@@ -1,5 +1,5 @@
 /**
- * Audit 1216 lane ftu-06: FTU-0684 (the $2 fee has one name, payout setup one label) and FTU-0691 (the
+ * Audit ml lane ftu-06 (2026-12-16): FTU-0684 (the $2 fee has one name, payout setup one label) and FTU-0691 (the
  * not-hired note draws no box inside the Money tab's card).
  */
 import { readFileSync } from "node:fs";

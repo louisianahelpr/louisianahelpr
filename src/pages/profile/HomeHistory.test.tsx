@@ -231,7 +231,7 @@ describe("/home-history can leave the app", () => {
 // original defect.
 // @mutate src/pages/profile/HomeHistory.tsx | for (const j of jobs) addHelper(j.id, j.helper_id); |
 
-// Audit 1216 lane ftu-06, FTU-0644: a dog walk is not part of a home's record; records span places; a record opens.
+// Audit ml lane ftu-06 (2026-12-16), FTU-0644: a dog walk is not part of a home's record; records span places; a record opens.
 describe("FTU-0644: home work, by place, and each record opens its job", () => {
   const DOG_WALK: SeedJob = {
     ...JOBS[0], id: "hh-dog", title: "Walk Biscuit", category: "pet_care", description: "",

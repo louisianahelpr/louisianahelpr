@@ -14,8 +14,9 @@ import { DATES_TBA, holidayDateLabel, holidayMapsQuery, holidayPriceLabel, holid
 import { START_OPEN } from "@/pages/info/giftGuides/startOpen";
 import { GuideSectionHead } from "@/pages/info/giftGuides/GuideSectionHead";
 
-/** The hub's column (the lists sit two across from md up), and its header's: the column plus the shell's side padding. */
+/** The hub's column (the lists sit two across from md up), and its header's: the column plus the shell's side padding. @public (staticSeoWalk1201.test.tsx reads both) */
 export const HUB_COLUMN = "mx-auto max-w-[1040px]";
+/** @public (staticSeoWalk1201.test.tsx reads it) */
 export const HUB_HEADER_COLUMN = "mx-auto max-w-[calc(1040px+2.5rem)] sm:max-w-[calc(1040px+4rem)] lg:max-w-[calc(1040px+6rem)]";
 
 /** One page_view per hub page opened (no personal data: the page's name only). */

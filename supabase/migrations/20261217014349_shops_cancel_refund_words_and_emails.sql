@@ -1,7 +1,6 @@
 -- Shops deep audit 12-03, lane ml-sho-04 (12-16): cancel and refund words, and who is told.
 --   shops_buyer_cancel_order  RESTATED from 20261118055756 (newest CREATE). CHANGED, each marked:
---     SHO-311 a restricted buyer can still cancel for the refund the shop's policy owes (no account_restricted;
---             shops_cancel_preorder already skips it on purpose).
+--     SHO-311 REVERTED in the landing train (money rule: who may cancel for a refund); the ban refusal stays.
 --     SHO-314 the buyer's free-cancel notice says "a small card processing cost isn't refunded" (no tax clause).
 --     SHO-318 the shop's notices say the items went back into stock / it doesn't need to hand the order over.
 --     SHO-309 a late cancel that gives a Helpr delivery back says so, and returns delivery_refund_cents.
@@ -12,8 +11,7 @@
 --   trg_email_shop_order_notice RESTATED from 20261206171832 (newest). SHO-306: the shop's cancel and refund notices
 --                             are emailed. It also carries SHO-235's lists (fix/audit-ml-1215-sho-06,
 --                             20261216120000) so whichever lands last keeps both.
--- MONEY: no amount changes; SHO-311 lets a restricted buyer reach the same refund any buyer gets. AUTHZ: SHO-311
--- drops a ban check on the buyer's own order (the buyer_id check stays). REPLAY-SAFE: CREATE OR REPLACE, grants
+-- MONEY: no amount changes. AUTHZ: unchanged (SHO-311's dropped ban check was reverted in the landing train). REPLAY-SAFE: CREATE OR REPLACE, grants
 -- restated, DROP TRIGGER IF EXISTS before CREATE TRIGGER.
 -- Guard: src/test/shopsMlSho04Sql.test.ts.
 
@@ -36,8 +34,10 @@ BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';
   END IF;
-  -- CHANGED (SHO-311): no account_restricted refusal. Cancelling only lets the buyer's own money go under the shop's
-  -- policy (as shops_cancel_preorder, 20261112220952), so a restricted buyer still gets the refund they are owed.
+  -- SHO-311 reverted in the landing train: who may cancel for a refund is a money rule, kept as it was (owner call).
+  IF public.is_caller_banned() THEN
+    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';
+  END IF;
   IF p_expect IS NULL OR p_expect NOT IN ('free', 'late') THEN
     RAISE EXCEPTION 'invalid_expect' USING ERRCODE = '22023';
   END IF;

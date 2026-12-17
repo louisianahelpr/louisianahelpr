@@ -17,10 +17,10 @@ const DEFS = effectiveDefs(DIR);
 const body = (fn: string) => blankSqlComments(DEFS.get(fn)?.stmt ?? "");
 const MIG = readFileSync(join(DIR, "20261217014349_shops_cancel_refund_words_and_emails.sql"), "utf8");
 
-describe("SHO-311: a restricted buyer can still cancel for the refund they are owed", () => {
-  it("shops_buyer_cancel_order has no ban refusal, and still checks the order is the caller's", () => {
+describe("SHO-311 (reverted in the landing train): the ban refusal stays on a buyer's cancel", () => {
+  it("shops_buyer_cancel_order keeps its ban refusal and still checks the order is the caller's", () => {
     const b = body("shops_buyer_cancel_order");
-    expect(b).not.toMatch(/is_caller_banned/);
+    expect(b).toMatch(/IF public\.is_caller_banned\(\) THEN\s+RAISE EXCEPTION 'account_restricted'/);
     expect(b).toMatch(/o\.buyer_id IS DISTINCT FROM v_uid/);
   });
 });

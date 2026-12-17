@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { Dialog, DialogAcknowledgeAction, DialogContent, DialogDescription, DialogFooter, DialogHero } from "@/components/ui/dialog";
 import AppPage from "@/components/AppPage";
 import { useFeature, useFeatureStatus } from "@/hooks/useFeature";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -76,31 +77,67 @@ export function categoryGroups(categories: ShopCategory[] | undefined): { slug: 
 }
 
 // SHO-014: each badge's words come from the dictionary (shb.badge.<key>), so Español reads Spanish.
-const BADGES: { key: keyof ShopBadges; label: MsgKey; icon: typeof IdCard }[] = [
-  { key: "id_checked", label: "shb.badge.id_checked", icon: IdCard },
-  { key: "licensed", label: "shb.badge.licensed", icon: BadgeCheck },
-  { key: "insured", label: "shb.badge.insured", icon: ShieldCheck },
-  { key: "permit", label: "shb.badge.permit", icon: FileCheck2 },
-  { key: "registered", label: "shb.badge.registered", icon: Landmark },
+// SHO-431: and what each one means, for the "What the badges mean" sheet.
+const BADGES: { key: keyof ShopBadges; label: MsgKey; meaning: MsgKey; icon: typeof IdCard }[] = [
+  { key: "id_checked", label: "shb.badge.id_checked", meaning: "shb.badgeWhy.id_checked", icon: IdCard },
+  { key: "licensed", label: "shb.badge.licensed", meaning: "shb.badgeWhy.licensed", icon: BadgeCheck },
+  { key: "insured", label: "shb.badge.insured", meaning: "shb.badgeWhy.insured", icon: ShieldCheck },
+  { key: "permit", label: "shb.badge.permit", meaning: "shb.badgeWhy.permit", icon: FileCheck2 },
+  { key: "registered", label: "shb.badge.registered", meaning: "shb.badgeWhy.registered", icon: Landmark },
 ];
 
 /** The badges a shop has earned (L47, L55, L56); each was checked by someone other than the owner. */
 export function ShopBadgeList({ badges, compact = false }: { badges: ShopBadges | null | undefined; compact?: boolean }) {
   const { t: tr } = useLanguage();
+  const [explaining, setExplaining] = useState(false);
   const earned = BADGES.filter((b) => badges?.[b.key]);
   if (earned.length === 0) return null;
+  const pill = `inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 text-foreground ${compact ? "px-2 py-0.5 text-ds-11" : "px-2.5 py-1 text-ds-11"}`;
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label={tr("shb.badges")}>
-      {earned.map(({ key, label, icon: Icon }) => (
-        <li
-          key={key}
-          className={`inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 text-foreground ${compact ? "px-2 py-0.5 text-ds-11" : "px-2.5 py-1 text-ds-11"}`}
-        >
-          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          {tr(label)}
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="flex flex-wrap gap-1.5" aria-label={tr("shb.badges")}>
+        {earned.map(({ key, label, icon: Icon }) => (
+          <li key={key} className={compact ? pill : "inline-flex"}>
+            {compact ? (
+              // A browse card is one link already, so its pills stay plain words.
+              <>
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                {tr(label)}
+              </>
+            ) : (
+              // SHO-431: on the shop page each pill opens one sheet that says what every badge means and who checked it.
+              <button type="button" className={`${pill} min-h-11 hover:bg-muted`} onClick={() => setExplaining(true)} aria-haspopup="dialog">
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                {tr(label)}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {!compact && (
+        <Dialog open={explaining} onOpenChange={setExplaining}>
+          <DialogContent>
+            <DialogHero title={tr("shb.badgeWhy.title")} />
+            <DialogDescription asChild>
+              <div className="space-y-2" data-testid="shop-badges-explained">
+                <ul className="space-y-2">
+                  {BADGES.map(({ key, label, meaning, icon: Icon }) => (
+                    <li key={key} className="flex gap-2">
+                      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                      <span><span className="font-semibold">{tr(label)}:</span> {tr(meaning)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p>{tr("shb.badgeWhy.footer")}</p>
+              </div>
+            </DialogDescription>
+            <DialogFooter>
+              <DialogAcknowledgeAction>{tr("shb.badgeWhy.ok")}</DialogAcknowledgeAction>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   );
 }
 

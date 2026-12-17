@@ -134,10 +134,10 @@ describe("Home's poster first-job read starts from the entry and is taken once (
   it("its URL is the one supabase-js builds for usePosterFirstJob, and the query asks exactly that chain", () => {
     const base = "https://proj.supabase.co";
     const sb = createClient(base, "k");
-    const want = (sb.from("jobs").select("helper_id, status, poster_completed_at").eq("customer_id", UID).limit(50) as unknown as { url: URL }).url.toString();
+    const want = (sb.from("jobs").select("id, created_at, helper_id, status, poster_completed_at, payment_status").eq("customer_id", UID).limit(50) as unknown as { url: URL }).url.toString();
     expect(homePosterFirstJobUrl(base, UID)).toBe(want);
     expect(code("src/pages/home/homeDashboard/PosterFirstJobCard.tsx")).toMatch(
-      /\.from\("jobs"\)\.select\("helper_id, status, poster_completed_at"\)\.eq\("customer_id", userId!\)\.limit\(50\)/,
+      /\.from\("jobs"\)\.select\("id, created_at, helper_id, status, poster_completed_at, payment_status"\)\.eq\("customer_id", userId!\)\.limit\(50\)/,
     );
   });
 

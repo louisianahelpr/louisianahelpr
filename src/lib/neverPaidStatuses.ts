@@ -6,3 +6,9 @@
  * (`jobIsUnfundedDraft`) and Post a Job's Repost query, so they cannot disagree.
  */
 export const NEVER_PAID_STATUSES = ["unpaid", "abandoned", "failed"] as const;
+
+/**
+ * FTU-0079: the PostgREST filter "this job's money landed, or it never needed checkout" (payment_status null or not
+ * one of NEVER_PAID_STATUSES), for an `.or(...)` (useRecentPostedJobs uses the same words).
+ */
+export const PAID_OR_NO_CHECKOUT = `payment_status.is.null,payment_status.not.in.(${NEVER_PAID_STATUSES.join(",")})`;

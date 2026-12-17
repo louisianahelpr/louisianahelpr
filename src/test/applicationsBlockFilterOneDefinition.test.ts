@@ -153,6 +153,9 @@ describe("Q341: applicant list and counters share ONE blocked filter", () => {
           // Fix queue 12-03 Q3-20: the payment return page's head-only count of the poster's applicants to the job just
           // paid for, read under the same block-filtered poster policy. It only picks "View applicants" vs "See your job".
           "src/pages/post-job/PaymentWhatsNext.tsx",
+          // FTU-0076 (audit 12-16): Home's poster first-job card, a head-only count of the pending applicants to the
+          // poster's open job, read under the same block-filtered poster policy. It only picks "Wait" vs "Pick a Helpr".
+          "src/pages/home/homeDashboard/PosterFirstJobCard.tsx",
       ].sort(),
     );
   });

@@ -17,9 +17,15 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 
-let rows: { helper_id: string | null; status: string | null; poster_completed_at: string | null }[] = [];
+let rows: { id?: string; created_at?: string; helper_id: string | null; status: string | null; poster_completed_at: string | null; payment_status?: string | null }[] = [];
+let pendingApplicants = 0;
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { from: () => ({ select: () => ({ eq: () => ({ limit: async () => ({ data: rows, error: null }) }) }) }) },
+  supabase: {
+    from: (table: string) =>
+      table === "applications"
+        ? { select: () => ({ eq: () => ({ eq: async () => ({ count: pendingApplicants, error: null, status: 200 }) }) }) }
+        : { select: () => ({ eq: () => ({ limit: async () => ({ data: rows, error: null }) }) }) },
+  },
 }));
 
 import { PosterFirstJobCard, posterFirstJobState } from "@/pages/home/homeDashboard/PosterFirstJobCard";
@@ -34,17 +40,17 @@ function renderCard() {
     </MemoryRouter>,
   );
 }
-const open = { helper_id: null, status: "open", poster_completed_at: null };
+const open = { id: "j-open", created_at: "2026-12-01T00:00:00Z", helper_id: null, status: "open", poster_completed_at: null };
 const hired = { helper_id: "h1", status: "in_progress", poster_completed_at: null };
 const done = { helper_id: "h1", status: "completed", poster_completed_at: "2026-10-30T12:00:00Z" };
 
-afterEach(() => { cleanup(); rows = []; });
+afterEach(() => { cleanup(); rows = []; pendingApplicants = 0; });
 
 describe("the poster's first-week checklist on Home (UX-5)", () => {
   it("reads posted / hired / finished from the member's posted jobs", () => {
-    expect(posterFirstJobState([])).toEqual({ posted: false, hired: false, finished: false });
-    expect(posterFirstJobState([open])).toEqual({ posted: true, hired: false, finished: false });
-    expect(posterFirstJobState([open, hired])).toEqual({ posted: true, hired: true, finished: false });
+    expect(posterFirstJobState([])).toEqual({ posted: false, hired: false, finished: false, openJobId: null });
+    expect(posterFirstJobState([open])).toEqual({ posted: true, hired: false, finished: false, openJobId: "j-open" });
+    expect(posterFirstJobState([open, hired])).toEqual({ posted: true, hired: true, finished: false, openJobId: "j-open" });
     expect(posterFirstJobState([{ ...hired, status: "completed" }]).finished).toBe(true);
   });
 

@@ -5,7 +5,7 @@
  *
  * @mutate src/components/TermsReconsentDialog.tsx |           title={wl("fd.terms.title", "Please take a moment to re-agree")} |           title="Please take a moment to re-agree"
  * @mutate src/components/TermsReconsentDialog.tsx | {submitting ? wl("fd.terms.saving", "Saving…") : wl("fd.terms.agree", "I agree")} | {submitting ? "Saving…" : "I agree"}
- * @mutate src/components/BirthdayPopup.tsx | <DialogHero title={wl("fd.bday.title", `Happy birthday, ${firstName}`, { name: firstName })} /> | <DialogHero title={`Happy birthday, ${firstName}`} />
+ * @mutate src/components/BirthdayPopup.tsx | <DialogHero title={firstName ? wl("fd.bday.title", `Happy birthday, ${firstName}`, { name: firstName }) : wl("fd.bday.titleNoName", "Happy birthday")} /> | <DialogHero title={firstName ? `Happy birthday, ${firstName}` : "Happy birthday"} />
  * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx | {!allSet && <p>{wl("fd.sms.line", SMS_PROMPT_LINE)}</p>} | {!allSet && <p>{SMS_PROMPT_LINE}</p>}
  * @mutate src/pages/auth/loginNotice.ts |       ? oauthNoticeInLang(o.oauthError) |       ? o.oauthError.message
  * @mutate src/pages/auth/loginNotice.ts |   if (key) return wordInLang(key, e.message, v); |   if (key) return e.message;

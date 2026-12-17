@@ -22,7 +22,7 @@
  * @mutate src/components/ErrorBoundary.tsx | style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }} | style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.025em" }}
  * @mutate src/components/ErrorBoundary.tsx |             className="w-[88px] h-[88px] rounded-full flex items-center justify-center" |             className="w-14 h-14 rounded-full flex items-center justify-center"
  * @mutate src/components/ErrorBoundary.tsx |               backgroundColor: "var(--empty-bubble-bg)", |               backgroundColor: "hsl(var(--burnt-sienna) / 0.12)",
- * @mutate src/components/identity/IdentityPromptCard.tsx |         ? wl("idv.card.compactStartTitle", "Verify your ID before you head out") |         ? "Verify your ID before you head out"
+ * @mutate src/components/identity/IdentityPromptCard.tsx |         ? beforeDay ? line.title : wl("idv.card.compactStartTitle", "Verify your ID before you head out") |         ? beforeDay ? line.title : "Verify your ID before you head out"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

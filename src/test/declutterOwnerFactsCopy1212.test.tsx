@@ -26,7 +26,7 @@
  * @mutate src/components/declutter/BuyerPreviewCard.tsx | {cents != null && cents > 0 && ( | {false && (
  * @mutate src/components/declutter/DeclutterManageListing.tsx | {buyerSees && <p id="manage-price-buyers" | {false && <p id="manage-price-buyers"
  * @mutate src/components/declutter/ListedWhatNext.tsx | detail: free ? t("decl.lwn.today") : t("decl.lwn.todayBuyersPay", | detail: t("decl.lwn.today") ?? t("decl.lwn.todayBuyersPay",
- * @mutate src/pages/info/helpCenter/helpCenterContent.ts | a: "Yes, if you aren't banned, | a: "Yes, if you're 18 or older, not banned,
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | return `Yes, if you aren't banned, | return `Yes, if you're 18 or older, not banned,
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | q: "Do I need an ID to buy or sell on Declutter?", | q: "Do I need anything to buy or sell on Declutter?",
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | "Every Helpr verifies a photo ID with Stripe once, when they're first hired and before they can head to your job, and a delivery Helpr before their first delivery. You verify yours once too, the first time you send a Helpr an offer. " | ""
  */

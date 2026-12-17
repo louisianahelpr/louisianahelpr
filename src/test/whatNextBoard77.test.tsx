@@ -3,20 +3,22 @@
  * The person who posted this job is named (never he/she), the step being waited on says "Now", no amount is
  * printed (the take-home stays on the apply sheet's breakdown), and a withheld note is told.
  *
- * @mutate src/components/dashboard/ApplicationSentDialog.tsx |         { key: "pick", label: `${who} picks a Helpr`, detail: "We'll let you know if you're picked", state: "now" }, |         { key: "pick", label: `${who} picks a Helpr`, detail: "We'll let you know if you're picked", state: "later" },
- * @mutate src/components/dashboard/ApplicationSentDialog.tsx |   const who = name ?? "The person who posted this job"; |   const who = "They";
+ * @mutate src/components/dashboard/ApplicationSentDialog.tsx | detail: w("jh.sent.letYouKnow", "We'll let you know if you're picked"), state: "now" }, | detail: w("jh.sent.letYouKnow", "We'll let you know if you're picked"), state: "later" },
+ * @mutate src/components/dashboard/ApplicationSentDialog.tsx |   const who = name ?? w("jh.sent.whoFallback", "The person who posted this job"); |   const who = "They";
  * @mutate src/components/whatNext/WhatNextSheet.tsx |         floor={!webDesktop} |         floor={false}
  * @mutate src/components/dashboard/helprTakeHome.tsx |   const net = computeNet(job.budget, tierPct, job.urgent_fee ?? 0, helpers, job.status === "disputed" ? 0 : firstPayoutFee, job).netEarnings; |   const net = job.budget;
  * @mutate src/components/whatNext/WhatNextSheet.tsx |           event.preventDefault(); |
  * @mutate src/components/whatNext/WhatNextSheet.tsx | className={`bg-premium-page focus:outline-none | className={`focus:outline-none
  * F293 (audit 11-10): the pay step gives the apply sheet's timing, "3 days after the job is approved", not a vaguer
  * "once it's confirmed done".
- * @mutate src/components/dashboard/ApplicationSentDialog.tsx | after={`, paid ${STANDARD_PAYOUT_PHRASE}`} | after=", paid once it's confirmed done"
+ * @mutate src/components/dashboard/ApplicationSentDialog.tsx | : `, paid ${paidWhen}`} | : ", paid once it's confirmed done"}
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { ApplicationSentDialog } from "@/components/dashboard/ApplicationSentDialog";
 
+// Train merge (FTU-1744): Application sent reads the member's payout account and the payout-setup switch.
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => "needs_hire", usePayoutSetupPaused: () => true }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, loading: false }) }));

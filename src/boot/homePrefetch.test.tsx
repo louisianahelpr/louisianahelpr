@@ -6,7 +6,7 @@
  */
 // @mutate src/boot/homePrefetch.ts | if ((path !== "/home" && path !== "/") \|\| typeof fetch !== "function") return; | if (typeof fetch !== "function") return;
 // @mutate src/boot/homePrefetch.ts | if ((path !== "/home" && path !== "/") \|\| typeof fetch !== "function") return; | if (path !== "/home" \|\| typeof fetch !== "function") return;
-// @mutate src/boot/homePrefetch.ts | jobs.searchParams.set("or", `(customer_id.eq.${userId},helper_id.eq.${userId})`); | jobs.searchParams.set("or", `(customer_id.eq.${userId})`);
+// @mutate src/boot/homePrefetch.ts | jobs.searchParams.set("or", `(and(customer_id.eq.${userId},or(payment_status.is.null,payment_status.not.in.(unpaid,abandoned,failed))),helper_id.eq.${userId})`); | jobs.searchParams.set("or", `(and(customer_id.eq.${userId},or(payment_status.is.null,payment_status.not.in.(unpaid,abandoned,failed))))`);
 // @mutate src/boot/homePrefetch.ts | if (appCount === null \|\| jobCount === null \|\| !Array.isArray(prefs) \|\| prefs.length > 1) return null; | if (appCount === null \|\| jobCount === null \|\| !Array.isArray(prefs)) return null;
 // @mutate src/pages/home/homeDashboard/homePrefetchTake.ts |   w[KEY] = undefined; |
 // @mutate src/pages/home/homeDashboard/homePrefetchTake.ts |   if (!s \|\| now - s.at > HOME_PREFETCH_MAX_AGE_MS \|\| s.userId !== userId) return null; |   if (!s \|\| now - s.at > HOME_PREFETCH_MAX_AGE_MS) return null;

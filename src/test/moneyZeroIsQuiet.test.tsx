@@ -5,7 +5,7 @@
  * card; rust stays for money that is really moving or held.
  *
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx | style={{ color: cents === 0 \|\| kind === "held" ? "hsl(var(--ink-deep))" : "hsl(var(--accent-ink))" }} | style={{ color: "hsl(var(--accent-ink))" }}
- * @mutate src/components/payouts/PayoutSetupPausedNotice.tsx | style={{ background: "hsl(var(--olivewood) / 0.05)" }} | style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }}
+ * @mutate src/components/payouts/PayoutSetupPausedNotice.tsx | style={bare ? undefined : { background: "hsl(var(--olivewood) / 0.05)" }} | style={bare ? undefined : { background: "hsl(var(--burnt-sienna) / 0.08)" }}
  */
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";

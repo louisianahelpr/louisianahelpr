@@ -19,7 +19,7 @@
  * @mutate src/lib/i18n/enDeclSell.ts | The buyer who pays gets the address and this spot for directions. A delivery Helpr gets them when they take the job. | It only marks our map. Only your buyer sees the address you typed.
  * @mutate src/components/declutter/AddressNeedsExactSpot.tsx | <p>{t("dsl.exactSpot.noDelivery")}</p> | <p>Buyers can't get Helpr delivery until you confirm the spot.</p>
  * @mutate supabase/migrations/20261215090000_dec197_delivery_reopen_offers_and_unfilled_alert.sql | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF raised_cents | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF status
- * @mutate supabase/migrations/20261215090000_dec197_delivery_reopen_offers_and_unfilled_alert.sql |                                        AND n.created_at > now() - interval '1 hour')) |                                        AND false))
+ * @mutate supabase/migrations/20261217034521_delivery_offer_links_its_card.sql |                                        AND n.created_at > now() - interval '1 hour')) |                                        AND false))
  * @mutate src/components/TipCostBreakdown.tsx |   return wordInLang("jdn.tipPay", `Pay ${amount}`, { amount }); |   return `Pay ${amount}`;
  * Behaviour of the raise ping in real Postgres: src/test/pglite/deliveryRaisePingsOnline.pglite.mjs (NEW_MIGRATION=skip
  * and five planted defects red). The app's location refusal: src/components/declutter/deliveryRouteMapNative.test.tsx.

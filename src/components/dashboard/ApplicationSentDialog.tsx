@@ -9,6 +9,7 @@ import { wordInLang as w } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobsHelpr";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { payoutAccountReady } from "@/lib/payoutAccountReady";
+import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 
 /** What the pop-up reports: the job, and whether the server held the note back. The
  *  poster's name and the job's date are optional: each step leaves out what it lacks. */
@@ -73,7 +74,10 @@ export function ApplicationSentDialog({
   // FTU-1744 (audit 12-16): the steps after "picks you" (accept, confirm, and the first time, payout setup) came as a
   // surprise. A member with no payout account yet is told the one-time setup, in the hired sheet's words.
   const { profile } = useCurrentUser();
-  const setupLine = profile && !payoutAccountReady(profile) ? ` ${w("jh.sent.setupLine", "The first time, you set up payouts with Stripe (your details and your bank, a few minutes, once).")}` : "";
+  // While payout setup is paused for everyone (switch payout_setup off), no line promises a setup step. An applicant is
+  // never hired yet, so only the "paused" answer drops it ("needs_hire" is exactly the future this line describes).
+  const setupBlock = usePayoutSetupBlock();
+  const setupLine = setupBlock !== "paused" && profile && !payoutAccountReady(profile) ? ` ${w("jh.sent.setupLine", "The first time, you set up payouts with Stripe (your details and your bank, a few minutes, once).")}` : "";
   return (
     <WhatNextSheet
       open={!!sent}

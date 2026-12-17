@@ -1,6 +1,6 @@
 // @mutate src/content/giftGuides.ts | sidebarLabel: "Holiday gift guides" | sidebarLabel: "Gift guides"
 // @mutate src/lib/giftGuidePageMeta.mjs | title: `Holiday gift guides${GUIDE_TITLE_SUFFIX}` | title: `Gift guides${GUIDE_TITLE_SUFFIX}`
-// @mutate src/pages/info/giftGuides/GiftGuideSharedList.tsx | | Louisiana Helpr`; | — Helpr`;
+// @mutate src/pages/info/giftGuides/GiftGuideSharedList.tsx | \| Louisiana Helpr`; | — Helpr`;
 // @mutate src/components/DesktopSidebarNav.tsx | label: "Holiday gift guides" | label: "Holiday Gift Guides"
 // @mutate src/components/Navbar.tsx | {wordInLang("landing.giftGuides.title", "Holiday gift guides")} | {wordInLang("landing.giftGuides.title", "Holiday Gift Guides")}
 // @mutate src/lib/i18n/enPublic.ts | "footer.contact": "Contact support" | "footer.contact": "Contact us"

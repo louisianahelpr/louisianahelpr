@@ -33,7 +33,7 @@
  *
  * FTU-0359 (12-09): someone looking at an open job reads the sheet's facts on the page too (Closes / Starts, open crew
  *   spots, who can apply, urgent) and can Save it with the same bookmark and saved list as Browse.
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | {seriesSummary(job)}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />} | {seriesSummary(job)}</FactRow>}
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | ${t("jw.payPerVisit")}`}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />} | ${t("jw.payPerVisit")}`}</FactRow>}
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {!isPoster && !isHired && job.status === "open" && <SaveJobControl jobId={job.id} userId={userId} />} |
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | recurrence_end_date, crew_spots_open, credential_tier, is_urgent"; | recurrence_end_date, crew_spots_open";
  */
@@ -93,7 +93,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true }) }));
 vi.mock("@/lib/payoutAfterHireSwitch", () => ({ usePayoutAfterHireOn: () => true }));
-vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false, usePayoutSetupBlock: () => null }));
 vi.mock("@/pages/jobs/jobPage/useJobPage", async (orig) => ({
   ...(await orig<typeof import("@/pages/jobs/jobPage/useJobPage")>()),
   useOfferedToMe: () => false,

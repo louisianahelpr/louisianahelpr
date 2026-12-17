@@ -4,7 +4,7 @@
  * (verify_reason=post), and the done view says to send the offer again instead of "You're all set".
  * Any other entry still comes back in the general words.
  *
- * @mutate src/components/identity/IdentityCheckSheet.tsx |     const entryReason: IdentityCheckReason = returnReason(params.get("verify_reason")); |     const entryReason: IdentityCheckReason = "general";
+ * @mutate src/components/identity/IdentityCheckSheet.tsx |     const entryReason: IdentityCheckReason = linkReason === "start" ? "start" : returnReason(linkReason); |     const entryReason: IdentityCheckReason = "general";
  * @mutate src/components/identity/IdentityCheckSheet.tsx |       if (returnReason(reason) !== "general") back.set("verify_reason", reason); |
  * @mutate src/components/identity/IdentityCheckSheet.tsx |     : view === "verified" && reason === "post" ? VERIFIED_OFFER\n | \n
  * @mutate src/lib/i18n/enIdentity.ts |   "idv.verified.bodyOffer": "Your ID check is done. Send your offer again.", |   "idv.verified.bodyOffer": "Thanks. You're all set, and you won't be asked again.",

@@ -521,7 +521,7 @@ export function CompletionChoiceSheet({
                   className="font-sans leading-snug text-ds-12"
                   style={{ color: "hsl(var(--olivewood) / 0.85)" }}
                 >
-                  Your money stays held until you tap Approve and release. If {whoMid} doesn't send the fix within 3 days, Helpr support steps in and decides.
+                  Your money stays held until you tap Approve and release. If {whoMid} hasn't sent the fix 3 days from now, Helpr support steps in and decides.
                 </p>
               </div>
 

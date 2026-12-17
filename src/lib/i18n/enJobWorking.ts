@@ -32,12 +32,11 @@ export const enJobWorking = {
   // JOB-164: the line under the Date tile, which opens the calendar.
   "jw.addToCalendar": "Add to calendar",
   "jw.page.apply": "Apply now",
-  // FTU-0360: the unit beside a bare figure: a series is paid per visit, a crew per person (owner 11-27: figure stays bare).
+  // FTU-0360: the unit beside a bare figure: a series is paid per visit (owner 11-27: figure stays bare; the crew tile says "Pay is split", JOB-519).
   "jw.payPerVisit": "pay is per visit",
   // FTU-0333: the collapsed hired card's note.
   "jw.face.payHeld": "Your {amount} is held until you add your bank.",
   "jw.face.verifyId": "Verify your ID before the job day.",
-  "jw.payPerPerson": "pay is per person",
   "jw.page.viewApp": "View application",
   "jw.page.browse": "Browse jobs",
   "jw.page.openInJobs": "Open in Jobs",
@@ -107,6 +106,7 @@ export const enJobWorking = {
   "jw.noteWithheld": "Your note wasn't included: it looked like contact or payment details.",
   "jw.withdrawn": "Application withdrawn",
   "jw.withdrawWhat": "The person who posted it gets a notice that you withdrew. You can apply again while the job is open.",
+  "jw.withdrawWhatNamed": "{name} gets a notice that you withdrew. You can apply again while the job is open.",
   "jw.withdrawReasonOptional": "Choose a reason (optional)",
   "jw.addCertOrSample": "Add a certificate or work sample",
   "jw.upToFiveFiles": "Up to 5 files.",

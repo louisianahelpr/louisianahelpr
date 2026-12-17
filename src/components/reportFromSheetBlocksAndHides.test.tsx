@@ -46,9 +46,9 @@ describe("FTU-0373: the sheet's job report blocks and hides like the job page's"
 
   it("the Browse sheet's report passes Also block and hides the job once sent", () => {
     const dialogs = src("src/pages/home/DashboardDialogs.tsx");
-    expect(dialogs).toMatch(/alsoBlock=\{posterId && posterId !== user\?\.id \? \{ name: posterFirst, onBlock: /);
+    expect(dialogs).toMatch(/alsoBlock=\{reportedPosterId && reportedPosterId !== user\?\.id \? \{ name: reportedPosterName, onBlock: /);
     expect(dialogs).toContain("onSent={() => onReported?.(reportJobId)}");
-    expect(dialogs).toContain("<BlockUserDialog open onClose={() => setBlockPoster(null)}");
+    expect(dialogs).toContain("<BlockUserDialog open onClose={() => setBlockTarget(null)}");
     expect(src("src/pages/home/Dashboard.tsx")).toContain("onReported={hideReportedJob}");
   });
 });

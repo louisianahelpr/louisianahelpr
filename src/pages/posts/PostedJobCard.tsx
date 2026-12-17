@@ -182,8 +182,7 @@ function PostedJobCardInner({
   // The one tracker state for the face: its bar and (A3-15) its next-step line read the same value.
   const faceProgress = jobProgress(job, { viewer: "poster", otherFirst: helperName.split(" ")[0], rescheduled, card: { line: cardLine, face: faceAction }, pendingApplicants: pendingApplicantCounts ? pendingApplicantCounts[job.id] ?? 0 : undefined });
   return (
-        /* The Helpr's tile, published to whichever JobStepCard this status mounts (jobCardPerson.tsx). The
-           provider wraps the WHOLE card, so the fallback below and the claim above it answer one question. */
+        /* The Helpr's tile, published to whichever JobStepCard mounts (jobCardPerson.tsx); it wraps the WHOLE card. */
         <JobCardPersonContext.Provider value={personCtx}><JobCardLeadContext.Provider value={continueDayAnswer.lead}><OpenMoreSheetContext.Provider value={openMore}>
         <div ref={cardRef}>
           <JobCardShell

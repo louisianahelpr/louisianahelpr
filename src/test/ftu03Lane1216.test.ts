@@ -2,10 +2,13 @@
  * Audit lane ftu-03 (12-16): small wiring fixes, read from the source with comments blanked.
  *
  * FTU-0335: a withdraw that worked closed the sheet with nothing said, and the sheet never said the poster is told.
- * @mutate src/pages/jobs/AppliedJobsTab.tsx |     confirmConsequential(`Withdrawn from "${jobTitle}"`); |     void jobTitle;
- * @mutate src/pages/jobs/AppliedJobsTab.tsx | {`${withdrawTarget?.posterFirst \|\| "The person who posted it"} will see that you withdrew.`} |
- * FTU-0340: a declined direct offer showed no toast (an application decline toasts "Offer declined").
- * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |       toast("Offer declined");\n      await refresh(); |       await refresh();
+ * On the merged jobs train the toast is JOB-227's (confirmConsequential naming the job) and the sheet's line is
+ * JOB-138's, which names the poster by first name when the card knows it.
+ * @mutate src/pages/jobs/AppliedJobsTab.tsx |     if (title) confirmConsequential(wordInLang("jw.withdrawnFrom", `Withdrawn from ${title}.`, { title })); |     void title;
+ * @mutate src/pages/jobs/AppliedJobsTab.tsx |             {withdrawTarget?.posterFirst\n              ? | {false\n              ?
+ * FTU-0340: a declined direct offer showed no toast (an application decline toasts "Offer declined"). The jobs
+ * train's JOB-189 toast says it in words: "Offer declined. No strike."
+ * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |       toast("Offer declined. No strike."); | 
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -19,13 +22,15 @@ describe("FTU-0335: withdrawing says it worked and who is told", () => {
     const tab = src("src/pages/jobs/AppliedJobsTab.tsx");
     const confirm = tab.slice(tab.indexOf("const confirmWithdraw"), tab.indexOf("const handleAddAttachment"));
     const failure = confirm.indexOf("Couldn't withdraw that one");
-    const success = confirm.indexOf('confirmConsequential(`Withdrawn from "${jobTitle}"`)');
+    const success = confirm.indexOf('confirmConsequential(wordInLang("jw.withdrawnFrom", `Withdrawn from ${title}.`, { title }))');
     expect(failure).toBeGreaterThan(0);
     expect(success).toBeGreaterThan(failure);
   });
 
   it("the sheet says the poster will see it, by first name when known", () => {
-    expect(src("src/pages/jobs/AppliedJobsTab.tsx")).toContain('<p data-withdraw-tells-poster="" className="mt-2 text-ds-14 text-muted-foreground">{`${withdrawTarget?.posterFirst || "The person who posted it"} will see that you withdrew.`}</p>');
+    const tab = src("src/pages/jobs/AppliedJobsTab.tsx");
+    expect(tab).toContain('wordInLang("jw.withdrawWhatNamed", `${withdrawTarget.posterFirst} gets a notice that you withdrew. You can apply again while the job is open.`, { name: withdrawTarget.posterFirst })');
+    expect(tab).toContain('wordInLang("jw.withdrawWhat", "The person who posted it gets a notice that you withdrew.');
     expect(src("src/pages/jobs/appliedJobCard/HelperPendingActions.tsx")).toContain('posterFirst: (app.posterName ?? "").split(" ")[0] || null');
   });
 });
@@ -35,7 +40,7 @@ describe("FTU-0340: a declined direct offer is confirmed with a toast", () => {
     const h = src("src/components/job-card/activityActions/useOfferHandlers.ts");
     const fn = h.slice(h.indexOf("const respondToDirectOffer"), h.indexOf("const afterAccepted"));
     const elseBranch = fn.slice(fn.lastIndexOf("} else {"));
-    expect(elseBranch).toContain('toast("Offer declined")');
+    expect(elseBranch).toContain('toast("Offer declined. No strike.")');
   });
 });
 
@@ -50,15 +55,14 @@ describe("FTU-0334: the Seen chip is at the chip tier", () => {
   });
 });
 
-// FTU-0360: the bare figure on a series or crew job had no unit anywhere near it.
+// FTU-0360: the bare figure on a series or crew job had no unit anywhere near it. The crew tile's unit is the jobs
+// train's JOB-519 "Pay is split" (JobStatTiles.test.tsx); this lane keeps the series' "pay is per visit".
 // @mutate src/components/dashboard/JobDetailDialog.tsx |                 {` · ${wordInLang("jw.payPerVisit", "pay is per visit")}`} |
 // @mutate src/pages/jobs/jobPage/JobPage.tsx | {`${seriesSummary(job)} · ${t("jw.payPerVisit")}`} | {seriesSummary(job)}
-// @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx |                 sub: wordInLang("jw.payPerPerson", "pay is per person"), |                 sub: null,
-describe("FTU-0360: series and crew pay say their unit", () => {
-  it("the sheet's series chip and the page's Visits row say pay is per visit; the crew tile says per person", () => {
+describe("FTU-0360: series pay says its unit", () => {
+  it("the sheet's series chip and the page's Visits row say pay is per visit", () => {
     expect(src("src/components/dashboard/JobDetailDialog.tsx")).toContain('{` · ${wordInLang("jw.payPerVisit", "pay is per visit")}`}');
     expect(src("src/pages/jobs/jobPage/JobPage.tsx")).toContain('{`${seriesSummary(job)} · ${t("jw.payPerVisit")}`}');
-    expect(src("src/components/dashboard/jobDetailDialog/JobStatTiles.tsx")).toContain('sub: wordInLang("jw.payPerPerson", "pay is per person"),');
   });
 });
 

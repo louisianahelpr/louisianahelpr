@@ -26,7 +26,7 @@ export function helperCancelCallout(
     if (priorStrikes === 2) return "This would be your 3rd strike: your account is suspended for 7 days.";
     return "This would restrict your account for 7 days while our team reviews it.";
   }
-  return `Cancelling a job you committed to counts as a reliability strike — ${RELIABILITY_LADDER_SENTENCE}.`;
+  return `Cancelling a job you committed to counts as a reliability strike: ${RELIABILITY_LADDER_SENTENCE}.`;
 }
 
 /** helper_cancel_booking's answer, as it comes back (JOB-410). */

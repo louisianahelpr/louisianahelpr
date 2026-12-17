@@ -18,7 +18,8 @@ import { useDashboardSideQueries } from "@/pages/home/useDashboardSideQueries";
 import { safeStorage } from "@/lib/safeStorage";
 
 const job = (id: string) => ({ id }) as unknown as EnrichedJob;
-const KEY = "helpr_dismissed_jobs";
+// FTU-0374: the list is stored per account (dismissedJobsStorage.ts).
+const KEY = "helpr_dismissed_jobs_u1";
 
 describe("dismissed jobs and the paged feed (JOB-004)", () => {
   beforeEach(() => safeStorage.setItem(KEY, JSON.stringify(["on-page-1", "on-page-2"])));

@@ -6,6 +6,8 @@ import { ID_VERIFIED_DESCRIPTION } from "@/components/profile/IdVerifiedPill";
 import { awardBlockCopy, helperApplyBlockNotice } from "@/lib/awardGate";
 import { enJobPoster } from "@/lib/i18n/enJobPoster";
 import { esJobPoster } from "@/lib/i18n/esJobPoster";
+import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
+import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
 import { enIdentity } from "@/lib/i18n/enIdentity";
 import { esIdentity } from "@/lib/i18n/esIdentity";
 
@@ -45,18 +47,22 @@ describe("FTU-1452: the compact ID line says why and by when", () => {
 });
 
 describe("FTU-1454: the accept-step dialog and apply notice have Spanish twins", () => {
+  // On the merged jobs train the accept gate reads JOB-178's jh.gate.* (enJobsHelpr); the apply notice keeps jp.gate.*.
   it("every English line is the dictionary's English, and Spanish exists", () => {
     const en = enJobPoster as Record<string, string>;
     const es = esJobPoster as Record<string, string>;
+    const enH = enJobsHelpr as Record<string, string>;
+    const esH = esJobsHelpr as Record<string, string>;
     const pay = awardBlockCopy("helper_payout_setup_incomplete");
     const id = awardBlockCopy("helper_identity_unverified");
     const unk = awardBlockCopy("helper_unknown");
     const apply = helperApplyBlockNotice("helper_payout_setup_incomplete");
-    expect(pay.title).toBe(en["jp.gate.payoutTitle"]);
-    expect(id.body).toBe(en["jp.gate.idBody"]);
-    expect(unk.body).toBe(en["jp.gate.unknownBody"]);
-    expect(unk.body).not.toContain("—");
+    expect(pay.title).toBe(enH["jh.gate.payTitle"]);
+    expect(id.body).toBe(enH["jh.gate.idBody"]);
+    expect(unk.body).toBe(enH["jh.gate.unknownBody"]);
+    expect(unk.body).not.toContain("\u2014");
     expect(apply.headline).toBe(en["jp.gate.applyHeadline"]);
     for (const k of Object.keys(en).filter((x) => x.startsWith("jp.gate."))) expect(es[k], k).toBeTruthy();
+    for (const k of ["jh.gate.payTitle", "jh.gate.idBody", "jh.gate.unknownBody"]) expect(esH[k], k).toBeTruthy();
   });
 });

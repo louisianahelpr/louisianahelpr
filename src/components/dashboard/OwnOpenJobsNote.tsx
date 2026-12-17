@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Q2392 (lead 2026-10-25, item 7): Browse never lists the viewer's own open jobs (get_ranked_open_jobs and

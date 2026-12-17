@@ -5,7 +5,6 @@ import { HelperRevisionCard } from "@/pages/jobs/HelperRevisionCard";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { HelperPhotoAsk } from "./HelperPhotoAsk";
-import { posterFirstName } from "@/lib/deletedPerson";
 import type { HelperStepProps } from "./stepContract";
 
 /**
@@ -65,7 +64,7 @@ export function RevisionStep({
           deadline={job.revision_deadline}
           // JOB-294: at revision_deadline auto-release-payment opens the dispute itself and Helpr support decides.
           expiredText="The fix deadline passed. Helpr support is looking at this job, and your pay stays held until they decide."
-          consequenceText="Fix it and tap Mark fixed by then. If it isn't marked fixed in time, Helpr support steps in and decides the payment."
+          consequenceText="Fix it and tap Mark fix done by then. If it isn't marked fixed in time, Helpr support steps in and decides the payment."
           variant="warning"
         />
       )}

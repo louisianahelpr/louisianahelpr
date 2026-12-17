@@ -291,15 +291,16 @@ describe("PayoutSetupForm — the gate on the Stripe dashboard login link", () =
 });
 
 describe("JOB-330: a failed setup tap re-reads the payout status", () => {
-  it("after the server clears a dead account, the next screen offers Add your bank (not a stale update_onboarding)", async () => {
+  it("after the server clears a dead account, the next screen offers Set up payouts (not a stale update_onboarding)", async () => {
     statusFixture = CONNECTED_INCOMPLETE;
     methodsFixture = [];
-    invokeMock.mockResolvedValue({ data: { error: "Your previous payout account is no longer valid. Tap Add your bank to set up a fresh one." }, error: null });
+    invokeMock.mockResolvedValue({ data: { error: "Your previous payout account is no longer valid. Tap Set up payouts on You › Money to start a fresh one." }, error: null });
     renderForm();
-    const btn = await screen.findByRole("button", { name: /Complete Stripe verification/ });
+    // FTU-0339 (ftu train): the buttons say Finish payout setup / Set up payouts.
+    const btn = await screen.findByRole("button", { name: /Finish payout setup/ });
     statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [] };
     fireEvent.click(btn);
-    expect(await screen.findByRole("button", { name: /Add your bank \(with Stripe\)/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Set up payouts/ })).toBeInTheDocument();
   });
 });
 
@@ -312,7 +313,7 @@ describe("JOB-349: a blocked payout account", () => {
     expect(await screen.findByText("This payout account can't be used")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Get help" })).toHaveAttribute("href", "/help");
     expect(screen.queryByRole("button", { name: /Retry/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Add your bank/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Set up payouts/ })).toBeNull();
     expect(document.body.textContent).not.toMatch(/couldn't reach Stripe/);
   });
 });

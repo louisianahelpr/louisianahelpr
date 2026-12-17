@@ -1,13 +1,15 @@
 /**
  * FTU-1578: "Message / View" showed on payment, refund and cancel pushes because the buttons were picked by link path
  * alone. With notifications.type (the fan-out's thread_id), a job link gets Message/View only for job-progress types.
+ * On the merged jobs train that rule is JOB-557's categoryForNotice(type, title, link); these checks read it.
  */
 import { describe, expect, it } from "vitest";
 
 const CATEGORY_PATH = "../../../supabase/functions/send-push-notification/category.ts";
-const { inferCategoryFromLink } = (await import(/* @vite-ignore */ CATEGORY_PATH)) as {
-  inferCategoryFromLink(link: string | null | undefined, type?: string | null): string | undefined;
+const { categoryForNotice } = (await import(/* @vite-ignore */ CATEGORY_PATH)) as {
+  categoryForNotice(type: string | null | undefined, title: string | null | undefined, link: string | null | undefined): string | undefined;
 };
+const inferCategoryFromLink = (link: string, type?: string) => categoryForNotice(type, "", link);
 
 describe("FTU-1578: push buttons follow what the push is about", () => {
   it("money, warning, application and info pushes on job links are a plain tap", () => {

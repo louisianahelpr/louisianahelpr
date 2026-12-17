@@ -174,6 +174,7 @@ export function ScheduleChangeControl({
   startTime,
   hideAsk = false,
   askedOfMeOnly = false,
+  otherFirst = null,
 }: {
   jobId: string;
   jobTitle: string | null;
@@ -182,6 +183,8 @@ export function ScheduleChangeControl({
   startTime: string | null;
   /** A collapsed card: draw only a request waiting on this person (Q1551). */
   askedOfMeOnly?: boolean;
+  /** JOB-248: the other person's first name, so the request reads "Sam asked…" (null: "They asked…"). */
+  otherFirst?: string | null;
   /** The card draws the ask as a button in its own action row (the poster's
    *  ScheduledStep), so this block shows only the request's state. */
   hideAsk?: boolean;
@@ -201,7 +204,7 @@ export function ScheduleChangeControl({
         <div className="space-y-2">
           <p className="text-ds-12 text-foreground leading-snug">
             <CalendarClock className="inline w-3.5 h-3.5 mr-1 -mt-0.5" aria-hidden />
-            They asked to move this to <span className="font-semibold">{when(pending.new_date, pending.new_start_time)}</span>.
+            {otherFirst ? `${otherFirst} asked` : "They asked"} to move this to <span className="font-semibold">{when(pending.new_date, pending.new_start_time)}</span>.
             Nothing changes unless you accept.
           </p>
           <div className="flex gap-2">

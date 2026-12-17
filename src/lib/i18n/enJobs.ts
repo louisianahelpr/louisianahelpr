@@ -44,6 +44,8 @@ export const enJobs = {
   // V-143 (visual audit 12-3): once work has started the row is the PLAN, so an early finish reads as a fact.
   "jobPage.scheduledRow": "Scheduled for",
   "jobPage.whereRow": "Where",
+  "jobPage.addressRow": "Address",
+  "jobPage.visitsRow": "Visits",
   "jobPage.noApplicants": "No applicants yet",
   "jobPage.sentToOne": "Sent to 1 Helpr so far.",
   "jobPage.sentToN": "Sent to {n} Helprs so far.",

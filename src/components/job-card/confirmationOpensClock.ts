@@ -43,7 +43,7 @@ export function confirmationOpensClock(
   const opensMs = confirmOpensMs(dateNeeded);
   if (now.getTime() >= opensMs) return null;
   // The deadline in the reader's language (Q4-08 review): a Spanish note never reads "antes del Thu 7:00 AM".
-  const confirmBy = confirmByWhen(confirmDeadlineMs(dateNeeded, startTime));
+  const confirmBy = confirmByWhen(confirmDeadlineMs(dateNeeded, startTime), now.getTime());
   return {
     // Q2597 (Jobs audit 1102b row 11, JA-5 seen again): "until confirmation opens" was app jargon on a countdown.
     // F270 (owner 11-11): a plain row ("Confirm opens Thu at 12:00 AM."), never a d/h/m clock.

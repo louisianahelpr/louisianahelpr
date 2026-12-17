@@ -2,7 +2,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { lifecycleErrorMessage, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { MissingRowCountError, WriteRejectedError, unwrapMutation } from "@/lib/mutationResult";
-import { notifyJobParty } from "@/lib/notifications";
 import { confirmPosterArrival } from "@/lib/posterArrival";
 import { report } from "@/lib/errorLogger";
 import { functionInvokeError } from "@/lib/supabaseResult";
@@ -71,6 +70,8 @@ export interface LifecycleHandlersDeps extends OptimisticJobCache {
    * `completingJobId` is state, so two taps in one frame both read null.
    */
   completeInFlight: MutableRefObject<Set<string>>;
+  /** JOB-232: an in-app route change (react-router). Absent: a plain page load (tests, a caller outside a router). */
+  navigate?: (to: string) => void;
 }
 
 export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
@@ -94,6 +95,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
     setConfirmingArrivalJobId,
     setConfirmingWorkingJobId,
     completeInFlight,
+    navigate,
   } = deps;
 
   const tryCancelJob = async (job: Job) => {
@@ -331,7 +333,11 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
                   // V-333: the switch's own name (was "Instant Release").
                   `Turn on "${AUTO_APPROVE_LABEL}" to approve automatically when your Helpr marks done with photo proof. They're paid 3 days later.`,
                 duration: 10_000,
-                action: { label: "Turn It On", onClick: () => { window.location.href = "/profile?tab=auto_tip"; } },
+                // JOB-232: a route change, not a reload of the whole app (a cold boot in the iOS web view); sentence case.
+                action: {
+                  label: "Turn it on",
+                  onClick: () => { if (navigate) navigate("/profile?tab=auto_tip"); else window.location.href = "/profile?tab=auto_tip"; },
+                },
               });
             }
           }
@@ -420,11 +426,8 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
         toast.error(lifecycleErrorMessage(err) ?? "We couldn't confirm that just now — please try again.");
         return;
       }
-      const job = postedJobs.find(j => j.id === jobId);
-      if (job?.helper_id) {
-        // Server-built copy (Q223).
-        await notifyJobParty({ user_id: job.helper_id, job_id: job.id, template: "work_confirmed" });
-      }
+      // JOB-229: the Helpr's "Work confirmed" notice comes from the database with the stamp
+      // (trg_jobs_notify_work_confirmed, 20261216233310), so a closed tab can no longer lose it.
       hapticSuccess();
       toast("Work confirmed.");
       refresh();

@@ -19,7 +19,7 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.checking": "Revisando sus pendientes",
   "home.oneMoment": "Un momento",
   "home.payoutTitle": "Agregue su cuenta de pagos para recibir {amount}",
-  "home.payoutBody": "Guardamos su pago hasta que agregue a dónde enviarlo.",
+  "home.payoutBody": "Guardamos su pago de forma segura hasta que nos diga a dónde enviarlo.",
   "home.setUp": "Configurar",
   "home.caughtUp": "Está al día",
   "home.caughtUpBody": "Aquí aparece lo que necesita su atención.",

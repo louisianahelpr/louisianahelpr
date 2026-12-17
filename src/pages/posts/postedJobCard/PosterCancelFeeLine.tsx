@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { formatPriceExact } from "@/lib/format";
+import { wordInLang as w } from "@/lib/i18n/inLang";
 
 /**
  * Q1916 (poster half): what the poster's cancelled-job card says about the fee they owed their Helpr.
@@ -50,18 +51,21 @@ export function posterCancelFeeLine(
   keptCents: number | null | undefined,
 ): { label: string; cardCharged: boolean } {
   const feeAmt = `$${formatPriceExact(feeDollars)}`;
-  if (status === "waived") return { label: "Nothing to your Helpr · waived", cardCharged: false };
-  if (status === "pending") return { label: `${feeAmt} for your Helpr's time · pending`, cardCharged: false };
-  if (status !== "charged") return { label: `${feeAmt} for your Helpr's time`, cardCharged: false };
+  if (status === "waived") return { label: w("jp.fee.waived", "Nothing to your Helpr · waived"), cardCharged: false };
+  if (status === "pending") return { label: w("jp.fee.pending", `${feeAmt} for your Helpr's time · pending`, { fee: feeAmt }), cardCharged: false };
+  if (status !== "charged") return { label: w("jp.fee.plain", `${feeAmt} for your Helpr's time`, { fee: feeAmt }), cardCharged: false };
   // Unread: the fee was taken, but by what is not known yet, so say neither "charged" nor "gift card".
-  if (keptCents === undefined) return { label: `${feeAmt} for your Helpr's time · paid`, cardCharged: false };
+  if (keptCents === undefined) return { label: w("jp.fee.paid", `${feeAmt} for your Helpr's time · paid`, { fee: feeAmt }), cardCharged: false };
   const feeCents = cents(feeDollars);
   const fromGift = Math.min(feeCents, Math.max(0, keptCents ?? 0));
-  if (fromGift <= 0) return { label: `${feeAmt} for your Helpr's time · charged`, cardCharged: true };
-  if (fromGift >= feeCents) return { label: `${feeAmt} for your Helpr's time · paid with your gift card`, cardCharged: false };
+  if (fromGift <= 0) return { label: w("jp.fee.charged", `${feeAmt} for your Helpr's time · charged`, { fee: feeAmt }), cardCharged: true };
+  if (fromGift >= feeCents) return { label: w("jp.fee.gift", `${feeAmt} for your Helpr's time · paid with your gift card`, { fee: feeAmt }), cardCharged: false };
   const giftAmt = `$${formatPriceExact(fromGift / 100)}`;
   const cardAmt = `$${formatPriceExact((feeCents - fromGift) / 100)}`;
-  return { label: `${feeAmt} for your Helpr's time · ${giftAmt} from your gift card, ${cardAmt} charged`, cardCharged: true };
+  return {
+    label: w("jp.fee.split", `${feeAmt} for your Helpr's time · ${giftAmt} from your gift card, ${cardAmt} charged`, { fee: feeAmt, gift: giftAmt, card: cardAmt }),
+    cardCharged: true,
+  };
 }
 
 export function PosterCancelFeeLine({

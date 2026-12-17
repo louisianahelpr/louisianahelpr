@@ -126,8 +126,11 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
             : fn === "auto_start_due_jobs"
               ? [THIS, "20261102100421_no_start_time_job_is_due_at_the_end_of_its_day.sql"]
               : fn === "sweep_dayof_confirm_reminders"
-                ? [THIS, "20261110205345_push_titles_fit_lock_screen.sql", "20261110224500_dayof_reminder_names_the_day.sql", "20261203154839_crew_dayof_heads_up.sql", "20261203192005_confirm_reminders_say_the_deadline.sql", "20261205202617_dayof_confirm_skips_a_fresh_ask.sql"]
-                : [THIS];
+                ? [THIS, "20261110205345_push_titles_fit_lock_screen.sql", "20261110224500_dayof_reminder_names_the_day.sql", "20261203154839_crew_dayof_heads_up.sql", "20261203192005_confirm_reminders_say_the_deadline.sql", "20261205202617_dayof_confirm_skips_a_fresh_ask.sql", "20261216235900_dayof_ask_says_today.sql"]
+                : fn === "sweep_job_start_reminders"
+                  // JOB-246 (20261216234500): the solo half's words and skips only; the crew roster reads are unchanged.
+                  ? [THIS, "20261216234500_start_reminder_names_the_helpr_and_skips_left.sql"]
+                  : [THIS];
       expect(want, `${fn} is not the Q728 (or Q731/Q552) definition`).toContain(EFFECTIVE.get(fn)?.file);
     }
     for (const fn of ["get_helper_earnings_export", "get_helper_tiers", "get_neighbor_hire_count", "settle_one_off_jobs_for_banned_account"]) {

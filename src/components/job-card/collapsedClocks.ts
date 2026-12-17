@@ -34,5 +34,5 @@ export function collapsedClocks(
   if (!job.start_time && Date.now() >= jobDayStart(job.date_needed).getTime()) return [];
   if (!start || Date.now() - start.getTime() > PAST_START_DROP_MS) return [];
   // JOB-220: in the member's language (cardLineLang).
-  return [{ id: "start", at: start, text: inLang("cl.clk.untilStart", "until the job starts"), expiredText: inLang("cl.clk.startArrived", "Job time has arrived"), farLabel: inLang("cl.clk.starts", "Starts") }];
+  return [{ id: "start", at: start, text: inLang("cl.clk.untilStart", "until the job starts"), expiredText: inLang("cl.clk.startArrived", "It's start time"), farLabel: inLang("cl.clk.starts", "Starts") }];
 }

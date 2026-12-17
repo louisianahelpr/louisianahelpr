@@ -140,6 +140,8 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.sms.stopped": "Los textos están apagados porque respondió STOP. Para volver a activarlos, responda START a cualquier texto nuestro.",
   "np.jr.l.dayof_confirm": "¿Sigue en pie para mañana?",
   "np.jr.d.dayof_confirm": "El día antes, para que confirme que irá.",
+  "np.jr.l.dayof_confirm_today": "¿Sigue en pie para hoy?",
+  "np.jr.d.dayof_confirm_today": "El día de un trabajo reservado para hoy, para que confirme que irá.",
   "np.jr.l.confirm_be_there": "Confirme que irá",
   "np.jr.d.confirm_be_there": "Cada 3 horas desde el día antes hasta que confirme. Si todavía no ha confirmado dos horas antes del inicio, el trabajo se vuelve a publicar para otros Helprs.",
   "np.jr.l.job_reposted": "Trabajo publicado de nuevo",

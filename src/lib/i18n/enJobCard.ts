@@ -18,6 +18,8 @@ export const enJobCard = {
   // The swipe underlays (design audit r2 #33)
   "jobCard.swipeNo": "Not interested",
   "jobCard.swipeApply": "Apply",
+  // JOB-235: the card's hidden "View " before its words (what a tap does).
+  "jobCard.view": "View",
 } as const;
 
 addEnglish(enJobCard);

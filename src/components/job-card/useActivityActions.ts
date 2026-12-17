@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useNavigateIfRouted } from "@/hooks/useNavigateIfRouted";
 import type { TipDialogState, TipTarget } from "./ActivityDialogs";
 import { useStripeConnectCheck } from "@/hooks/useStripeConnectCheck";
 import type { AcceptMissing, AwardBlockReason } from "@/lib/awardGate";
@@ -54,6 +55,7 @@ export function useActivityActions({
   // outstanding opens expanded and collapses once both land — see
   // useCardExpansion for the rules.
   const { expandedJobIds, toggleExpandedJobId } = useCardExpansion(postedJobs, completedJobMeta);
+  const navigate = useNavigateIfRouted();
   const [completingJobId, setCompletingJobId] = useState<string | null>(null);
   const [reportingNoShow, setReportingNoShow] = useState(false);
 
@@ -166,6 +168,7 @@ export function useActivityActions({
     handleNoShow,
     openReviewForPosted,
   } = createLifecycleHandlers({
+    navigate,
     user,
     postedJobs,
     appliedApps,

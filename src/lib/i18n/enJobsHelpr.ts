@@ -329,7 +329,7 @@ export const enJobsHelpr = {
   "jh.f.showHidden": "Show them again",
   // JOB-178 / JOB-181 (fix queue 1203 Q4-58): the offer card (OfferedActions, CountdownRows) in both languages.
   "jh.offer.untilStart": "until the job starts",
-  "jh.offer.startArrived": "Job time has arrived",
+  "jh.offer.startArrived": "It's start time",
   "jh.offer.leftToAnswer": "left to answer",
   "jh.offer.deadlinePassed": "Offer expired",
   "jh.offer.beforeStartNote": "Answer before the job starts. No strike either way.",

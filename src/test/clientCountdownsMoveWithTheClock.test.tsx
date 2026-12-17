@@ -110,10 +110,10 @@ describe("JobCountdown and jobStartTarget: a Central start, on both 2026 DST day
     const { container } = render(<JobCountdown dateNeeded={date} startTime={time} label="Job starts in" />);
     expect(container.textContent).toContain("Job starts in: 0m");
     tick(MIN);
-    expect(container.textContent).toContain("Job time has arrived!");
+    expect(container.textContent).toContain("It's start time!");
     cleanup();
     at(ms);
-    expect(render(<JobCountdown dateNeeded={date} startTime={time} label="Job starts in" />).container.textContent).toContain("Job time has arrived!");
+    expect(render(<JobCountdown dateNeeded={date} startTime={time} label="Job starts in" />).container.textContent).toContain("It's start time!");
   });
   it("no start time: counts to the END of the Central day (23:59:59), not its midnight", () => {
     const end = Date.UTC(2026, 9, 21, 4, 59, 59); // 2026-10-20 23:59:59 CDT
@@ -122,7 +122,7 @@ describe("JobCountdown and jobStartTarget: a Central start, on both 2026 DST day
     expect(render(<JobCountdown dateNeeded="2026-10-20" label="Job starts in" />).container.textContent).not.toContain("arrived");
     cleanup();
     at(end);
-    expect(render(<JobCountdown dateNeeded="2026-10-20" label="Job starts in" />).container.textContent).toContain("Job time has arrived!");
+    expect(render(<JobCountdown dateNeeded="2026-10-20" label="Job starts in" />).container.textContent).toContain("It's start time!");
   });
 });
 

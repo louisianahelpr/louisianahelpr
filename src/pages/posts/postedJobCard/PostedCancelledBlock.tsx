@@ -3,8 +3,10 @@ import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PosterCancelFeeLine } from "./PosterCancelFeeLine";
 import type { PostedJobCardProps } from "./types";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobPoster";
 
-/** A cancelled posted job, expanded: the fee line (when a fee was recorded) and Re-Post. Moved out of PostedJobCard (Q806). */
+/** A cancelled posted job, expanded: the fee line (when a fee was recorded) and Post this job again. Moved out of PostedJobCard (Q806). */
 export function PostedCancelledBlock({ job, userId }: { job: PostedJobCardProps["job"]; userId: string }) {
   const navigate = useNavigate();
   return (
@@ -43,7 +45,8 @@ export function PostedCancelledBlock({ job, userId }: { job: PostedJobCardProps[
         onClick={(e) => { e.stopPropagation(); navigate(`/post-job?rebook=${job.id}`); }}
       >
         <RotateCcw className="w-4 h-4 mr-1.5" />
-        Re-Post this job
+        {/* JOB-230: one name for the action, the job page's (ExpiredRepost), in the reader's language. */}
+        {t("jp.postThisAgain")}
       </Button>
     </div>
   );

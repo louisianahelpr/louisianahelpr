@@ -21,9 +21,18 @@ export function confirmScheduledFor(jobDate: Date, timeLabel: string | null): st
   return `${jobDate.toLocaleDateString("en-US", { timeZone: JOB_TIMEZONE, weekday: "long", month: "long", day: "numeric", year: "numeric" })}${at}`;
 }
 
-/** "Thu 7:00 AM" in Louisiana time, in the reader's language ("jue 7:00 a.m." for Spanish, like jobProgressState's when()). */
-export function confirmByWhen(deadlineMs: number): string {
-  return new Date(deadlineMs).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { timeZone: JOB_TIMEZONE, weekday: "short", hour: "numeric", minute: "2-digit" });
+/** Beyond this the words name the date too ("Thu, Nov 12"): a bare weekday 3 weeks out reads as this week's (JOB-249). */
+const WEEKDAY_ONLY_MS = 6 * 86_400_000;
+
+/**
+ * "Thu 7:00 AM" in Louisiana time, in the reader's language ("jue 7:00 a.m." for Spanish, like jobProgressState's when()).
+ * JOB-249: more than 6 days away it names the date too ("Thu, Nov 12, 7:00 AM"), the rule confirmOpensWords uses.
+ */
+export function confirmByWhen(deadlineMs: number, nowMs: number = Date.now()): string {
+  const far = deadlineMs - nowMs > WEEKDAY_ONLY_MS;
+  return new Date(deadlineMs).toLocaleString(getLang() === "es" ? "es-US" : "en-US", {
+    timeZone: JOB_TIMEZONE, weekday: "short", ...(far ? { month: "short", day: "numeric" } : {}), hour: "numeric", minute: "2-digit",
+  });
 }
 
 /**
@@ -42,7 +51,7 @@ export function confirmDeadlineSentence(dateNeeded: string, startTime: string | 
     const leftToStart = compactCountdown((deadlineMs - nowMs) / 60_000);
     return wordInLang("jw.confirmNoRepostLeft", `Confirm before it starts (${leftToStart} left) so the person who posted it knows you're coming.`, { left: leftToStart });
   }
-  const when = confirmByWhen(deadlineMs);
+  const when = confirmByWhen(deadlineMs, nowMs);
   // JOB-616 review: in the reader's language (jw.confirmBy*), English as the fallback.
   if (nowMs === undefined) {
     return startTime

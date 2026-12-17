@@ -17,6 +17,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.withdraw": "Retirar",
   "jw.withdrawing": "Retirando…",
   "jw.withdrawAria": "Retirar la postulación",
+  "jw.withdrawnFrom": "Se retiró de {title}.",
+  "jw.withdrawnDone": "Postulación retirada.",
   "jw.dayPassed": "El día pasó sin confirmar. Envíe un mensaje a {name} para acordar qué sigue.",
   "jw.dayPassedNobody": "la persona que publicó este trabajo",
   "jw.confirmBelow": "Toque Confirmar abajo. Voy en camino se activa después.",

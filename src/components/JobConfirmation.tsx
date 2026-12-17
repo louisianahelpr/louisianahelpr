@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { CheckCircle2, CalendarClock } from "lucide-react";
 import { confirmDeadlineMs, confirmOpensMs, confirmReposts, helprConfirmClosed, jobDayStart, jobStartTimeLabel, posterConfirmClosesMs } from "@/lib/jobDate";
-import { confirmDeadlineSentence, confirmScheduledFor, confirmUrgencyText, helprWaitingLead } from "./jobConfirmationWords";
+import { confirmByWhen, confirmDeadlineSentence, confirmScheduledFor, confirmUrgencyText, helprWaitingLead } from "./jobConfirmationWords";
 import { slotLabel } from "@/components/tracker/jobProgressState";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
 import { toast } from "sonner";
@@ -220,8 +220,8 @@ export function JobConfirmation({
       return (
         <JobStepRowSlot slot="note">
           <p className="font-sans text-ds-10" data-poster-confirm-wait-note="" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            You and {otherFirstName || "your Helpr"} confirm the day before. Opens{" "}
-            {opensAtForNote.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })}.
+            {/* JOB-249: confirmOpensWords names the date too when it is more than 6 days away. */}
+            You and {otherFirstName || "your Helpr"} confirm the day before. {confirmOpensWords(opensAtForNote.getTime())}
           </p>
         </JobStepRowSlot>
       );
@@ -462,7 +462,7 @@ export function JobConfirmation({
   const otherUnconfirmed = isOwner ? !helperDayOf : isHelper ? !posterConfirmedAt : false;
   const waitingWords = newSlot
     ? `Waiting for ${otherFirstName || "your Helpr"} to confirm ${newSlot}`
-    : `Waiting on ${otherFirstName || "your Helpr"} to confirm by ${new Date(deadlineMs).toLocaleString("en-US", { timeZone: JOB_TIMEZONE, weekday: "short", hour: "numeric", minute: "2-digit" })}`;
+    : `Waiting on ${otherFirstName || "your Helpr"} to confirm by ${confirmByWhen(deadlineMs)}`;
   const rescheduleNote = newSlot && !myConfirmed && (isOwner || isHelper) ? (
     <p className="font-sans text-ds-10 font-semibold" data-new-time-confirm-note="" style={{ color: "hsl(var(--ink-deep))" }}>
       {isOwner ? `Confirm the new time, ${newSlot}` : `Confirm you'll be there ${newSlot}`}
@@ -470,7 +470,7 @@ export function JobConfirmation({
   ) : null;
   const nudgeLine = showConfirmation && otherUnconfirmed && jobStatus === "accepted" ? (
     // The poster's one status line carries the Nudge (owner, 2026-10-21): "Waiting on Yusef to confirm, by Sat 7 AM · Nudge".
-    <NudgeConfirmLink jobId={jobId} otherLabel={isOwner ? otherFirstName || "Your Helpr" : "The person who posted it"} lead={isOwner && myConfirmed ? waitingWords : isHelper && myConfirmed ? helprWaitingLead(otherFirstName) : undefined} />
+    <NudgeConfirmLink jobId={jobId} otherLabel={isOwner ? otherFirstName || "Your Helpr" : otherFirstName || "The person who posted it"} lead={isOwner && myConfirmed ? waitingWords : isHelper && myConfirmed ? helprWaitingLead(otherFirstName) : undefined} />
   ) : null;
   // The poster has answered: say what happens next, never a greyed future button (owner, 2026-10-21).
   // While the Helpr still owes theirs, the Nudge line above IS the status line ("Waiting on Yusef … · Nudge").

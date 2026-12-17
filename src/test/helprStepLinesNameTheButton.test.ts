@@ -2,14 +2,14 @@
  * A3-10 and A3-11 (audit 2026-11-01, the Helpr's job page): the "Next:" line named a status or other words than the
  * button under it.
  *   - On the way: "Next: you're on the way" over "I've arrived". Now "Tap I've arrived when you get there".
- *   - Arrived, not started: "Next: tap Start working" over the pair's "Start". Now "Tap Start when you begin".
+ *   - Arrived, not started: "Next: tap Start working" over the pair's "Start". Now "Tap Start working when you begin" (JOB-234).
  *   - Working: "Next: mark it done when you finish" over the pair's "Complete job". A3-10 made it "Complete the job";
  *     JA-56 (later, 11-01) then named the button "Mark it done" on every surface, so the line is "Mark it done when you
  *     finish" again and button and line agree (merge of the A3 stack, builder 166).
  * The button words are read from the real step list (job-card/trackerSteps.ts) and pairLabel, not retyped.
  *
  * @mutate src/lib/i18n/enJobLines.ts | "jl.tapArrived": "Tap I've arrived when you get there", | "jl.tapArrived": "You're on the way",
- * @mutate src/components/job-card/jobStatusLine.ts | start_working: { detail: "Tap Start when you begin", | start_working: { detail: "Tap Start working",
+ * @mutate src/components/job-card/jobStatusLine.ts | start_working: { detail: "Tap Start working when you begin", | start_working: { detail: "Tap Start working",
  * @mutate src/lib/i18n/enJobLines.ts | "jl.markDone": "Mark it done when you finish", | "jl.markDone": "Complete the job when you finish",
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -61,7 +61,10 @@ describe("A3-10 / A3-11: the Helpr's next-step line names the button under it", 
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2024-10-30T19:20:00Z"));
     const p = page(row({ helper_on_the_way_at: "2024-10-30T19:00:00Z", helper_arrived_at: "2024-10-30T19:10:00Z", helper_arrival_verified_at: "2024-10-30T19:10:00Z" }), "arrived");
-    expect(p.next).toBe(`Tap ${pairLabel(action("working"))} when you begin`);
+    // JOB-234 (c): the card face's button reads the full "Start working" (buttonLabel shortens only confirms), the page
+    // pair "Start"; the full name matches both.
+    expect(p.next).toBe(`Tap ${action("working")} when you begin`);
+    expect(p.next).toContain(`Tap ${pairLabel(action("working"))}`);
   });
 
   it("working: the line says Mark it done, the button's one label (JA-56)", () => {

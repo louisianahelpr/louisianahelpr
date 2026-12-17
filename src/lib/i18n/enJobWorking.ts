@@ -26,7 +26,7 @@ export const enJobWorking = {
   "jw.dayPassedNobody": "the person who posted this job",
   "jw.confirmBelow": "Tap Confirm below. I'm on my way turns on after that.",
   "jw.jobDesc": "Job description",
-  "jw.page.apply": "Apply",
+  "jw.page.apply": "Apply now",
   "jw.page.viewApp": "View application",
   "jw.page.browse": "Browse jobs",
   "jw.page.openInJobs": "Open in Jobs",

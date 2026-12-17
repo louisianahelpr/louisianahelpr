@@ -72,7 +72,8 @@ export function ApplicationSentDialog({
         },
       ]}
       primary={{ label: "Got it", acknowledge: true }}
-      secondary={{ label: "See the job", onClick: () => { if (sent) onView(sent.jobId); onClose(); } }}
+      // FTU-0379: onView opens the application in Working (/jobs?job=<id>), so the label says Working, not "the job".
+      secondary={{ label: "See it in Working", onClick: () => { if (sent) onView(sent.jobId); onClose(); } }}
     >
       {sent?.noteWithheld ? (
         <p className="mt-3 rounded-xl border border-border bg-muted/40 p-3 text-ds-13 text-foreground">

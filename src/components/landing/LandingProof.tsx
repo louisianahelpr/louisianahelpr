@@ -24,7 +24,7 @@
  *     hiring (MessageApplicantButton, poster-first, server rule can_send_message_to_in_job) and hires the one they
  *     choose. It takes the ID line's place while the ID check is off.
  */
-import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
+import { useIdCheckOnForViewer } from "@/lib/useIdCheckOnForViewer";
 import { useGuestSpanish } from "./useGuestSpanish";
 
 /**
@@ -41,8 +41,9 @@ export function proofLine(idOn: boolean): string {
     : "You pick who helps. Paid only when it’s done.";
 }
 
+/** FTU-1449: the viewer's answer, so a signed-out visitor (no IdentityCheckMount) reads the guest answer, not "off". */
 export function useProofLine(): string {
-  return proofLine(useIdentityCheckOnStore());
+  return proofLine(useIdCheckOnForViewer());
 }
 
 /** The finished job, as the first card of the Jobs grid: photo beside the words at every width, so from lg it fits the row's 176px like the job cards (a column was 203px tall and the row's other card 176px, 11-10 screenshot). */

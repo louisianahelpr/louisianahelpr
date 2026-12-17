@@ -243,6 +243,9 @@ export const enJobPoster = {
   "jp.wn.gotIt": "Got it",
   "jp.disputeClosedWaitsForHelprDone": "Dispute closed. Your Helpr is paid once they mark the job done.",
   "jp.disputeResolvedReleased": "Dispute resolved. The payment is released to your Helpr.",
+  // FTU-1454: the apply-step notice (awardGate helperApplyBlockNotice); the accept gate reads jh.gate.*.
+  "jp.gate.applyHeadline": "You can apply and accept offers. Set up payouts to get paid.",
+  "jp.gate.applyBody": "Helpr pays through Stripe. If you accept an offer first, the job becomes yours as soon as your payout account is set up. It takes about two minutes, once.",
 } as const;
 
 addEnglish(enJobPoster);

@@ -69,7 +69,6 @@ const VIEW_LINKS_LEFT: Record<string, string> = {
   declutter_setup_fee_refunded: "cart",
   declutter_setup_job_fee_debt: "mine",
   declutter_take_item: "cart,selling",
-  helpr_task_offer_online: "deliver",
   helpr_task_tip_paid: "deliver",
   helpr_task_tip_payout_sent: "deliver",
 };

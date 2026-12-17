@@ -51,6 +51,12 @@ export interface WorkRecordDocumentInput {
    * (owner 2026-10-21). Payout setup (Stripe Connect) is not an ID check.
    */
   identityVerified: boolean;
+  /**
+   * FTU-1400: false while the ID check is switched off and the member is not verified. Nobody can verify then, so
+   * the record leaves the ID column and sentence out instead of printing "Not verified" about the member.
+   * Default true.
+   */
+  identityShown?: boolean;
   jobsCompleted: number;
   /** Take-home dollars, resolved per job by `sumHelperTakeHomeDollars`. */
   totalEarnings: number;
@@ -358,13 +364,15 @@ function workRecordStats(
  * identity has NOT been verified rather than staying silent — this sheet is
  * read by people deciding whether to rent to someone.
  */
-function workRecordFooterText(input: WorkRecordDocumentInput): string {
+export function workRecordFooterText(input: WorkRecordDocumentInput): string {
   const today = formatLongDate(input.generatedAt);
   // Fix queue 1203 V-425: the same plain words as the on-screen footer (WorkRecordFooter.tsx).
-  const identity = input.identityVerified
-    ? "This member's ID was checked by Stripe, our secure payment partner."
-    : "This member's ID has not been checked yet. ID checks are done by Stripe, our secure payment partner.";
-  return `Made from this member's completed jobs on Louisiana Helpr on ${today}. ${identity} Louisiana Helpr is a Louisiana app where neighbors hire each other for everyday jobs. Questions: ${VERIFICATION_EMAIL}`;
+  const identity = input.identityShown === false
+    ? ""
+    : input.identityVerified
+      ? " This member's ID was checked by Stripe, our secure payment partner."
+      : " This member's ID has not been checked yet. ID checks are done by Stripe, our secure payment partner.";
+  return `Made from this member's completed jobs on Louisiana Helpr on ${today}.${identity} Louisiana Helpr is a Louisiana app where neighbors hire each other for everyday jobs. Questions: ${VERIFICATION_EMAIL}`;
 }
 
 /** Kept as a named export because /work-record imports it; the shape is the
@@ -405,7 +413,8 @@ export async function buildWorkRecordPdf(input: WorkRecordDocumentInput): Promis
   const memberSince = formatMonthYear(input.memberSince);
   const cols: [string, string][] = [
     ["Issued to", displayName(input)],
-    ["ID verified", input.identityVerified ? "Verified" : "Not checked yet"], // V-424: the sheet's words (WORK_RECORD_ID_NOT_YET)
+    // V-424: the sheet's words (WORK_RECORD_ID_NOT_YET); FTU-1400: no ID row while the check is off.
+    ...(input.identityShown === false ? [] : ([["ID verified", input.identityVerified ? "Verified" : "Not checked yet"]] as [string, string][])),
     ...(memberSince ? ([["Member since", memberSince]] as [string, string][]) : []),
   ];
   cols.forEach(([l, v], i) => {

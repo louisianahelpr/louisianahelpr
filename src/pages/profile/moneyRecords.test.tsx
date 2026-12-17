@@ -87,6 +87,10 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
+// FTU-1365: the receipt PDF and the share sheet, captured.
+const pdf = vi.hoisted(() => ({ build: vi.fn(async (input: unknown) => ({ fileName: "r.pdf", base64: "", blob: new Blob([]), input })), share: vi.fn(async () => "downloaded") }));
+vi.mock("@/lib/receiptDocument", async (orig) => ({ ...(await orig<typeof import("@/lib/receiptDocument")>()), buildReceiptPdf: pdf.build }));
+vi.mock("@/lib/nativeShare", async (orig) => ({ ...(await orig<typeof import("@/lib/nativeShare")>()), shareFileNative: pdf.share }));
 import PayoutHistory from "./PayoutHistory";
 import Receipts, { orderReceipts, receiptTitle, type PaidOrderRow } from "./Receipts";
 
@@ -192,12 +196,13 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
     expect(text()).not.toContain("1099-K");
   });
 
-  it("FTU-0675: a member with a payout account reads what Stripe sends, and when", async () => {
+  it("FTU-0675 / FTU-1366: a member with a payout account reads what Stripe sends, and when, and gets the export link", async () => {
     currentProfile = { stripe_account_id: "acct_1" };
     renderAt(<Receipts />, "?tab=receipts");
     await screen.findByText("Form 1099-K");
     expect(text()).toContain("If you pass the IRS limit for the year, Stripe emails it to you in January.");
     expect(text()).not.toMatch(/earnings summary|Available in January if you qualify/);
+    expect(document.querySelector("[data-receipts-tax-export]")?.getAttribute("href")).toBe("/profile?tab=earnings&export=1");
   });
 
   // F090 (owner UI audit 11-09): a job receipt could not be opened. It opens to the day it was paid, the total and the
@@ -219,6 +224,21 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
     expect(receiptTitle("clean my house")).toBe("Clean my house");
     expect(receiptTitle("TV mount in den")).toBe("TV mount in den");
     expect(receiptTitle("GIVE AWAY!!")).toBe("Give away!!");
+  });
+
+  it("FTU-1365: an opened receipt has Save receipt, which builds the PDF from its own lines and hands it to the share sheet", async () => {
+    tables.jobs = [{
+      id: "j8", title: "Trim the hedges", budget: 40, status: "completed", payment_status: "released",
+      stripe_payment_intent_id: "pi_8", poster_completed_at: "2026-10-01T12:00:00Z", helper_completed_at: null, created_at: "2026-09-30T12:00:00Z",
+    }];
+    renderAt(<Receipts />, "?tab=receipts");
+    fireEvent.click(await screen.findByRole("button", { name: /Trim the hedges/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Save receipt" }));
+    await waitFor(() => expect(pdf.share).toHaveBeenCalledTimes(1));
+    const input = pdf.build.mock.calls[0][0] as { title: string; paidOn: string | null; rows: { label: string; value: string }[] };
+    expect(input.title).toBe("Trim the hedges");
+    expect(input.paidOn).toBeTruthy();
+    expect(input.rows).toContainEqual(expect.objectContaining({ label: "Total", value: "$40.00" }));
   });
 
   // F276: the job page's "See your receipt" links ?job=<id>; that receipt is open on arrival. A job with no receipt
@@ -279,7 +299,7 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     const detail = document.querySelector("[data-receipt-detail]")!;
-    expect(detail.textContent).toBe("Paid onOct 5, 2026Items$22.00Service fee$5.40Delivery$8.00Total paid$35.40See the order");
+    expect(detail.textContent).toBe("Paid onOct 5, 2026Items$22.00Service fee$5.40Delivery$8.00Total paid$35.40See the orderSave receipt");
     expect(screen.getByRole("link", { name: "See the order" })).toHaveAttribute("href", "/declutter?tab=buying&order=o1");
     expect(text()).not.toContain("Someone else's sale");
   });
@@ -300,7 +320,7 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
     expect(toggle.textContent).not.toContain("$32.20");
     fireEvent.click(toggle);
     expect(document.querySelector("[data-receipt-detail]")!.textContent)
-      .toBe("Paid onOct 5, 2026Items$30.00Service fee$2.20One-time account setup fee$2.00Total paid$34.20See the order");
+      .toBe("Paid onOct 5, 2026Items$30.00Service fee$2.20One-time account setup fee$2.00Total paid$34.20See the orderSave receipt");
     tables.my_paid = [];
   });
 
@@ -361,7 +381,7 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
       renderAt(<Receipts />, "?tab=receipts");
       fireEvent.click(await screen.findByRole("button", { name: /Accent chair/ }));
       expect(document.querySelector("[data-receipt-detail]")!.textContent)
-        .toBe("Paid onOct 5, 2026Items$45.00Service fee$2.95Delivery$5.25Total paid$53.20Refunded−$5.25You paid$47.95See the order");
+        .toBe("Paid onOct 5, 2026Items$45.00Service fee$2.95Delivery$5.25Total paid$53.20Refunded−$5.25You paid$47.95See the orderSave receipt");
       tables.my_paid = [];
       tables.my_refunded = [];
     });

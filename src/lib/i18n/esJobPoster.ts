@@ -211,4 +211,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.wn.gotIt": "Entendido",
   "jp.disputeClosedWaitsForHelprDone": "Disputa cerrada. Su Helpr recibe el pago cuando marque el trabajo como terminado.",
   "jp.disputeResolvedReleased": "Disputa resuelta. El pago se liberó a su Helpr.",
+  // FTU-1454
+  "jp.gate.applyHeadline": "Puede postularse y aceptar ofertas. Configure sus pagos para cobrar.",
+  "jp.gate.applyBody": "Helpr paga a través de Stripe. Si acepta una oferta primero, el trabajo es suyo en cuanto su cuenta de pagos esté lista. Toma unos dos minutos, una sola vez.",
 };

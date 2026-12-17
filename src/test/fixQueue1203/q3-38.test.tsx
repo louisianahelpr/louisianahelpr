@@ -219,11 +219,14 @@ describe("Q3-38 copy", () => {
     expect(enDeclSell["ddv.payFlat"]).toMatch(/^The pay is the same for a short trip or a long one\./);
     expect(esDeclSell["ddv.payFlat"]).toMatch(/^Se paga lo mismo por un viaje corto o uno largo\./);
     for (const body of [enDeclSell["ddv.howBody"], enDeliverId["ddv.q4.howBodyId"]]) {
-      expect(body).toMatch(/Your drive to the pickup isn't paid\. Turn on location: the photos at pickup and drop-off are checked at the address\./);
+      expect(body).toMatch(/Your drive to the pickup isn't paid\. Turn on your phone's camera and location: the photos at pickup and drop-off are checked at the address\./);
+      // FTU-1268: says what a Helpr is, on this tab.
+      expect(body).toMatch(/a nearby member \(we call them Helprs\) brings it: that's you\./);
       expect(body).not.toMatch(/—/);
     }
     for (const body of [esDeclSell["ddv.howBody"], esDeliverId["ddv.q4.howBodyId"]]) {
-      expect(body).toMatch(/El viaje hasta la recogida no se paga\. Active la ubicación/);
+      expect(body).toMatch(/El viaje hasta la recogida no se paga\. Active la cámara y la ubicación/);
+      expect(body).toMatch(/los llamamos Helprs/);
     }
   });
 });

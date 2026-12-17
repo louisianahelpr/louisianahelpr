@@ -60,11 +60,19 @@ export function IdentityPromptCard({
   const line = lineFor(view, beforeDay);
   const open = () => openIdentityCheckOrSay(reason);
   if (compact) {
+    // FTU-1452: the compact line has no body, so its title says why and by when (the button already says "Verify my ID").
+    const title =
+      // FTU-0744: a known day keeps its "Verify your ID before Sat, Dec 6".
+      view === "start"
+        ? beforeDay ? line.title : wl("idv.card.compactStartTitle", "Verify your ID before you head out")
+        : view === "checking"
+          ? wl("idv.card.compactCheckingTitle", "Stripe is checking your ID. You'll be told when you can head out.")
+          : line.title;
     return (
       <div data-testid="identity-prompt-line" className="flex items-center gap-2 text-ds-13 text-foreground">
         <ShieldCheck className="w-4 h-4 shrink-0 text-primary" aria-hidden />
         <span className="flex-1 min-w-0">
-          {line.title}
+          {title}
           {/* FTU-0535: the compact line sits on a hired Helpr's card, where the trigger enforce_identity_before_start
               (20261021081258) refuses "I'm on my way" until the check is done. Say so, and that a check can take a while. */}
           {view === "start" && reason === "start" && (

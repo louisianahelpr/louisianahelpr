@@ -10,6 +10,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { safeStorage } from "@/lib/safeStorage";
 import "@/lib/i18n/enMoneyPages";
+import { safeStorage } from "@/lib/safeStorage";
 
 interface MonthlyGoalCardProps {
   /** All completed jobs with their date and net payout */
@@ -53,6 +54,30 @@ function readGoal(userId: string | undefined): number | null {
     }
     const n = stored ? Number(stored) : NaN;
     return Number.isFinite(n) && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * FTU-1381: the goal is per ACCOUNT on this device (`helpr:earnings_goal:<user id>`), so a second account on the same
+ * phone never sees the first one's goal. A goal saved under the old shared key is adopted once by the first account
+ * that opens the card, and the shared key is removed.
+ */
+export function goalKey(userId: string | null | undefined): string {
+  return userId ? `${GOAL_KEY}:${userId}` : GOAL_KEY;
+}
+
+export function readGoal(userId: string | null | undefined): number | null {
+  try {
+    const own = safeStorage.getItem(goalKey(userId));
+    if (own) return Number(own);
+    if (!userId) return null;
+    const legacy = safeStorage.getItem(GOAL_KEY);
+    if (!legacy) return null;
+    safeStorage.setItem(goalKey(userId), legacy);
+    safeStorage.removeItem(GOAL_KEY);
+    return Number(legacy);
   } catch {
     return null;
   }

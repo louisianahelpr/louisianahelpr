@@ -233,10 +233,12 @@ export function helperApplyBlockNotice(
   switch (reason) {
     case "helper_payout_setup_incomplete":
       return {
-        headline: "You can apply and accept offers. Set up payouts to get paid.",
-        body:
+        headline: wordInLang("jp.gate.applyHeadline", "You can apply and accept offers. Set up payouts to get paid."),
+        body: wordInLang(
+          "jp.gate.applyBody",
           "Helpr pays through Stripe. If you accept an offer first, the job becomes yours as soon as your payout account is set up. It takes about two minutes, once.",
-        ctaLabel: "Set up payouts",
+        ),
+        ctaLabel: wordInLang("jh.gate.setUpPayouts", "Set up payouts"),
         href: "/profile?tab=payment",
       };
   }

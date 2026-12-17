@@ -32,6 +32,8 @@ import { enMoneyPages } from "@/lib/i18n/enMoneyPages";
 import { esMoneyPages } from "@/lib/i18n/esMoneyPages";
 
 let profile: Record<string, unknown> = {};
+// FTU-1367: the balances row has its own reads (src/test/moneyBalancesFtu1367.test.tsx); not this file's subject.
+vi.mock("@/components/profile/earningsTab/MoneyBalances", () => ({ MoneyBalances: () => null }));
 vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({ user: { id: "helper-1" }, profile, loading: false }),
 }));

@@ -117,6 +117,7 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   // JOB-178 (fix queue 1203 Q4-58): the accept gate's and the you're-hired pop-up's words in Spanish.
   "src/lib/i18n/enJobsHelpr.ts": "jh.gate.payTitle / payBody / setUpPayouts / pend* are drawn only through awardGate.ts's awardBlockCopy / acceptPendingCopy for AwardGateDialog.tsx, and jh.payout.* only by HiredPayoutSetupDialog.tsx; both read usePayoutSetupPaused() and say jh.gate.paused* / jh.payout.paused* while setup is paused",
   // Fix queue 12-03 Q4-09: the account dictionary's one payout phrase is a privacy note on Edit profile's trust card.
+  "src/lib/i18n/enJobPoster.ts": "job poster words; its payout words, jp.gate.* (FTU-1454), are drawn only by awardGate.ts' awardBlockCopy / helperApplyBlockNotice, a COPY_MODULES entry whose callers read usePayoutSetupPaused()",
   "src/lib/i18n/enAccount.ts": "account words; its only payout words, pef.trustPrivate (\"Only the Louisiana Helpr team sees your phone and payout bank\"), say who can see the bank on TrustMarksCard; they send nobody to setup",
   // Fix queue 12-03 Q4-32 / Shops admin: the admin orders screen's status labels moved into their own words module.
   "src/components/admin/adminShopsOrdersWords.ts": "staff-only status labels on the admin Shops orders screen (\"Waiting: the owner hasn't set up payouts\") that describe another member's payout state; they send nobody to setup",

@@ -58,7 +58,7 @@ const ACTION_BY_TITLE: Record<string, string> = {
  * the English label notificationActionLabel returns; one with no entry stays English. Brand names stay as they are.
  */
 const ACTION_LABEL_ES: Record<string, string> = {
-  "Confirm I'm still on": "Confirmar que sigo en pie",
+  "Confirm I'm still on": "Confirmar que sí voy",
   "Add your side": "Agregar mi versión",
   "Answer the request": "Responder la solicitud",
   "Answer the counteroffer": "Responder la contraoferta",

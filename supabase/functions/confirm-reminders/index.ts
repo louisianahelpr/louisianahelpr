@@ -38,7 +38,7 @@ import { getAppUrl } from "../_shared/appUrl.ts";
 import { FROM_DEFAULT, SUPPORT_EMAIL } from "../_shared/resend.ts";
 import { isTestAddress } from "../_shared/testRecipient.ts";
 import { confirmLinkUrl } from "../_shared/confirmLink.ts";
-import { CONFIRM_REMINDER_COPY, type ConfirmReminderStep, confirmReminderTemplateName } from "../_shared/confirmReminder.ts";
+import { confirmReminderCopy, confirmReminderLang, type ConfirmReminderLang, type ConfirmReminderStep, confirmReminderTemplateName } from "../_shared/confirmReminder.ts";
 import { ConfirmReminderEmail } from "../_shared/email-templates/confirmReminder.tsx";
 import { renderEmail } from "../_shared/email-templates/render.ts";
 
@@ -107,6 +107,8 @@ serve(async (req) => {
         }
         let html: string;
         let text: string;
+        // FTU-0578: the sign-up's language, from the user the link is minted for (metadata `lang`, as the sign-up email).
+        let lang: ConfirmReminderLang = "en";
         try {
           const { data: link, error: linkErr } = await supabase.auth.admin.generateLink({ type: "magiclink", email: a.email });
           const hashed = (link as { properties?: { hashed_token?: string } } | null)?.properties?.hashed_token;
@@ -116,7 +118,8 @@ serve(async (req) => {
             continue;
           }
           const confirmationUrl = confirmLinkUrl(getAppUrl(), hashed, "magiclink");
-          ({ html, text } = await renderEmail(React.createElement(ConfirmReminderEmail, { step, confirmationUrl })));
+          lang = confirmReminderLang((link as { user?: { user_metadata?: unknown } } | null)?.user?.user_metadata);
+          ({ html, text } = await renderEmail(React.createElement(ConfirmReminderEmail, { step, confirmationUrl, lang })));
         } catch (e) {
           defects.push(`link or render failed for account ${a.user_id} step ${step}: ${caughtMessage(e)}`);
           await release(a.user_id, step);
@@ -140,7 +143,7 @@ serve(async (req) => {
             from: FROM_DEFAULT,
             // FTU-0566: a reply reaches the support inbox, not noreply@.
             reply_to: SUPPORT_EMAIL,
-            subject: CONFIRM_REMINDER_COPY[step].subject,
+            subject: confirmReminderCopy(step, lang).subject,
             html,
             text,
             purpose: "transactional",

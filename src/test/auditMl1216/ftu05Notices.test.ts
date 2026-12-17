@@ -71,3 +71,25 @@ describe("FTU-0570 gift price alert emails carry the affiliate disclosure", () =
     expect(tpl.match(/\{C\.disclosure\}<\/Text>\s*<\/BaseLayout>/g)?.length).toBe(2);
   });
 });
+
+describe("FTU-0578 Spanish notices", () => {
+  it("a job match and the still-on button read naturally", async () => {
+    const { noticeInSpanish } = await import("../../../supabase/functions/_shared/noticeEs");
+    const { actionLabelInLanguage } = await import("../../../supabase/functions/_shared/email-templates/notificationAction");
+    expect(noticeInSpanish("Match for you")).toBe("Un trabajo para usted");
+    expect(noticeInSpanish("🌿 Match for you")).toBe("🌿 Un trabajo para usted");
+    expect(actionLabelInLanguage("Confirm I'm still on", "es")).toBe("Confirmar que sí voy");
+  });
+  it("the confirm-your-email reminder has Spanish, chosen by the sign-up's language", async () => {
+    const m = await import("../../../supabase/functions/_shared/confirmReminder");
+    expect(m.confirmReminderLang({ lang: "es" })).toBe("es");
+    expect(m.confirmReminderLang({})).toBe("en");
+    expect(m.confirmReminderLang(null)).toBe("en");
+    expect(m.confirmReminderCopy(2, "es").subject).toBe("Su cuenta de Louisiana Helpr le está esperando");
+    expect(m.confirmReminderCopy(2, "en")).toBe(m.CONFIRM_REMINDER_COPY[2]);
+    expect(m.CONFIRM_REMINDER_COPY_ES[2].after).toMatch(/único recordatorio/);
+    const fn = readFileSync(resolve(root, "supabase/functions/confirm-reminders/index.ts"), "utf8");
+    expect(fn).toContain("subject: confirmReminderCopy(step, lang).subject,");
+    expect(fn).toContain("React.createElement(ConfirmReminderEmail, { step, confirmationUrl, lang })");
+  });
+});

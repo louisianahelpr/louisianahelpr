@@ -32,10 +32,13 @@ import { SecurityTab } from "./SecurityTab";
  * opposite of coverage, it removes the gate from the test's world.
  */
 const requireBiometricMock = vi.fn<(reason: string, options?: unknown) => Promise<boolean>>();
+/** FTU-0612: the phone's own biometry; the card names it. */
+const biometryLabel = vi.hoisted(() => ({ value: "Face ID" as string | null }));
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null })); // Its top bar's Help needs the app's providers.
 vi.mock("@/lib/biometricGate", () => ({
   requireBiometric: (...args: unknown[]) =>
     (requireBiometricMock as unknown as (...a: unknown[]) => Promise<boolean>)(...args),
+  getBiometryLabel: async () => biometryLabel.value,
 }));
 
 /**
@@ -131,11 +134,11 @@ async function renderTab() {
   );
   // The tab holds its placeholder until its sessions and two-step reads have
   // settled (Q169), so the controls exist only after that.
-  await screen.findByRole("switch", { name: "Require Face ID or Touch ID to open Helpr" });
+  await screen.findByRole("switch", { name: "Require Face ID to open Helpr" });
   return r;
 }
 
-const lockSwitch = () => screen.getByRole("switch", { name: "Require Face ID or Touch ID to open Helpr" });
+const lockSwitch = () => screen.getByRole("switch", { name: "Require Face ID to open Helpr" });
 
 beforeEach(() => {
   loginRows = [];
@@ -269,3 +272,24 @@ describe("Sign out Everywhere: an unconfirmed sign-out sends the person to sign 
   });
 });
 // @mutate src/components/profile/SecurityTab.tsx |       navigate("/login", { replace: true }); |
+
+describe("FTU-0612: the lock card names this phone's own unlock", () => {
+  const draw = () => render(
+    <MemoryRouter>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <SecurityTab email="helper@example.com" onBack={() => {}} />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+  it("Touch ID on a Touch ID phone; neutral words when there is no biometry", async () => {
+    biometryLabel.value = "Touch ID";
+    const a = draw();
+    expect(await screen.findByRole("switch", { name: "Require Touch ID to open Helpr" })).toBeTruthy();
+    expect(screen.getByText("Require Touch ID to open")).toBeTruthy();
+    a.unmount();
+    biometryLabel.value = null;
+    draw();
+    expect(await screen.findByRole("switch", { name: "Lock Helpr when I leave it" })).toBeTruthy();
+    biometryLabel.value = "Face ID";
+  });
+});

@@ -36,6 +36,7 @@
 // comment-BLANKED form (`DbObject.code`, `maskComments(...)`), and the
 // registered mutation below IS the comment shape, so both doors are pinned.
 // @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
+// @mutate supabase/migrations/20261216234044_open_jobs_browse_hides_blocked.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
 
 import { describe, it, expect } from "vitest";
 import { walkSource, readSource } from "./helpers/walkSource";
@@ -236,8 +237,8 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // Job visits (20261209235000): reads the offeree only to refuse a visit behind another Helpr's pending direct
     // offer (the apply gate's C4 rule); returns {visit_id, status}, never the column.
     "function:request_job_visit": "no-return",
-    // V-008: re-checks the job is not under a live direct offer; returns boolean.
-    "function:deliver_saved_search_alert": "no-return",
+    // V-008: deliver_saved_search_alert re-checks a live direct offer through job_announceable_to since JOB-027
+    // (20261216235044), so it no longer reads the column itself.
     "function:enforce_application_job_state": "no-return",
     // Q946: refuses a direct offer on a test fixture job; a trigger, returns NEW.
     "function:enforce_test_fixture_job_never_hired": "no-return",

@@ -191,7 +191,10 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
   );
 
   const nearbyMiles = parseNearbyFilter(locationFilter);
-  const userLoc = useUserLocation(nearbyMiles !== null);
+  // JOB-019: bumping the attempt re-asks for the location ("Try again" on the feed's no-location line).
+  const [locAttempt, setLocAttempt] = useState(0);
+  const retryLocation = useCallback(() => setLocAttempt((n) => n + 1), []);
+  const userLoc = useUserLocation(nearbyMiles !== null, "location", locAttempt);
 
   /**
    * A radius is selected but we have no viewer coordinates to measure from —
@@ -639,6 +642,6 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
     totalMatchingCount: clientOnlyNarrowing ? null : totalMatchingCount,
     totalMatchingCountLoading,
     savedShownCount,
-    userLoc, nearbyMiles, nearbyUnavailable, nearbyApplied, nearbyApproximate,
+    userLoc, nearbyMiles, nearbyUnavailable, nearbyApplied, nearbyApproximate, retryLocation,
   };
 }

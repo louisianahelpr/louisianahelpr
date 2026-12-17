@@ -194,3 +194,4 @@ describe("job_match respects the user's Job Matches preference", () => {
 // again for accounts that turned the category OFF, including alerts that were
 // waiting in saved_search_alert_queue when they turned it off.
 // @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |      AND COALESCE(np.job_matches, true) IS TRUE; |      AND true;
+// @mutate supabase/migrations/20261216235044_saved_search_alert_uses_shared_gate.sql |      AND COALESCE(np.job_matches, true) IS TRUE; |      AND true;

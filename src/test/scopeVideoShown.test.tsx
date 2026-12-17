@@ -13,6 +13,7 @@
  *       (the job page's render test is in src/pages/jobs/jobPage/JobPage.test.tsx).
  *
  * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |     helper_fee_percent,\n    scope_video_url,\n    date_window_end\n   FROM jobs |     helper_fee_percent,\n    date_window_end\n   FROM jobs
+ * @mutate supabase/migrations/20261216234044_open_jobs_browse_hides_blocked.sql |     helper_fee_percent,\n    scope_video_url,\n    date_window_end\n   FROM jobs |     helper_fee_percent,\n    date_window_end\n   FROM jobs
  * @mutate src/lib/jobColumns.ts | ["helper_fee_percent", "scope_video_url", "date_window_end"] as const; | ["helper_fee_percent", "date_window_end"] as const;
  * @mutate src/hooks/useDashboardData.ts | "id, title, description, scope_video_url, | "id, title, description,
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | const BASE_COLUMNS =\n  "id, title, description, scope_video_url, | const BASE_COLUMNS =\n  "id, title, description,

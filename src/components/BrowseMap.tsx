@@ -29,6 +29,7 @@
 // holding the same `<JobCard bare>` the feed renders. See the `selectedJobId`
 // state and the "Bottom control stack" block in the JSX for why.
 
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { report } from "@/lib/errorLogger";
 import { Loader2 } from "lucide-react";
@@ -441,8 +442,10 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
         style={{ paddingBottom: "calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 1rem)" }}
       >
         <ErrorState
-          title="Can't load jobs right now."
-          body={online ? "The jobs didn't load. Try again." : "You're offline. The map will load when you're back online."}
+          title={wordInLang("pub.jobsLoadFailed", "We couldn't load jobs.")}
+          body={online
+            ? wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")
+            : wordInLang("jh.map.offline", "You're offline. The map will load when you're back online.")}
           onRetry={retry}
         />
       </div>

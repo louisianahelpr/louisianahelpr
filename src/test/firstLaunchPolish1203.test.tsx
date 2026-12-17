@@ -66,7 +66,7 @@
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |         <GuestIntro at="declutter" desktop />\n |
  * @mutate src/components/declutter/DeclutterSkeletons.tsx |           {!hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop />}\n |
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | {!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />} | {null}
- * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |         {wordInLang("g.notifyWorkLands", "Notify me when work lands")}\n |         {wordInLang("g.notifyWorkLands", "Notify me when work lands")} · Or hire someone for a job\n
+ * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |         {wordInLang("g.notifyWorkLands", "Get job alerts")}\n |         {wordInLang("g.notifyWorkLands", "Get job alerts")} · Or hire someone for a job\n
  * @mutate src/components/sections/GuestIntroLines.tsx | {hidePriceLine ? <span className="invisible">{line}</span> : line} | {line}
  * @mutate src/pages/home/DashboardGuest.tsx |             variant={appLook && !filters.hasFilters ? "bare" : undefined}\n |
  * @mutate src/pages/home/DashboardGuest.tsx | onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")} | onDeclutter={() => navigate("/declutter")}
@@ -279,9 +279,9 @@ describe("the end of a short guest list", () => {
     expect(document.querySelector("[data-guest-how]")).not.toBeNull();
   });
 
-  it("Turn on alerts goes to the sign-up page with reason=notify", async () => {
+  it("Get job alerts goes to the sign-up page with reason=notify", async () => {
     mount(<GuestListEnd filters={filters()} readCount={2} links />);
-    fireEvent.click(screen.getByRole("button", { name: /Turn on alerts/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Get job alerts/ }));
     await vi.waitFor(() => expect(screen.getByTestId("where").textContent).toBe(NOTIFY_SIGNUP_URL));
     expect(NOTIFY_SIGNUP_URL).toContain("reason=notify");
   });
@@ -504,7 +504,7 @@ describe("second review 12-03", () => {
     cleanup();
     render(<GuestEmptyStateActions {...props} />);
     expect(screen.queryByText("Browse used items for sale (Declutter)")).toBeNull();
-    expect(screen.getByText("Notify me when work lands")).toBeTruthy();
+    expect(screen.getByText("Get job alerts")).toBeTruthy();
   });
 
   it("the links row has its own name, in both languages", () => {
@@ -555,7 +555,7 @@ describe("visual check 12-03", () => {
     const props = { hasFilters: false, nearbyActive: false, nextMiles: 10, onWiden: vi.fn(), onShowAllLocations: vi.fn(), onClearFilters: vi.fn(), onNotify: vi.fn(), onDeclutter: vi.fn() };
     const { container } = render(<GuestEmptyStateActions {...props} />);
     expect(container.textContent).not.toContain("hire someone");
-    expect(screen.getByText("Notify me when work lands")).toBeTruthy();
+    expect(screen.getByText("Get job alerts")).toBeTruthy();
     expect(container.querySelectorAll("button")).toHaveLength(2);
     // Desktop's way in stays: "+ Post a job" in the count row, to /post-job.
     expect(code("src/pages/home/GuestBrowseHeaderRow.tsx")).toContain('<SectionAddLink to="/post-job" label={wordInLang("cs.postJob", "Post a job")}');
@@ -637,7 +637,7 @@ describe("visual check 2 12-03", () => {
 
   it("4. the server-drawn empty state is the client's: no 'Or hire someone for a job'", () => {
     expect(SHELL_EMPTY_HTML).not.toContain("hire someone");
-    expect(SHELL_EMPTY_HTML).toContain(">Notify me when work lands<");
+    expect(SHELL_EMPTY_HTML).toContain(">Get job alerts<");
     expect(SHELL_EMPTY_HTML.match(/<button /g) ?? []).toHaveLength(2);
   });
 

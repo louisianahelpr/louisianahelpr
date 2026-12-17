@@ -35,6 +35,8 @@ export interface JobFilterSectionsArgs {
   locationFilter?: string;
   setLocationFilter?: (v: string) => void;
   userLocStatus?: "idle" | "loading" | "ready" | "error";
+  /** JOB-019: the location is a parish centre, not a device fix. */
+  userLocApproximate?: boolean;
   userLocMessage?: string;
   /* ---- "During my hours" row (omit together with showAvailability={false}) ---- */
   matchAvailability?: boolean;
@@ -46,6 +48,11 @@ export interface JobFilterSectionsArgs {
   savedOnly?: boolean;
   onToggleSavedOnly?: () => void;
   savedCount?: number;
+  /** JOB-040: every saved job, shown or not. 0 = never saved: the hint says how to save one, not "None open". */
+  savedTotal?: number;
+  /** JOB-042: how many jobs this device hid ("Not interested"), and the way to bring them back. */
+  hiddenCount?: number;
+  onShowHidden?: () => void;
   /* ---- "Wants quotes" row: passed only while the hidden 'quotes' switch is on ---- */
   wantsQuotes?: boolean;
   onToggleWantsQuotes?: () => void;
@@ -97,8 +104,8 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
     matchAvailability = false, setMatchAvailability, hasAvailability = false,
     boostedOnly, setBoostedOnly,
     urgentOnly, setUrgentOnly,
-    userLocStatus, userLocMessage,
-    savedOnly = false, onToggleSavedOnly, savedCount = 0,
+    userLocStatus, userLocApproximate, userLocMessage,
+    savedOnly = false, onToggleSavedOnly, savedCount = 0, savedTotal, hiddenCount = 0, onShowHidden,
     wantsQuotes = false, onToggleWantsQuotes, showAvailability = true,
     showNearby = true,
     savedSearchesButton, signupHref,
@@ -157,6 +164,7 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
           locationFilter={locationFilter}
           setLocationFilter={setLocationFilter}
           status={userLocStatus}
+          approximate={userLocApproximate}
           message={userLocMessage}
         />
       ),
@@ -189,7 +197,7 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
             <ToggleRow
               icon={Bookmark}
               label={t("jh.f.savedOnly")}
-              hint={<p className="text-ds-11 text-muted-foreground leading-snug">{savedCount > 0 ? t("jh.f.savedN", { n: savedCount }) : t("jh.f.noneOpen")}</p>}
+              hint={<p className="text-ds-11 text-muted-foreground leading-snug">{savedCount > 0 ? t("jh.f.savedN", { n: savedCount }) : savedTotal === 0 ? t("jh.f.howToSave") : t("jh.f.noneOpen")}</p>}
               checked={savedOnly}
               onChange={() => onToggleSavedOnly()}
               ariaLabel={t("jh.f.savedAria")}
@@ -231,6 +239,15 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
               setMatchAvailability={setMatchAvailability}
               hasAvailability={hasAvailability}
             />
+          )}
+          {/* JOB-042: hidden jobs ("Not interested") could not be found again once the Undo toast went. */}
+          {onShowHidden && hiddenCount > 0 && (
+            <div data-filter-hidden-jobs="" className="flex items-center justify-between gap-3 text-ds-13">
+              <span className="text-foreground">{t("jh.f.hiddenN", { n: hiddenCount })}</span>
+              <button type="button" onClick={onShowHidden} className="font-medium text-foreground underline underline-offset-2">
+                {t("jh.f.showHidden")}
+              </button>
+            </div>
           )}
           {savedSearchesButton}
           {signupHref && (

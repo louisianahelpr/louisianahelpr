@@ -77,7 +77,7 @@ describe("2. Dashboard's loading frame is wired the same way", () => {
     expect(loadingBranch).toContain("<DashboardLoadingBody isWebDesktop={isWebDesktop} mapVisible={mapVisible} />");
     const phone = body.slice(body.indexOf(") : ("));
     expect(phone.length).toBeGreaterThan(20);
-    expect(phone).toMatch(/<ScrollAwaySpacer \/>\s*<DashboardSkeleton \/>/);
+    expect(phone).toMatch(/<ScrollAwaySpacer \/>\s*(?:<SlowLoadLine \/>\s*)?<DashboardSkeleton \/>/); // JOB-041: the slow line may sit between
   });
   it("lets the rows overflow the title card, as the loaded page does", () => {
     expect(loadingBranch).toContain('titleCardClassName={!isWebDesktop ? "!overflow-visible z-10" : ""}');

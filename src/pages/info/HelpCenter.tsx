@@ -281,9 +281,17 @@ const CommonProblems = ({ setupFeeLabel, es = null }: { setupFeeLabel: string | 
   const problems: readonly CommonProblem[] = es?.COMMON_PROBLEMS_ES ?? COMMON_PROBLEMS;
   const fill = es ? es.fillSetupFeeAmountEs : fillSetupFeeAmount;
   const openProblem = problems.find((p) => p.id === openId) ?? null;
+  // FTU-0958: the steps panel draws under the whole grid (three rows at 375), so a tap on a top-row tile changed
+  // nothing the reader could see. Bring the panel into view when a tile opens; "nearest" does not move a panel
+  // that is already on screen.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!openId) return;
+    panelRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }, [openId]);
   return (
     <div data-help-common-problems="">
-      <h3 className="mb-3 px-1 font-sans text-ds-13 font-semibold uppercase tracking-wide text-muted-foreground">{wl("fd.help.common", "Common problems")}</h3>
+      <h3 className="mb-3 px-1 font-sans text-ds-13 font-semibold text-muted-foreground">{wl("fd.help.common", "Common problems")}</h3>
       {/* Design audit areas 11-18 #10: five tiles now (Declutter's joined), so an odd last tile takes the full row. */}
       <div className="grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2" role="list">
         {problems.map((problem) => {
@@ -311,6 +319,7 @@ const CommonProblems = ({ setupFeeLabel, es = null }: { setupFeeLabel: string | 
       </div>
       {openProblem && (
         <div
+          ref={panelRef}
           id={`help-problem-${openProblem.id}`}
           className="mt-3 rounded-[20px] border border-[hsl(var(--bark)/0.45)] bg-card px-5 py-4 sm:px-6"
         >

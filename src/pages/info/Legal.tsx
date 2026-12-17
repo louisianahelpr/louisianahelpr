@@ -56,6 +56,8 @@ import { useTabSwitchKeepsBandPut } from "./legal/useTabSwitchKeepsBandPut";
 const RETAP_GUARD_MS = 500; // a pointer re-press on the magnifier this soon after ✕ is the same gesture (Q912)
 
 const Legal = () => {
+  // FTU-0955: the page chrome (title, search, no-matches) in the reader's language, like the tab names.
+  const { t } = useLanguage();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   // /terms, /privacy and /rules render this page directly (App.tsx) with no
@@ -316,14 +318,14 @@ const Legal = () => {
           <input
             ref={searchInputRef}
             type="text"
-            aria-label="Search all policies"
+            aria-label={t("legal.searchAll")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Escape") closeSearch();
             }}
-            // V-614/V-620: the field says what it searches (all three documents, not the site).
-            placeholder="Search all policies"
+            // V-614/V-620: the field says what it searches (all three documents, not the site); FTU-0955: in the reader's language.
+            placeholder={t("legal.searchAll")}
             className="w-full h-10 rounded-ds-md pl-9 pr-11 text-ds-13 font-sans bg-card"
             style={{
               border: "1px solid hsl(var(--bark) / 0.18)",
@@ -336,7 +338,7 @@ const Legal = () => {
               control per action). The focus ring is the app's standard
               :focus-visible outline; a colourless `focus:ring-2` here added a
               second, Tailwind-default BLUE ring inside it. */}
-          <Button type="button" variant="ghost" size="iconCompact" onClick={closeSearch} aria-label="Close search"
+          <Button type="button" variant="ghost" size="iconCompact" onClick={closeSearch} aria-label={t("legal.closeSearch")}
             className="absolute right-0 top-1/2 -translate-y-1/2 ctl-exit btn-press [&_svg]:size-4" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             <X />
           </Button>
@@ -347,7 +349,7 @@ const Legal = () => {
           type="button"
           data-search-trigger
           onClick={openSearch}
-          aria-label="Search all policies"
+          aria-label={t("legal.searchAll")}
           title="Search Terms, Rules and Privacy"
           aria-expanded={searchOpen}
           /* No box. The bordered chip put a second outlined control on a row
@@ -430,10 +432,10 @@ const Legal = () => {
   const noResults = (
     <div className="text-center py-12 px-6">
       <p className="font-display font-bold text-ds-15" style={{ color: "hsl(var(--ink-deep))" }}>
-        No matches for “{query.trim()}”
+        {t("legal.noMatches", { query: query.trim() })}
       </p>
       <p className="mt-1 text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        Try a different term or clear the search.
+        {t("legal.noMatchesHint")}
       </p>
     </div>
   );

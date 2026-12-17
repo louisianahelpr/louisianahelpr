@@ -55,7 +55,7 @@ const DeliveryRow = ({ s, adminEmail }: { s: SponsorEmailSignup; adminEmail: str
 
 export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSignup; adminEmail: string }) => (
   <BaseLayout
-    preheader={s.nextYear ? "Thanks! We'll reach out before next December's giveaways" : `You're in for the 25 Days of Louisiana Giveaways: ${s.daysLabel}`}
+    preheader={s.nextYear ? "Thanks! We'll reach out before next December's giveaways" : `We got your 25 Days sign-up: ${s.daysLabel}. We'll confirm your day.`}
     footer={
       <TransactionalFooter>
         You're getting this because {s.brandName} signed up to sponsor a day of the 25 Days of Louisiana Giveaways
@@ -68,7 +68,8 @@ export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSig
       Hi {s.contactName}, thank you for signing {s.brandName} up for the 25 Days of Louisiana Giveaways!
     </Text>
     <Section style={{ width: '100%', margin: '0 0 16px' }}>
-      {s.nextYear ? null : <Detail label="Your day(s)">{s.daysLabel}</Detail>}
+      {/* FTU-1096 (owner 11-17: a day is not final until we confirm it): the email says "asked for", like the page's "requested". */}
+      {s.nextYear ? null : <Detail label="Day(s) you asked for">{s.daysLabel}</Detail>}
       <Detail label="Your prize">{s.prizeDescription}</Detail>
       <DeliveryRow s={s} adminEmail={adminEmail} />
     </Section>

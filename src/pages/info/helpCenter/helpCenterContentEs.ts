@@ -348,7 +348,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
     items: [
       {
         q: "¿Cómo retiene Louisiana Helpr mi pago?",
-        a: `Una tarjeta se retiene o se guarda cuando se publica el trabajo y se cobra cuando un Helpr acepta la oferta; un pago bancario o un regalo se paga cuando se publica el trabajo. Louisiana Helpr guarda ese dinero (por medio de Stripe) hasta que el trabajo esté terminado, y a usted se le paga ${STANDARD_PAYOUT_PHRASE_ES}. Ninguna de las dos partes puede tocarlo a mitad del trabajo.`,
+        a: `Una tarjeta se retiene o se guarda cuando se publica el trabajo y se cobra cuando un Helpr acepta la oferta; un pago bancario o un regalo se paga cuando se publica el trabajo. Louisiana Helpr guarda ese dinero (por medio de Stripe) hasta que usted apruebe el trabajo. Al Helpr se le paga ${STANDARD_PAYOUT_PHRASE_ES}. Ninguna de las dos partes puede tocarlo a mitad del trabajo.`,
       },
       {
         q: "¿Qué cobra Louisiana Helpr?",
@@ -388,7 +388,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Puedo reportar a la otra persona de un trabajo?",
-        a: 'Sí, la opción "Reportar" está en el detalle de cada trabajo y en cada perfil. Revisamos cada reporte.',
+        a: "Sí. En un trabajo, toque el ícono de la bandera (Reportar este trabajo). En un perfil o en un chat, toque el menú ⋮ y luego Reportar. Revisamos cada reporte.",
       },
       {
         q: "¿Qué es la Garantía Helpr?",

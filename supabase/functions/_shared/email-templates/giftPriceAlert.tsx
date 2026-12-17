@@ -81,7 +81,7 @@ export const GiftPriceDropEmail = ({
     <Text className="e-text" style={textStyle}>{C.dropIntro(items.length)}</Text>
     <ItemRows items={items} appUrl={appUrl} />
     <Text className="e-text" style={textStyle}>{C.dropOutro}</Text>
-    <BrandButton href={`${appUrl}/gift-guides/planner`} label={C.button} widthPx={220} />
+    <BrandButton href={`${appUrl}/gift-guides`} label={C.button} widthPx={220} />
     <Text className="e-text" style={textStyle}>
       {C.closing}
       <br />
@@ -107,7 +107,7 @@ export const GiftReminderEmail = ({
     <Text className="e-text" style={textStyle}>{C.reminderIntro}</Text>
     <Text className="e-text" style={textStyle}>{C.reminderListLead}</Text>
     <ItemRows items={items} appUrl={appUrl} droppedLabel={C.reminderDropped} />
-    <BrandButton href={`${appUrl}/gift-guides/planner`} label={C.button} widthPx={220} />
+    <BrandButton href={`${appUrl}/gift-guides`} label={C.button} widthPx={220} />
     <Text className="e-text" style={textStyle}>
       {C.closing}
       <br />

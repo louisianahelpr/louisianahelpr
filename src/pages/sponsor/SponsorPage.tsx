@@ -123,6 +123,14 @@ export default function SponsorPage() {
     return (
       <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
         <SponsorChrome />
+        {/* FTU-1116 (audit 12-3): the hero is static, so a slow phone sees the green band, the logo and the title at
+            once (no buttons until the state is in), not a lone spinner. */}
+        <header className="lh25-hero" data-sponsor-skeleton="" aria-hidden="true">
+          <div className="lh25-hero-inner">
+            <img className="lh25-logo" src="/helpr-logo-transparent-192.png" width={84} height={84} alt="" />
+            <div className="lh25-h1"><span className="lh25-h1-main">{C.hero.headline}</span></div>
+          </div>
+        </header>
         <div className="lh25-loading" role="status" aria-live="polite"><span className="lh25-spinner" aria-hidden="true" /> {wordInLang("acct.sponsorLoading", "Loading…")}</div>
       </div>
     );

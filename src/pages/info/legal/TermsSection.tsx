@@ -18,6 +18,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
 import { GIFT_CARD_HANDLING_FEE_CAP_CENTS } from "@/lib/posterFees"; // La. R.S. 51:1423(B)(2) $1 gift card handling fee (guard: giftCardFeeLouisianaCap)
 import { LAST_UPDATED } from "./legalSections";
+import { CommunityRulesLink } from "./CommunityRulesLink";
 import { useFeature } from "@/hooks/useFeature";
 import { TERMS_SHIPPING_GET_ITEM, TERMS_SHIPPING_PARAGRAPHS } from "../declutterShippingCopy";
 // The approval window and the payout schedule are the platform's binding
@@ -86,7 +87,7 @@ export const TermsContent = () => {
         body={
           <>
             <p><strong className="text-foreground">Accepting a job or hiring a Helpr creates a binding commitment</strong> to complete the work as described and release payment on satisfactory completion.</p>
-            <p>Cancellation, revision, and dispute resolution are governed by the <Link to="/legal?tab=community" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>Community Rules</Link>, which form part of this agreement.</p>
+            <p>Cancellation, revision, and dispute resolution are governed by the <CommunityRulesLink>Community rules</CommunityRulesLink>, which form part of this agreement.</p>
           </>
         }
       />
@@ -97,7 +98,7 @@ export const TermsContent = () => {
           <>
             <p><strong className="text-foreground">Prohibited:</strong> Illegal activities, harassment, fraud, discrimination, off-platform payment solicitation, or any conduct that violates the rights of others.</p>
             <p><strong className="text-foreground">Zero tolerance for objectionable content:</strong> Helpr has zero tolerance for objectionable content or abusive users. Messages with hateful, sexual or threatening language are hidden from the other person automatically, and any member can report or block another member from their profile or a conversation. Louisiana Helpr reviews every report and removes the content and the account that posted it when the report holds up.</p>
-            <p><strong className="text-foreground">Termination:</strong> Helpr reserves the right to suspend or terminate accounts at its sole discretion. Specific behavior, strike, and ban rules are detailed in the <Link to="/legal?tab=community" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>Community Rules</Link>.</p>
+            <p><strong className="text-foreground">Termination:</strong> Helpr reserves the right to suspend or terminate accounts at its sole discretion. Specific behavior, strike, and ban rules are detailed in the <CommunityRulesLink>Community rules</CommunityRulesLink>.</p>
             <p><strong className="text-foreground">Intellectual property:</strong> All content, branding, and technology are owned by Helpr. No copying, modifying, or redistributing without permission.</p>
             <p><strong className="text-foreground">Liability:</strong> Helpr is a marketplace and is not responsible for the quality, safety, or legality of jobs performed.</p>
           </>
@@ -127,7 +128,7 @@ export const TermsContent = () => {
           <>
             <p><strong className="text-foreground">Held, then charged:</strong> A card is held or saved when the job is posted and charged through Stripe when a Helpr accepts the offer; a bank payment or gift is paid when the job is posted. Louisiana Helpr holds that money until the person who posted the job approves the work.</p>
             <p><strong className="text-foreground">No release without approval:</strong> Payment is never released on a timer. If the person who posted has not approved the work or asked for a change within {APPROVAL_WINDOW_HOURS} hours of the Helpr marking it done, Helpr support steps in to resolve it, and the payment stays held until then. Once the job is approved, the Helpr’s payout is sent {STANDARD_PAYOUT_PHRASE}.</p>
-            <p><strong className="text-foreground">Refunds:</strong> Refunds are evaluated case-by-case through the dispute process. See <Link to="/legal?tab=community" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>Community Rules → When something goes wrong</Link>.</p>
+            <p><strong className="text-foreground">Refunds:</strong> Refunds are evaluated case-by-case through the dispute process. See <CommunityRulesLink>Community rules → When something goes wrong</CommunityRulesLink>.</p>
           </>
         }
       />
@@ -525,7 +526,7 @@ export const TermsContent = () => {
         body={
           <>
             <p><strong className="text-foreground">Helpr does not provide insurance</strong> for posters or Helprs. Any protection or guarantee program we may offer is governed by its own separate terms.</p>
-            <p>Disputes between users are handled through the dispute process in the <Link to="/legal?tab=community" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>Community Rules</Link>. Helpr’s role is limited to facilitating that process and is not a guarantor of any outcome.</p>
+            <p>Disputes between users are handled through the dispute process in the <CommunityRulesLink>Community rules</CommunityRulesLink>. Helpr’s role is limited to facilitating that process and is not a guarantor of any outcome.</p>
           </>
         }
       />

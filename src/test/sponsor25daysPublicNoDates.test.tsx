@@ -99,16 +99,18 @@ describe("25 Days public pages: no sponsor day, no entry steps, no removed spons
  * Louisiana Helpr, 18+, "One entry covers all 25 days", one win, 48 hours) left the site; /25days says in one line that
  * they are on our Facebook post (src/test/twentyFiveDaysRulesOnFacebook.test.tsx).
  *
- * @mutate src/pages/sponsor/SponsorPage.tsx |             <BusinessAsk />\n |             <BusinessAsk />\n            <ClaimSection state={state} greetingBrand={null} refCode={refCode} onSubmit={(p, logo) => backend.submit(p, logo)} />\n
+ * @mutate src/pages/sponsor/SponsorPage.tsx |           <BusinessAsk />\n |           <BusinessAsk />\n          <ClaimSection state={{} as never} greetingBrand={null} refCode={null} onSubmit={async () => ({ ok: false, kind: "error" })} />\n
  */
 describe("/25days is the page for people entering; the rules are on Facebook", () => {
   const ROOT = path.resolve(__dirname, "../..");
 
   it("the /25days branch renders only entrant sections: no brand pitch, sign-up form, deadline or rules", () => {
     const src = blankComments(fs.readFileSync(path.join(ROOT, "src/pages/sponsor/SponsorPage.tsx"), "utf8"));
-    const start = src.indexOf('if (pathname.toLowerCase().replace(/\\/+$/, "") === "/25days") {');
+    // FTU-1479: the /25days page is its own component (drawn while the on/off read is out, and after).
+    const start = src.indexOf("function EntrantPage(");
     expect(start).toBeGreaterThan(0);
-    const block = src.slice(start, src.indexOf("\n  }\n", start));
+    expect(src).toMatch(/if \(is25days\) \{\s*return <EntrantPage /);
+    const block = src.slice(start, src.indexOf("\n}\n", start));
     for (const want of ["<EntrantHero enterUrl={enterUrl} />", "<Lineup shopLink />", "<BusinessAsk />", "<Head25days />"]) expect(block, want).toContain(want);
     for (const brandOnly of ["<ClaimSection", "<Hero ", "<BrandGets", "<HowItWorks", "<WhatWeAsk", "<PreviewCard", "<Reach", "<Faq", "<FinalCta", "<TrustStrip"]) {
       expect(block, brandOnly).not.toContain(brandOnly);

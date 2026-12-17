@@ -146,7 +146,8 @@ describe("the final lineup", () => {
     // FTU-1091 (audit 12-3): the entrant page's mount adds the sponsors' gift guide link (shopLink).
     expect(src.match(/<Lineup( shopLink)? \/>/g) ?? []).toHaveLength(2);
     expect(src).toMatch(/<HowItWorks \/>\s*<Lineup \/>\s*<BrandGets \/>/);
-    expect(src).toMatch(/<div className="lh25-main">\s*<Lineup shopLink \/>\s*<SponsorWall /);
+    // FTU-1479: the entrant page's wall comes in as a prop once the on/off read answers.
+    expect(src).toMatch(/<div className="lh25-main">\s*<Lineup shopLink \/>\s*\{wall\}/);
   });
 
   it("carries brand names and prizes only: no email address or phone number", () => {

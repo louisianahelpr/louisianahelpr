@@ -821,7 +821,8 @@ export const sponsorPage = {
       facebook: "Facebook (optional)",
       tiktok: "TikTok (optional)",
       prizeDescription: "Prize description",
-      prizeDescriptionHint: "e.g. a candle gift set, a $50 gift card, a holiday bundle",
+      // FTU-1483: no gift suggestions (owner 11-17: the brand chooses) and the prize is free, never a discount (owner 11-20).
+      prizeDescriptionHint: "Anything you'd like to give: a product, a gift card, a service or an experience. It should be free for the winner (not a discount).",
       logo: "Logo (optional)",
       logoHint: "PNG, JPG or SVG, up to 5 MB",
       // Owner 11-17: four ways to get the prize to the winner; shipping to us stays the first, easiest choice.
@@ -875,6 +876,9 @@ export const sponsorPage = {
     shipTo: "Where to ship:",
     anyDay: "Any day — we'll pick one together.",
     /** FTU-1093: the thank-you after every December day is done. */
+    /** FTU-1484: after the sign-up, a warm thank-you and one useful next step instead of the "join" banner. */
+    warmThanks: "Thank you so much for giving to Louisiana families this Christmas!",
+    followFacebook: "Follow along on Facebook",
     nextYearTitle: "Thanks!",
     nextYearBody: "We'll reach out before next December's giveaways.",
     calendarEventTitle: "25 Days of Louisiana Giveaways — {brand}'s giveaway day",
@@ -886,7 +890,8 @@ export const sponsorPage = {
     title: "Questions? We've got answers",
     items: [
       { q: "Is this really free?", a: "Yes. There's no fee to join; all we ask is a prize to give away." },
-      { q: "How do people enter the giveaways?", a: "How to enter is on our Facebook post." },
+      // FTU-1496: the answer links the Facebook page it points to (Faq draws `enterLink` after the guarded sentence).
+      { q: "How do people enter the giveaways?", a: "How to enter is on our Facebook post.", enterLink: "See our Facebook page →" },
       // Owner 2026-12-01 ~4:20 PM: she chooses the winners herself (no random draw); they go on the Page's winners post.
       { q: "How are the winners picked?", a: "We pick each day's winners from that day's entries and announce them on our Facebook page." },
       { q: "How does the prize get to the winner?", a: "Your choice, four easy ways. 1) Easiest: ship it or drop it off to us (we'll email you our address), and we deliver it to the winner. 2) Ship it straight to the winner: we send you their name and shipping address within 24 hours of picking the winner, you ship within a week, and you send us a photo of the prize for the post. 3) Email a digital gift card, to us or to the winner. 4) Local pickup: the winner picks it up from you." },

@@ -231,7 +231,10 @@ export function About() {
         {group ? <ExternalButton href={group} icon="facebook" variant="solid">{C.about.groupButton}</ExternalButton> : null}
         {!group && preview ? <span className="lh25-btn lh25-btn-outline"><mark className="lh25-ph">{C.about.groupButton} {C.links.facebookGroup}</mark></span> : null}
         <ExternalButton href={C.links.facebookPage} icon="facebook">{C.about.pageButton}</ExternalButton>
-        <ExternalButton href={C.links.website} icon="globe">{C.about.websiteButton}</ExternalButton>
+        {/* FTU-1486: our own site opens in this tab (and stays in the app), not a new tab. */}
+        <Link className="lh25-btn lh25-btn-outline" to="/" data-lh25-explore-site="">
+          <Icon name="globe" size={18} /> <span>{C.about.websiteButton}</span>
+        </Link>
       </div>
     </section>
   );
@@ -553,6 +556,12 @@ export function Faq() {
             </summary>
             <p>
               <Txt text={i.a} />
+              {"enterLink" in i ? (
+                <>
+                  {" "}
+                  <a href={C.links.facebookPage} target="_blank" rel="noopener noreferrer" data-lh25-faq-enter-link="">{i.enterLink}</a>
+                </>
+              ) : null}
             </p>
           </details>
         ))}

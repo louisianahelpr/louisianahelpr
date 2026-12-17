@@ -94,6 +94,11 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   allGuidesLabel: "Todas las guías",
   sidebarLabel: "Guías de regalos navideños",
   menuSheetTitle: "Guías de regalos",
+  endedFrom: {
+    "black-friday": "Black Friday ya terminó. Estas ofertas siguen vigentes.",
+    sbs: "Small Business Saturday ya terminó. Todavía puede comprar en estos negocios de Luisiana.",
+  },
+  endedFromDismiss: "Cerrar",
   sideDeals: [{ id: "cyber-monday", label: "Ofertas navideñas" }],
   sideHeads: { guides: "Guías", deals: "Ofertas", free: "Imprimibles gratis", louisiana: "Luisiana" },
   sideHolidayHub: "Centro navideño",

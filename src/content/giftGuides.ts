@@ -373,6 +373,15 @@ const giftGuidesEnglish = {
   /** The phone menu sheet's title: the phone header's own words (guide consistency audit 1122 #19). */
   menuSheetTitle: "Gift guides",
   /**
+   * FTU-1512 (audit 12-3): the one line under the banner when an ended page's old link brought the visitor here
+   * (vercel.json and ENDED_PAGES_1129 add ?from=), so they know why they landed on another page.
+   */
+  endedFrom: {
+    "black-friday": "Black Friday is over. These deals are still on.",
+    sbs: "Small Business Saturday is over. You can still shop these Louisiana businesses.",
+  },
+  endedFromDismiss: "Dismiss",
+  /**
    * The left menu's links to the deals page's three day sections (owner 11-21). The ids are the section anchors of the
    * one deals page (src/content/giftGuideDeals.mjs DEAL_EVENTS on feat/guide-deals-bfcm-1121).
    */

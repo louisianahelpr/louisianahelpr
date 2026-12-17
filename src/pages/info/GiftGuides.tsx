@@ -300,6 +300,9 @@ export default function GiftGuides() {
   useWishListSync();
   const { hash } = useLocation();
   const [params] = useSearchParams();
+  // FTU-1512 (audit 12-3): an ended page's old link (?from=, vercel.json and ENDED_PAGES_1129) says why it landed here.
+  const endedFromText = (G.endedFrom as Record<string, string | undefined>)[params.get("from") ?? ""] ?? null;
+  const [endedFromShut, setEndedFromShut] = useState(false);
   // Search pages (owner 11-23, guideSearchPages.mjs): a filtered view of Her, Him or Kids, drawn once its chunk is in; an
   // age page waits for the Kids tags too. A main guide loads the same chunk for its "Popular searches" line.
   const searchSlug = searchPageGuides(slug) ? slug : undefined;
@@ -514,6 +517,12 @@ export default function GiftGuides() {
         <GuidesTop backTo={backTo} banner={banner} tools={tools} nav={{ active: guide, myList: myList || shared, page: sidePage }} toolsInRow={!countRow}
           below={(
             <>
+              {endedFromText && !endedFromShut && (
+                <p className="gg-ended-from" role="status" data-gift-ended-from="">
+                  <span>{endedFromText}</span>
+                  <Button type="button" variant="link" size="inline" className="gg-link" onClick={() => setEndedFromShut(true)} data-gift-ended-from-dismiss="">{G.endedFromDismiss}</Button>
+                </p>
+              )}
               {/* Phone polish audit 1125 #8: ONE top on every guide, in one order: the banner, the count row (the
                   toolbar), the tip box, the theme covers (Kids only), then the sections, 16px apart (Kids had its count
                   row under the theme covers, ~50px over its first section). Owner 11-24 8:23 PM's "Move the tap box

@@ -330,10 +330,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               dots. The category is tinted (its tile's colour), then a pin before the town, a calendar before the day
               ("Sun 11/29" on a phone) and a clock before the time, 10px apart, no "·". Replaces 11-25's no-icon line.
               10px, not 12: at 375 a long category ("Handyman") with "10 AM" left the town at "New Ib…" with 12px.
-              Guard: src/test/jobRowsPriceAlone1127.test.tsx. */}
-          {/* FTU-1749 (audit 12-16): with the distance pill, a 375 row clipped the start time ("10 A") and the town to
-              "Lafa…". With the pill the row breaks before the "when" group below 400px (place + distance, then date +
-              time), the same break it takes below 360px without one. */}
+              Guard: src/test/jobRowsPriceAlone1127.test.tsx. FTU-1749: with the distance pill it breaks below 400px ("10 A"). */}
           <div className={`job-meta-row flex items-center ${row ? "gap-x-2.5" : "gap-x-2"} flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : "max-[359px]:flex-wrap"} overflow-hidden`}>
             {row && (
               // No icon before the label (owner 2026-11-17): the row's thumbnail tile already shows it.

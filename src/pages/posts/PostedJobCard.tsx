@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { OpenMoreSheetContext } from "@/components/job-card/JobActionRow";
 import { ArriveConfirm } from "./postedJobCard/ArriveConfirm";
 import { takesApplicants } from "./postedJobCard/crewRefill";
@@ -156,22 +156,12 @@ function PostedJobCardInner({
   const onConfirmArrival = (id: string) => setArriveAsk(id);
   const arriveFirst = job.helper_id && helperNames[job.helper_id] ? helperName.trim().split(/\s+/)[0] : "";
   const cardLine = withClosedApplicants(posterStatusLine(withDisputeSettling(job, unsettledDisputeJobIds), pendingApplicantCounts?.[job.id] ?? 0, undefined, completedJobMeta[job.id]), closedApplicantSummaries?.[job.id] ?? null);
-  const { faceAction, completionRequest, revisionRequest, moreRequest } = usePosterFaceAction({
+  const { faceAction, completionRequest, revisionRequest, openMore } = usePosterFaceAction({
     job, isExpanded, helperName, toggle: toggleExpandedJobId, navigate, wait: cardLine.id as PosterWait,
     pendingApplicants: pendingApplicantCounts?.[job.id] ?? 0,
     confirmingArrival: confirmingArrivalJobId === job.id, completing: completingJobId === job.id,
     onLoadApplications, onConfirmArrival, onReview, onTip, onNoShow, onCancel, onViewDispute, onEdit, // FTU-0382
   });
-  // FTU-1709: "More options" leaves one ask; the card's More sheet takes it when it draws (OpenMoreSheetContext).
-  const moreTaken = useRef(0);
-  const openMore = useMemo(() => ({
-    n: moreRequest,
-    take: () => {
-      if (moreRequest <= moreTaken.current) return false;
-      moreTaken.current = moreRequest;
-      return true;
-    },
-  }), [moreRequest]);
   // Owner 11-05: a Helpr's proposed new day is answered ON this card (the face's button collapsed, a block open).
   const continueDayAnswer = useContinueDayOnCard({ job, side: "poster", mine: job.customer_id === userId && !!job.helper_id, otherFirst: helperName.split(" ")[0] || null, otherId: job.helper_id ?? null });
   const trackerBlock = showsTracker ? (

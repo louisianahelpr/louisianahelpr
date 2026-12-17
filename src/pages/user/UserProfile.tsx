@@ -571,8 +571,7 @@ const UserProfile = () => {
 
         {/* Every member can be invited, a new one included: every account posts and does jobs (app audit A3-C9). */}
         {/* V-188: phones only (lg:hidden on the bar); from lg up the button is in the masthead under the bio. */}
-        {/* FTU-1775 (audit 12-16): a buyer checking a seller from a Declutter listing got "Invite to a job" as the page's
-            primary button. From a listing (?from=declutter) there is no Hire bar; the seller's Declutter leads. */}
+        {/* FTU-1775 (audit 12-16): opened from a Declutter listing (?from=declutter), no Hire bar; the seller's Declutter leads. */}
         {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}
       </div>
 

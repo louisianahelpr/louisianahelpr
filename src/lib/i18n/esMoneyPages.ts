@@ -38,7 +38,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.taxBody": "Stripe envía un Formulario federal 1099-K si usted supera el umbral del IRS para el año. Lo que gana aquí es un ingreso que usted declara, se emita o no un 1099-K (IRS).",
   "mny.learnMore": "Más información",
   "mny.howItWorks": "¿Cómo funciona esto?",
-  "mny.howItWorksSub": "Pagos, depósitos, tarifas y reembolsos, en palabras sencillas",
+  "mny.howItWorksSub": "Pagos, depósitos y reembolsos, en palabras sencillas",
   "mny.h.ask": "Pregunte cómo funcionan los pagos, los depósitos, las tarifas o los reembolsos",
   "mny.h.example": "Por ejemplo: ¿cuándo me pagan después de un trabajo?",
   "mny.h.asking": "Preguntando…",

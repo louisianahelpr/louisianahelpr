@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215194900_shops_pickup_address_change_tells_buyers.sql (Shops audit 12-03, SHO-075).
+ * PGlite proof for 20261216191900_shops_pickup_address_change_tells_buyers.sql (Shops audit 12-03, SHO-075).
  *
  *   node src/test/pglite/shopsPickupAddressChangeTellsBuyers.pglite.mjs                     # ALL PASS (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsPickupAddressChangeTellsBuyers.pglite.mjs  # RED
@@ -16,7 +16,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? `${DIR}20261215194900_shops_pickup_address_change_tells_buyers.sql`;
+const THIS = process.env.MIGRATION_PATH ?? `${DIR}20261216191900_shops_pickup_address_change_tells_buyers.sql`;
 const skip = process.env.NEW_MIGRATION === "skip";
 
 let failures = 0;

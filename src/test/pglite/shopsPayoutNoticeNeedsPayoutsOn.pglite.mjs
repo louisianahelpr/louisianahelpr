@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215194600_shops_payout_notice_needs_payouts_on.sql (Shops audit 12-03, SHO-071).
+ * PGlite proof for 20261216191600_shops_payout_notice_needs_payouts_on.sql (Shops audit 12-03, SHO-071).
  *
  *   node src/test/pglite/shopsPayoutNoticeNeedsPayoutsOn.pglite.mjs                     # ALL PASS (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsPayoutNoticeNeedsPayoutsOn.pglite.mjs  # RED: the shipped body
@@ -16,7 +16,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? `${DIR}20261215194600_shops_payout_notice_needs_payouts_on.sql`;
+const THIS = process.env.MIGRATION_PATH ?? `${DIR}20261216191600_shops_payout_notice_needs_payouts_on.sql`;
 const skip = process.env.NEW_MIGRATION === "skip";
 
 function cutFn(file, name) {

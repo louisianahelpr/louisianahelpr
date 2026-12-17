@@ -5,8 +5,8 @@
  * Behaviour on a database: src/test/pglite/shopsPayoutNoticeNeedsPayoutsOn.pglite.mjs (ALL PASS; NEW_MIGRATION=skip 3
  * failed; planted stripe_account_id check 1 failed). This pins the newest shop_complete_handover.
  *
- * @mutate supabase/migrations/20261215194600_shops_payout_notice_needs_payouts_on.sql |       WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_payouts_enabled IS TRUE) THEN |       WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_account_id IS NOT NULL) THEN
- * @mutate supabase/migrations/20261215194600_shops_payout_notice_needs_payouts_on.sql |          THEN '/profile?tab=payment' ELSE '/shops/dashboard' END, o.buyer_id); |          THEN '/shops/dashboard' ELSE '/shops/dashboard' END, o.buyer_id);
+ * @mutate supabase/migrations/20261216191600_shops_payout_notice_needs_payouts_on.sql |       WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_payouts_enabled IS TRUE) THEN |       WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_account_id IS NOT NULL) THEN
+ * @mutate supabase/migrations/20261216191600_shops_payout_notice_needs_payouts_on.sql |          THEN '/profile?tab=payment' ELSE '/shops/dashboard' END, o.buyer_id); |          THEN '/shops/dashboard' ELSE '/shops/dashboard' END, o.buyer_id);
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";

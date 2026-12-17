@@ -3,8 +3,8 @@
  * orders. Behaviour: src/test/pglite/shopsPickupAddressChangeTellsBuyers.pglite.mjs (ALL PASS; NEW_MIGRATION=skip 4
  * failed; planted "no 7-day window" 2 failed). This pins the trigger, the Spanish notice and the owner's line.
  *
- * @mutate supabase/migrations/20261215194900_shops_pickup_address_change_tells_buyers.sql |   AFTER UPDATE OF line1, line2, city, postal_code ON public.shop_pickup_addresses | AFTER UPDATE OF line1 ON public.shop_pickup_addresses
- * @mutate supabase/migrations/20261215194900_shops_pickup_address_change_tells_buyers.sql |        AND NOT EXISTS (SELECT 1 FROM public.shop_order_lines l WHERE l.order_id = so.id AND l.at_buyer) |        AND true
+ * @mutate supabase/migrations/20261216191900_shops_pickup_address_change_tells_buyers.sql |   AFTER UPDATE OF line1, line2, city, postal_code ON public.shop_pickup_addresses | AFTER UPDATE OF line1 ON public.shop_pickup_addresses
+ * @mutate supabase/migrations/20261216191900_shops_pickup_address_change_tells_buyers.sql |        AND NOT EXISTS (SELECT 1 FROM public.shop_order_lines l WHERE l.order_id = so.id AND l.at_buyer) |        AND true
  * @mutate src/components/shops/ShopPickupAddressSection.tsx | {current.data && <p className="text-ds-11 text-muted-foreground" data-testid="shop-pickup-buyers-told">{t("sed.pk.buyersTold")}</p>} | {null}
  */
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const pk = vi.hoisted(() => ({ fetchMyPickupAddress: vi.fn(), fetchMyPickupAddre
 vi.mock("@/lib/shops/pickupAddress", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/pickupAddress")>()), ...pk }));
 import ShopPickupAddressSection from "@/components/shops/ShopPickupAddressSection";
 
-const SQL = readFileSync("supabase/migrations/20261215194900_shops_pickup_address_change_tells_buyers.sql", "utf8").replace(/--[^\n]*/g, "");
+const SQL = readFileSync("supabase/migrations/20261216191900_shops_pickup_address_change_tells_buyers.sql", "utf8").replace(/--[^\n]*/g, "");
 const wrap = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ShopPickupAddressSection /></QueryClientProvider>);
 afterEach(cleanup);
 

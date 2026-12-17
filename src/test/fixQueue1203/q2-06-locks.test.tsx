@@ -3,7 +3,7 @@
  *
  * At 3 Shops strikes every save the server refuses (shops_assert_owner_eligible) is off and says why: permit, items.
  * A hidden shop locks only adding and editing items (shop_hidden). What the server still allows stays on: taking an
- * item down, removing a photo, and (SHO-090, 20261215194800) the pickup address and the daily limit.
+ * item down, removing a photo, and (SHO-090, 20261216191800) the pickup address and the daily limit.
  *
  * @mutate src/components/shops/ShopEditView.tsx | <ShopPickupAddressSection /> | <ShopPickupAddressSection lockedNote={pausedNote} />
  * @mutate src/components/shops/ShopEditView.tsx | <ShopPermitSection userId={user.id} lockedNote={pausedNote} /> | <ShopPermitSection userId={user.id} />

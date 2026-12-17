@@ -231,7 +231,7 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261209061500_shops_problem_side_and_withdraw.sql": ["problem_not_open", "problem_not_yours"],
       "20261209091011_shops_no_report_after_withdraw.sql": ["withdrawn_report"],
       // Medium/Low lane 02 (12-15) SHO-080: a ready tap before the day before the ready date.
-      "20261215194700_shops_ready_tap_from_day_before.sql": ["ready_too_early"],
+      "20261216191700_shops_ready_tap_from_day_before.sql": ["ready_too_early"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

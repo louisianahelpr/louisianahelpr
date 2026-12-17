@@ -515,7 +515,7 @@ export default function ShopEditView() {
         </div>
       )}
       {/* The private pickup address (M1b part 2): saves on its own, needed before orders. */}
-      {/* SHO-090 (12-15): the pickup address and the daily limit stay open at 3 Shops strikes (20261215194800: the
+      {/* SHO-090 (12-15): the pickup address and the daily limit stay open at 3 Shops strikes (20261216191800: the
           server takes them; they start nothing new), so an owner can still fix the address of an accepted order. */}
       {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}
       {/* FAQs (SH12): save on their own, like the pickup address. */}

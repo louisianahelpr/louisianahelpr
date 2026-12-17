@@ -23,9 +23,9 @@
 // @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND public.shop_local_today() <= o.ready_date + 7\n | \n
 // @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT public.is_caller_banned())); | ));
 // @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND (o.fulfillment = 'pickup' |              AND (true OR o.fulfillment = 'pickup'
-// @mutate supabase/migrations/20261215194800_shops_settings_open_at_strike_limit.sql |   -- an eligible shop owner (shops_assert_owner_eligible raises its own codes).\n  PERFORM public.require_feature('shops');\n  IF public.is_caller_banned() THEN |   -- an eligible shop owner (shops_assert_owner_eligible raises its own codes).\n  IF public.is_caller_banned() THEN
+// @mutate supabase/migrations/20261216191800_shops_settings_open_at_strike_limit.sql |   -- an eligible shop owner (shops_assert_owner_eligible raises its own codes).\n  PERFORM public.require_feature('shops');\n  IF public.is_caller_banned() THEN |   -- an eligible shop owner (shops_assert_owner_eligible raises its own codes).\n  IF public.is_caller_banned() THEN
 // @mutate supabase/migrations/20261209051000_shops_service_only_no_pickup_address.sql |   AFTER INSERT ON public.shop_orders\n | AFTER INSERT ON public.shop_order_lines\n
-// @mutate supabase/migrations/20261215194800_shops_settings_open_at_strike_limit.sql |   IF p_postal_code IS NULL OR btrim(p_postal_code) !~ '^(70[013-8]\|71[0-4])[0-9]{2}$' THEN |   IF p_postal_code IS NULL OR btrim(p_postal_code) !~ '^7[01][0-9]{3}$' THEN
+// @mutate supabase/migrations/20261216191800_shops_settings_open_at_strike_limit.sql |   IF p_postal_code IS NULL OR btrim(p_postal_code) !~ '^(70[013-8]\|71[0-4])[0-9]{2}$' THEN |   IF p_postal_code IS NULL OR btrim(p_postal_code) !~ '^7[01][0-9]{3}$' THEN
 // @mutate supabase/migrations/20261106180540_shops_pickup_zip_louisiana_only.sql | CHECK (postal_code ~ '^(70[013-8]\|71[0-4])[0-9]{2}$'); | CHECK (postal_code ~ '^7[01][0-9]{3}$');
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
@@ -97,7 +97,7 @@ describe("Shops pickup address stays private (20261018210400)", () => {
         // SHO-038 (20261203182427, moved into a helper by 20261204072422): service-only yes/no "does this shop have a
         // pickup address" (the order trigger's own rule) that shops_get_shop calls for takes_orders; a boolean, never the address.
         "shop_takes_orders",
-        // SHO-093 (20261215194500): yes/no "is this shop's Helpr delivery ready" (on, and its pickup point is on the map)
+        // SHO-093 (20261216191500): yes/no "is this shop's Helpr delivery ready" (on, and its pickup point is on the map)
         // for the order sheet; a boolean, never the address or the point.
         "shops_helpr_delivery_ready"], name).toContain(name);
     }

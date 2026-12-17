@@ -4,13 +4,13 @@
  * block; everything else still uses shops_assert_owner_eligible. Behaviour: src/test/pglite/shopsSettingsAtStrikeLimit
  * .pglite.mjs (ALL PASS; NEW_MIGRATION=skip 7 failed; planted defect 2 failed).
  *
- * @mutate supabase/migrations/20261215194800_shops_settings_open_at_strike_limit.sql |   -- No strike check: a shop at its strike limit can still change settings that start nothing new (SHO-090).\n |   IF public.shop_active_strike_count(v_uid) >= 3 THEN RAISE EXCEPTION 'shop_strikes_blocked'; END IF;\n
- * @mutate supabase/migrations/20261215194800_shops_settings_open_at_strike_limit.sql | REVOKE ALL ON FUNCTION public.shops_assert_owner_settings_eligible() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.shops_assert_owner_settings_eligible() FROM PUBLIC, anon;
+ * @mutate supabase/migrations/20261216191800_shops_settings_open_at_strike_limit.sql |   -- No strike check: a shop at its strike limit can still change settings that start nothing new (SHO-090).\n |   IF public.shop_active_strike_count(v_uid) >= 3 THEN RAISE EXCEPTION 'shop_strikes_blocked'; END IF;\n
+ * @mutate supabase/migrations/20261216191800_shops_settings_open_at_strike_limit.sql | REVOKE ALL ON FUNCTION public.shops_assert_owner_settings_eligible() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.shops_assert_owner_settings_eligible() FROM PUBLIC, anon;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const SQL = readFileSync("supabase/migrations/20261215194800_shops_settings_open_at_strike_limit.sql", "utf8");
+const SQL = readFileSync("supabase/migrations/20261216191800_shops_settings_open_at_strike_limit.sql", "utf8");
 const code = SQL.replace(/--[^\n]*/g, "");
 const fnBody = (fn: string) => {
   const at = code.indexOf(`CREATE OR REPLACE FUNCTION public.${fn}(`);

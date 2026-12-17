@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215194500_shops_helpr_delivery_ready.sql (SHO-093 / SHO-082, Shops deep audit 12-03).
+ * PGlite proof for 20261216191500_shops_helpr_delivery_ready.sql (SHO-093 / SHO-082, Shops deep audit 12-03).
  * shops_helpr_delivery_ready(shop) is true only when helpr_delivery is on AND the pickup address has a map point, the
  * same test shop_set_order_helpr_delivery applies; false for no address, an address with no point, Helpr off, or no
  * such shop. anon cannot call it.
@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261215194500_shops_helpr_delivery_ready.sql";
+const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216191500_shops_helpr_delivery_ready.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };

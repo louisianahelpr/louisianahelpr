@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215194800_shops_settings_open_at_strike_limit.sql (Shops audit 12-03, SHO-090 server half).
+ * PGlite proof for 20261216191800_shops_settings_open_at_strike_limit.sql (Shops audit 12-03, SHO-090 server half).
  *
  *   node src/test/pglite/shopsSettingsAtStrikeLimit.pglite.mjs                     # ALL PASS (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsSettingsAtStrikeLimit.pglite.mjs  # RED: the shipped bodies
@@ -16,7 +16,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? `${DIR}20261215194800_shops_settings_open_at_strike_limit.sql`;
+const THIS = process.env.MIGRATION_PATH ?? `${DIR}20261216191800_shops_settings_open_at_strike_limit.sql`;
 const skip = process.env.NEW_MIGRATION === "skip";
 
 function cutFn(file, name) {

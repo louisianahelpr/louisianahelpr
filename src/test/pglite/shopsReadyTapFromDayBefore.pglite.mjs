@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215194700_shops_ready_tap_from_day_before.sql (Shops audit 12-03, SHO-080 server half).
+ * PGlite proof for 20261216191700_shops_ready_tap_from_day_before.sql (Shops audit 12-03, SHO-080 server half).
  *
  *   node src/test/pglite/shopsReadyTapFromDayBefore.pglite.mjs                     # ALL PASS (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsReadyTapFromDayBefore.pglite.mjs  # RED
@@ -15,7 +15,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? `${DIR}20261215194700_shops_ready_tap_from_day_before.sql`;
+const THIS = process.env.MIGRATION_PATH ?? `${DIR}20261216191700_shops_ready_tap_from_day_before.sql`;
 const skip = process.env.NEW_MIGRATION === "skip";
 
 let failures = 0;

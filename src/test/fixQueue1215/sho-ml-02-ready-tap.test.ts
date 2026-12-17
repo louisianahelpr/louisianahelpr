@@ -4,8 +4,8 @@
  * the server too, or a direct call still makes the two differ. Behaviour: src/test/pglite/shopsReadyTapFromDayBefore
  * .pglite.mjs (ALL PASS; NEW_MIGRATION=skip 3 failed; planted "- 2" 3 failed). This pins the trigger and the words.
  *
- * @mutate supabase/migrations/20261215194700_shops_ready_tap_from_day_before.sql |   IF v_ready IS NOT NULL AND public.shop_local_today() < v_ready - 1 THEN |   IF false THEN
- * @mutate supabase/migrations/20261215194700_shops_ready_tap_from_day_before.sql |   BEFORE INSERT OR UPDATE OF ready_at ON public.shop_handovers\n  FOR EACH ROW EXECUTE FUNCTION public.shop_handovers_ready_day_before_guard(); |   BEFORE INSERT ON public.shop_handovers\n  FOR EACH ROW EXECUTE FUNCTION public.shop_handovers_ready_day_before_guard();
+ * @mutate supabase/migrations/20261216191700_shops_ready_tap_from_day_before.sql |   IF v_ready IS NOT NULL AND public.shop_local_today() < v_ready - 1 THEN |   IF false THEN
+ * @mutate supabase/migrations/20261216191700_shops_ready_tap_from_day_before.sql |   BEFORE INSERT OR UPDATE OF ready_at ON public.shop_handovers\n  FOR EACH ROW EXECUTE FUNCTION public.shop_handovers_ready_day_before_guard(); |   BEFORE INSERT ON public.shop_handovers\n  FOR EACH ROW EXECUTE FUNCTION public.shop_handovers_ready_day_before_guard();
  * @mutate src/lib/shops/errors.ts |   ready_too_early: "You can mark an order ready from the day before it's due.", |
  */
 import { readFileSync } from "node:fs";
@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 
-const SQL = readFileSync("supabase/migrations/20261215194700_shops_ready_tap_from_day_before.sql", "utf8").replace(/--[^\n]*/g, "");
+const SQL = readFileSync("supabase/migrations/20261216191700_shops_ready_tap_from_day_before.sql", "utf8").replace(/--[^\n]*/g, "");
 
 describe("SHO-080: the ready tap opens the day before, on the server", () => {
   it("refuses a non-preorder first ready time before the day before, on insert and on update", () => {

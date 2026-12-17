@@ -1,8 +1,8 @@
 /**
  * CLASS CHECK (owner, 2026-10-27, from /admin?view=support at 1440): "pending,
  * resolved and all each need the number of items in each". Support's
- * Pending / Resolved / All, Reports' five, Stuck Jobs' "Awaiting a human /
- * Including resolved", Subscriptions' All / Active / Expired and Disputes'
+ * Pending / Resolved / All, Reports' five, Stuck Jobs' "Needs you /
+ * Including reviewed", Subscriptions' All / Active / Expired and Disputes'
  * Age / Filed by / Category chips said only their names.
  *
  * INVENTORY (from source, comments blanked): every non-test file under
@@ -21,7 +21,7 @@
  *
  * @mutate src/components/admin/AdminSupport.tsx |             {pillLabel(label, counts.get(value))} |             {label}
  * @mutate src/components/admin/AdminReports.tsx |             {pillLabel(label, counts.get(value))} |             {label}
- * @mutate src/components/admin/AdminStalledJobs.tsx | label: pillLabel("Awaiting a human", counts.get(false)) | label: "Awaiting a human"
+ * @mutate src/components/admin/AdminStalledJobs.tsx | label: pillLabel("Needs you", counts.get(false)) | label: "Needs you"
  * @mutate src/components/admin/adminDisputes/DisputeFilters.tsx | ].map((o) => ({ ...o, label: pillLabel(o.label, p.partyCount(o.id as PartyFilter)) }))} | ]}
  * @mutate src/components/admin/AdminSupport.tsx | useFilterCounts(SUPPORT_FILTERS, supportQueueKey, fetchSupportTickets | useFilterCounts(SUPPORT_FILTERS, (f) => ["admin-support-count", f], fetchSupportTickets
  * @mutate src/components/admin/AdminAuditLog.tsx |                 {pillLabel(label, entries.filter((e) => auditWhoMatches(value, e)).length)} |                 {label}
@@ -42,12 +42,12 @@ const COUNTED: Record<string, RegExp[]> = {
   "src/components/admin/AdminSupport.tsx": [/\{pillLabel\(label, counts\.get\(value\)\)\}/],
   "src/components/admin/AdminReports.tsx": [/\{pillLabel\(label, counts\.get\(value\)\)\}/],
   "src/components/admin/AdminStalledJobs.tsx": [
-    /label: pillLabel\("Awaiting a human", counts\.get\(false\)\)/,
-    /label: pillLabel\("Including resolved", counts\.get\(true\)\)/,
+    /label: pillLabel\("Needs you", counts\.get\(false\)\)/,
+    /label: pillLabel\("Including reviewed", counts\.get\(true\)\)/,
   ],
-  // JOB-566: the approval queue's own Awaiting a human / Including reviewed, below Stuck Jobs.
+  // JOB-566: the approval queue's own Needs you / Including reviewed, below Stuck Jobs.
   "src/components/admin/AdminApprovalEscalations.tsx": [
-    /label: pillLabel\("Awaiting a human", counts\.get\(false\)\)/,
+    /label: pillLabel\("Needs you", counts\.get\(false\)\)/,
     /label: pillLabel\("Including reviewed", counts\.get\(true\)\)/,
   ],
   "src/components/admin/adminDisputes/DisputeTabs.tsx": [

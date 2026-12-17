@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * JOB-160 (12-16) copy of applicantJobsHidePrivateColumns.pglite.mjs for 20261216234836: the poster's fee and tax
- * columns are hidden from a non-party too. --before runs the 20261208035957 definition (RED: P1 and P3b).
+ * columns are hidden from a non-party too. --before runs the definition before it (20261215234942 on main, 20261208035957 on a branch without it; RED: P1 and P3b).
  *
  * Original header: PGlite proof for 20261105102419_applicant_jobs_hide_private_columns (docs/OPEN.md Q2742).
  *
@@ -106,6 +106,9 @@ CREATE TABLE public.jobs (
 CREATE TABLE public.applications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), job_id uuid REFERENCES public.jobs(id), helper_id uuid, status text);
 CREATE TABLE public.group_job_helpers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), job_id uuid, helper_id uuid);
 CREATE TABLE public.address_ok (job_id uuid, user_id uuid);
+-- JOB-501 (20261215234942): the series hold / date-offer tables the restated body reads (empty here).
+CREATE TABLE public.series_visit_holds (parent_job_id uuid, helper_id uuid, visit_date date);
+CREATE TABLE public.series_date_offers (parent_job_id uuid, helper_id uuid);
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 CREATE FUNCTION public.mask_job_location(text) RETURNS text LANGUAGE sql IMMUTABLE AS $$ SELECT 'Lafayette area'::text $$;
 CREATE FUNCTION public.mask_guest_contact(text) RETURNS text LANGUAGE sql IMMUTABLE AS $$ SELECT $1 $$;
@@ -196,7 +199,7 @@ check("D2 an offer whose job is no longer open (a Helpr is on it) is not returne
 
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 if (BEFORE) {
-  // JOB-160: on the 20261208035957 definition P1 and P3 (its second half) are RED; the rest hold either way.
+  // JOB-160: on the definition before this one P1 and P3 (its second half) are RED; the rest hold either way.
   const expected = 2;
   console.log(failures === expected ? `RED as expected (${failures}/${expected})` : `NOT RED: ${failures}/${expected} failed`);
   process.exit(failures === expected ? 0 : 1);

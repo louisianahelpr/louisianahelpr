@@ -8,7 +8,7 @@
 -- read every column.
 --
 -- get_jobs_for_my_applications is restated VERBATIM from its newest definition
--- (20261208035957_job_text_masked_for_everyone_but_the_poster.sql) with only the JOB-160 object added (marked
+-- (20261215234942_series_date_holders_keep_the_series.sql, JOB-501; before it 20261208035957) with only the JOB-160 object added (marked
 -- CHANGED). Replay-safe: CREATE OR REPLACE; grants restated.
 -- Proof: src/test/pglite/job160ApplicantNoPosterFees.pglite.mjs.
 
@@ -119,6 +119,16 @@ BEGIN
           OR EXISTS (
                SELECT 1 FROM public.group_job_helpers g
                WHERE g.job_id = j.id AND g.helper_id = v_uid
+             )
+          -- JOB-501 (audit 12-03): a series Helpr who holds a future date, or has a date offer, keeps the series after
+          -- the parent is booked by someone else (the address stays masked: user_may_see_job_address decides).
+          OR EXISTS (
+               SELECT 1 FROM public.series_visit_holds h
+               WHERE h.parent_job_id = j.id AND h.helper_id = v_uid AND h.visit_date >= (now() AT TIME ZONE 'America/Chicago')::date
+             )
+          OR EXISTS (
+               SELECT 1 FROM public.series_date_offers o
+               WHERE o.parent_job_id = j.id AND o.helper_id = v_uid
              )
         );
 END;

@@ -267,7 +267,8 @@ export function InProgressStep(ctx: PosterStepCtx) {
               // One line (owner). The Approve sheet itself walks through
               // release vs revision, so the banner only owes the deadline and
               // its consequence.
-              consequenceText="to review — then Helpr support steps in"
+              // JOB-300: one wording for the clock, and it says the money stays held.
+              consequenceText="left to check the work. Your money stays held until you approve."
               inline
               variant="warning"
             />

@@ -492,6 +492,9 @@ describe("review-turnaround promises come from reviewSla", () => {
         "mny.ps.pt3's English fallback: the same standard bank payout window as enMoneyPages.ts; not an admin review turnaround",
       "src/components/PayoutSetupForm.tsx":
         "mny.ps.autoRun's English fallback: the same standard bank payout window as enMoneyPages.ts; not an admin review turnaround",
+      "src/lib/i18n/enJobWorking.ts":
+        "jw.done.payNext (FTU-0520): the Helpr's done line, the same standard bank payout window as enMoneyPages.ts " +
+        "(STANDARD_PAYOUT_WINDOW, pinned equal in src/test/fixQueue1216/ftu04-copy.test.ts); not an admin review turnaround",
       // src/pages/info/helpCenter/helpCenterContent.ts was the fourth entry. Its
       // "reviews all reports within 24 hours" is GONE, not renumbered, so the
       // file correctly dropped out of `hits` and the `stale` assertion below

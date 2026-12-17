@@ -147,7 +147,7 @@ export const enJobWorking = {
   "jw.done.paidOut": "Paid out {amount} on {day}.",
   "jw.done.paidOutNoAmount": "Approved and paid out to you.",
   "jw.done.payGoesOut": "Approved. Your pay goes out {day}.",
-  "jw.done.payNext": "Approved. Your pay goes out with the next payout.",
+  "jw.done.payNext": "Approved. We send your pay 3 days after the job is approved. Your bank shows it within 2 business days.",
   "jw.done.tippedNamed": "{name} tipped you {amount}",
   "jw.done.tipped": "You got a {amount} tip",
   // Fix queue 12-03 Q3-23 (FTU-0510): the confirmed card's link to the job day in Help.

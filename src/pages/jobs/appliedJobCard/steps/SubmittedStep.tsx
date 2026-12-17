@@ -1,6 +1,7 @@
 import { CheckCircle2, MessageSquare } from "lucide-react";
 import { CardSubPanel } from "@/components/ui/CardSubPanel";
 import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE, hoursToMs, payoutDayLabel } from "../../../../../supabase/functions/_shared/escrowTiming";
+import { STANDARD_PAYOUT_WINDOW } from "@/lib/payoutTiming";
 import { CountdownRows } from "@/components/job-card/CountdownRows";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
@@ -48,13 +49,14 @@ export function SubmittedStep({
       </div>
       {job.payment_status === "released" ? (
         <p className="text-ds-10 text-muted-foreground pt-1">
-          Payout sent. It lands in your bank on your usual payout schedule.
+          {/* FTU-0520: one sentence everywhere, with the real number (a first Helpr has no "usual payout schedule"). */}
+          Payout sent. Your bank shows it {STANDARD_PAYOUT_WINDOW}.
         </p>
       ) : (
         <p className="text-ds-10 text-muted-foreground pt-1">
           {payDay
-            ? <>Approved. Your payout will be sent {payDay}, then lands in your bank on your usual payout schedule.</>
-            : <>Approved. Your payout is sent {STANDARD_PAYOUT_PHRASE}, then lands in your bank on your usual payout schedule.</>}
+            ? <>Approved. We send your pay on {payDay} ({STANDARD_PAYOUT_PHRASE}). Your bank shows it {STANDARD_PAYOUT_WINDOW}.</>
+            : <>Approved. We send your pay {STANDARD_PAYOUT_PHRASE}. Your bank shows it {STANDARD_PAYOUT_WINDOW}.</>}
         </p>
       )}
     </div>

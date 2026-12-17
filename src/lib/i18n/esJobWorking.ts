@@ -139,7 +139,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.done.paidOut": "Le pagamos {amount} el {day}.",
   "jw.done.paidOutNoAmount": "Aprobado y pagado.",
   "jw.done.payGoesOut": "Aprobado. Su pago sale el {day}.",
-  "jw.done.payNext": "Aprobado. Su pago sale con el próximo pago.",
+  "jw.done.payNext": "Aprobado. Le enviamos su pago 3 días después de que se apruebe el trabajo. Su banco lo muestra en un plazo de 2 días hábiles.",
   "jw.done.tippedNamed": "{name} le dio una propina de {amount}",
   "jw.done.tipped": "Recibió una propina de {amount}",
   "jw.howTheDayWorks": "Cómo es el día del trabajo",

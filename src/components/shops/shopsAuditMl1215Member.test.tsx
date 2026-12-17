@@ -13,7 +13,7 @@
  *
  * @mutate src/components/shops/ShopView.tsx |   if (shop.isError && !isShopNotFound(shop.error)) { |   if (false) {
  * @mutate src/lib/shops/errors.ts |   if (e?.code === "PT404" \|\| e?.code === "22P02") return true; |   if (e?.code === "22P02") return true;
- * @mutate src/components/shops/ShopReviews.tsx | {r.reviewer_name ?? t("shb.rev.neighbor")} | {null}
+ * @mutate src/components/shops/ShopReviews.tsx | {formatName(r.reviewer_name, t("shb.rev.neighbor"))} | {null}
  * @mutate src/components/shops/ShopReviews.tsx | {monthYear(r.created_at, lang)} | {monthYear(r.created_at, "en")}
  * @mutate src/components/shops/ShopProfile.tsx |   const title = storefront === undefined ? t("shb.profile.hours") : storefront ? t("shb.profile.storeHours") : t("shb.profile.orderDays"); |   const title = t("shb.profile.hours");
  * @mutate src/components/shops/ShopProfile.tsx |         {props.pickupLine && !props.storefront && props.areaLabel ? ( |         {false ? (

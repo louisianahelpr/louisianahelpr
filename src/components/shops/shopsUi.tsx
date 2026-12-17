@@ -249,7 +249,7 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
       <ShopsPausedContext.Provider value={kept}>
         <ShopsKeptOpenContext.Provider value={kept}>
           {kept ? (
-            <div className="fixed inset-x-0 bottom-24 z-40 mx-auto w-full max-w-md px-4" data-rail-inset="" data-testid="shops-closed-kept-open">
+            <div className="fixed inset-x-0 bottom-safe-nav z-40 mx-auto w-full max-w-md px-4" data-rail-inset="" data-testid="shops-closed-kept-open">
               <ShopsNotice title={tr("shb.paused.closedTitle")}>{tr("shb.paused.closedBody")}</ShopsNotice>
             </div>
           ) : null}

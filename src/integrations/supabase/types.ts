@@ -25366,7 +25366,7 @@ export type Database = {
       }
       shops_open_talk: { Args: { p_shop_id: string }; Returns: string }
       shops_leave_review: { Args: { p_order_id: string; p_stars: number; p_comment: string }; Returns: string }
-      shops_shop_reviews: { Args: { p_shop_id: string }; Returns: Json }
+      shops_shop_reviews: { Args: { p_before_at?: string; p_before_id?: string; p_shop_id: string }; Returns: Json }
       shops_my_order_review: { Args: { p_order_id: string }; Returns: Json }
       shops_reviews_about_me: {
         Args: never

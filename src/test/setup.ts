@@ -20,7 +20,7 @@ vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireAllowed:
 // Q2788: a guest's ID wording asks identity_check_on_for_everyone() once (src/lib/guestIdCheckAnswer.ts). Tests not
 // ABOUT that read get "no answer yet" (null: the page keeps ID_CHECK_BEFORE_ANSWER), so the landing, legal and safety
 // tests never reach Supabase. The read itself: src/test/guestIdWordingFollowsTheSwitch.test.tsx unmocks it.
-vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => null }));
+vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => null, readGuestIdCheckAnswer: async () => null }));
 
 // Owner 2026-11-22 ("add the count to small business saturday too"): every gift guides page's menu counts the approved
 // "Featured local" businesses once (src/lib/sbsFeaturedCount.ts, from the menu's lazy chunk). Tests not ABOUT that

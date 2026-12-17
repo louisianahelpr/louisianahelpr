@@ -5,7 +5,7 @@
  * FTU-0067: the WebApplication JSON-LD is in index.html's static head; the sitemap lists the guest-open /helprs
  * directory (ProtectedRoute allowGuest) and keeps the guest forms and search out.
  *
- * @mutate src/components/sponsor/Sections.tsx | <Link className="lh25-btn lh25-btn-outline" to="/" data-lh25-explore-site=""> | <Link className="lh25-btn lh25-btn-outline" to="https://www.louisianahelpr.com" target="_blank" data-lh25-explore-site="">
+ * @mutate src/components/sponsor/Sections.tsx | <Link className="lh25-btn lh25-btn-outline" to="/" data-lh25-explore-site="" | <Link className="lh25-btn lh25-btn-outline" to="https://www.louisianahelpr.com" target="_blank" data-lh25-explore-site=""
  * @mutate scripts/generate-sitemap.mjs |  && !/<ProtectedRoute\b[^>]*\ballowGuest\b/.test(r.element) |
  */
 import { readFileSync } from "node:fs";
@@ -18,7 +18,7 @@ const code = (f: string) => blankComments(readFileSync(f, "utf8"));
 describe("FTU-0064 25 Days and the site", () => {
   it("Explore the site is a same-tab link to /", () => {
     const src = code("src/components/sponsor/Sections.tsx");
-    expect(src).toMatch(/<Link className="lh25-btn lh25-btn-outline" to="\/" data-lh25-explore-site="">/);
+    expect(src).toMatch(/<Link className="lh25-btn lh25-btn-outline" to="\/" data-lh25-explore-site=""[^>]*>/);
     expect(src).not.toMatch(/<ExternalButton href=\{C\.links\.website\}/);
   });
 });

@@ -531,7 +531,7 @@ export function isShopNotFound(err: unknown): boolean {
 const SHOP_CHAT_LEAK: ReadonlyArray<readonly [RegExp, MsgKey, string]> = [
   [/^Phone number/, "msg.shop.leakPhone", "Take the phone number out to send this. Keeping the chat in the app keeps your order protected."],
   [/^Email address/, "msg.shop.leakEmail", "Take the email address out to send this. Keeping the chat in the app keeps your order protected."],
-  [/^Off-platform payment/, "msg.shop.leakPay", "Shop orders are paid through Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send."],
+  [/^Off-platform payment/, "msg.shop.leakPay", "Shop orders are paid through Louisiana Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send."],
 ];
 /** SHO-394: the shop chat filter's reason (contact_leak_reason) as one plain line; null for a reason with none. @public (ml-sho-10-talk.test.tsx calls it directly) */
 export function shopChatLeakWords(reason: string): string | null {

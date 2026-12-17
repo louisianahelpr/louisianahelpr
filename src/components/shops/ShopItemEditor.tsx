@@ -424,9 +424,7 @@ export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDon
           {/* SHO-148: the number pad on a phone, and what 0 and the top mean. */}
           <Input id="item-lead" type="number" inputMode="numeric" min={0} max={60} value={d.lead} onChange={(e) => { setLeadTouched(true); set("lead", e.target.value); }} {...fieldErrorProps("lead")}
             aria-describedby={fieldError?.field === "lead" ? "item-lead-error" : "item-lead-hint"} />
-          {readyShown
-            ? <p id="item-lead-hint" className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.pickupNoticeHint", "0 means buyers can pick it up today, on a day you're open.")}</p>
-            : <p id="item-lead-hint" className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.leadHint", "0 means the same day. Up to 60.")}</p>}
+          <p id="item-lead-hint" className="text-ds-11 text-muted-foreground">{readyShown ? wordInLang("sed.ie.pickupNoticeHint", "0 means buyers can pick it up today, on a day you're open.") : wordInLang("sed.ie.leadHint", "0 means the same day. Up to 60.")}</p>
           {fieldErrorLine("lead")}
         </div>
         )}

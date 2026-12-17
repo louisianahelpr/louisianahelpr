@@ -101,9 +101,9 @@ describe("SHO-388: the Messages badge drops when a chat is read outside Messages
 describe("SHO-394: the contact filter in plain words, before and after Send", () => {
   it("SHO-394 each server reason maps to one plain line, never 'Off-platform ... detected'", () => {
     expect(shopsErrorMessage({ message: leakSentence("Off-platform payment intent detected"), code: "23514" }))
-      .toBe("Shop orders are paid through Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send.");
+      .toBe("Shop orders are paid through Louisiana Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send.");
     expect(shopsErrorMessage({ message: leakSentence("Off-platform payment service mentioned"), code: "23514" }))
-      .toBe("Shop orders are paid through Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send.");
+      .toBe("Shop orders are paid through Louisiana Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send.");
     expect(shopsErrorMessage({ message: leakSentence("Phone number detected"), code: "23514" }))
       .toBe("Take the phone number out to send this. Keeping the chat in the app keeps your order protected.");
     expect(shopsErrorMessage({ message: leakSentence("Email address detected"), code: "23514" }))
@@ -119,7 +119,7 @@ describe("SHO-394: the contact filter in plain words, before and after Send", ()
     expect(hint.textContent).toBe("Take the phone number out to send this. Keeping the chat in the app keeps your order protected.");
     expect(box.getAttribute("aria-describedby")).toContain(hint.id);
     fireEvent.change(box, { target: { value: "Can I pay with venmo?" } });
-    expect(document.querySelector("[data-shop-talk-leak]")?.textContent).toMatch(/^Shop orders are paid through Helpr checkout/);
+    expect(document.querySelector("[data-shop-talk-leak]")?.textContent).toMatch(/^Shop orders are paid through Louisiana Helpr checkout/);
   });
 });
 

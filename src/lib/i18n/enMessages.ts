@@ -309,7 +309,7 @@ export const enMessages = {
   "msg.shop.writeTo": "Write to {name}",
   "msg.shop.leakPhone": "Take the phone number out to send this. Keeping the chat in the app keeps your order protected.",
   "msg.shop.leakEmail": "Take the email address out to send this. Keeping the chat in the app keeps your order protected.",
-  "msg.shop.leakPay": "Shop orders are paid through Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send.",
+  "msg.shop.leakPay": "Shop orders are paid through Louisiana Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send.",
   "msg.shop.leakContact": "Take the contact details out to send this. Keeping the chat in the app keeps your order protected.",
   // SHO-392: Messages -> Shops list.
   "msg.shop.inboxFailed": "We couldn't load your shop chats.",

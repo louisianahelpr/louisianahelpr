@@ -36,6 +36,17 @@ export interface SponsorEmailSignup {
   nextYear?: boolean
 }
 
+// FTU-1481 (audit 12-3): the 25 Days look (owner 11-09: hunter green, oxblood, cream, gold, serif), as a header band
+// inside the usual layout, so the brand's confirmation matches the page and the pitch email it just saw.
+const XMAS = { green: '#1f3a2b', gold: '#b08d57', cream: '#fbf7ee' }
+const XmasBand = () => (
+  <Section style={{ width: '100%', margin: '0 0 18px', backgroundColor: XMAS.green, borderRadius: '10px', borderBottom: `3px solid ${XMAS.gold}` }}>
+    <Text style={{ margin: 0, padding: '14px 18px', fontFamily: 'Georgia, "Times New Roman", serif', fontSize: '17px', fontWeight: 700, color: XMAS.cream, textAlign: 'center' as const, letterSpacing: '0.02em' }}>
+      25 Days of Louisiana Giveaways
+    </Text>
+  </Section>
+)
+
 const labelCell = { padding: '4px 0', width: '120px', fontSize: '14px', color: brand.footerOlive, verticalAlign: 'top' as const }
 const valueCell = { padding: '4px 0', fontSize: '14px', color: brand.olivewood, verticalAlign: 'top' as const }
 
@@ -63,24 +74,26 @@ export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSig
       </TransactionalFooter>
     }
   >
-    <Heading className="e-h1" style={h1}>{s.nextYear ? 'Thanks!' : "You're in! 🎉"}</Heading>
+    <XmasBand />
+    <Heading className="e-h1" style={{ ...h1, fontFamily: 'Georgia, "Times New Roman", serif', color: XMAS.green }}>{s.nextYear ? 'Thanks!' : "You're in! 🎉"}</Heading>
+    {/* FTU-1481: warm and thankful first (owner 12-02), not a receipt. */}
     <Text className="e-text" style={textStyle}>
-      Hi {s.contactName}, thank you for signing {s.brandName} up for the 25 Days of Louisiana Giveaways!
+      Hi {s.contactName}, thank you so much for giving to Louisiana families this Christmas! It truly means a lot to
+      us, and we're so happy to have {s.brandName} in the 25 Days of Louisiana Giveaways.
     </Text>
     <Section style={{ width: '100%', margin: '0 0 16px' }}>
-      {s.nextYear ? null : <Detail label="Your day(s)">{s.daysLabel}</Detail>}
+      {/* FTU-1480: a requested day, not a confirmed one (owner 11-17: days are final only once confirmed). */}
+      {s.nextYear ? null : <Detail label="Requested day(s)">{s.daysLabel}</Detail>}
       <Detail label="Your prize">{s.prizeDescription}</Detail>
       <DeliveryRow s={s} adminEmail={adminEmail} />
     </Section>
     <Heading as="h2" className="e-h1" style={{ ...h1, fontSize: '18px' }}>What happens next</Heading>
     <Text className="e-text" style={textStyle}>
+      {/* FTU-1480 / FTU-1481: two short sentences; the day is shared by several brands, so it's "that day's post". */}
       {s.nextYear
-        ? "1. We'll reach out before next December's giveaways to pick your day and go over the prize details."
-        : '1. Lexi will be in touch within 48 hours to confirm your day and the prize details.'}
-      <br />
-      2. We design your graphics, write and publish your post, tag and link your brand, run the entries and pick the winners.
-      <br />
-      3. A Louisiana neighbor wins your prize, and local families see your brand.
+        ? "We'll reach out before next December's giveaways to pick your day and go over the prize details."
+        : 'Lexi will email you to confirm your day and the prize details.'}{' '}
+      We design the graphics, write and publish that day's post, tag and link your brand, run the entries and pick the winners.
     </Text>
     <Text className="e-text" style={textStyle}>
       You're working directly with Lexi, a real person: reply to this email or write

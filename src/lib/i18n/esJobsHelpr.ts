@@ -88,6 +88,8 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.v.list": "Lista",
   "jh.v.map": "Mapa",
   "jh.end.allJobs": "Esos son todos los trabajos abiertos por ahora.",
+  "jh.end.needHelp": "¿Necesita ayuda usted?",
+  "jh.end.postJob": "Publicar un trabajo",
   "jh.end.allJobsNear": "Esos son todos los trabajos abiertos cerca de usted.",
   "jh.end.everything": "Eso es todo por ahora.",
   "jh.end.everythingNear": "Eso es todo lo que hay cerca.",

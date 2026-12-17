@@ -242,7 +242,11 @@ export const PRICE_ALERT_COPY = {
   reminderIntro: "Just a friendly nudge: Dec 15 is right around the corner, and that's about the last safe day to order for Christmas delivery.",
   reminderListLead: "Here's what's on your list:",
   reminderDropped: "Price dropped",
-  button: "See your gift list",
+  // FTU-1503 (audit 12-3): alerts need no account and a guest's planner lives in one browser, so the button opens the
+  // guides (each item row above already links its gift), and a line says where the planner is kept.
+  button: "Browse the gift guides",
+  buttonPath: "/gift-guides",
+  plannerNote: "Your planner is saved on the phone or computer where you made it.",
   was: (n: number) => `was ${money(n)}`,
   closing: "Happy shopping,",
   signOff: "Louisiana Helpr",

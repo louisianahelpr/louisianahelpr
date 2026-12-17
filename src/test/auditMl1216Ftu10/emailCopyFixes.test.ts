@@ -43,3 +43,20 @@ describe("FTU-1481: warm, and in the 25 Days look", () => {
     expect(src).toMatch(/const XmasBand = \(\) => \([\s\S]*?Georgia[\s\S]*?25 Days of Louisiana Giveaways/);
   });
 });
+
+/**
+ * FTU-1503 (audit 12-3): the price-alert emails' button opened /gift-guides/planner, which is empty on any device but
+ * the one where a guest made it. The button now opens the guides, and a line says where the planner lives.
+ */
+describe("FTU-1503: the price-alert button never opens an empty planner", () => {
+  const tpl = readFileSync("supabase/functions/_shared/email-templates/giftPriceAlert.tsx", "utf8");
+  it("both emails link the guides, not the planner, and say where the planner is saved", async () => {
+    const { PRICE_ALERT_COPY } = await import("../../../supabase/functions/_shared/giftPriceAlerts");
+    expect(PRICE_ALERT_COPY.buttonPath).toBe("/gift-guides");
+    expect(PRICE_ALERT_COPY.button).toBe("Browse the gift guides");
+    expect(PRICE_ALERT_COPY.plannerNote).toMatch(/saved on the phone or computer where you made it/);
+    expect(tpl).not.toContain("/gift-guides/planner");
+    expect(tpl.match(/href=\{`\$\{appUrl\}\$\{C\.buttonPath\}`\}/g)).toHaveLength(2);
+    expect(tpl.match(/\{C\.plannerNote\}/g)).toHaveLength(2);
+  });
+});

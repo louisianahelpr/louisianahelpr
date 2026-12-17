@@ -1,21 +1,9 @@
-import { safeStorage } from "@/lib/safeStorage";
 import type { Job } from "./types";
 import { isPastDue } from "@/lib/jobDate";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { MAX_JOB_BUDGET_DOLLARS, formatDollarsWhole } from "@/lib/moneyLimits";
 import { LISTED_PAYMENT_STATUSES } from "../../../../supabase/functions/_shared/listedPaymentStatus";
-
-const RESOLVED_FLAGS_KEY = "admin_resolved_job_flags";
-
-export const getResolvedFlags = (): Set<string> => {
-  try { return new Set(JSON.parse(safeStorage.getItem(RESOLVED_FLAGS_KEY) || "[]")); }
-  catch { return new Set(); }
-};
-
-export const saveResolvedFlags = (set: Set<string>) => {
-  safeStorage.setItem(RESOLVED_FLAGS_KEY, JSON.stringify([...set]));
-};
 
 /**
  * The one auto-flag that is a STALENESS signal rather than a moderation

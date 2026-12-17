@@ -112,7 +112,7 @@ export function usePayoutHolds(adminId: string | undefined) {
   const denyHold = async (helperId: string, reason: string) => {
     // A denial is recorded ON the hold and keeps blocking every payout path.
     // Nothing is refunded or reversed here.
-    await runHoldWrite("denyHold", async () => {
+    return runHoldWrite("denyHold", async () => {
       const row = unwrap(await supabase.rpc("admin_deny_payout_hold", { p_helper_id: helperId, p_reason: reason }));
       return !!row && row.helper_id === helperId;
     }, (err) => rpcErrorMessage("admin_deny_payout_hold", err));

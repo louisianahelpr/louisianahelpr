@@ -284,7 +284,12 @@ describe("every pop-up title is sentence case", () => {
     // item's kind change, fix/audit-ml-1215-sho-04) and shopsUi's "What the badges mean" (SHO-431, the badges sheet).
     // 286 (audit-ml-1216 job-07, on top of main's 285, JOB-309): +1 "Approve without the fix?", CompletionChoiceSheet's SheetHero while a
     // requested fix is still owed.
-    expect(all.length).toBe(286);
+    // 289 (audit lane job-13, on main's 285 + job-07, 12-16): +3 admin confirms: "Dismiss this report?" (AdminReports, JOB-573), "Approve
+    // {n} people?" (AdminIDVReview bulk approve, JOB-584) and "Release this hold?" on a held payout batch (BatchRow,
+    // JOB-586).
+    // 291 (same lane): +2 "Lift this restriction?" (ActiveRestriction, JOB-579) and "Release this job's payout hold?"
+    // (JobPayoutHolds, JOB-577).
+    expect(all.length).toBe(291);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

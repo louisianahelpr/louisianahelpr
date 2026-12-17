@@ -149,9 +149,12 @@ describe("AdminStalledJobs — a row an admin can decide from", () => {
   it("Q1070: the Jobs link resolves: Admin routes view=jobs and AdminJobs opens ?job=", () => {
     const admin = readFileSync("src/pages/admin/Admin.tsx", "utf8");
     const jobs = readFileSync("src/components/admin/AdminJobs.tsx", "utf8");
+    // JOB-571 moved the ?job= reader into useAdminJobDeepLink, which AdminJobs calls.
+    const deepLink = readFileSync("src/components/admin/adminJobs/useAdminJobDeepLink.ts", "utf8");
     expect(admin).toMatch(/case "jobs": return <AdminJobs \/>/);
-    expect(jobs).toMatch(/searchParams\.get\("job"\)/);
-    expect(jobs).toMatch(/if \(job\) \{\s*openJob\(job\)/);
+    expect(jobs).toMatch(/useAdminJobDeepLink\(jobs, /);
+    expect(deepLink).toMatch(/searchParams\.get\("job"\)/);
+    expect(deepLink).toMatch(/if \(job\) \{\s*openJob\(job\)/);
   });
 });
 

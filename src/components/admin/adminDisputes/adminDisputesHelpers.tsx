@@ -17,7 +17,7 @@ export const slaBadge = (disputedAt: string | null) => {
          clears AA by a wide margin and, on the highest-urgency badge in the
          console, reads as the alarm it is rather than as another pink pill. */
       <span className="inline-flex items-center gap-1 text-ds-10 px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground font-bold uppercase tracking-wide">
-        <Flame className="w-3 h-3" /> Chargeback risk · {Math.floor(hours / 24)}d
+        <Flame className="w-3 h-3" /> {Math.floor(hours / 24)} days old, decide soon
       </span>
     );
   }

@@ -113,6 +113,9 @@ export const enJobPoster = {
   // JOB-562 review 2: Manual Override's money note (Cancel refunds through the hourly sweep), and a disputed job.
   "jp.adminOverrideRefundNote": "Cancel refunds a paid poster within the hour, with no cancellation fee. Don't also use Refund Poster.",
   "jp.adminCancelDispute": "This job is in a dispute. Decide it in Disputes.",
+  // JOB-581: a disputed job shows only this line and Open Disputes (no Refund, Remove or Override).
+  "jp.adminDisputeDecideThere": "This job is in a dispute. Decide it in Disputes so both people are told the split.",
+  "jp.adminOpenDisputes": "Open Disputes",
   // Q4-38 (fix queue 12-03): the decline sheet (JOB-140 FTU-0250 FTU-0246), its note check (JOB-133), the applicant
   // note's Read more (JOB-151) and the street hint on the description (JOB-154).
   "jp.decline.thisApplicant": "this applicant",

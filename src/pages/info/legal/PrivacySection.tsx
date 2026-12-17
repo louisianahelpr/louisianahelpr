@@ -20,7 +20,6 @@ import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { LAST_UPDATED } from "./legalSections";
 import { DataExportCard, DATA_EXPORT_ANCHOR } from "./DataExportCard";
 import { PROFILE_NEVER_SHOWS, PROFILE_SHOWS } from "./profileVisibility";
-import { useAuthReady } from "@/hooks/useAuthReady";
 
 /** The row whose "Download your data" link points at the export card. */
 const PORTABILITY_ROW_TITLE = "Deletion & portability";

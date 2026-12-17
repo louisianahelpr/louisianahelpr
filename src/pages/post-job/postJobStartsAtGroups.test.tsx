@@ -104,7 +104,7 @@ describe("JA-41: Post a job opens on the group grid", () => {
     try {
       mount(make());
       expect(screen.queryByRole("button", { name: /Hire a saved Helpr/ })).toBeNull();
-      expect(screen.getByRole("button", { name: /Use a template/ })).toBeTruthy();
+      expect(screen.getByRole("button", { name: /Start from a common job/ })).toBeTruthy();
     } finally {
       saved.list = [{ helper_id: "h1", full_name: "Eli" }];
     }

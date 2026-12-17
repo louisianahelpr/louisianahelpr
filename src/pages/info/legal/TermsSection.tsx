@@ -57,8 +57,8 @@ export const TermsContent = () => {
         // F236 (audit 11-10): the short version names the amounts (the buyer's fee from checkout's numbers). The one-time
         // account setup fee is retired (owner 2026-12-15, audit V-006: "It's gone, fix the words"; onboarding_fee_cents 0).
         `On Declutter, the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout; the seller keeps the whole item price.`,
-        // V-608 (audit 12-16): the tab at the top is labelled "Rules", so the bullet names it that way and opens it.
-        <>Cancellations, disputes, and behavior rules live in the <Link to={docHref("community")} className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }} data-tldr-rules-link="">Rules tab (our Community Rules)</Link>. They’re part of this agreement.</>,
+        // V-608 (audit 12-16): the tab at the top is labelled "Rules", so the bullet names it that way and opens it; FTU-0954: one name, "Community rules".
+        <>Cancellations, disputes, and behavior rules live in <Link to={docHref("community")} className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }} data-tldr-rules-link="">our Community rules (the Rules tab)</Link>. They’re part of this agreement.</>,
         "Helprs are independent contractors, not employees.",
         "You use Helpr at your own risk. We’re the marketplace, not a party to any job. We’re not liable for loss, theft, property damage, or injury, and you agree to indemnify us.",
       ]}

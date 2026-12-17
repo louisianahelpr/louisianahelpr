@@ -1,12 +1,12 @@
 /**
  * First-time audit 12-03, /sms-opt-in (fixed 12-16):
- *   V-653 the body is a 680px reading column and each example picture shows at phone size (375px), not 576px.
+ *   V-653 the body is a reading column (since the FTU train: the shared 760px NARROW_COLUMN, lined up with the header, FTU-0965) and each example picture shows at phone size (375px), not 576px.
  *   V-654 the menu path is said in the lead and step 1 only; the checkbox words are quoted once under their own heading.
  *   V-655 plain words: "check the box" (not "tick"), "you" (not "Signed-in members ... they"), the button name quoted.
  *   V-656 the legal line is one sentence, each link opening its text-message section of the Terms and the Privacy Policy.
  * The Twilio-required sentences stay (src/prerender/staticPages.tsx STATIC_PAGE_MUST_SAY, staticPagesRawHtml.test.ts).
  *
- * @mutate src/pages/info/SmsOptInBody.tsx | page-measure mx-auto max-w-[680px] space-y-section | page-measure mx-auto space-y-section
+ * @mutate src/pages/info/SmsOptInBody.tsx | ${NARROW_COLUMN} page-measure mx-auto | page-measure mx-auto
  * @mutate src/pages/info/SmsOptInBody.tsx | <Link to="/terms/full#sms-terms" | <Link to="/terms/full"
  * @mutate src/pages/info/legal/TermsSection.tsx |         anchorId="sms-terms"\n |
  * @mutate src/pages/info/legal/PrivacySection.tsx |         anchorId="text-messages"\n |
@@ -20,9 +20,9 @@ import { renderStaticPages } from "@/prerender/staticPages";
 afterEach(cleanup);
 
 describe("/sms-opt-in in plain words", () => {
-  it("V-653: a 680px column and phone-size examples", () => {
+  it("V-653: a reading column and phone-size examples", () => {
     const { container } = render(<MemoryRouter><SmsOptInBody /></MemoryRouter>);
-    expect((container.firstElementChild as HTMLElement).className.split(/\s+/)).toContain("max-w-[680px]");
+    expect((container.firstElementChild as HTMLElement).className.split(/\s+/)).toContain("max-w-[760px]");
     const frames = [...container.querySelectorAll("[data-sms-example]")];
     expect(frames).toHaveLength(2);
     for (const f of frames) expect(f.className.split(/\s+/)).toContain("max-w-[375px]");

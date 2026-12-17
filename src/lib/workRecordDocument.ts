@@ -53,7 +53,7 @@ export interface WorkRecordDocumentInput {
   identityVerified: boolean;
   /**
    * FTU-1400: false while the ID check is switched off and the member is not verified. Nobody can verify then, so
-   * the record leaves the ID column and sentence out instead of printing "Not verified" about the member.
+   * the record leaves the ID column and sentence out instead of printing a not-verified line about the member.
    * Default true.
    */
   identityShown?: boolean;

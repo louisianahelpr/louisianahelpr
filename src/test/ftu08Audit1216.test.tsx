@@ -61,7 +61,7 @@ describe("FTU-0954: one name for the Community rules", () => {
     const terms = src("src/pages/info/legal/TermsSection.tsx");
     expect(terms).not.toMatch(/>Community Rules/);
     expect(terms).not.toContain("Community Rules tab");
-    expect(terms).toContain("live in our Community rules (the Rules tab)");
+    expect(terms).toContain('data-tldr-rules-link="">our Community rules (the Rules tab)</Link>'); // V-608 made it the link
   });
 });
 

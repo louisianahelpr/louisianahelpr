@@ -35,21 +35,38 @@ const OPEN = new Set<CustomRequest["status"]>(["requested", "quoted"]);
 /** SHO-036 review: a request the shop's close withdrew (20261207112408) never reads as the buyer's own withdraw. */
 const closedByShop = (r: CustomRequest) => r.status === "withdrawn" && r.closed_reason === "shop_closed";
 
+/** A plain YYYY-MM-DD date (a wanted date): no clock in it. */
 function dayText(iso: string): string {
   return parseLocalDate(iso.slice(0, 10)).toLocaleDateString(undefined, { month: "long", day: "numeric" });
 }
 
 /**
+ * SHO-324: a price's end (expires_at) is a moment, not a date: read in the member's own clock with its time, so a
+ * price sent in the evening never shows the next day's date (a UTC slice did).
+ */
+export function goodUntilText(expiresAt: string): string {
+  return new Date(expiresAt).toLocaleString(undefined, { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+/**
  * S2-021 (Shops audit 2): an unanswered request ends 7 days after it was sent (shops_custom_request_lapse,
  * 20261112091830), so both sides see the day. A full date-time read in the member's own clock, not a UTC slice.
+ * SHO-325: the sweep also ends it the day after the buyer's need-by date when that comes sooner (the shop's own
+ * notice names LEAST(wanted, today + 7)), so the card names that day then.
  */
-export function answerByText(createdAt: string, side: "buyer" | "shop"): string {
+export function answerByText(createdAt: string, wantedDate: string | null, side: "buyer" | "shop"): string {
   const end = new Date(new Date(createdAt).getTime() + 7 * 24 * 60 * 60 * 1000);
-  const day = end.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+  const sevenDays = end.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+  const wanted = wantedDate?.slice(0, 10) ?? null;
+  const day = wanted && wanted < sevenDays ? dayText(wanted) : end.toLocaleDateString(undefined, { month: "long", day: "numeric" });
   return side === "shop" ? `, answer by ${day}` : `, the shop has until ${day}`;
 }
 
-export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop" }) {
+export default function ShopCustomRequestsList({ side, part = "all" }: {
+  side: "buyer" | "shop";
+  /** SHO-333: the dashboard shows open requests under "Waiting for your answer" and closed ones under Done. */
+  part?: "all" | "open" | "closed";
+}) {
   const qc = useQueryClient();
   const { t } = useLanguage();
   // The one request whose price form (shop) or order form (buyer) is open.
@@ -69,11 +86,11 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
   });
   // S2-017: open requests (the ones that need someone to act) first; S2-024: closed ones fold under "Earlier".
   const mine = (list.data ?? []).filter((r) => r.role === side);
-  const open = mine.filter((r) => OPEN.has(r.status));
-  const earlier = mine.filter((r) => !OPEN.has(r.status));
+  const open = part === "closed" ? [] : mine.filter((r) => OPEN.has(r.status));
+  const earlier = part === "open" ? [] : mine.filter((r) => !OPEN.has(r.status));
   // S2-024 (Shops audit 2): a failed read says so, with Try again, instead of showing nothing (a shop could not tell
   // its requests were missing). An empty read still shows nothing: the orders around it stand on their own.
-  if (list.isError) {
+  if (list.isError && part !== "closed") {
     return (
       <section className="space-y-2" role="alert" aria-labelledby={`shop-custom-requests-${side}`} data-testid="shop-custom-requests-error">
         <h2 id={`shop-custom-requests-${side}`} className="text-ds-13 font-semibold">Custom requests</h2>
@@ -83,7 +100,7 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
       </section>
     );
   }
-  if (mine.length === 0) return null;
+  if (open.length + earlier.length === 0) return null;
   const card = (r: CustomRequest) => (
     <li key={r.id} className="space-y-1 rounded-2xl border border-border bg-card p-4" data-testid="shop-custom-request">
       <div className="flex items-start justify-between gap-2">
@@ -92,15 +109,16 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
       </div>
       <p className="text-ds-11 text-muted-foreground">
         {closedByShop(r) ? t(side === "buyer" ? "shb.custom.shopClosedBuyer" : "shb.custom.shopClosedShop") : STATUS_WORDS[r.status][side]}
-        {r.status === "quoted" && r.expires_at ? `, good until ${dayText(r.expires_at)}` : ""}
-        {r.status === "requested" ? answerByText(r.created_at, side) : ""}
+        {r.status === "quoted" && r.expires_at ? `, good until ${goodUntilText(r.expires_at)}` : ""}
+        {r.status === "requested" ? answerByText(r.created_at, r.wanted_date, side) : ""}
       </p>
       <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{r.description}</p>
       {r.wanted_date && <p className="text-ds-13">Wanted by {dayText(r.wanted_date)}</p>}
       {/* SHO-323: the first day the shop can have it ready, on both sides' cards. */}
       {r.ready_from && <p className="text-ds-13">{t("shb.custom.readyFromDay", { date: customDayText(r.ready_from) })}</p>}
       {r.quote_note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">Shop's note: {r.quote_note}</p>}
-      {openId === r.id && side === "shop" && r.status === "requested" && (
+      {/* SHO-330: an open price can be changed (a typo like $4 for $40), through the same form. */}
+      {openId === r.id && side === "shop" && (r.status === "requested" || r.status === "quoted") && (
         <ShopCustomQuoteForm requestId={r.id} shopId={r.shop_id} wantedDate={r.wanted_date} onDone={() => setOpenId(null)} />
       )}
       {openId === r.id && side === "buyer" && r.status === "quoted" && (
@@ -110,6 +128,9 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
         <div className="flex flex-wrap gap-2">
           {side === "shop" && r.status === "requested" && (
             <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>Send a price</Button>
+          )}
+          {side === "shop" && r.status === "quoted" && (
+            <Button type="button" size="sm" variant="outline" onClick={() => setOpenId(r.id)}>Change price</Button>
           )}
           {side === "buyer" && r.status === "quoted" && (
             <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>Order at this price</Button>
@@ -128,8 +149,9 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
       <h2 id={`shop-custom-requests-${side}`} className="text-ds-13 font-semibold">Custom requests</h2>
       {open.length > 0 && <ul className="space-y-3">{open.map(card)}</ul>}
       {earlier.length > 0 && (
-        <details className="space-y-3" open={open.length === 0} data-testid="shop-custom-requests-earlier">
-          <summary className="cursor-pointer text-ds-13 text-muted-foreground">Earlier ({earlier.length})</summary>
+        // SHO-333: always folded, so closed requests never fill a "waiting" group or push the orders down.
+        <details className="space-y-3" data-testid="shop-custom-requests-earlier">
+          <summary className="cursor-pointer text-ds-13 text-muted-foreground">Earlier requests ({earlier.length})</summary>
           <ul className="mt-3 space-y-3">{earlier.map(card)}</ul>
         </details>
       )}

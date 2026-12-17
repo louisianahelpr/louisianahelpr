@@ -277,6 +277,9 @@ const EXPECTED_CALLERS = [
   "shops_shop_items",
   // SHO-159 (20261216021422): passes v_uid := auth.uid() vs the shop's owner; blocked reads as not found.
   "shops_shop_reviews",
+  // SHO-335 b (20261217022201): switching custom orders off tells each open request's buyer, skipping a blocked pair with
+  // are_users_blocked(r.buyer_id, v_uid); v_uid is the shop's owner (shops_assert_owner_eligible), always a party.
+  "shops_set_custom_orders",
   "shops_talk_view",
   "submit_job_quote",
   // Unread-message reminders (20261101200929): asks about the sender vs the

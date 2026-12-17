@@ -21,8 +21,8 @@
  * @mutate src/components/shops/ShopOrderCancel.tsx |     cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.isLoading, |     cancellable: open && !handover.isLoading,
  * @mutate src/components/shops/ShopOrderCancel.tsx |           if (q?.can_cancel) cancel.mutate(q.free ? "free" : "late"); |           if (q?.can_cancel) cancel.mutate("free");
  * @mutate src/components/shops/ShopOrderCancel.tsx |         setChanged(true);\n        void quote.refetch();\n        return; |         setChanged(true);
- * @mutate src/components/shops/ShopOrderCancel.tsx |   const noShowOpen = order.handover_mode === "in_person" && !helprDelivers && (markedReady \|\| isServiceOrder(order)) && louisianaToday() > order.ready_date; |   const noShowOpen = true;
- * @mutate src/components/shops/ShopOrderCancel.tsx |   const noShowOpen = order.handover_mode === "in_person" && !helprDelivers && (markedReady \|\| isServiceOrder(order)) && louisianaToday() > order.ready_date; |   const noShowOpen = order.handover_mode === "in_person" && !helprDelivers && louisianaToday() > order.ready_date;
+ * @mutate src/components/shops/ShopOrderCancel.tsx |   const noShowOpen = inPerson && (markedReady \|\| isServiceOrder(order)) && today > order.ready_date; |   const noShowOpen = true;
+ * @mutate src/components/shops/ShopOrderCancel.tsx |   const noShowOpen = inPerson && (markedReady \|\| isServiceOrder(order)) && today > order.ready_date; |   const noShowOpen = inPerson && today > order.ready_date;
  * @mutate src/lib/shops/orders.ts |   if (error && isMissingRpcNamed(error, "shops_order_cancel_quote")) return { can_cancel: false, unavailable: true }; |
  * @mutate src/lib/shops/orders.ts |   if (closed && o.status === "partially_refunded") { |   if (false) {
  * @mutate src/components/shops/ShopOrderCancel.tsx |     mutationFn: (what: "cancel" \| "no_show") => (what === "cancel" ? shopCancelOrder(order.id, reason) : reportNoShow(order.id)), |     mutationFn: (what: "cancel" \| "no_show") => (what === "cancel" ? shopCancelOrder(order.id, "") : reportNoShow(order.id)),
@@ -148,7 +148,7 @@ describe("the buyer's Cancel order (M3)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "confirm Cancel order" }));
     await waitFor(() => expect(invoke).toHaveBeenCalled());
     expect(bodies()[0]).toMatchObject({ action: "buyer_cancel", order_id: "o1", expect: "free" });
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Order cancelled. $22.50 is on its way back to your card."));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Order cancelled. $22.50 is on its way back to your card. Card refunds usually show up in 5 to 10 business days.", undefined));
   });
 
   it("late: says nothing comes back and sends expect 'late'", async () => {
@@ -316,5 +316,86 @@ describe("S028: the badge read's seed never replaces the shop dashboard's orders
     // Area 07 M4: the group head is the chip's words with its count.
     expect(screen.queryByText("To do · 1")).toBeTruthy();
     expect(orders.fetchShopOrders).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Lane ml-sho-04 (12-16): the cancel screens' audit fixes.
+describe("ml-sho-04: cancel screens", () => {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+
+  it("SHO-305: on the ready day the shop is told how a no-show works, and the cancel dialog points to it", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "ready", ready_date: today })]);
+    handover.fetchHandovers.mockImplementation((async (ids: string[]) => new Map(ids.map((id) => [id, { order_id: id, ready_at: `${today}T09:00:00Z`, problem_at: null }]))) as never);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    expect((await screen.findByTestId("shop-no-show-soon")).textContent).toMatch(/report a no-show here from tomorrow and still be paid\. Don't cancel/);
+    expect(screen.queryByRole("button", { name: "Buyer didn't show" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Cancel order/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Cancel this accepted order?" });
+    expect(within(dialog).getByTestId("shop-cancel-no-show-hint").textContent).toMatch(/^Buyer didn't come\? Close this and use Buyer didn't show instead/);
+  });
+
+  it("SHO-305: an order not marked ready is told to mark it ready first; a future order says nothing", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "unready", ready_date: today }), order({ id: "later", ready_date: "2999-01-01" })]);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    const hints = await screen.findAllByTestId("shop-no-show-soon");
+    expect(hints).toHaveLength(1);
+    expect(hints[0].textContent).toMatch(/^Mark it ready when it's done\./);
+  });
+
+  it("SHO-317: a shop-delivered order's no-show says the buyer wasn't there, a missed delivery", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "del", ready_date: "2020-01-02", fulfillment: "shop_delivers" })]);
+    handover.fetchHandovers.mockImplementation((async (ids: string[]) => new Map(ids.map((id) => [id, { order_id: id, ready_at: "2020-01-02T09:00:00Z", problem_at: null }]))) as never);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Buyer wasn't there" }));
+    const dialog = await screen.findByRole("dialog", { name: "The buyer wasn't there?" });
+    expect(within(dialog).getByText(/^A missed delivery counts as a late cancel/)).toBeTruthy();
+  });
+
+  it("SHO-316: the dialog shows what was paid and what comes back as rows, and a failed quote can be asked again", async () => {
+    orders.fetchMyOrders.mockResolvedValue([order({})]);
+    let fail = true;
+    rpc.mockImplementation(async (fn: string) => (fn === "shops_order_cancel_quote" && fail
+      ? { data: null, error: { code: "XX000", message: "boom" } }
+      : { data: { can_cancel: true, free: true, refund_cents: 2250, kept_cents: 120, paid_cents: 2370 }, error: null }));
+    renderAt("/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
+    fail = false;
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Try again" }));
+    const summary = await within(dialog).findByTestId("shop-cancel-summary");
+    await waitFor(() => expect(summary.textContent).toBe("You paid$23.70You get back$22.50"));
+  });
+
+  it("SHO-309: a late cancel whose Helpr delivery comes back says so in the toast", async () => {
+    rpc.mockResolvedValue({ data: { can_cancel: true, free: false, refund_cents: 600, kept_cents: 2370 }, error: null });
+    invoke.mockResolvedValue({ data: { cancelled: true, refund_cents: 0, delivery_refund_cents: 600 }, error: null });
+    orders.fetchMyOrders.mockResolvedValue([order({})]);
+    renderAt("/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
+    await within(dialog).findByText(/you get \$6\.00 back for the delivery/);
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Cancel order" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Order cancelled. $6.00 for the delivery is on its way back to your card; the shop is paid for the order.", undefined));
+  });
+
+  it("SHO-320: a refund held for our team is not called on its way", async () => {
+    invoke.mockResolvedValue({ data: { cancelled: true, refund_cents: 2250, refund: "held" }, error: null });
+    orders.fetchMyOrders.mockResolvedValue([order({})]);
+    renderAt("/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
+    await within(dialog).findByText(/get \$22\.50 back/);
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Cancel order" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Order cancelled. Your refund is being sent by our team; we'll tell you when it's done.", undefined));
+  });
+
+  it("SHO-319: every card's handover is read in ONE request, and the cancel holds its place while it loads", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "a", ready_date: "2999-01-01" }), order({ id: "b", ready_date: "2999-01-01" }), order({ id: "c", ready_date: "2999-01-01" })]);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Cancel order" })).toHaveLength(3));
+    const calls = handover.fetchHandovers.mock.calls as unknown as Array<[string[]]>;
+    const withOrders = calls.filter(([ids]) => ids.some((id) => ["a", "b", "c"].includes(id)));
+    expect(withOrders).toHaveLength(1);
+    expect([...withOrders[0][0]].sort()).toEqual(["a", "b", "c"]);
   });
 });

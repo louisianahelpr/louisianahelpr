@@ -141,7 +141,7 @@ export const enShopsBrowse = {
   "shb.dash.toMake": "To do",
   "shb.dash.done": "Done",
   "shb.dash.head": "{label} · {n}",
-  "shb.dash.noNew": "No new orders right now.",
+  "shb.dash.noNew": "No new orders or requests right now.",
   "shb.err.acceptOutOfStock": "You don't have enough left for this order. Decline it so the buyer's hold is released, or add stock and accept.",
   "shb.err.acceptDayFull": "You already accepted your most orders for that day. Decline it, or raise your daily limit in Shop settings.",
   "shb.err.acceptCottageLimit": "Your home kitchen has reached its yearly sales limit, so this order can't be accepted. Decline it so the buyer's hold is released.",

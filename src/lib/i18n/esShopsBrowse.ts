@@ -133,7 +133,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.toMake": "Por hacer",
   "shb.dash.done": "Listos",
   "shb.dash.head": "{label} · {n}",
-  "shb.dash.noNew": "No hay pedidos nuevos ahora.",
+  "shb.dash.noNew": "No hay pedidos ni solicitudes nuevos ahora.",
   "shb.err.acceptOutOfStock": "No le queda suficiente para este pedido. Rechácelo para liberar la retención del comprador, o agregue existencias y acéptelo.",
   "shb.err.acceptDayFull": "Ya aceptó el máximo de pedidos para ese día. Rechácelo, o suba su límite diario en Ajustes de la tienda.",
   "shb.err.acceptCottageLimit": "Su cocina casera llegó a su límite de ventas del año, así que no se puede aceptar este pedido. Rechácelo para liberar la retención del comprador.",

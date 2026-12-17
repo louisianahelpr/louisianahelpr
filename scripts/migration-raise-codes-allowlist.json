@@ -246,6 +246,12 @@
       "function": "public.declutter_admin_request_return_label",
       "code": "return_label_test_only",
       "reason": "Dropped on purpose, OWN-10 live (owner 2026-12-11: everything for Declutter on for everyone): a return label now copies the outbound label's own mode (test or live) instead of refusing a live one, and the CHECK on shipping_return_labels allows both. A label with no known mode is still refused (return_label_unknown_mode); admin_only, invalid_note, not_a_shipped_order, return_not_allowed and not_delivered all stay."
+    },
+    {
+      "migration": "20261217014349_shops_cancel_refund_words_and_emails.sql",
+      "function": "public.shops_buyer_cancel_order",
+      "code": "account_restricted",
+      "reason": "SHO-311 (Shops audit 12-03, lane ml-sho-04): a restricted buyer can still cancel their own accepted order for the refund the shop's policy owes them, as shops_cancel_preorder deliberately allows (20261112220952); the buyer_id check stays"
     }
   ]
 }

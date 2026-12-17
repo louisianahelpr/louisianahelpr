@@ -23,6 +23,16 @@ export const PolicyTabContext = createContext<string>("");
 // Guard: src/test/legalFullText.test.tsx.
 export const PolicyFullTextContext = createContext<boolean>(false);
 
+/**
+ * Where a "go to the other policy" link inside a policy points (V-608/V-610, audit 12-16). On the public page it is
+ * /legal?tab=<doc>; Profile > Legal and policies provides its own ?doc= address so a signed-in reader is never sent out
+ * to the public legal pages (LegalTab.test "sends nobody back out").
+ */
+export type PolicyDoc = "terms" | "community" | "privacy";
+export const PolicyDocHrefContext = createContext<(doc: PolicyDoc, hash?: string) => string>(
+  (doc, hash) => `/legal?tab=${doc}${hash ? `#${hash}` : ""}`,
+);
+
 // Wrap any case-insensitive occurrences of `query` in the given text with a
 // highlight <mark>, so search results visibly point at the matched term.
 const highlight = (text: string, query: string): React.ReactNode => {
@@ -235,6 +245,13 @@ interface PolicySectionProps {
   children: ReactNode;
 }
 
+/**
+ * V-607/V-613 (first-time audit 12-16): the section subtitles ("Who can use Helpr and how accounts work") were 11px in
+ * pale muted grey, hard for older readers. 13px (the page's smallest readable size) in the page's secondary-text ink
+ * (olivewood at 80%, as the policy footer's date), a dark grey-green well past 4.5:1 on the card.
+ */
+const POLICY_SUBTITLE_STYLE = { color: "hsl(var(--olivewood) / 0.8)" } as const;
+
 export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpen = false, anchorId, rowAnchors, children }: PolicySectionProps) => {
   const fullText = useContext(PolicyFullTextContext);
   const query = useContext(PolicySearchContext);
@@ -316,7 +333,7 @@ export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpe
                 </span>
               )}
             </span>
-            <span className="block text-ds-11 text-muted-foreground leading-snug">{subtitle}</span>
+            <span className="block text-ds-13 leading-snug" style={POLICY_SUBTITLE_STYLE} data-policy-subtitle="">{subtitle}</span>
           </span>
         </div>
         <div className="px-2 pb-2 pt-1 space-y-0.5 border-t border-border/50">{children}</div>
@@ -382,7 +399,7 @@ export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpe
                   </span>
                 )}
               </span>
-              <span className="block text-ds-11 text-muted-foreground line-clamp-2 leading-snug">
+              <span className="block text-ds-13 line-clamp-2 leading-snug" style={POLICY_SUBTITLE_STYLE} data-policy-subtitle="">
                 {isSearching ? highlight(shownSubtitle, query) : shownSubtitle}
               </span>
             </span>

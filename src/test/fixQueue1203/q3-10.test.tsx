@@ -284,9 +284,10 @@ describe("Q3-10 Rules short version in plain words", () => {
     const { container, unmount } = render(<MemoryRouter><CommunityContent /></MemoryRouter>);
     const card = container.querySelector("[data-tldr-heading]")!.closest("div.rounded-\\[20px\\]") as HTMLElement;
     const items = [...card.querySelectorAll("li")].map((li) => (li.textContent ?? "").replace(/\s+/g, " ").trim());
-    expect(items.length).toBe(4);
+    // V-610 (audit 12-16): a fifth group, for Declutter buyers and sellers.
+    expect(items.length).toBe(5);
     const labels = [...card.querySelectorAll("li")].map((li) => li.querySelector("strong")?.textContent);
-    expect(labels).toEqual(["If you hire someone:", "If you do the work:", "If something goes wrong:", "For everyone:"]);
+    expect(labels).toEqual(["If you hire someone:", "If you do the work:", "If something goes wrong:", "For everyone:", "If you buy or sell on Declutter:"]);
     const all = items.join(" ");
     for (const insider of [/Inside 24h/, /ladder/i, /off-platform/i, /\badmin\b/i, /Strikes/, /federal thresholds/, /Helpr support/])
       expect(all).not.toMatch(insider);

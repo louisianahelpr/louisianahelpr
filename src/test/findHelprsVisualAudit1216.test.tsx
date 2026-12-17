@@ -55,7 +55,7 @@ describe("visual audit 12-3 on /helprs", () => {
   it("V-167: no-review cards say 'No reviews yet', and the ID verified key is above the list", async () => {
     const [rita] = await cards();
     expect(rita.querySelector("[data-helpr-new]")?.textContent).toBe("No reviews yet");
-    expect(document.querySelector("[data-helprs-id-key]")?.textContent).toMatch(/^ID verified: A government ID was checked/);
+    expect(document.querySelector("[data-helprs-id-key]")?.textContent).toMatch(/^ID verified: Their ID and a selfie were checked/);
   });
 
   it("V-168: tags are 13px with a darker border; '+N more' is a chip too", async () => {

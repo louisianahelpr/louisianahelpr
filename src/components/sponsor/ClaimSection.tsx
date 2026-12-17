@@ -404,6 +404,10 @@ export function ClaimSection({
         <Button type="submit" variant="ghost" className="lh25-btn lh25-btn-primary lh25-submit" disabled={busy} aria-busy={busy}>
           {busy ? F.submitting : F.submit}
         </Button>
+        <p className="lh25-hint lh25-center" data-testid="sponsor-privacy-line">
+          {F.privacyLine}{" "}
+          <a href="/privacy" target="_blank" rel="noopener noreferrer">{F.privacyLink}</a>
+        </p>
       </form>
     </section>
   );

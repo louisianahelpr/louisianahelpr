@@ -844,6 +844,9 @@ export const sponsorPage = {
       showOnWall: "OK to show our logo on the sponsor wall",
       submit: "Count Me In 🎁",
       submitting: "Sending…",
+      /** FTU-1119: what the contact details are for, right under the button. */
+      privacyLine: "We only use this to plan your giveaway day.",
+      privacyLink: "Privacy Policy",
     },
     errors: {
       required: "This one's required.",

@@ -14,7 +14,7 @@
  *
  * @mutate src/lib/browseEmptyCopy.ts |   const searchOnly = !!q && i.activeFilterCount <= 1; |   const searchOnly = false;
  * @mutate src/lib/browseEmptyCopy.ts |       clearLabel: wordInLang("pub.browse.clearSearch", "Clear search"), |       clearLabel: "Clear search",
- * @mutate src/lib/browseEmptyCopy.ts |   return wordInLang("pub.browse.groupTitle", `No ${i.groupLabel} jobs near you yet.`, { group }); |   return `No ${i.groupLabel} jobs near you yet.`;
+ * @mutate src/lib/browseEmptyCopy.ts |   return wordInLang("pub.browse.groupTitle", `No ${i.groupLabel} jobs right now.`, { group }); |   return `No ${i.groupLabel} jobs right now.`;
  * @mutate src/components/dashboard/EmptyFeedActions.tsx | label: wordInLang("jh.empty.postJob", "Post a job") | label: wordInLang("jh.empty.postJob", "Post Your First Job")
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -57,7 +57,7 @@ describe("J8: the empty feed's buttons presume nothing", () => {
   it("'Post a job', sentence case, never 'your first'", () => {
     const src = blankComments(readFileSync(resolve(ROOT, "src/components/dashboard/EmptyFeedActions.tsx"), "utf8"));
     expect(src).toMatch(/label: wordInLang\("jh\.empty\.postJob", "Post a job"\)/); // Q3-23 review: Spanish too
-    expect(src).toMatch(/Notify me when one lands/);
+    expect(src).toMatch(/Get job alerts/);
     expect(src).not.toMatch(/[Yy]our [Ff]irst/);
   });
 });
@@ -92,7 +92,7 @@ describe("FINDINGS.md:235: the Browse empty state speaks Spanish in Spanish", ()
     expect(browseFilteredEmptyCopy({ ...base, searchQuery: "estante", activeFilterCount: 2 }).title).toBe("Ningún trabajo coincide con “estante” y sus filtros.");
   });
   it("one group chip: the group in Post a job's Spanish", () => {
-    expect(browseGroupEmptyTitle({ groupLabel: "Yard", groupId: "yard", activeFilterCount: 1, searchQuery: "" })).toBe("Todavía no hay trabajos de “Jardín” cerca de usted.");
+    expect(browseGroupEmptyTitle({ groupLabel: "Yard", groupId: "yard", activeFilterCount: 1, searchQuery: "" })).toBe("No hay trabajos de “Jardín” ahora.");
   });
   it("no English left in any branch", () => {
     const all = [
@@ -108,11 +108,20 @@ describe("English stays word for word", () => {
   it("every branch, and the group title", () => {
     expect(browseFilteredEmptyCopy({ ...base, searchQuery: "", activeFilterCount: 1, nearbyActive: true, currentMiles: 10, nextMiles: 25 })).toEqual({
       title: "No jobs within 10 mi of you.",
-      body: "Try widening to 25 mi, or clear the distance to see every open job.",
+      body: "Try 25 mi, or show every distance.",
       clearLabel: "Clear filters",
     });
     expect(browseFilteredEmptyCopy({ ...base, searchQuery: "", activeFilterCount: 1 }).body).toBe("Try a different category, a wider time window, or clearing a filter.");
     expect(browseFilteredEmptyCopy({ ...base, searchQuery: "rake", activeFilterCount: 1 }).body).toBe("Try another word, or clear the search to see all open work.");
-    expect(browseGroupEmptyTitle({ groupLabel: "Yard", groupId: "yard", activeFilterCount: 1, searchQuery: "" })).toBe("No Yard jobs near you yet.");
+    expect(browseGroupEmptyTitle({ groupLabel: "Yard", groupId: "yard", activeFilterCount: 1, searchQuery: "" })).toBe("No Yard jobs right now.");
+  });
+});
+
+describe("JOB-039: past 50 mi the next step is every distance", () => {
+  it("offers the chip rungs only, then every distance", async () => {
+    const { nextRadiusRung } = await import("@/lib/browseEmptyCopy");
+    expect([5, 10, 25, 50, 100].map(nextRadiusRung)).toEqual([10, 25, 50, null, null]);
+    expect(browseFilteredEmptyCopy({ ...base, searchQuery: "", activeFilterCount: 1, nearbyActive: true, currentMiles: 50, nextMiles: null }).body)
+      .toBe("Show every distance to see every open job.");
   });
 });

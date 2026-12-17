@@ -29,8 +29,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateActions";
 import { browseShellHtml, SHELL_EMPTY_HTML, SHELL_GUEST_DESK_ROWS_HTML, shellFeedIsEmpty, withBrowseShell } from "@/lib/browseShellCards.mjs";
 
-const TITLE = "Nothing today, neighbor.";
-const BODY = "Jobs show up here as soon as neighbors post them.";
+const TITLE = "No open jobs right now.";
+const BODY = "New jobs show up here as people post them.";
 const NOW = Date.parse("2026-11-06T18:00:00Z");
 const EMBLEM = { src: "/assets/helpr-logo-256-abc.webp", srcset: "/assets/helpr-logo-96-abc.webp 96w, /assets/helpr-logo-256-abc.webp 256w" };
 const noop = vi.fn();
@@ -68,7 +68,7 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
     expect(real, "the guest empty state changed: paste this string into SHELL_EMPTY_HTML").toBe(SHELL_EMPTY_HTML);
     expect(SHELL_EMPTY_HTML.length).toBeGreaterThan(1500);
     expect(SHELL_EMPTY_HTML).toContain(`>${TITLE}<`);
-    expect(SHELL_EMPTY_HTML).toContain("Notify me when work lands");
+    expect(SHELL_EMPTY_HTML).toContain("Get job alerts");
   });
 
   it("DashboardGuest still draws that exact state on the web", () => {

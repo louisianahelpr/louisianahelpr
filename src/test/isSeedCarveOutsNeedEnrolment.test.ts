@@ -257,7 +257,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_wanted_point_free: "hides", // DEC-430 (20261215211502): a test listing is never told to a real poster (seed_hidden_for), as declutter_wanted_reply
   declutter_wanted_reply: "hides",
   declutter_wanted_seed_from_poster: "tags",
-  deliver_saved_search_alert: "hides",
+  // deliver_saved_search_alert: JOB-027 (20261216235044) hides a fixture through job_announceable_to (classified above).
   deliver_saved_search_item_alerts: "hides",
   detail_change_address_in_louisiana: "safety-skip",
   detect_stuck_payments: "alerts",

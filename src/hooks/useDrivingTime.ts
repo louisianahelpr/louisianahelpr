@@ -86,14 +86,21 @@ export function useDrivingTime(
   destLat: number | null | undefined,
   destLng: number | null | undefined,
   miles: number | null,
+  /**
+   * JOB-022: `precise: false` never loads MapKit (no Apple script, no mapkit-token call, no route lookups) and returns
+   * the heuristic only. The feed card passes it: below 430px its drive time is not even drawn, and 25 cards each
+   * routing cost every phone a script and a round trip per job. The job detail's Where tile keeps the real route.
+   */
+  opts: { precise?: boolean } = {},
 ): number | null {
+  const precise = opts.precise !== false;
   // MapKit is only asked for when a route could come back and be shown. Every
   // JobCard calls this, so a visitor with no location (every guest on /browse)
   // downloaded Apple's script and an edge-minted token for a route the effect
   // below would never request (Lighthouse run 41080594282, 2026-10-30).
   const mapKitStatus = useMapKitJs({
     enabled:
-      originLat != null && originLng != null && destLat != null && destLng != null && isCommutableDistance(miles),
+      precise && originLat != null && originLng != null && destLat != null && destLng != null && isCommutableDistance(miles),
   });
   const [minutes, setMinutes] = useState<number | null>(() =>
     miles == null ? null : commuteEstimate(miles, heuristicMinutes(miles)),
@@ -109,6 +116,7 @@ export function useDrivingTime(
     setMinutes(commuteEstimate(miles, heuristicMinutes(miles)));
 
     if (
+      !precise ||
       mapKitStatus !== "ready" ||
       originLat == null || originLng == null ||
       destLat == null || destLng == null
@@ -162,7 +170,7 @@ export function useDrivingTime(
     return () => {
       cancelled = true;
     };
-  }, [mapKitStatus, originLat, originLng, destLat, destLng, miles]);
+  }, [precise, mapKitStatus, originLat, originLng, destLat, destLng, miles]);
 
   return minutes;
 }

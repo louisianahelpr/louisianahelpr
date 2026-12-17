@@ -10,6 +10,7 @@
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | detail="Date, time, category or details" | detail="Budget, date, category or detail"
  * @mutate supabase/migrations/20261208035802_open_job_edit_tells_applicants_every_term.sql |     OR NEW.estimated_hours IS DISTINCT FROM OLD.estimated_hours\n |
  * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |     CASE WHEN customer_id = auth.uid() THEN description ELSE public.mask_guest_contact(description) END AS description, |     CASE WHEN CURRENT_USER = 'anon'::name THEN public.mask_guest_contact(description) ELSE description END AS description,
+ * @mutate supabase/migrations/20261216234044_open_jobs_browse_hides_blocked.sql |     CASE WHEN customer_id = auth.uid() THEN description ELSE public.mask_guest_contact(description) END AS description, |     CASE WHEN CURRENT_USER = 'anon'::name THEN public.mask_guest_contact(description) ELSE description END AS description,
  */
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";

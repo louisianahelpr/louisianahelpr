@@ -27,7 +27,7 @@ describe("BrowseEndCard", () => {
     expect(screen.getByText("That's everything nearby.")).toBeTruthy();
     expect(screen.getByText("Widen your distance or turn on alerts.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Widen to 25 mi" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Turn on alerts/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Get job alerts/ })).toBeTruthy();
   });
   it("with no widen (any distance / no distance filter): check back soon, no widen button", () => {
     render(<BrowseEndCard />);

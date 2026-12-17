@@ -57,8 +57,6 @@ export function JobFeedCard({
       index={index}
       isExpanded={common.expandedCardId === job.id}
       onToggleExpand={common.onToggleExpand}
-      isSaved={common.savedJobIds.has(job.id)}
-      onToggleSave={common.onToggleSave}
       userLat={common.userLat}
       userLng={common.userLng}
     />

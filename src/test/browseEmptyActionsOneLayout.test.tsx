@@ -100,7 +100,7 @@ describe("the empty Browse screens share one layout (owner 11-02)", () => {
   it("Jobs' actions draw the same layout: + Post a job, then the bell link", () => {
     render(<MemoryRouter><EmptyFeedActions onNotify={() => {}} /></MemoryRouter>);
     const post = screen.getByRole("button", { name: "Post a job" });
-    const notify = screen.getByRole("button", { name: "Notify me when one lands" });
+    const notify = screen.getByRole("button", { name: "Get job alerts" });
     expect(post.closest("[data-empty-actions]")).not.toBeNull();
     expect(notify.closest("[data-empty-actions]")).toBe(post.closest("[data-empty-actions]"));
     expect(post.firstElementChild?.tagName.toLowerCase()).toBe("svg");

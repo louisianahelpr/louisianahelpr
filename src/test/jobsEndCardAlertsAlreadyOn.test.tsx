@@ -62,7 +62,7 @@ describe("the Jobs end card when alerts are already on", () => {
     // The saved row was read AND the button went: never a pass on a card that has not asked yet.
     await waitFor(() => {
       expect(read.calls).toBe(1);
-      expect(screen.queryByRole("button", { name: /Turn on alerts/ })).toBeNull();
+      expect(screen.queryByRole("button", { name: /Get job alerts/ })).toBeNull();
     });
     expect(screen.getByText("That's every open job for now.")).toBeTruthy();
     expect(screen.getByText("Check back soon.")).toBeTruthy();
@@ -83,7 +83,7 @@ describe("the Jobs end card when alerts are already on", () => {
       show();
       await waitFor(() => expect(read.calls).toBe(1));
       await Promise.resolve();
-      expect(screen.getByRole("button", { name: /Turn on alerts/ })).toBeTruthy();
+      expect(screen.getByRole("button", { name: /Get job alerts/ })).toBeTruthy();
       cleanup();
     }
   });
@@ -92,11 +92,11 @@ describe("the Jobs end card when alerts are already on", () => {
     read.error = { message: "boom" };
     show();
     await waitFor(() => expect(read.calls).toBe(1));
-    expect(screen.getByRole("button", { name: /Turn on alerts/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Get job alerts/ })).toBeTruthy();
     cleanup();
     read.calls = 0;
     show({ userId: undefined });
-    expect(screen.getByRole("button", { name: /Turn on alerts/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Get job alerts/ })).toBeTruthy();
     expect(read.calls).toBe(0);
   });
 
@@ -105,11 +105,11 @@ describe("the Jobs end card when alerts are already on", () => {
     const onAlerts = show();
     await waitFor(() => expect(read.calls).toBe(1));
     read.row = { job_matches: true, push_enabled: true };
-    fireEvent.click(screen.getByRole("button", { name: /Turn on alerts/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Get job alerts/ }));
     expect(onAlerts).toHaveBeenCalledTimes(1);
     await waitFor(() => {
       expect(read.calls).toBe(2);
-      expect(screen.queryByRole("button", { name: /Turn on alerts/ })).toBeNull();
+      expect(screen.queryByRole("button", { name: /Get job alerts/ })).toBeNull();
     });
   });
 });

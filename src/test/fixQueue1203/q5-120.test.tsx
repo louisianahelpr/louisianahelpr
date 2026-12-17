@@ -172,7 +172,7 @@ describe("Q5-120: front door, Jobs settings, account-state screens", () => {
     expect(code("src/components/declutter/DeclutterGuest.tsx")).toContain('const CORE_GUEST = { "g.logIn": "Log in", "g.signUp": "Join free" } as const;');
     expect(enGuest["g.trades"]).toBe("Swap one of your things for this, no money. Sign up and list an item to offer a trade.");
     expect(enReport["rep.signIn"]).toBe("Log in to continue.");
-    expect(enPublic["pub.guest.notifyCta"]).toBe("Notify me when work lands");
+    expect(enPublic["pub.guest.notifyCta"]).toBe("Get job alerts");
   });
 
   it("FTU-0023 FTU-1674: the restricted-account page reads plainly, the appeal is body size with a reply time, the tab says restricted", () => {

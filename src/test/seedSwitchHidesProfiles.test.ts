@@ -6,6 +6,7 @@
 // @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql | AND public.seed_hidden_for(NEW.helper_id) THEN | AND public.seed_jobs_hidden_publicly() THEN
 // @mutate supabase/migrations/20261007033530_seed_switch_hides_test_profiles.sql | GRANT EXECUTE ON FUNCTION public.seed_hidden_for(uuid) TO service_role; | GRANT EXECUTE ON FUNCTION public.seed_hidden_for(uuid) TO authenticated, service_role;
 // @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | NOT is_seed OR NOT public.seed_hidden_in_discovery() | NOT is_seed OR NOT public.seed_jobs_hidden_publicly()
+// @mutate supabase/migrations/20261216234044_open_jobs_browse_hides_blocked.sql | NOT is_seed OR NOT public.seed_hidden_in_discovery() | NOT is_seed OR NOT public.seed_jobs_hidden_publicly()
 //
 // Q552 (owner, 2026-10-07: "hide test profiles and test jobs NOW"): the launch
 // switch hides test ACCOUNTS too. The four profile read functions are held to

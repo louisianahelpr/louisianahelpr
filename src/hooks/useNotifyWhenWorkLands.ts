@@ -60,7 +60,8 @@ export function useNotifyWhenWorkLands(): () => Promise<void> {
     // those, and with notifications already allowed iOS shows no prompt, so
     // the tap looked like it did nothing (owner, on device, 2026-10-06).
     if (outcome === "granted") {
-      toast("You're set. We'll ping you when paid work lands.");
+      // JOB-038: one name for the action everywhere ("Get job alerts"), and the toast names it.
+      toast("Job alerts are on. We'll tell you when new jobs are posted.");
     } else if (outcome === "dismissed") {
       // Not now in our own rationale dialog: no OS prompt was shown and nothing is blocked, so
       // sending them to Settings would be wrong (Q946, the declined-vs-denied signal).

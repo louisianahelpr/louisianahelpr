@@ -80,6 +80,7 @@ export function BrowseTasksActions({
           pressed styling are one edit away if it ever comes back to the row. */}
       {SAVED_IN_TOOLBAR && onToggleSavedOnly && (
         <Button
+          type="button"
           variant="ghost"
           size="iconCompact"
           onClick={onToggleSavedOnly}
@@ -136,6 +137,7 @@ export function BrowseTasksActions({
         <SearchTriggerSlot width="40px" />
       ) : (
       <Button
+        type="button"
         variant="ghost"
         size="iconCompact"
         /* The anchor the dismiss focuses back to. This button UNMOUNTS while
@@ -177,6 +179,9 @@ export function BrowseFiltersButton({ filters, filtersButtonRef }: Pick<BrowseTa
   const name = count > 0 ? `Filters (${count} active)` : "Filters";
   return (
     <Button
+      /* type="button": this button sits inside SectionSearchBar's <form role="search"> on a phone, and an untyped
+         button is the form's default submit, so Enter in the search field opened the Filters sheet (JOB-024). */
+      type="button"
       ref={filtersButtonRef}
       variant="ghost"
       size="iconCompact"

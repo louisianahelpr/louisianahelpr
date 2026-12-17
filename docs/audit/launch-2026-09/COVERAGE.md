@@ -75,13 +75,13 @@ each naming the lane accountable for it.
 | `?tab=` variants | 35 | `lh-route-walker` · `lh-state-matrix` | COVERED |
 | `?view=` variants | 30 | `lh-route-walker` · `lh-state-matrix` | COVERED |
 | Overlay surfaces | 293 | `lh-state-matrix` · `lh-visual-critic` | COVERED |
-| Toast messages | 1439 | `lh-copy-content` | COVERED |
+| Toast messages | 1438 | `lh-copy-content` | COVERED |
 | Multi-step flows — confirmed | 72 | `lh-e2e-journeys` | COVERED |
 | Multi-step flows — probable | 44 | `lh-e2e-journeys` | COVERED |
 | Back/next navigation only | 76 | `lh-e2e-journeys` · `lh-state-matrix` | COVERED |
-| Forms (submittable) | 169 | `lh-input-boundary` | COVERED |
-| Admin components (components/admin + pages/admin/Admin*) | 236 | `lh-admin-moderation` | COVERED |
-| Email templates | 29 | `lh-email-delivery` | COVERED |
+| Forms (submittable) | 168 | `lh-input-boundary` | COVERED |
+| Admin components (components/admin + pages/admin/Admin*) | 237 | `lh-admin-moderation` | COVERED |
+| Email templates | 30 | `lh-email-delivery` | COVERED |
 | Notification types (defined in notification_type_pref_map) | 32 | `lh-notifications` | COVERED |
 
 **0 of 13 surface classes are UNTOUCHED** — no owning lane has started. 0 more are partially reached.

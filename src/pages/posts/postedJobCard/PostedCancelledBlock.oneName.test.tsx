@@ -26,7 +26,7 @@ describe("JOB-230: one name for Post this job again", () => {
 
   it("Spanish: the button and the fee line", async () => {
     setLang("es");
-    await ensureLangLoaded("es");
+    await ensureLangLoaded();
     render(<MemoryRouter><PostedCancelledBlock job={job} userId="u1" /></MemoryRouter>);
     expect(screen.getByRole("button", { name: "Publicar este trabajo de nuevo" })).toBeTruthy();
     expect(posterCancelFeeLine("waived", 10, null).label).toBe("Nada para su Helpr · no se cobró");

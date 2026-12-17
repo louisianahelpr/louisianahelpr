@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { keptTipNotice } from "../../supabase/functions/_shared/heldTipRepay";
+import { keptTipNotice } from "../../supabase/functions/_shared/heldTipNotice";
 
 describe("held tip notice matches the paid tip notice (JOB-399)", () => {
   it("names the amount, the job and opens the tip page", () => {

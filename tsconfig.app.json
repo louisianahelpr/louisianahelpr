@@ -232,6 +232,9 @@
     "supabase/functions/_shared/cardHoldPlan.ts",
     "supabase/functions/_shared/refundRush.ts",
     "supabase/functions/_shared/cancellationFee.ts",
+    // audit ml 1216 Jobs train: pure helpers src/test/auditMl1216/job05.test.tsx and heldTipNoticeMatchesPaidTip read.
+    "supabase/functions/_shared/boostable.ts",
+    "supabase/functions/_shared/heldTipNotice.ts",
     "supabase/functions/_shared/quoteJobPayable.ts",
     "supabase/functions/_shared/crewShares.ts",
     "supabase/functions/_shared/stripeTestIdScan.ts",

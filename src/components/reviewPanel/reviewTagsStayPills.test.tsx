@@ -16,7 +16,7 @@ describe("review tags stay pills (JOB-400)", () => {
     expect(box.value).toBe("");
     expect(screen.getByRole("button", { name: "On time" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.change(box, { target: { value: "Mowed it well" } });
-    const last = onFeedback.mock.calls.at(-1)![0] as string;
+    const last = onFeedback.mock.calls.slice(-1)[0]![0] as string;
     expect(last).toBe("Mowed it well, On time");
     expect(reviewSubmitFields(last)).toEqual({ feedback: "Mowed it well", tags: ["On time"] });
   });

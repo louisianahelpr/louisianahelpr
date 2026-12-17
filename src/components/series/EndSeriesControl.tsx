@@ -23,13 +23,10 @@ const END_GENERIC =
  * poster isn't surprised that money already spent stays spent. `null` (not read yet, or the read failed) keeps the
  * general sentence.
  */
-export function endSeriesDescription(
-  bookedDates: readonly string[] | null,
-): string {
+export function endSeriesDescription(bookedDates: readonly string[] | null): string {
   if (bookedDates === null) return END_GENERIC;
   const n = bookedDates.length;
-  if (n === 0)
-    return "No new visits will be booked or charged. This can't be undone.";
+  if (n === 0) return "No new visits will be booked or charged. This can't be undone.";
   const shown = bookedDates.slice(0, 4).map(formatJobDate).join(" · ");
   const list = n > 4 ? `${shown} · ${n - 4} more` : shown;
   return n === 1
@@ -97,18 +94,14 @@ export function EndSeriesControl({
           .gte("date_needed", louisianaToday())
           .order("date_needed"),
       );
-      return ((data ?? []) as Array<{ date_needed: string | null }>)
-        .map((r) => r.date_needed)
-        .filter((d): d is string => !!d);
+      return ((data ?? []) as Array<{ date_needed: string | null }>).map((r) => r.date_needed).filter((d): d is string => !!d);
     },
   });
 
   const endSeries = async () => {
     setEnding(true);
     try {
-      const { data, error } = await supabase.rpc("end_recurring_series", {
-        p_job_id: jobId,
-      });
+      const { data, error } = await supabase.rpc("end_recurring_series", { p_job_id: jobId });
       if (error) {
         // PGRST202 = the migration is merged but db-deploy has not finished,
         // so the RPC does not exist for a few minutes. There is no client-side
@@ -120,10 +113,7 @@ export function EndSeriesControl({
         }
         // Never the error's own message: it is a raw code (lifecycleErrors.ts answers null for one it has no words
         // for, and for every code while its words are still loading).
-        throw new Error(
-          rpcErrorMessage("end_recurring_series", error) ??
-            "Couldn't end the series — please try again",
-        );
+        throw new Error(rpcErrorMessage("end_recurring_series", error) ?? "Couldn't end the series — please try again");
       }
       const result = (data ?? {}) as {
         action?: string;
@@ -147,16 +137,10 @@ export function EndSeriesControl({
       setOpen(false);
       if (userId) {
         await Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.activity.posted(userId),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.activity.applied(userId),
-          }),
+          queryClient.invalidateQueries({ queryKey: queryKeys.activity.posted(userId) }),
+          queryClient.invalidateQueries({ queryKey: queryKeys.activity.applied(userId) }),
           // The job's own page (/jobs/:id, useJobPage) carries Leave series too (A2-C42).
-          queryClient.invalidateQueries({
-            queryKey: [...queryKeys.jobs.all, "page", jobId],
-          }),
+          queryClient.invalidateQueries({ queryKey: [...queryKeys.jobs.all, "page", jobId] }),
         ]);
       }
     } catch (err) {
@@ -176,47 +160,31 @@ export function EndSeriesControl({
 
   return (
     <>
-      {trigger && (
-        <InlineTextButton
-          data-end-series
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen(true);
-          }}
-          // Q778: nowrap (it measured 44px wide at 375, "End / series" on two
-          // lines) and --sienna-ink (raw --burnt-sienna was 4.48:1 in dark at 11px).
-          className="shrink-0 text-ds-11 font-semibold underline underline-offset-2 whitespace-nowrap"
-          style={{ color: "hsl(var(--sienna-ink))" }}
-        >
-          {mode === "leave" ? "Leave series" : "End series"}
-        </InlineTextButton>
-      )}
+      {trigger && <InlineTextButton
+        data-end-series
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
+        // Q778: nowrap (it measured 44px wide at 375, "End / series" on two
+        // lines) and --sienna-ink (raw --burnt-sienna was 4.48:1 in dark at 11px).
+        className="shrink-0 text-ds-11 font-semibold underline underline-offset-2 whitespace-nowrap"
+        style={{ color: "hsl(var(--sienna-ink))" }}
+      >
+        {mode === "leave" ? "Leave series" : "End series"}
+      </InlineTextButton>}
       <BrandConfirmDialog
         open={open}
         onOpenChange={(next) => {
           if (!ending) setOpen(next);
         }}
-        title={
-          mode === "leave"
-            ? `Leave "${jobTitle ?? "this series"}"?`
-            : `End "${jobTitle ?? "this series"}"?`
-        }
+        title={mode === "leave" ? `Leave "${jobTitle ?? "this series"}"?` : `End "${jobTitle ?? "this series"}"?`}
         description={
           mode === "leave"
             ? `Your upcoming dates that aren't booked yet go back to the series: ${endSentence(splitOk ? "another Helpr on it can pick them up, or the person who posted it can offer them to someone new" : "the person who posted it can offer them to someone new")} Giving up a date that starts within 24 hours counts as a reliability strike. Visits already booked stay yours; cancel one from its own card.`
-            : endSeriesDescription(
-                bookedVisits.isSuccess ? bookedVisits.data : null,
-              )
+            : endSeriesDescription(bookedVisits.isSuccess ? bookedVisits.data : null)
         }
-        primaryLabel={
-          ending
-            ? mode === "leave"
-              ? "Leaving…"
-              : "Ending…"
-            : mode === "leave"
-              ? "Leave series"
-              : "End series"
-        }
+        primaryLabel={ending ? (mode === "leave" ? "Leaving…" : "Ending…") : mode === "leave" ? "Leave series" : "End series"}
         primaryTone="sienna"
         primaryHaptic="warning"
         primaryDisabled={ending}

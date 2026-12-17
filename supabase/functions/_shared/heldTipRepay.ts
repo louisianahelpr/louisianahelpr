@@ -43,6 +43,7 @@ import { memberDisplayNameOf } from "../_shared/memberDisplayName.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { holdUnlessPayable } from "../_shared/livePayoutHold.ts";
 import { modeFromLivemode, storedStripeMode, type StripeMode } from "../_shared/stripeMode.ts";
+import { keptTipNotice } from "./heldTipNotice.ts";
 
 type Db = {
   from: (t: string) => any;
@@ -118,21 +119,6 @@ async function markReversed(supabase: Db, tipId: string, reversalId: string): Pr
     message: `Tip ${tipId}'s transfer was reversed back to the platform (${reversalId}), but its tip_hold_redrives row is '${curLabel}', so the re-drive will not re-pay it. Set the row to 'reversed' with reversal_id ${reversalId} by hand; do NOT pay the Helpr by hand.`,
     fields: { tip_id: tipId, reversal_id: reversalId },
   });
-}
-
-/**
- * Tell the Helpr a held tip reached them: kept (the hold was released before it was pulled back) or
- * re-paid. Owner 2026-10-21: say who tipped, as "First L." (one notice text for every path).
- * JOB-399: the same words and link as the paid-tip notice (trg_notify_helper_tip): "<Name> tipped you $X",
- * "All of it is yours, for "<job>".", opening /tips/<id>.
- */
-export function keptTipNotice(tipperName: string, tipId: string, amount: number | null, jobTitle: string | null): { title: string; message: string; link: string } {
-  const amt = amount != null && Number.isFinite(amount) ? ` $${amount.toFixed(2)}` : "";
-  return {
-    title: `${tipperName} tipped you${amt}`,
-    message: `All of it is yours, for "${jobTitle || "your work"}".`,
-    link: `/tips/${tipId}`,
-  };
 }
 
 async function notifyKept(supabase: Db, helperId: string, jobId: string | null, tipperId: string | null, tipId: string): Promise<void> {

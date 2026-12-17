@@ -111,7 +111,7 @@ describe("vis-07: the short versions", () => {
 
   it("V-610: the Rules short version has a line for Declutter buyers and sellers, linking to its Terms", () => {
     const { container } = render(<MemoryRouter><CommunityContent /></MemoryRouter>);
-    const last = tldrItems(container).at(-1)!;
+    const last = tldrItems(container).slice(-1)[0]!;
     expect(last.querySelector("strong")?.textContent).toBe("If you buy or sell on Declutter:");
     expect(last.textContent).toContain("After pickup you have 24 hours to ask the seller for a refund");
     expect(last.querySelector("[data-rules-declutter-link]")!.getAttribute("href")).toBe("/legal?tab=terms#declutter");

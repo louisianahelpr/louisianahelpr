@@ -63,14 +63,17 @@ const GuestBrowseSkeleton = () => {
   >
     <span className="sr-only">Loading jobs…</span>
 
-    {/* Header row — mirrors the guest feed's AppTopBar (M13, owner 11-16): the search field, then Log in / Join free. */}
+    {/* Header row: FTU-0164 (audit 12-16) mirrors the guest feed's compact AppTopBar row (phoneCompactBrowse1125):
+        the 44px back slot, the H, then the search, Filters and gift icons (40px each) and the one "Join / Log in" pill. */}
     <div className="glass-header sticky top-0 z-50">
-      <div className="mx-auto w-full max-w-3xl lg:max-w-5xl flex h-14 items-center justify-between gap-2 px-4 lg:px-8">
-        <Skeleton className="h-11 min-w-0 flex-1 rounded-full" />
-        <div className="flex shrink-0 items-center gap-2">
-          <Skeleton className="h-9 w-16 rounded-ds-md" />
-          <Skeleton className="h-9 w-20 rounded-ds-md" />
-        </div>
+      <div className="mx-auto w-full max-w-3xl lg:max-w-5xl flex h-14 items-center gap-1 px-4 lg:px-8" data-skeleton-top-row="">
+        <div className="h-11 w-11 shrink-0" aria-hidden />
+        <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+        <div className="min-w-0 flex-1" aria-hidden />
+        <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+        <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+        <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+        <Skeleton className="h-9 w-20 shrink-0 rounded-full" />
       </div>
     </div>
 
@@ -83,7 +86,8 @@ const GuestBrowseSkeleton = () => {
       <GuestIntroLines at="jobs" />
       {/* Job card list — shape-matched to the real feed cards. */}
       <div className="space-y-list">
-        {Array.from({ length: 5 }).map((_, i) => (
+        {/* FTU-0164: six, as DashboardGuest's own loader draws. */}
+        {Array.from({ length: 6 }).map((_, i) => (
           <JobCardSkeleton key={i} />
         ))}
       </div>

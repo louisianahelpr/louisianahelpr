@@ -67,10 +67,11 @@ export default function PublicShopItemSheet({ item, signupTo, signinTo, onClose 
             </div>
             {signupTo ? (
               <SheetFooter>
-                <SheetPrimaryAction type="button" onClick={() => navigate(signupTo)}>{t("shb.sp.signUpToOrder")}</SheetPrimaryAction>
+                {/* The secondary comes first in the DOM, as it sits first (left) on screen (WCAG 2.4.3, dialogShell). */}
                 {signinTo && (
                   <SheetSecondaryAction type="button" onClick={() => navigate(signinTo)}>{t("shb.pub.signIn")}</SheetSecondaryAction>
                 )}
+                <SheetPrimaryAction type="button" onClick={() => navigate(signupTo)}>{t("shb.sp.signUpToOrder")}</SheetPrimaryAction>
               </SheetFooter>
             ) : (
               <>

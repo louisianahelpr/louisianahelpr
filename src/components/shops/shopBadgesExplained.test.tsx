@@ -2,7 +2,7 @@
  * SHO-431: a newcomer could not learn what "Permit on file" or "Registered business" meant or who checked it. On the
  * shop page each badge opens one "What the badges mean" sheet; a browse card (already one link) keeps plain pills.
  *
- * @mutate src/components/shops/shopsUi.tsx |               <button type="button" className={`${pill} min-h-11 hover:bg-muted`} onClick={() => setExplaining(true)} aria-haspopup="dialog"> |               <button type="button" className={`${pill} min-h-11 hover:bg-muted`} onClick={() => undefined} aria-haspopup="dialog">
+ * @mutate src/components/shops/shopsUi.tsx |               <Button type="button" variant="ghost" size="wrapSm" className={`${pill} whitespace-nowrap font-normal tracking-normal [&_svg]:size-3.5`} onClick={() => setExplaining(true)} aria-haspopup="dialog"> |               <Button type="button" variant="ghost" size="wrapSm" className={`${pill} whitespace-nowrap font-normal tracking-normal [&_svg]:size-3.5`} onClick={() => undefined} aria-haspopup="dialog">
  */
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";

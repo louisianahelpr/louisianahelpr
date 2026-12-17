@@ -374,10 +374,10 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
             </>
           )}
           {h?.ready_photo_path && ownPhoto.data && (
-            <button type="button" className="flex w-full items-center gap-2 text-left text-ds-13" onClick={() => setPhotoUrl(ownPhoto.data ?? null)} data-testid="shop-own-ready-photo">
+            <InlineTextButton className="flex w-full items-center gap-2 text-left text-ds-13" onClick={() => setPhotoUrl(ownPhoto.data ?? null)} data-testid="shop-own-ready-photo">
               <img src={ownPhoto.data} alt="" className="h-16 w-16 rounded-lg bg-muted object-cover" onError={() => { if (!thumbRetried.current) { thumbRetried.current = true; void ownPhoto.refetch(); } }} />
               <span className="underline">{tr("sho.ho.yourReadyPhoto")}</span>
-            </button>
+            </InlineTextButton>
           )}
           {/* SHO-270/271/272: the wait line matches the buttons the shop can see, with the payday as a date. */}
           <p className="w-full text-ds-13 text-foreground" data-testid="shop-handover-wait">

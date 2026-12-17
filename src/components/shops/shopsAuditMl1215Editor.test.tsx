@@ -101,7 +101,8 @@ describe("SHO-144: a live item's new kind asks first", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(await screen.findByText("Take it off your shop to change the kind?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Keep it listed" }));
-    await waitFor(() => expect(screen.queryByText("Take it off your shop to change the kind?")).toBeNull());
+    // Keep it listed closes the dialog at once (it was there just above).
+    expect(screen.queryByText("Take it off your shop to change the kind?")).toBeNull();
     expect(api.updateShopItem).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     fireEvent.click(await screen.findByRole("button", { name: "Save and take it off" }));

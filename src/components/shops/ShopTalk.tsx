@@ -5,6 +5,7 @@
  * in bold. The server is the protection (shops_talk_view / shops_send_talk_message): only the two sides read or write,
  * and the contact-leak filter and the block check run there.
  */
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -320,11 +321,11 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
                     {!m.mine && (
                       <>
                         <span aria-hidden>·</span>
-                        <button type="button" data-report-shop-talk-message=""
+                        <InlineTextButton data-report-shop-talk-message=""
                           className="inline-flex min-h-11 items-center px-1 text-ds-11 text-muted-foreground hover:text-foreground"
                           aria-label={tr("msg.shop.reportFrom", { name: t.other_label })} onClick={() => setReporting(m.id)}>
                           {tr("msg.shop.report")}
-                        </button>
+                        </InlineTextButton>
                       </>
                     )}
                   </p>

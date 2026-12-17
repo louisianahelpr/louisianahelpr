@@ -245,8 +245,9 @@ describe("Sell it for me: B, ask a local business", () => {
     state.shops = [shop("s1", "My Own Estate Sales"), shop("s2", "Red Stick Estate Sales")];
     show();
     open();
-    await waitFor(() => expect(screen.queryByText("My Own Estate Sales")).toBeNull());
+    // The shops are read first (the cards are there), THEN the own shop's absence is asserted (waitForEmptyIsVacuous).
     const cards = await screen.findAllByTestId("sell-for-me-shop");
+    expect(screen.queryByText("My Own Estate Sales")).toBeNull();
     expect(cards).toHaveLength(1);
     expect(within(cards[0]).getByText("Red Stick Estate Sales")).toBeInTheDocument();
     state.myShop = null;

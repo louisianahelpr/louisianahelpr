@@ -479,15 +479,21 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
   it("Q2667: a seller whose only item was donated sees the donation receipt under 'You haven't listed anything yet'", async () => {
     state.mine = [{ ...ITEM, status: "withdrawn" }];
     const { fetchMyDonations } = await import("@/lib/declutter/donate");
-    vi.mocked(fetchMyDonations).mockResolvedValueOnce([{ item_id: "i1", item_title: "Oak rocking chair", partner_name: "St. Vincent de Paul",
+    // Every read answers the donation (not Once): a second read of the receipts (a refetch under CI load) answered []
+    // and the region was gone before findByRole saw it. Back to the module default after this test.
+    vi.mocked(fetchMyDonations).mockResolvedValue([{ item_id: "i1", item_title: "Oak rocking chair", partner_name: "St. Vincent de Paul",
       partner_address: "220 St Vincent St", chosen_at: "2026-10-30T15:00:00Z", donated_at: "2026-11-01T15:00:00Z", receipt: true }]);
     at("/declutter?tab=selling");
     const listings = await screen.findByRole("region", { name: "Your listings" });
     // Area 06 M15 (11-18): a seller with past listings is told "Nothing for sale right now", not "haven't listed anything".
     // @mutate src/components/declutter/DeclutterMyListingsView.tsx |     const returning = (mine.data ?? []).length > 0; |     const returning = false;
     expect(within(listings).getByText("Nothing for sale right now.")).toBeInTheDocument();
-    const receipts = await within(listings).findByRole("region", { name: "Donation receipts" });
-    expect(within(receipts).getByText(/Your Helpr took it to St\. Vincent de Paul, 220 St Vincent St/)).toBeInTheDocument();
+    try {
+      const receipts = await within(listings).findByRole("region", { name: "Donation receipts" }, { timeout: 5000 });
+      expect(within(receipts).getByText(/Your Helpr took it to St\. Vincent de Paul, 220 St Vincent St/)).toBeInTheDocument();
+    } finally {
+      vi.mocked(fetchMyDonations).mockImplementation(async () => []);
+    }
   });
 
   // Q2639 (audit 1102c R14): with no listing left, "Your listings" was a solid card with a primary button and no icon,

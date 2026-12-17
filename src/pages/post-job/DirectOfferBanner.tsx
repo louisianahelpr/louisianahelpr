@@ -96,8 +96,8 @@ export function DirectOfferBanner({
           </p>
           <p className="text-ds-13 text-muted-foreground">
             {cutByStart
-              ? wordInLang("pub.offerBanner.bodyUntilStart", `They'll have until it starts (${startLabel}) to accept before this job opens to all Helprs.`, { when: startLabel ?? "" })
-              : wordInLang("pub.offerBanner.body", `They'll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })}
+              ? wordInLang("pub.offerBanner.bodyUntilStart", `They’ll have until it starts (${startLabel}) to accept before this job opens to all Helprs.`, { when: startLabel ?? "" })
+              : wordInLang("pub.offerBanner.body", `They’ll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })}
           </p>
         </div>
         <Button

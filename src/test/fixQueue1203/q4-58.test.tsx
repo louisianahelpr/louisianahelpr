@@ -33,7 +33,7 @@
  * @mutate src/components/ResponseDeadlineDialog.tsx | t(capped ? "jp.hire.heldSafetyCapped" | t(false ? "jp.hire.heldSafetyCapped"
  * @mutate src/pages/jobs/jobPage/useWithdrawOffer.tsx | title={wordInLang("jp.wd.title", "Withdraw your offer?")} | title="Withdraw your offer?"
  * @mutate src/pages/post-job/DirectOfferBanner.tsx | aria-label={wordInLang("pub.offerBanner.cancel", `Stop offering this job to ${name}`, { name })} | aria-label="Cancel direct offer"
- * @mutate src/pages/post-job/DirectOfferBanner.tsx | : wordInLang("pub.offerBanner.body", `They'll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })} | : `They'll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`}
+ * @mutate src/pages/post-job/DirectOfferBanner.tsx | : wordInLang("pub.offerBanner.body", `They’ll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })} | : `They’ll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`}
  * @mutate src/components/AwardGateDialog.tsx | label={wordInLang("jh.gate.payoutRow", "Payout account connected")} | label="Payout account connected"
  * @mutate src/lib/awardGate.ts |     body: wordInLang(key, english), |     body: english,
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | wordInLang("mny.hp.pausedTitle", HIRED_PAYOUT_PAUSED_TITLE) | HIRED_PAYOUT_PAUSED_TITLE
@@ -362,7 +362,7 @@ describe("JOB-178 (review): the rest of the offer flow in Spanish", () => {
 
   it("JOB-178 / JOB-182: the whole direct-offer banner reads Spanish, its X says what it stops", async () => {
     banner();
-    expect(screen.getByText("They'll have 24 hours to accept before this job opens to all Helprs.")).toBeTruthy();
+    expect(screen.getByText("They’ll have 24 hours to accept before this job opens to all Helprs.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Stop offering this job to Lexi L." })).toBeTruthy();
     cleanup();
     await spanish();
@@ -371,7 +371,7 @@ describe("JOB-178 (review): the rest of the offer flow in Spanish", () => {
     expect(screen.getByText("Tiene 24 horas para aceptar antes de que el trabajo se abra para todos los Helprs.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Dejar de ofrecerle este trabajo a Lexi L." })).toBeTruthy();
     expect(screen.getByText("Tiempo para aceptar")).toBeTruthy(); // JOB-191 (same train): "Time to accept"
-    expect(container.textContent).not.toMatch(/They'll have|accept before|First look|hours\b/);
+    expect(container.textContent).not.toMatch(/They['’]ll have|accept before|First look|hours\b/);
   });
 
   it("JOB-178: the accept gate pop-up and its words read Spanish", async () => {

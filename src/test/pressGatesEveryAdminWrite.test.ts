@@ -76,7 +76,7 @@ function writerButtons(): { file: string; fn: string; labels: string[] }[] {
       // attributes (className="…") taken out first.
       const children = m[3].replace(/\s[\w-]+="[^"]*"/g, " ");
       const literals = [...children.matchAll(/"([^"]+)"|`([^`]+)`/g)].map((x) => (x[1] ?? x[2]).replace(/\$\{[^}]*\}/g, " ").trim());
-      const jsxText = children.replace(/<[^>]*>/g, "\n").split(/[{}()\n]/).map((t) => t.trim()).filter((t) => /^[A-Za-z][\w '’…-]*$/.test(t));
+      const jsxText = children.replace(/<[^>]*>/g, "\n").split(/[{}()\n]/).map((t) => t.trim()).filter((t) => /^[A-Za-z][\w '’…:-]*$/.test(t)); // ':' too: "Resolve: Action Taken" (JOB-568)
       out.push({ file: f.replace(ROOT + "/", ""), fn, labels: [...jsxText, ...literals].filter((l) => /[a-z]/i.test(l)) });
     }
   }

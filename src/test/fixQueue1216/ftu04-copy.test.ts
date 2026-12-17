@@ -195,3 +195,15 @@ describe("FTU-0506: the notice quick-action pill and the Send test button are 44
     expect(card).toMatch(/<Button[\s\S]{0,40}variant="outline"[\s\S]{0,20}size="sm"/);
   });
 });
+
+describe("FTU-0520: the Helpr's pay timing is one sentence with real numbers", () => {
+  it("no 'usual payout schedule' or 'next payout' on the Helpr's submitted card and done line", async () => {
+    const step = code("src/pages/jobs/appliedJobCard/steps/SubmittedStep.tsx");
+    expect(step).not.toContain("usual payout schedule");
+    expect(step).toContain("reaches your bank {STANDARD_PAYOUT_WINDOW}.");
+    const { enJobWorking } = await import("@/lib/i18n/enJobWorking");
+    const { STANDARD_PAYOUT_PHRASE } = await import("../../../supabase/functions/_shared/escrowTiming");
+    const { STANDARD_PAYOUT_WINDOW } = await import("@/lib/payoutTiming");
+    expect(enJobWorking["jw.done.payNext"]).toBe(`Approved. Your pay is sent ${STANDARD_PAYOUT_PHRASE} and reaches your bank ${STANDARD_PAYOUT_WINDOW}.`);
+  });
+});

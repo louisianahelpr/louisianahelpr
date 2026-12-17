@@ -158,7 +158,9 @@ describe("JOB-570: a failed read of the open queue is never the all-clear", () =
       expect(screen.queryByText(/No active disputes/i)).toBeNull();
       failOpenRead = false;
       fireEvent.click(screen.getByRole("button", { name: /Try again/i }));
-      await waitFor(() => expect(screen.queryByText("We couldn't load the disputes.")).toBeNull());
+      // Wait for the retried read's empty queue to paint, THEN check the error is gone.
+      expect(await screen.findByText(/No active disputes/i)).toBeTruthy();
+      expect(screen.queryByText("We couldn't load the disputes.")).toBeNull();
     } finally {
       failOpenRead = false;
     }

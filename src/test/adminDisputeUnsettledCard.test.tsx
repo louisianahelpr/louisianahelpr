@@ -92,7 +92,7 @@ const renderCard = (over: Partial<React.ComponentProps<typeof DisputeCard>> = {}
   // The money figures are assembled from several JSX expressions, so they land
   // as separate text nodes and `getByText` cannot see them whole. What an admin
   // reads is the rendered STRING, so assert against that.
-  return { ...props, text: () => (container.textContent ?? "").replace(/\s+/g, " ") };
+  return { ...props, qc, text: () => (container.textContent ?? "").replace(/\s+/g, " ") };
 };
 
 describe("a decided dispute whose money never moved", () => {
@@ -208,9 +208,11 @@ describe("JOB-474 / JOB-465 a dispute from a Helpr Guarantee request", () => {
 
   it("a Guarantee dispute hides Quick Refund (the server refuses it)", async () => {
     g.claim = { id: "c1", job_id: JOB_ID, status: "disputed" };
-    renderCard({ job: openJob, disputeRecords: { [JOB_ID]: { ...record, status: "open", decided_at: null } as DisputeRecord } });
+    const { qc } = renderCard({ job: openJob, disputeRecords: { [JOB_ID]: { ...record, status: "open", decided_at: null } as DisputeRecord } });
     await screen.findByRole("button", { name: /Decide Outcome/ });
-    await waitFor(() => expect(screen.queryByRole("button", { name: /Quick: Refund Poster/ })).toBeNull());
+    // Quick Refund is also hidden while the Guarantee read is loading, so wait for the read to succeed first.
+    await waitFor(() => expect(qc.getQueryState(["guarantee", JOB_ID])?.status).toBe("success"));
+    expect(screen.queryByRole("button", { name: /Quick: Refund Poster/ })).toBeNull();
   });
 
   it("the split preview's poster figure is the price share, fees kept, as the executor refunds it", async () => {

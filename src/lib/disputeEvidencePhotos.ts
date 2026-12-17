@@ -1,6 +1,9 @@
 import { compressImage } from "@/lib/imageCompression";
 import { report } from "@/lib/errorLogger";
 
+/** The bucket dispute photos upload to; DISPUTE_PHOTO_MAX_BYTES must stay within its file_size_limit. */
+const DISPUTE_PHOTO_BUCKET = "proof-photos";
+
 /** After-shrinking backstop for one dispute photo (the proof-photos bucket limit). */
 export const DISPUTE_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -18,7 +21,7 @@ export async function shrinkDisputePhotos(
   const tooBig: File[] = [];
   for (const picked of files) {
     const file = await compress(picked).catch((err: unknown) => {
-      report(err, { tags: { source: "shrinkDisputePhotos" } });
+      report(err, { tags: { source: "shrinkDisputePhotos", bucket: DISPUTE_PHOTO_BUCKET } });
       return picked;
     });
     if (file.size > DISPUTE_PHOTO_MAX_BYTES) tooBig.push(picked);

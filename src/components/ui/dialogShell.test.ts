@@ -1067,6 +1067,9 @@ describe("Popup grammar — footer", () => {
       // JOB-196 (audit 12-03, OfferedActions): the Helpr's "Decline <name>'s offer?" confirm; "Keep the offer" says the
       // offer stays theirs, where "Cancel" beside "Decline offer" read as cancelling the offer.
       "Keep the offer",
+      // SHO-144 (ShopItemEditor, Shops audit 12-15): changing a live item's kind or type asks first; "Keep it listed" saves
+      // nothing and the item stays on the shop, beside "Save and take it off", which "Cancel" would not say.
+      "Keep it listed",
       // S2-003 (ShopItemOptionsEditor, 2026-11-12): "Remove all options?" on switching an item to a download; "Keep them" keeps the
       // option lists (the switch is not made), which "Cancel" would not say.
       "Keep them",

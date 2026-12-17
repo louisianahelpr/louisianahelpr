@@ -47,6 +47,8 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 
 // @two-way src/test/statAggregatesExcludeTestData.test.ts:Object.keys(ALLOWED).filter((n) => !inventory.has(n)
 const ALLOWED: Record<string, string> = {
+  // JOB-156 (20261217110400): the applicant roundup email recounts the pending applicants on ONE poster's own open jobs.
+  send_application_roundups: "JOB-156: recounts the pending applications on one poster's own open jobs (j.customer_id = r.user_id), the same applicants that poster sees on their job, emailed only to that poster; never a cross-member stat",
   // Rough pickup spots (20261211171158): a seller's own remembered map points, capped at 200 per seller.
   declutter_bundle_coverage: "DEC-080: counts the caller's own live listings (seller_id = auth.uid()) and how many the bundle discount can lower, never a cross-member stat",
   declutter_mark_rough_pickup_point: "counts the caller's own remembered rough pickup points (seller_id = auth.uid()) against a 200-point cap, never a cross-member stat",

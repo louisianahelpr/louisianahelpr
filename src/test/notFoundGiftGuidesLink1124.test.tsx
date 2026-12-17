@@ -14,6 +14,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+// The 404 loads the app top bar lazily; on a slow CI runner it resolves mid-test and asks for a QueryClient. These checks
+// read the page's own quick links, so the bar is a stub.
+vi.mock("@/components/sections/AppTopBar", () => ({ AppTopBar: () => null }));
 
 import NotFound from "@/pages/info/NotFound";
 import { enPublic as EN_PUBLIC } from "@/lib/i18n/enPublic";

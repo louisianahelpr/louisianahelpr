@@ -121,7 +121,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     steps: [
       "From 30 minutes after the start time, open the job and tap Report no-show.",
       "The Helpr comes off your job and it goes on their record. Our team is told about every no-show.",
-      "To hire someone else, change the date right away; otherwise the job is cancelled and refunded.",
+      "To hire someone else, change the date right away; otherwise the job is cancelled and you get a full refund, every cent you paid.",
     ],
   },
   {
@@ -139,7 +139,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     id: "charged-too-much",
     title: "I was charged too much",
     steps: [
-      `Open You › Money › Receipts and find the charge. A job charge is the job price (plus any urgent bonus you added) and Louisiana sales tax on the labor for taxable job types.`,
+      `Open You › Money › Receipts and find the charge. A job charge is the job price (plus any urgent bonus you added) and Louisiana sales tax on the labor for taxable job types. If you chose to boost a job, the boost is its own charge, and its price showed before you paid.`,
       `On Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout.`,
       // FTU-1539: /support takes no attachment, so ask for the receipt's date and amount instead of the receipt.
       "If the receipt doesn't match what you were told, contact support below and tell us the receipt's date and amount. If the mistake was ours, you get everything back.",
@@ -369,7 +369,13 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         // F411 (audit 11-10): the no-show steps, in the words of the Report no-show dialog (ActivityDialogs.tsx).
         q: "What if my Helpr doesn't show up?",
-        a: "From 30 minutes after the start time, open the job and tap Report no-show. The Helpr comes off your job and it goes on their record. To hire someone else, change the date right away; otherwise the job is cancelled and refunded. Our team is told about every no-show.",
+        a: "From 30 minutes after the start time, open the job and tap Report no-show. The Helpr comes off your job and it goes on their record. To hire someone else, change the date right away; otherwise the job is cancelled and you get a full refund, every cent you paid. Our team is told about every no-show.",
+      },
+      {
+        // FTU-0933: the poster's arrival tap, said before the day (arrivalGate.ts: a GPS-verified arrival opens the gate on
+        // its own since owner 10-08; otherwise the poster's "Confirm they've arrived" is needed before work can start).
+        q: "What do I do when my Helpr arrives?",
+        a: "Open the job and tap Confirm they've arrived, unless their location already confirmed it. They can't start working until their arrival is confirmed.",
       },
       {
         q: "Can I cancel after someone applies?",
@@ -402,6 +408,14 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // only then); HelpCenter subscribes (useIdentityCheckOnStore) so the getter is re-read.
         get a() {
           return `Confirm the day before on the job card, or the job is offered to other Helprs. "I'm on my way" turns on ${ON_MY_WAY_LEAD_MS / 3_600_000} hours before the job starts${helpIdOn() ? ", once your ID is checked" : ""}. When you get there, tap "I've arrived", and the person who posted it confirms it unless your location already did. Add a before photo, then tap Start working. When you finish, add an after photo and mark it done. You can do that 30 minutes after you arrive. They have ${APPROVAL_WINDOW_HOURS} hours to approve it. You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after that, and your bank shows it ${STANDARD_PAYOUT_WINDOW}.`;
+        },
+      },
+      {
+        // FTU-0947: what comes after the hire, before it surprises a first-time Helpr mid-job (owner 11-20: ID at the
+        // hire, before On my way; payout_after_hire: accept first, pay held until payouts are set up; arrivalGate.ts).
+        q: "What happens after I'm hired?",
+        get a() {
+          return `Once you accept, the job shows its street address. The first time you're hired, ${helpIdOn() ? "we ask for a photo ID with Stripe (needed before you can tap I'm on my way) and " : ""}you set up payouts with Stripe, where your pay goes. You can accept right away; your pay is held until payouts are set up. When you arrive, tap I've arrived. If your location doesn't confirm it, the person who posted the job taps Confirm they've arrived before you can start.`;
         },
       },
       {
@@ -455,7 +469,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // unrounded, and the refund sentence left out the kept setup fee and
         // crew block fees (refundToPayerCents). The setup fee's amount is a live DB setting:
         // HelpCenter fills SETUP_FEE_PHRASE from it (withSetupFeeAmount, F236/F258).
-        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (auto and appliance repair).\n\nOn Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. Job payouts are rounded down to the whole dollar (tips are paid in full).\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
+        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (auto and appliance repair). If you choose to boost a job so more Helprs see it, the boost price shows before you pay.\n\nOn Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. Job payouts are rounded down to the whole dollar (tips are paid in full).\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
       },
       {
         q: "What if there's a dispute?",

@@ -197,7 +197,8 @@ describe("Q3-31", () => {
     const dds = () => Array.from(document.querySelectorAll("[data-helpr-explain] dd")).map((d) => d.textContent);
     expect(dts()[0]).toBe("Who helps");
     expect(dds()[0]).toBe("A local Helpr: someone near you that you hire and pay through Louisiana Helpr, like any job.");
-    expect(dts().slice(1)).toEqual(HELPR_LIST_ROWS.map((r) => r.title));
+    // FTU-0842: with the ID check on (the signed-out default), the sheet ends on "Like any job" (the ID at the offer).
+    expect(dts().slice(1)).toEqual([...HELPR_LIST_ROWS.map((r) => r.title), "Like any job"]);
     // The new words follow the member's language.
     await act(async () => { setLang("es"); await ensureLangLoaded(); });
     expect(screen.getByText(esSellForm["sf.hl.sheetTitle"])).toBeTruthy();

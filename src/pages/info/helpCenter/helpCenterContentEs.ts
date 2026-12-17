@@ -110,7 +110,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     steps: [
       "A partir de 30 minutos después de la hora de inicio, abra el trabajo y toque Reportar que no vino.",
       "El Helpr sale de su trabajo y queda en su historial. Nuestro equipo recibe aviso de cada vez que alguien no llega.",
-      "Para contratar a otra persona, cambie la fecha enseguida; si no, el trabajo se cancela y se le reembolsa.",
+      "Para contratar a otra persona, cambie la fecha enseguida; si no, el trabajo se cancela y se le devuelve todo, hasta el último centavo que pagó.",
     ],
   },
   {
@@ -126,7 +126,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     id: "charged-too-much",
     title: "Me cobraron de más",
     steps: [
-      `Abra Perfil › Dinero › Recibos y busque el cargo. Un cargo de trabajo es el precio del trabajo (más cualquier bono urgente que haya agregado) y el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto.`,
+      `Abra Perfil › Dinero › Recibos y busque el cargo. Un cargo de trabajo es el precio del trabajo (más cualquier bono urgente que haya agregado) y el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto. Si decidió destacar un trabajo, eso es un cargo aparte, y su precio se mostró antes de pagar.`,
       `En Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
       "Si el recibo no coincide con lo que le dijeron, comuníquese con soporte abajo y díganos la fecha y el monto del recibo. Si el error fue nuestro, se le devuelve todo.",
     ],
@@ -299,7 +299,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Y si mi Helpr no llega?",
-        a: "A partir de 30 minutos después de la hora de inicio, abra el trabajo y toque Reportar que no vino. El Helpr sale de su trabajo y queda en su historial. Para contratar a otra persona, cambie la fecha enseguida; si no, el trabajo se cancela y se le reembolsa. Nuestro equipo recibe aviso de cada vez que alguien no llega.",
+        a: "A partir de 30 minutos después de la hora de inicio, abra el trabajo y toque Reportar que no vino. El Helpr sale de su trabajo y queda en su historial. Para contratar a otra persona, cambie la fecha enseguida; si no, el trabajo se cancela y se le devuelve todo, hasta el último centavo que pagó. Nuestro equipo recibe aviso de cada vez que alguien no llega.",
+      },
+      {
+        q: "¿Qué hago cuando llega mi Helpr?",
+        a: "Abra el trabajo y toque Confirmar que llegó, a menos que su ubicación ya lo haya confirmado. No puede empezar a trabajar hasta que se confirme su llegada.",
       },
       {
         q: "¿Puedo cancelar después de que alguien se postule?",
@@ -323,6 +327,12 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         },
       },
       {
+        q: "¿Qué pasa después de que me contratan?",
+        get a() {
+          return `Cuando acepta, el trabajo muestra la dirección. La primera vez que lo contratan, ${helpIdOn() ? "le pedimos una identificación con foto por medio de Stripe (necesaria antes de tocar Voy en camino) y " : ""}usted configura sus pagos con Stripe, a donde llega su dinero. Puede aceptar enseguida; su pago queda retenido hasta que configure los pagos. Al llegar, toque Ya llegué. Si su ubicación no lo confirma, la persona que publicó el trabajo toca Confirmar que llegó antes de que usted pueda empezar.`;
+        },
+      },
+      {
         q: "¿Cuándo me pagan?",
         a: `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo aprueba. Su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}.`,
       },
@@ -342,7 +352,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Qué cobra Louisiana Helpr?",
-        a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparación de autos y de electrodomésticos).\n\nEn Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo.\n\nCuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Los pagos por trabajos se redondean hacia abajo al dólar entero (las propinas se pagan completas).\n\nSi se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
+        a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparación de autos y de electrodomésticos). Si decide destacar un trabajo para que más Helprs lo vean, el precio se muestra antes de pagar.\n\nEn Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo.\n\nCuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Los pagos por trabajos se redondean hacia abajo al dólar entero (las propinas se pagan completas).\n\nSi se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
       },
       {
         q: "¿Y si hay una disputa?",

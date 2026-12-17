@@ -517,6 +517,36 @@ export function shopsErrorMessage(err: unknown): string {
   return inMemberLanguage(shopsErrorWords(err));
 }
 
+/**
+ * SHO-229 (deep audit 12-03): Accept's refusals in the SHOP's words. The table above speaks to the buyer ("Lower the
+ * number", "Pick another day"), which a shop can't do to someone else's order; these say what the shop can do.
+ */
+const SHOP_ACCEPT_KEYS: Record<string, MsgKey> = {
+  out_of_stock: "shb.err.acceptOutOfStock",
+  day_full: "shb.err.acceptDayFull",
+  cottage_limit_reached: "shb.err.acceptCottageLimit",
+};
+
+export function shopAcceptErrorMessage(err: unknown): string {
+  const message = typeof (err as { message?: unknown } | null)?.message === "string" ? (err as { message: string }).message.trim() : "";
+  const key = Object.prototype.hasOwnProperty.call(SHOP_ACCEPT_KEYS, message) ? SHOP_ACCEPT_KEYS[message] : undefined;
+  if (key) {
+    const words = t(key);
+    if (words && words !== key) return words;
+  }
+  return shopsErrorMessage(err);
+}
+
+/**
+ * SHO-247: refusals that mean the order already moved on (answered, dropped or gone). A dialog open on it closes, since
+ * tapping again can only fail the same way; anything the member can fix (a reason with contact details) keeps it open.
+ */
+const ORDER_MOVED_ON = new Set(["order_not_open", "order_not_found", "order_expired", "order_accepted", "ready_date_passed"]);
+export function orderMovedOn(err: unknown): boolean {
+  const e = err as { message?: unknown; code?: unknown } | null;
+  return [e?.message, e?.code].some((v) => typeof v === "string" && ORDER_MOVED_ON.has(v.trim()));
+}
+
 function shopsErrorWords(err: unknown): string {
   if (!err) return GENERIC;
   // Thrown by cleanListingPhoto (shop and item photos alike) in plain words

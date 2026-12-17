@@ -102,6 +102,20 @@ export async function fetchOrderDeliveryAddress(orderId: string): Promise<Delive
   return row ? { line1: row.line1, ...(row.line2 ? { line2: row.line2 } : {}), city: row.city, postal_code: row.postal_code } : null;
 }
 
+/**
+ * SHO-246 (Shops deep audit 12-03): where a HELD order goes, for its shop, before it says yes: the drop-off town and
+ * the miles the server measured (a shop delivery) or the work town (a service at the buyer's place). Never the street:
+ * that shows only after accept (shops_order_delivery_address / shops_order_service_address). null when not shown.
+ */
+export type HeldOrderWhere = { kind: "delivery" | "service"; city: string; miles: number | null };
+export async function fetchHeldOrderWhere(orderId: string): Promise<HeldOrderWhere | null> {
+  const { data, error } = await supabase.rpc("shops_held_order_where", { p_order_id: orderId });
+  if (error) rpcFail(error, rpcErrorMessage("shops_held_order_where", error));
+  const d = (data ?? null) as { kind?: string; city?: string; miles?: number | null } | null;
+  if (!d || !d.city || (d.kind !== "delivery" && d.kind !== "service")) return null;
+  return { kind: d.kind, city: d.city, miles: typeof d.miles === "number" ? d.miles : null };
+}
+
 /** "100 Main St, Apt 2, Lafayette, LA 70501". */
 export function formatDeliveryAddress(a: DeliveryAddress): string {
   return [a.line1, a.line2, a.city].filter(Boolean).join(", ") + `, LA ${a.postal_code}`;

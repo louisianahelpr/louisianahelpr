@@ -56,7 +56,8 @@ export default function ShopReviewOrderBar({ shopId }: { shopId: string }) {
           <ShoppingBag className="h-4 w-4" aria-hidden />
           {t("sho.bar.review", { n: count })}
         </span>
-        <span>{formatCents(cents)}</span>
+        {/* SHO-221: tax (and any delivery) is added later, so the amount says it is before tax. */}
+        <span>{t("sho.bar.plusTax", { price: formatCents(cents) })}</span>
       </Button>
     </div>
   );

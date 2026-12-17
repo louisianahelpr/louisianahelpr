@@ -24,6 +24,8 @@ export const enShopWords = {
   "shw.missed_pickup_not_refunded_the_shop_is_paid": "Missed pickup (not refunded; the shop is paid)",
   "shw.buyer_didnt_show_you_are_paid": "Buyer didn't show (you are paid)",
   "shw.cancelled_by_the_shop_refunded_in_full": "Cancelled by the shop (refunded in full)",
+  "shw.cancelled_your_card_couldnt_be_charged_nothing_charged": "Cancelled: your card couldn't be charged (nothing charged)",
+  "shw.cancelled_the_buyers_card_couldnt_be_charged_dont_make_it": "Cancelled: the buyer's card couldn't be charged. Don't make it.",
   "shw.cancelled_by_you_buyer_refunded_in_full": "Cancelled by you (buyer refunded in full)",
   "shw.refunded_in_full_the_shop_never_marked_it_ready": "Refunded in full (the shop never marked it ready)",
   "shw.refunded_to_the_buyer_no_ready_photo": "Refunded to the buyer (no ready photo)",

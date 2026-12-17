@@ -867,7 +867,9 @@ serve(async (req) => {
     for (const r of (releaseRes.data ?? []) as ShopHoldRow[]) {
       try {
         const done = await releaseShopHold(await shopClient(r, "refund"), admin, r);
-        if (done === "captured_needs_refund") defects.record(`shop order ${r.order_id}: closed but its payment was captured; refund it by hand`);
+        // SHO-243: a TEST-mode payment is never a defect (owner 11-04: test data never shows to the owner); a live one
+        // is recorded once (the row is then set aside and not returned again).
+        if (done === "captured_needs_refund") { if (shopOrderMode(r) !== "test") defects.record(`shop order ${r.order_id}: closed but its payment was captured; refund it by hand`); }
         else out.shop_holds_released++;
       } catch (e) {
         defects.record(`shop hold ${r.order_id}: ${caughtMessage(e, "release failed")}`.slice(0, 200));

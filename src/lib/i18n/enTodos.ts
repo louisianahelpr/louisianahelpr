@@ -11,6 +11,8 @@ export const enTodos = {
   "todo.answerOrder": "Answer an order for your shop",
   "todo.shopMeta": "Your shop · waiting for your answer",
   "todo.answerOrderAction": "Answer order",
+  "todo.answerRequest": "Answer a custom order request",
+  "todo.answerRequestAction": "Answer request",
   "todo.reviewOne": "Review 1 applicant",
   "todo.reviewN": "Review {n} applicants",
   "todo.youHired": "You hired",

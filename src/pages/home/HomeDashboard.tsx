@@ -564,7 +564,7 @@ function HomeDashboardScreen() {
                     variant="outline"
                     size="sm"
                     data-section-tile={s.key}
-                    onClick={() => navigate(s.path)}
+                    onClick={() => navigate(s.key === "shops" && summary.shopsPath ? summary.shopsPath : s.path)}
                     className="w-full min-w-0 justify-start gap-1.5 rounded-full px-3.5 text-ds-13 font-semibold tracking-normal"
                   >
                     <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />

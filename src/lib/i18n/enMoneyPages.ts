@@ -66,6 +66,8 @@ export const enMoneyPages = {
   "mny.sales": "Declutter sales",
   "mny.salesFailed": "We couldn't load your Declutter sales.",
   "mny.sold": "Sold: {title}",
+  "mny.salesWithShop": "Declutter and shop sales",
+  "mny.shopSold": "Shop order: {title}",
   "mny.salePaidOn": "Paid {date}",
   "mny.salePaid": "Paid",
   "mny.saleFailed": "Didn't go through",

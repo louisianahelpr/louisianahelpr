@@ -349,9 +349,13 @@ export function HelprMoneyNotes({ job, hired, noShow = false }: { job: JobPageRo
     : waitsOnBank ? t("jw.payout.addBank", { amount: `$${formatPriceFloor(net)}` })
     : job.payment_status === "released" ? "Approved and paid out to you."
     : at ? `Approved. Your pay goes out ${payoutDay(at)}.` : "Approved. Your pay goes out with the next payout.";
-  if (!paid && lines.length === 0) return null;
+  // FTU-1741 (audit 12-16): Helprs only ever see funded jobs, but the page never said so. Before the hire, a held
+  // payment is said once, the landing page's promise ("held until the work is done") on the job itself.
+  const heldLine = !hired && !disputed && job.status === "open" && (job.payment_status === "escrow" || job.payment_status === "held") ? t("jw.page.payHeld") : null;
+  if (!paid && !heldLine && lines.length === 0) return null;
   return (
     <div data-helpr-money-notes="" className="space-y-1.5">
+      {heldLine && <p data-helpr-pay-held="" className="text-ds-13 text-muted-foreground">{heldLine}</p>}
       {paid && job.payment_status === "released" ? <PaidOutLine jobId={job.id} fallback={paid} />
         : paid && <p data-helpr-paid="" className="text-ds-14 font-semibold text-foreground">{paid}</p>}
       {waitsOnBank && <HelprBankSetup />}

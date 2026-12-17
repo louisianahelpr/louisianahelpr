@@ -42,6 +42,7 @@ export const enJobWorking = {
   "jw.page.browse": "Browse jobs",
   "jw.page.openInJobs": "Open in Jobs",
   "jw.page.addrLater": "You'll get the street address after you accept the job.",
+  "jw.page.payHeld": "The pay for this job is already held by Helpr. You're paid 3 days after the job is approved.",
   "jw.page.applyTitle": "Apply for this job",
   "jw.postedBy": "Posted by",
   "jw.directions": "Directions",

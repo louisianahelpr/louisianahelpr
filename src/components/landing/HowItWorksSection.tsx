@@ -48,13 +48,15 @@ const SIDE_OPTIONS: SegmentedOption<Side>[] = [
 //   2. The poster picks; the Helpr accepts (no ID claim, see above).
 //   3. The poster funds escrow up front; release-payout transfers to the
 //      helpr's Stripe Connect account once the job is completed and clear
-//      of disputes. No payout speed or fee % is claimed here on purpose.
+//      of disputes. No fee % is claimed here; the payout day is the app's own rule (FTU-1758).
 const STEPS: Record<Side, { title: string; desc: string }[]> = {
   hire: [...HIRE_STEPS], // shared with the /hire town pages (L014)
   work: [
     { title: "Find work nearby", desc: "Browse jobs near you, see your take-home, then apply." },
     { title: "Get picked", desc: "The person who posted the job picks you, and you accept." },
-    { title: "Get paid when it’s done", desc: "Their payment is held safely, then released to you once the work is approved." },
+    // FTU-1758 (audit 12-16): when you're paid and the one-time payout setup were the two things asked about most.
+    // The 3 days is STANDARD_PAYOUT_DAYS_AFTER_APPROVAL (escrowTiming.ts); the setup names no ID rule (step 2's note).
+    { title: "Get paid when it’s done", desc: "The pay is held before you start. You’re paid 3 days after the work is approved. The first time you’re hired, you add your bank for payouts (a few minutes, once)." },
   ],
   // Declutter, true today (OWNER-DECISIONS.md "Posting" and "Declutter handover money", 10-30/11-01): a listing is photos,
   // title, description, price, category and condition; buyers tap Buy now or send an offer; the buyer's "I got it" alone

@@ -1,4 +1,5 @@
 import { memo, useRef, useState } from "react";
+import { OpenMoreSheetContext } from "@/components/job-card/JobActionRow";
 import { ArriveConfirm } from "./postedJobCard/ArriveConfirm";
 import { takesApplicants } from "./postedJobCard/crewRefill";
 import { BackoutBanner } from "@/components/job-card/BackoutBanner";
@@ -157,7 +158,7 @@ function PostedJobCardInner({
   const arriveFirst = job.helper_id && helperNames[job.helper_id] ? helperName.trim().split(/\s+/)[0] : "";
   const doneMeta = useDoneMeta(job, completedJobMeta[job.id]); // JOB-398
   const cardLine = withClosedApplicants(posterStatusLine(withDisputeSettling(job, unsettledDisputeJobIds), pendingApplicantCounts?.[job.id] ?? 0, undefined, doneMeta), closedApplicantSummaries?.[job.id] ?? null);
-  const { faceAction, completionRequest, revisionRequest } = usePosterFaceAction({
+  const { faceAction, completionRequest, revisionRequest, openMore } = usePosterFaceAction({
     job, isExpanded, helperName, toggle: toggleExpandedJobId, navigate, wait: cardLine.id as PosterWait,
     pendingApplicants: pendingApplicantCounts?.[job.id] ?? 0,
     confirmingArrival: confirmingArrivalJobId === job.id, completing: completingJobId === job.id,
@@ -183,7 +184,7 @@ function PostedJobCardInner({
   return (
         /* The Helpr's tile, published to whichever JobStepCard this status mounts (jobCardPerson.tsx). The
            provider wraps the WHOLE card, so the fallback below and the claim above it answer one question. */
-        <JobCardPersonContext.Provider value={personCtx}><JobCardLeadContext.Provider value={continueDayAnswer.lead}>
+        <JobCardPersonContext.Provider value={personCtx}><JobCardLeadContext.Provider value={continueDayAnswer.lead}><OpenMoreSheetContext.Provider value={openMore}>
         <div ref={cardRef}>
           <JobCardShell
             /* The face links to /jobs/:id (board 14); live controls open in place (its button, or ?highlight=<id>&manage=1). */
@@ -592,7 +593,7 @@ function PostedJobCardInner({
         </div>
         <ArriveConfirm open={arriveAsk === job.id} first={arriveFirst} onClose={() => setArriveAsk(null)}
           onPrimary={() => { setArriveAsk(null); confirmArrivalNow(job.id); }} />
-        </JobCardLeadContext.Provider></JobCardPersonContext.Provider>
+        </OpenMoreSheetContext.Provider></JobCardLeadContext.Provider></JobCardPersonContext.Provider>
   );
 }
 

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useApplyFlow } from "@/pages/home/useApplyFlow";
 import { ApplicationSentDialog } from "@/components/dashboard/ApplicationSentDialog";
@@ -30,6 +31,7 @@ export function usePageApply(job: JobPageRow | null | undefined, poster: { name:
 
 export function PageApplySheet({ apply }: { apply: ReturnType<typeof usePageApply> }) {
   const { flow, sheetJob, platformFee } = apply;
+  const navigate = useNavigate();
   const open = !!sheetJob && flow.confirmApplyJobId === sheetJob.id;
   return (
     <>
@@ -49,9 +51,10 @@ export function PageApplySheet({ apply }: { apply: ReturnType<typeof usePageAppl
           />
         </Suspense>
       )}
-      {/* JOB-168: no "See the job" here. The Helpr is on the job already, and it went to the Jobs list instead;
-          closing the pop-up leaves this page showing "View application". */}
-      <ApplicationSentDialog sent={flow.applicationSent} onClose={flow.closeApplicationSent} platformFee={platformFee} />
+      {/* JOB-168: no "See the job" here. The Helpr is on the job already, and it went to the Jobs list instead.
+          FTU-1748: the pop-up offers the member's applications (the Applied chip) instead. */}
+      <ApplicationSentDialog sent={flow.applicationSent} onClose={flow.closeApplicationSent} platformFee={platformFee}
+        onSeeApplications={() => navigate("/jobs?tab=working&filter=applied")} />
     </>
   );
 }

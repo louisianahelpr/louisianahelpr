@@ -36,6 +36,13 @@ describe("F260a: the You tab's Posted tile counts every live post", () => {
     expect(postedJobIsLive(open({ status: "completed" }), 0, NOW)).toBe(false);
   });
 
+  it("FTU-1704: a never-paid job is not live, so one funded + one unpaid reads 1 live", () => {
+    expect(postedJobIsLive(open({ payment_status: "unpaid" }), 0, NOW)).toBe(false);
+    expect(postedJobIsLive(open({ payment_status: "abandoned" }), 1, NOW)).toBe(false);
+    expect(postedJobIsLive(open({ payment_status: "failed" }), 0, NOW)).toBe(false);
+    expect([open(), open({ payment_status: "unpaid" })].filter((j) => postedJobIsLive(j, 0, NOW))).toHaveLength(1);
+  });
+
   it("the tile reads postedJobIsLive", () => {
     const summary = blankComments(readFileSync("src/pages/home/homeDashboard/useHomeSummary.ts", "utf8"));
     expect(summary).toContain("const postedLive = pj.filter((j) => postedJobIsLive(j, posted.pendingApplicantCounts?.[j.id] ?? 0));");

@@ -123,7 +123,7 @@ describe("a guest's job post survives sign-up and email verification (owner 11-2
   it("guests can open Post a job: the route lets them in and the account-only ways to start are hidden", () => {
     expect(read("src/App.tsx")).toContain("<ProtectedRoute fullProfile allowGuest><PostJob /></ProtectedRoute>");
     const entry = read("src/pages/post-job/EntryChoice.tsx");
-    expect(entry).toContain('!form.isGuest && entryLink("offer"');
+    expect(entry).toContain('!form.isGuest && hasSavedHelpers && entryLink("offer"');
     expect(entry).toContain('!form.isGuest && entryLink("ai"');
   });
 });

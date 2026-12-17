@@ -395,12 +395,15 @@ serve(async (req) => {
         factReadError ??= e5;
         facts.dispute = d ?? null;
       }
-      if (needs.includes("tracking")) {
+      // The ASSIGNED Helpr's tracking row: the caller's own when the Helpr sends (work_started), the job's Helpr when the
+      // poster does (arrival_confirmed, FTU-1746: its "Next" line depends on whether they already started).
+      const trackedHelperId = senderRole === "helper" ? user.id : job.helper_id;
+      if (needs.includes("tracking") && trackedHelperId) {
         const { data: t, error: e6 } = await adminClient
           .from("job_tracking")
           .select("status")
           .eq("job_id", job.id)
-          .eq("helper_id", user.id)
+          .eq("helper_id", trackedHelperId)
           .order("updated_at", { ascending: false })
           .limit(1)
           .maybeSingle();

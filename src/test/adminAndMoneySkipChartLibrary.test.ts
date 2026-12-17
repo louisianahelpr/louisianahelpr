@@ -22,7 +22,7 @@
  *     ProfileTabPanels beside EarningsTab's chunk: 6.70 -> 5.87 s.
  * @mutate src/components/wallet/payoutCelebrationGate.ts |   return fresh.reduce((sum, p) => sum + (p.amount_cents ?? 0), 0) > 0; |   return true;
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
@@ -87,17 +87,31 @@ describe("Admin and Money skip chart and animation code they do not show at once
   });
 
   describe("payoutCelebrationGate", () => {
-    beforeEach(() => safeStorage.removeItem(LAST_SEEN_PAYOUT_KEY));
+    const KEY = `${LAST_SEEN_PAYOUT_KEY}:u1`;
+    beforeEach(() => {
+      safeStorage.removeItem(KEY);
+      safeStorage.removeItem(`${LAST_SEEN_PAYOUT_KEY}:u2`);
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-05T00:00:00Z") });
+    });
+    afterEach(() => vi.useRealTimers());
     const paid = (id: string, at: string, cents = 500) => ({ id, amount_cents: cents, status: "paid", paid_at: at, created_at: at });
 
     it("opens for a new paid payout and not for a seen, pending or zero one", () => {
-      expect(hasPayoutToCelebrate([])).toBe(false);
-      expect(hasPayoutToCelebrate([paid("a", "2026-10-01T00:00:00Z")])).toBe(true);
-      expect(hasPayoutToCelebrate([{ ...paid("a", "2026-10-01T00:00:00Z"), status: "pending" }])).toBe(false);
-      expect(hasPayoutToCelebrate([paid("a", "2026-10-01T00:00:00Z", 0)])).toBe(false);
-      safeStorage.setItem(LAST_SEEN_PAYOUT_KEY, String(Date.parse("2026-10-02T00:00:00Z")));
-      expect(hasPayoutToCelebrate([paid("a", "2026-10-01T00:00:00Z")])).toBe(false);
-      expect(hasPayoutToCelebrate([paid("b", "2026-10-03T00:00:00Z")])).toBe(true);
+      expect(hasPayoutToCelebrate([], "u1")).toBe(false);
+      expect(hasPayoutToCelebrate([paid("a", "2026-10-01T00:00:00Z")], "u1")).toBe(true);
+      expect(hasPayoutToCelebrate([{ ...paid("a", "2026-10-01T00:00:00Z"), status: "pending" }], "u1")).toBe(false);
+      expect(hasPayoutToCelebrate([paid("a", "2026-10-01T00:00:00Z", 0)], "u1")).toBe(false);
+      safeStorage.setItem(KEY, String(Date.parse("2026-10-02T00:00:00Z")));
+      expect(hasPayoutToCelebrate([paid("a", "2026-10-01T00:00:00Z")], "u1")).toBe(false);
+      expect(hasPayoutToCelebrate([paid("b", "2026-10-03T00:00:00Z")], "u1")).toBe(true);
+    });
+
+    it("JOB-354: the marker is per account, and a fresh device skips payouts older than 7 days", () => {
+      safeStorage.setItem(KEY, String(Date.parse("2026-10-04T00:00:00Z")));
+      // u2 never saw u1's marker: a payout u1 already saw still celebrates for u2.
+      expect(hasPayoutToCelebrate([paid("a", "2026-10-03T00:00:00Z")], "u2")).toBe(true);
+      // No marker: months-old pay does not replay.
+      expect(hasPayoutToCelebrate([paid("old", "2026-07-01T00:00:00Z", 124000)], "u2")).toBe(false);
     });
   });
 });

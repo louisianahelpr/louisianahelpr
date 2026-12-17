@@ -20,12 +20,23 @@ export interface CelebratablePayout {
 
 export const LAST_SEEN_PAYOUT_KEY = "helpr_last_seen_payout_at";
 
-/** Returns the epoch ms timestamp the user last "saw" payouts, or 0. */
-export function readLastSeen(): number {
-  const raw = safeStorage.getItem(LAST_SEEN_PAYOUT_KEY);
-  if (!raw) return 0;
-  const n = parseInt(raw, 10);
-  return Number.isFinite(n) ? n : 0;
+/**
+ * With no marker yet (new device, reinstall, or a second account on this
+ * device) only payouts from the last 7 days count as new, so a fresh install
+ * doesn't greet a Helpr with months of old pay at once (audit JOB-354).
+ */
+export const FRESH_PAYOUT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** The marker is per account: one account's marker never hides or replays another's pay. */
+export function lastSeenPayoutKey(userId: string | null | undefined): string {
+  return userId ? `${LAST_SEEN_PAYOUT_KEY}:${userId}` : LAST_SEEN_PAYOUT_KEY;
+}
+
+/** Returns the epoch ms timestamp this account last "saw" payouts, or 7 days ago when never. */
+export function readLastSeen(userId: string | null | undefined): number {
+  const raw = safeStorage.getItem(lastSeenPayoutKey(userId));
+  const n = raw ? parseInt(raw, 10) : NaN;
+  return Number.isFinite(n) ? n : Date.now() - FRESH_PAYOUT_WINDOW_MS;
 }
 
 /** Treat paid_at as authoritative; fall back to created_at if missing. */
@@ -43,7 +54,7 @@ export function newPaidPayouts(payouts: CelebratablePayout[], lastSeen: number):
 }
 
 /** The same test PayoutCelebration opens on: a new paid payout with a positive total. */
-export function hasPayoutToCelebrate(payouts: CelebratablePayout[]): boolean {
-  const fresh = newPaidPayouts(payouts, readLastSeen());
+export function hasPayoutToCelebrate(payouts: CelebratablePayout[], userId: string | null | undefined): boolean {
+  const fresh = newPaidPayouts(payouts, readLastSeen(userId));
   return fresh.reduce((sum, p) => sum + (p.amount_cents ?? 0), 0) > 0;
 }

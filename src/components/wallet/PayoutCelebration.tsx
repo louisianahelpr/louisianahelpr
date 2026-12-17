@@ -30,18 +30,19 @@ import { useReducedMotion } from "@/lib/accessibility";
 // formatPriceExact: this announces a payout that has already settled, so the
 // cents are known. Rounding could greet a helper with more than they got paid.
 import { formatPriceExact as formatPrice } from "@/lib/format";
-import { LAST_SEEN_PAYOUT_KEY, newPaidPayouts, payoutTimestampMs, readLastSeen, type CelebratablePayout } from "@/components/wallet/payoutCelebrationGate";
+import { lastSeenPayoutKey, newPaidPayouts, payoutTimestampMs, readLastSeen, type CelebratablePayout } from "@/components/wallet/payoutCelebrationGate";
 
 export type { CelebratablePayout } from "@/components/wallet/payoutCelebrationGate";
 
 interface PayoutCelebrationProps {
   /** Recent payouts (already fetched by parent — we do NOT re-query). */
   payouts: CelebratablePayout[];
+  /** Whose marker to read and advance (per account, JOB-354). */
+  userId: string | null | undefined;
   /** Optional click handler for "View details" — typically scrolls/opens detail. */
   onViewDetails?: () => void;
 }
 
-const STORAGE_KEY = LAST_SEEN_PAYOUT_KEY;
 const AUTO_DISMISS_MS = 4000;
 
 /** Brand palette for the confetti dots. Pulled from CSS variables. */
@@ -55,12 +56,12 @@ function formatUsdCents(cents: number): string {
   return `$${formatPrice(cents / 100)}`;
 }
 
-export function PayoutCelebration({ payouts, onViewDetails }: PayoutCelebrationProps) {
+export function PayoutCelebration({ payouts, userId, onViewDetails }: PayoutCelebrationProps) {
   const reducedMotion = useReducedMotion();
   // Snapshot the last-seen marker at mount so prop updates during the
   // celebration don't re-evaluate the "new" set mid-animation.
   const lastSeenRef = useRef<number | null>(null);
-  if (lastSeenRef.current === null) lastSeenRef.current = readLastSeen();
+  if (lastSeenRef.current === null) lastSeenRef.current = readLastSeen(userId);
 
   // Determine which payouts are "new" since lastSeen. Only count
   // status === "paid" — pending/failed/reversed shouldn't celebrate.
@@ -95,14 +96,14 @@ export function PayoutCelebration({ payouts, onViewDetails }: PayoutCelebrationP
         0,
       );
       if (latest > 0) {
-        safeStorage.setItem(STORAGE_KEY, String(latest));
+        safeStorage.setItem(lastSeenPayoutKey(userId), String(latest));
         advancedRef.current = true;
       }
     }
 
     const t = window.setTimeout(() => setOpen(false), AUTO_DISMISS_MS);
     return () => window.clearTimeout(t);
-  }, [newPayouts, totalCents]);
+  }, [newPayouts, totalCents, userId]);
 
   const dismiss = () => setOpen(false);
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, act } from "@testing-library/react";
 import { PayoutCelebration, type CelebratablePayout } from "./PayoutCelebration";
 
@@ -36,7 +36,7 @@ vi.mock("framer-motion", async () => {
   };
 });
 
-const STORAGE_KEY = "helpr_last_seen_payout_at";
+const STORAGE_KEY = "helpr_last_seen_payout_at:u1";
 
 function makePayout(overrides: Partial<CelebratablePayout> = {}): CelebratablePayout {
   return {
@@ -51,8 +51,24 @@ function makePayout(overrides: Partial<CelebratablePayout> = {}): CelebratablePa
 }
 
 describe("PayoutCelebration", () => {
+  it("JOB-354: another account's marker on this device does not hide this account's payout", () => {
+    localStorage.setItem("helpr_last_seen_payout_at:someone-else", String(Date.parse("2026-05-20T00:00:00.000Z")));
+    localStorage.setItem("helpr_last_seen_payout_at", String(Date.parse("2026-05-20T00:00:00.000Z")));
+    render(<PayoutCelebration userId="u1" payouts={[makePayout()]} />);
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(String(Date.parse("2026-05-19T12:00:00.000Z")));
+  });
+
+  it("JOB-354: a fresh device does not replay payouts older than 7 days", () => {
+    render(<PayoutCelebration userId="u1" payouts={[makePayout({ paid_at: "2026-04-01T00:00:00.000Z", created_at: "2026-04-01T00:00:00.000Z" })]} />);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  afterEach(() => vi.useRealTimers());
   beforeEach(() => {
     localStorage.clear();
+    // Payouts are dated 2026-05-19; with no marker only the last 7 days count (JOB-354).
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-05-21T00:00:00.000Z") });
     // Default: reduced motion off. Reset matchMedia between tests so
     // the reduced-motion test can override it.
     Object.defineProperty(window, "matchMedia", {
@@ -71,13 +87,14 @@ describe("PayoutCelebration", () => {
   });
 
   it("renders nothing when there are no paid payouts", () => {
-    render(<PayoutCelebration payouts={[]} />);
+    render(<PayoutCelebration userId="u1" payouts={[]} />);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("ignores non-paid payouts (pending/failed/reversed)", () => {
     render(
       <PayoutCelebration
+        userId="u1"
         payouts={[
           makePayout({ id: "a", status: "pending" }),
           makePayout({ id: "b", status: "failed" }),
@@ -88,7 +105,7 @@ describe("PayoutCelebration", () => {
   });
 
   it("celebrates a new paid payout and advances the last-seen marker", () => {
-    render(<PayoutCelebration payouts={[makePayout({ amount_cents: 7500 })]} />);
+    render(<PayoutCelebration userId="u1" payouts={[makePayout({ amount_cents: 7500 })]} />);
 
     expect(screen.getByRole("status")).toBeInTheDocument();
     expect(screen.getByText(/You earned \$75/)).toBeInTheDocument();
@@ -107,6 +124,7 @@ describe("PayoutCelebration", () => {
     );
     render(
       <PayoutCelebration
+        userId="u1"
         payouts={[makePayout({ paid_at: "2026-05-19T12:00:00.000Z" })]}
       />,
     );
@@ -116,6 +134,7 @@ describe("PayoutCelebration", () => {
   it("sums multiple new payouts into a single celebration with the total", () => {
     render(
       <PayoutCelebration
+        userId="u1"
         payouts={[
           makePayout({ id: "a", amount_cents: 4000, paid_at: "2026-05-19T10:00:00.000Z", jobs: { title: "Trim hedges" } }),
           makePayout({ id: "b", amount_cents: 6000, paid_at: "2026-05-19T14:00:00.000Z", jobs: { title: "Fix fence" } }),
@@ -152,7 +171,7 @@ describe("PayoutCelebration", () => {
       }),
     });
 
-    render(<PayoutCelebration payouts={[makePayout()]} />);
+    render(<PayoutCelebration userId="u1" payouts={[makePayout()]} />);
 
     // The status card still renders — confetti is the only thing
     // suppressed in reduced-motion mode.
@@ -161,9 +180,9 @@ describe("PayoutCelebration", () => {
   });
 
   it("auto-dismisses after 4s", () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: new Date("2026-05-21T00:00:00.000Z") });
     try {
-      render(<PayoutCelebration payouts={[makePayout()]} />);
+      render(<PayoutCelebration userId="u1" payouts={[makePayout()]} />);
       expect(screen.getByRole("status")).toBeInTheDocument();
       act(() => {
         vi.advanceTimersByTime(4100);

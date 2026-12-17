@@ -38,3 +38,14 @@ describe("FTU-0340: a declined direct offer is confirmed with a toast", () => {
     expect(elseBranch).toContain('toast("Offer declined")');
   });
 });
+
+// FTU-0334: the "Seen Dec 2" chip was text-ds-10, below the app's 11px chip tier.
+// @mutate src/pages/jobs/appliedJobCard/HelperPendingActions.tsx | className="flex items-center gap-1 text-ds-11 font-medium" | className="flex items-center gap-1 text-ds-10 font-medium"
+describe("FTU-0334: the Seen chip is at the chip tier", () => {
+  it("uses text-ds-11", () => {
+    const s = src("src/pages/jobs/appliedJobCard/HelperPendingActions.tsx");
+    const chip = s.slice(s.indexOf("viewedApp.poster_viewed_at && ("), s.indexOf("Seen {formatShortDate"));
+    expect(chip).toContain("text-ds-11");
+    expect(chip).not.toContain("text-ds-10");
+  });
+});

@@ -48,13 +48,13 @@ const NEVER_ENDS_IN_A_PERIOD: Record<string, string> = {
   "src/components/auth/LoginAlreadySignedInCard.tsx::${lastName[0]}.": "shortName() builds the First L. form itself: the period is the last-name initial's own, and it ends the name, never a sentence",
   "src/lib/i18n/enTracker.ts::{name}.": "trk.arrivalWayOut (FTU-0513): ArrivalWayOutNote passes the poster's first word only (posterName split on spaces, [0]) or trk.share.posterFallback (\"the person who posted it\"), never a First L. name",
   "src/lib/i18n/esTracker.ts::{name}.": "the same trk.arrivalWayOut in Spanish: the poster's first word only, or \"la persona que lo publicó\"",
+  "src/lib/i18n/enMessages.ts::{name}.": "msg.deleteBody (JOB-554) and msg.blk.lookupFailed (JOB-448): Messages.tsx and BlockUserDialog.tsx pass the name with any trailing . ! ? removed, so the sentence's own period is the only one",
+  "src/lib/i18n/esMessages.ts::{name}.": "the same msg.deleteBody and msg.blk.lookupFailed in Spanish, with the same trimmed name",
+  "src/pages/posts/CompletionChoiceSheet.tsx::${first}.": "the sent-back toast: first is helperName's first word only (split on spaces, [0]), never a First L. name",
   "src/components/job-card/RunningLateSheet.tsx::${first}.": "JOB-610's sent toast (Q4-61): first is posterName's first word only (split on spaces, [0]), never a First L. name",
   "src/lib/i18n/enDeclDeliver.ts::{who}.": "ddw.q462.endCollected*/endFault* (FTU-1274, Q4-62): customerEndLine's who is helpr_task_view's helpr_first_name (a first name only) or ddw.yourHelpr (\"Your Helpr\"), never a First L. name",
   "src/lib/declutter/deliveryCustomerEndLine.ts::${who}.": "the English of the same ddw.q462.endCollected* lines, inlined for wordInLang (land #5225 bundle fix): who is helpr_task_view's helpr_first_name (a first name only) or ddw.yourHelpr (\"Your Helpr\"), never a First L. name",
   "src/lib/i18n/esDeclDeliver.ts::{who}.":"the same ddw.q462 end lines in Spanish: the Helpr's first name only, or ddw.yourHelpr (\"Su Helpr\")",
-  "src/pages/jobs/appliedJobCard/OfferedActions.tsx::${posterInSentence}.": "JOB-178 (fix queue 1203 Q4-58): the Decline confirm's name is the poster's first word with any trailing . ! ? removed (posterInSentence), so the sentence's own period is the only one",
-  "src/lib/i18n/enJobsHelpr.ts::{name}.": "jh.offer.directGoesBack (JOB-178): drawn only by OfferedActions.tsx with { name: posterInSentence }, a first word whose trailing period is removed",
-  "src/lib/i18n/esJobsHelpr.ts::{name}.": "the same jh.offer.directGoesBack in Spanish, with the same posterInSentence",
   "src/lib/i18n/esDeclRefund.ts::{who}.": "drt.droppedToast in Spanish (Q3-42): DeclutterReturnBuyer's who is useOrderOtherPerson().who, the other person's first word only or their role (\"the seller\"), never a First L. name",
 };
 

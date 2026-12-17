@@ -9,7 +9,7 @@
  * F260t: the hire town page's "See Helprs in <town>" read as plain text; it is the secondary button it always was.
  * F485: Delete account sat 4px under Log out; a divider and 32px keep a thumb meant for Log out off it.
  *
- * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Job auto-cancelled") { |   if (n.type === "warning" \|\| n.title === "Job auto-cancelled") {
+ * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Your job expired" \|\| n.title === "Job auto-cancelled") { |   if (n.type === "warning" \|\| n.title === "Your job expired" \|\| n.title === "Job auto-cancelled") {
  * @mutate src/components/notificationPanel/quickActions.ts |   if (n.type === "warning" \|\| n.type === "job_update") { |   if (n.type === "job_update") {
  * @mutate src/components/NotificationPanelView.tsx |                               const action = quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"), t("notif.view")); |                               const action = n.type === "expired" ? { label: "Repost", href: "/post-job" } : null;
  * @mutate src/components/sponsor/ClaimSection.tsx |           <p className="lh25-thanks-body" data-testid="sponsor-thanks-days-note">{C.thankYou.daysNote}</p> |           {done.anyDay ? null : <a href="data:text/calendar,">Add to calendar</a>}

@@ -21,7 +21,7 @@
 // @mutate supabase/migrations/20261209080010_activity_cores_guarantee_claims.sql | j.status NOT IN ('completed', 'cancelled') | j.status NOT IN ('completed', 'cancelled', 'disputed')
 // @mutate supabase/migrations/20261209080010_activity_cores_guarantee_claims.sql | \n              OR j.id IN (SELECT b.job_id FROM public.backout_notices b WHERE b.user_id = v_uid AND b.acknowledged_at IS NULL) | )
 // @mutate src/components/job-card/activityActions/useOptimisticJobCache.ts | [[postedKey, posted], [postedLeanKey, postedLean]] as const | [[postedKey, posted]] as const
-// @mutate src/components/job-card/activityActions/useOptimisticJobCache.ts |       if (snapshot.postedLean) { |       if (snapshot.postedLean && false) {
+// @mutate src/components/job-card/activityActions/useOptimisticJobCache.ts | [queryKeys.activity.postedLean(user.id), before.postedLean], | [queryKeys.activity.postedLean(user.id), undefined],
 // @mutate src/hooks/useActivityData.ts | queryFn: () => fetchPostedActivity(userId), | queryFn: () => fetchPostedActivity(userId, { lean: true }),
 import { describe, expect, it } from "vitest";
 import { createElement, type ReactNode } from "react";

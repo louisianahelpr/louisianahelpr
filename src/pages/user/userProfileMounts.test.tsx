@@ -17,10 +17,10 @@
  * button, owner).
  * @mutate src/pages/user/ProfileDeclutterSections.tsx |       <SellingNowRow sellerId={userId} /> |
  * @mutate src/components/declutter/SellingNowRow.tsx | const SELLING_NOW_FIRST = 2; | const SELLING_NOW_FIRST = 12;
- * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />} |
- * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />} |         {!isOwnProfile && currentUserId && workedJobs.length > 0 && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}
+ * @mutate src/pages/user/UserProfile.tsx | {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />} | {null}
+ * @mutate src/pages/user/UserProfile.tsx | {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />} | {!isOwnProfile && currentUserId && !declutterFirst && workedJobs.length > 0 && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}
  * V-188: from lg up the Hire button is inside the masthead card under the bio; the sticky bar is phones only.
- * @mutate src/pages/user/UserProfile.tsx |             showInvite={!isOwnProfile && !!currentUserId} inviteFirstName={inviteFirstName} |             inviteFirstName={inviteFirstName}
+ * @mutate src/pages/user/UserProfile.tsx | showInvite={!isOwnProfile && !!currentUserId && !declutterFirst} inviteFirstName={inviteFirstName} | inviteFirstName={inviteFirstName}
  * @mutate src/pages/user/ProfileHeaderCard.tsx |             {afterBio}\n |
  * @mutate src/pages/user/InviteToJobBar.tsx | pt-3 pb-2 mt-6 lg:hidden | pt-3 pb-2 mt-6
  * F359i (owner 11-12): opened from a Declutter listing (?from=declutter), the seller's Declutter (moving sale, Selling

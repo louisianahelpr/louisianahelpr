@@ -587,7 +587,7 @@ const Messages = () => {
         onOpenChange={(o) => { if (!o) setDeleteMessageConfirm(null); }}
         title={t("msg.deleteTitle")}
         // JOB-554 (audit 1216): the row is hard-deleted for both people (and an alert already sent keeps its preview).
-        description={t("msg.deleteBody", { name: activeConvo?.otherUserName || t("msg.thisPerson") })}
+        description={t("msg.deleteBody", { name: (activeConvo?.otherUserName || t("msg.thisPerson")).replace(/[.!?]+$/, "") })}
         primaryLabel={t("msg.delete")}
         primaryTone="sienna"
         primaryHaptic="warning"

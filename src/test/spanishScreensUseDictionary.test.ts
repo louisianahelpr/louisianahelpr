@@ -344,6 +344,8 @@ const ALLOWED: Record<string, string[]> = {
   // JOB-178 (Q4-58): "Helpr" is the no-name word formatName hands back, compared to pick t("jp.hire.yourHelpr"), never
   // shown; the time zone the job's start is read in (Intl), not words.
   "src/components/ResponseDeadlineDialog.tsx": ["Helpr", "America/Chicago"],
+  // JOB-195 (audit 12-03): the time zone the until-start window is read in (Intl), not words.
+  "src/pages/post-job/DirectOfferBanner.tsx": ["America/Chicago"],
   // JOB-178 (Q4-58): the exported English the tests and the Helpr's sheet compare; the screen shows
   // wordInLang("jp.wn.heldSentence", PAYMENT_HELD_SENTENCE).
   "src/components/job-card/PaymentHeldDialog.tsx": ["The payment is held by Louisiana Helpr until the job is done."],

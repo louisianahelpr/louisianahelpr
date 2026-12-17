@@ -255,7 +255,7 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
   // thing on screen (what was typed is kept and the sheet reopens once verified, FTU-1701). If the ID sheet cannot
   // open, the words stay here so the poster is never left with nothing.
   // @mutate src/components/ResponseDeadlineDialog.tsx |       if (posterIdRefused && (await openPosterIdCheckForRefusalOrWords(err).catch(() => false))) { |       if (false) {
-  // @mutate src/components/ResponseDeadlineDialog.tsx |  : posterIdFirst ? `Verify ID and hire ${them}` |  : posterIdFirst ? `Hire ${them}`
+  // @mutate src/components/ResponseDeadlineDialog.tsx | : posterIdFirst ? t("jp.hire.verifyHire", { name: them }) | : posterIdFirst ? t("jp.hire.title", { name: them })
   it("FTU-0741: an unverified poster's Hire says Verify ID and hire; an ID refusal closes the sheet with no red block", async () => {
     h.idRow = { idv_status: null, is_seed: false };
     const onClose = vi.fn();

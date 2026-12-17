@@ -12,9 +12,9 @@
  *   - only an open SET day counts (the query asks for status 'set' and closed_at null), and only a job in progress;
  *   - a refused read degrades to the first date (never throws the screen).
  */
-// @mutate src/hooks/useActivityData.ts |     ...onContinueDay(j, continueDays), |     ...j,
-// @mutate src/hooks/useActivityData.ts | job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays), ...appliedSeries.get(job.id) }, helprClaims) | job: job ? withGuaranteeClaim({ ...job, ...appliedSeries.get(job.id) }, helprClaims)
-// @mutate src/hooks/useActivityData.ts | ): J => (j.status === "in_progress" ? jobOnContinueDay(j, days[j.id]) : j); | ): J => jobOnContinueDay(j, days[j.id]);
+// @mutate src/hooks/useActivityData.ts |       ...onContinueDay(j, continueDays, postedActiveDays), |       ...j,
+// @mutate src/hooks/useActivityData.ts | job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays, activeDays), ...appliedSeries.get(job.id) }, helprClaims) | job: job ? withGuaranteeClaim({ ...job, ...appliedSeries.get(job.id) }, helprClaims)
+// @mutate src/hooks/useActivityData.ts |   if (j.status !== "in_progress") return j;\n  const dated = jobOnContinueDay(j, days[j.id]); |   const dated = jobOnContinueDay(j, days[j.id]);
 // @mutate src/lib/continueDayReads.ts |           .is("closed_at", null), |           .not("job_id", "is", null),
 // @mutate src/lib/continueDayReads.ts |           .eq("status", "set") |           .in("status", ["proposed", "set"])
 // @mutate src/lib/continueDayReads.ts |   if (r?.userId === userId && !r.served.has(part) && | if (false &&

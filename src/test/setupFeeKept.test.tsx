@@ -173,7 +173,7 @@ describe("Q1674: a first job's $2 setup fee is kept on every refund", () => {
 // @mutate src/components/CancellationDialog.tsx |           {!nobodyLeft && keptFeeSentence && ( |           {false && keptFeeSentence && (
 // @mutate src/lib/posterSpend.ts |   if (!(refundedCents > 0)) return ` · includes ${amount} one-time account setup fee`; |   if (!(refundedCents > 0)) return "";
 // @mutate src/components/profile/earningsTab/SpentSection.tsx | {moneyNote(r.job ? setupFeeReceiptNote(r.job, r.refundedCents, r.adminRefunded) : "", lang)} |
-// @mutate src/lib/disputeSplitPreview.ts |   const posterGross = Math.round(Math.max(0, capturedCents - keptSetupFeeCents) * posterShare) / 100; |   const posterGross = Math.round(capturedCents * posterShare) / 100;
+// @mutate src/lib/disputeSplitPreview.ts | : Math.round(Math.max(0, capturedCents - keptSetupFeeCents) * posterShare) / 100; | : Math.round(capturedCents * posterShare) / 100;
 // @mutate src/hooks/useActivityData.ts | materials_note, onboarding_fee_amount, poster_marked_done_at, date_window_end` | materials_note, poster_marked_done_at, date_window_end`
 // @mutate supabase/functions/money-reconciliation/index.ts |             + setupFeeKeptCents(job as { onboarding_fee_amount?: number \| string \| null }); |             + 0;
 // @mutate src/lib/posterSpend.ts |   const otherKeptCents = adminRefunded ? cardCostFeeCents(job) : job.dispute_status ? stripeCents : Math.max(cents(job.customer_fee_amount ?? 0), stripeCents); |   const otherKeptCents = 0;

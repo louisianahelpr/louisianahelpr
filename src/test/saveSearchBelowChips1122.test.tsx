@@ -8,7 +8,7 @@
  * chips do not overlay, the list (right after the spacer) while they do.
  *
  * @mutate src/components/dashboard/JobsSaveSearchRow.tsx |   if ((place === "list") !== overlay) return null; |   if (place === "list") return null;
- * @mutate src/components/dashboard/BrowseTasksFeed.tsx | <><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" /></> | <ScrollAwaySpacer />
+ * @mutate src/components/dashboard/BrowseTasksFeed.tsx | <><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" /> | <><ScrollAwaySpacer />
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -53,7 +53,8 @@ describe("Save this search never sits under Jobs' chips (deep audit 11-22 #29)",
 
   it("the feed draws the list copy right after the spacer; the toolbar draws only the toolbar copy", () => {
     const feed = blankComments(readFileSync("src/components/dashboard/BrowseTasksFeed.tsx", "utf8"));
-    expect(feed).toContain('<><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" /></>');
+    // JOB-019 (jobs train): the nearby-unavailable line follows the row inside the same fragment.
+    expect(feed).toContain('<><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" />');
     const toolbar = blankComments(readFileSync("src/components/dashboard/BrowseTasksToolbar.tsx", "utf8"));
     expect(toolbar).toContain('<JobsSaveSearchRow filters={filters} user={user} place="toolbar" />');
     expect(toolbar).not.toMatch(/<SaveSearchButton\b/);

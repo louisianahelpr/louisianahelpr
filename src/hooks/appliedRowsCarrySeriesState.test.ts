@@ -3,7 +3,7 @@
  * (fetchJobSeriesState ran for posted rows only), so on every Helpr card a split series read as one-Helpr:
  * the Leave series / Give up dates dialogs and SeriesDatesPanel's intro said nobody else was on it.
  *
- * @mutate src/hooks/useActivityData.ts |       return { ...a, job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays), ...appliedSeries.get(job.id) }, helprClaims) : null, |       return { ...a, job: job ? withGuaranteeClaim(onContinueDay(job, continueDays), helprClaims) : null,
+ * @mutate src/hooks/useActivityData.ts | withGuaranteeClaim({ ...onContinueDay(job, continueDays, activeDays), ...appliedSeries.get(job.id) }, helprClaims) | withGuaranteeClaim(onContinueDay(job, continueDays, activeDays), helprClaims)
  */
 import { describe, expect, it, vi } from "vitest";
 

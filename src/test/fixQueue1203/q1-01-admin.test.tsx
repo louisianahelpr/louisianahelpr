@@ -22,13 +22,13 @@
  * @mutate src/components/admin/adminJobs/JobDetailDialog.tsx |                 {!viewerIsParty && adminCanCancelJob(detailJob) && ( |                 {!viewerIsParty && (
  * @mutate src/components/admin/adminJobs/StatusOverrideDialog.tsx |                 .filter((opt) => opt.id !== "cancelled" \|\| (detailJob ? adminCanCancelJob(detailJob) : false)) |                 .filter(() => true)
  * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   admin_is_party: "jp.adminCancelParty", |   admin_is_party: "jp.adminCancelFailed",
- * @mutate supabase/migrations/20261206143054_admin_cancel_tells_the_crew.sql |     RAISE EXCEPTION 'admin_is_party' USING | RAISE NOTICE 'admin_is_party' USING
+ * @mutate supabase/migrations/20261216185519_admin_cancel_one_notice_resolves_reports.sql |     RAISE EXCEPTION 'admin_is_party' USING | RAISE NOTICE 'admin_is_party' USING
  * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   job.status !== "completed" && job.status !== "cancelled" && job.status !== "disputed" && job.payment_status !== "payout_pending" && job.payment_status !== "released"; |   job.status !== "cancelled";
  * @mutate src/components/admin/adminJobs/adminCancelJob.ts | job.status !== "cancelled" && job.status !== "disputed" && | job.status !== "cancelled" &&
  * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   decide_in_disputes: "jp.adminCancelDispute", |   decide_in_disputes: "jp.adminCancelFailed",
  * @mutate src/components/admin/AdminJobs.tsx |       const parties = [detailJob.customer_id, cancelling ? null : detailJob.helper_id] |       const parties = [detailJob.customer_id, detailJob.helper_id]
  * @mutate src/components/admin/adminJobs/StatusOverrideDialog.tsx | {t("jp.adminOverrideRefundNote")} | Refunds aren't issued automatically
- * @mutate supabase/migrations/20261206143054_admin_cancel_tells_the_crew.sql |     RAISE EXCEPTION 'decide_in_disputes' USING | RAISE NOTICE 'decide_in_disputes' USING
+ * @mutate supabase/migrations/20261216185519_admin_cancel_one_notice_resolves_reports.sql |     RAISE EXCEPTION 'decide_in_disputes' USING | RAISE NOTICE 'decide_in_disputes' USING
  * @mutate src/components/admin/adminJobs/StatusOverrideDialog.tsx |                 .filter((opt) => opt.id !== "open" \|\| (detailJob ? adminCanReopenJob(detailJob) : false)) |                 .filter(() => true)
  * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   return !(pay === "escrow" && (!!job.helper_id \|\| job.is_group_job === true)); |   return true;
  * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   if (REOPEN_BLOCKED_PAYMENT.has(pay)) return false; |   if (pay === "released") return false;

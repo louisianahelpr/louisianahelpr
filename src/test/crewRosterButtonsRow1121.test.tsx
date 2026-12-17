@@ -10,7 +10,7 @@
  * Walk 3 12-1 (JP3-8): on the crew job page "Didn't show" was a filled red button that wrapped to two lines at 375,
  * the loudest thing on the page. It is the quiet outline there (the Posted card's chip keeps its tint) and the row
  * button's padding leaves its words one line.
- * @mutate src/components/GroupJobHelpers.tsx |                     tone={onMessage ? "quietDanger" : "danger"} |                     tone="danger"
+ * @mutate src/components/GroupJobHelpers.tsx | // filled, it was the loudest button on the crew page. The Posted card's chip keeps its tint.\n                    tone={onMessage ? "quietDanger" : "danger"} | // filled, it was the loudest button on the crew page. The Posted card's chip keeps its tint.\n                    tone="danger"
  * @mutate src/components/job-card/CrewRowButton.tsx | rounded-full border-0 px-2 glass-press | rounded-full border-0 px-3 glass-press
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";

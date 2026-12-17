@@ -118,7 +118,7 @@ describe("the dialog shows the server's number and nothing else", () => {
 
   // Audit 11-21 (G4): the quote call failed (fetchPosterCancelQuote answers null) and the dialog showed no refund and
   // no fee, yet still let the poster cancel. It says so, offers Try again, and holds Confirm until the quote loads.
-  // @mutate src/components/CancellationDialog.tsx | disabled={cancelling \|\| quoteLoading \|\| quoteFailed}> | disabled={cancelling \|\| quoteLoading}>
+  // @mutate src/components/CancellationDialog.tsx | disabled={cancelling \|\| quoteLoading \|\| quoteFailed \|\| notCancellable}> | disabled={cancelling \|\| quoteLoading \|\| notCancellable}>
   // @mutate src/components/CancellationDialog.tsx |   const quoteFailed = wasFunded && quoteAnswered && !quoteLoading && quote === null; |   const quoteFailed = false;
   it("a paid job whose quote failed says so, offers Try again, and holds Confirm until it loads", async () => {
     invoke.mockResolvedValueOnce({ data: null, error: new Error("network") });

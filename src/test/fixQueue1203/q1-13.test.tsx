@@ -12,7 +12,7 @@
  * Here: the effective (newest) SQL definitions, the step cards and the job page mount the pet sheet, the arrival copy,
  * the Working chip mapping, and the poster's "not sharing" line.
  *
- * @mutate supabase/migrations/20261203220648_arrival_without_job_pin_needs_poster.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
+ * @mutate supabase/migrations/20261216235952_near_miss_notice_names_the_button.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
  * @mutate supabase/migrations/20261217002811_review_notices_emailed.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | {job.category === "pet_care" && <JobPetCareSheet jobId={app.job_id} />} | {null}
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx | notice={job.category === "pet_care" ? <JobPetCareSheet jobId={app.job_id} /> : undefined} | notice={undefined}
@@ -161,7 +161,8 @@ describe("Q1-13 Day of the job", () => {
   it("JOB-253: a job with no map pin never counts as a GPS-verified arrival (solo and crew), and the Helpr is told the poster confirms", () => {
     // The crew RPC was restated by Q1-29's 20261206175918 (crew GPS arrival notices); its no-pin branch is unchanged.
     // JOB-281 (20261216235952) restated mark_helper_arrival's near-miss notice; its no-pin branch is unchanged.
-    const newest: Record<string, RegExp> = { mark_helper_arrival: /^(20261203220648|20261216235952)_/, rpc_group_member_mark_arrival: /^20261206175918_/ };
+    // JOB-494 (20261217005627, same train) restated the crew RPC for the roster update; its no-pin branch is unchanged.
+    const newest: Record<string, RegExp> = { mark_helper_arrival: /^(20261203220648|20261216235952)_/, rpc_group_member_mark_arrival: /^(20261206175918|20261217005627)_/ };
     for (const fn of ["mark_helper_arrival", "rpc_group_member_mark_arrival"]) {
       expect(defs.get(fn)?.file, fn).toMatch(newest[fn]);
       const b = body(fn);

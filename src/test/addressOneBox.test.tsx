@@ -2,7 +2,7 @@
  * Friction 4 (lead GO 2026-10-21): Post a Job's address is ONE search box. A pick fills street, city,
  * state and ZIP; the four fields stay reachable ("Enter it yourself", MapKit not ready, a pick with no
  * city or ZIP). A pick outside Louisiana is refused, never stored.
- * @mutate src/components/postjob/AddressBlock.tsx |                 if (st && st !== "LA") return; |
+ * @mutate src/components/postjob/AddressBlock.tsx | pickedZip }) => {\n                const st = pickedState ? normalizeStateCode(pickedState) : "";\n                setOutOfState(!!st && st !== "LA");\n                if (st && st !== "LA") return; | pickedZip }) => {\n                const st = pickedState ? normalizeStateCode(pickedState) : "";\n                setOutOfState(!!st && st !== "LA");
  * @mutate src/components/postjob/AddressBlock.tsx |                 if (!pickedCity \|\| !pickedZip) setManual(true); |
  * @mutate src/components/postjob/AddressBlock.tsx |                 if (pickedState) setAddrState(normalizeStateCode(pickedState));\n                if (pickedZip) setZipCode(pickedZip);\n                // A pick | if (pickedZip) setZipCode(pickedZip);\n                // A pick
  */

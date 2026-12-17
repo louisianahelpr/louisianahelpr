@@ -59,7 +59,8 @@ const PAUSE_GATE = /if\s*\(\s*PAYOUT_SETUP_ACTIONS\.has\(action\)\s*&&\s*\(await
 /** stripe-connect's action branches: name -> branch body (to the next branch). Same split as payoutSetupPausedEntryPoints.test.ts. */
 function actionBranches(code: string): Map<string, { start: number; body: string }> {
   const out = new Map<string, { start: number; body: string }>();
-  const hits = [...code.matchAll(/\bif\s*\(\s*action\s*===\s*"([a-z_]+)"\s*\)\s*\{/g)];
+  // JOB-330 (audit 12-03): `if (noAccountYet || action === "onboard")` is the onboard branch too.
+  const hits = [...code.matchAll(/\bif\s*\(\s*(?:\w+\s*\|\|\s*)?action\s*===\s*"([a-z_]+)"\s*\)\s*\{/g)];
   hits.forEach((h, i) => {
     const end = i + 1 < hits.length ? hits[i + 1].index! : code.length;
     out.set(h[1], { start: h.index!, body: code.slice(h.index!, end) });

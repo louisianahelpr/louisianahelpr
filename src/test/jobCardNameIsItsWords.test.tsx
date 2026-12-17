@@ -9,7 +9,7 @@
  * setup fee taken off (Q753), never a second computation beside it.
  *
  * @mutate src/components/dashboard/jobCardInteractiveProps.ts |     tabIndex: 0,\n |     tabIndex: 0,\n    "aria-label": `View ${job.title}`,\n
- * @mutate src/components/dashboard/JobCard.tsx |       <span className="sr-only">View </span> | {null}
+ * @mutate src/components/dashboard/JobCard.tsx | <span className="sr-only">{`${wordInLang("jobCard.view", "View")} `}</span> | {null}
  * e2e follows the name (Q1816, e2e-journeys #2436: apply-sheet still looked for "View <title> — $" and timed out on 5
  * journeys): no e2e spec selects a job card by the old label.
  * @mutate e2e/journeys/apply-sheet.spec.ts |   const card = page.locator('[data-feed-card][role="button"]').filter({ hasText: BROWSE_FIXTURE_TITLE }).first(); |   const card = page.getByRole("button", { name: new RegExp(`^View ${BROWSE_FIXTURE_TITLE} — \\$`) }).first();

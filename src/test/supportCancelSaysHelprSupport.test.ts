@@ -12,10 +12,10 @@
  *
  * The body is read as the migrations leave it (effectiveDefs: the newest CREATE, any dollar-quote tag).
  *
- * @mutate supabase/migrations/20261202015407_support_cancel_says_helpr_support.sql |     v_support := NEW.cancelled_by IS NOT NULL AND NEW.cancelled_by IS DISTINCT FROM OLD.customer_id;\n |
- * @mutate supabase/migrations/20261202015407_support_cancel_says_helpr_support.sql |     v_actor_name := 'Helpr support'; |     v_actor_name := NULL;
- * @mutate supabase/migrations/20261202015407_support_cancel_says_helpr_support.sql |   IF v_support THEN\n    v_actor_name |   IF NOT v_support THEN\n    v_actor_name
- * @mutate src/lib/backoutNotices.ts | ${n.actor_name ?? "The person who posted it"} cancelled this job. Don't go. | The person who posted it cancelled this job. Don't go.
+ * @mutate supabase/migrations/20261217004857_backout_notices_accept_rehire_ack_all.sql |     v_support := NEW.cancelled_by IS NOT NULL AND NEW.cancelled_by IS DISTINCT FROM OLD.customer_id;\n |
+ * @mutate supabase/migrations/20261217004857_backout_notices_accept_rehire_ack_all.sql |     v_actor_name := 'Helpr support'; |     v_actor_name := NULL;
+ * @mutate supabase/migrations/20261217004857_backout_notices_accept_rehire_ack_all.sql |   IF v_support THEN\n    v_actor_name |   IF NOT v_support THEN\n    v_actor_name
+ * @mutate src/lib/backoutNotices.ts | "{name} cancelled this job. Don't go.", "The person | "The person who posted it cancelled this job. Don't go.", "The person
  */
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";

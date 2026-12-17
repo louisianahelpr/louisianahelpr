@@ -2,7 +2,7 @@
  * JOB-232 (Jobs deep audit 12-03): the one-time Instant Release toast's action set window.location.href (a full reload,
  * a cold boot in the iOS web view) and read "Turn It On" in Title Case. It changes route now, "Turn it on".
  *
- * @mutate src/components/job-card/activityActions/useLifecycleHandlers.ts |                   onClick: () => { if (navigate) navigate("/profile?tab=auto_tip"); else window.location.href = "/profile?tab=auto_tip"; }, |                   onClick: () => { window.location.href = "/profile?tab=auto_tip"; },
+ * @mutate src/components/job-card/activityActions/useLifecycleHandlers.ts | onClick: () => goTo("/profile?tab=auto_tip") | onClick: () => { window.location.href = "/profile?tab=auto_tip"; }
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -21,7 +21,9 @@ describe("JOB-232: the Instant Release offer changes route", () => {
     const code = blankComments(readFileSync(resolve(ROOT, "src/components/job-card/activityActions/useLifecycleHandlers.ts"), "utf8"));
     expect(code).toContain('label: "Turn it on"');
     expect(code).not.toContain("Turn It On");
-    expect(code).toMatch(/if \(navigate\) navigate\("\/profile\?tab=auto_tip"\)/);
+    // One in-app route helper for every action (same train): goTo navigates when routed, else a popstate move.
+    expect(code).toMatch(/if \(deps\.navigate\) \{\s*deps\.navigate\(to\)/);
+    expect(code).toContain('onClick: () => goTo("/profile?tab=auto_tip")');
     for (const f of ["src/components/job-card/useActivityActions.ts", "src/pages/jobs/jobPage/usePosterPageFlows.tsx"]) {
       expect(blankComments(readFileSync(resolve(ROOT, f), "utf8")), f).toMatch(/createLifecycleHandlers\(\{\s*navigate,/);
     }

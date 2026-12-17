@@ -3,7 +3,8 @@
  * checked only has_role, so a row could name another admin as the actor. PGlite proof:
  * src/test/pglite/adminAuditLogStampsSelf.pglite.mjs.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { describe, expect, it } from "vitest";
 
 const DIR = "supabase/migrations";

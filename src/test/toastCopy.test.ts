@@ -130,6 +130,10 @@ const VAGUE_MAPPER_FALLBACK_KNOWN = new Set<string>([]);
  */
 // @two-way src/test/toastCopy.test.ts:stale RAW_ERROR_EXEMPT entry
 const RAW_ERROR_EXEMPT: Record<string, string> = {
+  "src/components/JobBoostDialog.tsx: data.message":
+    "JOB-222 (audit 12-03): a success toast, not an error. create-boost-payment's included-boost answer, whose message is only ever its own two sentences (\"Job boosted. It's included with …\" and the credits-left line).",
+  "src/pages/post-job/useJobSubmit.ts: notesLeak.message":
+    "JOB-072 (audit 12-03): notesContactLeak() (src/lib/contactLeakField.ts) returns contactLeakFieldError()'s own sentence for the access or materials note, written by the app; no error object is read.",
   "src/pages/profile/StrSettings.tsx: ${syncError}":
     "connectedToastText(saved.syncError) (strSettingsHelpers.ts), from firstSyncError(): str-ical-sync's results[0].error, which is only ever sanitizeSyncError()'s copy (supabase/functions/str-ical-sync/index.ts: the rejected-URL, too-large and could-not-load sentences); the raw transport error goes to the function log only.",
   "src/components/guarantee/HelprGuaranteePanel.tsx: e.message":

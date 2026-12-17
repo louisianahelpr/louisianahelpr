@@ -3,7 +3,7 @@
  * first hire, and a split-days series keeps its other applicants to offer dates to. Reads the NEWEST definitions.
  * Behaviour (real Postgres, RED on the old bodies): src/test/pglite/seriesDateHoldersKeepTheSeries.pglite.mjs.
  *
- * @mutate supabase/migrations/20261215234942_series_date_holders_keep_the_series.sql |                WHERE h.parent_job_id = j.id AND h.helper_id = v_uid AND h.visit_date >= (now() AT TIME ZONE 'America/Chicago')::date |               WHERE false
+ * @mutate supabase/migrations/20261216234836_job160_applicant_reads_no_poster_fees.sql |                WHERE h.parent_job_id = j.id AND h.helper_id = v_uid AND h.visit_date >= (now() AT TIME ZONE 'America/Chicago')::date |               WHERE false
  * @mutate supabase/migrations/20261215234942_series_date_holders_keep_the_series.sql |   IF v_split THEN |   IF false THEN
  * @mutate supabase/migrations/20261215234942_series_date_holders_keep_the_series.sql |        AND NOT EXISTS (SELECT 1 FROM public.series_visit_holds h |        AND true OR NOT EXISTS (SELECT 1 FROM public.series_visit_holds h
  */

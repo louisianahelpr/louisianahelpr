@@ -3,7 +3,7 @@
  * clamped to two lines and the row's tap navigated, so the end of a long notice was never shown: "You missed your
  * pickup" lost "Miss again and the sale is cancelled with a strike", the very line that matters. Prod, last 30 days:
  * p95 220 characters, longest 1166, so the clamp stays for the list and the toggle shows the whole text.
- * "More" stops the tap from reaching the row, like the row's other pills. Guard: notificationMessageShowsAll.test.tsx.
+ * "More" stops the tap from reaching the row, like the row's other pills. V-285: "Read more" at 14px (it was an 11px "More"). Guard: notificationMessageShowsAll.test.tsx.
  */
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,7 @@ export function NotificationMessage({ text: raw }: { text: string }) {
             setOpen((v) => !v);
           }}
           onKeyDown={(e) => e.stopPropagation()}
-          className="-my-2.5 px-0 justify-start font-sans text-ds-12 font-semibold tracking-normal underline decoration-current decoration-auto underline-offset-2"
+          className="-my-2 px-0 justify-start font-sans text-ds-14 font-semibold tracking-normal underline decoration-current decoration-auto underline-offset-2"
           style={{ color: "hsl(var(--bark))" }}
         >
           {open ? t("notif.less") : t("notif.more")}

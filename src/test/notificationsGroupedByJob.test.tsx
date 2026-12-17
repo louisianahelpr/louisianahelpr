@@ -40,7 +40,7 @@ describe("Q2037: notifications grouped by job", () => {
         <JobFoldToggle more={[note("4", "A", false), note("5", "A")]} open={false} onToggle={onToggle} />
       </div>,
     );
-    const btn = screen.getByRole("button", { name: /2 more on this job \(1 unread\)/ });
+    const btn = screen.getByRole("button", { name: /Show 2 earlier updates \(1 unread\)/ });
     expect(btn).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(btn);
     expect(onToggle).toHaveBeenCalledTimes(1);

@@ -401,7 +401,8 @@ export const CommunityContent = () => (
           <>
             <p><strong className="text-foreground">GPS proximity check-in:</strong> Within 500 ft of the job location.</p>
             <p><strong className="text-foreground">In-app chat scanning:</strong> Real-time detection of off-platform payment attempts (Venmo, CashApp, phone numbers, etc.).</p>
-            <p><strong className="text-foreground">Automated flags:</strong> Jobs completed under 15 min, missing GPS check-ins, repeated disputes on a single account.</p>
+            {/* FTU-1552: no short-job flag exists; marking done waits 30 minutes from arrival. */}
+            <p><strong className="text-foreground">Automated flags:</strong> missing GPS check-ins and repeated disputes on a single account.</p>
           </>
         }
       />

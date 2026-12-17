@@ -77,6 +77,8 @@ export const enMoneyPages = {
   "mny.w.available": "Available",
   "mny.w.pending": "Pending",
   "mny.w.clearing": "clearing · then ready for your bank",
+  // FTU-1464: the payout is held until the one-time ID check (payout_waits_on_identity).
+  "mny.w.waitsOnId": "Your pay waits on your one-time ID check with Stripe. It's sent as soon as that's done. Look for the ID check notice in your notifications.",
   "mny.w.ready": "ready to pay out",
   "mny.w.afterSetup": "goes to your bank once payout setup is done",
   "mny.w.onWay": "sent to your bank · arrives {day}",

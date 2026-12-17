@@ -16,6 +16,7 @@ import { useArrivalGate } from "@/hooks/useArrivalGate";
 import { MonthlyGoalCard } from "@/components/profile/MonthlyGoalCard";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
 import { useMembershipsOn } from "@/hooks/useMembershipsOn";
 import { useFeature } from "@/hooks/useFeature";
 import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
@@ -119,6 +120,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const bankTransfers = useFeature("bank_transfer_fee");
 
   const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover, salesSettled, salesKnown } = useEarningsData(helperId);
+  // FTU-1464: the server's own answer (payout_waits_on_identity) for a connected account; false while the ID switch is
+  // off, so no read then (useTipWaitsOnId).
+  const waitsOnId = useTipWaitsOnId(user?.id, !!stripeData?.connected);
   // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Set up payouts").
   // DEC-293: the "On its way" tile counts the Declutter payouts still to send, from the same rows as Declutter sales,
   // and the paid sales not handed over yet; the Earned card treats either as a seller's sales.
@@ -362,6 +366,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           accountState={walletAcct}
           openPayoutFailure={openFailure}
           bankTransfers={bankTransfers}
+          waitsOnId={waitsOnId}
         />
       ) : stripeBones ? <EarningsWalletBones /> : null}
 

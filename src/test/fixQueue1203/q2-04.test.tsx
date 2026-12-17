@@ -12,7 +12,7 @@
  *   SHO-008  a found shop answered "noindex, follow" even with Shops open to everyone; vercel.json noindexed /shops/*.
  *
  * @mutate supabase/migrations/20261206193851_shops_capture_falls_back_to_pickup.sql |     EXCEPTION WHEN OTHERS THEN\n      v_task_err := SQLERRM; |     EXCEPTION WHEN no_data_found THEN\n      v_task_err := SQLERRM;
- * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |     ELSIF r.step = 'shop_order' AND v_last_call AND r.deadline <= v_night_end THEN | ELSIF false THEN
+ * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |     ELSIF r.step = 'shop_order' AND v_last_call AND r.deadline <= v_night_end THEN | ELSIF false THEN
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && failed && !checking) return <ShopsCheckFailed | if (false) return <ShopsCheckFailed
  * @mutate src/pages/shops/ShopPage.tsx |   if (failed && lastAnswer === null) return | if (false) return
  * @mutate src/hooks/useDeleteAccount.ts |       if (refused) setRefusal(refused); |       if (false) setRefusal(refused);
@@ -131,7 +131,7 @@ describe("SHO-257: Accept records the capture even when the Helpr task can't ope
 // ── SHO-226 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 describe("SHO-226: quiet hours no longer eat a shop's order reminders", () => {
   it("SHO-226: the sweep sends a shop order's overnight rung in the last half hour before quiet hours", () => {
-    expect(defs.get("sweep_needs_you_reminders")?.file).toContain("20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql"); // restated by Q4-46 (DEC-242 / DEC-461), shop lines verbatim
+    expect(defs.get("sweep_needs_you_reminders")?.file).toContain("20261217023052_shops_order_notices_retire.sql"); // restated by Q4-46 (DEC-242 / DEC-461), then SHO-492 (the shop reminder's ref); these lines verbatim
     const f = def("sweep_needs_you_reminders");
     expect(f).toContain("v_last_call boolean := (p_now AT TIME ZONE 'America/Chicago')::time >= time '20:20';");
     expect(f).toContain("v_night_end timestamptz := (((p_now AT TIME ZONE 'America/Chicago')::date + 1) + time '08:00') AT TIME ZONE 'America/Chicago';");

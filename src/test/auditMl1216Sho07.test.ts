@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { en } from "@/lib/i18n/en";
 import { es } from "@/lib/i18n/es";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "./helpers/blankNonCode";
 
 const code = (p: string) => readFileSync(p, "utf8");
 
@@ -40,5 +42,22 @@ describe("SHO-497: following a shop says it turns on alerts", () => {
     expect(S["shv.followToast"]).toContain("{name}");
     expect(S["shv.followSettings"]).toBe("Ajustes");
     expect(`${E["shv.followToast"]}${S["shv.followToast"]}`).not.toMatch(/—/);
+  });
+});
+
+describe("SHO-492: a shop's order notices retire once the shop answers", () => {
+  // Backend proof: src/test/pglite/shopsOrderNoticesRetire.pglite.mjs (NEW_MIGRATION=skip is red).
+  const DEFS = effectiveDefs("supabase/migrations");
+  const flat = (s: string) => blankSqlComments(s).replace(/\s+/g, " ");
+  it("'New order' and the sweep's shop reminders carry the order as their ref", () => {
+    const held = flat(DEFS.get("shop_mark_order_held")?.stmt ?? "");
+    expect(held).toContain("PERFORM public.declutter_notice_ref(o.id); PERFORM public.declutter_notify(o.seller_id, 'new_offers', 'New order',");
+    const sweep = flat(DEFS.get("sweep_needs_you_reminders")?.stmt ?? "");
+    expect(sweep).not.toContain("IF r.step <> 'shop_order' THEN");
+    expect(sweep).toContain("PERFORM public.declutter_notice_ref(CASE WHEN r.step = 'no_show_answer' THEN r.order_id ELSE r.ref_id END);");
+  });
+  it("an order leaving 'held' runs declutter_retire_ref_notices", () => {
+    const mig = flat(code("supabase/migrations/20261217023052_shops_order_notices_retire.sql"));
+    expect(mig).toContain("CREATE TRIGGER trg_shop_orders_retire_notices AFTER UPDATE OF status ON public.shop_orders FOR EACH ROW WHEN (OLD.status = 'held' AND NEW.status IS DISTINCT FROM 'held') EXECUTE FUNCTION public.declutter_retire_ref_notices();");
   });
 });

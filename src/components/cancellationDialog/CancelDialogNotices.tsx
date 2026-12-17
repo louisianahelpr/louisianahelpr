@@ -119,9 +119,9 @@ function unquotedBackToYou(reason: string | null): string {
  */
 export function cancelFeeTierLabel(percent: number, hoursUntilJob: number): string {
   if (percent > 0 && hoursUntilJob < 0) return "After the start time";
-  if (percent === 50) return "Less than 2 hours before the start";
-  if (percent === 25) return "Less than 24 hours before the start";
-  return "24+ hours before the start";
+  if (percent === 50) return "Within 2 hours of the start";
+  if (percent === 25) return "Within 24 hours of the start";
+  return "24+ hours ahead of the start";
 }
 
 /**

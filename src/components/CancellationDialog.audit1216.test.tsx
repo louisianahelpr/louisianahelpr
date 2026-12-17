@@ -59,8 +59,8 @@ describe("cancel sheet, audit lane job-10", () => {
 
   it("JOB-443: the tier after the start, and 'the start' wording", () => {
     expect(cancelFeeTierLabel(50, -1)).toBe("After the start time");
-    expect(cancelFeeTierLabel(50, 1)).toBe("Less than 2 hours before the start");
-    expect(cancelFeeTierLabel(25, 10)).toBe("Less than 24 hours before the start");
+    expect(cancelFeeTierLabel(50, 1)).toBe("Within 2 hours of the start");
+    expect(cancelFeeTierLabel(25, 10)).toBe("Within 24 hours of the start");
   });
 
   it("JOB-444: a crew quote is not worded like a failure, and no 'escrow'", () => {

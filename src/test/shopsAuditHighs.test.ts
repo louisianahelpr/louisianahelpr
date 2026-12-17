@@ -66,7 +66,8 @@ describe("Shops audit 11-12 Highs", () => {
   it("S005: every buyer Shops notice that says money is coming back is emailed", () => {
     const last = [...files].reverse().find((f) => read(`supabase/migrations/${f}`).includes("CREATE TRIGGER trg_email_shop_order_notice"))!;
     const sql = flat(read(`supabase/migrations/${last}`));
-    expect(sql).toContain("OR (NEW.link LIKE '/shops/orders%' AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%'))))");
+    // SHO-493 (20261217024500): the no-show strike notices ("nothing is refunded") are left out by title.
+    expect(sql).toContain("OR (NEW.link LIKE '/shops/orders%' AND NEW.title NOT IN ('Missed pickup', 'Missed delivery', 'Missed appointment') AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%'))))");
   });
 
   it("S006: no newest Shops function promises \"add your side on the order\"", () => {

@@ -61,3 +61,18 @@ describe("SHO-492: a shop's order notices retire once the shop answers", () => {
     expect(mig).toContain("CREATE TRIGGER trg_shop_orders_retire_notices AFTER UPDATE OF status ON public.shop_orders FOR EACH ROW WHEN (OLD.status = 'held' AND NEW.status IS DISTINCT FROM 'held') EXECUTE FUNCTION public.declutter_retire_ref_notices();");
   });
 });
+
+describe("SHO-493: Shops receipts are emailed by title, and a strike is not a receipt", () => {
+  // Backend proof: src/test/pglite/shopsDownloadReceiptEmail.pglite.mjs (SHO493=skip is red).
+  it("the newest trigger mails 'Order paid in full' and 'New preorder', and never the no-show strike notices", () => {
+    const sql = code("supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql").replace(/\s+/g, " ");
+    expect(sql).toContain("NEW.title IN ('New order', 'New preorder', 'Payment sent') AND NEW.link LIKE '/shops/dashboard%'");
+    expect(sql).toMatch(/NEW\.title IN \([^)]*'Order paid in full'\) AND NEW\.link LIKE '\/shops\/orders%'/);
+    expect(sql).toContain("NEW.title NOT IN ('Missed pickup', 'Missed delivery', 'Missed appointment')");
+    // Those are still the titles the newest functions send.
+    const DEFS = effectiveDefs("supabase/migrations");
+    expect(DEFS.get("shop_balance_paid")?.stmt).toContain("'Order paid in full'");
+    expect(DEFS.get("shop_mark_order_held")?.stmt).toContain("'New preorder'");
+    expect(DEFS.get("shops_report_no_show")?.stmt).toContain("'Missed pickup'");
+  });
+});

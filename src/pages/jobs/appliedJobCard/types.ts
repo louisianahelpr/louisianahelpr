@@ -63,7 +63,7 @@ export interface AppliedJobCardProps {
   setSubmittingResponse: (value: boolean) => void;
   /** Withdraw flow — the confirm sheet lives on the parent. */
   withdrawingAppId: string | null;
-  setWithdrawTarget: (target: { appId: string; jobTitle: string; jobId?: string | null } | null) => void;
+  setWithdrawTarget: (target: { appId: string; jobTitle: string; jobId?: string | null; posterFirst?: string | null } | null) => void;
   /** Application-message edit + attachment state (parent-owned). */
   uploadingAttachment: string | null;
   editingMessageAppId: string | null;

@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";

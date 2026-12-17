@@ -19,11 +19,18 @@ export const HIRED_PAYOUT_PAUSED_BODY = "The job is yours. Your pay for this job
 export const FINISH_PAYOUT_SETUP_LABEL = "Finish payout setup";
 
 /**
- * A3-29 (audit 11-01): the job card's next step, on the shared next-step line: "Next: finish payout setup · your $40 is
- * held until then". No deadline: the money waits. Its one button is SET_UP_PAYOUTS_LABEL.
+ * A3-29 (audit 11-01): the job card's next step, on the shared next-step line: "Next: Set up payouts · your $40 is
+ * paid after the job, once your bank is added". No deadline: the money waits. Its one button is SET_UP_PAYOUTS_LABEL.
  */
-export function jobPayoutNextStep(amountLabel: string | null): { who: "you"; text: string; by: string } {
-  return { who: "you", text: "Finish payout setup", by: `your ${amountLabel ?? "pay"} is held until then` };
+export function jobPayoutNextStep(amountLabel: string | null, started = false): { who: "you"; text: string; by: string } {
+  // FTU-0339: "Finish" only once a Stripe account exists; and the by-line no longer reads as if adding the bank pays
+  // the money out (it is also held until the job is done and approved).
+  return { who: "you", text: payoutSetupLabel(started), by: `your ${amountLabel ?? "pay"} is paid after the job, once your bank is added` };
+}
+
+/** FTU-0339: "Set up payouts" until a Stripe account exists (stripe_account_id), "Finish payout setup" after. */
+export function payoutSetupLabel(started: boolean): string {
+  return started ? FINISH_PAYOUT_SETUP_LABEL : SET_UP_PAYOUTS_LABEL;
 }
 export const SET_UP_PAYOUTS_LABEL = "Set up payouts";
 

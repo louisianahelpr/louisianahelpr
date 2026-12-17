@@ -75,7 +75,9 @@ export function usePostJobForm() {
   const skipPrefill = prefilledBefore && (!draftLoaded || hasDraft);
   // A later Post a job screen in this page load is an SPA visit, never a reload of the link (prefillOnce.ts).
   useEffect(() => endPrefillFirstMount, []);
-  const saveDraft = useCallback<typeof saveAnyDraft>((d) => { if (!noDraft) saveAnyDraft(d); }, [noDraft, saveAnyDraft]);
+  // FTU-0306: the step header says "Saved" once this visit's autosave has written the draft (nothing said it before).
+  const [draftSavedThisVisit, setDraftSavedThisVisit] = useState(false);
+  const saveDraft = useCallback<typeof saveAnyDraft>((d) => { if (!noDraft) { saveAnyDraft(d); setDraftSavedThisVisit(true); } }, [noDraft, saveAnyDraft]);
   const flushDraft = useCallback(() => { if (!noDraft) flushAnyDraft(); }, [noDraft, flushAnyDraft]);
   const [saving, setSaving] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
@@ -850,6 +852,7 @@ export function usePostJobForm() {
     checkoutCancelled: checkoutCancelled || readCheckoutCancelReturn(searchParams) !== null,
     // draft prompt
     draft, // F305: the draft card names the draft (title · price)
+    draftSavedThisVisit,
     hasDraft,
     draftLoaded,
     draftConsumed,

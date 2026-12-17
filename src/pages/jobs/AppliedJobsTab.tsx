@@ -82,7 +82,7 @@ export const AppliedJobsTab = ({
   const [submittingResponse, setSubmittingResponse] = useState(false);
   const [withdrawingAppId, setWithdrawingAppId] = useState<string | null>(null);
   // Slide-up confirmation sheet for Withdraw — friction where it matters.
-  const [withdrawTarget, setWithdrawTarget] = useState<{ appId: string; jobTitle: string; jobId?: string | null } | null>(null);
+  const [withdrawTarget, setWithdrawTarget] = useState<{ appId: string; jobTitle: string; jobId?: string | null; posterFirst?: string | null } | null>(null);
   // Coded reason for the withdraw — fed into analytics so product can
   // see when "schedule_conflict" spikes (calendar UX gap), or when
   // "another_job" trends up (a healthy signal of helpers succeeding

@@ -32,7 +32,7 @@ describe("audit 12-1 #126: Saved searches is named in the member's language", ()
  * Round 2 (audit 12-1 #126 rest): the dialog's body reads jh.ss.* too ("Save current filters", "Active filters:",
  * "No saved searches yet.", the bell and delete names, "Within 25 mi", "Up to $150").
  * @mutate src/components/SavedSearches.tsx | {wordInLang("jh.ss.empty", "No saved searches yet.")} | No saved searches yet.
- * @mutate src/components/SavedSearches.tsx | {wordInLang("jh.ss.saveCurrent", "Save current filters")} | Save current filters
+ * @mutate src/components/SavedSearches.tsx | {wordInLang("jh.ss.howToSave", "To save a new search, set your filters and tap Save this search above the jobs.")} | To save a new search, set your filters and tap Save this search above the jobs.
  */
 describe("audit 12-1 #126 rest: the Saved searches dialog body", () => {
   it("every visible word goes through jh.ss.*, with a Spanish twin", () => {
@@ -53,7 +53,7 @@ describe("audit 12-1 #126 rest: the Saved searches dialog body", () => {
 /**
  * Walk2 review (audit 12-1 #126 rest): the saved row's "Loc:", every toast, the two refresh notes and the load-error
  * title still printed English in Español. Each reads jh.ss.* now.
- * @mutate src/components/SavedSearches.tsx | toast.error(wordInLang("jh.ss.nameIt", "Name your search to save it.")); | toast.error("Name your search to save it.");
+ * @mutate src/components/SavedSearches.tsx | toast.error(wordInLang("jh.ss.loadErr", "We couldn't load your saved searches — please try again.")); | toast.error("We couldn't load your saved searches — please try again.");
  * @mutate src/components/SavedSearches.tsx | title={wordInLang("jh.ss.loadTitle", "We couldn't load your saved searches.")} | title="We couldn't load your saved searches."
  */
 describe("audit 12-1 #126 rest (walk2): the dialog's toasts, Loc: and error title", () => {
@@ -62,11 +62,12 @@ describe("audit 12-1 #126 rest (walk2): the dialog's toasts, Loc: and error titl
     const bare = dialog.match(/(toast\.error\(|rejectedMessage:\s*|title=|savedSearchSaveError\(err,\s*|mutationErrorMessage\(err,\s*)"[A-Z][^"]*"/g) ?? [];
     expect(bare).toEqual([]);
     expect(dialog).not.toMatch(/&& `Loc: /);
-    const english = ["Loc: {place}", "Name your search to save it.", "We couldn't load your saved searches."];
+    // FTU-0358: "Near {place}" (it read "Loc:"); the dialog's own save form (and its toasts) is gone.
+    const english = ["Near {place}", "We couldn't load your saved searches."];
     const keys = Object.keys(en).filter((k) => k.startsWith("jh.ss.") && english.includes((en as Record<string, string>)[k]));
-    expect(keys.length).toBe(3);
-    const wrapped = dialog.match(/wordInLang\("jh\.ss\.(loc|loadErr|nameIt|needFilter|upgrading|saveErr|goneRefresh|updateErr|alreadyGone|deleteErr|loadTitle)"/g) ?? [];
-    expect(wrapped.length).toBeGreaterThan(10);
-    expect((es as Record<string, string>)["jh.ss.loc"]).toBe("Lugar: {place}");
+    expect(keys.length).toBe(2);
+    const wrapped = dialog.match(/wordInLang\("jh\.ss\.(loc|loadErr|goneRefresh|updateErr|alreadyGone|deleteErr|loadTitle)"/g) ?? [];
+    expect(wrapped.length).toBeGreaterThanOrEqual(7);
+    expect((es as Record<string, string>)["jh.ss.loc"]).toBe("Cerca de {place}");
   });
 });

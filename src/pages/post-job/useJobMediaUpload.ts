@@ -17,6 +17,9 @@ import { heicToJpeg, isHeicFile } from "@/lib/heicToJpeg";
  * The returned `uploadAndAttachPhotos` / `uploadAndAttachScopeVideo` are called
  * by the submit flow after the job row is inserted.
  */
+/** FTU-0308: a failed scope video gets the same toast as failed photos, never silence. */
+export const VIDEO_DIDNT_ATTACH = "Your job posted, but the video didn't attach. You can add it from the job page.";
+
 /** The photo types a job takes (a pick and a prefill alike). */
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
@@ -258,6 +261,8 @@ export function useJobMediaUpload() {
     if (upErr) {
       // Non-fatal (the video is a nice-to-have), but reported.
       report(upErr, { tags: { source: "PostJob.uploadScopeVideo" }, context: { jobId } });
+      // FTU-0308: a failed video tells the poster, like photos do.
+      toast.error(VIDEO_DIDNT_ATTACH);
       return;
     }
     const { data } = supabase.storage.from(SCOPE_VIDEO_BUCKET).getPublicUrl(path);
@@ -279,6 +284,7 @@ export function useJobMediaUpload() {
         tags: { source: "PostJob.uploadAndAttachScopeVideo" },
         context: { jobId, failure: "write_failed" },
       });
+      toast.error(VIDEO_DIDNT_ATTACH);
     } else if ((rows ?? []).length === 0) {
       report(new Error("scope video attach affected 0 rows"), {
         tags: { source: "PostJob.uploadAndAttachScopeVideo" },

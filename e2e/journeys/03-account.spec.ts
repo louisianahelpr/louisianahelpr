@@ -18,7 +18,6 @@ import {
 import { filteredOut, rotationFor, scenarioTitle } from "./scenarios";
 import { PROFILE_NAME_HEADING_LEVEL, PROFILE_PAGE_TITLE } from "../../src/components/profile/profileLanding/headingContract";
 import { journeyMarker, withoutJourneyMarkers } from "./journeyMarkers";
-import { clickOrSayWhatMoves } from "./clickDiagnostics";
 
 /**
  * Journeys 7 and 8 — the account itself.
@@ -452,24 +451,18 @@ test(j7, async ({ browser, request, journey }) => {
     // Filters sheet's chip never completes (measured locally 2026-10-21: the
     // click waits 20s with the chip static; nightly-red #2436). Front first.
     await pp.bringToFront();
-    await pp.goto("/jobs"); // the feed (Jobs > Browse) since 2026-10-19, Q2205
+    // FTU-0358: the "Save this search" pill is the one way to save (the Saved searches dialog only lists them now).
+    // A unique search word (?q=) gives the saved search a name this run can find: “<word>” in Jobs.
+    const name = `Journey ${RUN}`;
+    await pp.goto(`/jobs?q=${encodeURIComponent(name)}`); // the feed (Jobs > Browse) since 2026-10-19, Q2205
+    await pp.getByTestId("save-search").filter({ visible: true }).first().click();
+    await pp.getByRole("dialog").getByRole("button", { name: "Save search" }).click();
     await pp.getByRole("button", { name: "Filters" }).first().click();
-    // A saved search is a saved FILTER SET; with none active the dialog says "set filters first".
-    // The category filter is the 8 Post-a-job GROUPS since d837d4d73a (2026-10-21,
-    // JobFilters.tsx CategoryContent); "Cleaning" is a category inside "Home",
-    // not a chip any more, so the old /cleaning/i chip never existed to click.
-    await clickOrSayWhatMoves(pp.getByRole("dialog").getByRole("group", { name: "Filter by category" }).getByRole("button", { name: "Home", exact: true }));
-    if (!(await pp.getByRole("dialog").getByRole("button", { name: /Saved searches/i }).isVisible().catch(() => false))) {
-      await pp.getByRole("button", { name: "Filters" }).first().click();
-    }
     await pp.getByRole("dialog").getByRole("button", { name: /Saved searches/i }).click();
     // By NAME: the Filters sheet also holds a "Saved searches" row, so a text
     // filter matched both dialogs (strict-mode violation, nightly-red 2436).
     const dialog = pp.getByRole("dialog", { name: /^Saved searches$/i });
     await expect(dialog).toBeVisible({ timeout: 20_000 });
-    const name = `Journey ${RUN}`;
-    await dialog.getByPlaceholder("e.g. Lawn care under $200").fill(name);
-    await dialog.getByRole("button", { name: "Save filter set" }).click();
     await expect(dialog.getByText(name), "the saved search did not appear in the list").toBeVisible({ timeout: 20_000 });
     await assertHealthy(pp, "saved search created");
     await journey.milestone(pp, "saved-search");

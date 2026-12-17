@@ -19,6 +19,7 @@ import { subscribeUserRealtime } from "@/lib/userRealtimeBus";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { readJobsAheadOfDb } from "@/lib/jobColumns";
+import { getCityState } from "@/lib/locationUtils";
 import { queryKeys } from "@/lib/queryKeys";
 import { reviewWindowOpen } from "@/lib/reviewWindow";
 import { fetchClosedJobLabels, type ClosedJobLabel } from "@/lib/closedJobLabels";
@@ -138,6 +139,17 @@ function toRow(raw: Record<string, unknown>): JobPageRow {
 /** Postgres refusing the id as a uuid (`/jobs/abc`): no job can have that id. */
 export const isNoSuchJobId = (e: unknown): boolean => (e as { code?: string } | null)?.code === "22P02";
 
+/**
+ * FTU-0327: the town of a job reached through get_jobs_for_my_applications (an application offer not yet accepted,
+ * or a job that left Browse). The RPC already masks the address (mask_job_location); this keeps only "City, ST" on
+ * top of that, so the page can say Where without ever holding a street. Nothing usable: null.
+ */
+export function appliedTown(location: unknown): string | null {
+  if (typeof location !== "string" || !location.trim()) return null;
+  const town = getCityState(location);
+  return /\d/.test(town.split(",")[0] ?? "") ? null : town;
+}
+
 export async function fetchJobPage(id: string): Promise<{ job: JobPageRow; party: boolean } | null> {
   // Audit 11-10 W2 F270a: a non-uuid id made Postgres reject the `eq` (22P02), so the page said "couldn't load this
   // job, check your connection" with a Retry that can never work. No such job exists: the page says it isn't available.
@@ -178,7 +190,7 @@ export async function fetchJobPage(id: string): Promise<{ job: JobPageRow; party
     const safe = Object.fromEntries(BASE_COLUMNS.split(",").map((c) => c.trim()).filter((c) => c !== "location").map((c) => [c, applied[c]]));
     // Q2595: the two columns that tell an expired listing from a cancelled one (isExpiredListing), already in the RPC's
     // row: an applicant of a listing that expired reads "expired before anyone was hired", never "cancelled".
-    return { job: toRow({ ...safe, helper_id: applied.helper_id ?? null, helper_confirmed_at: applied.helper_confirmed_at ?? null, cancelled_by: applied.cancelled_by ?? null, cancellation_reason: applied.cancellation_reason ?? null, location: null }), party: false };
+    return { job: toRow({ ...safe, helper_id: applied.helper_id ?? null, helper_confirmed_at: applied.helper_confirmed_at ?? null, cancelled_by: applied.cancelled_by ?? null, cancellation_reason: applied.cancellation_reason ?? null, location: appliedTown(applied.location) }), party: false };
   }
   // A Helpr with a PENDING direct offer (owner 2026-11-20, 20261120205350): jobs no longer hands them the row (the street
   // address waits until they accept), so the page reads the masked offer, as the Working card does: the town, never the

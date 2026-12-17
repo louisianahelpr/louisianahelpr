@@ -198,7 +198,10 @@ export const enPostJob = {
   "postJob.showAllTemplates": "Show all {count} templates",
   "postJob.noRecent": "No recent jobs to repost yet.",
   "postJob.draftTitle": "Pick up your draft",
-  "postJob.draftBody": "Continue the request you saved earlier. A draft keeps your words, so add your photos and video again.",
+  // FTU-0306: "request" was a word the post form never uses; it is a job.
+  // FTU-0306: the quiet autosave note under the step bar.
+  "postJob.draftSaved": "Saved. You can finish later.",
+  "postJob.draftBody": "Continue the job you started. Your words are saved, so add your photos and video again.",
   // JOB-086: the 5-open-job cap, in calm words (an open job has no Helpr, so hiring or closing frees a slot).
   "postJob.limit.title": "You have {n} jobs waiting for a Helpr",
   "postJob.limit.body": "Hire someone for one, or close one you don't need, and you can post another.",
@@ -224,7 +227,7 @@ export const enPostJob = {
   "postJob.draftDiscard": "Discard this draft",
   "postJob.draftDiscarded": "Draft discarded",
   "postJob.draftUndo": "Undo",
-  "postJob.draftBodyGuest": "Continue the request you saved earlier. A draft keeps your words, so add your photos again.",
+  "postJob.draftBodyGuest": "Continue the job you started. Your words are saved, so add your photos again.",
 
   // The Continue button
   "postJob.continue": "Continue",

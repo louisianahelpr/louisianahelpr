@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { draftCardLine } from "@/pages/post-job/EntryChoice";
 
-const LINE = "Continue the request you saved earlier.";
+const LINE = "Continue the job you started.";
 
 describe("F305: the draft card names the draft", () => {
   it("leads with the title and price", () => {

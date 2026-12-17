@@ -351,17 +351,6 @@ export function BrowseTasksToolbar({
           open={savedSearchesOpen}
           onOpenChange={setSavedSearchesOpen}
           userId={user.id}
-          currentFilters={{
-            selectedCategory: filters.selectedCategory,
-            minBudget: filters.minBudget,
-            maxBudget: filters.maxBudget,
-            locationFilter: filters.locationFilter,
-            // The text query is part of the search. It had no column until
-            // 20260901035245, so saving "Lawn care under $200" kept the budget
-            // and dropped the words — and re-applying it silently widened the
-            // feed to every category of job under $200.
-            searchQuery: filters.searchQuery,
-          }}
           // JOB-030: clears every other filter first and marks the search seen (applySavedJobSearch).
           onApplySearch={(saved) => { void applySavedJobSearch(filters, saved, user?.id); }}
         />

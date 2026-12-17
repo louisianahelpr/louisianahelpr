@@ -5,7 +5,7 @@
  * Every job template create-notification builds (push, email and the in-app bell all carry these words):
  *  - names the sender by first name, the role-neutral phrase only as the blank-name fallback (JA-57);
  *  - says "Next:" (the owner's next-step rule);
- *  - opens the job page /jobs/<id>, not a list (JA-58), except the decline, whose next step is Find work,
+ *  - opens the job page /jobs/<id>, not a list (JA-58), except the decline, whose next step is Browse (FTU-0341),
  *    and the no-show warning, whose page is the warnings tab.
  * The offer says WHEN to answer by (a clock time, not "within N hours"), and "Issue resolved" carries no symbol
  * and says whose pay (JA-60).
@@ -13,6 +13,8 @@
  * @mutate supabase/functions/_shared/notification-templates.ts |           message: `${who} confirmed "${jobTitle(f)}". Next: tap Confirm | message: `The person who posted this job confirmed "${jobTitle(f)}". Next: tap Confirm
  * @mutate supabase/functions/_shared/notification-templates.ts |         message: `${who} picked you for "${jobTitle(f)}". Next: accept ${by ? `by ${by}` : "soon"}, or the offer expires.`, |         message: `You've been selected for "${jobTitle(f)}". Respond soon or the offer expires.`,
  * @mutate supabase/functions/_shared/notification-templates.ts |   return `/jobs/${f.job.id}`; |   return `/jobs?job=${f.job.id}`;
+ * @mutate supabase/functions/_shared/notification-templates.ts | Next: find another job in Browse.`, | Next: find another job in Find work.`,
+ * @mutate supabase/migrations/20261217024143_helpr_notices_name_the_poster.sql | on the job''s card in Working. | from My Jobs.
  * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql |       '/jobs/' \|\| NEW.id::text, |       '/jobs?job=' \|\| NEW.id::text,
  * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql | offered you "' \|\| NEW.title \|\| '". Next: accept' | offered you a job: "' \|\| NEW.title \|\| '" for $' \|\| NEW.budget \|\| '. Next: accept'
  *
@@ -74,6 +76,8 @@ describe("job notices name people, say what's next, and open the job (JA-57/58/6
       expect(words, name).toContain("Dana");
       expect(out!.message, name).toMatch(/Next: /);
       if (name !== "application_declined") expect(out!.link).toBe(`/jobs/${JOB}`);
+      // FTU-0341: the Jobs tabs are Browse | Posted | Working; no notice names "Find work" or "My Jobs".
+      expect(out!.message, name).not.toMatch(/\bFind work\b|\bMy Jobs\b/);
       expect(out!.title).not.toMatch(/✓|✔|⛔|⚠|!/u);
     });
   }
@@ -93,6 +97,17 @@ describe("job notices name people, say what's next, and open the job (JA-57/58/6
   it("only a blank sender name falls back to the role-neutral phrase (roleNeutralCopy)", () => {
     const f = { ...facts("arrival_confirmed"), senderFirstName: null };
     expect(NOTIFICATION_TEMPLATES.arrival_confirmed.build(f)!.message).toMatch(/^The person who posted this job confirmed/);
+  });
+
+  it("FTU-0334/0341: the seen notice and the visit-dates offer (SQL) name the poster and say what's next", () => {
+    const defs = effectiveDefs(join(process.cwd(), "supabase", "migrations"));
+    const seen = blankSqlComments(defs.get("notify_helper_application_viewed")!.stmt);
+    expect(seen).toContain("COALESCE(v_poster_first, 'The person who posted it') || ' viewed your application for \"'");
+    expect(seen).toContain("Next: you''ll hear here if they pick you.");
+    const dates = blankSqlComments(defs.get("offer_series_dates")!.stmt);
+    expect(dates).toContain("Next: pick the ones you want on the job''s card in Working.");
+    expect(dates).toContain("COALESCE(v_poster_first, 'The person who posted it')");
+    expect(dates).not.toMatch(/My Jobs/);
   });
 
   it("the direct offer (SQL) shows no budget, says answer-by, and opens the job page (JA-58)", () => {

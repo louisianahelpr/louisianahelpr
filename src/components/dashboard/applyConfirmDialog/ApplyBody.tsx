@@ -503,7 +503,7 @@ export function ApplyBody({
           role="status"
         >
           <WifiOff className="w-3.5 h-3.5 shrink-0" />
-          You're offline. We'll hold onto your message — apply again once you're back online.
+          {wordInLang("jh.ap.offlineLine", "You're offline. We'll hold onto your message. Apply again once you're back online.")}
         </p>
       )}
 

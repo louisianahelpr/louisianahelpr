@@ -191,7 +191,8 @@ describe("lesson 1 — geography is never used to decide whether a fix is real",
   });
 
   it("the stored profile coordinate is accepted on nothing but being a number", () => {
-    const hook = CODE.get("hooks/useUserLocation.ts")!;
+    // FTU-0355: the chain moved to lib/deriveFallbackLocation.ts (Browse reads it without the device hook).
+    const hook = CODE.get("lib/deriveFallbackLocation.ts")!;
     const derive = hook.match(/async function deriveFallbackLocation[\s\S]*?\n}/);
     expect(derive, "could not find deriveFallbackLocation").not.toBeNull();
     // Pinned exactly: any EXTRA condition on the stored coordinate — a

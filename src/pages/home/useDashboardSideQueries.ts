@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
 import { queryKeys } from "@/lib/queryKeys";
-import { safeStorage } from "@/lib/safeStorage";
+import { readDismissedJobIds, writeDismissedJobIds } from "@/lib/dismissedJobsStorage";
 import type { EnrichedJob } from "@/components/dashboard/types";
 
 type UseDashboardSideQueriesArgs = {
@@ -30,12 +30,13 @@ export function useDashboardSideQueries({ userId, allJobs, hasNextPage = true }:
   // Only paid, non-expired subscribers should trigger the lookup — that
   // gate becomes the query's `enabled` flag so free/expired users never
   // pay for the `applications` fetch.
-  const [dismissedJobIds, setDismissedJobIds] = useState<Set<string>>(() => {
-    try {
-      const stored = safeStorage.getItem("helpr_dismissed_jobs");
-      return stored ? new Set(JSON.parse(stored)) : new Set();
-    } catch { return new Set(); }
-  });
+  // FTU-0374: per account (dismissedJobsStorage), re-read when the signed-in account changes.
+  const [dismissedJobIds, setDismissedJobIds] = useState<Set<string>>(() => new Set(readDismissedJobIds(userId)));
+  const [dismissedFor, setDismissedFor] = useState(userId);
+  if (dismissedFor !== userId) {
+    setDismissedFor(userId);
+    setDismissedJobIds(new Set(readDismissedJobIds(userId)));
+  }
 
   // Prune stale dismissed IDs that no longer correspond to any live job.
   // Stops the "I dismissed this 6 months ago and now it's silently hiding
@@ -56,7 +57,7 @@ export function useDashboardSideQueries({ userId, allJobs, hasNextPage = true }:
     }
     if (didPrune) {
       setDismissedJobIds(pruned);
-      safeStorage.setItem("helpr_dismissed_jobs", JSON.stringify([...pruned]));
+      writeDismissedJobIds(userId, pruned);
     }
 
   }, [allJobs.length, hasNextPage]);

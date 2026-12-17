@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Rocket, Zap, Star } from "lucide-react";
 import { categoryLabels } from "@/components/job-card/activityConstants";
 import { formatCategory } from "@/lib/format";
@@ -146,7 +147,7 @@ export function JobDetailBadgeRow({ job, isRecommended, railIsCrowded, iconLaneR
             <span
               className={`font-sans truncate ${railIsCrowded ? "max-[399px]:sr-only" : ""}`}
             >
-              {categoryLabels[job.category] || formatCategory(job.category)}
+              {wordInLang(`jc.${job.category}`, categoryLabels[job.category] || formatCategory(job.category))}
             </span>
           </span>
           {/* Recommended — right of category, before Urgent/Boosted (owner:
@@ -170,7 +171,7 @@ export function JobDetailBadgeRow({ job, isRecommended, railIsCrowded, iconLaneR
               (owner: "move to right of category"). */}
           {job.is_urgent && (
             <span role="img"
-              aria-label="Urgent"
+              aria-label={wordInLang("jobCard.urgent", "Urgent")}
               className="urgent-pulse inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-ds-12 font-semibold leading-none"
               style={{
                 color: "hsl(var(--accent))",
@@ -179,14 +180,14 @@ export function JobDetailBadgeRow({ job, isRecommended, railIsCrowded, iconLaneR
               }}
             >
               <Zap className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--accent))", fill: "hsl(var(--accent))" }} />
-              Urgent
+              {wordInLang("jobCard.urgent", "Urgent")}
             </span>
           )}
           {job.isBoosted && (
             <span role="img"
-              aria-label="Boosted"
+              aria-label={wordInLang("jobCard.boosted", "Boosted")}
               // FTU-0375: say what the word means (same words as the filter's hint).
-              title="Promoted by the person who posted it"
+              title={wordInLang("jh.boostedTitle", "Promoted by the person who posted it")}
               className="boosted-pulse inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-ds-12 font-semibold leading-none"
               style={{
                 color: "hsl(var(--boost-ink))",
@@ -195,7 +196,7 @@ export function JobDetailBadgeRow({ job, isRecommended, railIsCrowded, iconLaneR
               }}
             >
               <Rocket className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--boost-tint))", fill: "hsl(var(--boost-tint) / 0.35)" }} />
-              Boosted
+              {wordInLang("jobCard.boosted", "Boosted")}
             </span>
           )}
         </div>

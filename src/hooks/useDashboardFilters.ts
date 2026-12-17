@@ -9,6 +9,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { haversineMiles, parseNearbyFilter } from "@/lib/geo";
 import { jobAreaPoint } from "@/lib/jobAreaPoint";
 import { useUserLocation } from "@/hooks/useUserLocation";
+import { useProfileDerivedLocation } from "@/hooks/useProfileDerivedLocation";
 import { sortJobsSmart, compareJobsBySortMode } from "@/lib/smartSort";
 import { displayedPayDollars } from "@/lib/jobDisplayPay";
 import { earlyAccessDelayMs, resolveEarlyAccessTier } from "@/lib/earlyAccess";
@@ -195,6 +196,8 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
   const [locAttempt, setLocAttempt] = useState(0);
   const retryLocation = useCallback(() => setLocAttempt((n) => n + 1), []);
   const userLoc = useUserLocation(nearbyMiles !== null, "location", locAttempt);
+  // FTU-0355: distances on Browse before any Distance chip, from the profile (no device prompt).
+  const profileLoc = useProfileDerivedLocation(profile);
 
   /**
    * A radius is selected but we have no viewer coordinates to measure from —
@@ -642,6 +645,6 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
     totalMatchingCount: clientOnlyNarrowing ? null : totalMatchingCount,
     totalMatchingCountLoading,
     savedShownCount,
-    userLoc, nearbyMiles, nearbyUnavailable, nearbyApplied, nearbyApproximate, retryLocation,
+    userLoc, profileLoc, nearbyMiles, nearbyUnavailable, nearbyApplied, nearbyApproximate, retryLocation,
   };
 }

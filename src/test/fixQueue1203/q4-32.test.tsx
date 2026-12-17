@@ -137,7 +137,7 @@ describe("FTU-0670 / DEC-291 / FTU-1346 / FTU-1447: back from Stripe", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Set up payouts/ })); });
     cleanup();
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Finish payout setup/i })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Set up payouts/i })); });
     const urls = onboardBodies().map((b) => b.return_url);
     expect(urls).toEqual(["https://www.louisianahelpr.com/profile?tab=earnings", "https://www.louisianahelpr.com/profile?tab=earnings"]);
   });

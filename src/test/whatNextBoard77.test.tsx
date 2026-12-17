@@ -56,10 +56,11 @@ describe("board 77: what next after applying", () => {
     expect(screen.getByText(/Your note wasn't included/)).toBeTruthy();
   });
 
-  it("Got it is the one filled action; See the job opens the job", () => {
+  it("Got it is the one filled action; See it in Working opens the application (FTU-0379)", () => {
     const onView = vi.fn();
     render(<ApplicationSentDialog sent={sent} onClose={() => {}} onView={onView} />);
-    screen.getByRole("button", { name: "See the job" }).click();
+    expect(screen.queryByRole("button", { name: "See the job" })).toBeNull();
+    screen.getByRole("button", { name: "See it in Working" }).click();
     expect(onView).toHaveBeenCalledWith("j1");
     expect(screen.getByRole("button", { name: "Got it" })).toBeTruthy();
   });

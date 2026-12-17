@@ -30,11 +30,12 @@ export function PayoutSetupJobNotice({ amountLabel }: { amountLabel: string | nu
   const { start, loading, business } = useStartPayoutSetup("job_card");
   if (!on || !profile || payoutAccountReady(profile)) return null;
   // JOB-345: the next step in the member's language.
-  const step = jobPayoutNextStep(amountLabel);
+  const started = !!profile.stripe_account_id;
+  const step = jobPayoutNextStep(amountLabel, started);
   const shown = {
     ...step,
-    text: wordInLang("mny.hp.finish", step.text),
-    by: wordInLang("mny.hp.heldUntil", step.by, { amount: amountLabel ?? wordInLang("mny.hp.pay", "pay") }),
+    text: wordInLang(started ? "mny.hp.finish" : "mny.hp.setUp", step.text),
+    by: wordInLang("mny.hp.paidAfter", step.by, { amount: amountLabel ?? wordInLang("mny.hp.pay", "pay") }),
   };
   return (
     <div role="status" data-payout-setup-job="" className="space-y-2">

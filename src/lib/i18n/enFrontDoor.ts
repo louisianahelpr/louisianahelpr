@@ -68,7 +68,7 @@ export const enFrontDoor = {
   "fd.sup.about": "What’s this about?",
   "fd.sup.subject": "Subject",
   "fd.sup.message": "Your message",
-  "fd.sup.messagePh": "Tell us what happened.",
+  "fd.sup.messagePh": "Type your question, or tell us what happened.",
   "fd.sup.checkingHelp": "Checking the help center…",
   "fd.sup.sending": "Sending…",
   "fd.sup.send": "Send message",
@@ -91,7 +91,7 @@ export const enFrontDoor = {
   // The nine topics (lib/supportTopics.ts keeps the English and the admin-facing reportLabel).
   "fd.sup.t.message.label": "Talk to a real person",
   "fd.sup.t.message.desc": "Ask our team anything.",
-  "fd.sup.t.message.ph": "Tell us what happened.",
+  "fd.sup.t.message.ph": "Type your question, or tell us what happened.",
   "fd.sup.t.message.field": "Your message",
   "fd.sup.t.message.submit": "Send message",
   "fd.sup.t.suggestion.label": "Suggestion",

@@ -84,10 +84,10 @@ export function TwoFactorCard() {
           {isLoading ? (
             // Sized to the one line of prose it stands in for, so the card
             // doesn't change height when the query lands.
-            <Skeleton className="h-3.5 w-40 max-w-full mt-1 rounded-full" />
+            <Skeleton className="h-[17px] w-40 max-w-full mt-1 rounded-full" />
           ) : (
             <p
-              className="text-ds-11 font-sans mt-0.5"
+              className="text-ds-13 font-sans mt-0.5"
               style={{
                 color: isError
                   ? "hsl(var(--destructive-ink))"
@@ -206,7 +206,7 @@ export function TwoFactorCard() {
 function CodeError({ id, message }: { id: string; message: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="text-ds-11 font-sans" role="alert" style={{ color: "hsl(var(--alert-ink))" }}>
+    <p id={id} className="text-ds-13 font-sans" role="alert" style={{ color: "hsl(var(--alert-ink))" }}>
       {message}
     </p>
   );
@@ -306,7 +306,7 @@ function EnrollDialog({
           <Skeleton className="h-44 rounded-ds-md" />
         ) : error || !data ? (
           <p
-            className="font-sans text-ds-11 py-4 text-center"
+            className="font-sans text-ds-13 py-4 text-center"
             style={{ color: "hsl(var(--alert-ink))" }}
           >
             {t("sec.2fa.setupFailed")}

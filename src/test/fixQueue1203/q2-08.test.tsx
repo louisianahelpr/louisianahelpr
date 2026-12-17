@@ -10,7 +10,7 @@
  * @mutate src/components/shops/shopOrderSheetWords.ts |   if (now.getTime() >= cutoff) { |   if (false) {
  * @mutate src/components/shops/shopOrderSheetWords.ts |   const tapEndsIt = terms.cancel_policy === "until_handover" && terms.ready_tap_cancel !== "never_shortens"; |   const tapEndsIt = false;
  * @mutate src/components/shops/ShopOrderSheet.tsx | {delivering \|\| helpring ? null : service ? ( | {delivering \|\| helpring ? null : false ? (
- * @mutate src/components/shops/ShopOrderSheet.tsx | >{service ? tr("sho.sheet.serviceDay") : tr("sho.sheet.readyDate")}</Label> | >{tr("sho.sheet.readyDate")}</Label>
+ * @mutate src/components/shops/ShopOrderSheet.tsx | >{service ? tr("sho.sheet.serviceDay") : delivering || helpring ? tr("sho.sheet.deliveryDay") : tr("sho.sheet.pickupDay")}</Label> | >{tr("sho.sheet.pickupDay")}</Label>
  * @mutate src/components/shops/ShopOrderSheet.tsx | placeholder={service ? tr("sho.sheet.notePhService") : tr("sho.sheet.notePh")} | placeholder={tr("sho.sheet.notePh")}
  * @mutate src/components/shops/ShopOrderCard.tsx | : service ? "sho.dateService" : "sho.dateReady" | : "sho.dateReady"
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const atHome = order.shop_order_lines.some((l) => !!l.at_buyer); |   const atHome = false;
@@ -181,7 +181,7 @@ describe("SHO-196: a service reads as a service", () => {
     sheet();
     await add("Mowing");
     expect(screen.getByText("Day of the service")).toBeTruthy();
-    expect(screen.queryByText("Ready date")).toBeNull();
+    expect(screen.queryByText("Pickup day")).toBeNull();
     expect(screen.getByPlaceholderText("Time of day you'd like, gate code, what needs doing")).toBeTruthy();
     expect(screen.getByTestId("shop-order-service-how").textContent).toMatch(/^The shop does the work for the day you pick\. Once it's finished, confirm it on your order\./);
     expect(screen.queryByTestId("shop-order-handover-mode")).toBeNull();
@@ -195,7 +195,7 @@ describe("SHO-196: a service reads as a service", () => {
     fireEvent.click(screen.getByRole("button", { name: "One less Rug cleaning" }));
     await add("Fig candle");
     expect(await screen.findByTestId("shop-order-handover-mode")).toBeTruthy();
-    expect(screen.getByText("Ready date")).toBeTruthy();
+    expect(screen.getByText("Pickup day")).toBeTruthy();
     expect(screen.queryByTestId("shop-order-service-how")).toBeNull();
   });
 
@@ -222,7 +222,7 @@ describe("SHO-196: a service reads as a service", () => {
 
 describe("SHO-200: the greyed-out send button says what is missing", () => {
   const missing = () => screen.queryByTestId("shop-order-missing")?.textContent ?? null;
-  const send = () => screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement;
+  const send = () => screen.getByRole("button", { name: "Send order request" }) as HTMLButtonElement;
 
   it("SHO-200: item, then day, then nothing; tied to the button for a screen reader", async () => {
     sheet();
@@ -296,7 +296,7 @@ describe("SHO-197: checkout in Spanish", () => {
     expect(screen.getByTestId("shop-order-cancel-policy").textContent).toMatch(/^Cancele con devolución hasta 24 horas antes de la fecha de entrega/);
     expect(screen.getByTestId("shop-order-refund-time").textContent).toMatch(/^Puede cancelar con devolución hasta el lunes/);
     expect((await screen.findByTestId("shop-order-handover-mode")).textContent).toMatch(/^Se deja afuera para recoger/);
-    expect(screen.getByRole("button", { name: "Retener mi tarjeta y enviar el pedido" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Enviar solicitud de pedido" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Revisar el pedido \(1\)/ })).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Entrega con Helpr" }));
     expect(screen.getByTestId("shop-order-missing").textContent).toBe("Escriba la calle y el número.");

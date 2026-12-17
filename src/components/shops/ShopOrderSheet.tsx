@@ -22,6 +22,7 @@
  */
 import { useId, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Lock } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -153,7 +154,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   if (items.isLoading || terms.isLoading || options.isLoading || preorders.isLoading) {
     return (
       <section className="space-y-2" aria-labelledby={headId} role="status" aria-label={tr("sho.sheet.loading")}>
-        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2>
+        {/* V-452 (audit 12-16): the order heading is a section heading like About and Items, and the hold line is readable. */}
+        <h2 id={headId} className="font-sans text-base font-bold text-foreground">{tr("sho.sheet.yourOrder")}</h2>
         <Skeleton className="h-32 w-full rounded-2xl" />
       </section>
     );
@@ -308,8 +310,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
     <section className="space-y-4 rounded-2xl border border-border bg-card p-4" aria-labelledby={headId}>
       <div className="space-y-1">
         <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2>
-        {preorder ? <p className="text-ds-11 text-muted-foreground">{tr("sho.sheet.preorderNow")}</p> : (
-          <p className="text-ds-11 text-muted-foreground">{shopWords(ORDER_HOLD_TEXT)}</p>
+        {preorder ? <p className="text-ds-14 text-foreground">{tr("sho.sheet.preorderNow")}</p> : (
+          <p className="text-ds-14 text-foreground" data-testid="shop-order-hold-text">{shopWords(ORDER_HOLD_TEXT)}</p>
         )}
       </div>
       {/* Q2110: a buyer with Shops strikes sees them here, and at the strike limit the day Shops opens again. */}
@@ -343,7 +345,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
 
       {preorder ? null : (
       <div className="space-y-1">
-        <Label htmlFor="shop-order-date">{service ? tr("sho.sheet.serviceDay") : tr("sho.sheet.readyDate")}</Label>
+        <Label htmlFor="shop-order-date">{service ? tr("sho.sheet.serviceDay") : delivering || helpring ? tr("sho.sheet.deliveryDay") : tr("sho.sheet.pickupDay")}</Label>
         <DatePickerField
           id="shop-order-date"
           value={readyDate}
@@ -508,6 +510,12 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
       <Button type="button" className="btn-grad-primary w-full" disabled={!canSend} aria-describedby={missing ? "shop-order-missing" : undefined} onClick={() => void send()}>
         {opening ? tr("sho.sheet.opening") : preorder ? tr("sho.sheet.payPreorder") : tr("sho.sheet.send")}
       </Button>
+      {!preorder && (
+        <p className="flex items-center justify-center gap-1.5 text-center text-ds-13 text-muted-foreground" data-testid="shop-order-charged-only-if">
+          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          {tr("sho.sheet.chargedOnlyIf")}
+        </p>
+      )}
       {missing && <p id="shop-order-missing" className="text-center text-ds-11 text-muted-foreground" data-testid="shop-order-missing">{missing}</p>}
     </section>
   );

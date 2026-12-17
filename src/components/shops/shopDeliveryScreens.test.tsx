@@ -76,7 +76,7 @@ describe("the order sheet when the shop delivers", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Delivery, $8.00" }));
     // $20 + fee $1.70 + delivery $8 = $29.70.
     expect(screen.getByTestId("shop-order-total").textContent).toBe("$29.70");
-    const send = screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement;
+    const send = screen.getByRole("button", { name: "Send order request" }) as HTMLButtonElement;
     expect(send.disabled).toBe(true); // no address yet
     fireEvent.change(screen.getByLabelText("Street address"), { target: { value: "100 Main St" } });
     fireEvent.change(screen.getByLabelText("City"), { target: { value: "Lafayette" } });
@@ -93,7 +93,7 @@ describe("the order sheet when the shop delivers", () => {
     fireEvent.click(screen.getByText("day 2026-10-21"));
     await screen.findByRole("button", { name: "Pickup" });
     expect(screen.getByTestId("shop-order-total").textContent).toBe("$21.70");
-    fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send order request" }));
     await waitFor(() => expect(orders.requestOrder).toHaveBeenCalledTimes(1));
     expect(orders.requestOrder.mock.calls[0][0]).not.toHaveProperty("delivery");
   });

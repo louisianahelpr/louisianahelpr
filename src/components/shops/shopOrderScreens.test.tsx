@@ -247,7 +247,7 @@ describe("the order sheet", () => {
     fireEvent.click(screen.getByRole("button", { name: "One more Candle" }));
     // 2 x $10 = $20.00; fee 5% ($1.00) + $0.70.
     expect(screen.getByTestId("shop-order-total").textContent).toBe("$21.70");
-    const send = screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement;
+    const send = screen.getByRole("button", { name: "Send order request" }) as HTMLButtonElement;
     expect(send.disabled).toBe(true);
 
     const day = (d: string) => screen.getByRole("button", { name: `day ${d}` }) as HTMLButtonElement;
@@ -319,7 +319,7 @@ describe("the order sheet", () => {
     fireEvent.click(screen.getByRole("button", { name: "One more Couch cleaning" }));
     expect(screen.getByTestId("shop-order-service-address")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "day 2026-10-21" }));
-    const send = screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement;
+    const send = screen.getByRole("button", { name: "Send order request" }) as HTMLButtonElement;
     expect(send.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("Street address"), { target: { value: "12 Oak St" } });
     fireEvent.change(screen.getByLabelText("City"), { target: { value: "Lafayette" } });
@@ -520,16 +520,16 @@ describe("/shops/dashboard", () => {
     expect(await screen.findByText("How buyers get their orders")).toBeTruthy();
     expect(screen.queryByTestId("shop-handover-settings-toggle")).toBeNull();
   });
-  // One name (F12): the page is "Shop", the tab this same view fills; never "Shop dashboard".
-  // @mutate src/pages/shops/ShopDashboardPage.tsx |       <AppPage title={t("shb.tab.shop")} backTo="/shops"> |       <AppPage title="Shop dashboard" backTo="/shops">
-  it("the page is titled Shop, as its tab", async () => {
+  // One name (F12), V-462: the page is "My shop" (as "My orders"); never "Shop dashboard".
+  // @mutate src/pages/shops/ShopDashboardPage.tsx |       <AppPage title={t("shb.dash.pageTitle")} backTo="/shops"> |       <AppPage title="Shop dashboard" backTo="/shops">
+  it("the page is titled My shop", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
     orders.fetchCancelPolicy.mockResolvedValue("until_accept");
     orders.fetchShopOrders.mockResolvedValue([]);
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
     await screen.findByTestId("shop-handover-settings-toggle");
     expect(screen.queryByText("Shop dashboard")).toBeNull();
-    expect(screen.getAllByText("Shop").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("My shop").length).toBeGreaterThan(0);
   });
 
   it("a member with no shop is told so", async () => {
@@ -614,7 +614,7 @@ describe("the dashboard entries", () => {
     expect(screen.queryByText("Coming soon")).toBeNull();
   });
   // Shops audit 11-10 F16: the buyer's empty Orders leads on with a Browse shops BUTTON, not an underlined link.
-  // @mutate src/components/shops/ShopMyOrdersView.tsx |       <Button asChild variant="outline" size="sm" className="mt-2 rounded-full">\n        <Link to="/shops">{t("shb.ord.browse")}</Link>\n      </Button> |       <Link to="/shops" className="underline">{t("shb.ord.browse")}</Link>
+  // @mutate src/components/shops/ShopMyOrdersView.tsx |       <Button asChild size="sm" className="btn-grad-primary mt-3 rounded-full">\n        <Link to="/shops">{t("shb.ord.browse")}</Link>\n      </Button> |       <Link to="/shops" className="underline">{t("shb.ord.browse")}</Link>
   it("Orders with none yet: No orders yet, and Browse shops is a button", async () => {
     orders.fetchMyOrders.mockResolvedValue([]);
     renderAt("/shops/orders", "/shops/orders", <ShopOrdersPage />);

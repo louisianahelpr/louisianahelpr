@@ -122,8 +122,11 @@ export default function ShopView() {
   // reads it whether or not the shop also sells. SHO-322: and it needs a pickup address and an open day
   // (takes_custom), so the page never invites a request the shop could not be paid for.
   const takesCustom = !!customOrders.data && customOrders.data !== "off" && s.takes_custom !== false;
-  const offersLine = s.offers_selling && takesCustom ? t("shv.sellsAndCustom")
-    : s.offers_selling ? t("shv.sells") : takesCustom ? t("shv.custom") : null;
+  // V-453 (audit 12-16): a plain "Sells items." said nothing a shop page doesn't; the line names custom orders only.
+  const offersLine = takesCustom ? (s.offers_selling ? t("shv.sellsAndCustom") : t("shv.custom")) : null;
+  // V-453: "0 followers" only pointed out that nobody follows yet; the count shows from 1.
+  const followersLine = s.follower_count > 0 ? (s.follower_count === 1 ? t("shv.oneFollower") : t("shv.followers", { n: s.follower_count })) : null;
+  const metaLine = [followersLine, offersLine].filter(Boolean).join(" · ");
   const ownerEmpty = s.mine && s.offers_selling && ownItems.isSuccess && !ownItems.data.some((i) => i.status === "live");
   // SHO-038 (deep audit 12-03): with no pickup address the server refuses every order (pickup_address_missing), so a
   // buyer is told before building a cart, not at Pay. Missing from an older server: read as taking orders.
@@ -195,6 +198,7 @@ export default function ShopView() {
           reviewCount={s.review_count}
           badges={s.badges}
           hours={s.hours}
+          orderLater={canOrder && s.offers_selling}
           actions={
             <>
               {ownerEmpty && (
@@ -227,14 +231,11 @@ export default function ShopView() {
           }
         />
         {/* Area 07 L7 (design audit 11-18): what the shop offers is header meta beside the followers, not a whole card. */}
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-1 text-ds-11 text-muted-foreground" data-testid="shop-offers">
-          <p>
-            {s.follower_count === 1 ? t("shv.oneFollower") : t("shv.followers", { n: s.follower_count })}
-            {offersLine ? ` · ${offersLine}` : ""}
-          </p>
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-1 text-ds-13 text-muted-foreground" data-testid="shop-offers">
+          {metaLine && <p>{metaLine}</p>}
           {offersLine && takesCustom && !s.mine && !s.paused && (
             <InlineTextButton
-              className="text-ds-11 underline"
+              className="text-ds-13 underline"
               onClick={() => document.getElementById("shop-custom-request")?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" })}
             >
               {t("shv.askCustom")}
@@ -256,11 +257,10 @@ export default function ShopView() {
         <ShopHoursCard hours={s.hours} />
         {s.parishes_served.length > 0 && (
           <ShopCard id="shop-parishes" title={t("shv.parishes")}>
-            <ul className="flex flex-wrap gap-1.5">
-              {s.parishes_served.map((p) => (
-                <li key={p} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-11">{t("shv.parishLabel", { name: p })}</li>
-              ))}
-            </ul>
+            {/* V-457 (audit 12-16): plain text, not rounded chips that looked tappable and did nothing. */}
+            <p className="text-ds-14 text-foreground" data-testid="shop-parishes-list">
+              {s.parishes_served.map((p) => t("shv.parishLabel", { name: p })).join(", ")}
+            </p>
           </ShopCard>
         )}
         <ShopGallery photos={s.photos} />

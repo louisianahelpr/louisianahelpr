@@ -14,7 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
-import { FieldError, type FieldErrors, type Form } from "./shopEditForm";
+import { FieldError, SHOP_FORM_LEGEND, type FieldErrors, type Form } from "./shopEditForm";
 
 export function ShopOffersFields({ form, set, errors, savedSelling, liveItems, needsSetup }: {
   form: Pick<Form, "storefront" | "offersSelling" | "offersQuotes">;
@@ -33,18 +33,18 @@ export function ShopOffersFields({ form, set, errors, savedSelling, liveItems, n
     <>
       <div className="flex items-start gap-2">
         <Checkbox id="shop-storefront" checked={form.storefront} onCheckedChange={(v) => set("storefront", v === true)} />
-        <Label htmlFor="shop-storefront" className="flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
+        <Label htmlFor="shop-storefront" className="mb-0 flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
           <span>{t("shb.edit.storefront")}</span>
-          <span className="text-ds-11 text-muted-foreground">{t("shb.edit.storefrontHint")}</span>
+          <span className="text-ds-13 text-muted-foreground">{t("shb.edit.storefrontHint")}</span>
         </Label>
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-ds-13 font-medium">{t("shb.edit.offersLegend")}</legend>
+        <legend className={SHOP_FORM_LEGEND}>{t("shb.edit.offersLegend")}</legend>
         <div className="flex items-start gap-2">
           <Checkbox id="shop-selling" checked={form.offersSelling} onCheckedChange={(v) => set("offersSelling", v === true)} />
-          <Label htmlFor="shop-selling" className="flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
+          <Label htmlFor="shop-selling" className="mb-0 flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
             <span>{t("shb.edit.selling")}</span>
-            <span className="text-ds-11 text-muted-foreground">{t("shb.edit.sellingHint")}</span>
+            <span className="text-ds-13 text-muted-foreground">{t("shb.edit.sellingHint")}</span>
           </Label>
         </div>
         {sellingOff && (
@@ -54,9 +54,9 @@ export function ShopOffersFields({ form, set, errors, savedSelling, liveItems, n
         )}
         <div className="flex items-start gap-2">
           <Checkbox id="shop-quotes" checked={form.offersQuotes} onCheckedChange={(v) => set("offersQuotes", v === true)} />
-          <Label htmlFor="shop-quotes" className="flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
+          <Label htmlFor="shop-quotes" className="mb-0 flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
             <span>{t("shb.edit.quotes")}</span>
-            <span className="text-ds-11 text-muted-foreground">{t("shb.edit.quotesServicesHint")}</span>
+            <span className="text-ds-13 text-muted-foreground">{t("shb.edit.quotesServicesHint")}</span>
           </Label>
         </div>
         {form.offersQuotes && needsSetup && (

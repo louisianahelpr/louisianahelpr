@@ -13,7 +13,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopEdit";
 import "@/lib/i18n/enShopOrders";
 import { OptionalMark } from "./OptionalMark";
-import { FieldError, type FieldErrors, invalidProps } from "./shopEditForm";
+import { FieldError, SHOP_FORM_LEGEND, type FieldErrors, invalidProps } from "./shopEditForm";
 
 export function ShopParishesField({ parishes, errors, onChange }: {
   parishes: string[];
@@ -25,13 +25,13 @@ export function ShopParishesField({ parishes, errors, onChange }: {
   const label = (name: string) => t("shv.parishLabel", { name });
   return (
     <fieldset id="shop-parishes" tabIndex={-1} className="space-y-2" {...invalidProps("parishes", errors)}>
-      <legend className="text-ds-13 font-medium">{t("sed.parishes")} <OptionalMark /></legend>
+      <legend className={SHOP_FORM_LEGEND}>{t("sed.parishes")} <OptionalMark /></legend>
       {parishes.length > 0 ? (
         <ul className="flex flex-wrap gap-2" aria-label={t("sed.parishesPicked")}>
           {parishes.map((name) => (
             <li key={name} className="inline-flex items-center gap-1 rounded-full border border-border bg-card pl-3 text-ds-13">
               {label(name)}
-              <Button type="button" variant="ghost" size="iconCompact" className="text-muted-foreground"
+              <Button type="button" variant="ghost" size="iconCompact" className="text-ds-20 leading-none text-muted-foreground"
                 aria-label={t("sed.parishRemove", { name: label(name) })} onClick={() => onChange(parishes.filter((x) => x !== name))}>×</Button>
             </li>
           ))}

@@ -95,8 +95,8 @@ describe("S030: 'gives quotes' shows only while the shop takes custom orders, an
     const meta = await screen.findByTestId("shop-offers");
     await vi.waitFor(() => expect(orders.reads).toBeGreaterThan(0));
     await new Promise((r) => setTimeout(r, 20));
-    // Area 07 L7: the offers line is header meta beside the followers, not its own card.
-    expect(meta.querySelector("p")?.textContent).toMatch(/ · Sells items\.$/);
+    // V-453 (audit 12-16): no "0 followers" and no bare "Sells items." line.
+    expect(meta.textContent).not.toMatch(/followers|Sells items\./);
     expect(screen.queryByRole("heading", { name: "What this shop offers" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/open here soon|gives quotes/i);
     expect(screen.queryByRole("button", { name: "Ask for a custom order" })).toBeNull();

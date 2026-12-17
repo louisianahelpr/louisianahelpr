@@ -20,7 +20,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (table: string) =>
       table === "applications"
-        ? { select: () => ({ eq: () => ({ eq: async () => ({ count: pending, error: null, status: 200 }) }) }) }
+        ? { select: () => ({ eq: () => ({ eq: async () => ({ count: pending, error: null }) }) }) }
         : { select: () => ({ eq: () => ({ limit: async () => ({ data: rows, error: null }) }) }) },
   },
 }));

@@ -27,7 +27,7 @@ vi.mock("@/lib/shops/publicShop", async (orig) => ({
     parishes_served: [], area_label: "Broussard", storefront: false, offers_selling: true, offers_quotes: false, badges: {},
     hours: [], photos: [], links: null,
     items: [{ id: "it-1", title: "Sausage kolache", description: "Fresh every morning.", price_cents: 300, subtype: "baked_goods",
-      kind: "physical", home_kitchen: false, stock_count: null, lead_time_days: 1, photos: [] }],
+      kind: "made", home_kitchen: false, stock_count: null, lead_time_days: 1, photos: [] }],
   }),
 }));
 

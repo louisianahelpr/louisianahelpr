@@ -18,7 +18,7 @@ export function sponsorDeliveryOf(s: { shipTo: 'winner' | 'helpr' | null; notes:
     const m = /^Prize delivery:\s*(.+)$/i.exec(first)
     if (m) {
       if (/digital gift card/i.test(m[1])) return 'digital'
-      if (/pickup|pick up|will call/i.test(m[1])) return 'pickup'
+      if (/pickup|picks? (it )?up|will call/i.test(m[1])) return 'pickup'
     }
     return 'winner'
   }

@@ -145,7 +145,7 @@ describe("SHO-140: the start-photos words", () => {
   it("say 3 to 12, and the next step counts the photos picked", () => {
     expect(enShopEdit["sed.ie.startPhotosBody"]).toMatch(/^Add 3 to 12 photos\./);
     expect(enShopEdit["sed.ie.nextHeld"]).toBe("Saves it as a draft with your {n} photos. Next: tick the confirmations, then Publish.");
-    expect(code("src/components/shops/ShopItemEditor.tsx")).toMatch(/held\.length >= 3\s*\?/);
+    expect(code("src/components/shops/ShopItemNextSteps.tsx")).toMatch(/held\.length >= 3\s*\?/);
   });
 });
 
@@ -185,7 +185,7 @@ describe("SHO-116: Publish never waits long for the photo check", () => {
     await waitFor(() => expect(api.publishShopItem).toHaveBeenCalledWith("it1"));
   });
   it("a live photo add or remove refreshes before the check (the check is not awaited in the mutation)", () => {
-    const src = code("src/components/shops/ShopItemEditor.tsx");
+    const src = code("src/components/shops/useShopItemPhotos.ts");
     expect(src).toMatch(/await addShopItemPhoto\(ownerId, id as string, files\[i\]\);[\s\S]{0,120}\},\s*onSuccess: \(\) => \{ refresh\(\); void recheckLive\(\); \}/);
     expect(src).toMatch(/mutationFn: \(photoId: string\) => removeShopItemPhoto\(photoId\),\s*onSuccess: \(\) => \{ refresh\(\); void recheckLive\(\); \}/);
   });

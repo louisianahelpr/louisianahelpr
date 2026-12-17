@@ -10,8 +10,8 @@
  * show (shops_set_item_variants, shops_set_custom_orders, shops_set_paused) read in Spanish too.
  *
  * @mutate src/components/shops/ShopItemEditor.tsx | <Label htmlFor="item-title">{wordInLang("sed.ie.title", "Title")}</Label> | <Label htmlFor="item-title">Title</Label>
- * @mutate src/components/shops/ShopItemEditor.tsx | <option key={k} value={k}>{wordInLang(`sed.kind.${k}`, SHOP_ITEM_KIND_LABEL[k])}</option> | <option key={k} value={k}>{SHOP_ITEM_KIND_LABEL[k]}</option>
- * @mutate src/components/shops/ShopItemEditor.tsx | <option key={t} value={t}>{shopWords(SHOP_ITEM_TYPE_LABEL[t] ?? t)}</option> | <option key={t} value={t}>{SHOP_ITEM_TYPE_LABEL[t] ?? t}</option>
+ * @mutate src/components/shops/ShopItemKindType.tsx | <option key={k} value={k}>{wordInLang(`sed.kind.${k}`, SHOP_ITEM_KIND_LABEL[k])}</option> | <option key={k} value={k}>{SHOP_ITEM_KIND_LABEL[k]}</option>
+ * @mutate src/components/shops/ShopItemKindType.tsx | <option key={t} value={t}>{shopWords(SHOP_ITEM_TYPE_LABEL[t] ?? t)}</option> | <option key={t} value={t}>{SHOP_ITEM_TYPE_LABEL[t] ?? t}</option>
  * @mutate src/components/shops/shopItemPublishBlockers.ts |   if (t < 3 \|\| t > 80) out.push(wordInLang("sed.ie.needTitle", "Give it a title of 3 to 80 characters.")); |   if (t < 3 \|\| t > 80) out.push("Give it a title of 3 to 80 characters.");
  * @mutate src/components/shops/ShopItemStartPhotos.tsx | {wordInLang("sed.ie.startPhotos", "Start with photos")} | Start with photos
  * @mutate src/components/shops/ShopItemPhotosSection.tsx | {wordInLang("sed.ie.photosTitle", "Photos (3 to 12)")} | Photos (3 to 12)

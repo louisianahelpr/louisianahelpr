@@ -42,7 +42,7 @@ export function handoverDay(iso: string): string {
 }
 
 /** "Fri, Dec 5 at 3:10 PM" for a moment, in Louisiana time. */
-export function handoverWhen(ms: number): string {
+function handoverWhen(ms: number): string {
   const day = new Date(ms).toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
   const time = new Date(ms).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
   return getLang() === "es" ? `${day} a las ${time}` : `${day} at ${time}`;
@@ -80,7 +80,7 @@ export function buyerWindowEndsMs(
 }
 
 /** SHO-270: the last day a left-out order's ready photo can come (shop_refund_sweep refunds from the start of ready + 4). */
-export function porchPhotoLastDay(readyDate: string): string {
+function porchPhotoLastDay(readyDate: string): string {
   return plusDays(readyDate, 3);
 }
 

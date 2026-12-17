@@ -475,7 +475,7 @@ export function shopContactLeakField(message: string): "name" | "about" | "area"
   return m ? (m[2] as "name" | "about" | "area") : null;
 }
 
-/** SHO-052: the shop text refusal in a member's words, or null when the sentence is not one we know. */
+/** SHO-052: the shop text refusal in a member's words, or null when the sentence is not one we know. @public (errors.test.ts calls it directly) */
 export function shopContactLeakWords(message: string): string | null {
   const m = LEAK_HEAD.exec(message);
   const field = m ? LEAK_FIELD[m[2]] : undefined;
@@ -533,7 +533,7 @@ const SHOP_CHAT_LEAK: ReadonlyArray<readonly [RegExp, MsgKey, string]> = [
   [/^Email address/, "msg.shop.leakEmail", "Take the email address out to send this. Keeping the chat in the app keeps your order protected."],
   [/^Off-platform payment/, "msg.shop.leakPay", "Shop orders are paid through Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send."],
 ];
-/** SHO-394: the shop chat filter's reason (contact_leak_reason) as one plain line; null for a reason with none. */
+/** SHO-394: the shop chat filter's reason (contact_leak_reason) as one plain line; null for a reason with none. @public (ml-sho-10-talk.test.tsx calls it directly) */
 export function shopChatLeakWords(reason: string): string | null {
   for (const [re, key, english] of SHOP_CHAT_LEAK) {
     if (!re.test(reason)) continue;

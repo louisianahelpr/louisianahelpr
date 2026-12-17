@@ -4,7 +4,7 @@
  * JOB-138 / JOB-166: the withdraw sheet demanded a reason (and 3+ typed characters for Other) that reached nobody,
  * never said what withdrawing does, and showed nothing after a withdraw that landed.
  *
- * @mutate src/pages/jobs/appliedJobCard/PendingApplicationSection.tsx | {app.message || (app.flagged_hidden | {app.message || (false
+ * @mutate src/pages/jobs/appliedJobCard/PendingApplicationSection.tsx | {app.message \|\| (app.flagged_hidden | {app.message \|\| (false
  * @mutate src/pages/jobs/AppliedJobsTab.tsx |     if (violations.length > 0) { |     if (false) {
  * @mutate src/pages/jobs/AppliedJobsTab.tsx |       .select("id, flagged_hidden"); |       .select("id");
  * @mutate src/pages/jobs/AppliedJobsTab.tsx |     toast.success(wordInLang("jw.withdrawn", "Application withdrawn")); |

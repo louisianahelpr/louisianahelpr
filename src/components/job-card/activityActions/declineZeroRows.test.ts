@@ -3,7 +3,7 @@
  * so an application hired in another tab (or withdrawn) changed nothing, error stayed null, and the poster got
  * "Applicant declined" with the card flipped to Declined. A null error is not a write (CLAUDE.md).
  *
- * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |     if (!changed || changed.length === 0) { |     if (false) {
+ * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |     if (!changed \|\| changed.length === 0) { |     if (false) {
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 

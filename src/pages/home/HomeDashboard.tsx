@@ -16,7 +16,7 @@ import { SEARCH_ICON_BUTTON_CLASS } from "@/components/ui/SearchIconButton";
 import { SectionScreen } from "@/components/sections/SectionScreen";
 import { SectionCreateFab } from "@/components/sections/SectionCreateFab";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
-import { GroupSection, GroupRow } from "@/components/sections/StatusBoxes";
+import { GroupSection, GroupRow } from "@/components/sections/GroupSection";
 import { useSectionPrefs } from "@/components/sections/useSectionPrefs";
 import { useSectionTabs, openingSoonLine } from "@/components/mobileNav/useSectionTabs";
 import { useCurrentUser } from "@/hooks/useCurrentUser";

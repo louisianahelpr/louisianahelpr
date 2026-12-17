@@ -312,7 +312,7 @@ describe("Q5-135 photo step and the Create button", () => {
     expect(FAB_CLEAR_SELECTOR).toContain("[data-card-heart]");
     expect(code("src/pages/home/homeDashboard/ForSaleNearYou.tsx")).toContain('<InlineTextButton data-fab-clear="" onClick={() => navigate("/declutter")}');
     expect(code("src/pages/home/homeDashboard/NewMemberHome.tsx").match(/<InlineTextButton data-fab-clear="" onClick=\{\(\) => navigate\("\/jobs"\)\}/g)?.length).toBe(2);
-    expect(code("src/components/sections/StatusBoxes.tsx").match(/<InlineTextButton data-fab-clear=""/g)?.length).toBe(2);
+    expect(code("src/components/sections/GroupSection.tsx").match(/<InlineTextButton data-fab-clear=""/g)?.length).toBe(2);
     expect(code("src/pages/home/homeDashboard/HelprsNearYou.tsx")).toContain('data-helprs-see-all="" data-fab-clear=""');
   });
 });

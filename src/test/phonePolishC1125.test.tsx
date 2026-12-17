@@ -68,7 +68,7 @@ describe("phone polish C (11-25)", () => {
 
   it("#14: every Home section label is 12px / 600 / 0.08em", () => {
     const LABEL = "text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground";
-    const files = ["src/components/sections/StatusBoxes.tsx", "src/pages/home/HomeDashboard.tsx", "src/pages/home/homeDashboard/HelprsNearYou.tsx", "src/pages/home/homeDashboard/ForSaleNearYou.tsx", "src/components/job-card/ActivityBucketGroups.tsx"];
+    const files = ["src/components/sections/GroupSection.tsx", "src/pages/home/HomeDashboard.tsx", "src/pages/home/homeDashboard/HelprsNearYou.tsx", "src/pages/home/homeDashboard/ForSaleNearYou.tsx", "src/components/job-card/ActivityBucketGroups.tsx"];
     let n = 0;
     for (const f of files) {
       const s = src(f);

@@ -437,6 +437,10 @@ const giftGuidesEnglish = {
   amazonCartHint: "Opens your Amazon cart in a new tab.",
   /** V-515: under a monster-truck gift on the Monster Jam guide that is not the Monster Jam brand. */
   notMonsterJam: "Not Monster Jam brand",
+  /** V-508: under grown-up clothing (Men's, Women's, Adult) on a kids theme guide, so nobody buys an adult size by mistake. */
+  adultSize: "Adult size",
+  /** V-511: under a LEGO set from LEGO's grown-up lines (Architecture, Art, Icons, Ideas, Botanicals) with no stated age. */
+  grownUpBuilders: "For grown-up builders",
   /** FTU-1520: a "shop similar" panel that did not load. */
   dupeFailed: "Couldn't load. Tap to try again.",
   onStore: (store: string) => `On ${store}`,

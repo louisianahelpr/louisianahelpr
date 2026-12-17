@@ -19,7 +19,8 @@ import { pickPriceShown, shownDollars } from "../lib/pickPriceShown.mjs";
 import { GUIDE_TITLE_SUFFIX } from "./guideSearch.mjs";
 
 /** V-509: the intro's opening words for a theme whose name alone does not say what it is (default: "<theme> Christmas gifts for kids"). */
-export const THEME_INTRO_LEAD = { "KPop Demon Hunters": "Gifts for fans of the Netflix movie KPop Demon Hunters" };
+// V-511 (audit 12-3): LEGO's list has grown-up sets too (Architecture, Art, Ideas), so it does not say "for kids" only.
+export const THEME_INTRO_LEAD = { "KPop Demon Hunters": "Gifts for fans of the Netflix movie KPop Demon Hunters", "LEGO": "LEGO Christmas gifts for kids and grown-up builders" };
 
 /** The longest <title> a theme gets, GUIDE_TITLE_SUFFIX included (Google cuts by width; past this the brand alone is cut). */
 export const THEME_TITLE_MAX = 70;

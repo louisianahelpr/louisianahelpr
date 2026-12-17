@@ -49,7 +49,7 @@ import { kidAgeLine } from "./kidAgeLine";
 import { themeNameSplit } from "./themeNamePrefix";
 import { sectionsOf, sectionNav, byShownPrice, byBandDown, topBandFirst, searchSectionName } from "./guideSections";
 import { settleScroll } from "./settleScroll";
-import { notMonsterJam } from "./notMonsterJam";
+import { adultSize, grownUpLego, notMonsterJam } from "./notMonsterJam";
 import { StoreDeals } from "./GiftGuideStoreDeals";
 import { PriceJumpNav } from "./GuideJumpNav";
 import { LastMinuteCard } from "./LastMinuteCard";
@@ -209,6 +209,9 @@ export function PickRow({ pick, guide, rank, eager, similar = true, age }: { pic
           {age && <small className="gg-nm-needs" data-gift-age="">{age}</small>}
           {!toOurPage && <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
           {notMonsterJam(guide, pick.name) && <small className="gg-nm-meta gg-nm-note" data-gift-not-brand="">{G.notMonsterJam}</small>}
+          {/* V-508 / V-511: grown-up sizes and grown-up LEGO sets say so on a kids theme guide. */}
+          {adultSize(guide, pick.name) && <small className="gg-nm-meta gg-nm-note" data-gift-adult-size="">{G.adultSize}</small>}
+          {grownUpLego(guide, pick.name, !!age) && <small className="gg-nm-meta gg-nm-note" data-gift-grown-up="">{G.grownUpBuilders}</small>}
           {/* FTU-0908 / V-544: the prize type reads as a prize ("Giving away: Gift card"), never as a price; the shown words
               come from G.sponsorPrizeType ("Product" reads "One of their products"; "Session" is now Photo session, Classes
               or Wellness sessions). V-548: a sponsor shown by a person's name says the prize itself (G.sponsorPrizeNamed). */}

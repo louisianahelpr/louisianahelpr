@@ -11,7 +11,7 @@ import { sponsorPage as C } from "@/content/sponsorPage";
 import { countdown } from "@/lib/sponsor/dates";
 import { giveawaysOver } from "../../../supabase/functions/_shared/sponsorSignup";
 import { filledUrl, hasPlaceholder, httpsPageUrl, placeholderRuns, statNumber } from "@/lib/sponsor/placeholders";
-import { dedupePrizes, prizeWithoutBrand, withAlcoholNote } from "@/lib/sponsor/prizeText";
+import { dedupePrizes, prizeForEntrant, prizeWithoutBrand, withAlcoholNote } from "@/lib/sponsor/prizeText";
 import type { SponsorPublicState, SponsorStatKey } from "@/lib/sponsor/types";
 import { prefersReducedMotion } from "./confetti";
 import { FleurDeLis, Icon, Sparkle, StarRule } from "./Decor";
@@ -435,7 +435,7 @@ export function publicPartners(days: typeof C.lineup.days = C.lineup.days): Publ
   for (const d of days) {
     for (const p of d.partners) {
       const prizes = seen.get(p.brand) ?? new Set<string>();
-      const prize = withAlcoholNote(prizeWithoutBrand(p.brand, p.prize));
+      const prize = withAlcoholNote(prizeForEntrant(p.brand, p.prize)); // V-587: prizeText.ts
       if (prize) prizes.add(prize);
       seen.set(p.brand, prizes);
     }
@@ -583,7 +583,7 @@ export function Footer() {
   return (
     <footer className="lh25-footer">
       <p className="lh25-footer-brand">
-        <strong>{C.footer.brand}</strong> | <Link to="/" data-lh25-footer-home="">{C.links.websiteLabel}</Link> | <a href={`mailto:${C.links.email}`}>{C.links.email}</a>
+        <strong>{C.footer.brand}</strong><span className="lh25-footer-sep" aria-hidden="true"> | </span><Link to="/" data-lh25-footer-home="">{C.links.websiteLabel}</Link><span className="lh25-footer-sep" aria-hidden="true"> | </span><a href={`mailto:${C.links.email}`}>{C.links.email}</a>
       </p>
       <p>{C.footer.based}</p>
       <p className="lh25-footer-links">

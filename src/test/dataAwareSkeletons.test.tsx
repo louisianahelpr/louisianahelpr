@@ -87,7 +87,7 @@ describe("cold visits draw the zero state, warm visits the list", () => {
   // flash before a full list.
   it("guest Browse: cold or cached, the chunk skeleton draws job cards, never the empty outline (Q1368)", () => {
     // Q2836 (owner 11-29): the desktop browser's frame draws six rows; phone web and the app (one look) draw five.
-    for (const [wide, rows] of [[true, 6], [false, 5]] as const) {
+    for (const [wide, rows] of [[true, 6], [false, 6]] as const) { // FTU-0164: six on a phone too, as DashboardGuest draws
       desk.wide = wide;
       const cold = withCache(() => {}, <GuestBrowseSkeleton />);
       expect(cold.container.querySelectorAll('[class*="w-[88px]"]').length).toBe(0);

@@ -38,6 +38,11 @@ const AUTH_CARD = "AuthShell centred card: its own p-5 sm:p-6 lg:p-10 scale, not
 // @two-way src/test/cardPaddingToken.test.ts:stale baseline entry ${f}
 const ALLOWED: Record<string, { n: number; why: string }> = {
   "src/components/LoginRouteSkeleton.tsx": { n: 1, why: AUTH_CARD },
+  // FTU-0024 / FTU-0124: the account-state screens and both profile steps are the same auth card.
+  "src/components/auth/Under13Blocked.tsx": { n: 1, why: AUTH_CARD },
+  "src/pages/auth/AccountBanned.tsx": { n: 3, why: AUTH_CARD },
+  "src/pages/auth/CompleteProfile.tsx": { n: 1, why: AUTH_CARD },
+  "src/pages/auth/completeProfile/CheckingProfileCard.tsx": { n: 1, why: AUTH_CARD },
   "src/pages/auth/completeProfile/ConsentStep.tsx": { n: 1, why: AUTH_CARD },
   "src/pages/auth/ForgotPassword.tsx": { n: 1, why: AUTH_CARD },
   "src/pages/auth/Login.tsx": { n: 1, why: AUTH_CARD },

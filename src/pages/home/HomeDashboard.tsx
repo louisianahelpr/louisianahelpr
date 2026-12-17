@@ -53,6 +53,11 @@ import "@/lib/i18n/enSections";
 // Loaded the first time it opens, never with Home's first screen (AUD31-60, B61): it brings Sheet and Switch.
 // The Holiday gift guides banner (owner mockup A, 11-18): its own chunk, last in the side column, so nothing moves.
 const GiftGuidesPromo = lazy(() => import("@/components/GiftGuidesPromo"));
+import { isBirthdayToday } from "@/lib/birthdayToday";
+// FTU-0130 (audit 12-16): the birthday greeting lives on Home, where a member lands (it was on the Jobs tab only).
+// Its chunk loads only on the member's birthday (isBirthdayToday).
+const BirthdayPopup = lazy(() => import("@/components/BirthdayPopup"));
+
 import { giftPromoShows, giveawayLinkShows, giveawayStripShows } from "@/components/giftGuidesPromoGate";
 import { isNativePlatform } from "@/lib/nativeInit";
 // Owner polish 11-20: Recent messages and Your active listings and jobs, under Your sections. Their own chunk, asked
@@ -595,6 +600,12 @@ function HomeDashboardScreen() {
       {/* FTU-0087 (fix queue 12-03): not on a brand-new member's first visit; only once they have done something
           (posted, applied, listed or bought). */}
       {!tourActive && !customize && (firstJob?.isNew === false || summary.usesDeclutter) && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /></Suspense>}
+      {/* FTU-0130: named by the profile's own name, never the email's local part (an Apple relay address read as a name). */}
+      {isBirthdayToday(profile?.date_of_birth) && (
+        <Suspense fallback={null}>
+          <BirthdayPopup dateOfBirth={profile?.date_of_birth} firstName={(profile?.full_name ?? "").trim().split(" ")[0] ?? ""} deferred={tourActive} />
+        </Suspense>
+      )}
     </SectionScreen>
   );
 }

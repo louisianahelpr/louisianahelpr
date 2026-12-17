@@ -28,7 +28,6 @@ import { optionalLazy } from "@/lib/optionalLazy";
 /** FTU-0047: the visible newcomer questions, in their own chunk (below the fold, off the first paint). */
 const LandingQuestions = optionalLazy(() => import("@/components/landing/LandingQuestions"), "LandingQuestions");
 
-const SITE_URL = "https://www.louisianahelpr.com";
 
 
 // LocalBusiness + Organization schema is served statically from
@@ -42,17 +41,7 @@ const SITE_URL = "https://www.louisianahelpr.com";
 // root), so there is no true BreadcrumbList to give it. If /legal ever wants
 // one, it belongs on that page, describing that page's own trail.
 
-const webAppSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Louisiana Helpr",
-  description: "Hire Louisiana neighbors for everyday jobs, find work nearby, or buy and sell used items on Declutter. One account.",
-  url: SITE_URL,
-  applicationCategory: "Marketplace",
-  operatingSystem: "Web",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  areaServed: { "@type": "State", name: "Louisiana" },
-};
+// FTU-0067: the WebApplication JSON-LD is static in index.html (crawlers that run no JS read it too).
 
 // FTU-0047: the same three questions the page shows (LandingQuestions, from LANDING_FAQ), never markup-only.
 const faqSchema = {
@@ -111,12 +100,8 @@ const Index = () => {
 
   return (
     <PublicLayout noNavSpacer landing>
-      {/* LocalBusiness + Organization JSON-LD is in index.html (static,
-          crawlable without JS). These page-specific schemas stay here. */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }}
-      />
+      {/* LocalBusiness, Organization and WebApplication JSON-LD are in index.html (static, crawlable without JS,
+          FTU-0067). The FAQ schema stays here, beside the questions it describes. */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}

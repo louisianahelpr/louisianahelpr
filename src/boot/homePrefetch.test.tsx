@@ -23,6 +23,7 @@ import type { ReactNode } from "react";
 import { createClient } from "@supabase/supabase-js";
 
 import { HOME_PREFETCH_KEY, homeFirstJobUrls, startHomePrefetch } from "./homePrefetch";
+import { PAID_OR_NO_CHECKOUT } from "@/lib/neverPaidStatuses";
 import { HOME_PREFETCH_MAX_AGE_MS, takeHomeFirstJobPrefetch } from "@/pages/home/homeDashboard/homePrefetchTake";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { walkSource } from "@/test/helpers/walkSource";
@@ -85,14 +86,15 @@ describe("Home's first-card reads start from the entry (B78)", () => {
     const url = (q: unknown) => (q as { url: URL }).url.toString();
     const want = {
       applications: url(sb.from("applications").select("id", { count: "exact", head: true }).eq("helper_id", UID)),
-      jobs: url(sb.from("jobs").select("id", { count: "exact", head: true }).or(`customer_id.eq.${UID},helper_id.eq.${UID}`)),
+      jobs: url(sb.from("jobs").select("id", { count: "exact", head: true }).or(`and(customer_id.eq.${UID},or(${PAID_OR_NO_CHECKOUT})),helper_id.eq.${UID}`)),
       prefs: url(sb.from("notification_preferences").select("job_matches, email_job_matches").eq("user_id", UID).maybeSingle()),
     };
     expect(homeFirstJobUrls(base, UID)).toEqual(want);
     // ...and the query asks exactly those (the same chains, in firstJobState.ts).
     const src = code("src/pages/home/homeDashboard/firstJobState.ts");
     expect(src).toMatch(/\.from\("applications"\)\.select\("id", \{ count: "exact", head: true \}\)\.eq\("helper_id", userId!\)/);
-    expect(src).toMatch(/\.from\("jobs"\)\s*\.select\("id", \{ count: "exact", head: true \}\)\s*\.or\(`customer_id\.eq\.\$\{userId\},helper_id\.eq\.\$\{userId\}`\)/);
+    // FTU-0079: a posted job whose money never landed is not job history.
+    expect(src).toMatch(/\.from\("jobs"\)\s*\.select\("id", \{ count: "exact", head: true \}\)[\s\S]{0,160}\.or\(`and\(customer_id\.eq\.\$\{userId\},or\(\$\{PAID_OR_NO_CHECKOUT\}\)\),helper_id\.eq\.\$\{userId\}`\)/);
     expect(src).toMatch(/\.from\("notification_preferences"\)\.select\("job_matches, email_job_matches"\)\.eq\("user_id", userId!\)\.maybeSingle\(\)/);
   });
 

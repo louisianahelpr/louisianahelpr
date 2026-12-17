@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AuthShell from "@/components/auth/AuthShellChrome";
+import { AuthCardHead } from "@/components/auth/AuthCardHead";
 import { useSignOutAction } from "@/hooks/useSignOutAction";
 import { useLanguage } from "@/lib/i18n/language";
 // Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.u13.*`); English unchanged.
@@ -21,12 +22,10 @@ export function Under13Blocked() {
   const { signingOut, signOut } = useSignOutAction();
   useLanguage(); // re-render when the language (or its dictionary) changes
   return (
-    <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="md">
-      <div data-under-13-blocked="" className="liquid-glass p-7 sm:p-8 space-y-5 text-center">
-        <h1 className="text-page-title leading-tight text-balance">{wordInLang("fd.u13.title", UNDER_13_MESSAGE)}.</h1>
-        <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          {wordInLang("fd.u13.body","Your account and its details are being deleted.")}
-        </p>
+    <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="sm" noWebChrome>
+      {/* FTU-0024: the auth card (H mark row, 16px heading, frameless below 480px) like Log in and Sign up. */}
+      <div data-under-13-blocked="" className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5 text-center">
+        <AuthCardHead noBack title={`${wordInLang("fd.u13.title", UNDER_13_MESSAGE)}.`} sub={wordInLang("fd.u13.body","Your account and its details are being deleted.")} />
         <Button
           variant="ghost"
           size="sm"

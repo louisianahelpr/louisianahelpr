@@ -126,7 +126,8 @@ describe("the header-emblem preload skips pages that draw no emblem", () => {
 
   it("the card-emblem routes (56px pick) are exactly the AuthShell pages that draw the 56px emblem (Q2705)", () => {
     const card = cardEmblemPages();
-    expect(card.sort()).toEqual(["pages/auth/Login", "pages/auth/Signup"]);
+    // FTU-0024 (audit 12-16): Account banned draws the auth cards' H mark row too.
+    expect(card.sort()).toEqual(["pages/auth/AccountBanned", "pages/auth/Login", "pages/auth/Signup"]);
     expect(listIn(html, "cardEmblem")).toEqual(routesFor(card));
     expect(html).toMatch(/cardEmblem\.indexOf\(path\) !== -1\) link\.setAttribute\("imagesizes", "56px"\);\s*if \(link && noEmblem\.indexOf\(path\) === -1\) link\.media = "all";/);
     // The <img> asks for 56px too, so the preload and the img pick the same file.

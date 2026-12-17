@@ -165,7 +165,7 @@ export function ConsentStep({
   );
 
   return (
-    <AuthShell hideBack hideHeader centerColumn maxWidth="lg" noWebChrome>
+    <AuthShell hideBack hideHeader centerColumn maxWidth="sm" noWebChrome>
       {/* Audit 11-30 Medium #15: the Log in / Sign up card: the H and the 16px heading (AuthCardHead), no frame below
           480px (.auth-card), and English / Español under it. The two boxes stay (owner 10-14 18+ box). */}
       <div className="pb-12" data-testid="complete-profile-consent-step">
@@ -192,8 +192,9 @@ export function ConsentStep({
             type="submit"
             variant={ready ? "primary" : "ghost"}
             size="authMain"
-            className={ready ? "w-full rounded-full" : "w-full rounded-full bg-muted text-muted-foreground disabled:opacity-100"}
-            disabled={saving || !ready}
+            className={ready ? "w-full rounded-full" : "w-full rounded-full bg-muted text-muted-foreground"}
+            // FTU-0024: always tappable, like Sign up's button; submit() names the unticked box.
+            disabled={saving}
             data-consent-continue=""
           >
             {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}

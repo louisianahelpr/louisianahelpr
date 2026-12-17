@@ -231,7 +231,10 @@ export function About() {
         {group ? <ExternalButton href={group} icon="facebook" variant="solid">{C.about.groupButton}</ExternalButton> : null}
         {!group && preview ? <span className="lh25-btn lh25-btn-outline"><mark className="lh25-ph">{C.about.groupButton} {C.links.facebookGroup}</mark></span> : null}
         <ExternalButton href={C.links.facebookPage} icon="facebook">{C.about.pageButton}</ExternalButton>
-        <ExternalButton href={C.links.website} icon="globe">{C.about.websiteButton}</ExternalButton>
+        {/* FTU-0064: the site itself opens in this tab (a new tab from Facebook's browser left no way back here). */}
+        <Link className="lh25-btn lh25-btn-outline" to="/" data-lh25-explore-site="">
+          <Icon name="globe" size={18} /> <span>{C.about.websiteButton}</span>
+        </Link>
       </div>
     </section>
   );

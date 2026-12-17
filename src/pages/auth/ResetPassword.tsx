@@ -25,6 +25,7 @@ import {
 } from "./signup/signupHelpers";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 import { PasswordRuleList } from "@/components/auth/PasswordRuleList";
+import { recoveryTokenHash } from "@/lib/recoveryLink";
 
 
 // How long a recovery fragment may take to become a session before the link
@@ -53,7 +54,15 @@ const ResetPassword = () => {
   const [ready, setReady] = useState(false);
   const [verifying, setVerifying] = useState(false);
   // V-075: no fragment and no code in the address, so no reset link was followed.
-  const [noLink] = useState(() => !window.location.hash && !new URLSearchParams(window.location.search).has("code"));
+  // FTU-0017: the scanner-safe reset link (auth-email-hook) opens this page as ?token_hash=<hash>&type=recovery. A GET
+  // only draws "Continue"; the member's own tap spends the one-time token (verifyOtp), so a mail scanner's pre-fetch
+  // can no longer burn it. Read once at mount.
+  const [tokenHash] = useState(() => recoveryTokenHash(window.location.search));
+  // While the link's token is unclaimed, an already signed-in browser's session must not unlock the form (FTU-0026):
+  // only the claim below does.
+  const claimPendingRef = useRef(tokenHash !== null);
+  const [claiming, setClaiming] = useState(false);
+  const [noLink] = useState(() => !window.location.hash && !new URLSearchParams(window.location.search).has("code") && tokenHash === null);
   // The success state is RENDERED, not implied.
   //
   // This screen used to do nothing at all on success: no toast, no copy, no
@@ -126,6 +135,7 @@ const ResetPassword = () => {
     };
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (claimPendingRef.current) return;
       if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) {
         setSessionEmail(session?.user?.email ?? "");
         setReady(true);
@@ -134,7 +144,7 @@ const ResetPassword = () => {
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
+      if (session && !claimPendingRef.current) {
         setSessionEmail(session.user?.email ?? "");
         setReady(true);
         settled();
@@ -181,6 +191,24 @@ const ResetPassword = () => {
   const fail = (message: string) => {
     setSubmitError(message);
     toast.error(message, { id: ERROR_TOAST_ID });
+  };
+
+  // FTU-0017: the member's tap spends the scanner-safe link's token. A dead token is the same "expired" panel the
+  // fragment link shows.
+  const claimLink = async () => {
+    if (!tokenHash || claiming) return;
+    setClaiming(true);
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+    setClaiming(false);
+    // The token is spent (or dead) either way: drop it from the address bar and history.
+    window.history.replaceState(null, "", window.location.pathname);
+    if (error || !data?.session) {
+      setLinkError(/used|invalid/i.test(error?.message ?? "") && !/expired/i.test(error?.message ?? "") ? "used" : "expired");
+      return;
+    }
+    claimPendingRef.current = false;
+    setSessionEmail(data.session.user?.email ?? "");
+    setReady(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -255,7 +283,7 @@ const ResetPassword = () => {
       <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6" role={done ? "status" : undefined} aria-live={done ? "polite" : undefined}>
         {/* Design audit r3 #47: with no usable link the page's only action is to request one, so it is titled like
             /forgot-password and that button is the primary (was "Set a new password" over an outline button). */}
-        <AuthCardHead testId="reset-card-head" title={done ? wl("fd.reset.done", "Password updated.") : (ready && !linkError) || verifying ? wl("fd.reset.setNew", "Set a new password") : wl("fd.reset.title", "Reset your password")} />
+        <AuthCardHead testId="reset-card-head" title={done ? wl("fd.reset.done", "Password updated.") : (ready && !linkError) || verifying || (tokenHash && !linkError) ? wl("fd.reset.setNew", "Set a new password") : wl("fd.reset.title", "Reset your password")} />
         {done ? (
           /* role="status" + aria-live: a screen-reader user gets the same
              evidence a sighted one does. Without it the panel is silent
@@ -280,6 +308,15 @@ const ResetPassword = () => {
               }}
             >
               {t("nav.goHome")}
+            </Button>
+          </div>
+        ) : tokenHash && claimPendingRef.current && !linkError ? (
+          <div className="text-center space-y-4" data-reset-continue="">
+            <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+              {wl("fd.reset.continueBody", "Tap the button to set a new password for your account.")}
+            </p>
+            <Button variant="primary" type="button" size="authMain" className="w-full rounded-full" disabled={claiming} onClick={claimLink}>
+              {claiming ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {wl("fd.reset.checking", "Checking your reset link…")}</> : wl("fd.reset.continue", "Continue to set a new password")}
             </Button>
           </div>
         ) : !ready && verifying ? (

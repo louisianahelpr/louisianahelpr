@@ -104,10 +104,10 @@ describe("the guest landing's HTML-drawn first screen is the app's own hero (B10
   it('is shown only on "/" for a guest outside the native app, and removed after 10 s at most', () => {
     const src = showScript(readFileSync(INDEX, "utf8"));
     expect(src).not.toBe("");
-    const run = (pathname: string, keys: string[], opts: { capacitor?: boolean; protocol?: string } = {}) => {
+    const run = (pathname: string, keys: string[], opts: { capacitor?: boolean; protocol?: string; lang?: string } = {}) => {
       const attrs: string[] = [];
       const timers: number[] = [];
-      const store = { length: keys.length, key: (i: number) => keys[i] ?? null };
+      const store = { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: (k: string) => (k === "helpr_lang" ? opts.lang ?? null : null) };
       new Function("document", "location", "localStorage", "window", "setTimeout", src)(
         { documentElement: { setAttribute: (n: string) => attrs.push(n) }, getElementById: () => null },
         { pathname, protocol: opts.protocol ?? "https:" },
@@ -118,7 +118,9 @@ describe("the guest landing's HTML-drawn first screen is the app's own hero (B10
       return { shown: attrs.includes("data-lh-landing-shell"), timers };
     };
     expect(run("/", [])).toEqual({ shown: true, timers: [10000] });
-    expect(run("/", ["helpr_lang"]).shown).toBe(true);
+    expect(run("/", ["helpr_lang"], { lang: "en" }).shown).toBe(true);
+    // FTU-0055: the shell is the English hero; a saved Spanish choice waits for React's Spanish hero.
+    expect(run("/", ["helpr_lang"], { lang: "es" }).shown, "Spanish reader").toBe(false);
     expect(run("/", ["sb-proj-auth-token"]).shown, "a stored session goes to /home").toBe(false);
     for (const p of ["/home", "/browse", "/declutter", "/terms"]) expect(run(p, []).shown, p).toBe(false);
     expect(run("/", [], { capacitor: true }).shown, "native app").toBe(false);

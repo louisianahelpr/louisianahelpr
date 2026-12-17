@@ -48,6 +48,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/AdminFraudDashboard.tsx` | select×1 |  |  | Flag type |
 | `src/components/admin/AdminGrowthLinks.tsx` | input×4, textarea×1, select×1 | text | 80, 500, 60, 5, 4 | mm-category · Category · Pick a category · mm-title · e.g. Fix a leaking faucet · mm-desc · What needs doing, in a sentence or two. · mm-town |
 | `src/components/admin/AdminIDVReview.tsx` | input×1, textarea×1 | checkbox |  | Note or reason |
+| `src/components/admin/adminJobs/AdminJobsSearch.tsx` | input×1 | search |  | Search jobs by title or id |
 | `src/components/admin/adminJobs/EndSeriesSection.tsx` | textarea×1 |  | 500 | e.g. the poster asked support to stop it |
 | `src/components/admin/adminJobs/JobDetailDialog.tsx` | date/calendar×1 |  |  | chargeback-evidence-due · admin-job-party · admin-job-no-cancel |
 | `src/components/admin/adminJobs/RefundJobDialog.tsx` | input×2, textarea×1 | checkbox, number |  | Helpr at fault · Refund amount · Refund reason (optional) · refund-payout-pending |
@@ -80,7 +81,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/dashboard/DateRangeBar.tsx` | input×1 | number |  | custom-days |
 | `src/components/admin/DeleteUserDialog.tsx` | input×1, textarea×1 | text | 500 | Reason they |
 | `src/components/admin/EditEmailDialog.tsx` | input×2 | email |  | New email · Confirm new email |
-| `src/components/admin/FormalWarningDialog.tsx` | textarea×1, select×1, checkbox/switch/radio×1 |  |  | Reason category · Note to the member (they |
+| `src/components/admin/FormalWarningDialog.tsx` | textarea×1, select×1, checkbox/switch/radio×1 |  |  | Reason category · Note to the member (they · e.g. You left the poster |
 | `src/components/admin/helprFault/HelprFaultFields.tsx` | input×2, textarea×1 | radio |  | helpr-fault-kind · Helpr at fault note |
 | `src/components/admin/marketing/MarketingComposerDialog.tsx` | input×4, textarea×1, select×2, date/calendar×1 | text, file, datetime-local |  | Channel · post-body · post-tags · #nola, #batonrouge #handyman · Parish · post-campaign · hurricane-season-2026 · post-when |
 | `src/components/admin/marketing/MarketingSettingsCard.tsx` | input×1, checkbox/switch/radio×2 | number |  | auto-publish · daily-cap |
@@ -185,7 +186,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/disputeTimeline/DisputeAnswerBox.tsx` | textarea×1 |  |  |  |
-| `src/components/guarantee/HelprGuaranteePanel.tsx` | textarea×2 |  |  | Photos · guarantee-note · guarantee-photos · guarantee-reject · Day to fix it |
+| `src/components/guarantee/HelprGuaranteePanel.tsx` | textarea×2 |  |  | guarantee-note · guarantee-note-hint · guarantee-photos · guarantee-reject · guarantee-reject-hint |
 | `src/components/jobs/ContinueDaySheet.tsx` | textarea×1 |  | 300 | Day to finish |
 | `src/components/jobs/jobVisits/VisitTimesSheet.tsx` | textarea×1 |  | 300 | Day for the visit · What you |
 | `src/components/jobs/MissedReturnSheet.tsx` | textarea×1 |  | 1000 |  |
@@ -401,12 +402,11 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/feedback/NpsPrompt.tsx` | textarea×1 |  | 500 | nps-comment |
 | `src/components/job-card/JobCardMetaRow.tsx` | date/calendar×1 |  |  |  |
 | `src/components/rentals/RentalVisitHelpr.tsx` | input×1, date/calendar×1 | datetime-local |  | Visit time · Visit time to offer |
-| `src/components/ResponseDeadlineDialog.tsx` | textarea×1, select×1 |  |  | Response deadline · Message to Helpr (optional) |
+| `src/components/ResponseDeadlineDialog.tsx` | textarea×1, select×1 |  |  |  |
 | `src/pages/jobs/appliedJobCard/ActiveJobSection.tsx` | textarea×1 |  | 1000 |  |
 | `src/pages/jobs/appliedJobCard/DisputedSection.tsx` | textarea×1 |  | 500 |  |
 | `src/pages/jobs/appliedJobCard/PendingApplicationSection.tsx` | textarea×1 |  |  | Remove attachment |
 | `src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx` | input×4, textarea×1 | text | 80, 2000 |  |
-| `src/pages/jobs/AppliedJobsTab.tsx` | textarea×1 |  |  | Withdraw reason — other |
 | `src/pages/posts/EditJobDialog.tsx` | input×3, textarea×3, select×1, checkbox/switch/radio×2, date/calendar×1 | text, date | 500 | Job title · Description · Category · category-applicants-lock-hint · category-tax-lock-hint · Location · edit-week-window · edit-flexible-schedule |
 | `src/pages/posts/postedJobs/applicantsPanel/ApplicantCompare.tsx` | input×1 | checkbox |  |  |
 | `src/pages/posts/postedJobs/applicantsPanel/ApplicantPrivateNote.tsx` | textarea×1 |  |  | e.g. Asked about weekend times |
@@ -422,7 +422,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/DisputeDialog.tsx` | textarea×1 |  | 1000 | dispute-details · dispute-details-requirement · Remove file |
+| `src/components/DisputeDialog.tsx` | textarea×1 |  | 1000 | dispute-details · dispute-details-requirement |
 | `src/components/payouts/PayoutBusinessFields.tsx` | input×1, checkbox/switch/radio×1 | text | 120 | payout-is-business · payout-business-name |
 | `src/components/reviewPanel/ReviewQuestionCard.tsx` | textarea×1 |  |  | Quick review tags · A few words (optional) |
 
@@ -466,7 +466,8 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/postjob/AddressBlock.tsx` | input×3 | text | 200, 10 | location-label · address-summary · streetAddress · Start typing, then pick your address · Street address · city · state · State (Louisiana) |
+| `src/components/postjob/AccessNotesField.tsx` | textarea×1 |  | 500 | requirements · requirements-contact-leak |
+| `src/components/postjob/AddressBlock.tsx` | input×3 | text | 200, 10 | location-label · address-summary · streetAddress · city · state · zipCode |
 | `src/components/postjob/AiJobBuilder.tsx` | textarea×1 |  |  | Describe your job · ai-job-photo |
 | `src/components/postjob/BudgetSection.tsx` | input×1, checkbox/switch/radio×1 | number |  | budget · urgent · urgent-same-day-hint · custom-urgent-fee |
 | `src/components/postjob/CheckoutGlanceCard.tsx` | date/calendar×1 |  |  |  |
@@ -476,12 +477,11 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/postjob/detailsSection/TitleField.tsx` | input×1 | text |  | title · title-too-long · title-contact-leak |
 | `src/components/postjob/GroupJobCard.tsx` | input×1 | number |  | One fewer Helpr · helpers-needed · Number of Helprs needed · One more Helpr |
 | `src/components/postjob/JobCategoryGroups.tsx` | input×1 | search |  | category-picker |
-| `src/components/postjob/LogisticsSection.tsx` | textarea×1 |  | 500 | when-label · flexible · week-window-note · need-it-today · need-it-today-note · date-label · date-closed-error · date |
-| `src/components/postjob/MaterialsToggle.tsx` | textarea×1, checkbox/switch/radio×1 |  | 500 | include-materials · materials-note · e.g. 1 gallon of Sherwin-Williams  |
+| `src/components/postjob/MaterialsToggle.tsx` | textarea×1, checkbox/switch/radio×1 |  | 500 | include-materials · materials-note · e.g. 1 gallon of Sherwin-Williams  · materials-note-contact-leak |
 | `src/components/postjob/SellForMeBlanks.tsx` | input×2 | text | 40, 120 |  |
 | `src/components/TimePickerWheel.tsx` | input×4, date/calendar×4 | time |  | time-pick-period · time-pick-empty |
 | `src/lib/offerResponseWindow.ts` | select×1 |  |  |  |
-| `src/pages/post-job/DirectOfferBanner.tsx` | select×1 |  |  | Cancel direct offer · direct-offer-window |
+| `src/pages/post-job/DirectOfferBanner.tsx` | select×1 |  |  | direct-offer-window |
 
 ## /post-job, /declutter/sell, /shops/:id
 
@@ -684,12 +684,12 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/pages/user/ReviewsSection.tsx` | textarea×1 |  | 500 | profile-review-card · Report this review · Write a public response |
+| `src/pages/user/ReviewsSection.tsx` | textarea×1 |  | 500 | profile-review-card · Report this review · Write a public response · review-reply-note |
 
 ## /user/:userId, /messages
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/BlockUserDialog.tsx` | textarea×1, checkbox/switch/radio×1 |  |  |  |
+| `src/components/BlockUserDialog.tsx` | textarea×1, checkbox/switch/radio×1 |  |  | block-lookup-loading · block-lookup-failed |
 | `src/components/ReportDialog.tsx` | textarea×1, checkbox/switch/radio×1 |  |  |  |
 

@@ -3,7 +3,7 @@
  * rows, the Browse Filters button's aria-label and each Browse card's hidden "View".
  *
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | <FactRow label={t("jobPage.addressRow")} data-job-address=""> | <FactRow label="Address" data-job-address="">
- * @mutate src/components/dashboard/browseTasksToolbar/BrowseTasksActions.tsx | : wordInLang("section.filters", "Filters")} | : "Filters"}
+ * @mutate src/components/dashboard/browseTasksToolbar/BrowseTasksActions.tsx | : wordInLang("section.filters", "Filters"); | : "Filters";
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

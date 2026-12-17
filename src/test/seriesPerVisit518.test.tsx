@@ -16,7 +16,7 @@ vi.mock("@/components/dashboard/helprTakeHome", () => ({ JobPriceTakeHome: () =>
 import JobCard from "@/components/dashboard/JobCard";
 import { JobDetailTitleRow } from "@/components/dashboard/jobDetailDialog/JobDetailTitleRow";
 import type { EnrichedJob } from "@/components/dashboard/types";
-import { seriesVisitCount } from "@/lib/format";
+import { seriesVisitCount } from "@/lib/seriesVisitCount";
 
 const base = {
   id: "j1", title: "Lawn care", description: "Mow the front", category: "yard_work", budget: 40, location: "Lafayette, LA", status: "open",

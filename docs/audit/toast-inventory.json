@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1417,
-    "files": 420,
-    "rendering": 1347,
+    "calls": 1439,
+    "files": 429,
+    "rendering": 1369,
     "suppressedByPolicy": 70,
     "byKind": {
-      "confirmConsequential": 52,
-      "errorToast": 15,
+      "confirmConsequential": 63,
+      "errorToast": 14,
       "successToast": 9,
-      "toast": 319,
-      "toast.error": 911,
+      "toast": 323,
+      "toast.error": 919,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 79,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 349,
-      "template": 79,
-      "dynamic": 1050,
+      "literal": 347,
+      "template": 86,
+      "dynamic": 1068,
       "jsx": 0
     }
   },
@@ -46,17 +46,17 @@
     },
     {
       "file": "src/components/AwardGateDialog.tsx",
-      "line": 110,
+      "line": 116,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, \"Couldn't open Stripe — try again in a moment.\")"
+        "text": "userFacingError(e, wordInLang(\"jh.gate.openFailed\", \"Couldn't open Stripe. Try again in a moment.\"))"
       },
       "renders": true
     },
     {
       "file": "src/components/BlockUserDialog.tsx",
-      "line": 157,
+      "line": 165,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -83,7 +83,7 @@
     },
     {
       "file": "src/components/BlockUserDialog.tsx",
-      "line": 162,
+      "line": 170,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -93,7 +93,7 @@
     },
     {
       "file": "src/components/CancellationDialog.tsx",
-      "line": 296,
+      "line": 294,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -103,7 +103,7 @@
     },
     {
       "file": "src/components/CancellationDialog.tsx",
-      "line": 351,
+      "line": 349,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -113,7 +113,7 @@
     },
     {
       "file": "src/components/CancellationDialog.tsx",
-      "line": 353,
+      "line": 351,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -123,7 +123,7 @@
     },
     {
       "file": "src/components/CancellationDialog.tsx",
-      "line": 398,
+      "line": 396,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -244,7 +244,7 @@
     },
     {
       "file": "src/components/CancellationDialog.tsx",
-      "line": 412,
+      "line": 410,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -254,7 +254,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 109,
+      "line": 110,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -274,7 +274,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 209,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -284,7 +284,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 233,
+      "line": 234,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -315,7 +315,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 268,
+      "line": 269,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -325,7 +325,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 269,
+      "line": 270,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -335,7 +335,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 270,
+      "line": 271,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -345,7 +345,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 328,
+      "line": 330,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -355,7 +355,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 347,
+      "line": 349,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -386,7 +386,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 355,
+      "line": 359,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -469,7 +469,7 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 198,
+      "line": 201,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -486,17 +486,17 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 202,
+      "line": 208,
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "\"${f.name}\" exceeds 5 MB limit."
+        "text": "\"${f.name}\" is too large to attach, even after we shrank it. Try a screenshot of the photo instead."
       },
       "renders": true
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 323,
+      "line": 327,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -506,11 +506,11 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 330,
+      "line": 334,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn't upload your evidence — try again?\"))"
+        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn't upload your evidence. Try again?\"))"
       },
       "renders": true
     },
@@ -750,7 +750,30 @@
     },
     {
       "file": "src/components/JobBoostDialog.tsx",
-      "line": 113,
+      "line": 104,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "typeof data.message === \"string\" && data.message ? data.message : \"Job boosted for 24 hours.\"",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "data.message"
+          },
+          {
+            "form": "literal",
+            "text": "Job boosted for 24 hours."
+          }
+        ]
+      },
+      "renders": true,
+      "rawError": [
+        "title: data.message"
+      ]
+    },
+    {
+      "file": "src/components/JobBoostDialog.tsx",
+      "line": 116,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -760,7 +783,7 @@
     },
     {
       "file": "src/components/JobConfirmation.tsx",
-      "line": 301,
+      "line": 304,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -884,7 +907,7 @@
     },
     {
       "file": "src/components/JobTracking.tsx",
-      "line": 276,
+      "line": 277,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -1076,7 +1099,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 181,
+      "line": 184,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1086,48 +1109,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 188,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"mny.ps.keepOne\", \"Keep at least one payout method. Change it from your Stripe dashboard instead.\")",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/PayoutSetupForm.tsx",
-      "line": 211,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "userFacingError(err, wordInLang(\"mny.ps.removeFailed\", \"We couldn't remove that payout method. Try again in a moment.\"))"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/PayoutSetupForm.tsx",
-      "line": 252,
+      "line": 227,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1905,7 +1887,7 @@
     },
     {
       "file": "src/components/admin/AdminApprovalEscalations.tsx",
-      "line": 143,
+      "line": 144,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -1925,7 +1907,7 @@
     },
     {
       "file": "src/components/admin/AdminApprovalEscalations.tsx",
-      "line": 149,
+      "line": 150,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -1935,7 +1917,7 @@
     },
     {
       "file": "src/components/admin/AdminApprovalEscalations.tsx",
-      "line": 152,
+      "line": 153,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -1945,7 +1927,7 @@
     },
     {
       "file": "src/components/admin/AdminApprovalEscalations.tsx",
-      "line": 153,
+      "line": 154,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -1955,7 +1937,7 @@
     },
     {
       "file": "src/components/admin/AdminApprovalEscalations.tsx",
-      "line": 159,
+      "line": 160,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2145,17 +2127,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 104,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Couldn't load disputes — refresh to retry."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 141,
+      "line": 143,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2165,7 +2137,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 158,
+      "line": 160,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2175,7 +2147,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 283,
+      "line": 285,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2185,7 +2157,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 306,
+      "line": 308,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -2195,7 +2167,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 343,
+      "line": 345,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -2205,7 +2177,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 352,
+      "line": 354,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -2215,7 +2187,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 365,
+      "line": 367,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
@@ -2225,7 +2197,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 374,
+      "line": 376,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2235,7 +2207,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 384,
+      "line": 386,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2245,7 +2217,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 412,
+      "line": 414,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2255,7 +2227,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 489,
+      "line": 491,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2265,7 +2237,7 @@
     },
     {
       "file": "src/components/admin/AdminExceptionQueue.tsx",
-      "line": 186,
+      "line": 185,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -2275,7 +2247,7 @@
     },
     {
       "file": "src/components/admin/AdminExceptionQueue.tsx",
-      "line": 187,
+      "line": 186,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -2285,7 +2257,7 @@
     },
     {
       "file": "src/components/admin/AdminExceptionQueue.tsx",
-      "line": 188,
+      "line": 187,
       "kind": "toast.warning",
       "title": {
         "form": "template",
@@ -2295,7 +2267,7 @@
     },
     {
       "file": "src/components/admin/AdminExceptionQueue.tsx",
-      "line": 208,
+      "line": 207,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2305,7 +2277,7 @@
     },
     {
       "file": "src/components/admin/AdminExceptionQueue.tsx",
-      "line": 212,
+      "line": 211,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2533,15 +2505,15 @@
     },
     {
       "file": "src/components/admin/AdminIDVReview.tsx",
-      "line": 178,
+      "line": 181,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
-        "text": "decision === \"manual_verify\" ? \"Approved. They can now send offers and get paid.\" : decision === \"request_id_reupload\" ? \"Sent. They have a fresh verification attempt.\" : \"Rejected. They stay listed here so this can be undone.\"",
+        "text": "decision === \"manual_verify\" ? \"Approved. They can send offers and be hired now.\" : decision === \"request_id_reupload\" ? \"Sent. They have a fresh verification attempt.\" : \"Rejected. They stay listed here so this can be undone.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "Approved. They can now send offers and get paid."
+            "text": "Approved. They can send offers and be hired now."
           },
           {
             "form": "dynamic",
@@ -2563,7 +2535,7 @@
     },
     {
       "file": "src/components/admin/AdminIDVReview.tsx",
-      "line": 188,
+      "line": 191,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2573,17 +2545,17 @@
     },
     {
       "file": "src/components/admin/AdminIDVReview.tsx",
-      "line": 236,
+      "line": 239,
       "kind": "toast.success",
       "title": {
         "form": "template",
-        "text": "Approved ${ok} Helpr${ok === 1 ? \"\" : \"s\"}."
+        "text": "Approved ${ok} ${ok === 1 ? \"person\" : \"people\"}."
       },
       "renders": false
     },
     {
       "file": "src/components/admin/AdminIDVReview.tsx",
-      "line": 237,
+      "line": 240,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -2593,7 +2565,7 @@
     },
     {
       "file": "src/components/admin/AdminIDVReview.tsx",
-      "line": 238,
+      "line": 241,
       "kind": "toast.warning",
       "title": {
         "form": "template",
@@ -2603,17 +2575,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 105,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Couldn't load jobs — refresh to retry."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/admin/AdminJobs.tsx",
-      "line": 214,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2623,7 +2585,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 225,
+      "line": 226,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2633,7 +2595,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 236,
+      "line": 237,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -2643,7 +2605,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 282,
+      "line": 283,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2653,7 +2615,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 292,
+      "line": 293,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2680,7 +2642,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 385,
+      "line": 386,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2804,7 +2766,7 @@
     },
     {
       "file": "src/components/admin/AdminPayoutBatches.tsx",
-      "line": 166,
+      "line": 163,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -2814,7 +2776,7 @@
     },
     {
       "file": "src/components/admin/AdminPayoutBatches.tsx",
-      "line": 200,
+      "line": 198,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2834,7 +2796,7 @@
     },
     {
       "file": "src/components/admin/AdminReports.tsx",
-      "line": 121,
+      "line": 131,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2844,7 +2806,7 @@
     },
     {
       "file": "src/components/admin/AdminReports.tsx",
-      "line": 124,
+      "line": 134,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2854,7 +2816,7 @@
     },
     {
       "file": "src/components/admin/AdminReports.tsx",
-      "line": 139,
+      "line": 149,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2864,7 +2826,7 @@
     },
     {
       "file": "src/components/admin/AdminReports.tsx",
-      "line": 162,
+      "line": 172,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2874,7 +2836,7 @@
     },
     {
       "file": "src/components/admin/AdminReports.tsx",
-      "line": 165,
+      "line": 175,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -2884,7 +2846,7 @@
     },
     {
       "file": "src/components/admin/AdminReports.tsx",
-      "line": 186,
+      "line": 196,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4228,12 +4190,52 @@
       "renders": true
     },
     {
+      "file": "src/components/admin/adminJobs/useAdminJobDeepLink.ts",
+      "line": 40,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "error ? \"Couldn't open that job. Try again.\" : \"That job could not be found.\"",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "Couldn't open that job. Try again."
+          },
+          {
+            "form": "literal",
+            "text": "That job could not be found."
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/admin/adminJobs/useApplicantCounts.ts",
       "line": 28,
       "kind": "toast.error",
       "title": {
         "form": "literal",
         "text": "Couldn't load applicant counts — refresh to retry."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminJobs/useResolvedFlags.ts",
+      "line": 22,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
+        "text": "Couldn't load which flags were reviewed. Every flag shows until you refresh."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminJobs/useResolvedFlags.ts",
+      "line": 39,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "rpcErrorMessage(\"admin_set_job_flag_review\", error) ?? (reviewed ? \"Couldn't mark that flag reviewed. Try again.\" : \"Couldn't re-open that flag. Try again.\")"
       },
       "renders": true
     },
@@ -4306,6 +4308,86 @@
         ]
       },
       "renders": false
+    },
+    {
+      "file": "src/components/admin/adminPayoutBatches/JobPayoutHolds.tsx",
+      "line": 45,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "literal",
+        "text": "Hold released. This job's payout can run now."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminPayoutBatches/JobPayoutHolds.tsx",
+      "line": 46,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
+        "text": "That hold was already released. The list is up to date now."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminPayoutBatches/JobPayoutHolds.tsx",
+      "line": 48,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "rpcErrorMessage(\"admin_release_job_payout_hold\", e) ?? userFacingError(e, \"Couldn't release the hold. Try again.\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminPayoutBatches/payoutToasts.ts",
+      "line": 13,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "template",
+        "text": "Sent ${dollarsText(dollars)} to ${who(name)} (${jobs} ${jobs === 1 ? \"job\" : \"jobs\"})."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminPayoutBatches/payoutToasts.ts",
+      "line": 16,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "template",
+        "text": "Sent ${dollarsText(dollars)} to ${people} ${people === 1 ? \"Helpr\" : \"Helprs\"}."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminPayoutBatches/payoutToasts.ts",
+      "line": 31,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "template",
+        "text": "Payouts to ${who(nameOf(helperId))} are on hold."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminPayoutBatches/payoutToasts.ts",
+      "line": 36,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "template",
+        "text": "Hold released. Payouts to ${who(nameOf(helperId))} start again at the next run."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminPayoutBatches/payoutToasts.ts",
+      "line": 41,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "template",
+        "text": "Denial recorded. Payouts to ${who(nameOf(helperId))} stay held."
+      },
+      "renders": true
     },
     {
       "file": "src/components/admin/adminPayoutBatches/usePayoutHolds.ts",
@@ -5788,6 +5870,26 @@
       "renders": true
     },
     {
+      "file": "src/components/admin/userDetail/ActiveRestriction.tsx",
+      "line": 44,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "template",
+        "text": "Restriction lifted. ${name} can apply to jobs again."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/userDetail/ActiveRestriction.tsx",
+      "line": 45,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "rpcErrorMessage(\"admin_lift_helper_restriction\", e) ?? userFacingError(e, \"Couldn't lift the restriction. Try again.\")"
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/admin/userDetail/DeclutterAmountsOwed.tsx",
       "line": 79,
       "kind": "toast.error",
@@ -6084,7 +6186,7 @@
     },
     {
       "file": "src/components/dashboard/BrowseTasksFeed.tsx",
-      "line": 316,
+      "line": 317,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13528,7 +13630,7 @@
     },
     {
       "file": "src/components/guarantee/HelprGuaranteePanel.tsx",
-      "line": 86,
+      "line": 131,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13538,24 +13640,34 @@
     },
     {
       "file": "src/components/guarantee/HelprGuaranteePanel.tsx",
-      "line": 95,
+      "line": 140,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "guaranteeErrorText(e)",
-        "from": "src/lib/guarantee/index.ts",
+        "text": "failed ? failed(e) : guaranteeErrorText(e)",
         "branches": [
           {
             "form": "dynamic",
-            "text": "e instanceof GuaranteeError ? e.message : GENERIC",
+            "text": "failed(e)"
+          },
+          {
+            "form": "dynamic",
+            "text": "guaranteeErrorText(e)",
+            "from": "src/lib/guarantee/index.ts",
             "branches": [
               {
                 "form": "dynamic",
-                "text": "e.message"
-              },
-              {
-                "form": "dynamic",
-                "text": "GENERIC"
+                "text": "e instanceof GuaranteeError ? e.message : GENERIC",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "e.message"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "GENERIC"
+                  }
+                ]
               }
             ]
           }
@@ -13565,6 +13677,16 @@
       "rawError": [
         "title: e.message"
       ]
+    },
+    {
+      "file": "src/components/guarantee/HelprGuaranteePanel.tsx",
+      "line": 171,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"gu.photoTooBig\", { name: f.name })"
+      },
+      "renders": true
     },
     {
       "file": "src/components/help/HelpEntry.tsx",
@@ -13619,21 +13741,11 @@
     },
     {
       "file": "src/components/job-card/BackoutBanner.tsx",
-      "line": 68,
+      "line": 71,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't clear that — try again.\")"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/job-card/JobListPage.tsx",
-      "line": 252,
-      "kind": "toast",
-      "title": {
-        "form": "template",
-        "text": "That job is no longer in ${tab === \"posted\" ? \"Posted\" : \"Working\"}."
+        "text": "userFacingError(err, wordInLang(\"jw.bo.clearFailed\", \"Couldn't clear that. Try again.\"))"
       },
       "renders": true
     },
@@ -13648,7 +13760,7 @@
         "branches": [
           {
             "form": "dynamic",
-            "text": "job && jobIsUnfundedDraft(job) ? wordInLang(\"dl.notPaid\", \"That job isn't paid yet, so it isn't on Posted. Open it to pay for it.\") : wordInLang(\"dl.notOnPosted\", \"That job is no longer in Posted.\")",
+            "text": "job && jobIsUnfundedDraft(job) && job.status !== \"cancelled\" ? wordInLang(\"dl.notPaid\", \"That job isn't paid yet, so it isn't on Posted. Open it to pay for it.\") : wordInLang(\"dl.notOnPosted\", \"That job is no longer in Posted.\")",
             "branches": [
               {
                 "form": "dynamic",
@@ -13708,7 +13820,7 @@
     },
     {
       "file": "src/components/job-card/NudgeConfirmLink.tsx",
-      "line": 50,
+      "line": 52,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13768,7 +13880,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 109,
+      "line": 111,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13778,7 +13890,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 130,
+      "line": 132,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13788,7 +13900,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 136,
+      "line": 138,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13798,7 +13910,21 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 188,
+      "line": 172,
+      "kind": "toast",
+      "title": {
+        "form": "literal",
+        "text": "Enjoying smooth jobs?"
+      },
+      "description": {
+        "form": "template",
+        "text": "Turn on \"${AUTO_APPROVE_LABEL}\" to approve automatically when your Helpr marks done with photo proof. They're paid 3 days later."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
+      "line": 233,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13825,7 +13951,7 @@
           },
           {
             "form": "template",
-            "text": "Mark yourself arrived at the job site first. The person who posted this job has to tap \"Confirm they've arrived\" ${unlocks}.",
+            "text": "Mark yourself arrived at the job site first. The person who posted taps \"Confirm they've arrived\" or your location shows you're here, ${unlocks}.",
             "holes": {
               "unlocks": [
                 {
@@ -13847,7 +13973,7 @@
           },
           {
             "form": "template",
-            "text": "The person who posted this job has to tap \"Confirm they've arrived\" ${unlocks}.",
+            "text": "The person who posted taps \"Confirm they've arrived\" or your location shows you're here, ${unlocks}.",
             "holes": {
               "unlocks": [
                 {
@@ -13873,7 +13999,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 210,
+      "line": 255,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13883,21 +14009,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 329,
-      "kind": "toast",
-      "title": {
-        "form": "literal",
-        "text": "Enjoying smooth jobs?"
-      },
-      "description": {
-        "form": "template",
-        "text": "Turn on \"${AUTO_APPROVE_LABEL}\" to approve automatically when your Helpr marks done with photo proof. They're paid 3 days later."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 348,
+      "line": 365,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13907,7 +14019,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 369,
+      "line": 386,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -13917,7 +14029,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 371,
+      "line": 388,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13927,7 +14039,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 389,
+      "line": 406,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13937,7 +14049,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 393,
+      "line": 410,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -13947,7 +14059,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 420,
+      "line": 437,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13957,7 +14069,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 429,
+      "line": 443,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -13967,7 +14079,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 464,
+      "line": 478,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13977,7 +14089,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 492,
+      "line": 506,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
@@ -13987,7 +14099,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 498,
+      "line": 512,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13997,17 +14109,27 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 154,
+      "line": 156,
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't decline that applicant — please try again."
+        "text": "Couldn't decline that applicant. Please try again."
       },
       "renders": true
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 158,
+      "line": 161,
+      "kind": "toast",
+      "title": {
+        "form": "literal",
+        "text": "This applicant was already hired or withdrew."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
+      "line": 166,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -14017,7 +14139,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 401,
+      "line": 410,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14027,7 +14149,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 408,
+      "line": 417,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14037,7 +14159,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 416,
+      "line": 425,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14047,7 +14169,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 427,
+      "line": 436,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14057,7 +14179,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 433,
+      "line": 442,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14067,7 +14189,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 437,
+      "line": 446,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14077,11 +14199,11 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 555,
-      "kind": "toast.error",
+      "line": 477,
+      "kind": "toast",
       "title": {
-        "form": "dynamic",
-        "text": "holdMessage"
+        "form": "literal",
+        "text": "Offer declined. No strike."
       },
       "renders": true
     },
@@ -14091,13 +14213,23 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
+        "text": "holdMessage"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
+      "line": 577,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
         "text": "UNFUNDED_AWARD_COPY"
       },
       "renders": true
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 572,
+      "line": 583,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14107,7 +14239,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 581,
+      "line": 592,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14117,7 +14249,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 585,
+      "line": 596,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14127,7 +14259,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 618,
+      "line": 629,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14137,7 +14269,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 625,
+      "line": 636,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14147,7 +14279,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 638,
+      "line": 649,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14157,7 +14289,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 653,
+      "line": 664,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -14167,7 +14299,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 661,
+      "line": 672,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -14177,7 +14309,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 685,
+      "line": 696,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -14186,12 +14318,81 @@
       "renders": true
     },
     {
+      "file": "src/components/job-card/linkedJobNotOnListToast.ts",
+      "line": 11,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "notOnPostedCopy(job)",
+        "from": "src/components/job-card/useManageDeepLink.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "job && jobIsUnfundedDraft(job) && job.status !== \"cancelled\" ? wordInLang(\"dl.notPaid\", \"That job isn't paid yet, so it isn't on Posted. Open it to pay for it.\") : wordInLang(\"dl.notOnPosted\", \"That job is no longer in Posted.\")",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(\"dl.notPaid\", \"That job isn't paid yet, so it isn't on Posted. Open it to pay for it.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "wordInLang(\"dl.notOnPosted\", \"That job is no longer in Posted.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/job-card/recheckUnverifiedArrival.ts",
-      "line": 39,
+      "line": 40,
       "kind": "toast",
       "title": {
         "form": "literal",
-        "text": "GPS confirmed you were at the job."
+        "text": "Your location confirmed you're here, so you don't have to wait for the person who posted this job."
       },
       "renders": true
     },
@@ -14281,7 +14482,7 @@
     },
     {
       "file": "src/components/jobs/ContinueDaySheet.tsx",
-      "line": 72,
+      "line": 80,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14301,7 +14502,7 @@
     },
     {
       "file": "src/components/jobs/ContinueDaySheet.tsx",
-      "line": 77,
+      "line": 85,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14311,7 +14512,7 @@
     },
     {
       "file": "src/components/jobs/MissedReturnSheet.tsx",
-      "line": 50,
+      "line": 52,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14328,7 +14529,7 @@
     },
     {
       "file": "src/components/jobs/MissedReturnSheet.tsx",
-      "line": 72,
+      "line": 74,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -14338,7 +14539,7 @@
     },
     {
       "file": "src/components/jobs/MissedReturnSheet.tsx",
-      "line": 76,
+      "line": 78,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15335,7 +15536,7 @@
     },
     {
       "file": "src/components/profile/MonthlyGoalCard.tsx",
-      "line": 108,
+      "line": 131,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -15345,7 +15546,7 @@
     },
     {
       "file": "src/components/profile/MonthlyGoalCard.tsx",
-      "line": 115,
+      "line": 138,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16205,15 +16406,25 @@
     },
     {
       "file": "src/components/refund/RefundAnswerDialog.tsx",
-      "line": 96,
+      "line": 98,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "status === \"agreed\" ? `Agreed. ${first} gets the refund and you take home your pay on the rest.` : status === \"finish_offered\" ? `Sent. ${first} can accept or decline the new time.` : \"Sent. Our team will decide.\"",
+        "text": "status === \"agreed\" ? // JOB-481: an All-of-it refund pays the Helpr nothing, so never \"your pay on the rest\". request.refund_scope === \"all\" ? `Agreed. ${first} gets all of it back; you're paid nothing for this job.` : `Agreed. ${first} gets the refund and you take home your pay on the rest.` : status === \"finish_offered\" ? `Sent. ${first} can accept or decline the new time.` : \"Sent. Our team will decide.\"",
         "branches": [
           {
-            "form": "template",
-            "text": "Agreed. ${first} gets the refund and you take home your pay on the rest."
+            "form": "dynamic",
+            "text": "request.refund_scope === \"all\" ? `Agreed. ${first} gets all of it back; you're paid nothing for this job.` : `Agreed. ${first} gets the refund and you take home your pay on the rest.`",
+            "branches": [
+              {
+                "form": "template",
+                "text": "Agreed. ${first} gets all of it back; you're paid nothing for this job."
+              },
+              {
+                "form": "template",
+                "text": "Agreed. ${first} gets the refund and you take home your pay on the rest."
+              }
+            ]
           },
           {
             "form": "dynamic",
@@ -16235,7 +16446,7 @@
     },
     {
       "file": "src/components/refund/RefundAnswerDialog.tsx",
-      "line": 116,
+      "line": 121,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16265,7 +16476,7 @@
     },
     {
       "file": "src/components/refund/RefundRequestPanel.tsx",
-      "line": 67,
+      "line": 84,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -16275,7 +16486,7 @@
     },
     {
       "file": "src/components/refund/RefundRequestPanel.tsx",
-      "line": 75,
+      "line": 92,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17559,7 +17770,7 @@
     },
     {
       "file": "src/components/schedule/ScheduleChangeControl.tsx",
-      "line": 66,
+      "line": 67,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -17569,7 +17780,7 @@
     },
     {
       "file": "src/components/schedule/ScheduleChangeControl.tsx",
-      "line": 67,
+      "line": 68,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -17579,7 +17790,7 @@
     },
     {
       "file": "src/components/schedule/ScheduleChangeControl.tsx",
-      "line": 71,
+      "line": 72,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17599,7 +17810,7 @@
     },
     {
       "file": "src/components/series/EndSeriesControl.tsx",
-      "line": 86,
+      "line": 127,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -17619,7 +17830,7 @@
     },
     {
       "file": "src/components/series/EndSeriesControl.tsx",
-      "line": 107,
+      "line": 148,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19886,7 +20097,7 @@
           },
           {
             "form": "template",
-            "text": "Mark yourself arrived at the job site first. The person who posted this job has to tap \"Confirm they've arrived\" ${unlocks}.",
+            "text": "Mark yourself arrived at the job site first. The person who posted taps \"Confirm they've arrived\" or your location shows you're here, ${unlocks}.",
             "holes": {
               "unlocks": [
                 {
@@ -19908,7 +20119,7 @@
           },
           {
             "form": "template",
-            "text": "The person who posted this job has to tap \"Confirm they've arrived\" ${unlocks}.",
+            "text": "The person who posted taps \"Confirm they've arrived\" or your location shows you're here, ${unlocks}.",
             "holes": {
               "unlocks": [
                 {
@@ -20244,13 +20455,44 @@
     },
     {
       "file": "src/components/whatNext/HelperDoneWhatNext.tsx",
-      "line": 26,
+      "line": 28,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
         "text": "message"
       },
       "renders": false
+    },
+    {
+      "file": "src/hooks/useActivityData.ts",
+      "line": 1216,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"sys.refreshFailed\", \"Couldn't refresh. Showing what we had.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
     },
     {
       "file": "src/hooks/useAgeGate.ts",
@@ -20335,17 +20577,17 @@
     },
     {
       "file": "src/hooks/useNotifyWhenWorkLands.ts",
-      "line": 63,
+      "line": 64,
       "kind": "toast",
       "title": {
         "form": "literal",
-        "text": "You're set. We'll ping you when paid work lands."
+        "text": "Job alerts are on. We'll tell you when new jobs are posted."
       },
       "renders": true
     },
     {
       "file": "src/hooks/useNotifyWhenWorkLands.ts",
-      "line": 67,
+      "line": 68,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -20355,7 +20597,7 @@
     },
     {
       "file": "src/hooks/useNotifyWhenWorkLands.ts",
-      "line": 69,
+      "line": 70,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -21466,7 +21708,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 127,
+      "line": 123,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21476,17 +21718,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 271,
-      "kind": "toast.warning",
-      "title": {
-        "form": "literal",
-        "text": "Your application was sent, but the attachments didn't save — add them from Activity."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/home/useApplyFlow.ts",
-      "line": 296,
+      "line": 246,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21496,17 +21728,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 301,
-      "kind": "errorToast",
-      "title": {
-        "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't upload your attachment.\")"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/home/useApplyFlow.ts",
-      "line": 307,
+      "line": 250,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21516,7 +21738,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 315,
+      "line": 258,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21526,7 +21748,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 326,
+      "line": 269,
       "kind": "errorToast",
       "title": {
         "form": "literal",
@@ -21550,7 +21772,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 478,
+      "line": 419,
       "kind": "toast.loading",
       "title": {
         "form": "literal",
@@ -21749,11 +21971,32 @@
     },
     {
       "file": "src/pages/home/useDismissJob.ts",
-      "line": 21,
+      "line": 22,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Job removed from your feed"
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.dismissed\", \"Job removed from your feed\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -21891,7 +22134,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 112,
+      "line": 129,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21901,27 +22144,38 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 122,
+      "line": 135,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Pick a reason to continue."
+        "form": "dynamic",
+        "text": "wordInLang(\"jw.noteWithheld\", \"Your note wasn't included: it looked like contact or payment details.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 125,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Add a bit more detail."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 152,
+      "line": 171,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21931,7 +22185,69 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 164,
+      "line": 183,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"jw.withdrawnFrom\", `Withdrawn from ${title}.`, { title })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/jobs/AppliedJobsTab.tsx",
+      "line": 184,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"jw.withdrawn\", \"Application withdrawn\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/jobs/AppliedJobsTab.tsx",
+      "line": 191,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21948,7 +22264,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 165,
+      "line": 192,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21958,7 +22274,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 173,
+      "line": 200,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21968,7 +22284,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 186,
+      "line": 213,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21978,7 +22294,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 206,
+      "line": 233,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -21988,7 +22304,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 215,
+      "line": 242,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -21998,7 +22314,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 227,
+      "line": 254,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -22008,7 +22324,7 @@
     },
     {
       "file": "src/pages/jobs/HelperRevisionCard.tsx",
-      "line": 184,
+      "line": 200,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
@@ -22018,7 +22334,7 @@
     },
     {
       "file": "src/pages/jobs/HelperRevisionCard.tsx",
-      "line": 191,
+      "line": 207,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -22218,7 +22534,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/HelperCancelBookingDialog.tsx",
-      "line": 36,
+      "line": 55,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -22228,7 +22544,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/HelperCancelBookingDialog.tsx",
-      "line": 54,
+      "line": 73,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -22467,7 +22783,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useContinueDayActions.tsx",
-      "line": 94,
+      "line": 98,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -22477,7 +22793,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useContinueDayActions.tsx",
-      "line": 97,
+      "line": 101,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -22527,19 +22843,40 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useWithdrawOffer.tsx",
-      "line": 51,
+      "line": 68,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "isMissingRpcNamed(error, \"rpc_poster_withdraw_offer\") ? \"Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.\" : rpcErrorMessage(\"rpc_poster_withdraw_offer\", error) ?? \"Your offer wasn't withdrawn. Try again.\"",
+        "text": "isMissingRpcNamed(error, \"rpc_poster_withdraw_offer\") ? wordInLang(\"jp.wd.notReady\", \"Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.\") : rpcErrorMessage(\"rpc_poster_withdraw_offer\", error) ?? wordInLang(\"jp.wd.failed\", \"Your offer wasn't withdrawn. Try again.\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead."
+            "form": "dynamic",
+            "text": "wordInLang(\"jp.wd.notReady\", \"Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
-            "text": "rpcErrorMessage(\"rpc_poster_withdraw_offer\", error) ?? \"Your offer wasn't withdrawn. Try again.\""
+            "text": "rpcErrorMessage(\"rpc_poster_withdraw_offer\", error) ?? wordInLang(\"jp.wd.failed\", \"Your offer wasn't withdrawn. Try again.\")"
           }
         ]
       },
@@ -22547,17 +22884,75 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useWithdrawOffer.tsx",
-      "line": 57,
+      "line": 74,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Offer withdrawn. Your job is open to other Helprs again."
+        "form": "dynamic",
+        "text": "withdrawnToast(data)",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "listed === false ? wordInLang(\"jp.wd.doneUnpaid\", \"Offer withdrawn. Your job opens to other Helprs once its payment arrives.\") : wordInLang(\"jp.wd.done\", \"Offer withdrawn. Your job is open to other Helprs again.\")",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(\"jp.wd.doneUnpaid\", \"Offer withdrawn. Your job opens to other Helprs once its payment arrives.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "wordInLang(\"jp.wd.done\", \"Offer withdrawn. Your job is open to other Helprs again.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 349,
+      "line": 350,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -22611,7 +23006,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 389,
+      "line": 390,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -22638,7 +23033,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 399,
+      "line": 400,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23565,8 +23960,18 @@
       "renders": true
     },
     {
+      "file": "src/pages/post-job/useJobFormEffects.ts",
+      "line": 657,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
+        "text": "You can't send a job offer to yourself. It will post as an open job."
+      },
+      "renders": true
+    },
+    {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 46,
+      "line": 47,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23580,23 +23985,43 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
+        "text": "This browser couldn't open that HEIC photo. Save it as a JPG and try again."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobMediaUpload.ts",
+      "line": 87,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
         "text": "Only JPG, PNG, WEBP, and GIF images are allowed."
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 83,
+      "line": 94,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Maximum 5 images allowed."
+        "form": "dynamic",
+        "text": "room === 0 ? \"A job can have up to 5 photos.\" : `Added ${room}. A job can have up to 5 photos.`",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "A job can have up to 5 photos."
+          },
+          {
+            "form": "template",
+            "text": "Added ${room}. A job can have up to 5 photos."
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 216,
+      "line": 227,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23606,7 +24031,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 265,
+      "line": 266,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23620,7 +24045,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 308,
+      "line": 309,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23634,7 +24059,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 483,
+      "line": 488,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23644,7 +24069,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 490,
+      "line": 495,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -23654,7 +24079,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 499,
+      "line": 504,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23664,7 +24089,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 501,
+      "line": 506,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23674,7 +24099,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 505,
+      "line": 510,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -23684,7 +24109,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 511,
+      "line": 516,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23694,7 +24119,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 513,
+      "line": 518,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23704,7 +24129,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 514,
+      "line": 519,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23714,7 +24139,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 518,
+      "line": 523,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23724,7 +24149,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 519,
+      "line": 524,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23734,7 +24159,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 520,
+      "line": 525,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23744,7 +24169,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 521,
+      "line": 526,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23754,7 +24179,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 524,
+      "line": 529,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23815,7 +24240,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 525,
+      "line": 530,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23825,7 +24250,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 530,
+      "line": 535,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23835,7 +24260,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 531,
+      "line": 536,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23845,7 +24270,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 541,
+      "line": 546,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23855,7 +24280,20 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 555,
+      "line": 558,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "notesLeak.message"
+      },
+      "renders": true,
+      "rawError": [
+        "title: notesLeak.message"
+      ]
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 563,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -23865,7 +24303,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 556,
+      "line": 564,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -23875,7 +24313,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 560,
+      "line": 568,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23885,7 +24323,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 562,
+      "line": 570,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -23895,7 +24333,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 566,
+      "line": 574,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -23905,7 +24343,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 573,
+      "line": 581,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23915,7 +24353,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 651,
+      "line": 662,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23925,7 +24363,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 660,
+      "line": 671,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23935,7 +24373,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 676,
+      "line": 687,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23945,7 +24383,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 682,
+      "line": 693,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23955,7 +24393,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 856,
+      "line": 867,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -23965,11 +24403,11 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 941,
+      "line": 934,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "leakRejection ? leakRejection // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\") // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY : userFacingError(error, \"Couldn't post your job just yet — give it another try?\")",
+        "text": "leakRejection ? leakRejection : tooSoon ? SCHEDULE_TOO_SOON_COPY // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\") // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
         "branches": [
           {
             "form": "dynamic",
@@ -23977,66 +24415,56 @@
           },
           {
             "form": "dynamic",
-            "text": "notLouisiana ? (lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\") // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY : userFacingError(error, \"Couldn't post your job just yet — give it another try?\")",
+            "text": "tooSoon ? SCHEDULE_TOO_SOON_COPY // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\") // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
             "branches": [
               {
                 "form": "dynamic",
-                "text": "lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\""
+                "text": "SCHEDULE_TOO_SOON_COPY"
               },
               {
                 "form": "dynamic",
-                "text": "isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY : userFacingError(error, \"Couldn't post your job just yet — give it another try?\")",
+                "text": "notLouisiana ? (lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\") // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
                 "branches": [
                   {
                     "form": "dynamic",
-                    "text": "UNDER_18_POST_COPY"
+                    "text": "lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\""
                   },
                   {
                     "form": "dynamic",
-                    "text": "isPosterIdRefusal(error) ? posterIdAtOfferCopy() : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY : userFacingError(error, \"Couldn't post your job just yet — give it another try?\")",
+                    "text": "isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
                     "branches": [
                       {
                         "form": "dynamic",
-                        "text": "posterIdAtOfferCopy()",
-                        "from": "src/lib/posterIdAtOffer.ts",
-                        "branches": [
-                          {
-                            "form": "dynamic",
-                            "text": "wordInLang(\"jp.idAtOffer\", POSTER_ID_AT_OFFER_EN)",
-                            "from": "src/lib/i18n/inLang.ts",
-                            "branches": [
-                              {
-                                "form": "dynamic",
-                                "text": "english"
-                              },
-                              {
-                                "form": "dynamic",
-                                "text": "w === key ? english : w",
-                                "branches": []
-                              }
-                            ]
-                          }
-                        ]
+                        "text": "UNDER_18_POST_COPY"
                       },
                       {
                         "form": "dynamic",
-                        "text": "isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY : userFacingError(error, \"Couldn't post your job just yet — give it another try?\")",
+                        "text": "isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
                         "branches": [
                           {
-                            "form": "literal",
-                            "text": "We couldn't post this job from your account. Refresh the page and try again."
-                          },
-                          {
                             "form": "dynamic",
-                            "text": "isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY : userFacingError(error, \"Couldn't post your job just yet — give it another try?\")",
+                            "text": "posterIdAtOfferCopy()",
+                            "from": "src/lib/posterIdAtOffer.ts",
                             "branches": [
                               {
                                 "form": "dynamic",
-                                "text": "CONNECTION_TROUBLE_COPY"
+                                "text": "wordInLang(\"jp.idAtOffer\", POSTER_ID_AT_OFFER_EN)",
+                                "from": "src/lib/i18n/inLang.ts"
+                              }
+                            ]
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
+                            "branches": [
+                              {
+                                "form": "literal",
+                                "text": "You can't send an offer to this member. Post it without the offer, or pick someone else."
                               },
                               {
                                 "form": "dynamic",
-                                "text": "userFacingError(error, \"Couldn't post your job just yet — give it another try?\")"
+                                "text": "/test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
+                                "branches": []
                               }
                             ]
                           }
@@ -24054,7 +24482,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 992,
+      "line": 996,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -24068,21 +24496,21 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1014,
+      "line": 1021,
       "kind": "toast.error",
       "title": {
         "form": "literal",
         "text": "Your job posted, but the pet details didn't attach"
       },
       "description": {
-        "form": "literal",
-        "text": "Open the job and add them from Edit so your Helpr can see them."
+        "form": "dynamic",
+        "text": "POST_PARTIAL_COPY.pets"
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1048,
+      "line": 1056,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -24092,7 +24520,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1074,
+      "line": 1082,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -24106,7 +24534,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1261,
+      "line": 1268,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24126,11 +24554,31 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1340,
+      "line": 1355,
       "kind": "toast.error",
       "title": {
         "form": "literal",
         "text": "We couldn't set up payment just yet — please try again."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/usePostJobForm.ts",
+      "line": 61,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "undo.done"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/usePostJobForm.ts",
+      "line": 831,
+      "kind": "toast",
+      "title": {
+        "form": "template",
+        "text": "Offer to ${who} removed. This job will be open to everyone."
       },
       "renders": true
     },
@@ -24170,8 +24618,22 @@
       "renders": true
     },
     {
+      "file": "src/pages/post-job/useTellPostPartial.ts",
+      "line": 13,
+      "kind": "toast.warning",
+      "title": {
+        "form": "literal",
+        "text": "Your job posted, but not everything attached"
+      },
+      "description": {
+        "form": "dynamic",
+        "text": "kinds.map((k) => POST_PARTIAL_COPY[k]).join(\" \")"
+      },
+      "renders": true
+    },
+    {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 175,
+      "line": 193,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -24181,7 +24643,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 224,
+      "line": 243,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24201,7 +24663,33 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 293,
+      "line": 305,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "revisionSentLine(groupJob ? null : helperName)",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "first ? `Sent to ${first}. Your money stays held while they fix it.` : \"Sent to your crew. Your money stays held while they fix it.\"",
+            "branches": [
+              {
+                "form": "template",
+                "text": "Sent to ${first}. Your money stays held while they fix it."
+              },
+              {
+                "form": "literal",
+                "text": "Sent to your crew. Your money stays held while they fix it."
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/posts/CompletionChoiceSheet.tsx",
+      "line": 314,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -24211,7 +24699,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 475,
+      "line": 505,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24228,7 +24716,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 159,
+      "line": 162,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -24238,7 +24726,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 168,
+      "line": 171,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24248,7 +24736,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 173,
+      "line": 176,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24258,7 +24746,25 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 244,
+      "line": 251,
+      "kind": "toast.error",
+      "title": {
+        "form": "template",
+        "text": "${NOTE_SAVED_REST_NOT} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, \"Please try them again.\")}",
+        "holes": {
+          "NOTE_SAVED_REST_NOT": [
+            {
+              "form": "literal",
+              "text": "Your access note was saved, but your other changes weren't."
+            }
+          ]
+        }
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/posts/EditJobDialog.tsx",
+      "line": 254,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24268,7 +24774,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 252,
+      "line": 263,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24278,7 +24784,7 @@
     },
     {
       "file": "src/pages/posts/PostedJobsTab.tsx",
-      "line": 324,
+      "line": 344,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -24365,11 +24871,55 @@
     },
     {
       "file": "src/pages/posts/postedJobCard/PostedJobActions.tsx",
-      "line": 317,
+      "line": 319,
       "kind": "confirmConsequential",
       "title": {
-        "form": "literal",
-        "text": "Dispute resolved — payment released to your Helpr."
+        "form": "dynamic",
+        "text": "releaseData?.bothDone === false ? t(\"jp.disputeClosedWaitsForHelprDone\") : t(\"jp.disputeResolvedReleased\")",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "t(\"jp.disputeClosedWaitsForHelprDone\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "t(\"jp.disputeResolvedReleased\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -25401,7 +25951,7 @@
     },
     {
       "file": "src/pages/user/useReviewResponse.ts",
-      "line": 26,
+      "line": 27,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -25411,7 +25961,17 @@
     },
     {
       "file": "src/pages/user/useReviewResponse.ts",
-      "line": 36,
+      "line": 40,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "userFacingError(error, \"Couldn't save your response. Try again?\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/user/useReviewResponse.ts",
+      "line": 43,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -25431,7 +25991,7 @@
     },
     {
       "file": "src/pages/user/useReviewResponse.ts",
-      "line": 50,
+      "line": 57,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -25461,7 +26021,7 @@
     },
     {
       "file": "src/pages/user/useUserProfileData.ts",
-      "line": 969,
+      "line": 987,
       "kind": "toast.error",
       "title": {
         "form": "literal",

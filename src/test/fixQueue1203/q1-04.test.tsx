@@ -351,7 +351,7 @@ describe("fix queue 12-03 Q1-04: SHO-020 (Browse photos by signed ref, never the
     expect(p).toContain("WHERE fs.key = 'shops' AND fs.audience <> 'off') THEN RETURN NULL;");
     expect(p).toContain("AND s.hidden_at IS NULL AND s.closed_at IS NULL AND public.shop_owner_in_good_standing(s.owner_id);");
     expect(flat("shops_browse_photo_ref")).toContain("public.rentals_photo_sig('shop.' || m.body)");
-    const mig = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261209083627_shops_browse_photo_refs.sql"), "utf8")).replace(/\s+/g, " ");
+    const mig = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations", DEFS.get("shops_browse_photo_ref")!.file), "utf8")).replace(/\s+/g, " ");
     expect(mig).toContain("REVOKE ALL ON FUNCTION public.shops_browse_photo_ref(uuid) FROM PUBLIC, anon, authenticated, service_role;");
     expect(mig).toContain("REVOKE ALL ON FUNCTION public.shops_browse_photo_path(text) FROM PUBLIC, anon, authenticated;");
     expect(mig).toContain("GRANT EXECUTE ON FUNCTION public.shops_browse_photo_path(text) TO service_role;");

@@ -108,10 +108,10 @@ export function ShopBadgeList({ badges, compact = false }: { badges: ShopBadges 
               </>
             ) : (
               // SHO-431: on the shop page each pill opens one sheet that says what every badge means and who checked it.
-              <button type="button" className={`${pill} min-h-11 hover:bg-muted`} onClick={() => setExplaining(true)} aria-haspopup="dialog">
+              <Button type="button" variant="ghost" size="wrapSm" className={`${pill} whitespace-nowrap font-normal tracking-normal [&_svg]:size-3.5`} onClick={() => setExplaining(true)} aria-haspopup="dialog">
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 {tr(label)}
-              </button>
+              </Button>
             )}
           </li>
         ))}

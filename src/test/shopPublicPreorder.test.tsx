@@ -9,6 +9,8 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
@@ -30,7 +32,7 @@ describe("SHO-375", () => {
     expect(line.textContent).toContain("12 of 20 ordered");
   });
   it("the public read carries the preorder and the page passes it to the cards", () => {
-    const mig = readFileSync("supabase/migrations/20261217021244_shops_audit_ml_sho05.sql", "utf8");
+    const mig = effectiveDefs(resolve("supabase/migrations")).get("shops_public_shop")!.stmt; // its NEWEST definition
     expect(mig).toContain("'preorder', CASE WHEN i.preorder_ready_by IS NULL THEN NULL ELSE jsonb_build_object(");
     expect(readFileSync("src/components/shops/PublicShopView.tsx", "utf8")).toContain("preorders={preorders}");
   });

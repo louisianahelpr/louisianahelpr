@@ -330,7 +330,7 @@ export async function fetchHasOpenShopOrder(userId: string): Promise<boolean> {
 export async function fetchShopOpenOrderCount(shopId: string): Promise<number> {
   const res = await supabase.from("shop_orders").select("id", { count: "exact", head: true })
     .eq("shop_id", shopId).in("status", ["awaiting_hold", "held", "accepted"]);
-  if (res.error) throw res.error;
+  unwrap(res); // throws the read error (head: true has no rows; the count rides on the response)
   return res.count ?? 0;
 }
 

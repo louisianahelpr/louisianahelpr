@@ -11,7 +11,8 @@
  *
  * Real: shop_order_captured. Stubbed, and said so: shop_orders / shop_order_lines / shop_cottage_sales cut to the
  * columns read; declutter_notify records the notice; declutter_card_fee_estimate is 3% + 30c; the delivery helpers and
- * log_cron_defect are never reached (no helpr_delivers order here).
+ * log_cron_defect are never reached (no helpr_delivers order here); shop_order_is_service is false (a pickup order:
+ * SHO-244's next step, " Open Shops > Orders to see where to pick it up.", follows the paid words).
  * pglite is not a dependency (CLAUDE.md): loaded from ~/.lh-pglite (PGLITE_DIR).
  */
 import os from "node:os";
@@ -53,6 +54,7 @@ await db.exec(`
   CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
     RETURNS void LANGUAGE sql AS $f$ INSERT INTO public.notes VALUES (p_user, p_title, p_message) $f$;
   CREATE FUNCTION public.declutter_card_fee_estimate(p integer) RETURNS integer LANGUAGE sql AS $f$ SELECT round(p * 0.03 + 30)::integer $f$;
+  CREATE FUNCTION public.shop_order_is_service(p uuid) RETURNS boolean LANGUAGE sql AS $f$ SELECT false $f$;
 `);
 const fn = fnFrom(FILE, "CREATE OR REPLACE FUNCTION public.shop_order_captured(");
 for (let i = 0; i < (skip ? 1 : 3); i++) await db.exec(fn);
@@ -70,15 +72,15 @@ const order = async ({ total, gift = 0, fee = 0, digital = false }) => {
 };
 
 const plain = await order({ total: 3000 });
-check(plain === "The shop accepted your order for December 12 and your card was charged $30.00.", "no gift: the words are as before", plain);
+check(plain === "The shop accepted your order for December 12 and your card was charged $30.00. Open Shops > Orders to see where to pick it up.", "no gift: the words are as before", plain);
 const plainFee = await order({ total: 3000, fee: 200 });
-check(plainFee === "The shop accepted your order for December 12 and your card was charged $32.00, including the one-time $2.00 account setup fee (charged once per account).",
+check(plainFee === "The shop accepted your order for December 12 and your card was charged $32.00, including the one-time $2.00 account setup fee (charged once per account). Open Shops > Orders to see where to pick it up.",
   "no gift, with the setup fee: as before", plainFee);
 const part = await order({ total: 3000, gift: 1000 });
-check(part === "The shop accepted your order for December 12. $10.00 came from your gift balance and $20.00 was charged to your card.",
+check(part === "The shop accepted your order for December 12. $10.00 came from your gift balance and $20.00 was charged to your card. Open Shops > Orders to see where to pick it up.",
   "SHO-485: a $30 order with a $10 gift says $10 from the gift balance and $20 on the card", part);
 const all = await order({ total: 3000, gift: 3000 });
-check(all === "The shop accepted your order for December 12. Your gift balance paid all $30.00.",
+check(all === "The shop accepted your order for December 12. Your gift balance paid all $30.00. Open Shops > Orders to see where to pick it up.",
   "SHO-485: an order the gift paid in full never says a card was charged", all);
 const dig = await order({ total: 1200, gift: 500, digital: true });
 check(dig === "$5.00 came from your gift balance and $7.00 was charged to your card. Open Shops > Orders and tap Download. It stays there for as long as you have an account.",

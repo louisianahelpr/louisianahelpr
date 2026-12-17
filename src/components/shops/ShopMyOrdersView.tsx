@@ -62,6 +62,13 @@ function hasRecentOrder(rows: ShopOrder[] | undefined, now: number = Date.now())
   return (rows ?? []).some((o) => now - Date.parse(o.created_at) < 10 * 60_000);
 }
 
+/** SHO-361: a just-paid download or preorder shows as accepted before stripe-webhook records the capture, and its
+ * Download button needs captured_at. Until then the list keeps re-reading (still within SHO-198's 30 s). */
+export function recentOrderStillFinishing(rows: ShopOrder[] | undefined, now: number = Date.now()): boolean {
+  return (rows ?? []).some((o) => now - Date.parse(o.created_at) < 10 * 60_000 && o.status === "accepted"
+    && !o.captured_at && (!!o.is_digital || !!o.preorder_item_id));
+}
+
 /**
  * The buyer's empty Orders (shops audit 11-10 F16: "Browse shops" is a button, as on Jobs and Declutter, not a
  * plain underlined link). The loading placeholder is this same card, hidden (Q2558).
@@ -101,7 +108,7 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     queryKey: ["shops", "my-orders", user?.id ?? null],
     queryFn: () => fetchMyOrders(user!.id),
     enabled: !!user?.id,
-    refetchInterval: (q) => (stripeWait === "waiting" && !hasRecentOrder(q.state.data) ? 2000 : false),
+    refetchInterval: (q) => (stripeWait === "waiting" && (!hasRecentOrder(q.state.data) || recentOrderStillFinishing(q.state.data)) ? 2000 : false),
   });
   useEffect(() => {
     if (stripeWait !== "waiting") return;

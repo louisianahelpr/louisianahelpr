@@ -41,7 +41,10 @@ export default function ShopDigitalOrder({ order, side }: { order: ShopOrder; si
         {setupFeeChargedCents(order) > 0 ? ` + one-time account setup fee ${formatCents(setupFeeChargedCents(order))}` : ""}.
         {` ${SHOP_SERVICE_FEE_INCLUDED}`}
       </p>
-      {paid ? <BuyerFiles order={order} /> : null}
+      {paid ? <BuyerFiles order={order} /> : order.status === "accepted" ? (
+        // SHO-361: paid, but the capture isn't recorded yet; the list re-reads until the Download button can show.
+        <p className="text-ds-13 text-muted-foreground" role="status" data-testid="shop-digital-order-finishing">Getting your download ready…</p>
+      ) : null}
     </div>
   );
 }

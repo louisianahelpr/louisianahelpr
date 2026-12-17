@@ -21,6 +21,7 @@ import { PosterConfirmationPrimary } from "./PosterConfirmationPrimary";
 import { SellForMeListingsWaiting } from "@/components/declutter/SellForMeListingsWaiting";
 import { isSellForMeJob } from "@/lib/declutter/sellForMe";
 import { posterStalledNotice, recentArrivalNearMiss, type PosterStepCtx } from "./posterStepContract";
+import { workIsBackWithHelper } from "@/components/job-card/activityFilters";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { canAskForRefund } from "@/lib/refundRequests";
@@ -419,6 +420,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
             onRevisionSubmitted={onActionComplete}
             startMode={completionStartMode}
             onReportProblem={() => onDispute(job)}
+            fixOwed={workIsBackWithHelper(job)}
           />
           ) : null}
         </>

@@ -92,6 +92,11 @@ interface CompletionChoiceSheetProps {
    * fix form. The fix form told jobs.helper_id, which a crew never has, and no member could mark the fix done.
    */
   onReportProblem?: () => void;
+  /**
+   * JOB-309: a fix was asked for and the Helpr has not marked it done (workIsBackWithHelper). Approve stays live
+   * (the poster may accept the work as it is), but the sheet must not say "<who> says it's done".
+   */
+  fixOwed?: boolean;
 }
 
 export function CompletionChoiceSheet({
@@ -110,6 +115,7 @@ export function CompletionChoiceSheet({
   onRevisionSubmitted,
   startMode = "choice",
   onReportProblem,
+  fixOwed = false,
 }: CompletionChoiceSheetProps) {
   // Who the sheet is about. A crew job has no one `helper_id` (it is null), so naming that slot printed "Former
   // member says it's done" (audit 2026-10-28 A2-B7): the crew is named instead. Guard: src/test/crewCopyNamesTheCrew.test.tsx.
@@ -313,7 +319,12 @@ export function CompletionChoiceSheet({
         {mode === "choice" ? (
           <>
             {/* Board 65: the Helpr's name, never he/she; the decision with its evidence on screen. */}
-            <SheetHero title={`${who} says it's done`} />
+            <SheetHero title={fixOwed ? "Approve without the fix?" : `${who} says it's done`} />
+            {fixOwed && (
+              <p className="font-sans leading-snug text-ds-13 mb-3 font-semibold" style={{ color: "hsl(var(--amber-ink))" }} data-approve-fix-owed="">
+                {who} hasn't marked the fix done yet. Approving releases the payment as it is.
+              </p>
+            )}
 
             {(beforeUrls.length > 0 || afterUrls.length > 0) && (
               <div className="space-y-1.5 mb-3" data-approve-photos="">
@@ -413,7 +424,8 @@ export function CompletionChoiceSheet({
               className="font-sans leading-relaxed text-ds-13 mb-4"
               style={{ color: "hsl(var(--olivewood) / 0.85)" }}
             >
-              {who} will be notified and can respond before the job closes.
+              {/* JOB-294: the real window (revision_deadline, 72 hours) and the real button. */}
+              {who} gets your note right away and has 3 days to fix it and tap Mark fixed.
             </p>
 
             <div className="space-y-3">
@@ -497,7 +509,7 @@ export function CompletionChoiceSheet({
                   className="font-sans leading-snug text-ds-12"
                   style={{ color: "hsl(var(--olivewood) / 0.85)" }}
                 >
-                  Payment stays held until you tap Approve and release. If {whoMid} doesn't fix it, you can open a dispute.
+                  Your money stays held until you approve. If {whoMid} doesn't send the fix within 3 days, Helpr support steps in and decides.
                 </p>
               </div>
 

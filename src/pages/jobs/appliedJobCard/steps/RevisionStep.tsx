@@ -60,8 +60,9 @@ export function RevisionStep({
       {job.revision_deadline && !job.revision_completed_at && (
         <DeadlineCountdown
           deadline={job.revision_deadline}
-          expiredText="Revision deadline passed — they can dispute or complete"
-          consequenceText="Fix the revision before the deadline. If not completed, the person who posted this job can file a dispute."
+          // JOB-294: at revision_deadline auto-release-payment opens the dispute itself and Helpr support decides.
+          expiredText="The fix deadline passed. Helpr support is looking at this job, and your pay stays held until they decide."
+          consequenceText="Fix it and tap Mark fixed by then. If it isn't marked fixed in time, Helpr support steps in and decides the payment."
           variant="warning"
         />
       )}

@@ -198,7 +198,10 @@ describe("Complete Profile: the 18+ box, no birthday, no phone", () => {
     updates.length = 0;
     renderPage();
     const enter = screen.getByRole("button", { name: /Continue/ });
-    expect(enter).toBeDisabled();
+    // FTU-0024 (audit 12-16): Continue stays tappable; a tap with the box unticked names the box and saves nothing.
+    fireEvent.click(enter);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(updates).toHaveLength(0);
 
     fireEvent.click(screen.getByRole("checkbox", { name: /I confirm I am 18 years of age or older/ }));
     expect(enter).toBeEnabled();

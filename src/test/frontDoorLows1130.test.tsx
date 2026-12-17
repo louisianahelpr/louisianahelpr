@@ -23,7 +23,7 @@
  * @mutate src/lib/i18n/enScreens.ts | "login.noMatch": "That email and password don’t match an account.", | "login.noMatch": "That email and password don't match an account.",
  * @mutate src/pages/auth/completeProfile/ConsentStep.tsx |           <LanguageToggle />\n | \n
  * @mutate src/pages/auth/completeProfile/ConsentStep.tsx | <form onSubmit={submit} className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5"> | <form onSubmit={submit} className="rounded-2xl border border-border/60 bg-card p-6 space-y-5">
- * @mutate src/pages/auth/completeProfile/ConsentStep.tsx | : "w-full rounded-full bg-muted text-muted-foreground disabled:opacity-100"} | : "w-full rounded-full"}
+ * @mutate src/pages/auth/completeProfile/ConsentStep.tsx | : "w-full rounded-full bg-muted text-muted-foreground"} | : "w-full rounded-full"}
  * @mutate src/pages/auth/CompleteProfile.tsx |  && profile.terms_version_accepted === LATEST_TERMS_VERSION && | &&
  * @mutate src/pages/auth/CompleteProfile.tsx |               size="sm"\n              onClick={() => { void signOut( |               size="lg"\n              onClick={() => { void signOut(
  * @mutate src/pages/admin/preview/OnboardingPreviewPage.tsx | <div key={stage} data-preview-view={stage}> | <div data-preview-view={stage}>
@@ -89,7 +89,8 @@ describe("front door Lows (audit 11-30)", () => {
     expect(src).toContain('<AuthCardHead title={t(moreToCome ? "profileGate.consentTitleTwo" : "profileGate.consentTitle")}');
     expect(src).toMatch(/<LanguageToggle \/>/);
     expect(src).toContain('size="authMain"');
-    expect(src).toContain(': "w-full rounded-full bg-muted text-muted-foreground disabled:opacity-100"}');
+    // FTU-0024 (audit 12-16): still the solid muted fill while a box is unticked, but tappable (submit names the box).
+    expect(src).toContain(': "w-full rounded-full bg-muted text-muted-foreground"}');
     expect(src).not.toContain("ShieldCheck");
     expect((src.match(/<Checkbox /g) ?? []).length).toBeGreaterThan(1);
   });

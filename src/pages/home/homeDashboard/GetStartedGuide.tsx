@@ -15,6 +15,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { PAID_OR_NO_CHECKOUT } from "@/lib/neverPaidStatuses";
 import { GET_STARTED_EVENT, GUIDE_DAYS, readState, writeState, type GuideState } from "./getStartedState";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
@@ -35,6 +36,7 @@ import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+import { PAID_OR_NO_CHECKOUT } from "@/lib/neverPaidStatuses";
 
 // FTU-0095: the saved state lives in getStartedState.ts so Customize can bring a hidden guide back.
 export { getStartedKey } from "./getStartedState";
@@ -115,7 +117,8 @@ function useGuideFacts(userId: string | undefined, enabled: boolean, shop: boole
       const head = { count: "exact" as const, head: true };
       const [apps, posted, listed, saved] = await Promise.all([
         supabase.from("applications").select("id", head).eq("helper_id", id),
-        supabase.from("jobs").select("id", head).eq("customer_id", id),
+        // FTU-0079: an abandoned checkout is not "Post your first job" done.
+        supabase.from("jobs").select("id", head).eq("customer_id", id).or(PAID_OR_NO_CHECKOUT),
         supabase.from("declutter_items").select("id", head).eq("seller_id", id).neq("status", "draft"),
         supabase.from("declutter_watchlist").select("item_id", head).eq("user_id", id),
       ]);

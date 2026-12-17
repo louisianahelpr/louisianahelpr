@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { takeHomeFirstJobPrefetch } from "./homePrefetchTake";
+import { PAID_OR_NO_CHECKOUT } from "@/lib/neverPaidStatuses";
 
 // Apart from FirstJobHome.tsx (land #5160, Q178): every member's Home asks this, and only a new member's draws those
 // cards, which load in the new-member chunk (NewMemberHome.tsx) and not on /home's critical path.
@@ -39,7 +40,8 @@ export function useFirstJobState(userId: string | undefined): FirstJobState | nu
         supabase
           .from("jobs")
           .select("id", { count: "exact", head: true })
-          .or(`customer_id.eq.${userId},helper_id.eq.${userId}`),
+          // FTU-0079: a posted job whose money never landed (abandoned checkout) is not job history.
+          .or(`and(customer_id.eq.${userId},or(${PAID_OR_NO_CHECKOUT})),helper_id.eq.${userId}`),
         supabase.from("notification_preferences").select("job_matches, email_job_matches").eq("user_id", userId!).maybeSingle(),
       ]);
       // A head-only count: unwrap() throws the read error (Q1182) and hands back the count.

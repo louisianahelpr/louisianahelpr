@@ -5,7 +5,7 @@
  * and after SLOW_MS says it is slow and offers Try again and support, so nobody sits on a spinner with only Log out.
  */
 import { useEffect, useState } from "react";
-import { AuthCardTitle } from "@/components/auth/AuthCardHead";
+import { AuthCardMarkRow, AuthCardTitle } from "@/components/auth/AuthCardHead";
 import { Button } from "@/components/ui/button";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
 import type { useLanguage } from "@/lib/i18n/language";
@@ -21,7 +21,9 @@ export function CheckingProfileCard({ signingOut, onSignOut, onRetry, t }: { sig
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-border/60 bg-card p-6 text-center shadow-[var(--card-shadow)]">
+    // FTU-0124: the auth card the two profile steps use (H mark row, frameless below 480px).
+    <div className="w-full max-w-sm liquid-glass auth-card p-5 sm:p-6 lg:p-8 text-center">
+      <AuthCardMarkRow noBack />
       <div className="flex justify-center mb-4">
         <HelprSpinner size={24} />
       </div>

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { AlertTriangle, Bell, BellOff, Bookmark, Loader2, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
@@ -150,6 +151,11 @@ export function SavedSearches({
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [name, setName] = useState("");
+  // FTU-0203 (audit 12-16): the email alert is a visible choice here too, as in the "Save this search" sheet (on by
+  // default there, so here), never a silent database default.
+  const [emailOn, setEmailOn] = useState(true);
+  // FTU-0203: the trash icon asks first (one more tap on "Delete?"), as Settings' saved searches do.
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) load();
@@ -243,6 +249,8 @@ export function SavedSearches({
             location_keyword: null,
             query: currentFilters.searchQuery.trim() || null,
             notify_enabled: true,
+            // FTU-0203: the switch above, not the column's default.
+            notify_email: emailOn,
           })
           // Required by unwrapMutation: without it the affected-row count is
           // invisible and a silently-rejected insert reads as a success.
@@ -309,6 +317,13 @@ export function SavedSearches({
 
   const remove = async (id: string) => {
     if (removingId === id) return;
+    // FTU-0203: the first tap asks ("Delete?"); only the second deletes.
+    if (confirmingId !== id) {
+      hapticLight();
+      setConfirmingId(id);
+      return;
+    }
+    setConfirmingId(null);
     setRemovingId(id);
     hapticMedium();
     try {
@@ -417,6 +432,11 @@ export function SavedSearches({
               .filter(Boolean)
               .join(" · ") || wordInLang("jh.ss.noneYet", "None — set filters first")}
           </p>
+          {/* FTU-0203: the email alert, said and switchable before saving. */}
+          <label className="flex min-h-11 items-center justify-between gap-3 text-ds-13 font-sans" data-saved-search-email="">
+            <span>{wordInLang("jh.ss.emailMe", "Email me new matches, at most one a day")}</span>
+            <Switch checked={emailOn} onCheckedChange={setEmailOn} aria-label={wordInLang("jh.ss.emailMe", "Email me new matches, at most one a day")} />
+          </label>
         </div>
 
         <div
@@ -558,12 +578,15 @@ export function SavedSearches({
                   size="iconCompact"
                   onClick={() => remove(s.id)}
                   disabled={removingId === s.id}
-                  className="shrink-0 [&_svg]:size-4 disabled:cursor-wait"
-                  aria-label={wordInLang("jh.ss.delete", "Delete saved search")}
+                  className={`shrink-0 [&_svg]:size-4 disabled:cursor-wait${confirmingId === s.id ? " w-auto px-2" : ""}`}
+                  aria-label={confirmingId === s.id ? wordInLang("jh.ss.confirmDelete", "Delete?") : wordInLang("jh.ss.delete", "Delete saved search")}
                   aria-busy={removingId === s.id}
+                  data-confirming={confirmingId === s.id ? "" : undefined}
                 >
                   {removingId === s.id ? (
                     <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" aria-hidden="true" />
+                  ) : confirmingId === s.id ? (
+                    <span className="text-ds-12 font-semibold text-destructive-ink">{wordInLang("jh.ss.confirmDelete", "Delete?")}</span>
                   ) : (
                     <Trash2 className="w-4 h-4 text-muted-foreground hover:text-destructive-ink" />
                   )}

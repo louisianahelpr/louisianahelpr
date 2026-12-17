@@ -30,7 +30,8 @@ describe("the landing hero speaks the visitor's language", () => {
   it("Spanish: the title, subhead and search are the es words", async () => {
     localStorage.setItem("helpr_lang", "es");
     renderHero();
-    const h1 = screen.getByRole("heading", { level: 1 });
+    // FTU-0055: hidden (space kept) until the Spanish words arrive, so { hidden: true } finds it before then.
+    const h1 = screen.getByRole("heading", { level: 1, hidden: true });
     await waitFor(() => expect(h1.textContent).toBe(`${es["hero.titleLead"]} ${es["hero.titleAccent"]}`));
     expect(screen.getByText(es["hero.subhead"])).toBeTruthy();
     expect(screen.getByPlaceholderText(es["hero.searchLabel"])).toBeTruthy();

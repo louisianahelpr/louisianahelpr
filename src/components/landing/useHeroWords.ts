@@ -16,7 +16,7 @@ const esModule = () => loadModule(() => import("@/lib/i18n/es"));
 
 export type HeroWords = { titleLead: string; titleAccent: string; subhead: string; searchLabel: string; searchButton: string };
 
-function heroLangIsSpanish(): boolean {
+export function heroLangIsSpanish(): boolean {
   let saved: string | null;
   try {
     saved = typeof localStorage !== "undefined" ? localStorage.getItem("helpr_lang") : null;
@@ -48,7 +48,11 @@ export function useHeroWords(): HeroWords | null {
               searchLabel: es["hero.searchLabel"], searchButton: es["hero.searchButton"],
             });
           },
-          (err: unknown) => console.warn("[hero] Spanish words failed to load; showing English", err),
+          (err: unknown) => {
+            console.warn("[hero] Spanish words failed to load; showing English", err);
+            // FTU-0055: the hero held its English back (useHeroSpanishPending); show it now.
+            if (live) window.dispatchEvent(new Event(HERO_ES_FAILED));
+          },
         );
     };
     read();
@@ -60,4 +64,28 @@ export function useHeroWords(): HeroWords | null {
     };
   }, []);
   return words;
+}
+
+/** FTU-0055: fired when the Spanish hero words fail, so a held-back hero shows its English. */
+const HERO_ES_FAILED = "helpr:hero-es-failed";
+
+/**
+ * FTU-0055: true while a Spanish reader's hero words are still on their way. The hero keeps its space but hides the
+ * H1, subhead and search words (visibility: hidden) so a Spanish reader never sees the English flash and then swap.
+ * False once the words arrive, when they fail (English shows), and always for an English reader.
+ */
+export function useHeroSpanishPending(words: HeroWords | null): boolean {
+  const [waiting, setWaiting] = useState(heroLangIsSpanish);
+  useEffect(() => {
+    if (!waiting) return;
+    const stop = () => setWaiting(false);
+    window.addEventListener(HERO_ES_FAILED, stop);
+    // Never hold the hero longer than this, whatever happens to the chunk.
+    const cap = window.setTimeout(stop, 4000);
+    return () => {
+      window.removeEventListener(HERO_ES_FAILED, stop);
+      window.clearTimeout(cap);
+    };
+  }, [waiting]);
+  return waiting && words === null;
 }

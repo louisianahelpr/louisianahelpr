@@ -31,7 +31,9 @@ export function homeFirstJobUrls(supabaseUrl: string, userId: string): { applica
   applications.searchParams.set("helper_id", `eq.${userId}`);
   const jobs = new URL(`${rest}jobs`);
   jobs.searchParams.set("select", "id");
-  jobs.searchParams.set("or", `(customer_id.eq.${userId},helper_id.eq.${userId})`);
+  // FTU-0079: a posted job whose money never landed is no job history (a copy of PAID_OR_NO_CHECKOUT,
+  // src/lib/neverPaidStatuses.ts; the test holds them equal).
+  jobs.searchParams.set("or", `(and(customer_id.eq.${userId},or(payment_status.is.null,payment_status.not.in.(unpaid,abandoned,failed))),helper_id.eq.${userId})`);
   const prefs = new URL(`${rest}notification_preferences`);
   prefs.searchParams.set("select", "job_matches,email_job_matches");
   prefs.searchParams.set("user_id", `eq.${userId}`);

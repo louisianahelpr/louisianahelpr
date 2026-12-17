@@ -21,8 +21,8 @@
  *
  * @mutate src/pages/auth/AccountBanned.tsx | : wordInLang("fd.ban.keptTemp", "This suspension: it applies again if you sign up with this email before it ends"), | : "Your data will be removed.",
  * @mutate src/hooks/useDeleteAccount.ts | if (error) throw error; | if (error) void error;
- * @mutate src/pages/auth/AccountBanned.tsx |     <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="md">\n      <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center"> |     <AuthShell hideBack centerColumn eyebrow="Account status" maxWidth="md">\n      <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center">
- * @mutate src/pages/auth/AccountBanned.tsx |     <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="md">\n      <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center"> |     <AuthShell hideBack hideHeader centerColumn maxWidth="md">\n      <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center">
+ * @mutate src/pages/auth/AccountBanned.tsx |     <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="sm" noWebChrome>\n      <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6 text-center"> |     <AuthShell hideBack centerColumn eyebrow="Account status" maxWidth="sm">\n      <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6 text-center">
+ * @mutate src/pages/auth/AccountBanned.tsx |     <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="sm" noWebChrome>\n      <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6 text-center"> |     <AuthShell hideBack hideHeader centerColumn maxWidth="sm" noWebChrome>\n      <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6 text-center">
  */
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";

@@ -43,7 +43,8 @@ describe("SHO-508: a testers switch reaches App Review only when granted", () =>
   it("no client role can read or write the grants table, and anon cannot call the admin function", () => {
     const files = migrationFiles(DIR).filter((f) => /store_review_switch_grants/.test(readFileSync(join(DIR, f), "utf8")));
     expect(files.length).toBeGreaterThan(0);
-    const sql = blankSqlComments(readFileSync(join(DIR, files[files.length - 1]), "utf8")).replace(/\s+/g, " ");
+    // Any migration may be newest (a later one can only index the table), so read them all.
+    const sql = files.map((f) => blankSqlComments(readFileSync(join(DIR, f), "utf8")).replace(/\s+/g, " ")).join(" ");
     expect(sql).toContain("REVOKE ALL ON TABLE public.store_review_switch_grants FROM PUBLIC, anon, authenticated;");
     expect(sql).toContain("REVOKE ALL ON FUNCTION public.admin_set_store_review_grant(text, boolean) FROM PUBLIC, anon;");
     expect(sql).not.toMatch(/GRANT [^;]*ON TABLE public\.store_review_switch_grants TO [^;]*\b(anon|authenticated)\b/);

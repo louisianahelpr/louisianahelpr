@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-17T22:55Z",
+  "measured_at": "2026-12-18T22:52Z",
   "issues": {
     "readable": true,
     "open": [
@@ -36,14 +36,14 @@
         "number": 2375,
         "title": "nightly-red: a11y-webkit-prod",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/49884102177",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50329670417",
         "runTruncated": false
       },
       {
         "number": 2436,
         "title": "nightly-red: e2e-journeys",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50093497848",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50283756040",
         "runTruncated": false
       },
       {
@@ -57,35 +57,35 @@
         "number": 3454,
         "title": "nightly-red: slow-network",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/49638408672",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50241666555",
         "runTruncated": false
       },
       {
         "number": 3784,
         "title": "nightly-red: staleness-watch",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50111275627",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50342424980",
         "runTruncated": false
       },
       {
         "number": 3813,
         "title": "nightly-red: e2e-real-backend",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50044750978",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50268349108",
         "runTruncated": false
       },
       {
         "number": 4253,
         "title": "nightly-red: loading-states-refresh",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50159300698",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50388918826",
         "runTruncated": false
       },
       {
         "number": 4733,
         "title": "nightly-red: ui-sweep",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/49835994679",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50279838161",
         "runTruncated": false
       },
       {
@@ -106,7 +106,7 @@
         "number": 5167,
         "title": "nightly-red: race-runner",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50139427420",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50324309826",
         "runTruncated": false
       },
       {
@@ -125,7 +125,7 @@
         "number": 5191,
         "title": "nightly-red: schedule-heartbeat",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50111135898",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50342269358",
         "runTruncated": false
       },
       {
@@ -139,7 +139,7 @@
         "number": 5281,
         "title": "nightly-red: code-scanning-alerts",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50066963508",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50303584143",
         "runTruncated": false
       },
       {
@@ -153,7 +153,7 @@
         "number": 5338,
         "title": "nightly-red: db-drift-detect",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50125607494",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50356529114",
         "runTruncated": false
       }
     ]
@@ -354,19 +354,19 @@
         "issue": null
       },
       {
-        "fingerprint": "5e6b09305057732639a28e9a255f9ba2",
-        "source_kind": "sentry",
-        "source": "sentry:assets/ErrorState",
-        "status": "open",
-        "title": "error: error screen shown: we couldn't load your account.",
-        "issue": null
-      },
-      {
         "fingerprint": "384f33fc7d1b0b86a76461f40d65fedd",
         "source_kind": "sentry",
         "source": "sentry:assets/ProtectedRoute",
         "status": "open",
         "title": "error: protectedroute: profile fetch error (recoverable, session kept)",
+        "issue": null
+      },
+      {
+        "fingerprint": "5e6b09305057732639a28e9a255f9ba2",
+        "source_kind": "sentry",
+        "source": "sentry:assets/ErrorState",
+        "status": "open",
+        "title": "error: error screen shown: we couldn't load your account.",
         "issue": null
       },
       {
@@ -450,19 +450,19 @@
         "issue": null
       },
       {
-        "fingerprint": "4b66669407a4d803a6204c684160aac5",
-        "source_kind": "sentry",
-        "source": "sentry:https://www.louisianahelpr.com/25days",
-        "status": "open",
-        "title": "syntaxerror: identifier 'onetrust_version' has already been declared",
-        "issue": null
-      },
-      {
         "fingerprint": "176d73779ff37d7e9495362391f9d711",
         "source_kind": "sentry",
         "source": "sentry:https://www.louisianahelpr.com/25days",
         "status": "open",
         "title": "syntaxerror: identifier 'cookiebot_version' has already been declared",
+        "issue": null
+      },
+      {
+        "fingerprint": "4b66669407a4d803a6204c684160aac5",
+        "source_kind": "sentry",
+        "source": "sentry:https://www.louisianahelpr.com/25days",
+        "status": "open",
+        "title": "syntaxerror: identifier 'onetrust_version' has already been declared",
         "issue": null
       },
       {
@@ -520,6 +520,14 @@
         "status": "open",
         "title": "nightly-red: declutter-payout-proof",
         "issue": 5337
+      },
+      {
+        "fingerprint": "b38197222eb4c5fd830e7ec2a2c2f5f7",
+        "source_kind": "error_logs",
+        "source": "cron-http",
+        "status": "open",
+        "title": "cron http failure: recheck-pending-accepts returned 500 (# defect(s) reported)",
+        "issue": null
       }
     ]
   },
@@ -626,6 +634,7 @@
     "ledger acf4ea2ff283": "Q2794",
     "ledger aeedd2495772": "Q2409",
     "ledger b3620130c4a0": "Q2862",
+    "ledger b38197222eb4": "Q2897",
     "ledger b53bc937ee9e": "Q2875",
     "ledger b757f9393658": "Q2818",
     "ledger b8b42cf124da": "Q2506",

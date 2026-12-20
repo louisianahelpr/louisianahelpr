@@ -3,7 +3,10 @@ import { getLang } from "@/lib/i18n/language";
 import { forwardRef } from "react";
 
 interface PullToRefreshWrapperProps {
-  pullDistance: number;
+  /** Not read: the drag is painted by usePullToRefresh straight onto the DOM
+   *  (transform, no React render per frame). Kept so every caller's props
+   *  still type-check unchanged. */
+  pullDistance?: number;
   refreshing: boolean;
   isPulling: boolean;
   /** True when pullDistance has crossed the trigger threshold. */
@@ -27,7 +30,6 @@ interface PullToRefreshWrapperProps {
 const PullToRefreshWrapper = forwardRef<HTMLDivElement, PullToRefreshWrapperProps>(
   (
     {
-      pullDistance,
       refreshing,
       isPulling,
       canTrigger = false,
@@ -46,29 +48,32 @@ const PullToRefreshWrapper = forwardRef<HTMLDivElement, PullToRefreshWrapperProp
       data-thread-area={threadArea}
     >
       {top}
-      {(isPulling || refreshing) && (
-        <div
-          // Height tracks `pullDistance`, which is written once per rAF frame
-          // during an active drag so the indicator matches the finger exactly
-          // (see usePullToRefresh.ts). A CSS transition on that height is
-          // fine for the release snap-back, but applying it WHILE isPulling
-          // means every one of those per-frame height writes gets eased over
-          // 200ms instead of applied instantly — the indicator visibly chases
-          // a moving target all the way through the drag instead of tracking
-          // the finger 1:1. That reads as laggy/rubbery pull-to-refresh, a
-          // separate bug from the frozen-gesture one fixed in bb55f70a6 (that
-          // one stopped tracking entirely; this one tracks late). Only
-          // transition once the finger has released.
-          className={`flex flex-col items-center justify-center gap-1.5 ${
-            isPulling ? "" : "transition-all duration-200"
-          }`}
-          style={{ height: refreshing ? 64 : Math.max(pullDistance, 24) }}
-        >
+      {/* Everything after this marker slides with the pull; `top` (above it)
+          stays put. `hidden` keeps it out of layout, gap and space-y. */}
+      <i hidden data-ptr-start />
+      {children}
+      {/* The indicator. Out of flow (absolute, drawn last so it paints over
+          `top` and never becomes the first child that space-y skips), so the
+          pull never changes a height and never re-lays-out the list. The hook
+          (usePullToRefresh) moves it and the content with transform:
+          translate3d, writing the styles straight to the DOM: no transition
+          while the finger is down (1:1 tracking), an eased transition after
+          release, to the resting offset while refreshing and back to 0 after. */}
+      <div
+        data-ptr-indicator
+        aria-hidden
+        className="pointer-events-none absolute left-0 right-0 top-0 flex flex-col items-center justify-center gap-1.5 opacity-0"
+        // 64 = PTR_REST_PX in usePullToRefresh (a literal: importing the hook here
+        // breaks every test that mocks it; the release guard pins them equal).
+        style={{ height: 64, margin: 0 }}
+      >
+        {(isPulling || refreshing) && (
+          <>
           {/* Frosted-circle icon — matches the empty-state icon recipe
               used everywhere else so pull-to-refresh feels native to the
               parchment surface, not like an iOS chrome leak. */}
           <div
-            className="w-9 h-9 rounded-full flex items-center justify-center transition-all"
+            className="w-9 h-9 rounded-full flex items-center justify-center transition-colors"
             style={{
               background: "var(--surface-premium)",
               border: `0.5px solid ${canTrigger || refreshing ? "hsl(var(--bark) / 0.30)" : "hsl(var(--olivewood) / 0.14)"}`,
@@ -76,28 +81,25 @@ const PullToRefreshWrapper = forwardRef<HTMLDivElement, PullToRefreshWrapperProp
                 "inset 0 1px 1px 0 rgba(255, 255, 255, 0.65), " +
                 "0 1px 2px hsl(var(--olivewood) / 0.06), " +
                 "0 6px 14px -4px hsl(var(--olivewood) / 0.12)",
-              opacity: Math.min(pullDistance / 40, 1),
             }}
           >
-            <RefreshCw
-              className={`w-4 h-4 motion-safe:transition-transform ${refreshing ? "motion-safe:animate-spin" : ""}`}
-              style={{
-                color: canTrigger || refreshing ? "hsl(var(--bark))" : "hsl(var(--olivewood) / 0.8)",
-                transform: refreshing
-                  ? undefined
-                  : `rotate(${Math.min(pullDistance * 3, 360)}deg)`,
-              }}
-            />
+            {/* The hook writes this span's rotate() during the drag; the spin
+                while refreshing runs on the icon inside it. */}
+            <span data-ptr-icon className="flex">
+              <RefreshCw
+                className={`w-4 h-4 ${refreshing ? "motion-safe:animate-spin" : ""}`}
+                style={{ color: canTrigger || refreshing ? "hsl(var(--bark))" : "hsl(var(--olivewood) / 0.8)" }}
+              />
+            </span>
           </div>
-          {/* Copy label — italic serif so it reads as continuous brand
-              language with the rest of the app (was Sans uppercase). */}
-          {!refreshing && pullDistance > 30 && (
+          {/* Copy label — opacity written by the hook as the pull grows. */}
+          {!refreshing && (
             <span
-              className="font-sans uppercase transition-colors text-ds-10"
+              data-ptr-label
+              className="font-sans uppercase transition-colors text-ds-10 opacity-0"
               style={{
                 letterSpacing: "0.18em",
                 color: canTrigger ? "hsl(var(--bark))" : "hsl(var(--burnt-sienna) / 0.78)",
-                opacity: Math.min((pullDistance - 30) / 30, 1),
               }}
             >
               {/* FTU-1610: Spanish inline, not in a dictionary (noPullToRefreshCopy: only this indicator may say it). */}
@@ -106,9 +108,9 @@ const PullToRefreshWrapper = forwardRef<HTMLDivElement, PullToRefreshWrapperProp
                 : (canTrigger ? "Release to refresh" : "Pull to refresh")}
             </span>
           )}
-        </div>
-      )}
-      {children}
+          </>
+        )}
+      </div>
     </div>
   )
 );

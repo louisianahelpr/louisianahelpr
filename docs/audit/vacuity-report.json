@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-17T19:39:48.987Z",
-  "guards": 5646,
-  "registered": 5481,
+  "generated": "2026-12-20T07:45:21.574Z",
+  "guards": 5647,
+  "registered": 5482,
   "unregistered": [
     "src/components/CancellationDialog.audit1216.test.tsx",
     "src/components/disputeDialogFairUseLine.test.tsx",

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import { render, act, waitFor, screen } from "@testing-library/react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 
 const hapticMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/haptics", () => ({
@@ -17,6 +18,13 @@ vi.mock("@/lib/haptics", () => ({
 
 import { usePullToRefresh } from "./usePullToRefresh";
 
+/** How far the gesture has moved the content: the translate3d Y the hook
+ *  painted on it (0 when no transform is set). The drag is never React state. */
+const movedBy = (el: HTMLElement) => {
+  const m = /translate3d\(0(?:px)?, (-?[\d.]+)px, 0(?:px)?\)/.exec(el.style.transform);
+  return m ? Number(m[1]) : 0;
+};
+
 // Test harness component — uses the hook the way real components do (via
 // containerRef on a DOM element). Exposes the live state via data
 // attributes so tests can read it without React internals.
@@ -27,7 +35,7 @@ interface HarnessProps {
   initialScrollTop?: number;
 }
 const Harness = ({ onRefresh, threshold, disabled, initialScrollTop = 0 }: HarnessProps) => {
-  const { containerRef, refreshing, isPulling, pullDistance } = usePullToRefresh({
+  const { containerRef, refreshing, isPulling, pullDistance, canTrigger } = usePullToRefresh({
     onRefresh,
     threshold,
     disabled,
@@ -45,17 +53,26 @@ const Harness = ({ onRefresh, threshold, disabled, initialScrollTop = 0 }: Harne
   }, [initialScrollTop, containerRef]);
   return (
     <div
-      ref={containerRef}
       data-testid="container"
       data-refreshing={String(refreshing)}
       data-is-pulling={String(isPulling)}
       data-pull-distance={String(pullDistance)}
-      style={{ height: "400px", overflowY: "auto" }}
     >
-      <div style={{ height: "1000px" }}>scrollable content</div>
+      <PullToRefreshWrapper
+        ref={containerRef}
+        refreshing={refreshing}
+        isPulling={isPulling}
+        canTrigger={canTrigger}
+        style={{ height: "400px" }}
+      >
+        <div data-testid="content" style={{ height: "1000px" }}>scrollable content</div>
+      </PullToRefreshWrapper>
     </div>
   );
 };
+
+/** The scroll container the hook listens on (the wrapper's root). */
+const scroller = () => screen.getByTestId("content").parentElement as HTMLElement;
 
 const fireTouch = (
   el: Element,
@@ -100,8 +117,7 @@ describe("usePullToRefresh", () => {
 
   it("does NOT fire onRefresh when pull distance stays below threshold", async () => {
     render(<Harness onRefresh={onRefresh} threshold={80} />);
-    const el = screen.getByTestId("container");
-    await performTouchSequence(el, 100, 130); // diff=30 (below 80 threshold → 1:1 mapping)
+    await performTouchSequence(scroller(), 100, 130); // diff=30 (below 80 threshold → 1:1 mapping)
     expect(onRefresh).not.toHaveBeenCalled();
     expect(hapticMock).not.toHaveBeenCalled();
   });
@@ -111,7 +127,7 @@ describe("usePullToRefresh", () => {
     const el = screen.getByTestId("container");
     // diff=200 → rubber-band distance ≈ 80 + √120 * √80 * 0.8 ≈ 158, which is
     // well past the 80 threshold → onRefresh fires + release haptic fires.
-    await performTouchSequence(el, 100, 300);
+    await performTouchSequence(scroller(), 100, 300);
     expect(onRefresh).toHaveBeenCalledOnce();
     expect(hapticMock).toHaveBeenCalledOnce();
     await waitFor(() => expect(el.getAttribute("data-pull-distance")).toBe("0"));
@@ -124,7 +140,7 @@ describe("usePullToRefresh", () => {
     );
     render(<Harness onRefresh={onRefresh} threshold={80} />);
     const el = screen.getByTestId("container");
-    await performTouchSequence(el, 100, 300);
+    await performTouchSequence(scroller(), 100, 300);
     await waitFor(() => expect(el.getAttribute("data-refreshing")).toBe("true"));
 
     await act(async () => {
@@ -142,28 +158,25 @@ describe("usePullToRefresh", () => {
 
   it("does NOT trigger when scrollTop > 0 (user is mid-list, not at top)", async () => {
     render(<Harness onRefresh={onRefresh} threshold={80} initialScrollTop={200} />);
-    const el = screen.getByTestId("container");
-    await performTouchSequence(el, 100, 300);
+    await performTouchSequence(scroller(), 100, 300);
     expect(onRefresh).not.toHaveBeenCalled();
   });
 
   it("ignores touches when disabled=true", async () => {
     render(<Harness onRefresh={onRefresh} threshold={80} disabled />);
-    const el = screen.getByTestId("container");
-    await performTouchSequence(el, 100, 300);
+    await performTouchSequence(scroller(), 100, 300);
     expect(onRefresh).not.toHaveBeenCalled();
   });
 
   it("ignores UPWARD pulls (diff <= 0 = no pullDistance)", async () => {
     render(<Harness onRefresh={onRefresh} threshold={80} />);
-    const el = screen.getByTestId("container");
-    await performTouchSequence(el, 300, 200);
+    await performTouchSequence(scroller(), 300, 200);
     expect(onRefresh).not.toHaveBeenCalled();
   });
 
   it("removes touch listeners on unmount", () => {
-    const { unmount, container } = render(<Harness onRefresh={onRefresh} />);
-    const el = container.querySelector('[data-testid="container"]') as HTMLElement;
+    const { unmount } = render(<Harness onRefresh={onRefresh} />);
+    const el = scroller();
     const removeSpy = vi.spyOn(el, "removeEventListener");
     unmount();
     const eventTypes = removeSpy.mock.calls.map((call) => call[0]);
@@ -179,21 +192,8 @@ describe("usePullToRefresh", () => {
     // overscroll keeps growing but the rate decays, mirroring iOS.
     //
     // Formula: threshold + √(diff - threshold) * (√threshold * 0.8)
-    const Spy = () => {
-      const [distance, setDistance] = useState<number | null>(null);
-      const { containerRef, pullDistance } = usePullToRefresh({
-        onRefresh,
-        threshold: 80,
-      });
-      useEffect(() => setDistance(pullDistance), [pullDistance]);
-      return (
-        <div ref={containerRef} data-testid="spy-container" data-distance={String(distance)}>
-          x
-        </div>
-      );
-    };
-    render(<Spy />);
-    const el = screen.getByTestId("spy-container");
+    render(<Harness onRefresh={onRefresh} threshold={80} />);
+    const el = scroller();
     await act(async () => {
       fireTouch(el, "touchstart", 100);
     });
@@ -211,9 +211,9 @@ describe("usePullToRefresh", () => {
     // jumpy. `waitFor` lets that frame land. The asserted VALUE is unchanged;
     // only when it becomes readable moved.
     await waitFor(() => {
-      expect(Number(el.getAttribute("data-distance"))).toBeCloseTo(expected, 5);
+      expect(movedBy(screen.getByTestId("content"))).toBeCloseTo(expected, 5);
     });
-    const actual = Number(el.getAttribute("data-distance"));
+    const actual = movedBy(screen.getByTestId("content"));
     // The damped value is much larger than the raw threshold but much
     // smaller than the raw diff — the contract is "feels heavier the
     // further you pull", not a fixed ceiling.
@@ -239,7 +239,8 @@ describe("usePullToRefresh", () => {
     // many renders the drag causes, and that every move still lands.
     const addSpy = vi.spyOn(HTMLDivElement.prototype, "addEventListener");
     render(<Harness onRefresh={vi.fn().mockResolvedValue(undefined)} />);
-    const el = screen.getByTestId("container");
+    const el = scroller();
+    const content = screen.getByTestId("content");
 
     await act(async () => {
       fireTouch(el, "touchstart", 0);
@@ -251,14 +252,14 @@ describe("usePullToRefresh", () => {
         fireTouch(el, "touchmove", y);
       });
       await waitFor(() => {
-        expect(Number(el.getAttribute("data-pull-distance"))).toBe(y);
+        expect(movedBy(content)).toBe(y);
       });
-      seen.push(Number(el.getAttribute("data-pull-distance")));
+      seen.push(movedBy(content));
     }
 
     expect(seen).toEqual([10, 20, 30, 40, 50]);
 
-    // Six renders' worth of drag, still exactly one touchmove listener.
+    // A whole drag, still exactly one touchmove listener.
     // Filter to the scroll container: React 18 also delegates touch events on
     // its own root container div, which is an HTMLDivElement too.
     const touchmoveBinds = addSpy.mock.calls.filter(
@@ -269,8 +270,8 @@ describe("usePullToRefresh", () => {
   });
 });
 
-// touchend must read the REF, not the state: `pendingDistance` is written
-// synchronously on every touchmove while `pullDistance` only catches up on the
-// next animation frame, so a flick-and-release would see 0 and silently refuse
-// to refresh.
-// @mutate src/hooks/usePullToRefresh.ts | if (pendingDistance.current >= threshold) { | if (pullDistance >= threshold) {
+// touchend must read the REF, not React state: `pendingDistance` is written
+// synchronously on every touchmove, while the state-side trigger lags (and the
+// release resets it first), so a flick-and-release would see false and
+// silently refuse to refresh.
+// @mutate src/hooks/usePullToRefresh.ts | const fire = pendingDistance.current >= threshold; | const fire = canTriggerRef.current;

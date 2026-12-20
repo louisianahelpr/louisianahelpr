@@ -17,7 +17,7 @@ interface UsePullToRefreshOptions {
  * removes the flicker without delaying content — the job list renders
  * independently of this flag.
  */
-const MIN_REFRESH_VISIBLE_MS = 500;
+const MIN_REFRESH_VISIBLE_MS = 400;
 
 /**
  * Rubber-band resistance curve for the pull translation.
@@ -38,14 +38,117 @@ function rubberBand(raw: number, threshold: number): number {
   return threshold + Math.sqrt(excess) * dampFactor;
 }
 
+
+/** Where the content rests (px) while the spinner shows and the refresh runs.
+ *  PullToRefreshWrapper's indicator is this tall (a literal there, so the
+ *  wrapper imports nothing new: a new shared module moved a chunk onto
+ *  /profile's critical path; src/test/pullToRefreshReleaseEases.test.tsx pins
+ *  the two equal). */
+export const PTR_REST_PX = 64;
+/** How long the release ease takes (to the resting offset, or back to 0). */
+export const PTR_SETTLE_MS = 320;
+/** iOS-like ease-out: fast start, long soft landing, no overshoot. */
+const PTR_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+/**
+ * The pieces of a PullToRefreshWrapper the gesture moves, found under its root.
+ * Children before `[data-ptr-start]` are the wrapper's `top` (they stay put);
+ * every child after it except the indicator is content that slides down.
+ * Null when the container is not a PullToRefreshWrapper (no indicator): the
+ * hook then refreshes without drawing anything.
+ */
+interface PtrParts {
+  indicator: HTMLElement;
+  moving: HTMLElement[];
+  /** Offset of the content's top edge inside the root, measured once per gesture. */
+  base: number;
+}
+function findParts(root: HTMLElement | null): PtrParts | null {
+  if (!root) return null;
+  const kids = Array.from(root.children) as HTMLElement[];
+  const startAt = kids.findIndex((k) => k.hasAttribute("data-ptr-start"));
+  let indicator: HTMLElement | null = null;
+  const moving: HTMLElement[] = [];
+  for (const k of kids.slice(startAt + 1)) {
+    if (k.hasAttribute("data-ptr-indicator")) indicator = k;
+    else moving.push(k);
+  }
+  if (!indicator) return null;
+  return { indicator, moving, base: moving[0]?.offsetTop ?? 0 };
+}
+
+const translate = (y: number) => `translate3d(0, ${y}px, 0)`;
+
+/**
+ * Finger down: transform only, NO transition, so the content follows the
+ * finger 1:1 (with the rubber band) on the compositor. No layout property is
+ * touched and nothing re-renders.
+ */
+function paintDrag(p: PtrParts, y: number) {
+  for (const el of p.moving) {
+    el.style.transition = "none";
+    el.style.willChange = "transform";
+    el.style.transform = translate(y);
+  }
+  const ind = p.indicator;
+  ind.style.transition = "none";
+  ind.style.transform = translate(p.base + y - PTR_REST_PX);
+  ind.style.opacity = String(Math.min(y / 40, 1));
+  const icon = ind.querySelector<HTMLElement>("[data-ptr-icon]");
+  if (icon) icon.style.transform = `rotate(${Math.min(y * 3, 360)}deg)`;
+  const label = ind.querySelector<HTMLElement>("[data-ptr-label]");
+  if (label) label.style.opacity = String(Math.max(0, Math.min((y - 30) / 30, 1)));
+}
+
+/**
+ * Finger up: ease from wherever the content is to `y` (the resting offset, or
+ * 0) with a transform transition. Under Reduce Motion the move is instant.
+ */
+function paintSettle(p: PtrParts, y: number) {
+  const ms = prefersReducedMotion() ? 0 : PTR_SETTLE_MS;
+  const tr = ms ? `transform ${ms}ms ${PTR_EASE}` : "none";
+  // Commit the last drag position as the transition's start value first, so the
+  // ease runs from where the finger left it rather than from an older frame.
+  if (p.moving[0]) void getComputedStyle(p.moving[0]).transform;
+  for (const el of p.moving) {
+    el.style.transition = tr;
+    el.style.transform = translate(y);
+  }
+  const ind = p.indicator;
+  ind.style.transition = ms ? `${tr}, opacity ${ms}ms ${PTR_EASE}` : "none";
+  ind.style.transform = translate(p.base + y - PTR_REST_PX);
+  ind.style.opacity = y > 0 ? "1" : "0";
+  const label = ind.querySelector<HTMLElement>("[data-ptr-label]");
+  if (label) label.style.opacity = "0";
+}
+
+/** At rest: drop every inline style, so no transform (or will-change) is left
+ *  on the content to become a containing block for its position:fixed children. */
+function clearParts(p: PtrParts) {
+  for (const el of [...p.moving, p.indicator]) {
+    el.style.transition = "";
+    el.style.transform = "";
+    el.style.willChange = "";
+    el.style.opacity = "";
+  }
+  const icon = p.indicator.querySelector<HTMLElement>("[data-ptr-icon]");
+  if (icon) icon.style.transform = "";
+}
+
 export const usePullToRefresh = ({
   onRefresh,
   threshold = 80,
   disabled = false,
 }: UsePullToRefreshOptions) => {
-  const [pulling, setPulling] = useState(false);
+  // React state changes only at gesture boundaries (indicator out, threshold
+  // crossed, refresh started/ended): a handful of renders per pull. The drag
+  // itself is painted straight onto the DOM (paintDrag) once per frame.
+  const [shown, setShown] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [pullDistance, setPullDistance] = useState(0);
+  const [canTrigger, setCanTrigger] = useState(false);
+  const refreshingRef = useRef(false);
+  const canTriggerRef = useRef(false);
+  const shownRef = useRef(false);
   // Latest pull value awaiting a frame, and the queued frame's id. Refs, not
   // state: writing them must not itself cause a render.
   const pendingDistance = useRef(0);
@@ -59,108 +162,138 @@ export const usePullToRefresh = ({
 
   const startY = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // Tracks raw finger travel so we can derive the rubber-band value.
-  const rawDiff = useRef(0);
+  // True between a touchstart at the top and its touchend.
+  const tracking = useRef(false);
+  const parts = useRef<PtrParts | null>(null);
+  // The timer that clears the inline styles once an ease back to 0 has landed.
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settling = useRef(false);
 
   // Guards the threshold-crossing haptic so it fires exactly once per pull.
   const didFireThresholdHaptic = useRef(false);
 
+  const setTrigger = useCallback((v: boolean) => {
+    if (canTriggerRef.current === v) return;
+    canTriggerRef.current = v;
+    setCanTrigger(v);
+  }, []);
+
+  /** Ease the content back to 0, then clear the styles and hide the indicator. */
+  const easeHome = useCallback(() => {
+    const p = parts.current;
+    if (p) paintSettle(p, 0);
+    settling.current = true;
+    const done = () => {
+      settleTimer.current = null;
+      settling.current = false;
+      if (p) clearParts(p);
+      parts.current = null;
+      shownRef.current = false;
+      setShown(false);
+    };
+    if (!p || prefersReducedMotion()) {
+      done();
+      return;
+    }
+    settleTimer.current = setTimeout(done, PTR_SETTLE_MS + 30);
+  }, []);
+
   const handleTouchStart = useCallback(
     (e: TouchEvent) => {
-      if (disabled || refreshing) return;
+      if (disabled || refreshingRef.current || settling.current) return;
       const el = containerRef.current;
       if (el && el.scrollTop === 0) {
         startY.current = e.touches[0].clientY;
-        rawDiff.current = 0;
+        pendingDistance.current = 0;
         didFireThresholdHaptic.current = false;
-        setPulling(true);
+        parts.current = findParts(el);
+        tracking.current = true;
       }
     },
-    [disabled, refreshing]
+    [disabled]
   );
 
   const handleTouchMove = useCallback(
     (e: TouchEvent) => {
-      if (!pulling || disabled || refreshing) return;
-      const diff = e.touches[0].clientY - startY.current;
-      if (diff > 0) {
-        rawDiff.current = diff;
-        // Reduce Motion: skip the rubber-band animation curve, snap the
-        // visible indicator to the linear value, and only commit a
-        // refresh once the user has pulled well past the threshold (so
-        // the lack of animation feedback doesn't cause an accidental
-        // refresh from a small flick).
-        const reduceMotion = prefersReducedMotion();
-        const translated = reduceMotion ? diff : rubberBand(diff, threshold);
-        // Coalesce to ONE state write per animation frame.
-        //
-        // touchmove fires 60-120x a second, and this used to call
-        // setPullDistance on every single one. Each call re-rendered the
-        // wrapper AND everything inside it — on Home that is the entire job
-        // feed — so the pull competed with a full React render per touch
-        // event and arrived in visible steps. Owner: "it's like not a smooth
-        // pull it's jumpy."
-        //
-        // The pull is a VISUAL, so it only needs to be correct once per
-        // painted frame. Storing the latest value in a ref and flushing it in
-        // rAF keeps the finger-tracking exact while capping renders at the
-        // refresh rate. The queued frame is cancelled on release and unmount
-        // so a flush can never land after the gesture ends and re-open the
-        // indicator.
-        pendingDistance.current = translated;
-        if (rafId.current === null) {
-          rafId.current = requestAnimationFrame(() => {
-            rafId.current = null;
-            setPullDistance(pendingDistance.current);
-          });
-        }
+      if (!tracking.current || disabled || refreshingRef.current) return;
+      const diff = Math.max(0, e.touches[0].clientY - startY.current);
+      // Reduce Motion: skip the rubber-band animation curve and use the
+      // linear value.
+      const reduceMotion = prefersReducedMotion();
+      const translated = reduceMotion ? diff : rubberBand(diff, threshold);
+      // Paint at most once per animation frame, straight onto the DOM.
+      //
+      // touchmove fires 60-120x a second. It used to write React state (first
+      // per event, then per frame), and that state lives in the PAGE that owns
+      // the hook (Dashboard, the inbox), so every frame of the drag re-rendered
+      // the whole feed and then re-laid it out (the indicator's in-flow height
+      // pushed everything down). Now a frame is a transform write on a GPU
+      // layer: no render, no layout.
+      pendingDistance.current = translated;
+      if (rafId.current === null) {
+        rafId.current = requestAnimationFrame(() => {
+          rafId.current = null;
+          if (tracking.current && parts.current) paintDrag(parts.current, pendingDistance.current);
+        });
+      }
+      if (translated > 0 && !shownRef.current) {
+        shownRef.current = true;
+        setShown(true);
+      }
+      setTrigger(translated >= threshold);
 
-        // Fire a single haptic tick exactly when the pull crosses the
-        // threshold — the "click" moment that tells the user "release
-        // to refresh".  Guard prevents repeat fires on subsequent frames.
-        //
-        // Reduce Motion: the threshold-crossing haptic is a passive
-        // motion feedback (it punctuates the visual rubber-band), so it
-        // is suppressed under `prefers-reduced-motion`. The release
-        // haptic below still fires because that's user-initiated action
-        // confirmation, not ambient motion.
-        if (
-          translated >= threshold &&
-          !didFireThresholdHaptic.current &&
-          !reduceMotion
-        ) {
-          didFireThresholdHaptic.current = true;
-          // Medium at the threshold — more perceptible than light, mirrors
-          // iOS's own pull-to-refresh tick.
-          hapticMedium();
-        }
+      // Fire a single haptic tick exactly when the pull crosses the
+      // threshold — the "click" moment that tells the user "release
+      // to refresh".  Guard prevents repeat fires on subsequent frames.
+      //
+      // Reduce Motion: the threshold-crossing haptic is a passive
+      // motion feedback (it punctuates the visual rubber-band), so it
+      // is suppressed under `prefers-reduced-motion`. The release
+      // haptic below still fires because that's user-initiated action
+      // confirmation, not ambient motion.
+      if (
+        translated >= threshold &&
+        !didFireThresholdHaptic.current &&
+        !reduceMotion
+      ) {
+        didFireThresholdHaptic.current = true;
+        // Medium at the threshold — more perceptible than light, mirrors
+        // iOS's own pull-to-refresh tick.
+        hapticMedium();
       }
     },
-    [pulling, disabled, refreshing, threshold]
+    [disabled, threshold, setTrigger]
   );
 
   const handleTouchEnd = useCallback(async () => {
-    if (!pulling || disabled) return;
+    if (!tracking.current || disabled) return;
+    tracking.current = false;
     cancelPendingFrame();
-    setPulling(false);
     didFireThresholdHaptic.current = false;
+    setTrigger(false);
+    const distance = pendingDistance.current;
+    const p = parts.current;
+    // Land the last finger position before the release ease starts from it.
+    if (p && distance > 0) paintDrag(p, distance);
 
-    // Read the REF, not the state. `pendingDistance` is written synchronously
-    // on every touchmove, while `pullDistance` only catches up on the next
-    // animation frame — so a quick flick-and-release fires touchend before the
-    // queued frame lands, and comparing the state would see 0 and silently
-    // refuse to refresh. The unit test caught exactly that.
-    if (pendingDistance.current >= threshold) {
+    // Read the REF, not React state: the last touchmove's value is only in
+    // `pendingDistance` until its frame lands, so a quick flick-and-release
+    // must still refresh. The unit test caught exactly that.
+    const fire = pendingDistance.current >= threshold;
+    pendingDistance.current = 0;
+    if (fire) {
       // Light confirmation tap when the refresh actually fires. This
       // explicit, user-initiated action haptic uses the `Force` variant
       // so it still fires under `prefers-reduced-motion` — the haptic
       // confirms an action the user took, not ambient motion. (See
       // hapticImpactForce in src/lib/haptics.ts.)
       hapticImpactForce();
+      refreshingRef.current = true;
       setRefreshing(true);
-      pendingDistance.current = 0;
-      setPullDistance(0);
+      // Ease DOWN/UP to the resting offset where the spinner sits. The content
+      // used to jump: the indicator was an in-flow box whose height switched
+      // from the pull to 64px, and on finish it unmounted from 64px to nothing.
+      if (p) paintSettle(p, PTR_REST_PX);
       const startedAt = Date.now();
       try {
         await onRefresh();
@@ -169,16 +302,17 @@ export const usePullToRefresh = ({
         if (remaining > 0) {
           await new Promise((resolve) => setTimeout(resolve, remaining));
         }
+        refreshingRef.current = false;
         setRefreshing(false);
+        easeHome();
       }
+    } else if (distance > 0 || shownRef.current) {
+      // Below the threshold: ease back to 0 (it used to unmount, a snap).
+      easeHome();
     } else {
-      // Snap back: let CSS spring/ease do the animation; just zero the
-      // distance so the transition plays from wherever the indicator is.
-      pendingDistance.current = 0;
-      setPullDistance(0);
+      parts.current = null;
     }
-  }, [pulling, disabled, cancelPendingFrame, threshold, onRefresh]);
-
+  }, [disabled, cancelPendingFrame, threshold, onRefresh, setTrigger, easeHome]);
   // Latest handlers, read through a ref so the listeners below can be bound
   // ONCE for the life of the container instead of being torn down and rebound
   // on every render.
@@ -216,13 +350,16 @@ export const usePullToRefresh = ({
     const onEnd = () => handlers.current.handleTouchEnd();
     el.addEventListener("touchstart", onStart, { passive: true });
     el.addEventListener("touchmove", onMove, { passive: true });
-    el.addEventListener("touchend", onEnd);
+    el.addEventListener("touchend", onEnd, { passive: true });
+    // A cancelled touch (incoming call, system gesture) releases the same way.
+    el.addEventListener("touchcancel", onEnd, { passive: true });
     bound.current = {
       el,
       off: () => {
         el.removeEventListener("touchstart", onStart);
         el.removeEventListener("touchmove", onMove);
         el.removeEventListener("touchend", onEnd);
+        el.removeEventListener("touchcancel", onEnd);
       },
     };
   });
@@ -237,17 +374,25 @@ export const usePullToRefresh = ({
         cancelAnimationFrame(rafId.current);
         rafId.current = null;
       }
+      if (settleTimer.current !== null) {
+        clearTimeout(settleTimer.current);
+        settleTimer.current = null;
+      }
     },
     []
   );
 
   return {
     containerRef,
-    pullDistance,
+    /** The resting offset while refreshing, else 0. The live drag distance is
+     *  never React state (see handleTouchMove); the wrapper does not read this. */
+    pullDistance: refreshing ? PTR_REST_PX : 0,
     refreshing,
-    isPulling: pulling && pullDistance > 0,
+    /** True while the indicator is out: from the first downward move until the
+     *  release ease has landed back at 0. */
+    isPulling: shown,
     /** True once the user has pulled past the trigger threshold — UI can
      *  flip its "Pull to refresh" copy to "Release to refresh." */
-    canTrigger: pulling && pullDistance >= threshold,
+    canTrigger,
   };
 };

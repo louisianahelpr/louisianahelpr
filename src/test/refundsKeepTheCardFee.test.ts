@@ -1125,7 +1125,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       payout_defer: "20261101233256_declutter_manager_payout_kind.sql 0e08cb79f90f76e5",
       // pages ops and tells the payee once per held row; writes only held_notified_at.
       // 20261019112103: + held Shops refunds on the ops ledger (the buyer is not told: refunded in Stripe already).
-      payout_held_check: "20261101234732_declutter_manager_payout_admin_held.sql 0b96f15b3cffcc74",
+      payout_held_check: "20261220063446_test_held_payouts_never_page.sql ae3ecee4a8b747b3", // 20261220063446: no error_logs page for a held TEST row (is_seed / is_test_subject payee); reads and writes no amount
       // Shops M3: the ONE refund formula for a Shops order (quote, write and CHECKs read it): keep_card_fee keeps the
       // card fee and its tax for buyer_cancelled / problem_no_fault; full otherwise (the shop is billed the fee as debt
       // for its own faults; the platform carries it only for problem_our_mistake).
@@ -1275,7 +1275,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       admin_payout_settle_by_hand: "20261203231748_payout_notices_say_what_happened.sql 6683ade477dbbab0", // SHO-441: a gave-up shop payout / Shops refund settles too; a Shops refund still only for its whole refund_cents. DEC-294 (20261203231748): restated verbatim plus one payee notice after the UPDATEs; the refund lines are unchanged
       // DEC-301 (20261211220200, money review 12-12): + read-only order_id and item names for a held Declutter payout; no amount, status or refund change.
       admin_payouts_held_for_review: "20261211220200_q5_24_held_payouts_name_the_sale.sql 3ceb0c4e83bb8869", // SHO-441 (fix queue 12-03): + gave-up shop payouts and Shops refunds (failed, attempts >= 12), refund_cents as recorded; a read-only list
-      payout_held_check: "20261101234732_declutter_manager_payout_admin_held.sql 0b96f15b3cffcc74",
+      payout_held_check: "20261220063446_test_held_payouts_never_page.sql ae3ecee4a8b747b3", // 20261220063446: no error_logs page for a held TEST row (is_seed / is_test_subject payee); reads and writes no amount
       // SHO-481 (20261217024427, lane sho-07 12-16): Download my data now READS shop_refunds / shop_hand_refunds for the
       // member's own orders (Stripe ids and staff notes dropped); it records, changes and decides no refund or fee.
       export_my_data: "20261217024427_export_my_data_shops_money_and_details.sql 2949e1179fdc324d",

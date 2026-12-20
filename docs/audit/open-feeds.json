@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-19T22:13Z",
+  "measured_at": "2026-12-20T22:27Z",
   "issues": {
     "readable": true,
     "open": [
@@ -15,7 +15,7 @@
         "number": 2245,
         "title": "nightly-red: prod-audit",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/49998970422",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50590078630",
         "runTruncated": false
       },
       {
@@ -64,7 +64,7 @@
         "number": 3784,
         "title": "nightly-red: staleness-watch",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50507885225",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50648767714",
         "runTruncated": false
       },
       {
@@ -78,7 +78,7 @@
         "number": 4253,
         "title": "nightly-red: loading-states-refresh",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50534713290",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50676639116",
         "runTruncated": false
       },
       {
@@ -106,7 +106,7 @@
         "number": 5167,
         "title": "nightly-red: race-runner",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50499238868",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50639340248",
         "runTruncated": false
       },
       {
@@ -125,7 +125,7 @@
         "number": 5191,
         "title": "nightly-red: schedule-heartbeat",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50507804878",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50648629092",
         "runTruncated": false
       },
       {
@@ -139,7 +139,7 @@
         "number": 5281,
         "title": "nightly-red: code-scanning-alerts",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50488862819",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50627363507",
         "runTruncated": false
       },
       {
@@ -153,7 +153,7 @@
         "number": 5338,
         "title": "nightly-red: db-drift-detect",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50518233284",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50658462646",
         "runTruncated": false
       },
       {
@@ -551,6 +551,14 @@
         "status": "open",
         "title": "error: 404 — non-existent route: /declutter/my-sales",
         "issue": null
+      },
+      {
+        "fingerprint": "b26903836d57fbb668001087b3caae6d",
+        "source_kind": "error_logs",
+        "source": "cron-startup-timeout",
+        "status": "open",
+        "title": "# scheduled run(s) failed in the last # across # job(s) (# of them startup timeouts). failures: server restarted. nothing retries a failed run. affected: declutter-handovers, expire-time-asks, saved-s",
+        "issue": null
       }
     ]
   },
@@ -658,6 +666,7 @@
     "ledger ab6fdbe8c882": "Q1816",
     "ledger acf4ea2ff283": "Q2794",
     "ledger aeedd2495772": "Q2409",
+    "ledger b26903836d57": "Q2899",
     "ledger b3620130c4a0": "Q2862",
     "ledger b38197222eb4": "Q2897",
     "ledger b53bc937ee9e": "Q2875",

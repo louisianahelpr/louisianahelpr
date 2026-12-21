@@ -871,14 +871,17 @@ const giftGuidesEnglish = {
    */
   lastMinute: {
     cardTitle: "Last-minute Christmas gifts",
-    cardBody: "Gifts from stores that ship fast, free Walmart pickup, and gifts under $25. Order by Dec 18-20 for most stores.",
+    // Lead 2026-12-21 (owner: "Are our gift guides up to date?"): most standard shipping cutoffs have passed, so the
+    // card and the page lead with what still makes it (e-gift cards, store pickup) and send the reader to the store's
+    // own date. No promised day.
+    cardBody: "Most stores' shipping cutoffs have passed. Here are e-gift cards, free Walmart pickup, and gifts to check for fast delivery.",
     cardCta: "See last-minute gifts",
     menu: "Last-minute gifts",
     groups: {
-      arrives: { title: "Arrives by Christmas", line: "Order by Dec 18-20 for most stores. Amazon shows the delivery date for your address on each item's page, so check it before you order." },
-      pickup: { title: "Free pickup today at Walmart", line: "Many Walmart stores have free pickup, often the same day. The Walmart page shows whether your store has it today." },
-      "gift-cards": { title: "Gift cards & e-gifts (instant)", line: "Out of time? Amazon and Walmart both sell e-gift cards that arrive by email, so they still make it on Christmas morning." },
-      "under-25": { title: "Under $25", line: "Walmart gifts can be picked up free at many stores, and Amazon gifts ship fast. Check the store's own holiday cutoff before you order." },
+      "gift-cards": { title: "E-gift cards (instant)", line: "Out of time? Amazon and Walmart sell e-gift cards that arrive by email, so they still make it on Christmas morning. A gift card from a local Louisiana shop works too." },
+      pickup: { title: "Free pickup at Walmart", line: "Many Walmart stores have free pickup, often the same day. The Walmart page shows whether your store has it and when it's ready." },
+      "under-25": { title: "Under $25", line: "Pick these up free at many Walmart stores, or check Amazon's delivery date for your address before you order." },
+      arrives: { title: "Fast shipping (check the date)", line: "Most standard shipping cutoffs have passed. Amazon shows the delivery date for your address on each item's page, so only order if it says it arrives in time." },
     },
   },
 };

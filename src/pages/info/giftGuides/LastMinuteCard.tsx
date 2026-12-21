@@ -1,14 +1,15 @@
 import { Link } from "react-router-dom";
 import { giftGuides as G } from "@/content/giftGuides";
-import { LAST_MINUTE_CARD_GUIDES, LAST_MINUTE_PAGE, lastMinuteOn } from "@/content/giftGuideShipping";
+import { LAST_MINUTE_CARD_GUIDES, LAST_MINUTE_HUB, LAST_MINUTE_PAGE, lastMinuteOn } from "@/content/giftGuideShipping";
 
 /**
  * The card at the top of Her, Him and Kids that opens the last-minute page (owner 2026-12-15 ~8:45 PM, via the lead:
  * "a prominent link card to it at the top of the Her/Him/Kids guides"), Dec 15-25 in Louisiana only (lastMinuteOn).
+ * The hub (/gift-guides, slug LAST_MINUTE_HUB) opens with it too (lead 2026-12-21).
  * The same card look as the 25 Days and Hire-a-Helpr cards (gg-helpr). Guard: src/test/giftGuideLastMinutePage1215.test.tsx.
  */
 export function LastMinuteCard({ slug, now = new Date() }: { slug: string; now?: Date }) {
-  if (!LAST_MINUTE_CARD_GUIDES.includes(slug) || !lastMinuteOn(now)) return null;
+  if (!(LAST_MINUTE_CARD_GUIDES.includes(slug) || slug === LAST_MINUTE_HUB) || !lastMinuteOn(now)) return null;
   return (
     <aside className="gg-helpr" aria-label={G.lastMinute.cardTitle} data-gift-last-minute-card="">
       <div>

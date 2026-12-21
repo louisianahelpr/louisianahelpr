@@ -38,3 +38,5 @@ export function lastMinuteOn(now: Date): boolean {
 export const LAST_MINUTE_PAGE = "last-minute-christmas-gifts";
 /** The guides whose top carries the card to LAST_MINUTE_PAGE. */
 export const LAST_MINUTE_CARD_GUIDES: readonly string[] = ["her", "him", "kids"];
+/** The hub's key for the same card (lead 2026-12-21: the hub leads with the last-minute page, above the greeting). */
+export const LAST_MINUTE_HUB = "gift-guides";

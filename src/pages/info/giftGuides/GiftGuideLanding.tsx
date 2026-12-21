@@ -12,6 +12,8 @@ import { GiftGuideTile } from "./GiftGuideTile";
 import { GiftGuideTop10 } from "./GiftGuideTop10";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
 import { GiveawayCard, giveawayDayLine } from "./GiftGuideGiveawayCard";
+import { LastMinuteCard } from "./LastMinuteCard";
+import { LAST_MINUTE_HUB } from "@/content/giftGuideShipping";
 
 export { giveawayDayLine };
 
@@ -146,6 +148,8 @@ export function GiftGuideLanding() {
   const giveawayDay = giveawayDayLine(today, Date.now());
   return (
     <div className="gg-landing" data-gift-landing="">
+      {/* Lead 2026-12-21: Dec 15-25 the hub leads with the last-minute page (Black Friday and Cyber Monday are long over). */}
+      <LastMinuteCard slug={LAST_MINUTE_HUB} />
       {/* Owner 11-21 (greeting mockup option B, "without gifts"): on the landing only, above the three guides, a cream
           card in a red-white-green candy-cane border: "Happy holidays, y'all" in the guides' Bodoni italic, one line
           under it. Words only; CSS only (no image). Guard: src/test/giftGuideGreeting1122.test.tsx. */}

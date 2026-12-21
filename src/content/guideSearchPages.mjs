@@ -54,15 +54,17 @@ const NOT_FOR_THE_OFFICE = {
 /**
  * The last-minute page's groups (owner 2026-12-15, via the lead), in the order the page shows them. Each pick sits in
  * the first that takes it, by data it already carries: a gift card or e-gift by its import type; under $25 by the price
- * its card shows; then Amazon (ships fast, so "Arrives by Christmas", worded as order-by, never a promise) or Walmart
+ * its card shows; then Amazon ("Fast shipping (check the date)", never a promise) or Walmart
  * (free store pickup at many stores). `max`: the most picks a group shows (the page stays quick; her/him/kids take
  * turns). The group words, English and Spanish, are giftGuides.ts lastMinute.groups.
  */
+// Lead 2026-12-21: most standard shipping cutoffs have passed, so the page leads with what still makes it (e-gift
+// cards, then free Walmart pickup) and puts the ships-fast Amazon group last, worded "check the date".
 export const LAST_MINUTE_GROUPS = [
-  { id: "arrives", max: 30 },
-  { id: "pickup", max: 30 },
   { id: "gift-cards", max: 30 },
+  { id: "pickup", max: 30 },
   { id: "under-25", max: 36 },
+  { id: "arrives", max: 30 },
 ];
 const GIFT_CARD_TYPES = ["gift-card", "e-gift", "egift"];
 /** Amazon as a pick names it: "amazon" (an amazon.com link) or "store-amazon" (a ShopMy link to an Amazon product). */
@@ -233,8 +235,8 @@ const DEFS = [
   { slug: "last-minute-christmas-gifts", lead: "last-minute", name: "Christmas Gifts", h1: "Last-minute Christmas gifts", match: { stores: ["amazon", "store-amazon", "store-walmart"] },
     groups: true,
     title: "Last-minute Christmas gifts in Louisiana 2026 | Louisiana Helpr",
-    description: "Last-minute Christmas gifts for Louisiana: Amazon picks that ship fast, free Walmart pickup and gifts under $25, each with its price.",
-    intro: "These gifts from our Her, Him and Kids guides come from Amazon, which ships fast, and Walmart, which has free store pickup. Order by Dec 18-20 for most stores, and check the store's own holiday cutoff on its page before you order." },
+    description: "Last-minute Christmas gifts in Louisiana: e-gift cards, free Walmart pickup and gifts under $25, each with its price and store link.",
+    intro: "These gifts from our Her, Him and Kids guides can still make it: free store pickup at many Walmart stores, and Amazon picks to check for fast delivery. Most stores' standard shipping cutoffs for Christmas have passed, so check the pickup or delivery date on the store's own page before you order. Out of time? An e-gift card arrives by email." },
 ];
 
 /** Every search page: its words and the guides it reads. */

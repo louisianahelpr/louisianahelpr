@@ -71,6 +71,7 @@ import { GIFT_GUIDE_SEO } from "@/content/giftGuideSeo.mjs";
 import { CHUNK_SLUGS, PICK_CHUNKS } from "@/content/giftGuidePicks";
 import { DEAL_DAY_SLUGS, DEALS_SLUG, dealDay } from "@/content/giftGuideDeals.mjs";
 import { shownPrintables } from "@/content/printables";
+import { lastMinuteOn } from "@/content/giftGuideShipping";
 import { buildSeoData } from "@/prerender/seoData";
 import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
 
@@ -226,11 +227,12 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
     // finder (the quiz) shows under them only when the menu's link (#gift-finder) or a shared finder link asks for it.
     // Owner 11-21 ~5:05 PM: the "Top 10 gifts" row is back, between them, once the three guides' picks are in
     // (its order and cards: src/test/giftGuideTop10Landing1121.test.tsx).
-    const kinds = (c: HTMLElement) => [...c.querySelector(".gg-landing")!.children].map((x) => (x.matches("[data-gift-browse]") ? "tiles" : x.matches("[data-gift-giveaways]") ? "giveaways" : x.matches("[data-gift-finder]") ? "finder" : x.matches("[data-gift-top10]") ? "top10" : x.matches("[data-gift-greeting]") ? "greeting" : x.matches("[data-gift-menu-hint]") ? "menu-hint" : x.matches("[data-gift-cm-row]") ? "cm-row" : x.outerHTML.slice(0, 60)));
+    const kinds = (c: HTMLElement) => [...c.querySelector(".gg-landing")!.children].map((x) => (x.matches("[data-gift-browse]") ? "tiles" : x.matches("[data-gift-giveaways]") ? "giveaways" : x.matches("[data-gift-finder]") ? "finder" : x.matches("[data-gift-top10]") ? "top10" : x.matches("[data-gift-greeting]") ? "greeting" : x.matches("[data-gift-menu-hint]") ? "menu-hint" : x.matches("[data-gift-cm-row]") ? "cm-row" : x.matches("[data-gift-last-minute-card]") ? "last-minute" : x.outerHTML.slice(0, 60)));
     // Owner 11-22 (option B): the "Happy holidays, y'all" greeting sits first, above the tiles (giftGuideGreeting1122).
     // Owner 11-22 11:40 PM: the phone's one-line menu tip sits between the greeting and the tiles (giftGuideMenuHint1122).
     // Audit 11-30 #56: the Cyber Monday row (through Cyber Monday only) sits under the tiles.
-    expect(kinds(container).filter((k) => k !== "top10" && k !== "cm-row")).toEqual(["greeting", "menu-hint", "tiles", "giveaways"]);
+    // Lead 2026-12-21: Dec 15-25 the last-minute card leads the hub, above the greeting (giftGuideLastMinutePage1215).
+    expect(kinds(container).filter((k) => k !== "top10" && k !== "cm-row")).toEqual([...(lastMinuteOn(new Date()) ? ["last-minute"] : []), "greeting", "menu-hint", "tiles", "giveaways"]);
     // Owner 11-21: "only the section I click in the left panel should be displayed, nothing else": the finder view is
     // the finder alone, and the menu marks it (not All guides).
     for (const url of ["/gift-guides#gift-finder", "/gift-guides?who=her&budget=50&vibe=cozy"]) {

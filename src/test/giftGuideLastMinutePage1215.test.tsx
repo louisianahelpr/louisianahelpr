@@ -4,17 +4,19 @@
  * Checked here:
  *   - it is a search page over Her, Him and Kids (guideSearchPages.mjs), so it reuses only picks already on those guides
  *     (same links; guideSearchPages1123.test.ts checks the subset, the head, the pre-JS body and the sitemap);
- *   - its picks sit in the groups in order (Arrives by Christmas, Free pickup today at Walmart, Gift cards & e-gifts,
- *     Under $25), each by data the pick carries: Amazon $25+ arrives, Walmart $25+ pickup, any under $25 under-25; each
+ *   - its picks sit in the groups in order (lead 2026-12-21: E-gift cards, Free pickup at Walmart, Under $25, then Fast
+ *     shipping (check the date), since most standard shipping cutoffs have passed), each by data the pick carries: Amazon $25+ arrives, Walmart $25+ pickup, any under $25 under-25; each
  *     group at most its max, her, him and kids taking turns; every Amazon link carries tag=louisianahelpr-20;
- *   - no group line promises a date: "Order by Dec 18-20 for most stores" and the store's own cutoff;
+ *   - no line promises a date or names a passed order-by day: cutoffs have passed, check the store's own page;
  *   - the page draws its groups (not price sections), the empty gift-cards group as its heading and line;
- *   - Her, Him and Kids open with the card linking it, and the guides menu lists it, Dec 15-25 in Louisiana only.
+ *   - Her, Him, Kids and the hub (lead 2026-12-21) open with the card linking it, and the guides menu lists it, Dec 15-25
+ *     in Louisiana only.
  *
  * @mutate src/content/guideSearchView.ts | return page.groups ? inGroups(page, matched) : matched.map(([, p]) => p); | return matched.map(([, p]) => p);
  * @mutate src/content/guideSearchPages.mjs |   return AMAZON_STORES.includes(pick.store) ? "arrives" : "pickup"; |   return AMAZON_STORES.includes(pick.store) ? "pickup" : "arrives";
  * @mutate src/pages/info/giftGuides/LastMinuteCard.tsx |   if (!LAST_MINUTE_CARD_GUIDES.includes(slug) \|\| !lastMinuteOn(now)) return null; |   if (!LAST_MINUTE_CARD_GUIDES.includes(slug)) return null;
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const sortable = !grouped && ( |   const sortable = (
+ * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <LastMinuteCard slug={LAST_MINUTE_HUB} /> |       {null}
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | {lastMinuteOn(new Date()) && <li><Link to={`/gift-guides/${LAST_MINUTE_PAGE}`} | {false && <li><Link to={`/gift-guides/${LAST_MINUTE_PAGE}`}
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -50,7 +52,7 @@ const at = (iso: string) => {
 };
 const page = () => searchPageBySlug(LAST_MINUTE_PAGE)!;
 const picks = () => searchPagePicks(page(), (s) => guideBySlug(s)?.picks ?? [], null);
-const ORDER = ["arrives", "pickup", "gift-cards", "under-25"];
+const ORDER = ["gift-cards", "pickup", "under-25", "arrives"];
 
 describe("last-minute Christmas gifts page (owner 12-15)", () => {
   it("is a search page over Her, Him and Kids with its SEO words", () => {
@@ -73,7 +75,7 @@ describe("last-minute Christmas gifts page (owner 12-15)", () => {
     const ids = all.map((p) => p.sectionId!);
     const firstAt = (id: string) => ids.indexOf(id);
     const seen = ORDER.filter((id) => ids.includes(id));
-    expect(seen).toEqual(["arrives", "pickup", "under-25"]);
+    expect(seen).toEqual(["pickup", "under-25", "arrives"]);
     for (let i = 1; i < seen.length; i++) expect(firstAt(seen[i])).toBeGreaterThan(ids.lastIndexOf(seen[i - 1]));
     for (const g of LAST_MINUTE_GROUPS) expect(ids.filter((x) => x === g.id).length, g.id).toBeLessThanOrEqual(g.max);
     for (const p of all) {
@@ -91,12 +93,16 @@ describe("last-minute Christmas gifts page (owner 12-15)", () => {
     for (const g of ["her", "him", "kids"]) expect(guideBySlug(g)!.picks.some((p) => arrives.has(`${p.href} ${p.name}`)), g).toBe(true);
   });
 
-  it("promises no date: order-by words and the store's own cutoff", () => {
-    const words = [page().intro, G.lastMinute.cardBody, ...Object.values(G.lastMinute.groups).map((g) => g.line)].join(" ");
-    expect(page().intro).toContain("Order by Dec 18-20 for most stores");
-    expect(G.lastMinute.groups.arrives.line).toContain("Order by Dec 18-20 for most stores");
-    expect(page().intro).toMatch(/store's own holiday cutoff/);
-    expect(words).not.toMatch(/guarantee/i);
+  it("promises no date and names no passed order-by day: cutoffs have passed, check the store's own page", () => {
+    const words = [page().intro, page().description, G.lastMinute.cardBody, ...Object.values(G.lastMinute.groups).flatMap((g) => [g.title, g.line])].join(" ");
+    // Lead 2026-12-21: "Order by Dec 18-20" went stale on Dec 21; no line names an order-by day or "arrives by".
+    expect(words).not.toMatch(/order by dec|arrives by christmas|guarantee/i);
+    expect(words).not.toMatch(/\u2014|y'all/i);
+    expect(page().intro).toMatch(/shipping cutoffs for Christmas have passed/);
+    expect(page().intro).toMatch(/store's own page/);
+    expect(G.lastMinute.cardBody).toMatch(/shipping cutoffs have passed/);
+    expect(G.lastMinute.groups.arrives.line).toMatch(/shipping cutoffs have passed/);
+    expect(G.lastMinute.groups["gift-cards"].line).toMatch(/e-gift cards that arrive by email/);
   });
 
   it("draws its groups with their lines, the empty gift-cards group too, and no price sections or price sort", () => {
@@ -127,6 +133,20 @@ describe("last-minute Christmas gifts page (owner 12-15)", () => {
     const { container } = render(<MemoryRouter><GiftGuideView guide={guideBySlug("her")!} /></MemoryRouter>);
     expect(container.querySelector("[data-gift-last-minute-card]")).toBeNull();
   });
+
+  it("the hub opens with the card to it from Dec 15 to 25 (lead 2026-12-21), above the greeting; never after", async () => {
+    at("2026-12-21T19:40:00Z");
+    const on = render(<MemoryRouter initialEntries={["/gift-guides"]}><Routes><Route path="/gift-guides" element={<GiftGuides />} /></Routes></MemoryRouter>).container;
+    const card = await vi.waitFor(() => on.querySelector("[data-gift-landing] [data-gift-last-minute-card]")!, { timeout: 10_000 });
+    expect(card.querySelector("a[data-gift-last-minute-link]")?.getAttribute("href")).toBe(`/gift-guides/${LAST_MINUTE_PAGE}`);
+    const landing = on.querySelector("[data-gift-landing]")!;
+    expect(landing.firstElementChild, "the card leads the hub").toBe(card);
+    cleanup();
+    at("2026-12-26T18:00:00Z");
+    const off = render(<MemoryRouter initialEntries={["/gift-guides"]}><Routes><Route path="/gift-guides" element={<GiftGuides />} /></Routes></MemoryRouter>).container;
+    await vi.waitFor(() => expect(off.querySelector("[data-gift-landing]")).not.toBeNull(), { timeout: 10_000 });
+    expect(off.querySelector("[data-gift-last-minute-card]")).toBeNull();
+  }, 20_000);
 
   it("the guides menu lists it Dec 15-25 and marks it open on its page", () => {
     at("2026-12-16T18:00:00Z");

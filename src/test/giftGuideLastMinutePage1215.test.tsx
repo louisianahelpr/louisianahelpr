@@ -14,7 +14,7 @@
  *
  * @mutate src/content/guideSearchView.ts | return page.groups ? inGroups(page, matched) : matched.map(([, p]) => p); | return matched.map(([, p]) => p);
  * @mutate src/content/guideSearchPages.mjs |   return AMAZON_STORES.includes(pick.store) ? "arrives" : "pickup"; |   return AMAZON_STORES.includes(pick.store) ? "pickup" : "arrives";
- * @mutate src/pages/info/giftGuides/LastMinuteCard.tsx |   if (!LAST_MINUTE_CARD_GUIDES.includes(slug) \|\| !lastMinuteOn(now)) return null; |   if (!LAST_MINUTE_CARD_GUIDES.includes(slug)) return null;
+ * @mutate src/pages/info/giftGuides/LastMinuteCard.tsx |   if (!(LAST_MINUTE_CARD_GUIDES.includes(slug) \|\| slug === LAST_MINUTE_HUB) \|\| !lastMinuteOn(now)) return null; |   if (!(LAST_MINUTE_CARD_GUIDES.includes(slug) \|\| slug === LAST_MINUTE_HUB)) return null;
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const sortable = !grouped && ( |   const sortable = (
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <LastMinuteCard slug={LAST_MINUTE_HUB} /> |       {null}
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | {lastMinuteOn(new Date()) && <li><Link to={`/gift-guides/${LAST_MINUTE_PAGE}`} | {false && <li><Link to={`/gift-guides/${LAST_MINUTE_PAGE}`}

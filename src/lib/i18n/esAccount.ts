@@ -676,6 +676,8 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.goodDeclutterPaused": "Cuenta en regla, Declutter en pausa",
   "acct.declutterSeeThem": "Véalas en Declutter",
   "acct.disputeLink": "¿Cree que es un error? Cuéntenos",
+  "acct.noShowTell": "Cuéntenos qué pasó",
+  "acct.noShowTellSub": "Si estuvo ahí, o algo le impidió llegar, nuestro equipo leerá su versión.",
   "acct.disputeSubject": "Advertencia del {date}: {type}",
   // FTUD-194
   "refFriends.title": "Sus amigos",

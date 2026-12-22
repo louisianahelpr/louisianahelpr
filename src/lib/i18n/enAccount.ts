@@ -724,6 +724,8 @@ export const enAccount = {
   "acct.goodDeclutterPaused": "Good standing, Declutter paused",
   "acct.declutterSeeThem": "See them in Declutter",
   "acct.disputeLink": "Think this is a mistake? Tell us",
+  "acct.noShowTell": "Tell us what happened",
+  "acct.noShowTellSub": "If you were there, or something kept you from getting there, our team will read your side.",
   "acct.disputeSubject": "Warning on {date}: {type}",
   // FTUD-194: each friend's status and a dated history (ReferralFriends.tsx).
   "refFriends.title": "Your friends",

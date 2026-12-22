@@ -384,6 +384,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Dispute settled", "Disputa resuelta"],
   ["Dispute auto-resolved", "Disputa resuelta automáticamente"],
   ["Job disputed", "Trabajo en disputa"],
+  ["Card dispute closed", "Disputa de tarjeta cerrada"],
   ["New request for your free item", "Nueva solicitud para su artículo gratis"],
   ["Someone asked for your free item", "Alguien pidió su artículo gratis"], // FTU-1309: the title since 20261221204003
   ["Payout account required", "Se necesita una cuenta de pagos"],
@@ -771,6 +772,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} hasn\'t checked in for "{q}". Open the job to message them or report a no-show.', '{name} no ha marcado su llegada a "{q}". Abra el trabajo para escribirle o reportar que no llegó.'],
   ['{name} confirmed they\'re committed to "{q}". Tap to confirm your side too.', '{name} confirmó que se compromete con "{q}". Toque para confirmar de su lado también.'],
   ['A dispute was opened on "{q}". The payment is on hold while it is reviewed — add your side so an admin hears both.', 'Se abrió una disputa sobre "{q}". El pago está retenido mientras se revisa: agregue su versión para que un administrador escuche a los dos.'],
+  // JOB-477: the bank decided a card dispute for the card holder, nothing clawed back (chargeDisputeClosed.ts).
+  ['The bank decided the card dispute on "{q}" for the card holder and returned the payment, so there\'s no payment left to pay you from. Message Helpr support and we\'ll go over what happens next.', 'El banco decidió la disputa de la tarjeta sobre "{q}" a favor del titular y devolvió el pago, así que ya no queda pago con qué pagarle a usted. Escriba a la ayuda de Helpr y le explicamos qué sigue.'],
   // JOB-312: a job payout reversed outside a card dispute (stripe-webhook/handlers/_payoutReversedNotice.ts).
   ['Your pay for "{q}" is on hold', 'Su pago por "{q}" está retenido'],
   ["Your pay for a job is on hold", "Su pago por un trabajo está retenido"],

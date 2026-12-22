@@ -7,6 +7,7 @@ import { formatShortDate, formatTimestamp } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { declutterReopensOn, fetchMyActiveStrikeEnds } from "@/lib/declutter/strikes";
+import { noShowSupportSubject } from "@/lib/supportSubject";
 import { strikeNoteForMember } from "@/components/profile/strikeNote";
 import { StrikeReasons } from "@/components/declutter/DeclutterTabHeads";
 import { ApplicationsPausedRow } from "@/components/profile/ApplicationsPausedRow";
@@ -38,6 +39,9 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import "@/lib/i18n/enAccount";
 import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+
+/** JOB-420: a no-show with its job: the card asks for the Helpr's side and carries the job into the support case. */
+const noShowJob = (v: Violation): string | null => (v.violation_type === "no_show" ? v.job_id : null);
 
 /** JOB-411: the ladder's name in the hero, and the history pill, per violation type. Unknown types fall back. */
 const LADDER_NAME: Readonly<Record<string, MsgKey>> = {
@@ -319,13 +323,14 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
                   </div>
                   {/* FTU-0588: a way to say it was wrong, on the card itself. */}
                   <Link
-                    to={`/support?topic=message&subject=${encodeURIComponent(t("acct.disputeSubject", { date: v.created_at ? formatShortDate(v.created_at) : "", type: typeLabel(v.violation_type) }))}`}
+                    to={`/support?topic=message&subject=${encodeURIComponent(noShowJob(v) ? noShowSupportSubject(noShowJob(v)!) : t("acct.disputeSubject", { date: v.created_at ? formatShortDate(v.created_at) : "", type: typeLabel(v.violation_type) }))}`}
                     data-warning-dispute=""
                     className="inline-block font-sans text-ds-13 font-semibold underline underline-offset-2"
                     style={{ color: "hsl(var(--bark))" }}
                   >
-                    {t("acct.disputeLink")}
+                    {t(noShowJob(v) ? "acct.noShowTell" : "acct.disputeLink")}
                   </Link>
+                  {noShowJob(v) && <p className="font-sans text-ds-13 text-muted-foreground">{t("acct.noShowTellSub")}</p>}
                   {memberNote(v) && (
                     <p className="font-sans leading-relaxed text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
                       {memberNote(v)}

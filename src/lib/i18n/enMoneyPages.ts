@@ -275,6 +275,8 @@ export const enMoneyPages = {
   "mny.pp.payAgain": "Pay again",
   "mny.pp.support": "Helpr support",
   "mny.pp.chargebackPosterBody": "You or your bank disputed this charge. If that was a mistake, you can ask your bank to drop the dispute, or message Helpr support.",
+  "mny.pp.chargebackHelperBody": "The cardholder disputed this charge with their bank.",
+  "mny.pp.chargebackHelperMoney": "Your payout for this job is held while the bank decides, and a payout already sent may be taken back. If the bank decides for the cardholder, the payment goes back to them and there's no payment left to pay you from. Message Helpr support with any questions.",
   "mny.tools.label": "Money tools",
   "mny.tools.taxPdf": "Tax statement (PDF or CSV)",
   "mny.tools.csv": "Bank payouts list (CSV)",

@@ -15,11 +15,11 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { PAYMENT_PROBLEM_COPY } from "@/lib/jobPaymentCardState";
+import { CHARGEBACK_HELPER_MONEY, PAYMENT_PROBLEM_COPY } from "@/lib/jobPaymentCardState";
 import { blankComments } from "./helpers/blankNonCode";
 
 describe("board 145: chargeback copy promises only what exists", () => {
-  const all = Object.values(PAYMENT_PROBLEM_COPY).flatMap((c) => Object.values(c)).join("\n");
+  const all = Object.values(PAYMENT_PROBLEM_COPY).flatMap((c) => Object.values(c)).concat(CHARGEBACK_HELPER_MONEY).join("\n");
 
   it("reads the copy table", () => {
     expect(Object.keys(PAYMENT_PROBLEM_COPY)).toContain("chargeback");

@@ -135,9 +135,17 @@ export const PAYMENT_PROBLEM_COPY: Record<
 };
 
 /**
+ * JOB-477 (Helpr half): "on hold because of this dispute" told the Helpr nothing about whether the money comes. A lost
+ * dispute leaves 'chargeback' set, so these words hold before and after the bank decides: held now, what a loss means,
+ * and who to ask. No promise of a payout on a win (an unpaid one waits on a person, chargeDisputeClosed.ts).
+ */
+export const CHARGEBACK_HELPER_MONEY =
+  "Your payout for this job is held while the bank decides, and a payout already sent may be taken back. If the bank decides for the cardholder, the payment goes back to them and there's no payment left to pay you from. Message Helpr support with any questions.";
+
+/**
  * JOB-477 (audit 12-03): the poster IS the cardholder, so "The cardholder disputed this charge" gave them no next
  * step. Their own card says who and what they can do. No claim about the bank still deciding (a lost dispute leaves
- * 'chargeback' set, see above), and the Helpr's side is unchanged.
+ * 'chargeback' set, see above). The Helpr's side is CHARGEBACK_HELPER_MONEY.
  */
 export const CHARGEBACK_POSTER_BODY =
   "You or your bank disputed this charge. If that was a mistake, you can ask your bank to drop the dispute, or message Helpr support.";

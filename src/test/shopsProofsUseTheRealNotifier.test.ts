@@ -10,7 +10,8 @@
 // @mutate src/test/pglite/realNotifyStrict.mjs |   "declutter_notice_type",\n |
 // @mutate src/test/pglite/realNotifyStrict.mjs | newestDefinition(name).stmt | String(name)
 import { describe, expect, it } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { join } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 

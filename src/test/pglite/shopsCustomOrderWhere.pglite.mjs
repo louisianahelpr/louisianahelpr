@@ -80,7 +80,7 @@ CREATE FUNCTION public.declutter_notify(p_to uuid, p_type text, p_title text, p_
   RETURNS void LANGUAGE sql AS $f$ INSERT INTO public.notes VALUES (p_to, p_title, p_body) $f$;
 CREATE TABLE public.profiles (user_id uuid, full_name text);
 INSERT INTO public.profiles VALUES ('${BUYER}', 'Pat Buyer');
-CREATE FUNCTION public.declutter_names_hidden(a uuid, b uuid) RETURNS boolean LANGUAGE sql AS 'SELECT public.are_users_blocked(a, b)';
+CREATE FUNCTION public.declutter_names_hidden(a uuid, b uuid) RETURNS boolean LANGUAGE sql AS $f$ SELECT COALESCE(current_setting('test.hidden', true), '') = 'yes' $f$;
 INSERT INTO public.shops (id, owner_id, name) VALUES ('${SHOP}', '${SELLER}', 'Benches by Bea');
 INSERT INTO public.shop_hours SELECT '${SHOP}', d FROM generate_series(1, 6) d;
 `);
@@ -139,9 +139,9 @@ const nameFor = async (uid) => {
   return (await tryQ("SELECT public.shops_my_custom_requests() AS r")).row?.r?.find((x) => x.id === home.id)?.buyer_first_name;
 };
 check((await nameFor(SELLER)) === "Pat" && (await nameFor(BUYER)) === null, "SHO-334 the shop's side keeps the buyer's first name");
-await db.exec("SELECT set_config('test.blocked', 'yes', false)");
-check((await nameFor(SELLER)) === null, "SHO-334 no name across a block");
-await db.exec("SELECT set_config('test.blocked', '', false)");
+await db.exec("SELECT set_config('test.hidden', 'yes', false)");
+check((await nameFor(SELLER)) === null, "SHO-334 no name when names are hidden (a ban)");
+await db.exec("SELECT set_config('test.hidden', '', false)");
 const o1 = await order(home.id);
 const l1 = await lineAt(o1);
 check(l1?.at_buyer === true && l1?.tax_kind === "fabric_cleaning", "SHO-328 the order line freezes at_buyer and keeps its tax kind", l1 ?? o1);

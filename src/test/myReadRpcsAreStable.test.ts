@@ -39,11 +39,13 @@ const MY_WRITERS = [
   "save_my_job_post_draft",
   "save_my_phone",
   "shops_close_my_shop",
+  "shops_remove_my_special",
   "shops_save_my_pickup_address",
   "shops_save_my_shop",
   "shops_save_my_shop_all",
   "shops_set_my_faqs",
   "shops_set_my_links",
+  "shops_set_my_special",
 ];
 
 describe("my-read RPCs are STABLE", () => {

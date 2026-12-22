@@ -268,7 +268,7 @@ await db.exec(newestDefinition("email_continue_day_notice", "20261108185110").st
 for (const name of ["shop_order_captured", "shop_handover_sweep", "shop_lock_open_charged_order", "shop_complete_handover"]) await db.exec(newestDefinition(name, "20261108185110").stmt);
 const skip = process.env.NEW_MIGRATION === "skip";
 if (!skip) for (let i = 0; i < 3; i++) await db.exec(MIGRATION);
-// Today's email trigger: 20261206171832 replaced this migration's own (which waited for type 'payment', a type the real
+// Today's email trigger: the 2026-12-06 one (20261206171832) replaced this migration's own (which waited for type 'payment', a type the real
 // notifier never stores for a Shops notice), and 20261217024500 is its newest definition.
 if (!skip) {
   await db.exec("DROP TRIGGER IF EXISTS trg_email_shop_download_ready ON public.notifications");

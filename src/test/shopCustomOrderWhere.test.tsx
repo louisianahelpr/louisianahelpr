@@ -160,5 +160,5 @@ describe("the requests list", () => {
 it("SHO-347: both order pages wait for the custom requests before their first paint", () => {
   const read = (f: string) => readFileSync(join(process.cwd(), "src/components/shops", f), "utf8");
   expect(read("ShopMyOrdersView.tsx")).toContain(") : orders.isLoading || requestsFirstRead || !user ? (");
-  expect(read("ShopDashboardView.tsx")).toMatch(/buyerNames\.isLoading\) \|\| requestsFirstRead\)\)\) \{/);
+  expect(read("ShopDashboardView.tsx")).toMatch(/buyerNames\.isLoading\) \|\| requestsFirstRead\)\);/);
 });

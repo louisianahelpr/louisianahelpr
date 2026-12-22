@@ -1,6 +1,6 @@
 /**
  * SHO-521: nothing watched for a shop nearing the federal INFORM Consumers Act line (200 sales and $5,000 in 12 months),
- * after which we have 10 days to check the seller. A daily sweep tells admins at 150 sales or $4,000, and again at the line.
+ * after which the law gives us ten days to check the seller. A daily sweep tells admins at 150 sales or $4,000, and again at the line.
  * The database proof is src/test/pglite/shopsInformNearLine.pglite.mjs (18 PASS; RED with NEW_MIGRATION=skip).
  *
  * @mutate supabase/migrations/20261221209008_shops_inform_near_line_alert.sql | HAVING count(*) >= 150 OR sum(o.items_cents) >= 400000 | HAVING count(*) >= 200 AND sum(o.items_cents) >= 500000

@@ -29,6 +29,6 @@ describe("audit 12-1 #75: Wrapped counts jobs as jobs", () => {
   });
 
   it("the people count keeps its own tile", () => {
-    expect(src).toMatch(/stats\.uniquePeople === 1 \? "person worked with" : "people worked with"/);
+    expect(src).toMatch(/stats\.uniquePeople === 1 \? wordInLang\("[^"]+", "person worked with"\) : wordInLang\("[^"]+", "people worked with"\)/);
   });
 });

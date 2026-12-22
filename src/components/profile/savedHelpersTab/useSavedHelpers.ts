@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useMemo, useState } from "react";
 import { isConfirmedOffline } from "@/lib/connectivity";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +8,7 @@ import { formatName } from "@/lib/utils";
 import { toast } from "sonner";
 import { JOB_CATEGORY_LABELS, type JobCategory } from "@/lib/jobCategories";
 import type { SavedHelper, SavedSort } from "./types";
-import { sortOptions } from "./types";
+import { savedSortWord } from "./types";
 
 /**
  * FTU-0633 (fix queue 1203, Q5-116): "Filter by skill" keeps a Helpr you finished a job of that kind with
@@ -147,13 +148,13 @@ export function useSavedHelpers({ user }: UseSavedHelpersArgs) {
       // PGRST204 = column not found (migration hasn't run on prod yet).
       // Tell the user gracefully rather than the raw error.
       const msg = (error as { code?: string }).code === "PGRST204"
-        ? "Notes aren't available yet on this build — we're rolling them out shortly."
-        : "Couldn't save your note — please try again.";
+        ? wordInLang("jt.saved.notesArentAvailableYetOn", "Notes aren't available yet on this build — we're rolling them out shortly.")
+        : wordInLang("jt.saved.couldntSaveYourNotePlease", "Couldn't save your note — please try again.");
       toast.error(msg);
       return;
     }
     hapticSuccess();
-    toast("Note saved");
+    toast(wordInLang("jt.saved.noteSaved", "Note saved"));
     setEditingNoteFor(null);
     setNoteDraft("");
   };
@@ -183,18 +184,18 @@ export function useSavedHelpers({ user }: UseSavedHelpersArgs) {
         .select("id");
       if (error || !data || data.length === 0) {
         if (error) report(error, { tags: { source: "useSavedHelpers.remove" } });
-        toast.error("Couldn't remove — restored.");
+        toast.error(wordInLang("jt.saved.couldntRemoveRestored", "Couldn't remove — restored."));
         setHelpers((prev) =>
           prev.some((h) => h.helper_id === helperId) ? prev : [snapshot, ...prev],
         );
       }
     }, 5000);
 
-    toast("Removed from saved", {
-      description: `${formatName(snapshot.full_name)} won't appear here anymore.`,
+    toast(wordInLang("jt.saved.removedFromSaved", "Removed from saved"), {
+      description: wordInLang("jt.saved.wontAppearHereAnymore", `${formatName(snapshot.full_name)} won't appear here anymore.`, { name: formatName(snapshot.full_name) }),
       duration: 5000,
       action: {
-        label: "Undo",
+        label: wordInLang("jt.saved.undo", "Undo"),
         onClick: () => {
           undone = true;
           clearTimeout(timer);
@@ -249,7 +250,7 @@ export function useSavedHelpers({ user }: UseSavedHelpersArgs) {
     });
   }, [helpers, search, sortBy, categoryFilter]);
 
-  const activeSortLabel = sortOptions.find((o) => o.value === sortBy)?.label ?? sortOptions[0].label;
+  const activeSortLabel = savedSortWord(sortBy);
 
   return {
     helpers,

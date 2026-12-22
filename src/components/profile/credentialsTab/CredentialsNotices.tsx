@@ -9,7 +9,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { CREDENTIAL_REVIEW_WINDOW, CREDENTIAL_REVIEW_WINDOW_ES } from "@/lib/reviewSla";
 import { getLang } from "@/lib/i18n/currentLang";
 import { Button } from "@/components/ui/button";
-import { KIND_NOUN, KIND_NOUN_TITLE, type Kind } from "@/components/profile/credentialsTab/credentialKinds";
+import { kindNoun, type Kind } from "@/components/profile/credentialsTab/credentialKinds";
 
 export function ReverifyBanner({ kind, hasReason }: { kind: "both" | Kind; hasReason: boolean }) {
   return (
@@ -35,7 +35,9 @@ export function ReverifyBanner({ kind, hasReason }: { kind: "both" | Kind; hasRe
           className="font-sans font-bold leading-tight text-ds-16"
           style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
         >
-          We couldn't verify your {kind === "both" ? "license or insurance" : kind}.
+          {kind === "both"
+            ? wordInLang("jt.cred.couldntVerifyEither", "We couldn't verify your license or insurance.")
+            : wordInLang("jt.cred.couldntVerifyYour", `We couldn't verify your ${kindNoun(kind)}.`, { noun: kindNoun(kind) })}
         </h3>
         <p
           className="font-sans mt-1 leading-snug text-ds-12"
@@ -90,7 +92,7 @@ export function CredentialsSummaryCard({
               at a glance, only the icon tint above (olive vs muted)
               hints at it. */}
           <h2 className="font-sans font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-            Professional credentials
+            {wordInLang("jt.cred.professionalCredentials", "Professional credentials")}
           </h2>
           <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {/* FTU-0658 / FTU-1403 (fix queue 12-3 Q3-03): what a license opens, and that insurance alone opens nothing. */}
@@ -156,14 +158,16 @@ export function SendForReviewBar({ draftKinds, submitting, onSend }: { draftKind
             style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
           >
             {draftKinds.length > 1
-              ? "Your license and insurance are attached."
-              : `Your ${KIND_NOUN[draftKinds[0]]} is attached.`}
+              ? wordInLang("jt.cred.yourLicenseAndInsuranceAre", "Your license and insurance are attached.")
+              : wordInLang("jt.cred.yourIsAttached", `Your ${kindNoun(draftKinds[0])} is attached.`, { noun: kindNoun(draftKinds[0]) })}
           </h3>
           <p
             className="font-sans mt-1 leading-snug text-ds-12"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
-            Check {draftKinds.length > 1 ? "both" : "it"} above, then send when you're ready. Nothing goes to our reviewers until you do.
+            {draftKinds.length > 1
+              ? wordInLang("jt.cred.checkBothThenSend", "Check both above, then send when you're ready. Nothing goes to our reviewers until you do.")
+              : wordInLang("jt.cred.checkItThenSend", "Check it above, then send when you're ready. Nothing goes to our reviewers until you do.")}
           </p>
         </div>
       </div>
@@ -175,10 +179,10 @@ export function SendForReviewBar({ draftKinds, submitting, onSend }: { draftKind
         onClick={onSend}
       >
         {submitting
-          ? "Sending…"
+          ? wordInLang("jt.cred.sending", "Sending…")
           : draftKinds.length > 1
-            ? "Send both for review"
-            : `Send ${KIND_NOUN_TITLE[draftKinds[0]].toLowerCase()} for review`}
+            ? wordInLang("jt.cred.sendBothForReview", "Send both for review")
+            : wordInLang("jt.cred.sendForReview", `Send ${kindNoun(draftKinds[0])} for review`, { noun: kindNoun(draftKinds[0]) })}
       </Button>
     </div>
   );

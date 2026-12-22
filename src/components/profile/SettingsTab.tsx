@@ -214,7 +214,7 @@ export function SettingsTab({
     <ProfileTabBody>
       <ProfileTabHeader title={word("Settings")} onBack={onBack} />
 
-      <Group title="Look">
+      <Group title="Look and language">
         <Row testId="color-mode" label="Color and text" sub={COLOR_MODE_LABEL[theme]} onClick={() => onSelectTab("accessibility")} />
         {/* Polish audit 11-27 #134: "Bigger text and buttons" lives only on the Color and text screen this row opens (it
             was a second switch here). Guard: src/test/biggerTextOnePlace1127.test.tsx. */}
@@ -255,11 +255,11 @@ export function SettingsTab({
           );
         })}
         {/* FTU-1398 (fix queue 1203): a way to Jobs settings from here, last in Your sections so it sits just above
-            Updates (board 52's group order stays). It was only behind the gear in Jobs. A link only: the rows stay in Jobs. */}
+            Alerts (board 52's group order stays). It was only behind the gear in Jobs. A link only: the rows stay in Jobs. */}
         <Row testId="jobs-settings" label="Jobs settings" sub="Hours, licenses, saved Helprs, pets" onClick={() => navigate("/jobs/settings")} />
       </Group>
 
-      <Group title="Updates">
+      <Group title="Alerts">
         <Row testId="notifications" label={TAB_TITLES.notifications} sub="What we tell you, and how" onClick={() => onSelectTab("notifications")} />
         <Row testId="saved-searches" label={TAB_TITLES.saved_searches} sub="Get a heads-up when something new matches a search you saved" onClick={() => onSelectTab("saved_searches")} />
       </Group>
@@ -285,6 +285,9 @@ export function SettingsTab({
             The subtitle is true for every member: Settings does not load warnings or strikes (that query runs only on the
             standing page), so it never claims "no warnings" to a member who has one. */}
         <Row testId="warnings" label={TAB_TITLES.warnings} sub="See any warnings on your account" onClick={() => onSelectTab("warnings")} />
+        {/* FTU-0613: an address and cards are account details, so they sit here, not under Privacy. */}
+        <SavedAddressRow />
+        <PaymentMethodsRow />
       </Group>
 
       {/* Design audit area 09 M5: one Privacy group (the search-engine switch was hidden in the profile link panel,
@@ -298,13 +301,11 @@ export function SettingsTab({
         <ShareJobPhotosRow profile={profile} />
         {/* A3-C16: unblock without having to find the person's profile first. */}
         <Row testId="blocked" label={TAB_TITLES.blocked} sub="See or unblock people you've blocked" onClick={() => onSelectTab("blocked")} />
-        <SavedAddressRow />
-        <PaymentMethodsRow />
         {/* A3-I4: downloads here, through the same export as the Privacy policy's card (useDataExport), instead of opening the whole policy. */}
         <Row
           testId="download-data"
           label="Download my data"
-          sub={dataExport.exporting ? "Preparing your file…" : "A copy of what Louisiana Helpr holds about you"}
+          sub={dataExport.exporting ? "Preparing your file…" : "A file (JSON) with everything Louisiana Helpr holds about you. Opens on a computer."}
           busy={dataExport.exporting}
           onClick={() => void dataExport.startExport()}
           right={dataExport.exporting

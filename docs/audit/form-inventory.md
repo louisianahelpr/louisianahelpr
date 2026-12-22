@@ -499,7 +499,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/profile/AppLockGracePicker.tsx` | select×1 |  |  |  |
 | `src/components/profile/AvailabilityTab.tsx` | checkbox/switch/radio×2 |  |  | availability-who-sees · show-near-you-row · availability-status-failed |
 | `src/components/profile/AvatarCropDialogView.tsx` | input×1 | range |  |  |
-| `src/components/profile/CredentialsTab.tsx` | input×1 | text |  | credentials-privacy · business-name · e.g. Bayou Plumbing LLC · business-name-help |
+| `src/components/profile/CredentialsTab.tsx` | input×1 | text |  | credentials-privacy · business-name · business-name-help |
 | `src/components/profile/credentialsTab/CredentialCard.tsx` | input×2 | text, file |  |  |
 | `src/components/profile/MonthlyGoalCard.tsx` | input×1 | number |  |  |
 | `src/components/profile/ProfileEditForm.tsx` | input×4, textarea×1 | tel, text | 5 | phone · phone-error · phone-private · location · zipCode · zip-error · bio · bio-contact-leak |
@@ -507,7 +507,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/profile/profileEditForm/RecentWorkSection.tsx` | input×1 | file |  |  |
 | `src/components/profile/ProfileLinkRow.tsx` | input×1 | text | 30 | profile-link-panel · profile-handle · profile-handle-hint |
 | `src/components/profile/reviewsTab/reviewsAboutYou.tsx` | textarea×2 |  | 500 | Filter reviews · Tags |
-| `src/components/profile/SavedHelpersTab.tsx` | input×1 | search |  | Search saved Helprs · Search saved Helprs… · Close search · Filter saved Helprs by skill · Sort saved Helprs |
+| `src/components/profile/SavedHelpersTab.tsx` | input×1 | search |  |  |
 | `src/components/profile/savedHelpersTab/SavedHelperCard.tsx` | textarea×1 |  | 500 |  |
 | `src/components/profile/SecurityTab.tsx` | input×1, checkbox/switch/radio×1 | email |  | new-email-input |
 | `src/components/profile/SettingsTab.tsx` | checkbox/switch/radio×2 |  |  |  |
@@ -521,11 +521,11 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/pages/profile/GiftCard.tsx` | input×2 | text, number |  | gift-form · gift-amount-label · gift-custom-amount · gift-amount-help |
 | `src/pages/profile/giftCards/GiftNoteField.tsx` | textarea×1 |  |  | gift-note |
 | `src/pages/profile/giftCards/RecipientPicker.tsx` | input×1 | text |  |  |
-| `src/pages/profile/HomeHistory.tsx` | date/calendar×1 |  |  | Filter by place |
+| `src/pages/profile/HomeHistory.tsx` | date/calendar×1 |  |  |  |
 | `src/pages/profile/InstantBookTab.tsx` | select×1 |  |  | instant-book-tab · Your instant book work · instant-book-category · Choose one · instant-book-amount · 50.00 |
-| `src/pages/profile/petProfiles/PetForm.tsx` | input×9, textarea×3 | text, number, tel |  | pet-species-label · pet-name · pet-name-error · pet-breed · Lab mix · pet-breed-suggestions · pet-age · pet-age-error |
+| `src/pages/profile/petProfiles/PetForm.tsx` | input×9, textarea×3 | text, number, tel |  | pet-species-label · pet-name · pet-name-error · pet-breed · pet-breed-suggestions · pet-age · pet-age-error · pet-weight |
 | `src/pages/profile/SavedSearchesTab.tsx` | input×1, checkbox/switch/radio×4 | text |  | saved-search-sheet · saved-searches-tab · saved-searches-empty-actions · pause-all-alerts |
-| `src/pages/profile/strSettings/AddCalendarForm.tsx` | input×5, checkbox/switch/radio×1 | url, text, number |  | ical-url · ical-url-error · str-property-name · e.g. Lakehouse · str-property-address · str-property-address-help · str-auto-create-cleaning-label · str-auto-create-cleaning |
+| `src/pages/profile/strSettings/AddCalendarForm.tsx` | input×5, checkbox/switch/radio×1 | url, text, number |  | ical-url · ical-url-error · str-property-name · str-property-address · str-property-address-help · str-auto-create-cleaning-label · str-auto-create-cleaning · str-cleaning-budget |
 | `src/pages/profile/WorkRecord.tsx` | date/calendar×1 |  |  | work-record-id-how |
 
 ## /quotes/request/:id

@@ -31,10 +31,10 @@ function propExprs(code: string, prop: string): string[] {
   return out;
 }
 
-/** Visible text of each `<Button ...>…</Button>`, tags stripped, whitespace collapsed. */
+/** Visible English of each `<Button ...>…</Button>` (a wordInLang's own words included), tags stripped, whitespace collapsed. */
 function buttonLabels(expr: string): string[] {
   return [...expr.matchAll(/<Button\b[^>]*>([\s\S]*?)<\/Button>/g)]
-    .map((m) => m[1].replace(/<[^>]*>/g, " ").replace(/\{[^}]*\}/g, " ").replace(/\s+/g, " ").trim())
+    .map((m) => m[1].replace(/\{wordInLang\("[^"]+", "([^"]*)"\)\}/g, "$1").replace(/<[^>]*>/g, " ").replace(/\{[^}]*\}/g, " ").replace(/\s+/g, " ").trim())
     .filter(Boolean);
 }
 

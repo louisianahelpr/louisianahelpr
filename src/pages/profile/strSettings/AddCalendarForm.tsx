@@ -37,16 +37,16 @@ export type CleaningBudgetCheck =
  */
 export function validateCleaningBudget(raw: string): CleaningBudgetCheck {
   const trimmed = raw.trim();
-  if (!trimmed) return { value: null, error: "Enter a cleaning budget." };
+  if (!trimmed) return { value: null, error: wordInLang("jt.str.enterACleaningBudget", "Enter a cleaning budget.") };
   const parsed = Number(trimmed);
   if (!Number.isFinite(parsed)) {
-    return { value: null, error: "Enter the cleaning budget as a number, like 80." };
+    return { value: null, error: wordInLang("jt.str.enterTheCleaningBudgetAs", "Enter the cleaning budget as a number, like 80.") };
   }
   if (parsed < CLEANING_BUDGET_MIN) {
-    return { value: null, error: `Cleaning budget must be at least $${CLEANING_BUDGET_MIN}.` };
+    return { value: null, error: wordInLang("jt.str.cleaningBudgetMustBeAt", `Cleaning budget must be at least $${CLEANING_BUDGET_MIN}.`, { min: CLEANING_BUDGET_MIN }) };
   }
   if (parsed > CLEANING_BUDGET_MAX) {
-    return { value: null, error: `Cleaning budget can't be more than $${CLEANING_BUDGET_MAX}.` };
+    return { value: null, error: wordInLang("jt.str.cleaningBudgetCantBeMore", `Cleaning budget can't be more than $${CLEANING_BUDGET_MAX}.`, { max: CLEANING_BUDGET_MAX }) };
   }
   // Money — keep it to cents so the column (numeric(10,2)) stores what's shown.
   return { value: Math.round(parsed * 100) / 100, error: null };
@@ -63,10 +63,10 @@ function validateIcalUrl(raw: string): string | null {
   if (!trimmed) return null; // emptiness is handled by the disabled button
   if (/^webcal:\/\/.+/i.test(trimmed)) return null;
   if (!/^https?:\/\/.+/i.test(trimmed)) {
-    return "That doesn't look like a calendar link — it should start with https:// or webcal://.";
+    return wordInLang("jt.str.thatDoesntLookLikeA", "That doesn't look like a calendar link — it should start with https:// or webcal://.");
   }
   if (!/\.ics(\?|#|$)/i.test(trimmed) && !/[?&]/.test(trimmed)) {
-    return "That looks like a regular page link, not a calendar feed — look for the .ics export link.";
+    return wordInLang("jt.str.thatLooksLikeARegular", "That looks like a regular page link, not a calendar feed — look for the .ics export link.");
   }
   return null;
 }
@@ -107,7 +107,7 @@ export function AddCalendarForm({
       {/* Platform selector */}
       <div>
         <Label className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          Platform
+          {wordInLang("jt.str.platform", "Platform")}
         </Label>
         <div className="flex flex-wrap gap-2 mt-1.5">
           {(Object.keys(PLATFORM_LABELS) as Platform[]).map((p) => (
@@ -138,7 +138,7 @@ export function AddCalendarForm({
                 border: "0.5px solid hsl(var(--bark) / 0.3)",
               }}
             >
-              {PLATFORM_LABELS[p]}
+              {p === "other" ? wordInLang("jt.str.platformOther", PLATFORM_LABELS.other) : PLATFORM_LABELS[p]}
             </button>
           ))}
         </div>
@@ -148,7 +148,7 @@ export function AddCalendarForm({
       <div>
         <div className="flex items-center justify-between mb-1">
           <Label htmlFor="ical-url" className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Calendar URL (iCal / .ics)
+            {wordInLang("jt.str.calendarUrlIcalIcs", "Calendar URL (iCal / .ics)")}
           </Label>
           {helpUrl && (
             <a
@@ -157,7 +157,7 @@ export function AddCalendarForm({
               rel="noopener noreferrer"
               className="text-ds-12" style={{ color: "hsl(var(--burnt-sienna))" }}
             >
-              How to find this →
+              {wordInLang("jt.str.howToFindThis", "How to find this →")}
             </a>
           )}
         </div>
@@ -184,11 +184,11 @@ export function AddCalendarForm({
       <div>
         <div>
           <Label htmlFor="str-property-name" className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Property name
+            {wordInLang("jt.str.propertyName", "Property name")}
           </Label>
           <Input
             id="str-property-name"
-            placeholder="e.g. Lakehouse"
+            placeholder={wordInLang("jt.str.eGLakehouse", "e.g. Lakehouse")}
             value={form.property_name}
             onChange={(e) => set("property_name", e.target.value)}
             className="rounded-ds-md mt-1"
@@ -234,10 +234,10 @@ export function AddCalendarForm({
               className="font-medium text-ds-14 mb-0 cursor-pointer"
               style={{ color: "hsl(var(--ink-deep))" }}
             >
-              Draft a cleaning job at each checkout
+              {wordInLang("jt.str.draftACleaningJobAt", "Draft a cleaning job at each checkout")}
             </Label>
             <p className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Get a cleaning job ready to post after each checkout
+              {wordInLang("jt.str.getACleaningJobReady", "Get a cleaning job ready to post after each checkout")}
             </p>
           </div>
           <Switch
@@ -250,7 +250,7 @@ export function AddCalendarForm({
         {form.auto_create_cleaning && (
           <div>
             <Label htmlFor="str-cleaning-budget" className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Cleaning budget ($)
+              {wordInLang("jt.str.cleaningBudget", "Cleaning budget ($)")}
             </Label>
             <Input
               id="str-cleaning-budget"
@@ -280,7 +280,7 @@ export function AddCalendarForm({
       {/* Notes */}
       <div>
         <Label htmlFor="str-cleaning-notes" className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          Cleaning notes (optional)
+          {wordInLang("jt.str.cleaningNotesOptional", "Cleaning notes (optional)")}
         </Label>
         <Input
           id="str-cleaning-notes"
@@ -313,7 +313,7 @@ export function AddCalendarForm({
         {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : editing ? null : <Plus className="w-4 h-4 mr-2" />}
         {editing
           ? loading ? wordInLang("str.edit.saving", "Saving…") : wordInLang("str.edit.save", "Save changes")
-          : loading ? "Connecting…" : "Connect calendar"}
+          : loading ? wordInLang("jt.str.connecting", "Connecting…") : wordInLang("jt.str.connectCalendar", "Connect calendar")}
       </Button>
     </div>
   );

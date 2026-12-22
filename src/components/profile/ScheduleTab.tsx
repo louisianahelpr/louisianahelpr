@@ -49,6 +49,9 @@ const UPCOMING_FILTERS: { value: UpcomingFilter; label: string }[] = [
   // FTU-0651 / FTU-1396 (fix queue 12-3 Q3-28): jobs you're booked on, named as the Jobs tabs name them.
   { value: "working", label: "Working" },
 ];
+/** FTU-0630: the filter's name in the reader's language. */
+const upcomingFilterWord = (value: UpcomingFilter) =>
+  wordInLang(`jt.sched.show.${value}`, UPCOMING_FILTERS.find((f) => f.value === value)?.label ?? "");
 
 /**
  * The tab's two-column layout (VN-41, owner 2026-09-15: "Side by side").
@@ -167,14 +170,14 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
     <ProfileTabBody bottomClearance="calc(var(--bottom-nav-h, 96px) + var(--section-fab-clearance, 0px))">
       {!hideHeader && (
         <ProfileTabHeader
-          title="Schedule"
+          title={wordInLang("jt.sched.schedule", "Schedule")}
           onBack={onBack}
         />
       )}
 
       {loadError ? (
         // FTU-1394: a failed read is not an empty calendar; a Helpr with a booked job was told they had none.
-        <ProfileSectionError section="your schedule" onRetry={() => onRetry?.()} />
+        <ProfileSectionError section={wordInLang("jt.sched.yourSchedule", "your schedule")} onRetry={() => onRetry?.()} />
       ) : loading ? (
         // The SAME placeholder the tab's chunk load showed a moment earlier
         // (Q169): one skeleton, not two. The calendar-shaped one that stood
@@ -200,7 +203,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
           <div data-testid="schedule-calendar" className="rounded-2xl liquid-glass p-3.5 min-w-0 min-[1024px]:p-5">
             <div className="max-w-[340px] mx-auto min-[1024px]:max-w-none">
             <div className="flex items-center justify-between mb-2 min-[1024px]:mb-3">
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setCurrentMonth(new Date(year, month - 1, 1))} aria-label="Previous month"><ChevronLeft className="w-3.5 h-3.5" /></Button>
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setCurrentMonth(new Date(year, month - 1, 1))} aria-label={wordInLang("jt.sched.previousMonth", "Previous month")}><ChevronLeft className="w-3.5 h-3.5" /></Button>
               <div className="flex flex-col items-center gap-1">
                 {/* The month name is editorial (Bodoni Moda italic); the YEAR
                     is a figure, and figures in this app are set in the sans
@@ -238,7 +241,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
                   </button>
                 )}
               </div>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setCurrentMonth(new Date(year, month + 1, 1))} aria-label="Next month"><ChevronRight className="w-3.5 h-3.5" /></Button>
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setCurrentMonth(new Date(year, month + 1, 1))} aria-label={wordInLang("jt.sched.nextMonth", "Next month")}><ChevronRight className="w-3.5 h-3.5" /></Button>
             </div>
             <div className="grid grid-cols-7 gap-0.5 mb-0.5 min-[1024px]:gap-1 min-[1024px]:mb-1">
               {(lang === "es" ? ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]).map((d) => (
@@ -401,7 +404,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
                     <CalendarDays className="w-5 h-5" style={{ color: "hsl(var(--bark))" }} />
                   </div>
                   <p className="font-sans max-w-[260px] text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                    Nothing scheduled for this day.
+                    {wordInLang("jt.sched.nothingScheduledForThisDay", "Nothing scheduled for this day.")}
                   </p>
                 </div>
               ) : (
@@ -416,7 +419,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}>
-                  Upcoming jobs
+                  {wordInLang("jt.sched.upcomingJobs", "Upcoming jobs")}
                 </h3>
                 {/* Posted/Working/All toggle (item 27) — the list mixes jobs
                     this user posted with jobs they're assigned to, with no
@@ -425,13 +428,13 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
                 {hasAnyUpcoming && (
                 <Popover>
                   <PopoverTrigger asChild>
-                    <PopoverPillTrigger compact aria-label={`Filter: ${UPCOMING_FILTERS.find((f) => f.value === upcomingFilter)?.label}`}>
+                    <PopoverPillTrigger compact aria-label={wordInLang("jt.sched.filterIs", `Filter: ${upcomingFilterWord(upcomingFilter)}`, { show: upcomingFilterWord(upcomingFilter) })}>
                       <ListFilter className="w-3.5 h-3.5 shrink-0" />
-                      {UPCOMING_FILTERS.find((f) => f.value === upcomingFilter)?.label}
+                      {upcomingFilterWord(upcomingFilter)}
                     </PopoverPillTrigger>
                   </PopoverTrigger>
                   <PopoverContent
-                    aria-label="Filter upcoming jobs"
+                    aria-label={wordInLang("jt.sched.filterUpcomingJobs", "Filter upcoming jobs")}
                     className="w-[min(92vw,180px)] rounded-2xl border border-border/40 shadow-2xl bg-card p-1.5" align="end"
                   >
                     {UPCOMING_FILTERS.map((opt) => {
@@ -446,7 +449,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
                             active ? "btn-grad-primary text-[hsl(var(--parchment))]" : "text-foreground hover:bg-secondary/70"
                           }`}
                         >
-                          {opt.label}
+                          {upcomingFilterWord(opt.value)}
                         </button>
                       );
                     })}
@@ -471,10 +474,10 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
                   </div>
                   <div className="space-y-1">
                     <p className="font-display font-bold text-ds-16" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-                      Calendar's clear.
+                      {wordInLang("jt.sched.calendarsClear", "Calendar's clear.")}
                     </p>
                     <p className="font-sans max-w-[260px] text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                      No upcoming jobs yet — book one and it'll show up here.
+                      {wordInLang("jt.sched.noUpcomingJobsYetBook", "No upcoming jobs yet — book one and it'll show up here.")}
                     </p>
                   </div>
                   {/* Actionable empty state — Browse for helprs looking
@@ -490,7 +493,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
                       className="w-full sm:w-auto"
                       onClick={() => navigate("/post-job")}
                     >
-                      <Plus className="w-3.5 h-3.5 mr-1.5" /> Post a job
+                      <Plus className="w-3.5 h-3.5 mr-1.5" /> {wordInLang("jt.sched.postAJob", "Post a job")}
                     </Button>
                     <Button
                       variant="outline"
@@ -498,7 +501,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
                       className="w-full sm:w-auto"
                       onClick={() => navigate("/jobs")}
                     >
-                      <Search className="w-3.5 h-3.5 mr-1.5" /> Browse jobs
+                      <Search className="w-3.5 h-3.5 mr-1.5" /> {wordInLang("jt.sched.browseJobs", "Browse jobs")}
                     </Button>
                   </div>
                 </div>

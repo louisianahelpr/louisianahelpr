@@ -88,7 +88,7 @@ export function SavedHelperCard({
           and the action row at `z-10`, is what keeps the controls clickable. */}
       <Link
         to={memberProfilePath(h.helper_id)}
-        aria-label={`View ${formatName(h.full_name)}'s profile`}
+        aria-label={wordInLang("jt.saved.viewSProfile", `View ${formatName(h.full_name)}'s profile`, { name: formatName(h.full_name) })}
         className="absolute inset-0 z-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       {/* `items-center`, not `items-start`. The avatar is a 48px block and the

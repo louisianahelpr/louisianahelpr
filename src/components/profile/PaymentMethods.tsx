@@ -117,6 +117,8 @@ function PaymentMethodsDialog({ open, onOpenChange, justAdded }: { open: boolean
     try {
       await walletCards<{ ok: true }>(body);
       await qc.invalidateQueries({ queryKey: key });
+      // Declutter shows the same card ("Visa 4242") on its own screens.
+      void qc.invalidateQueries({ queryKey: ["declutter"] });
       toast.success(done);
     } catch (err) {
       await failed(err);

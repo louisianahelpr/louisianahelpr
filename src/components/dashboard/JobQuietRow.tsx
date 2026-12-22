@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/format";
 import { openCrewSpots } from "@/components/job-card/JobHelprsChip";
 import { JOB_CARD_TITLE_ROW, JOB_ROW_BODY, JOB_ROW_META, JOB_ROW_TITLE } from "@/components/job/cardGeometry";
 import { JobCardRepeatChip } from "./JobCardRepeatChip";
+import { useIsNewJob } from "./newSinceContext";
 import type { JobCardProps } from "./jobCardProps";
 
 /**
@@ -30,6 +31,7 @@ export function JobQuietRow({ job, recommended, town, distance, timeLabel, expir
   price: ReactNode;
 }) {
   const { t } = useLanguage();
+  const isNew = useIsNewJob(job);
   const bonus = Number(job.urgent_fee ?? 0);
   const crew = job.helpers_needed && job.helpers_needed > 0 ? job.helpers_needed : 2;
   const open = openCrewSpots(crew, job.crew_spots_open);
@@ -50,6 +52,10 @@ export function JobQuietRow({ job, recommended, town, distance, timeLabel, expir
     });
   }
   if (job.is_recurring) parts.push({ key: "repeat", node: <JobCardRepeatChip job={job} /> });
+  // Opened from a saved search: one of the jobs its "N new" counted.
+  if (isNew) {
+    parts.push({ key: "new", node: <span data-job-new="" title={t("jobCard.newWhy")} className="font-semibold text-foreground">{t("jobCard.new")}</span> });
+  }
   if (job.is_urgent) {
     parts.push({
       key: "urgent",

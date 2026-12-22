@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { CalendarCheck, ChevronRight } from "lucide-react";
@@ -28,7 +29,7 @@ export function ReadyTurnovers() {
     return (
       <ErrorState
         variant="inline"
-        title="We couldn't load the checkouts waiting to be posted."
+        title={wordInLang("jt.str.weCouldntLoadTheCheckouts", "We couldn't load the checkouts waiting to be posted.")}
         onRetry={() => refetch()}
       />
     );
@@ -42,10 +43,10 @@ export function ReadyTurnovers() {
         className="px-4 pt-3.5 pb-1 font-display font-semibold text-ds-14"
         style={{ color: "hsl(var(--ink-deep))" }}
       >
-        Ready to post
+        {wordInLang("jt.str.readyToPost", "Ready to post")}
       </h2>
       <p className="px-4 pb-2 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        Guest checkouts from your calendars that don't have a cleaning job yet.
+        {wordInLang("jt.str.guestCheckoutsFromYourCalendars", "Guest checkouts from your calendars that don't have a cleaning job yet.")}
       </p>
       <ul>
         {data.map((t) => (
@@ -60,7 +61,7 @@ export function ReadyTurnovers() {
                 explainAgeGate("post");
               }}
               {...ageGatedProps("post")}
-              aria-label={`Post the cleaning for ${t.propertyName}, checkout ${formatShortDate(t.checkoutDate)}`}
+              aria-label={wordInLang("jt.str.postTheCleaningForCheckout", `Post the cleaning for ${t.propertyName}, checkout ${formatShortDate(t.checkoutDate)}`, { name: t.propertyName, date: formatShortDate(t.checkoutDate) })}
             >
               <CalendarCheck className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--bark))" }} aria-hidden />
               <span className="min-w-0 flex-1">
@@ -68,11 +69,11 @@ export function ReadyTurnovers() {
                   {t.propertyName}
                 </span>
                 <span className="block text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  Checkout {formatShortDate(t.checkoutDate)}
+                  {wordInLang("jt.str.checkout", "Checkout")} {formatShortDate(t.checkoutDate)}
                 </span>
               </span>
               <span className="shrink-0 text-ds-12 font-semibold" style={{ color: "hsl(var(--bark))" }}>
-                Post
+                {wordInLang("jt.str.post", "Post")}
               </span>
               <ChevronRight className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden />
             </Link>

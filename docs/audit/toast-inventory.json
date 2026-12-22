@@ -17,9 +17,9 @@
       "toast.warning": 29
     },
     "copyPiecesByForm": {
-      "literal": 307,
-      "template": 78,
-      "dynamic": 1128,
+      "literal": 285,
+      "template": 67,
+      "dynamic": 1161,
       "jsx": 1
     }
   },
@@ -547,7 +547,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 142,
+      "line": 132,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -557,7 +557,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 146,
+      "line": 136,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -567,7 +567,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 193,
+      "line": 177,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -577,7 +577,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 200,
+      "line": 184,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1193,8 +1193,29 @@
       "line": 84,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "Couldn't copy — your code is ${referralCode}."
+        "form": "dynamic",
+        "text": "wordInLang(\"ref.copyCodeFailed\", `Couldn't copy. Your code is ${referralCode}.`, { code: referralCode })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -1245,7 +1266,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't cash out — try again?\")"
+        "text": "userFacingError(err, wordInLang(\"ref.cashOutFailed\", \"Couldn't cash out. Try again?\"))"
       },
       "renders": true
     },
@@ -6047,7 +6068,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 111,
+      "line": 114,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6057,7 +6078,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 203,
+      "line": 207,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -6085,7 +6106,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 211,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6095,7 +6116,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 213,
+      "line": 217,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6105,7 +6126,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 270,
+      "line": 274,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6115,7 +6136,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 274,
+      "line": 278,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13716,7 +13737,7 @@
     },
     {
       "file": "src/components/job-card/JobListPage.tsx",
-      "line": 254,
+      "line": 256,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15412,8 +15433,29 @@
       "line": 152,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "${label}: must be JPG, PNG, WEBP, or PDF."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.cred.mustBeJpgPngWebp\", `${label}: must be JPG, PNG, WEBP, or PDF.`, { doc: label })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -15422,8 +15464,29 @@
       "line": 156,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "${label}: must be under 5 MB."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.cred.mustBeUnder5Mb\", `${label}: must be under 5 MB.`, { doc: label })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -15433,7 +15496,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't send your documents — try again?\")"
+        "text": "userFacingError(err, wordInLang(\"jt.cred.couldntSendYourDocumentsTry\", \"Couldn't send your documents — try again?\"))"
       },
       "renders": true
     },
@@ -15442,8 +15505,29 @@
       "line": 287,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "This document link isn't one we can open."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.cred.thisDocumentLinkIsntOne\", \"This document link isn't one we can open.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -15452,8 +15536,29 @@
       "line": 293,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't generate a view link."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.cred.couldntGenerateAViewLink\", \"Couldn't generate a view link.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -15462,8 +15567,29 @@
       "line": 302,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "This document link isn't one we can open."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.cred.thisDocumentLinkIsntOne\", \"This document link isn't one we can open.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -15472,8 +15598,29 @@
       "line": 309,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't generate a view link."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.cred.couldntGenerateAViewLink\", \"Couldn't generate a view link.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -15483,7 +15630,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"We couldn't update your credentials — please try again.\")"
+        "text": "mutationErrorMessage(err, wordInLang(\"jt.cred.weCouldntUpdateYourCredentials\", \"We couldn't update your credentials — please try again.\"))"
       },
       "renders": true
     },
@@ -15493,7 +15640,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"We couldn't save your business name — please try again.\")"
+        "text": "mutationErrorMessage(err, wordInLang(\"jt.cred.weCouldntSaveYourBusiness\", \"We couldn't save your business name — please try again.\"))"
       },
       "renders": true
     },
@@ -15627,7 +15774,7 @@
     },
     {
       "file": "src/components/profile/PaymentMethods.tsx",
-      "line": 120,
+      "line": 122,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -15637,7 +15784,7 @@
     },
     {
       "file": "src/components/profile/PaymentMethods.tsx",
-      "line": 142,
+      "line": 144,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16186,29 +16333,113 @@
     },
     {
       "file": "src/components/profile/earningsTab/usePayoutsCsvExport.ts",
-      "line": 34,
+      "line": 35,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't load all your payouts"
+        "form": "dynamic",
+        "text": "wordInLang(\"mny.csv.loadFailed\", \"Couldn't load all your payouts\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "template",
-        "text": "Your ${year} payouts CSV wasn't made. Try again in a moment."
+        "form": "dynamic",
+        "text": "wordInLang(\"mny.csv.loadFailedBody\", `Your ${year} payouts CSV wasn't made. Try again in a moment.`, { year })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/profile/earningsTab/usePayoutsCsvExport.ts",
-      "line": 41,
+      "line": 42,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "No payouts to export"
+        "form": "dynamic",
+        "text": "wordInLang(\"mny.csv.none\", \"No payouts to export\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "template",
-        "text": "No payouts found for ${year}."
+        "form": "dynamic",
+        "text": "wordInLang(\"mny.csv.noneBody\", `No payouts found for ${year}.`, { year })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -16349,7 +16580,7 @@
     },
     {
       "file": "src/components/profile/savedHelpersTab/useSavedHelpers.ts",
-      "line": 152,
+      "line": 153,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16359,35 +16590,119 @@
     },
     {
       "file": "src/components/profile/savedHelpersTab/useSavedHelpers.ts",
-      "line": 156,
+      "line": 157,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Note saved"
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.saved.noteSaved\", \"Note saved\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/profile/savedHelpersTab/useSavedHelpers.ts",
-      "line": 186,
+      "line": 187,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't remove — restored."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.saved.couldntRemoveRestored\", \"Couldn't remove — restored.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/profile/savedHelpersTab/useSavedHelpers.ts",
-      "line": 193,
+      "line": 194,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Removed from saved"
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.saved.removedFromSaved\", \"Removed from saved\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "template",
-        "text": "${formatName(snapshot.full_name)} won't appear here anymore."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.saved.wontAppearHereAnymore\", `${formatName(snapshot.full_name)} won't appear here anymore.`, { name: formatName(snapshot.full_name) })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -20923,29 +21238,113 @@
     },
     {
       "file": "src/lib/fileExport.ts",
-      "line": 169,
+      "line": 170,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "That export is too large to share from the app"
+        "form": "dynamic",
+        "text": "wordInLang(\"mny.fx.tooLarge\", \"That export is too large to share from the app\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "literal",
-        "text": "Narrow the date range, or download it from Louisiana Helpr on the web."
+        "form": "dynamic",
+        "text": "wordInLang(\"mny.fx.tooLargeBody\", \"Narrow the date range, or download it from Louisiana Helpr on the web.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/lib/fileExport.ts",
-      "line": 181,
+      "line": 182,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "Couldn't prepare ${label}"
+        "form": "dynamic",
+        "text": "wordInLang(\"mny.fx.failed\", `Couldn't prepare ${label}`, { label })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "literal",
-        "text": "Try again in a moment."
+        "form": "dynamic",
+        "text": "wordInLang(\"mny.fx.failedBody\", \"Try again in a moment.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -21853,7 +22252,7 @@
     },
     {
       "file": "src/pages/home/homeDashboard/GetStartedGuide.tsx",
-      "line": 252,
+      "line": 256,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23504,7 +23903,7 @@
     },
     {
       "file": "src/pages/messages/messagesData/loadConversations.ts",
-      "line": 332,
+      "line": 341,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -25879,7 +26278,7 @@
     },
     {
       "file": "src/pages/post-job/usePostJobForm.ts",
-      "line": 833,
+      "line": 858,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -26351,15 +26750,57 @@
     },
     {
       "file": "src/pages/profile/HomeHistory.tsx",
-      "line": 259,
+      "line": 264,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Home record saved"
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.home.homeRecordSaved\", \"Home record saved\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "template",
-        "text": "${file.fileName} — attach it or print it."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.home.attachItOrPrintIt\", `${file.fileName} — attach it or print it.`, { file: file.fileName })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -26378,8 +26819,29 @@
       "line": 100,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Pet removed"
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.pets.petRemoved\", \"Pet removed\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -26388,8 +26850,29 @@
       "line": 111,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't remove that pet — try again?"
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.pets.couldntRemoveThatPetTry\", \"Couldn't remove that pet — try again?\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -26527,24 +27010,63 @@
         "branches": [
           {
             "form": "dynamic",
-            "text": "syncError ? `Calendar saved, but we couldn't read it yet: ${syncError}` : \"Calendar connected\"",
+            "text": "syncError ? wordInLang(\"jt.str.calendarSavedButWeCouldnt\", `Calendar saved, but we couldn't read it yet: ${syncError}`, { error: syncError }) : wordInLang(\"jt.str.calendarConnected\", \"Calendar connected\")",
             "branches": [
               {
-                "form": "template",
-                "text": "Calendar saved, but we couldn't read it yet: ${syncError}"
+                "form": "dynamic",
+                "text": "wordInLang(\"jt.str.calendarSavedButWeCouldnt\", `Calendar saved, but we couldn't read it yet: ${syncError}`, { error: syncError })",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "form": "literal",
-                "text": "Calendar connected"
+                "form": "dynamic",
+                "text": "wordInLang(\"jt.str.calendarConnected\", \"Calendar connected\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
         ]
       },
-      "renders": true,
-      "rawError": [
-        "title: ${syncError}"
-      ]
+      "renders": true
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
@@ -26552,7 +27074,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't connect your calendar — try again?\")"
+        "text": "userFacingError(err, wordInLang(\"jt.str.couldntConnectYourCalendarTry\", \"Couldn't connect your calendar — try again?\"))"
       },
       "renders": true
     },
@@ -26561,8 +27083,29 @@
       "line": 176,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "Couldn't sync — ${result.error}"
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.str.couldntSync\", `Couldn't sync — ${result.error}`, { error: result.error })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -26572,15 +27115,88 @@
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "imported > 0 ? `Synced. ${imported} cleaning ${imported === 1 ? \"job is\" : \"jobs are\"} ready to post at the top of this page.` : \"Synced. No new checkouts to cover.\"",
+        "text": "imported > 0 ? imported === 1 ? wordInLang(\"jt.str.syncedOne\", \"Synced. 1 cleaning job is ready to post at the top of this page.\") : wordInLang(\"jt.str.syncedMany\", `Synced. ${imported} cleaning jobs are ready to post at the top of this page.`, { n: imported }) : wordInLang(\"jt.str.syncedNoNewCheckoutsTo\", \"Synced. No new checkouts to cover.\")",
         "branches": [
           {
-            "form": "template",
-            "text": "Synced. ${imported} cleaning ${imported === 1 ? \"job is\" : \"jobs are\"} ready to post at the top of this page."
+            "form": "dynamic",
+            "text": "imported === 1 ? wordInLang(\"jt.str.syncedOne\", \"Synced. 1 cleaning job is ready to post at the top of this page.\") : wordInLang(\"jt.str.syncedMany\", `Synced. ${imported} cleaning jobs are ready to post at the top of this page.`, { n: imported })",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(\"jt.str.syncedOne\", \"Synced. 1 cleaning job is ready to post at the top of this page.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "wordInLang(\"jt.str.syncedMany\", `Synced. ${imported} cleaning jobs are ready to post at the top of this page.`, { n: imported })",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "literal",
-            "text": "Synced. No new checkouts to cover."
+            "form": "dynamic",
+            "text": "wordInLang(\"jt.str.syncedNoNewCheckoutsTo\", \"Synced. No new checkouts to cover.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -26588,17 +27204,17 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 198,
+      "line": 200,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't sync your calendar — try again?\")"
+        "text": "userFacingError(err, wordInLang(\"jt.str.couldntSyncYourCalendarTry2\", \"Couldn't sync your calendar — try again?\"))"
       },
       "renders": true
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 233,
+      "line": 235,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -26629,7 +27245,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 239,
+      "line": 241,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26639,49 +27255,175 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 258,
+      "line": 260,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Calendar removed"
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.str.calendarRemoved\", \"Calendar removed\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 264,
+      "line": 266,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't remove that calendar — try again?"
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.str.couldntRemoveThatCalendarTry\", \"Couldn't remove that calendar — try again?\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/profile/WorkRecord.tsx",
-      "line": 147,
+      "line": 149,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Work record saved"
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.record.workRecordSaved\", \"Work record saved\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "template",
-        "text": "${file.fileName} — attach or print it."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.record.attachOrPrintIt\", `${file.fileName} — attach or print it.`, { file: file.fileName })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/profile/WorkRecord.tsx",
-      "line": 170,
+      "line": 172,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't open the print dialog"
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.record.couldntOpenThePrintDialog\", \"Couldn't open the print dialog\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "literal",
-        "text": "Use Share record (PDF) to send this record instead."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.record.useShareRecordPdfTo\", \"Use Share record (PDF) to send this record instead.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -27077,8 +27819,29 @@
       "line": 94,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Pet name is required."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.pets.petNameIsRequired\", \"Pet name is required.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -27097,8 +27860,29 @@
       "line": 114,
       "kind": "toast.warning",
       "title": {
-        "form": "template",
-        "text": "You already have a pet named ${form.name.trim()} — tap Save again if this is a different ${form.species}."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.pets.sameName\", `You already have a pet named ${form.name.trim()} — tap Save again if this is a different ${form.species}.`, { name: form.name.trim() })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -27108,15 +27892,57 @@
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "initialValues ? \"Pet updated\" : \"Pet added\"",
+        "text": "initialValues ? wordInLang(\"jt.pets.petUpdated\", \"Pet updated\") : wordInLang(\"jt.pets.petAdded\", \"Pet added\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Pet updated"
+            "form": "dynamic",
+            "text": "wordInLang(\"jt.pets.petUpdated\", \"Pet updated\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "literal",
-            "text": "Pet added"
+            "form": "dynamic",
+            "text": "wordInLang(\"jt.pets.petAdded\", \"Pet added\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -27127,8 +27953,29 @@
       "line": 126,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't save pet profile — please try again."
+        "form": "dynamic",
+        "text": "wordInLang(\"jt.pets.couldntSavePetProfilePlease\", \"Couldn't save pet profile — please try again.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },

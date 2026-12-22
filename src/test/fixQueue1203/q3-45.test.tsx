@@ -74,7 +74,7 @@ describe("Q3-45", () => {
     const at = src.indexOf('data-work-record-share-later=""');
     expect(at).toBeGreaterThan(0);
     const block = src.slice(src.lastIndexOf("data.completedJobs.length === 0 && (", at), at + 600);
-    expect(block).toMatch(/<Button[^>]*\bdisabled\b[^>]*>.*Share record \(PDF\)<\/Button>/);
+    expect(block).toMatch(/<Button[^>]*\bdisabled\b[^>]*>.*"Share record \(PDF\)"\)\}<\/Button>/);
     expect(block).toContain('wordInLang("acct.wr.shareLater"');
     expect(esAccount["acct.wr.shareLater"]).toBeTruthy();
   });
@@ -117,7 +117,7 @@ describe("Q3-45", () => {
 
   it("V-432 / V-433: an empty year says what will show and offers Post a job and Find jobs near you", () => {
     const src = code("src/pages/profile/HelprWrapped.tsx");
-    expect(src).toContain('emptyYear ? wordInLang("acct.wrapped.emptyHead", "Your year in review will show up here") : "Here\'s how it added up."');
+    expect(src).toContain('emptyYear ? wordInLang("acct.wrapped.emptyHead", "Your year in review will show up here") : wordInLang("jt.wrapped.heresHowItAddedUp", "Here\'s how it added up.")');
     expect(src).toContain("<WrappedEmptyYear year={YEAR} />");
     expect(src).not.toContain("start building your story");
     render(
@@ -146,11 +146,11 @@ describe("Q3-45", () => {
     expect(esStr["settings.sectionsNote"]).toBeTruthy();
   });
 
-  it("FTU-1398: Settings has a Jobs settings row, between Your sections and Updates, that opens /jobs/settings", () => {
+  it("FTU-1398: Settings has a Jobs settings row, between Your sections and Alerts, that opens /jobs/settings", () => {
     const src = code("src/components/profile/SettingsTab.tsx");
     const sections = src.indexOf('<Group title="Your sections"');
     const jobs = src.indexOf('testId="jobs-settings"');
-    const updates = src.indexOf('<Group title="Updates">');
+    const updates = src.indexOf('<Group title="Alerts">');
     expect(sections).toBeGreaterThan(0);
     expect(jobs).toBeGreaterThan(sections);
     expect(updates).toBeGreaterThan(jobs);

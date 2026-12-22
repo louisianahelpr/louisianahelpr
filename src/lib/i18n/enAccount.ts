@@ -68,7 +68,7 @@ export const enAccount = {
   "acct.linkHint": "3 to 30 letters, numbers or single hyphens. You can change it once.",
   "acct.saving": "Saving…",
   "acct.saveLink": "Save link",
-  // Settings › Privacy
+  // Settings › Your account
   "acct.savedAddress": "Saved address",
   "acct.savedAddressNone": "None yet. The address of the next job you post shows here.",
   "acct.paymentMethods": "Payment methods",
@@ -233,6 +233,7 @@ export const enAccount = {
   "gc.whoFor": "Who's this for?",
   "gc.occasion": "Occasion",
   "gc.occ.thank_you": "Thank you",
+  "gc.occ.holidays": "Happy holidays",
   "gc.occ.birthday": "Birthday",
   "gc.occ.congratulations": "Congratulations",
   "gc.occ.new_home": "New home",
@@ -262,6 +263,7 @@ export const enAccount = {
   "gc.rp.searching": "Searching…",
   "gc.rp.none": "No one found. Try a different spelling, or type their email address instead.",
   "gc.note.thank_you": "Thank you — this one's on me.",
+  "gc.note.holidays": "Happy holidays! Let someone else handle a chore this year.",
   "gc.note.birthday": "Happy birthday! Spend it on something you'd rather not do yourself.",
   "gc.note.congratulations": "Congratulations! Let someone else handle the heavy lifting.",
   "gc.note.new_home": "Congrats on the new place — for whatever needs doing.",
@@ -275,6 +277,8 @@ export const enAccount = {
   "gc.sendFailed": "Couldn't send gift card",
   "gc.pleaseTryAgain": "Please try again.",
   "gc.offlineTitle": "You're offline.",
+  "gc.unclaimed": "If it's never claimed, it keeps waiting and never expires. Sent it to the wrong email? Message us from Help.",
+  "gc.termsLink": "Gift card terms",
   "gc.range": "${min}–${max} per gift card. Never expires.",
   "gc.note": "Personal note — optional",
   "gc.starting": "Starting checkout…",
@@ -496,7 +500,7 @@ export const enAccount = {
   "acct.trust.bankAfterFirst": "After first hire or sale", // FTU-0619: TrustMarksCard's payout bank row while setup waits on a first hire or sale
   "pef.saveBar.discard": "Discard", // FTU-1410: SaveBar's button that puts the fields back as saved
   // Review 12-06 (JOB-100): Settings > Payment methods, names the card a job keeps (a card hold saves it off-session; nothing detaches it).
-  "acct.paymentMethodsBodyJob": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number. To remove a card, message us from Help.",
+  "acct.paymentMethodsBodyJob": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number. Trouble removing a card? Message us from Help.",
   // V-395 (fix queue 1203): Saved searches with nothing saved yet.
   "ss.emptyTitle": "No saved searches yet",
   "ss.emptyBody": "Search Jobs or Declutter (used items for sale near you), then tap \"Save this search.\" We'll send you a notification when something new matches.",
@@ -602,7 +606,7 @@ export const enAccount = {
   "pef.trustBank": "Bank for getting paid",
   // FTU-1417 (Q3-39): the saved-cards line in two parts, so "message us from Help" can be a link.
   "acct.paymentMethodsKept": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number.",
-  "acct.paymentMethodsRemoveLink": "To remove a card, message us from Help.",
+  "acct.paymentMethodsRemoveLink": "Trouble removing a card? Message us from Help.",
   // Fix queue 1203 Q3-45.
   "acct.wrapped.emptyHead": "Your year in review will show up here",
   "acct.wrapped.emptyBody": "As you post jobs and help neighbors, we'll add up your jobs done, the people you worked with, and what you earned or paid for help this year.",
@@ -757,6 +761,7 @@ export const enAccount = {
   "acct.cards.why.gone": "That card isn't on your account anymore.",
   "acct.cards.why.job": "A job you posted is using this card. Use another card for automatic payments first, or wait until that job is done, then remove this one.",
   "acct.cards.why.shop": "A shop order still has a balance due on this card. You can remove it once that order is paid.",
+  "acct.cards.why.series": "This card pays for a repeating job. Use another card for automatic payments first, or end the repeating job, then remove this one.",
   "acct.cards.why.member": "Your membership is paid with this card. Change the card on your membership first, then remove this one.",
   "acct.cards.why.default": "This card is used for automatic payments. Pick another card for those first, then remove this one.",
   "ref.copyCodeFailed": "Couldn't copy. Your code is {code}.",

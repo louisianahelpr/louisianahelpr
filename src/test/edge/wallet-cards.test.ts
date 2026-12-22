@@ -5,6 +5,8 @@
  * @mutate supabase/functions/wallet-cards/index.ts |     if (card.type !== "card" \|\| cardOwner(card) !== customerId) return gone(); |     if (card.type !== "card") return gone();
  * @mutate supabase/functions/wallet-cards/index.ts |     if ((holds.data ?? []).length > 0) { |     if (false) {
  * @mutate supabase/functions/wallet-cards/index.ts |     if ((owed.data ?? []).length > 0) { |     if (false) {
+ * @mutate supabase/functions/wallet-cards/index.ts |       if (charges === id) { |       if (false) {
+ * @mutate supabase/functions/wallet-cards/index.ts |     if (series.error) throw |     if (false) throw
  * @mutate supabase/functions/wallet-cards/index.ts |     if (paysMembership) { |     if (false) {
  * @mutate supabase/functions/wallet-cards/index.ts |       if (others.data.some((pm) => pm.id !== id)) { |       if (false) {
  * @mutate supabase/functions/_shared/walletCards.ts |     metadata: { [WALLET_CHOSEN_AT]: String(chosenAt) }, |     metadata: {},
@@ -105,11 +107,28 @@ describe("wallet-cards", () => {
   it.each([
     ["job", "pm_bb2222", () => { scenario.reads.job_card_holds = { rows: [{ job_id: "job-1" }] }; }],
     ["shop", "pm_bb2222", () => { scenario.reads.shop_orders = { rows: [{ id: "order-1" }] }; }],
+    ["series", "pm_bb2222", () => {
+      scenario.reads.jobs = { rows: [{ id: "job-1", stripe_payment_intent_id: "pi_1" }] };
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_1", payment_method: "pm_bb2222", created: 1_760_000_000 });
+    }],
     ["member", "pm_bb2222", () => { stripeMock.subscriptions.list.mockResolvedValue({ data: [{ status: "active", default_payment_method: "pm_bb2222" }] }); }],
     ["default", "pm_aa1111", () => {}],
   ] as const)("refuses to remove a card still in use, with the reason (%s)", async (why, id, arrange) => {
     arrange();
     expect(await call({ action: "remove", payment_method: id })).toEqual({ status: 409, body: { error: enAccount[`acct.cards.why.${why}`] } });
+    expect(stripeMock.paymentMethods.detach).not.toHaveBeenCalled();
+  });
+
+  it("a repeating job that already moved to a card chosen later lets the old card go", async () => {
+    scenario.reads.jobs = { rows: [{ id: "job-1", stripe_payment_intent_id: "pi_1" }] };
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_1", payment_method: "pm_bb2222", created: 1_760_000_000 });
+    stripeMock.customers.retrieve.mockResolvedValue({ id: "cus_wallet", metadata: { wallet_chosen_at: "1760000500" }, invoice_settings: { default_payment_method: "pm_aa1111" } });
+    expect((await call({ action: "remove", payment_method: "pm_bb2222" })).status).toBe(200);
+  });
+
+  it("a check that could not be read never counts as free to remove", async () => {
+    scenario.reads.jobs = { rows: [], error: { message: "timeout" } };
+    expect((await call({ action: "remove", payment_method: "pm_bb2222" })).status).toBe(500);
     expect(stripeMock.paymentMethods.detach).not.toHaveBeenCalled();
   });
 
@@ -124,7 +143,7 @@ describe("wallet-cards", () => {
   it("every refusal sentence has its Spanish twin's English key, word for word", () => {
     const src = readFileSync("supabase/functions/wallet-cards/index.ts", "utf8");
     const reasons = Object.entries(enAccount).filter(([k]) => k.startsWith("acct.cards.why."));
-    expect(reasons).toHaveLength(7);
+    expect(reasons).toHaveLength(8);
     for (const [k, v] of reasons) expect(src, k).toContain(`"${v}"`);
   });
 });

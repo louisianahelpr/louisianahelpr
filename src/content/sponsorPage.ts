@@ -217,7 +217,7 @@ export const sponsorPage = {
   howItWorks: {
     title: "How it works",
     steps: [
-      { icon: "calendar", title: "Pick a day", body: "Choose any day (or days!) from December 1–25. Several brands share each day, and every brand is featured and tagged in that day's post." },
+      { icon: "calendar", title: "Pick a day", body: "Choose any day still to come (or several!). Several brands share each day, and every brand is featured and tagged in that day's post." },
       { icon: "gift", title: "Tell us your prize", body: "Donate anything you'd like: a product, a gift card, a service or a bundle." },
       { icon: "sparkle", title: "We do the work", body: "We design the graphics, write and publish the posts, tag and link your brand, run the entries and pick the winners." },
       { icon: "chart", title: "Your brand shines", body: "A Louisiana neighbor wins your prize, and local families see your brand." },
@@ -290,7 +290,7 @@ export const sponsorPage = {
     intro: "Thank you to every business and brand giving gifts to Louisiana families this December. We're so grateful. Tap a name with ↗ to visit their page.",
     /** FTU-1091 (audit 12-3): the link-button under the intro, to links.sponsorsGuide. */
     shopGuide: "Shop gifts from our sponsors →",
-    // Owner 2026-11-17: shown under the intro and by the sign-up day picker (claim.daysNote), and in the FAQ.
+    // Owner 2026-11-17: shown under the intro, in the sign-up section's line (claim.intro), and in the FAQ.
     daysNote: "Days may still change as the calendar fills up. We'll confirm your day by email before it goes live.",
     /** V-572, V-582 (audit 12-3): the list opens with its first 12 sponsors and this button, on every screen. */
     showAll: "Show all {n} sponsors",
@@ -803,15 +803,13 @@ export const sponsorPage = {
     /** V-581 (audit 12-3): the form is for businesses, so it says so. */
     title: "Sign up your business",
     /** V-586 (audit 12-3): the tiles are buttons, so the line says to tap them. */
-    intro: "Tap the day or days you want. Brands share days, and every partner is featured and tagged on our socials.",
+    /** FTU-1110: one line, not three. It keeps the owner's two points (late sponsors welcome 11-18, days may change 11-17). */
+    intro: "Tap any day still to come, or as many as you like. Days may still change, so we'll confirm yours by email.",
     /** V-586: short enough to sit on one line in a phone tile. */
     dayCount: { one: "{n} brand", many: "{n} brands", none: "Open" },
     full: "Full",
     /** A day that is today or already past (audit 12-1 #12): its giveaway is announced, so it can't be picked. */
     done: "Done",
-    /** The sign-up section has room for the full ask (owner 2026-11-18: sign-ups never close). */
-    deadline: "Late sponsors are always welcome. Pick any day still to come.",
-    daysNote: "Days may still change as the calendar fills up. We'll confirm your day by email before it goes live.",
     anyDay: "Any day is fine",
     selectedNone: "Pick at least one day, or tick the any-day box.",
     /** FTU-1093 (audit 12-3): once every December day is done, the sign-up saves a spot for next year (sign-ups never close, owner 11-18). */
@@ -866,7 +864,7 @@ export const sponsorPage = {
       agree: "Please check this box to continue.",
       logoType: "Logos can be PNG, JPG or SVG.",
       logoSize: "That logo is over 5 MB. Try a smaller file.",
-      url: "Enter a full web address that starts with https://",
+      url: "Enter your full web address, like yourbrand.com",
       full: "Sorry, {days} just filled up. Pick another day?",
       rateLimited: "Too many tries in a short time. Please wait a few minutes and try again.",
       generic: "Something went wrong and your sign-up wasn't saved. Please try again, or email admin@louisianahelpr.com.",

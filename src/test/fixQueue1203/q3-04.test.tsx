@@ -185,11 +185,11 @@ describe("Q3-04 sign-up", () => {
   // matches no account still asks "Is this your first time here?", the same as Log in.
   it("FTU-0004 (held): a no-account Apple tap never makes an account on its own", async () => {
     auth.signInWithProvider.mockResolvedValue({ kind: "choose", choice: CHOICE });
-    inRouter(<SocialAuthButtons />);
+    inRouter(<SocialAuthButtons intent="signup" />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Continue with Apple/i })); });
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(auth.continueAsNewAccount).not.toHaveBeenCalled();
-    expect(readFileSync(join(process.cwd(), "src/pages/auth/signup/SignupStep1.tsx"), "utf8")).toMatch(/<SocialAuthButtons \/>/);
+    expect(readFileSync(join(process.cwd(), "src/pages/auth/signup/SignupStep1.tsx"), "utf8")).toMatch(/<SocialAuthButtons intent="signup" initialChoice=\{accountChoice\} \/>/);
   });
 
   it("FTU-0019: inside Facebook's browser, a way out: open in your browser, and Copy link", async () => {

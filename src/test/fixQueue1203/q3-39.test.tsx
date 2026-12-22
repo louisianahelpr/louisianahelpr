@@ -129,7 +129,7 @@ describe("Q3-39", () => {
     expect(src).toMatch(/<Link to=\{REMOVE_CARD_HELP\}[^>]*>\{t\("acct\.paymentMethodsRemoveLink"\)\}<\/Link>/);
     const { enAccount } = await import("@/lib/i18n/enAccount");
     const { esAccount } = await import("@/lib/i18n/esAccount");
-    expect(enAccount["acct.paymentMethodsRemoveLink"]).toBe("To remove a card, message us from Help.");
+    expect(enAccount["acct.paymentMethodsRemoveLink"]).toBe("Trouble removing a card? Message us from Help.");
     expect(`${enAccount["acct.paymentMethodsKept"]} ${enAccount["acct.paymentMethodsRemoveLink"]}`).toBe(enAccount["acct.paymentMethodsBodyJob"]);
     expect(`${esAccount["acct.paymentMethodsKept"]} ${esAccount["acct.paymentMethodsRemoveLink"]}`).toBe(esAccount["acct.paymentMethodsBodyJob"]);
   });

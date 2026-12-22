@@ -147,7 +147,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
       queryClient.invalidateQueries({ queryKey: ["str-ready-turnovers"] });
     },
     onError: (err: Error) => {
-      toast.error(userFacingError(err, "Couldn't connect your calendar — try again?"));
+      toast.error(userFacingError(err, wordInLang("jt.str.couldntConnectYourCalendarTry", "Couldn't connect your calendar — try again?")));
     },
   });
 
@@ -168,12 +168,12 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
         body: JSON.stringify({ connection_id: connectionId }),
       });
 
-      if (!res.ok) throw new Error(`Couldn't sync your calendar (${res.status}) — try again?`);
+      if (!res.ok) throw new Error(wordInLang("jt.str.couldntSyncYourCalendarTry", `Couldn't sync your calendar (${res.status}) — try again?`, { code: res.status }));
       const body = await res.json() as { results?: Array<{ turnovers_imported?: number; error?: string }> };
       const result = body.results?.[0];
 
       if (result?.error) {
-        toast.error(`Couldn't sync — ${result.error}`);
+        toast.error(wordInLang("jt.str.couldntSync", `Couldn't sync — ${result.error}`, { error: result.error }));
       } else {
         // `jobs_created` (now `turnovers_imported`, Q768) was computed by the edge function, returned, and
         // never read — the one counter this feature has was dead. A sync that
@@ -190,12 +190,14 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
         const imported = result?.turnovers_imported ?? 0;
         toast(
           imported > 0
-            ? `Synced. ${imported} cleaning ${imported === 1 ? "job is" : "jobs are"} ready to post at the top of this page.`
-            : "Synced. No new checkouts to cover.",
+            ? imported === 1
+              ? wordInLang("jt.str.syncedOne", "Synced. 1 cleaning job is ready to post at the top of this page.")
+              : wordInLang("jt.str.syncedMany", `Synced. ${imported} cleaning jobs are ready to post at the top of this page.`, { n: imported })
+            : wordInLang("jt.str.syncedNoNewCheckoutsTo", "Synced. No new checkouts to cover."),
         );
       }
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't sync your calendar — try again?"));
+      toast.error(userFacingError(err, wordInLang("jt.str.couldntSyncYourCalendarTry2", "Couldn't sync your calendar — try again?")));
     } finally {
       setSyncingId(null);
       queryClient.invalidateQueries({ queryKey: ["str-calendar-connections"] });
@@ -250,18 +252,18 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
         .select("id");
       if (error) throw error;
       if (!data || data.length === 0) {
-        throw new Error("Couldn't remove that connection — try again?");
+        throw new Error(wordInLang("jt.str.couldntRemoveThatConnectionTry", "Couldn't remove that connection — try again?"));
       }
     },
     onSuccess: () => {
       hapticSuccess();
-      toast("Calendar removed");
+      toast(wordInLang("jt.str.calendarRemoved", "Calendar removed"));
       setRemovingId(null);
       queryClient.invalidateQueries({ queryKey: ["str-calendar-connections"] });
     },
     onError: () => {
       setRemovingId(null);
-      toast.error("Couldn't remove that calendar — try again?");
+      toast.error(wordInLang("jt.str.couldntRemoveThatCalendarTry", "Couldn't remove that calendar — try again?"));
     },
   });
 
@@ -276,10 +278,10 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
 
   // Factual cadence copy — verbatim in both places it renders (desktop rail /
   // mobile footnote). Only one of the two is ever on screen.
-  const cadenceNote =
-    "Helpr checks your calendar every few hours and tells you about each " +
-    "checkout up to 7 days out, with a cleaning job filled in for you to post. " +
-    "Nothing is posted or charged until you post it.";
+  const cadenceNote = wordInLang(
+    "jt.str.cadence",
+    "Helpr checks your calendar every few hours and tells you about each checkout up to 7 days out, with a cleaning job filled in for you to post. Nothing is posted or charged until you post it.",
+  );
 
   return (
     <ProfileTabBody>
@@ -311,7 +313,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
             ) : offlineEmpty ? (
               <div className="flex">
                 <OfflineEmptyState
-                  body="Your connected calendars will load here as soon as you're back online."
+                  body={wordInLang("jt.str.yourConnectedCalendarsWillLoad", "Your connected calendars will load here as soon as you're back online.")}
                   onRetry={() => void refetch()}
                 />
               </div>
@@ -319,8 +321,8 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
               <div className="flex">
                 <ErrorState
                   variant="inline"
-                  title="We couldn't load your calendars."
-                  body="Your connected calendars are still saved — we just couldn't reach them. Tap Try again before adding one, so you don't end up with a duplicate."
+                  title={wordInLang("jt.str.weCouldntLoadYourCalendars", "We couldn't load your calendars.")}
+                  body={wordInLang("jt.str.yourConnectedCalendarsAreStill", "Your connected calendars are still saved — we just couldn't reach them. Tap Try again before adding one, so you don't end up with a duplicate.")}
                   onRetry={() => void refetch()}
                   retryDisabled={isFetching}
                 />
@@ -342,7 +344,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
               <EmptyState
                 variant="inline"
                 icon={CalendarDays}
-                title="Never scramble for a cleaner again"
+                title={wordInLang("jt.str.neverScrambleForACleaner", "Never scramble for a cleaner again")}
                 body={
                   <>
                     {wordInLang("acct.str.emptyBody", "Connect your Airbnb or VRBO calendar. When a guest checks out, Helpr fills in a cleaning job for you to post, so you can line someone up before the next guest arrives.")}
@@ -359,7 +361,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
                 action={
                   <BarkPillButton onClick={() => setAddOpen(true)}>
                     <Plus className="w-4 h-4 mr-1.5" />
-                    Add a calendar
+                    {wordInLang("jt.str.addACalendar", "Add a calendar")}
                   </BarkPillButton>
                 }
                 /* Fine print INSIDE the card. This sentence used to print on
@@ -441,7 +443,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
                     onClick={() => setAddOpen((v) => !v)}
                     aria-expanded={addOpen}
                     aria-controls={addOpen ? "add-calendar-form" : undefined}
-                    aria-label={addOpen ? "Cancel adding a calendar" : undefined}
+                    aria-label={addOpen ? wordInLang("jt.str.cancelAddingACalendar", "Cancel adding a calendar") : undefined}
                   >
                     <div className="flex items-center gap-2">
                       <Plus
@@ -452,7 +454,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
                         className="font-display font-semibold text-ds-14"
                         style={{ color: "hsl(var(--ink-deep))" }}
                       >
-                        Add a calendar
+                        {wordInLang("jt.str.addACalendar", "Add a calendar")}
                       </span>
                     </div>
                     {addOpen ? (
@@ -460,7 +462,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
                         className="inline-flex items-center gap-1 text-ds-12 font-medium"
                         style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                       >
-                        Cancel
+                        {wordInLang("jt.str.cancel", "Cancel")}
                         <X className="w-4 h-4" />
                       </span>
                     ) : (
@@ -502,14 +504,14 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
         onOpenChange={(open) => { if (!open) setConnToRemove(null); }}
         title={
           connToRemove
-            ? `Remove ${connToRemove.property_name || "this calendar"}?`
-            : "Remove this calendar?"
+            ? wordInLang("jt.str.remove", `Remove ${connToRemove.property_name || "this calendar"}?`, { name: connToRemove.property_name || "this calendar" })
+            : wordInLang("jt.str.removeThisCalendar", "Remove this calendar?")
         }
         description="Helpr will stop syncing it and won't draft any more cleaning jobs from it. Cleaning jobs already posted stay exactly as they are."
         callout={{
-          text: "This can't be undone — you'd have to paste the calendar URL in again to reconnect.",
+          text: wordInLang("jt.str.thisCantBeUndoneYoud", "This can't be undone — you'd have to paste the calendar URL in again to reconnect."),
         }}
-        primaryLabel="Remove"
+        primaryLabel={wordInLang("jt.str.remove2", "Remove")}
         primaryTone="sienna"
         primaryHaptic="warning"
         onPrimary={() => {
@@ -518,7 +520,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
           removeConnection(connToRemove.id);
           setConnToRemove(null);
         }}
-        secondaryLabel="Cancel"
+        secondaryLabel={wordInLang("jt.str.cancel", "Cancel")}
       />
     </ProfileTabBody>
   );

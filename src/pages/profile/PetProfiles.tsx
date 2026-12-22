@@ -97,7 +97,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
     },
     onSuccess: (_data, petId) => {
       hapticSuccess();
-      toast("Pet removed");
+      toast(wordInLang("jt.pets.petRemoved", "Pet removed"));
       queryClient.invalidateQueries({ queryKey: ["pet_profiles", userId] });
       // If we just deleted the active desktop pet, clear the URL param.
       if (petId === activePetId) {
@@ -108,7 +108,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
     },
     onError: (err) => {
       report(err, { tags: { area: "pet_profiles.delete" } });
-      toast.error("Couldn't remove that pet — try again?");
+      toast.error(wordInLang("jt.pets.couldntRemoveThatPetTry", "Couldn't remove that pet — try again?"));
       hapticError();
     },
   });
@@ -180,7 +180,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
     // list and inside the empty state.
     <ProfileTabBody>
       <ProfileTabHeader
-        title="My pets"
+        title={wordInLang("jt.pets.myPets", "My pets")}
         onBack={onBack}
         rightSlot={
           // Not while the empty state is up (Q247): its own "Add a pet" CTA
@@ -193,7 +193,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
               className="hidden lg:inline-flex"
               onClick={openAddDesktop}
             >
-              <Plus className="w-4 h-4 mr-1" /> Add a pet
+              <Plus className="w-4 h-4 mr-1" /> {wordInLang("jt.pets.addAPet", "Add a pet")}
             </Button>
           )
         }
@@ -210,7 +210,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
 
           {offlineEmpty && (
             <OfflineEmptyState
-              body="Your pets will load here as soon as you're back online."
+              body={wordInLang("jt.pets.yourPetsWillLoadHere", "Your pets will load here as soon as you're back online.")}
               onRetry={() => void refetch()}
             />
           )}
@@ -218,8 +218,8 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
           {isError && !offlineEmpty && (
             <ErrorState
               variant="inline"
-              title="We couldn't load your pets."
-              body="Tap Try again to reload your pet profiles."
+              title={wordInLang("jt.pets.weCouldntLoadYourPets", "We couldn't load your pets.")}
+              body={wordInLang("jt.pets.tapTryAgainToReload", "Tap Try again to reload your pet profiles.")}
               onRetry={() => refetch()}
             />
           )}
@@ -228,11 +228,11 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
             <EmptyState
               variant="inline"
               icon={PawPrint}
-              title="No pets yet"
+              title={wordInLang("jt.pets.noPetsYet", "No pets yet")}
               body={wordInLang("acct.pets.emptyBody", "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.")}
               action={
                 <Button variant="primary" onClick={openAddMobile}>
-                  <Plus className="w-4 h-4 mr-1" /> Add a pet
+                  <Plus className="w-4 h-4 mr-1" /> {wordInLang("jt.pets.addAPet", "Add a pet")}
                 </Button>
               }
             />
@@ -263,7 +263,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
               onClick={openAddMobile}
             >
               <Plus className="w-4 h-4 mr-2" />
-              Add a pet
+              {wordInLang("jt.pets.addAPet", "Add a pet")}
             </Button>
           )}
 
@@ -293,7 +293,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
                 <div className="p-4">
                   <OfflineEmptyState
                     variant="bare"
-                    body="Your pets will load here as soon as you're back online."
+                    body={wordInLang("jt.pets.yourPetsWillLoadHere", "Your pets will load here as soon as you're back online.")}
                     onRetry={() => void refetch()}
                   />
                 </div>
@@ -303,8 +303,8 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
                 <div className="p-3">
                   <ErrorState
                     variant="inline"
-                    title="We couldn't load your pets."
-                    body="Tap Try again to reload."
+                    title={wordInLang("jt.pets.weCouldntLoadYourPets", "We couldn't load your pets.")}
+                    body={wordInLang("jt.pets.tapTryAgainToReload2", "Tap Try again to reload.")}
                     onRetry={() => refetch()}
                   />
                 </div>
@@ -318,11 +318,11 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
                   <EmptyState
                     variant="bare"
                     icon={PawPrint}
-                    title="No pets yet"
+                    title={wordInLang("jt.pets.noPetsYet", "No pets yet")}
                     body={wordInLang("acct.pets.emptyBody", "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.")}
                     action={
                       <Button variant="primary" size="sm" onClick={openAddDesktop}>
-                        <Plus className="w-4 h-4 mr-1" /> Add a pet
+                        <Plus className="w-4 h-4 mr-1" /> {wordInLang("jt.pets.addAPet", "Add a pet")}
                       </Button>
                     }
                   />
@@ -414,16 +414,16 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
       <BrandConfirmDialog
         open={petToDelete !== null}
         onOpenChange={(open) => { if (!open) setPetToDelete(null); }}
-        title={petToDelete ? `Remove ${petToDelete.name}?` : "Remove pet?"}
+        title={petToDelete ? wordInLang("jt.pets.remove", `Remove ${petToDelete.name}?`, { name: petToDelete.name }) : wordInLang("jt.pets.removePet", "Remove pet?")}
         description={petToDelete ? wordInLang("acct.pets.removeBody", "This can't be undone. {name}'s care sheet is also removed from any job you attached it to.", { name: petToDelete.name }) : "This can't be undone."}
-        primaryLabel="Remove"
+        primaryLabel={wordInLang("jt.pets.remove2", "Remove")}
         primaryTone="sienna"
         primaryHaptic="warning"
         onPrimary={() => {
           if (petToDelete) deleteMutation.mutate(petToDelete.id);
           setPetToDelete(null);
         }}
-        secondaryLabel="Cancel"
+        secondaryLabel={wordInLang("jt.pets.cancel", "Cancel")}
       />
     </ProfileTabBody>
   );

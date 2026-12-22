@@ -12,7 +12,7 @@ export function WrappedEmptyYear({ year }: { year: number }) {
   return (
     <>
       <p className="text-ds-15 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
-        No activity yet in {year}
+        {wordInLang("jt.wrapped.noActivityYetIn", "No activity yet in")} {year}
       </p>
       <p className="text-ds-13 font-sans text-muted-foreground" data-wrapped-empty-body="">
         {wordInLang("acct.wrapped.emptyBody", "As you post jobs and help neighbors, we'll add up your jobs done, the people you worked with, and what you earned or paid for help this year.")}

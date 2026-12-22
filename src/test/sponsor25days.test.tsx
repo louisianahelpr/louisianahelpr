@@ -8,7 +8,6 @@
 // @mutate src/components/sponsor/ClaimSection.tsx |   const err = (k: FieldKey) => errors[k] ?? null; |   if (Date.now() > Date.UTC(2026, 10, 29)) return null; const err = (k: FieldKey) => errors[k] ?? null;
 // @mutate supabase/functions/sponsor-25days/index.ts |   if (!(await switchOn(admin, userId))) { |   if (Date.now() > 0) return json({ error: 'closed' }, 410); if (!(await switchOn(admin, userId))) {
 // @mutate src/content/sponsorPage.ts |     deadline: "Late sponsors welcome! Pick any day still to come.", |     deadline: "Sign up by Nov 28.",
-// @mutate src/content/sponsorPage.ts |     deadline: "Late sponsors are always welcome. Pick any day still to come.", |     deadline: "Please sign up by Sunday, November 22 so we can include you in the full lineup.",
 // @mutate src/components/sponsor/Sections.tsx |         <p className="lh25-deadline">{C.hero.deadline}</p> |         {null}
 // @mutate src/components/sponsor/ClaimSection.tsx |   shipTo: "helpr", notes: "", |   shipTo: "", notes: "",
 // @mutate src/components/sponsor/ClaimSection.tsx |   if (delivery === "helpr" \|\| delivery === "winner") return { ...form, shipTo: delivery }; |   if (delivery === "helpr" \|\| delivery === "winner") return { ...form, shipTo: "helpr" };
@@ -363,10 +362,10 @@ describe("dates, calendar file and CSV", () => {
 });
 
 describe("sign-ups never close (owner 2026-11-18; the Nov 22 ask retired once the giveaways went live, audit 12-1 #11)", () => {
-  const ASK = "Late sponsors are always welcome. Pick any day still to come.";
+  const ASK = "Tap any day still to come, or as many as you like.";
   it("the hero asks short, the sign-up section asks in full; neither names a closing date", () => {
     expect(sponsorPage.hero.deadline).toBe("Late sponsors welcome! Pick any day still to come.");
-    expect(sponsorPage.claim.deadline).toBe(ASK);
+    expect(sponsorPage.claim.intro.startsWith(ASK)).toBe(true);
     const files = [
       "src/content/sponsorPage.ts",
       "src/components/sponsor/Sections.tsx",

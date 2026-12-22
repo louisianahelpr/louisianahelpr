@@ -21,7 +21,8 @@ import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { buildRedirectUrl, isNativeRequest } from "../_shared/appUrl.ts";
 import { stripeModeForParties, stripeModeRefusedResponse, StripeModeRefused, stripeSecretKeyFor } from "../_shared/stripeMode.ts";
 import { isMissingCustomerError, storedStripeCustomer, withWalletCustomer, StripeCustomerUnavailable } from "../_shared/stripeCustomer.ts";
-import { cardOwner, chooseWalletCard, HOLDS_USING_A_CARD } from "../_shared/walletCards.ts";
+import { cardOwner, chooseWalletCard, HOLDS_USING_A_CARD, walletChosenAt } from "../_shared/walletCards.ts";
+import { louisianaToday } from "../_shared/louisianaDate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,7 +35,10 @@ const PM_ID_RE = /^(pm|card)_[A-Za-z0-9_]+$/;
 const TRY_AGAIN = "We couldn't reach your saved cards just now. Please try again.";
 const LIVE_SUBSCRIPTION = new Set(["active", "trialing", "past_due", "unpaid"]);
 
-type WalletCustomer = { defaultId: string | null };
+/** How far back a repeating job can still have visits to pay for (a year of weeks, as charge-recurring-visits reads). */
+const SERIES_LOOKBACK_DAYS = 371;
+
+type WalletCustomer = { defaultId: string | null; chosenAt: number };
 
 /** The member's customer, or null when Stripe no longer has it (then there are no cards to show). */
 async function readCustomer(stripe: Stripe, customerId: string): Promise<WalletCustomer | null> {
@@ -47,7 +51,7 @@ async function readCustomer(stripe: Stripe, customerId: string): Promise<WalletC
   }
   if ((customer as Stripe.DeletedCustomer).deleted) return null;
   const def = (customer as Stripe.Customer).invoice_settings?.default_payment_method;
-  return { defaultId: typeof def === "string" ? def : def?.id ?? null };
+  return { defaultId: typeof def === "string" ? def : def?.id ?? null, chosenAt: walletChosenAt(customer as Stripe.Customer) };
 }
 
 serve(async (req) => {
@@ -150,10 +154,26 @@ serve(async (req) => {
       return json({ error: "A job you posted is using this card. Use another card for automatic payments first, or wait until that job is done, then remove this one." }, 409);
     }
     const owed = await admin.from("shop_orders").select("id").eq("buyer_id", user.id)
-      .eq("balance_payment_method_id", id).eq("status", "accepted").is("balance_captured_at", null).limit(1);
+      .eq("balance_payment_method_id", id).in("status", ["held", "accepted"]).is("balance_captured_at", null).limit(1);
     if (owed.error) throw new Error(`shop orders read failed: ${owed.error.message}`);
     if ((owed.data ?? []).length > 0) {
       return json({ error: "A shop order still has a balance due on this card. You can remove it once that order is paid." }, 409);
+    }
+    // A repeating job's later visits charge the card it was first paid with, or the default the member chose after that
+    // (charge-recurring-visits seriesCard): the same choice is made here. A read that fails refuses the removal.
+    const series = await admin.from("jobs").select("id, stripe_payment_intent_id")
+      .eq("customer_id", user.id).not("recurrence_days", "is", null).is("parent_job_id", null)
+      .is("series_ended_on", null).neq("status", "cancelled")
+      .gte("date_needed", louisianaToday(new Date(Date.now() - SERIES_LOOKBACK_DAYS * 86_400_000)))
+      .not("stripe_payment_intent_id", "is", null).limit(200);
+    if (series.error) throw new Error(`repeating jobs read failed: ${series.error.message}`);
+    for (const row of (series.data ?? []) as Array<{ stripe_payment_intent_id: string }>) {
+      const pi = await stripe.paymentIntents.retrieve(row.stripe_payment_intent_id);
+      const paidWith = typeof pi.payment_method === "string" ? pi.payment_method : pi.payment_method?.id ?? null;
+      const charges = customer.defaultId && customer.chosenAt > (pi.created ?? 0) ? customer.defaultId : paidWith;
+      if (charges === id) {
+        return json({ error: "This card pays for a repeating job. Use another card for automatic payments first, or end the repeating job, then remove this one." }, 409);
+      }
     }
     const isDefault = customer.defaultId === id;
     const subs = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 });

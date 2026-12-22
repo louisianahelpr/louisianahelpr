@@ -96,6 +96,6 @@ describe("the giveaway shows $50 with no words; every other job keeps them", () 
     const compact = blankComments(readFileSync(resolve(root, "src/components/dashboard/CompactJobCard.tsx"), "utf8"));
     expect(compact).toContain('isNet && !isGiveawayFixedPayJob(job) ? "you earn "');
     const schedule = blankComments(readFileSync(resolve(root, "src/components/profile/schedule/ScheduleCard.tsx"), "utf8"));
-    expect(schedule).toContain('const amountTitle = isPosted ? "Your budget for this job" : fixedPay ? undefined :');
+    expect(schedule).toContain('const amountTitle = isPosted ? wordInLang("jt.sched.yourBudgetForThisJob", "Your budget for this job") : fixedPay ? undefined :');
   });
 });

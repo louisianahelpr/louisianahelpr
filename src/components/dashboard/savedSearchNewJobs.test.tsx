@@ -5,6 +5,7 @@
  * @mutate src/lib/savedSearches.ts |   if (jobsSince) p.set("new", jobsSince); |   if (jobsSince) p.delete("new");
  * @mutate src/components/dashboard/newSinceContext.ts |   return Date.parse(job.created_at) > since; |   return Date.parse(job.created_at) < since;
  * @mutate src/components/dashboard/newSinceContext.ts |   if (viewerId && job.customer_id === viewerId) return false; |   if (viewerId === "nobody") return false;
+ * @mutate src/components/dashboard/JobQuietRow.tsx |   if (isNew) { |   if (false) {
  * @mutate src/hooks/useDashboardFilters.ts |   const newSinceAt = newFor.key === filterKey ? Date.parse(newFor.raw) : NaN; |   const newSinceAt = Date.parse(newFor.raw);
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +16,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 
 vi.mock("@/hooks/useDashboardJobsCount", () => ({ useDashboardJobsCount: () => ({ data: 0 }) }));
 import { JobCardBadge } from "./JobCardBadges";
+import { JobQuietRow } from "./JobQuietRow";
 import { NewSinceContext } from "./newSinceContext";
 import type { JobCardProps } from "./jobCardProps";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
@@ -41,6 +43,16 @@ describe("JOB-037: the jobs a saved search's \"N new\" counted say New", () => {
 
   it("keeps the badge it already had beside it", () => {
     expect(badge({ is_urgent: true })).toBe("New · Urgent");
+  });
+
+  it("the feed's quiet row says it in its line of words", () => {
+    const row = (over: Record<string, unknown>) => render(
+      <NewSinceContext.Provider value={{ since: Date.parse(LAST_LOOK), viewerId: "me" }}>
+        <JobQuietRow job={job({ title: "Mow", ...over })} recommended={false} town="Houma" distance={null} timeLabel={null} expiry={null} price={null} />
+      </NewSinceContext.Provider>,
+    ).container.querySelector("[data-job-new]")?.textContent;
+    expect(row({})).toBe("New");
+    expect(row({ created_at: "2026-10-30T11:00:00.000Z" })).toBeUndefined();
   });
 
   it("in Spanish", async () => {

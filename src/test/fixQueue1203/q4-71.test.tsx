@@ -60,7 +60,7 @@ vi.mock("@/integrations/supabase/client", () => {
   });
   h.rpc = vi.fn(async () => ({ data: [], error: null }));
   // The statement's Tip column (JOB-394) reads this member's paid tips; none here.
-  const tips = { select: () => tips, eq: () => tips, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(ok) };
+  const tips = { select: () => tips, eq: () => tips, order: () => tips, range: () => tips, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(ok) };
   return { supabase: { functions: { invoke: h.invoke }, rpc: h.rpc, from: () => tips } };
 });
 const saved = vi.hoisted(() => ({ files: [] as { blob: Blob; filename: string; label: string }[] }));

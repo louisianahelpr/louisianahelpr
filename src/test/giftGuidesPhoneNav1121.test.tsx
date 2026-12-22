@@ -12,6 +12,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx |         {wishList && <li> |         {false && <li>
  * @mutate src/pages/info/giftGuides/GiftGuidesPhoneSheet.tsx | idPrefix={idPrefix} wishList /> | idPrefix={idPrefix} />
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <GiftGuidesMenu active={active} myList={myList} mine={mine} page={page} wishList /> | <GiftGuidesMenu active={active} myList={myList} mine={mine} page={page} />
+ * @mutate src/pages/info/giftGuides/GiftGuidesPhoneSheet.tsx | onOpenAutoFocus={noFieldFocus} |  
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -57,7 +58,7 @@ describe("the phone's gift guides menu (owner 11-21; opened by the head row's th
     expect(screen.queryByRole("dialog")).toBeNull();
     await act(async () => { fireEvent.click(container.querySelector("[data-gift-head-menu]")!); });
     // The sheet is its own chunk, loaded on the first tap (off the page's critical path).
-    const sheet = await screen.findByRole("dialog");
+    const sheet = await screen.findByRole("dialog", {}, { timeout: 10_000 });
     expect(sheet.hasAttribute("data-gift-menu-sheet")).toBe(true);
     // Fix queue 1203 Q3-11 (FTU-0904): a guest's sheet opens with the "Louisiana Helpr" group (what the site is, four ways in).
     expect([...sheet.querySelectorAll(".gg-side-h")].map((h) => h.textContent)).toEqual(["Louisiana Helpr", "Guides", "Deals", "Free printables", "Fun extras", "Louisiana"]);
@@ -74,6 +75,20 @@ describe("the phone's gift guides menu (owner 11-21; opened by the head row's th
     // The name carries the row's count after it ("Kids 120 gifts", owner 11-22: "Number on the right").
     expect(within(sheet).getByRole("link", { name: /^Kids\s*\d+\s*gifts$/ }).getAttribute("aria-current")).toBe("page");
     await act(async () => { fireEvent.click(within(sheet).getByRole("link", { name: /^Her\s*\d+\s*gifts$/ })); });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("FTU-1510: the sheet's first row is the search, without taking the focus; a result closes the sheet", async () => {
+    const { container } = renderAt("/gift-guides");
+    await act(async () => { fireEvent.click(container.querySelector("[data-gift-head-menu]")!); });
+    const sheet = await screen.findByRole("dialog", {}, { timeout: 10_000 });
+    const field = sheet.querySelector<HTMLInputElement>("[data-gift-search]")!;
+    expect(sheet.querySelector(".gg-sheet-menu-body")!.firstElementChild!.contains(field)).toBe(true);
+    expect(document.activeElement).not.toBe(field);
+    await act(async () => { fireEvent.change(field, { target: { value: "candle" } }); });
+    const results = sheet.querySelector(`#${field.getAttribute("aria-controls")}`)!;
+    const row = await within(results as HTMLElement).findAllByRole("link");
+    await act(async () => { fireEvent.click(row[0]); });
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

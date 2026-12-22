@@ -15,7 +15,10 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 const DIR = join(process.cwd(), "supabase/migrations");
 const DEFS = effectiveDefs(DIR);
 const body = (fn: string) => blankSqlComments(DEFS.get(fn)?.stmt ?? "");
-const MIG = readFileSync(join(DIR, "20261217014349_shops_cancel_refund_words_and_emails.sql"), "utf8");
+// The newest migration that creates the email trigger (comments blanked, so only a real CREATE counts).
+const MIG = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort()
+  .map((f) => blankSqlComments(readFileSync(join(DIR, f), "utf8")))
+  .filter((sql) => sql.includes("CREATE TRIGGER trg_email_shop_order_notice")).at(-1) ?? "";
 
 describe("SHO-311 (reverted in the landing train): the ban refusal stays on a buyer's cancel", () => {
   it("shops_buyer_cancel_order keeps its ban refusal and still checks the order is the caller's", () => {

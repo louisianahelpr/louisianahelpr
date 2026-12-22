@@ -152,6 +152,16 @@ export function continueDayDoneNote(row: ContinueDay | null | undefined, now: Da
 }
 
 /**
+ * JOB-486: the same note after a refund request ends in "come back and finish": the server refuses the Helpr's done
+ * until the agreed start (completion_before_come_back), and accepting moved the job's date and start to it.
+ */
+export function comeBackDoneNote(job: { date_needed: string; start_time?: string | null }): string {
+  const full = continueDayWhen(job.date_needed.slice(0, 10), job.start_time ?? "00:00");
+  const when = job.start_time ? full : full.replace(/ (at|a las) .*$/, "");
+  return w("cd.comeBackDone", `You can mark it done on ${when}, when you agreed to come back.`, { when });
+}
+
+/**
  * Owner 11-08: a SET day turns the tracker into the new day's (On my way, I've arrived, Start working, Mark it done
  * again; day 1's stamps stay as history). The server reset the tracking row when the day was agreed.
  */

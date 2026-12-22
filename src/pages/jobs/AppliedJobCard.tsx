@@ -36,6 +36,8 @@ import { descriptionAddsToTitle, hasProofPhotos } from "@/lib/jobCardFacts";
 import { JobRequestRows } from "@/components/series/JobSeriesCardControls";
 import { useCardNotes } from "@/components/job-card/JobNotes";
 import { useContinueDay } from "@/hooks/useContinueDays";
+import { useRefundsOn } from "@/components/refund/RefundsSwitch";
+import { useComeBackNote } from "@/components/refund/useComeBackNote";
 import { useContinueDayOnCard } from "@/components/jobs/ContinueDayOnCard";
 import { JobCardLeadContext } from "@/components/job-card/jobCardLead";
 import { continueDayDoneNote } from "@/lib/continueDayWords";
@@ -126,6 +128,9 @@ function AppliedJobCardInner({
   // A day set to finish still ahead (Auditor 11, 11-01): the face never leads with Mark job complete then. Read
   // before the early return (hooks run on every render); only a hired Helpr's solo job under way can have one.
   const continueDay = useContinueDay(job?.id, !!job && job.status === "in_progress" && !job.is_group_job && job.helper_id === app.helper_id);
+  // JOB-486: an agreed come-back time still ahead greys Mark it done the same way (completion_before_come_back).
+  const refundsOn = useRefundsOn();
+  const comeBackNote = useComeBackNote(job?.id, job, refundsOn && !!job && (job.status === "in_progress" || job.status === "revision_requested") && !job.is_group_job && job.helper_id === app.helper_id);
   const notes = useCardNotes(job, expandedJobIds.has(app.job_id), app.status === "accepted" && job?.status !== "cancelled" && job?.status !== "completed"); // Q1461: access only for a hired Helpr until the job ends
   // Owner 11-05: the poster's proposed new day is answered ON this card, as its one primary (lead 11-05). Before the
   // early return (hooks run on every render).
@@ -254,7 +259,7 @@ function AppliedJobCardInner({
     manage: () => toggleExpandedJobId(app.job_id), open: () => { if (!isExpanded) toggleExpandedJobId(app.job_id); },
     step: (isConfirmed || isActive) && !isCrewLive && !job.is_group_job ? helperFaceNextStep(lineJob, initialTracking, cardLine.id) : null,
     doneFloorMinutes,
-    continueDayNote: continueDayDoneNote(continueDay),
+    continueDayNote: continueDayDoneNote(continueDay) ?? comeBackNote,
   });
   const faceAction = withHeldNote(baseFace, heldNote);
 

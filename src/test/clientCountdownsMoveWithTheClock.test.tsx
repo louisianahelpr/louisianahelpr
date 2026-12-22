@@ -188,6 +188,8 @@ const PROVEN_PRIMITIVES = [
 ];
 // @two-way src/test/clientCountdownsMoveWithTheClock.test.tsx:a NOT_PROVEN module that keeps no clock state any more
 const NOT_PROVEN: Record<string, string> = {
+  "src/components/refund/useComeBackNote.ts":
+    "JOB-486: Mark it done turns on at the agreed come-back start (one timer to that instant, no tick); the server is the gate: completion_before_come_back refuses until then; the moving-clock proof is src/components/refund/useComeBackNote.test.tsx",
   "src/components/job-card/NoShowDialog.tsx":
     "F284: the no-show sheet's Confirm turns on at start + 30 minutes (a one-shot timeout, re-armed at most every 60 s); the server is the gate: report_helper_no_show refuses a timed job before start + 30 minutes (GUARD 2, 20261111202421) with a worded hint, so a late tick only keeps Confirm off a little longer",
   "src/components/jobs/InstantBookingCard.tsx":

@@ -110,7 +110,7 @@ const stored = (await db.query(`SELECT count(*)::int n FROM public.jobs WHERE la
 check("jobs.latitude stays NULL (read-time only; the arrival check trusts these columns)", stored === 4, String(stored));
 check("same result columns, grants, SECURITY DEFINER, STABLE and settings", JSON.stringify(await shape()) === JSON.stringify(beforeShape), JSON.stringify(await shape()));
 
-// JOB-028 (20261221202010): the list has no cap, so neither does the map. 101 funded open jobs, 101 pins.
+// JOB-028 (20261221202010): the list has no cap, so neither does the map. One more job than the old cap: a pin for each.
 await db.exec(`
   CREATE TABLE public.user_blocks (blocker_id uuid, blocked_id uuid);
   CREATE FUNCTION public.mask_guest_contact(t text) RETURNS text LANGUAGE sql AS $$ SELECT t $$;

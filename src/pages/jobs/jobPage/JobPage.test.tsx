@@ -71,6 +71,7 @@ const state = {
   /** #33: useJobPage's closedForMe (the Helpr's application on a job they can no longer read). */
   closedForMe: null as { label: { title: string | null; date_needed: string | null; date_window_end: string | null } | null; status: string } | null,
   cardHold: false,
+  comeBack: null as string | null,
   /** The job's latest job_tracking.status (useJobPage's tracking read). */
   tracking: null as string | null,
   onCrew: false,
@@ -207,6 +208,7 @@ vi.mock("@/components/jobs/InstantBookPanel", () => ({ InstantBookPanel: () => n
 vi.mock("@/hooks/useJobRescheduled", () => ({ useJobRescheduled: () => false }));
 // Q2399 card_hold_at_post: the poster's money line follows it (F4).
 // instant_book is on here: these cases pin the page with the switch on; switched off is instantBookSwitchOff.test.tsx.
+vi.mock("@/components/refund/useComeBackNote", () => ({ useComeBackNote: () => state.comeBack }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (key: string) => key === "instant_book" || (key === "card_hold_at_post" && state.cardHold) }));
 // The Posted card's own flows on the page (usePosterPageFlows; its wiring is posterPageFlows.test.tsx): record each call.
 const flowCalls = vi.hoisted(() => [] as string[]);
@@ -387,6 +389,7 @@ beforeEach(() => {
   applyRequests.length = 0;
   state.owed = 0;
   state.cardHold = false;
+  state.comeBack = null;
   state.crewNobodyLeft = false;
   state.crewRoster = undefined;
   state.crewNames = undefined;
@@ -2489,11 +2492,11 @@ describe("JA-17: Accept and Decline on the job page", () => {
  * Auditor 11 (11-01, the owner's job 7b1da54b): with a day set to finish, (2) the Helpr's row led with "Mark job
  * complete" days before the server allows it (continue_day_ahead); (4) the poster's pair was "SOS | Message" with
  * nobody at the job; (5) the header still read day 1.
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |     const doneLocked = continueDay.doneAhead && hiredFace.label === DONE_FACE_LABEL; |     const doneLocked = false;
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx |     const doneLocked = (continueDay.doneAhead \|\| !!comeBackNote) && hiredFace.label === DONE_FACE_LABEL; |     const doneLocked = false;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | ], { noCardSteps: continueDay.doneAhead, menuHost })} | ], { menuHost })}
  * @mutate src/pages/jobs/jobPage/useContinueDayActions.tsx |       posterExtras.push({ key: "continue-change", label: "Change day", go: open }); |       posterExtras.push();
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const continuingOn = continueDayHeader(continueDay.row); |   const continuingOn = null as string \| null;
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | <MineFaceNote note={continueDay.doneAheadNote ?? hiredFace?.note} /> | <MineFaceNote note={hiredFace?.note} />
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | <MineFaceNote note={continueDay.doneAheadNote ?? comeBackNote ?? hiredFace?.note} /> | <MineFaceNote note={hiredFace?.note} />
  * Q2680 (audit 1102e row 17): the header and the line under it in one format.
  * @mutate src/lib/continueDayCardWords.ts |   return when ? `Continuing ${when}` : "Continuing " + formatJobDate(row.new_date); |   return "Continuing " + formatJobDate(row.new_date);
  */
@@ -2527,6 +2530,20 @@ describe("job page: a day set to finish, still ahead (Auditor 11, 11-01)", () =>
     expect(names).not.toContain("Mark it done");
     expect(names[names.length - 1]).toBe("Message Rhonda");
     expect(screen.getByText(/You can mark it done on \w{3}, \w{3} \d+, the day you set to finish\./)).toBeTruthy();
+  });
+
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | (continueDay.doneAhead \|\| !!comeBackNote) | continueDay.doneAhead
+  it("JOB-486, the Helpr: an agreed come-back time still ahead holds 'Mark it done' the same way", async () => {
+    state.job = underWay({ customer_id: POSTER, helper_id: ME, proof_before_urls: ["b.jpg"], proof_after_urls: ["a.jpg"] });
+    state.tracking = "working";
+    state.party = true;
+    state.comeBack = "You can mark it done on Fri, Dec 4 at 2:00 PM, when you agreed to come back.";
+    renderPage();
+    await screen.findByText(state.comeBack);
+    await screen.findByRole("button", { name: "Message Rhonda" });
+    const names = barNames(document.querySelector('[data-job-row="helpr"]') as HTMLElement);
+    expect(names).not.toContain("Mark it done");
+    expect(names[names.length - 1]).toBe("Message Rhonda");
   });
 
   it("the poster: [Change day | Message], no SOS, and the header reads the continue day", async () => {

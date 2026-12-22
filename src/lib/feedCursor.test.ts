@@ -36,7 +36,7 @@ const read = (table: Row[], cursor: FeedCursor | null) =>
       desc(a.boosted_at ?? "", b.boosted_at ?? "") || desc(a.created_at, b.created_at) || desc(a.id, b.id))
     .slice(0, PAGE + 1);
 
-/** 60 jobs: 30 boosted (many sharing a boost time) then 30 not, with shared created_at values so the id breaks ties. */
+/** Two pages of jobs: half boosted (many sharing a boost time) then half not, with shared created_at values so the id breaks ties. */
 const jobs = (): Row[] => Array.from({ length: 60 }, (_, i) => ({
   id: String(i).padStart(4, "0"),
   boosted_at: i < 30 ? `2026-12-20T10:00:0${i % 3}.123456+00:00` : null,

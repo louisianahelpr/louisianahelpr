@@ -16,7 +16,7 @@
  * @mutate src/components/jobs/ContinueDaySheet.tsx |   const offerToday = !helprMarkedDone && laHour < LAST_START_HOUR_TODAY; |   const offerToday = true;
  * @mutate src/components/jobs/ContinueDaySheet.tsx |           {helprMarkedDone && ( |           {false && (
  * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts |   if (step?.key === "done" && s.continueDayNote) { |   if (step?.key === "done" && s.continueDayNote && false) {
- * @mutate src/pages/jobs/AppliedJobCard.tsx |     continueDayNote: continueDayDoneNote(continueDay), |     continueDayNote: null,
+ * @mutate src/pages/jobs/AppliedJobCard.tsx |     continueDayNote: continueDayDoneNote(continueDay) ?? comeBackNote, |     continueDayNote: null,
  * @mutate src/lib/continueDayWords.ts | by: w("cd.nothingToDo", `nothing for you to do; ${helprLow} confirms next`, { name: helprLow }), | by: `waiting on ${helprLow} to confirm`,
  */
 import { describe, it, expect, vi } from "vitest";

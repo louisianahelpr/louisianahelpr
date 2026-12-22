@@ -84,6 +84,7 @@ import { offerIsOut } from "./useWithdrawOffer";
 import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
 import { RefundRequestPanel } from "@/components/refund/RefundRequestPanel";
 import { useRefundRequest } from "@/components/refund/refundParts";
+import { useComeBackNote } from "@/components/refund/useComeBackNote";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 import { takesApplications } from "@/lib/takesApplications";
 import { finishPostHref } from "@/pages/post-job/finishPostLink";
@@ -167,6 +168,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const pj = q.data?.job;
   const refundParty = !!pj?.helper_id && !pj.is_group_job && (pj.customer_id === userId || pj.helper_id === userId);
   const refundAsk = useRefundRequest(id, refundsOn && refundParty);
+  // JOB-486: the Helpr's done waits for an agreed come-back time (completion_before_come_back).
+  const comeBackNote = useComeBackNote(id, pj, refundsOn && refundParty && pj?.helper_id === userId && (pj?.status === "in_progress" || pj?.status === "revision_requested"));
   const refundOpen = refundsOn && refundParty && refundAsk.data?.status === "open";
   const repost = useExpiredRepost(q.data?.job, isPoster); // F116: an expired listing's one action under its line (desktop)
   const posterActions = usePosterPageActions({
@@ -293,7 +296,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     // JA-18: a face that opens the Working card ("See your crew steps") IS "Open in working": never both.
     // A continue day still ahead (Auditor 11, 11-01): the server refuses "done" until that day (continue_day_ahead),
     // so the row never leads with Mark job complete then; Message leads and the note under it says when.
-    const doneLocked = continueDay.doneAhead && hiredFace.label === DONE_FACE_LABEL;
+    const doneLocked = (continueDay.doneAhead || !!comeBackNote) && hiredFace.label === DONE_FACE_LABEL;
     const faceIs = doneLocked ? (msg ? "message" : "working") : hiredFace.onClick === messagePoster ? "message" : hiredFace.onClick === openWorking ? "working" : "step";
     const lead: RowAction = faceIs === "message" && msg ? msg
       : faceIs === "working" ? { ...work, label: doneLocked ? work.label : hiredFace.label }
@@ -560,7 +563,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
                 <PageOfferPanel jobId={job.id} onChanged={refetchPage} fallback={seeOffer} />
               </Suspense>
             )}
-            {!isPoster && <MineFaceNote note={continueDay.doneAheadNote ?? hiredFace?.note} />}
+            {!isPoster && <MineFaceNote note={continueDay.doneAheadNote ?? comeBackNote ?? hiredFace?.note} />}
             {/* LEAD-LIST-FOR-SELLER: the Working card's done rule, said here too (its panel lives on that card). */}
             {isHired && isSellForMeJob(job.category) && !job.helper_completed_at && hiredFace && (
               <p data-sell-for-me-done-note="" className="text-center text-ds-13 text-muted-foreground">{sellForMeDoneNote(lang)}</p>

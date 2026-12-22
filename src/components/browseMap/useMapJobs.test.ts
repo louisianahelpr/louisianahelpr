@@ -1,6 +1,6 @@
 /**
  * JOB-028: the map pins every open job, as the list lists every one. It stopped at 100.
- * SQL half: src/test/pglite/mapPinsUngeocodedJobs.pglite.mjs (101 jobs, 101 pins).
+ * SQL half: src/test/pglite/mapPinsUngeocodedJobs.pglite.mjs (more jobs than the old cap, one pin each).
  *
  * @mutate src/components/browseMap/useMapJobs.ts | while (last === MAP_READ_ROWS) { | while (last < 0) {
  * @mutate supabase/migrations/20261221202010_map_pins_every_open_job.sql | j.created_at DESC, j.id DESC; | j.created_at DESC, j.id DESC LIMIT 100;
@@ -16,7 +16,7 @@ vi.mock("@/integrations/supabase/client", () => {
   const rows = (from: number, to: number) =>
     Array.from({ length: Math.max(0, Math.min(to + 1, db.total) - from) }, (_, i) => ({ id: `job-${from + i}`, latitude: 30.2, longitude: -92 }));
   const read = (from: number, to: number) => Promise.resolve({ data: rows(from, to), error: null });
-  // The API caps an unranged read at 1000 rows.
+  // The API caps an unranged read (999 is its last index).
   return { supabase: { rpc: () => Object.assign(read(0, 999), { range: (a: number, b: number) => read(a, b) }) } };
 });
 

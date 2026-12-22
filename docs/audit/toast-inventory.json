@@ -1,10 +1,10 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1439,
-    "files": 431,
+    "calls": 1440,
+    "files": 432,
     "rendering": 1369,
-    "suppressedByPolicy": 70,
+    "suppressedByPolicy": 71,
     "byKind": {
       "confirmConsequential": 63,
       "errorToast": 14,
@@ -13,13 +13,13 @@
       "toast.error": 919,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 79,
+      "toast.success": 80,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 346,
-      "template": 86,
-      "dynamic": 1069,
+      "literal": 313,
+      "template": 78,
+      "dynamic": 1111,
       "jsx": 0
     }
   },
@@ -907,7 +907,7 @@
     },
     {
       "file": "src/components/JobTracking.tsx",
-      "line": 277,
+      "line": 283,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14025,7 +14025,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 410,
+      "line": 409,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14035,7 +14035,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 417,
+      "line": 416,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14045,7 +14045,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 425,
+      "line": 424,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14055,7 +14055,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 436,
+      "line": 435,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14065,7 +14065,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 442,
+      "line": 441,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14075,7 +14075,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 446,
+      "line": 445,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14085,7 +14085,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 477,
+      "line": 476,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -14095,7 +14095,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 566,
+      "line": 565,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14105,7 +14105,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 577,
+      "line": 576,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14115,7 +14115,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 583,
+      "line": 582,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14125,7 +14125,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 592,
+      "line": 591,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14135,7 +14135,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 596,
+      "line": 595,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14145,7 +14145,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 629,
+      "line": 628,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14155,7 +14155,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 636,
+      "line": 635,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14165,7 +14165,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 649,
+      "line": 648,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14175,7 +14175,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 664,
+      "line": 663,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -14185,7 +14185,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 672,
+      "line": 671,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -14195,7 +14195,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 696,
+      "line": 695,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -15025,7 +15025,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 83,
+      "line": 84,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15035,27 +15035,69 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 87,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Describe what you need help with, or add a photo."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 117,
+      "line": 88,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "UNSUPPORTED_PHOTO_MESSAGE"
+        "text": "wordInLang(\"pjs.aiNeed\", \"Describe what you need help with, or add a photo.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 128,
+      "line": 118,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.aiPhoto\", UNSUPPORTED_PHOTO_MESSAGE)",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/postjob/AiJobBuilder.tsx",
+      "line": 130,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15065,7 +15107,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 129,
+      "line": 131,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15461,6 +15503,46 @@
       "renders": true
     },
     {
+      "file": "src/components/profile/PaymentMethods.tsx",
+      "line": 113,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "reason ? t(reason as MsgKey) : why",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "t(reason as MsgKey)"
+          },
+          {
+            "form": "dynamic",
+            "text": "why"
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/profile/PaymentMethods.tsx",
+      "line": 120,
+      "kind": "toast.success",
+      "title": {
+        "form": "dynamic",
+        "text": "done"
+      },
+      "renders": false
+    },
+    {
+      "file": "src/components/profile/PaymentMethods.tsx",
+      "line": 142,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"acct.cards.why.default\")"
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/profile/SecurityTab.tsx",
       "line": 82,
       "kind": "toast.error",
@@ -15526,7 +15608,7 @@
     },
     {
       "file": "src/components/profile/SettingsTab.tsx",
-      "line": 156,
+      "line": 157,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15536,7 +15618,7 @@
     },
     {
       "file": "src/components/profile/SettingsTab.tsx",
-      "line": 246,
+      "line": 247,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -23747,27 +23829,69 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 330,
+      "line": 331,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't load the previous job for rebooking — please fill in the details manually."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.rebookLoadFailed\", \"We couldn't load your last job. Fill in the details yourself.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 414,
+      "line": 415,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't load that checkout — fill in the cleaning job yourself."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.checkoutLoad\", \"Couldn't load that checkout. Fill in the cleaning job yourself.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 418,
+      "line": 419,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -23777,17 +23901,38 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 439,
+      "line": 440,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't load that checkout — fill in the cleaning job yourself."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.checkoutLoad\", \"Couldn't load that checkout. Fill in the cleaning job yourself.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 459,
+      "line": 460,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -23797,27 +23942,69 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 472,
+      "line": 473,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't load that purchase. Fill in the job yourself."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.purchaseLoad\", \"Couldn't load that purchase. Fill in the job yourself.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 541,
+      "line": 542,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't load that repair request — fill in the job yourself."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.repairLoad\", \"Couldn't load that repair request. Fill in the job yourself.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 546,
+      "line": 547,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -23827,7 +24014,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 550,
+      "line": 551,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -23837,21 +24024,63 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 570,
+      "line": 571,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't load that repair request — fill in the job yourself."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.repairLoad\", \"Couldn't load that repair request. Fill in the job yourself.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 657,
+      "line": 658,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "You can't send a job offer to yourself. It will post as an open job."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.offerSelf\", \"You can't send a job offer to yourself. It will post as an open job.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -23937,55 +24166,160 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 266,
+      "line": 270,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Your job posted, but it isn't linked to the repair request"
-      },
-      "description": {
-        "form": "literal",
-        "text": "Your tenant won't see it on their request. Tell them once a Helpr is booked."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 309,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Your job posted, but it isn't showing on your Declutter purchase"
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.notLinked\", \"Your job posted, but it isn't linked to the repair request\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
         "form": "dynamic",
-        "text": "result.why ?? \"Find it under your posted jobs.\""
+        "text": "wordInLang(\"pjs.notLinkedBody\", \"Your tenant won't see it on their request. Tell them once a Helpr is booked.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 488,
+      "line": 313,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Give your job a title."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.notOnPurchase\", \"Your job posted, but it isn't showing on your Declutter purchase\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "description": {
+        "form": "dynamic",
+        "text": "result.why ?? wordInLang(\"pjs.findInPosts\", \"Find it under your posted jobs.\")"
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 495,
+      "line": 492,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "Shorten your title to ${TITLE_MAX} characters — it's ${title.length - TITLE_MAX} too long."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.needTitle\", \"Give your job a title.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 504,
+      "line": 499,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.titleLong\", `Shorten your title to ${TITLE_MAX} characters. It's ${title.length - TITLE_MAX} too long.`, { max: TITLE_MAX, n: title.length - TITLE_MAX })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 508,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23995,27 +24329,69 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 506,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Add a description."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
       "line": 510,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "Shorten your description to ${DESCRIPTION_MAX} characters — it's ${description.length - DESCRIPTION_MAX} too long."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.needDescription\", \"Add a description.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 516,
+      "line": 514,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.descriptionLong\", `Shorten your description to ${DESCRIPTION_MAX} characters. It's ${description.length - DESCRIPTION_MAX} too long.`, { max: DESCRIPTION_MAX, n: description.length - DESCRIPTION_MAX })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 520,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24025,21 +24401,32 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 518,
+      "line": 522,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Replace the [bracketed] placeholders with your own details before posting."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 519,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Pick a category."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.placeholders\", \"Replace the [bracketed] placeholders with your own details before posting.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -24048,44 +24435,159 @@
       "line": 523,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Add a street address."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.needCategory\", \"Pick a category.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 524,
+      "line": 527,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Add a city."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.needStreet\", \"Add a street address.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 525,
+      "line": 528,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Add a state."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 526,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Add a zip code."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.needCity\", \"Add a city.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
       "line": 529,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.needState\", \"Add a state.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 530,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.needZip\", \"Add a zip code.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 533,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24146,47 +24648,138 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 530,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Pick a date for the job."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 535,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "That date has already passed — pick a future date."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 536,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Start time is required (or mark the schedule as flexible)."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 546,
+      "line": 534,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "SCHEDULE_TOO_SOON_COPY"
+        "text": "wordInLang(\"pjs.needDate\", \"Pick a date for the job.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 558,
+      "line": 539,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.datePassed\", \"That date has already passed. Pick a future date.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 540,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.needStart\", \"Start time is required (or mark the schedule as flexible).\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 550,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "scheduleTooSoonCopy()",
+        "from": "src/lib/jobScheduleCopy.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "wordInLang(\"postJob.tooSoon\", SCHEDULE_TOO_SOON_COPY)",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 562,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24199,21 +24792,32 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 563,
+      "line": 567,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "Minimum budget is ${formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS)}."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 564,
-      "kind": "toast.error",
-      "title": {
-        "form": "template",
-        "text": "Maximum budget is ${formatDollarsWhole(MAX_JOB_BUDGET_DOLLARS)}."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.minBudget\", `Minimum budget is ${formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS)}.`, { amount: formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS) })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -24223,17 +24827,38 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "crewIssue"
+        "text": "wordInLang(\"pjs.maxBudget\", `Maximum budget is ${formatDollarsWhole(MAX_JOB_BUDGET_DOLLARS)}.`, { amount: formatDollarsWhole(MAX_JOB_BUDGET_DOLLARS) })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 570,
+      "line": 572,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "Urgent bonus must be at least ${formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS)}."
+        "form": "dynamic",
+        "text": "crewIssue"
       },
       "renders": true
     },
@@ -24242,78 +24867,241 @@
       "line": 574,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "Urgent bonus can't be more than ${formatDollarsWhole(MAX_URGENT_FEE_DOLLARS)}."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.minUrgent\", `Urgent bonus must be at least ${formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS)}.`, { amount: formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS) })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 581,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Pick at least one day this job repeats on."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 662,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Please wait before posting another job. You recently submitted one."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 671,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Sign in to post a job."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 687,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Couldn't check your open job count — please try again."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 693,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "You can have a maximum of 5 open jobs at a time. Close or wait for existing jobs first."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 867,
-      "kind": "toast.error",
-      "title": {
-        "form": "template",
-        "text": "Couldn't book the haul-away: ${haul ? haul.haulAwayErrorMessage(linkErr) : CONNECTION_TROUBLE_COPY}${stillOffSaleMessage(notBack)}"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 934,
+      "line": 578,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "leakRejection ? leakRejection : tooSoon ? SCHEDULE_TOO_SOON_COPY // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\") // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
+        "text": "wordInLang(\"pjs.maxUrgent\", `Urgent bonus can't be more than ${formatDollarsWhole(MAX_URGENT_FEE_DOLLARS)}.`, { amount: formatDollarsWhole(MAX_URGENT_FEE_DOLLARS) })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 585,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.needRepeatDay\", \"Pick at least one day this job repeats on.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 666,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.cooldown\", \"Please wait before posting another job. You recently submitted one.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 675,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.signIn\", \"Sign in to post a job.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 691,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.openCountFailed\", \"Couldn't check your open job count. Please try again.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 697,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.tooManyOpen\", \"You can have a maximum of 5 open jobs at a time. Close or wait for existing jobs first.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 871,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "haulAwayFailedMessage(haul ? haul.haulAwayErrorMessage(linkErr) : connectionTroubleCopy(), notBack)",
+        "branches": [
+          {
+            "form": "template",
+            "text": "${wordInLang(\"pjs.haulFailed\", `Couldn't book the haul-away: ${why}`, { why })}${stillOffSaleMessage(notBack)}"
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 938,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "leakRejection ? leakRejection : tooSoon ? scheduleTooSoonCopy() // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? wordInLang(\"pjs.louisianaOnly\", \"Helpr is in Louisiana only for now. Use a Louisiana address.\")) // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
         "branches": [
           {
             "form": "dynamic",
@@ -24321,31 +25109,80 @@
           },
           {
             "form": "dynamic",
-            "text": "tooSoon ? SCHEDULE_TOO_SOON_COPY // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\") // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
+            "text": "tooSoon ? scheduleTooSoonCopy() // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? wordInLang(\"pjs.louisianaOnly\", \"Helpr is in Louisiana only for now. Use a Louisiana address.\")) // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
             "branches": [
               {
                 "form": "dynamic",
-                "text": "SCHEDULE_TOO_SOON_COPY"
-              },
-              {
-                "form": "dynamic",
-                "text": "notLouisiana ? (lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\") // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
+                "text": "scheduleTooSoonCopy()",
+                "from": "src/lib/jobScheduleCopy.ts",
                 "branches": [
                   {
                     "form": "dynamic",
-                    "text": "lifecycleErrorMessage(error) ?? \"Helpr is in Louisiana only for now. Use a Louisiana address.\""
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "isUnder18Refusal(error) ? UNDER_18_POST_COPY // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
+                    "text": "wordInLang(\"postJob.tooSoon\", SCHEDULE_TOO_SOON_COPY)",
+                    "from": "src/lib/i18n/inLang.ts",
                     "branches": [
                       {
                         "form": "dynamic",
-                        "text": "UNDER_18_POST_COPY"
+                        "text": "english"
                       },
                       {
                         "form": "dynamic",
-                        "text": "isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
+                        "text": "w === key ? english : w",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "english"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "w"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "notLouisiana ? (lifecycleErrorMessage(error) ?? wordInLang(\"pjs.louisianaOnly\", \"Helpr is in Louisiana only for now. Use a Louisiana address.\")) // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "lifecycleErrorMessage(error) ?? wordInLang(\"pjs.louisianaOnly\", \"Helpr is in Louisiana only for now. Use a Louisiana address.\")"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "wordInLang(\"pjs.under18\", UNDER_18_POST_COPY)",
+                        "from": "src/lib/i18n/inLang.ts",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "english"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "w === key ? english : w",
+                            "branches": [
+                              {
+                                "form": "dynamic",
+                                "text": "english"
+                              },
+                              {
+                                "form": "dynamic",
+                                "text": "w"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
                         "branches": [
                           {
                             "form": "dynamic",
@@ -24361,15 +25198,16 @@
                           },
                           {
                             "form": "dynamic",
-                            "text": "isPolicyRefusal && offerToHelperId ? \"You can't send an offer to this member. Post it without the offer, or pick someone else.\" // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
+                            "text": "isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
                             "branches": [
                               {
-                                "form": "literal",
-                                "text": "You can't send an offer to this member. Post it without the offer, or pick someone else."
+                                "form": "dynamic",
+                                "text": "wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\")",
+                                "from": "src/lib/i18n/inLang.ts"
                               },
                               {
                                 "form": "dynamic",
-                                "text": "/test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? \"This Helpr can't be offered a job. Pick someone else.\" : isPolicyRefusal ? \"We couldn't post this job from your account. Refresh the page and try again.\" // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? CONNECTION_TROUBLE_COPY // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't post your job just yet — give it another try?\"))",
+                                "text": "/test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
                                 "branches": []
                               }
                             ]
@@ -24388,71 +25226,97 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 996,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Your job posted, but the access and parking notes didn't save"
-      },
-      "description": {
-        "form": "dynamic",
-        "text": "leak ?? \"Open the job and add them from Edit so your Helpr can see them.\""
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1021,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Your job posted, but the pet details didn't attach"
-      },
-      "description": {
-        "form": "dynamic",
-        "text": "POST_PARTIAL_COPY.pets"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1056,
-      "kind": "toast.error",
-      "title": {
-        "form": "template",
-        "text": "Couldn't book the haul-away: ${haul ? haul.haulAwayErrorMessage(linkErr) : CONNECTION_TROUBLE_COPY}${stillOffSaleMessage(notBack)}"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1082,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "This repair may already have a job"
-      },
-      "description": {
-        "form": "literal",
-        "text": "Nothing was charged here. Open the repair request to see its job."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1268,
+      "line": 1000,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "outcomeUnknown ? CONNECTION_TROUBLE_COPY : `Couldn't start payment: ${errorMsg} Please try again.${stillOffSaleMessage(notBack)}`",
+        "text": "wordInLang(\"pjs.accessNotSaved\", \"Your job posted, but the access and parking notes didn't save\")",
+        "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
             "form": "dynamic",
-            "text": "CONNECTION_TROUBLE_COPY"
+            "text": "english"
           },
           {
-            "form": "template",
-            "text": "Couldn't start payment: ${errorMsg} Please try again.${stillOffSaleMessage(notBack)}"
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "description": {
+        "form": "dynamic",
+        "text": "leak ?? wordInLang(\"pjs.accessNotSavedBody\", \"Open the job and add them from Edit so your Helpr can see them.\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 1025,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.petsNotAttached\", \"Your job posted, but the pet details didn't attach\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "description": {
+        "form": "dynamic",
+        "text": "postPartialWords(\"pets\")",
+        "from": "src/pages/post-job/postPartialProblems.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "wordInLang(`pjs.partial.${kind}`, POST_PARTIAL_COPY[kind])",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -24460,11 +25324,151 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1355,
+      "line": 1060,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "We couldn't set up payment just yet — please try again."
+        "form": "dynamic",
+        "text": "haulAwayFailedMessage(haul ? haul.haulAwayErrorMessage(linkErr) : connectionTroubleCopy(), notBack)",
+        "branches": [
+          {
+            "form": "template",
+            "text": "${wordInLang(\"pjs.haulFailed\", `Couldn't book the haul-away: ${why}`, { why })}${stillOffSaleMessage(notBack)}"
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 1086,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.maybeHasJob\", \"This repair may already have a job\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "description": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.maybeHasJobBody\", \"Nothing was charged here. Open the repair request to see its job.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 1272,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "outcomeUnknown ? connectionTroubleCopy() : `${wordInLang(\"pjs.payFailed\", `Couldn't start payment: ${errorMsg} Please try again.`, { why: errorMsg })}${stillOffSaleMessage(notBack)}`",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "connectionTroubleCopy()",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(\"pjs.connection\", CONNECTION_TROUBLE_COPY)",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "template",
+            "text": "${wordInLang(\"pjs.payFailed\", `Couldn't start payment: ${errorMsg} Please try again.`, { why: errorMsg })}${stillOffSaleMessage(notBack)}"
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 1359,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.payNotSet\", \"We couldn't set up payment just yet. Please try again.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -24533,13 +25537,13 @@
       },
       "description": {
         "form": "dynamic",
-        "text": "kinds.map((k) => POST_PARTIAL_COPY[k]).join(\" \")"
+        "text": "kinds.map(postPartialWords).join(\" \")"
       },
       "renders": true
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 193,
+      "line": 221,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -24549,7 +25553,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 243,
+      "line": 271,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24569,7 +25573,17 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 305,
+      "line": 291,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "refused"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/posts/CompletionChoiceSheet.tsx",
+      "line": 299,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -24595,7 +25609,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 314,
+      "line": 308,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -24605,7 +25619,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 505,
+      "line": 499,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24622,69 +25636,31 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 162,
+      "line": 300,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Pick a start time, or mark the schedule as flexible."
+        "form": "template",
+        "text": "${wordInLang(\"ej.noteSavedRestNot\", NOTE_SAVED_REST_NOT)} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang(\"ej.tryThemAgain\", \"Please try them again.\"))}"
       },
       "renders": true
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 171,
+      "line": 303,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang(\"ej.couldNotSave\", \"We couldn't save your changes. Please try again.\"))"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/posts/EditJobDialog.tsx",
+      "line": 313,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
         "text": "problem"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 176,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "SCHEDULE_TOO_SOON_COPY"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 251,
-      "kind": "toast.error",
-      "title": {
-        "form": "template",
-        "text": "${NOTE_SAVED_REST_NOT} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, \"Please try them again.\")}",
-        "holes": {
-          "NOTE_SAVED_REST_NOT": [
-            {
-              "form": "literal",
-              "text": "Your access note was saved, but your other changes weren't."
-            }
-          ]
-        }
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 254,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "lifecycleErrorMessage(err) ?? mutationErrorMessage(err, \"We couldn't save your changes — please try again.\")"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 263,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "SCHEDULE_TOO_SOON_COPY"
       },
       "renders": true
     },

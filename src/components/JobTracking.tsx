@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { doneFloorStart, useDoneFloorActive } from "@/components/job-card/useDoneFloor";
 import { useContinueDay } from "@/hooks/useContinueDays";
+import { useRefundsOn } from "@/components/refund/RefundsSwitch";
+import { useComeBackNote } from "@/components/refund/useComeBackNote";
 import { continueDayAhead, continueDayDoneNote, jobOnContinueDay, onContinueDay } from "@/lib/continueDayWords";
 import { CONTINUE_DAY_PHOTO_NOTE, continueDayOwesAfterPhoto } from "@/lib/continueDayCardWords";
 import { supabase } from "@/integrations/supabase/client";
@@ -223,7 +225,11 @@ function useJobTrackingModel({
   // A day set to finish still ahead (Auditor 11, 11-01): the server refuses "done" until then
   // (continue_day_ahead), so the Done step is greyed with the note, as on the job page and the card face.
   const continueDay = useContinueDay(jobId, jobStatus === "in_progress");
-  const continueDayNote = continueDayDoneNote(continueDay);
+  // JOB-486: or an agreed come-back time still ahead (completion_before_come_back).
+  const refundsOn = useRefundsOn();
+  const comeBackNote = useComeBackNote(jobId, { date_needed: jobDateNeeded, start_time: jobStartTime },
+    refundsOn && isHelper && (jobStatus === "in_progress" || jobStatus === "revision_requested"));
+  const continueDayNote = continueDayDoneNote(continueDay) ?? comeBackNote;
   // Owner 11-08 (audit F2/F3): a SET day runs the steps again (On my way, I've arrived, Start working, Mark it done),
   // timed by that day, and its done asks for an after photo from that day first (without one the server marks the done for the poster).
   const newDay = onContinueDay(continueDay);

@@ -70,6 +70,7 @@ serve(async (req) => {
       .from("helper_availability")
       .select("helper_id, day_of_week, start_time, end_time, specific_date, is_available")
       .in("helper_id", helperIds)
+      // JOB-251: a day marked off (set_day_off, is_available = false) is never read here, so it is never news.
       .eq("is_available", true);
     if (availErr) throw availErr;
     const rowsByHelper = new Map<string, AvailabilityRow[]>();

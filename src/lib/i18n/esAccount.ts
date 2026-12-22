@@ -571,6 +571,12 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sch.blocked": "Ocupado",
   "sch.blockedJob": "Ocupado: trabajo en curso",
   "sch.bookedDay": "Reservado: tiene un trabajo este día",
+  // JOB-251: one day marked off on Schedule.
+  "sch.dayOff": "Marcado como no disponible",
+  "sch.dayOffSet": "No estoy disponible este día",
+  "sch.dayOffUndo": "Estoy disponible este día",
+  "sch.dayOffNote": "Marcó este día como no disponible. Su horario semanal no cambia.",
+  "sch.dayOffFailed": "No pudimos guardar ese día. Inténtelo de nuevo.",
   "sch.showingNext": "Mostrando los próximos 10.",
   "sch.seeAll": "Ver todos",
   "acct.wr.footMade": "Hecho con los trabajos terminados de este miembro en Louisiana Helpr el {date}.",

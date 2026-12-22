@@ -5,6 +5,7 @@ import { JobActionRow, JobActionChip } from "../../../components/job-card/JobAct
 import { formatShortDate } from "@/lib/format";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
 import type { AppliedJobCardProps, ApplicationViewFields } from "./types";
+import { MessagePosterBack } from "./MessagePosterBack";
 
 /** The pending application's band under the card: the "Seen" chip, and Edit / Withdraw once open. Moved verbatim from AppliedJobCard (Q806). */
 export function HelperPendingActions({
@@ -74,6 +75,10 @@ export function HelperPendingActions({
                   The band still drops entirely when it would be empty — the
                   existing rule, and the reason a collapsed pending card with
                   no "Seen" stamp draws no bordered strip at all. */}
+              {/* JOB-161: the way back to a poster who wrote first. */}
+              {isExpanded && job.customer_id && app.helper_id && (
+                <MessagePosterBack as="chip" jobId={app.job_id} posterId={job.customer_id} viewerId={app.helper_id} posterFirst={(app.posterName ?? "").split(" ")[0] || null} />
+              )}
               {editingMessageAppId !== app.id && isExpanded && (
               <JobActionRow columns={2}>
                 <JobActionChip

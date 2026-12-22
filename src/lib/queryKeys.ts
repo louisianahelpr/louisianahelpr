@@ -91,6 +91,9 @@ export const queryKeys = {
     all: ["messages"] as const,
     conversations: (userId: string | undefined | null) =>
       ["messages", "conversations", userId] as const,
+    /** JOB-161: has the poster written to this applicant about this job (usePosterWroteFirst). */
+    posterWroteFirst: (viewerId: string | undefined | null, jobId: string | undefined | null, posterId: string | undefined | null) =>
+      ["messages", "poster-wrote-first", viewerId, jobId, posterId] as const,
   },
   payoutSetup: {
     all: ["payout-setup"] as const,

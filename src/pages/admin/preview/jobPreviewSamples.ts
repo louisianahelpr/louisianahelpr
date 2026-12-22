@@ -509,6 +509,8 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
       payment_refunds: [],
       // FTU-0359: an open job's page shows the sheet's Save bookmark, which reads the viewer's saved list; none saved.
       saved_jobs: [],
+      // JOB-161: "Message <name>" for a waiting applicant shows only once the poster wrote; nobody has here.
+      messages: [],
       // JOB-578: what was sent to the Helpr's bank (useHelprPaidOut); nothing has left until a stage says so.
       payout_transfers: [],
       ...extraTables,

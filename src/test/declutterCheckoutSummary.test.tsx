@@ -4,7 +4,9 @@
  * lines always add up to the Total (PayForSeller passes the fee as the total less every other line; its own cases are
  * in src/components/declutter/declutterTradeViews.test.tsx).
  *
- * @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |         <InfoTip label={label}>{tip}</InfoTip> | {null}
+ * @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |         <InfoTip label={label}>{tip}{more}</InfoTip> | {null}
+ * FTU-0801 (audit 12-3): the Service fee tip links to the Fees page; no other tip does.
+ * @mutate src/components/declutter/DeclutterCheckoutSummary.tsx | more={<FeesLink />} | more={null}
  * @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |       {way && !unpriced && ( |       {way && (
  * @mutate src/components/declutter/DeclutterCheckoutSummary.tsx | value={wayCents === 0 \|\| pickup ? | value={pickup ? exact(0) :
  * @mutate src/components/declutter/DeclutterCheckoutSummary.tsx | {exact(gift.onCardCents)} | {exact(payCents)}
@@ -13,11 +15,13 @@
  * @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |   serviceFee: "$0.70 plus 5% of the items, | serviceFee: "It keeps Declutter running,
  */
 import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render as rtlRender, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { CheckoutPriceSummary, SUMMARY_TIPS } from "@/components/declutter/DeclutterCheckoutSummary";
 import { checkoutAmounts } from "@/lib/declutter/money";
 import { sellerDeliveryAmounts } from "@/lib/declutter/sellerDelivery";
 
+const render = (ui: React.ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 const cents = (el: Element | null) => Math.round(Number((el?.textContent ?? "").replace(/[^0-9.]/g, "") || "0") * 100);
 const line = (k: string) => document.querySelector(`[data-summary-line="${k}"]`);
 
@@ -35,6 +39,7 @@ describe("owner 11-07: the checkout price summary", () => {
       .toBe(cents(line("total")!.querySelector("dd")));
     fireEvent.click(screen.getByRole("button", { name: "About Service fee" }));
     expect(await screen.findByText(SUMMARY_TIPS.serviceFee)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See all fees" }).getAttribute("href")).toBe("/fees");
   });
 
   it("F354: the Service fee tip says how it is worked out, and the words agree with the fee charged", async () => {

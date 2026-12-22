@@ -212,6 +212,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.tip.serviceFee": "$0.70 más el 5% de los artículos, una vez por pago, sin importar cuántos artículos le compre a este vendedor. Cubre el procesamiento de la tarjeta y mantiene Declutter funcionando. El vendedor recibe el precio completo del artículo, después de cualquier descuento por paquete.",
   "dbuy.tip.serviceFeeSellerDelivery": "$0.70 más el 5% de los artículos y la entrega del vendedor, una vez por pago. Cubre el procesamiento de la tarjeta y mantiene Declutter funcionando. El vendedor recibe el precio completo del artículo, después de cualquier descuento por paquete.",
   "dbuy.tip.serviceFeeShip": "$0.70 más el 5% de los artículos y el envío, una vez por pago. Cubre el procesamiento de la tarjeta y mantiene Declutter funcionando. El vendedor recibe el precio completo del artículo, después de cualquier descuento por paquete.",
+  "dbuy.tip.allFees": "Ver todos los cargos",
   "dbuy.tip.pickup": "Recogerlo usted mismo siempre es gratis.",
   "dbuy.tip.delivery": "Un Helpr local lo recoge y se lo lleva. Cuesta $5, o $50 si algún artículo es grande, a cualquier distancia. Si ningún Helpr lo toma en 48 horas, se le devuelve lo que pagó por la entrega.",
   "dbuy.tip.sellerDelivery": "El vendedor se lo lleva a la hora que usted eligió.",

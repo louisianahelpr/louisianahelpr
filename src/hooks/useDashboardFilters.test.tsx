@@ -32,6 +32,10 @@ type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 // Bypass the geolocation rationale dialog by stubbing the hook output.
 // The tier ladder below only applies while memberships are on (owner 2026-10-27:
 // off = no wait); these tests grade the ladder.
+const daysOffState = vi.hoisted(() => ({ days: undefined as string[] | undefined, calls: [] as unknown[][] }));
+vi.mock("@/hooks/useDaysOff", () => ({
+  useDaysOff: (...args: unknown[]) => { daysOffState.calls.push(args); return { data: daysOffState.days }; },
+}));
 vi.mock("@/hooks/useMembershipsOn", () => ({ useMembershipsOn: () => true }));
 vi.mock("@/hooks/useUserLocation", () => ({
   useUserLocation: () => ({ status: "idle" }),
@@ -664,3 +668,26 @@ describe("useDashboardFilters — viewer-local culls reach filteredJobs", () => 
 // ...and the ownerless cull — a job outlives its poster with customer_id NULL,
 // and the own-post filter above passes a NULL straight through.
 // @mutate src/hooks/useDashboardFilters.ts | allJobs.filter((j) => !!j.customer_id) | allJobs.filter(() => true)
+
+// JOB-251: a day marked off on Schedule leaves the "matches my availability" view.
+// @mutate src/hooks/useDashboardFilters.ts | if (matchAvailability && daysOff.includes(job.date_needed)) return false; |
+describe("useDashboardFilters: days off (JOB-251)", () => {
+  it("hides a job on a day off, only while the availability filter is on", () => {
+    const job = makeJob({ id: "a" });
+    const ids = (r: ReturnType<typeof setup>["result"]) => r.current.filteredJobs.map((j) => j.id);
+    daysOffState.days = [];
+    const open = setup([job], { userId: "u1" });
+    act(() => open.result.current.setMatchAvailability(true));
+    expect(ids(open.result)).toEqual(["a"]);
+    open.unmount();
+
+    daysOffState.days = [job.date_needed!];
+    const { result } = setup([job], { userId: "u1" });
+    expect(ids(result)).toEqual(["a"]);
+    expect(daysOffState.calls.at(-1)).toEqual(["u1", false]);
+    act(() => result.current.setMatchAvailability(true));
+    expect(ids(result)).toEqual([]);
+    expect(daysOffState.calls.at(-1)).toEqual(["u1", true]);
+    daysOffState.days = undefined;
+  });
+});

@@ -5,7 +5,10 @@
  * V-163: the first screenful of Helprs loads its photos with the page, not on scroll.
  * V-171: "Declutter help" reads "Clearing out stuff" everywhere, while the saved skill keeps its old words.
  * V-269: the Inbox's Messages and Notifications tabs share one left-aligned desktop column.
+ * V-514 / V-518: every search page answers its own questions, the same on the page and in the raw HTML.
  *
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |  || guide.view?.rel === "search") && ( | ) && (
+ * @mutate src/lib/guideQa.mjs |   if (search) return searchPageQa(search, rows, priced, today); |   if (search) return [];
  * @mutate src/components/inbox/InboxTabs.tsx | ${INBOX_GUTTER_CLASS} w-full max-w-2xl`; | ${INBOX_GUTTER_CLASS} w-full max-w-2xl mx-auto`;
  * @mutate src/components/UserAvatar.tsx | loading={eager ? "eager" : "lazy"} | loading="lazy"
  * @mutate src/pages/helprs/FindHelprs.tsx | eager={i < HELPRS_PAGE} | eager={false}
@@ -26,6 +29,14 @@ import UserAvatar from "@/components/UserAvatar";
 import { matchesSkillFilter } from "@/components/profile/savedHelpersTab/useSavedHelpers";
 import { categoriesMatchingSearch, jobCategoryLabel, skillChipLabel, skillWords } from "@/lib/jobCategories";
 import { LiveJobsSection, forgetRecentLiveJobs } from "@/components/landing/LiveJobsSection";
+
+import { STORES, guideBySlug, loadAllGuidePicks } from "@/content/giftGuideCatalog";
+import kidTags from "@/content/giftGuideKidsTags.json";
+import type { KidTags } from "@/content/giftGuideKidsFilter";
+import { SEARCH_PAGES } from "@/content/guideSearchPages.mjs";
+import { searchPagePicks } from "@/content/guideSearchView";
+import { catalogGuideQa, newestPriceDay, seoRowsToQaPicks, toStoreQaPick } from "@/lib/guideQa.mjs";
+import { buildSeoData } from "@/prerender/seoData";
 
 class SeeAll {
   constructor(private cb: (e: { isIntersecting: boolean }[]) => void) {}
@@ -88,5 +99,26 @@ describe("V-269: both Inbox tabs share one desktop column", () => {
     expect(readFileSync("src/components/inbox/InboxNotifications.tsx", "utf8")).toContain("${INBOX_COLUMN_CLASS}`}>");
     expect(readFileSync("src/pages/messages/MessagesTwoPane.tsx", "utf8")).toContain("spanAll ? INBOX_COLUMN_CLASS : INBOX_GUTTER_CLASS");
     expect(readFileSync("src/components/NotificationPanelView.tsx", "utf8")).toContain('overflow-hidden w-full max-w-2xl"');
+  });
+});
+
+describe("V-514 / V-518: the search pages answer their search", () => {
+  it("the page and its raw HTML give the same answers, and each page has its own questions", async () => {
+    await loadAllGuidePicks();
+    const seo = await buildSeoData();
+    for (const sp of SEARCH_PAGES) {
+      const picks = searchPagePicks(sp, (s) => guideBySlug(s)?.picks ?? [], (kidTags as unknown as { tags: KidTags }).tags);
+      const today = newestPriceDay(picks) ?? "2026-12-21";
+      const drawn = catalogGuideQa(sp.slug, picks.map((p) => toStoreQaPick(p, STORES[p.store]?.name)), today);
+      expect(catalogGuideQa(sp.slug, seoRowsToQaPicks(seo.searchPages?.[sp.slug]), today), sp.slug).toEqual(drawn);
+      const asked = drawn.map((x) => x.q);
+      expect(asked[0].toLowerCase(), sp.slug).toBe(`what are good ${sp.h1.toLowerCase()}?`);
+      expect(asked, sp.slug).toContain("Where can I buy these gifts?");
+      expect(asked, sp.slug).toContain("How current are the prices?");
+      expect(asked.includes("Which of these gifts are under $25?") && (sp.match.under ?? 99) <= 25, sp.slug).toBe(false);
+    }
+  });
+  it("the guide page draws the section on a search page", () => {
+    expect(readFileSync("src/pages/info/giftGuides/GiftGuideView.tsx", "utf8")).toContain('|| guide.view?.rel === "search") && (');
   });
 });

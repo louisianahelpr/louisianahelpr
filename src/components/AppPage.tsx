@@ -96,11 +96,16 @@ interface AppPageProps {
    * 568px of blank space at 1440). Guard: src/test/appPageNarrowColumn.test.tsx.
    */
   narrow?: boolean;
+  /**
+   * D-002 (design audit 12-21): a guest reaches this page straight from the public header or a card, so in the public
+   * frame its title stands alone, with no back arrow under the logo. Members keep the arrow.
+   */
+  topLevelForGuests?: boolean;
   /** Page content. */
   children: ReactNode;
 }
 
-function AppPage({ title, backTo, onBack, titleActions, phoneHidesTitle, hidesTitle, stickyHeader: stickyAsked, wrapTitle, phoneBleed, desktopHidesHeader, focusedFlow, narrow, children }: AppPageProps) {
+function AppPage({ title, backTo, onBack, titleActions, phoneHidesTitle, hidesTitle, stickyHeader: stickyAsked, wrapTitle, phoneBleed, desktopHidesHeader, focusedFlow, narrow, topLevelForGuests, children }: AppPageProps) {
   // D12 (Cowork audit 2026-10-20): the browser tab names the page (an item, Sell an
   // item, ...), not the landing page. A page's own usePageTitle / usePageMeta wins.
   usePageTitle(`${title} — Helpr`);
@@ -111,7 +116,7 @@ function AppPage({ title, backTo, onBack, titleActions, phoneHidesTitle, hidesTi
   const stickyHeader = stickyAsked && !guestFrame;
   const tabBody = (
             <ProfileTabBody>
-              <ProfileTabHeader title={title} backTo={backTo} onBack={onBack} rightSlot={titleActions} phoneHidesTitle={phoneHidesTitle} hidesTitle={hidesTitle} sticky={stickyHeader} wrapTitle={wrapTitle} desktopHidden={desktopHidesHeader} />
+              <ProfileTabHeader title={title} backTo={backTo} onBack={onBack} rightSlot={titleActions} phoneHidesTitle={phoneHidesTitle} hidesTitle={hidesTitle} sticky={stickyHeader} wrapTitle={wrapTitle} desktopHidden={desktopHidesHeader} hideBack={guestFrame && topLevelForGuests} />
               {children}
             </ProfileTabBody>
   );

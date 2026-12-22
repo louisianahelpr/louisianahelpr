@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Briefcase, Gift, Sofa } from "lucide-react";
+import { Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Suspense, forwardRef, useEffect, useState } from "react";
 import { optionalLazy } from "@/lib/optionalLazy";
@@ -66,13 +66,11 @@ export function navSection(path: string): "jobs" | "declutter" | "guides" | null
 }
 const NAV_CURRENT_MARK = "aria-[current=page]:text-[hsl(var(--bark))] aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px]";
 /**
- * Owner 11-22 (phone bar): below 480 Jobs, Declutter and the gift guides are icons only. Each icon link is a 44px-wide
- * target (NAV_ICON_LINK), and the current one keeps a visible mark: a text underline draws nothing under an icon, so a
- * 2px bar in the link's own colour sits 6px under the icon (NAV_ICON_CURRENT_BAR; out of the flex row, hidden from 480,
- * where the words and their underline take over). Guard: src/test/phoneNavIcons1122.test.tsx.
+ * Round 4 (D-002, owner 12-22 DECISIONS.md: the signed-out phone header is the logo and "Join / Log in", nothing else;
+ * it replaces the 11-22 icon row): the section links start at 480, where their words fit. Below it the landing's cards,
+ * the Jobs and Declutter tabs and its gift guides band carry them. Guard: src/test/phoneNavIcons1122.test.tsx.
  */
-const NAV_ICON_LINK = "group relative max-[479px]:min-w-11";
-const NAV_ICON_CURRENT_BAR = "pointer-events-none absolute bottom-1.5 left-1/2 h-0.5 w-[18px] -translate-x-1/2 rounded-full bg-current opacity-0 group-aria-[current=page]:opacity-100 min-[480px]:hidden";
+const NAV_LINK_FROM_480 = "max-[479px]:hidden";
 
 const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = false }, ref) => {
   // F017: the landing no longer changes the bar's container (one on every public page, PUBLIC_CONTAINER). Owner 11-22
@@ -112,6 +110,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
   const location = useLocation();
   // FTU-0146: on a job, item or other guest content page, Log in and Join come back to it.
   const guestBack = guestReturnPath(location.pathname, location.search);
+  const joinTo = guestBack ? signupUrlFor(guestBack) : "/signup";
   const railOwnsNav = isWebDesktop && !!user && isDesktopRailRoute(location.pathname);
   // Phone polish audit 1125 #5 (owner 11-25: "polish the signed out and in version on phones"): a signed-out phone had
   // TWO headers on every gift guides page (this bar, fixed, over the guides' own "← Gift guides ≡" row). Up to 767px on
@@ -187,7 +186,6 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
           // the landing's alone, so the logo and links jumped between / and /browse). PublicHeaderPage holds its
           // title and body to the same container (PUBLIC_CONTAINER).
           PUBLIC_CONTAINER,
-          "max-[399px]:pl-[max(0.75rem,var(--safe-area-left,0px))] max-[399px]:pr-[max(0.75rem,var(--safe-area-right,0px))]",
         )}
       >
         {/* Emblem + wordmark on the MARKETING nav. This is the public,
@@ -218,7 +216,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
             globally"): the app's own navigation (the desktop rail, the bottom
             nav on a phone) already carries them. */}
         {!user && (
-          <div className="flex items-center gap-0 min-[480px]:gap-1 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             {/* Owner 11-20 (site polish A1): a "Home" link off the landing, from md up (the phone bar is full at 320;
                 there the logo goes home). Owner 11-21: not on the Jobs, Declutter or Holiday gift guides pages either,
                 whose own back arrow, left of the title, already goes home (NAV_HOME_HIDDEN_ON; route-based). */}
@@ -236,7 +234,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               asChild
               variant="ghost"
               size="sm"
-              className={`rounded-full px-1.5 max-[374px]:text-ds-13 min-[375px]:px-2 sm:px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))] ${NAV_CURRENT_MARK} ${NAV_ICON_LINK}`}
+              className={`rounded-full px-2 sm:px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))] ${NAV_CURRENT_MARK} ${NAV_LINK_FROM_480}`}
             >
               <Link
                 to="/browse"
@@ -245,9 +243,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
                 onFocus={() => prefetchRoute("/browse")}
               >
                 {/* Design audit areas 11-18 #1: Spanish for a Spanish reader (the footer's own word). */}
-                <Briefcase aria-hidden className="min-[480px]:hidden" />
-                <span aria-hidden className={NAV_ICON_CURRENT_BAR} />
-                <span className="max-[479px]:sr-only">{navWord("footer.jobs", "Jobs")}</span>
+                {navWord("footer.jobs", "Jobs")}
               </Link>
             </Button>
             {/* Owner 11-04: Declutter next to Jobs. A guest reads its Browse too (BUY-16). */}
@@ -255,15 +251,13 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               asChild
               variant="ghost"
               size="sm"
-              className={`rounded-full px-1.5 max-[374px]:text-ds-13 min-[375px]:px-2 sm:px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))] ${NAV_CURRENT_MARK} ${NAV_ICON_LINK}`}
+              className={`rounded-full px-2 sm:px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))] ${NAV_CURRENT_MARK} ${NAV_LINK_FROM_480}`}
             >
               <Link
                 to="/declutter"
                 aria-current={navSection(location.pathname) === "declutter" ? "page" : undefined}
               >
-                <Sofa aria-hidden className="min-[480px]:hidden" />
-                <span aria-hidden className={NAV_ICON_CURRENT_BAR} />
-                <span className="max-[479px]:sr-only">Declutter</span>
+                Declutter
               </Link>
             </Button>
             {/* FTU-0194 (fix queue 12-03): Find a Helpr, the directory for someone who wants to hire, was reachable only from
@@ -307,15 +301,14 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
             )}
             {/* Owner 2026-11-18, on the phone landing: "Where am I suppose to find the holiday guides here? Shouldn't it be
                 on the top nav?" (this overrides 11-04's phone bar of only Jobs, Declutter, Log in and Join free). Below md
-                the bar has a short gift guides link with the gift icon, named "Gift guides" (sr-only). Owner 11-19: it shows
-                at every phone width on every public page. Owner 11-22: below 480 it is the gift icon alone, like Jobs
-                and Declutter beside it; from 480 to md the icon and the word "Guides".
+                the bar has a short gift guides link with the gift icon, named "Gift guides" (sr-only). Since round 4 (D-002)
+                it shows from 480 to md, the icon and the word "Guides"; a narrower phone has it on the landing (GiftGuidesBand).
                 Guard: src/test/navGiftGuidesOnPhone1118.test.tsx. */}
             <Button
               asChild
               variant="ghost"
               size="sm"
-              className={`${shortGuidesUntil} gap-1 rounded-full px-1.5 min-[375px]:px-2 max-[374px]:text-ds-13 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))] ${NAV_CURRENT_MARK} ${NAV_ICON_LINK}`}
+              className={`${shortGuidesUntil} gap-1 rounded-full px-2 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))] ${NAV_CURRENT_MARK} ${NAV_LINK_FROM_480}`}
             >
               <Link
                 to="/gift-guides"
@@ -323,16 +316,14 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
                 data-testid="nav-gift-guides-phone"
               >
                 <Gift aria-hidden />
-                <span aria-hidden className={NAV_ICON_CURRENT_BAR} />
                 {/* Its name is "Gift guides", which holds the visible word from 480 (WCAG 2.5.3, labelInName.test.tsx). */}
                 {/* Audit 11-30 High #1: Spanish too ("Guías de regalos" / "Guías"); the name still holds the word shown. */}
                 <span className="sr-only">{wordInLang("pub.giftGuides", "Gift guides")}</span>
-                <span aria-hidden className="max-[479px]:hidden">{wordInLang("g.guidesShort", "Guides")}</span>
+                <span aria-hidden>{wordInLang("g.guidesShort", "Guides")}</span>
               </Link>
             </Button>
             {/* The divider between the public links and the auth actions, from sm up (on a phone the bar drops it and
-                tightens the link padding, below 375 also one text size down, so the icons fit beside the logo without
-                squeezing it; owner 11-04, measured at 320, 360 and 375). */}
+                tightens the link padding). */}
             <span aria-hidden className="hidden sm:block w-px h-5 mx-1" style={{ background: "hsl(var(--olivewood) / 0.18)" }} />
             <span className="hidden lg:inline-flex" data-testid="nav-language-toggle">
               <Suspense fallback={null}>
@@ -359,6 +350,15 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
                 {wordInLang("g.logIn", "Log in")}
               </Link>
             </Button>
+            {/* Below 480: the same plain olive words as the Jobs page's own header (GuestAuthActions), not a second solid
+                pill at the top of a page that has its own button (D-002). */}
+            <Link
+              to={joinTo}
+              data-nav-join="text"
+              className="min-[480px]:hidden inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-sm font-sans text-ds-15 min-[375px]:text-ds-16 font-semibold text-[hsl(var(--bark))] btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {wordInLang("g.joinOrLogIn", "Join / Log in")}
+            </Link>
             {/* "Join free" — explicit light-cream text. The `default` variant
                 nominally resolves text-primary-foreground → --parchment, but that
                 two-hop token chain has repeatedly rendered dark-on-olive in the
@@ -368,11 +368,11 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
             <Button
               asChild
               size="sm"
-              className="rounded-full px-3 max-[374px]:text-ds-13 min-[375px]:px-4 sm:px-5 btn-press !text-[hsl(var(--parchment))] [&_*]:!text-[hsl(var(--parchment))]"
+              className="max-[479px]:hidden rounded-full px-4 sm:px-5 btn-press !text-[hsl(var(--parchment))] [&_*]:!text-[hsl(var(--parchment))]"
               style={{ color: "hsl(var(--parchment))" }}
             >
               <Link
-                to={guestBack ? signupUrlFor(guestBack) : "/signup"}
+                to={joinTo}
                 onMouseEnter={() => prefetchRoute("/signup")}
                 onFocus={() => prefetchRoute("/signup")}
               >

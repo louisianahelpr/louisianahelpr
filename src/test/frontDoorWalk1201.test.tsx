@@ -126,12 +126,12 @@ describe("walk 12-1 front door", () => {
 
   it("#23 the public header follows a switch to Spanish without a parent re-render, logo name included", async () => {
     render(<MemoryRouter initialEntries={["/"]}><Navbar landing /></MemoryRouter>);
-    expect(screen.getByText("Join / Log in")).toBeTruthy();
+    expect(screen.getAllByText("Join / Log in")).toHaveLength(2); // the phone's words and the button's
     await act(async () => {
       setLang("es");
       await ensureLangLoaded();
     });
-    expect(screen.getByText(es["g.joinOrLogIn"])).toBeTruthy();
+    expect(screen.getAllByText(es["g.joinOrLogIn"])).toHaveLength(2);
     expect(screen.queryByText("Join / Log in")).toBeNull();
     expect(document.querySelector('a[aria-label="Louisiana Helpr home"]')).toBeNull();
     expect(document.querySelector(`a[aria-label="${es["fd.nav.helprHome"]}"]`)).toBeTruthy();

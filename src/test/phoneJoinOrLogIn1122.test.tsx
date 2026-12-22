@@ -15,6 +15,8 @@
  *  - from md up nothing changed: Log in (/login) then Join free (/signup);
  *  - the pill keeps its 44px height and no text under 13px; Spanish has its own words;
  *  - index.html's prerendered landing bar (B100 shell) carries the phone words, so the first paint matches.
+ *  - since D-002 (2026-12-22) below 480 the solid pill steps aside for the same words as a plain olive link, so one
+ *    of the two shows at every width.
  * Signed in, the bar draws none of it (unchanged). The fit at 320-639 is src/test/navGiftGuidesOnPhone1118.test.tsx's.
  *
  * @mutate src/components/Navbar.tsx | className="hidden md:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"\n            >\n              <Link\n                to={loginUrlFor(guestBack)} | className="rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"\n            >\n              <Link\n                to={loginUrlFor(guestBack)}
@@ -74,13 +76,14 @@ function bar(path: string, landing: boolean) {
   const r = render(<MemoryRouter initialEntries={[path]}><Navbar landing={landing} /></MemoryRouter>);
   const nav = r.container.querySelector('nav[aria-label="Primary"]')!;
   const logIns = [...nav.querySelectorAll('a[href="/login"]')];
-  const joins = [...nav.querySelectorAll('a[href="/signup"]')];
-  return { r, nav, logIns, joins };
+  const joins = [...nav.querySelectorAll('a[href="/signup"]:not([data-nav-join="text"])')];
+  const text = nav.querySelector('a[href="/signup"][data-nav-join="text"]')!;
+  return { r, nav, logIns, joins, text };
 }
 
 describe("owner 11-22: the phone bar has one Join / Log in button; the desktop bar is unchanged", () => {
   it.each(PAGES)("$path: below md no Log in link and the button reads Join / Log in; from md up Log in + Join free", ({ path, landing }) => {
-    const { r, logIns, joins } = bar(path, landing);
+    const { r, logIns, joins, text } = bar(path, landing);
     expect(logIns).toHaveLength(1);
     expect(joins).toHaveLength(1);
     const [logIn] = logIns;
@@ -90,15 +93,19 @@ describe("owner 11-22: the phone bar has one Join / Log in button; the desktop b
     expect(phoneWords.textContent).toBe("Join / Log in");
     expect(wideWords.textContent).toBe("Join free");
     expect(logIn.textContent).toBe("Log in");
+    expect(text.textContent).toBe("Join / Log in");
+    expect(cls(text)).toContain("h-11");
     for (const w of PHONE) {
       expect(shownAt(logIn, w), `${path} ${w}: no Log in link on a phone`).toBe(false);
-      expect(shownAt(pill, w), `${path} ${w}: the button shows`).toBe(true);
+      expect(shownAt(pill, w), `${path} ${w}: the button from 480`).toBe(w >= 480);
+      expect(shownAt(text, w), `${path} ${w}: the plain words below 480`).toBe(w < 480);
       expect(shownAt(phoneWords, w), `${path} ${w}: Join / Log in`).toBe(true);
       expect(shownAt(wideWords, w), `${path} ${w}: not Join free`).toBe(false);
     }
     for (const w of WIDE) {
       expect(shownAt(logIn, w), `${path} ${w}: Log in on the desktop`).toBe(true);
       expect(shownAt(pill, w), `${path} ${w}: the button shows`).toBe(true);
+      expect(shownAt(text, w), `${path} ${w}: no second Join`).toBe(false);
       expect(shownAt(phoneWords, w), `${path} ${w}: not Join / Log in`).toBe(false);
       expect(shownAt(wideWords, w), `${path} ${w}: Join free`).toBe(true);
     }

@@ -60,6 +60,9 @@ const INTENDED_LINK_CHANGES = new Set([
   // JOB-389 (owner 12-22): a tip held because the Helpr has no working bank opens their payment settings, where they add
   // one; every other tip still opens '/tips/<id>'.
   "20261222200101_tip_waits_for_the_bank.sql::notify_helper_on_tip",
+  // JOB-503 (audit 12-22): a late crew removal tells the poster what was kept and that the spot stays closed, and tells
+  // admins when a fee has no payment to come from; each opens that job. The removed Helpr's own link is unchanged.
+  "20261222200207_removing_crew_member_late_is_a_late_cancel.sql::rpc_poster_remove_crew_member",
   // JOB-035 (audit 12-21): an hourly alert that covers several jobs opens Browse ('/jobs?tab=browse'); an alert for one
   // job still opens that job.
   "20261222070101_saved_search_hourly_rollup.sql::deliver_saved_search_alert",

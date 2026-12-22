@@ -21,7 +21,7 @@
  * @mutate src/lib/crewNobodyLeft.ts |   return rosterKnown && underWay && !roster.some((m) => m.helper_id != null); |   return underWay && !roster.some((m) => m.helper_id != null);
  * @mutate src/lib/crewNobodyLeft.ts |   return rosterKnown && underWay && !roster.some((m) => m.helper_id != null); |   return rosterKnown && underWay;
  * @mutate src/components/GroupJobHelpers.tsx |       {nobodyLeft && ( |       {false && (
- * @mutate src/components/GroupJobHelpers.tsx |           <Button variant="outline" size="lg" className="w-full rounded-full text-ds-15 text-destructive-ink" onClick={onCancelJob}> |           <Button variant="outline" size="lg" className="w-full rounded-full text-ds-15 text-destructive-ink">
+ * @mutate src/components/GroupJobHelpers.tsx | Cancel the job and you get all your money back.\n          </p>\n          <Button variant="outline" size="lg" className="w-full rounded-full text-ds-15 text-destructive-ink" onClick={onCancelJob}> | Cancel the job and you get all your money back.\n          </p>\n          <Button variant="outline" size="lg" className="w-full rounded-full text-ds-15 text-destructive-ink">
  * @mutate src/pages/posts/PostedJobCard.tsx |  onCancelJob={() => onCancel(job)} /> |  />
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx |     crewNobodyLeft: !!detail && job.is_group_job === true && crewNobodyLeft(job.status, detail.groupHelpersByJob?.[job.id] ?? [], true, hasJobStarted(job.date_needed, job.start_time)), |     crewNobodyLeft: false,
  * @mutate src/components/job-card/activityActions/useLifecycleHandlers.ts |     if (crewOnRoster) trackingQuery = trackingQuery.in("helper_id", crewOnRoster); |     void crewOnRoster;

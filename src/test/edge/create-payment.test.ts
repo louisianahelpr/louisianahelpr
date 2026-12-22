@@ -1229,7 +1229,7 @@ describe("create-payment edge function", () => {
       // calculation (Q2083 b), which the webhook commits like any taxed job.
       // @mutate supabase/functions/create-payment/index.ts |         if (giftJobTax && giftJobTax.cents > 0) diffLineItems.push(salesTaxLine(giftJobTax.cents)); |         void giftJobTax;
       // @mutate supabase/functions/create-payment/index.ts |           automatic_tax: { enabled: !giftJobTax }, |           automatic_tax: { enabled: true },
-      // @mutate supabase/functions/create-payment/index.ts |             metadata: { job_id: jobId, customer_id: user.id, gift_card_id: giftCardId, ...giftTaxMetadata }, |             metadata: { job_id: jobId, customer_id: user.id, gift_card_id: giftCardId },
+      // @mutate supabase/functions/create-payment/index.ts | gift_card_id: giftCardId, card_hold: giftHold ? "1" : "", ...giftTaxMetadata }, | gift_card_id: giftCardId, card_hold: giftHold ? "1" : "" },
       // @mutate supabase/functions/create-payment/index.ts |           if (figured === "no_zip") return noJobZipResponse();\n          giftJobTax = figured; |           if (figured === "no_zip") giftJobTax = null; else\n          giftJobTax = figured;
       describe("Q1728: a gift-paid taxable job charges its tax on the card", () => {
         const runGift = async (job: Record<string, unknown>, redeem: Record<string, unknown> = { outcome: "partial", difference_cents: 4000 }) => {

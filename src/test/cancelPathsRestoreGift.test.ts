@@ -63,16 +63,16 @@ const RESTORES = /\.rpc\(\s*["']restore_gift_card_for_job["']|restoreGiftForCanc
 const KNOWN_NO_RESTORE: string[] = [];
 
 /**
- * Files whose terminal writes can only ever land on a job whose card is HELD (Q2399, card hold at post), which
- * never carries a gift: create-payment's gift branch returns (settled, or its own shortfall checkout) before the
- * card-hold branch is reached, so a gift-funded job is never held. Each write here is a compare-and-set on
- * payment_status 'held' ONLY (round 4, money #3: a 'failed' job may carry a gift reserved for its "Finish paying"
- * checkout, which that checkout's expiry gives back only while the job is not 'cancelled'), so it cannot reach a
- * gift-funded job either. EXACT, and proven below.
+ * Files whose terminal writes can only ever land on a job whose card is HELD (Q2399, card hold at post). A job paid
+ * wholly by gift is never held. A job paid PART by gift is (JOB-099, 2026-12-22): its gift is only 'reserved', never
+ * spent, until the hire, and void-cancelled-payments Part C un-reserves the gift of every 'cancelled' job each run.
+ * Each write here is a compare-and-set on payment_status 'held' ONLY (round 4, money #3: a 'failed' job may carry a
+ * gift reserved for its "Finish paying" checkout, which that checkout's expiry gives back only while the job is not
+ * 'cancelled'). EXACT, and proven below.
  */
 const HELD_ONLY: Record<string, string> = {
   "_shared/cardHold.ts":
-    "refundCaptureForNobody and releaseCardHold mark a CLOSED job's money cancelled only from 'held' (a card hold, never a gift)",
+    "refundCaptureForNobody and releaseCardHold mark a CLOSED job's money cancelled only from 'held' (its gift, if any, is reserved and Part C frees it)",
 };
 
 type Segment = { id: string; code: string };
@@ -118,7 +118,7 @@ describe("every path that cancels or refunds a job gives its gift card back", ()
   // @mutate supabase/functions/_shared/cardHold.ts |     .eq("id", jobId).eq("payment_status", "held").or(pinned) |     .eq("id", jobId).in("payment_status", ["held", "failed"]).or(pinned)
   const { writers, unrestored } = inventory();
 
-  it("Q2399: a HELD_ONLY file writes its terminal state only from 'held', and a gift-funded job is never held", () => {
+  it("Q2399: a HELD_ONLY file writes its terminal state only from 'held', and a held job's reserved gift is freed by Part C", () => {
     expect(Object.keys(HELD_ONLY).filter((f) => !unrestored.includes(f)), "stale HELD_ONLY entry").toEqual([]);
     for (const f of Object.keys(HELD_ONLY)) {
       const code = blankComments(readSource(resolve(FUNCTIONS, f)) ?? "");
@@ -131,12 +131,19 @@ describe("every path that cancels or refunds a job gives its gift card back", ()
     }
     const pay = blankComments(readSource(resolve(FUNCTIONS, "create-payment/index.ts")) ?? "");
     const gift = pay.indexOf('const { data: redeem, error: redeemErr } = await supabaseAdmin.rpc("redeem_gift_card"');
-    const hold = pay.indexOf("const cardHold = !payInFour");
+    const hold = pay.indexOf("const cardHold = await cardHoldOn()");
     expect(gift).toBeGreaterThan(-1);
     expect(hold).toBeGreaterThan(gift);
     const branch = pay.slice(gift, hold);
     expect(branch, "a fully gift-funded job returns before the hold").toMatch(/if \(redeem\?\.outcome === "settled"\) \{\s+return new Response/);
-    expect(branch, "a part-gift job returns its own shortfall checkout before the hold").toMatch(/return new Response\(JSON\.stringify\(\{ url: diffSession\.url \}\)/);
+    expect(branch, "a part-gift job returns its own shortfall checkout before the hold").toMatch(/return new Response\(JSON\.stringify\(\{ url: diffSession\.url/);
+    const sweep = blankComments(readSource(resolve(FUNCTIONS, "void-cancelled-payments/index.ts")) ?? "");
+    const from = sweep.indexOf("let giftsUnfrozen = 0;");
+    expect(from).toBeGreaterThan(-1);
+    const partC = sweep.slice(from, sweep.indexOf("let blockFeesRetried = 0;"));
+    expect(partC, "Part C reads every reserved gift").toMatch(/\.eq\("status", "reserved"\)/);
+    expect(partC, "on a cancelled job, whatever its payment_status").toMatch(/\.eq\("status", "cancelled"\);/);
+    expect(partC, "and gives it back").toMatch(/await restorePifGift\(/);
   });
 
   it("finds the terminal cancel/refund writers (the inventory is not empty)", () => {

@@ -8,9 +8,8 @@ import { FirstPostGuarantee } from "@/components/guarantee/FirstPostGuarantee";
 import { useContext, type ReactNode } from "react";
 import { QueryClientContext } from "@tanstack/react-query";
 import { petProfilesQueryKey } from "@/pages/profile/petProfiles/petProfilesQuery";
-import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
-import { bankPayShown } from "../../../supabase/functions/_shared/cardHoldPlan";
-import { postPromiseChargeInLang } from "@/lib/postPromiseInLang";
+import { bankPayAllowed, bankPayShown } from "../../../supabase/functions/_shared/cardHoldPlan";
+import { giftRestInLang, postPromiseChargeInLang } from "@/lib/postPromiseInLang";
 import type { usePostJobForm } from "./usePostJobForm";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
@@ -103,10 +102,9 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
             ? tr("postJob.m.checkQuotes")
             // A post a gift card covers in full charges $0: no "pay" line then.
             : form.totalCharge > 0
-            // JOB-099: a gift that covers part of the job charges the rest when it posts (no card hold), so the
-            // "only charged when you hire" promise is never said over a gift.
+            // JOB-099: a gift that covers part of the job says what happens to the rest (held like any card job).
             ? form.hasGift
-              ? tr("postJob.m.checkJob", { rest: CARD_HOLD_COPY.giftRest })
+              ? tr("postJob.m.checkJob", { rest: giftRestInLang(cardHoldOn, bankPayAllowed(form.dateNeeded, form.startTime)) })
               : cardHoldOn
               // FTU-0286 / JOB-114: when you're charged only; the hold is said once, by the pay card or the button's line.
               ? tr("postJob.m.checkJob", { rest: postPromiseChargeInLang(bankShown) })

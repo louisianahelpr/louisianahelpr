@@ -45,7 +45,7 @@ vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => fal
 const NOW = Date.parse("2026-10-20T12:00:00Z");
 const src = (rel: string) => blankComments(readFileSync(resolve(__dirname, "..", rel), "utf8"));
 
-// A Jobs payout at the viewer's 12% fallback: $50 -> $44; $40 -> $35.20, floored to $35 (Q236).
+// A Jobs payout at the viewer's 12% fallback: $50 -> $44; $40 -> $35.20, exact cents (FTU-0805).
 const earned = (over: Record<string, unknown>) => ({
   id: "e", status: "completed", payment_status: "payout_pending", budget: 50, payout_scheduled_at: "2026-10-23T15:00:00Z", ...over,
 });
@@ -59,9 +59,9 @@ describe("Coming to you = the Money tab's own rule", () => {
       earned({ id: "escrow", status: "in_progress", payment_status: "escrow" }),
       earned({ id: "refunded", payment_status: "refunded" }),
     ];
-    // $44 + $35, the $2 setup fee off once; two arrival days, so the date is the first.
-    expect(comingToYou(jobs, 12, 2, NOW)).toEqual({ cents: 7700, at: "2026-10-23T15:00:00Z", overdue: false, severalDates: true });
-    expect(comingToYou(jobs, 12, 0, NOW).cents).toBe(7900);
+    // $44 + $35.20, the $2 setup fee off once; two arrival days, so the date is the first.
+    expect(comingToYou(jobs, 12, 2, NOW)).toEqual({ cents: 7720, at: "2026-10-23T15:00:00Z", overdue: false, severalDates: true });
+    expect(comingToYou(jobs, 12, 0, NOW).cents).toBe(7920);
     expect(comingToYou([earned({})], 12, 0, NOW)).toEqual({ cents: 4400, at: "2026-10-23T15:00:00Z", overdue: false, severalDates: false });
     expect(comingToYou([earned({ payout_scheduled_at: null })], 12, 0, NOW)).toEqual({ cents: 4400, at: null, overdue: false, severalDates: false });
     expect(comingToYou([earned({ payment_status: "released" })], 12, 2, NOW)).toEqual({ cents: 0, at: null, overdue: false, severalDates: false });

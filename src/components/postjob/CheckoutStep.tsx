@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { payNextInLang, payNextSavedInLang } from "@/lib/walletsLive";
-import { bankPayShown, holdPlanFor, offSessionAllowed } from "../../../supabase/functions/_shared/cardHoldPlan";
+import { bankPayAllowed, bankPayShown, holdPlanFor, offSessionAllowed } from "../../../supabase/functions/_shared/cardHoldPlan";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { AgeGateNote } from "@/components/AgeGateNote";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -91,14 +91,16 @@ export function CheckoutStep({
     setConfirmNeeded(true);
     confirmRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
   };
-  // JOB-099: a gift-shortfall checkout charges the rest when it posts (no hold), so the hold words never show over a gift.
+  // JOB-099: a gift-shortfall checkout holds the rest but keeps the card on file only when asked, so the "Stripe keeps
+  // this card for this job" words never show over a gift.
   const holdSave = cardHoldOn && !isRecurring && !hasGift;
   // JOB-118 (audit 12-03): create-payment's own rule for a far-out hold (a setup page with card and Link, no bank):
   // the "schedule" plan, unless the job must be confirmed on a Checkout page ($300 or more, or taxed).
   const savedForLater = holdSave && holdPlanFor(dateNeeded, startTime).kind === "schedule" &&
     offSessionAllowed(Math.round(totalCharge * 100), category, taxKind).ok;
   // JOB-112 (owner 12-22): bank is on the payment page only for a job 7 or more days out.
-  const bankShown = bankPayShown({ cardHoldOn, dateNeeded, startTime, amountCents: Math.round(totalCharge * 100), category, taxKind });
+  // A gift's rest is always held on a payment page (never the save-a-card page), so the 7 days alone decide there.
+  const bankShown = hasGift ? bankPayAllowed(dateNeeded, startTime) : bankPayShown({ cardHoldOn, dateNeeded, startTime, amountCents: Math.round(totalCharge * 100), category, taxKind });
   const payNext = savedForLater ? payNextSavedInLang() : payNextInLang(bankShown);
   // Q1586(c): a saved birthday under 18 greys the post button out (the server
   // refuses the jobs insert too).

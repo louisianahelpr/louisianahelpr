@@ -35,9 +35,8 @@ import { JOB_CATEGORY_GROUPS, sentenceCaseLabel, type JobCategoryGroupId } from 
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPostJob";
-import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
-import { bankPayShown } from "../../../supabase/functions/_shared/cardHoldPlan";
-import { postPromiseInLang } from "@/lib/postPromiseInLang";
+import { bankPayAllowed, bankPayShown } from "../../../supabase/functions/_shared/cardHoldPlan";
+import { giftRestInLang, postPromiseInLang } from "@/lib/postPromiseInLang";
 import { todayYmd } from "@/lib/jobDate";
 import type { MsgKey } from "@/lib/i18n/en";
 import { PriceModeChoice, QuoteRequestSection, type PriceMode } from "@/components/quotes/PostJobQuoteChoice";
@@ -419,7 +418,7 @@ export function FormStep({ form }: FormStepProps) {
 
         {/* PAGE 4: BUDGET, step 3 of 3 (board 3; owner 11-20 moved it after When), or the quote window with "Get quotes" picked */}
         <div data-form-page="4" hidden={page !== 4} className="space-y-section">
-          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? wordInLang("pjs.quoteWindow", "Choose how long Helprs near you can send quotes.") : form.hasGift ? CARD_HOLD_COPY.giftRest : form.cardHoldOn ? postPromiseInLang(bankPayShown({ cardHoldOn: true, dateNeeded: form.dateNeeded, startTime: form.startTime, amountCents: Math.round(form.totalCharge * 100), category: form.category, taxKind: form.taxKind })) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} saved={form.draftSavedThisVisit} />
+          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? wordInLang("pjs.quoteWindow", "Choose how long Helprs near you can send quotes.") : form.hasGift ? giftRestInLang(form.cardHoldOn === true, bankPayAllowed(form.dateNeeded, form.startTime)) : form.cardHoldOn ? postPromiseInLang(bankPayShown({ cardHoldOn: true, dateNeeded: form.dateNeeded, startTime: form.startTime, amountCents: Math.round(form.totalCharge * 100), category: form.category, taxKind: form.taxKind })) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} saved={form.draftSavedThisVisit} />
           {form.resumeOffersPhotos && form.imagePreviews.length === 0 && (
             <ResumePhotosCard
               onAddPhotos={() => { setPhotosAsked(true); form.dismissResumePhotos(); setPage?.(2); }}

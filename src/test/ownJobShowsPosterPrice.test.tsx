@@ -2,7 +2,7 @@
  * Cowork design audit 2026-10-20, J1: one job, three prices. Measured on prod
  * for the owner's job 11f8b084 (budget 60.00, legacy fee model, 12% tier):
  *   $60  her Posted card (the budget she set),
- *   $52  the Browse card (a Helpr's take-home: 60 less 12%, floored),
+ *   $52.80  the Browse card (a Helpr's take-home: 60 less 12%, to the cent),
  *   $50  the description text she typed (owner content, not app-computed).
  * The app-made disagreement is the POSTER being shown a Helpr's take-home on
  * her own job. The class: every JobPrice render site decides "is the viewer
@@ -48,9 +48,9 @@ describe("J1: the poster sees the price they set on their own job", () => {
   it("own job on Browse: $60, the same figure as the Posted card", () => {
     expect(priceText(POSTER)).toMatch(/^\$?60(\.00)?$/);
   });
-  it("anyone else: the Helpr take-home ($52 on this legacy 12% job)", () => {
+  it("anyone else: the Helpr take-home ($52.80 on this legacy 12% job)", () => {
     // Owner 2026-11-27: the Browse card's take-home stands alone too (no "after fees"); a different figure from the poster's.
-    expect(priceText("someone-else")).toMatch(/^\$?52$/);
+    expect(priceText("someone-else")).toMatch(/^\$?52\.80$/);
   });
 
   it("inventory: every JobPrice render site asks whether the viewer is the poster", () => {

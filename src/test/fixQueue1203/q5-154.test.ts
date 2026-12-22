@@ -43,7 +43,7 @@ describe("Q5-154 notice wording", () => {
   it("FTU-1008: the delivery offer says the miles are the trip", () => {
     const b = body("helpr_task_offer_online");
     expect(b).not.toContain("'$%s · %s mi · pickup in %s'");
-    expect(b).toContain("format('$%s for a %s-mile trip · pickup in %s', (v_pay / 100)::text, NEW.trip_miles, NEW.pickup_area)");
+    expect(b).toContain("format('$%s for a %s-mile trip · pickup in %s', CASE WHEN v_pay % 100 = 0 THEN (v_pay / 100)::text ELSE to_char(v_pay / 100.0, 'FM999990.00') END, NEW.trip_miles, NEW.pickup_area)");
   });
 
   it("FTU-0586 FTU-0546: payout says the bank and the schedule; job funded is plain good news", () => {

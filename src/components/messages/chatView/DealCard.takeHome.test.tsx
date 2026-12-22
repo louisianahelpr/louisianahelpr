@@ -96,18 +96,18 @@ describe("chat job card: the Helpr sees their take-home (F2)", () => {
     state.owed = 2;
   });
 
-  it("the hired Helpr sees $35 (40 - 2.70 fee - the $2 setup fee, floored), not $40", async () => {
+  it("the hired Helpr sees $35.30 (40 - 2.70 fee - the $2 setup fee), not $40", async () => {
     const { container } = show(false);
-    await waitFor(() => expect(container.querySelector("[data-deal-take-home]")?.textContent).toBe("Your pay $35"));
+    await waitFor(() => expect(container.querySelector("[data-deal-take-home]")?.textContent).toBe("Your pay $35.30"));
     expect(container.textContent).not.toMatch(/take home/i);
     expect(container.textContent).not.toContain("$40");
     expect(container.textContent).not.toContain("held safely");
   });
 
-  it("with the setup fee already paid, the take-home is $37", async () => {
+  it("with the setup fee already paid, the take-home is $37.30", async () => {
     state.owed = 0;
     const { container } = show(false);
-    await waitFor(() => expect(container.querySelector("[data-deal-take-home]")?.textContent).toBe("Your pay $37"));
+    await waitFor(() => expect(container.querySelector("[data-deal-take-home]")?.textContent).toBe("Your pay $37.30"));
   });
 
   it("the poster still sees the $40 they paid, with no 'held safely' line (owner 11-01)", async () => {

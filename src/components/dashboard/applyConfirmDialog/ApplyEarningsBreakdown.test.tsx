@@ -64,7 +64,7 @@ describe("ApplyEarningsBreakdown — one-time first-payout fee (ME-008)", () => 
     profileMock.mockReturnValue({ onboarding_fee_paid: false });
     feeCentsMock.mockReturnValue(350);
     renderBreakdown();
-    expect(screen.getByText("$86")).toBeInTheDocument(); // 90 − 3.50 = 86.50, floored
+    expect(screen.getByText("$86.50")).toBeInTheDocument(); // 90 − 3.50 = 86.50
     expect(screen.getByTestId("apply-setup-fee-line").textContent).toMatch(/\$3\.50 account setup fee/);
   });
 
@@ -86,19 +86,19 @@ describe("ApplyEarningsBreakdown — one-time first-payout fee (ME-008)", () => 
 
 // Q1839: a flat-model job's take-home is the job price minus its own stamped
 // fee (helprFlatFeeCents), never the viewer's tier. $100 stamped 5% + 70c pays
-// $94 ($100 - $5.70, floored); stamped 10% + 70c pays $89 ($100 - $10.70).
+// $94.30 ($100 - $5.70); stamped 10% + 70c pays $89.30 ($100 - $10.70).
 // @mutate src/components/dashboard/applyConfirmDialog/applyTakeHome.ts |   const flat = isFlatFeeJob(confirmApplyJob); |   const flat = false;
 describe("ApplyEarningsBreakdown — flat-model jobs (Q1839)", () => {
   it("prices a stamped job from its stamp, not the viewer's tier, and names no fee", () => {
     profileMock.mockReturnValue({ onboarding_fee_paid: true });
     feeCentsMock.mockReturnValue(200);
     renderBreakdown(job({ helper_fee_flat_cents: 70, helper_fee_percent: 5 } as Partial<EnrichedJob>));
-    expect(screen.getByText("$94")).toBeInTheDocument();
+    expect(screen.getByText("$94.30")).toBeInTheDocument();
     expect(screen.queryByText("$90")).not.toBeInTheDocument();
     expect(text()).not.toMatch(NO_FEE_WORDS);
     cleanup();
     renderBreakdown(job({ helper_fee_flat_cents: 70, helper_fee_percent: 10 } as Partial<EnrichedJob>));
-    expect(screen.getByText("$89")).toBeInTheDocument();
+    expect(screen.getByText("$89.30")).toBeInTheDocument();
   });
 
   it("keeps the tier rate on a legacy job (no stamp)", () => {

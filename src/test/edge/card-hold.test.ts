@@ -49,7 +49,7 @@
  * @mutate supabase/functions/create-payment/index.ts |       if (!offerOpen && !directOpen && !seatOpen) throw new PublicError("Not authorized"); |       if (false) throw new PublicError("Not authorized");
  * @mutate supabase/functions/create-payment/index.ts |         if (!notCaptured(first.error)) return json({ state: "not_held" }); |         if (false) return json({ state: "not_held" });
  * @mutate supabase/functions/create-payment/index.ts |         if (!done.error) return json({ state: "accepted", result: done.data ?? null }); |         return json({ state: "accepted", result: done.data ?? null });
- * @mutate supabase/functions/create-payment/index.ts |       const cardHold = !payInFour && await featureEnabledForUser(supabaseAdmin, CARD_HOLD_SWITCH, user) && !(await quoteBooked()); |       const cardHold = !payInFour && await featureEnabledForUser(supabaseAdmin, CARD_HOLD_SWITCH, user);
+ * @mutate supabase/functions/create-payment/index.ts | await featureEnabledForUser(supabaseAdmin, CARD_HOLD_SWITCH, user) && !(await quoteBooked()); | await featureEnabledForUser(supabaseAdmin, CARD_HOLD_SWITCH, user);
  * @mutate supabase/functions/stripe-webhook/handlers/cardHoldCheckout.ts |     if (used === "us_bank_account" \|\| pi.status === "processing") return false; |     if (true) return false;
  * @mutate supabase/functions/create-payment/index.ts |       if (job.payment_status === "held") {\n        return new Response(JSON.stringify({\n          error: "This job's card is only on hold | if (false) {\n        return new Response(JSON.stringify({\n          error: "This job's card is only on hold
  * @mutate supabase/functions/card-hold-sweep/index.ts |   if (["cancelled", "completed"].includes(String(job.status)) && ["held", "failed", "cancelled"].includes(String(job.payment_status))) { |   if (false) {
@@ -762,7 +762,7 @@ describe("card hold at posting (Q2399)", () => {
     // Q2083 (b): a job taxed at the JOB ADDRESS charged its tax as its own line
     // (automatic_tax off, so total_details reads 0): the held job stores the
     // job-site figure from the session's job_tax_cents.
-    // @mutate supabase/functions/stripe-webhook/handlers/cardHoldCheckout.ts |   const taxCents = sessionJobTaxCents(session as any); |   const taxCents = typeof session.total_details?.amount_tax === "number" ? session.total_details.amount_tax : null;
+    // @mutate supabase/functions/stripe-webhook/handlers/cardHoldCheckout.ts | !jobTaxed ? null : sessionJobTaxCents(session as any); | !jobTaxed ? null : typeof session.total_details?.amount_tax === "number" ? session.total_details.amount_tax : null;
     it("Q2083 (b): a held job taxed at the job address stores its job_tax_cents, not Stripe's 0", async () => {
       const job = { id: JOB, budget: 100, category: "auto_repair", tax_kind: null, customer_fee_amount: 0, poster_fee_flat_cents: null, is_urgent: true, urgent_fee: 50,
         title: "Fix the car", customer_id: POSTER.id, helper_id: null, helper_confirmed_at: null };

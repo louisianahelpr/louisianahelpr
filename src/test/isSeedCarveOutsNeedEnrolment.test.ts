@@ -108,6 +108,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   claim_welcome_emails: "hides",
   // saved-gift price alerts (owner 11-21): a sign-up by a test account or for a seed profile's address is marked is_seed
   gift_price_alert_subscribe: "tags",
+  admin_queue_counts: "hides", // JOB-583 (20261221203050): the admin queue numbers leave out test rows, as the lists they count do; read only, no money
   // confirm-your-email reminders (20261025190000): a seed account gets no reminder email
   claim_confirm_reminders: "hides",
   // payout setup after the hire (20261025162003): an enrolled seed Helpr with no payout account gets no reminder
@@ -211,6 +212,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_move_reminder_sweep: "alerts", // 20261030221156: a test listing or seller never gets the reminder
   // Owner 11-07 (20261107174801): a seed item or a seed account on either side never gets the Buy now hold reminder.
   declutter_buy_now_last_call_sweep: "alerts",
+  sweep_jobs_needs_you_reminders: "alerts", // JOB-462 (20261221203040): a test job never gets a deadline reminder
   sweep_needs_you_reminders: "alerts", // A3-85 (20261102002011): a test offer or refund request never gets a deadline reminder
   sweep_shop_talk_reminders: "alerts", // SHO-386 (20261206172129): a seed shop's chat never gets the unread reminder
   declutter_answer_reminders: "hides", // Q5-08 (20261211200100): a seed offer or bundle ask gets no "about 12 hours left" reminder; service_role cron only, moves no money and changes no deadline (fails safe)

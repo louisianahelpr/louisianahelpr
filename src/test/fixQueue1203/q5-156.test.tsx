@@ -321,15 +321,21 @@ describe("Q5-156", () => {
           seriousAlerts={0}
           stuckJobs={3}
           banReviews={1}
+          payoutsOnHold={2}
+          idReviews={4}
         />
       </MemoryRouter>,
     );
     expect(screen.getAllByText(/Open disputes/).length).toBe(2);
     expect(screen.queryByText(/Active disputes|Pending Disputes/)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText("Stuck jobs"));
+    fireEvent.click(screen.getByText("Stuck jobs, money held"));
     expect(onNavigate).toHaveBeenLastCalledWith("stalled");
     fireEvent.click(screen.getByText("Ban reviews"));
     expect(onNavigate).toHaveBeenLastCalledWith("banreview");
+    fireEvent.click(screen.getByText("Payouts on hold"));
+    expect(onNavigate).toHaveBeenLastCalledWith("payouts");
+    fireEvent.click(screen.getByText("ID reviews waiting"));
+    expect(onNavigate).toHaveBeenLastCalledWith("idvreview");
     const admin = read("src/pages/admin/Admin.tsx");
     expect(admin).toContain("stuckJobs={openQueues.stalled ?? 0}");
     expect(admin).toContain("banReviews={openQueues.banreview ?? 0}");

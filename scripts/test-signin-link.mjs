@@ -74,7 +74,7 @@ export const ACCOUNTS = {
   poster: {
     email: "helpr-audit-web-0824@mailinator.com",
     userId: "83e390e0-da42-4324-bae3-fb947ba2b439",
-    label: "Account A — Audit Weblane (poster: 7 posted jobs, every state)",
+    label: "Account A — Audit Weblane (poster; no standing jobs)",
   },
   helper: {
     email: "eli.test.helper@louisianahelpr.com",

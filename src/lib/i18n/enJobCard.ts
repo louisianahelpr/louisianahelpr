@@ -6,6 +6,8 @@
 import { addEnglish } from "./enRegistry";
 
 export const enJobCard = {
+  "jobCard.new": "New",
+  "jobCard.newWhy": "New since you last looked at this search",
   "jobCard.justIn": "Just in",
   "jobCard.justPosted": "Just posted",
   // V-104 (visual audit 12-03): "Recommended" said nothing about why. The pick is a job matching the member's skills

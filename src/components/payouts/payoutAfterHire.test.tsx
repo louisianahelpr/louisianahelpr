@@ -14,8 +14,8 @@
  * @mutate src/components/payouts/PayoutSetupJobNotice.tsx |   if (!on \|\| !profile \|\| payoutAccountReady(profile)) return null; |   if (!profile) return null;
  * @mutate src/pages/jobs/appliedJobCard/HelperMoneyNotices.tsx | && payoutAfterHire && hired && PAY_HELD.has(job.payment_status ?? "") | && payoutAfterHire && PAY_HELD.has(job.payment_status ?? "")
  * @mutate src/pages/jobs/appliedJobCard/HelperMoneyNotices.tsx |   const setupOwed = only !== "problem" && payoutAfterHire |   const setupOwed = payoutAfterHire
- * @mutate src/components/payouts/useHiredPayoutPrompt.ts |       if (profile.is_seed === true && !profile.stripe_account_id) return false; | 
- * @mutate src/components/payouts/useHiredPayoutPrompt.ts |       if (!payoutAfterHireOn()) return false; | 
+ * @mutate src/components/payouts/useHiredPayoutPrompt.ts | && !payoutAccountReady(profile) && !seedSeat; | && !payoutAccountReady(profile);
+ * @mutate src/components/payouts/useHiredPayoutPrompt.ts | const payouts = payoutAfterHireOn() && | const payouts = 
  * @mutate src/hooks/useStartPayoutSetup.ts |     if (setupPaused \|\| loading) return; |     if (loading) return;
  * A3-29 (audit 11-01): the job card's notice is the shared next-step line with one button.
  * @mutate src/lib/payoutAfterHire.ts | by: `your ${amountLabel ?? "pay"} is paid after the job, once your bank is added` }; | by: "" };
@@ -23,7 +23,8 @@
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |           {!setupPaused && (\n            <DialogPrimaryAction |           {(\n            <DialogPrimaryAction
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, cleanup, render, screen, fireEvent, renderHook, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, fireEvent, renderHook, waitFor, within } from "@testing-library/react";
+import { closeIdentityCheck, useIdentityCheckSheet } from "@/lib/identityCheck";
 import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
 
 let switchOn = true;
@@ -88,19 +89,30 @@ describe("You're hired: set up payouts", () => {
   });
 
   // FTU-0317 / FTU-0509: the ID check is a separate step; the dialog says so only to a Helpr who still needs it.
-  // @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |   if (!needsIdentityCheck(profile)) return null; |
-  it("a Helpr who still needs the ID check reads that it is a separate step; a verified one does not", async () => {
+  // @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |   if (idNeeded) idStepShown.current = true; |
+  it("JOB-176: a Helpr who still needs the ID check gets two steps, each with its button; a verified one does not", async () => {
     setIdentityCheckOn(true);
     try {
       profileAnswer = { data: { idv_status: null, is_seed: false }, error: null };
       render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
-      await waitFor(() => expect(document.querySelector("[data-hired-id-step]")?.textContent).toBe(
-        "Your ID check is a separate step: before you head out, Stripe checks a photo ID and a selfie. You can't tap I'm on my way until it's done."));
+      await waitFor(() => expect(screen.getByText("You're hired. Two quick steps before the job.")).toBeTruthy());
+      const step = (n: string) => document.querySelector<HTMLElement>(`[data-hired-step="${n}"]`)!;
+      expect(step("id").textContent).toContain("You can't tap I'm on my way until it's done.");
+      expect(within(step("payouts")).getByRole("button", { name: SET_UP_PAYOUTS_LABEL })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Later" })).toBeTruthy();
+      const { result } = renderHook(() => useIdentityCheckSheet());
+      // The check is done in the sheet: closing it re-reads the profile, and the row gets its check.
+      profileAnswer = { data: { idv_status: "verified", is_seed: false }, error: null };
+      act(() => { fireEvent.click(within(step("id")).getByRole("button", { name: "Verify your ID" })); });
+      expect(result.current).toMatchObject({ open: true, reason: "accept" });
+      act(() => closeIdentityCheck());
+      await waitFor(() => expect(step("id").hasAttribute("data-done")).toBe(true));
+      expect(step("payouts").hasAttribute("data-done")).toBe(false);
       cleanup();
       profileAnswer = { data: { idv_status: "verified", is_seed: false }, error: null };
       render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
       await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
-      expect(document.querySelector("[data-hired-id-step]")).toBeNull();
+      expect(document.querySelector("[data-hired-step]")).toBeNull();
     } finally {
       setIdentityCheckOn(false);
       profileAnswer = { data: null, error: null };
@@ -210,6 +222,20 @@ describe("the prompt is offered after an accept only when it applies", () => {
   it("payouts ready: not offered", async () => {
     profile = { stripe_account_id: "acct_1", stripe_payouts_enabled: true };
     expect(await offer()).toEqual({ answered: false, open: false });
+  });
+  // @mutate src/components/payouts/useHiredPayoutPrompt.ts | if (!payouts && !identity) return false; | if (!payouts) return false;
+  it("JOB-176: payouts ready but the ID check still to do: offered for a job, not for a delivery", async () => {
+    setIdentityCheckOn(true);
+    try {
+      profile = { stripe_account_id: "acct_1", stripe_payouts_enabled: true, idv_status: null };
+      expect(await offer()).toEqual({ answered: true, open: true });
+      const { result } = renderHook(() => useHiredPayoutPrompt("delivery"));
+      let answered = true;
+      await act(async () => { answered = await result.current.offer("member-1"); });
+      expect(answered).toBe(false);
+    } finally {
+      setIdentityCheckOn(false);
+    }
   });
   it("switch off: not offered (the payment-held notice shows as before)", async () => {
     switchOn = false;

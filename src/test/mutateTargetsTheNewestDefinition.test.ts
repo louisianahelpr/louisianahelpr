@@ -20,7 +20,7 @@
  * newest definition and each shown red there, and consequenceCopyParity was
  * moved off its superseded pin so its re-pointed line goes red too.
  *
- * @mutate src/test/bannedBlockerKeepsBlock.test.ts | supabase/migrations/20261221202008_helpr_block_reopens_the_job.sql | supabase/migrations/20261108200000_poster_cancel_refused_once_work_started.sql
+ * @mutate src/test/bannedBlockerKeepsBlock.test.ts | supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql | supabase/migrations/20261108200000_poster_cancel_refused_once_work_started.sql
  * @mutate src/test/helpers/supersededMutateTargets.ts | if (eff.file !== file \|\| eff.index !== inside.start) { | if (eff.file !== file) {
  */
 import { describe, it, expect } from "vitest";

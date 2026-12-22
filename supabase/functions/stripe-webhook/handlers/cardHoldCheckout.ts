@@ -35,6 +35,51 @@ function intOf(v: unknown): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
+/**
+ * JOB-110 / Q2444: the poster confirmed their card again before the hold lapsed
+ * (create-payment reconfirm_card_hold). The new authorization replaces the old
+ * one on the same 'held' job, then the old one is released. No fan-out: the job
+ * never left the list. False: the hold lapsed first, so this is an ordinary
+ * re-pay and the path below settles it.
+ */
+async function swapReconfirmedHold(a: {
+  session: Stripe.Checkout.Session; pi: Stripe.PaymentIntent; jobId: string; oldPi: string;
+} & Pick<WebhookContext, "stripe" | "supabase" | "logStep">): Promise<boolean> {
+  const { session, pi, jobId, oldPi, stripe, supabase, logStep } = a;
+  const release = async (id: string, reason: "duplicate" | "abandoned", key: string) => {
+    await stripe.paymentIntents.cancel(id, { cancellation_reason: reason }, { idempotencyKey: key }).catch(async (e: unknown) => {
+      const now = await stripe.paymentIntents.retrieve(id);
+      if (now.status !== "canceled") throw e;
+    });
+  };
+  const pm = typeof pi.payment_method === "string" ? pi.payment_method : pi.payment_method?.id ?? null;
+  // Pinned to the old authorization: a hire capturing it right now wins, and this new hold is dropped.
+  const { data: swapped, error: swapErr } = await supabase.from("job_card_holds").update({
+    state: "authorized", payment_intent_id: pi.id, payment_method_id: pm, amount_cents: pi.amount, capture_before: captureBeforeIso(pi),
+    intent_metadata: pi.metadata ?? {}, failure_code: null, failure_message: null, notified_state: "authorized",
+    updated_at: new Date().toISOString(),
+  }).eq("job_id", jobId).eq("state", "authorized").eq("payment_intent_id", oldPi).select("job_id");
+  if (swapErr) throw new Error(`card-hold: job ${jobId} new hold ${pi.id} not recorded: ${swapErr.message}`);
+  if (!swapped || swapped.length === 0) {
+    const hold = await readHold(supabase, jobId);
+    if (hold && (hold.state === "failed" || hold.state === "needs_action")) return false;
+    // Not a redelivery finishing its own swap: hired, released or closed meanwhile.
+    if (hold?.payment_intent_id !== pi.id) {
+      await release(pi.id, "duplicate", `card-hold-duplicate-${pi.id}`);
+      logStep("Card confirmed again for a hold that had already moved; the new hold was released", { jobId, pi: pi.id, state: hold?.state ?? null });
+      return true;
+    }
+    if (hold.state !== "authorized") return true;
+  }
+  const { error: jobErr } = await supabase.from("jobs")
+    .update({ stripe_payment_intent_id: pi.id, stripe_session_id: session.id })
+    .eq("id", jobId).eq("payment_status", "held").eq("stripe_payment_intent_id", oldPi);
+  if (jobErr) throw new Error(`card-hold: job ${jobId} not pointed at its new hold ${pi.id}: ${jobErr.message}`);
+  await release(oldPi, "abandoned", `card-hold-renewed-${oldPi}`);
+  logStep("Card hold confirmed again by the poster", { jobId, pi: pi.id, replaced: oldPi });
+  return true;
+}
+
 /** True when this checkout was a card hold and is now settled; false: the ordinary job path takes it. */
 export async function settleCardHoldCheckout(
   session: Stripe.Checkout.Session,
@@ -168,6 +213,8 @@ export async function settleCardHoldCheckout(
     }
     return true;
   }
+
+  if (meta.card_hold_reconfirm && await swapReconfirmedHold({ session, pi, jobId, oldPi: meta.card_hold_reconfirm, stripe, supabase, logStep })) return true;
 
   // Q2083 (b): a job taxed at the job address carries its tax as its own line
   // (automatic_tax off); sessionJobTaxCents reads that figure, else Stripe's.

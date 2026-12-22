@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { unwrap } from "@/lib/supabaseResult";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The one-line trust record on a Helpr's profile and applicant cards (Q2478, owner decisions 2a and 2b,
@@ -22,6 +23,9 @@ export const REPLY_BUCKET_COPY: Record<ReplyBucket, string> = {
   few_hours: "Usually replies in a few hours",
   within_day: "Usually replies within a day",
 };
+
+/** The bucket in the reader's language. */
+export const replyBucketWords = (b: ReplyBucket): string => wordInLang(`jh.reply.${b}`, REPLY_BUCKET_COPY[b]);
 
 export function asReplyBucket(v: unknown): ReplyBucket | null {
   return v === "under_1h" || v === "few_hours" || v === "within_day" ? v : null;

@@ -33,6 +33,7 @@ const QUEUE_NAME: Record<(typeof ADMIN_QUEUE_IDS)[number], string> = {
   idvreview: "Identity review",
   credentials: "License & insurance",
   exceptions: "Exception queue",
+  payouts: "Payouts on hold",
   stalled: "Stuck jobs",
   fraud: "Fraud",
   banreview: "Ban review",

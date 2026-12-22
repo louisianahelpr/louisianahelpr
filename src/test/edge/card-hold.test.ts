@@ -827,6 +827,66 @@ describe("card hold at posting (Q2399)", () => {
     });
   });
 
+  describe("JOB-110: the poster confirms their card again before the hold ends", () => {
+    const due = (extra: Record<string, unknown> = {}) => holdRow({ amount_cents: 35_000, capture_before: new Date(Date.now() + 30 * 3_600_000).toISOString(), ...extra });
+    async function ask(hold: Record<string, unknown>, user = POSTER) {
+      scenario.authUser = user;
+      stripeMock.customers.list.mockResolvedValue({ data: [{ id: "cus_existing" }] });
+      scenario.reads.jobs = { rows: [heldJob({ status: "open", helper_id: null, date_needed: dayFromNow(20) })] };
+      scenario.reads.job_card_holds = { rows: [hold] };
+      scenario.reads.profiles = { rows: [{ onboarding_fee_paid: true }] };
+      const oldMeta = Object.fromEntries([["job_id", JOB], ["fee_model", "flat"], ["tax_calculation_id", "taxcalc_1"]]);
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_hold", status: "requires_capture", metadata: oldMeta });
+      stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_new", url: "https://checkout.stripe.com/new" });
+      const fn = await loadEdgeFunction("create-payment");
+      return fn.fetch(fn.request({ headers: { Authorization: "Bearer jwt" }, body: { action: "reconfirm_card_hold", jobId: JOB } }));
+    }
+    it("opens a manual-capture page for exactly the held amount, tagged with the hold it replaces, and writes nothing", async () => {
+      const res = await ask(due());
+      expect(res.status).toBe(200);
+      const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
+      expect(params.line_items[0].price_data.unit_amount).toBe(35_000);
+      expect(params.payment_method_types).toEqual(["card", "link"]);
+      expect(params.payment_method_options.card.capture_method).toBe("manual");
+      expect(params.metadata).toMatchObject({ card_hold: "1", card_hold_reconfirm: "pi_hold", tax_calculation_id: "taxcalc_1" });
+      expect(params.payment_intent_data.metadata.fee_model).toBe("flat");
+      expect(updates("jobs")).toHaveLength(0);
+    });
+    it("refuses anyone but the poster, and a hold that needs no confirming yet", async () => {
+      await ask(due(), HELPR);
+      await ask(due({ capture_before: new Date(Date.now() + 5 * 86_400_000).toISOString() }));
+      await ask(due({ amount_cents: 4200 }));
+      expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+    });
+
+    async function confirmed(hold: Record<string, unknown>, swapped: unknown[]) {
+      scenario.reads.jobs = { rows: [heldJob({ status: "open", helper_id: null })] };
+      scenario.reads.job_card_holds = { rows: [hold] };
+      scenario.writeSelectRows = { job_card_holds: swapped as Record<string, unknown>[], jobs: [{ id: JOB }] };
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_new", status: "requires_capture", amount: 35_000, payment_method: "pm_2", metadata: { job_id: JOB },
+        latest_charge: { payment_method_details: { card: { capture_before: Math.floor(Date.now() / 1000) + 6 * 86_400 } } } });
+      stripeMock.paymentIntents.cancel.mockResolvedValue({ status: "canceled" });
+      const fn = await loadEdgeFunction("stripe-webhook");
+      stripeMock.webhooks.constructEventAsync.mockResolvedValue({ id: "evt_new", type: "checkout.session.completed", data: { object: {
+        id: "cs_new", livemode: false, mode: "payment", customer_email: "poster@test.com", payment_status: "unpaid", total_details: { amount_tax: 0 }, payment_intent: "pi_new",
+        metadata: { job_id: JOB, customer_id: POSTER.id, card_hold: "1", card_hold_reconfirm: "pi_hold" } } } });
+      const res = await fn.fetch(fn.request({ rawBody: "{}", headers: { "stripe-signature": "t=1,v1=abc", "content-type": "application/json" } }));
+      expect(res.status).toBe(200);
+    }
+    it("the webhook swaps the holds, points the job at the new one, then releases the old one", async () => {
+      await confirmed(due(), [{ job_id: JOB }]);
+      expect(updates("job_card_holds")[0].payload).toMatchObject({ state: "authorized", payment_intent_id: "pi_new", payment_method_id: "pm_2" });
+      expect(updates("jobs")[0].payload).toMatchObject({ stripe_payment_intent_id: "pi_new" });
+      expect(stripeMock.paymentIntents.cancel).toHaveBeenCalledTimes(1);
+      expect(stripeMock.paymentIntents.cancel.mock.calls[0][0]).toBe("pi_hold");
+    });
+    it("a hire that captured the old hold first keeps it: only the new hold is released", async () => {
+      await confirmed(due({ state: "captured" }), []);
+      expect(stripeMock.paymentIntents.cancel.mock.calls.map((c: unknown[]) => c[0])).toEqual(["pi_new"]);
+      expect(updates("jobs")).toHaveLength(0);
+    });
+  });
+
   describe("ROUND 2 (2026-10-25 go-live reviews)", () => {
     async function deliver(session: Record<string, unknown>) {
       const fn = await loadEdgeFunction("stripe-webhook");
@@ -1064,8 +1124,26 @@ describe("card hold at posting (Q2399)", () => {
       expect(updates("job_card_holds").some((w) => (w.payload as Record<string, unknown>).failure_code === "taxed_on_session")).toBe(true);
     });
 
-    it("Q2083: an expiring hold on a job taxed by its answer is not renewed off-session", async () => {
-      scenario.reads.job_card_holds = { rows: [holdRow({ capture_before: new Date(Date.now() + 3_600_000).toISOString() })] };
+    // JOB-110 / Q2444: a hold only a Checkout page can renew is asked about once, two days ahead, and the job
+    // keeps its place on the list until the hold really ends.
+    // @mutate supabase/functions/card-hold-sweep/index.ts | if (!allowed.ok && Date.parse(hold.capture_before) > now) return; | if (!allowed.ok && hold.attempts < 0) return;
+    // @mutate supabase/functions/card-hold-sweep/index.ts | if (hold.notified_state !== "reconfirm") { | if (true) {
+    it.each([[40, null, 1], [40, "reconfirm", 0], [2, "reconfirm", 0], [72, null, 0]])(
+      "JOB-110: a $350 hold ending in %i h (notified %s) sends %i ask and stays listed", async (hours, notified, asks) => {
+        scenario.reads.job_card_holds = { rows: [holdRow({ amount_cents: 35_000, notified_state: notified, capture_before: new Date(Date.now() + hours * 3_600_000).toISOString() })] };
+        scenario.reads.jobs = { rows: [heldJob({ status: "open", helper_id: null, date_needed: dayFromNow(20) })] };
+        scenario.reads.job_accept_pending = { rows: [] };
+        scenario.reads.crew_confirm_pending = { rows: [] };
+        scenario.writeSelectRows = { job_card_holds: [{ job_id: JOB }], jobs: [{ id: JOB }] };
+        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_hold", status: "requires_capture" });
+        await sweep();
+        expect(notices().filter((x) => x.title === CARD_HOLD_COPY.reconfirmTitle)).toHaveLength(asks);
+        expect(updates("jobs").some((w) => (w.payload as Record<string, unknown>).payment_status === "failed")).toBe(false);
+        expect(stripeMock.paymentIntents.create).not.toHaveBeenCalled();
+      });
+
+    it("Q2083: an expired hold on a job taxed by its answer is not renewed off-session", async () => {
+      scenario.reads.job_card_holds = { rows: [holdRow({ capture_before: new Date(Date.now() - 3_600_000).toISOString() })] };
       scenario.reads.jobs = { rows: [heldJob({ status: "open", helper_id: null, category: "cleaning", tax_kind: "fabric_cleaning" })] };
       scenario.reads.job_accept_pending = { rows: [] };
       scenario.reads.crew_confirm_pending = { rows: [] };

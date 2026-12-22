@@ -23,9 +23,6 @@ type Loc = ReturnType<typeof trackingLocation>;
 export type StatusUpdateDeps = {
   jobId: string;
   helperId: string | null;
-  isHelper: boolean;
-  /** Owner 11-08: the job continues on a SET day; the server tells the poster of the new day's check-ins. */
-  onContinueDay?: boolean;
   tracking: TrackingData | null;
   setTracking: Dispatch<SetStateAction<TrackingData | null>>;
   setUpdating: Dispatch<SetStateAction<boolean>>;
@@ -42,7 +39,7 @@ export type StatusUpdateDeps = {
  * change). Lifecycle RPCs and escrow-adjacent writes: money-reviewed before it lands.
  */
 export function statusUpdate(d: StatusUpdateDeps) {
-  const { jobId, helperId, isHelper, onContinueDay = false, tracking, setTracking, setUpdating, setArrivalRefusal, setJobStamps, loadTracking, getLocation, getLocationOutcome, applyArrivalVerdict } = d;
+  const { jobId, helperId, tracking, setTracking, setUpdating, setArrivalRefusal, setJobStamps, loadTracking, getLocation, getLocationOutcome, applyArrivalVerdict } = d;
   const runStatusUpdate = async (newStatus: string) => {
     if (!helperId) return;
     setUpdating(true);
@@ -414,7 +411,6 @@ export function statusUpdate(d: StatusUpdateDeps) {
     }
 
     // Auto-transition job status
-    let statusTransitioned = false;
     // `done` is handled above — its gates run before any write and its
     // `helper_completed_at` stamp lands before the tracking row records it.
     if (["on_the_way", "arrived", "working"].includes(newStatus) && !onTheWayAtomic) {
@@ -453,7 +449,6 @@ export function statusUpdate(d: StatusUpdateDeps) {
       };
       if (job && job.status === "accepted") {
         await stampJob({ status: "in_progress" }, "status", "JobTracking.statusInProgress");
-        statusTransitioned = true;
       }
       // `helper_arrived_at` is NOT stamped here any more — mark_helper_arrival
       // above wrote it (and the status transition) inside the same transaction
@@ -472,66 +467,20 @@ export function statusUpdate(d: StatusUpdateDeps) {
       }
     }
 
-    // Notify the poster — ONLY when no server-side writer already did.
-    //
-    // Every transit event used to notify TWICE (proven live 2026-08-28, job
-    // db21c20d): the notify_poster_on_status_change DB trigger
-    // (20260824070000, kept — it fires even if this client dies mid-flow)
-    // AND this block. Per-event server coverage:
-    //   - on_the_way : trigger on jobs.helper_on_the_way_at (stamped by the
-    //                  helper_mark_on_the_way RPC or the legacy stampJob) →
-    //                  client notification REMOVED.
-    //   - arrived    : trigger on jobs.helper_arrived_at (stamped by
-    //                  mark_helper_arrival) → REMOVED.
-    //   - done       : trigger on jobs.helper_completed_at → REMOVED.
-    //   - working    : trigger fires only on the accepted→in_progress status
-    //                  transition ("Work has started"). When the job is
-    //                  ALREADY in_progress (the normal case — on_the_way set
-    //                  it) no jobs column changes at the "working" tap, so no
-    //                  server writer exists and the client one is KEPT.
-    // Link: /posts?filter=scheduled — the old filter=in_progress is not a
-    // bucket Activity knows (needs_you/scheduled/waiting/done) and landed on
-    // the default list; a poster's in_progress job buckets as "scheduled".
-    //
-    // The RESULT of that send is checked. It used to be discarded, so a failed
-    // read of the job row — or a failed edge-function invoke — meant the
-    // poster's only "work has started" signal silently never sent while the
-    // helper was told everything was fine. `createNotification` already
-    // report()s its own failure, so this only has to tell the person.
-    let posterNotified = true;
-    // Owner 11-08 (20261108160000): on a SET continue day, trg_continue_day_check_in already told the poster "started
-    // working again" (job_updates), so this one would be a second notice for the same tap.
-    if (isHelper && newStatus === "working" && !statusTransitioned && !onContinueDay) {
-      const { data: job, error: notifyErr } = await supabase.from("jobs").select("title, customer_id").eq("id", jobId).single();
-      if (notifyErr) report(notifyErr, { tags: { source: "JobTracking.notifyPoster" } });
-      if (job?.customer_id) {
-        const { notifyJobParty } = await import("@/lib/notifications");
-        // Copy and link (`/posts?job=`) are built server-side (Q223).
-        const { error: pushErr } = await notifyJobParty({
-          user_id: job.customer_id,
-          job_id: jobId,
-          template: "work_started",
-        });
-        if (pushErr) posterNotified = false;
-      } else {
-        // No customer_id in hand (the read failed, or the row is gone) — there
-        // is nobody to notify, which is the same outcome as a failed send.
-        posterNotified = false;
-      }
-    }
+    // The poster's notices are all the database's, written in the same transaction as the step, so nothing is sent here:
+    //   - on_the_way, arrived, done, and accepted -> in_progress: notify_poster_on_status_change;
+    //   - working on a job already in progress: trg_job_tracking_notify_work_started (JOB-276; the browser used to send
+    //     it, and a dropped connection after the tap lost it);
+    //   - every step on a SET continue day: trg_continue_day_check_in.
 
     hapticSuccess();
     // SAY SOMETHING. Every transition used to fire haptics and nothing else,
     // so on the web — and on any phone with haptics off — a successful tap gave
     // no feedback at all. The tracker row moves, but it is one small step in a
     // scrolling line and easy to miss on the very tap that matters most.
-    if (!posterNotified) {
-      toast.warning("Work started — we saved it, but couldn't tell the person who posted this job. Send them a message so they know.");
-    } else {
-      // `arrived` has no entry in the map on purpose — see TRANSITION_TOAST.
-      const message = TRANSITION_TOAST[newStatus];
-      if (message) announceTransition(newStatus, message, { jobId, at: now });
-    }
+    // `arrived` has no entry in the map on purpose — see TRANSITION_TOAST.
+    const message = TRANSITION_TOAST[newStatus];
+    if (message) announceTransition(newStatus, message, { jobId, at: now });
     setUpdating(false);
     loadTracking();
   };

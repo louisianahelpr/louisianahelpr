@@ -124,6 +124,10 @@ export const queryKeys = {
     all: ["stripe-payouts"] as const,
     byUser: (userId: string | undefined | null) => ["stripe-payouts", userId] as const,
   },
+  /** JOB-336: the Helpr's paid tips, cancellation fees and delivery pay (get_helper_other_earnings). */
+  otherEarnings: {
+    byHelper: (helperId: string | undefined | null) => ["other-earnings", helperId] as const,
+  },
   /**
    * payout_transfers ledger — the authoritative record of every
    * stripe.transfers.create() to a helper. User-scoped so a shared

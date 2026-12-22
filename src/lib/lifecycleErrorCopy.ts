@@ -628,7 +628,10 @@ export const RPC_ERROR_COPY = {
     // 20260919155016: the RPC no longer refuses ANYTHING about the location —
     // it records the arrival and returns a verdict (`arrivalVerdictFromRpc` in
     // arrivalGate.ts). The three location codes that used to live here went
-    // with the RAISEs; only these three structural refusals remain.
+    // with the RAISEs; the structural refusals remain.
+    // JOB-262 (20261221203110): arrival needs On the way first, inside its 2-hour window.
+    on_the_way_required: "Tap I'm on my way first, then check in when you get there.",
+    arrival_too_early: "You can check in from 2 hours before the job starts.",
   },
   // JobTracking — the Helpr's "I'm Done". The client pre-checks arrival, proof
   // and the 30-minute floor and shows those toasts first; these are the table
@@ -638,6 +641,8 @@ export const RPC_ERROR_COPY = {
     not_the_assigned_helper: "You're no longer the Helpr on this job, so you can't mark it done.",
     job_not_completable: "This job isn't active any more, so it can't be marked done. Refresh the page.",
     completion_requires_confirmed_arrival: LIFECYCLE_REASONS.completion_requires_confirmed_arrival,
+    // JOB-262 (20261221203110): done needs the Working step first.
+    completion_requires_working: "Tap Start working first, then mark the job done when you finish.",
     completion_requires_proof_photos: "Add before and after photos before marking the job done.",
     completion_min_work_time: "You can mark it done 30 minutes after you arrived.",
     // LEAD-LIST-FOR-SELLER (20261101034159): a Have a Helpr list it job is done once its listings are sent.

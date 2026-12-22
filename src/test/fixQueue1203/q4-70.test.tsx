@@ -12,6 +12,7 @@
  * @mutate src/components/job-card/activityActions/useLifecycleHandlers.ts |         { duration: 8000 }, |         { duration: 1 },
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |       if (h.refundWaiting) { |       if (false) {
  */
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -174,7 +175,7 @@ describe("Q4-70", () => {
   });
 
   it("JOB-413: the newest block_user_and_settle applies poster_cancel_job's ID and frozen waivers and gates the crew strike", () => {
-    const sql = src("supabase/migrations/20261221202008_helpr_block_reopens_the_job.sql");
+    const sql = effectiveDefs("supabase/migrations").get("block_user_and_settle")?.stmt ?? "";
     expect(sql).toContain("public.payout_waits_on_identity(v_job.helper_id)");
     expect(sql).toContain("public.cancel_fee_payee_frozen(v_job.helper_id)");
     expect(sql).toMatch(/ELSIF v_id_outstanding THEN\s+INSERT INTO public\.job_cancel_id_waivers/);

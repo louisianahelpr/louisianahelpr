@@ -4,7 +4,9 @@
 -- the new titles join the 'review' line; the old two stay for rows already written.
 --
 -- Restates 20261217110430_review_notices_emailed.sql's jobs_notice_email_type (JOB-377, with JOB-180's offer endings)
--- verbatim but for the one added 'review' line, and keeps the hire offer 20261221202007 (JOB-171) added.
+-- verbatim but for the one added 'review' line, and keeps the hire offer 20261221202007 (JOB-171) added and the
+-- lines 20261221203040 added (JOB-172 refund titles, JOB-276 arrival and start, JOB-296 guarantee steps, JOB-462
+-- deadline reminders). This is the last definition, so it carries every lane's change.
 -- Replay-safe: CREATE OR REPLACE of a self-contained IMMUTABLE sql function.
 
 CREATE OR REPLACE FUNCTION public.jobs_notice_email_type(p_type text, p_title text)
@@ -68,6 +70,16 @@ AS $fn$
     WHEN p_type = 'job_updates' AND p_title LIKE '% accepted your offer' THEN 'job_updates'
     WHEN p_type = 'job_updates' AND p_title IN ('Offer withdrawn', 'Two jobs booked at the same time') THEN 'job_updates'
     WHEN p_type = 'expired' AND p_title IN ('You lost a job offer') THEN 'job_updates'
+    -- CHANGED (JOB-172): a job refund request and its answers (Declutter's own refund notices are other types).
+    WHEN p_type IN ('payment', 'job_updates') AND p_title IN ('Refund request', 'Refund agreed', 'Your refund request goes to our team', 'Offer to come back and finish', 'Refund request withdrawn') THEN 'job_updates'
+    -- CHANGED (JOB-276): these two are written by the database now (20261221203130); create-notification emailed them.
+    WHEN p_type = 'success' AND p_title = 'Arrival confirmed' THEN p_type
+    WHEN p_type = 'info' AND p_title LIKE '% started work' THEN p_type
+    -- CHANGED (JOB-296): every step of a Helpr Guarantee request.
+    WHEN p_type IN ('job_update', 'job_updates') AND p_title IN ('The person who posted the job says it wasn''t done right', 'Your Helpr says they can''t fix it', 'Your Helpr will come back to fix it', 'Your Helpr says it''s fixed', 'They say it''s fixed', 'They say it''s still not right', 'Your Helpr Guarantee request is now a dispute', 'The Helpr Guarantee request is now a dispute', 'The Helpr Guarantee request is closed', 'Your Helpr Guarantee request is closed') THEN 'job_updates'
+    -- CHANGED (JOB-462, JOB-172, JOB-296): the deadline reminders sweep_jobs_needs_you_reminders sends.
+    WHEN p_type = 'new_offers' AND p_title IN ('Answer your job offer', 'Job offer closes soon') THEN 'new_offers'
+    WHEN p_type = 'job_updates' AND p_title IN ('Answer the Helpr Guarantee request', 'Did your Helpr fix it?', 'Guarantee answer due soon', 'Today is your fix day', 'Your fix is overdue', 'Fix still owed', 'Your fix is due soon', 'Check the fix', 'Answer the job refund request', 'Job refund request closes soon') THEN 'job_updates'
     ELSE NULL
   END;
 $fn$;

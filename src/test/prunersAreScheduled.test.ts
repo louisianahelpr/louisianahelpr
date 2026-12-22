@@ -39,6 +39,7 @@ const sql = readdirSync(MIG)
 const MANUAL: Record<string, string> = {
   sweep_declutter_free_asks: "run by sweep_deadline_reminders (20261102011547), which cron 'declutter-book-by-reminders' runs every 10 minutes",
   sweep_declutter_talk_reminders: "run by sweep_chat_unread_reminders (20261101200929), which cron 'sweep-unread-message-reminders' runs every 5 minutes",
+  sweep_jobs_needs_you_reminders: "run by sweep_deadline_reminders (20261221203040), which cron 'declutter-book-by-reminders' runs every 10 minutes",
   sweep_needs_you_reminders: "run by sweep_deadline_reminders (20261102002011, 20261102011547), which cron 'declutter-book-by-reminders' runs every 10 minutes",
   sweep_shop_talk_reminders: "run by sweep_chat_unread_reminders (20261206172129, SHO-383), which cron 'sweep-unread-message-reminders' runs every 5 minutes",
 };

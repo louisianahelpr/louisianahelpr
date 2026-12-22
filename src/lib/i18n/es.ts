@@ -780,6 +780,8 @@ export const es: Record<MsgKey, string> = {
   "postJob.review": "Revisar",
 
   // Job cards and the job page (A3-3 part 3, 11-01). Money and next-step sentences stay English (enJobs.ts).
+  "jobCard.new": "Nuevo",
+  "jobCard.newWhy": "Nuevo desde la última vez que vio esta búsqueda",
   "jobCard.justIn": "Nuevo",
   "jobCard.justPosted": "Recién publicado",
   "jobCard.recommended": "Buena opción",

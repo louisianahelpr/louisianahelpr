@@ -25,6 +25,7 @@ import { BrowseMap } from "@/components/dashboard/lazyBrowseMap";
 import { CompactFeedCard, type CompactCardCommonProps, type JobCardCommonProps } from "@/components/dashboard/feedCards";
 import { MainFeedSection } from "@/components/dashboard/MainFeedSection";
 import { JobsDeliveriesSlot } from "@/components/dashboard/JobsDeliveriesSlot";
+import { NewSinceContext } from "@/components/dashboard/newSinceContext";
 import { JobsEndCard } from "@/components/dashboard/JobsEndCard";
 import { EmptyFeedActions } from "@/components/dashboard/EmptyFeedActions";
 import { OwnOpenJobsNote } from "@/components/dashboard/OwnOpenJobsNote";
@@ -269,6 +270,9 @@ export function BrowseTasksFeed({
     setHoveredJobId,
   };
 
+  // JOB-037: from a saved search, the jobs its "N new" counted wear New.
+  const newMarks = useMemo(() => ({ since: filters.newSince ?? null, viewerId: user?.id }), [filters.newSince, user?.id]);
+
   // OWN-6: the Deliver tab's open deliveries, a small group on the list (never a job: no count, pin or apply here).
   const deliveries = (
     <JobsDeliveriesSlot userId={user?.id} savedOnly={savedOnly} filters={filters} refreshKey={mapRefreshKey}
@@ -276,7 +280,7 @@ export function BrowseTasksFeed({
   );
 
   return (
-    <>
+    <NewSinceContext.Provider value={newMarks}>
       {/* Visually hidden aria-live region — announces newly loaded page
           of jobs to screen readers after infinite scroll without moving
           focus or interrupting the user mid-scroll. */}
@@ -575,6 +579,6 @@ export function BrowseTasksFeed({
         );
       })()}
       </PullToRefreshWrapper>
-    </>
+    </NewSinceContext.Provider>
   );
 }

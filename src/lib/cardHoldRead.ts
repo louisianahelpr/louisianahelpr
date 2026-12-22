@@ -8,14 +8,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { report } from "@/lib/errorLogger";
 import { CARD_HOLD_COPY } from "../../supabase/functions/_shared/cardHoldCopy";
+import { reconfirmDue } from "../../supabase/functions/_shared/cardHoldPlan";
 
-type MyCardHold = { state: string; amount_cents: number; onboarding_fee_cents: number } | null;
+type MyCardHold = { state: string; amount_cents: number; onboarding_fee_cents: number; capture_before: string | null } | null;
 
 async function fetchMyCardHold(jobId: string): Promise<{ hold: MyCardHold; error: unknown; message?: string }> {
   const { data, error } = await supabase.rpc("get_my_job_card_hold", { p_job_id: jobId });
   if (error) return { hold: null, error, message: rpcErrorMessage("get_my_job_card_hold", error) ?? undefined };
-  const row = Array.isArray(data) ? (data[0] as { state?: string; amount_cents?: number; onboarding_fee_cents?: number } | undefined) : undefined;
-  return { hold: row && typeof row.state === "string" ? { state: row.state, amount_cents: Number(row.amount_cents), onboarding_fee_cents: Number(row.onboarding_fee_cents ?? 0) } : null, error: null };
+  const row = Array.isArray(data) ? (data[0] as { state?: string; amount_cents?: number; onboarding_fee_cents?: number; capture_before?: string | null } | undefined) : undefined;
+  return { hold: row && typeof row.state === "string" ? { state: row.state, capture_before: row.capture_before ?? null, amount_cents: Number(row.amount_cents), onboarding_fee_cents: Number(row.onboarding_fee_cents ?? 0) } : null, error: null };
 }
 
 /**
@@ -35,6 +36,13 @@ export async function readCardHoldState(jobId: string): Promise<string | null> {
   const { hold, error } = await fetchMyCardHold(jobId);
   if (error) report(error, { tags: { source: "PaymentSuccess.cardHoldState" } });
   return hold?.state ?? null;
+}
+
+/** JOB-110: must the poster confirm this job's held card again now? A read that fails is "no" (the notice asks too). */
+export async function readCardReconfirmDue(job: { id: string; category?: string | null; tax_kind?: string | null; date_needed?: string | null }): Promise<boolean> {
+  const { hold, error } = await fetchMyCardHold(job.id);
+  if (error) report(error, { tags: { source: "JobPage.cardReconfirmDue" } });
+  return !!hold && reconfirmDue(hold, job);
 }
 
 export function cardHoldSentence(line: CardHoldLine): string {

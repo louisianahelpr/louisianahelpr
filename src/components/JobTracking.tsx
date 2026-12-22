@@ -398,7 +398,7 @@ function useJobTrackingModel({
     }
   };
 
-  const runStatusUpdate = statusUpdate({ jobId, helperId, isHelper, onContinueDay: newDay, tracking, setTracking, setUpdating, setArrivalRefusal, setJobStamps, loadTracking, getLocation, getLocationOutcome, applyArrivalVerdict });
+  const runStatusUpdate = statusUpdate({ jobId, helperId, tracking, setTracking, setUpdating, setArrivalRefusal, setJobStamps, loadTracking, getLocation, getLocationOutcome, applyArrivalVerdict });
 
   // Determine current status index from every signal available — see
   // `deriveCurrentStatusIdx` for why the jobs row has to be read too.

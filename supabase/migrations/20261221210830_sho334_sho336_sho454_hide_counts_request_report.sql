@@ -86,7 +86,7 @@ BEGIN
       PERFORM public.declutter_notify(o.buyer_id, 'payment', 'Order refunded',
         format('This shop is no longer on Louisiana Helpr, so your order for %s is cancelled and $%s is on its way back to your card. Card refunds usually show up in 5 to 10 business days.',
                to_char(o.ready_date, 'FMMonth FMDD'), to_char(r.refund_cents / 100.0, 'FM999999990.00')),
-        '/shops/orders', o.seller_id);
+        '/shops/orders?order=' || o.id::text, o.seller_id);
     END LOOP;
     FOR c IN SELECT so.id, so.buyer_id, so.seller_id, so.status FROM public.shop_orders so
               WHERE so.shop_id = p_shop_id AND so.status IN ('held', 'awaiting_hold') ORDER BY so.id FOR UPDATE
@@ -100,7 +100,7 @@ BEGIN
       IF c.status = 'held' THEN
         PERFORM public.declutter_notify(c.buyer_id, 'info', 'Order cancelled',
           'This shop is no longer on Louisiana Helpr, so your order is cancelled. Nothing was charged and the hold on your card is released.',
-          '/shops/orders', c.seller_id);
+          '/shops/orders?order=' || c.id::text, c.seller_id);
       END IF;
     END LOOP;
     IF v_refunded + v_closed > 0 THEN

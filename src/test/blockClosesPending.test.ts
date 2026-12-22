@@ -74,9 +74,9 @@ describe("Q345: block_user_and_settle closes pending applications and offers", (
 });
 
 // The applications close disabled.
-// @mutate supabase/migrations/20261221202008_helpr_block_reopens_the_job.sql |      AND a.status = 'pending' |      AND false
+// @mutate supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql |      AND a.status = 'pending' |      AND false
 // The offer decline disabled.
-// @mutate supabase/migrations/20261221202008_helpr_block_reopens_the_job.sql | direct_offer_expires_at = NULL\n   WHERE direct_offer_status = 'pending' | direct_offer_expires_at = NULL\n   WHERE false
+// @mutate supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql | direct_offer_expires_at = NULL\n   WHERE direct_offer_status = 'pending' | direct_offer_expires_at = NULL\n   WHERE false
 // The notification skip removed.
 // @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql |     IF NEW.closed_reason = 'party_blocked' THEN |     IF false THEN
 // The constraint not widened. It is restated by later migrations; the guard reads the NEWEST one, so the mutation

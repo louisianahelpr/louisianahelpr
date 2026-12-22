@@ -260,6 +260,21 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // the buyer's no-show notices (shops_report_no_show) and the follow alert (shop_items_tell_followers, 20261217022321).
   ["Answer the new order", "Responda el pedido nuevo"],
   ["Order drops soon", "El pedido vence pronto"],
+  // JOB-462 / JOB-172 / JOB-296: the Jobs deadline reminders (sweep_jobs_needs_you_reminders).
+  ["Answer your job offer", "Responda su oferta de trabajo"],
+  ["Job offer closes soon", "La oferta de trabajo vence pronto"],
+  ["Answer the job refund request", "Responda la solicitud de reembolso del trabajo"],
+  ["Job refund request closes soon", "La solicitud de reembolso del trabajo vence pronto"],
+  ["Answer the Helpr Guarantee request", "Responda la solicitud de Garantía Helpr"],
+  ["Guarantee answer due soon", "Su respuesta sobre la garantía vence pronto"],
+  ["Did your Helpr fix it?", "¿Su Helpr lo arregló?"],
+  ["Today is your fix day", "Hoy es su día para arreglarlo"],
+  ["Your fix is overdue", "Su arreglo está atrasado"],
+  ["Fix still owed", "Todavía debe un arreglo"],
+  ["Your fix is due soon", "Su arreglo vence pronto"],
+  ["Check the fix", "Revise el arreglo"],
+  ["Ready to mark it done?", "¿Listo para marcarlo como terminado?"],
+  ['If you\'re finished with "{q}", tap Mark it done so {name} can approve and your pay can go out.', 'Si ya terminó "{q}", toque Marcar como terminado para que {name} pueda aprobar y se envíe su pago.'],
   // (train) "Missed pickup / delivery / appointment" and the missed-appointment message are SHO-299's, further down.
   ["New from a shop you follow", "Novedad de una tienda que sigue"],
   ["New from {name}", "Novedad de {name}"],
@@ -416,6 +431,23 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Expired", "Vencido"],
 
   // ── Messages ──
+  // JOB-462 / JOB-172 / JOB-296: the Jobs deadline reminders. The time ends "today" or "tomorrow".
+  ["You said yes to \"{q}\". Finish your setup by {time} today, or the offer closes.", "Usted dijo que sí a \"{q}\". Termine su configuración hoy antes de las {time}, o la oferta vence."],
+  ["You said yes to \"{q}\". Finish your setup by {time} tomorrow, or the offer closes.", "Usted dijo que sí a \"{q}\". Termine su configuración mañana antes de las {time}, o la oferta vence."],
+  ["{name} offered you \"{q}\". Accept or decline by {time} today, or the offer closes.", "{name} le ofreció \"{q}\". Acepte o rechace hoy antes de las {time}, o la oferta vence."],
+  ["{name} offered you \"{q}\". Accept or decline by {time} tomorrow, or the offer closes.", "{name} le ofreció \"{q}\". Acepte o rechace mañana antes de las {time}, o la oferta vence."],
+  ["{name} asked for money back on \"{q}\". Answer by {time} today, or our team decides.", "{name} pidió un reembolso por \"{q}\". Responda hoy antes de las {time}, o nuestro equipo decide."],
+  ["{name} asked for money back on \"{q}\". Answer by {time} tomorrow, or our team decides.", "{name} pidió un reembolso por \"{q}\". Responda mañana antes de las {time}, o nuestro equipo decide."],
+  ["{name} says \"{q}\" wasn't done right. Tap Accept fix or Can't fix by {time} today, or our team decides.", "{name} dice que \"{q}\" no quedó bien. Toque Accept fix o Can't fix hoy antes de las {time}, o nuestro equipo decide."],
+  ["{name} says \"{q}\" wasn't done right. Tap Accept fix or Can't fix by {time} tomorrow, or our team decides.", "{name} dice que \"{q}\" no quedó bien. Toque Accept fix o Can't fix mañana antes de las {time}, o nuestro equipo decide."],
+  ["{name} says \"{q}\" is fixed. Tap It's fixed or Still not right by {time} today. No answer counts as fixed.", "{name} dice que \"{q}\" ya está arreglado. Toque It's fixed o Still not right hoy antes de las {time}. Sin respuesta cuenta como arreglado."],
+  ["{name} says \"{q}\" is fixed. Tap It's fixed or Still not right by {time} tomorrow. No answer counts as fixed.", "{name} dice que \"{q}\" ya está arreglado. Toque It's fixed o Still not right mañana antes de las {time}. Sin respuesta cuenta como arreglado."],
+  ["{name} asked you to fix something on \"{q}\". Tap Mark fixed by {time} today, or our team steps in and decides your pay.", "{name} le pidió arreglar algo en \"{q}\". Toque Mark fixed hoy antes de las {time}, o nuestro equipo interviene y decide su pago."],
+  ["{name} asked you to fix something on \"{q}\". Tap Mark fixed by {time} tomorrow, or our team steps in and decides your pay.", "{name} le pidió arreglar algo en \"{q}\". Toque Mark fixed mañana antes de las {time}, o nuestro equipo interviene y decide su pago."],
+  ["{name} sent the fix on \"{q}\". Approve it or tap Something's not right by {time} today. Your money stays held until then.", "{name} envió el arreglo de \"{q}\". Apruébelo o toque Algo no está bien hoy antes de las {time}. Su dinero sigue retenido hasta entonces."],
+  ["{name} sent the fix on \"{q}\". Approve it or tap Something's not right by {time} tomorrow. Your money stays held until then.", "{name} envió el arreglo de \"{q}\". Apruébelo o toque Algo no está bien mañana antes de las {time}. Su dinero sigue retenido hasta entonces."],
+  ["You said you'd go back and fix \"{q}\" today. Tap Mark fixed when it's done.", "Usted dijo que volvería hoy a arreglar \"{q}\". Toque Mark fixed cuando termine."],
+  ["You said you'd fix \"{q}\" by yesterday. Tap Mark fixed by the end of today, or our team decides.", "Usted dijo que arreglaría \"{q}\" a más tardar ayer. Toque Mark fixed antes de que termine el día, o nuestro equipo decide."],
   // FTUD-362 / FTUD-363 (20261212001029): the referral bonus notices.
   ["You and the friend who invited you have both finished a job or a Declutter sale or purchase that was picked up or delivered, so you each earned $5 cash!", "Usted y el amigo que lo invitó ya terminaron un trabajo o una venta o compra en Declutter que se recogió o se entregó, así que cada uno ganó $5 en efectivo."],
   ["You and the friend you invited have both finished a job or a Declutter sale or purchase that was picked up or delivered, so you each earned $5 cash!", "Usted y el amigo que invitó ya terminaron un trabajo o una venta o compra en Declutter que se recogió o se entregó, así que cada uno ganó $5 en efectivo."],
@@ -1487,6 +1519,7 @@ const NAME_WORDS: Record<string, string> = {
   "the buyer": "el comprador",
   "a buyer": "un comprador",
   "someone": "alguien",
+  "the person who posted it": "la persona que lo publicó",
   "a former member": "un exmiembro",
   "the seller": "el vendedor",
   "the shop": "la tienda", // SHO-489: a Shops notice whose shop has no name to show

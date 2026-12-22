@@ -18543,6 +18543,7 @@ export type Database = {
         Args: { p_job_id: string; p_link: string; p_recipient: string }
         Returns: boolean
       }
+      admin_queue_counts: { Args: never; Returns: Json }
       admin_queue_still_pending: {
         Args: { p_ref: Json; p_rule: string; p_since: string }
         Returns: boolean
@@ -18865,6 +18866,10 @@ export type Database = {
           p_refund_ref: string
         }
         Returns: number
+      }
+      block_quote: {
+        Args: { p_blocked: string }
+        Returns: Json
       }
       block_user_and_settle: {
         Args: { p_blocked: string; p_reason?: string }
@@ -19984,6 +19989,10 @@ export type Database = {
         Args: { p_lists: Json; p_test?: boolean }
         Returns: string
       }
+      tracking_position_allowed: {
+        Args: { p_helper_id: string; p_job_id: string }
+        Returns: boolean
+      }
       wish_link_request_add: {
         Args: { p_kind: string; p_words: string; p_url: string; p_list_key: string; p_list_name: string; p_test?: boolean }
         Returns: Json
@@ -20033,6 +20042,7 @@ export type Database = {
         Returns: number
       }
       sweep_shop_talk_reminders: { Args: { p_now?: string }; Returns: number }
+      sweep_jobs_needs_you_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_needs_you_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_unpaid_job_drafts: { Args: { p_now?: string }; Returns: Json }
       sweep_job_offer_expiry: { Args: never; Returns: Json }
@@ -22357,6 +22367,21 @@ export type Database = {
         Returns: {
           on_time_percent: number
           user_id: string
+        }[]
+      }
+      get_helper_other_earnings: {
+        Args: { _end_date: string; _helper_id: string; _start_date: string }
+        Returns: {
+          category: string
+          date_completed: string
+          gross_budget: number
+          job_id: string
+          job_title: string
+          kind: string
+          net_payout: number
+          parish: string
+          platform_fee: number
+          source_id: string
         }[]
       }
       get_helper_repeat_hire_percents: {

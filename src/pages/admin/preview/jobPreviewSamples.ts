@@ -479,6 +479,10 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
         { user_id: PREVIEW_HELPR_ID, avg_rating: 4.9, review_count: 11, completed_jobs_as_helper: 14, completed_jobs_total: 14, posted_jobs_total: 0, jobs_total: 15, cancelled_jobs: 1, cancellation_rate: 0.07, on_time_rate: 0.93, on_time_sample: 14, poster_avg_rating: null, has_pending_credentials: false, has_stripe_account: true, is_background_checked: false, is_id_verified: true },
         { user_id: PREVIEW_CREWMATE_ID, avg_rating: 4.8, review_count: 5, completed_jobs_as_helper: 6, completed_jobs_total: 6, posted_jobs_total: 0, jobs_total: 6, cancelled_jobs: 0, cancellation_rate: 0, on_time_rate: 1, on_time_sample: 6, poster_avg_rating: null, has_pending_credentials: false, has_stripe_account: true, is_background_checked: false, is_id_verified: true },
       ],
+      // The trust line: how fast each side usually replies (made up: none has a bucket yet, so no line is drawn).
+      get_reply_speed: [],
+      // No card is held on the sample job.
+      get_my_job_card_hold: [],
       // The fee settings (made up: no one-time setup fee, so no take-home line names one).
       get_public_platform_settings: [{ id: "preview", customer_fee_percent: 0, helper_fee_percent: 5, feature_flags: {}, hybrid_idv_enabled: false, idv_auto_approve_threshold: 0, min_supported_build: 0, onboarding_fee_cents: 0 }],
       // null is the RPC's own "not deployed" answer: the caller then makes its older reads, answered from `tables`.

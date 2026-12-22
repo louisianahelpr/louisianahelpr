@@ -81,7 +81,7 @@ const mail = process.env.NEW_MIGRATION === "skip" ? null
 check(mail === "new_offers", "[fix] the offer is emailed under the Job offers switch");
 // The list is one function restated by several migrations; the one applied last must still carry this title.
 if (process.env.NEW_MIGRATION !== "skip") {
-  await db.exec(newestFunctionSql("jobs_notice_email_type"));
+  await db.exec(newestFunctionSql("jobs_notice_email_type").sql);
   const t = (await db.query(`select public.jobs_notice_email_type('new_offers','New job offer') t`)).rows[0].t;
   check(t === "new_offers", "[keep] the newest definition of the email list still knows it");
 }

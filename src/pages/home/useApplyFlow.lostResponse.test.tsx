@@ -125,7 +125,7 @@ beforeEach(() => {
 
 // slow-network 41599676917 (2026-11-03): Apply pressed with the connection gone only ever said
 // "Couldn't send"; a wire failure now names the connection, a server answer does not.
-// @mutate src/pages/home/useApplyFlow.ts | description: isNetworkFailure(err) ? "Check your connection, then tap retry." : "Tap retry to try again.", | description: "Tap retry to try again.",
+// @mutate src/pages/home/useApplyFlow.ts | description: isNetworkFailure(err) ? wordInLang("jh.ap.notSentNet", "Check your connection, then tap retry.") : wordInLang("jh.ap.notSentRetry", "Tap retry to try again."), | description: "Tap retry to try again.",
 describe("a failed apply says when the connection is the reason", () => {
   it("a wire failure says to check the connection", async () => {
     const { result } = setup();

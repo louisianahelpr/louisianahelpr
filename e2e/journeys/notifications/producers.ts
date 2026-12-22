@@ -75,6 +75,8 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:sweep_unfilled_series_visit_reminders": { uncovered: "tells a poster a funded series visit is still empty the day before it; the journeys create no recurring series, and the sweep runs once a day. Proven on a fixed clock in src/test/pglite/unfilledSeriesVisitReminder.pglite.mjs." },
   "sql:propose_job_continue_day": { uncovered: "continue another day (B118, 20261101231015): the job's party proposes a new day for an unfinished job; the journeys finish every job in one pass. Proven in src/test/pglite/jobContinueDay.pglite.mjs." },
   "sql:notify_helper_work_confirmed": { uncovered: "JOB-229 (20261217110130): the Helpr's 'Work confirmed' notice, written by a jobs trigger when the poster first stamps poster_confirmed_working_at; the journeys' poster finishes without the optional working confirm. Proven in src/test/pglite/workConfirmedNoticeServerSide.pglite.mjs." },
+  "sql:notify_helper_arrival_confirmed": { uncovered: "JOB-276 (20261221203130): the Helpr's 'Arrival confirmed' notice, written by a jobs trigger when the poster first stamps poster_confirmed_arrival_at; no journey reads the row yet. Proven in src/test/pglite/arrivalAndWorkStartedNotices.pglite.mjs." },
+  "sql:notify_poster_work_started": { uncovered: "JOB-276 (20261221203130): the poster's '<Name> started work' notice, written by a job_tracking trigger when the step becomes working; no journey reads the row yet. Proven in src/test/pglite/arrivalAndWorkStartedNotices.pglite.mjs." },
   "sql:report_helper_no_show": { uncovered: "Jobs audit 11-08 (20261108202000, #7): the solo no-show notice, written by the server when the poster reports the Helpr did not come; the journeys never stage a no-show (it releases or refunds a real hold). Proven in src/test/pglite/noShowNoticeServerSide.pglite.mjs." },
   "sql:answer_job_continue_day": { uncovered: "continue another day (B118): the other party answers the proposed day; the journeys never leave a job unfinished. Proven in src/test/pglite/jobContinueDay.pglite.mjs." },
   "sql:continue_day_check_in": { uncovered: "continue another day (20261108160000): the agreed new day's check-in notice; the journeys finish every job in one pass, so no job reaches a second day. Proven in src/test/pglite/continueDayResumes.pglite.mjs." },
@@ -289,6 +291,7 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:sweep_open_ban_settlement_reviews": { uncovered: CRON("ban-review-watch") },
   "sql:sweep_release_last_chance": { uncovered: CRON("sweep-release-last-chance") },
   "sql:sweep_helpr_start_reminders": { uncovered: CRON("sweep-helpr-start-reminders") },
+  "sql:sweep_jobs_needs_you_reminders": { uncovered: "JOB-462 (20261221203040): job deadline reminders, called by the sweep_deadline_reminders cron; a journey cannot move the clock. Proven in src/test/pglite/jobsDeadlineReminders.pglite.mjs." },
   // Declutter (20261014210518 / 20261014224914): on for everyone since 2026-10-30 (feature_switches.declutter and
   // declutter_wanted audience 'everyone'); offers and Wanted are driven between the two
   // shared accounts (DEC-481, DEC-424). The paid notices are not: Declutter money is live Stripe, and journeys never pay it.

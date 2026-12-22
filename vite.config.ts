@@ -1506,7 +1506,7 @@ export default defineConfig(({ mode, command }) => ({
             },
             {
               name: "earnings-reads",
-              test: /[\\/]src[\\/]components[\\/]profile[\\/]earningsTab[\\/]useEarningsData\.ts$/,
+              test: /[\\/]src[\\/](?:components[\\/]profile[\\/]earningsTab[\\/]useEarningsData|lib[\\/]otherEarnings)\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,

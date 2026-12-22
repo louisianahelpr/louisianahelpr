@@ -106,8 +106,8 @@ BEGIN
                  -- NEW (SHO-334): the buyer's first name, for the shop's side only, under the shop chat's rule
                  -- (shops_talk_view: none across a block or a ban, declutter_names_hidden) and none for a deleted buyer.
                  'buyer_first_name', CASE WHEN r.buyer_id = v_uid OR public.declutter_names_hidden(s.owner_id, r.buyer_id) THEN NULL
-                                          ELSE NULLIF(split_part(btrim((SELECT p.full_name FROM public.profiles p
-                                                                         WHERE p.user_id = r.buyer_id AND p.anonymized_at IS NULL)), ' ', 1), '') END,
+                                          ELSE NULLIF(split_part((SELECT public.member_display_name(p.full_name, NULL) FROM public.profiles p
+                                                                    WHERE p.user_id = r.buyer_id AND p.anonymized_at IS NULL), ' ', 1), '') END,
                  -- NEW (SHO-350): true when an order of this price closed without a charge and the price is good again.
                  'reopened', r.reopened_at IS NOT NULL AND r.status = 'quoted' AND r.expires_at > now()) AS j
           FROM public.shop_custom_requests r

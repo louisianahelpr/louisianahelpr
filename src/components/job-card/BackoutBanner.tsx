@@ -15,9 +15,9 @@ import "@/lib/i18n/enJobWorking";
  * expanded, until Got It; the card stays in Needs You until then.
  */
 export function BackoutBanner({ job }: { job: object | null | undefined }) {
-  const j = job as { backout_notice?: BackoutNotice; payment_status?: string | null; no_show_reported_at?: string | null } | null;
+  const j = job as { backout_notice?: BackoutNotice; payment_status?: string | null; no_show_reported_at?: string | null; parent_job_id?: string | null } | null;
   const notice = j?.backout_notice;
-  return notice ? <BackoutBannerBody notice={notice} moneyHeld={j?.payment_status === "escrow"} fullRefund={!!j?.no_show_reported_at} /> : null;
+  return notice ? <BackoutBannerBody notice={notice} moneyHeld={j?.payment_status === "escrow"} fullRefund={!!j?.no_show_reported_at} visit={!!j?.parent_job_id} /> : null;
 }
 
 /**
@@ -38,7 +38,7 @@ export function backoutMoneyLine(kind: BackoutNotice["backout_kind"], moneyHeld:
     : wordInLang("jw.bo.moneyHeld", "Your payment stays held for whoever you hire next.");
 }
 
-function BackoutBannerBody({ notice, moneyHeld, fullRefund }: { notice: BackoutNotice; moneyHeld: boolean; fullRefund: boolean }) {
+function BackoutBannerBody({ notice, moneyHeld, fullRefund, visit }: { notice: BackoutNotice; moneyHeld: boolean; fullRefund: boolean; visit: boolean }) {
   const moneyLine = backoutMoneyLine(notice.backout_kind, moneyHeld, fullRefund);
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -52,7 +52,7 @@ function BackoutBannerBody({ notice, moneyHeld, fullRefund }: { notice: BackoutN
     >
       <AlertTriangle className="h-4 w-4 shrink-0" style={{ color: "hsl(var(--destructive-ink))" }} aria-hidden />
       <p className="flex-1 min-w-0 text-ds-12 font-semibold" style={{ color: "hsl(var(--destructive-ink))" }}>
-        {backoutBannerText(notice)}
+        {backoutBannerText(notice, visit)}
         {moneyLine ? (
           <span className="block mt-0.5 font-medium" style={{ color: "hsl(var(--accent-ink))" }}>{moneyLine}</span>
         ) : null}

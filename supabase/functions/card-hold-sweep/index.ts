@@ -62,7 +62,7 @@ import {
   type HoldJob,
   type HoldRow,
 } from "../_shared/cardHold.ts";
-import { offSessionAllowed } from "../_shared/cardHoldPlan.ts";
+import { offSessionAllowed, reconfirmDue } from "../_shared/cardHoldPlan.ts";
 import { settleInstantBooking } from "../_shared/instantBookSweep.ts";
 
 const corsHeaders = {
@@ -95,7 +95,7 @@ serve(async (req) => {
     );
     const stripes = createStripeModeResolver(db, (key) => new Stripe(key, { apiVersion: "2025-08-27.basil" }));
     const defects = defectTracker();
-    const counts = { holds: 0, resumed: 0, released: 0, reconciled: 0, renotified: 0, completed: 0, crew_confirmed: 0, placed: 0, renewed: 0, failed_over: 0, instant_hired: 0, instant_failed: 0, instant_ended: 0, instant_captured_not_hired: 0, instant_refunded: 0 };
+    const counts = { holds: 0, resumed: 0, released: 0, reconciled: 0, renotified: 0, completed: 0, crew_confirmed: 0, placed: 0, renewed: 0, reconfirm_asked: 0, failed_over: 0, instant_hired: 0, instant_failed: 0, instant_ended: 0, instant_captured_not_hired: 0, instant_refunded: 0 };
     const now = Date.now();
     const depsFor = (hold: HoldRow): Deps => {
       const mode = hold.stripe_mode as StripeMode;
@@ -358,6 +358,15 @@ async function sweepOne(deps: Deps, hold: HoldRow, now: number, counts: Record<s
     return;
   }
 
+  // 6b. JOB-110 / Q2444: a hold only a Checkout page can renew. The poster is asked once, two
+  // days ahead; the job stays listed, and step 7 takes it off only when the hold has lapsed.
+  if (reconfirmDue(hold, job, now)) {
+    if (hold.notified_state !== "reconfirm") {
+      if (await notifyPosterOnce(db, job, hold, "reconfirm")) counts.reconfirm_asked++;
+      else defects.record(`job ${hold.job_id}: the "confirm your card" ask was not written`);
+    }
+  }
+
   // 7. An authorization near (or past) its expiry, the job still unhired.
   if (hold.state === "authorized" && hold.capture_before && Date.parse(hold.capture_before) - now <= RENEW_WITHIN_MS) {
     const oldPi = hold.payment_intent_id as string;
@@ -384,6 +393,8 @@ async function sweepOne(deps: Deps, hold: HoldRow, now: number, counts: Record<s
     // missed): renewed now all the same, never left to lapse in silence (round 4, silent #6).
     if (Date.parse(hold.capture_before) <= now) defects.record(`job ${hold.job_id}: hold ${oldPi} is past its recorded capture_before and still capturable; renewing it now`);
     const allowed = offSessionAllowed(hold.amount_cents, job.category, job.tax_kind);
+    // JOB-110: only the poster can renew this one. It stays listed until the hold really ends.
+    if (!allowed.ok && Date.parse(hold.capture_before) > now) return;
     if (!allowed.ok || !hold.payment_method_id) {
       await failHold(deps, job, hold, "needs_action", allowed.ok ? "no_saved_card" : allowed.why === "large" ? "on_session_required" : "taxed_on_session",
         "the hold is about to expire and can only be renewed on a Checkout page");

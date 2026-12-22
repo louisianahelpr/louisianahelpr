@@ -47,6 +47,7 @@ CREATE TABLE public.shop_custom_requests (id uuid PRIMARY KEY, shop_id uuid, buy
   closed_at timestamptz, order_id uuid, ready_from date, subtype text, at_buyer boolean, closed_reason text, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
 CREATE TABLE public.shop_item_subtypes (slug text PRIMARY KEY, kind text);
 CREATE FUNCTION public.require_feature(text) RETURNS void LANGUAGE sql AS 'SELECT';
+CREATE FUNCTION public.member_display_name(n text, p_fallback text) RETURNS text LANGUAGE sql AS 'SELECT coalesce(nullif(btrim(n), $z$$z$), p_fallback)';
 CREATE FUNCTION public.are_users_blocked(x uuid, y uuid) RETURNS boolean LANGUAGE sql AS
   $f$ SELECT EXISTS (SELECT 1 FROM public.blocks WHERE (a = x AND b = y) OR (a = y AND b = x)) $f$;
 CREATE FUNCTION public.declutter_names_hidden(x uuid, y uuid) RETURNS boolean LANGUAGE sql AS

@@ -2,17 +2,10 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import type { Tab } from "@/components/job-card/activityConstants";
 
 /**
- * useBulkDismiss — local-only "dismiss from view" mechanism for the
- * Cancelled section of Activity. Lets the user long-press a cancelled
- * row to enter selection mode and bulk-hide the noise. The dismissed
- * IDs persist in localStorage keyed by tab (FTU-0247, audit 12-03: they
- * were in sessionStorage, so hidden posts came back on the next launch).
- * These are UI-only hides, not server-side deletes; audit history must
- * remain intact.
- *
- * The hook is tab-scoped because the dismissal namespace differs
- * (posted-job ids vs. applied-application ids should never collide,
- * but they are stored separately for safety and clarity).
+ * useBulkDismiss: hiding finished cards (Done, Cancelled, Not picked) from Jobs > Posted and Jobs > Working.
+ * The hidden JOB ids sit in localStorage per tab, so a hide is instant and offline works, and the tab's list keeps
+ * them in step with the account (hiddenCardsSync, JOB-211: they were one browser's only). A hide never deletes
+ * anything and changes nothing for the other side.
  */
 const EMPTY: Set<string> = new Set();
 const cache = new Map<string, { raw: string | null; value: Set<string> }>();
@@ -66,6 +59,11 @@ function subscribe(key: string, cb: () => void): () => void {
     set.delete(cb);
   };
 }
+
+/** The stored hidden job ids of a tab, outside React (hiddenCardsSync). */
+export const readHiddenIds = (tab: Tab): Set<string> => snapshot(`activity:dismissed:${tab}`);
+/** Replace a tab's hidden job ids and redraw every reader (hiddenCardsSync, with what the account holds). */
+export const setHiddenIds = (tab: Tab, ids: Iterable<string>): void => writeIds(`activity:dismissed:${tab}`, () => new Set(ids));
 
 /**
  * FTU-0247 (review 12-03): the hidden ids, shared by every reader of a tab. The posts header's Cancelled count
@@ -131,13 +129,6 @@ export function useBulkDismiss(tab: Tab) {
     setDismissed(() => new Set());
   }, [setDismissed]);
 
-  // Filter helper — returns the items that have NOT been dismissed.
-  const filterDismissed = useCallback(
-    <T extends { id: string }>(items: T[]): T[] =>
-      items.filter((i) => !dismissed.has(i.id)),
-    [dismissed],
-  );
-
   const stats = useMemo(
     () => ({ dismissedCount: dismissed.size, selectedCount: selected.size }),
     [dismissed, selected],
@@ -154,7 +145,6 @@ export function useBulkDismiss(tab: Tab) {
     dismissIds,
     undismissIds,
     undismissAll,
-    filterDismissed,
     stats,
   };
 }

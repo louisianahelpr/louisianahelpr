@@ -212,8 +212,8 @@ describe("JOB-216: Home's first-job checklist counts only paid jobs and opens th
 
 describe("JOB-218: hidden cancelled posts have a way back", () => {
   it("Show {n} hidden, and an empty view that says they're hidden", () => {
-    const s = src("src/pages/posts/PostedJobsTab.tsx");
-    expect(s).toMatch(/hiddenCount > 0 && visibleJobs\.length > 0[\s\S]*onClick=\{bulkDismiss\.undismissAll\}/);
+    const s = src("src/pages/posts/HiddenCards.tsx");
+    expect(s).toMatch(/hiddenCount > 0 && anyVisible[\s\S]*onClick=\{hidden\.undismissAll\}/);
     expect(s).toContain('title={t("jp.bulkAllHidden")}');
     expect(raw("src/lib/i18n/esJobPoster.ts")).toContain('"jp.bulkShowHidden"');
   });

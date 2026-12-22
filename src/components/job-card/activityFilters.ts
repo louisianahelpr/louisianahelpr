@@ -482,6 +482,14 @@ export function workingChip(app: AppliedApp): WorkingChip | null {
   return app.status === "accepted" ? "active" : "applied";
 }
 
+/**
+ * Which cards a member may hide from Jobs (JOB-211): finished and cancelled ones, and applications not picked. JOB-201:
+ * never a dispute or anything else in Needs you, whose badge would keep counting a card that is gone.
+ */
+export const postedCardCanHide = (j: Parameters<typeof postedActivityBucket>[0], pendingApplicantCount: number): boolean =>
+  ["done", "cancelled"].includes(postedActivityBucket(j, pendingApplicantCount));
+export const workingCardCanHide = (app: AppliedApp): boolean => ["done", "cancelled"].includes(appliedActivityBucket(app));
+
 /** Which bucket a job I APPLIED to belongs in. */
 export function appliedActivityBucket(app: AppliedApp): ActivityBucket {
   const jobStatus = app.job?.status;

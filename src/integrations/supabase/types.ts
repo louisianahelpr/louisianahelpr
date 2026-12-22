@@ -7572,6 +7572,35 @@ export type Database = {
           },
         ]
       }
+      job_card_hidden: {
+        Row: {
+          hidden_at: string
+          job_id: string
+          jobs_list: string
+          user_id: string
+        }
+        Insert: {
+          hidden_at?: string
+          job_id: string
+          jobs_list: string
+          user_id: string
+        }
+        Update: {
+          hidden_at?: string
+          job_id?: string
+          jobs_list?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_card_hidden_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_card_holds: {
         Row: {
           amount_cents: number

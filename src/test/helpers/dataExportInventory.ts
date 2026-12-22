@@ -664,6 +664,7 @@ export function helperReadableViaJob(tables = publicTables()): Map<string, strin
  */
 // @two-way src/test/dataExportCoversEveryUserTable.test.ts:no stale entry: every EXPORTED/EXEMPT column is a live person column
 export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
+  "job_card_hidden.user_id": { reason: "JOB-211 (20261221202005): which finished cards this member hid from their own Jobs list, a view setting with a job id and a time; the jobs and applications themselves are exported." },
   // Declutter top 5 (owner 11-19, 20261120010630 / 20261120014036 / 20261120015456). Not added to export_my_data in this
   // train: its one-function-per-section rewrite is the open export rebuild (docs/OPEN.md), and each row below is either
   // a ledger of something already exported or a short-lived setting.

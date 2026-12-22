@@ -29,7 +29,9 @@ import { AppliedJobCard } from "./AppliedJobCard";
 import { EmptyJobsWaysOut } from "./EmptyJobsWaysOut";
 import { ActivityBucketGroups, workingGroupWords } from "@/components/job-card/ActivityBucketGroups";
 import { PagedActivityList } from "@/components/job-card/PagedActivityList";
-import { appliedActivityBucket } from "@/components/job-card/activityFilters";
+import { appliedActivityBucket, workingCardCanHide } from "@/components/job-card/activityFilters";
+import { useAccountHiddenCards } from "@/pages/posts/hiddenCardsSync";
+import { AllCardsHidden, HideableCard, HideCardsBar, HideCardsLinks } from "@/pages/posts/HiddenCards";
 import type { TrackingData } from "@/components/JobTracking";
 import { logWithdrawReason, type WithdrawReason } from "@/lib/applicationWithdrawAnalytics";
 import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
@@ -267,7 +269,16 @@ export const AppliedJobsTab = ({
   // One source of truth for the per-row render so both the flat
   // list view and the grouped Sectioned view paint identical
   // cards.
-  const renderAppliedCard = (app: AppliedApp) => (
+  // JOB-211: finished, cancelled and not-picked jobs can be hidden here too, like Posted. Hidden by job, not application.
+  const hidden = useAccountHiddenCards("applied", userId);
+  const visibleApps = apps.filter((a) => !hidden.dismissed.has(a.job_id) || !workingCardCanHide(a));
+  const hiddenCount = apps.length - visibleApps.length;
+
+  const renderAppliedCard = (app: AppliedApp) => {
+    const card = drawAppliedCard(app);
+    return workingCardCanHide(app) ? <HideableCard hidden={hidden} jobId={app.job_id}>{card}</HideableCard> : card;
+  };
+  const drawAppliedCard = (app: AppliedApp) => (
     <AppliedJobCard
       app={app}
       highlight={!!highlightAppId && highlightAppId === app.id}
@@ -349,9 +360,11 @@ export const AppliedJobsTab = ({
   // The page header (JobsHeader) owns the only search + status
   // filter — both modes render the already-filtered list. "All" groups by
   // bucket under headers; a specific status renders a flat list.
-  const listView = groupByStatus ? (
+  const listView = visibleApps.length === 0 && hiddenCount > 0 ? (
+    <AllCardsHidden hidden={hidden} hiddenCount={hiddenCount} />
+  ) : groupByStatus ? (
     <ActivityBucketGroups
-      items={apps}
+      items={visibleApps}
       getKey={(app) => app.id}
       bucketOf={appliedActivityBucket}
       renderItem={renderAppliedCard}
@@ -370,7 +383,7 @@ export const AppliedJobsTab = ({
     // "All" ↔ a single status visibly jump. Normal flow keeps the two views
     // structurally identical, so toggling between them stays stable.
     <>
-      <PagedActivityList items={apps} getKey={(app) => app.id} renderItem={renderAppliedCard} revealKey={highlightAppId ?? null} />
+      <PagedActivityList items={visibleApps} getKey={(app) => app.id} renderItem={renderAppliedCard} revealKey={highlightAppId ?? null} />
       {/* The "That's everything here." trailing line (mirrored from
           PostedJobsTab) was removed (owner, 2026-08-30). */}
     </>
@@ -378,7 +391,11 @@ export const AppliedJobsTab = ({
 
   return (
     <>
-      {listView}
+      <div className="flex flex-col gap-section">
+        <HideCardsLinks hidden={hidden} canHideAny={visibleApps.some(workingCardCanHide)} hiddenCount={hiddenCount} anyVisible={visibleApps.length > 0} />
+        {listView}
+      </div>
+      <HideCardsBar hidden={hidden} />
       <ViolationDialog violations={noteViolations} where="application" onOpenChange={(o) => { if (!o) setNoteViolations(null); }} />
 
       {/* Withdraw confirmation — slide-up sheet with dimmed backdrop.

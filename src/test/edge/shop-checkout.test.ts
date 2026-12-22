@@ -110,7 +110,8 @@
  * @mutate supabase/functions/shop-checkout/index.ts |  const off = await requireFeature(admin, "shops", user, corsHeaders);\n  if (off) return off; |
  * @mutate supabase/functions/shop-checkout/index.ts |    p_lat: point.lat, p_lng: point.lng,\n  });\n  if (setErr) return rpcRefusal(setErr); |    p_lat: 30.22, p_lng: -92.02,\n  });\n  if (setErr) return rpcRefusal(setErr);
  * SHO-076 (Stripe Tax checks the saved pickup address):
- * @mutate supabase/functions/shop-checkout/index.ts |    if (body.action === "check_pickup_tax") return await checkPickupTax(user, asMember, admin); |    if (body.action === "check_pickup_tax") return json({ accepted: true });
+ * @mutate supabase/functions/shop-checkout/index.ts |    if (body.action === "check_pickup_tax") return await checkPickupTax(req, user, asMember, admin); |    if (body.action === "check_pickup_tax") return json({ accepted: true });
+ * @mutate supabase/functions/shop-checkout/index.ts |  if (!day.allowed) return json({ accepted: null, daily_limit: true }); |  void day;
  * @mutate supabase/functions/shop-checkout/index.ts |    if (!addressRefused(e)) { |    if (false) {
  * @mutate supabase/functions/shop-checkout/index.ts |  if (addr.version.refused) {\n    const { error: clearErr } | if (false) {\n    const { error: clearErr }
  * @mutate supabase/functions/shop-checkout/index.ts |    }, { idempotencyKey: `shop-pickup-tax-check-${shopId}-${addr.version.updatedAt}` }); |    });
@@ -119,7 +120,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { loadEdgeFunction } from "./harness";
 import { setEnv, resetEnv } from "./mocks/deno-runtime";
 import { scenario, resetSupabaseMock } from "./mocks/supabase";
-import { resetSharedMocks, slackAlerts } from "./mocks/shared";
+import { rateLimitCalls, rateLimitRefusedBuckets, resetSharedMocks, slackAlerts } from "./mocks/shared";
 import { resetStripeMock, stripeMock } from "./mocks/stripe";
 import { resetEmailMocks } from "./mocks/email";
 
@@ -1234,6 +1235,25 @@ describe("shop-checkout: the Helpr delivery quote and the shop's pickup point (s
     expect(marked?.args).toMatchObject({ p_shop_id: SHOP, p_address_updated_at: "2026-12-15T03:00:00.123456+00:00" });
     expect(clientOf(marked)?.key).toBe("service-key");
     expect(rpcs("shops_clear_pickup_address_refused")).toHaveLength(0);
+  });
+
+  it("SHO-076: at most 5 checks in 24 hours per shop, keyed on the shop: past that Stripe is not asked and no note moves", async () => {
+    const fn = await load();
+    savedAddress();
+    stripeMock.tax.calculations.create.mockResolvedValue({ id: "taxcalc_check", tax_amount_exclusive: 10 });
+    expect(await json(await fn.fetch(taxCheckReq(fn)))).toEqual({ accepted: true });
+    expect(rateLimitCalls.filter((c) => c.keyPrefix === "shop-pickup-tax-check")).toEqual([
+      { windowMs: 86_400_000, maxRequests: 5, keyPrefix: "shop-pickup-tax-check", subject: `shop:${SHOP}` },
+    ]);
+    stripeMock.tax.calculations.create.mockClear();
+    const cleared = rpcs("shops_clear_pickup_address_refused").length;
+    rateLimitRefusedBuckets.add("shop-pickup-tax-check");
+    const res = await fn.fetch(taxCheckReq(fn));
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({ accepted: null, daily_limit: true });
+    expect(stripeMock.tax.calculations.create).not.toHaveBeenCalled();
+    expect(rpcs("shops_clear_pickup_address_refused")).toHaveLength(cleared);
+    expect(rpcs("shops_mark_pickup_address_refused")).toHaveLength(0);
   });
 
   it("SHO-076: any other Stripe failure is ours: try again, nothing stamped or cleared; no address: nothing checked", async () => {

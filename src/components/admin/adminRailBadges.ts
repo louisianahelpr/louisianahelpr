@@ -23,7 +23,7 @@ export const ADMIN_QUEUE_IDS = [
 ] as const;
 
 /** Every queue's open count (useAdminPendingCounts). Absent = not loaded / unreadable. */
-export type PendingCounts = { stalled?: number; disputes?: number; reports?: number; support?: number; declutter?: number; shops?: number } & QueueCounts;
+export type PendingCounts = { stalled?: number; disputes?: number; reports?: number; support?: number; declutter?: number; shops?: number; jobs?: number } & QueueCounts;
 
 /**
  * The number on each admin rail row (mobile AdminSidebar, and the desktop left
@@ -31,7 +31,7 @@ export type PendingCounts = { stalled?: number; disputes?: number; reports?: num
  * src/test/adminNavPendingBadges.test.ts.
  *
  * A queue row shows its open count; any other row shows Admin.tsx's "new since
- * you last looked" number (Jobs, Referrals, Subscriptions).
+ * you last looked" number (Referrals, Subscriptions), except Jobs (JOB-582).
  */
 export function adminBadgeFor(
   id: string,
@@ -59,6 +59,9 @@ export function adminBadgeFor(
   // SHO-459: the Shops view's waiting work: open problems, held items and paperwork to check (useShopsQueueCount).
   if (id === "shops" && (openQueues.shops ?? 0) > 0) return openQueues.shops;
   if ((ADMIN_QUEUE_IDS as readonly string[]).includes(id)) return undefined;
+  // JOB-582: live jobs with an unreviewed moderation flag, never "new since you looked". Jobs is a list, not a queue
+  // row, so it is not in ADMIN_QUEUE_IDS, but its number behaves like one: a visit does not clear it.
+  if (id === "jobs") return (openQueues.jobs ?? 0) > 0 ? openQueues.jobs : undefined;
   const uc = unreadCounts[id];
   if (uc && uc > 0) return uc;
   return undefined;
@@ -66,7 +69,7 @@ export function adminBadgeFor(
 
 /** The number on the collapsed "Admin" row: everything waiting, across every queue. */
 export function adminPendingTotal(openQueues: PendingCounts): number {
-  return ADMIN_QUEUE_IDS.reduce((sum, id) => sum + (openQueues[id] ?? 0), 0);
+  return ADMIN_QUEUE_IDS.reduce((sum, id) => sum + (openQueues[id] ?? 0), 0) + (openQueues.jobs ?? 0);
 }
 
 /**
@@ -376,6 +379,25 @@ function useShopsQueueCount(enabled: boolean) {
 }
 
 /**
+ * JOB-582: the Jobs row's number, counted on the server (admin_flagged_job_count) so no jobs are downloaded for it. A
+ * job asking for payment off Helpr used to be flagged only in the browser, and only once Jobs was open. Marking a flag
+ * reviewed refreshes it (useResolvedFlags). Until 20261221201001 reaches the database the function is missing: no number.
+ */
+export const flaggedJobCountKey = ["admin-jobs", "flagged-count"] as const;
+function useFlaggedJobCount(enabled: boolean) {
+  return useQuery({
+    queryKey: flaggedJobCountKey,
+    queryFn: async () => {
+      const res = await supabase.rpc("admin_flagged_job_count");
+      if (res.error && isMissingRpcNamed(res.error, "admin_flagged_job_count")) return 0;
+      return unwrap(res) ?? 0;
+    },
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+/**
  * EVERY admin queue's open count, for the left nav on every page (an admin
  * should see a waiting ticket from Home, not only inside /admin), the mobile
  * admin rail and the Dashboard's Priority Alerts. Owner 2026-10-27.
@@ -405,15 +427,16 @@ export function useAdminPendingCounts(enabled: boolean): { data: PendingCounts; 
   const disputes = useQuery({ ...opts, queryKey: ["admin-disputes", "open-count"], queryFn: fetchOpenDisputeCount });
   const declutter = useDeclutterQueueCount(enabled);
   const shops = useShopsQueueCount(enabled);
+  const jobs = useFlaggedJobCount(enabled);
   const supportN = support.data?.length;
   // Design audit area 10 #5: a test-marked report is never counted.
   const reportsN = reports.data ? reports.data.filter((r) => !r.test_marked).length : undefined;
   const data = useMemo<PendingCounts>(
-    () => ({ ...queues.data, stalled: stalled.data, disputes: disputes.data, reports: reportsN, support: supportN, declutter: declutter.data, shops: shops.data }),
-    [queues.data, stalled.data, disputes.data, reportsN, supportN, declutter.data, shops.data],
+    () => ({ ...queues.data, stalled: stalled.data, disputes: disputes.data, reports: reportsN, support: supportN, declutter: declutter.data, shops: shops.data, jobs: jobs.data }),
+    [queues.data, stalled.data, disputes.data, reportsN, supportN, declutter.data, shops.data, jobs.data],
   );
   return {
     data,
-    isError: queues.isError || stalled.isError || disputes.isError || reports.isError || support.isError || declutter.isError || shops.isError,
+    isError: queues.isError || stalled.isError || disputes.isError || reports.isError || support.isError || declutter.isError || shops.isError || jobs.isError,
   };
 }

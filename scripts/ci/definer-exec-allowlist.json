@@ -108,6 +108,7 @@
     "admin_send_team_message(uuid, text, uuid)": "client",
     "admin_set_feature_switch(text, text)": "client",
     "admin_set_job_flag_review(uuid, boolean)": "client",
+    "admin_flagged_job_count()": "client",
     "admin_lift_helper_restriction(uuid)": "client",
     "admin_job_payout_holds()": "client",
     "admin_set_store_review_grant(text, boolean)": "reviewed 2026-12-15 (Q1284): SHO-508, 20261215232433; has_role(auth.uid(), 'admin') first, else not_admin (42501); refuses an unknown switch key; inserts or deletes one store_review_switch_grants row and writes admin_audit_log when the grant changes. No app caller yet: an admin runs it when the build that describes the switch is submitted to App Review.",

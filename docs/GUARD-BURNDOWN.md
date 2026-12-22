@@ -44,16 +44,16 @@ registration proves sensitivity to the ONE line it names — `release-payout` is
 
 | scope | files | proven able to fail | exempt, with a reason | still owed |
 |---|---|---|---|---|
-| **`src/test/*.test.ts*`** | 3497 | 3406 | 0 | **91** |
+| **`src/test/*.test.ts*`** | 3502 | 3411 | 0 | **91** |
 | **`src/test/edge/` (money)** | 252 | 246 | 0 | **6** |
 | **colocated beside components** | 1808 | 1740 | 0 | **68** |
 | **Playwright `e2e/`** | 90 | **78 — COMPLETE** | 12 | **0** |
-| **total** | **5647** | **5470 (97%)** | **12** | **165** |
+| **total** | **5652** | **5475 (97%)** | **12** | **165** |
 
 `npm run vacuity` prints the same three numbers on every run:
 
 ```
-registration: 5470/5647 guards register a mutation (12 exempt with a reason, 0 grandfathered)
+registration: 5475/5652 guards register a mutation (12 exempt with a reason, 0 grandfathered)
 ```
 
 <!-- /generated:burndown-score -->

@@ -78,7 +78,7 @@ describe("search with nothing typed starts somewhere (Q2645)", () => {
   it("lists the member's saved searches, each opening its own results", async () => {
     mount("/search");
     const saved = await screen.findByRole("region", { name: "Your saved searches" });
-    expect(within(saved).getByRole("link", { name: /Lawn mowing/ })).toHaveAttribute("href", "/jobs?tab=browse&q=lawn");
+    expect(within(saved).getByRole("link", { name: /Lawn mowing/ })).toHaveAttribute("href", expect.stringMatching(/^\/jobs\?tab=browse&q=lawn&new=/));
     expect(within(saved).getByRole("link", { name: /Couches/ }).getAttribute("href")).toMatch(/^\/declutter\?q=couch&cat=furniture/);
   });
 

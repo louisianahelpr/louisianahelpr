@@ -113,6 +113,10 @@ interface UseDashboardFiltersOptions {
 
 const EMPTY_ID_SET: ReadonlySet<string> = new Set();
 
+/** The filters a view stands on, as one comparable string (JOB-037). */
+const filterKeyOf = (read: (key: string) => string): string =>
+  ["q", "cat", "min", "max", "loc", "exp", "when", "avail", "boost", "urgent"].map((k) => read(k).trim()).join("\u0000");
+
 export function useDashboardFilters({ allJobs, userId, profile, helperAvailability, effectiveFee, appliedJobIds = EMPTY_ID_SET as Set<string>, blockedUserIds = EMPTY_ID_SET as Set<string>, dismissedJobIds = EMPTY_ID_SET, savedOnlyJobIds = null, savedJobIds = EMPTY_ID_SET, onClearSavedOnly }: UseDashboardFiltersOptions) {
   // The live viewer-exclusion object the list filters with — same fields, same
   // values the header count is keyed on and the map is handed.
@@ -159,6 +163,16 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
   const [boostedOnly, setBoostedOnly] = useState(() => param("boost") === "1");
   const [urgentOnly, setUrgentOnly] = useState(() => param("urgent") === "1");
 
+  // JOB-037: a saved search opens Browse with `new=<when the member last looked>`. The New marks describe that search as
+  // it opened, so they (and the param) go once any filter moves.
+  const [newFor, setNewFor] = useState(() => ({ raw: param("new"), key: filterKeyOf(param) }));
+  const filterKey = filterKeyOf((k) => ({
+    q: searchQuery.trim(), cat: selectedCategory ?? "", min: minBudget, max: maxBudget, loc: locationFilter, exp: expiresWithin,
+    when: jobWhen, avail: matchAvailability ? "1" : "", boost: boostedOnly ? "1" : "", urgent: urgentOnly ? "1" : "",
+  } as Record<string, string>)[k] ?? "");
+  const newSinceAt = newFor.key === filterKey ? Date.parse(newFor.raw) : NaN;
+  const newSince = Number.isFinite(newSinceAt) ? newSinceAt : null;
+
   // ── URL ⇄ state ─────────────────────────────────────────────────────────
   // See useSearchParamMirror for the rationale: a history entry has to carry
   // the view it represents, or Back rebuilds the feed unfiltered.
@@ -174,8 +188,10 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       avail: matchAvailability ? "1" : "",
       boost: boostedOnly ? "1" : "",
       urgent: urgentOnly ? "1" : "",
+      new: newSince !== null ? newFor.raw : "",
     },
     (read) => {
+      setNewFor({ raw: read("new"), key: filterKeyOf(read) });
       setSearchQuery(read("q"));
       if (read("q")) setSearchOpen(true);
       setSelectedCategory(read("cat") || null);
@@ -630,7 +646,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
     matchAvailability, setMatchAvailability,
     boostedOnly, setBoostedOnly,
     urgentOnly, setUrgentOnly,
-    activeFilterCount, hasFilters, clearFilters,
+    activeFilterCount, hasFilters, clearFilters, newSince,
     filteredJobs, nearbyJobs, mapFilter,
     // NULL whenever a filter the server count cannot express is actually
     // narrowing the feed, which falls the header back to the rendered count.

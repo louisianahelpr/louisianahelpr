@@ -1,3 +1,6 @@
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobCard";
+import { useIsNewJob } from "./newSinceContext";
 import { ListRow } from "@/components/ui/ListRow";
 import { formatDistanceToNow } from "date-fns";
 import { Star } from "lucide-react";
@@ -40,6 +43,8 @@ export function CompactJobCard({
   isHighlighted = false,
   recommended = false,
 }: CompactJobCardProps) {
+  const { t } = useLanguage();
+  const isNew = useIsNewJob(job);
   const colors = categoryColors[job.category] ?? categoryColors.other;
   // No address on a job whose poster deleted their account — deletion
   // anonymises the job rather than removing it (20260901033011). getCity
@@ -78,7 +83,7 @@ export function CompactJobCard({
           background: isHighlighted ? "hsl(var(--bark) / 0.07)" : "transparent",
           borderBottom: "0.5px solid hsl(var(--olivewood) / 0.08)",
         }}
-        aria-label={`${job.title}, ${isNet && !isGiveawayFixedPayJob(job) ? "you earn " : ""}$${priceText}${city ? `, ${city}` : ""}`}
+        aria-label={`${isNew ? `${t("jobCard.new")}: ` : ""}${job.title}, ${isNet && !isGiveawayFixedPayJob(job) ? "you earn " : ""}$${priceText}${city ? `, ${city}` : ""}`}
       >
         {/* Category dot */}
         <span
@@ -89,7 +94,12 @@ export function CompactJobCard({
         {/* Recommended pill — a subtle relevance cue for the top picks.
             Sits between the category dot and the title; pointer-events stay
             with the row button so the whole row remains tappable. */}
-        {recommended && (
+        {isNew && (
+          <span data-job-new="" title={t("jobCard.newWhy")} className="shrink-0 font-sans text-ds-11 font-bold leading-none text-[hsl(var(--sienna-ink))]">
+            {t("jobCard.new")}
+          </span>
+        )}
+        {recommended && !isNew && (
           <span
             className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-ds-10"
             style={{

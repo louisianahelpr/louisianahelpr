@@ -176,7 +176,7 @@ describe("Q4-21: Home, the first-job Home and saving a job", () => {
     expect(label.textContent).toBe("How paying works");
     expect(label.className).toContain("uppercase tracking-[0.08em] text-muted-foreground");
     expect(card.textContent).toContain(enHome["home.fj.paysShort"]);
-    expect(card.textContent).toContain("If you hire: pay by card and you're only charged when you hire a Helpr.");
+    expect(card.textContent).toContain("If you hire: you're only charged when you hire a Helpr.");
     expect(card.textContent).toContain("it reaches your wallet 3 days after the job is approved");
     expect(card.textContent).not.toContain("Helpr account");
     expect(card.querySelector("details")!.open).toBe(false);

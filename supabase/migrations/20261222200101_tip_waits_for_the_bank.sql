@@ -8,7 +8,7 @@
 -- 2. status 'cancelled': the customer's bank (or a refund) took the tip back while it waited, so it is never paid.
 -- 3. tips.payment_status gains 'disputed' (the customer's bank took it back) and 'refunded'. Every earnings read
 --    keeps payment_status = 'paid', so both leave the Helpr's totals.
--- 4. notify_helper_on_tip: restated from 20261102045334. A waiting tip says to add a bank, and a dispute the
+-- 4. notify_helper_on_tip: restated from 20261108201000. A waiting tip says to add a bank, and a dispute the
 --    Helpr's side won ('disputed' back to 'paid') does not announce the tip a second time.
 -- Replay-safe: column guards, constraints dropped and re-added by name or shape, CREATE OR REPLACE.
 
@@ -57,7 +57,6 @@ CREATE OR REPLACE FUNCTION public.notify_helper_on_tip()
  SET search_path TO 'public'
 AS $function$
 DECLARE
-  v_pref boolean;
   v_title text;
   v_msg text;
   v_job_title text;
@@ -89,14 +88,10 @@ BEGIN
       RETURN NEW;
     END IF;
 
-    SELECT COALESCE(financial_alerts, true) INTO v_pref
-    FROM public.notification_preferences WHERE user_id = NEW.helper_id;
-
-    IF COALESCE(v_pref, true) THEN
-      INSERT INTO public.notifications (user_id, title, message, type, link, job_id)
-      VALUES (NEW.helper_id, v_title, v_msg, 'financial_alerts', v_link, NEW.job_id);
-      PERFORM public.log_notification(NEW.helper_id, 'financial_alerts', 'in_app', 'sent', v_title, NEW.job_id);
-    END IF;
+    -- The row is always written; the member's switch gates only the push (20261108201000).
+    INSERT INTO public.notifications (user_id, title, message, type, link, job_id)
+    VALUES (NEW.helper_id, v_title, v_msg, 'financial_alerts', v_link, NEW.job_id);
+    PERFORM public.log_notification(NEW.helper_id, 'financial_alerts', 'in_app', 'sent', v_title, NEW.job_id);
   END IF;
   RETURN NEW;
 END;

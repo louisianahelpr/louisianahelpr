@@ -9,7 +9,7 @@
  * @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts |         logStep("Tip marked as paid", { jobId: tipJobId, tipper: tipperId }); |         logStep("Tip marked as paid", { jobId: tipJobId, tipper: tipperId }); await insertNotifications(supabase, { user_id: tipHelperId, title: "You received a tip!", message: "x", type: "financial_alerts" });
  * @mutate supabase/migrations/20261222200101_tip_waits_for_the_bank.sql | v_msg, 'financial_alerts', v_link | v_msg, 'payment', v_link
  * @mutate supabase/migrations/20261222200101_tip_waits_for_the_bank.sql | IF EXISTS (SELECT 1 FROM public.payout_holds h WHERE h.helper_id = NEW.helper_id) THEN | IF false THEN
- * @mutate supabase/migrations/20261222200101_tip_waits_for_the_bank.sql |       RETURN NEW;\n    END IF;\n\n    SELECT COALESCE(financial_alerts |     END IF;\n\n    SELECT COALESCE(financial_alerts
+ * @mutate supabase/migrations/20261222200101_tip_waits_for_the_bank.sql | NEW.job_id, 'payout_hold');\n      RETURN NEW; | NEW.job_id, 'payout_hold');
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

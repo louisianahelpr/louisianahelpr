@@ -168,7 +168,7 @@ export async function tipDisputeOpened(dispute: Stripe.Dispute, piId: string | n
   });
   await tellHelpr(supabase, tip, (who, amount) => ({
     title: `Your ${amount} tip from ${who} was taken back`,
-    message: "Their bank reversed the payment, so the tip came back from your balance. If the bank decides it was fair, we send it to you again.",
+    message: "The customer's bank reversed the payment, so the tip came back from your balance. If the bank decides it was fair, we send it to you again.",
   }));
   return true;
 }
@@ -206,12 +206,12 @@ export async function tipDisputeClosed(dispute: Stripe.Dispute, piId: string | n
 
 /**
  * A tip payment refunded by hand in Stripe. Recorded, and a tip still waiting for a bank is never sent. Taking back a
- * tip already sent is the Dashboard's "reverse transfer" choice, so ops is told to check it. True when it was a tip.
+ * tip already sent is the Dashboard's "reverse transfer" choice, so ops is told to check it.
  */
-export async function tipRefunded(charge: Stripe.Charge, piId: string | null, full: boolean, ctx: WebhookContext): Promise<boolean> {
+export async function tipRefunded(charge: Stripe.Charge, piId: string | null, full: boolean, ctx: WebhookContext): Promise<void> {
   const { supabase, logStep } = ctx;
   const tip = await tipOf(supabase, piId);
-  if (!tip) return false;
+  if (!tip) return;
   logStep("Tip payment refunded", { tip: tip.id, charge: charge.id, full });
   let waiting = false;
   if (full) {
@@ -221,7 +221,7 @@ export async function tipRefunded(charge: Stripe.Charge, piId: string | null, fu
       await moveRow(supabase, row, { status: "cancelled" });
       waiting = true;
     }
-    if (!(await moveTip(supabase, tip.id, "paid", "refunded")) && !waiting) return true;
+    if (!(await moveTip(supabase, tip.id, "paid", "refunded")) && !waiting) return;
   }
   await postSlackOpsAlert({
     kind: "custom", severity: waiting ? "info" : "warning",
@@ -232,5 +232,4 @@ export async function tipRefunded(charge: Stripe.Charge, piId: string | null, fu
     fields: { tip_id: tip.id, helper_id: tip.helper_id, "Charge ID": charge.id },
     oncePerDayKey: `tip-refunded:${charge.id}:${charge.amount_refunded}`,
   });
-  return true;
 }

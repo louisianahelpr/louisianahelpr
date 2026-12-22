@@ -323,8 +323,8 @@ export async function handleChargeRefunded(
     }
   }
 
-  // JOB-379: a tip refunded by hand is recorded on the tip, never sent down the jobs path.
-  if (await tipRefunded(charge, refundPiId ?? null, isFullRefund, { stripe, supabase, logStep })) return;
+  // JOB-379: a tip refunded by hand is recorded on the tip. The ledger row and the customer's own refund notice still run below.
+  await tipRefunded(charge, refundPiId ?? null, isFullRefund, { stripe, supabase, logStep });
 
   // Q1655 / Q1782 (2): a taxed recurring visit's Stripe Tax transaction is
   // reversed once per live refund, keyed on the refund id, by the share of the

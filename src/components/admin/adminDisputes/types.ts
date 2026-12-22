@@ -37,6 +37,13 @@ export interface DisputedJob {
   is_seed?: boolean | null;
   /** The Helpr's answer to the CURRENT dispute (Q1327). */
   dispute_helper_response?: string | null;
+  /** JOB-580: what the app recorded on the day. */
+  helper_on_the_way_at?: string | null;
+  helper_arrived_at?: string | null;
+  helper_arrival_verified_at?: string | null;
+  poster_confirmed_arrival_at?: string | null;
+  helper_completed_at?: string | null;
+  proof_after_urls?: string[] | null;
 }
 
 /** Row in the formal `public.disputes` table — null when the dispute

@@ -2,7 +2,7 @@
  * FTU-1663: a dispute outcome notice says there is a decision to read, and its link opens the case.
  *
  * @mutate src/pages/jobs/jobPage/useCaseOpen.ts | params.get("case") === "1" | false
- * @mutate supabase/functions/_shared/disputeDecisionNotice.ts | ?case=1 | ?open=1
+ * @mutate supabase/functions/_shared/disputeDecisionNotice.ts | ${jobId}?case=1 | ${jobId}?open=1
  * @mutate supabase/functions/create-payment/index.ts | resolved. Payment was released to the Helpr.${READ_OUR_DECISION} | resolved. Payment was released to the Helpr.
  */
 import { describe, expect, it } from "vitest";

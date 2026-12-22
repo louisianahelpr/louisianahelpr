@@ -94,11 +94,11 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
   const { lang } = useLanguage();
   // Exec review 12-07 E3: the Spanish bar overflowed from md to about 830px ("Guías de regalos navideños" is 207px; at
   // 768 the logo touched "Trabajos" and "Únase gratis" sat 11px from the edge) and had 1px between logo and first link
-  // at 1024. In Spanish the full gift guides wording waits for xl; below that the short gift-icon "Guías" link (the
-  // phone one) stands in. English keeps the full words from md up (owner 11-18), where it fits.
+  // at 1024. The full wording came back at xl, where "Contratar ayuda local" joins the bar too, and cut off "Únase" at
+  // 1280 (Dec 22); the bar stops growing there, so in Spanish the short gift-icon "Guías" link stays at every width. English keeps the full words from md up (owner 11-18), where it fits.
   // Guard: src/test/navSpanishMdBand1207.test.tsx.
-  const fullGuidesFrom = lang === "es" ? "hidden xl:inline-flex" : "hidden md:inline-flex";
-  const shortGuidesUntil = lang === "es" ? "xl:hidden" : "md:hidden";
+  const fullGuidesFrom = lang === "es" ? "hidden" : "hidden md:inline-flex";
+  const shortGuidesUntil = lang === "es" ? "" : "md:hidden";
   // On the wide desktop *website*, a signed-in visitor already has the
   // persistent RIGHT rail (DesktopSidebarNav) on app/marketing routes the rail
   // covers (e.g. /jobs, /browse). Showing this top marketing nav too would

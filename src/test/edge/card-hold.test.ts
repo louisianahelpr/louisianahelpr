@@ -73,7 +73,7 @@
  * @mutate supabase/functions/_shared/cardHold.ts |   if ((err?.type === "StripeInvalidRequestError" \|\| err?.type === "invalid_request_error") && isDefinitiveStripeRefusal(e)) { |   if (false) {
  * @mutate supabase/functions/_shared/cardHold.ts |   if ((err?.type === "StripeInvalidRequestError" \|\| err?.type === "invalid_request_error") && isDefinitiveStripeRefusal(e)) { |   if (true) {
  * @mutate supabase/functions/card-hold-sweep/index.ts |       if (!r.already) await tellWaitingHelprsReady(db, job, defects); |
- * @mutate supabase/functions/card-hold-sweep/index.ts |     if (job.payment_status === "held") {\n      await takeFailedHoldOffListing(db, job.id); |     if (false) {\n      await takeFailedHoldOffListing(db, job.id);
+ * @mutate supabase/functions/card-hold-sweep/index.ts |     if (job.payment_status === "held") {\n      await takeFailedHoldOffListing(db, job.id, heldGiftId(hold)); |     if (false) {\n      await takeFailedHoldOffListing(db, job.id, heldGiftId(hold));
  * @mutate supabase/functions/card-hold-sweep/index.ts |     if (Date.parse(hold.capture_before) <= now) defects.record( |     if (Date.parse(hold.capture_before) <= now) return; if (false) defects.record(
  * @mutate supabase/functions/_shared/cardHold.ts |     if (after?.state === "released") return "already_gone"; |     if (false) return "already_gone";
  * @mutate supabase/functions/_shared/cardHold.ts |     if (after?.state === "released") return "already_gone";\n    throw e; |     return "already_gone";

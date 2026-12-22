@@ -12,7 +12,7 @@ describe("open-job limit notice", () => {
   it("links 'Go to Posts' at 44px, in a neutral card", () => {
     render(<MemoryRouter><OpenJobLimitNotice count={5} /></MemoryRouter>);
     const link = screen.getByRole("link", { name: "Go to Posts" });
-    expect(link.className).toContain("min-h-11");
+    expect(link.className).toContain("min-h-[44px]");
     expect(link.className).toContain("text-ds-13");
     expect(document.querySelector("[data-open-job-limit]")?.getAttribute("style") ?? "").not.toMatch(/destructive/);
   });

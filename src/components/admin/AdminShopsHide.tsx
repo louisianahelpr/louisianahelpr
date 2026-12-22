@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { fetchReportedShops } from "@/lib/shops/reports";
 import { rpcErrorMessage } from "./adminRpcErrorCopy";
-import { hideShopSentence, readHideOutcome, shopHiddenToast, type HideOutcome } from "./adminReports/hideShopWords";
+import { hideShopSentence, readHideOutcome, shopHiddenToast, type HideOutcome } from "@/lib/shops/hideShopWords";
 
 async function setShopHidden(shopId: string, hidden: boolean, note: string): Promise<HideOutcome | null> {
   const { data, error } = await supabase.rpc("shops_admin_set_hidden", { p_shop_id: shopId, p_hidden: hidden, p_reason: note });

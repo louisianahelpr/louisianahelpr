@@ -372,7 +372,7 @@
     "src/components/shops/ShopCategoryQuickPick.tsx": {
       "button": 2
     },
-    "src/components/shops/ShopDashboardView.tsx": {
+    "src/components/shops/ShopHandoverSettingsRow.tsx": {
       "button": 1
     },
     "src/components/tracker/JobProgress.tsx": {

@@ -61,6 +61,9 @@ const files = sourceFiles().map((rel) => ({
 }));
 it("reads the real source tree (floor, Q1073, 2026-10-07)", () => expect(files.length).toBeGreaterThan(500));
 
+/** Every way a chip says Message: the bare word, its dictionary twin, or "Message <name>" (MessagePosterBack, JOB-161). */
+const MESSAGE_LABEL = /\blabel=(?:"Message"|\{wordInLang\("jw\.message", "Message"\)\}|\{posterFirst \? t\("jw\.messageName")/;
+
 describe("Message wears exactly one tone, everywhere", () => {
   it("every Message chip passes tone=\"message\"", () => {
     const offenders: string[] = [];
@@ -68,7 +71,7 @@ describe("Message wears exactly one tone, everywhere", () => {
 
     for (const { rel, source } of files) {
       for (const chip of chipElements(source)) {
-        if (!/\blabel=(?:"Message"|\{wordInLang\("jw\.message", "Message"\)\})/.test(chip)) continue;
+        if (!MESSAGE_LABEL.test(chip)) continue;
         messageChips++;
         if (!/\btone="message"/.test(chip)) {
           offenders.push(`${rel}: <JobActionChip label="Message"> uses ${/\btone="([a-z]+)"/.exec(chip)?.[1] ?? "no tone"}`);
@@ -91,7 +94,7 @@ describe("Message wears exactly one tone, everywhere", () => {
     for (const { rel, source } of files) {
       // Chips that take the tone by prop.
       for (const chip of chipElements(source)) {
-        if (/\btone="message"/.test(chip) && !/\blabel=(?:"Message"|\{wordInLang\("jw\.message", "Message"\)\})/.test(chip)) {
+        if (/\btone="message"/.test(chip) && !MESSAGE_LABEL.test(chip)) {
           offenders.push(`${rel}: a non-Message chip passes tone="message"`);
         }
       }

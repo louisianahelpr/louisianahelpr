@@ -125,7 +125,7 @@ export default function ShopSpecialEditor({ shopId, lockedNote = null }: { shopI
             </div>
           </div>
           {tried && problem && (
-            <p id="shop-special-problem" role="alert" className="text-ds-13 text-destructive">
+            <p id="shop-special-problem" role="alert" className="text-ds-13 text-destructive-ink">
               {problem === "title" ? t("she.invalid_special") : t("she.invalid_special_dates")}
             </p>
           )}

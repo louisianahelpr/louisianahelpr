@@ -160,6 +160,7 @@ export const enPublic = {
   "pub.how.helpr": "A Helpr is the neighbor who does the job.",
   "pub.how.held": "Payment is held safely until the work is approved.",
   "pub.how.declMoney": "Checkout is built in. The seller is paid once the buyer says they got it.",
+  "pub.how.giveaway": "25 Days",
   "pub.how.linksAria": "Safety, fees and help",
   "pub.helprs.noneTitle": "No Helprs match yet",
   "pub.helprs.noneBody": "Try another skill or a nearby town. You can also post the job to everyone.",

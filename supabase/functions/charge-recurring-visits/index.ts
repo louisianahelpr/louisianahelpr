@@ -202,7 +202,7 @@ async function seriesCard(stripe: Stripe, paymentIntentId: string | null): Promi
     if (err?.type === "StripeInvalidRequestError" && err?.code === "resource_missing") {
       return { kind: "none", reason: `checkout payment ${paymentIntentId} not found` };
     }
-    return { kind: "unknown", message: e instanceof Error ? e.message : String(e) };
+    return { kind: "unknown", message: caughtMessage(e) };
   }
   // Q2399 (lh-money-escrow review #4): a card-hold checkout saves the card per
   // method (payment_method_options.card/link.setup_future_usage), and a hold
@@ -228,7 +228,7 @@ async function seriesCard(stripe: Stripe, paymentIntentId: string | null): Promi
     customer = await stripe.customers.retrieve(customerId, { expand: ["invoice_settings.default_payment_method"] });
   } catch (e) {
     if (isMissingCustomerError(e, customerId)) return { kind: "card", customerId, paymentMethodId };
-    return { kind: "unknown", message: e instanceof Error ? e.message : String(e) };
+    return { kind: "unknown", message: caughtMessage(e) };
   }
   if ((customer as Stripe.DeletedCustomer).deleted) return { kind: "card", customerId, paymentMethodId };
   const chosen = (customer as Stripe.Customer).invoice_settings?.default_payment_method;

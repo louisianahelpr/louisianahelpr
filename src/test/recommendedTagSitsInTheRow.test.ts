@@ -18,7 +18,7 @@ import { enJobCard } from "@/lib/i18n/enJobCard";
 const badges = blankComments(readFileSync(resolve(__dirname, "../components/dashboard/JobCardBadges.tsx"), "utf8"));
 
 describe("the Recommended tag never hangs off the card's edge (owner 2026-10-28; one badge, J3 11-08)", () => {
-  const span = badges.match(/<span\s+data-job-badge=\{pick\.key\}[\s\S]*?>/)?.[0] ?? "";
+  const span = badges.match(/<span\s+data-job-badge=\{pick\?\.key \?\? "new"\}[\s\S]*?>/)?.[0] ?? "";
   const cls = (span.match(/className="([^"]+)"/)?.[1] ?? "").split(/\s+/);
 
   it("the one badge is found, and Recommended is one of its words (else this checks nothing)", () => {

@@ -1,7 +1,7 @@
 /**
  * SHO-454: "Hide shop" says how many paid orders it refunds and how much, and the toast says what it did.
  * SHO-336: a custom request and a shop's price note can be reported. SHO-334: the shop sees who is asking.
- * @mutate src/components/admin/adminReports/hideShopWords.ts |   if (typeof n !== "number" \|\| typeof w !== "number") { |   if (n !== 0) {
+ * @mutate src/lib/shops/hideShopWords.ts |   if (typeof n !== "number" \|\| typeof w !== "number") { |   if (n !== 0) {
  * @mutate src/components/shops/ShopCustomRequestsList.tsx | (side === "shop" \|\| r.quote_note) && <ShopReportRequest | (side === "shop") && <ShopReportRequest
  * @mutate src/components/shops/ShopCustomRequestsList.tsx | : r.buyer_first_name ? t("shb.cr.fromBuyer", { name: r.buyer_first_name }) : | : false ? "" :
  */
@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { hideShopSentence, readHideOutcome, shopHiddenToast } from "@/components/admin/adminReports/hideShopWords";
+import { hideShopSentence, readHideOutcome, shopHiddenToast } from "@/lib/shops/hideShopWords";
 
 const fetchMyCustomRequests = vi.fn();
 vi.mock("@/lib/shops/customRequests", () => ({ fetchMyCustomRequests: () => fetchMyCustomRequests() }));

@@ -44,6 +44,7 @@ AS $fn$
       LEFT JOIN public.group_job_helpers g
         ON j.is_group_job IS TRUE AND g.job_id = j.id AND g.helper_id = p_helper_id
      WHERE j.id = p_job_id
+       AND p_helper_id IS NOT NULL
        AND j.status::text IN ('accepted', 'in_progress')
        AND ((CASE WHEN j.is_group_job IS TRUE THEN g.helper_arrived_at ELSE j.helper_arrived_at END) IS NULL
             OR EXISTS (SELECT 1 FROM public.job_continue_days c WHERE c.job_id = j.id AND c.status = 'set'))

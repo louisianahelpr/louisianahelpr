@@ -45,7 +45,7 @@ AS $function$
     WHEN 'fencing' THEN 'Fencing'
     WHEN 'pressure_washing' THEN 'Pressure washing'
     WHEN 'other' THEN 'Other'
-    ELSE replace(COALESCE(p_category, ''), '_', ' ')
+    ELSE replace(COALESCE(p_category::text, ''), '_', ' ')
   END;
 $function$;
 REVOKE ALL ON FUNCTION public.job_category_label(text) FROM PUBLIC, anon, authenticated;

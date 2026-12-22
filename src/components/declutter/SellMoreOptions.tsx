@@ -6,6 +6,7 @@
  */
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+import { ListRow } from "@/components/ui/ListRow";
 import "@/lib/i18n/enSellForm";
 import { t, useLanguage } from "@/lib/i18n/language";
 
@@ -16,13 +17,13 @@ export function SellMoreOptions({ summary, forceOpen = false, children }: { summ
   useEffect(() => { if (forceOpen) setOpen(true); }, [forceOpen]);
   return (
     <li data-sell-more={open ? "open" : "closed"}>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="flex min-h-11 w-full items-center gap-3 px-4 py-3.5 text-left">
+      <ListRow variant="flush" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
+        trailing={<ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />}>
         <span className="min-w-0 flex-1">
           <span className="block text-ds-15 font-semibold text-foreground">{t("sf.moreOptions")}</span>
           {!open && summary.length > 0 && <span className="block text-ds-14 text-muted-foreground [overflow-wrap:anywhere]" data-sell-more-summary="">{summary.join(" · ")}</span>}
         </span>
-        <ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
+      </ListRow>
       <ul id={id} hidden={!open} className="divide-y divide-border border-t border-border">{children}</ul>
     </li>
   );

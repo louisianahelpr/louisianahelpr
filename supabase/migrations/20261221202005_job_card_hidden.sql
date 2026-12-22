@@ -27,3 +27,12 @@ CREATE POLICY job_card_hidden_add_own ON public.job_card_hidden
 DROP POLICY IF EXISTS job_card_hidden_remove_own ON public.job_card_hidden;
 CREATE POLICY job_card_hidden_remove_own ON public.job_card_hidden
   FOR DELETE TO authenticated USING (user_id = (SELECT auth.uid()));
+
+-- Every member table carries the same write gate.
+DO $do$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$do$;

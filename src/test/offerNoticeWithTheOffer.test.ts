@@ -9,13 +9,19 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
+import { readdirSync } from "./helpers/trackedFiles";
 
-const sql = blankSqlComments(readFileSync("supabase/migrations/20261221202007_job_offer_notice_with_the_offer.sql", "utf8"));
+const MIG = "supabase/migrations";
+/** The newest migration that creates this trigger, comments blanked. */
+const newestTrigger = (name: string) =>
+  readdirSync(MIG).filter((f) => f.endsWith(".sql")).sort()
+    .map((f) => blankSqlComments(readFileSync(`${MIG}/${f}`, "utf8")))
+    .filter((s) => new RegExp(`CREATE (?:OR REPLACE )?TRIGGER ${name}\\b`).test(s)).at(-1) ?? "";
 
 describe("a job offer always reaches the Helpr (JOB-171)", () => {
   it("both offer shapes write the notice from the database", () => {
-    expect(sql).toMatch(/CREATE TRIGGER trg_notify_helper_on_job_offer\s+AFTER UPDATE OF helper_id ON public\.jobs/);
-    expect(sql).toMatch(/CREATE TRIGGER trg_notify_helper_on_crew_offer\s+AFTER UPDATE OF response_deadline ON public\.group_job_helpers/);
+    expect(newestTrigger("trg_notify_helper_on_job_offer")).toMatch(/CREATE TRIGGER trg_notify_helper_on_job_offer\s+AFTER UPDATE OF helper_id ON public\.jobs/);
+    expect(newestTrigger("trg_notify_helper_on_crew_offer")).toMatch(/CREATE TRIGGER trg_notify_helper_on_crew_offer\s+AFTER UPDATE OF response_deadline ON public\.group_job_helpers/);
   });
 
   it("the app does not send its own copy after the hire", () => {

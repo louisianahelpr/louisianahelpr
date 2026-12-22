@@ -24,6 +24,14 @@ CREATE TABLE IF NOT EXISTS public.shop_inform_alerts (
 ALTER TABLE public.shop_inform_alerts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.shop_inform_alerts FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.shop_inform_alerts TO service_role;
+-- Every table carries the same write gate.
+DO $do$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$do$;
 COMMENT ON TABLE public.shop_inform_alerts IS
   'Which shops admins were already told are near or over the federal INFORM Act line. Written only by shops_inform_near_line_sweep().';
 

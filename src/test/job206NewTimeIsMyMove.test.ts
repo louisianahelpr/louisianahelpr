@@ -17,7 +17,7 @@ const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const job = (id: string, over: Record<string, unknown> = {}) =>
   ({
     id, title: "Mow the back yard", customer_id: "poster-1", status: "accepted", helper_id: "helper-1",
-    helper_confirmed_at: ago(20), date_needed: jobLocalDateISO(6), payment_status: "escrow_held", budget: 80, category: "yard_work",
+    helper_confirmed_at: ago(20), date_needed: jobLocalDateISO(6), payment_status: "escrow", budget: 80, category: "yard_work",
     location: "Lafayette, LA", created_at: ago(90), ...over,
   }) as unknown as Job;
 const app = (j: Job) => ({ id: `app-${j.id}`, job_id: j.id, helper_id: "helper-1", status: "accepted", created_at: ago(80), job: j }) as unknown as AppliedApp;

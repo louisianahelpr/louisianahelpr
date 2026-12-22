@@ -22,12 +22,12 @@ export function MessagePosterBack({ jobId, posterId, viewerId, posterFirst, as }
   if (as === "chip") {
     return (
       <JobActionRow columns={1} className="mb-1.5">
-        <JobActionChip icon={MessageCircle} label={label} ariaLabel={label} tone="message" onClick={go} />
+        <JobActionChip icon={MessageCircle} label={posterFirst ? t("jw.messageName", { name: posterFirst }) : t("jw.messageThem")} ariaLabel={label} tone="message" onClick={go} />
       </JobActionRow>
     );
   }
   return (
-    <Button variant="outline" size="lg" className="mb-2 w-full rounded-full text-ds-16" onClick={go}>
+    <Button variant="outline" size="lg" className="mb-2 w-full rounded-full" onClick={go}>
       <MessageCircle aria-hidden="true" /> {label}
     </Button>
   );

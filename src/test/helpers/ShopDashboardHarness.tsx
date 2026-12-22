@@ -9,7 +9,7 @@ export default function ShopDashboardHarness() {
   const { t } = useLanguage();
   return (
     <ShopsGate title={t("shb.dash.pageTitle")} backTo="/shops" allowOpenOrders>
-      <h1>{t("shb.dash.pageTitle")}</h1>
+      <h1 className="text-page-title">{t("shb.dash.pageTitle")}</h1>
       <ShopDashboardView embedded header={(id) => <MyShopActions shopId={id} />} footer={<ShopSettings />} />
     </ShopsGate>
   );

@@ -24,5 +24,5 @@ export function usePosterWroteFirst(o: { jobId?: string | null; posterId?: strin
 
 /** The thread with the poster about this job: the same deep link every job Message uses. */
 export function posterThreadPath(jobId: string, posterId: string): string {
-  return `/messages?jobId=${encodeURIComponent(jobId)}&userId=${encodeURIComponent(posterId)}`;
+  return posterId ? `/messages?jobId=${jobId}&userId=${posterId}` : "/messages";
 }

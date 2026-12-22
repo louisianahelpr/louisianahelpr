@@ -40,7 +40,8 @@
  * @mutate src/components/ReferralSection.tsx | dialogTitle: wordInLang("ref.shareDialog", "Share your referral") | dialogTitle: "Share your referral"
  */
 import { describe, it, expect } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { join, resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { en } from "@/lib/i18n/en";

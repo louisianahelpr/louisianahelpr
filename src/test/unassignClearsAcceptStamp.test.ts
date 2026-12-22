@@ -49,6 +49,10 @@ const UNCONFIRMED_ONLY: Record<string, { proof: RegExp; why: string }> = {
     proof: /IF v_job\.status = 'accepted' AND v_job\.helper_id IS NOT NULL AND v_job\.helper_confirmed_at IS NULL THEN\s+v_kind := 'offer';/,
     why: "Q2604 (20261102103429): helper_id is cleared only in the 'offer' arm, taken only when the job row, locked FOR UPDATE, has helper_confirmed_at IS NULL",
   },
+  block_user_and_settle: {
+    proof: /SET status = 'open', helper_id = NULL, response_deadline = NULL\s+WHERE id = v_job\.id AND status = 'accepted' AND helper_confirmed_at IS NULL;/,
+    why: "the offer arm (20261221203030) writes only a row whose helper_confirmed_at IS NULL; the hired arm clears the stamp",
+  },
 };
 
 /** Client and edge writes (supabase-js) that unassign, with their proof. */

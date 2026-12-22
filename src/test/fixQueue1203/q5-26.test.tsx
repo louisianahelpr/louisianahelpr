@@ -5,7 +5,7 @@
  * @mutate src/components/declutter/SellSummaryCard.tsx | font-moment text-ds-20 font-semibold | font-moment text-ds-24 font-semibold
  * @mutate src/components/declutter/SellOneScreen.tsx | <BuyerPreviewCard src | <p data-x src
  * @mutate src/components/declutter/SellAiDraft.tsx | !(hideGroundedReason && GROUNDED_REASON.test(draft.priceReason)) | true
- * @mutate src/components/declutter/SellOneScreen.tsx | if (item.isLoading \|\| priv.isLoading) return <DeclutterSellSkeleton />; | 
+ * @mutate src/components/declutter/SellOneScreen.tsx | if (item.isLoading \|\| priv.isLoading) return "loading"; | 
  */
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";

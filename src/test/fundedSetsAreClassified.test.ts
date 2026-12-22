@@ -53,6 +53,9 @@ function admitsHeld(code: string): boolean {
 
 /** Posted and payable: must admit a held card. */
 const LISTED = [
+  // 20261221203040: reminds a Helpr of a direct offer waiting on a listed job, held included; every other step reads
+  // only escrow, and it moves no money.
+  "sweep_jobs_needs_you_reminders",
   // JOB-582 (20261221201001): the admin tab's flagged count skips a job that is not listed (read only), held included.
   "admin_flagged_job_count",
   "open_jobs_browse", "get_ranked_open_jobs", "get_open_jobs_for_map", "get_public_open_jobs", "job_announceable_to",

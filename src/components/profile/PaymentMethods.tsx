@@ -9,7 +9,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { ListRow } from "@/components/ui/ListRow";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { functionErrorMessage } from "@/lib/supabaseResult";
+import { functionErrorMessage, functionInvokeError } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { isNativePlatform } from "@/lib/nativeInit";
@@ -43,7 +43,7 @@ const REASON_KEYS = (Object.keys(enAccount) as (keyof typeof enAccount)[]).filte
 
 async function walletCards<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke("wallet-cards", { body });
-  if (error) throw error;
+  if (error) throw await functionInvokeError(error);
   return data as T;
 }
 
@@ -119,7 +119,7 @@ function PaymentMethodsDialog({ open, onOpenChange, justAdded }: { open: boolean
       await qc.invalidateQueries({ queryKey: key });
       // Declutter shows the same card ("Visa 4242") on its own screens.
       void qc.invalidateQueries({ queryKey: ["declutter"] });
-      toast.success(done);
+      toast(done);
     } catch (err) {
       await failed(err);
       report(err, { tags: { source: "PaymentMethods" }, localOnly: true });
@@ -201,7 +201,7 @@ function PaymentMethodsDialog({ open, onOpenChange, justAdded }: { open: boolean
             )}
           </DialogBody>
           <DialogFooter>
-            <DialogSecondaryAction>{t("acct.cards.close")}</DialogSecondaryAction>
+            <DialogSecondaryAction onClick={() => onOpenChange(false)}>{t("acct.cards.close")}</DialogSecondaryAction>
             <DialogPrimaryAction disabled={!!busy} onClick={(e) => { e.preventDefault(); void add(); }}>{t("acct.cards.add")}</DialogPrimaryAction>
           </DialogFooter>
         </DialogContent>

@@ -3,17 +3,17 @@
   "summary": {
     "calls": 1451,
     "files": 436,
-    "rendering": 1380,
-    "suppressedByPolicy": 71,
+    "rendering": 1381,
+    "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 63,
       "errorToast": 14,
       "successToast": 9,
-      "toast": 328,
+      "toast": 329,
       "toast.error": 926,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 80,
+      "toast.success": 79,
       "toast.warning": 29
     },
     "copyPiecesByForm": {
@@ -2987,7 +2987,7 @@
           {
             "form": "dynamic",
             "text": "shopHiddenToast(did)",
-            "from": "src/components/admin/adminReports/hideShopWords.ts",
+            "from": "src/lib/shops/hideShopWords.ts",
             "branches": [
               {
                 "form": "literal",
@@ -4527,7 +4527,7 @@
       "title": {
         "form": "dynamic",
         "text": "shopHiddenToast(await api.hideReportedShop(shop.shop_id, note.trim(), reportId))",
-        "from": "src/components/admin/adminReports/hideShopWords.ts",
+        "from": "src/lib/shops/hideShopWords.ts",
         "branches": [
           {
             "form": "literal",
@@ -15775,12 +15775,12 @@
     {
       "file": "src/components/profile/PaymentMethods.tsx",
       "line": 122,
-      "kind": "toast.success",
+      "kind": "toast",
       "title": {
         "form": "dynamic",
         "text": "done"
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/profile/PaymentMethods.tsx",
@@ -23535,7 +23535,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useCardReconfirm.tsx",
-      "line": 29,
+      "line": 30,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

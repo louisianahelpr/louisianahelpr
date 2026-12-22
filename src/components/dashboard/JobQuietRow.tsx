@@ -33,7 +33,7 @@ export function JobQuietRow({ job, recommended, town, distance, timeLabel, expir
   const { t } = useLanguage();
   const isNew = useIsNewJob(job);
   const bonus = Number(job.urgent_fee ?? 0);
-  const crew = job.helpers_needed && job.helpers_needed > 0 ? job.helpers_needed : 2;
+  const crew = job.is_group_job && job.helpers_needed && job.helpers_needed > 0 ? job.helpers_needed : 2;
   const open = openCrewSpots(crew, job.crew_spots_open);
 
   const parts: { key: string; node: ReactNode }[] = [{ key: "town", node: <span className="break-words" data-meta-town="">{town}</span> }];

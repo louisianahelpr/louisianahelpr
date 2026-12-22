@@ -1,4 +1,4 @@
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { GuestHowItWorks } from "./GuestHowItWorks";
 import "@/lib/i18n/enLanding";
@@ -10,7 +10,7 @@ export function GuestHowItWorksSheet({ at, open, onOpenChange }: { at: "jobs" | 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" data-guest-how-sheet="">
-        <SheetTitle className="pr-12 font-sans text-ds-20 font-bold">{t("landing.how.title")}</SheetTitle>
+        <SheetHero title={t("landing.how.title")} />
         <GuestHowItWorks at={at} />
       </SheetContent>
     </Sheet>

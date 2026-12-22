@@ -4,6 +4,7 @@
  * again by the poster. In its last two days the job page leads with "Confirm your
  * card"; the job stays listed meanwhile (card-hold-sweep asks once by notification).
  */
+import "@/lib/i18n/enJobPoster";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { readCardReconfirmDue } from "@/lib/cardHoldRead";

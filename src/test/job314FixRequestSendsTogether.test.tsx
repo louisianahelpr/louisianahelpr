@@ -9,7 +9,7 @@ import { MemoryRouter } from "react-router-dom";
 
 const h = vi.hoisted(() => ({ started: 0, resolvers: [] as Array<() => void>, toasts: [] as unknown[], calls: [] as unknown[][], refuse: null as null | { message: string }, writes: [] as string[] }));
 const toastError = vi.hoisted(() => vi.fn());
-vi.mock("sonner", () => ({ toast: { error: toastError, success: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: toastError, success: vi.fn() }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/components/PhotoProof", () => ({ PhotoProofGroup: () => null }));
 vi.mock("@/lib/notifications", () => ({ notifyJobParty: vi.fn(async () => undefined) }));

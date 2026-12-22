@@ -16,7 +16,7 @@ export const BUNDLE_ERROR_COPY: Record<string, string> = {
   // Q2268 bundle requests (20261104103528).
   bundle_size: "Pick 2 to 20 items from one seller.",
   bundle_one_seller: "A bundle request is for one seller's items.",
-  bundle_free_item: "Free items are claimed on their own, not in a bundle request.",
+  bundle_free_item: "Free items are asked for on their own, not in a bundle request.",
   bundle_already_open: "You already asked this seller. Wait for their answer or take it back.",
   bundle_rate_limited: "You can ask one seller 3 times a day. Try again tomorrow.",
   bundle_not_found: "That bundle request isn't available anymore.",

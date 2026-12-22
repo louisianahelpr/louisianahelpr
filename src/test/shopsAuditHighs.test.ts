@@ -86,6 +86,6 @@ describe("Shops audit 11-12 Highs", () => {
     expect(b).toContain("r := public.shop_write_refund(o.id, 'shop_removed',");
     expect(b).toContain("WHERE so.shop_id = p_shop_id AND so.status IN ('held', 'awaiting_hold')");
     expect(body("shop_refund_fee_policy")).toContain("WHEN p_reason IN ('shop_cancelled', 'no_ready_photo', 'shop_removed', 'problem_shop_fault') THEN 'full_shop_pays_fee'");
-    expect(read("src/components/admin/adminReports/hideShopWords.ts")).toContain("Open orders are refunded in full, and orders still waiting are cancelled with no charge.");
+    expect(read("src/lib/shops/hideShopWords.ts")).toContain("Open orders are refunded in full, and orders still waiting are cancelled with no charge.");
   });
 });

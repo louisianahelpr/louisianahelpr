@@ -122,10 +122,12 @@ function commitLabels(raw: string): string[] {
     // wordInLang (or its wl alias)("key", "English"): the English is inline, so judge it (round 2, 12-01;
     // PayoutSetupForm calls it unaliased since audit 12-1 #45).
     .replace(/\b(?:wl|wordInLang)\(\s*"[\w.]+"\s*,\s*("[^"]*")[^)]*\)/g, "$1");
+  // A key picked by a ternary inside t(cond ? "a" : "b") is still a dictionary key: judge its English too.
   for (const m of value.matchAll(/"([^"]*)"|`([^`]*)`|'([^']*)'/g)) {
     const before = value.slice(0, m.index).trimEnd();
     if (/[=!]==$/.test(before)) continue;
-    const text = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ").replace(/\s+/g, " ").trim();
+    const raw1 = m[1] ?? m[2] ?? m[3];
+    const text = (raw1 in en ? String(en[raw1 as keyof typeof en]) : raw1).replace(/\$\{[^}]*\}/g, " ").replace(/\s+/g, " ").trim();
     if (!/[a-z]/i.test(text) || /…|\.\.\./.test(text)) continue;
     out.push(text);
   }

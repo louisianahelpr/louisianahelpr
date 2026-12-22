@@ -1749,7 +1749,27 @@ serve(async (req) => {
         payment_method_types: ["card", "link"],
         adaptive_pricing: { enabled: false },
         payment_method_options: holdCheckoutPaymentMethodOptions(threeDSecureOptions(cents)),
-        payment_intent_data: { metadata: { ...carried, card_hold_reconfirm: oldPi } },
+        // Every key a posting checkout writes on its PaymentIntent (paymentIntentExtras, above), named one by one:
+        // a creator never spreads metadata (Q343). An empty value is a key Stripe leaves unset.
+        payment_intent_data: {
+          metadata: {
+            job_id: jobId,
+            customer_id: user.id,
+            customer_fee_percent: carried.customer_fee_percent ?? "",
+            helper_fee_percent: carried.helper_fee_percent ?? "",
+            helper_fee_flat_cents: carried.helper_fee_flat_cents ?? "",
+            fee_model: carried.fee_model ?? "",
+            poster_fee_flat_cents: carried.poster_fee_flat_cents ?? "",
+            service_fee_cents: carried.service_fee_cents ?? "",
+            pay_in_four: carried.pay_in_four ?? "",
+            onboarding_fee_charged: carried.onboarding_fee_charged ?? "",
+            [JOB_TAX_CALC_KEY]: carried[JOB_TAX_CALC_KEY] ?? "",
+            [JOB_TAX_CENTS_KEY]: carried[JOB_TAX_CENTS_KEY] ?? "",
+            card_hold: "1",
+            card_hold_off_session: carried.card_hold_off_session ?? "",
+            card_hold_reconfirm: oldPi,
+          },
+        },
         success_url: buildRedirectUrl(`/payment-success?job_id=${jobId}`, isNative),
         cancel_url: buildRedirectUrl(`/jobs/${jobId}`, isNative),
         expires_at: bucketSec + 60 * 60,

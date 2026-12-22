@@ -22,6 +22,7 @@ const DAY = new RegExp(`\\b(${Object.keys(DAYS).join("|")})\\b`, "g");
 /** The phrases a listing's own lines are made of, longest first (a phrase inside another never wins). */
 const PHRASES: Record<string, string> = {
   // Dates
+  "Saturdays": "sábados",
   "Old City Hall lighting": "encendido de Old City Hall",
   "tree lighting": "encendido del árbol",
   "Activity nights": "Noches de actividades",
@@ -113,13 +114,13 @@ const PHRASES: Record<string, string> = {
   "Paid": "De pago",
 };
 const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const PHRASE = new RegExp(`(?<![\\w$])(?:${Object.keys(PHRASES).sort((a, b) => b.length - a.length).map(escaped).join("|")})(?!\\w)`, "g");
+const PHRASE = new RegExp(`(^|[^\\w$])(${Object.keys(PHRASES).sort((a, b) => b.length - a.length).map(escaped).join("|")})(?!\\w)`, "g");
 
 /** "Nov 27-29" is "27-29 nov", "Fri" is "vie", and each known phrase is said in Spanish. */
 function lineEs(s: string): string {
   return s
     .replace(DATE, (_all, month: string, nums: string, year: string | undefined) => `${nums.replace(/ and | & /g, " y ")} ${MONTHS[month]}${year ? ` ${year}` : ""}`)
-    .replace(PHRASE, (p) => PHRASES[p])
+    .replace(PHRASE, (_all, lead: string, p: string) => lead + PHRASES[p])
     .replace(DAY, (d) => DAYS[d])
     .replace(/ & /g, " y ");
 }

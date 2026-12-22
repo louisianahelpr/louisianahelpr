@@ -184,7 +184,7 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
       return wrap(
         <ErrorState
           variant="inline"
-          title={wordInLang("mny.an.session", "We couldn't confirm your session.")}
+          title={wordInLang("mny.an.sessionFailed", "We couldn't confirm your session.")}
           body={wordInLang("mny.an.sessionBody", "Sign-in looks stale, so we can't tell you what your plan includes yet. Tap Try again.")}
           onRetry={() => void refetch()}
           retryDisabled={isFetching}

@@ -6,7 +6,7 @@
  * @mutate src/lib/olderConversations.ts | more: rows.length > want, failed: false | more: false, failed: false
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const rpcMock = vi.fn();
@@ -61,7 +61,9 @@ describe("threads older than the newest 200 messages (FTU-0475)", () => {
     expect(await inbox()).toEqual(["job-new"]);
     fireEvent.click(await screen.findByRole("button", { name: "Load older conversations" }));
     expect(await inbox()).toEqual(["job-new", "job-old"]);
-    await waitFor(() => expect(screen.queryByRole("button")).toBeNull());
+    // The last page is already in the list above, so the offer goes with it.
+    await act(async () => {});
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("asks nothing when the inbox already holds everything", async () => {

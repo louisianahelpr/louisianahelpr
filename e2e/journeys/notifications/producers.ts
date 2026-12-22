@@ -405,6 +405,14 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "template:arrival_confirmed": { uncovered: GAP("the 02-marketplace day-of ladder") },
   "template:dispute_resolved": { uncovered: DISPUTE },
   "template:dispute_response": { uncovered: DISPUTE },
+  "sql:refund_request_closed_notice": {
+    uncovered:
+      "Refund request closed (20261221202012): needs an open refund request on an escrow-funded hired job (a paid live Stripe checkout, which the journeys never make), closed by its deadline or by the job ending. It tells each side once.",
+  },
+  // Proven in src/test/pglite/job289FixRequestOneCall.pglite.mjs.
+  "sql:rpc_request_fix": { uncovered: GAP("02-marketplace J5's revision") },
+  // Proven in src/test/pglite/job171OfferNotice.pglite.mjs.
+  "sql:write_job_offer_notice": { uncovered: GAP("the 02-marketplace hire (the poster's offer to an applicant)") },
   "template:dispute_withdrawn": { uncovered: DISPUTE },
   "template:job_confirmed": { uncovered: GAP("the 02-marketplace hire (the helper confirms)") },
   "template:job_offer": { uncovered: GAP("the 02-marketplace hire (the poster's offer to an applicant)") },

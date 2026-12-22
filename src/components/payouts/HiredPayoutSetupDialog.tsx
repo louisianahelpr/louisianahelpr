@@ -27,6 +27,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { BusinessChoiceBeforeAccount } from "@/components/payouts/PayoutBusinessFields";
 import "@/lib/i18n/enDeclPayout";
 import "@/lib/i18n/enMoneyPages";
+import { ID_VERIFIED_LABEL } from "@/components/profile/IdVerifiedPill";
 
 /**
  * "You're hired. Set up payouts to get paid." (owner decision 2026-10-25,
@@ -154,7 +155,7 @@ function HiredSteps({ open, onOpenChange, idNeeded, idStatus, payoutsNeeded, pay
             <HiredStep
               name="id"
               done={!idNeeded}
-              label={idNeeded ? wordInLang("mny.hp.idLabel", "Verify your ID") : wordInLang("mny.hp.idDone", "ID verified")}
+              label={idNeeded ? wordInLang("mny.hp.idLabel", "Verify your ID") : wordInLang("mny.hp.idDone", ID_VERIFIED_LABEL)}
               detail={!idNeeded ? null : idBeingChecked
                 ? wordInLang("mny.hp.idChecking", "Your ID is being checked now. We'll tell you when it's done.")
                 : wordInLang("mny.hp.idDetail", "Before you head out, Stripe checks a photo ID and a selfie. About 2 minutes. You can't tap I'm on my way until it's done.")}

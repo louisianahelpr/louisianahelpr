@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { optionalLazy } from "@/lib/optionalLazy";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 
 // The sheet (Radix Dialog, the landing and public words) loads on the first tap, outside /browse's critical path.
 const loadSheet = () => loadModule(() => import("./GuestHowItWorksSheet"));
@@ -23,11 +24,11 @@ export function GuestFootRow({ at, to, label, pinned }: { at: "jobs" | "declutte
   return (
     <div data-guest-foot-row="" className={`flex shrink-0 items-center justify-between gap-4 border-t border-border/60 ${pinned ? "pt-1 pb-[max(0.5rem,var(--safe-area-bottom,0px))]" : "mt-6 pt-2"}`}>
       <Link to={to} data-guest-foot-add="" className={LINK}>{label}</Link>
-      <button type="button" data-guest-foot-how="" aria-haspopup="dialog" aria-expanded={open} className={LINK}
+      <InlineTextButton data-guest-foot-how="" aria-haspopup="dialog" aria-expanded={open} className={LINK}
         onPointerEnter={() => void loadSheet().catch(() => { /* the tap retries the load */ })}
         onClick={() => { setAsked(true); setOpen(true); }}>
         {wordInLang("g.howItWorks", "How it works")}
-      </button>
+      </InlineTextButton>
       {asked && <Suspense fallback={null}><GuestHowItWorksSheet at={at} open={open} onOpenChange={setOpen} /></Suspense>}
     </div>
   );

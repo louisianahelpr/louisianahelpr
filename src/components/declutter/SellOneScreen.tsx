@@ -14,7 +14,7 @@
  * drops on and no lowest price it scrolled to Price but printed the words only by the button, off screen), and the
  * screen scrolls to that row. By the button a short pointer says to fix what is marked above.
  */
-import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -131,36 +131,37 @@ export function SellOneScreen({ itemId = null }: { itemId?: string | null }) {
   return <SellOneForm key={`${itemId ?? "new"}-${run}`} itemId={itemId} onStartOver={() => setRun((r) => r + 1)} />;
 }
 
-/** DEC-325: what shows instead of the form while a draft loads, when it is gone or isn't this seller's, or once it is
- *  no longer a draft. Never while Post is running (the item turns live before the screen moves on). */
-function draftBlock(s: SellFlow, itemId: string): ReactElement | null {
+type DraftStop = "loading" | "gone" | "failed" | "notDraft";
+
+/** DEC-325: why a draft's form can't show: it is loading, it is gone or isn't this seller's, it didn't load, or it is
+ *  no longer a draft. Never the last two while Post is running (the item turns live before the screen moves on). */
+function draftStopFor({ item, priv, publishing }: SellFlow): DraftStop | null {
+  if (item.isLoading || priv.isLoading) return "loading";
+  if ((item.isSuccess && !item.data) || (priv.isSuccess && !priv.data)) return "gone";
+  if (publishing) return null;
+  if (item.isError || priv.isError) return "failed";
+  return !item.data || item.data.status === "draft" ? null : "notDraft";
+}
+
+/** What shows instead of the form for each of those. */
+function SellDraftStop({ s, itemId, why }: { s: SellFlow; itemId: string; why: DraftStop }) {
   const { item, priv } = s;
-  if (item.isLoading || priv.isLoading) return <DeclutterSellSkeleton />;
-  const gone = (item.isSuccess && !item.data) || (priv.isSuccess && !priv.data);
-  if (gone) {
-    return (
-      <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?view=selling" narrow>
+  if (why === "loading") return <DeclutterSellSkeleton />;
+  // "Already listed" only for a listing that is up or was sold; a withdrawn or rejected one was taken down.
+  const takenDown = item.data?.status === "withdrawn" || item.data?.status === "rejected";
+  return (
+    <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?view=selling" narrow>
+      {why === "gone" ? (
         <DeclutterNotice title={tr("sf.ds.draftGone")}>
           <Link to="/declutter?tab=selling" className="underline">{tr("sf.ds.draftGoneLink")}</Link>
         </DeclutterNotice>
-      </AppPage>
-    );
-  }
-  if (!s.publishing && (item.isError || priv.isError)) {
-    return (
-      <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?tab=selling" narrow>
+      ) : why === "failed" ? (
         <ErrorState variant="inline" title={tr("sf.ds.draftLoadFailed")} body={tr("sf.fs.loadFailedBody")} onRetry={() => { void item.refetch(); void priv.refetch(); }} />
-      </AppPage>
-    );
-  }
-  if (s.publishing || !item.data || item.data.status === "draft") return null;
-  // "Already listed" only for a listing that is up or was sold; a withdrawn or rejected one was taken down.
-  const takenDown = item.data.status === "withdrawn" || item.data.status === "rejected";
-  return (
-    <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?view=selling" narrow>
-      <DeclutterNotice title={tr(takenDown ? "sf.ds.takenDown" : "sf.ds.alreadyListed")}>
-        {!takenDown && <Link to={`/declutter/item/${itemId}`} className="underline">{tr("sf.ds.seeListing")}</Link>}
-      </DeclutterNotice>
+      ) : (
+        <DeclutterNotice title={tr(takenDown ? "sf.ds.takenDown" : "sf.ds.alreadyListed")}>
+          {!takenDown && <Link to={`/declutter/item/${itemId}`} className="underline">{tr("sf.ds.seeListing")}</Link>}
+        </DeclutterNotice>
+      )}
     </AppPage>
   );
 }
@@ -259,8 +260,8 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
     );
   }
 
-  const draftStop = itemId ? draftBlock(s, itemId) : null;
-  if (draftStop) return draftStop;
+  const draftStop = itemId ? draftStopFor(s) : null;
+  if (itemId && draftStop) return <SellDraftStop s={s} itemId={itemId} why={draftStop} />;
 
   // A saved draft asks its own pickup (SellDraftSettings), so a failed setup read never holds it up.
   if (first.failed && !itemId) {

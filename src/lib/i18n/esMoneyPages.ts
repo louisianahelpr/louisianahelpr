@@ -504,7 +504,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.an.loadFailedBody": "Sus ganancias están bien. Solo no pudimos obtener los números. Toque Intentar de nuevo.",
   "mny.an.pending": "Las estadísticas se están activando",
   "mny.an.pendingBody": "Esta página se está activando ahora mismo. Espere un minuto y actualice la página. Sus ganancias no cambian.",
-  "mny.an.session": "No pudimos confirmar su sesión.",
+  "mny.an.sessionFailed": "No pudimos confirmar su sesión.",
   "mny.an.sessionBody": "Su sesión parece vencida, así que todavía no podemos decirle qué incluye su plan. Toque Intentar de nuevo.",
   "mny.an.plan": "Las estadísticas avanzadas vienen con un plan",
   "mny.an.planBody": "Sus ganancias, trabajos y pagos están en Dinero.",

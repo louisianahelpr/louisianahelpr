@@ -5,7 +5,8 @@
  * @mutate src/lib/homeHistoryDocument.ts | toLocaleDateString(locale, { | toLocaleDateString("en-US", {
  * @mutate src/components/profile/savedHelpersTab/types.ts | wordInLang(`jt.saved.sort.${sort}`, | String(
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { join, resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

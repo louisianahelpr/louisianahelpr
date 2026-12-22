@@ -27,7 +27,8 @@ describe("BUY-42: helpr_task_seller_move_pickup", () => {
   it("reads the newest definition", () => {
     // Q2390 (20261104175521) restated 20261031095846's copy verbatim but ERRCODE 'P0002' -> 'PT404'; Shops Helpr
     // delivery (20261106203016) restated it again only to tell a shop order's buyer too.
-    expect(fn.file).toContain("20261106203016");
+    // 20261221210904 restated it once more only so the shop buyer's notice opens that order.
+    expect(fn.file).toContain("20261221210904");
     expect(body.length).toBeGreaterThan(1000);
   });
 

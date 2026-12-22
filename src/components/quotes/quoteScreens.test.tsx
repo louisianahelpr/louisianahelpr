@@ -529,7 +529,8 @@ describe("error copy", () => {
       readdirSync(dir)
         // whole-word quote migrations only: 20261021130723_poster_cancel_checks_quoted_fee is the cancel, not a quote
         // and not the Shops Helpr-delivery price quote (20261106223244_shops_helpr_delivery_quote), a shop checkout step
-        .filter((f) => /_quotes?[_.]/.test(f) && !/^\d+_shops_/.test(f) && f.endsWith(".sql"))
+        // and not 20261221203030, which restates block_user_and_settle (its codes belong to Block, not to a quote screen)
+        .filter((f) => /_quotes?[_.]/.test(f) && !/^\d+_shops_/.test(f) && !/_block_quote_/.test(f) && f.endsWith(".sql"))
         .flatMap((f) => [...blankSqlComments(readFileSync(resolve(dir, f), "utf8")).matchAll(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.(\w+)\s*\(/gi)].map((m) => m[1].toLowerCase())),
     );
     expect(quoteFns.size).toBeGreaterThan(10);

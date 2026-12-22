@@ -150,7 +150,7 @@ describe("3D Secure on large card charges (Q202)", () => {
       for (const call of createCalls(src)) {
         total++;
         // A card HOLD (Q2399) wraps the same rule: holdCheckoutPaymentMethodOptions(threeDSecureOptions(...)).
-        if (/payment_method_options:\s*(?:\w+\s*\?\s*holdCheckoutPaymentMethodOptions\(threeDSecureOptions\(\w+\)\)\s*:\s*)?threeDSecureOptions\(/.test(call)) {
+        if (/payment_method_options:\s*(?:holdCheckoutPaymentMethodOptions\(threeDSecureOptions\(\w+\)\)|(?:\w+\s*\?\s*holdCheckoutPaymentMethodOptions\(threeDSecureOptions\(\w+\)\)\s*:\s*)?threeDSecureOptions\()/.test(call)) {
           covered++;
           continue;
         }

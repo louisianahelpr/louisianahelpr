@@ -10,7 +10,8 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const invoke = vi.hoisted(() => vi.fn());
-const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
+// toast.success renders nothing in the app (src/lib/toastPolicy.ts), so the confirmations must be the bare toast().
+const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke } } }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" } }) }));
 vi.mock("sonner", () => ({ toast }));
@@ -49,7 +50,7 @@ describe("JOB-108: the member manages their own cards", () => {
     expect((await row("pm_a")).getByText("Visa ending in 1111")).toBeTruthy();
     expect((await row("pm_a")).getByText("Used for automatic payments")).toBeTruthy();
     fireEvent.click((await row("pm_b")).getByRole("button", { name: "Use Visa ending in 2222 for automatic payments" }));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Visa ending in 2222 is now used for automatic payments."));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("Visa ending in 2222 is now used for automatic payments."));
     expect(bodies()).toContainEqual({ action: "default", payment_method: "pm_b" });
   });
 

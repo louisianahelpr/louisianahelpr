@@ -45,7 +45,7 @@ export async function chooseWalletCard(
 ): Promise<void> {
   const { member, mode, customer, card, chosenAt, now } = facts;
   if (card.type !== "card" || cardOwner(card) !== customer) {
-    throw new Error("the chosen card is not on the member's wallet customer");
+    throw new Error("the chosen card is not one of this account's saved cards");
   }
   await stripe.customers.update(customer, {
     invoice_settings: { default_payment_method: card.id },

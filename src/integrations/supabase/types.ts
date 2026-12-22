@@ -14914,6 +14914,38 @@ export type Database = {
           },
         ]
       }
+      shop_inform_alerts: {
+        Row: {
+          alerted_at: string
+          gross_cents: number
+          sales: number
+          shop_id: string
+          stage: string
+        }
+        Insert: {
+          alerted_at?: string
+          gross_cents: number
+          sales: number
+          shop_id: string
+          stage: string
+        }
+        Update: {
+          alerted_at?: string
+          gross_cents?: number
+          sales?: number
+          shop_id?: string
+          stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_inform_alerts_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_item_attestations: {
         Row: {
           attested_at: string
@@ -23313,6 +23345,20 @@ export type Database = {
         Args: { p_date_needed: string; p_start_time: string }
         Returns: string
       }
+      job_category_label: { Args: { p_category: string }; Returns: string }
+      saved_search_job_within: { Args: { p_miles: number; p_from_lat: number; p_from_lng: number; p_member_parish: string; p_job_lat: number; p_job_lng: number; p_job_zip: string; p_job_parish: string }; Returns: boolean }
+      resolve_dispute_and_release: { Args: { p_job_id: string; p_user_id: string; p_payout_at: string }; Returns: string }
+      write_job_offer_notice: { Args: { p_job_id: string; p_helper_id: string; p_deadline: string }; Returns: undefined }
+      refund_request_closed_notice: { Args: { p_request_id: string }; Returns: undefined }
+      declutter_seller_told_of_checkout: { Args: { p_line_id: string; p_seller: string }; Returns: boolean }
+      shop_talk_about: { Args: { p_talk_id: string; p_order_id: string; p_request_id: string }; Returns: Json }
+      shops_item_photo_ref: { Args: { p_photo_id: string }; Returns: string }
+      shops_photo_file_attached: { Args: { p_path: string }; Returns: boolean }
+      shop_order_item_words: { Args: { p_order_id: string }; Returns: string }
+      shop_order_shop_words: { Args: { p_order_id: string }; Returns: string }
+      shop_order_gift_refunded_cents: { Args: { p_order_id: string }; Returns: number }
+      shops_inform_near_line_sweep: { Args: never; Returns: number }
+      shop_specials_start_sweep: { Args: never; Returns: number }
       job_booked_helpr_ids: { Args: { p_job_id: string }; Returns: string[] }
       job_has_crew: { Args: { p_job: string }; Returns: boolean }
       job_hours_until_start: {

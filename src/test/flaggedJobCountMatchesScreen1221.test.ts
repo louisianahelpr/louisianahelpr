@@ -4,7 +4,8 @@
  *
  * @mutate src/components/admin/adminJobs/adminJobsHelpers.ts | "off platform", |
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { describe, it, expect } from "vitest";
 import { FLAG_LIVE_STATUSES } from "@/components/admin/adminJobs/adminJobsHelpers";
 import { MAX_JOB_BUDGET_DOLLARS } from "../../supabase/functions/_shared/jobBudgetLimits";

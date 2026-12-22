@@ -232,7 +232,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
           rounded, and the category rail/tab need SOME edge to align to) but
           carries no paint of its own. */}
       <div className={bare ? "relative h-full overflow-hidden rounded-lg" : "relative h-full"}>
-        {row ? (
+        {row && (
           <JobQuietRow
             job={job} recommended={!!recommended} town={cityState} timeLabel={timeLabel}
             distance={distanceLabel ? {
@@ -243,7 +243,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
             expiry={expiryText ? { text: expiryText, soon: isExpiringSoon } : null}
             price={price}
           />
-        ) : (
+        )}
+        {!row && (
         <>
         {/* The map's pin card (`bare`), the one boxed form left: badge and category on a rail, then title, price, place
             and when. Design audit A J3 (owner approved 11-08): ONE badge, small caps words (JobCardBadges.tsx). */}

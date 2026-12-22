@@ -295,7 +295,9 @@ describe("every pop-up title is sentence case", () => {
     // +2 (SHO-338): ShopCustomRequestsList's priced-request confirms "Turn down this price?" (shb.req.turnDownTitle) and
     // "Take back your price?" (shb.req.takeBackTitle).
     // +1 (SHO-391, 12-21): "Remove this message?", the admin's confirm on a reported shop chat message.
-    expect(all.length).toBe(294);
+    // +4 (audit train 12-22): "Payment methods" and "Remove this card?" (PaymentMethods), "How it works"
+    // (GuestHowItWorksSheet) and the second form of HiredPayoutSetupDialog's "You're hired" title (one step or two).
+    expect(all.length).toBe(298);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

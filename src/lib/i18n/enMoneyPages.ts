@@ -552,7 +552,7 @@ export const enMoneyPages = {
   "mny.an.loadFailedBody": "Nothing is wrong with your earnings. We just couldn't reach the numbers. Tap Try again.",
   "mny.an.pending": "Analytics is coming online",
   "mny.an.pendingBody": "This page is being switched on right now. Give it a minute and refresh the page. Your earnings are unaffected.",
-  "mny.an.session": "We couldn't confirm your session.",
+  "mny.an.sessionFailed": "We couldn't confirm your session.",
   "mny.an.sessionBody": "Sign-in looks stale, so we can't tell you what your plan includes yet. Tap Try again.",
   "mny.an.plan": "Advanced analytics come with a plan",
   "mny.an.planBody": "Your earnings, jobs and payouts are all in Money.",

@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { unwrapMutation } from "@/lib/mutationResult";
 import { loadAdminRpcErrorCopy } from "@/lib/lifecycleErrors";
-import { readHideOutcome, type HideOutcome } from "@/components/admin/adminReports/hideShopWords";
+import { readHideOutcome, type HideOutcome } from "@/lib/shops/hideShopWords";
 
 export type ReportedShop = {
   reported_id: string;

@@ -6,7 +6,6 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enLanding";
 import "@/lib/i18n/enPublic";
-import "@/lib/i18n/enGuest";
 
 type Side = "work" | "hire" | "sell";
 const TITLE: Record<Side, MsgKey> = {
@@ -29,7 +28,7 @@ const links = (): { to: string; key: MsgKey }[] => [
   { to: "/fees", key: "footer.fees" },
   { to: "/gift-guides", key: "pub.giftGuides" },
   // Website only, December 1 to 25, on the same rule as the site header (Apple 5.3.2).
-  ...(giveawayLinkShows(isNativePlatform) ? [{ to: "/25days", key: "g.giveawayShort" as MsgKey }] : []),
+  ...(giveawayLinkShows(isNativePlatform) ? [{ to: "/25days", key: "pub.how.giveaway" as MsgKey }] : []),
   { to: "/terms", key: "footer.terms" },
   { to: "/privacy", key: "footer.privacy" },
 ];

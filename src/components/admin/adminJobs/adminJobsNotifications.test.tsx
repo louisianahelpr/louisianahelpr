@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -162,9 +163,11 @@ vi.mock("@/lib/biometricGate", () => ({ requireBiometric: async () => true }));
 
 const renderAdminJobs = () =>
   render(
-    <MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}>
-      <AdminJobs />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}>
+        <AdminJobs />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 
 /** Open the job, hit Remove, give a reason, confirm. */

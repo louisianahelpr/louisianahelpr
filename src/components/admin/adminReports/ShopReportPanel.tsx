@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import type { ReportedShop, ReportedTalkLine } from "@/lib/shops/reports";
 import { shopCanComeDown } from "./reportedShops";
-import { hideShopSentence, shopHiddenToast } from "./hideShopWords";
+import { hideShopSentence, shopHiddenToast } from "@/lib/shops/hideShopWords";
 
 type LinkKind = "instagram" | "facebook" | "tiktok";
 const LINK_NAME: Record<LinkKind, string> = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" };

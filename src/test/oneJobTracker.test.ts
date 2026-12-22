@@ -36,6 +36,8 @@ const STEP_TRACKER_OK = [
   // A Declutter order's own steps (deep audit #1, 2026-10-28), not a job. The porch handover card draws them
   // through OrderSteps since the porch DAY (20261028225038), so it no longer uses StepTracker itself.
   "src/components/declutter/OrderSteps.tsx",
+  // A shop order's own delivery by a Helpr (booked, picked up, delivered) as its buyer sees it, not a job's tracker.
+  "src/components/shops/ShopHelprDelivery.tsx",
 ];
 
 const files = walkSource([join(ROOT, "src")])

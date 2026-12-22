@@ -246,6 +246,7 @@ const NO_SEED_SUBJECT: Record<string, string> = {
   "ts:src/components/admin/adminusers/useAdminUserActions.ts#1": "own ban lifted (admin actor, never seed)",
   "sql:admin_activity_notice#1": "the admin bell's activity notice (20261112061000): returns before any insert when the actor or the other party is a test subject (is_test_subject), and every trigger caller skips rows marked is_seed",
   "sql:shop_items_tell_followers#1": "a notice to a shop's followers that it listed something new (20261112070000): returns before any insert when the item or the shop is is_seed or the owner is a test subject (is_test_subject)",
+  "sql:shop_specials_tell_followers#1": "a notice to a shop's followers that it has a special (20261221210909): returns before any insert when the shop is is_seed or the owner is a test subject (is_test_subject)",
   "sql:giveaway_reminder_sweep#1": "a 25 Days giveaway reminder to every member (20261119200128): no job or actor subject, and the recipient set itself skips profiles.is_seed and is_test_subject",
   "sql:send_new_member_daily_summary#1": "an admin alert listing who joined: test and seed members are refused at the queue and checked again at send time (20261031152136)",
   "sql:notify_admins_support_ticket#1": "an admin alert about a ticket: a test or seed reporter is skipped in the function itself, and a guest has no account (fixed words)",
@@ -531,7 +532,10 @@ describe("Q137: a seed subject never notifies a real person", () => {
     const cn = codeOf.get(join(FN_ROOT, "create-notification", "index.ts"))!;
     const ask2 = cn.indexOf('"notification_crosses_seed_boundary"');
     expect(ask2).toBeGreaterThan(0);
-    expect(ask2).toBeLessThan(cn.indexOf('.from("notifications")'));
+    // The insert, not the read before it: an offer first asks whether the Helpr was already told.
+    const insertAt = cn.search(/\.from\("notifications"\)\s*\.insert\(/);
+    expect(insertAt).toBeGreaterThan(0);
+    expect(ask2).toBeLessThan(insertAt);
     expect(ws(cn)).toContain("p_actor: user.id,");
     expect(ws(cn)).toMatch(/if \(crossesSeed === true\) \{ return new Response/);
   });

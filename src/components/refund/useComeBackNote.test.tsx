@@ -43,10 +43,10 @@ import { setLang, ensureLangLoaded } from "@/lib/i18n/language";
 import { RefundsOnContext } from "./RefundsSwitch";
 import { useComeBackNote } from "./useComeBackNote";
 
-// 10:00 AM Central, Thu Dec 3 2026; the agreed time is 2:00 PM the next day (2026-12-04T20:00Z).
-const NOW = Date.UTC(2026, 11, 3, 16, 0, 0);
-const BACK = Date.UTC(2026, 11, 4, 20, 0, 0);
-const JOB = { date_needed: "2026-12-04", start_time: "14:00:00" };
+// 10:00 AM Central, Thu Dec 3 2037 (far off, so the fixture never ages; same weekdays as 2026); the agreed time is 2:00 PM the next day (2037-12-04T20:00Z).
+const NOW = Date.UTC(2037, 11, 3, 16, 0, 0);
+const BACK = Date.UTC(2037, 11, 4, 20, 0, 0);
+const JOB = { date_needed: "2037-12-04", start_time: "14:00:00" };
 const NOTE = "You can mark it done on Fri, Dec 4 at 2:00 PM, when you agreed to come back.";
 
 const wrap = ({ children }: { children: ReactNode }) => (
@@ -103,14 +103,14 @@ describe("useComeBackNote", () => {
   });
 
   it("reads nothing once the start has passed, or while off", async () => {
-    note({ ...JOB, date_needed: "2026-12-02" });
+    note({ ...JOB, date_needed: "2037-12-02" });
     note(JOB, false);
     await settle();
     expect(refund.reads).toBe(0);
   });
 
   it("a day with no start time names the day alone", async () => {
-    const { result } = note({ date_needed: "2026-12-04", start_time: null as unknown as string });
+    const { result } = note({ date_needed: "2037-12-04", start_time: null as unknown as string });
     await settle();
     expect(result.current).toBe("You can mark it done on Fri, Dec 4, when you agreed to come back.");
   });

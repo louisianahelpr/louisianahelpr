@@ -312,6 +312,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   identity_check_exempt: "money-gate",
   is_seed_email: "alerts",
   job_announceable_to: "hides",
+  job_not_open_yet: "hides", // 20261221205005 (FTU-1757): a seed job is never described as "not open yet" while seed jobs are hidden
   job_posted_by_seed: "safety-skip",
   jobs_address_in_louisiana: "safety-skip",
   jobs_seed_from_poster: "tags",

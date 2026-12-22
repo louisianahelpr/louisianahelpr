@@ -24,7 +24,6 @@ const NOT_ABOUT_ONE_ORDER: Record<string, string> = {
   shop_preorder_sweep: "a preorder goal, about the item and all its orders",
   shops_admin_remove_review: "a review",
   shops_admin_remove_strike: "the whole shop",
-  shops_admin_set_hidden: "patched in place by 20261221210904 (the PGlite proof covers it)",
   shops_close_my_shop: "custom requests closed with the shop",
   shops_decline_custom_request: "a custom request, before any order",
   shops_quote_custom_request: "a custom request, before any order",

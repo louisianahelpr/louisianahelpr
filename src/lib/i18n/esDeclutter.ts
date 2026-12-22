@@ -552,6 +552,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.allItems": "Todos los artículos",
   "decl.own.one": "Su anuncio no aparece aquí.",
   "decl.own.many": "Sus {n} anuncios no aparecen aquí.",
+  "decl.showMore": "Mostrar más",
   "decl.own.linkOne": "Véalo en Vendiendo.",
   "decl.own.link": "Véalos en Vendiendo.",
   "decl.empty.withinN": "No hay nada a la venta a menos de {miles} mi.",

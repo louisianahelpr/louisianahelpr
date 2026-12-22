@@ -4,7 +4,9 @@
  * V-051: the landing's jobs say who runs the app, right under the first real jobs.
  * V-163: the first screenful of Helprs loads its photos with the page, not on scroll.
  * V-171: "Declutter help" reads "Clearing out stuff" everywhere, while the saved skill keeps its old words.
+ * V-269: the Inbox's Messages and Notifications tabs share one left-aligned desktop column.
  *
+ * @mutate src/components/inbox/InboxTabs.tsx | ${INBOX_GUTTER_CLASS} w-full max-w-2xl`; | ${INBOX_GUTTER_CLASS} w-full max-w-2xl mx-auto`;
  * @mutate src/components/UserAvatar.tsx | loading={eager ? "eager" : "lazy"} | loading="lazy"
  * @mutate src/pages/helprs/FindHelprs.tsx | eager={i < HELPRS_PAGE} | eager={false}
  * @mutate src/lib/jobCategories.ts | return saved.replace(/\bdeclutter help\b/gi, JOB_CATEGORY_LABELS.declutter_help); | return saved;
@@ -19,6 +21,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSessio
 vi.mock("@/lib/jobColumns", () => ({ readJobsAheadOfDb: () => Promise.resolve({ data: rows.data, error: null }) }));
 
 import { readFileSync } from "node:fs";
+import { INBOX_COLUMN_CLASS, INBOX_GUTTER_CLASS } from "@/components/inbox/InboxTabs";
 import UserAvatar from "@/components/UserAvatar";
 import { matchesSkillFilter } from "@/components/profile/savedHelpersTab/useSavedHelpers";
 import { categoriesMatchingSearch, jobCategoryLabel, skillChipLabel, skillWords } from "@/lib/jobCategories";
@@ -75,5 +78,15 @@ describe("V-171: Declutter help reads Clearing out stuff", () => {
     expect(categoriesMatchingSearch("declutter")).toContain("declutter_help");
     expect(categoriesMatchingSearch("clearing")).toContain("declutter_help");
     expect(matchesSkillFilter({ skills: "Declutter help", job_categories: [] }, "declutter_help")).toBe(true);
+  });
+});
+
+describe("V-269: both Inbox tabs share one desktop column", () => {
+  it("Messages and Notifications draw their title and tabs in INBOX_COLUMN_CLASS, left-aligned", () => {
+    expect(INBOX_COLUMN_CLASS.startsWith(INBOX_GUTTER_CLASS)).toBe(true);
+    expect(INBOX_COLUMN_CLASS).not.toContain("mx-auto");
+    expect(readFileSync("src/components/inbox/InboxNotifications.tsx", "utf8")).toContain("${INBOX_COLUMN_CLASS}`}>");
+    expect(readFileSync("src/pages/messages/MessagesTwoPane.tsx", "utf8")).toContain("spanAll ? INBOX_COLUMN_CLASS : INBOX_GUTTER_CLASS");
+    expect(readFileSync("src/components/NotificationPanelView.tsx", "utf8")).toContain('overflow-hidden w-full max-w-2xl"');
   });
 });

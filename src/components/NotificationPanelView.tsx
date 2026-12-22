@@ -178,7 +178,7 @@ export function NotificationPanelView({
     </ListRow>
   ) : null;
   const body = (
-        <div data-record-id="notifications-panel" className={inline ? "flex-1 min-h-0 flex flex-col overflow-hidden w-full max-w-2xl mx-auto" : "flex-1 min-h-0 flex flex-col overflow-hidden w-full max-w-lg mx-auto [.web-desktop_&]:w-[28rem]"}>
+        <div data-record-id="notifications-panel" className={inline ? "flex-1 min-h-0 flex flex-col overflow-hidden w-full max-w-2xl" : "flex-1 min-h-0 flex flex-col overflow-hidden w-full max-w-lg mx-auto [.web-desktop_&]:w-[28rem]"}>
         {inline ? null : (
         <AnchoredPanelHeader
           titleId={titleId}

@@ -2,9 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { Link, useNavigate } from "react-router-dom";
-import { useAgeGate } from "@/hooks/useAgeGate";
-import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
+import { Button } from "@/components/ui/button";
+import { GuestAlertsButton } from "@/components/dashboard/GuestEmptyStateActions";
 import { OwnOpenJobsNote } from "@/components/dashboard/OwnOpenJobsNote";
 
 type AlertPrefs = { job_matches?: boolean | null; push_enabled?: boolean | null } | null;
@@ -18,10 +17,12 @@ type AlertPrefs = { job_matches?: boolean | null; push_enabled?: boolean | null 
  *  - Under a search or a filter the line still read "That's every open job for now.", which is not true of a
  *    narrowed list. A narrowed list takes the shared line ("That's everything for now." / "...nearby.").
  */
-export function jobsEndCardSays(o: { nearby: boolean; narrowed: boolean; signedIn: boolean; prefs: AlertPrefs | undefined }): { title: string | undefined; showAlerts: boolean } {
+export function jobsEndCardSays(o: { nearby: boolean; narrowed: boolean; signedIn: boolean; prefs: AlertPrefs | undefined }): { title: string; showAlerts: boolean } {
   const alertsOn = o.signedIn && o.prefs?.job_matches === true && o.prefs?.push_enabled === true;
   const title = o.narrowed
-    ? undefined
+    ? o.nearby
+      ? wordInLang("jh.end.everythingNear", "That's everything nearby.")
+      : wordInLang("jh.end.everything", "That's everything for now.")
     : o.nearby
       ? wordInLang("jh.end.allJobsNear", "That's every open job near you.")
       : wordInLang("jh.end.allJobs", "That's every open job for now.");
@@ -30,7 +31,13 @@ export function jobsEndCardSays(o: { nearby: boolean; narrowed: boolean; signedI
 
 const alertsKey = (userId: string | undefined) => ["jobs-end-alert-prefs", userId] as const;
 
-/** The Jobs list's end card. It mounts only at the end of a list, so its one small read is never on a longer first screen. */
+/**
+ * The end of a member's Jobs list. It mounts only at the end of a list, so its one small read is never on a longer first
+ * screen. D-053 (owner 12-22): the same quiet end the signed-out list has (GuestListEnd), one "Get job alerts" button
+ * and nothing around it. "Widen to 25 mi" stays above it as a plain link while a distance narrows the list. A member
+ * whose alerts are already on has no button to press, so they get one grey line instead.
+ * Guard: src/test/jobsEndCardAlertsAlreadyOn.test.tsx.
+ */
 export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onAlerts }: {
   userId: string | undefined;
   /** A distance that ran (filters.nearbyApplied). */
@@ -42,9 +49,6 @@ export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onA
   onAlerts: () => Promise<void>;
 }) {
   const qc = useQueryClient();
-  // Q1586: the Post a job link greys out under 18 and says why on tap, like every other /post-job entry.
-  const { gate, gatedProps } = useAgeGate();
-  const navigate = useNavigate();
   const { data } = useQuery({
     queryKey: alertsKey(userId),
     enabled: !!userId,
@@ -53,25 +57,18 @@ export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onA
       unwrap(await supabase.from("notification_preferences").select("job_matches, push_enabled").eq("user_id", userId!).maybeSingle()) ?? null,
   });
   const says = jobsEndCardSays({ nearby, narrowed, signedIn: !!userId, prefs: data });
+  const alerts = () => void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) }));
   return (
-    <BrowseEndCard
-      onWiden={onWiden}
-      widenLabel={widenLabel}
-      title={says.title}
-      // JOB-018: Browse leaves out the viewer's own jobs, so a new poster scrolling to check theirs went live never
-      // found it and was never told why. The note reads its own count and hides at 0 (and signed out).
-      onAlerts={says.showAlerts ? () => void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) })) : undefined}
-      // V-107 (visual audit 12-03): "Check back soon." left nothing to do; someone who came to hire gets a way on.
-      // Both footnotes: the own-jobs note (JOB-018) above the post-a-job line (V-107).
-      footnote={
-        <>
-        <OwnOpenJobsNote userId={userId} />
-        <span data-jobs-end-post="">
-          {wordInLang("jh.end.needHelp", "Need a hand yourself?")}{" "}
-          <Link to="/post-job" {...gatedProps("post")} onClick={(e) => { e.preventDefault(); gate("post", () => navigate("/post-job"))(); }} className="font-semibold text-primary underline underline-offset-2">{wordInLang("jh.end.postJob", "Post a job")}</Link>
-        </span>
-        </>
-      }
-    />
+    <div data-testid="browse-end-card" className="flex flex-col items-center gap-2 px-4 pb-6 pt-8 text-center">
+      {/* JOB-018: Browse leaves out the viewer's own jobs, so a new poster scrolling to check theirs went live never
+          found it and was never told why. The note reads its own count and hides at 0 (and signed out). */}
+      <OwnOpenJobsNote userId={userId} />
+      {onWiden && (
+        <Button type="button" variant="link" size="sm" onClick={onWiden}>
+          {widenLabel}
+        </Button>
+      )}
+      {says.showAlerts ? <GuestAlertsButton onNotify={alerts} /> : <p className="text-ds-14 text-muted-foreground">{says.title}</p>}
+    </div>
   );
 }

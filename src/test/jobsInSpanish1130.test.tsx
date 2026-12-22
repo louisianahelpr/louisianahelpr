@@ -10,7 +10,7 @@
  * Browse tab's word (jobsTabsInSpanish keeps it apart from the dock's "Explorar", B63).
  *
  * @mutate src/components/dashboard/browseTasksToolbar/BrowseViewToggle.tsx |         label: wordInLang(key, label), |         label,
- * @mutate src/components/sections/BrowseEndCard.tsx |               {wordInLang("jh.end.alerts", "Get job alerts")} |               Get job alerts
+ * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |       {wordInLang("g.notifyWorkLands", "Get job alerts")} |       Get job alerts
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyTimeQuestion.tsx |           {wordInLang("jh.ap.yes", "Yes, that works")} |           Yes, that works
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |   const applyLabel = wordInLang("jh.s.applyNow", "Apply now"); |   const applyLabel = "Apply now";
  * @mutate src/lib/timeLeftInLang.ts |   if (getLang() !== "es" \|\| english === EXPIRED_WORD) return english; |   return english;
@@ -30,6 +30,7 @@ import { MemoryRouter } from "react-router-dom";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { BrowseViewToggle } from "@/components/dashboard/browseTasksToolbar/BrowseViewToggle";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
+import { GuestAlertsButton } from "@/components/dashboard/GuestEmptyStateActions";
 import { ApplyTimeQuestion } from "@/components/dashboard/applyConfirmDialog/ApplyTimeQuestion";
 import { JobStatTiles } from "@/components/dashboard/jobDetailDialog/JobStatTiles";
 import { MineJobFace, faceWords } from "@/components/job-card/MineJobFace";
@@ -59,7 +60,8 @@ function renderAll() {
   render(
     <MemoryRouter>
       <BrowseViewToggle view="list" setView={() => {}} />
-      <BrowseEndCard onAlerts={() => {}} />
+      <BrowseEndCard />
+      <GuestAlertsButton onNotify={() => {}} />
       <ApplyTimeQuestion job={job()} value={null} onChange={() => {}} />
       <MineJobFace jobId="j" title="T" category="moving" photo={null} when="" status={null} money="$5" action={{ label: "Message E2E", tone: "secondary", onClick: () => {}, also: { label: "Manage job", onClick: () => {} } }} />
     </MemoryRouter>,
@@ -77,7 +79,7 @@ describe("Jobs in Spanish (audit 11-30 High #4)", () => {
   it("the filter's view, the end of the list, the apply question and the face buttons read Spanish", async () => {
     await spanish();
     const text = renderAll();
-    for (const w of ["Lista", "Mapa", "Vuelva pronto o active las alertas.", "Recibir avisos de trabajos", "¿Le funciona el ", "Sí, me funciona", "Otra hora", "Escribir a E2E", "Administrar trabajo"]) {
+    for (const w of ["Lista", "Mapa", "Vuelva pronto.", "Recibir avisos de trabajos", "¿Le funciona el ", "Sí, me funciona", "Otra hora", "Escribir a E2E", "Administrar trabajo"]) {
       expect(text, w).toContain(w);
     }
     for (const w of ["List", "Map", "Get job alerts", "Yes, that works", "Other time", "Manage job", "work for you?"]) {
@@ -88,7 +90,7 @@ describe("Jobs in Spanish (audit 11-30 High #4)", () => {
   it("English is unchanged", () => {
     __resetLangForTests();
     const text = renderAll();
-    for (const w of ["List", "Map", "Check back soon, or turn on alerts.", "Get job alerts", "Does ", " work for you?", "Yes, that works", "Other time", "Message E2E", "Manage job"]) {
+    for (const w of ["List", "Map", "Check back soon.", "Get job alerts", "Does ", " work for you?", "Yes, that works", "Other time", "Message E2E", "Manage job"]) {
       expect(text, w).toContain(w);
     }
   });

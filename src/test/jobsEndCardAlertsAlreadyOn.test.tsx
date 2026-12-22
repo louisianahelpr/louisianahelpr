@@ -6,7 +6,9 @@
  *
  * @mutate src/components/dashboard/JobsEndCard.tsx |   const alertsOn = o.signedIn && o.prefs?.job_matches === true && o.prefs?.push_enabled === true; |   const alertsOn = false;
  * @mutate src/components/dashboard/JobsEndCard.tsx |   const title = o.narrowed |   const title = false
- * @mutate src/components/dashboard/JobsEndCard.tsx |       onAlerts={says.showAlerts ? () => void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) })) : undefined} |       onAlerts={() => void onAlerts()}
+ * @mutate src/components/dashboard/JobsEndCard.tsx |  void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) })); |  void onAlerts();
+ * D-053 (owner 12-22): the member's list ends as quietly as the signed-out one.
+ * @mutate src/components/dashboard/JobsEndCard.tsx | <GuestAlertsButton onNotify={alerts} /> | <><p>Check back soon.</p><GuestAlertsButton onNotify={alerts} /></>
  * @mutate src/components/dashboard/BrowseTasksFeed.tsx |               narrowed={filters.activeFilterCount - (nearby ? 1 : 0) > 0} |               narrowed={false}
  */
 import { describe, it, expect, afterEach, vi } from "vitest";
@@ -65,15 +67,25 @@ describe("the Jobs end card when alerts are already on", () => {
       expect(screen.queryByRole("button", { name: /Get job alerts/ })).toBeNull();
     });
     expect(screen.getByText("That's every open job for now.")).toBeTruthy();
-    expect(screen.getByText("Check back soon.")).toBeTruthy();
   });
 
-  // V-107 (visual audit 12-03): with alerts on, "Check back soon." left nothing to do.
-  it("always offers Post a job to someone who came to hire", async () => {
-    read.row = { job_matches: true, push_enabled: true };
+  // D-053 (owner 12-22): one button and nothing around it: no "Check back soon", no second Post a job (it is in the
+  // foot row), no line above the button.
+  it("ends on one Get job alerts button, like the signed-out list", async () => {
+    read.row = { job_matches: false, push_enabled: true };
     show();
     await waitFor(() => expect(read.calls).toBe(1));
-    expect(screen.getByRole("link", { name: "Post a job" }).getAttribute("href")).toBe("/post-job");
+    expect(screen.getByTestId("browse-end-card").textContent).toBe("Get job alerts");
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("keeps the way to widen above the button while a distance narrows the list", () => {
+    const onWiden = vi.fn();
+    show({ userId: undefined, nearby: true, onWiden, widenLabel: "Widen to 25 mi" });
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Widen to 25 mi", "Get job alerts"]);
+    fireEvent.click(screen.getByRole("button", { name: "Widen to 25 mi" }));
+    expect(onWiden).toHaveBeenCalledTimes(1);
   });
 
   it("keeps it while job alerts are off, push is off, or there is no saved row", async () => {
@@ -116,15 +128,16 @@ describe("the Jobs end card when alerts are already on", () => {
 
 describe("the Jobs end line under a search or filter", () => {
   it("a narrowed list never says 'every open job'", () => {
-    expect(jobsEndCardSays({ nearby: false, narrowed: true, signedIn: true, prefs: null }).title).toBeUndefined();
-    expect(jobsEndCardSays({ nearby: true, narrowed: true, signedIn: true, prefs: null }).title).toBeUndefined();
+    expect(jobsEndCardSays({ nearby: false, narrowed: true, signedIn: true, prefs: null }).title).toMatch(/^That's everything (for now|nearby)\.$/);
+    expect(jobsEndCardSays({ nearby: true, narrowed: true, signedIn: true, prefs: null }).title).toMatch(/^That's everything (for now|nearby)\.$/);
     expect(jobsEndCardSays({ nearby: false, narrowed: false, signedIn: true, prefs: null }).title).toBe("That's every open job for now.");
     expect(jobsEndCardSays({ nearby: true, narrowed: false, signedIn: true, prefs: null }).title).toBe("That's every open job near you.");
   });
 
-  it("renders the shared line when narrowed", () => {
-    show({ userId: undefined, narrowed: true });
-    expect(screen.getByText("That's everything for now.")).toBeTruthy();
+  it("renders the shared line when narrowed", async () => {
+    read.row = { job_matches: true, push_enabled: true };
+    show({ narrowed: true });
+    await waitFor(() => expect(screen.getByText("That's everything for now.")).toBeTruthy());
     expect(screen.queryByText("That's every open job for now.")).toBeNull();
   });
 

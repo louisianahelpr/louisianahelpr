@@ -4,7 +4,7 @@
  * @mutate src/lib/jobDateWindow.ts |   if (!hasDateWindow(job)) return formatJobDate(job.date_needed); |   return formatJobDate(job.date_needed);
  * @mutate src/lib/jobDateWindow.ts |   return hasDateWindow(job) ? job.date_window_end! : job.date_needed; |   return job.date_needed;
  * @mutate src/lib/jobDateWindow.ts | export const DATE_WINDOW_EXTRA_DAYS = 6; | export const DATE_WINDOW_EXTRA_DAYS = 7;
- * @mutate src/components/dashboard/JobQuietRow.tsx | node: jobDayLabel(job) | node: formatJobDate(job.date_needed)
+ * @mutate src/components/dashboard/JobQuietRow.tsx | node: rowPhrase(jobDayLabel(job)) | node: formatJobDate(job.date_needed)
  * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql | ((COALESCE(date_window_end, date_needed) + 1)::timestamp | ((date_needed + 1)::timestamp
  * @mutate src/lib/jobColumns.ts | "tax_kind", "date_window_end"] as const; | "tax_kind"] as const;
  * @mutate src/components/job/JobFaceMeta.tsx |     day: job.date_needed ? jobDayLabelShort(days) : null, |     day: job.date_needed ? formatJobDate(job.date_needed) : null,

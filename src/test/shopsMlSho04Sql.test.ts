@@ -3,8 +3,8 @@
  * is told, and which shop notices are emailed. Read from the effective (newest) definitions, so a later restatement
  * that drops a fix turns this red.
  *
- * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql | 'Order cancelled late', 'No-show recorded', | 'No-show recorded',
- * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql |   IF v_outcome IN ('closed_refunded', 'closed_partially_refunded') THEN | IF false THEN
+ * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql | 'Order cancelled late', 'No-show recorded', | 'No-show recorded',
+ * @mutate supabase/migrations/20261222200304_sho301_part_refunds.sql |   IF v_outcome IN ('closed_refunded', 'closed_partially_refunded') THEN | IF false THEN
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -72,7 +72,10 @@ describe("SHO-306: the shop's cancel and refund notices are emailed", () => {
     }
     // (train) Only later restatements that keep these titles: SHO-493's receipts-by-title (20261217024500).
     const later = readdirLater("trg_email_shop_order_notice");
-    expect(later).toEqual(["20261217024500_shops_order_emails_receipts_by_title.sql"]);
+    expect(later).toEqual([
+      "20261217024500_shops_order_emails_receipts_by_title.sql",
+      "20261222200308_sho284_shop_order_deadline_emails.sql", // SHO-284: two title lists added, these kept
+    ]);
   });
 });
 

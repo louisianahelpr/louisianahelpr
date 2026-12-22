@@ -12,11 +12,11 @@
  *        and closes every waiting one, on every hide; the admin's dialog says so (migration 20261112074135, proof
  *        src/test/pglite/shopsHideRefunds.pglite.mjs).
  *
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | -- pay the shop). Only an order that fell back to pickup (no Helpr took it: helpr_unfilled_at) can be one.\n  IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN | -- pay the shop). Only an order that fell back to pickup (no Helpr took it: helpr_unfilled_at) can be one.\n  IF false THEN
+ * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql | -- pay the shop). Only an order that fell back to pickup (no Helpr took it: helpr_unfilled_at) can be one.\n  IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN | -- pay the shop). Only an order that fell back to pickup (no Helpr took it: helpr_unfilled_at) can be one.\n  IF false THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |      AND public.shop_local_today() < o.ready_date\n |      AND false\n
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |        OR public.shop_owner_sell_block_reason(o.seller_id) IS NOT NULL\n |
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 >= (SELECT c.cap_cents
- * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql |          AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%')))) |          AND false))
+ * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |        OR public.shop_owner_sell_block_reason(o.seller_id) IS NOT NULL\n |
+ * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 >= (SELECT c.cap_cents
+ * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql |          AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%')))) |          AND false))
  * @mutate supabase/migrations/20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql |       r := public.shop_write_refund(o.id, 'shop_removed', left(btrim(p_reason), 500)); |       r := NULL;
  * @mutate supabase/migrations/20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql |               WHERE so.shop_id = p_shop_id AND so.status IN ('held', 'awaiting_hold') ORDER BY so.id FOR UPDATE |               WHERE false
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const inPerson = order.handover_mode === "in_person" && !helprDelivers; |   const inPerson = order.handover_mode === "in_person";

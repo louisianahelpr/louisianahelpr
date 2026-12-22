@@ -17,26 +17,26 @@
  *        src/test/pglite/shopsAcceptReminders.pglite.mjs).
  *
  * @mutate supabase/migrations/20261221210901_shops_custom_order_where_and_reopened.sql |     IF public.shop_cottage_would_reach(v_uid, p_quote_cents) THEN |     IF public.shop_cottage_cap_reached(v_uid) THEN
- * @mutate supabase/migrations/20261217022201_shops_custom_request_endings.sql | public.shop_cottage_would_reach(s.owner_id, r.quote_cents) THEN | public.shop_cottage_cap_reached(s.owner_id) THEN
+ * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql | public.shop_cottage_would_reach(s.owner_id, r.quote_cents) THEN | public.shop_cottage_cap_reached(s.owner_id) THEN
  * @mutate supabase/migrations/20261112080238_shops_custom_order_cottage_limit.sql |                           + p_add_cents >= c.cap_cents |                           + p_add_cents > c.cap_cents
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |          + v_home_food >= v_cottage_cap THEN |          + v_home_food > v_cottage_cap THEN
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 + v_pre_home_food > (SELECT c.cap_cents *
+ * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 + v_pre_home_food > (SELECT c.cap_cents *
  * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |      WHERE so.status = 'held' AND so.accept_by IS NOT NULL |      WHERE false AND so.accept_by IS NOT NULL *
  * @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN false THEN 'needs_you'
  * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders', 'declutter_pickups') THEN | n.type IN ('declutter_offers', 'declutter_refunds', 'declutter_pickups') THEN
  * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | WHERE so.id = s.ref_id AND so.status = 'held' AND so.accept_by = s.deadline | WHERE so.id = s.ref_id AND so.accept_by = s.deadline
- * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |     v_setup_fee := COALESCE(public.declutter_setup_fee_from_payout_cents(o.seller_id), 0); |     v_setup_fee := 0;
+ * @mutate supabase/migrations/20261222200304_sho301_part_refunds.sql |     v_setup_fee := COALESCE(public.declutter_setup_fee_from_payout_cents(o.seller_id), 0); |     v_setup_fee := 0;
  * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql | (l.kind = 'service' OR COALESCE(l.at_buyer, false)) | (l.kind = 'service')
- * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql | CASE WHEN o.policy IN ('full_shop_pays_fee', 'full_platform_absorbs') THEN o.setup_fee ELSE 0 END | o.setup_fee
- * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql | CASE WHEN so.setup_fee_state = 'claimed' THEN so.setup_fee_cents ELSE 0 END | so.setup_fee_cents
+ * @mutate supabase/migrations/20261222200300_sho201_shop_fee_on_delivery.sql | CASE WHEN o.policy IN ('full_shop_pays_fee', 'full_platform_absorbs') THEN o.setup_fee ELSE 0 END | o.setup_fee
+ * @mutate supabase/migrations/20261222200300_sho201_shop_fee_on_delivery.sql | CASE WHEN so.setup_fee_state = 'claimed' THEN so.setup_fee_cents ELSE 0 END | so.setup_fee_cents
  * @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql |     UPDATE public.profiles SET onboarding_fee_paid = false, onboarding_fee_charged_at = NULL WHERE user_id = o.buyer_id; | 
  * @mutate src/components/shops/ShopDashboardView.tsx | formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)) | formatCents(accepting.items_cents)
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |   IF NOT public.shop_order_is_service(o.id)\n |   IF true\n
+ * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |   IF NOT public.shop_order_is_service(o.id)\n |   IF true\n
  * @mutate src/components/shops/ShopMyOrdersView.tsx |   if (o.status === "accepted") return "accepted"; |   if (o.status === "accepted" \|\| o.status === "handed_over") return "accepted";
  * @mutate src/components/shops/ShopOrderCard.tsx | {side === "buyer" && CANCEL_RULE_VISIBLE.has(order.status) && cancelDateLine( | {side === "buyer" && cancelDateLine(
  * @mutate src/components/shops/ShopHandoverActions.tsx |               {!byHelpr && canHandOver && !h?.shop_confirmed_at && ( |               {canHandOver && !h?.shop_confirmed_at && (
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |   IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN\n    RAISE EXCEPTION 'helpr_delivers_handover' |   IF false THEN\n    RAISE EXCEPTION 'helpr_delivers_handover'
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | The shop says you weren''t there for the delivery | The shop says you didn''t receive the delivery
+ * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql |   IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN\n    RAISE EXCEPTION 'helpr_delivers_handover' |   IF false THEN\n    RAISE EXCEPTION 'helpr_delivers_handover'
+ * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql | The shop says you weren''t there for the delivery | The shop says you didn''t receive the delivery
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -69,7 +69,8 @@ describe("Shops audit 11-12 Mediums", () => {
     expect(src).toContain("{!byHelpr && canHandOver && !h?.shop_confirmed_at && (");
   });
   it("S019: the missed-delivery notice reads the right way round", () => {
-    const b = body("shops_report_no_show");
+    // The final word moved to the 48-hour settlement (SHO-263); the report itself only asks.
+    const b = body("shop_settle_no_show");
     expect(b).toContain("The shop says you weren''t there for the delivery");
     expect(b).not.toContain("didn''t receive the delivery");
   });
@@ -111,7 +112,7 @@ describe("Shops audit 11-12 Mediums", () => {
     expect(body("shops_mark_ready")).toContain("WHEN public.shop_order_is_service(o.id) THEN format('The shop is ready for your order of %s for %s.");
     expect(body("shops_mark_handed_over")).toContain("CASE WHEN public.shop_order_is_service(o.id) THEN 'The shop says the work is done'");
     expect(body("shops_report_not_received")).toContain("WHEN o.fulfillment IN ('shop_delivers', 'helpr_delivers') THEN 'Delivery problem reported'");
-    expect(body("shop_complete_handover")).toContain("WHEN public.shop_order_is_service(o.id) THEN 'The work is done and the order is final.");
+    expect(body("shop_complete_handover")).toContain("WHEN public.shop_order_is_service(o.id) THEN 'The work is done. If something is wrong,");
   });
   it("S035: a refund that is not the buyer's doing gives the setup fee back and puts the account's fee back", () => {
     const a = body("shop_refund_amounts");
@@ -129,6 +130,6 @@ describe("Shops audit 11-12 Mediums", () => {
   it("S049: an at-home service's no-show needs no ready mark (server)", () => {
     const b = body("shops_report_no_show");
     expect(b).toContain("IF NOT public.shop_order_is_service(o.id) AND NOT EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND h.ready_at IS NOT NULL) THEN");
-    expect(b).toContain("CASE WHEN public.shop_order_is_service(o.id) THEN 'Missed appointment'");
+    expect(body("shop_settle_no_show")).toContain("CASE WHEN public.shop_order_is_service(o.id) THEN 'Missed appointment'");
   });
 });

@@ -20,6 +20,12 @@ CREATE TABLE IF NOT EXISTS public.shop_order_digital_files (
 CREATE INDEX IF NOT EXISTS shop_order_digital_files_path_idx ON public.shop_order_digital_files (storage_path);
 CREATE INDEX IF NOT EXISTS shop_order_digital_files_file_idx ON public.shop_order_digital_files (file_id);
 ALTER TABLE public.shop_order_digital_files ENABLE ROW LEVEL SECURITY;
+DO $gate$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END $gate$;
 -- No client reads or writes it: shops_my_digital_files and shop_digital_download_path answer for it.
 REVOKE ALL ON TABLE public.shop_order_digital_files FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.shop_order_digital_files TO service_role;

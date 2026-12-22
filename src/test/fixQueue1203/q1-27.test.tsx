@@ -12,7 +12,7 @@
  *
  * @mutate supabase/functions/_shared/purgeBuckets.ts |   "shop-digital",\n] as const; | ] as const;
  * @mutate scripts/lib/privacyJourney.mjs | "application-attachments", "shop-digital"]; | "application-attachments"];
- * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql | 'Your download is ready', 'Order paid in full') | 'Order paid in full')
+ * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql | 'Your download is ready', 'Order paid in full') | 'Order paid in full')
  * @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN p_type = 'new_offers' AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you'
  * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'shops_orders', 'declutter_sales')) |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'declutter_sales'))
  * @mutate supabase/functions/_shared/smsPolicy.ts |   if (kind === "needs_you" && typeof link === "string" && SMS_FIXED_LINKS.has(link)) return link; |

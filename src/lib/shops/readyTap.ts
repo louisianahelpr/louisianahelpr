@@ -3,6 +3,7 @@
  * buyer's free cancel before tapping it. The dates are the server's own rule (refundCutoffMs mirrors
  * shop_order_free_cancel_until), so the line never says more than the tap does.
  */
+import "@/lib/i18n/enShopOrders";
 import { refundCutoffMs, type ShopOrder } from "@/lib/shops/orders";
 import { handoverUntil } from "@/lib/shops/handoverWords";
 import { t } from "@/lib/i18n/language";

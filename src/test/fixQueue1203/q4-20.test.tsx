@@ -231,7 +231,8 @@ describe("Q4-20: admin screens that touch Shops", () => {
 
   it("SHO-372: an admin opens a download problem's file, logged", async () => {
     const d = flat("shop_digital_download_path");
-    expect(d).toContain("IF public.has_role(p_user, 'admin') THEN INSERT INTO public.admin_audit_log");
+    // SHO-477 (20261222200305): a sold file the shop removed is looked up first; nothing opens for an admin before the log row.
+    expect(d).toMatch(/IF public\.has_role\(p_user, 'admin'\) THEN IF f\.id IS NULL THEN SELECT \* INTO d FROM public\.shop_order_digital_files x (?:(?!storage_path',).)*? INSERT INTO public\.admin_audit_log/);
     expect(d).toContain("'shop_digital_file_opened'");
     expect(flat("shops_admin_queue")).toContain("'file_id', f.id, 'file_name', f.file_name");
     queue = { ...QUEUE, problems: [{ ...PROBLEM, is_digital: true, problem_source: "download", problem_note: "The file is broken or will not open: blank page",

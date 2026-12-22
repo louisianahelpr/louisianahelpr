@@ -25,16 +25,16 @@
  * (78 PASS; NEW_MIGRATION=skip and planted defects red; bbeb5d877's migration, which still had the shop's
  * "Picked up", fails 4, and a planted shop RPC finishing via 'auto' fails 4, measured 2026-10-18 ~21:40Z).
  */
-// @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |          OR (o.handover_mode = 'porch' AND h.ready_photo_path IS NOT NULL\n |          OR (o.handover_mode = 'porch'\n
+// @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |          OR (o.handover_mode = 'porch' AND h.ready_photo_path IS NOT NULL\n |          OR (o.handover_mode = 'porch'\n
 // @mutate supabase/migrations/20261018211820_shops_handover_payout.sql | REVOKE ALL ON FUNCTION public.shop_payouts_due(integer) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.shop_payouts_due(integer) FROM PUBLIC, anon;
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |   v_due := public.shop_order_shop_cents(o); |   v_due := o.items_cents;
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |   VALUES (o.id, v_due, v_debt, |   VALUES (o.id, o.total_cents, v_debt,
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql | o.id::text,\n                                              v_due); | o.id::text,\n                                              o.items_cents);
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |   RETURN v_due - v_debt; |   RETURN o.items_cents - v_debt;
-// @mutate supabase/migrations/20261222200301_sho321_shop_delivery_fee_back.sql | d.reason = 'no_trip') THEN o.delivery_cents ELSE 0 END END; | d.reason = 'no_trip') THEN 0 ELSE 0 END END;
-// @mutate supabase/migrations/20261222200301_sho321_shop_delivery_fee_back.sql |                      AND NOT EXISTS (SELECT 1 FROM public.shop_delivery_refunds d WHERE d.order_id = o.id AND d.reason = 'no_trip') THEN |  THEN
-// @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   IF p_how <> 'admin' AND EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND h.problem_at IS NOT NULL) THEN |   IF false THEN
-// @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   IF p_how IS NULL OR p_how NOT IN ('buyer', 'auto', 'admin') THEN |   IF p_how IS NULL OR p_how NOT IN ('buyer', 'shop', 'auto', 'admin') THEN
+// @mutate supabase/migrations/20261222200304_sho301_part_refunds.sql | d.reason = 'no_trip') THEN o.delivery_cents ELSE 0 END | d.reason = 'no_trip') THEN 0 ELSE 0 END
+// @mutate supabase/migrations/20261222200304_sho301_part_refunds.sql |                      AND NOT EXISTS (SELECT 1 FROM public.shop_delivery_refunds d WHERE d.order_id = o.id AND d.reason = 'no_trip') THEN |  THEN
+// @mutate supabase/migrations/20261222200304_sho301_part_refunds.sql |   IF p_how <> 'admin' AND EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND h.problem_at IS NOT NULL) THEN |   IF false THEN
+// @mutate supabase/migrations/20261222200304_sho301_part_refunds.sql |   IF p_how IS NULL OR p_how NOT IN ('buyer', 'auto', 'admin') THEN |   IF p_how IS NULL OR p_how NOT IN ('buyer', 'shop', 'auto', 'admin') THEN
 // @mutate supabase/migrations/20261018211820_shops_handover_payout.sql | confirmed_how IN ('buyer', 'auto', 'admin')), | confirmed_how IN ('buyer', 'shop', 'auto', 'admin')),
 // @mutate supabase/migrations/20261018211820_shops_handover_payout.sql | DROP FUNCTION IF EXISTS public.shops_mark_picked_up(uuid); | SELECT 1;
 // @mutate supabase/migrations/20261018211820_shops_handover_payout.sql | REVOKE ALL ON FUNCTION public.shops_confirm_pickup(uuid) FROM PUBLIC, anon; | CREATE OR REPLACE FUNCTION public.shops_mark_picked_up(p uuid) RETURNS jsonb LANGUAGE sql AS $m$ SELECT public.shop_complete_handover(p, 'auto') $m$; REVOKE ALL ON FUNCTION public.shops_confirm_pickup(uuid) FROM PUBLIC, anon;
@@ -73,7 +73,7 @@ const READY_TAP_MIG = blankSqlComments(readFileSync(join(MIG_DIR, READY_TAP_FILE
 const body = (name: string) => blankSqlComments(DEFS.get(name)?.stmt ?? "");
 /** What the shop is owed, written as one token: items + its delivery fee only when the SHOP delivers (20261106194913). */
 const owedOf = (b: string) =>
-  b.replace(/\(o\.items_cents\s*\+\s*CASE\s+WHEN\s+o\.fulfillment\s*=\s*'shop_delivers'\s+THEN\s+o\.delivery_cents\s+ELSE\s+0\s+END\)/gi, "OWED");
+  b.replace(/\(o\.items_cents\s*\+\s*CASE\s+WHEN\s+o\.fulfillment\s*=\s*'shop_delivers'\s+THEN\s+o\.delivery_cents\s+ELSE\s+0\s+END(?:\s*-\s*public\.shop_refund_parts_items_cents\(o\.id\))?\)/gi, "OWED");
 
 const MEMBER = ["shops_mark_ready", "shops_confirm_pickup", "shops_report_not_received"];
 const SERVICE = ["shop_complete_handover", "shop_handover_sweep", "shop_payouts_due", "shop_payout_executed"];
@@ -117,6 +117,10 @@ describe("Shops M2: the handover and the shop's payout keep their gates (2026101
     // delivery price never is (20261106194913): OWED is items + the delivery fee only when the SHOP delivers.
     expect(done).toMatch(/v_debt\s*:=\s*public\.declutter_consume_fee_debt\(o\.seller_id,\s*'shop_order_'\s*\|\|\s*o\.id::text,\s*OWED\)/i);
     expect(done).toMatch(/VALUES\s*\(o\.id,\s*OWED,\s*v_debt,\s*OWED\s*-\s*v_debt,/i);
+    // SHO-301: every amount in it is less the parts an admin already gave back, so none can leave them out.
+    const spots = body("shop_complete_handover").match(/\(o\.items_cents\s*\+\s*CASE\s+WHEN\s+o\.fulfillment[^)]*?END[^)]{0,60}/gi) ?? [];
+    expect(spots.length).toBeGreaterThan(3);
+    for (const spot of spots) expect(spot).toMatch(/END\s*-\s*public\.shop_refund_parts_items_cents\(o\.id$/i);
     expect(done).not.toMatch(/total_cents|premium_cents|tax_cents/i);
     expect(MIG).toMatch(/CONSTRAINT\s+shop_payouts_amount\s+CHECK\s*\(\s*amount_cents\s*=\s*items_cents\s*-\s*debt_cents\s+AND\s+amount_cents\s*>=\s*0\s*\)/i);
     expect(MIG).toMatch(/order_id\s+uuid\s+NOT\s+NULL\s+UNIQUE\s+REFERENCES\s+public\.shop_orders\(id\)/i);
@@ -128,7 +132,7 @@ describe("Shops M2: the handover and the shop's payout keep their gates (2026101
     const raw = body("shop_owe_shop");
     expect(raw).toMatch(/v_due\s*:=\s*public\.shop_order_shop_cents\(o\);/i);
     const shopCents = owedOf(body("shop_order_shop_cents"));
-    expect(shopCents).toMatch(/THEN\s+o\.items_cents\s*-\s*o\.items_cents\s*\/\s*2\s+ELSE\s+o\.items_cents\s*\+\s*CASE\s+WHEN\s+o\.fulfillment\s*=\s*'shop_delivers'\s+AND NOT EXISTS \(SELECT 1 FROM public\.shop_delivery_refunds d WHERE d\.order_id = o\.id AND d\.reason = 'no_trip'\)\s+THEN\s+o\.delivery_cents\s+ELSE\s+0\s+END\s+END/i);
+    expect(shopCents).toMatch(/THEN\s+o\.items_cents\s*-\s*o\.items_cents\s*\/\s*2\s+ELSE\s+o\.items_cents\s*\+\s*CASE\s+WHEN\s+o\.fulfillment\s*=\s*'shop_delivers'\s+AND NOT EXISTS \(SELECT 1 FROM public\.shop_delivery_refunds d WHERE d\.order_id = o\.id AND d\.reason = 'no_trip'\)\s+THEN\s+o\.delivery_cents\s+ELSE\s+0\s+END\s*-\s*public\.shop_refund_parts_items_cents\(o\.id\)\s+END/i);
     expect(shopCents).toMatch(/WHEN\s+public\.shop_order_balance_open\(o\)/i);
     const owe = owedOf(raw).replace(/v_due\s*:=\s*public\.shop_order_shop_cents\(o\);/i, "").replace(/\bv_due\b/g, "OWED");
     expect(owe.length).toBeGreaterThan(200);
@@ -164,11 +168,14 @@ describe("Shops M2: the handover and the shop's payout keep their gates (2026101
       .map(([name]) => name).sort();
     // Helpr delivery (20261106194913): the drop-off IS the handover; its 'confirmed' event is the buyer's "I got it",
     // the clock or an admin (p_by customer/code/auto/admin, never the shop).
-    expect(callers).toEqual(["shop_delivery_on_task_event", "shop_handover_sweep", "shops_admin_pay_shop", "shops_confirm_pickup"]);
+    expect(callers).toEqual(["shop_delivery_on_task_event", "shop_handover_sweep", "shops_admin_pay_shop", "shops_admin_refund_part", "shops_confirm_pickup"]);
     expect(body("shop_delivery_on_task_event")).toMatch(/shop_complete_handover\(o\.id,\s*CASE\s+p_by\s+WHEN\s+'customer'\s+THEN\s+'buyer'\s+WHEN\s+'code'\s+THEN\s+'buyer'\s+WHEN\s+'admin'\s+THEN\s+'admin'\s+ELSE\s+'auto'\s+END\)/i);
     // The admin path is admin-only and finishes with 'admin', never as the shop.
     expect(body("shops_admin_pay_shop")).toMatch(/NOT\s+public\.has_role\(v_uid,\s*'admin'\)/i);
     expect(body("shops_admin_pay_shop")).toMatch(/shop_complete_handover\(o\.id,\s*'admin'\)/i);
+    // SHO-301: an admin's part refund on a reported problem pays the shop the rest, the same admin-only way.
+    expect(body("shops_admin_refund_part")).toMatch(/NOT\s+public\.has_role\(v_uid,\s*'admin'\)/i);
+    expect(body("shops_admin_refund_part")).toMatch(/shop_complete_handover\(o\.id,\s*'admin'\)/i);
     expect(DEFS.has("shops_mark_picked_up")).toBe(false);
     // And the transition stays the ONLY writer of a finished handover: no other function marks the
     // order handed over, stamps confirmed_at or writes a payout row (authz review of 201265b4c).

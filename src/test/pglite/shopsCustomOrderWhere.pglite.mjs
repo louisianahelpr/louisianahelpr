@@ -8,7 +8,7 @@
  *   NEW_MIGRATION=skip node src/test/pglite/shopsCustomOrderWhere.pglite.mjs  # RED: the bodies before it
  *
  * World: shops_quote_custom_request, shops_order_custom_quote, shops_my_custom_requests, the reopen and accepted
- * triggers, shop_order_line_snapshot_tax_kind and shops_order_pickup_address VERBATIM. Stubbed: tables cut to the
+ * triggers, shop_order_line_snapshot_tax_kind and shops_order_pickup_address VERBATIM. member_display_name VERBATIM. Stubbed: tables cut to the
  * columns read; auth.uid() from a setting; every gate, fee, statement and limit helper is a fixed stub.
  */
 import os from "node:os";
@@ -78,9 +78,13 @@ CREATE FUNCTION public.shop_cottage_year() RETURNS integer LANGUAGE sql AS 'SELE
 CREATE FUNCTION public.shop_cottage_would_reach(uuid, bigint) RETURNS boolean LANGUAGE sql AS 'SELECT false';
 CREATE FUNCTION public.declutter_notify(p_to uuid, p_type text, p_title text, p_body text, p_link text, p_other uuid)
   RETURNS void LANGUAGE sql AS $f$ INSERT INTO public.notes VALUES (p_to, p_title, p_body) $f$;
+CREATE TABLE public.profiles (user_id uuid, full_name text);
+INSERT INTO public.profiles VALUES ('${BUYER}', 'Pat Buyer');
+CREATE FUNCTION public.declutter_names_hidden(a uuid, b uuid) RETURNS boolean LANGUAGE sql AS 'SELECT public.are_users_blocked(a, b)';
 INSERT INTO public.shops (id, owner_id, name) VALUES ('${SHOP}', '${SELLER}', 'Benches by Bea');
 INSERT INTO public.shop_hours SELECT '${SHOP}', d FROM generate_series(1, 6) d;
 `);
+await db.exec(fnFrom("20261121233442_member_display_name_skips_suffixes.sql", "member_display_name"));
 await db.exec(fnFrom("20261217023142_shops_change_custom_price.sql", "shops_quote_custom_request"));
 await db.exec(fnFrom("20261217022201_shops_custom_request_endings.sql", "shops_order_custom_quote"));
 await db.exec(fnFrom("20261217021244_shops_audit_ml_sho05.sql", "shops_my_custom_requests"));
@@ -130,6 +134,14 @@ const mine = async (id) => {
 const home = await priced("fabric_cleaning", true);
 check(!!home.r.row, "SHO-328 the shop prices work at the buyer's place", home.r);
 check((await mine(home.id))?.at_buyer === true, "SHO-328 the list says where the work is done", await mine(home.id));
+const nameFor = async (uid) => {
+  await as(uid);
+  return (await tryQ("SELECT public.shops_my_custom_requests() AS r")).row?.r?.find((x) => x.id === home.id)?.buyer_first_name;
+};
+check((await nameFor(SELLER)) === "Pat" && (await nameFor(BUYER)) === null, "SHO-334 the shop's side keeps the buyer's first name");
+await db.exec("SELECT set_config('test.blocked', 'yes', false)");
+check((await nameFor(SELLER)) === null, "SHO-334 no name across a block");
+await db.exec("SELECT set_config('test.blocked', '', false)");
 const o1 = await order(home.id);
 const l1 = await lineAt(o1);
 check(l1?.at_buyer === true && l1?.tax_kind === "fabric_cleaning", "SHO-328 the order line freezes at_buyer and keeps its tax kind", l1 ?? o1);

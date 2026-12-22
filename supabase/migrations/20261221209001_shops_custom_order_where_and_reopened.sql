@@ -240,6 +240,10 @@ BEGIN
         SELECT r.created_at, jsonb_build_object(
                  'id', r.id, 'shop_id', r.shop_id, 'shop_name', s.name,
                  'role', CASE WHEN r.buyer_id = v_uid THEN 'buyer' ELSE 'shop' END,
+                 -- SHO-334 (the sibling 20261221208030 adds it; restated here so this newer file does not drop it): the
+                 -- buyer's first name for the shop's side, by shops_talk_view's rule (none across a block or a ban).
+                 'buyer_first_name', CASE WHEN r.buyer_id = v_uid OR public.declutter_names_hidden(s.owner_id, r.buyer_id) THEN NULL
+                   ELSE NULLIF(split_part((SELECT public.member_display_name(p.full_name, NULL) FROM public.profiles p WHERE p.user_id = r.buyer_id), ' ', 1), '') END,
                  'description', r.description, 'wanted_date', r.wanted_date, 'payment_plan', r.payment_plan,
                  -- A quote past its 7 days reads as expired here; shop_custom_request_sweep stores it and tells the buyer.
                  'status', CASE WHEN r.status = 'quoted' AND r.expires_at <= now() THEN 'expired' ELSE r.status END,

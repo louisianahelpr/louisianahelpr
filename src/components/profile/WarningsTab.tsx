@@ -34,10 +34,11 @@ interface WarningsTabProps {
 // JOB-411 (audit 12-03): each violation type is read on its OWN ladder (accountStanding.ts): the Helpr's late cancels
 // on RELIABILITY_LADDER_RUNGS (4 rungs), the poster's cancels on CANCELLATION_LADDER_RUNGS (3), no-shows on their 2-rung
 // ladder. Each rung is an i18n key (acct.rung*) that accountStanding.ts returns, so Spanish readers get Spanish.
+import { useMyFinalWarningUntil } from "@/hooks/useMyFinalWarningUntil";
 import { accountStanding } from "@/components/profile/accountStanding";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import "@/lib/i18n/enAccount";
-import { t, useLanguage } from "@/lib/i18n/language";
+import { getLang, t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 
 /** JOB-420: a no-show with its job: the card asks for the Helpr's side and carries the job into the support case. */
@@ -116,6 +117,8 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
   // 'none' (the Helpr's 1st late cancel) is a recorded strike; 'temp_ban' and 'pending_ban_review' (the top rung of
   // every ladder, a 7-day restriction while an admin decides) are the suspended rungs.
   const standing = accountStanding(violations, profile);
+  // FTU-1652: a final warning ends 90 days after the newest strike; the server names the day.
+  const finalUntil = useMyFinalWarningUntil(user?.id, standing.kind === "final");
   const segments = standing.kind === "strike" || standing.kind === "suspended" ? Math.max(standing.of, 1) : 3;
   const filled = standing.kind === "strike" || standing.kind === "suspended" ? standing.n : standing.kind === "banned" ? 3 : 0;
   const ladderName = (type: string) => (LADDER_NAME[type] ? t(LADDER_NAME[type]) : typeLabel(type));
@@ -229,7 +232,7 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
             // FTU-1630 (Q3-03 review 4): a one-rung ladder (a ban from our team) is not a strike, so no "1 of 1" meter.
             if (standing.kind === "suspended") return renderHero(AlertTriangle, "orange", t("acct.suspended"), standing.type ? standingBody(standing) : "", standing.of > 1);
             // FTU-0587 (Q3-03 review): ban_status final_warning reads "Final warning", as StrikeBanner does.
-            if (standing.kind === "final") return renderHero(AlertTriangle, "amber", t("acct.actFinalWarning"), t("acct.finalBody"), false);
+            if (standing.kind === "final") return renderHero(AlertTriangle, "amber", t("acct.actFinalWarning"), finalUntil ? `${t("acct.finalBody")} ${t("acct.finalUntil", { when: formatShortDate(finalUntil, getLang() === "es" ? "es-US" : "en-US") })}` : t("acct.finalBody"), false);
             if (standing.kind === "strike") return renderHero(
               AlertTriangle, "amber",
               standing.finalWarning ? t("acct.actFinalWarning")

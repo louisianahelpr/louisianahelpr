@@ -3,7 +3,7 @@
  * languages, and nothing is paid or created before the tap. The button said "Processing...", which reads as a charge.
  *
  * @mutate src/components/postjob/CheckoutStep.tsx |                 ? giftCoversEverything ? tr("postJob.co.processing") : tr("postJob.co.opening") |                 ? tr("postJob.co.processing")
- * @mutate src/pages/post-job/RedirectingOverlay.tsx |         {wordInLang("postJob.co.opening", "Opening secure checkout…")} |         Taking you to secure checkout…
+ * @mutate src/pages/post-job/RedirectingOverlay.tsx | {wordInLang("postJob.co.opening", "Opening secure checkout…")}\n      </p> | Taking you to secure checkout…\n      </p>
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, act } from "@testing-library/react";

@@ -120,6 +120,9 @@ const INTENDED_LINK_CHANGES = new Set([
   // the member once that the pause is still on ('/account-banned', where a restricted member lands). The release
   // branch keeps its '/home' notice. Proof: src/test/pglite/banReviewHoldsRestriction.pglite.mjs.
   "20261209120100_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql::sweep_expired_auto_bans",
+  // FTU-1652 (owner, Dec 22): the sweep also ends a final warning after 90 days with no new strike, a third INSERT whose
+  // link is the member's own Warnings tab. Proof: src/test/pglite/finalWarningEnds.pglite.mjs.
+  "20261222200200_final_warning_ends_after_90_days.sql::sweep_expired_auto_bans",
   // JOB-054 (audit 12-03): the Helpr holding a funded direct offer gets the same edit notice the applicants get, a
   // second INSERT with the same '/jobs/<id>' link.
   "20261203200000_passed_notice_and_offered_helpr_hears_edits.sql::jobs_open_edit_tells_applicants",

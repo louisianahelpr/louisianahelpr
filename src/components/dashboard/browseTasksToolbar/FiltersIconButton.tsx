@@ -48,7 +48,7 @@ export function FiltersIconButton({
       ref={buttonRef}
       type="button"
       variant="ghost"
-      size={word ? "sm" : short ? "icon" : "iconCompact"}
+      size={word ? "sm" : "iconCompact"}
       onClick={onClick}
       aria-label={name}
       // V-100 (visual audit 12-03): the bare sliders icon says what it is on hover, as the search and map icons beside it do.

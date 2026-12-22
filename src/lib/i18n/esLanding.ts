@@ -38,6 +38,7 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.how.work1Desc": "Vea trabajos cerca de usted y cuánto va a recibir, y luego postúlese.",
   "landing.how.work2Title": "Lo eligen a usted",
   "landing.how.work2Desc": "La persona que publicó el trabajo lo elige, y usted acepta.",
+  "landing.how.work2Id": "La primera vez que lo contratan, verifica su identificación con foto (una sola vez).",
   "landing.how.work3Title": "Reciba su pago cuando esté hecho",
   "landing.how.work3Desc": "El pago queda retenido antes de empezar. Se le paga 3 días después de que se aprueba el trabajo. La primera vez que lo contratan, agrega su banco para recibir pagos (unos minutos, una sola vez).",
   "landing.how.sell1Title": "Encuéntrelo o publíquelo",

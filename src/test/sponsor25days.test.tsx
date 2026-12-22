@@ -417,7 +417,7 @@ describe("link preview (api/share.ts, before JavaScript runs)", () => {
     const first = html.indexOf('<meta property="og:image" ');
     const block = html.slice(first, html.indexOf('<meta property="og:image" ', first + 1));
     // Owner 2026-11-19: /sponsor keeps the brand card; /25days gets the entrant card.
-    const card = id === "sponsor" ? "og-25days.png?v=2" : "og-25days-enter.png?v=1";
+    const card = id === "sponsor" ? "og-25days.png?v=3" : "og-25days-enter.png?v=2";
     expect(block).toContain(`<meta property="og:image" content="https://www.louisianahelpr.com/${card}"`);
     expect(block).toContain('<meta property="og:image:width" content="1200"');
     expect(html).toMatch(kind === "page" ? /<meta name="robots" content="index, follow"/ : /<meta name="robots" content="noindex/);

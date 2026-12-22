@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/utils";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -111,7 +112,7 @@ export function PetForm({
       !confirmedDuplicate
     ) {
       setConfirmedDuplicate(true);
-      toast.warning(`You already have a pet named ${form.name.trim()}. Tap Save again if this is a different ${form.species}.`);
+      toast.warning(`You already have a pet named ${endSentence(form.name.trim())} Tap Save again if this is a different ${form.species}.`);
       return;
     }
     setSaving(true);

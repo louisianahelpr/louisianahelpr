@@ -312,6 +312,7 @@ export const enFrontDoor = {
   "fd.strike.final": "Final warning:",
   "fd.strike.finalBody": "One more violation will result in a 7-day suspension.",
   "fd.strike.review": "Review",
+  "fd.strike.hide": "Hide for now",
   "fd.ban.terms": "Terms",
   "fd.ban.privacy": "Privacy",
   // Walk 12-1 #74: Apple/Google refusals on /login (loginNotice.oauthNoticeInLang; English built in oauthRedirectError.ts).

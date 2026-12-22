@@ -288,6 +288,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.strike.final": "Última advertencia:",
   "fd.strike.finalBody": "Una infracción más causará una suspensión de 7 días.",
   "fd.strike.review": "Revisar",
+  "fd.strike.hide": "Ocultar por ahora",
   "fd.ban.terms": "Términos",
   "fd.ban.privacy": "Privacidad",
   "fd.oauth.w.says": "Su proveedor de inicio de sesión",

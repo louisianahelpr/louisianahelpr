@@ -23911,6 +23911,17 @@
     "nargs": 1
    }
   ],
+  "shops_item_open_orders": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "shops_item_preorders": [
    {
     "anon": false,
@@ -24104,6 +24115,15 @@
    }
   ],
   "shops_my_strikes": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "shops_my_taken_down_items": [
    {
     "anon": false,
     "args": [],
@@ -24333,6 +24353,17 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 0
+   }
+  ],
+  "shops_relist_item": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
    }
   ],
   "shops_remove_item_photo": [

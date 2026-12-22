@@ -372,6 +372,24 @@ export const SHOPS_RPC_ERROR_COPY = {
     shop_strikes_blocked: SC.shop_strikes_blocked,
     under_18: SC.under_18,
   },
+  shops_my_taken_down_items: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+  },
+  shops_item_open_orders: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+  },
+  shops_relist_item: {
+    account_restricted: SC.account_restricted,
+    feature_disabled: SC.feature_disabled,
+    item_not_editable: SC.item_not_editable,
+    item_not_found: SC.item_not_found,
+    not_authenticated: SC.not_authenticated,
+    shop_hidden: SC.shop_hidden,
+    shop_strikes_blocked: SC.shop_strikes_blocked,
+    under_18: SC.under_18,
+  },
   shops_withdraw_item: {
     account_restricted: SC.account_restricted,
     feature_disabled: SC.feature_disabled,

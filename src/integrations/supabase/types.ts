@@ -25764,6 +25764,9 @@ export type Database = {
         }
         Returns: string
       }
+      shops_item_open_orders: { Args: { p_item_id: string }; Returns: number }
+      shops_my_taken_down_items: { Args: never; Returns: Json }
+      shops_relist_item: { Args: { p_item_id: string }; Returns: undefined }
       shops_withdraw_item: { Args: { p_item_id: string }; Returns: string[] }
       sms_category_of: { Args: { p_kind: string }; Returns: string }
       sms_claim_confirmation: {

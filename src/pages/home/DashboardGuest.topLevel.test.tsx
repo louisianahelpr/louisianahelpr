@@ -8,20 +8,23 @@
  * Owner 11-21 REVERSED the arrow half: "needs a back button to the left of browse jobs" and "just name it jobs". The
  * page now draws the shared arrow left of its title "Jobs", named "Go to Home", always to "/"
  * (src/test/browseJobsBackAndTitle1121.test.tsx); the skeleton holds the arrow's box, inert, so nothing moves.
- * The Declutter half (no jobs -> "Browse used items for sale (Declutter)") is unchanged.
+ *
+ * Owner 12-21 (quiet list) replaced both halves: the page is the first tab of "Jobs | Declutter", so no arrow (the logo
+ * goes home), and an empty list says one thing with one button, "Get job alerts". Declutter is the tab beside it on a phone
+ * and the site bar's link on desktop.
  *
  * Polish 12-2: a Spanish guest with no jobs read "Nothing today, neighbor." and its body in English, and offline read
  * "You're offline." / "Try again" in English, beside an error state that was already Spanish. Both are Spanish now.
  *
- * @mutate src/pages/home/DashboardGuest.tsx |       backLabel={tr("nav.goHome")}\n |       hideBack\n
+ * @mutate src/pages/home/DashboardGuest.tsx |       hideBack\n |       backLabel={tr("nav.goHome")}\n
  * @mutate src/pages/home/DashboardGuest.tsx | : wordInLang("pub.guest.emptyTitle", "No open jobs right now.") | : "No open jobs right now."
  * @mutate src/pages/home/DashboardGuest.tsx |             title={wordInLang("pub.guest.offlineTitle", "You're offline.")} |             title="You're offline."
- * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |       <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}> |       <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onHire}>
- * @mutate src/components/GuestBrowseSkeleton.tsx | <PageHeader title={t("nav.jobs")} hideBack reserveBackSlot width="public" topInsetHandled /> | <PageHeader title={t("nav.jobs")} hideBack width="public" topInsetHandled />
+ * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |   return <GuestAlertsButton onNotify={onNotify} />; |   return <><GuestAlertsButton onNotify={onNotify} /><Button type="button">Browse used items for sale (Declutter)</Button></>;
+ * @mutate src/components/GuestBrowseSkeleton.tsx | <PageHeader title={t("nav.jobs")} hideBack width="public" topInsetHandled /> | <PageHeader title={t("nav.jobs")} hideBack reserveBackSlot width="public" topInsetHandled />
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -61,26 +64,26 @@ function mount() {
   );
 }
 
-describe("F019 + owner 11-21: guest /browse, a way Home left of 'Jobs', and a way on to Declutter", () => {
-  it("the Go to Home arrow; with no jobs it offers Browse used items for sale (Declutter), which opens Declutter", async () => {
+describe("F019 + owner 12-21: guest /browse is a top-level page with one plain empty state", () => {
+  it("no arrow left of the title; an empty list says one thing with one button, Get job alerts", async () => {
     mount();
-    const declutter = await screen.findByRole("button", { name: "Browse used items for sale (Declutter)" });
-    expect(screen.queryByRole("button", { name: "Go back" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Go to Home" })).toBeTruthy();
+    const alerts = await screen.findByRole("button", { name: "Get job alerts" });
+    expect(screen.getByText("No open jobs right now.")).toBeTruthy();
+    expect(screen.getByText("New jobs show up here as people post them.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Go (back|to Home)$/ })).toBeNull();
     expect(screen.getByRole("heading", { level: 1, name: "Jobs" })).toBeTruthy();
-    fireEvent.click(declutter);
-    expect(screen.getByText("DECLUTTER")).toBeTruthy();
+    const empty = alerts.closest("main") ?? document.body;
+    expect(empty.textContent).not.toMatch(/Browse used items for sale|Need a hand yourself|That.s every open job/);
+    expect(document.querySelectorAll("[data-guest-alerts]")).toHaveLength(1);
   });
 
-  it("the loading skeleton draws the same header: 'Jobs' after the arrow's held box (inert, no button)", () => {
+  it("the loading skeleton draws the same header: 'Jobs' with no arrow and no box held for one", () => {
     const html = renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><MemoryRouter><GuestBrowseSkeleton /></MemoryRouter></QueryClientProvider>);
     expect(html).toContain(">Jobs</h1>");
-    expect(html).toMatch(/<div class="shrink-0" aria-hidden="true"><span class="w-11 h-11 -ml-2 block"><\/span><\/div>/);
-    // First launch 12-03: no labelled chip group any more. The desktop page has no Jobs | Declutter switch (polish
-    // 11-27 #7), so its frame holds the intro line (real text) and the count row (invisible), the page's own rows.
+    expect(html).not.toContain('<span class="w-11 h-11 -ml-2 block">');
     expect(html.match(/aria-label=/g) ?? []).toHaveLength(0);
-    expect(html).toMatch(/<p data-guest-intro="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Louisiana’s local marketplace\.<\/span> Neighbors post these jobs\. Each price is what the job pays, through Louisiana Helpr\.<\/p><div class="mb-3 invisible flex min-h-11 items-center" aria-hidden="true" data-skeleton-count-row=""><\/div>/);
-    expect(html.length).toBeGreaterThan(500);
+    expect(html).not.toContain("data-guest-intro");
+    expect(html.match(/data-feed-row-skeleton=""/g)!.length).toBeGreaterThan(2);
   });
 });
 

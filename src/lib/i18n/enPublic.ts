@@ -150,8 +150,6 @@ export const enPublic = {
   "pub.guest.intro.lead": "Louisiana’s local marketplace.",
   "pub.guest.intro.leadJobsOnly": "Hire help or find work in Louisiana.",
   "pub.guest.intro.jobs": "Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.",
-  "pub.guest.intro.jobsDesk": "Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.",
-  "pub.guest.postShort": "Post",
   "pub.how.sellSide": "Buy or sell on Declutter",
   "pub.how.helpr": "A Helpr is the neighbor who does the job.",
   "pub.how.held": "Payment is held safely until the work is approved.",

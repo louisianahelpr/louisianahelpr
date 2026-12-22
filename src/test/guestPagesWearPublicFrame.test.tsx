@@ -26,7 +26,7 @@
  * @mutate src/lib/guestPublicFrame.ts | const NOT_GUEST_PAGES = ["/jobs/settings", "/shops/mine", "/shops/orders", "/shops/dashboard"]; | const NOT_GUEST_PAGES = ["/jobs/settings"];
  * @mutate src/lib/guestPublicFrame.ts |   !NOT_GUEST_PAGES.includes(pathname) && |
  * @mutate src/hooks/useAppShellViewport.ts | (framedGuest && isGuestPublicFrameRoute(pathname) && !isGuestPhoneAppShellRoute(pathname)) | (framedGuest && isGuestPublicFrameRoute(pathname))
- * @mutate src/hooks/useAppShellViewport.ts |   !isWideDesktopBrowser() && GUEST_PHONE_APP_SHELL_PREFIXES.some | GUEST_PHONE_APP_SHELL_PREFIXES.some
+ * @mutate src/hooks/useAppShellViewport.ts | !isWideDesktopBrowser() && (pathname === "/declutter" \|\|  | (pathname === "/declutter" \|\| 
  * @mutate src/lib/guestPublicFrame.ts | export const isGuestViewer = (user: unknown, isReady: boolean): boolean => (isReady ? !user : definitelyGuest()); | export const isGuestViewer = (user: unknown, isReady: boolean): boolean => !user;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

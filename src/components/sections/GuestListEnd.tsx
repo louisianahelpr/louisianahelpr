@@ -19,7 +19,7 @@ export function GuestListEnd({ filters, onNotify }: { filters: ReturnType<typeof
           {next ? wordInLang("decl.widenTo", `Widen to ${next} mi`, { miles: next }) : wordInLang("decl.anyDistance", "Any distance")}
         </Button>
       )}
-      <GuestAlertsButton onClick={onNotify} />
+      <GuestAlertsButton onNotify={onNotify} />
     </div>
   );
 }

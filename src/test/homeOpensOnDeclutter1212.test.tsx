@@ -3,23 +3,20 @@
  *   1. A signed-out visitor with no saved tab choice opens on Declutter (the item grid); Jobs stays one tap away. The
  *      choice is the existing per-device key (src/lib/guestHomePath.ts, helpr_explore_last:guest), written "jobs" only by a tap on
  *      the Jobs tab, so a /browse or /jobs deep link still opens Jobs without becoming the choice.
- *   2. "+ Post a job" / "+ Sell" left the Jobs | Declutter tab row: ONE round floating "+" at the bottom right
- *      (SectionCreateFab: over the dock on bottom-safe-nav, named for the tab), and the list ends above it.
- *   3. The intro is "Louisiana’s local marketplace." ("El mercado local de Luisiana."); Declutter has no second line.
+ *   2. Owner 12-21 (quiet list) replaced the round floating "+": "Post a job" / "Sell something" is the left half of one
+ *      bottom row on each guest page (GuestFootRow), "How it works" the right half. The tab row's end holds search and filter.
+ *   3. The lead is "Louisiana’s local marketplace." ("El mercado local de Luisiana."), now in the How it works sheet.
  *
  * @mutate src/lib/guestHomePath.ts | === "jobs" ? "/browse" : "/declutter"; | === "jobs" ? "/browse" : "/browse";
  * @mutate src/components/NativeRedirect.tsx | <Navigate to={user ? "/home" : guestHomePath()} replace /> | <Navigate to={user ? "/home" : "/browse"} replace />
  * @mutate src/components/mobileNav/mobileNavHelpers.ts |   return path === "/home" ? guestHomePath() : | return path === "/home" ? "/browse" :
  * @mutate src/pages/explore/Explore.tsx | last === "jobs" ? "/browse" : "/declutter" | last === "declutter" ? "/declutter" : "/browse"
  * @mutate src/components/sections/GuestSectionSwitch.tsx | : () => writeLastSection(undefined, v)} | : undefined}
- * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" />} |     {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" label="Post a job" />} />}
- * @mutate src/pages/home/DashboardGuest.tsx |         <SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round /> |
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | fab={desktop ? undefined : <GuestSellFab />} | fab={desktop \|\| siteBar ? undefined : <GuestSellFab />}
- * @mutate src/components/declutter/DeclutterGuestHome.tsx |     search: browse.search, |     search: siteBar ? <div data-guest-title-row-sell="">{browse.search}<span data-guest-sell-pill="">+ Sell</span></div> : browse.search,
- * @mutate src/pages/home/DashboardGuest.tsx | const feedBottomClass = appLook ? GUEST_FAB_BOTTOM_CLASS : "pb-4"; | const feedBottomClass = appLook ? "pb-safe-nav" : "pb-4";
- * @mutate src/components/sections/GuestIntroLines.tsx |   lead: "Louisiana’s local marketplace.", |   lead: "Hire help, find work, or buy and sell in Louisiana.",
+ * @mutate src/pages/home/DashboardGuest.tsx | label={wordInLang("cs.postJob", "Post a job")} pinned /> | label={wordInLang("cs.postJob", "Post a job")} pinned={false} />
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | label={t("decl.sellSomething")} pinned={!desktop} | label={t("decl.sellSomething")} pinned={false}
+ * @mutate src/lib/i18n/enPublic.ts | "pub.guest.intro.lead": "Louisiana’s local marketplace." | "pub.guest.intro.lead": "Hire help, find work, or buy and sell in Louisiana."
  * @mutate src/lib/i18n/esPublic.ts | "pub.guest.intro.lead": "El mercado local de Luisiana.", | "pub.guest.intro.lead": "Contrate ayuda, encuentre trabajo o compre y venda en Luisiana.",
- * @mutate src/lib/browseShellCards.mjs | justify-between gap-3 border-b border-border/60 mt-1">` + | justify-between gap-3 border-b border-border/60 mt-1">` + `<span>+ Post a job</span>` +
+ * @mutate src/lib/browseShellCards.mjs | border-b border-border/60 mt-1"> | border-b border-border/60 mt-1"><span>+ Post a job</span>
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -37,10 +34,9 @@ import { guestHomePath } from "@/lib/guestHomePath";
 import NativeRedirect from "@/components/NativeRedirect";
 import { guestTabPath } from "@/components/mobileNav/mobileNavHelpers";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
-import { GUEST_INTRO_EN, GuestIntroLines } from "@/components/sections/GuestIntroLines";
-import { SectionCreateFab } from "@/components/sections/SectionCreateFab";
-import { sectionByKey } from "@/components/sections/sectionsConfig";
-import { SHELL_GUEST_TABS_HTML } from "@/lib/browseShellCards.mjs";
+import { GuestHowItWorks } from "@/components/sections/GuestHowItWorks";
+import { GuestFootRow } from "@/components/sections/GuestFootRow";
+import { shellGuestTabsHtml } from "@/lib/browseShellCards.mjs";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { esPublic } from "@/lib/i18n/esPublic";
 
@@ -107,68 +103,43 @@ describe("1. a signed-out visitor opens on Declutter unless this device picked J
   });
 });
 
-describe("2. the add button left the tab row (and phone web's title row) for one round floating +", () => {
-  it("the tab row takes no end slot, and neither guest screen passes one", () => {
-    const sw = code("src/components/sections/GuestSectionSwitch.tsx");
-    expect(sw).not.toMatch(/\bend\b\s*[?:]|endSlot|SectionAddLink/);
-    expect(sw).toContain("export function GuestSectionSwitch({ at, className = \"\" }: { at: GuestSection; className?: string })");
-    const callers = ["src/pages/home/DashboardGuest.tsx", "src/components/declutter/DeclutterGuestHome.tsx"].map(code);
-    const switches = callers.flatMap((s) => s.match(/<GuestSectionSwitch\b[^>]*\/>/g) ?? []);
-    expect(switches.length).toBeGreaterThan(1);
-    for (const s of switches) expect(s).not.toMatch(/\bend=/);
-    expect(callers[0]).toContain('{appLook && <GuestSectionSwitch at="jobs" />}');
-    // The server-drawn first paint of /browse matches: the tab row has no "+ Post a job".
-    expect(SHELL_GUEST_TABS_HTML).toMatch(/section-tab-selected">Jobs</);
-    expect(SHELL_GUEST_TABS_HTML).not.toMatch(/Post a job|lucide-plus/);
+describe("2. one bottom row carries the add action, not the tab row and not a floating +", () => {
+  const screens = ["src/pages/home/DashboardGuest.tsx", "src/components/declutter/DeclutterGuestHome.tsx"];
+  it("neither guest screen draws a floating + or an add button in the tab row; the server-drawn row has none either", () => {
+    for (const f of screens) {
+      expect(code(f), f).not.toMatch(/SectionCreateFab/);
+      expect(code(f), f).toMatch(/<GuestSectionSwitch at="(jobs|declutter)" end=/);
+    }
+    expect(shellGuestTabsHtml()).toMatch(/section-tab-selected">Jobs</);
+    expect(shellGuestTabsHtml()).not.toMatch(/Post a job|lucide-plus/);
   });
 
-  it("each guest screen draws the round + for its tab, and the list ends above it", () => {
-    const dg = code("src/pages/home/DashboardGuest.tsx");
-    expect(dg).toContain('<SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round />');
-    expect(dg).toContain('const feedBottomClass = appLook ? GUEST_FAB_BOTTOM_CLASS : "pb-4";');
-    expect(dg).toMatch(/const GUEST_FAB_BOTTOM_CLASS = "pb-\[calc\(var\(--safe-area-bottom,0px\)\+var\(--bottom-nav-h,96px\)\+1rem\+var\(--section-fab-clearance,0px\)\)\]";/);
-    const dh = code("src/components/declutter/DeclutterGuestHome.tsx");
-    expect(dh).toContain('return <SectionCreateFab section="declutter" text={t("decl.hv.sell")} round />;');
-    // Declutter's: SectionScreen's `fab` (pb-[88px] under the last row), on every phone: the app's (tab row) and phone
-    // web's (site bar). Owner 12-12: no "+ Sell" pill near the top, so phone web's title-row pill is gone too.
-    expect(dh).toContain("fab={desktop ? undefined : <GuestSellFab />}");
-    expect(dh).toContain("search: browse.search,");
-    expect(dh).not.toMatch(/GuestTitleRowSell|data-guest-title-row-sell|data-guest-sell-pill/);
+  it("each screen passes its own add action, held at the bottom on a phone", () => {
+    expect(code(screens[0])).toContain('<GuestFootRow at="jobs" to="/post-job" label={wordInLang("cs.postJob", "Post a job")} pinned />');
+    expect(code(screens[1])).toContain('<GuestFootRow at="declutter" to={SELL_START_PATH} label={t("decl.sellSomething")} pinned={!desktop} />');
   });
 
-  it("the + is named for the tab, sits on the dock's clearance with the safe-area inset, and reserves room", () => {
-    expect(sectionByKey("jobs").add).toMatchObject({ label: "Post a job", path: "/post-job" });
-    expect(sectionByKey("declutter").add).toMatchObject({ label: "Sell an item" });
-    render(<MemoryRouter><SectionCreateFab section="jobs" text="Post" round /></MemoryRouter>);
-    const fab = screen.getByTestId("section-create-fab");
-    expect(fab).toHaveAttribute("aria-label", "Post a job");
-    expect(fab.className).toMatch(/\bfixed bottom-safe-nav\b/);
-    expect(fab.className).toMatch(/\brounded-full\b/);
-    expect(fab.getAttribute("style")).toContain("var(--safe-area-right, 0px)");
-    expect(document.documentElement.classList.contains("has-section-fab")).toBe(true);
-    cleanup();
-    render(<MemoryRouter><SectionCreateFab section="declutter" text="Sell" round /></MemoryRouter>);
-    expect(screen.getByTestId("section-create-fab")).toHaveAttribute("aria-label", "Sell an item");
+  it("the row: the add link first, How it works second, both 44px tall", () => {
+    const { container } = render(<MemoryRouter><GuestFootRow at="jobs" to="/post-job" label="Post a job" pinned /></MemoryRouter>);
+    const add = container.querySelector("[data-guest-foot-add]")!;
+    const how = container.querySelector("[data-guest-foot-how]")!;
+    expect(add.getAttribute("href")).toBe("/post-job");
+    expect(add.textContent).toBe("Post a job");
+    expect(how.textContent).toBe("How it works");
+    expect(how).toHaveAttribute("aria-haspopup", "dialog");
+    expect(add.compareDocumentPosition(how) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const el of [add, how]) expect(el.className).toMatch(/\bmin-h-11\b/);
   });
 });
 
-describe("3. the intro is one line: Louisiana’s local marketplace.", () => {
-  it("both tabs lead with it; Declutter has no second line; Spanish too", () => {
-    expect(GUEST_INTRO_EN.lead).toBe("Louisiana’s local marketplace.");
-    expect(enPublic["pub.guest.intro.lead"]).toBe(GUEST_INTRO_EN.lead);
+describe("3. the lead line is Louisiana’s local marketplace.", () => {
+  it("both tabs' How it works opens with it; Spanish too", () => {
+    expect(enPublic["pub.guest.intro.lead"]).toBe("Louisiana’s local marketplace.");
     expect(esPublic["pub.guest.intro.lead"]).toBe("El mercado local de Luisiana.");
-    for (const desktop of [false, true]) {
-      const d = render(<GuestIntroLines at="declutter" desktop={desktop} />);
-      expect(d.container.querySelectorAll("p")).toHaveLength(1);
-      expect(d.container.textContent).toBe("Louisiana’s local marketplace.");
+    for (const tab of ["jobs", "declutter"] as const) {
+      const d = render(<MemoryRouter><GuestHowItWorks at={tab} /></MemoryRouter>);
+      expect(d.container.querySelector("p")!.textContent).toBe("Louisiana’s local marketplace.");
       cleanup();
     }
-    const j = render(<GuestIntroLines at="jobs" />);
-    expect([...j.container.querySelectorAll("p")].map((p) => p.textContent)).toEqual([GUEST_INTRO_EN.lead, GUEST_INTRO_EN.jobs]);
-    for (const dict of [enPublic, esPublic] as Record<string, string>[]) {
-      expect(dict).not.toHaveProperty("pub.guest.intro.declutter");
-      expect(dict).not.toHaveProperty("pub.guest.intro.leadDeclutter");
-    }
-    expect(code("src/components/sections/GuestIntroLines.tsx")).not.toMatch(/Used things for sale|Hire help, find work, or buy and sell/);
   });
 });

@@ -13,7 +13,7 @@
  * Only the job-page half of FTU-0150 is covered here. The /declutter header at 375 (still the marketing bar) is open.
  *
  * @mutate src/hooks/useAppShellViewport.ts | (framedGuest && isGuestPublicFrameRoute(pathname) && !isGuestPhoneAppShellRoute(pathname)) | (framedGuest && isGuestPublicFrameRoute(pathname))
- * @mutate src/hooks/useAppShellViewport.ts |   !isWideDesktopBrowser() && GUEST_PHONE_APP_SHELL_PREFIXES.some | GUEST_PHONE_APP_SHELL_PREFIXES.some
+ * @mutate src/hooks/useAppShellViewport.ts | !isWideDesktopBrowser() && (pathname === "/declutter" \|\|  | (pathname === "/declutter" \|\| 
  * @mutate src/pages/jobs/JobDetail.tsx |     <PublicHeaderPage\n      phoneAppChrome\n      title={headingText} |     <PublicHeaderPage\n      title={headingText}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

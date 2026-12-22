@@ -48,13 +48,13 @@ export function GuestEmptyStateActions({
       </Button>
     );
   }
-  return <GuestAlertsButton onClick={onNotify} />;
+  return <GuestAlertsButton onNotify={onNotify} />;
 }
 
 /** The one filled button of the signed-out Jobs list: after the rows and on the empty screen. */
-export function GuestAlertsButton({ onClick }: { onClick: () => void }) {
+export function GuestAlertsButton({ onNotify }: { onNotify: () => void }) {
   return (
-    <Button type="button" onClick={onClick} data-guest-alerts="" className="min-w-[240px] max-w-full rounded-full font-semibold">
+    <Button type="button" onClick={onNotify} data-guest-alerts="" className="min-w-[240px] max-w-full rounded-full font-semibold">
       {wordInLang("g.notifyWorkLands", "Get job alerts")}
     </Button>
   );

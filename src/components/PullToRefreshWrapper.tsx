@@ -43,7 +43,9 @@ const PullToRefreshWrapper = forwardRef<HTMLDivElement, PullToRefreshWrapperProp
   ) => (
     <div
       ref={ref}
-      className={`relative overflow-auto ${className}`}
+      // D-052: every list card draws its 1px edge just outside itself, so a card as wide as the list lost its left and
+      // right edges to this scroller. 2px of side room, here once; a caller with its own px-3 or lg:px-4 keeps that.
+      className={`relative overflow-auto px-0.5 ${className}`}
       style={style}
       data-thread-area={threadArea}
     >

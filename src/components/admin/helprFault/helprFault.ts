@@ -1,7 +1,7 @@
 // Q2082 (b), owner 2026-10-18 ("J4"): an admin rules the Helpr at fault (a
 // no-show or a backout) after the poster reports it. create-payment's
 // admin_refund_general and admin_refund_dispute take `helprFault`: the poster
-// gets everything back except a first job's $2 setup fee, the Helpr is charged
+// gets everything back, the Helpr is charged
 // the card fee (out of their next payout) and gets a strike. If the Helpr's
 // account is gone at refund time, the refund keeps the card fee instead.
 import { useEffect, useState } from "react";
@@ -27,7 +27,7 @@ interface HelprFaultOutcome {
 export const NO_HELPR_COPY = "No Helpr on this job any more (account gone?). Use a normal refund: it keeps the card fee.";
 
 export const HELPR_FAULT_CONFIRM_COPY =
-  "The poster gets everything back except a first job's $2 setup fee. The Helpr is charged the card fee (it comes out of their next payout) and gets a strike. If the Helpr's account is gone at refund time, the refund keeps the card fee instead.";
+  "The poster gets everything back. The Helpr is charged the card fee (it comes out of their next payout) and gets a strike. If the Helpr's account is gone at refund time, the refund keeps the card fee instead.";
 
 /** The body field, or null when the form is not complete (no Helpr or no note). */
 export function helprFaultBody(helperId: string | null, kind: HelprFaultKind, note: string): HelprFaultBody | null {

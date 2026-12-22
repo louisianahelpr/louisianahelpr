@@ -13,6 +13,10 @@
 --    (rpc_request_fix, open_dispute_as, rpc_withdraw_dispute, poster_cancel_job, ...) and the service role pass: the
 --    same shape as enforce_series_columns_client_lock. An admin who is not on the job keeps the admin console's update.
 --
+-- Lands together with client_compat_floor 4 (20261221210850): an older installed app still inserts job_revisions itself
+-- and then updates jobs, which the lock below refuses, so without the floor it would leave a job_revisions row with no
+-- fix clock running.
+--
 -- Replay-safe: CREATE OR REPLACE + DROP/CREATE TRIGGER.
 
 CREATE OR REPLACE FUNCTION public.rpc_request_fix(p_job_id uuid, p_description text, p_photos text[] DEFAULT '{}'::text[])

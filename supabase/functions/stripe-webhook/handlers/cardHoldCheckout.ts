@@ -69,7 +69,12 @@ async function swapReconfirmedHold(a: {
       logStep("Card confirmed again for a hold that had already moved; the new hold was released", { jobId, pi: pi.id, state: hold?.state ?? null });
       return true;
     }
-    if (hold.state !== "authorized") return true;
+    // The new hold is recorded but already moved on (hired or released) before this delivery finished: the old
+    // authorization still has to be let go, or it sits on the poster's card until the bank drops it.
+    if (hold.state !== "authorized") {
+      await release(oldPi, "abandoned", `card-hold-renewed-${oldPi}`);
+      return true;
+    }
   }
   const { error: jobErr } = await supabase.from("jobs")
     .update({ stripe_payment_intent_id: pi.id, stripe_session_id: session.id })

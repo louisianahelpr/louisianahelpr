@@ -885,6 +885,13 @@ describe("card hold at posting (Q2399)", () => {
       expect(stripeMock.paymentIntents.cancel.mock.calls.map((c: unknown[]) => c[0])).toEqual(["pi_new"]);
       expect(updates("jobs")).toHaveLength(0);
     });
+    // A redelivery after the swap was saved and a hire already captured the new hold: the old one must not linger on the card.
+    // @mutate supabase/functions/stripe-webhook/handlers/cardHoldCheckout.ts | await release(oldPi, "abandoned", `card-hold-renewed-${oldPi}`);\n      return true; | return true;
+    it("a redelivery after the new hold was captured still releases the old one, and only that one", async () => {
+      await confirmed(due({ state: "captured", payment_intent_id: "pi_new" }), []);
+      expect(stripeMock.paymentIntents.cancel.mock.calls.map((c: unknown[]) => c[0])).toEqual(["pi_hold"]);
+      expect(updates("jobs")).toHaveLength(0);
+    });
   });
 
   describe("ROUND 2 (2026-10-25 go-live reviews)", () => {

@@ -38,7 +38,7 @@ export function QuickSettleDialog({ confirm, profiles, resolving, onClose, onCon
           // formatPriceExact, not raw interpolation: this dialog states the amount of real escrow about to
           // move, so it has to reconcile to the cent ("$1,200.40", never "$1200.4").
           ? quickReleaseDescription(confirm?.job, profiles[confirm?.job.helper_id || ""] || "the Helpr") // JOB-591: states the take-home
-          : `This refunds what ${profiles[confirm?.job.customer_id || ""] || "the poster"} paid for this $${formatPriceExact(confirm?.job.budget ?? 0)} job, less the card processing fee (and a first job's one-time $2 setup fee), and closes the dispute. This moves real money and can't be undone here.`
+          : `This refunds what ${profiles[confirm?.job.customer_id || ""] || "the poster"} paid for this $${formatPriceExact(confirm?.job.budget ?? 0)} job, less the card processing fee, and closes the dispute. This moves real money and can't be undone here.`
       }
       primaryLabel={confirm && resolving === confirm.job.id ? "Working…" : (release ? "Release Payment" : "Refund Poster")}
       primaryTone="sienna"

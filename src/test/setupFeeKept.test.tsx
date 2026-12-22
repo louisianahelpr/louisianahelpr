@@ -159,7 +159,10 @@ describe("Q1674: a first job's $2 setup fee is kept on every refund", () => {
     // (through _shared/refundAmount.ts since 2026-10-14).
     // Owner 2026-10-18 ~22:30Z: `split` is generalSplit or the Helpr-fault split, and both keep the $2.
     expect(cp).toContain("const keptSetupCents = isPartial ? 0 : split.setupKeptCents;");
-    expect(code("src/components/admin/adminJobs/RefundJobDialog.tsx")).toContain("also keeps its one-time $2 setup fee");
+    // Owner 2026-12-15 ("It's gone, fix the words"): no job is charged the fee now, so the admin copy stops naming it.
+    for (const f of ["adminJobs/RefundJobDialog.tsx", "adminDisputes/QuickSettleDialog.tsx", "helprFault/helprFault.ts"]) {
+      expect(code(`src/components/admin/${f}`), f).not.toMatch(/setup fee/i);
+    }
     // F272 (owner 11-11 ~2:50 PM): the one exception, a no-show job's full refund (noShowFullRefund), returns it too.
     expect(code("supabase/functions/void-cancelled-payments/index.ts")).toMatch(/setupFeeCents: noShowFullRefund \? 0 : setupFeeKeptCents\(job\),/);
     expect(code("supabase/functions/void-cancelled-payments/index.ts")).toMatch(/customer_fee_amount, platform_fee_percent, onboarding_fee_amount, cancellation_fee/); // platform_fee_percent joined the select in lane-b-money-1

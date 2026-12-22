@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1450,
-    "files": 436,
-    "rendering": 1380,
+    "calls": 1451,
+    "files": 437,
+    "rendering": 1381,
     "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 63,
       "errorToast": 14,
       "successToast": 9,
       "toast": 329,
-      "toast.error": 925,
+      "toast.error": 926,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 79,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 285,
       "template": 67,
-      "dynamic": 1160,
+      "dynamic": 1161,
       "jsx": 1
     }
   },
@@ -16579,6 +16579,37 @@
       "description": {
         "form": "dynamic",
         "text": "wordInLang(\"jt.saved.wontAppearHereAnymore\", `${formatName(snapshot.full_name)} won't appear here anymore.`, { name: formatName(snapshot.full_name) })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/profile/schedule/DayOffToggle.tsx",
+      "line": 31,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"sch.dayOffFailed\", \"We couldn't save that day. Please try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {

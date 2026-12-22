@@ -246,6 +246,8 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.cx.freeLess": "Todavía puede cancelar con devolución. Usted pagó {paid} y recibe {refund} (no se devuelve un pequeño costo de procesamiento de la tarjeta). Se le avisa a la tienda que no lo haga.",
   "sho.cx.free": "Todavía puede cancelar con devolución. Recibe {refund}. Se le avisa a la tienda que no lo haga.",
   "sho.cx.lateDelivery": "Ya pasó el tiempo para cancelar con devolución. Si cancela ahora, recibe {refund} por la entrega y a la tienda se le paga el pedido.",
+  "sho.cx.lateShopDelivery": "Ya pasó el tiempo para cancelar con devolución. Si cancela ahora, recibe los {refund} de la entrega de la tienda, porque todavía no ha hecho el viaje. Lo demás no se devuelve y a la tienda se le paga el pedido.",
+  "sho.cx.lateShopDelivered": "Ya pasó el tiempo para cancelar con devolución y la tienda ya hizo el viaje de entrega. Si cancela ahora, no se devuelve nada, y a la tienda se le paga el pedido y los {fee} de la entrega.",
   "sho.cx.late": "Ya pasó el tiempo para cancelar con devolución. Si cancela ahora, no se devuelve nada y a la tienda se le paga.",
   "sho.cx.doneBack": "Pedido cancelado. Los {amount} van de regreso a su tarjeta. Las devoluciones a la tarjeta suelen verse en 5 a 10 días hábiles.",
   "sho.cx.doneNone": "Pedido cancelado. No se devuelve nada; a la tienda se le paga.",

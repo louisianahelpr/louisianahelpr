@@ -1,4 +1,5 @@
 /**
+ * @mutate src/components/shops/ShopOrderCancel.tsx |     if (order.fulfillment === "shop_delivers") { |     if (false) {
  * @mutate src/components/shops/ShopOrderCancel.tsx | (markedReady \|\| isServiceOrder(order)) | markedReady
  * Shops M3 screens (migration 20261019071055_shops_refunds_cancels_strikes),
  * rendered through the route pages the router mounts:
@@ -364,6 +365,19 @@ describe("ml-sho-04: cancel screens", () => {
     fireEvent.click(await within(dialog).findByRole("button", { name: "Try again" }));
     const summary = await within(dialog).findByTestId("shop-cancel-summary");
     await waitFor(() => expect(summary.textContent).toBe("You paid$23.70You get back$22.50"));
+  });
+
+  it("SHO-321: a late cancel of the shop's own delivery names its fee: back when no trip was made, kept once it was", async () => {
+    orders.fetchMyOrders.mockResolvedValue([order({ fulfillment: "shop_delivers", delivery_cents: 800 })]);
+    rpc.mockResolvedValue({ data: { can_cancel: true, free: false, paid_cents: 3010, refund_cents: 800, kept_cents: 2210 }, error: null });
+    const view = renderAt("/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    await screen.findByText(/you get the shop's \$8\.00 delivery fee back, since it hasn't driven yet/);
+    view.unmount();
+    rpc.mockResolvedValue({ data: { can_cancel: true, free: false, paid_cents: 3010, refund_cents: 0, kept_cents: 3010 }, error: null });
+    renderAt("/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    await screen.findByText(/nothing is refunded, and the shop is paid for the order and its \$8\.00 delivery fee/);
   });
 
   it("SHO-309: a late cancel whose Helpr delivery comes back says so in the toast", async () => {

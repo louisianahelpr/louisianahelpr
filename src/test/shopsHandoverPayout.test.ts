@@ -31,7 +31,8 @@
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |   VALUES (o.id, v_due, v_debt, |   VALUES (o.id, o.total_cents, v_debt,
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql | o.id::text,\n                                              v_due); | o.id::text,\n                                              o.items_cents);
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |   RETURN v_due - v_debt; |   RETURN o.items_cents - v_debt;
-// @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |               ELSE o.items_cents + CASE WHEN o.fulfillment = 'shop_delivers' THEN o.delivery_cents ELSE 0 END END; |               ELSE o.items_cents END;
+// @mutate supabase/migrations/20261222200301_sho321_shop_delivery_fee_back.sql | d.reason = 'no_trip') THEN o.delivery_cents ELSE 0 END END; | d.reason = 'no_trip') THEN 0 ELSE 0 END END;
+// @mutate supabase/migrations/20261222200301_sho321_shop_delivery_fee_back.sql |                      AND NOT EXISTS (SELECT 1 FROM public.shop_delivery_refunds d WHERE d.order_id = o.id AND d.reason = 'no_trip') THEN |  THEN
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   IF p_how <> 'admin' AND EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND h.problem_at IS NOT NULL) THEN |   IF false THEN
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   IF p_how IS NULL OR p_how NOT IN ('buyer', 'auto', 'admin') THEN |   IF p_how IS NULL OR p_how NOT IN ('buyer', 'shop', 'auto', 'admin') THEN
 // @mutate supabase/migrations/20261018211820_shops_handover_payout.sql | confirmed_how IN ('buyer', 'auto', 'admin')), | confirmed_how IN ('buyer', 'shop', 'auto', 'admin')),
@@ -127,7 +128,7 @@ describe("Shops M2: the handover and the shop's payout keep their gates (2026101
     const raw = body("shop_owe_shop");
     expect(raw).toMatch(/v_due\s*:=\s*public\.shop_order_shop_cents\(o\);/i);
     const shopCents = owedOf(body("shop_order_shop_cents"));
-    expect(shopCents).toMatch(/THEN\s+o\.items_cents\s*-\s*o\.items_cents\s*\/\s*2\s+ELSE\s+o\.items_cents\s*\+\s*CASE\s+WHEN\s+o\.fulfillment\s*=\s*'shop_delivers'\s+THEN\s+o\.delivery_cents\s+ELSE\s+0\s+END\s+END/i);
+    expect(shopCents).toMatch(/THEN\s+o\.items_cents\s*-\s*o\.items_cents\s*\/\s*2\s+ELSE\s+o\.items_cents\s*\+\s*CASE\s+WHEN\s+o\.fulfillment\s*=\s*'shop_delivers'\s+AND NOT EXISTS \(SELECT 1 FROM public\.shop_delivery_refunds d WHERE d\.order_id = o\.id AND d\.reason = 'no_trip'\)\s+THEN\s+o\.delivery_cents\s+ELSE\s+0\s+END\s+END/i);
     expect(shopCents).toMatch(/WHEN\s+public\.shop_order_balance_open\(o\)/i);
     const owe = owedOf(raw).replace(/v_due\s*:=\s*public\.shop_order_shop_cents\(o\);/i, "").replace(/\bv_due\b/g, "OWED");
     expect(owe.length).toBeGreaterThan(200);

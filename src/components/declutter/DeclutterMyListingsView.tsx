@@ -204,7 +204,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
     )}
       {haulOn && !haul.isError && <HaulAwayTooSoonTip rows={haul.data?.rows ?? []} isFree={(id) => freeIds.has(id)} />}
       {/* Polish audit 11-27 #11: the "drop the price?" nudge once above the list, not on every row. */}
-      {!searching && !anySold && <SellingHowSteps />}
+      {!searching && !anySold && <SellingHowSteps folded />}
       {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data, nudge.ids)} onOpen={openNudge} hidden={nudge.onWholeTab} />}
       {/* Board 26: one card of rows; each row = thumb (the Browse card's photo or category icon), title, ONE status
           line, the price in money ink; the actions sit at the row's right end from sm up (owner 2026-10-28). */}

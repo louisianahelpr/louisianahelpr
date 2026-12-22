@@ -16,6 +16,9 @@ export const enJobs = {
   "jobPage.checkConnection": "Check your connection and try again.",
   "jobPage.unavailable": "This job isn't available.",
   "jobPage.unavailableBody": "It may have been filled, expired or taken down.",
+  // FTU-1757: posted, waiting on the poster's payment (job_not_open_yet).
+  "jobPage.notOpenYet": "This job isn't open for applications yet.",
+  "jobPage.notOpenYetBody": "Check back soon, or browse other jobs.",
   "jobPage.browseJobs": "Browse jobs",
   "jobPage.closedBody": "Its details aren't available any more.",
   "jobPage.summary": "Job summary",

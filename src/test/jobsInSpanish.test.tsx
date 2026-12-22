@@ -10,7 +10,7 @@
  * @mutate src/components/dashboard/JobCardBadges.tsx |     ? { key: "today", text: t("jobCard.today"), | ? { key: "today", text: "Today",
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | className="text-ds-16 font-semibold">{t("jobPage.details")}</h2> | className="text-ds-16 font-semibold">Details</h2>
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {detailsOpen ? t("jobPage.showLess") : t("jobPage.showMore")} | {detailsOpen ? "Show less" : "Show more"}
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | title={t("jobPage.unavailable")} | title="This job isn't available."
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | title={t(waitsOnPayment ? "jobPage.notOpenYet" : "jobPage.unavailable")} | title="This job isn't available."
  */
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -792,6 +792,8 @@ export const es: Record<MsgKey, string> = {
   "jobPage.checkConnection": "Revise su conexión e intente otra vez.",
   "jobPage.unavailable": "Este trabajo no está disponible.",
   "jobPage.unavailableBody": "Puede que ya lo hayan cubierto, que haya vencido o que lo hayan quitado.",
+  "jobPage.notOpenYet": "Este trabajo todavía no recibe solicitudes.",
+  "jobPage.notOpenYetBody": "Vuelva a revisar pronto o vea otros trabajos.",
   "jobPage.browseJobs": "Ver trabajos",
   "jobPage.closedBody": "Sus detalles ya no están disponibles.",
   "jobPage.summary": "Resumen del trabajo",

@@ -15946,6 +15946,17 @@
     "nargs": 1
    }
   ],
+  "job_not_open_yet": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "job_offer_cutoff": [
    {
     "anon": false,

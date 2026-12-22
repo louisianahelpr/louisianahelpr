@@ -20246,6 +20246,7 @@ export type Database = {
       }
       declutter_order_move_helpr_booked: { Args: { p_order_id: string }; Returns: boolean }
       declutter_job_origin: { Args: { p_job_id: string }; Returns: Json }
+      job_not_open_yet: { Args: { p_job_id: string }; Returns: boolean }
       declutter_guest_seller_first_name: {
         Args: { p_item_id: string }
         Returns: string

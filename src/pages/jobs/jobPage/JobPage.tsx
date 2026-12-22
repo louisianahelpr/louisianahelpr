@@ -108,7 +108,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const queryClient = useQueryClient();
   // Jobs in Spanish (A3-3): the page's headings, states and links follow the member's language.
   const { t, lang } = useLanguage();
-  const { job: q, applicants, isPoster, myApplication, tracking, onCrew, crewConfirmed, closedForMe } = useJobPage(id, userId);
+  const { job: q, applicants, isPoster, myApplication, tracking, onCrew, crewConfirmed, closedForMe, notOpenYet } = useJobPage(id, userId);
   const offeredToMe = useOfferedToMe(id, !isPoster && q.data?.job.direct_offer_status === "pending");
   // A3-33 (audit 11-01): a crew member's own roster row (the Working card's read, shared by its query key).
   const crewSlot = useCrewSlot(id, userId, !isPoster && onCrew);
@@ -206,14 +206,16 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   }
   if (!q.data) {
     // #33: the Helpr applied, the job closed to them: the Working row's own name, date and words (JobClosedForMe).
-    if (closedForMe?.isPending || closedForMe?.data) return <JobClosedForMe closedForMe={closedForMe} />;
+    if (closedForMe?.isPending || closedForMe?.data || notOpenYet?.isPending) return <JobClosedForMe closedForMe={closedForMe} checking={notOpenYet?.isPending} />;
+    // FTU-1757: posted but not paid yet, so it isn't filled, expired or taken down. A failed read keeps the plain words.
+    const waitsOnPayment = notOpenYet?.data === true;
     return (
       <AppPage title={t("jobPage.title")} backTo="/jobs">
         <EmptyState
           variant="inline"
           icon={Briefcase}
-          title={t("jobPage.unavailable")}
-          body={t("jobPage.unavailableBody")}
+          title={t(waitsOnPayment ? "jobPage.notOpenYet" : "jobPage.unavailable")}
+          body={t(waitsOnPayment ? "jobPage.notOpenYetBody" : "jobPage.unavailableBody")}
           action={<Button variant="outline" size="sm" className="rounded-full" onClick={() => navigate("/jobs")}>{t("jobPage.browseJobs")}</Button>}
         />
       </AppPage>

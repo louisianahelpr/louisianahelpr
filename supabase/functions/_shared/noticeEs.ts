@@ -1001,6 +1001,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // ── FTU-1649 / FTU-1668 (12-03): the one "account open again" notice (_shared/accountReopenedNotice.ts and
   // 20261204003000_account_reopened_one_notice), and the admin message title in our team's words. ──
   ["Your account is open again", "Su cuenta está abierta de nuevo"],
+  ["Your final warning is over", "Su última advertencia terminó"],
+  ["You went 90 days with no new strike, so your account is back in good standing. Thank you!", "Pasó 90 días sin una nueva falta, así que su cuenta está en regla otra vez. ¡Gracias!"],
   ["Your pause has ended. You can post, apply and message as usual.", "Su pausa terminó. Puede publicar, postularse y enviar mensajes como siempre."],
   ["Our team took another look and lifted the pause on your account. You can post, apply and message as usual.", "Nuestro equipo revisó su cuenta otra vez y quitó la pausa. Puede publicar, postularse y enviar mensajes como siempre."],
   ["Our team lifted the ban on your account. You can post, apply and message as usual.", "Nuestro equipo quitó la suspensión de su cuenta. Puede publicar, postularse y enviar mensajes como siempre."],

@@ -36,6 +36,8 @@ CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, full_name text, email te
   auto_suspended_until timestamptz);
 -- Read by the sweep since Q3-36 FTU-1633 (an open ban-review case holds the pause); empty here.
 CREATE TABLE public.user_violations (user_id uuid, action_taken text, created_at timestamptz DEFAULT now());
+-- Read by the sweep since FTU-1652 (a final warning ends after 90 days, finalWarningEnds.pglite.mjs); nobody is on one here.
+CREATE FUNCTION public.final_warning_ends_at(uuid) RETURNS timestamptz LANGUAGE sql AS $f$ SELECT NULL::timestamptz $f$;
 CREATE FUNCTION public.log_cron_defect(text, text, text, jsonb) RETURNS void LANGUAGE sql AS $f$ SELECT $f$;
 CREATE ROLE anon; CREATE ROLE authenticated;
 `);

@@ -578,6 +578,7 @@ export const enAccount = {
   "acct.rungPosterCancel1b": "a warning",
   "acct.rungTopPause": "7-day pause while we decide whether to close your account for good",
   "acct.finalBody": "One more strike means a 7-day suspension.",
+  "acct.finalUntil": "It ends on {when} if there's no new strike.",
   "acct.strikesNoExpiry": "Account strikes don't expire. They stay on your record unless our team takes one off because it was a mistake.",
   "str.notes.placeholder": "e.g. 2 beds, 1 bath. Strip beds, restock coffee.",
   "str.notes.public": "Goes in your public job description. Put door, lockbox or Wi-Fi codes in “Access & parking notes” when you post. Only the Helpr you book sees those.",

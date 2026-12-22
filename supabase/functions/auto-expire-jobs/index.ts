@@ -29,6 +29,7 @@ import { fetchFunction, invocationDeadline } from "../_shared/functionFetch.ts";
 import { serve } from "../_shared/buildStamp.ts";
 import { louisianaToday } from "../_shared/louisianaDate.ts";
 import { isLiveSeriesParent } from "../_shared/seriesParent.ts";
+import { canStillPickNewDate } from "../_shared/noShowGrace.ts";
 import { LISTED_PAYMENT_STATUSES } from "../_shared/listedPaymentStatus.ts";
 import { memberDisplayNameOf } from "../_shared/memberDisplayName.ts";
 
@@ -354,6 +355,8 @@ serve(async (req) => {
       // Money review MED-3: a live series parent stays open while Helprs pick
       // its dates; cancelling it on its own date would end the whole series.
       if (isLiveSeriesParent(job, today)) continue;
+      // JOB-417 (owner 2026-12-22): after a no-show the poster has 24 hours to pick a new date.
+      if (canStillPickNewDate(job, Date.now())) continue;
       // Q1460: a crew with a CONFIRMED member is never cancelled here; step 2a
       // (and the 5-minute start-underfilled-crews cron) books it. If it was not
       // booked (not deployed yet, an error, or no longer funded), leave it for

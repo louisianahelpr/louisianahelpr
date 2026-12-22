@@ -23,7 +23,7 @@
  * @mutate src/pages/jobs/jobPage/usePageConfirmArrival.ts | onPrimary: () => { setAsking(false); void confirm(); } | onPrimary: () => setAsking(false)
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx | import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch"; | import { Fragment as RefundsSwitchProvider } from "react";
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter( | ? null : work, ...helprMore.actions, sos.action].filter(
- * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx |   const canCancel = !job.helper_on_the_way_at && !hasJobStarted(job.date_needed, job.start_time); |   const canCancel = !hasJobStarted(job.date_needed, job.start_time);
+ * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx |   const canCancel = !job.helper_on_the_way_at; |   const canCancel = true;
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     canBoost && { key: "boost", label: boostLabel, go: flows.boost, disabled: !flows.ready }, |     false,
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

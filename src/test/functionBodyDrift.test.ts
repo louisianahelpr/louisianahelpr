@@ -256,8 +256,8 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     const e = expected.get("helper_abort_job(uuid,text)")!;
     expect(e.state).toBe("defined");
     // 20261030220537 rewrote it again (no "escrow"), keeping 20260925143327's copy; JOB-408 (20261215233411) re-creates
-    // it from that live body.
-    expect(e.version).toBe("20261215233411");
+    // it from that live body; JOB-417 (20261222200204) restates it with the poster's 24 hours.
+    expect(e.version).toBe("20261222200204");
     expect(e.body).not.toContain("in escrow");
     expect(e.body).toContain("Tell the person who posted it why you can''t finish.");
     expect(e.body).not.toContain("Tell the poster why you can''t finish.");
@@ -269,8 +269,9 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // Q1378 restated it at 20261006015121; the fee-free copy rewrites it in place.
     // 20261030220537 then rewrites it again (no "escrow"), keeping the fee-free copy.
     // 20261031013445 re-creates it from that body (a Helpr who cancelled reads so).
-    // 20261206175918 (Q1-29, JOB-498) restates that body verbatim plus the crew member's own-slot leave rule.
-    expect(e.version).toBe("20261206175918");
+    // 20261206175918 (Q1-29, JOB-498) restates that body verbatim plus the crew member's own-slot leave rule;
+    // 20261222200202 (JOB-417, JOB-505) restates it with the 2-hour crew close and the late back-out.
+    expect(e.version).toBe("20261222200202");
     expect(e.body).toContain("If nobody takes it, most of what you paid comes back to your card.");
     expect(e.body).not.toContain("refunded less the card processing fee");
     expect(e.body).toContain("Message the person who posted it or open a dispute.");

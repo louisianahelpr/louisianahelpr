@@ -7,7 +7,7 @@
  * The tests here pin the migrations' text and the client halves.
  *
  * @mutate supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql |     IF v_helpr_blocks THEN\n      INSERT INTO public.job_cancel_id_waivers | IF false THEN\n      INSERT INTO public.job_cancel_id_waivers
- * @mutate supabase/migrations/20261217120010_ftu0545_no_show_warning_says_what_it_means.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
+ * @mutate supabase/migrations/20261222200203_no_show_poster_has_24_hours.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     !arrivalEstablished(job) && |     !job.helper_arrived_at &&
  * @mutate supabase/migrations/20261217110600_crew_no_show_alert_names_real_button.sql |       AND j.status IN ('accepted', 'in_progress') |       AND j.status = 'accepted'
  * @mutate src/components/notificationPanel/quickActions.ts |     return { label: seeApplicantsLabel, href: destinationOf(n) ?? "/posts" }; |     return { label: postAgainLabel, href: "/post-job" };
@@ -238,7 +238,7 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
     expect(started).not.toContain("poster_confirmed_arrival_at"); // Q423: the poster's own tap is never evidence in their cancel
     expect(started).not.toContain("helper_arrived_at");
     expect(started).toContain("t.status IN ('working', 'done')");
-    const newest = sql("supabase/migrations/20261217120010_ftu0545_no_show_warning_says_what_it_means.sql"); // the newest report_helper_no_show
+    const newest = sql("supabase/migrations/20261222200203_no_show_poster_has_24_hours.sql"); // the newest report_helper_no_show
     const report = newest.slice(newest.indexOf("CREATE OR REPLACE FUNCTION public.report_helper_no_show"));
     expect(report).toContain("IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN");
     expect(report).not.toMatch(/IF v_arrived_at IS NOT NULL OR/);

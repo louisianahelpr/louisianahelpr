@@ -10,6 +10,8 @@ import type { PosterStepCtx } from "./posterStepContract";
 import { boostPurchasePausedHere } from "@/lib/storePurchasePause";
 import { hasJobStarted } from "@/lib/dateUtils";
 import { cardLocale, inLang } from "@/components/job-card/cardLineLang";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { pickNewDateLine } from "@/lib/pickNewDate";
 import { boostIsDue } from "@/lib/boostOffer";
 import { useBoostLabel } from "@/hooks/useBoostQuote";
 
@@ -54,6 +56,8 @@ export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicant
   // booked crew cannot be edited (Q707) and a series parent's date is not one visit's, so they keep the normal row.
   const startPassed = !crewBooked && !job.recurrence_days?.length && hasJobStarted(job.date_needed, job.start_time);
   const applicantsPrimary = startPassed ? null : applicants;
+  // JOB-417: after a no-show the poster has 24 hours to pick a new date; the card says until when.
+  const newDateLine = startPassed ? pickNewDateLine(job as { no_show_reported_at?: string | null; parent_job_id?: string | null }) : null;
   const boostExp = job.boost_expires_at ? new Date(job.boost_expires_at) : null;
   const isBoosted = !!boostExp && boostExp > new Date();
   // A pending direct offer runs on a clock; the collapsed line shows it, so
@@ -79,7 +83,7 @@ export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicant
             onClick={() => applicantsPrimary.onOpen()}
           />
         ) : startPassed ? (
-          <JobStepPrimaryButton icon={CalendarClock} label="Pick a new date" onClick={() => onEdit(job)} />
+          <JobStepPrimaryButton icon={CalendarClock} label={wordInLang("jw.pickNewDate", "Pick a new date")} onClick={() => onEdit(job)} />
         ) : undefined
       }
       notice={
@@ -87,7 +91,9 @@ export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicant
           <>
           {startPassed && (
             <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-              The start time has passed, so nobody can be hired for it. Pick a new date to keep the job and hire someone, or cancel it: the cancel screen shows what comes back to you.
+              {newDateLine
+                ? `${wordInLang("jw.startPassedShort", "The start time has passed, so nobody can be hired for it.")} ${newDateLine}`
+                : wordInLang("jw.startPassedOpen", "The start time has passed, so nobody can be hired for it. Pick a new date to keep the job and hire someone, or cancel it: the cancel screen shows what comes back to you.")}
             </p>
           )}
           {offerClock && (

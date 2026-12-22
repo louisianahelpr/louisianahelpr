@@ -77,11 +77,9 @@ describe("ConfirmedSection back-out is 'Cancel job' (VN-18)", () => {
   });
 });
 
-// The chip must not be offered once helper_cancel_booking would refuse it
-// (job_already_started). Same clock as the RPC: start = date_needed +
-// COALESCE(start_time,'00:00') in America/Chicago. Proven RED before the
-// hasJobStarted guard — the chip rendered in the refused window.
-describe("ConfirmedSection hides Cancel job once the start has passed", () => {
+// Owner 2026-12-22 (JOB-417 / FTU-0555): a Helpr who can't come may still back out after the start
+// (helper_cancel_booking takes it: the poster gets 24 hours to pick a new date), so the chip stays.
+describe("ConfirmedSection keeps Cancel job after the start", () => {
   const renderWith = async (patch: Partial<Job>) => {
     const r = withClient(
       <ConfirmedSection
@@ -95,14 +93,14 @@ describe("ConfirmedSection hides Cancel job once the start has passed", () => {
     return r;
   };
 
-  it("hides the chip for a job whose scheduled start is in the past", async () => {
+  it("keeps the chip for a job whose scheduled start is in the past", async () => {
     await renderWith({ date_needed: "2020-01-01", start_time: "09:00" });
-    expect(screen.queryByRole("button", { name: /^Cancel job/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Cancel job/ })).toBeInTheDocument();
   });
 
-  it("hides the chip for a null-start (flexible) job on a past day (RPC treats null as midnight)", async () => {
+  it("keeps the chip for a null-start (flexible) job on a past day", async () => {
     await renderWith({ date_needed: "2020-01-01", start_time: null });
-    expect(screen.queryByRole("button", { name: /^Cancel job/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Cancel job/ })).toBeInTheDocument();
   });
 
   it("still offers the chip for a clearly future job", async () => {
@@ -111,7 +109,5 @@ describe("ConfirmedSection hides Cancel job once the start has passed", () => {
   });
 });
 
-// Two production lines carry this file: the VN-18 label, and the start-time
-// gate that stops the app offering a cancel helper_cancel_booking would refuse.
-// @mutate src/pages/jobs/appliedJobCard/ConfirmedSection.tsx | const startPassed = hasJobStarted(job.date_needed, job.start_time); | const startPassed = false;
+// The VN-18 label carries this file.
 // @mutate src/pages/jobs/appliedJobCard/ConfirmedSection.tsx | label="Cancel job" | label="Can't make it"

@@ -10,6 +10,8 @@ import { applicationStatusLabel } from "@/lib/statusLabels";
 import { jobStartDateTime } from "@/lib/dateUtils";
 import { JOB_TIMEZONE } from "@/lib/jobDate";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
+import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
 
 /**
  * A CREW MEMBER'S OWN LIFECYCLE (Q1382, owner 2026-10-05: group jobs ON at
@@ -371,7 +373,7 @@ export async function posterReportMemberNoShow(jobId: string, memberId: string):
 export function crewOnTheWayOpensAt(job: { date_needed?: string | null; start_time?: string | null }): Date | null {
   const start = jobStartDateTime(job.date_needed, job.start_time ?? null);
   if (!start) return null;
-  return job.start_time ? new Date(start.getTime() - 2 * 3_600_000) : start;
+  return job.start_time ? new Date(start.getTime() - ON_MY_WAY_LEAD_MS) : start;
 }
 
 /** The greyed button's note, "This button turns on at 1:00 PM" (in Louisiana time, with the day when it is not
@@ -387,6 +389,32 @@ export function crewOnTheWayLockNote(job: { date_needed?: string | null; start_t
   return today
     ? wordInLang("jw.crewTurnsOnAt", `This button turns on at ${time}`, { time })
     : wordInLang("jw.crewTurnsOnAtDay", `This button turns on at ${time} on ${day}`, { time, day });
+}
+
+/**
+ * JOB-505 (owner 2026-12-22): a crew member who took their spot can leave until 2 hours before the start, the moment
+ * the crew books and "I'm on my way" turns on. The same instant as crew_backout_closes_at (20261222200201), which
+ * reads a missing start time as midnight.
+ */
+export function crewBackoutClosesAt(job: { date_needed?: string | null; start_time?: string | null }): Date | null {
+  const start = jobStartDateTime(job.date_needed, job.start_time || "00:00");
+  return start ? new Date(start.getTime() - ON_MY_WAY_LEAD_MS) : null;
+}
+
+/** Until when the member can leave, or that it is too late to. Null when the job has no date. */
+export function crewBackoutNote(job: { date_needed?: string | null; start_time?: string | null }, nowMs = Date.now()): string | null {
+  const closes = crewBackoutClosesAt(job);
+  if (!closes) return null;
+  if (nowMs >= closes.getTime()) {
+    return wordInLang(
+      "jw.crewLeaveClosed",
+      "Less than 2 hours to the start, so you can't leave the crew here. Message the person who posted this job if something comes up.",
+    );
+  }
+  const locale = getLang() === "es" ? "es-US" : "en-US";
+  const day = closes.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric", timeZone: JOB_TIMEZONE });
+  const time = closes.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: JOB_TIMEZONE });
+  return wordInLang("jw.crewLeaveUntil", `You can leave this crew until ${day} at ${time}.`, { day, time });
 }
 
 /**

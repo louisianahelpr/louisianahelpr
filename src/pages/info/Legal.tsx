@@ -18,12 +18,7 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPublic";
 import {
-  type TabKey,
-  VALID_TABS,
-  PAGE_TITLES,
-  PAGE_DESCRIPTIONS,
-  PAGE_CANONICALS,
-  TAB_ORIGIN_LABELS,
+  type TabKey, VALID_TABS, PAGE_TITLES, PAGE_DESCRIPTIONS, PAGE_CANONICALS, TAB_ORIGIN_LABELS,
 } from "./legal/legalSections";
 import { LegalTabBar } from "./legal/LegalTabBar";
 import { LegalPanels } from "./legal/LegalPanels";

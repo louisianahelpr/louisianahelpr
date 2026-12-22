@@ -50,6 +50,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.f.when.today": "Hoy",
   "jh.f.when.next7": "Próximos 7 días",
   "jh.f.clearAll": "Borrar todo",
+  "jh.f.close": "Cerrar",
   "jh.f.showJobs": "Ver trabajos",
   "jh.f.noJobs": "Ningún trabajo coincide",
   "jh.f.showOne": "Ver 1 trabajo",

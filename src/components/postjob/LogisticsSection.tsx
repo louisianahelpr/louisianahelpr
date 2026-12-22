@@ -454,8 +454,8 @@ export function LogisticsSection({
           <RadioCardList
             label={tr("postJob.w.where")}
             options={[
-              { value: "saved", label: savedAddress.streetAddress, sub: tr(savedAddress.fromSettings ? "postJob.w.fromSettings" : "postJob.w.fromLast", { city: savedAddress.city }) },
-              ...otherSavedAddresses.map((p, i) => ({ value: `saved-${i + 1}`, label: p.streetAddress, sub: tr(p.fromSettings ? "postJob.w.fromSettings" : "postJob.w.fromEarlier", { city: p.city }) })),
+              { value: "saved", label: savedAddress.streetAddress, sub: savedAddress.fromSettings ? tr("postJob.w.fromSettings", { city: savedAddress.city }) : tr("postJob.w.fromLast", { city: savedAddress.city }) },
+              ...otherSavedAddresses.map((p, i) => ({ value: `saved-${i + 1}`, label: p.streetAddress, sub: p.fromSettings ? tr("postJob.w.fromSettings", { city: p.city }) : tr("postJob.w.fromEarlier", { city: p.city }) })),
               { value: "else", label: tr("postJob.w.elsewhere"), sub: !onSaved && streetAddress.trim() ? tr("postJob.w.addrBelow") : tr("postJob.w.addAddr") },
             ]}
             value={placeIndex === 0 ? "saved" : placeIndex > 0 ? `saved-${placeIndex}` : "else"}

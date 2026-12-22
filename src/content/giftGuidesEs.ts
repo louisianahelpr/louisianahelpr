@@ -108,15 +108,6 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   menuHint: { before: "Toque", icon: "el menú", after: "para ofertas, imprimibles gratis y más", afterShort: "para ofertas, imprimibles y más", close: "Cerrar" },
   top10Title: "Los 10 mejores regalos para ella",
   tileCount: gifts,
-  moreTitle: "Más guías",
-  entries: [
-    { row: "by-person", title: "Por persona", sub: "Mamá, papá, ella y él", cover: "her" },
-    { row: "for-kids", title: "Para niños", sub: "De bebés a adolescentes", cover: "kids" },
-    { row: "by-budget", title: "Por presupuesto", sub: "Menos de $25, $50 y más", cover: "gifts-by-budget" },
-    { row: "louisiana", title: "Luisiana", sub: "Comida y tiendas locales", cover: "louisiana-food-gifts" },
-    { row: "by-store", title: "Por tienda", sub: "Target, Walmart y más", cover: "store-target" },
-  ],
-  dealsEntry: { title: "Ofertas", sub: "Rebajas y códigos" },
   // The Amazon statement stays word for word in English (Amazon Associates Operating Agreement); only the lead is Spanish.
   disclosureLead: "Enlaces de afiliado:",
   storesStatement: "Louisiana Helpr puede ganar una comisión cuando compra en Walmart, Target, Amazon u otra tienda enlazada aquí, sin costo extra para usted.",
@@ -173,12 +164,6 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   alsoSponsoringTitle: "También patrocinan",
   priceFrom: (dollars: number) => `desde $${dollars}`,
   pricesAsOf: (first: string, last: string) => `Precios revisados ${checkedDays(first, last, "es-US")}, pueden cambiar`,
-  topTitle: "Los 10 mejores de la semana",
-  holidayHub: {
-    title: "Luces y eventos navideños de Luisiana",
-    body: "Luces de Navidad, desfiles y eventos navideños cerca de usted, y un Helpr cuando necesite una mano.",
-    cta: "Ver luces y eventos",
-  },
   giveaways: {
     title: "25 Días de sorteos de Luisiana",
     body: "Gratis para participar. Gane regalos de negocios y marcas locales, con un sorteo nuevo cada día del 1 al 25 de diciembre. Cómo participar está en nuestra publicación de Facebook.",
@@ -196,7 +181,6 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
     cta: "Publicar un trabajo de envolver regalos",
   },
   myListLabel: "Mi lista",
-  myListEmpty: "Toque un corazón en cualquier guía o regalo para guardarlo aquí.",
   searchNone: "Ningún regalo coincide. Pruebe otra palabra.",
   searchCount: (n: number) => (n === 1 ? "1 resultado" : `${n} resultados`),
   searchFailed: "No se pudieron cargar los regalos. Revise su conexión.",

@@ -17416,6 +17416,7 @@ export type Database = {
           delivery_tip_id: string | null
           failure_reason: string | null
           first_repay_attempt_at: string | null
+          held_for: string
           helper_id: string
           job_tip_id: string | null
           repay_transfer_id: string | null
@@ -17424,7 +17425,7 @@ export type Database = {
           stripe_mode: string | null
           tip_id: string
           tip_source: string
-          transfer_id: string
+          transfer_id: string | null
           updated_at: string
         }
         Insert: {
@@ -17433,6 +17434,7 @@ export type Database = {
           delivery_tip_id?: never
           failure_reason?: string | null
           first_repay_attempt_at?: string | null
+          held_for?: string
           helper_id: string
           job_tip_id?: never
           repay_transfer_id?: string | null
@@ -17441,7 +17443,7 @@ export type Database = {
           stripe_mode?: string | null
           tip_id: string
           tip_source?: string
-          transfer_id: string
+          transfer_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -17450,6 +17452,7 @@ export type Database = {
           delivery_tip_id?: never
           failure_reason?: string | null
           first_repay_attempt_at?: string | null
+          held_for?: string
           helper_id?: string
           job_tip_id?: never
           repay_transfer_id?: string | null
@@ -17458,7 +17461,7 @@ export type Database = {
           stripe_mode?: string | null
           tip_id?: string
           tip_source?: string
-          transfer_id?: string
+          transfer_id?: string | null
           updated_at?: string
         }
         Relationships: [

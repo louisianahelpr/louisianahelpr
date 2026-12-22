@@ -1,15 +1,12 @@
 /**
- * Can this Helpr receive a tip right now? Decided UP FRONT, from the same
- * server fact the hire row's Select reads ("payout setup not finished yet",
- * ApplicantHireRow): get_safe_profiles.is_payout_ready
- * (stripe_account_id IS NOT NULL AND stripe_payouts_enabled).
+ * Can this Helpr receive a tip right now? Decided UP FRONT, from the same safe
+ * profile read the hire row uses, so a tip is never offered and then refused at
+ * the last tap (audit 2026-10-28 part 4, F29).
  *
- * Audit 2026-10-28 part 4, F29: the tip was offered three times (the 5-star
- * prompt, "Tip <name>" on the Done card, the tip sheet with its amounts) and
- * refused only at the last tap, when create-payment answered 400 "This Helpr
- * hasn't set up their payout account yet and cannot receive tips". Every tip
- * surface now asks this first and, when the answer is no, offers no tip and
- * says so in one line (tipsNotReadyLine).
+ * JOB-389 (owner 2026-12-22): a missing bank no longer refuses a tip. The tip is
+ * charged, saved, and sent once the Helpr adds their bank (create-payment,
+ * heldTipRepay), so the only thing that says no here is the ID check. The tip
+ * sheet says the tip is saved (tipSavedUntilBankLine) before anyone pays.
  *
  * Owner 2026-10-30: tips are blocked until the Helpr has verified their ID, so
  * while the ID check is on for this member (identity_check) an unverified Helpr
@@ -93,8 +90,8 @@ export function useHelprTakesTips(helperId: string | null | undefined, enabled =
   // THE SERVER'S ANSWER WHEN IT GIVES ONE (Blockers 10, lead 2026-11-03): create-payment's tip gate decides on
   // payout_waits_on_identity, which also exempts a payee the switch is off for, or an enrolled test fixture; the
   // viewer's switch and is_id_verified alone hid a tip the server takes. An older RPC (no field): the old rule.
-  if (a.tipWaitsOnId !== null) return a.payoutReady && !a.tipWaitsOnId;
-  return a.payoutReady && (!idCheckOn || a.idVerified);
+  if (a.tipWaitsOnId !== null) return !a.tipWaitsOnId;
+  return !idCheckOn || a.idVerified;
 }
 
 /**
@@ -137,5 +134,14 @@ export function tipsNotReadyLine(name: string | null | undefined, waitsOnId = fa
     const who = first || wordInLang("mny.tip.thisHelpr", "this Helpr");
     return wordInLang("mny.tip.waitsOnId", `Tips open once ${who} finishes their ID check. The Tip button comes back here when they do.`, { name: who });
   }
-  return `${first || "This Helpr"} hasn't added their bank yet, so a tip can't reach them. You can tip once they do.`;
+  // The server refused for the ID check but this viewer's own switch reads off: say it is not open, without a wrong reason.
+  return wordInLang("mny.tip.notOpenYet", `Tips aren't open for ${first || "this Helpr"} yet. The Tip button comes back here when they are.`, { name: first || wordInLang("mny.tip.thisHelpr", "this Helpr") });
+}
+
+/** JOB-389: what the poster reads before paying a tip to a Helpr with no bank yet. The tip is held, then sent in full. */
+export function tipSavedUntilBankLine(name: string | null | undefined): string {
+  const first = (name ?? "").trim().split(/\s+/)[0];
+  return first
+    ? wordInLang("mny.tip.savedUntilBank", `${first} hasn't added a bank yet. We save your tip and send it as soon as they do.`, { name: first })
+    : wordInLang("mny.tip.savedUntilBankNoName", "Your Helpr hasn't added a bank yet. We save your tip and send it as soon as they do.");
 }

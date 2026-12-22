@@ -6,8 +6,16 @@
  * JOB-399: the same words and link as the paid-tip notice (trg_notify_helper_tip): "<Name> tipped you $X",
  * "All of it is yours, for "<job>".", opening /tips/<id>.
  */
-export function keptTipNotice(tipperName: string, tipId: string, amount: number | null, jobTitle: string | null): { title: string; message: string; link: string } {
+export function keptTipNotice(tipperName: string, tipId: string, amount: number | null, jobTitle: string | null, wasWaitingForBank = false): { title: string; message: string; link: string } {
   const amt = amount != null && Number.isFinite(amount) ? ` $${amount.toFixed(2)}` : "";
+  // JOB-389: this Helpr already heard about the tip when it was paid; now it is on its way to their new bank.
+  if (wasWaitingForBank) {
+    return {
+      title: `Your${amt} tip from ${tipperName} was sent`,
+      message: `You added your bank, so we sent it. All of it is yours, for "${jobTitle || "your work"}".`,
+      link: `/tips/${tipId}`,
+    };
+  }
   return {
     title: `${tipperName} tipped you${amt}`,
     message: `All of it is yours, for "${jobTitle || "your work"}".`,

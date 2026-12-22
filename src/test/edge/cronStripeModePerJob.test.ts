@@ -21,7 +21,7 @@
  * @mutate supabase/functions/auto-tip-charge/index.ts |         ({ stripe, mode } = await stripes.clientForJob(jobId, "new", [c.customer_id as string \| null, c.helper_id as string \| null])); |         ({ stripe, mode } = { stripe: stripes.clientFor("live"), mode: "live" });
  * Q1908 (stored mode wins over today's enrolment; payees still checked; rows that disagree pay nothing):
  * @mutate supabase/functions/_shared/heldTipRepay.ts |       const stored = storedStripeMode(r.stripe_mode); |       const stored = null as StripeMode \| null; void storedStripeMode;
- * @mutate supabase/functions/_shared/heldTipRepay.ts | first_repay_attempt_at, tip_source, stripe_mode") | first_repay_attempt_at, tip_source")
+ * @mutate supabase/functions/_shared/heldTipRepay.ts | first_repay_attempt_at, tip_source, stripe_mode, held_for") | first_repay_attempt_at, tip_source, held_for")
  * @mutate supabase/functions/_shared/chargebackClawback.ts | updated_at, reversed_cents, stripe_mode") | updated_at, reversed_cents")
  * @mutate supabase/functions/_shared/chargebackClawback.ts |     if (m) modes.set(r.dispute_id, | if (false) modes.set(r.dispute_id,
  * @mutate supabase/functions/_shared/chargebackClawback.ts |       if (stored.length > 1) throw new Error( |       if (false) throw new Error(

@@ -123,12 +123,12 @@ async function markReversed(supabase: Db, tipId: string, reversalId: string): Pr
   });
 }
 
-async function notifyKept(supabase: Db, helperId: string, jobId: string | null, tipperId: string | null, tipId: string): Promise<void> {
+async function notifyKept(supabase: Db, helperId: string, jobId: string | null, tipperId: string | null, tipId: string, wasWaitingForBank = false): Promise<void> {
   const tipperName = await memberDisplayNameOf(supabase, tipperId, helperId, "Someone");
   const { data: tip } = await supabase.from("tips").select("amount").eq("id", tipId).maybeSingle();
   const { data: job } = jobId ? await supabase.from("jobs").select("title").eq("id", jobId).maybeSingle() : { data: null };
   const amount = tip?.amount == null ? null : Number(tip.amount);
-  const notice = keptTipNotice(tipperName, tipId, amount, (job?.title as string | undefined) ?? null);
+  const notice = keptTipNotice(tipperName, tipId, amount, (job?.title as string | undefined) ?? null, wasWaitingForBank);
   await insertNotifications(supabase, {
     user_id: helperId,
     ...(jobId ? { job_id: jobId } : {}),
@@ -253,10 +253,36 @@ async function reverseOwed(
   return { kind: "held_back", reversalId: reversal.id };
 }
 
+/** JOB-389: the reason on a tip still waiting for the Helpr's bank (money-reconciliation skips it). */
+export const NO_BANK_REASON = "no_payout_account";
+
+/**
+ * JOB-389 (owner 2026-12-22): a tip paid while the Helpr had no working bank. It was charged to the platform
+ * (no transfer), so the row starts at 'reversed': we hold it, and redriveHeldTips sends it once they add a bank.
+ * Safe on every redelivery: tip_id is the primary key, and a row already there is left as it is.
+ */
+export async function recordTipForNoBank(
+  supabase: Db,
+  a: { tipId: string; helperId: string; amountCents: number; mode: StripeMode | null },
+): Promise<void> {
+  if (!Number.isInteger(a.amountCents) || a.amountCents <= 0) throw new Error(`waiting tip ${a.tipId} has no amount`);
+  const { error } = await supabase.from("tip_hold_redrives").insert({
+    tip_id: a.tipId, helper_id: a.helperId, transfer_id: null, amount_cents: a.amountCents,
+    status: "reversed", held_for: "no_bank", tip_source: "job", stripe_mode: a.mode,
+  });
+  if (error && (error as { code?: string }).code !== "23505") {
+    throw new Error(`waiting tip ${a.tipId} was not recorded: ${error.message}`);
+  }
+}
+
 export type RedriveResult = { repaid: number; kept: number; waiting: number; defects: string[] };
 
 type RedriveRow = {
-  tip_id: string; helper_id: string; transfer_id: string; amount_cents: number; status: string;
+  tip_id: string; helper_id: string; amount_cents: number; status: string;
+  /** Empty only on a held_for 'no_bank' row, which never starts 'owed' (a CHECK in 20261222200101). */
+  transfer_id: string;
+  /** JOB-389: 'no_bank' = never sent, the Helpr had no working bank. Absent or 'payout_hold' = sent and pulled back. */
+  held_for?: string | null;
   updated_at: string | null; created_at: string | null;
   first_repay_attempt_at?: string | null;
   /** Q2459: absent on a row read before 20261102052443 means 'job'. */
@@ -289,7 +315,7 @@ export async function redriveHeldTips(
   const out: RedriveResult = { repaid: 0, kept: 0, waiting: 0, defects: [] };
   const { data, error } = await supabase
     .from("tip_hold_redrives")
-    .select("tip_id, helper_id, transfer_id, amount_cents, status, updated_at, created_at, first_repay_attempt_at, tip_source, stripe_mode")
+    .select("tip_id, helper_id, transfer_id, amount_cents, status, updated_at, created_at, first_repay_attempt_at, tip_source, stripe_mode, held_for")
     .in("status", ["owed", "reversed", "repaying"])
     .limit(200);
   if (error) {
@@ -415,6 +441,12 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
   const { data: prof, error: profErr } = await supabase
     .from("profiles").select("stripe_account_id").eq("user_id", r.helper_id).maybeSingle();
   if (profErr || !prof?.stripe_account_id) {
+    // JOB-389: a Helpr with no bank yet is the plain wait this row is for: no failed attempt, no alert.
+    if (!profErr && r.held_for === "no_bank") {
+      await backToWaiting(supabase, r.tip_id, NO_BANK_REASON, true);
+      out.waiting++;
+      return false;
+    }
     await backToWaiting(supabase, r.tip_id);
     if (profErr) out.defects.push(`tip ${r.tip_id} profile read: ${profErr.message}`);
     else await ageAlert(r, now, "the Helpr has no payout account to send it to");
@@ -459,7 +491,9 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
         fields: { tip_id: r.tip_id, amount_cents: r.amount_cents },
       });
       if (live.held) {
-        await backToWaiting(supabase, r.tip_id, `payee_not_payable: ${live.kind}`);
+        // JOB-389: half-finished bank details are the same wait as none (a failed read stays a defect).
+        if (r.held_for === "no_bank" && !live.defect) await backToWaiting(supabase, r.tip_id, NO_BANK_REASON, true);
+        else await backToWaiting(supabase, r.tip_id, `payee_not_payable: ${live.kind}`);
         // Counted (lh-silent-failure review of the live gate, LOW): a held
         // re-payment is waiting, or a defect when the read itself failed.
         if (live.defect) out.defects.push(`tip ${r.tip_id}: ${live.defect}`);
@@ -525,7 +559,7 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
   }
   // The same notice as a kept tip (it was insertNotifications with the same row, inline). A delivery tip's
   // Helpr was told when it was paid (helpr_task_tip_paid).
-  if (!isDelivery) await notifyKept(supabase, r.helper_id, (tipRow?.job_id as string | undefined) ?? null, (tipRow?.tipper_id as string | undefined) ?? null, r.tip_id);
+  if (!isDelivery) await notifyKept(supabase, r.helper_id, (tipRow?.job_id as string | undefined) ?? null, (tipRow?.tipper_id as string | undefined) ?? null, r.tip_id, r.held_for === "no_bank");
   return true;
 }
 

@@ -15,7 +15,8 @@
  * @mutate src/pages/jobs/appliedJobCard/HelperMoneyNotices.tsx | && payoutAfterHire && hired && PAY_HELD.has(job.payment_status ?? "") | && payoutAfterHire && PAY_HELD.has(job.payment_status ?? "")
  * @mutate src/pages/jobs/appliedJobCard/HelperMoneyNotices.tsx |   const setupOwed = only !== "problem" && payoutAfterHire |   const setupOwed = payoutAfterHire
  * @mutate src/components/payouts/useHiredPayoutPrompt.ts | && !payoutAccountReady(profile) && !seedSeat; | && !payoutAccountReady(profile);
- * @mutate src/components/payouts/useHiredPayoutPrompt.ts | const payouts = payoutAfterHireOn() && | const payouts = 
+ * @mutate src/components/payouts/useHiredPayoutPrompt.ts | let payouts = payoutAfterHireOn() && | let payouts = 
+ * @mutate src/components/payouts/useHiredPayoutPrompt.ts |         if (payoutCheckingOf(status)) payouts = false; | 
  * @mutate src/hooks/useStartPayoutSetup.ts |     if (setupPaused \|\| loading) return; |     if (loading) return;
  * A3-29 (audit 11-01): the job card's notice is the shared next-step line with one button.
  * @mutate src/lib/payoutAfterHire.ts | by: `your ${amountLabel ?? "pay"} is paid after the job, once your bank is added` }; | by: "" };
@@ -32,6 +33,8 @@ let paused = false;
 let profile: Record<string, unknown> | null = { stripe_account_id: null, stripe_payouts_enabled: false, is_seed: false };
 vi.mock("@/lib/payoutAfterHireSwitch", () => ({ usePayoutAfterHireOn: () => switchOn, payoutAfterHireOn: () => switchOn }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile, isLoading: false }) }));
+const checking = vi.hoisted(() => ({ on: false }));
+vi.mock("@/hooks/usePayoutChecking", async (orig) => ({ ...(await orig<object>()), usePayoutChecking: (enabled = true) => enabled && checking.on }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({
   usePayoutSetupPaused: () => paused,
   usePayoutSetupBlock: () => (paused ? "paused" : null),
@@ -63,11 +66,14 @@ import {
   HIRED_PAYOUT_PAUSED_TITLE,
   HIRED_PAYOUT_TITLE,
 } from "@/lib/payoutAfterHire";
+import { queryClient } from "@/lib/queryClient";
 import { PAYOUT_SETUP_PAUSED_COPY } from "@/lib/payoutSetupPaused";
 
 const onboardCalls = () => invokeMock.mock.calls.filter(([fn, o]) => fn === "stripe-connect" && (o as { body?: { action?: string } })?.body?.action === "onboard");
 
 beforeEach(() => {
+  checking.on = false;
+  queryClient.clear();
   switchOn = true;
   paused = false;
   profile = { stripe_account_id: null, stripe_payouts_enabled: false, is_seed: false };
@@ -168,6 +174,15 @@ describe("the job card: Finish payout setup to get paid", () => {
     expect(container.textContent).toBe("");
   });
 
+  it("FTU-1437: Stripe is checking the bank: says so and that the pay is held, with no button to start setup again", () => {
+    checking.on = true;
+    profile = { stripe_account_id: "acct_1", stripe_payouts_enabled: false };
+    const { container } = render(<PayoutSetupJobNotice amountLabel="$40" />);
+    expect(container.textContent).toContain("Stripe is checking your bank. There's nothing you need to do.");
+    expect(container.textContent).toContain("Your $40 is held safely until it's done.");
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
   it("switch off: nothing", () => {
     switchOn = false;
     const { container } = render(<PayoutSetupJobNotice amountLabel="$40" />);
@@ -217,6 +232,15 @@ describe("the prompt is offered after an accept only when it applies", () => {
   };
 
   it("switch on, payouts not ready: offered and open", async () => {
+    expect(await offer()).toEqual({ answered: true, open: true });
+  });
+  it("FTU-1437: account set up and Stripe still checking the bank: not offered; something due: offered", async () => {
+    profile = { stripe_account_id: "acct_1", stripe_payouts_enabled: false };
+    const answer = (requirements: string[]) => ({ data: { connected: true, details_submitted: true, payouts_enabled: false, requirements }, error: null });
+    invokeMock.mockResolvedValue(answer([]));
+    expect(await offer()).toEqual({ answered: false, open: false });
+    queryClient.clear();
+    invokeMock.mockResolvedValue(answer(["external_account"]));
     expect(await offer()).toEqual({ answered: true, open: true });
   });
   it("payouts ready: not offered", async () => {

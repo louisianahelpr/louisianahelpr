@@ -222,7 +222,7 @@ export function SupportReplyComposer({
       // No "nothing was sent" here: a dropped connection can lose the answer to
       // a reply that DID go out, and sending again would mail the member twice
       // (lh-authz-rls review r1 #3). The thread is re-read so the admin can see.
-      toast.error(userFacingError(err, "Couldn't confirm the reply went out. Check the replies on this ticket before sending again."));
+      toast.error(userFacingError(err, "Couldn’t confirm the reply went out. Check the replies on this ticket before sending again."));
       report(err, { tags: { source: "AdminSupport.reply" } });
       onSent();
     } finally {
@@ -247,7 +247,7 @@ export function SupportReplyComposer({
         ? "AI suggestion. Fill in the parts in [brackets] before sending."
         : "AI suggestion. Read and edit it before sending.");
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't suggest a reply right now. Write it yourself."));
+      toast.error(userFacingError(err, "Couldn’t suggest a reply right now. Write it yourself."));
       report(err, { tags: { source: "AdminSupport.suggestReply" } });
     } finally {
       setDrafting(false);

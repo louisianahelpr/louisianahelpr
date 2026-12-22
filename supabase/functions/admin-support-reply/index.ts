@@ -278,7 +278,7 @@ serve(async (req) => {
         const appUrl = getAppUrl()
         const { html, text } = await renderEmail(
           React.createElement(AdminActionEmail, {
-            preheader: subject ? `A reply about "${subject}"` : 'A reply from the Louisiana Helpr team',
+            preheader: subject ? `A reply about "${subject}"` : 'A reply from Louisiana Helpr support',
             title: 'Louisiana Helpr Team replied',
             greetingName: guest ? undefined : greetingOf(member?.full_name),
             paragraphs: [
@@ -302,7 +302,7 @@ serve(async (req) => {
         )
         const emailResult = await queueEmail(admin, {
           to: mailTo,
-          subject: subject ? `Re: ${subject}` : 'A reply from the Louisiana Helpr team',
+          subject: subject ? `Re: ${subject}` : 'A reply from Louisiana Helpr support',
           html,
           text,
           templateName: 'admin_support_reply',

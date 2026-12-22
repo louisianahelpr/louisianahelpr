@@ -52,6 +52,7 @@ import * as React from 'npm:react@18.3.1'
 import { Heading, Text } from 'npm:@react-email/components@0.0.22'
 import { brand, h1, text as textStyle } from './styles.ts'
 import { BaseLayout, BrandButton, MarketingFooter } from './components.tsx'
+import { WELCOME_REASON, WELCOME_UNSUBSCRIBE } from '../welcomeEmail.ts'
 
 /** Every email in this file is per-recipient and carries its own opt-out link. */
 interface CommercialEmailProps {
@@ -207,6 +208,73 @@ export const ReEngagementEmail = ({
     <BrandButton href={dashboardUrl} label="See open jobs" widthPx={200} />
     <Text className="e-text" style={textStyle}>
       Open the app when you're ready. - Louisiana Helpr
+    </Text>
+  </BaseLayout>
+)
+
+/** FTU-0119: the day 7 email for a member whose profiles.language is 'es'. Says what WelcomeDripStep3Email says. */
+export const TipsEmailEs = ({ greetingName, dashboardUrl, unsubscribeUrl }: CommercialEmailProps) => (
+  <BaseLayout
+    lang="es"
+    preheader="Cuatro cosas para que cada trabajo y cada venta salgan bien."
+    footer={
+      <MarketingFooter
+        unsubscribeUrl={unsubscribeUrl}
+        reasonLine={WELCOME_REASON.es}
+        unsubscribeLabel={WELCOME_UNSUBSCRIBE.es}
+      />
+    }
+  >
+    <Heading className="e-h1" style={{ ...h1, fontSize: '22px' }}>
+      Cuatro consejos para tu primer trabajo o venta
+    </Heading>
+    <Text className="e-text" style={textStyle}>
+      {greetingName ? `Hola, ${greetingName}.` : 'Hola.'} Cuatro cosas para que cada trabajo y cada venta salgan bien:
+    </Text>
+    <ol className="e-text" style={listStyle}>
+      <li>
+        <Bold>Da detalles:</Bold> una descripción clara y fotos atraen a las personas correctas
+      </li>
+      <li>
+        <Bold>Responde rápido:</Bold> así se reservan los trabajos y se venden los artículos
+      </li>
+      <li>
+        <Bold>Deja reseñas:</Bold> ayudan a los vecinos a saber en quién confiar
+      </li>
+      <li>
+        <Bold>Cuídate:</Bold> mantén los mensajes y los pagos en la app
+      </li>
+    </ol>
+    <BrandButton href={dashboardUrl} label="Abrir Louisiana Helpr" widthPx={240} />
+    <Text className="e-text" style={textStyle}>
+      ¿Preguntas? Escríbenos a admin@louisianahelpr.com. - Louisiana Helpr
+    </Text>
+  </BaseLayout>
+)
+
+/** FTU-0119: the win-back for a member whose profiles.language is 'es'. Says what ReEngagementEmail says. */
+export const WinBackEmailEs = ({ greetingName, dashboardUrl, unsubscribeUrl }: CommercialEmailProps) => (
+  <BaseLayout
+    lang="es"
+    preheader="Mira lo que hay cerca de ti en Louisiana Helpr"
+    footer={
+      <MarketingFooter
+        unsubscribeUrl={unsubscribeUrl}
+        reasonLine={WELCOME_REASON.es}
+        unsubscribeLabel={WELCOME_UNSUBSCRIBE.es}
+      />
+    }
+  >
+    <Heading className="e-h1" style={{ ...h1, fontSize: '22px' }}>
+      Mira lo que hay cerca de ti
+    </Heading>
+    <Text className="e-text" style={textStyle}>
+      {greetingName ? `Hola, ${greetingName}.` : 'Hola.'} Cerca de ti hay trabajos para hacer, ayuda para contratar y
+      cosas para comprar o vender en Louisiana Helpr.
+    </Text>
+    <BrandButton href={dashboardUrl} label="Ver trabajos abiertos" widthPx={230} />
+    <Text className="e-text" style={textStyle}>
+      Abre la app cuando quieras. - Louisiana Helpr
     </Text>
   </BaseLayout>
 )

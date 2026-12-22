@@ -203,7 +203,7 @@ describe("FTUD-63: Declutter managers on admin screens", () => {
     expect(screen.getByText(/Active · 20% of each sale · since/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "End" }));
     fireEvent.click(screen.getByRole("button", { name: "End it" }));
-    expect(toastError).toHaveBeenCalledWith("Say why you're ending it first.");
+    expect(toastError).toHaveBeenCalledWith("Say why you’re ending it first.");
     fireEvent.change(screen.getByLabelText("Why you're ending it"), { target: { value: "Kept the money" } });
     fireEvent.click(screen.getByRole("button", { name: "End it" }));
     await waitFor(() => expect(state.rpc.some(([fn, a]) => fn === "declutter_admin_end_manager_grant" && (a as { p_reason: string }).p_reason === "Kept the money")).toBe(true));

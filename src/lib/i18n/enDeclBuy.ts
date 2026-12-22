@@ -466,8 +466,8 @@ export const enDeclBuy = {
   // FTU-1336: the giver's no-show sheet on a free item: no "buyer", and the taker's 30-day pause.
   "dhs.ns.againstTakerFree": "Missed pickups count against the person picking it up, not you. If this pickup is cancelled for a no-show, they can't ask for free items for 30 days.",
   // DEC-182: the seller's own move. The server refuses a time past the buyer's 7-day deadline (invalid_slot).
-  "dbk.sellerBadSlot": "Pick a time before the buyer's 7-day pickup deadline ({by}).",
-  "dbk.sellerBadSlotNoDate": "Pick a time before the buyer's 7-day pickup deadline.",
+  "dbk.sellerBadSlot": "Pick a time before the buyer’s 7-day pickup deadline ({by}).",
+  "dbk.sellerBadSlotNoDate": "Pick a time before the buyer’s 7-day pickup deadline.",
   "dbk.before": "before {by}",
   // Reviewer 12-03: no free date-and-time box for the seller (small call S6: a time outside their hours needs the
   // buyer's OK), so the line says how to get a time instead.

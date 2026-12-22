@@ -984,7 +984,7 @@ export function useUserProfileData(userId: string | undefined, currentUserId: st
       }
 
       // No direct select (lead 11-05): a page the server could not give is not appended; Load more can be tapped again.
-      toast.error("Couldn't load more reviews. Try again.");
+      toast.error("Couldn’t load more reviews. Try again.");
     } finally {
       setLoadingMoreReviews(false);
     }

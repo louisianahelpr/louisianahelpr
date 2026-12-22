@@ -63,7 +63,7 @@ const SaveHelperButton = ({
     // 23505: already back (a second tap, or another tab): that is the goal.
     if (error && error.code !== "23505") {
       hapticError();
-      toast.error("Couldn't save Helpr — try again?");
+      toast.error("Couldn’t save Helpr. Try again.");
       return;
     }
     setSaved(true);
@@ -105,7 +105,7 @@ const SaveHelperButton = ({
       setSaved(previousSaved);
       onChange?.(previousSaved);
       hapticError();
-      toast.error(previousSaved ? "Couldn't unsave Helpr — try again?" : "Couldn't save Helpr — try again?");
+      toast.error(previousSaved ? "Couldn’t unsave Helpr. Try again." : "Couldn’t save Helpr. Try again.");
     } else if (nextSaved) {
       successToast("Saved to your Helprs", {
         action: { label: "View", onClick: () => navigate("/profile?tab=saved_helpers") },

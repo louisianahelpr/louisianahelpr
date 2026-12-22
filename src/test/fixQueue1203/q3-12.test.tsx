@@ -13,8 +13,8 @@
  * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx |             label="Close and release" |             label="Resolve & pay"
  * @mutate src/pages/posts/CompletionChoiceSheet.tsx | {submitting ? "Sending…" : `Send to ${whoMid}`} | {submitting ? "Sending…" : "Send revision request"}
  * @mutate supabase/functions/_shared/notification-templates.ts | Next: when they mark it done, check the work and tap Approve and release.` | Next: check it and confirm it's done once they mark it done.`
- * @mutate src/pages/posts/CompletionChoiceSheet.tsx | toast.error("Couldn't send that. Please try again."); | toast.error("Couldn't send the revision request. Please try again.");
- * @mutate src/pages/posts/CompletionChoiceSheet.tsx | ? "Some photos couldn't be attached. Your note was still sent." | ? "Some photos couldn't be attached — your revision request was still sent."
+ * @mutate src/pages/posts/CompletionChoiceSheet.tsx | toast.error("Couldn’t send that. Try again."); | toast.error("Couldn't send the revision request. Try again.");
+ * @mutate src/pages/posts/CompletionChoiceSheet.tsx | ? "Some photos couldn’t be attached. Your note was still sent." | ? "Some photos couldn't be attached — your revision request was still sent."
  * @mutate src/lib/posterJobStatusLabel.ts |   if (status === "revision_requested") return t("cp.chip.revision_requested.poster"); |   if (false) return "";
  * @mutate src/components/StatusBadge.tsx | const label = poster ? posterJobStatusLabel(status) : jobStatusLabel(status); | const label = jobStatusLabel(status);
  * @mutate src/lib/expiredListingInThread.ts | if (status === "revision_requested" && view?.viewerIsPoster === true) | if (false)
@@ -215,9 +215,9 @@ describe("Q3-12", () => {
 
   it("FTU-0390 review: toasts, the poster's status word, the approve clock and the two money notices", async () => {
     const sheet = src("src/pages/posts/CompletionChoiceSheet.tsx");
-    expect(sheet).toContain('"Some photos couldn\'t be attached. Your note was still sent."');
-    expect(sheet).toContain('"Your photos couldn\'t be attached. Your note was still sent."');
-    expect(sheet).toContain('toast.error("Couldn\'t send that. Please try again.");');
+    expect(sheet).toContain('"Some photos couldn’t be attached. Your note was still sent."');
+    expect(sheet).toContain('"Your photos couldn’t be attached. Your note was still sent."');
+    expect(sheet).toContain('toast.error("Couldn’t send that. Try again.");');
     expect(sheet).not.toMatch(/revision request|—/);
 
     // The poster reads "Fix asked"; the Helpr and admin keep the canonical word.

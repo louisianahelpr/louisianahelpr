@@ -184,7 +184,7 @@ export const enDeclRefund = {
   "drf.askUsBody": "We read what you and {who} sent and decide. The money stays held until then.",
   "drf.askUsSend": "Ask us",
   "drf.askUsSent": "Sent. We'll look and tell you both.",
-  "drf.askUsNotYet": "We can't take this yet. Try again in a few minutes.",
+  "drf.askUsNotYet": "We can’t take this yet. Try again in a few minutes.",
   // Fix queue 12-03 Q4-54 DEC-235: what a refund does not cover is reported with the problem form.
   "drf.reportOther": "Felt unsafe, or something else wrong? Tell us here.",
 } as const;

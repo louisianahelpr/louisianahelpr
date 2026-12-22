@@ -44,6 +44,7 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: h.profile, isLoading: false }) }));
 vi.mock("@/lib/payoutAfterHireSwitch", () => ({ usePayoutAfterHireOn: () => true, payoutAfterHireOn: () => true }));
+vi.mock("@/hooks/usePayoutChecking", async (orig) => ({ ...(await orig<object>()), usePayoutChecking: () => false }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false, usePayoutSetupBlock: () => null }));
 vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireStatus: () => ({ settled: true, allowed: true }) }));
 vi.mock("@/lib/biometricGate", () => ({
@@ -206,7 +207,7 @@ describe("JOB-340 / FTU-0683: the hire prompt and the job card can make a busine
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
     fireEvent.click(screen.getByRole("checkbox", { name: /registered business/ }));
     fireEvent.click(screen.getByRole("button", { name: SET_UP_PAYOUTS_LABEL }));
-    await waitFor(() => expect(h.toast.error).toHaveBeenCalledWith("Enter your business's legal name, as it appears on its tax papers."));
+    await waitFor(() => expect(h.toast.error).toHaveBeenCalledWith("Enter your business’s legal name, as it appears on its tax papers."));
     expect(h.order).toEqual([]);
   });
 

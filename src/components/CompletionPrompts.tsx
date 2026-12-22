@@ -207,7 +207,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       setReferralCopied(true);
       setTimeout(() => setReferralCopied(false), 2000);
     } catch {
-      toast.error("Couldn't copy. Try long-pressing the link.");
+      toast.error("Couldn’t copy. Try long-pressing the link.");
     }
   };
 
@@ -231,7 +231,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
     try { await submitReviewOnce(); } finally { savingRef.current = false; }
   };
   const submitReviewOnce = async () => {
-    if (rating === 0) { hapticError(); toast.error(wordInLang("jdn.pickRating", "Please select a rating.")); return; }
+    if (rating === 0) { hapticError(); toast.error(wordInLang("jdn.pickRating", "Select a rating.")); return; }
     hapticMedium();
     setSaving(true);
     // `.select("id")` + unwrapMutation: a null error is not a review. An
@@ -254,7 +254,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
         ),
         {
           action: "post your review",
-          rejectedMessage: "We couldn't post your review — this job may no longer be open for reviews. Refresh and try again.",
+          rejectedMessage: "Couldn’t post your review. This job may no longer be open for reviews. Refresh and try again.",
           context: { jobId },
         },
       )[0]?.id;
@@ -266,9 +266,9 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
     setSaving(false);
     if (error) {
       if (error.code === "23505") { recordReviewInActivityCache(jobId); setSentRating(rating); setStep(offerTipAfterReview(rating) ? "tip" : "nps"); }
-      else if (error.code === "23514" && error.message) { hapticError(); toast.error(userFacingError(error, "We couldn't submit your review — please try again.")); } // server contact-leak refusal (TS-010)
+      else if (error.code === "23514" && error.message) { hapticError(); toast.error(userFacingError(error, "Couldn’t submit your review. Try again.")); } // server contact-leak refusal (TS-010)
       else if (error instanceof WriteRejectedError) { hapticError(); toast.error(error.userMessage); }
-      else { hapticError(); toast.error("We couldn't submit your review — please try again."); }
+      else { hapticError(); toast.error("Couldn’t submit your review. Try again."); }
     } else {
       hapticSuccess();
       // `onDone` only clears this prompt; nothing else tells the activity
@@ -341,7 +341,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, "Couldn't send that tip — please try again"));
+      if (error) throw new Error(await functionErrorMessage(error, "Couldn’t send that tip. Try again."));
       if (data?.error) throw new Error(data.error);
       // JOB-366: a tip for this Helpr went through minutes ago and nothing was charged now. Ask, never "went through".
       if (data?.recent === true && !confirmAnother) { setTipRecentAsk(true); return; }
@@ -351,11 +351,11 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       // JOB-390: when Stripe's page closes (the app's in-app browser, the website's sheet) the prompt moves past the
       // tip, as TipDialog does, and the cards re-read so a paid tip shows as Tipped instead of a second "Pay $X".
       if (page) await checkoutPage.open(page, () => { void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all }); setStep(afterTipStep); });
-      else throw new Error("Couldn't start checkout. Please try again.");
+      else throw new Error("Couldn’t start checkout. Try again.");
     } catch (err) {
       // Reported like TipDialog's (a sheet that failed to load is otherwise invisible).
       report(err, { tags: { source: "money.tip", action: "tip", screen: "job_done" }, context: { jobId } });
-      const message = userFacingError(err, "Couldn't send that tip — please try again.");
+      const message = userFacingError(err, "Couldn’t send that tip. Try again.");
       toast.error(message);
     } finally {
       savingRef.current = false;

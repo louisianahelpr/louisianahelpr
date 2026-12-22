@@ -37,5 +37,5 @@ export function isAllowedUploadType(file: { type: string }, allowed: readonly st
 
 /** The toast for a refused file, naming the formats the site takes. */
 export function unsupportedUploadCopy(file: { name: string }, formats: string): string {
-  return `"${file.name}" isn't a supported file type. Use ${formats}.`;
+  return `"${file.name}" isn’t a supported file type. Use ${formats}.`;
 }

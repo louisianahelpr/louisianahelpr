@@ -31,7 +31,7 @@ interface PayoutStatusRowProps {
 const BOX =
   "w-full flex items-center gap-2.5 rounded-ds-md border px-3 py-2.5 text-left";
 
-type Shown = "setup" | "error";
+type Shown = "setup" | "error" | "checking";
 
 /**
  * EVERY STATE IS THE SAME HEIGHT (reds, 2026-10-17). The box above was shared,
@@ -58,6 +58,10 @@ function StackedCopy({ shown, setupWords }: { shown: Shown | null; setupWords?: 
             PAID; they never stand between a Helpr and accepting a job. */}
         <span className={cell("setup")} data-payout-copy="setup">
           <span className="font-semibold">{setupWords?.lead ?? wordInLang("yp.payout.setupLead", "Set up payouts.")}</span> {setupWords?.rest ?? wordInLang("yp.payout.setupRest", "Add your bank so you can get paid.")}
+        </span>
+        {/* FTU-1437: everything is in and Stripe is checking the bank. No action, so no action word beside it. */}
+        <span className={cell("checking")} data-payout-copy="checking">
+          <span className="font-semibold">{wordInLang("yp.payout.checkingLead", "Stripe is checking your bank.")}</span> {wordInLang("yp.payout.checkingRest", "There's nothing you need to do.")}
         </span>
         {/* Burnt-sienna, not destructive red: we have NOT established that
             anything is wrong with the account — only that we couldn't ask. The
@@ -118,6 +122,15 @@ export function PayoutStatusRow({ prompt, onSetUp, onRetry, setupPaused = false,
         <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--burnt-sienna))" }} />
         <StackedCopy shown="error" setupWords={setupWords} />
       </button>
+    );
+  }
+
+  if (prompt.kind === "setup" && prompt.checking) {
+    return (
+      <div role="status" className={BOX} style={{ borderColor: "hsl(var(--border))", background: "hsl(var(--olivewood) / 0.05)", minHeight: 44 }}>
+        <Landmark className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--bark))" }} />
+        <StackedCopy shown="checking" setupWords={setupWords} />
+      </div>
     );
   }
 

@@ -230,7 +230,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
     },
     onError: (e) => {
       report(e, { tags: { source: "GiftCard.donate" } });
-      errorToast(wordInLang("gc.sendFailed", "Couldn't send gift card"), { description: userFacingError(e, wordInLang("gc.pleaseTryAgain", "Please try again.")) });
+      errorToast(wordInLang("gc.sendFailed", "Couldn’t send gift card"), { description: userFacingError(e, wordInLang("gc.pleaseTryAgain", "Try again.")) });
     },
   });
 

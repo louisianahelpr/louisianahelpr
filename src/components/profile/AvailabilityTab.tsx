@@ -274,7 +274,7 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
       // failure this screen cannot see on its own, so it needs a signal.
       report(err, { severity: "error", tags: { source: "AvailabilityTab.toggle" }, context: { userId } });
       hapticError();
-      toast.error(wordInLang("jh.a.toggleFailed", "Couldn't update availability — try again."));
+      toast.error(wordInLang("jh.a.toggleFailed", "Couldn’t update availability. Try again."));
     } finally {
       setToggling(false);
     }
@@ -296,7 +296,7 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
     } catch (err) {
       report(err, { severity: "error", tags: { source: "AvailabilityTab.toggleNearYou" }, context: { userId } });
       hapticError();
-      toast.error(wordInLang("jh.a.saveFailed", "Couldn't save that. Try again."));
+      toast.error(wordInLang("jh.a.saveFailed", "Couldn’t save that. Try again."));
     } finally {
       setSavingNearYou(false);
     }

@@ -71,7 +71,7 @@
 //   5 — the detail sheet stops stating the true distance.
 // @mutate src/components/dashboard/JobCard.tsx | isCommutableDistance(rawTripMiles) | true
 // @mutate src/hooks/useDrivingTime.ts | if (!isCommutableDistance(miles)) return null; | if (false) return null;
-// @mutate src/hooks/useUserLocation.ts | setState({ status: "ready", lat, lng, source: "device", approximate: !precise }); | failWith("Couldn't get your location");
+// @mutate src/hooks/useUserLocation.ts | setState({ status: "ready", lat, lng, source: "device", approximate: !precise }); | failWith("Couldn’t get your location");
 // @mutate src/hooks/useUserLocation.ts | if (precise) void persistUserLocation(lat, lng); | void persistUserLocation(lat, lng);
 // @mutate src/components/dashboard/JobDetailDialog.tsx | distMilesForDriving={distMilesForDriving} | distMilesForDriving={null}
 

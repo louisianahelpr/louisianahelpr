@@ -13,7 +13,7 @@ export function useUnblock(currentUserId: string | null | undefined, userId: str
     const ok = await unblockUser(currentUserId, userId);
     setUnblocking(false);
     if (!ok) {
-      toast.error("Couldn't unblock this person. Please try again.");
+      toast.error("Couldn’t unblock this person. Try again.");
       return;
     }
     toast.success("Unblocked");

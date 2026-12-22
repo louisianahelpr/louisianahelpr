@@ -131,7 +131,7 @@ export const enSellForm = {
   "sf.t.queuedAt": "Listed. We're checking it first, then we send your offer at {price} and tell you.",
   "sf.t.freeNoWanted": "Listed for free. Once it's up, you can tell them from Wanted near you.",
   "sf.t.freeTold": "Listed for free. We told them it's here, so they can ask for it.",
-  "sf.t.answerFailed": "Listed, but the answer wasn't sent: {why}",
+  "sf.t.answerFailed": "Listed, but the answer wasn’t sent: {why}",
   // Ease batch (owner-approved 11-20): a first sale's pickup on the one screen (FirstSalePickup.tsx), and the way out to
   // the other ways to sell.
   "sf.fs.head": "Pickup",

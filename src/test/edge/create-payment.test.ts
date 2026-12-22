@@ -4878,7 +4878,7 @@ describe("create-payment edge function", () => {
       // Q2167 (lh-money-escrow@b1730c932#7): the Helpr is told the card fee came off, and the
       // audit row books it beside the pre-debt computed figure. Both read the LEDGER row's metadata.
       // @mutate supabase/functions/create-payment/index.ts | helprFaultFeeCents: ledgerHelprFaultFeeCents(row.metadata), | helprFaultFeeCents: 0,
-      // @mutate supabase/functions/create-payment/index.ts | : "Your payment has been transferred"}${faultClause ? ` (${faultClause})` : ""}.`, | : "Your payment has been transferred"}.`,
+      // @mutate supabase/functions/create-payment/index.ts | : "Your payment has been transferred"}${faultClause ? ` (${faultClause})` : ""}.${READ_OUR_DECISION}`, | : "Your payment has been transferred"}.${READ_OUR_DECISION}`,
       // @mutate supabase/functions/create-payment/index.ts | helpr_fault_fee_cents: settledTransfer.helprFaultFeeCents, | helpr_fault_fee_cents: 0,
       it("Quick Release names a Helpr-fault card fee in the Helpr's notice and the audit row (Q2167)", async () => {
         seedReleasable();

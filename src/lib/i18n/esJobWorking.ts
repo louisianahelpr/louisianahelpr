@@ -90,7 +90,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jdn.save": "Guardar",
   "jdn.saving": "Guardando…",
   "jdn.cancel": "Cancelar",
-  "jdn.replyFailed": "No se pudo guardar su respuesta. ¿Lo intenta otra vez?",
+  "jdn.replyFailed": "No se pudo guardar su respuesta. Inténtelo otra vez.",
   "jdn.report": "Reportar",
   "jw.crewDeclineNoStrike": "Rechazarlo no cuenta como falta.",
   "jw.crewStay": "Seguir en el equipo",

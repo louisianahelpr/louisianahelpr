@@ -73,7 +73,7 @@ export const HelprFaultDisputeDialog = ({ job, profiles, onClose, onDone }: Help
       onDone();
     } catch (err: unknown) {
       report(err, { tags: { source: "money.adminRefund", action: "admin_refund_dispute", screen: "/admin" }, context: { jobId: job.id, helprFault: true } });
-      toast.error(userFacingError(err, "Couldn't send that refund — try again."));
+      toast.error(userFacingError(err, "Couldn’t send that refund. Try again."));
     } finally {
       inFlight.current = false;
       setSending(false);

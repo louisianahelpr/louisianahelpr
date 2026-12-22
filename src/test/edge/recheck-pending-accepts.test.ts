@@ -57,7 +57,10 @@ const WAITING_PROFILE = {
   stripe_payouts_enabled: false,
 };
 
-const profileUpdates = () => scenario.writes.filter((w) => w.table === "profiles" && w.op === "update");
+const allProfileUpdates = () => scenario.writes.filter((w) => w.table === "profiles" && w.op === "update");
+/** FTU-1437's "Stripe is checking the bank" stamp is its own best-effort write; the rest are the payout gate. */
+const isStamp = (w: { payload?: unknown }) => Object.keys((w.payload ?? {}) as object).join() === "stripe_payout_checking_at";
+const profileUpdates = () => allProfileUpdates().filter((w) => !isStamp(w));
 
 /** The refresh pass's own profiles read (refreshAllConnectGates selects "stripe_account_id, user_id, ..."). */
 const REFRESH_SELECT = "stripe_account_id, user_id";
@@ -91,6 +94,23 @@ describe("Q1186: recheck-pending-accepts re-checks Helprs whose accept waits on 
     scenario.reads.payment_method_fingerprints = { rows: [] };
   });
   afterEach(() => resetEnv());
+
+  it.each([
+    ["everything in, nothing due: stamped", { details_submitted: true, requirements: { currently_due: [], past_due: [] } }, true],
+    ["something still due: cleared", { details_submitted: true, requirements: { currently_due: ["external_account"], past_due: [] } }, false],
+    ["setup not finished: cleared", { details_submitted: false, requirements: { currently_due: [], past_due: [] } }, false],
+  ])("FTU-1437: the 'Stripe is checking the bank' stamp, %s", async (_name, extra, stamped) => {
+    stripeMock.accounts.retrieve.mockResolvedValue({ ...ENABLED, payouts_enabled: false, ...extra });
+    await cron();
+    const stamps = allProfileUpdates().filter(isStamp);
+    expect(stamps).toHaveLength(1);
+    const at = (stamps[0].payload as { stripe_payout_checking_at: string | null }).stripe_payout_checking_at;
+    expect(at === null ? false : Date.now() - Date.parse(at) < 60_000).toBe(stamped);
+    expect(stamps[0].filters).toEqual(expect.arrayContaining([
+      expect.objectContaining({ column: "user_id", value: HELPR }),
+      expect.objectContaining({ column: "stripe_account_id", value: ACCT }),
+    ]));
+  });
 
   it("a Helpr who finished Stripe has the gate opened from Stripe's answer (the write the accept trigger waits on)", async () => {
     stripeMock.accounts.retrieve.mockResolvedValue(ENABLED);

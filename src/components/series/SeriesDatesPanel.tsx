@@ -133,7 +133,7 @@ export function SeriesDatesPanel({
       await refresh();
     } catch (err) {
       hapticError();
-      toast.error(userFacingError(err, "Couldn't update your visit dates. Check your connection and try again."));
+      toast.error(userFacingError(err, "Couldn’t update your visit dates. Check your connection and try again."));
     } finally {
       setBusy(false);
     }

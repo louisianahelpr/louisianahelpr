@@ -40,11 +40,11 @@ export function helprFaultBody(helperId: string | null, kind: HelprFaultKind, no
 export function toastHelprFaultOutcome(data: unknown): void {
   const outcome = (data as { helprFault?: Partial<HelprFaultOutcome> } | null)?.helprFault;
   if (!outcome) {
-    toast.warning("Refund sent, but the server did not confirm the Helpr-at-fault part. Check the job's audit log.");
+    toast.warning("Refund sent, but the server did not confirm the Helpr-at-fault part. Check the job’s audit log.");
     return;
   }
   if (outcome.helprGone) {
-    toast.warning("Helpr's account is gone: the card fee was kept from the refund.");
+    toast.warning("Helpr’s account is gone: the card fee was kept from the refund.");
   } else if (outcome.billFailed) {
     toast.error("Refund sent; billing the Helpr failed. Open the job in Admin > Jobs and press Bill the Helpr.");
   } else {

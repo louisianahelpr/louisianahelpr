@@ -3,7 +3,7 @@
  * typing a subject gets up to three matching Help center questions above the message box, each linking to its topic's
  * anchor on /help. A signed-in member does not (their help is the AI answer on Send).
  *
- * @mutate src/pages/info/Support.tsx |                 {isReady && !user && guestSuggestions.length > 0 && ( |                 {false && (
+ * @mutate src/components/support/SupportForm.tsx | {isReady && !user && guestSuggestions.length > 0 && ( | {false && (
  * @mutate src/lib/helpSuggestions.ts |       if (score > 0) scored.push( |       if (score > 99) scored.push(
  */
 import { fireEvent, render, screen } from "@testing-library/react";

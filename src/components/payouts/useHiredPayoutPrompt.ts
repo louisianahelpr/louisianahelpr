@@ -4,6 +4,8 @@ import { needsIdentityCheck } from "@/lib/identityCheck";
 import { payoutAccountReady } from "@/lib/payoutAfterHire";
 import { payoutAfterHireOn } from "@/lib/payoutAfterHireSwitch";
 import { queryClient } from "@/lib/queryClient";
+import { fetchPayoutStatus } from "@/lib/payoutSetupQueries";
+import { payoutCheckingOf } from "@/hooks/usePayoutChecking";
 import { queryKeys } from "@/lib/queryKeys";
 import { fetchPayoutSetupHireAllowed } from "@/lib/payoutSetupHireFetch";
 
@@ -42,8 +44,16 @@ export function useHiredPayoutPrompt(kind: "job" | "delivery" = "job") {
         .maybeSingle();
       if (profileErr || !profile) return false;
       const seedSeat = profile.is_seed === true && !profile.stripe_account_id;
-      const payouts = payoutAfterHireOn() && !payoutAccountReady(profile) && !seedSeat;
+      let payouts = payoutAfterHireOn() && !payoutAccountReady(profile) && !seedSeat;
       const identity = kind === "job" && needsIdentityCheck(profile);
+      // FTU-1437: bank details already in and Stripe checking them: nothing to set up, so the payout step is left out
+      // (the ID check still opens the sheet). A failed status read keeps the payout step as before.
+      if (payouts && profile.stripe_account_id) {
+        const status = await queryClient
+          .fetchQuery({ queryKey: queryKeys.payoutSetup.status(userId), queryFn: fetchPayoutStatus, staleTime: 60_000, retry: false })
+          .catch(() => null);
+        if (payoutCheckingOf(status)) payouts = false;
+      }
       if (!payouts && !identity) return false;
       // FTU-0324: the hire answer may be cached false from before this accept (60 s stale time). Re-ask the server
       // before the prompt opens, so it opens with "Finish payout setup", never the not-hired-yet state. A failed

@@ -12,7 +12,7 @@ export async function prepareProofPhotos(picked: File[], allowed: (f: File) => b
   for (const f of picked) {
     const ready = isHeicFile(f) ? await heicToJpeg(f) : f;
     if (!ready) {
-      toast.error(`"${f.name}" is a HEIC photo this browser can't read. Save it as a JPG, or take the photo on your phone in the Helpr app.`);
+      toast.error(`"${f.name}" is a HEIC photo this browser can’t read. Save it as a JPG, or take the photo on your phone in the Helpr app.`);
     } else if (!allowed(ready)) {
       toast.error(unsupportedUploadCopy(f, "a JPG, PNG, WebP or HEIC photo"));
     } else {

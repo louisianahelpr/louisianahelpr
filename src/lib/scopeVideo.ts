@@ -27,7 +27,7 @@ const DURATION_SLACK_SECONDS = 0.5;
 /** Why a picked file cannot be the scope video, or null when size and type are fine. */
 export function scopeVideoFileProblem(file: { type: string; size: number }): string | null {
   if (!SCOPE_VIDEO_TYPES.includes(file.type)) {
-    return "That video format isn't supported. Use an MP4, MOV or WebM clip.";
+    return "That video format isn’t supported. Use an MP4, MOV or WebM clip.";
   }
   if (file.size > SCOPE_VIDEO_MAX_BYTES) {
     return "That video is too large (max 50 MB). Try a shorter clip.";

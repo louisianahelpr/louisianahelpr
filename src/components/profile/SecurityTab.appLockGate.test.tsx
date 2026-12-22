@@ -267,7 +267,7 @@ describe("Sign out Everywhere: an unconfirmed sign-out sends the person to sign 
     expect(await screen.findByText("login page")).toBeInTheDocument();
     expect(signOutWithPushCleanup).toHaveBeenCalledWith({ scope: "global" });
     expect(toastError).toHaveBeenCalledWith(
-      "Logged out on this device. We couldn't confirm your other devices. Log in and use Log out of all devices again.",
+      "Logged out on this device. We couldn’t confirm your other devices. Log in and use Log out of all devices again.",
     );
   });
 });

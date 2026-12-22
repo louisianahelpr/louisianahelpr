@@ -323,7 +323,7 @@ export const ProfileTabPanels = ({
 
       {tab === "support" && (
         <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
-          <SupportInline userId={user?.id} onBack={onBackFromTab} />
+          <SupportInline onBack={onBackFromTab} />
         </Suspense>
       )}
 

@@ -89,7 +89,7 @@ export const enFrontDoor = {
   "fd.sup.err.subject": "Add a short subject so we know what it’s about.",
   "fd.sup.err.message": "Tell us what’s going on.",
   "fd.sup.err.messageShort": "Please write at least {n} characters so we can help.",
-  "fd.sup.err.send": "We couldn’t send that. Please try again.",
+  "fd.sup.err.send": "Couldn’t send that. Try again.",
   // The nine topics (lib/supportTopics.ts keeps the English and the admin-facing reportLabel).
   "fd.sup.t.message.label": "Talk to a real person",
   "fd.sup.t.message.desc": "Ask our team anything.",
@@ -208,7 +208,7 @@ export const enFrontDoor = {
   "fd.choice.new": "I’m new here",
   "fd.choice.existing": "I already have an account",
   "fd.choice.marked": "Got it. Tap {name} again to create your account.",
-  "fd.choice.error": "We couldn’t finish that sign-in. Tap Apple or Google again to retry.",
+  "fd.choice.error": "Couldn’t finish that sign-in. Tap Apple or Google again to retry.",
   // Unsubscribe (/unsubscribe, an email's link; Unsubscribe.tsx COPY / FAILURE hold the same English)
   "fd.unsub.job_matches.ask": "Turn off new-job emails?",
   "fd.unsub.job_matches.askBody": "We’ll stop emailing {who} about new jobs near you (at most one email a day), including jobs from your saved searches. New jobs still show in the app, and you’ll still get email about your own jobs, messages and payments.",
@@ -297,7 +297,7 @@ export const enFrontDoor = {
   "fd.terms.bodyTail": ". Tap I agree to continue using Helpr.",
   "fd.terms.agree": "I agree",
   "fd.terms.saving": "Saving…",
-  "fd.terms.failed": "Couldn’t record your acceptance. Please try again.",
+  "fd.terms.failed": "Couldn’t record your acceptance. Try again.",
   "fd.terms.rejected": "We couldn’t record your acceptance. Please try again, or contact support if it keeps happening.",
   "fd.bday.title": "Happy birthday, {name}",
   "fd.bday.titleNoName": "Happy birthday",
@@ -320,6 +320,7 @@ export const enFrontDoor = {
   "fd.strike.final": "Final warning:",
   "fd.strike.finalBody": "One more violation will result in a 7-day suspension.",
   "fd.strike.review": "Review",
+  "fd.strike.hide": "Hide for now",
   "fd.ban.terms": "Terms",
   "fd.ban.privacy": "Privacy",
   // Walk 12-1 #74: Apple/Google refusals on /login (loginNotice.oauthNoticeInLang; English built in oauthRedirectError.ts).
@@ -393,7 +394,7 @@ export const enFrontDoor = {
   "fd.sup.subjectPh": "A few words, like: My payout hasn’t arrived",
   "fd.sup.ai.region": "Suggested answer",
   "fd.sup.ai.notSent": "Your message hasn’t been sent yet.",
-  "fd.sup.ai.heading": "This might answer it, from our Help Center",
+  "fd.sup.ai.heading": "This might answer it, from our Help center",
   "fd.sup.ai.disclaimer": "Written by our AI assistant. It can’t see your account or change anything.",
   "fd.sup.ai.answered": "That answered it, don’t send",
   "fd.sup.ai.send": "Send my message to the team",

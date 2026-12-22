@@ -37,10 +37,10 @@ export function useReviewResponse(
         // JOB-378: a refusal the server words for people (contact details in a public reply, too long, not shown
         // yet) says so, as ReviewForm does, instead of "try again" on text that will be refused again.
         if (error.code === "23514" && error.message) {
-          toast.error(userFacingError(error, "Couldn't save your response. Try again?"));
+          toast.error(userFacingError(error, "Couldn’t save your response. Try again."));
           return;
         }
-        toast.error(isMissingRpcNamed(error, "respond_to_review") ? "Couldn't save your response right now — try again?" : "Couldn't save your response — try again?");
+        toast.error(isMissingRpcNamed(error, "respond_to_review") ? "Couldn’t save your response. Try again." : "Couldn’t save your response. Try again.");
         return;
       }
       // Optimistic update locally so the response appears immediately.
@@ -54,7 +54,7 @@ export function useReviewResponse(
       setRespondingToReview(null);
       setResponseText("");
     } catch {
-      toast.error("Couldn't save your response — try again?");
+      toast.error("Couldn’t save your response. Try again.");
     } finally {
       setSavingResponse(false);
     }

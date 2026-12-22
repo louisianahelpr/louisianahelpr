@@ -95,7 +95,7 @@ export async function buildTeamThreadPlaceholder(
     .maybeSingle();
   if (res.error) {
     report(res.error, { severity: "warning", tags: { source: "buildTeamThreadPlaceholder" } });
-    return { problem: wordInLang("dl.threadFailed", "Couldn't open that conversation — please try again.") };
+    return { problem: wordInLang("dl.threadFailed", "Couldn’t open that conversation. Try again.") };
   }
   if (!res.data) return { problem: wordInLang("dl.threadGone", "This conversation isn't available.") };
   const profile = indexProfiles([res.data]).get(teamUser);
@@ -338,7 +338,7 @@ export async function fetchConversations(
     if (!anyResolved) {
       thumbWarningShown.current = true;
       // Audit 12-1 #47: in the member's language (esChatParts "cp.thumbsFailed").
-      toast.warning(wordInLang("cp.thumbsFailed", "Couldn't load image previews — your messages are intact."));
+      toast.warning(wordInLang("cp.thumbsFailed", "Couldn’t load image previews. Your messages are intact."));
     }
   }
 
@@ -517,7 +517,7 @@ export async function buildDeepLinkPlaceholder(
       severity: "warning",
       tags: { source: "buildDeepLinkPlaceholder" },
     });
-    return { problem: wordInLang("dl.threadFailed", "Couldn't open that conversation — please try again.") };
+    return { problem: wordInLang("dl.threadFailed", "Couldn’t open that conversation. Try again.") };
   }
 
   // Guard: if neither the user profile nor the job record resolved,

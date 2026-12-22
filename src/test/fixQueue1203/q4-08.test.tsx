@@ -426,7 +426,7 @@ describe("Q4-08", () => {
     vi.mocked(toast.error).mockClear();
     rpcAnswer.error = { message: "job_not_live" };
     await tapConfirm();
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("We couldn't save that. This job may have been cancelled. Refresh the page."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn’t save that. This job may have been cancelled. Refresh the page."));
     expect(reportSpy).not.toHaveBeenCalled();
   });
 
@@ -435,7 +435,7 @@ describe("Q4-08", () => {
     vi.mocked(toast.error).mockClear();
     rpcAnswer.error = { message: "connection reset" };
     await tapConfirm();
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("We couldn't confirm just now. Try again."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn’t confirm. Try again."));
     expect(reportSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -444,7 +444,7 @@ describe("Q4-08", () => {
     vi.mocked(toast.error).mockClear();
     rpcAnswer.error = { message: "not_signed_in" };
     await tapConfirm();
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("You're signed out. Sign in and try again."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("You’re signed out. Sign in and try again."));
     expect(reportSpy).not.toHaveBeenCalled();
   });
 

@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/utils";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -111,7 +112,7 @@ export function PetForm({
       !confirmedDuplicate
     ) {
       setConfirmedDuplicate(true);
-      toast.warning(wordInLang("jt.pets.sameName", `You already have a pet named ${form.name.trim()} — tap Save again if this is a different ${form.species}.`, { name: form.name.trim() }));
+      toast.warning(wordInLang("jt.pets.sameName", `You already have a pet named ${endSentence(form.name.trim())} Tap Save again if this is a different ${form.species}.`, { name: endSentence(form.name.trim()) }));
       return;
     }
     setSaving(true);
@@ -123,7 +124,7 @@ export function PetForm({
       onClose();
     } catch (err) {
       report(err, { tags: { area: "pet_profiles.save" } });
-      toast.error(wordInLang("jt.pets.couldntSavePetProfilePlease", "Couldn't save pet profile — please try again."));
+      toast.error(wordInLang("jt.pets.couldntSavePetProfilePlease", "Couldn’t save pet profile. Try again."));
       hapticError();
     } finally {
       setSaving(false);

@@ -59,6 +59,6 @@ describe("Help, empty module, no reload", () => {
     h.empty = 1;
     render(<MemoryRouter initialEntries={["/home"]}><HelpEntry /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
-    await waitFor(() => expect(h.toasts).toContain("error:Help didn't open. Tap Help to try again."));
+    await waitFor(() => expect(h.toasts).toContain("error:Help didn’t open. Tap Help to try again."));
   });
 });

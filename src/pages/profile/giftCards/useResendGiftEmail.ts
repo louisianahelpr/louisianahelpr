@@ -21,17 +21,17 @@ export function useResendGiftEmail() {
         body: { action: "resend", gift_id: giftId },
       });
       if (error) {
-        throw new Error(await functionErrorMessage(error, wordInLang("gc.resendFailedBody", "Couldn't send it right now. Please try again.")));
+        throw new Error(await functionErrorMessage(error, wordInLang("gc.resendFailedBody", "Couldn’t send it. Try again.")));
       }
       if (data?.error) throw new Error(data.error);
-      if (!data?.ok) throw new Error(wordInLang("gc.resendFailedBody", "Couldn't send it right now. Please try again."));
+      if (!data?.ok) throw new Error(wordInLang("gc.resendFailedBody", "Couldn’t send it. Try again."));
       toast(wordInLang("gc.resent", "Email sent again"), {
         description: wordInLang("gc.resentBody", "We sent the claim link to the same address."),
       });
     } catch (e) {
       report(e, { tags: { source: "GiftCard.resend" } });
-      errorToast(wordInLang("gc.resendFailed", "Couldn't send the email"), {
-        description: userFacingError(e, wordInLang("gc.resendFailedBody", "Couldn't send it right now. Please try again.")),
+      errorToast(wordInLang("gc.resendFailed", "Couldn’t send the email"), {
+        description: userFacingError(e, wordInLang("gc.resendFailedBody", "Couldn’t send it. Try again.")),
       });
     } finally {
       setResendingId(null);

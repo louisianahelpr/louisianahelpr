@@ -32,7 +32,7 @@ export function usePayoutsCsvExport(payouts: StripePayout[] | undefined, hasMore
         yearPayouts = all.payouts;
       } catch (e) {
         report(e, { severity: "warning", tags: { area: "earnings", op: "payoutsCsvYear" }, context: { year } });
-        toast.error(wordInLang("mny.csv.loadFailed", "Couldn't load all your payouts"), { description: wordInLang("mny.csv.loadFailedBody", `Your ${year} payouts CSV wasn't made. Try again in a moment.`, { year }) });
+        toast.error(wordInLang("mny.csv.loadFailed", "Couldn’t load all your payouts"), { description: wordInLang("mny.csv.loadFailedBody", `Your ${year} payouts CSV wasn’t made. Try again in a moment.`, { year }) });
         return;
       }
     }

@@ -50,7 +50,7 @@ export function unwrap<T>(result: { data: T; error: { message: string } | null; 
  */
 export async function functionErrorMessage(
   error: unknown,
-  fallback = "Couldn't complete that action — please try again.",
+  fallback = "Couldn’t complete that action. Try again.",
 ): Promise<string> {
   const ctx = (error as { context?: unknown } | null)?.context;
   if (ctx instanceof Response) {

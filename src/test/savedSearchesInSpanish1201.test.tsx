@@ -53,7 +53,7 @@ describe("audit 12-1 #126 rest: the Saved searches dialog body", () => {
 /**
  * Walk2 review (audit 12-1 #126 rest): the saved row's "Loc:", every toast, the two refresh notes and the load-error
  * title still printed English in Español. Each reads jh.ss.* now.
- * @mutate src/components/SavedSearches.tsx | toast.error(wordInLang("jh.ss.loadErr", "We couldn't load your saved searches — please try again.")); | toast.error("We couldn't load your saved searches — please try again.");
+ * @mutate src/components/SavedSearches.tsx | toast.error(wordInLang("jh.ss.loadErr", "Couldn’t load your saved searches. Try again.")); | toast.error("Couldn’t load your saved searches. Try again.");
  * @mutate src/components/SavedSearches.tsx | title={wordInLang("jh.ss.loadTitle", "We couldn't load your saved searches.")} | title="We couldn't load your saved searches."
  */
 describe("audit 12-1 #126 rest (walk2): the dialog's toasts, Loc: and error title", () => {

@@ -170,7 +170,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
     try {
       window.print();
     } catch {
-      toast.error(wordInLang("jt.record.couldntOpenThePrintDialog", "Couldn't open the print dialog"), {
+      toast.error(wordInLang("jt.record.couldntOpenThePrintDialog", "Couldn’t open the print dialog"), {
         description: wordInLang("jt.record.useShareRecordPdfTo", "Use Share record (PDF) to send this record instead."),
       });
     }

@@ -10,7 +10,7 @@
  * and unknownZipIsNeverSilent pin it); this file pins the Spanish.
  *
  * @mutate src/pages/auth/signup/signupHelpers.ts | return t("pw.stillNeeds", { needs: joined }); | return `Your password still needs ${joined}.`;
- * @mutate src/pages/auth/signup/signupHelpers.ts | toast.error(t("upload.fileType", { label })); | toast.error(`${label}: that file type isn't supported — try JPG, PNG, or WEBP.`);
+ * @mutate src/pages/auth/signup/signupHelpers.ts | toast.error(t("upload.fileType", { label })); | toast.error(`${label}: that file type isn’t supported. Try JPG, PNG, or WEBP.`);
  * @mutate src/pages/auth/completeProfile/constants.ts | reject(new Error(t("common.timedOut", { label }))) | reject(new Error(`${label} timed out.`))
  * @mutate src/lib/jobIntent.ts | return reason === "notify" ? t("signup.notifySubtitle") : undefined; | return reason === "notify" ? "Sign up to get notified when paid work lands." : undefined;
  * @mutate src/components/profile/DeleteAccountDialog.tsx | title={t("deleteAccount.beforeYouGo")} | title="Before you go"

@@ -84,7 +84,7 @@ describe("ResponseDeadlineDialog", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /^hire jane$/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Couldn't send the offer. Please try again.", // JOB-178: the jp.hire.sendFailed words
+      "Couldn’t send the offer. Try again.", // JOB-178: the jp.hire.sendFailed words
     );
   });
 });

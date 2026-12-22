@@ -63,8 +63,8 @@ describe("Q5-36", () => {
     const { result } = renderHook(() => useTaskSteps("task", "user"), { wrapper: wrap });
     act(() => { result.current.delivered.mutate(new File(["x"], "a.jpg")); });
     await waitFor(() => expect(toastError).toHaveBeenCalled());
-    expect(toastError).toHaveBeenCalledWith("Turn on location so we can confirm you're at the drop-off address.");
-    expect(t("ddw.step.locSeller")).toBe("Turn on location so we can confirm you're at the seller's address.");
+    expect(toastError).toHaveBeenCalledWith("Turn on location so we can confirm you’re at the drop-off address.");
+    expect(t("ddw.step.locSeller")).toBe("Turn on location so we can confirm you’re at the seller’s address.");
     expect(read("src/components/declutter/DeliveryCantFinish.tsx")).toContain('t("ddw.step.locSeller")');
   });
 });

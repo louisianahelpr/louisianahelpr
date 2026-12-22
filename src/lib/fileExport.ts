@@ -179,7 +179,7 @@ export async function saveOrShareFile({
   } catch {
     // Reading our own freshly-built blob should not fail, but if it does the
     // user must hear about it — silence is the defect this module exists for.
-    toast.error(wordInLang("mny.fx.failed", `Couldn't prepare ${label}`, { label }), { description: wordInLang("mny.fx.failedBody", "Try again in a moment.") });
+    toast.error(wordInLang("mny.fx.failed", `Couldn’t prepare ${label}`, { label }), { description: wordInLang("mny.fx.failedBody", "Try again in a moment.") });
     return false;
   }
 

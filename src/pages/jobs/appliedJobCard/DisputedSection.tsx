@@ -101,8 +101,8 @@ export function DisputedSection({
         hapticError();
         toast.error(
           expected
-            ? (lifecycleErrorMessage(error) ?? "We couldn't withdraw that dispute — please try again.")
-            : "We couldn't withdraw that dispute — please try again.",
+            ? (lifecycleErrorMessage(error) ?? "Couldn’t withdraw that dispute. Try again.")
+            : "Couldn’t withdraw that dispute. Try again.",
         );
         return;
       }
@@ -339,7 +339,7 @@ export function DisputedSection({
                       ? { dispute_helper_response: disputeResponse.trim(), dispute_status: "helper_responded" }
                       : { dispute_helper_response: disputeResponse.trim() };
                   const { data: saved, error } = await supabase.from("jobs").update(patch).eq("id", app.job_id).select("id");
-                  if (error || !saved || saved.length === 0) { hapticError(); toast.error("We couldn't submit your response — please try again."); setSubmittingResponse(false); return; }
+                  if (error || !saved || saved.length === 0) { hapticError(); toast.error("Couldn’t submit your response. Try again."); setSubmittingResponse(false); return; }
                   // Server-built copy (Q223); it reads dispute_status for the
                   // "an admin is reviewing it" variant.
                   if (job.customer_id) await notifyJobParty({ user_id: job.customer_id, job_id: job.id, template: "dispute_response" });

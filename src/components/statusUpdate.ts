@@ -79,7 +79,7 @@ export function statusUpdate(d: StatusUpdateDeps) {
       if (gateErr) {
         report(gateErr, { tags: { source: "JobTracking.doneGateFetch" } });
         hapticError();
-        toast.error("Couldn't check the job's completion requirements — try again?");
+        toast.error("Couldn’t check the job’s completion requirements. Try again.");
         setUpdating(false);
         return;
       }
@@ -165,8 +165,8 @@ export function statusUpdate(d: StatusUpdateDeps) {
         report(arrivalErr, { tags: { source: "JobTracking.markArrival" } });
         toast.error(
           isMissingRpcNamed(arrivalErr, "mark_helper_arrival") // short window between merge and the auto-deploy landing
-            ? "Arrival check-in is updating — try again in a minute."
-            : (rpcErrorMessage("mark_helper_arrival", arrivalErr) ?? lifecycleErrorMessage(arrivalErr) ?? "Couldn't mark you arrived — try again?"),
+            ? "Arrival check-in is updating. Try again in a minute."
+            : (rpcErrorMessage("mark_helper_arrival", arrivalErr) ?? lifecycleErrorMessage(arrivalErr) ?? "Couldn’t mark you arrived. Try again."),
         );
         setUpdating(false);
         loadTracking();
@@ -182,7 +182,7 @@ export function statusUpdate(d: StatusUpdateDeps) {
           tags: { source: "JobTracking.markArrival" },
         });
         hapticError();
-        toast.error("Couldn't mark you arrived — try again?");
+        toast.error("Couldn’t mark you arrived. Try again.");
         setUpdating(false);
         loadTracking();
         return;
@@ -267,7 +267,7 @@ export function statusUpdate(d: StatusUpdateDeps) {
             report(doneErr, { tags: { source: "JobTracking.helperCompleted" } });
           }
           hapticError();
-          toast.error(lifecycleErrorMessage(doneErr) ?? mutationErrorMessage(doneErr, "Couldn't mark the job complete — try again?"));
+          toast.error(lifecycleErrorMessage(doneErr) ?? mutationErrorMessage(doneErr, "Couldn’t mark the job complete. Try again."));
           setUpdating(false);
           loadTracking();
           return;
@@ -284,7 +284,7 @@ export function statusUpdate(d: StatusUpdateDeps) {
         toast.error(
           lifecycleErrorMessage(doneRpcErr)
             ?? rpcErrorMessage("rpc_helper_mark_done", doneRpcErr)
-            ?? "Couldn't mark the job complete — try again?",
+            ?? "Couldn’t mark the job complete. Try again.",
         );
         setUpdating(false);
         loadTracking();
@@ -308,7 +308,7 @@ export function statusUpdate(d: StatusUpdateDeps) {
             tags: { source: "JobTracking.finishRelease" },
             context: { jobId },
           });
-          toast.warning("Marked done. The person who posted this job already approved, but we couldn't schedule your payout just now. Because they approved, we schedule it for you within the day unless something needs a look. Refresh the page.", { duration: 8000 });
+          toast.warning("Marked done. The person who posted this job already approved, but we couldn’t schedule your payout just now. Because they approved, we schedule it for you within the day unless something needs a look. Refresh the page.", { duration: 8000 });
         } else {
           // Q222 analytics + Q2029 success moment (the poster release's beat): true only for a NEW completion, so a replay never plays twice.
           if (trackJobCompleted(jobId, rel as { bothDone?: boolean } | null, "job_tracking", helperId)) fireSuccessMoment({ label: "Job completed" });
@@ -359,7 +359,7 @@ export function statusUpdate(d: StatusUpdateDeps) {
         if (!isExpectedLifecycleRefusal(otwErr)) report(otwErr, { tags: { source: "JobTracking.markOnTheWay" } });
         hapticError();
         // lifecycleErrorMessage: a refusal from the tracking row's own trigger (continue_day_not_yet, 20261108160000).
-        toast.error(rpcErrorMessage("helper_mark_on_the_way", otwErr) ?? lifecycleErrorMessage(otwErr) ?? "Couldn't mark you on the way — try again?");
+        toast.error(rpcErrorMessage("helper_mark_on_the_way", otwErr) ?? lifecycleErrorMessage(otwErr) ?? "Couldn’t mark you on the way. Try again.");
         setUpdating(false);
         setTracking(trackingBeforeWrite);
         loadTracking();
@@ -403,7 +403,7 @@ export function statusUpdate(d: StatusUpdateDeps) {
         report(writeErr, { tags: { source: "JobTracking.updateStatus" } });
       }
       hapticError();
-      toast.error(lifecycleErrorMessage(writeErr) ?? mutationErrorMessage(writeErr, "Couldn't update your status — try again?"));
+      toast.error(lifecycleErrorMessage(writeErr) ?? mutationErrorMessage(writeErr, "Couldn’t update your status. Try again."));
       setUpdating(false);
       setTracking(trackingBeforeWrite);
       loadTracking();
@@ -460,7 +460,7 @@ export function statusUpdate(d: StatusUpdateDeps) {
       }
       if (stampErrors.length > 0) {
         hapticError();
-        toast.error("Saved for you, but we couldn't update what the person who posted this job sees — check your connection.");
+        toast.error("Saved for you, but we couldn’t update what the person who posted this job sees. Check your connection.");
         setUpdating(false);
         loadTracking();
         return;

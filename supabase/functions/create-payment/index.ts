@@ -66,6 +66,7 @@ import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { formatExactDollars, payoutWithheldMetadata, roundPayoutDownCents } from "../_shared/money.ts";
 import { payoutPromiseSentence, readPromisedPayout } from "../_shared/payoutPromise.ts";
 import { POSTER_RELEASE_BEFORE_HELPR_DONE, posterFinishRefusalMessage } from "../_shared/posterFinish.ts";
+import { decisionTextFrom, disputeDecisionLink, READ_OUR_DECISION } from "../_shared/disputeDecisionNotice.ts";
 import { helprFaultFeeCapCents, helprFaultFeeDeductedClause, ledgerHelprFaultFeeCents, restoreHelprFaultFee, takeHelprFaultFee } from "../_shared/helprFaultFee.ts";
 import { arrivalEstablished, arrivalGateMessage } from "../_shared/arrivalRule.ts";
 import { checkUnsettledDispute } from "../_shared/unsettledDispute.ts";
@@ -4524,7 +4525,7 @@ serve(async (req) => {
         jobId,
         outcome: "helper",
         decidedBy: user.id,
-        decisionText: "Resolved by admin Quick Release: the full escrow was released to the helpr.",
+        decisionText: decisionTextFrom(body.decisionNote, "Resolved by admin Quick Release: the full escrow was released to the helpr."),
         helperCents: settledTransfer.amountCents,
         transferId: settledTransfer.transferId,
       });
@@ -4573,15 +4574,15 @@ serve(async (req) => {
           job_id: job.id,
           title: "Dispute resolved — payment released!",
           // Q2167: and say so when a Helpr-fault card fee came off it.
-          message: `The dispute on "${job.title}" has been resolved in your favor. ${ledgerTransferredCents != null ? `$${formatExactDollars(ledgerTransferredCents / 100)} has been transferred` : "Your payment has been transferred"}${faultClause ? ` (${faultClause})` : ""}.`,
-          type: "payment", link: "/profile?tab=earnings",
+          message: `The dispute on "${job.title}" has been resolved in your favor. ${ledgerTransferredCents != null ? `$${formatExactDollars(ledgerTransferredCents / 100)} has been transferred` : "Your payment has been transferred"}${faultClause ? ` (${faultClause})` : ""}.${READ_OUR_DECISION}`,
+          type: "payment", link: disputeDecisionLink(job.id),
         });
       }
       await insertNotifications(supabaseAdmin, {
         user_id: job.customer_id,
         title: "Dispute resolved",
-        message: `The dispute on "${job.title}" has been resolved. Payment was released to the Helpr.`,
-        type: "info", link: `/posts?job=${job.id}`,
+        message: `The dispute on "${job.title}" has been resolved. Payment was released to the Helpr.${READ_OUR_DECISION}`,
+        type: "info", link: disputeDecisionLink(job.id),
       });
 
       // Settled. The claim would expire on its own and the job is no longer
@@ -5081,9 +5082,9 @@ serve(async (req) => {
         jobId,
         outcome: "poster",
         decidedBy: user.id,
-        decisionText: disputeHelprFault && !disputeHelprFaultGone
+        decisionText: decisionTextFrom(body.decisionNote, disputeHelprFault && !disputeHelprFaultGone
           ? "Resolved by an admin Quick Refund: the Helpr was at fault, so all of the payment for the job went back to the person who posted it."
-          : "Resolved by an admin Quick Refund: most of the payment went back to the person who posted this job.",
+          : "Resolved by an admin Quick Refund: most of the payment went back to the person who posted this job."),
         refundCents: disputeRefundCents + disputeGift.spendableCents,
         refundId: disputeRefundId,
       });
@@ -5126,22 +5127,23 @@ serve(async (req) => {
           keptUnnamed: true,
           recipientId: job.customer_id ?? null,
           jobId: job.id,
-          extra: `The dispute on "${job.title}" was resolved in your favor.${disputeHelprFault ? (disputeHelprFaultGone ? " The Helpr was at fault." : " The Helpr was at fault, so all of your payment for the job comes back to you.") : ""}${disputeGift.posterSentence}`,
+          extra: `The dispute on "${job.title}" was resolved in your favor.${disputeHelprFault ? (disputeHelprFaultGone ? " The Helpr was at fault." : " The Helpr was at fault, so all of your payment for the job comes back to you.") : ""}${disputeGift.posterSentence}${READ_OUR_DECISION}`,
+          link: disputeDecisionLink(job.id, disputeRefundId),
         });
       } else {
         await insertNotifications(supabaseAdmin, {
           user_id: job.customer_id,
           title: "Dispute resolved",
-          message: `The dispute on "${job.title}" has been resolved in your favor.${disputeGift.posterSentence}`,
-          type: "payment", link: `/posts?job=${job.id}`,
+          message: `The dispute on "${job.title}" has been resolved in your favor.${disputeGift.posterSentence}${READ_OUR_DECISION}`,
+          type: "payment", link: disputeDecisionLink(job.id),
         });
       }
       if (job.helper_id) {
         await insertNotifications(supabaseAdmin, {
           user_id: job.helper_id,
           title: "Dispute resolved",
-          message: `The dispute on "${job.title}" has been resolved. The person who posted it has been refunded.`,
-          type: "info", link: `/jobs?job=${job.id}`,
+          message: `The dispute on "${job.title}" has been resolved. The person who posted it has been refunded.${READ_OUR_DECISION}`,
+          type: "info", link: disputeDecisionLink(job.id),
         });
       }
 

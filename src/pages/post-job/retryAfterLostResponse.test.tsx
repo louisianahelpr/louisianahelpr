@@ -270,7 +270,7 @@ describe("Q267 (b): the job landed, create-payment's response was lost, the post
     server.refuseNextPayment = true;
     await press(result.current.handleSubmit);
     expect(server.jobs).toHaveLength(0);
-    expect(errorToasts().slice(-1)[0]).toMatch(/^Couldn't start payment: Job budgets run/);
+    expect(errorToasts().slice(-1)[0]).toMatch(/^Couldn’t start payment: Job budgets run/);
   });
 
   it("an edit between presses is a new post: the stale job is removed, the new one paid for", async () => {

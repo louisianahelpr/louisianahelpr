@@ -387,6 +387,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.payout.pending": "Se le deben {amount}{debt}. Lo enviamos a su cuenta de pagos cuando esté lista y nada lo detenga.",
   "shb.payout.pendingReady": "Se están enviando {amount} a su cuenta de pagos{debt}. La mayoría de los bancos lo muestran en 2 a 5 días hábiles.",
   "shb.payout.pendingNeedsSetup": "{amount} lo esperan{debt}. Configure sus pagos para recibirlo.",
+  "shb.payout.pendingChecking": "{amount} lo esperan{debt}. Stripe está revisando su banco y lo enviamos cuando termine.",
   "shb.payout.pendingBlocked": "{amount} lo esperan{debt}. Se queda seguro aquí hasta que se abran los pagos.",
   "shb.payout.sentOn": "{amount} enviados a su cuenta de pagos el {date}{debt}. La mayoría de los bancos lo muestran en 2 a 5 días hábiles.",
   "shb.payout.setUpLink": "Configurar pagos",

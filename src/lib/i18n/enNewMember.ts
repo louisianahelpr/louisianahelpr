@@ -78,7 +78,7 @@ export const enNewMember = {
   "home.gs.emails": "Email me jobs and items near me",
   "home.gs.emailsSub": "You can turn these off any time in Settings.",
   "home.gs.emailsOn": "You're on the list. We'll email you what's near you.",
-  "home.gs.emailsFailed": "That didn't save. Try again.",
+  "home.gs.emailsFailed": "That didn’t save. Try again.",
 } as const;
 
 addEnglish(enNewMember);

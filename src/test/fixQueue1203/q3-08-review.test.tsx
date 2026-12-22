@@ -7,7 +7,7 @@
  * @mutate src/components/sections/AppTopBar.tsx | />\n    {subtitle} | />
  * @mutate src/pages/jobs/JobsSection.tsx |  mine={mine} subtitle={newcomer} /> |  mine={mine} />
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |  subtitle={newcomer} globalSearch | globalSearch
- * @mutate src/components/help/HelpEntry.tsx | toast.error(wordInLang("acct.help.openFailed", "Help didn't open. Tap Help to try again.")) | toast.error("Help didn't open. Tap Help to try again.")
+ * @mutate src/components/help/HelpEntry.tsx | toast.error(wordInLang("acct.help.openFailed", "Help didn’t open. Tap Help to try again.")) | toast.error("Help didn’t open. Tap Help to try again.")
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -141,7 +141,7 @@ describe("Q3-08 review", () => {
   it("FTU-0928: when the Help panel cannot load, the toast is English for an English reader", async () => {
     wrap(<HelpEntry />, "/home");
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
-    await waitFor(() => expect(st.toasts).toEqual(["Help didn't open. Tap Help to try again."]));
+    await waitFor(() => expect(st.toasts).toEqual(["Help didn’t open. Tap Help to try again."]));
   });
 
   it("FTU-0928: and Spanish for a Spanish reader", async () => {

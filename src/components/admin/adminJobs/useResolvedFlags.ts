@@ -22,7 +22,7 @@ export function useResolvedFlags() {
       if (error) {
         // Not blank-and-silent: the admin is told the Resolved marks could not be read (every flag then shows).
         report(error, { severity: "warning", tags: { source: "AdminJobs.resolvedFlags" } });
-        toast.error("Couldn't load which flags were reviewed. Every flag shows until you refresh.");
+        toast.error("Couldn’t load which flags were reviewed. Every flag shows until you refresh.");
         return;
       }
       setResolvedFlags(new Set((data ?? []).map((r) => r.job_id)));
@@ -40,7 +40,7 @@ export function useResolvedFlags() {
       report(error, { tags: { source: "AdminJobs.setFlagReview" }, context: { jobId, reviewed } });
       setResolvedFlags(before);
       toast.error(rpcErrorMessage("admin_set_job_flag_review", error)
-        ?? (reviewed ? "Couldn't mark that flag reviewed. Try again." : "Couldn't re-open that flag. Try again."));
+        ?? (reviewed ? "Couldn’t mark that flag reviewed. Try again." : "Couldn’t re-open that flag. Try again."));
       return;
     }
     // JOB-582: the Jobs number in the rail is this same list, so it moves with the tap.

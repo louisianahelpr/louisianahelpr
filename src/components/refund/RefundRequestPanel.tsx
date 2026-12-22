@@ -101,7 +101,7 @@ function RefundRequestPanelOpen({
         report(refreshErr, { tags: { source: "RefundRequestPanel.refresh" }, context: { jobId: job.id } });
       }
     } catch (err) {
-      toast.error(userFacingError(err, "We couldn't withdraw that. Check your connection and try again."));
+      toast.error(userFacingError(err, "Couldn’t withdraw that. Check your connection and try again."));
     } finally {
       setWithdrawing(false);
     }

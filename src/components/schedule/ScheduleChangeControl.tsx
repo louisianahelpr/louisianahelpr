@@ -69,7 +69,7 @@ export function useScheduleChangeAct(jobId: string, userId: string) {
       await settle();
     } catch (err) {
       hapticError();
-      toast.error(userFacingError(err, "Couldn't update the date change. Check your connection and try again."));
+      toast.error(userFacingError(err, "Couldn’t update the date change. Check your connection and try again."));
     } finally {
       setBusy(false);
     }

@@ -185,7 +185,7 @@ export const enDeclSellTabs = {
   // FTUD-349 (12-11): the PDF names the donor and says who made it. No value, no tax words.
   "dsl.don.pdfDonor": "Given by {name}",
   "dsl.don.pdfFrom": "This is a record from Louisiana Helpr. It was not issued by the charity.",
-  "dsl.don.saveFailed": "We couldn't make the receipt. Try again.",
+  "dsl.don.saveFailed": "Couldn’t make the receipt. Try again.",
   "ddv.cf.r.wrong_address": "{who} says the address or map pin is wrong.",
   "ddv.cf.r.cant_get_in": "{who} says they can't get in, like a gate, a code or a locked building.",
   "ddv.cf.r.nobody_there": "{who} says nobody was there and it can't be left.",

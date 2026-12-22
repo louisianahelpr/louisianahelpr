@@ -42,7 +42,7 @@ describe("requireOnline", () => {
       setNavigatorOnLine(false);
       (await import("./connectivity")).setConnectivity(false);
       expect(requireOnline()).toBe(false);
-      expect(toastError).toHaveBeenCalledWith("You're offline. Try again when you're back.");
+      expect(toastError).toHaveBeenCalledWith("You’re offline. Try again when you’re back.");
     });
 
     // Owner 10-31: online, but Chrome said navigator.onLine=false. The hint
@@ -78,7 +78,7 @@ describe("requireOnline", () => {
       setNavigatorOnLine(true);
       onlineManager.setOnline(false);
       expect(requireOnline()).toBe(false);
-      expect(toastError).toHaveBeenCalledWith("You're offline. Try again when you're back.");
+      expect(toastError).toHaveBeenCalledWith("You’re offline. Try again when you’re back.");
     });
 
     it("still blocks on navigator.onLine=false when Capacitor has not reported yet", async () => {

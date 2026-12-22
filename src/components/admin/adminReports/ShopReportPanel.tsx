@@ -41,7 +41,7 @@ function shopLinks(shop: ReportedShop | undefined): { kind: LinkKind; url: strin
 }
 
 const errorWords = (err: unknown) =>
-  (err as { userMessage?: string } | null)?.userMessage ?? "That didn't work. Refresh the reports list and try again.";
+  (err as { userMessage?: string } | null)?.userMessage ?? "That didn’t work. Refresh the reports list and try again.";
 
 export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onDone }: {
   shop: ReportedShop | undefined;

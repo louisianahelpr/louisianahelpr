@@ -33,5 +33,8 @@ export function payoutSetupLabel(started: boolean): string {
   return started ? FINISH_PAYOUT_SETUP_LABEL : SET_UP_PAYOUTS_LABEL;
 }
 export const SET_UP_PAYOUTS_LABEL = "Set up payouts";
+/** FTU-1437: the member finished Stripe and Stripe is checking the bank (the English of mny.hp.checking*). */
+export const PAYOUT_CHECKING_LINE = "Stripe is checking your bank. There's nothing you need to do.";
+export const PAYOUT_CHECKING_HELD = "Your {amount} is held safely until it's done.";
 
 export { payoutAccountReady } from "./payoutAccountReady";

@@ -1,4 +1,5 @@
 // @mutate src/lib/supportScreenshot.ts | candidate.startsWith(`${reporterId}/support/`) && | true &&
+// @mutate src/lib/supportScreenshot.ts | const tail = description.endsWith(SUBMITTED_FROM) ? SUBMITTED_FROM : ""; | const tail = "";
 import { describe, expect, it } from "vitest";
 import {
   splitSupportScreenshot,
@@ -14,6 +15,13 @@ describe("support ticket screenshot line", () => {
     const path = supportScreenshotPath(ME, "png", 1700000000000);
     const desc = withSupportScreenshot("It broke", path);
     expect(splitSupportScreenshot(desc, ME)).toEqual({ body: "It broke", path });
+  });
+
+  // FTU-1539: contact-support puts "(Submitted from /support)" after the member's words.
+  it("finds the screenshot in a ticket filed through /support, and keeps the source line", () => {
+    const path = supportScreenshotPath(ME, "png", 1700000000000);
+    const desc = `${withSupportScreenshot("It broke", path)}\n\n(Submitted from /support)`;
+    expect(splitSupportScreenshot(desc, ME)).toEqual({ body: "It broke\n\n(Submitted from /support)", path });
   });
 
   it("stores no line when there is no screenshot", () => {

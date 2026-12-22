@@ -118,6 +118,6 @@ describe("the payout slot cannot crash the Profile landing", () => {
     // Q2761: a malformed answer is the one frozen marker, never a throw (a thrown select re-stamps errorUpdatedAt).
     expect(selectConnectStatus([] as never)).toBe(MALFORMED_CONNECT_STATUS);
     expect(selectConnectStatus(null)).toBe(MALFORMED_CONNECT_STATUS);
-    expect(selectConnectStatus({ connected: true, details_submitted: true, payouts_enabled: false } as never)).toEqual({ connected: true, details_submitted: true, payouts_enabled: false });
+    expect(selectConnectStatus({ connected: true, details_submitted: true, payouts_enabled: false } as never)).toEqual({ connected: true, details_submitted: true, payouts_enabled: false, checking: true });
   });
 });

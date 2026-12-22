@@ -1,17 +1,28 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useBannerContribution, useSetBannerContribution } from "@/lib/offlineBannerLayout";
-import { AlertTriangle, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ShieldAlert, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { formatTimestamp } from "@/lib/format";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { getLang, useLanguage } from "@/lib/i18n/language";
 import { useMyBanReviewOpen } from "@/hooks/useMyBanReviewOpen";
+import { Button } from "@/components/ui/button";
 
 /** Walk 12-1 #63: /account-banned explains the suspension itself; the banner's Details link there bounced back to it. */
 const NO_BANNER_PATHS = ["/", "/login", "/signup", "/account-banned"];
 
+/**
+ * FTU-1652: a member who has read their final warning can put the bar away for this session; it is back the next time
+ * they open the app, and the warning itself stays on /profile?tab=warnings. A suspension can never be put away.
+ */
+const HIDDEN_KEY = "helpr_final_warning_hidden";
+function readHiddenFor(): string | null {
+  try { return sessionStorage.getItem(HIDDEN_KEY); } catch { /* storage is off: the bar shows, the safe side */ return null; }
+}
+
 export default function StrikeBanner() {
+  const [hiddenFor, setHiddenFor] = useState(readHiddenFor);
   // The ban state comes from the signed-in profile row (profiles select=*),
   // which useCurrentUser reads from the server on every load and every 30 s
   // of focus, and NEVER restores from the device (meta.persist false: a
@@ -41,9 +52,10 @@ export default function StrikeBanner() {
   const { pathname: pathNow } = useLocation();
   useLanguage(); // walk 12-1 #63: re-render when the Spanish dictionary arrives
   const onAuthPage = NO_BANNER_PATHS.includes(pathNow) || pathNow.startsWith("/forgot-password") || pathNow.startsWith("/reset-password");
+  const warningHidden = !!profile?.user_id && hiddenFor === profile.user_id;
   const visible = !!status && !onAuthPage && (
     (status.ban_status === "temp_banned" && !!status.auto_suspended_until && new Date(status.auto_suspended_until) > new Date()) ||
-    status.ban_status === "final_warning"
+    (status.ban_status === "final_warning" && !warningHidden)
   );
   useLayoutEffect(() => {
     if (!visible) { setContribution(0); return; }
@@ -82,7 +94,12 @@ export default function StrikeBanner() {
     }
   }
 
-  if (status.ban_status === "final_warning") {
+  if (status.ban_status === "final_warning" && !warningHidden) {
+    const hide = () => {
+      if (!profile?.user_id) return;
+      setHiddenFor(profile.user_id);
+      try { sessionStorage.setItem(HIDDEN_KEY, profile.user_id); } catch { /* storage is off: hidden until a reload */ }
+    };
     return (
       <div ref={contentRef} data-rail-inset className="strike-banner fixed left-0 right-0 z-[59] w-full bg-accent text-accent-foreground border-b border-accent/60" style={{ top: `calc(var(--safe-area-top, 0px) + ${offlineOffset}px)` }}>
         <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-2 text-ds-13">
@@ -91,6 +108,9 @@ export default function StrikeBanner() {
             <strong>{wl("fd.strike.final", "Final warning:")}</strong> {wl("fd.strike.finalBody", "One more violation will result in a 7-day suspension.")}
           </span>
           <Link to="/profile?tab=warnings" className="underline text-ds-11 whitespace-nowrap">{wl("fd.strike.review", "Review")}</Link>
+          <Button type="button" variant="ghost" size="iconCompact" onClick={hide} aria-label={wl("fd.strike.hide", "Hide for now")} className="shrink-0 -my-2.5 -mr-2 text-accent-foreground btn-press ctl-exit">
+            <X className="w-4 h-4" aria-hidden="true" />
+          </Button>
         </div>
       </div>
     );

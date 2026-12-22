@@ -125,7 +125,7 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
     hapticMedium(); // confirm tap on Apply
     if (!user) { navigate("/login"); return false; }
     const job = allJobs.find((j) => j.id === jobId);
-    if (job && job.customer_id === user.id) { toast.error(applySentenceInLang("You can't apply to your own post.")); return false; }
+    if (job && job.customer_id === user.id) { toast.error(applySentenceInLang("You can’t apply to your own post.")); return false; }
 
     // Applying to a job never prompts identity verification — that gate belongs
     // to posting a job and to a helper's first accepted job, not to browsing +
@@ -248,11 +248,11 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
       }
       const code = (err as { code?: string } | null)?.code;
       if (code === "23505") {
-        toast.error(applySentenceInLang("You've already applied to this job."));
+        toast.error(applySentenceInLang("You’ve already applied to this job."));
       } else if (code === "RATE_LIMITED") {
         // The window-specific message from apply_to_job's refusal (lifecycleErrorCopy).
         // No retry — by definition the user has to wait the window out.
-        toast.error(applySentenceInLang(userFacingError(err, wordInLang("jh.ap.notSentTry", "Couldn't send your application. Try again?"))));
+        toast.error(applySentenceInLang(userFacingError(err, wordInLang("jh.ap.notSentTry", "Couldn’t send your application. Try again."))));
       } else if (resolveApplyErrorCopy((err as { message?: string } | null)?.message, (err as { details?: string } | null)?.details)) {
         // The apply_to_job RPC RAISEs a specific human reason (empty bid price,
         // already applied, own job, job closed, not found). Surface THAT reason
@@ -271,7 +271,7 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
         }
         // A failure on the wire says so (slow-network 41599676917: Apply pressed offline
         // only ever said "Couldn't send", never that the connection was the reason).
-        errorToast(wordInLang("jh.ap.notSent", "Couldn't send your application through"), {
+        errorToast(wordInLang("jh.ap.notSent", "Couldn’t send your application through"), {
           description: isNetworkFailure(err) ? wordInLang("jh.ap.notSentNet", "Check your connection, then tap retry.") : wordInLang("jh.ap.notSentRetry", "Tap retry to try again."),
           onRetry: () => applyMutation.mutate(vars),
         });

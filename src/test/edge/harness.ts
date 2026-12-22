@@ -157,6 +157,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/rpcNotDeployed.ts";`,
   );
 
+  // FTU-1663: `_shared/disputeDecisionNotice.ts` has ZERO imports (the decision link and sentence), so it points at the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/disputeDecisionNotice\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/disputeDecisionNotice.ts";`,
+  );
+
   // F260q: `_shared/noticeEs.ts` has ZERO imports (the Spanish notice shapes), so
   // point at the REAL module.
   out = out.replace(
@@ -1437,7 +1443,7 @@ const serve = (h) => __hReg(h);
  * harness mocks (slack-alerts). Q1223 moved the chargeback clawback here from
  * stripe-webhook/handlers so process-scheduled-payouts can call it.
  */
-const SHARED_WALKED = ["/_shared/shopReconcile.ts", "/_shared/instantPayoutFeeReturn.ts", "/_shared/chargebackClawback.ts", "/_shared/heldTipRepay.ts", "/_shared/connectGateSync.ts", "/_shared/crewBlockFees.ts", "/_shared/shopHolds.ts", "/_shared/connectReadiness.ts", "/_shared/shopRefunds.ts", "/_shared/shopBalance.ts", "/_shared/livePayoutGate.ts", "/_shared/cardHold.ts", "/_shared/livePayoutHold.ts", "/_shared/declutterSellerEmail.ts", "/_shared/shipLabelRun.ts", "/_shared/shopPhotoHolds.ts", "/_shared/declutterPhotoHolds.ts", "/_shared/declutterHandoverPhotoPurge.ts", "/_shared/bankTransferSend.ts", "/_shared/bankTransferSweep.ts"];
+const SHARED_WALKED = ["/_shared/shopReconcile.ts", "/_shared/instantPayoutFeeReturn.ts", "/_shared/chargebackClawback.ts", "/_shared/heldTipRepay.ts", "/_shared/connectGateSync.ts", "/_shared/payoutChecking.ts", "/_shared/crewBlockFees.ts", "/_shared/shopHolds.ts", "/_shared/connectReadiness.ts", "/_shared/shopRefunds.ts", "/_shared/shopBalance.ts", "/_shared/livePayoutGate.ts", "/_shared/cardHold.ts", "/_shared/livePayoutHold.ts", "/_shared/declutterSellerEmail.ts", "/_shared/shipLabelRun.ts", "/_shared/shopPhotoHolds.ts", "/_shared/declutterPhotoHolds.ts", "/_shared/declutterHandoverPhotoPurge.ts", "/_shared/bankTransferSend.ts", "/_shared/bankTransferSweep.ts"];
 
 function isLocalModuleSpecifier(spec: string): boolean {
   return (

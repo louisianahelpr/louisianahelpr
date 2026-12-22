@@ -5,7 +5,7 @@
  * jsdom decodes nothing, so Image and the canvas encoder are stood in for; a real decode is the browser run's job.
  *
  * @mutate src/components/prepareProofPhotos.ts | const ready = isHeicFile(f) ? await heicToJpeg(f) : f; | const ready = f;
- * @mutate src/components/prepareProofPhotos.ts |       toast.error(`"${f.name}" is a HEIC photo this browser can't read. Save it as a JPG, or take the photo on your phone in the Helpr app.`);\n | \n
+ * @mutate src/components/prepareProofPhotos.ts |       toast.error(`"${f.name}" is a HEIC photo this browser can’t read. Save it as a JPG, or take the photo on your phone in the Helpr app.`);\n | \n
  * @mutate src/components/prepareProofPhotos.ts |       const clean = await cleanProofPhoto(ready); |       const clean: File \| null = ready;
  * @mutate src/components/prepareProofPhotos.ts |       else toast.error(LISTING_PHOTO_UNCLEANABLE); |       else selected.push(ready);
  * @mutate src/lib/cleanProofPhoto.ts |     return await cleanListingPhoto(file, PROOF_MAX_SIDE, PROOF_QUALITY); |     return file;
@@ -125,7 +125,7 @@ describe("the proof upload", () => {
     browser({ decodes: false });
     pick(heic());
     await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
-    expect(String(toastError.mock.calls[0][0])).toMatch(/IMG_1\.HEIC.*can't read.*JPG/);
+    expect(String(toastError.mock.calls[0][0])).toMatch(/IMG_1\.HEIC.*can’t read.*JPG/);
     expect((screen.getByRole("button", { name: "Upload" }) as HTMLButtonElement).disabled).toBe(true);
     expect(uploads).toHaveLength(0);
   });

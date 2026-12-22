@@ -73,7 +73,7 @@ export function applicantsToldLine(n: number): string {
 }
 
 /** JOB-228: the access note was saved, then the job's other changes were refused. */
-export const NOTE_SAVED_REST_NOT = "Your access note was saved, but your other changes weren't.";
+export const NOTE_SAVED_REST_NOT = "Your access note was saved, but your other changes weren’t.";
 
 export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
   // JOB-059: the whole sheet in the member's language (enEditJob.ts / esEditJob.ts).
@@ -268,10 +268,10 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
     } catch (err) {
       hapticError();
       if (noteSaved) {
-        toast.error(`${wordInLang("ej.noteSavedRestNot", NOTE_SAVED_REST_NOT)} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang("ej.tryThemAgain", "Please try them again."))}`);
+        toast.error(`${wordInLang("ej.noteSavedRestNot", NOTE_SAVED_REST_NOT)} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang("ej.tryThemAgain", "Try them again."))}`);
         onSaved();
       } else {
-        toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang("ej.couldNotSave", "We couldn't save your changes. Please try again.")));
+        toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang("ej.couldNotSave", "Couldn’t save your changes. Try again.")));
       }
     } finally {
       setSaving(false);

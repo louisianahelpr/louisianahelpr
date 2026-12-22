@@ -113,7 +113,7 @@ export function PayoutSetupForm({ onSettled }: {
     // onboarding, so the funnel shouldn't record that they did.
     if (setupPaused) return;
     if (!status?.connected && isBusiness && businessName.trim().length < 2) {
-      setStartError(wordInLang("mny.ps.bizNameNeeded", "Enter your business's legal name, as it appears on its tax papers."));
+      setStartError(wordInLang("mny.ps.bizNameNeeded", "Enter your business’s legal name, as it appears on its tax papers."));
       return;
     }
     // FTUD-282: a first bank is not a "change"; the prompt says what is happening.
@@ -175,13 +175,13 @@ export function PayoutSetupForm({ onSettled }: {
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.dashFailed", "We couldn't open your Stripe dashboard. Try again in a moment.")));
+      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.dashFailed", "Couldn’t open your Stripe dashboard. Try again in a moment.")));
       if (data?.error) throw new Error(data.error);
       if (!data?.url) throw new Error(wordInLang("mny.ps.noDashLink", "Stripe didn't return a dashboard link. Try again in a moment."));
       await openExternalUrl(data.url, () => void loadData());
     } catch (err: unknown) {
       hapticError();
-      toast.error(userFacingError(err, wordInLang("mny.ps.dashFailed", "We couldn't open your Stripe dashboard. Try again in a moment.")));
+      toast.error(userFacingError(err, wordInLang("mny.ps.dashFailed", "Couldn’t open your Stripe dashboard. Try again in a moment.")));
     }
   };
 
@@ -214,7 +214,7 @@ export function PayoutSetupForm({ onSettled }: {
         if (body?.code === "reset_limit") {
           throw new Error(wordInLang("mny.ps.resetLimit", "You've reset your payout account a few times today. Nothing was changed. Try again tomorrow, or contact support."));
         }
-        throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.resetFailed", "We couldn't reset your account just now. Try again in a moment.")));
+        throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.resetFailed", "Couldn’t reset your account. Try again in a moment.")));
       }
       if (data?.error) throw new Error(data.error);
       if (!data?.url) throw new Error(wordInLang("mny.ps.noSetupLink", "Stripe didn't return a setup link. Try again in a moment."));
@@ -224,7 +224,7 @@ export function PayoutSetupForm({ onSettled }: {
       });
     } catch (err: unknown) {
       hapticError();
-      toast.error(userFacingError(err, wordInLang("mny.ps.resetFailed", "We couldn't reset your account just now. Try again in a moment.")));
+      toast.error(userFacingError(err, wordInLang("mny.ps.resetFailed", "Couldn’t reset your account. Try again in a moment.")));
       setResetting(false);
       loadData(); // JOB-330
 

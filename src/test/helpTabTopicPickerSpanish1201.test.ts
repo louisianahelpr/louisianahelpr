@@ -3,10 +3,9 @@
  * topic names and their one-line descriptions, Subject, Screenshot, Send another). It now reads the same words the
  * public /support form does (fd.sup.*, topicWords) plus acct.help.* for the lines only this tab has.
  *
- * @mutate src/components/profile/SupportInline.tsx | <span className="font-sans font-semibold">{topicWords(c, "label")}</span> | <span className="font-sans font-semibold">{c.label}</span>
- * @mutate src/components/profile/SupportInline.tsx |             {wordInLang("fd.sup.about", "What’s this about?")} |             What&apos;s this about?
- * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")}</p> | data-support-reply-time="">{SUPPORT_REPLY_PROMISE}</p>
- * @mutate src/components/profile/SupportInline.tsx | toast.error(wordInLang("acct.help.shotTooBig", "Screenshot must be under 5 MB.")); | toast.error("Screenshot must be under 5 MB.");
+ * @mutate src/pages/info/support/SupportFormParts.tsx | <span className="font-sans font-semibold">{topicWords(topic, "label")}</span> | <span className="font-sans font-semibold">{topic.label}</span>
+ * @mutate src/pages/info/support/SupportFormParts.tsx | {wordInLang("fd.sup.about", "What’s this about?")} * | What&apos;s this about? *
+ * @mutate src/components/support/SupportScreenshot.tsx | toast.error(wordInLang("acct.help.shotTooBig", "Screenshot must be under 5 MB.")); | toast.error("Screenshot must be under 5 MB.");
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -19,7 +18,16 @@ import { es } from "@/lib/i18n/es";
 import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
 
-const tab = () => blankComments(readFileSync(resolve(__dirname, "..", "..", "src/components/profile/SupportInline.tsx"), "utf8"));
+// FTU-0926 (12-21): the tab draws the shared support form, so these are the files its words live in.
+const TAB_FILES = [
+  "src/components/profile/SupportInline.tsx",
+  "src/components/support/SupportForm.tsx",
+  "src/components/support/supportDraft.ts",
+  "src/components/support/SupportScreenshot.tsx",
+  "src/pages/info/support/SupportFormParts.tsx",
+];
+const tab = () => TAB_FILES.map((f) => blankComments(readFileSync(resolve(__dirname, "..", "..", f), "utf8"))).join("\n");
+const reads = (s: string, key: string) => ["wordInLang", "wl"].some((fn) => s.includes(`${fn}("${key}"`));
 
 describe("audit 12-1 #46: the Help tab's topic picker in Spanish", () => {
   afterEach(() => __resetLangForTests());
@@ -46,20 +54,20 @@ describe("audit 12-1 #46: the Help tab's topic picker in Spanish", () => {
 
   it("the tab draws the picker and form through the dictionary, never the raw English topic fields", () => {
     const s = tab();
-    for (const k of ["fd.sup.about", "pub.support.chooseTopic", "fd.sup.subject", "acct.help.change", "acct.help.upload", "fd.sup.sendAnother"]) {
-      expect(s, k).toContain(`wordInLang("${k}"`);
+    for (const k of ["fd.sup.about", "pub.support.chooseTopic", "fd.sup.subjectOptional", "acct.help.change", "acct.help.upload", "fd.sup.sendAnother"]) {
+      expect(reads(s, k), k).toBe(true);
     }
-    expect(s).not.toMatch(/\{(c|selected)\.(label|description|messageLabel|messagePlaceholder|submitLabel)\}/);
+    expect(s).not.toMatch(/\{(c|topic|selected|selectedTopic)\.(label|description|messageLabel|messagePlaceholder|submitLabel)\}/);
     expect(s).not.toContain("What&apos;s this about?");
   });
 
   it("review 12-1: the reply promise, the validation line, the toasts and the tab title read Spanish too", async () => {
     const s = tab();
     // SUPPORT_REPLY_PROMISE is only ever the English fallback of a dictionary word, never rendered raw.
-    expect(s).not.toMatch(/\{SUPPORT_REPLY_PROMISE\}/);
+    expect(s).not.toMatch(/(?<!\$)\{SUPPORT_REPLY_PROMISE\}/);
     expect((enAccount as Record<string, string>)["acct.help.replyPromise"]).toBe(SUPPORT_REPLY_PROMISE);
-    for (const k of ["fd.sup.err.message", "acct.help.replyPromise", "acct.help.shotType", "acct.help.shotTooBig", "acct.help.shotFailed", "acct.help.sendFailed", "acct.help.reportTitle", "acct.help.title"]) {
-      expect(s, k).toContain(`wordInLang("${k}"`);
+    for (const k of ["fd.sup.err.message", "acct.help.shotType", "acct.help.shotTooBig", "acct.help.shotFailed", "fd.sup.err.send", "acct.help.reportTitle", "fd.sup.title"]) {
+      expect(reads(s, k), k).toBe(true);
     }
     // No toast.error / validation line with a bare English string literal left on this tab.
     expect(s).not.toMatch(/toast\.error\("/);

@@ -83,7 +83,7 @@ describe("press-every-control: a truthful permission refusal is not a failed pre
   it("still FAILS any OTHER error toast raised inside the same prompt", () => {
     for (const other of [
       "Couldn't save your notification settings.",
-      "Something went wrong. Please try again.",
+      "Something went wrong. Try again.",
       "Notifications are off.",
       "Notifications are off. Turn them on in your browser settings. Then reload.",
       "",

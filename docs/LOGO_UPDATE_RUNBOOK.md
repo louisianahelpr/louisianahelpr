@@ -94,10 +94,15 @@ The splash screen lives separately:
 ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png
 ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png
 ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png
+ios/App/App/Assets.xcassets/Splash.imageset/splash-dark-2732x2732.png
+ios/App/App/Assets.xcassets/Splash.imageset/splash-dark-2732x2732-1.png
+ios/App/App/Assets.xcassets/Splash.imageset/splash-dark-2732x2732-2.png
 ```
 
-These need a 2732×2732 PNG (Apple's universal splash size). Replace
-manually with the new branding, commit.
+These need a 2732×2732 PNG (Apple's universal splash size): the light ones on
+white, the dark ones on #191715 with the `public/boot-h-dark.webp` art, the H
+300 px wide and centred in both. Replace manually with the new branding,
+commit.
 
 ### 1e. Trigger iOS Beta build
 

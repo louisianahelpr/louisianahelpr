@@ -36,6 +36,8 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 const REPO = path.resolve(__dirname, "../..");
 const read = (rel: string) => fs.readFileSync(path.join(REPO, rel), "utf8");
 const SPLASH_PNG = "ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png";
+/** What a phone in dark mode launches on (FTU-1576). */
+const SPLASH_DARK_PNG = "ios/App/App/Assets.xcassets/Splash.imageset/splash-dark-2732x2732.png";
 const H_ART = /\/helpr-splash-icon\.png|\/boot-h(?:-dark)?\.webp/;
 
 /**
@@ -84,8 +86,8 @@ function cssRule(src: string, selector: string): string {
 }
 
 /** The native splash H, measured from the PNG the LaunchScreen storyboard shows. */
-async function nativeSplashGeometry(): Promise<{ k: number; ratio: number }> {
-  const file = path.join(REPO, SPLASH_PNG);
+async function nativeSplashGeometry(png: string): Promise<{ k: number; ratio: number }> {
+  const file = path.join(REPO, png);
   const meta = await sharp(file).metadata();
   const side = meta.width!;
   expect(meta.height).toBe(side); // square, so aspect-fill scales it to max(w, h)
@@ -155,7 +157,8 @@ describe("one H loader across the launch", () => {
   });
 
   it("draws exactly ONE H geometry: native splash == boot shell == app boot mark", async () => {
-    const native = await nativeSplashGeometry();
+    const native = await nativeSplashGeometry(SPLASH_PNG);
+    const nativeDark = await nativeSplashGeometry(SPLASH_DARK_PNG);
     const marks = {
       "index.html #boot-loader .boot-h": geometry(cssRule(read("index.html"), "#boot-loader .boot-h")),
       "src/index.css .boot-h-mark": geometry(cssRule(read("src/index.css"), ".boot-h-mark")),
@@ -163,12 +166,12 @@ describe("one H loader across the launch", () => {
     for (const [where, g] of Object.entries(marks)) {
       expect(g, `${where} must size the H as calc(max(100vw, 100vh) * K) with an aspect-ratio`).not.toBeNull();
     }
-    const all = [native, ...Object.values(marks).map((g) => g!)];
+    const all = [native, nativeDark, ...Object.values(marks).map((g) => g!)];
     // Within 2% of the splash = the same mark to the eye (< 2 px on a phone).
     const distinct = all.filter(
       (g, i) => all.findIndex((h) => Math.abs(h.k - g.k) / g.k < 0.02 && Math.abs(h.ratio - g.ratio) / g.ratio < 0.02) === i,
     );
-    expect(distinct.length, `H geometries: ${JSON.stringify({ native, ...marks })}`).toBe(1);
+    expect(distinct.length, `H geometries: ${JSON.stringify({ native, nativeDark, ...marks })}`).toBe(1);
   });
 
   it("the boot artwork is the splash's art ratio", async () => {

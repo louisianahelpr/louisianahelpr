@@ -124,7 +124,7 @@ export function GroupJobHelpers({
     if (error) {
       console.error("[GroupJobHelpers] failed to load group helpers:", error);
       report(error, { severity: "warning", tags: { source: "GroupJobHelpers.load" } });
-      toast.error("Couldn't load group Helprs.");
+      toast.error("Couldn’t load group Helprs.");
       return;
     }
     const rows = (data ?? []) as unknown as GroupHelper[];
@@ -216,7 +216,7 @@ export function GroupJobHelpers({
           tags: { source: "GroupJobHelpers.confirmArrival" },
         });
       }
-      toast.error(copy ?? "Couldn't confirm that arrival. Please try again.");
+      toast.error(copy ?? "Couldn’t confirm that arrival. Try again.");
       if (initialHelpers === undefined) void loadHelpers();
       else void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
     } finally {
@@ -265,7 +265,7 @@ export function GroupJobHelpers({
           tags: { source: "GroupJobHelpers.approveWork" },
         });
       }
-      toast.error(copy ?? "Couldn't confirm that Helpr's work. Please try again.");
+      toast.error(copy ?? "Couldn’t confirm that Helpr’s work. Try again.");
       if (initialHelpers === undefined) void loadHelpers();
       else void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
     } finally {
@@ -311,7 +311,7 @@ export function GroupJobHelpers({
           tags: { source: "GroupJobHelpers.reportNoShow" },
         });
       }
-      toast.error(copy ?? "Couldn't report that no-show. Please try again.");
+      toast.error(copy ?? "Couldn’t report that no-show. Try again.");
       if (initialHelpers === undefined) void loadHelpers();
       else void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
     } finally {
@@ -353,7 +353,7 @@ export function GroupJobHelpers({
           tags: { source: "GroupJobHelpers.remove" },
         });
       }
-      toast.error(copy ?? "Couldn't remove Helpr. Please try again.");
+      toast.error(copy ?? "Couldn’t remove Helpr. Try again.");
       // Revert: re-add the removed helper, or reload if we lost the snapshot.
       if (removed) {
         setHelpers((prev) => (prev.some((h) => h.id === id) ? prev : [...prev, removed]));

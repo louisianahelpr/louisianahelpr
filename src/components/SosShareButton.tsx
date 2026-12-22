@@ -278,8 +278,8 @@ export function SosShareSheet({
       // Say it BEFORE the sheet opens, so the user knows what is (and is not)
       // in the message they are about to send. `toast.error` is the one
       // channel `src/lib/toastPolicy.ts` leaves alive.
-      toast.error("Couldn't get your location", {
-        description: "Sharing without it — turn on location access and try again.",
+      toast.error("Couldn’t get your location", {
+        description: "Sharing without it. Turn on location access and try again.",
       });
       // JOB-257: neutral words, true for the poster at home as much as for the Helpr at the door.
       await shareNative({

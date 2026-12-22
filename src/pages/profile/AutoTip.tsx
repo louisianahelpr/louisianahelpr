@@ -145,7 +145,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
     // indistinguishable from a dead button ("when I click save nothing
     // happens like it didn't work").
     if (!user?.id) {
-      toast.error("You're signed out — sign in again to change this.");
+      toast.error("You’re signed out. Sign in again to change this.");
       return;
     }
     if (!valueValid || !capValid) {
@@ -174,7 +174,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
     setSaving(false);
     if (error) {
       report(error, { tags: { source: "AutoTip.save" } });
-      toast.error("Couldn't save these settings — try again?");
+      toast.error("Couldn’t save these settings. Try again.");
       return;
     }
     if (!updated || updated.length === 0) {
@@ -183,8 +183,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
         context: { user_id: user.id, mode },
       });
       // Save persists only the tip amount and cap (the switches save on flip).
-      toast.error("Couldn't save your tip amount", {
-        description: "We couldn't reach your profile. Try again in a moment.",
+      toast.error("Couldn’t save your tip amount", {
+        description: "Couldn’t reach your profile. Try again in a moment.",
       });
       return;
     }
@@ -301,7 +301,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   type SwitchPatch = { auto_tip_mode?: Mode; auto_tip_value?: number | null; auto_tip_cap?: number | null; auto_release_on_complete?: boolean };
   const writeNow = async (patch: SwitchPatch, source: string): Promise<boolean> => {
     if (!user?.id) {
-      toast.error("You're signed out — sign in again to change this.");
+      toast.error("You’re signed out. Sign in again to change this.");
       return false;
     }
     const { data: updated, error } = await supabase
@@ -311,7 +311,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
       .select("user_id");
     if (error || !updated || updated.length === 0) {
       report(error ?? new Error("AutoTip switch update matched no rows"), { tags: { source }, context: { user_id: user.id } });
-      toast.error("Couldn't save that change — try again?");
+      toast.error("Couldn’t save that change. Try again.");
       return false;
     }
     void refresh();

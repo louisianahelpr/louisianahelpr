@@ -139,7 +139,7 @@ describe("BanDialog", () => {
     render(<BanDialog profile={sampleProfile} onClose={vi.fn()} />);
     fireEvent.click(screen.getByText(/Perm Ban/));
     fireEvent.click(screen.getByRole("button", { name: /Permanently Ban/ }));
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/couldn't check/i)));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/couldn’t check/i)));
     expect(insertMock).not.toHaveBeenCalled();
     expect(invokeMock).not.toHaveBeenCalled();
   });

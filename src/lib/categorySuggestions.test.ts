@@ -91,7 +91,7 @@ describe("the three calls", () => {
 
 describe("suggestionErrorMessage", () => {
   it("falls back to the connection words for anything without its own", () => {
-    const fallback = "Couldn't do that just now. Check your connection and try again.";
+    const fallback = "Couldn’t do that just now. Check your connection and try again.";
     expect(suggestionErrorMessage(new Error("boom"))).toBe(fallback);
     expect(suggestionErrorMessage(null)).toBe(fallback);
     expect(suggestionErrorMessage({ userMessage: "" })).toBe(fallback);

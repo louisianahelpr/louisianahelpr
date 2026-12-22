@@ -199,7 +199,7 @@ describe("dispute tools: Helpr at fault", () => {
     render(<HelprFaultDisputeDialog job={job} profiles={{}} onClose={vi.fn()} onDone={vi.fn()} />);
     fireEvent.change(screen.getByLabelText("Helpr at fault note"), { target: { value: "No-show" } });
     fireEvent.click(screen.getByRole("button", { name: "Refund (Helpr at fault)" }));
-    await waitFor(() => expect(toastWarning).toHaveBeenCalledWith("Helpr's account is gone: the card fee was kept from the refund."));
+    await waitFor(() => expect(toastWarning).toHaveBeenCalledWith("Helpr’s account is gone: the card fee was kept from the refund."));
   });
 
   it("the dispute screen wires the dialog to the card's button", () => {

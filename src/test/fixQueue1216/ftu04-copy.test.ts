@@ -90,7 +90,7 @@ describe("FTU-0403: a blocked cancel says who is coming and what to do instead",
   it("names the Helpr, says Message or Helpr support, and has no em dash", async () => {
     const { cancelBlockedMessage } = await import("@/components/job-card/activityActions/useLifecycleHandlers");
     const on = cancelBlockedMessage("Eli", "on_the_way");
-    expect(on).toBe("Eli is already on the way, so this job can't be cancelled here. Message Eli, or tell Helpr support and we'll sort out the payment.");
+    expect(on).toBe("Eli is already on the way, so this job can’t be cancelled here. Message Eli, or tell Helpr support and we’ll sort out the payment.");
     expect(cancelBlockedMessage(null, "working")).toContain("Your Helpr is already there");
     expect(cancelBlockedMessage("Eli", "arrived", true)).toContain("Your crew is already there");
     expect(code("src/components/job-card/activityActions/useLifecycleHandlers.ts")).not.toContain("the Helpr is already on the way or working");

@@ -140,7 +140,7 @@ describe("JOB-079: no direct offer to yourself; a blocked target gets its own wo
   it("the app drops ?offerTo=<own id> and maps a blocked target's refusal", async () => {
     const { readFileSync } = await import("node:fs");
     expect(readFileSync("src/pages/post-job/useJobFormEffects.ts", "utf8")).toMatch(/if \(!authUserId \|\| offerToHelperId !== authUserId\) return;\s*setOfferToHelperId\(null\);/);
-    expect(readFileSync("src/pages/post-job/useJobSubmit.ts", "utf8")).toMatch(/isPolicyRefusal && offerToHelperId\s*\? wordInLang\("pjs\.offerBlocked", "You can't send an offer to this member\./);
+    expect(readFileSync("src/pages/post-job/useJobSubmit.ts", "utf8")).toMatch(/isPolicyRefusal && offerToHelperId\s*\? wordInLang\("pjs\.offerBlocked", "You can’t send an offer to this member\./);
   });
 });
 

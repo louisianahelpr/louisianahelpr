@@ -130,14 +130,12 @@ const config: CapacitorConfig = {
       // src/lib/splashSafetyNet.ts as the backstop.
       launchShowDuration: 500,
       launchAutoHide: false,
-      backgroundColor: '#FFFFFF', // WHITE ground (owner 2026-11-17; was warm #FCFBF8) — the exact hex of --parchment (hsl(0 0% 100%)) in index.css. Matches StatusBar (below), index.html's theme-color and the #root/#boot-loader shell, so the splash-to-WebView handoff paints one colour.
-      //
-      // This comment used to read "Warm parchment (hsl(36 16% 91%))" while the
-      // value beside it was already cool. That is how P2 happened the first
-      // time: the value moved and the comment did not, so the mismatch it was
-      // written to prevent went unnoticed because the comment said it couldn't.
-      // If --parchment changes again, this hex and index.html's theme-color
-      // both have to move with it — neither can read a CSS variable.
+      // NO backgroundColor here (FTU-1576): the plugin paints it over the
+      // LaunchScreen storyboard's own ground, and it takes one fixed hex, so a
+      // phone in dark mode launched white and then snapped to charcoal. The
+      // storyboard's LaunchBackground colour set (white / dark #191715) and the
+      // Splash image's Dark variant own the launch ground. Light stays the
+      // exact white of --parchment in index.css.
       androidSplashResourceName: 'splash',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,

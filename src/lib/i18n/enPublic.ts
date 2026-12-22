@@ -360,7 +360,7 @@ export const enPublic = {
   // FTU-1130 / FTU-1610 review: the member-facing section names that fill {label} above.
   "sys.sect.yourPosts": "your posts",
   // JOB-212: a failed pull-to-refresh of Posted / Working with cards already on screen.
-  "sys.refreshFailed": "Couldn't refresh. Showing what we had.",
+  "sys.refreshFailed": "Couldn’t refresh. Showing what we had.",
   "sys.refreshFailedRetry": "Try again",
   "sys.sect.yourJobs": "your jobs",
   "sys.sect.jobFeed": "the job feed",

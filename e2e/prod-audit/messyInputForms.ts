@@ -389,7 +389,7 @@ export const FORMS: FormSpec[] = [
     },
     covers: ["src/pages/auth/signup/ReferralCodeField.tsx"],
   },
-  { name: "support", url: "/support", as: null, covers: ["src/pages/info/Support.tsx", "src/pages/info/support/SupportFormParts.tsx", "src/lib/supportTopics.ts"] },
+  { name: "support", url: "/support", as: null, covers: ["src/pages/info/Support.tsx", "src/components/support/SupportForm.tsx", "src/components/support/supportDraft.ts", "src/pages/info/support/SupportFormParts.tsx", "src/lib/supportTopics.ts"] },
   { name: "legal-search", url: "/legal", as: null, prepare: openSearch, covers: ["src/pages/info/Legal.tsx"] },
   // F034 (owner UI audit, 11-09): the Help center's permanent "Search help" field.
   { name: "help-search", url: "/help", as: null, covers: ["src/pages/info/HelpCenter.tsx"] },
@@ -443,7 +443,7 @@ export const FORMS: FormSpec[] = [
     covers: ["src/pages/auth/CompleteProfile.tsx", "src/components/postjob/CityAutocomplete.tsx"],
   },
   { name: "profile-edit", url: "/profile?tab=profile", as: "helper", covers: ["src/components/profile/ProfileEditForm.tsx", "src/components/profile/profileEditForm/PhotoNameSection.tsx"] },
-  { name: "profile-support", url: "/profile?tab=support", as: "helper", covers: ["src/components/profile/SupportInline.tsx"] },
+  { name: "profile-support", url: "/profile?tab=support", as: "helper", covers: ["src/components/profile/SupportInline.tsx", "src/components/support/SupportForm.tsx", "src/components/support/SupportScreenshot.tsx"] },
   { name: "gift-card", url: "/profile?tab=gift_card", as: "poster", covers: ["src/pages/profile/GiftCard.tsx", "src/pages/profile/giftCards/GiftNoteField.tsx"] },
   {
     // Auto-tip opens switched off, and the amount and cap fields only exist

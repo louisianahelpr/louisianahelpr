@@ -153,7 +153,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     }
     if (error) {
       hapticError();
-      toast.error("Couldn't decline that applicant. Please try again.");
+      toast.error("Couldn’t decline that applicant. Try again.");
       return false;
     }
     if (!changed || changed.length === 0) {
@@ -315,7 +315,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
           (/test_account_real_job/.test(String((error as { message?: unknown }).message ?? ""))
             ? "This applicant can't be hired. Pick someone else."
             : null) ??
-          "Couldn't send the offer — please try again.",
+          "Couldn’t send the offer. Try again.",
       );
     }
     // `?job=`, not `?filter=offered`: `offered` is a legacy filter key with no
@@ -413,7 +413,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       if (isMissingRpcNamed(error, "respond_to_direct_offer")) {
         // Merge landed, migration hasn't deployed yet (db-deploy.yml runs on
         // the merge commit). Say so instead of blaming the user's tap.
-        toast.error("Offer responses are updating right now — try again in a minute.");
+        toast.error("Offer responses are updating right now. Try again in a minute.");
         return;
       }
       // The RPC's guards, in the helper's language. Each one means the offer
@@ -442,7 +442,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
         return;
       }
       report(error, { tags: { source: "useOfferHandlers.respondToDirectOffer" } });
-      toast.error("Couldn't record your response — please try again.");
+      toast.error("Couldn’t record your response. Try again.");
       return;
     }
 
@@ -592,7 +592,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
         return;
       }
       report(acceptError, { tags: { source: "useOfferHandlers.acceptJobOffer" } });
-      toast.error("Couldn't accept the job — please try again.");
+      toast.error("Couldn’t accept the job. Try again.");
     } else {
       // Decline — atomic via the decline_job_offer RPC: app rejection, job
       // reopen and the poster's notice run in one transaction. It files no
@@ -632,7 +632,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
           // Not a guard and not the deploy window (a changed signature, a missing inner
           // function): a defect, so it is reported, as the old message match reported it.
           report(rpcError, { tags: { source: "useOfferHandlers.declineFailed" } });
-          toast.error("Couldn't record your response — please try again.");
+          toast.error("Couldn’t record your response. Try again.");
           return;
         }
         // RPC missing (the merge → db-deploy window). The old fallback
@@ -645,7 +645,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
         // and ask for a retry once the migration lands.
         report(rpcError, { tags: { source: "useOfferHandlers.declineRpcMissing" } });
         hapticError();
-        toast.error("We couldn't record this right now — try again shortly.");
+        toast.error("Couldn’t record this right now. Try again shortly.");
         return;
       } else {
         // RPC returns a Json blob (type is `Json` per generated types), so
@@ -660,7 +660,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       // two notifications for one strike, quoting the retired 5-strike math).
       if (actionTaken === "warning") {
         // Action "warning" is the SECOND strike: the final warning.
-        toast.warning("This is your final warning — one more strike suspends your account for 7 days.");
+        toast.warning("This is your final warning. One more strike suspends your account for 7 days.");
       } else if (actionTaken === "temp_ban") {
         hapticError();
         // Third strike: 7-day suspension. The toast states it, but the banned
@@ -668,7 +668,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
         // permanent path below, so no suspended session stays live in memory
         // (/account-banned reads ban_status/auto_suspended_until and renders
         // the temporary variant with the return date).
-        toast.warning("Third strike — your account is suspended for 7 days.");
+        toast.warning("Third strike. Your account is suspended for 7 days.");
         window.location.assign("/account-banned");
       } else if (actionTaken === "pending_ban_review" || actionTaken === "permanent_ban") {
         hapticError();

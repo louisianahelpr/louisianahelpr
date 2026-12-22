@@ -109,7 +109,6 @@ const ALLOWED: Record<string, { n: number; why: string }> = {
   // Field rhythm INSIDE one padded card, not gaps between a page's sections.
   "src/pages/profile/petProfiles/PetDetail.tsx": { n: 1, why: "inside the pet detail card" },
   "src/pages/profile/petProfiles/PetForm.tsx": { n: 2, why: "inside the pet form card" },
-  "src/pages/info/Support.tsx": { n: 1, why: "inside the contact form card" },
 };
 
 describe("one in-page section scale (Q191)", () => {

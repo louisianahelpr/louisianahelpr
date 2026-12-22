@@ -37,9 +37,9 @@ const EXACT: Record<string, string> = {
   // Q1009; apply_to_job is the only path). Which engine
   // answered is not something the helper can act on, so both resolve to the
   // same line — the same reasoning as the daily-limit prefix below.
-  "Cannot apply to your own job": "You can't apply to your own post.",
-  cannot_apply_to_own_job: "You can't apply to your own post.",
-  "Job is no longer accepting applications": "This job isn't accepting applications anymore.",
+  "Cannot apply to your own job": "You can’t apply to your own post.",
+  cannot_apply_to_own_job: "You can’t apply to your own post.",
+  "Job is no longer accepting applications": "This job isn’t accepting applications anymore.",
   "Job not found": "This job is no longer available.",
   // JOB-155 (12-03 audit): apply_to_job's funding gate (20261027185146). The job isn't paid for yet, so a retry
   // re-fails until the poster funds it: say so, and offer no retry.
@@ -75,7 +75,7 @@ const EXACT: Record<string, string> = {
   // The poster deleted their account; the job row survives, anonymised.
   job_has_no_owner: "The person who posted this job has closed their account.",
   // Status moved off `open` — filled, cancelled, already in progress.
-  job_not_open: "This job isn't accepting applications anymore.",
+  job_not_open: "This job isn’t accepting applications anymore.",
   // A visit inside a recurring series goes only to Helprs already on it.
   series_visit_not_open:
     "This visit is part of a recurring series, so only Helprs already on that series can take it.",
@@ -145,8 +145,8 @@ const PREFIXES: { prefix: string; copy: string }[] = [
  */
 export const APPLY_SENTENCE_KEY: Record<string, string> = {
   "You've already applied to this job.": "jh.ap.err.already",
-  "You can't apply to your own post.": "jh.ap.err.ownPost",
-  "This job isn't accepting applications anymore.": "jh.ap.err.notAccepting",
+  "You can’t apply to your own post.": "jh.ap.err.ownPost",
+  "This job isn’t accepting applications anymore.": "jh.ap.err.notAccepting",
   "This job is no longer available.": "jh.ap.err.gone",
   "This job isn't taking applications right now. Check back soon.": "jh.ap.err.notYet",
   "You don't have the credentials this job requires. Add your license or insurance in your profile to apply.": "jh.ap.err.credentials",
@@ -173,7 +173,8 @@ export const APPLY_SENTENCE_KEY: Record<string, string> = {
 
 /** An apply-path sentence in the reader's language; one with no key is returned as given. */
 export function applySentenceInLang(english: string): string {
-  const key = APPLY_SENTENCE_KEY[english];
+  // The toasts write a curly apostrophe (FTU-1612); most keys above keep the straight one.
+  const key = APPLY_SENTENCE_KEY[english] ?? APPLY_SENTENCE_KEY[english.replace(/’/g, "'")];
   return key ? wordInLang(key, english) : english;
 }
 

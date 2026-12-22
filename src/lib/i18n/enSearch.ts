@@ -41,7 +41,7 @@ export const enSearch = {
   // DEC-031: Browse opened from a saved search's Edit filters.
   "srch.update": "Update saved search",
   "srch.updated": "Saved search updated.",
-  "srch.updateFailed": "We couldn't update that search. Please try again.",
+  "srch.updateFailed": "Couldn’t update that search. Try again.",
   "srch.seeAllDeclutter": "See all {n} in Declutter",
   "srch.onHold": "On hold",
   // SHO-015: past 20 shops, the way on to Shops Browse with the same words.
@@ -85,7 +85,7 @@ export const enSearch = {
   "srch.ss.already": "You already saved this search",
   "srch.ss.findIt": "Find it in You › Settings › Saved searches.",
   "srch.ss.view": "View",
-  "srch.ss.saveFailed": "We couldn't save your search. Please try again.",
+  "srch.ss.saveFailed": "Couldn’t save your search. Try again.",
   "srch.ss.saved": "Search saved",
 } as const;
 

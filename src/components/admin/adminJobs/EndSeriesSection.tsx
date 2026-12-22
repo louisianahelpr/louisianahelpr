@@ -68,7 +68,7 @@ export function EndSeriesSection({ job }: { job: { id: string; recurrence_days?:
       const { data, error } = await supabase.rpc("rpc_admin_end_recurring_series", { p_job_id: job.id, p_reason: reason.trim() });
       if (error) {
         report(error, { tags: { source: "AdminJobs.endSeries" } });
-        toast.error(rpcErrorMessage("rpc_admin_end_recurring_series", error) ?? userFacingError(error, "Couldn't end that series — nothing changed; try again."));
+        toast.error(rpcErrorMessage("rpc_admin_end_recurring_series", error) ?? userFacingError(error, "Couldn’t end that series. Nothing changed; try again."));
         return;
       }
       // The RPC answers {action: 'ended' | 'already_ended'}; anything else is
@@ -84,7 +84,7 @@ export function EndSeriesSection({ job }: { job: { id: string; recurrence_days?:
     } catch (err: unknown) {
       // A thrown call never reached the RPC's refusals: say so, and report it.
       report(err, { tags: { source: "AdminJobs.endSeries" } });
-      toast.error(userFacingError(err, "Couldn't end that series — try again."));
+      toast.error(userFacingError(err, "Couldn’t end that series. Try again."));
     } finally {
       setBusy(false);
     }

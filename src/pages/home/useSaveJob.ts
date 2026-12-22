@@ -70,7 +70,7 @@ export function useSaveJob({ user, savedJobIds, setSavedJobIds, onShowSaved }: U
       // Inline Retry action — the optimistic state is already rolled back,
       // so the heart shows un-saved. Tapping Retry re-runs the same toggle
       // with the same target state the user wanted.
-      errorToast("Couldn't save that job right now", {
+      errorToast("Couldn’t save that job right now", {
         description: "Tap retry to try again.",
         onRetry: () => saveJobMutation.mutate(vars),
       });

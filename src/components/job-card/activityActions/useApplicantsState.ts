@@ -138,7 +138,7 @@ export function useApplicantsState(user: SupaUser | null) {
       // A failed fetch must not read as "no applicants" — tell the truth.
       setApplicationsError(true);
       hapticError();
-      toast.error("Couldn't pull up applicants right now — give it a second and try again?");
+      toast.error("Couldn’t pull up applicants. Try again.");
     } finally {
       setApplicationsLoading(false);
     }
@@ -163,7 +163,7 @@ export function useApplicantsState(user: SupaUser | null) {
     } catch {
       setApplicantErrors(prev => ({ ...prev, [jobId]: true }));
       hapticError();
-      toast.error("Couldn't pull up applicants right now — give it a second and try again?");
+      toast.error("Couldn’t pull up applicants. Try again.");
     } finally {
       setLoadingApplicants(prev => ({ ...prev, [jobId]: false }));
     }

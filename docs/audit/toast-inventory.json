@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1451,
+    "calls": 1450,
     "files": 436,
-    "rendering": 1381,
+    "rendering": 1380,
     "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 63,
       "errorToast": 14,
       "successToast": 9,
       "toast": 329,
-      "toast.error": 926,
+      "toast.error": 925,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 79,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 285,
       "template": 67,
-      "dynamic": 1161,
+      "dynamic": 1160,
       "jsx": 1
     }
   },
@@ -30,7 +30,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't open that — try again?"
+        "text": "Couldn’t open that. Try again."
       },
       "renders": true
     },
@@ -40,7 +40,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't open that — try again?"
+        "text": "Couldn’t open that. Try again."
       },
       "renders": true
     },
@@ -50,7 +50,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, wordInLang(\"jh.gate.openFailed\", \"Couldn't open Stripe. Try again in a moment.\"))"
+        "text": "userFacingError(e, wordInLang(\"jh.gate.openFailed\", \"Couldn’t open Stripe. Try again in a moment.\"))"
       },
       "renders": true
     },
@@ -128,7 +128,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"poster_cancel_job\", error) ?? \"The amount for your Helpr's time changed. Check the new amount and confirm again.\""
+        "text": "rpcErrorMessage(\"poster_cancel_job\", error) ?? \"The amount for your Helpr’s time changed. Check the new amount and confirm again.\""
       },
       "renders": true
     },
@@ -138,7 +138,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "Cancellation warning (1 of 2) — cancelling again inside 24 hours of a start is a final warning."
+        "text": "Cancellation warning (1 of 2). Cancelling again inside 24 hours of a start is a final warning."
       },
       "renders": true
     },
@@ -148,7 +148,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "Final warning — one more cancellation inside 24 hours of a start and your account is restricted for 7 days pending review."
+        "text": "Final warning. One more cancellation inside 24 hours of a start and your account is restricted for 7 days pending review."
       },
       "renders": true
     },
@@ -309,7 +309,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't copy. Try long-pressing the link."
+        "text": "Couldn’t copy. Try long-pressing the link."
       },
       "renders": true
     },
@@ -319,7 +319,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jdn.pickRating\", \"Please select a rating.\")",
+        "text": "wordInLang(\"jdn.pickRating\", \"Select a rating.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -350,7 +350,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"We couldn't submit your review — please try again.\")"
+        "text": "userFacingError(error, \"Couldn’t submit your review. Try again.\")"
       },
       "renders": true
     },
@@ -370,7 +370,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't submit your review — please try again."
+        "text": "Couldn’t submit your review. Try again."
       },
       "renders": true
     },
@@ -436,7 +436,7 @@
         "branches": [
           {
             "form": "template",
-            "text": "\"${file.name}\" isn't a supported file type. Use ${formats}."
+            "text": "\"${file.name}\" isn’t a supported file type. Use ${formats}."
           }
         ]
       },
@@ -458,7 +458,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Please select a reason."
+        "text": "Select a reason."
       },
       "renders": true
     },
@@ -478,7 +478,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "${failedUploads} of ${evidenceFiles.length} photo${evidenceFiles.length === 1 ? \"\" : \"s\"} didn't upload. Try again — your evidence matters here."
+        "text": "${failedUploads} of ${evidenceFiles.length} photo${evidenceFiles.length === 1 ? \"\" : \"s\"} didn’t upload. Try again."
       },
       "renders": true
     },
@@ -492,7 +492,7 @@
         "branches": [
           {
             "form": "dynamic",
-            "text": "lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn't file the dispute — try again?\")"
+            "text": "lifecycleErrorMessage(error) ?? userFacingError(error, \"Couldn’t file the dispute. Try again.\")"
           }
         ]
       },
@@ -509,7 +509,7 @@
         "branches": [
           {
             "form": "template",
-            "text": "\"${file.name}\" isn't a supported file type. Use ${formats}."
+            "text": "\"${file.name}\" isn’t a supported file type. Use ${formats}."
           }
         ]
       },
@@ -541,7 +541,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn't upload your evidence. Try again?\"))"
+        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn’t upload your evidence. Try again.\"))"
       },
       "renders": true
     },
@@ -585,7 +585,7 @@
         "branches": [
           {
             "form": "dynamic",
-            "text": "userFacingError(error, wordInLang(\"mny.x.exFailed\", \"Couldn't export your earnings. Try again?\"))"
+            "text": "userFacingError(error, wordInLang(\"mny.x.exFailed\", \"Couldn’t export your earnings. Try again.\"))"
           }
         ]
       },
@@ -597,7 +597,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't load group Helprs."
+        "text": "Couldn’t load group Helprs."
       },
       "renders": true
     },
@@ -617,7 +617,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "copy ?? \"Couldn't confirm that arrival. Please try again.\""
+        "text": "copy ?? \"Couldn’t confirm that arrival. Try again.\""
       },
       "renders": true
     },
@@ -637,7 +637,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "copy ?? \"Couldn't confirm that Helpr's work. Please try again.\""
+        "text": "copy ?? \"Couldn’t confirm that Helpr’s work. Try again.\""
       },
       "renders": true
     },
@@ -677,7 +677,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "copy ?? \"Couldn't report that no-show. Please try again.\""
+        "text": "copy ?? \"Couldn’t report that no-show. Try again.\""
       },
       "renders": true
     },
@@ -687,7 +687,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "copy ?? \"Couldn't remove Helpr. Please try again.\""
+        "text": "copy ?? \"Couldn’t remove Helpr. Try again.\""
       },
       "renders": true
     },
@@ -771,7 +771,7 @@
             "branches": [
               {
                 "form": "dynamic",
-                "text": "userFacingError(error, wordInLang(\"jh.a.saveFailed\", \"Couldn't save that. Try again.\"))"
+                "text": "userFacingError(error, wordInLang(\"jh.a.saveFailed\", \"Couldn’t save that. Try again.\"))"
               }
             ]
           }
@@ -808,7 +808,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't start your boost — try again?\")"
+        "text": "userFacingError(err, \"Couldn’t start your boost. Try again.\")"
       },
       "renders": true
     },
@@ -818,11 +818,11 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "jobGone ? wordInLang(\"jw.confirmGone\", \"We couldn't save that. This job may have been cancelled. Refresh the page.\") : notOpen ? wordInLang(\"jw.confirmNotOpen\", \"You can confirm starting at midnight the day before.\") : signedOut ? wordInLang(\"jw.confirmSignedOut\", \"You're signed out. Sign in and try again.\") : wordInLang(\"jw.confirmTryAgain\", \"We couldn't confirm just now. Try again.\")",
+        "text": "jobGone ? wordInLang(\"jw.confirmGone\", \"Couldn’t save that. This job may have been cancelled. Refresh the page.\") : notOpen ? wordInLang(\"jw.confirmNotOpen\", \"You can confirm starting at midnight the day before.\") : signedOut ? wordInLang(\"jw.confirmSignedOut\", \"You’re signed out. Sign in and try again.\") : wordInLang(\"jw.confirmTryAgain\", \"Couldn’t confirm. Try again.\")",
         "branches": [
           {
             "form": "dynamic",
-            "text": "wordInLang(\"jw.confirmGone\", \"We couldn't save that. This job may have been cancelled. Refresh the page.\")",
+            "text": "wordInLang(\"jw.confirmGone\", \"Couldn’t save that. This job may have been cancelled. Refresh the page.\")",
             "from": "src/lib/i18n/inLang.ts",
             "branches": [
               {
@@ -847,7 +847,7 @@
           },
           {
             "form": "dynamic",
-            "text": "notOpen ? wordInLang(\"jw.confirmNotOpen\", \"You can confirm starting at midnight the day before.\") : signedOut ? wordInLang(\"jw.confirmSignedOut\", \"You're signed out. Sign in and try again.\") : wordInLang(\"jw.confirmTryAgain\", \"We couldn't confirm just now. Try again.\")",
+            "text": "notOpen ? wordInLang(\"jw.confirmNotOpen\", \"You can confirm starting at midnight the day before.\") : signedOut ? wordInLang(\"jw.confirmSignedOut\", \"You’re signed out. Sign in and try again.\") : wordInLang(\"jw.confirmTryAgain\", \"Couldn’t confirm. Try again.\")",
             "branches": [
               {
                 "form": "dynamic",
@@ -876,11 +876,11 @@
               },
               {
                 "form": "dynamic",
-                "text": "signedOut ? wordInLang(\"jw.confirmSignedOut\", \"You're signed out. Sign in and try again.\") : wordInLang(\"jw.confirmTryAgain\", \"We couldn't confirm just now. Try again.\")",
+                "text": "signedOut ? wordInLang(\"jw.confirmSignedOut\", \"You’re signed out. Sign in and try again.\") : wordInLang(\"jw.confirmTryAgain\", \"Couldn’t confirm. Try again.\")",
                 "branches": [
                   {
                     "form": "dynamic",
-                    "text": "wordInLang(\"jw.confirmSignedOut\", \"You're signed out. Sign in and try again.\")",
+                    "text": "wordInLang(\"jw.confirmSignedOut\", \"You’re signed out. Sign in and try again.\")",
                     "from": "src/lib/i18n/inLang.ts",
                     "branches": [
                       {
@@ -905,7 +905,7 @@
                   },
                   {
                     "form": "dynamic",
-                    "text": "wordInLang(\"jw.confirmTryAgain\", \"We couldn't confirm just now. Try again.\")",
+                    "text": "wordInLang(\"jw.confirmTryAgain\", \"Couldn’t confirm. Try again.\")",
                     "from": "src/lib/i18n/inLang.ts",
                     "branches": [
                       {
@@ -942,7 +942,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't load job tracking — try again?"
+        "text": "Couldn’t load job tracking. Try again."
       },
       "renders": true
     },
@@ -1134,7 +1134,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, wordInLang(\"mny.ps.dashFailed\", \"We couldn't open your Stripe dashboard. Try again in a moment.\"))"
+        "text": "userFacingError(err, wordInLang(\"mny.ps.dashFailed\", \"Couldn’t open your Stripe dashboard. Try again in a moment.\"))"
       },
       "renders": true
     },
@@ -1144,7 +1144,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, wordInLang(\"mny.ps.resetFailed\", \"We couldn't reset your account just now. Try again in a moment.\"))"
+        "text": "userFacingError(err, wordInLang(\"mny.ps.resetFailed\", \"Couldn’t reset your account. Try again in a moment.\"))"
       },
       "renders": true
     },
@@ -1184,7 +1184,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "template",
-        "text": "${failedUploads} of ${files.length} photos didn't upload — the rest were attached."
+        "text": "${failedUploads} of ${files.length} photos didn’t upload. The rest were attached."
       },
       "renders": true
     },
@@ -1194,7 +1194,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"ref.copyCodeFailed\", `Couldn't copy. Your code is ${referralCode}.`, { code: referralCode })",
+        "text": "wordInLang(\"ref.copyCodeFailed\", `Couldn’t copy. Your code is ${referralCode}.`, { code: referralCode })",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -1225,7 +1225,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"ref.copyLinkFailed\", `Couldn't copy. Your link is ${url}`, { url })",
+        "text": "wordInLang(\"ref.copyLinkFailed\", `Couldn’t copy. Your link is ${url}`, { url })",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -1266,7 +1266,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, wordInLang(\"ref.cashOutFailed\", \"Couldn't cash out. Try again?\"))"
+        "text": "userFacingError(err, wordInLang(\"ref.cashOutFailed\", \"Couldn’t cash out. Try again.\"))"
       },
       "renders": true
     },
@@ -1602,7 +1602,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't save Helpr — try again?"
+        "text": "Couldn’t save Helpr. Try again."
       },
       "renders": true
     },
@@ -1612,15 +1612,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "previousSaved ? \"Couldn't unsave Helpr — try again?\" : \"Couldn't save Helpr — try again?\"",
+        "text": "previousSaved ? \"Couldn’t unsave Helpr. Try again.\" : \"Couldn’t save Helpr. Try again.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "Couldn't unsave Helpr — try again?"
+            "text": "Couldn’t unsave Helpr. Try again."
           },
           {
             "form": "literal",
-            "text": "Couldn't save Helpr — try again?"
+            "text": "Couldn’t save Helpr. Try again."
           }
         ]
       },
@@ -1652,7 +1652,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jh.ss.loadErr\", \"We couldn't load your saved searches — please try again.\")",
+        "text": "wordInLang(\"jh.ss.loadErr\", \"Couldn’t load your saved searches. Try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -1683,7 +1683,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, wordInLang(\"jh.ss.updateErr\", \"We couldn't update that alert — please try again.\"))"
+        "text": "mutationErrorMessage(err, wordInLang(\"jh.ss.updateErr\", \"Couldn’t update that alert. Try again.\"))"
       },
       "renders": true
     },
@@ -1693,7 +1693,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, wordInLang(\"jh.ss.deleteErr\", \"We couldn't delete that search — please try again.\"))"
+        "text": "mutationErrorMessage(err, wordInLang(\"jh.ss.deleteErr\", \"Couldn’t delete that search. Try again.\"))"
       },
       "renders": true
     },
@@ -1703,11 +1703,11 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't get your location"
+        "text": "Couldn’t get your location"
       },
       "description": {
         "form": "literal",
-        "text": "Sharing without it — turn on location access and try again."
+        "text": "Sharing without it. Turn on location access and try again."
       },
       "renders": true
     },
@@ -1737,7 +1737,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, wl(\"fd.terms.failed\", \"Couldn’t record your acceptance. Please try again.\"))"
+        "text": "mutationErrorMessage(err, wl(\"fd.terms.failed\", \"Couldn’t record your acceptance. Try again.\"))"
       },
       "renders": true
     },
@@ -1819,7 +1819,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't send your tip — try again?\")"
+        "text": "userFacingError(err, \"Couldn’t send your tip. Try again.\")"
       },
       "renders": true
     },
@@ -1849,7 +1849,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "This queue's functions aren't deployed yet — nothing was recorded."
+        "text": "This queue’s functions aren’t deployed yet. Nothing was recorded."
       },
       "renders": true
     },
@@ -1879,7 +1879,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "(what === \"review\" ? rpcErrorMessage(\"resolve_approval_escalation\", err) : null) ?? userFacingError(err, what === \"approve\" ? \"Couldn't approve that job — nothing was moved. Try again.\" : \"Couldn't record that review — try again.\")"
+        "text": "(what === \"review\" ? rpcErrorMessage(\"resolve_approval_escalation\", err) : null) ?? userFacingError(err, what === \"approve\" ? \"Couldn’t approve that job. Nothing was moved. Try again.\" : \"Couldn’t record that review. Try again.\")"
       },
       "renders": true
     },
@@ -1929,15 +1929,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "action === \"confirm\" ? rpcErrorMessage(\"admin_confirm_ban_settlement\", err) ?? mutationErrorMessage(err, \"Couldn't confirm the ban — try again.\") : mutationErrorMessage(err, \"Couldn't lift the ban — try again.\")",
+        "text": "action === \"confirm\" ? rpcErrorMessage(\"admin_confirm_ban_settlement\", err) ?? mutationErrorMessage(err, \"Couldn’t confirm the ban. Try again.\") : mutationErrorMessage(err, \"Couldn’t lift the ban. Try again.\")",
         "branches": [
           {
             "form": "dynamic",
-            "text": "rpcErrorMessage(\"admin_confirm_ban_settlement\", err) ?? mutationErrorMessage(err, \"Couldn't confirm the ban — try again.\")"
+            "text": "rpcErrorMessage(\"admin_confirm_ban_settlement\", err) ?? mutationErrorMessage(err, \"Couldn’t confirm the ban. Try again.\")"
           },
           {
             "form": "dynamic",
-            "text": "mutationErrorMessage(err, \"Couldn't lift the ban — try again.\")"
+            "text": "mutationErrorMessage(err, \"Couldn’t lift the ban. Try again.\")"
           }
         ]
       },
@@ -1949,7 +1949,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"admin_resolve_ban_evasion_match\", err) ?? mutationErrorMessage(err, \"Couldn't mark that match checked — try again.\")"
+        "text": "rpcErrorMessage(\"admin_resolve_ban_evasion_match\", err) ?? mutationErrorMessage(err, \"Couldn’t mark that match checked. Try again.\")"
       },
       "renders": true
     },
@@ -1979,7 +1979,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't record that decision — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t record that decision. Try again.\")"
       },
       "renders": true
     },
@@ -1989,7 +1989,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't update that credential — try again.\")"
+        "text": "userFacingError(error, \"Couldn’t update that credential. Try again.\")"
       },
       "renders": true
     },
@@ -2009,7 +2009,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "None approved — ${failures.length} failed."
+        "text": "None approved. ${failures.length} failed."
       },
       "renders": true
     },
@@ -2029,7 +2029,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "This document link isn't one we can open."
+        "text": "This document link isn’t one we can open."
       },
       "renders": true
     },
@@ -2049,7 +2049,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "This document link isn't one we can open."
+        "text": "This document link isn’t one we can open."
       },
       "renders": true
     },
@@ -2065,67 +2065,67 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 143,
+      "line": 142,
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't check for unsettled settlements — some decided disputes may be missing from this queue."
+        "text": "Couldn’t check for unsettled settlements. Some decided disputes may be missing from this queue."
       },
       "renders": true
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 160,
+      "line": 159,
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't load the unsettled disputes — money may be stuck without appearing here."
+        "text": "Couldn’t load the unsettled disputes. Money may be stuck without appearing here."
       },
       "renders": true
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 285,
+      "line": 284,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't resolve that dispute — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t resolve that dispute. Try again.\")"
       },
       "renders": true
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 308,
+      "line": 307,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "Decision recorded. This dispute has no formal record to settle against — move the escrow with Quick Release or Quick Refund."
+        "text": "Decision recorded. This dispute has no formal record to settle against. Move the escrow with Quick Release or Quick Refund."
       },
       "renders": true
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 345,
+      "line": 344,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "Decision recorded. The settlement service is still deploying — reopen this dispute in a minute to move the money."
+        "text": "Decision recorded. The settlement service is still deploying. Reopen this dispute in a minute to move the money."
       },
       "renders": true
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 354,
+      "line": 353,
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "Decision recorded, but the money didn't move: ${message}"
+        "text": "Decision recorded, but the money didn’t move: ${message}"
       },
       "renders": true
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 367,
+      "line": 366,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
@@ -2135,27 +2135,27 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 376,
+      "line": 375,
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "This dispute has no formal record to settle against — move the escrow with Quick Release or Quick Refund."
+        "text": "This dispute has no formal record to settle against. Move the escrow with Quick Release or Quick Refund."
       },
       "renders": true
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 386,
+      "line": 385,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't retry that settlement — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t retry that settlement. Try again.\")"
       },
       "renders": true
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 414,
+      "line": 413,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2165,11 +2165,11 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 491,
+      "line": 490,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "lifecycleErrorMessage(err) ?? userFacingError(err, \"Couldn't record that decision — try again.\")"
+        "text": "lifecycleErrorMessage(err) ?? userFacingError(err, \"Couldn’t record that decision. Try again.\")"
       },
       "renders": true
     },
@@ -2189,7 +2189,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "Could not resolve ${failures.length} — you may not have permission to write to this queue."
+        "text": "Couldn’t resolve ${failures.length}. You may not have permission to write to this queue."
       },
       "renders": true
     },
@@ -2199,7 +2199,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "template",
-        "text": "Resolved ${ok}, ${failures.length} failed — ${failures.join(\", \")}."
+        "text": "Resolved ${ok}, ${failures.length} failed: ${failures.join(\", \")}."
       },
       "renders": true
     },
@@ -2209,7 +2209,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't action that exception — try again.\")"
+        "text": "userFacingError(error, \"Couldn’t action that exception. Try again.\")"
       },
       "renders": true
     },
@@ -2219,7 +2219,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "That exception couldn't be resolved — you may not have permission to write to this queue."
+        "text": "That exception couldn’t be resolved. You may not have permission to write to this queue."
       },
       "renders": true
     },
@@ -2229,7 +2229,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't export that — try again.\")"
+        "text": "userFacingError(error, \"Couldn’t export that. Try again.\")"
       },
       "renders": true
     },
@@ -2239,7 +2239,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(rolesError, \"Couldn't export that — try again.\")"
+        "text": "userFacingError(rolesError, \"Couldn’t export that. Try again.\")"
       },
       "renders": true
     },
@@ -2259,7 +2259,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(queryErr, \"Couldn't export that — try again.\")"
+        "text": "userFacingError(queryErr, \"Couldn’t export that. Try again.\")"
       },
       "renders": true
     },
@@ -2279,7 +2279,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't export that — try again.\")"
+        "text": "userFacingError(error, \"Couldn’t export that. Try again.\")"
       },
       "renders": true
     },
@@ -2299,7 +2299,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't export that — try again.\")"
+        "text": "userFacingError(error, \"Couldn’t export that. Try again.\")"
       },
       "renders": true
     },
@@ -2309,7 +2309,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "No sales-tax corrections this year: Stripe's Tax report needs none."
+        "text": "No sales-tax corrections this year: Stripe’s Tax report needs none."
       },
       "renders": true
     },
@@ -2319,7 +2319,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't resolve that flag — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t resolve that flag. Try again.\")"
       },
       "renders": true
     },
@@ -2339,7 +2339,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't copy. Select the link and copy it."
+        "text": "Couldn’t copy. Select the link and copy it."
       },
       "renders": true
     },
@@ -2477,7 +2477,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't record that decision — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t record that decision. Try again.\")"
       },
       "renders": true
     },
@@ -2497,7 +2497,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "None approved — ${failures.length} failed."
+        "text": "None approved. ${failures.length} failed."
       },
       "renders": true
     },
@@ -2517,7 +2517,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn't remove that job — try again.\"))"
+        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn’t remove that job. Try again.\"))"
       },
       "renders": true
     },
@@ -2584,7 +2584,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "lifecycleErrorMessage(err) ?? mutationErrorMessage(err, userFacingError(err, \"Couldn't override status — try again.\"))"
+        "text": "lifecycleErrorMessage(err) ?? mutationErrorMessage(err, userFacingError(err, \"Couldn’t override status. Try again.\"))"
       },
       "renders": true
     },
@@ -2624,7 +2624,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, \"Couldn't send that — try again.\")"
+        "text": "userFacingError(e, \"Couldn’t send that. Try again.\")"
       },
       "renders": true
     },
@@ -2642,7 +2642,7 @@
           },
           {
             "form": "dynamic",
-            "text": "refusal?.toast ?? \"Couldn't send that message. Try again.\""
+            "text": "refusal?.toast ?? \"Couldn’t send that message. Try again.\""
           }
         ]
       },
@@ -2668,7 +2668,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't load notification preferences — refresh to retry."
+        "text": "Couldn’t load notification preferences. Refresh to retry."
       },
       "renders": true
     },
@@ -2678,7 +2678,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't set up notification preferences — try again."
+        "text": "Couldn’t set up notification preferences. Try again."
       },
       "renders": true
     },
@@ -2688,7 +2688,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't update that preference — try again."
+        "text": "Couldn’t update that preference. Try again."
       },
       "renders": true
     },
@@ -2698,7 +2698,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't update preferences — try again."
+        "text": "Couldn’t update preferences. Try again."
       },
       "renders": true
     },
@@ -2718,7 +2718,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't trigger that payout — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t trigger that payout. Try again.\")"
       },
       "renders": true
     },
@@ -2728,7 +2728,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, `Couldn't process the payout for ${batch.helper_name} — try again?`)"
+        "text": "userFacingError(err, `Couldn’t process the payout for ${batch.helper_name}. Try again.`)"
       },
       "renders": true
     },
@@ -2738,7 +2738,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(fallbackErr, \"Couldn't assign that report — try again.\")"
+        "text": "mutationErrorMessage(fallbackErr, \"Couldn’t assign that report. Try again.\")"
       },
       "renders": true
     },
@@ -2748,7 +2748,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't update that report — try again.\")"
+        "text": "userFacingError(error, \"Couldn’t update that report. Try again.\")"
       },
       "renders": true
     },
@@ -2758,7 +2758,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't assign that report — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t assign that report. Try again.\")"
       },
       "renders": true
     },
@@ -2768,7 +2768,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't remove that review — try again.\")"
+        "text": "userFacingError(error, \"Couldn’t remove that review. Try again.\")"
       },
       "renders": true
     },
@@ -2788,7 +2788,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't update that report — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t update that report. Try again.\")"
       },
       "renders": true
     },
@@ -2798,7 +2798,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't load platform settings — refresh to retry."
+        "text": "Couldn’t load platform settings. Refresh to retry."
       },
       "renders": true
     },
@@ -2828,7 +2828,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "This setting isn't live yet — the latest database update is still deploying. Try again in a few minutes."
+        "text": "This setting isn’t live yet. The latest database update is still deploying. Try again in a few minutes."
       },
       "renders": true
     },
@@ -2838,7 +2838,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn't save that setting — try again.\"))"
+        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn’t save that setting. Try again.\"))"
       },
       "renders": true
     },
@@ -2878,7 +2878,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "These settings aren't live yet — the latest database update is still deploying. Try again in a few minutes."
+        "text": "These settings aren’t live yet. The latest database update is still deploying. Try again in a few minutes."
       },
       "renders": true
     },
@@ -2888,7 +2888,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn't save that setting — try again.\"))"
+        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn’t save that setting. Try again.\"))"
       },
       "renders": true
     },
@@ -2918,7 +2918,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn't save that setting — try again.\"))"
+        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn’t save that setting. Try again.\"))"
       },
       "renders": true
     },
@@ -2928,7 +2928,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't load admin list — refresh to retry."
+        "text": "Couldn’t load admin list. Refresh to retry."
       },
       "renders": true
     },
@@ -2938,7 +2938,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't search users — try again.\")"
+        "text": "userFacingError(error, \"Couldn’t search users. Try again.\")"
       },
       "renders": true
     },
@@ -2948,7 +2948,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "detail || \"Couldn't add the admin — try again.\""
+        "text": "detail || \"Couldn’t add the admin. Try again.\""
       },
       "renders": true
     },
@@ -2958,7 +2958,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "You can't remove yourself as admin."
+        "text": "You can’t remove yourself as admin."
       },
       "renders": true
     },
@@ -2968,7 +2968,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't remove the admin — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t remove the admin. Try again.\")"
       },
       "renders": true
     },
@@ -3009,7 +3009,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "e.userMessage ?? \"That didn't save. Try again.\""
+        "text": "e.userMessage ?? \"That didn’t save. Try again.\""
       },
       "renders": true
     },
@@ -3105,7 +3105,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't copy it. Select the id and copy it by hand."
+        "text": "Couldn’t copy it. Select the id and copy it by hand."
       },
       "renders": true
     },
@@ -3135,7 +3135,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "This queue's functions aren't deployed yet — nothing was recorded."
+        "text": "This queue’s functions aren’t deployed yet. Nothing was recorded."
       },
       "renders": true
     },
@@ -3175,7 +3175,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't record that review — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t record that review. Try again.\")"
       },
       "renders": true
     },
@@ -3185,7 +3185,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't update that ticket — try again?\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t update that ticket. Try again.\")"
       },
       "renders": true
     },
@@ -3225,7 +3225,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't identify admin user."
+        "text": "Couldn’t identify admin user."
       },
       "renders": true
     },
@@ -3235,7 +3235,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't save that note — try again.\")"
+        "text": "userFacingError(error, \"Couldn’t save that note. Try again.\")"
       },
       "renders": true
     },
@@ -3245,7 +3245,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Note can't be empty."
+        "text": "Note can’t be empty."
       },
       "renders": true
     },
@@ -3255,7 +3255,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't update that note — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t update that note. Try again.\")"
       },
       "renders": true
     },
@@ -3265,7 +3265,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't delete that note — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t delete that note. Try again.\")"
       },
       "renders": true
     },
@@ -3275,7 +3275,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't load users — refresh to retry."
+        "text": "Couldn’t load users. Refresh to retry."
       },
       "renders": true
     },
@@ -3327,7 +3327,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't reverse that restriction — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t reverse that restriction. Try again.\")"
       },
       "renders": true
     },
@@ -3347,7 +3347,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Add a freeform note for 'Other' reason."
+        "text": "Add a freeform note for “Other” reason."
       },
       "renders": true
     },
@@ -3357,7 +3357,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "You can't take an account action against your own account. Ask another admin."
+        "text": "You can’t take an account action against your own account. Ask another admin."
       },
       "renders": true
     },
@@ -3367,7 +3367,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't check whether this account is under a ban review. Nothing was changed — try again."
+        "text": "Couldn’t check whether this account is under a ban review. Nothing was changed. Try again."
       },
       "renders": true
     },
@@ -3407,7 +3407,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn't apply that action — try again.\"))"
+        "text": "mutationErrorMessage(err, userFacingError(err, \"Couldn’t apply that action. Try again.\"))"
       },
       "renders": true
     },
@@ -3437,7 +3437,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't delete that account — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t delete that account. Try again.\")"
       },
       "renders": true
     },
@@ -3447,7 +3447,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Emails don't match."
+        "text": "Emails don’t match."
       },
       "renders": true
     },
@@ -3467,7 +3467,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "That doesn't look like a valid email address."
+        "text": "That doesn’t look like a valid email address."
       },
       "renders": true
     },
@@ -3585,7 +3585,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't send that warning — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t send that warning. Try again.\")"
       },
       "renders": true
     },
@@ -3612,7 +3612,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't verify that account — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t verify that account. Try again.\")"
       },
       "renders": true
     },
@@ -3653,7 +3653,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't send the password reset — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t send the password reset. Try again.\")"
       },
       "renders": true
     },
@@ -3663,7 +3663,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Add a reason — it is the only record of why this was applied."
+        "text": "Add a reason. It is the only record of why this was applied."
       },
       "renders": true
     },
@@ -3683,7 +3683,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't apply that restriction — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t apply that restriction. Try again.\")"
       },
       "renders": true
     },
@@ -3763,7 +3763,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "We couldn't open the document. ${shopsErrorMessage(err)}"
+        "text": "Couldn’t open the document. ${shopsErrorMessage(err)}"
       },
       "renders": true
     },
@@ -3793,7 +3793,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't confirm the reply went out. Check the replies on this ticket before sending again.\")"
+        "text": "userFacingError(err, \"Couldn’t confirm the reply went out. Check the replies on this ticket before sending again.\")"
       },
       "renders": true
     },
@@ -3803,7 +3803,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't suggest a reply right now. Write it yourself.\")"
+        "text": "userFacingError(err, \"Couldn’t suggest a reply right now. Write it yourself.\")"
       },
       "renders": true
     },
@@ -3823,7 +3823,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"rpc_settle_dispute_without_payment\", error) ?? userFacingError(error, \"Couldn't close that settlement — try again.\")"
+        "text": "rpcErrorMessage(\"rpc_settle_dispute_without_payment\", error) ?? userFacingError(error, \"Couldn’t close that settlement. Try again.\")"
       },
       "renders": true
     },
@@ -3843,7 +3843,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't close that settlement — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t close that settlement. Try again.\")"
       },
       "renders": true
     },
@@ -3863,11 +3863,11 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "error ? await functionErrorMessage(error, \"Couldn't clear the test-mode records — nothing was changed; try again.\") : String(data.error)",
+        "text": "error ? await functionErrorMessage(error, \"Couldn’t clear the test-mode records. Nothing was changed. Try again.\") : String(data.error)",
         "branches": [
           {
             "form": "dynamic",
-            "text": "await functionErrorMessage(error, \"Couldn't clear the test-mode records — nothing was changed; try again.\")"
+            "text": "await functionErrorMessage(error, \"Couldn’t clear the test-mode records. Nothing was changed. Try again.\")"
           },
           {
             "form": "dynamic",
@@ -3903,7 +3903,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't clear the test-mode records — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t clear the test-mode records. Try again.\")"
       },
       "renders": true
     },
@@ -3923,7 +3923,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"rpc_close_test_mode_dispute\", error) ?? userFacingError(error, \"Couldn't close that dispute — try again.\")"
+        "text": "rpcErrorMessage(\"rpc_close_test_mode_dispute\", error) ?? userFacingError(error, \"Couldn’t close that dispute. Try again.\")"
       },
       "renders": true
     },
@@ -3943,7 +3943,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't close that dispute — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t close that dispute. Try again.\")"
       },
       "renders": true
     },
@@ -3991,7 +3991,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't cancel this job. Try again.\")"
+        "text": "userFacingError(err, \"Couldn’t cancel this job. Try again.\")"
       },
       "renders": true
     },
@@ -4001,7 +4001,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"rpc_admin_end_recurring_series\", error) ?? userFacingError(error, \"Couldn't end that series — nothing changed; try again.\")"
+        "text": "rpcErrorMessage(\"rpc_admin_end_recurring_series\", error) ?? userFacingError(error, \"Couldn’t end that series. Nothing changed; try again.\")"
       },
       "renders": true
     },
@@ -4077,7 +4077,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't end that series — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t end that series. Try again.\")"
       },
       "renders": true
     },
@@ -4134,7 +4134,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage( err, `That change is saved, but ${who} couldn't be notified — tell them directly.`, )"
+        "text": "mutationErrorMessage( err, `That change is saved, but ${who} couldn’t be notified. Tell them directly.`, )"
       },
       "renders": true
     },
@@ -4144,11 +4144,11 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "error ? \"Couldn't open that job. Try again.\" : \"That job could not be found.\"",
+        "text": "error ? \"Couldn’t open that job. Try again.\" : \"That job could not be found.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "Couldn't open that job. Try again."
+            "text": "Couldn’t open that job. Try again."
           },
           {
             "form": "literal",
@@ -4164,7 +4164,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't load applicant counts — refresh to retry."
+        "text": "Couldn’t load applicant counts. Refresh to retry."
       },
       "renders": true
     },
@@ -4174,7 +4174,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't load which flags were reviewed. Every flag shows until you refresh."
+        "text": "Couldn’t load which flags were reviewed. Every flag shows until you refresh."
       },
       "renders": true
     },
@@ -4184,7 +4184,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"admin_set_job_flag_review\", error) ?? (reviewed ? \"Couldn't mark that flag reviewed. Try again.\" : \"Couldn't re-open that flag. Try again.\")"
+        "text": "rpcErrorMessage(\"admin_set_job_flag_review\", error) ?? (reviewed ? \"Couldn’t mark that flag reviewed. Try again.\" : \"Couldn’t re-open that flag. Try again.\")"
       },
       "renders": true
     },
@@ -4234,7 +4234,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "(draft.action === \"release\" ? rpcErrorMessage(\"admin_payout_release\", err) : rpcErrorMessage(\"admin_payout_settle_by_hand\", err)) ?? \"That didn't go through. Try again.\""
+        "text": "(draft.action === \"release\" ? rpcErrorMessage(\"admin_payout_release\", err) : rpcErrorMessage(\"admin_payout_settle_by_hand\", err)) ?? \"That didn’t go through. Try again.\""
       },
       "renders": true
     },
@@ -4284,7 +4284,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"admin_release_job_payout_hold\", e) ?? userFacingError(e, \"Couldn't release the hold. Try again.\")"
+        "text": "rpcErrorMessage(\"admin_release_job_payout_hold\", e) ?? userFacingError(e, \"Couldn’t release the hold. Try again.\")"
       },
       "renders": true
     },
@@ -4344,7 +4344,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "copyFor(err) ?? userFacingError(err, \"Couldn't update that payout hold — try again.\")"
+        "text": "copyFor(err) ?? userFacingError(err, \"Couldn’t update that payout hold. Try again.\")"
       },
       "renders": true
     },
@@ -4438,7 +4438,7 @@
         "branches": [
           {
             "form": "dynamic",
-            "text": "e?.words ?? e?.userMessage ?? \"That didn't work. Refresh the reports list and try again.\""
+            "text": "e?.words ?? e?.userMessage ?? \"That didn’t work. Refresh the reports list and try again.\""
           }
         ]
       },
@@ -4474,7 +4474,7 @@
         "branches": [
           {
             "form": "dynamic",
-            "text": "(err as { userMessage?: string } | null)?.userMessage ?? \"That didn't work. Refresh the reports list and try again.\""
+            "text": "(err as { userMessage?: string } | null)?.userMessage ?? \"That didn’t work. Refresh the reports list and try again.\""
           }
         ]
       },
@@ -4551,7 +4551,7 @@
         "branches": [
           {
             "form": "dynamic",
-            "text": "(err as { userMessage?: string } | null)?.userMessage ?? \"That didn't work. Refresh the reports list and try again.\""
+            "text": "(err as { userMessage?: string } | null)?.userMessage ?? \"That didn’t work. Refresh the reports list and try again.\""
           }
         ]
       },
@@ -4593,7 +4593,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't resend the verification email — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t resend the verification email. Try again.\")"
       },
       "renders": true
     },
@@ -4603,7 +4603,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(banErr, \"Couldn't lift the ban — try again.\")"
+        "text": "userFacingError(banErr, \"Couldn’t lift the ban. Try again.\")"
       },
       "renders": true
     },
@@ -4613,7 +4613,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "The ban wasn't lifted — the update was refused. Check your admin permissions and try again."
+        "text": "The ban wasn’t lifted. The update was refused. Check your admin permissions and try again."
       },
       "renders": true
     },
@@ -4623,7 +4623,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(profileErr, \"Ban row cleared, but the account status didn't update — re-check this user.\")"
+        "text": "mutationErrorMessage(profileErr, \"Ban row cleared, but the account status didn’t update. Re-check this user.\")"
       },
       "renders": true
     },
@@ -4660,7 +4660,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "Refunded, but the poster's gift card was not returned. Ops has been paged to return it by hand."
+        "text": "Refunded, but the poster’s gift card was not returned. Ops has been paged to return it by hand."
       },
       "renders": true
     },
@@ -4690,7 +4690,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't bill the Helpr. Try again.\")"
+        "text": "userFacingError(err, \"Couldn’t bill the Helpr. Try again.\")"
       },
       "renders": true
     },
@@ -4700,7 +4700,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't send that refund — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t send that refund. Try again.\")"
       },
       "renders": true
     },
@@ -4710,7 +4710,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "Refund sent, but the server did not confirm the Helpr-at-fault part. Check the job's audit log."
+        "text": "Refund sent, but the server did not confirm the Helpr-at-fault part. Check the job’s audit log."
       },
       "renders": true
     },
@@ -4720,7 +4720,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "Helpr's account is gone: the card fee was kept from the refund."
+        "text": "Helpr’s account is gone: the card fee was kept from the refund."
       },
       "renders": true
     },
@@ -4778,7 +4778,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't upload that image — try again.\")"
+        "text": "userFacingError(err, \"Couldn’t upload that image. Try again.\")"
       },
       "renders": true
     },
@@ -4818,7 +4818,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't save that post — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t save that post. Try again.\")"
       },
       "renders": true
     },
@@ -4838,7 +4838,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't do that — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t do that. Try again.\")"
       },
       "renders": true
     },
@@ -4884,7 +4884,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't save that — try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t save that. Try again.\")"
       },
       "renders": true
     },
@@ -4934,7 +4934,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"admin_release_payout_hold\", err) ?? userFacingError(err, \"Couldn't lift the hold. Try again.\")"
+        "text": "rpcErrorMessage(\"admin_release_payout_hold\", err) ?? userFacingError(err, \"Couldn’t lift the hold. Try again.\")"
       },
       "renders": true
     },
@@ -5044,7 +5044,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't copy. Select the id and copy it by hand."
+        "text": "Couldn’t copy. Select the id and copy it by hand."
       },
       "renders": true
     },
@@ -5625,7 +5625,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"admin_set_feature_switch\", err) ?? userFacingError(err, \"Couldn't change that switch — nothing was changed. Try again.\")"
+        "text": "rpcErrorMessage(\"admin_set_feature_switch\", err) ?? userFacingError(err, \"Couldn’t change that switch. Nothing was changed. Try again.\")"
       },
       "renders": true
     },
@@ -5871,7 +5871,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"admin_lift_helper_restriction\", e) ?? userFacingError(e, \"Couldn't lift the restriction. Try again.\")"
+        "text": "rpcErrorMessage(\"admin_lift_helper_restriction\", e) ?? userFacingError(e, \"Couldn’t lift the restriction. Try again.\")"
       },
       "renders": true
     },
@@ -5881,7 +5881,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Say why you're clearing it."
+        "text": "Say why you’re clearing it."
       },
       "renders": true
     },
@@ -5891,7 +5891,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"declutter_admin_waive_fee_debt\", error) ?? userFacingError(error, \"Couldn't clear that amount. Try again.\")"
+        "text": "rpcErrorMessage(\"declutter_admin_waive_fee_debt\", error) ?? userFacingError(error, \"Couldn’t clear that amount. Try again.\")"
       },
       "renders": true
     },
@@ -5901,7 +5901,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't clear that amount. Try again."
+        "text": "Couldn’t clear that amount. Try again."
       },
       "renders": true
     },
@@ -5921,7 +5921,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Say why you're ending it first."
+        "text": "Say why you’re ending it first."
       },
       "renders": true
     },
@@ -5991,15 +5991,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "isMissingRpcNamed(error, \"admin_reverse_violation\") ? \"Reversal isn't live yet — this deploys with the next migration. Try again shortly.\" : (rpcErrorMessage(\"admin_reverse_violation\", error) ?? \"Couldn't reverse that strike. Nothing was changed.\")",
+        "text": "isMissingRpcNamed(error, \"admin_reverse_violation\") ? \"Reversal isn’t live yet. This deploys with the next migration. Try again shortly.\" : (rpcErrorMessage(\"admin_reverse_violation\", error) ?? \"Couldn’t reverse that strike. Nothing was changed.\")",
         "branches": [
           {
             "form": "literal",
-            "text": "Reversal isn't live yet — this deploys with the next migration. Try again shortly."
+            "text": "Reversal isn’t live yet. This deploys with the next migration. Try again shortly."
           },
           {
             "form": "dynamic",
-            "text": "rpcErrorMessage(\"admin_reverse_violation\", error) ?? \"Couldn't reverse that strike. Nothing was changed.\""
+            "text": "rpcErrorMessage(\"admin_reverse_violation\", error) ?? \"Couldn’t reverse that strike. Nothing was changed.\""
           }
         ]
       },
@@ -6062,7 +6062,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(result.message, wl(\"fd.choice.error\", \"We couldn't finish that sign-in. Tap Apple or Google again to retry.\"))"
+        "text": "userFacingError(result.message, wl(\"fd.choice.error\", \"Couldn’t finish that sign-in. Tap Apple or Google again to retry.\"))"
       },
       "renders": true
     },
@@ -6186,7 +6186,7 @@
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jh.ap.offline\", \"You're offline\")",
+        "text": "wordInLang(\"jh.ap.offline\", \"You’re offline\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -6211,7 +6211,7 @@
       },
       "description": {
         "form": "dynamic",
-        "text": "wordInLang(\"jh.ap.offlineBody\", \"We saved your message. Try again once you're back online.\")",
+        "text": "wordInLang(\"jh.ap.offlineBody\", \"We saved your message. Try again once you’re back online.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -11654,7 +11654,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 339,
+      "line": 341,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -11681,7 +11681,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 340,
+      "line": 342,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13680,7 +13680,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"acct.help.openFailed\", \"Help didn't open. Tap Help to try again.\")",
+        "text": "wordInLang(\"acct.help.openFailed\", \"Help didn’t open. Tap Help to try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -13731,7 +13731,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, wordInLang(\"jw.bo.clearFailed\", \"Couldn't clear that. Try again.\"))"
+        "text": "userFacingError(err, wordInLang(\"jw.bo.clearFailed\", \"Couldn’t clear that. Try again.\"))"
       },
       "renders": true
     },
@@ -13810,7 +13810,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"nudge_confirm\", err) ?? userFacingError(err, \"Couldn't send the nudge — try again.\")"
+        "text": "rpcErrorMessage(\"nudge_confirm\", err) ?? userFacingError(err, \"Couldn’t send the nudge. Try again.\")"
       },
       "renders": true
     },
@@ -13840,7 +13840,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"helper_running_late\", err) ?? mutationErrorMessage(err, \"That didn't send. Check your connection and try again.\")"
+        "text": "rpcErrorMessage(\"helper_running_late\", err) ?? mutationErrorMessage(err, \"That didn’t send. Check your connection and try again.\")"
       },
       "renders": true
     },
@@ -13850,7 +13850,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't pull up applicants right now — give it a second and try again?"
+        "text": "Couldn’t pull up applicants. Try again."
       },
       "renders": true
     },
@@ -13860,7 +13860,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't pull up applicants right now — give it a second and try again?"
+        "text": "Couldn’t pull up applicants. Try again."
       },
       "renders": true
     },
@@ -13870,7 +13870,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't check this job's status. Please try again in a moment."
+        "text": "Couldn’t check this job’s status. Try again in a moment."
       },
       "renders": true
     },
@@ -13880,7 +13880,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't check this job's status. Please try again in a moment."
+        "text": "Couldn’t check this job’s status. Try again in a moment."
       },
       "renders": true
     },
@@ -13894,7 +13894,7 @@
         "branches": [
           {
             "form": "template",
-            "text": "${who} is ${where}, so this job can't be cancelled here. Message ${them}, or tell Helpr support and we'll sort out the payment.",
+            "text": "${who} is ${where}, so this job can’t be cancelled here. Message ${them}, or tell Helpr support and we’ll sort out the payment.",
             "holes": {
               "where": [
                 {
@@ -14023,7 +14023,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError( err, opts?.posterFinishes || isHelper ? wordInLang(\"jw.markDoneFailed\", \"We couldn't mark this job done just now. Please try again.\") : wordInLang(\"jw.releaseFailed\", \"We couldn't release the payment just now. Nothing was moved. Please try again.\"), )"
+        "text": "userFacingError( err, opts?.posterFinishes || isHelper ? wordInLang(\"jw.markDoneFailed\", \"Couldn’t mark this job done. Try again.\") : wordInLang(\"jw.releaseFailed\", \"Couldn’t release the payment just now. Nothing was moved. Try again.\"), )"
       },
       "renders": true
     },
@@ -14043,7 +14043,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't resolve that revision — please try again."
+        "text": "Couldn’t resolve that revision. Try again."
       },
       "renders": true
     },
@@ -14053,7 +14053,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "lifecycleErrorMessage(err) ?? \"We couldn't confirm arrival just now — please try again.\""
+        "text": "lifecycleErrorMessage(err) ?? \"Couldn’t confirm arrival. Try again.\""
       },
       "renders": true
     },
@@ -14073,7 +14073,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "lifecycleErrorMessage(err) ?? \"We couldn't confirm that just now — please try again.\""
+        "text": "lifecycleErrorMessage(err) ?? \"Couldn’t confirm that. Try again.\""
       },
       "renders": true
     },
@@ -14093,7 +14093,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"report_helper_no_show\", rpcError) ?? \"Couldn't report the no-show — please try again.\""
+        "text": "rpcErrorMessage(\"report_helper_no_show\", rpcError) ?? \"Couldn’t report the no-show. Try again.\""
       },
       "renders": true
     },
@@ -14113,7 +14113,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't report the no-show just now — please try again."
+        "text": "Couldn’t report the no-show. Try again."
       },
       "renders": true
     },
@@ -14123,7 +14123,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't decline that applicant. Please try again."
+        "text": "Couldn’t decline that applicant. Try again."
       },
       "renders": true
     },
@@ -14163,7 +14163,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Offer responses are updating right now — try again in a minute."
+        "text": "Offer responses are updating right now. Try again in a minute."
       },
       "renders": true
     },
@@ -14203,7 +14203,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't record your response — please try again."
+        "text": "Couldn’t record your response. Try again."
       },
       "renders": true
     },
@@ -14263,7 +14263,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't accept the job — please try again."
+        "text": "Couldn’t accept the job. Try again."
       },
       "renders": true
     },
@@ -14283,7 +14283,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't record your response — please try again."
+        "text": "Couldn’t record your response. Try again."
       },
       "renders": true
     },
@@ -14293,7 +14293,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't record this right now — try again shortly."
+        "text": "Couldn’t record this right now. Try again shortly."
       },
       "renders": true
     },
@@ -14303,7 +14303,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "This is your final warning — one more strike suspends your account for 7 days."
+        "text": "This is your final warning. One more strike suspends your account for 7 days."
       },
       "renders": true
     },
@@ -14313,7 +14313,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "Third strike — your account is suspended for 7 days."
+        "text": "Third strike. Your account is suspended for 7 days."
       },
       "renders": true
     },
@@ -14486,7 +14486,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't save that. Check your connection and try again.\")"
+        "text": "userFacingError(err, \"Couldn’t save that. Check your connection and try again.\")"
       },
       "renders": true
     },
@@ -14516,7 +14516,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't save that. Check your connection and try again.\")"
+        "text": "userFacingError(err, \"Couldn’t save that. Check your connection and try again.\")"
       },
       "renders": true
     },
@@ -14531,7 +14531,7 @@
         "branches": [
           {
             "form": "template",
-            "text": "\"${file.name}\" isn't a supported file type. Use ${formats}."
+            "text": "\"${file.name}\" isn’t a supported file type. Use ${formats}."
           }
         ]
       },
@@ -14553,7 +14553,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't send that. Check your connection and try again.\")"
+        "text": "userFacingError(err, \"Couldn’t send that. Check your connection and try again.\")"
       },
       "renders": true
     },
@@ -14849,7 +14849,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't mark messages read — give it another try."
+        "text": "Couldn’t mark messages read. Try again."
       },
       "renders": true
     },
@@ -15245,7 +15245,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Location isn't supported on this device."
+        "text": "Location isn’t supported on this device."
       },
       "renders": true
     },
@@ -15255,15 +15255,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "denied ? \"Location access is off — turn it on in Settings, or type the address instead.\" : \"Couldn't get your location — try again or type it in.\"",
+        "text": "denied ? \"Location access is off. Turn it on in Settings, or type the address instead.\" : \"Couldn’t get your location. Try again or type it in.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "Location access is off — turn it on in Settings, or type the address instead."
+            "text": "Location access is off. Turn it on in Settings, or type the address instead."
           },
           {
             "form": "literal",
-            "text": "Couldn't get your location — try again or type it in."
+            "text": "Couldn’t get your location. Try again or type it in."
           }
         ]
       },
@@ -15275,7 +15275,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't resolve your address. Try typing it instead."
+        "text": "Couldn’t resolve your address. Try typing it instead."
       },
       "renders": true
     },
@@ -15295,7 +15295,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "\"${f.name}\" is a HEIC photo this browser can't read. Save it as a JPG, or take the photo on your phone in the Helpr app."
+        "text": "\"${f.name}\" is a HEIC photo this browser can’t read. Save it as a JPG, or take the photo on your phone in the Helpr app."
       },
       "renders": true
     },
@@ -15310,7 +15310,7 @@
         "branches": [
           {
             "form": "template",
-            "text": "\"${file.name}\" isn't a supported file type. Use ${formats}."
+            "text": "\"${file.name}\" isn’t a supported file type. Use ${formats}."
           }
         ]
       },
@@ -15332,7 +15332,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jh.a.toggleFailed\", \"Couldn't update availability — try again.\")",
+        "text": "wordInLang(\"jh.a.toggleFailed\", \"Couldn’t update availability. Try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -15363,7 +15363,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jh.a.saveFailed\", \"Couldn't save that. Try again.\")",
+        "text": "wordInLang(\"jh.a.saveFailed\", \"Couldn’t save that. Try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -15394,7 +15394,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "await functionErrorMessage(error, \"Couldn't start your background check. Please try again.\")"
+        "text": "await functionErrorMessage(error, \"Couldn’t start your background check. Try again.\")"
       },
       "renders": true
     },
@@ -15414,7 +15414,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't start your background check. Please try again."
+        "text": "Couldn’t start your background check. Try again."
       },
       "renders": true
     },
@@ -15424,7 +15424,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't start your background check — try again?"
+        "text": "Couldn’t start your background check. Try again."
       },
       "renders": true
     },
@@ -15496,7 +15496,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, wordInLang(\"jt.cred.couldntSendYourDocumentsTry\", \"Couldn't send your documents — try again?\"))"
+        "text": "userFacingError(err, wordInLang(\"jt.cred.couldntSendYourDocumentsTry\", \"Couldn’t send your documents. Try again.\"))"
       },
       "renders": true
     },
@@ -15506,7 +15506,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.cred.thisDocumentLinkIsntOne\", \"This document link isn't one we can open.\")",
+        "text": "wordInLang(\"jt.cred.thisDocumentLinkIsntOne\", \"This document link isn’t one we can open.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -15537,7 +15537,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.cred.couldntGenerateAViewLink\", \"Couldn't generate a view link.\")",
+        "text": "wordInLang(\"jt.cred.couldntGenerateAViewLink\", \"Couldn’t generate a view link.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -15568,7 +15568,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.cred.thisDocumentLinkIsntOne\", \"This document link isn't one we can open.\")",
+        "text": "wordInLang(\"jt.cred.thisDocumentLinkIsntOne\", \"This document link isn’t one we can open.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -15599,7 +15599,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.cred.couldntGenerateAViewLink\", \"Couldn't generate a view link.\")",
+        "text": "wordInLang(\"jt.cred.couldntGenerateAViewLink\", \"Couldn’t generate a view link.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -15630,7 +15630,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, wordInLang(\"jt.cred.weCouldntUpdateYourCredentials\", \"We couldn't update your credentials — please try again.\"))"
+        "text": "mutationErrorMessage(err, wordInLang(\"jt.cred.weCouldntUpdateYourCredentials\", \"Couldn’t update your credentials. Try again.\"))"
       },
       "renders": true
     },
@@ -15640,7 +15640,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, wordInLang(\"jt.cred.weCouldntSaveYourBusiness\", \"We couldn't save your business name — please try again.\"))"
+        "text": "mutationErrorMessage(err, wordInLang(\"jt.cred.weCouldntSaveYourBusiness\", \"Couldn’t save your business name. Try again.\"))"
       },
       "renders": true
     },
@@ -15862,7 +15862,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Couldn't save that setting. Please try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t save that setting. Try again.\")"
       },
       "renders": true
     },
@@ -16057,7 +16057,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't refresh your membership — try again?"
+        "text": "Couldn’t refresh your membership. Try again."
       },
       "renders": true
     },
@@ -16067,7 +16067,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "await functionErrorMessage(err, \"Couldn't open the billing portal — try again?\")"
+        "text": "await functionErrorMessage(err, \"Couldn’t open the billing portal. Try again.\")"
       },
       "renders": true
     },
@@ -16077,7 +16077,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Memberships aren't available right now."
+        "text": "Memberships aren’t available right now."
       },
       "renders": true
     },
@@ -16100,7 +16100,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "await functionErrorMessage(err, \"Couldn't start checkout — try again?\")"
+        "text": "await functionErrorMessage(err, \"Couldn’t start checkout. Try again.\")"
       },
       "renders": true
     },
@@ -16120,110 +16120,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't restore purchases — try again?"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/profile/SupportInline.tsx",
-      "line": 179,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"acct.help.shotType\", unsupportedUploadCopy(file, \"a JPG, PNG, WebP or HEIC image\"), { name: file.name })",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/profile/SupportInline.tsx",
-      "line": 183,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"acct.help.shotTooBig\", \"Screenshot must be under 5 MB.\")",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/profile/SupportInline.tsx",
-      "line": 216,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"acct.help.shotFailed\", \"Couldn't upload screenshot — sending without it.\")",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/profile/SupportInline.tsx",
-      "line": 256,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "reportSubmitError(error, wordInLang(\"acct.help.sendFailed\", \"We couldn’t send that. Please try again.\"))"
+        "text": "Couldn’t restore purchases. Try again."
       },
       "renders": true
     },
@@ -16337,7 +16234,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"mny.csv.loadFailed\", \"Couldn't load all your payouts\")",
+        "text": "wordInLang(\"mny.csv.loadFailed\", \"Couldn’t load all your payouts\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -16362,7 +16259,7 @@
       },
       "description": {
         "form": "dynamic",
-        "text": "wordInLang(\"mny.csv.loadFailedBody\", `Your ${year} payouts CSV wasn't made. Try again in a moment.`, { year })",
+        "text": "wordInLang(\"mny.csv.loadFailedBody\", `Your ${year} payouts CSV wasn’t made. Try again in a moment.`, { year })",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -16449,7 +16346,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't save your work photos."
+        "text": "Couldn’t save your work photos."
       },
       "renders": true
     },
@@ -16459,7 +16356,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Your profile is updated, but we couldn't delete the removed photo from storage yet — it may still be viewable. Please try again."
+        "text": "Your profile is updated, but we couldn’t delete the removed photo from storage yet. It may still be viewable. Try again."
       },
       "renders": true
     },
@@ -16479,7 +16376,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "Skipping ${f.name} — ${err instanceof Error ? err.message : \"unsupported file.\"}"
+        "text": "Skipping ${f.name}: ${err instanceof Error ? err.message : \"unsupported file.\"}"
       },
       "renders": true,
       "rawError": [
@@ -16492,7 +16389,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "Couldn't upload ${file.name}."
+        "text": "Couldn’t upload ${file.name}."
       },
       "renders": true
     },
@@ -16502,7 +16399,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, \"We couldn't change that photo on your page. Try again.\")"
+        "text": "userFacingError(e, \"Couldn’t change that photo on your page. Try again.\")"
       },
       "renders": true
     },
@@ -16512,7 +16409,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jdn.replyFailed\", \"Couldn't save your reply. Try again?\")",
+        "text": "wordInLang(\"jdn.replyFailed\", \"Couldn’t save your reply. Try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -16543,7 +16440,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "already ? wordInLang(\"dcr.replyAlready\", \"You already replied to this review.\") : rpcErrorMessage(\"declutter_reply_to_review\", error) ?? wordInLang(\"jdn.replyFailed\", \"Couldn't save your reply. Try again?\")",
+        "text": "already ? wordInLang(\"dcr.replyAlready\", \"You already replied to this review.\") : rpcErrorMessage(\"declutter_reply_to_review\", error) ?? wordInLang(\"jdn.replyFailed\", \"Couldn’t save your reply. Try again.\")",
         "branches": [
           {
             "form": "dynamic",
@@ -16572,7 +16469,7 @@
           },
           {
             "form": "dynamic",
-            "text": "rpcErrorMessage(\"declutter_reply_to_review\", error) ?? wordInLang(\"jdn.replyFailed\", \"Couldn't save your reply. Try again?\")"
+            "text": "rpcErrorMessage(\"declutter_reply_to_review\", error) ?? wordInLang(\"jdn.replyFailed\", \"Couldn’t save your reply. Try again.\")"
           }
         ]
       },
@@ -16625,7 +16522,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.saved.couldntRemoveRestored\", \"Couldn't remove — restored.\")",
+        "text": "wordInLang(\"jt.saved.couldntRemoveRestored\", \"Couldn’t remove that Helpr. Try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -16836,7 +16733,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"We couldn't send your answer. Check your connection and try again.\")"
+        "text": "userFacingError(err, \"Couldn’t send your answer. Check your connection and try again.\")"
       },
       "renders": true
     },
@@ -16856,7 +16753,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"We couldn't send that. Check your connection and try again.\")"
+        "text": "userFacingError(err, \"Couldn’t send that. Check your connection and try again.\")"
       },
       "renders": true
     },
@@ -16876,7 +16773,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"We couldn't withdraw that. Check your connection and try again.\")"
+        "text": "userFacingError(err, \"Couldn’t withdraw that. Check your connection and try again.\")"
       },
       "renders": true
     },
@@ -17030,7 +16927,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "${words} Your ID was sent for review; only the ownership proof didn't go through."
+        "text": "${words} Your ID was sent for review; only the ownership proof didn’t go through."
       },
       "renders": true
     },
@@ -17226,7 +17123,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "This lease's record doesn't match its words, so no PDF was made. Contact support."
+        "text": "This lease’s record doesn’t match its words, so no PDF was made. Contact support."
       },
       "renders": true
     },
@@ -17250,7 +17147,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't make the PDF. Try again."
+        "text": "Couldn’t make the PDF. Try again."
       },
       "renders": true
     },
@@ -17301,7 +17198,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Choose what's wrong and how urgent it is."
+        "text": "Choose what’s wrong and how urgent it is."
       },
       "renders": true
     },
@@ -17733,7 +17630,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't copy. Select the link and copy it."
+        "text": "Couldn’t copy. Select the link and copy it."
       },
       "renders": true
     },
@@ -17815,7 +17712,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, \"Couldn't save that home. Try again.\")"
+        "text": "userFacingError(e, \"Couldn’t save that home. Try again.\")"
       },
       "renders": true
     },
@@ -17979,7 +17876,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Please sign back in to leave your review."
+        "text": "Sign back in to leave your review."
       },
       "renders": true
     },
@@ -17989,7 +17886,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "You've already reviewed this person for this job."
+        "text": "You’ve already reviewed this person for this job."
       },
       "renders": true
     },
@@ -17999,7 +17896,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't post your review — try again?\")"
+        "text": "userFacingError(error, \"Couldn’t post your review. Try again.\")"
       },
       "renders": true
     },
@@ -18009,7 +17906,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't post your review — this job may no longer be open for reviews. Refresh and try again."
+        "text": "Couldn’t post your review. This job may no longer be open for reviews. Refresh and try again."
       },
       "renders": true
     },
@@ -18019,7 +17916,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't post your review — please try again."
+        "text": "Couldn’t post your review. Try again."
       },
       "renders": true
     },
@@ -18180,7 +18077,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't update the date change. Check your connection and try again.\")"
+        "text": "userFacingError(err, \"Couldn’t update the date change. Check your connection and try again.\")"
       },
       "renders": true
     },
@@ -18220,7 +18117,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError( err, mode === \"leave\" ? \"Couldn't leave the series. Check your connection and try again.\" : \"Couldn't end the series. Check your connection and try again.\", )"
+        "text": "userFacingError( err, mode === \"leave\" ? \"Couldn’t leave the series. Check your connection and try again.\" : \"Couldn’t end the series. Check your connection and try again.\", )"
       },
       "renders": true
     },
@@ -18240,7 +18137,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't update your visit dates. Check your connection and try again.\")"
+        "text": "userFacingError(err, \"Couldn’t update your visit dates. Check your connection and try again.\")"
       },
       "renders": true
     },
@@ -19079,11 +18976,11 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "failed === 1 ? wordInLang(\"sed.ie.photoFailed1\", \"1 photo didn't upload. Add it again under Photos.\") : wordInLang(\"sed.ie.photoFailed\", `${failed} photos didn't upload. Add them again under Photos.`, { n: failed })",
+        "text": "failed === 1 ? wordInLang(\"sed.ie.photoFailed1\", \"1 photo didn’t upload. Add it again under Photos.\") : wordInLang(\"sed.ie.photoFailed\", `${failed} photos didn’t upload. Add them again under Photos.`, { n: failed })",
         "branches": [
           {
             "form": "dynamic",
-            "text": "wordInLang(\"sed.ie.photoFailed1\", \"1 photo didn't upload. Add it again under Photos.\")",
+            "text": "wordInLang(\"sed.ie.photoFailed1\", \"1 photo didn’t upload. Add it again under Photos.\")",
             "from": "src/lib/i18n/inLang.ts",
             "branches": [
               {
@@ -19108,7 +19005,7 @@
           },
           {
             "form": "dynamic",
-            "text": "wordInLang(\"sed.ie.photoFailed\", `${failed} photos didn't upload. Add them again under Photos.`, { n: failed })",
+            "text": "wordInLang(\"sed.ie.photoFailed\", `${failed} photos didn’t upload. Add them again under Photos.`, { n: failed })",
             "from": "src/lib/i18n/inLang.ts",
             "branches": [
               {
@@ -20193,7 +20090,7 @@
     },
     {
       "file": "src/components/shops/ShopPickupAddressSection.tsx",
-      "line": 103,
+      "line": 104,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20544,7 +20441,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't check the job's completion requirements — try again?"
+        "text": "Couldn’t check the job’s completion requirements. Try again."
       },
       "renders": true
     },
@@ -20644,40 +20541,40 @@
         "branches": [
           {
             "form": "dynamic",
-            "text": "refusal.distanceFt != null ? `${notRecorded} Your location is about ${formatArrivalDistance(refusal.distanceFt)} from the job's map pin. If you're at the job, ${retry}` : `${notRecorded} Your location is a little way from the job's map pin. If you're at the job, ${retry}`",
+            "text": "refusal.distanceFt != null ? `${notRecorded} Your location is about ${formatArrivalDistance(refusal.distanceFt)} from the job’s map pin. If you’re at the job, ${retry}` : `${notRecorded} Your location is a little way from the job’s map pin. If you’re at the job, ${retry}`",
             "branches": [
               {
                 "form": "template",
-                "text": "${notRecorded} Your location is about ${formatArrivalDistance(refusal.distanceFt)} from the job's map pin. If you're at the job, ${retry}",
+                "text": "${notRecorded} Your location is about ${formatArrivalDistance(refusal.distanceFt)} from the job’s map pin. If you’re at the job, ${retry}",
                 "holes": {
                   "notRecorded": [
                     {
                       "form": "literal",
-                      "text": "We couldn't check you in yet."
+                      "text": "We couldn’t check you in yet."
                     }
                   ],
                   "retry": [
                     {
                       "form": "literal",
-                      "text": "Pull down to refresh and we'll try again."
+                      "text": "Pull down to refresh and we’ll try again."
                     }
                   ]
                 }
               },
               {
                 "form": "template",
-                "text": "${notRecorded} Your location is a little way from the job's map pin. If you're at the job, ${retry}",
+                "text": "${notRecorded} Your location is a little way from the job’s map pin. If you’re at the job, ${retry}",
                 "holes": {
                   "notRecorded": [
                     {
                       "form": "literal",
-                      "text": "We couldn't check you in yet."
+                      "text": "We couldn’t check you in yet."
                     }
                   ],
                   "retry": [
                     {
                       "form": "literal",
-                      "text": "Pull down to refresh and we'll try again."
+                      "text": "Pull down to refresh and we’ll try again."
                     }
                   ]
                 }
@@ -20686,36 +20583,36 @@
           },
           {
             "form": "template",
-            "text": "${notRecorded} Location is turned off for Louisiana Helpr — allow it in Settings, then ${retry}",
+            "text": "${notRecorded} Location is turned off for Louisiana Helpr. Allow it in Settings, then ${retry}",
             "holes": {
               "notRecorded": [
                 {
                   "form": "literal",
-                  "text": "We couldn't check you in yet."
+                  "text": "We couldn’t check you in yet."
                 }
               ],
               "retry": [
                 {
                   "form": "literal",
-                  "text": "Pull down to refresh and we'll try again."
+                  "text": "Pull down to refresh and we’ll try again."
                 }
               ]
             }
           },
           {
             "form": "template",
-            "text": "${notRecorded} We couldn't get your location. Turn Location on, then ${retry}",
+            "text": "${notRecorded} We couldn’t get your location. Turn Location on, then ${retry}",
             "holes": {
               "notRecorded": [
                 {
                   "form": "literal",
-                  "text": "We couldn't check you in yet."
+                  "text": "We couldn’t check you in yet."
                 }
               ],
               "retry": [
                 {
                   "form": "literal",
-                  "text": "Pull down to refresh and we'll try again."
+                  "text": "Pull down to refresh and we’ll try again."
                 }
               ]
             }
@@ -20730,15 +20627,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "isMissingRpcNamed(arrivalErr, \"mark_helper_arrival\") // short window between merge and the auto-deploy landing ? \"Arrival check-in is updating — try again in a minute.\" : (rpcErrorMessage(\"mark_helper_arrival\", arrivalErr) ?? lifecycleErrorMessage(arrivalErr) ?? \"Couldn't mark you arrived — try again?\")",
+        "text": "isMissingRpcNamed(arrivalErr, \"mark_helper_arrival\") // short window between merge and the auto-deploy landing ? \"Arrival check-in is updating. Try again in a minute.\" : (rpcErrorMessage(\"mark_helper_arrival\", arrivalErr) ?? lifecycleErrorMessage(arrivalErr) ?? \"Couldn’t mark you arrived. Try again.\")",
         "branches": [
           {
             "form": "literal",
-            "text": "Arrival check-in is updating — try again in a minute."
+            "text": "Arrival check-in is updating. Try again in a minute."
           },
           {
             "form": "dynamic",
-            "text": "rpcErrorMessage(\"mark_helper_arrival\", arrivalErr) ?? lifecycleErrorMessage(arrivalErr) ?? \"Couldn't mark you arrived — try again?\""
+            "text": "rpcErrorMessage(\"mark_helper_arrival\", arrivalErr) ?? lifecycleErrorMessage(arrivalErr) ?? \"Couldn’t mark you arrived. Try again.\""
           }
         ]
       },
@@ -20750,7 +20647,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't mark you arrived — try again?"
+        "text": "Couldn’t mark you arrived. Try again."
       },
       "renders": true
     },
@@ -20869,7 +20766,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "lifecycleErrorMessage(doneErr) ?? mutationErrorMessage(doneErr, \"Couldn't mark the job complete — try again?\")"
+        "text": "lifecycleErrorMessage(doneErr) ?? mutationErrorMessage(doneErr, \"Couldn’t mark the job complete. Try again.\")"
       },
       "renders": true
     },
@@ -20879,7 +20776,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "lifecycleErrorMessage(doneRpcErr) ?? rpcErrorMessage(\"rpc_helper_mark_done\", doneRpcErr) ?? \"Couldn't mark the job complete — try again?\""
+        "text": "lifecycleErrorMessage(doneRpcErr) ?? rpcErrorMessage(\"rpc_helper_mark_done\", doneRpcErr) ?? \"Couldn’t mark the job complete. Try again.\""
       },
       "renders": true
     },
@@ -20889,7 +20786,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "Marked done. The person who posted this job already approved, but we couldn't schedule your payout just now. Because they approved, we schedule it for you within the day unless something needs a look. Refresh the page."
+        "text": "Marked done. The person who posted this job already approved, but we couldn’t schedule your payout just now. Because they approved, we schedule it for you within the day unless something needs a look. Refresh the page."
       },
       "renders": true
     },
@@ -20899,7 +20796,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"helper_mark_on_the_way\", otwErr) ?? lifecycleErrorMessage(otwErr) ?? \"Couldn't mark you on the way — try again?\""
+        "text": "rpcErrorMessage(\"helper_mark_on_the_way\", otwErr) ?? lifecycleErrorMessage(otwErr) ?? \"Couldn’t mark you on the way. Try again.\""
       },
       "renders": true
     },
@@ -20909,7 +20806,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "lifecycleErrorMessage(writeErr) ?? mutationErrorMessage(writeErr, \"Couldn't update your status — try again?\")"
+        "text": "lifecycleErrorMessage(writeErr) ?? mutationErrorMessage(writeErr, \"Couldn’t update your status. Try again.\")"
       },
       "renders": true
     },
@@ -20919,7 +20816,110 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Saved for you, but we couldn't update what the person who posted this job sees — check your connection."
+        "text": "Saved for you, but we couldn’t update what the person who posted this job sees. Check your connection."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/support/SupportForm.tsx",
+      "line": 200,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "data?.error || (error ? await functionErrorMessage( error, wl(\"fd.sup.err.send\", \"Couldn’t send that. Try again.\"), ) : wl(\"fd.sup.err.send\", \"Couldn’t send that. Try again.\"))"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/support/SupportScreenshot.tsx",
+      "line": 40,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"acct.help.shotType\", unsupportedUploadCopy(next, \"a JPG, PNG, WebP or HEIC image\"), { name: next.name })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/support/SupportScreenshot.tsx",
+      "line": 44,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"acct.help.shotTooBig\", \"Screenshot must be under 5 MB.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/support/SupportScreenshot.tsx",
+      "line": 67,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"acct.help.shotFailed\", \"Couldn’t upload the screenshot. We’re sending your message without it.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -20939,7 +20939,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"sys.refreshFailed\", \"Couldn't refresh. Showing what we had.\")",
+        "text": "wordInLang(\"sys.refreshFailed\", \"Couldn’t refresh. Showing what we had.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -20997,7 +20997,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't put your data together just now — try again or email support."
+        "text": "Couldn’t put your data together just now. Try again or email support."
       },
       "renders": true
     },
@@ -21007,7 +21007,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't check it's you — try again?"
+        "text": "Couldn’t check it’s you. Try again."
       },
       "renders": true
     },
@@ -21041,7 +21041,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't save that. Please try again."
+        "text": "Couldn’t save that. Try again."
       },
       "renders": true
     },
@@ -21071,7 +21071,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "literal",
-        "text": "Job alerts are on, but this device isn't allowed to notify you. Turn on notifications for Helpr in Settings."
+        "text": "Job alerts are on, but this device isn’t allowed to notify you. Turn on notifications for Helpr in Settings."
       },
       "renders": true
     },
@@ -21095,7 +21095,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"mny.ps.bizNameNeeded\", \"Enter your business's legal name, as it appears on its tax papers.\")",
+        "text": "wordInLang(\"mny.ps.bizNameNeeded\", \"Enter your business’s legal name, as it appears on its tax papers.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -21126,7 +21126,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, wordInLang(\"mny.ps.cantOpenStripeRetry\", \"Couldn't open Stripe. Try again in a moment.\"))"
+        "text": "userFacingError(e, wordInLang(\"mny.ps.cantOpenStripeRetry\", \"Couldn’t open Stripe. Try again in a moment.\"))"
       },
       "renders": true
     },
@@ -21190,11 +21190,11 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't build the calendar event"
+        "text": "Couldn’t build the calendar event"
       },
       "description": {
         "form": "literal",
-        "text": "Your device wouldn't let the app save the file. Try again."
+        "text": "Your device wouldn’t let the app save the file. Try again."
       },
       "renders": true
     },
@@ -21204,11 +21204,11 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't open your calendar"
+        "text": "Couldn’t open your calendar"
       },
       "description": {
         "form": "literal",
-        "text": "The share sheet didn't open. Try again."
+        "text": "The share sheet didn’t open. Try again."
       },
       "renders": true
     },
@@ -21232,7 +21232,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't export to calendar — try again."
+        "text": "Couldn’t export to calendar. Try again."
       },
       "renders": true
     },
@@ -21298,7 +21298,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"mny.fx.failed\", `Couldn't prepare ${label}`, { label })",
+        "text": "wordInLang(\"mny.fx.failed\", `Couldn’t prepare ${label}`, { label })",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -21490,7 +21490,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't share — try again."
+        "text": "Couldn’t share. Try again."
       },
       "renders": true
     },
@@ -21556,11 +21556,11 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't prepare the file"
+        "text": "Couldn’t prepare the file"
       },
       "description": {
         "form": "literal",
-        "text": "Your device wouldn't let the app save it. Try again."
+        "text": "Your device wouldn’t let the app save it. Try again."
       },
       "renders": true
     },
@@ -21570,7 +21570,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't open the share sheet"
+        "text": "Couldn’t open the share sheet"
       },
       "description": {
         "form": "literal",
@@ -21584,7 +21584,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't download the file — try again."
+        "text": "Couldn’t download the file. Try again."
       },
       "renders": true
     },
@@ -21604,7 +21604,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't save the receipt. Try again."
+        "text": "Couldn’t save the receipt. Try again."
       },
       "renders": true
     },
@@ -21624,7 +21624,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't download the receipt. Try again."
+        "text": "Couldn’t download the receipt. Try again."
       },
       "renders": true
     },
@@ -21745,7 +21745,7 @@
       "kind": "errorToast",
       "title": {
         "form": "literal",
-        "text": "Couldn't get that logo"
+        "text": "Couldn’t get that logo"
       },
       "description": {
         "form": "dynamic",
@@ -21759,7 +21759,7 @@
       "kind": "errorToast",
       "title": {
         "form": "literal",
-        "text": "Couldn't copy. Select the link and copy it by hand."
+        "text": "Couldn’t copy. Select the link and copy it by hand."
       },
       "renders": true
     },
@@ -22266,7 +22266,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "applySentenceInLang(\"You can't apply to your own post.\")",
+        "text": "applySentenceInLang(\"You can’t apply to your own post.\")",
         "from": "src/pages/home/applyErrorCopy.ts",
         "branches": [
           {
@@ -22314,7 +22314,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "applySentenceInLang(\"You've already applied to this job.\")",
+        "text": "applySentenceInLang(\"You’ve already applied to this job.\")",
         "from": "src/pages/home/applyErrorCopy.ts",
         "branches": [
           {
@@ -22362,7 +22362,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "applySentenceInLang(userFacingError(err, wordInLang(\"jh.ap.notSentTry\", \"Couldn't send your application. Try again?\")))",
+        "text": "applySentenceInLang(userFacingError(err, wordInLang(\"jh.ap.notSentTry\", \"Couldn’t send your application. Try again.\")))",
         "from": "src/pages/home/applyErrorCopy.ts",
         "branches": [
           {
@@ -22420,7 +22420,7 @@
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jh.ap.notSent\", \"Couldn't send your application through\")",
+        "text": "wordInLang(\"jh.ap.notSent\", \"Couldn’t send your application through\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -22758,7 +22758,7 @@
       "kind": "errorToast",
       "title": {
         "form": "literal",
-        "text": "Couldn't save that job right now"
+        "text": "Couldn’t save that job right now"
       },
       "description": {
         "form": "literal",
@@ -22811,16 +22811,6 @@
             ]
           }
         ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/info/Support.tsx",
-      "line": 300,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "data?.error || (error ? await functionErrorMessage( error, wl(\"fd.sup.err.send\", \"We couldn’t send that. Please try again.\"), ) : wl(\"fd.sup.err.send\", \"We couldn’t send that. Please try again.\"))"
       },
       "renders": true
     },
@@ -22890,7 +22880,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't save your note — try again?"
+        "text": "Couldn’t save your note. Try again."
       },
       "renders": true
     },
@@ -22900,7 +22890,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jw.noteWithheld\", \"Your note wasn't included: it looked like contact or payment details.\")",
+        "text": "wordInLang(\"jw.noteWithheld\", \"Your note wasn’t included: it looked like contact or payment details.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -22931,7 +22921,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't withdraw that one — give it another try?"
+        "text": "Couldn’t withdraw that one. Try again."
       },
       "renders": true
     },
@@ -23008,7 +22998,7 @@
         "branches": [
           {
             "form": "template",
-            "text": "\"${file.name}\" isn't a supported file type. Use ${formats}."
+            "text": "\"${file.name}\" isn’t a supported file type. Use ${formats}."
           }
         ]
       },
@@ -23020,7 +23010,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "That file's too large — keep it under 5 MB."
+        "text": "That file’s too large. Keep it under 5 MB."
       },
       "renders": true
     },
@@ -23030,7 +23020,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't upload that file — try again?"
+        "text": "Couldn’t upload that file. Try again."
       },
       "renders": true
     },
@@ -23040,7 +23030,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't save that attachment — try again?"
+        "text": "Couldn’t save that attachment. Try again."
       },
       "renders": true
     },
@@ -23050,7 +23040,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't remove that — try again?"
+        "text": "Couldn’t remove that. Try again."
       },
       "renders": true
     },
@@ -23070,7 +23060,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't put that back — re-attach it instead."
+        "text": "Couldn’t put that back. Re-attach it instead."
       },
       "renders": true
     },
@@ -23090,7 +23080,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't update the revision status. Please try again."
+        "text": "Couldn’t update the revision status. Try again."
       },
       "renders": true
     },
@@ -23130,23 +23120,23 @@
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
-        "text": "result?.action === \"temp_ban\" ? \"We told the person who posted this job — third strike: your account is suspended for 7 days.\" : result?.action === \"warning\" ? \"We told the person who posted this job — final warning. One more strike is a 7-day suspension.\" : outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" : \"We told the person who posted this job, and they'll get every cent back if they don't hire someone else. This counts as a reliability strike.\"",
+        "text": "result?.action === \"temp_ban\" ? \"We told the person who posted this job. Third strike: your account is suspended for 7 days.\" : result?.action === \"warning\" ? \"We told the person who posted this job. Final warning. One more strike is a 7-day suspension.\" : outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" : \"We told the person who posted this job, and they’ll get every cent back if they don’t hire someone else. This counts as a reliability strike.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "We told the person who posted this job — third strike: your account is suspended for 7 days."
+            "text": "We told the person who posted this job. Third strike: your account is suspended for 7 days."
           },
           {
             "form": "dynamic",
-            "text": "result?.action === \"warning\" ? \"We told the person who posted this job — final warning. One more strike is a 7-day suspension.\" : outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" : \"We told the person who posted this job, and they'll get every cent back if they don't hire someone else. This counts as a reliability strike.\"",
+            "text": "result?.action === \"warning\" ? \"We told the person who posted this job. Final warning. One more strike is a 7-day suspension.\" : outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" : \"We told the person who posted this job, and they’ll get every cent back if they don’t hire someone else. This counts as a reliability strike.\"",
             "branches": [
               {
                 "form": "literal",
-                "text": "We told the person who posted this job — final warning. One more strike is a 7-day suspension."
+                "text": "We told the person who posted this job. Final warning. One more strike is a 7-day suspension."
               },
               {
                 "form": "dynamic",
-                "text": "outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" : \"We told the person who posted this job, and they'll get every cent back if they don't hire someone else. This counts as a reliability strike.\"",
+                "text": "outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" : \"We told the person who posted this job, and they’ll get every cent back if they don’t hire someone else. This counts as a reliability strike.\"",
                 "branches": [
                   {
                     "form": "literal",
@@ -23154,7 +23144,7 @@
                   },
                   {
                     "form": "literal",
-                    "text": "We told the person who posted this job, and they'll get every cent back if they don't hire someone else. This counts as a reliability strike."
+                    "text": "We told the person who posted this job, and they’ll get every cent back if they don’t hire someone else. This counts as a reliability strike."
                   }
                 ]
               }
@@ -23166,7 +23156,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 177,
+      "line": 178,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -23176,7 +23166,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 178,
+      "line": 179,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -23186,7 +23176,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 190,
+      "line": 191,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23196,45 +23186,45 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 236,
+      "line": 237,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "copy ?? \"We couldn't take you off this job. Please try again.\""
+        "text": "copy ?? \"Couldn’t take you off this job. Try again.\""
       },
       "renders": true
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 246,
+      "line": 247,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
-        "text": "action === \"temp_ban\" ? \"You're off this crew. Third strike: your account is suspended for 7 days.\" : action === \"warning\" ? \"You're off this crew. Final warning: one more strike is a 7-day suspension.\" : action && action !== \"none\" ? \"You're off this crew. This counts as a reliability strike.\" : \"You're off this crew.\"",
+        "text": "action === \"temp_ban\" ? \"You’re off this crew. Third strike: your account is suspended for 7 days.\" : action === \"warning\" ? \"You’re off this crew. Final warning: one more strike is a 7-day suspension.\" : action && action !== \"none\" ? \"You’re off this crew. This counts as a reliability strike.\" : \"You’re off this crew.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "You're off this crew. Third strike: your account is suspended for 7 days."
+            "text": "You’re off this crew. Third strike: your account is suspended for 7 days."
           },
           {
             "form": "dynamic",
-            "text": "action === \"warning\" ? \"You're off this crew. Final warning: one more strike is a 7-day suspension.\" : action && action !== \"none\" ? \"You're off this crew. This counts as a reliability strike.\" : \"You're off this crew.\"",
+            "text": "action === \"warning\" ? \"You’re off this crew. Final warning: one more strike is a 7-day suspension.\" : action && action !== \"none\" ? \"You’re off this crew. This counts as a reliability strike.\" : \"You’re off this crew.\"",
             "branches": [
               {
                 "form": "literal",
-                "text": "You're off this crew. Final warning: one more strike is a 7-day suspension."
+                "text": "You’re off this crew. Final warning: one more strike is a 7-day suspension."
               },
               {
                 "form": "dynamic",
-                "text": "action && action !== \"none\" ? \"You're off this crew. This counts as a reliability strike.\" : \"You're off this crew.\"",
+                "text": "action && action !== \"none\" ? \"You’re off this crew. This counts as a reliability strike.\" : \"You’re off this crew.\"",
                 "branches": [
                   {
                     "form": "literal",
-                    "text": "You're off this crew. This counts as a reliability strike."
+                    "text": "You’re off this crew. This counts as a reliability strike."
                   },
                   {
                     "form": "literal",
-                    "text": "You're off this crew."
+                    "text": "You’re off this crew."
                   }
                 ]
               }
@@ -23250,15 +23240,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "expected ? (lifecycleErrorMessage(error) ?? \"We couldn't withdraw that dispute — please try again.\") : \"We couldn't withdraw that dispute — please try again.\"",
+        "text": "expected ? (lifecycleErrorMessage(error) ?? \"Couldn’t withdraw that dispute. Try again.\") : \"Couldn’t withdraw that dispute. Try again.\"",
         "branches": [
           {
             "form": "dynamic",
-            "text": "lifecycleErrorMessage(error) ?? \"We couldn't withdraw that dispute — please try again.\""
+            "text": "lifecycleErrorMessage(error) ?? \"Couldn’t withdraw that dispute. Try again.\""
           },
           {
             "form": "literal",
-            "text": "We couldn't withdraw that dispute — please try again."
+            "text": "Couldn’t withdraw that dispute. Try again."
           }
         ]
       },
@@ -23280,7 +23270,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't submit your response — please try again."
+        "text": "Couldn’t submit your response. Try again."
       },
       "renders": true
     },
@@ -23290,7 +23280,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"helper_cancel_booking\", error) ?? \"We couldn't cancel this job — please try again.\""
+        "text": "rpcErrorMessage(\"helper_cancel_booking\", error) ?? \"Couldn’t cancel this job. Try again.\""
       },
       "renders": true
     },
@@ -23305,15 +23295,15 @@
         "branches": [
           {
             "form": "literal",
-            "text": "Job cancelled — third strike: your account is suspended for 7 days."
+            "text": "Job cancelled. Third strike: your account is suspended for 7 days."
           },
           {
             "form": "literal",
-            "text": "Job cancelled — final warning. One more strike is a 7-day suspension."
+            "text": "Job cancelled. Final warning. One more strike is a 7-day suspension."
           },
           {
             "form": "literal",
-            "text": "Job cancelled. Your Elite protection covered this strike, so it doesn't count."
+            "text": "Job cancelled. Your Elite protection covered this strike, so it doesn’t count."
           },
           {
             "form": "literal",
@@ -23321,7 +23311,7 @@
           },
           {
             "form": "literal",
-            "text": "Job cancelled. No strike: you hadn't confirmed your spot yet."
+            "text": "Job cancelled. No strike: you hadn’t confirmed your spot yet."
           },
           {
             "form": "literal",
@@ -23519,7 +23509,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Your photo didn't upload. Check your connection and try again."
+        "text": "Your photo didn’t upload. Check your connection and try again."
       },
       "renders": true
     },
@@ -23529,7 +23519,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"Your photo didn't save. Try again.\")"
+        "text": "mutationErrorMessage(err, \"Your photo didn’t save. Try again.\")"
       },
       "renders": true
     },
@@ -23559,7 +23549,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn't save that. Check your connection and try again.\")"
+        "text": "userFacingError(err, \"Couldn’t save that. Check your connection and try again.\")"
       },
       "renders": true
     },
@@ -23569,7 +23559,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "lifecycleErrorMessage(err) ?? \"We couldn't confirm arrival just now — please try again.\""
+        "text": "lifecycleErrorMessage(err) ?? \"Couldn’t confirm arrival. Try again.\""
       },
       "renders": true
     },
@@ -23589,7 +23579,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't mark the fix done just now. Please try again."
+        "text": "Couldn’t mark the fix done. Try again."
       },
       "renders": true
     },
@@ -23609,11 +23599,11 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "isMissingRpcNamed(error, \"rpc_poster_withdraw_offer\") ? wordInLang(\"jp.wd.notReady\", \"Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.\") : rpcErrorMessage(\"rpc_poster_withdraw_offer\", error) ?? wordInLang(\"jp.wd.failed\", \"Your offer wasn't withdrawn. Try again.\")",
+        "text": "isMissingRpcNamed(error, \"rpc_poster_withdraw_offer\") ? wordInLang(\"jp.wd.notReady\", \"Withdrawing an offer isn’t ready yet. Your offer is still out; you can cancel the job instead.\") : rpcErrorMessage(\"rpc_poster_withdraw_offer\", error) ?? wordInLang(\"jp.wd.failed\", \"Your offer wasn’t withdrawn. Try again.\")",
         "branches": [
           {
             "form": "dynamic",
-            "text": "wordInLang(\"jp.wd.notReady\", \"Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.\")",
+            "text": "wordInLang(\"jp.wd.notReady\", \"Withdrawing an offer isn’t ready yet. Your offer is still out; you can cancel the job instead.\")",
             "from": "src/lib/i18n/inLang.ts",
             "branches": [
               {
@@ -23638,7 +23628,7 @@
           },
           {
             "form": "dynamic",
-            "text": "rpcErrorMessage(\"rpc_poster_withdraw_offer\", error) ?? wordInLang(\"jp.wd.failed\", \"Your offer wasn't withdrawn. Try again.\")"
+            "text": "rpcErrorMessage(\"rpc_poster_withdraw_offer\", error) ?? wordInLang(\"jp.wd.failed\", \"Your offer wasn’t withdrawn. Try again.\")"
           }
         ]
       },
@@ -23907,7 +23897,7 @@
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"cp.thumbsFailed\", \"Couldn't load image previews — your messages are intact.\")",
+        "text": "wordInLang(\"cp.thumbsFailed\", \"Couldn’t load image previews. Your messages are intact.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -24627,7 +24617,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.rebookLoadFailed\", \"We couldn't load your last job. Fill in the details yourself.\")",
+        "text": "wordInLang(\"pjs.rebookLoadFailed\", \"Couldn’t load your last job. Fill in the details yourself.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -24658,7 +24648,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.checkoutLoad\", \"Couldn't load that checkout. Fill in the cleaning job yourself.\")",
+        "text": "wordInLang(\"pjs.checkoutLoad\", \"Couldn’t load that checkout. Fill in the cleaning job yourself.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -24699,7 +24689,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.checkoutLoad\", \"Couldn't load that checkout. Fill in the cleaning job yourself.\")",
+        "text": "wordInLang(\"pjs.checkoutLoad\", \"Couldn’t load that checkout. Fill in the cleaning job yourself.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -24740,7 +24730,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.purchaseLoad\", \"Couldn't load that purchase. Fill in the job yourself.\")",
+        "text": "wordInLang(\"pjs.purchaseLoad\", \"Couldn’t load that purchase. Fill in the job yourself.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -24771,7 +24761,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.repairLoad\", \"Couldn't load that repair request. Fill in the job yourself.\")",
+        "text": "wordInLang(\"pjs.repairLoad\", \"Couldn’t load that repair request. Fill in the job yourself.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -24822,7 +24812,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.repairLoad\", \"Couldn't load that repair request. Fill in the job yourself.\")",
+        "text": "wordInLang(\"pjs.repairLoad\", \"Couldn’t load that repair request. Fill in the job yourself.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -24853,7 +24843,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.offerSelf\", \"You can't send a job offer to yourself. It will post as an open job.\")",
+        "text": "wordInLang(\"pjs.offerSelf\", \"You can’t send a job offer to yourself. It will post as an open job.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -24894,7 +24884,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "This browser couldn't open that HEIC photo. Save it as a JPG and try again."
+        "text": "This browser couldn’t open that HEIC photo. Save it as a JPG and try again."
       },
       "renders": true
     },
@@ -24934,7 +24924,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Your job posted, but the photos didn't attach — you can add them from the job page."
+        "text": "Your job posted, but the photos didn’t attach. You can add them from the job page."
       },
       "renders": true
     },
@@ -24964,7 +24954,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.notLinked\", \"Your job posted, but it isn't linked to the repair request\")",
+        "text": "wordInLang(\"pjs.notLinked\", \"Your job posted, but it isn’t linked to the repair request\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -24989,7 +24979,7 @@
       },
       "description": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.notLinkedBody\", \"Your tenant won't see it on their request. Tell them once a Helpr is booked.\")",
+        "text": "wordInLang(\"pjs.notLinkedBody\", \"Your tenant won’t see it on their request. Tell them once a Helpr is booked.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -25020,7 +25010,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.notOnPurchase\", \"Your job posted, but it isn't showing on your Declutter purchase\")",
+        "text": "wordInLang(\"pjs.notOnPurchase\", \"Your job posted, but it isn’t showing on your Declutter purchase\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -25086,7 +25076,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.titleLong\", `Shorten your title to ${TITLE_MAX} characters. It's ${title.length - TITLE_MAX} too long.`, { max: TITLE_MAX, n: title.length - TITLE_MAX })",
+        "text": "wordInLang(\"pjs.titleLong\", `Shorten your title to ${TITLE_MAX} characters. It’s ${title.length - TITLE_MAX} too long.`, { max: TITLE_MAX, n: title.length - TITLE_MAX })",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -25158,7 +25148,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.descriptionLong\", `Shorten your description to ${DESCRIPTION_MAX} characters. It's ${description.length - DESCRIPTION_MAX} too long.`, { max: DESCRIPTION_MAX, n: description.length - DESCRIPTION_MAX })",
+        "text": "wordInLang(\"pjs.descriptionLong\", `Shorten your description to ${DESCRIPTION_MAX} characters. It’s ${description.length - DESCRIPTION_MAX} too long.`, { max: DESCRIPTION_MAX, n: description.length - DESCRIPTION_MAX })",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -25693,7 +25683,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.maxUrgent\", `Urgent bonus can't be more than ${formatDollarsWhole(MAX_URGENT_FEE_DOLLARS)}.`, { amount: formatDollarsWhole(MAX_URGENT_FEE_DOLLARS) })",
+        "text": "wordInLang(\"pjs.maxUrgent\", `Urgent bonus can’t be more than ${formatDollarsWhole(MAX_URGENT_FEE_DOLLARS)}.`, { amount: formatDollarsWhole(MAX_URGENT_FEE_DOLLARS) })",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -25755,7 +25745,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.cooldown\", \"Please wait before posting another job. You recently submitted one.\")",
+        "text": "wordInLang(\"pjs.cooldown\", \"Wait before posting another job. You recently submitted one.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -25817,7 +25807,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.openCountFailed\", \"Couldn't check your open job count. Please try again.\")",
+        "text": "wordInLang(\"pjs.openCountFailed\", \"Couldn’t check your open job count. Try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -25883,7 +25873,7 @@
         "branches": [
           {
             "form": "template",
-            "text": "${wordInLang(\"pjs.haulFailed\", `Couldn't book the haul-away: ${why}`, { why })}${stillOffSaleMessage(notBack)}"
+            "text": "${wordInLang(\"pjs.haulFailed\", `Couldn’t book the haul-away: ${why}`, { why })}${stillOffSaleMessage(notBack)}"
           }
         ]
       },
@@ -25895,7 +25885,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "leakRejection ? leakRejection : tooSoon ? scheduleTooSoonCopy() // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? wordInLang(\"pjs.louisianaOnly\", \"Helpr is in Louisiana only for now. Use a Louisiana address.\")) // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
+        "text": "leakRejection ? leakRejection : tooSoon ? scheduleTooSoonCopy() // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? wordInLang(\"pjs.louisianaOnly\", \"Helpr is in Louisiana only for now. Use a Louisiana address.\")) // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can’t send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can’t be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"Couldn’t post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn’t post your job. Try again.\")))",
         "branches": [
           {
             "form": "dynamic",
@@ -25903,7 +25893,7 @@
           },
           {
             "form": "dynamic",
-            "text": "tooSoon ? scheduleTooSoonCopy() // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? wordInLang(\"pjs.louisianaOnly\", \"Helpr is in Louisiana only for now. Use a Louisiana address.\")) // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
+            "text": "tooSoon ? scheduleTooSoonCopy() // Q2291: the server's Louisiana-only address rule, in its own words. : notLouisiana ? (lifecycleErrorMessage(error) ?? wordInLang(\"pjs.louisianaOnly\", \"Helpr is in Louisiana only for now. Use a Louisiana address.\")) // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can’t send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can’t be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"Couldn’t post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn’t post your job. Try again.\")))",
             "branches": [
               {
                 "form": "dynamic",
@@ -25939,7 +25929,7 @@
               },
               {
                 "form": "dynamic",
-                "text": "notLouisiana ? (lifecycleErrorMessage(error) ?? wordInLang(\"pjs.louisianaOnly\", \"Helpr is in Louisiana only for now. Use a Louisiana address.\")) // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
+                "text": "notLouisiana ? (lifecycleErrorMessage(error) ?? wordInLang(\"pjs.louisianaOnly\", \"Helpr is in Louisiana only for now. Use a Louisiana address.\")) // Q1586(c): the server's under-18 refusal (also 42501) in its own words. : isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can’t send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can’t be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"Couldn’t post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn’t post your job. Try again.\")))",
                 "branches": [
                   {
                     "form": "dynamic",
@@ -25947,7 +25937,7 @@
                   },
                   {
                     "form": "dynamic",
-                    "text": "isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
+                    "text": "isUnder18Refusal(error) ? wordInLang(\"pjs.under18\", UNDER_18_POST_COPY) // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer). : isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can’t send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can’t be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"Couldn’t post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn’t post your job. Try again.\")))",
                     "branches": [
                       {
                         "form": "dynamic",
@@ -25976,7 +25966,7 @@
                       },
                       {
                         "form": "dynamic",
-                        "text": "isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
+                        "text": "isPosterIdRefusal(error) ? posterIdAtOfferCopy() // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked). : isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can’t send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can’t be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"Couldn’t post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn’t post your job. Try again.\")))",
                         "branches": [
                           {
                             "form": "dynamic",
@@ -25992,16 +25982,16 @@
                           },
                           {
                             "form": "dynamic",
-                            "text": "isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
+                            "text": "isPolicyRefusal && offerToHelperId ? wordInLang(\"pjs.offerBlocked\", \"You can’t send an offer to this member. Post it without the offer, or pick someone else.\") // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account. // It is about the Helpr, not the poster's account, and a refresh cannot help. : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can’t be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"Couldn’t post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn’t post your job. Try again.\")))",
                             "branches": [
                               {
                                 "form": "dynamic",
-                                "text": "wordInLang(\"pjs.offerBlocked\", \"You can't send an offer to this member. Post it without the offer, or pick someone else.\")",
+                                "text": "wordInLang(\"pjs.offerBlocked\", \"You can’t send an offer to this member. Post it without the offer, or pick someone else.\")",
                                 "from": "src/lib/i18n/inLang.ts"
                               },
                               {
                                 "form": "dynamic",
-                                "text": "/test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can't be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"We couldn't post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn't post your job just yet. Give it another try.\")))",
+                                "text": "/test_account_real_job/.test((error as { message?: string } | null)?.message ?? \"\") ? wordInLang(\"pjs.offerTestAccount\", \"This Helpr can’t be offered a job. Pick someone else.\") : isPolicyRefusal ? wordInLang(\"pjs.accountRefused\", \"Couldn’t post this job from your account. Refresh the page and try again.\") // Q270: never the raw text. A dropped connection gets connection // copy (and the attempt's key is kept, so the retry is safe); // anything else goes through the shared internal-text filter. : isNetworkFailure(error) ? connectionTroubleCopy() // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line. : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang(\"pjs.postFailed\", \"Couldn’t post your job. Try again.\")))",
                                 "branches": []
                               }
                             ]
@@ -26024,7 +26014,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.accessNotSaved\", \"Your job posted, but the access and parking notes didn't save\")",
+        "text": "wordInLang(\"pjs.accessNotSaved\", \"Your job posted, but the access and parking notes didn’t save\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -26059,7 +26049,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.petsNotAttached\", \"Your job posted, but the pet details didn't attach\")",
+        "text": "wordInLang(\"pjs.petsNotAttached\", \"Your job posted, but the pet details didn’t attach\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -26126,7 +26116,7 @@
         "branches": [
           {
             "form": "template",
-            "text": "${wordInLang(\"pjs.haulFailed\", `Couldn't book the haul-away: ${why}`, { why })}${stillOffSaleMessage(notBack)}"
+            "text": "${wordInLang(\"pjs.haulFailed\", `Couldn’t book the haul-away: ${why}`, { why })}${stillOffSaleMessage(notBack)}"
           }
         ]
       },
@@ -26194,7 +26184,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "outcomeUnknown ? connectionTroubleCopy() : `${wordInLang(\"pjs.payFailed\", `Couldn't start payment: ${errorMsg} Please try again.`, { why: errorMsg })}${stillOffSaleMessage(notBack)}`",
+        "text": "outcomeUnknown ? connectionTroubleCopy() : `${wordInLang(\"pjs.payFailed\", `Couldn’t start payment: ${errorMsg} Try again.`, { why: errorMsg })}${stillOffSaleMessage(notBack)}`",
         "branches": [
           {
             "form": "dynamic",
@@ -26229,7 +26219,7 @@
           },
           {
             "form": "template",
-            "text": "${wordInLang(\"pjs.payFailed\", `Couldn't start payment: ${errorMsg} Please try again.`, { why: errorMsg })}${stillOffSaleMessage(notBack)}"
+            "text": "${wordInLang(\"pjs.payFailed\", `Couldn’t start payment: ${errorMsg} Try again.`, { why: errorMsg })}${stillOffSaleMessage(notBack)}"
           }
         ]
       },
@@ -26241,7 +26231,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.payNotSet\", \"We couldn't set up payment just yet. Please try again.\")",
+        "text": "wordInLang(\"pjs.payNotSet\", \"Couldn’t set up payment. Try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -26317,7 +26307,7 @@
       },
       "description": {
         "form": "dynamic",
-        "text": "result.why ?? wordInLang(\"jw.page.setupLinkLater\", \"It isn't showing on your Declutter order yet. Find it in your posted jobs.\")"
+        "text": "result.why ?? wordInLang(\"jw.page.setupLinkLater\", \"It isn’t showing on your Declutter order yet. Find it in your posted jobs.\")"
       },
       "renders": true
     },
@@ -26351,15 +26341,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "photoPaths.length > 0 ? \"Some photos couldn't be attached. Your note was still sent.\" : \"Your photos couldn't be attached. Your note was still sent.\"",
+        "text": "photoPaths.length > 0 ? \"Some photos couldn’t be attached. Your note was still sent.\" : \"Your photos couldn’t be attached. Your note was still sent.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "Some photos couldn't be attached. Your note was still sent."
+            "text": "Some photos couldn’t be attached. Your note was still sent."
           },
           {
             "form": "literal",
-            "text": "Your photos couldn't be attached. Your note was still sent."
+            "text": "Your photos couldn’t be attached. Your note was still sent."
           }
         ]
       },
@@ -26407,7 +26397,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't send that. Please try again."
+        "text": "Couldn’t send that. Try again."
       },
       "renders": true
     },
@@ -26422,7 +26412,7 @@
         "branches": [
           {
             "form": "template",
-            "text": "\"${file.name}\" isn't a supported file type. Use ${formats}."
+            "text": "\"${file.name}\" isn’t a supported file type. Use ${formats}."
           }
         ]
       },
@@ -26434,7 +26424,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "${wordInLang(\"ej.noteSavedRestNot\", NOTE_SAVED_REST_NOT)} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang(\"ej.tryThemAgain\", \"Please try them again.\"))}"
+        "text": "${wordInLang(\"ej.noteSavedRestNot\", NOTE_SAVED_REST_NOT)} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang(\"ej.tryThemAgain\", \"Try them again.\"))}"
       },
       "renders": true
     },
@@ -26444,7 +26434,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang(\"ej.couldNotSave\", \"We couldn't save your changes. Please try again.\"))"
+        "text": "lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang(\"ej.couldNotSave\", \"Couldn’t save your changes. Try again.\"))"
       },
       "renders": true
     },
@@ -26484,7 +26474,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, \"We couldn't escalate that — please try again.\")"
+        "text": "mutationErrorMessage(err, \"Couldn’t escalate that. Try again.\")"
       },
       "renders": true
     },
@@ -26504,15 +26494,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "expected ? (lifecycleErrorMessage(error) ?? \"We couldn't mark that resolved — please try again.\") : \"We couldn't mark that resolved — please try again.\"",
+        "text": "expected ? (lifecycleErrorMessage(error) ?? \"Couldn’t mark that resolved. Try again.\") : \"Couldn’t mark that resolved. Try again.\"",
         "branches": [
           {
             "form": "dynamic",
-            "text": "lifecycleErrorMessage(error) ?? \"We couldn't mark that resolved — please try again.\""
+            "text": "lifecycleErrorMessage(error) ?? \"Couldn’t mark that resolved. Try again.\""
           },
           {
             "form": "literal",
-            "text": "We couldn't mark that resolved — please try again."
+            "text": "Couldn’t mark that resolved. Try again."
           }
         ]
       },
@@ -26615,7 +26605,7 @@
       "kind": "toast.error",
       "title": {
         "form": "template",
-        "text": "Couldn't start payment: ${message}."
+        "text": "Couldn’t start payment: ${message}."
       },
       "renders": true
     },
@@ -26625,7 +26615,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "We couldn't set up payment just yet. Please try again."
+        "text": "Couldn’t set up payment. Try again."
       },
       "renders": true
     },
@@ -26635,7 +26625,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "You're signed out — sign in again to change this."
+        "text": "You’re signed out. Sign in again to change this."
       },
       "renders": true
     },
@@ -26655,7 +26645,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't save these settings — try again?"
+        "text": "Couldn’t save these settings. Try again."
       },
       "renders": true
     },
@@ -26665,11 +26655,11 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't save your tip amount"
+        "text": "Couldn’t save your tip amount"
       },
       "description": {
         "form": "literal",
-        "text": "We couldn't reach your profile. Try again in a moment."
+        "text": "Couldn’t reach your profile. Try again in a moment."
       },
       "renders": true
     },
@@ -26679,7 +26669,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "You're signed out — sign in again to change this."
+        "text": "You’re signed out. Sign in again to change this."
       },
       "renders": true
     },
@@ -26689,7 +26679,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't save that change — try again?"
+        "text": "Couldn’t save that change. Try again."
       },
       "renders": true
     },
@@ -26719,7 +26709,7 @@
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"gc.sendFailed\", \"Couldn't send gift card\")",
+        "text": "wordInLang(\"gc.sendFailed\", \"Couldn’t send gift card\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -26744,7 +26734,7 @@
       },
       "description": {
         "form": "dynamic",
-        "text": "userFacingError(e, wordInLang(\"gc.pleaseTryAgain\", \"Please try again.\"))"
+        "text": "userFacingError(e, wordInLang(\"gc.pleaseTryAgain\", \"Try again.\"))"
       },
       "renders": true
     },
@@ -26851,7 +26841,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.pets.couldntRemoveThatPetTry\", \"Couldn't remove that pet — try again?\")",
+        "text": "wordInLang(\"jt.pets.couldntRemoveThatPetTry\", \"Couldn’t remove that pet. Try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -26882,7 +26872,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't save setting — try again."
+        "text": "Couldn’t save setting. Try again."
       },
       "renders": true
     },
@@ -26915,7 +26905,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "contactLeakRejectionMessage(err) ?? mutationErrorMessage(err, \"We couldn't save your profile — please try again.\")"
+        "text": "contactLeakRejectionMessage(err) ?? mutationErrorMessage(err, \"Couldn’t save your profile. Try again.\")"
       },
       "renders": true
     },
@@ -26925,15 +26915,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "uploaded ? mutationErrorMessage(err, \"Photo uploaded, but couldn't pin it to your profile. Try again?\") : mutationErrorMessage(err, \"Couldn't upload your photo — please try again.\")",
+        "text": "uploaded ? mutationErrorMessage(err, \"Photo uploaded, but couldn’t pin it to your profile. Try again.\") : mutationErrorMessage(err, \"Couldn’t upload your photo. Try again.\")",
         "branches": [
           {
             "form": "dynamic",
-            "text": "mutationErrorMessage(err, \"Photo uploaded, but couldn't pin it to your profile. Try again?\")"
+            "text": "mutationErrorMessage(err, \"Photo uploaded, but couldn’t pin it to your profile. Try again.\")"
           },
           {
             "form": "dynamic",
-            "text": "mutationErrorMessage(err, \"Couldn't upload your photo — please try again.\")"
+            "text": "mutationErrorMessage(err, \"Couldn’t upload your photo. Try again.\")"
           }
         ]
       },
@@ -26945,7 +26935,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Your new photo is saved, but we couldn't remove the previous one — it may still be visible. Please try changing your photo again."
+        "text": "Your new photo is saved, but we couldn’t remove the previous one. It may still be visible. Try changing your photo again."
       },
       "renders": true
     },
@@ -27074,7 +27064,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, wordInLang(\"jt.str.couldntConnectYourCalendarTry\", \"Couldn't connect your calendar — try again?\"))"
+        "text": "userFacingError(err, wordInLang(\"jt.str.couldntConnectYourCalendarTry\", \"Couldn’t connect your calendar. Try again.\"))"
       },
       "renders": true
     },
@@ -27084,7 +27074,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.str.couldntSync\", `Couldn't sync — ${result.error}`, { error: result.error })",
+        "text": "wordInLang(\"jt.str.couldntSync\", `Couldn’t sync. ${result.error}`, { error: result.error })",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -27208,7 +27198,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, wordInLang(\"jt.str.couldntSyncYourCalendarTry2\", \"Couldn't sync your calendar — try again?\"))"
+        "text": "userFacingError(err, wordInLang(\"jt.str.couldntSyncYourCalendarTry2\", \"Couldn’t sync your calendar. Try again.\"))"
       },
       "renders": true
     },
@@ -27249,7 +27239,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, wordInLang(\"str.edit.failed\", \"Couldn't save that calendar. Try again.\"))"
+        "text": "userFacingError(err, wordInLang(\"str.edit.failed\", \"Couldn’t save that calendar. Try again.\"))"
       },
       "renders": true
     },
@@ -27290,7 +27280,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.str.couldntRemoveThatCalendarTry\", \"Couldn't remove that calendar — try again?\")",
+        "text": "wordInLang(\"jt.str.couldntRemoveThatCalendarTry\", \"Couldn’t remove that calendar. Try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -27377,7 +27367,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.record.couldntOpenThePrintDialog\", \"Couldn't open the print dialog\")",
+        "text": "wordInLang(\"jt.record.couldntOpenThePrintDialog\", \"Couldn’t open the print dialog\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -27694,7 +27684,7 @@
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"gc.x.claimErr\", \"Couldn't claim gift card\")",
+        "text": "wordInLang(\"gc.x.claimErr\", \"Couldn’t claim gift card\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -27785,7 +27775,7 @@
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"gc.resendFailed\", \"Couldn't send the email\")",
+        "text": "wordInLang(\"gc.resendFailed\", \"Couldn’t send the email\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -27810,13 +27800,13 @@
       },
       "description": {
         "form": "dynamic",
-        "text": "userFacingError(e, wordInLang(\"gc.resendFailedBody\", \"Couldn't send it right now. Please try again.\"))"
+        "text": "userFacingError(e, wordInLang(\"gc.resendFailedBody\", \"Couldn’t send it. Try again.\"))"
       },
       "renders": true
     },
     {
       "file": "src/pages/profile/petProfiles/PetForm.tsx",
-      "line": 94,
+      "line": 95,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -27847,7 +27837,7 @@
     },
     {
       "file": "src/pages/profile/petProfiles/PetForm.tsx",
-      "line": 99,
+      "line": 100,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -27857,11 +27847,11 @@
     },
     {
       "file": "src/pages/profile/petProfiles/PetForm.tsx",
-      "line": 114,
+      "line": 115,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.pets.sameName\", `You already have a pet named ${form.name.trim()} — tap Save again if this is a different ${form.species}.`, { name: form.name.trim() })",
+        "text": "wordInLang(\"jt.pets.sameName\", `You already have a pet named ${endSentence(form.name.trim())} Tap Save again if this is a different ${form.species}.`, { name: endSentence(form.name.trim()) })",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -27888,7 +27878,7 @@
     },
     {
       "file": "src/pages/profile/petProfiles/PetForm.tsx",
-      "line": 121,
+      "line": 122,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -27950,11 +27940,11 @@
     },
     {
       "file": "src/pages/profile/petProfiles/PetForm.tsx",
-      "line": 126,
+      "line": 127,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"jt.pets.couldntSavePetProfilePlease\", \"Couldn't save pet profile — please try again.\")",
+        "text": "wordInLang(\"jt.pets.couldntSavePetProfilePlease\", \"Couldn’t save pet profile. Try again.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {
@@ -28109,7 +28099,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(error, \"Couldn't save your response. Try again?\")"
+        "text": "userFacingError(error, \"Couldn’t save your response. Try again.\")"
       },
       "renders": true
     },
@@ -28119,15 +28109,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "isMissingRpcNamed(error, \"respond_to_review\") ? \"Couldn't save your response right now — try again?\" : \"Couldn't save your response — try again?\"",
+        "text": "isMissingRpcNamed(error, \"respond_to_review\") ? \"Couldn’t save your response. Try again.\" : \"Couldn’t save your response. Try again.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "Couldn't save your response right now — try again?"
+            "text": "Couldn’t save your response. Try again."
           },
           {
             "form": "literal",
-            "text": "Couldn't save your response — try again?"
+            "text": "Couldn’t save your response. Try again."
           }
         ]
       },
@@ -28139,7 +28129,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't save your response — try again?"
+        "text": "Couldn’t save your response. Try again."
       },
       "renders": true
     },
@@ -28149,7 +28139,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't unblock this person. Please try again."
+        "text": "Couldn’t unblock this person. Try again."
       },
       "renders": true
     },
@@ -28169,7 +28159,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't load more reviews. Try again."
+        "text": "Couldn’t load more reviews. Try again."
       },
       "renders": true
     }

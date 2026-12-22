@@ -145,7 +145,7 @@ export function useSavedHomes() {
     },
     onError: (e, _v, ctx) => {
       qc.setQueryData(["rentals-saved-ids"], ctx?.before);
-      toast.error(userFacingError(e, "Couldn't save that home. Try again."));
+      toast.error(userFacingError(e, "Couldn’t save that home. Try again."));
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["rentals-saved-ids"] });

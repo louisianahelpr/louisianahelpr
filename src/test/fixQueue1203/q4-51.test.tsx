@@ -16,7 +16,7 @@
  * @mutate src/components/OfflineBanner.tsx | bg-[hsl(var(--burnt-sienna))] | bg-[hsl(var(--burnt-sienna)/0.80)]
  * @mutate src/components/QuickReplies.tsx | ? otherIsHired && (jobStatus === "accepted" \|\| jobStatus === "in_progress") ? posterReplies : posterRepliesPreHire | ? posterReplies
  * @mutate src/components/ReportDialog.tsx |             {DANGER_REASONS.includes(reason) && <DangerCallLine />} | {null}
- * @mutate src/pages/info/Support.tsx | draft.topic === "report_someone" && <DangerCallLine />} | null}
+ * @mutate src/components/support/SupportForm.tsx | draft.topic === "report_someone" && <DangerCallLine />} | null}
  * @mutate src/lib/jobIntent.ts |     /^\/declutter\/item\/[^/]+/.test(pathname) \|\| | false \|\|
  * @mutate src/components/sections/AppTopBar.tsx | <GuestAuthActions to={signupUrlFor(routeAt.pathname + routeAt.search)} /> | <GuestAuthActions to="/signup" />
  */
@@ -259,7 +259,7 @@ describe("FTU-0930: a report about feeling unsafe says to call 911, and the rece
   });
 
   it("FTU-0930: Help's Report someone topic shows the 911 line", () => {
-    expect(code("src/pages/info/Support.tsx")).toContain('draft.topic === "report_someone" && <DangerCallLine />}');
+    expect(code("src/components/support/SupportForm.tsx")).toContain('draft.topic === "report_someone" && <DangerCallLine />}');
     expect(es["safety.call911First"]).toBe("Llame al 911 primero.");
   });
 });

@@ -11,7 +11,7 @@
  *    still opens You. (The tabs and the combined badge: src/test/inboxOneIconTwoTabs.test.tsx.)
  *  - Messages and You light no bottom tab.
  *
- * @mutate src/components/mobileNav/dockItems.ts |     { path: homes.path, icon: homes.icon, label: homes.label, comingSoon: true },\n | \n
+ * @mutate src/components/mobileNav/dockItems.ts |     { path: homes.path, icon: homes.icon, label: homes.label },\n | \n
  * @mutate src/components/MobileNav.tsx | listed: t ? t.listed : true | listed: t ? t.on \|\| t.listed : true
  * @mutate src/components/MobileNav.tsx |     const badgeCount = isGuest \|\| closed ? 0 : dockBadgeCount(badgeKey, unreadCount, todo); |     const badgeCount = isGuest ? 0 : dockBadgeCount(badgeKey, unreadCount, todo);
  * @mutate src/components/sections/AppTopBar.tsx |       {user && !isWebDesktop && <TopBarInbox />} |

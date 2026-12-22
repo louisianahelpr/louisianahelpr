@@ -158,7 +158,7 @@ export function useDeleteAccount(): UseDeleteAccount {
       confirmed = await confirmIdentity();
     } catch (err: unknown) {
       console.error("[deleteAccount] identity check threw", err);
-      toast.error("We couldn't check it's you — try again?");
+      toast.error("Couldn’t check it’s you. Try again.");
     }
     if (!confirmed) {
       setDeleting(false);
@@ -175,7 +175,7 @@ export function useDeleteAccount(): UseDeleteAccount {
       // matters most on the refusal paths, where the body carries the only
       // sentence telling the user what to do next (settle escrow, finish the
       // job, retry after a partial purge).
-      const message = await functionErrorMessage(err, "Couldn't delete your account — try again?");
+      const message = await functionErrorMessage(err, "Couldn’t delete your account. Try again.");
       // SHO-478: a 409 is a refusal (open work, money still moving): it stays in the dialog with a button to the
       // screen that clears it. Anything else is a failure to retry, as before.
       const refused = readDeleteRefusal(err, await functionErrorBody(err), message);

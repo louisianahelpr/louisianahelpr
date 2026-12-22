@@ -22,7 +22,7 @@ type HandleResult = { handle: string; error?: undefined } | { handle?: undefined
 const SITE_ORIGIN = "https://www.louisianahelpr.com";
 
 const NOT_YET = "Profile links aren't available yet. Try again soon.";
-const GENERIC = "We couldn't load your profile link. Check your connection and try again.";
+const GENERIC = "We couldn’t load your profile link. Check your connection and try again.";
 
 /** The same rule the server checks (profiles_handle_format), so the field can say so before a round trip. */
 export const HANDLE_PATTERN = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){2,29}$/;

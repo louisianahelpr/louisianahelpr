@@ -9,11 +9,10 @@
  *
  * @mutate src/components/messages/ConversationRow.tsx | {hasUnreadFromOther && (\n                  <span\n                    aria-hidden="true"\n                    data-testid="row-unread-count" | {false && (\n                  <span\n                    aria-hidden="true"\n                    data-testid="row-unread-count"
  * @mutate src/components/messages/ConversationRow.tsx | {c.unread > 99 ? "99+" : c.unread} | {c.unread}
- * @mutate src/pages/info/Support.tsx | `We reply by email to ${draft.email.trim()}. ${SUPPORT_REPLY_PROMISE}` | `We reply by email to ${draft.email.trim()}.`
+ * @mutate src/components/support/SupportForm.tsx | `We reply by email to ${draft.email.trim()}. ${SUPPORT_REPLY_PROMISE}` | `We reply by email to ${draft.email.trim()}.`
  * Area 08 L15 (design audit 11-18): on /support the promise is said ONCE in the form (under Send), not twice.
- * @mutate src/pages/info/Support.tsx |                   {wl("fd.sup.realPerson", "A real person reads every message.")}\n |                   {wl("fd.sup.realPerson", "A real person reads every message.")} {SUPPORT_REPLY_PROMISE}\n
- * Design audit area 09 L9: the in-app form says only the reply time.
- * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")}</p> | data-support-reply-time=""></p>
+ * @mutate src/components/support/SupportForm.tsx | {wl("fd.sup.realPerson", "A real person reads every message.")} | {wl("fd.sup.realPerson", "A real person reads every message.")} {SUPPORT_REPLY_PROMISE}
+ * FTU-0926 (12-21): the You tab and /support are one form (SupportForm), so one file is checked.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -44,18 +43,17 @@ describe("F432: unread rows carry a count pill beside the time", () => {
   });
 });
 
-describe("F235: both support forms state the reply time before sending", () => {
-  it.each(["src/pages/info/Support.tsx", "src/components/profile/SupportInline.tsx"])("%s", (file) => {
-    const src = code(file);
+describe("F235: the support form states the reply time before sending", () => {
+  it("heads the form with a real person, and says the reply time exactly once, under Send", () => {
+    const src = code("src/components/support/SupportForm.tsx");
     const form = src.slice(src.indexOf("<form"), src.indexOf("</form>"));
-    expect(src.length).toBeGreaterThan(500);
-    // /support: "A real person reads every message." heads the form (area 08 L15); the in-app form (titled "Talk to a
-    // real person") says only the reply time (design audit area 09 L9).
-    // Audit 11-30 High #1: /support's line goes through wl() for a Spanish reader, the English inline as before.
-    expect(form).toMatch(/data-support-reply-time="">\s*(A real person reads every message\.|\{SUPPORT_REPLY_PROMISE\}|\{wordInLang\("acct\.help\.replyPromise", SUPPORT_REPLY_PROMISE\)\}|\{wl\("fd\.sup\.realPerson", "A real person reads every message\."\)\}|\{wordInLang\("acct\.help\.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours\."\)\})/);
-    // Area 08 L15: the reply-time promise is in the form exactly once (it was said twice on /support).
-    // Review 12-1: the in-app tab reads it through the dictionary (acct.help.replyPromise), still exactly once.
-    // Fix queue 1203 V-415: the in-app tab's line also says where the reply arrives (acct.help.replyWhere), still once.
-    expect((form.match(/\{SUPPORT_REPLY_PROMISE\}|\{wordInLang\("acct\.help\.replyPromise", SUPPORT_REPLY_PROMISE\)\}|\{wordInLang\("acct\.help\.replyWhere", /g) ?? []).length).toBe(1);
+    expect(form.length).toBeGreaterThan(500);
+    // Area 08 L15: "A real person reads every message." heads the form, without the reply time.
+    expect(form).toMatch(/data-support-reply-time="">\s*\{wl\("fd\.sup\.realPerson", "A real person reads every message\."\)\}\s*<\/p>/);
+    expect(form).not.toMatch(/(?<!\$)\{SUPPORT_REPLY_PROMISE\}/);
+    expect((form.match(/data-support-reply-promise=""/g) ?? []).length).toBe(1);
+    expect(form.indexOf("data-support-reply-promise")).toBeGreaterThan(form.indexOf('type="submit"'));
+    // Both doors draw that form.
+    for (const f of ["src/pages/info/Support.tsx", "src/components/profile/SupportInline.tsx"]) expect(code(f), f).toContain("<SupportForm");
   });
 });

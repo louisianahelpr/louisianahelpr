@@ -70,8 +70,8 @@ describe("JOB-108: the member manages their own cards", () => {
   });
 
   it("a refusal from the server reads in Spanish for a Spanish reader", async () => {
-    await ensureLangLoaded("es");
     setLang("es");
+    await ensureLangLoaded();
     const error = Object.assign(new Error("Edge Function returned a non-2xx status code"), {
       context: new Response(JSON.stringify({ error: enAccount["acct.cards.why.job"] }), { status: 409 }),
     });

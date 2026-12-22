@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowBigUp, Eye, EyeOff, Check, X } from "lucide-react";
 import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
+import { signupChoiceWaiting, takeOAuthRedirectError } from "@/lib/oauthRedirectError";
 import { OrRule } from "@/components/auth/OrRule";
 import { SOCIAL_SIGN_IN_ENABLED } from "@/lib/socialAuth";
 import { AuthModeTabs } from "@/components/auth/AuthModeTabs";
@@ -114,6 +115,11 @@ export function SignupStep1({
   // pointing them at the one thing they still have to do. `nudgeKey` re-mounts
   // the animation so repeated taps replay the shake.
   const { lang, t } = useLanguage();
+  // FTU-0004: an Apple/Google tap here that matched no account comes back here to be asked (ProtectedRoute sends it).
+  const [accountChoice] = useState(() => {
+    const back = signupChoiceWaiting() ? takeOAuthRedirectError() : null;
+    return back?.choice ? { ...back.choice, provider: back.provider } : null;
+  });
   const [nudgeKey, setNudgeKey] = useState(0);
   // Set once "Create account" is tapped — lets the email field surface a "required"
   // error even before the user has typed anything.
@@ -466,7 +472,7 @@ export function SignupStep1({
       {SOCIAL_SIGN_IN_ENABLED && (
         <>
           <OrRule />
-          <SocialAuthButtons />
+          <SocialAuthButtons intent="signup" initialChoice={accountChoice} />
         </>
       )}
 

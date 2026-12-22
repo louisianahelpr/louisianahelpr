@@ -88,11 +88,14 @@ interface SocialAuthButtonsProps {
   // Q446: a web sign-in that came back needing the one-account choice
   // (Login reads it from the redirect, oauthRedirectError.ts).
   initialChoice?: AccountChoice | null;
+  // FTU-0004: "signup" on Create account, so a web question comes back to that page. Never skips the question (Q446).
+  intent?: "signup";
 }
 
 export function SocialAuthButtons({
   redirectTo,
   initialChoice = null,
+  intent,
 }: SocialAuthButtonsProps) {
   // Q446: the one-account question, from a native refusal or the web redirect.
   const [choice, setChoice] = useState<AccountChoice | null>(initialChoice);
@@ -137,10 +140,10 @@ export function SocialAuthButtons({
         </p>
       )}
       <div className="flex flex-col gap-4">
-        <SocialAuthButton provider="apple" redirectTo={redirectTo} onChoose={setChoice} />
+        <SocialAuthButton provider="apple" redirectTo={redirectTo} intent={intent} onChoose={setChoice} />
         {/* 11-07: Google refuses sign-in inside Facebook's and Instagram's built-in browser (a shared post opens
             there), so the button would only fail; say how to use Google instead. */}
-        {isSocialInAppBrowser() ? <GoogleInAppNote /> : <SocialAuthButton provider="google" redirectTo={redirectTo} onChoose={setChoice} />}
+        {isSocialInAppBrowser() ? <GoogleInAppNote /> : <SocialAuthButton provider="google" redirectTo={redirectTo} intent={intent} onChoose={setChoice} />}
         {choice && AccountChoiceDialog && (
           <AccountChoiceDialog choice={choice} onDone={() => setChoice(null)} onChoice={setChoice} redirectTo={redirectTo} />
         )}
@@ -152,10 +155,11 @@ export function SocialAuthButtons({
 interface SocialAuthButtonProps {
   provider: SocialProvider;
   redirectTo?: string;
+  intent?: "signup";
   onChoose: (choice: AccountChoice) => void;
 }
 
-function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonProps) {
+function SocialAuthButton({ provider, redirectTo, intent, onChoose }: SocialAuthButtonProps) {
   const [loading, setLoading] = useState(false);
   // Prod 12-01: Apple's error 1000 (no Apple Account on this iPhone) stays on screen, not only in a toast.
   const [unavailable, setUnavailable] = useState(false);
@@ -171,7 +175,7 @@ function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonPr
   const handleClick = async () => {
     setLoading(true);
     setUnavailable(false);
-    const result: SocialSignInResult = await signInWithProvider(provider, { redirectTo });
+    const result: SocialSignInResult = await signInWithProvider(provider, { redirectTo, intent });
 
     switch (result.kind) {
       case "success": {

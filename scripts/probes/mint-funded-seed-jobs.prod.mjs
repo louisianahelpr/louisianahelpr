@@ -177,7 +177,7 @@ function jobBody(made) {
       body: {
         customer_id: POSTER, is_seed: true, parish: null,
         title: fitJobTitle(`RACE-FUNDED seed ${tag()}`), description: "funded fixture for a money race probe",
-        category: "cleaning", location: "4412 Highland Rd, Baton Rouge, LA 70808",
+        category: "cleaning", location: "4412 Highland Rd, Baton Rouge, LA",
         date_needed: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10),
         budget: 20, status: "open", payment_status: "unpaid", pricing_mode: "set_price",
       },

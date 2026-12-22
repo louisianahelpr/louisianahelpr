@@ -238,7 +238,7 @@ test.describe("notifications & email", () => {
         title: fitJobTitle(`${E2E_TITLE_MARKER} DO ${runId.slice(-6)}`),
         description: `Direct-offer notification probe ${runId}: two shelves, studs marked, anchors on site.`,
         category: "handyman",
-        location: "4412 Highland Rd, Baton Rouge, LA 70808",
+        location: "4412 Highland Rd, Baton Rouge, LA",
         parish: null,
         date_needed: new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10),
         budget: 25,

@@ -218,7 +218,7 @@ export async function createPressJob(poster, runId, suffix = "", source = "press
       // address"). A press fixture is pressed BY a person, and Directions is
       // one of the controls pressed; a town sends them to the middle of the
       // parish. src/test/seedFixtureAddressRealism.test.ts holds the line.
-      location: "4412 Highland Rd, Baton Rouge, LA 70808",
+      location: "4412 Highland Rd, Baton Rouge, LA",
       date_needed: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10),
       status: "open",
       payment_status: "unpaid",

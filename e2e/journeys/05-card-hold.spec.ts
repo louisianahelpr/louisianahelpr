@@ -65,7 +65,7 @@ async function postJob(api: APIRequestContext, poster: Session, label: string): 
       data: {
         customer_id: poster.user.id, is_seed: true, title: fitJobTitle(`${E2E_TITLE_MARKER} ${label}`),
         description: `Card-hold journey ${label}: rake and bag the front yard, bags and rakes on site.`,
-        category: "yard_work", location: "4412 Highland Rd, Baton Rouge, LA 70808", parish: null,
+        category: "yard_work", location: "4412 Highland Rd, Baton Rouge, LA", parish: null,
         latitude: 30.4028, longitude: -91.1714, date_needed: centralDatePlus(2), budget: 25,
         status: "open", payment_status: "unpaid", pricing_mode: "set_price",
       },

@@ -103,6 +103,8 @@ export const NOTIFICATION_TYPE_MAP: Record<string, { prefCol: string; category: 
   giveaway_reminders:    { prefCol: 'email_giveaway_reminders',    category: 'giveaway_reminders' },
   // Admin bell activity (20261112061000): bell only; its email switch defaults OFF.
   admin_activity:        { prefCol: 'email_admin_activity',        category: 'admin_activity' },
+  // A new member report (JOB-575): push on by default; its email switch defaults OFF.
+  admin_report:          { prefCol: 'email_admin_report',          category: 'admin_report' },
 }
 
 /** The route for a type nobody mapped: the platform-alerts switch, logged as System. */

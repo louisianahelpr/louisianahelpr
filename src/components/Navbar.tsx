@@ -98,6 +98,8 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
   // 1280 (Dec 22); the bar stops growing there, so in Spanish the short gift-icon "Guías" link stays at every width. English keeps the full words from md up (owner 11-18), where it fits.
   // Guard: src/test/navSpanishMdBand1207.test.tsx.
   const fullGuidesFrom = lang === "es" ? "hidden" : "hidden md:inline-flex";
+  // Same reason: with "25 días" in it the Spanish bar at 1024 ran 35px into the gutter.
+  const giveawayFrom = lang === "es" ? "hidden xl:inline-flex" : "hidden lg:inline-flex";
   const shortGuidesUntil = lang === "es" ? "" : "md:hidden";
   // On the wide desktop *website*, a signed-in visitor already has the
   // persistent RIGHT rail (DesktopSidebarNav) on app/marketing routes the rail
@@ -298,7 +300,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
                 asChild
                 variant="ghost"
                 size="sm"
-                className="hidden lg:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"
+                className={`${giveawayFrom} rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]`}
               >
                 <Link to="/25days" data-testid="nav-25days">{wordInLang("g.giveawayShort", "25 Days")}</Link>
               </Button>

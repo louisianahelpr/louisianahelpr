@@ -9,3 +9,5 @@
 export const BLANK_CARD_SELECTOR = ":not(:has(>:not([hidden]):not(:empty)))";
 /** The Tailwind class for BLANK_CARD_SELECTOR (spelled out so the content scan sees it). */
 export const HIDE_WHEN_BLANK = "[&:not(:has(>:not([hidden]):not(:empty)))]:hidden";
+/** The job page's card: one panel with a hairline. */
+export const CARD = "rounded-2xl border border-border bg-card";

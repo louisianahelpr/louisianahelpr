@@ -52,7 +52,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { lazy, Suspense, useState } from "react";
 import { usePosterHelperId } from "./usePosterHelperId";
-import { HIDE_WHEN_BLANK } from "./blankCard";
+import { CARD, HIDE_WHEN_BLANK } from "./blankCard";
+import { JobDetailsText } from "./JobDetailsText";
 import { CREW_ROSTER_STATUSES, DONE_FACE_LABEL, NO_ARRIVAL_WAITS } from "./jobPageSets";
 import { posterStatusLine } from "@/components/job-card/jobStatusLine";
 import type { Job } from "@/components/job-card/activityConstants";
@@ -98,7 +99,6 @@ const ReviewForm = lazy(() => import("@/components/ReviewPanel").then((m) => ({ 
 // From the job lists' chunk (it holds useActivityActions already), never a chunk of its own: see JobListPage.tsx.
 const PageOfferPanel = lazy(() => import("@/components/job-card/JobListPage").then((m) => ({ default: m.PageOfferPanel })));
 
-const CARD = "rounded-2xl border border-border bg-card";
 export default function JobPage({ id, userId }: { id: string; userId: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -140,7 +140,6 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const owed = useOwesReview(q.data?.job, userId, !isPoster);
   const owesReview = owed.owes;
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [caseOpen, setCaseOpen] = useCaseOpen(id);
   const [menuHost, setMenuHost] = useState<HTMLElement | null>(null); // the top bar's "..." slot (owner pick 11-08, JP2)
   const menuShare = useJobMenuShare(q.data?.job); // L23: share is a line in that menu when there is one (menuShare.tsx)
@@ -377,8 +376,6 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const approveBy = isPoster && (posterWait === "approve" || posterWait === "revision_fixed") && !instantRelease ? approveDeadlineMs(job) : null; // JOB-292: fix-sent too
   const approveLeft = approveBy == null ? null : reviewTimeLeft(approveBy);
   const posterDetails = job.description?.trim() ?? "";
-  // V-114: on a phone the details read up to eight lines, then "Show more"; a short one shows in full.
-  const detailsLong = posterDetails.length > 320 || posterDetails.split("\n").length > 8;
   const helprPrice = isPoster || closedToMe ? null : <HelprPrice job={job} noShow={myApplication.data?.closed_reason === "no_show"} />;
   // Q2599 (owner 11-02, mockup 4 overruled here): the price is in the header row at EVERY width, beside the title
   // block as on a phone; never a separate "Job price" / "Your pay" box in the side card at computer size.
@@ -435,21 +432,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           <div data-job-details="" className="space-y-4 lg:col-start-1">
             {/* The poster's scope video (A2-B6), for the poster and the Helpr alike; nothing when there is none. */}
             {hasVideo && <ScopeVideo url={job.scope_video_url} />}
-            {posterDetails && (
-              <section aria-labelledby="job-page-details" className={`${CARD} p-4 lg:p-5`}>
-                <h2 id="job-page-details" className="text-ds-16 font-semibold">{t("jobPage.details")}</h2>
-                <p data-details-text="" data-clamped={detailsLong && !detailsOpen ? "" : undefined}
-                  className={`mt-1.5 whitespace-pre-line text-ds-15 leading-relaxed [overflow-wrap:anywhere] ${detailsLong && !detailsOpen ? "line-clamp-[8] lg:line-clamp-none" : ""}`}>
-                  {posterDetails}
-                </p>
-                {detailsLong && (
-                  <Button type="button" variant="link" data-details-more="" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((v) => !v)}
-                    size="sm" className="mt-1 px-0 text-ds-15 font-normal lg:hidden">
-                    {detailsOpen ? t("jobPage.showLess") : t("jobPage.showMore")}
-                  </Button>
-                )}
-              </section>
-            )}
+            {posterDetails && <JobDetailsText text={posterDetails} />}
           </div>
         )}
 

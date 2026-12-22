@@ -57,7 +57,7 @@ import { readdirSync } from "./helpers/trackedFiles";
 // @mutate src/components/PhotoProof.tsx |   if (crew) {\n    const { data, error } = await supabase.rpc( |   if (false) {\n    const { data, error } = await supabase.rpc(
 // @mutate src/pages/jobs/appliedJobCard/steps/HelperPhotoAsk.tsx |       label="Before photo"\n      crew={crew} |       label="Before photo"
 // @mutate supabase/migrations/20260925154606_group_crew_has_no_lead.sql |   ON public.tips (job_id, helper_id)\n  WHERE source = 'auto'; |   ON public.tips (job_id)\n  WHERE source = 'auto';
-// @mutate supabase/migrations/20261203200340_auto_tip_skips_manual_tip.sql |   JOIN public.group_job_helpers g ON g.job_id = j.id AND g.helper_id IS NOT NULL\n  WHERE j.status = 'completed'::job_status\n    AND j.is_group_job IS TRUE |   JOIN public.group_job_helpers g ON g.job_id = j.id AND g.helper_id IS NOT NULL\n  WHERE j.status = 'completed'::job_status\n    AND j.is_group_job IS NOT TRUE
+// @mutate supabase/migrations/20261222200102_auto_tip_goes_to_each_crew_member.sql |   WHERE j.status = 'completed'::job_status\n    AND j.is_group_job IS TRUE |   WHERE j.status = 'completed'::job_status\n    AND j.is_group_job IS NOT TRUE
 // @mutate supabase/functions/create-payment/index.ts |             await postSlackOpsAlert({\n              kind: "money_at_risk",\n              severity: "critical",\n              title: "Crew job stuck in 'cancelling' | console.log({\n              kind: "money_at_risk",\n              severity: "critical",\n              title: "Crew job stuck in 'cancelling'
 
 const root = resolve(__dirname, "../..");
@@ -261,12 +261,13 @@ describe("a crew has no lead (Q407)", () => {
     for (const c of chips) expect(c, "a photo ask that writes the JOB's photos on a crew").toMatch(/crew=\{crew\}/);
   });
 
-  it("4e. tips: a crew is tipped member by member, and auto-tip splits across the crew", () => {
+  it("4e. tips: a crew is tipped member by member, and auto-tip reads the poster's setting on each member's own pay (JOB-392)", () => {
     const sql = allMigrationSql();
     const lastIndex = sql.flatMap(({ sql: s }) => [...s.matchAll(/CREATE UNIQUE INDEX IF NOT EXISTS (tips_one_auto_per_job\w*)\s+ON public\.tips \(([^)]*)\)/g)].map((m) => m)).slice(-1)[0];
     expect(lastIndex?.[2], "one auto tip per JOB: a crew's second member can never be auto-tipped").toBe("job_id, helper_id");
     const cand = body("auto_tip_candidates");
-    expect(cand).toMatch(/crew_slot_share_cents[\s\S]*JOIN public\.group_job_helpers g ON g\.job_id = j\.id[\s\S]*j\.is_group_job IS TRUE/);
+    expect(cand).toMatch(/JOIN public\.group_job_helpers g ON g\.job_id = j\.id[\s\S]*resolve_auto_tip\(j\.customer_id, round\(COALESCE\(g\.share_cents, 0\) \/ 100\.0, 2\)\)[\s\S]*j\.is_group_job IS TRUE/);
+    expect(cand, "one tip split across the crew falls under the $3 minimum, so nobody is tipped").not.toMatch(/crew_slot_share_cents/);
     const pay = blankComments(read("supabase/functions/create-payment/index.ts"));
     expect(pay).toMatch(/if \(job\.is_group_job\) \{\s*const named = \(body as \{ helperId\?: unknown \}\)\.helperId;[\s\S]{0,900}from\("group_job_helpers"\)/);
   });

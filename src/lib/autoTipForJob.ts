@@ -1,7 +1,7 @@
 /**
  * JOB-363 (Jobs deep audit 12-03): does the poster's automatic tip cover this job, and for how much?
  *
- * auto-tip-charge charges a candidate of auto_tip_candidates (newest 20261203200340) within the hour after a job is
+ * auto-tip-charge charges a candidate of auto_tip_candidates (newest 20261222200102) within the hour after a job is
  * completed. A tip asked by hand on top of it was a second, final charge. The tip surfaces (CompletionPrompts' tip
  * step, ReviewForm's 5-star prompt) ask this instead of offering a manual tip.
  *
@@ -32,6 +32,17 @@ export function autoTipDollars(p: AutoTipProfile | null | undefined, budget: num
   return 0;
 }
 
+/**
+ * JOB-392: the automatic tip EACH Helpr gets on this job. On a crew the setting is read on one member's part of the
+ * budget, and a maximum (it is per job) is shared across the crew, as auto_tip_candidates does (20261222200102).
+ */
+export function autoTipDollarsEach(p: AutoTipProfile | null | undefined, budget: number | null | undefined, crew: number): number {
+  if (crew <= 1) return autoTipDollars(p, budget);
+  const each = autoTipDollars(p, Math.floor((Number(budget ?? 0) * 100) / crew + 1e-6) / 100);
+  const cap = p?.auto_tip_mode === "percent" && p.auto_tip_cap != null ? Math.floor((Number(p.auto_tip_cap) * 100) / crew + 1e-6) / 100 : Infinity;
+  return Math.min(each, cap);
+}
+
 /** auto_tip_candidates' window: a job is offered for 336 hours (14 days) after it was completed. */
 const AUTO_TIP_WINDOW_MS = 336 * 60 * 60 * 1000;
 
@@ -51,6 +62,7 @@ export function posterTipState(
   profile: AutoTipProfile | null | undefined,
   job: { budget: number | null; completed_at: string | null },
   now: number = Date.now(),
+  crew = 1,
 ): "tipped" | "auto" | "ask" {
   if (rows.some((r) => TIPPED.has(r.payment_status ?? "") || (r.source === "auto" && r.payment_status === "pending"))) return "tipped";
   if (rows.some((r) => r.source === "auto")) return "ask";
@@ -60,5 +72,5 @@ export function posterTipState(
   const completedAt = job.completed_at ? Date.parse(job.completed_at) : now;
   if (!Number.isFinite(enabledAt) || !Number.isFinite(completedAt)) return "ask";
   if (completedAt < enabledAt || now - completedAt >= AUTO_TIP_WINDOW_MS) return "ask";
-  return autoTipDollars(profile, job.budget) > 0 ? "auto" : "ask";
+  return autoTipDollarsEach(profile, job.budget, crew) > 0 ? "auto" : "ask";
 }

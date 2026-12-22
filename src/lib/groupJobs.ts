@@ -17,6 +17,7 @@
  * The flag stays as the one switch the post form and the server-side guard read
  * (src/pages/post-job/groupJobsGate.test.ts links it to the roster lifecycle columns).
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 export const GROUP_JOBS_ENABLED = true;
 
 /**
@@ -39,10 +40,10 @@ export function clampCrewSize(raw: string | number | null | undefined): number {
 export function crewSizeProblem(raw: string, budget: number): string | null {
   const n = parseInt(raw, 10);
   if (!/^[0-9]+$/.test(raw.trim()) || n < CREW_MIN_HELPRS || n > CREW_MAX_HELPRS) {
-    return `A group job needs ${CREW_MIN_HELPRS} to ${CREW_MAX_HELPRS} Helprs.`;
+    return wordInLang("pjs.crewSize", `A group job needs ${CREW_MIN_HELPRS} to ${CREW_MAX_HELPRS} Helprs.`, { min: CREW_MIN_HELPRS, max: CREW_MAX_HELPRS });
   }
   if (Number.isFinite(budget) && budget > 0 && budget < CREW_MIN_SHARE_DOLLARS * n) {
-    return `Each Helpr needs at least $${CREW_MIN_SHARE_DOLLARS}. For ${n} Helprs, set a price of at least $${CREW_MIN_SHARE_DOLLARS * n}, or pick fewer Helprs.`;
+    return wordInLang("pjs.crewShare", `Each Helpr needs at least $${CREW_MIN_SHARE_DOLLARS}. For ${n} Helprs, set a price of at least $${CREW_MIN_SHARE_DOLLARS * n}, or pick fewer Helprs.`, { share: CREW_MIN_SHARE_DOLLARS, n, total: CREW_MIN_SHARE_DOLLARS * n });
   }
   return null;
 }

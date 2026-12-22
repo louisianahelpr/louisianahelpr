@@ -42,6 +42,7 @@ import { esYourPage } from "./esYourPage";
 import { esHomeMore } from "./esHomeMore";
 import { esSuggest } from "./esSuggest";
 import { esEditJob } from "./esEditJob";
+import { esPostJobSubmit } from "./esPostJobSubmit";
 import { esItemPage } from "./esItemPage";
 import { esJobCats } from "./esJobCats";
 import { esGuest } from "./esGuest";
@@ -120,6 +121,7 @@ export const es: Record<MsgKey, string> = {
   ...esHomeMore,
   ...esSuggest,
   ...esEditJob,
+  ...esPostJobSubmit,
   ...esItemPage,
   ...esJobCats,
   ...esGuest,

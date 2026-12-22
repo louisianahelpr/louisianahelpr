@@ -1,5 +1,6 @@
 import { TimePickerWheel } from "@/components/TimePickerWheel";
 import { STREET_ADDRESS_RULE } from "@/lib/streetAddressRule";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { DatePickerField } from "@/components/DatePickerField";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -303,7 +304,7 @@ export function LogisticsSection({
   return (
     <SectionCard
       stepNumber={stepNumber}
-      title="Logistics"
+      title={wordInLang("pjs.logistics", "Logistics")}
       icon={MapPin}
       complete={logisticsComplete}
     >
@@ -508,7 +509,10 @@ export function LogisticsSection({
         <div data-flat-row="" className="flex items-start gap-2.5">
           <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--bark))]" aria-hidden />
           <p className="font-sans text-ds-13 leading-snug text-muted-foreground">
-            Helprs see <span className="font-semibold text-foreground">{town || "your town"}</span> and the distance. {STREET_ADDRESS_RULE}
+            {wordInLang("pjs.seeTown", "Helprs see")}{" "}
+            <span className="font-semibold text-foreground">{town || wordInLang("pjs.yourTown", "your town")}</span>{" "}
+            {wordInLang("pjs.andDistance", "and the distance.")}{" "}
+            {wordInLang("pjs.streetRule", STREET_ADDRESS_RULE)}
           </p>
         </div>
       </div>

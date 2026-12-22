@@ -19,7 +19,7 @@
  */
 // Registered mutations - each turns this guard RED on its own:
 // @mutate src/hooks/useDashboardData.ts |     enabled: !!user,\n    // Spotty rural | enabled: !!user && !userLoading,\n    // Spotty rural
-// @mutate src/hooks/useDashboardData.ts |           .neq("payment_status", "abandoned")\n | .neq("payment_status", "abandoned")\n          .lte("created_at", profile?.subscription_tier ? new Date().toISOString() : new Date(Date.now() - 1).toISOString())\n
+// @mutate src/hooks/useDashboardData.ts |             .neq("payment_status", "abandoned");\n | .neq("payment_status", "abandoned")\n          .lte("created_at", profile?.subscription_tier ? new Date().toISOString() : new Date(Date.now() - 1).toISOString());\n
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

@@ -74,7 +74,7 @@
  * @mutate src/components/auth/AuthShell.tsx |       {/* Polish audit 11-27 #140 (owner 11-17 "white everywhere"): no ambient wash | <div style={{ background: "radial-gradient(60% 55% at 12% 22%, red 0%, transparent 60%)" }} />{/* x
  *
  * L32 (poster): the AI builder's failure toast said "or start from a blank form" with no way to.
- * @mutate src/components/postjob/AiJobBuilder.tsx |       if (onBlankForm && !busy) toast.error(message, { action: { label: "Start from a blank form", onClick: onBlankForm } }); |       if (false) toast.error(message);
+ * @mutate src/components/postjob/AiJobBuilder.tsx |       if (onBlankForm && !busy) toast.error(message, { action: { label: wordInLang("pjs.aiBlank", "Start from a blank form"), onClick: onBlankForm } }); |       if (false) toast.error(message);
  * @mutate src/pages/post-job/EntryChoice.tsx |             onBlankForm={() => form.setEntryPanel(null)}\n |
  *
  * L33 (poster): an empty start time rested on "12 : 00" with neither AM nor PM picked, reading as a time.
@@ -335,7 +335,7 @@ describe("L30 / polish audit 11-27 #140: every auth screen (incl. /payment-succe
 
 describe("L32: the AI builder's failure toast offers the blank form it names", () => {
   it("the toast carries a Start from a blank form action, wired to Post a job's first screen", () => {
-    expect(src("src/components/postjob/AiJobBuilder.tsx")).toContain('{ action: { label: "Start from a blank form", onClick: onBlankForm } }');
+    expect(src("src/components/postjob/AiJobBuilder.tsx")).toContain('{ action: { label: wordInLang("pjs.aiBlank", "Start from a blank form"), onClick: onBlankForm } }');
     expect(src("src/pages/post-job/EntryChoice.tsx")).toContain("onBlankForm={() => form.setEntryPanel(null)}");
   });
 });

@@ -12,7 +12,7 @@
  * @mutate src/lib/visibleDeadline.ts |         arm(ms);\n        return;\n      }\n      const frozen |         return;\n      }\n      const frozen
  * @mutate src/lib/visibleDeadline.ts |       if (err instanceof Error && err.message === message) ctrl.abort(err); |       void err;
  * @mutate src/lib/visibleDeadline.ts |   else outer?.addEventListener("abort", onOuter, { once: true }); |   else void onOuter;
- * @mutate src/hooks/useDashboardData.ts |           .abortSignal(abort), { browseView: true }), signal)) | , { browseView: true }), signal))
+ * @mutate src/hooks/useDashboardData.ts |             .abortSignal(abort);\n        }, { browseView: true }), signal)) | ;\n        }, { browseView: true }), signal))
  * @mutate src/hooks/useDashboardData.ts | const JOBS_DEADLINES = [4_000, JOBS_QUERY_TIMEOUT_MS] as const; | const JOBS_DEADLINES = [JOBS_QUERY_TIMEOUT_MS] as const;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -224,7 +224,7 @@ describe("raceVisibleDeadlineAbortable", () => {
     expect(browse).toMatch(/feedPhase\(\(abort\) =>/);
     expect(src).toMatch(/raceVisibleDeadlineRetrying\(start, JOBS_DEADLINES, JOBS_TIMEOUT_MESSAGE, signal\)/);
     expect(src).toMatch(/const JOBS_DEADLINES = \[4_000, JOBS_QUERY_TIMEOUT_MS\] as const;/);
-    expect(browse).toMatch(/\.abortSignal\(abort\)(?:\)|, \{ browseView: true \}\))/);
+    expect(browse).toMatch(/\.abortSignal\(abort\);\s*\}(?:\)|, \{ browseView: true \}\))/);
     expect(src).toMatch(/error\.message === JOBS_TIMEOUT_MESSAGE\s*\?\s*shouldRetryQuery\(failureCount, error, 0\)/);
   });
 });

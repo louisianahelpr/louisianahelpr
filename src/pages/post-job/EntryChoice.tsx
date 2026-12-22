@@ -1,4 +1,5 @@
 import { ListRow } from "@/components/ui/ListRow";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { compressImage } from "@/lib/imageCompression";
 import { report } from "@/lib/errorLogger";
 import { useState, type ReactNode } from "react";
@@ -132,9 +133,9 @@ function shortRelativeDate(iso: string): string {
   const then = new Date(iso);
   if (Number.isNaN(then.getTime())) return "";
   const days = Math.floor((Date.now() - then.getTime()) / 86_400_000);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 7) return `${days}d ago`;
+  if (days <= 0) return wordInLang("pjs.today", "today");
+  if (days === 1) return wordInLang("pjs.yesterday", "yesterday");
+  if (days < 7) return wordInLang("pjs.daysAgo", `${days}d ago`, { n: days });
   // Long enough ago — show a month + day.
   return formatShortDate(then);
 }
@@ -499,7 +500,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
           form.checkoutCancelled
             ? t("postJob.draftLeftCheckout")
             : draftCheckout === "open"
-            ? "You started paying for this one. If you finished, it will show in Posts shortly, so check there before paying again."
+            ? wordInLang("pjs.draftPaying", "You started paying for this one. If you finished, it will show in Posts shortly, so check there before paying again.")
             // Audit 11-21 (P25): a guest cannot add a video, so their draft line asks only for the photos again.
             : draftCardLine(form.draft, t(form.isGuest ? "postJob.draftBodyGuest" : "postJob.draftBody")),
           () => {

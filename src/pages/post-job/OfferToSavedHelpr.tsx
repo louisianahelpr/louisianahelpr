@@ -123,11 +123,11 @@ export function OfferToSavedHelpr({
             <div className="sm:col-span-2" data-saved-helprs-error="">
               <ErrorState
                 variant="inline"
-                title="We couldn't load your saved Helprs."
-                body="Tap Try again. Your saved Helprs are safe — this is just a loading hiccup on our end."
+                title={wordInLang("pjs.savedErr", "We couldn't load your saved Helprs.")}
+                body={wordInLang("pjs.savedErrBody", "Your saved Helprs are safe. Check your connection, then tap Try again.")}
                 onRetry={() => void refetch()}
                 retryDisabled={isFetching}
-                retryLabel={isFetching ? "Trying again…" : "Try again"}
+                retryLabel={isFetching ? wordInLang("pjs.tryingAgain", "Trying again…") : wordInLang("pjs.tryAgain", "Try again")}
               />
             </div>
           ) : !helpers ? (
@@ -135,7 +135,7 @@ export function OfferToSavedHelpr({
               className="font-sans text-ds-12 py-2"
               style={{ color: "hsl(var(--olivewood) / 0.8)" }}
             >
-              Loading your saved Helprs…
+              {wordInLang("pjs.savedLoading", "Loading your saved Helprs…")}
             </p>
           ) : helpers.length === 0 ? (
             // The SavedHelpersTab never-saved copy, verbatim — no new words
@@ -144,7 +144,7 @@ export function OfferToSavedHelpr({
               <EmptyState
                 variant="bare"
                 icon={Heart}
-                title="No saved Helprs yet."
+                title={wordInLang("pjs.savedNone", "No saved Helprs yet.")}
                 body={wordInLang("sh.saved.emptyBody", "Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.")}
               />
             </div>
@@ -195,7 +195,7 @@ export function OfferToSavedHelpr({
             className="sm:col-span-2 inline-flex min-h-11 items-center gap-2 font-sans text-ds-13 font-semibold text-[hsl(var(--bark))]"
           >
             <Search className="h-4 w-4" aria-hidden />
-            Find a Helpr near you
+            {wordInLang("pjs.findHelpr", "Find a Helpr near you")}
           </Link>
         </div>
   );
@@ -220,7 +220,7 @@ export function OfferToSavedHelpr({
             className="block font-display font-bold text-ds-17"
             style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}
           >
-            Offer it to a saved Helpr
+            {wordInLang("pjs.offerSaved", "Offer it to a saved Helpr")}
           </span>
           <span
             className="block font-sans mt-0.5 text-ds-13"

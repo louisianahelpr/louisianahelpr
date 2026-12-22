@@ -6,6 +6,7 @@ import { hapticLight } from "@/lib/haptics";
 import { taxKindsFor } from "@/lib/salesTax";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export type JobTaxKind = "item_repair" | "fabric_cleaning" | "clothes_cleaning" | "clothing_alterations";
 
@@ -69,14 +70,17 @@ export function TaxKindQuestion({
   return (
     <div className="space-y-2.5" data-tax-kind-question="">
       <div className="space-y-0.5">
-        <Label id="tax-kind-label">Is this one of these jobs?</Label>
+        <Label id="tax-kind-label">{wordInLang("pjs.tax.q", "Is this one of these jobs?")}</Label>
         <p className="text-ds-11 font-sans leading-snug" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-          Louisiana charges sales tax on this kind of work. Checkout shows the tax before you pay.
+          {wordInLang("pjs.tax.why", "Louisiana charges sales tax on this kind of work. Checkout shows the tax before you pay.")}
         </p>
       </div>
       <RadioCardList
-        label="Is this one of these jobs?"
-        options={options.map(({ value, label, sub }) => ({ value: value ?? NONE, label, sub }))}
+        label={wordInLang("pjs.tax.q", "Is this one of these jobs?")}
+        options={options.map(({ value, label, sub }) => {
+          const key = `pjs.tax.${value ?? NONE}`;
+          return { value: value ?? NONE, label: wordInLang(key, label), sub: wordInLang(`${key}.sub`, sub) };
+        })}
         value={taxKind ?? NONE}
         onChange={(next, via) => {
           if (via === "click") hapticLight();

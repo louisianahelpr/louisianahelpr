@@ -175,7 +175,7 @@ describe("Q1586(c) every Apply / Post a job entry reads the under-18 gate", () =
 
   it("the job post's insert error names the age refusal", () => {
     const submit = sources.find((f) => f.rel === "src/pages/post-job/useJobSubmit.ts");
-    expect(submit?.code).toMatch(/isUnder18Refusal\(error\)\s*\?\s*UNDER_18_POST_COPY/);
+    expect(submit?.code).toMatch(/isUnder18Refusal\(error\)\s*\?\s*wordInLang\("pjs\.under18", UNDER_18_POST_COPY\)/);
   });
 });
 

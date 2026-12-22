@@ -275,7 +275,7 @@ describe("Q4-35 Jobs Browse", () => {
     expect(f(mapJob({ description: "Wash a car" }))).toBe(false);
     const map = newest("get_open_jobs_for_map");
     // JOB-154 (Q4-38) restated the map RPC after this packet, masking the description for every caller (a guest too).
-    expect([NEW_MIGRATION, "20261208035957_job_text_masked_for_everyone_but_the_poster.sql"]).toContain(defs.get("get_open_jobs_for_map")!.file);
+    expect([NEW_MIGRATION, "20261208035957_job_text_masked_for_everyone_but_the_poster.sql", "20261221202010_map_pins_every_open_job.sql"]).toContain(defs.get("get_open_jobs_for_map")!.file);
     expect(map).toMatch(/RETURNS TABLE\([^)]*\bdescription text\)/);
     expect(map).toMatch(/(?:CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END|public\.mask_guest_contact\(j\.description\)) AS description/);
     const sql = readFileSync(`${MIG}/${NEW_MIGRATION}`, "utf8");

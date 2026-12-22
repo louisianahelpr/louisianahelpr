@@ -146,6 +146,8 @@ const LENIENT_PARTY_CALLS = [
   'declutter-money/index.ts: const stripe = mode ? modes.clientFor(mode) : (await modes.clientForParties([r.buyer_id, r.seller_id], "refund")).stripe;',
   // Shops Helpr delivery (20261106194913): the shop_delivery_refunds_due loop, the same refund client as shop refunds.
   'declutter-money/index.ts: const stripe = mode ? modes.clientFor(mode) : (await modes.clientForParties([r.buyer_id, r.seller_id], "refund")).stripe;',
+  // SHO-301 (20261222200304): the shop_refund_parts_due loop, the same refund client as shop refunds.
+  'declutter-money/index.ts: const stripe = mode ? modes.clientFor(mode) : (await modes.clientForParties([r.buyer_id, r.seller_id], "refund")).stripe;',
   'declutter-money/index.ts: return await modes.clientForParties([r.buyer_id, r.seller_id], "refund");',
   'declutter-money/index.ts: return mode ? modes.clientFor(mode) : (await modes.clientForParties([r.buyer_id, r.seller_id], kind)).stripe;',
   'payout-hold-stripe-sync/index.ts: port = portFor((await stripes.clientForParties([id], "read")).stripe);',
@@ -154,6 +156,8 @@ const LENIENT_PARTY_CALLS = [
   'shop-checkout/index.ts: ?? await stripeModeForParties(admin, [o.buyer_id, o.seller_id], { kind });',
   'shop-checkout/index.ts: await releaseShopHold(await stripeForOrder(admin, o, "refund"), admin, {',
   'shop-checkout/index.ts: const outcome = await sendShopRefund(await stripeForOrder(admin, o, "refund"), admin, row);',
+  // SHO-301 (20261222200304): an admin's part refund gives money already taken back to the buyer, never takes any.
+  'shop-checkout/index.ts: if (await sendShopRefund(await stripeForOrder(admin, o, "refund"), admin, row, "part") === "failed") refund = "pending";',
   'shop-checkout/index.ts: const refund = await retrieveRefund(await stripeForOrder(admin, o, "read"), refundId);',
   // SHO-259 (14#14): stripeForOrder now asks stripeModeForOrder (the kind passes through), and the held-refund settle
   // reads the order's mode first so a TEST-mode settle never pages the owner; the same read-only refund lookup as before.

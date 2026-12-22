@@ -118,13 +118,13 @@ BEGIN
   PERFORM public.declutter_notify(o.seller_id, 'payment', 'Order cancelled late',
     -- CHANGED (SHO-318): says the shop doesn't hand it over.
     format('The buyer cancelled the order for %s after your refund time, so you are paid for it ($%s). You don''t need to hand it over.' ||
-           CASE WHEN o.fulfillment = 'shop_delivers' AND v_delivery > 0 THEN ' Your delivery fee went back to the buyer, since you hadn''t driven yet.' ELSE '' END,
+           CASE WHEN o.fulfillment = 'shop_delivers' AND v_delivery > 0 THEN ' What the buyer paid for delivery went back to them, since you hadn''t driven yet.' ELSE '' END,
            to_char(o.ready_date, 'FMMonth FMDD'), to_char(v_owed / 100.0, 'FM999999990.00')),
     '/shops/dashboard?order=' || o.id::text, o.buyer_id);
   PERFORM public.declutter_notify(o.buyer_id, 'info', 'Order cancelled',
     -- CHANGED (SHO-309): with a delivery refund the order is not refunded, but the delivery money is.
     CASE WHEN v_delivery > 0 AND o.fulfillment = 'shop_delivers'
-      THEN format('You cancelled after the shop''s cancel-for-a-refund time, so the shop is paid for the items. Its $%s delivery fee is coming back to you, since no trip was made.', to_char(v_delivery / 100.0, 'FM999999990.00'))
+      THEN format('You cancelled after the shop''s cancel-for-a-refund time, so the shop is paid for the items. The $%s you paid for delivery is coming back to you, since no trip was made.', to_char(v_delivery / 100.0, 'FM999999990.00'))
       WHEN v_delivery > 0
       THEN 'You cancelled after the shop''s cancel-for-a-refund time, so the order isn''t refunded and the shop is paid for it. Your delivery money is coming back separately.'
       ELSE 'You cancelled after the shop''s cancel-for-a-refund time, so nothing is refunded and the shop is paid.' END,

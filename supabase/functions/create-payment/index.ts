@@ -2701,19 +2701,22 @@ serve(async (req) => {
       // helper. Only a genuine missing row (PGRST116) may fall through.
       const { data: helperProfile, error: helperProfileErr } = await supabaseAdmin
         .from("profiles")
-        .select("stripe_account_id")
+        .select("stripe_account_id, stripe_payouts_enabled")
         .eq("user_id", helperId)
         .maybeSingle();
       if (helperProfileErr) {
         console.error(`[create-payment] tip — helper profile read failed for ${helperId}:`, helperProfileErr);
         throw new PublicError("Could not verify the Helpr's payout account — please try again");
       }
-      if (!helperProfile?.stripe_account_id) {
+      if (!helperProfile) {
         return new Response(
-          JSON.stringify({ error: "This Helpr hasn't added their bank yet and cannot receive tips at this time." }),
+          JSON.stringify({ error: "This Helpr can't receive tips." }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 },
         );
       }
+      // JOB-389 (owner 2026-12-22): "a tip is held until the Helpr adds a bank". The tip is charged to the platform
+      // (no destination), the webhook records it as waiting, and process-scheduled-payouts sends it once they have one.
+      const tipWaitsForBank = !helperProfile.stripe_account_id || helperProfile.stripe_payouts_enabled === false;
 
       // Payout hold (Q764): a tip is a destination charge, so Stripe moves it
       // to the Helpr the moment the poster pays. A held Helpr is sent nothing,
@@ -2808,7 +2811,7 @@ serve(async (req) => {
               // fee below still keeps exactly feeCents, so the Helpr's
               // transfer stays tipCents (money unchanged).
               // JOB-386 (deep audit 12-03): the line is the total, so it says so; the tip itself is in the description.
-              product_data: { name: `Your tip for ${tipHelprFirst ?? "your Helpr"} (total)`, description: `${tipHelprFirst ?? "Your Helpr"} receives your whole $${(tipQuote.tipCents / 100).toFixed(2)} tip, for "${job.title}".`, tax_code: NONTAXABLE_TAX_CODE },
+              product_data: { name: `Your tip for ${tipHelprFirst ?? "your Helpr"} (total)`, description: `${tipHelprFirst ?? "Your Helpr"} receives your whole $${(tipQuote.tipCents / 100).toFixed(2)} tip${tipWaitsForBank ? " once they add their bank" : ""}, for "${job.title}".`, tax_code: NONTAXABLE_TAX_CODE },
               unit_amount: tipQuote.chargeCents,
             },
             quantity: 1,
@@ -2824,10 +2827,12 @@ serve(async (req) => {
         // what the card is actually charged.
         payment_method_options: threeDSecureOptions(tipQuote.chargeCents),
         payment_intent_data: {
-          transfer_data: {
-            destination: helperProfile.stripe_account_id,
-          },
-          application_fee_amount: tipQuote.feeCents,
+          ...(tipWaitsForBank ? {} : {
+            transfer_data: {
+              destination: helperProfile.stripe_account_id,
+            },
+            application_fee_amount: tipQuote.feeCents,
+          }),
           // Amounts only. No job_id here: paymentIntentPaymentFailed reads
           // pi.metadata.job_id as "the JOB's escrow charge failed" and would
           // tell the poster their job payment failed on a declined tip.
@@ -2846,7 +2851,7 @@ serve(async (req) => {
           // FTU-0417: backing out of the tip page reopens the same job, never a bare /posts ("Needs you", where a done job never is).
           cancel_url: buildRedirectUrl(`/posts?job=${jobId}`, isNative),
         }, buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, false)),
-        metadata: { job_id: jobId, tipper_id: user.id, helper_id: helperId, type: "tip" },
+        metadata: { job_id: jobId, tipper_id: user.id, helper_id: helperId, type: "tip", ...(tipWaitsForBank ? { held: "1" } : {}) },
       }, {
         // Dedupe client retries (double-tap, network retry) without blocking a
         // deliberate repeat tip later. Salted with the CLIENT'S per-attempt id
@@ -2865,8 +2870,8 @@ serve(async (req) => {
         // Phase W: the embedded page has its own key (":embedded"); keyExtra is set only for a page made again after
         // Stripe replayed a CLOSED one (openLivePage). The hosted key is unchanged.
         idempotencyKey: tipAttemptId
-          ? `tip-${jobId}-${user.id}${job.is_group_job ? `-${helperId}` : ""}-${tipCents}-c${tipQuote.chargeCents}-${tipAttemptId}${surfaceKeySuffix(surface)}${keyExtra}${walletRetry ? ":new-wallet" : ""}`
-          : `tip-${jobId}-${user.id}${job.is_group_job ? `-${helperId}` : ""}-${tipCents}-c${tipQuote.chargeCents}-${Math.floor(Date.now() / 600_000)}${surfaceKeySuffix(surface)}${keyExtra}${walletRetry ? ":new-wallet" : ""}`,
+          ? `tip-${jobId}-${user.id}${job.is_group_job ? `-${helperId}` : ""}-${tipCents}-c${tipQuote.chargeCents}-${tipAttemptId}${tipWaitsForBank ? "-held" : ""}${surfaceKeySuffix(surface)}${keyExtra}${walletRetry ? ":new-wallet" : ""}`
+          : `tip-${jobId}-${user.id}${job.is_group_job ? `-${helperId}` : ""}-${tipCents}-c${tipQuote.chargeCents}-${Math.floor(Date.now() / 600_000)}${tipWaitsForBank ? "-held" : ""}${surfaceKeySuffix(surface)}${keyExtra}${walletRetry ? ":new-wallet" : ""}`,
       }));
         // A repeated key makes Stripe answer with the SAVED body of the first create ("open", the old url or secret)
         // after that page was closed or paid, so the page's LIVE status decides (openLivePage).

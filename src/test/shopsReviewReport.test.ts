@@ -4,7 +4,7 @@
  * shop reviews are never folded into the owner's PERSON rating: a shop never names its owner, so matching the shop
  * page's count and average to a person's profile would name the person behind a home shop (Q2207).
  *
- * @mutate supabase/migrations/20261112094500_shops_review_report.sql |   IF NEW.reported_type = 'shop_review' THEN |   IF NEW.reported_type = 'shop_review_off' THEN
+ * @mutate supabase/migrations/20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql |   IF NEW.reported_type = 'shop_review' THEN |   IF NEW.reported_type = 'shop_review_off' THEN
  * @mutate src/components/reportDialog/reportReasons.ts |   shop_review: "What's wrong with this review?", |   shop_review: "",
  */
 import { readFileSync } from "node:fs";

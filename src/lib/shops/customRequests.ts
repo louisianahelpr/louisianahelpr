@@ -36,6 +36,8 @@ export interface CustomRequest {
   id: string;
   shop_id: string;
   shop_name: string | null;
+  /** SHO-334 (20261221208030): who is asking, on the shop's side only; null on the buyer's own and on an older read. */
+  buyer_first_name?: string | null;
   role: "buyer" | "shop";
   description: string;
   wanted_date: string | null;

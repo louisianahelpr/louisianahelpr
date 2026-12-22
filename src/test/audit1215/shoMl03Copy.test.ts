@@ -1,7 +1,7 @@
 /**
  * Shops audit 12-03, Medium/Low lane 03 (owner 12-15): copy and small-rule fixes, each pinned to its finding id.
  *
- * @mutate src/lib/i18n/enShopsBrowse.ts | "shb.edit.quotesHint": "Buyers describe what they want and you send a price. They pay in full when they accept it." | "shb.edit.quotesHint": "Buyers describe what they want and you send a price. You choose how they pay on your Shop tab."
+ * @mutate src/lib/i18n/enShopsBrowse.ts | "shb.edit.quotesHint": "Buyers ask from your shop page, and you answer with a price under Needs you. They pay in full when they accept it." | "shb.edit.quotesHint": "Buyers ask from your shop page, and you answer with a price from your Shop tab. You choose how they pay there."
  * @mutate src/components/shops/ShopCustomOrdersPicker.tsx | <ShopSettingSaved show={save.isSuccess && pick.landed} text={t("shb.set.savedRequests")} /> | <ShopSettingSaved show={save.isSuccess && pick.landed} text={t("shb.set.saved")} />
  */
 import { readFileSync } from "node:fs";

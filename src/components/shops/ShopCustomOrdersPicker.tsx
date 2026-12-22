@@ -14,6 +14,7 @@ import { fetchShop } from "@/lib/shops/api";
 import { SettingBusy, SettingListBone, ShopSettingSaved, useSettingPick } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import { shopWords } from "@/lib/shops/shopWords";
 
 /** The shop page read (the key Edit my shop and the setup card share), only once `on` (custom orders are on). */
 function useShopPageWhen(shopId: string, on: boolean) {
@@ -36,7 +37,7 @@ export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
   const server = choice.data === "deposit_50" ? "full_hold" : choice.data;
   const pick = useSettingPick<CustomOrderMode>(server);
   const current = pick.shown;
-  const options = PICKABLE_CUSTOM_ORDER_MODES.map((m) => ({ value: m, label: CUSTOM_ORDER_TEXT[m].label, sub: CUSTOM_ORDER_TEXT[m].hint }));
+  const options = PICKABLE_CUSTOM_ORDER_MODES.map((m) => ({ value: m, label: shopWords(CUSTOM_ORDER_TEXT[m].label), sub: shopWords(CUSTOM_ORDER_TEXT[m].hint) }));
   // SHO-322 (12-03): custom orders are on, but buyers can't ask until the shop has a pickup address and an open day.
   const page = useShopPageWhen(shopId, current === "full_hold");
   const needsSetup = current === "full_hold" && page.data?.takes_custom === false;

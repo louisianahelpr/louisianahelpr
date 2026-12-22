@@ -6,6 +6,9 @@
  * SHO-255 review: once the buyer reported a problem with the file, the shop can tell its side (ShopProblemSide) and the
  * buyer can take the report back (BuyerProblemNotice), as on every other Shops order. One notice per side.
  */
+import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
+import { shopWords } from "@/lib/shops/shopWords";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -32,30 +35,31 @@ import { BuyerProblemNotice, ShopProblemSide } from "@/components/shops/ShopProb
 import "@/lib/i18n/enShopOrders";
 
 export default function ShopDigitalOrder({ order, side }: { order: ShopOrder; side: "buyer" | "shop" }) {
+  const { t } = useLanguage();
   const paid = !!order.captured_at && (order.status === "accepted" || order.status === "handed_over");
   if (side === "shop") return <ShopSide order={order} />;
   return (
     <div className="space-y-2" data-testid="shop-digital-order">
       <p className="text-ds-11 text-muted-foreground">
-        Download {formatCents(order.items_cents)}
-        {order.tax_cents > 0 ? ` + tax ${formatCents(order.tax_cents)}` : ""}
-        {setupFeeChargedCents(order) > 0 ? ` + one-time account setup fee ${formatCents(setupFeeChargedCents(order))}` : ""}.
-        {` ${SHOP_SERVICE_FEE_INCLUDED}`}
+        {t("shb.dd.line", { price: formatCents(order.items_cents) })}
+        {order.tax_cents > 0 ? t("shb.dd.tax", { amount: formatCents(order.tax_cents) }) : ""}
+        {setupFeeChargedCents(order) > 0 ? t("shb.dd.setup", { amount: formatCents(setupFeeChargedCents(order)) }) : ""}.
+        {` ${shopWords(SHOP_SERVICE_FEE_INCLUDED)}`}
       </p>
       {order.status === "expired" && order.close_reason === "amount_mismatch" ? (
         // SHO-362: a different billing address on the card page stopped the purchase; say why and offer it again.
         <div className="space-y-1" data-testid="shop-digital-order-mismatch">
-          <p className="text-ds-13">Not charged: the card's billing address didn't match the one you typed.</p>
+          <p className="text-ds-13">{t("shb.dd.mismatch")}</p>
           {order.shop_id && order.shop_order_lines[0]?.item_id ? (
             <Link to={`/shops/${order.shop_id}?buy=${order.shop_order_lines[0].item_id}`} className="text-ds-13 font-semibold underline underline-offset-2">
-              Buy again
+              {t("shb.dd.again")}
             </Link>
           ) : null}
         </div>
       ) : null}
       {paid ? <BuyerFiles order={order} /> : order.status === "accepted" ? (
         // SHO-361: paid, but the capture isn't recorded yet; the list re-reads until the Download button can show.
-        <p className="text-ds-13 text-muted-foreground" role="status" data-testid="shop-digital-order-finishing">Getting your download ready…</p>
+        <p className="text-ds-13 text-muted-foreground" role="status" data-testid="shop-digital-order-finishing">{t("shb.dd.finishing")}</p>
       ) : null}
     </div>
   );
@@ -82,12 +86,14 @@ function useRefreshDigital(order: ShopOrder, side: "buyer" | "shop") {
 /** "Sat, Dec 6 at 3:10 PM", Louisiana time. */
 function payoutWhen(capturedAt: string): string {
   const at = digitalPayoutAt(capturedAt);
-  const day = at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
-  const time = at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
-  return `${day} at ${time}`;
+  const locale = getLang() === "es" ? "es-US" : "en-US";
+  const day = at.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
+  const time = at.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  return tr("shb.dd.when", { day, time });
 }
 
 function ShopSide({ order }: { order: ShopOrder }) {
+  const { t } = useLanguage();
   const handover = useDigitalHandover(order);
   const refresh = useRefreshDigital(order, "shop");
   const h = handover.data ?? null;
@@ -97,10 +103,10 @@ function ShopSide({ order }: { order: ShopOrder }) {
       {/* SHO-368: a whole sentence that says when the shop is paid. */}
       <p className="text-ds-11 text-muted-foreground" data-testid="shop-digital-order-shop">
         {order.status === "accepted" && !reported && order.captured_at
-          ? `Digital download. You're paid ${formatCents(order.items_cents)} on ${payoutWhen(order.captured_at)}, unless the buyer reports a problem with the file.`
+          ? t("shb.dd.shopSoon", { price: formatCents(order.items_cents), when: payoutWhen(order.captured_at) })
           : order.status === "handed_over"
-            ? `Digital download. Paid to you: ${formatCents(order.items_cents)}.`
-            : `Digital download. Your price: ${formatCents(order.items_cents)}.`}
+            ? t("shb.dd.shopPaid", { price: formatCents(order.items_cents) })
+            : t("shb.dd.shopPrice", { price: formatCents(order.items_cents) })}
       </p>
       {/* The shop viewing its own order is its seller, so the side's photo goes under the seller's own folder. */}
       {reported && order.seller_id && <ShopProblemSide order={order} h={h} userId={order.seller_id} canAnswer onChanged={refresh} />}
@@ -109,6 +115,7 @@ function ShopSide({ order }: { order: ShopOrder }) {
 }
 
 function BuyerFiles({ order }: { order: ShopOrder }) {
+  const { t } = useLanguage();
   const files = useQuery({ queryKey: ["shops", "order-digital-files", order.id], queryFn: () => fetchOrderDigitalFiles(order.id) });
   const open = useMutation({
     // A fresh link each tap (SHO-352): the same tab saves it on the web, the in-app browser sheet opens it in the app.
@@ -128,7 +135,7 @@ function BuyerFiles({ order }: { order: ShopOrder }) {
   const report = useMutation({
     mutationFn: () => reportDigitalProblem(order.id, reason, note),
     onSuccess: () => {
-      toast("Reported. Louisiana Helpr will look at it before the shop is paid.");
+      toast(t("shb.dd.reported"));
       setReporting(false);
       refresh();
     },
@@ -145,8 +152,8 @@ function BuyerFiles({ order }: { order: ShopOrder }) {
     return (
       <div role="alert" className="space-y-1">
         <ReportErrorScreen source="ShopDigitalOrder.files" title="We couldn't load your download." />
-        <p className="text-ds-13">We couldn't load your download.</p>
-        <Button type="button" size="sm" variant="outline" onClick={() => void files.refetch()}>Try again</Button>
+        <p className="text-ds-13">{t("shb.dd.loadFailed")}</p>
+        <Button type="button" size="sm" variant="outline" onClick={() => void files.refetch()}>{t("shb.custom.tryAgain")}</Button>
       </div>
     );
   }
@@ -159,7 +166,7 @@ function BuyerFiles({ order }: { order: ShopOrder }) {
             <span className="min-w-0 flex-1 truncate text-ds-13">{f.file_name}</span>
             <span className="text-ds-11 text-muted-foreground">{fileSizeLabel(f.byte_size)}</span>
             <Button type="button" size="sm" className="btn-grad-primary" disabled={open.isPending} onClick={() => open.mutate(f.file_id)}>
-              Download
+              {t("shb.dd.download")}
             </Button>
           </li>
         ))}
@@ -170,29 +177,29 @@ function BuyerFiles({ order }: { order: ShopOrder }) {
         </div>
       )}
       {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !withdrawn && !handover.isLoading && (
-        <InlineTextButton onClick={() => setReporting(true)}>Report a problem with the file</InlineTextButton>
+        <InlineTextButton onClick={() => setReporting(true)}>{t("shb.dd.report")}</InlineTextButton>
       )}
       {reporting && !reportedAt && !withdrawn && (
         <div className="space-y-2 rounded-xl border border-border p-3" data-testid="shop-digital-report">
           <fieldset className="space-y-1">
-            <legend className="text-ds-13 font-medium">What's wrong? ({hoursLeft} hours left to report)</legend>
+            <legend className="text-ds-13 font-medium">{t("shb.dd.wrong", { n: hoursLeft })}</legend>
             <label className="flex min-h-11 items-center gap-2 text-ds-13">
               <NativeRadio name={`dl-reason-${order.id}`} checked={reason === "broken"} onChange={() => setReason("broken")} />
-              The file is broken or won't open
+              {t("shb.dd.broken")}
             </label>
             <label className="flex min-h-11 items-center gap-2 text-ds-13">
               <NativeRadio name={`dl-reason-${order.id}`} checked={reason === "not_as_described"} onChange={() => setReason("not_as_described")} />
-              It's not what the listing described
+              {t("shb.dd.notAs")}
             </label>
           </fieldset>
           <div className="space-y-1.5">
-            <Label htmlFor={`dl-note-${order.id}`}>Tell us what happened</Label>
+            <Label htmlFor={`dl-note-${order.id}`}>{t("shb.dd.tell")}</Label>
             <Textarea id={`dl-note-${order.id}`} rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="ghost" onClick={() => setReporting(false)}>Cancel</Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setReporting(false)}>{t("shb.cr.cancel")}</Button>
             <Button type="button" size="sm" disabled={report.isPending || note.trim().length === 0} onClick={() => report.mutate()}>
-              Send report
+              {t("shb.dd.send")}
             </Button>
           </div>
         </div>

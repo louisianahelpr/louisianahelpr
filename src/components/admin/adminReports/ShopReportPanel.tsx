@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import type { ReportedShop, ReportedTalkLine } from "@/lib/shops/reports";
 import { shopCanComeDown } from "./reportedShops";
+import { hideShopSentence, shopHiddenToast } from "./hideShopWords";
 
 type LinkKind = "instagram" | "facebook" | "tiktok";
 const LINK_NAME: Record<LinkKind, string> = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" };
@@ -57,6 +58,8 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
   const [removed, setRemoved] = useState<Set<LinkKind>>(new Set());
   const isItem = shop?.kind === "shop_item";
   const isMessage = shop?.kind === "shop_talk_message";
+  // SHO-336: a custom request or its price note. Nothing to take down here: the admin acts on its writer.
+  const isRequest = shop?.kind === "shop_custom_request";
   const links = shopLinks(shop).filter((l) => !removed.has(l.kind));
   // SHO-391: the lines around a reported chat message; null until the admin asks for them.
   const [chat, setChat] = useState<ReportedTalkLine[] | null>(null);
@@ -92,9 +95,12 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
         onDone();
         return;
       }
-      if (isItem) await api.takeDownShopItem(shop.reported_id, note.trim(), reportId);
-      else await api.hideReportedShop(shop.shop_id, note.trim(), reportId);
-      toast(isItem ? "Item taken down. Its owner was told why." : "Shop hidden. The owner was told why.");
+      if (isItem) {
+        await api.takeDownShopItem(shop.reported_id, note.trim(), reportId);
+        toast("Item taken down. Its owner was told why.");
+      } else {
+        toast(shopHiddenToast(await api.hideReportedShop(shop.shop_id, note.trim(), reportId)));
+      }
       setDialog(false);
       onDone();
     } catch (err) {
@@ -105,8 +111,8 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
   };
   return (
     <div className="space-y-2 rounded-ds-sm bg-muted/50 p-3 text-ds-11" data-shop-report={shop?.kind ?? "gone"}>
-      {content && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><span className="font-semibold">Reported {isMessage ? "message" : isItem ? "item" : "shop"}: </span>{content}</p>}
-      {shop && !isMessage && !shopCanComeDown(shop) && (
+      {content && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><span className="font-semibold">Reported {isMessage ? "message" : isRequest ? "request" : isItem ? "item" : "shop"}: </span>{content}</p>}
+      {shop && !isMessage && !isRequest && !shopCanComeDown(shop) && (
         <p className="font-semibold">{isItem ? "This item is already off the shop." : "This shop is already hidden."}</p>
       )}
       <div className="flex flex-wrap gap-2">
@@ -172,7 +178,7 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
               ? "Both sides will see \"Removed by Louisiana Helpr\" in its place. The report keeps the words and closes."
               : isItem
               ? `"${shop?.label ?? "This item"}" comes off the shop now, and the owner's next items are checked for 30 days. Orders already placed carry on. The owner reads your reason.`
-              : `"${shop?.label ?? "This shop"}" leaves Shops now: members can no longer find it or open its page. Open orders are refunded in full, and orders still waiting are cancelled with no charge. The owner reads your reason.`}
+              : hideShopSentence(shop?.label ? `"${shop.label}"` : "This shop", shop)}
           </DialogDescription>
           {!isMessage && <Textarea aria-label="Reason the owner reads" value={note} maxLength={500} rows={3} onChange={(e) => setNote(e.target.value)} />}
           <DialogFooter>

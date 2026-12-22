@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { parseLocalDate } from "@/lib/dateUtils";
-import { useLanguage } from "@/lib/i18n/language";
+import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import { customDayText, fetchMyCustomRequests, type CustomRequest } from "@/lib/shops/customRequests";
 import { closeCustomRequest, formatCents } from "@/lib/shops/orders";
@@ -21,23 +21,17 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import ShopCustomQuoteForm from "./ShopCustomQuoteForm";
 import ShopCustomOrderForm from "./ShopCustomOrderForm";
 import { ShopOrderMessageButton } from "./ShopTalk";
+import { ShopReportRequest } from "./ShopReport";
 
-const STATUS_WORDS: Record<CustomRequest["status"], { buyer: string; shop: string }> = {
-  requested: { buyer: "Waiting for the shop's price", shop: "New request" },
-  quoted: { buyer: "The shop sent a price", shop: "Price sent" },
-  accepted: { buyer: "Ordered", shop: "Ordered" },
-  declined: { buyer: "The shop declined", shop: "Declined" },
-  withdrawn: { buyer: "You withdrew it", shop: "The buyer withdrew it" },
-  expired: { buyer: "The price expired", shop: "The price expired" },
-  lapsed: { buyer: "The shop didn't answer in time", shop: "Not answered in time" },
-};
+const dateLang = () => (getLang() === "es" ? "es-US" : undefined);
+
 const OPEN = new Set<CustomRequest["status"]>(["requested", "quoted"]);
 /** SHO-036 review: a request the shop's close withdrew (20261207112408) never reads as the buyer's own withdraw. */
 const closedByShop = (r: CustomRequest) => r.status === "withdrawn" && r.closed_reason === "shop_closed";
 
 /** A plain YYYY-MM-DD date (a wanted date): no clock in it. */
 function dayText(iso: string): string {
-  return parseLocalDate(iso.slice(0, 10)).toLocaleDateString(undefined, { month: "long", day: "numeric" });
+  return parseLocalDate(iso.slice(0, 10)).toLocaleDateString(dateLang(), { month: "long", day: "numeric" });
 }
 
 /**
@@ -45,7 +39,7 @@ function dayText(iso: string): string {
  * price sent in the evening never shows the next day's date (a UTC slice did).
  */
 export function goodUntilText(expiresAt: string): string {
-  return new Date(expiresAt).toLocaleString(undefined, { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return new Date(expiresAt).toLocaleString(dateLang(), { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
 /**
@@ -58,8 +52,8 @@ export function answerByText(createdAt: string, wantedDate: string | null, side:
   const end = new Date(new Date(createdAt).getTime() + 7 * 24 * 60 * 60 * 1000);
   const sevenDays = end.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
   const wanted = wantedDate?.slice(0, 10) ?? null;
-  const day = wanted && wanted < sevenDays ? dayText(wanted) : end.toLocaleDateString(undefined, { month: "long", day: "numeric" });
-  return side === "shop" ? `, answer by ${day}` : `, the shop has until ${day}`;
+  const day = wanted && wanted < sevenDays ? dayText(wanted) : end.toLocaleDateString(dateLang(), { month: "long", day: "numeric" });
+  return tr(side === "shop" ? "shb.cr.answerBy" : "shb.cr.shopHasUntil", { date: day });
 }
 
 export default function ShopCustomRequestsList({ side, part = "all" }: {
@@ -76,7 +70,7 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
   const list = useQuery({ queryKey: ["shops", "custom-requests"], queryFn: fetchMyCustomRequests });
   const close = useMutation({
     mutationFn: (id: string) => closeCustomRequest(id),
-    onSuccess: () => toast(side === "buyer" ? "Request withdrawn." : "Request declined. The buyer is told."),
+    onSuccess: () => toast(t(side === "buyer" ? "shb.cr.withdrawn" : "shb.cr.declined")),
     onError: (err) => toast.error(shopsErrorMessage(err)),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
@@ -93,10 +87,10 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
   if (list.isError && part !== "closed") {
     return (
       <section className="space-y-2" role="alert" aria-labelledby={`shop-custom-requests-${side}`} data-testid="shop-custom-requests-error">
-        <h2 id={`shop-custom-requests-${side}`} className="text-ds-13 font-semibold">Custom requests</h2>
-        <p className="text-ds-13 text-destructive-ink">We couldn't load your custom requests.</p>
+        <h2 id={`shop-custom-requests-${side}`} className="text-ds-13 font-semibold">{t("shb.cr.title")}</h2>
+        <p className="text-ds-13 text-destructive-ink">{t("shb.cr.loadFailed")}</p>
         <ReportErrorScreen source="ShopCustomRequestsList.load" title="We couldn't load your custom requests." />
-        <Button type="button" size="sm" variant="outline" onClick={() => void list.refetch()}>Try again</Button>
+        <Button type="button" size="sm" variant="outline" onClick={() => void list.refetch()}>{t("shb.custom.tryAgain")}</Button>
       </section>
     );
   }
@@ -104,19 +98,22 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
   const card = (r: CustomRequest) => (
     <li key={r.id} className="space-y-1 rounded-2xl border border-border bg-card p-4" data-testid="shop-custom-request">
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{side === "buyer" ? (r.shop_name ?? "A shop") : "A buyer's request"}</p>
+        <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{
+          side === "buyer" ? (r.shop_name ?? t("shb.cr.aShop"))
+            : r.buyer_first_name ? t("shb.cr.fromBuyer", { name: r.buyer_first_name }) : t("shb.cr.aBuyer")
+        }</p>
         {r.quote_cents !== null && <p className="shrink-0 text-ds-13 font-semibold">{formatCents(r.quote_cents)}</p>}
       </div>
       <p className="text-ds-11 text-muted-foreground">
-        {closedByShop(r) ? t(side === "buyer" ? "shb.custom.shopClosedBuyer" : "shb.custom.shopClosedShop") : STATUS_WORDS[r.status][side]}
-        {r.status === "quoted" && r.expires_at ? `, good until ${goodUntilText(r.expires_at)}` : ""}
+        {closedByShop(r) ? t(side === "buyer" ? "shb.custom.shopClosedBuyer" : "shb.custom.shopClosedShop") : t(`shb.cr.st.${r.status}.${side}`)}
+        {r.status === "quoted" && r.expires_at ? t("shb.cr.goodUntil", { date: goodUntilText(r.expires_at) }) : ""}
         {r.status === "requested" ? answerByText(r.created_at, r.wanted_date, side) : ""}
       </p>
       <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{r.description}</p>
-      {r.wanted_date && <p className="text-ds-13">Wanted by {dayText(r.wanted_date)}</p>}
+      {r.wanted_date && <p className="text-ds-13">{t("shb.cr.wantedBy", { date: dayText(r.wanted_date) })}</p>}
       {/* SHO-323: the first day the shop can have it ready, on both sides' cards. */}
       {r.ready_from && <p className="text-ds-13">{t("shb.custom.readyFromDay", { date: customDayText(r.ready_from) })}</p>}
-      {r.quote_note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">Shop's note: {r.quote_note}</p>}
+      {r.quote_note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{t("shb.cr.note", { note: r.quote_note })}</p>}
       {/* SHO-330: an open price can be changed (a typo like $4 for $40), through the same form. */}
       {openId === r.id && side === "shop" && (r.status === "requested" || r.status === "quoted") && (
         <ShopCustomQuoteForm requestId={r.id} shopId={r.shop_id} wantedDate={r.wanted_date} onDone={() => setOpenId(null)} />
@@ -127,43 +124,45 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
       {OPEN.has(r.status) && openId !== r.id && (
         <div className="flex flex-wrap gap-2">
           {side === "shop" && r.status === "requested" && (
-            <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>Send a price</Button>
+            <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>{t("shb.cr.sendPrice")}</Button>
           )}
           {side === "shop" && r.status === "quoted" && (
-            <Button type="button" size="sm" variant="outline" onClick={() => setOpenId(r.id)}>Change price</Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => setOpenId(r.id)}>{t("shb.cr.changePrice")}</Button>
           )}
           {side === "buyer" && r.status === "quoted" && (
-            <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>Order at this price</Button>
+            <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>{t("shb.cr.order")}</Button>
           )}
           <Button type="button" size="sm" variant="outline" disabled={close.isPending} onClick={() => setClosing(r.id)}>
-            {side === "buyer" ? "Withdraw request" : "Decline"}
+            {t(side === "buyer" ? "shb.cr.withdraw" : "shb.cr.decline")}
           </Button>
         </div>
       )}
       {/* S2-018 (Shops audit 2): either side can ask a question about an open request (the one shop chat). */}
       {OPEN.has(r.status) && openId !== r.id && <ShopOrderMessageButton requestId={r.id} side={side} />}
+      {/* SHO-336: the shop can report what was asked; the buyer can report the shop's price note. */}
+      {openId !== r.id && (side === "shop" || r.quote_note) && <ShopReportRequest requestId={r.id} />}
     </li>
   );
   return (
     <section className="space-y-2" aria-labelledby={`shop-custom-requests-${side}`}>
-      <h2 id={`shop-custom-requests-${side}`} className="text-ds-13 font-semibold">Custom requests</h2>
+      <h2 id={`shop-custom-requests-${side}`} className="text-ds-13 font-semibold">{t("shb.cr.title")}</h2>
       {open.length > 0 && <ul className="space-y-3">{open.map(card)}</ul>}
       {earlier.length > 0 && (
         // SHO-333: always folded, so closed requests never fill a "waiting" group or push the orders down.
         <details className="space-y-3" data-testid="shop-custom-requests-earlier">
-          <summary className="cursor-pointer text-ds-13 text-muted-foreground">Earlier requests ({earlier.length})</summary>
+          <summary className="cursor-pointer text-ds-13 text-muted-foreground">{t("shb.cr.earlier", { n: earlier.length })}</summary>
           <ul className="mt-3 space-y-3">{earlier.map(card)}</ul>
         </details>
       )}
       <BrandConfirmDialog
         open={closing !== null}
         onOpenChange={(o) => { if (!o) setClosing(null); }}
-        title={side === "buyer" ? "Withdraw this request?" : "Decline this request?"}
-        description={side === "buyer" ? "The shop won't send a price for it. This can't be undone." : "The buyer is told. This can't be undone."}
-        primaryLabel={side === "buyer" ? "Withdraw request" : "Decline request"}
+        title={t(side === "buyer" ? "shb.cr.withdrawTitle" : "shb.cr.declineTitle")}
+        description={t(side === "buyer" ? "shb.cr.withdrawBody" : "shb.cr.declineBody")}
+        primaryLabel={t(side === "buyer" ? "shb.cr.withdraw" : "shb.cr.declineGo")}
         primaryTone="sienna"
         onPrimary={() => { if (closing) close.mutate(closing); setClosing(null); }}
-        secondaryLabel="Keep it"
+        secondaryLabel={t("shb.cr.keep")}
       />
     </section>
   );

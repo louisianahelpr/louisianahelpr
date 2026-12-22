@@ -5,7 +5,7 @@
  *
  * @mutate src/lib/shops/orders.ts |   return o.setup_fee_state === "claimed" ? Math.max(0, Number(o.setup_fee_cents ?? 0)) : 0; |   return 0;
  * @mutate src/components/shops/ShopOrderCard.tsx |           {t("sho.items", { amount: formatCents(order.items_cents) })}\n |           {t("sho.items", { amount: formatCents(order.items_cents) })} + service fee {formatCents(order.premium_cents)}\n
- * @mutate src/components/shops/ShopDigitalOrder.tsx |         Download {formatCents(order.items_cents)}\n |         Download {formatCents(order.items_cents)} + service fee {formatCents(order.premium_cents)}\n
+ * @mutate src/components/shops/ShopDigitalOrder.tsx |{t("shb.dd.line", { price: formatCents(order.items_cents) })} | {t("shb.dd.line", { price: formatCents(order.items_cents) })} + service fee {formatCents(order.premium_cents)}
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

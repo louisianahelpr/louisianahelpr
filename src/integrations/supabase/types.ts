@@ -25500,17 +25500,20 @@ export type Database = {
           is_seed: boolean
           kind: string
           label: string
+          open_charged_cents: number
+          open_charged_count: number
           owner_id: string
           reported_id: string
           shop_hidden: boolean
           shop_id: string
           status: string
           tiktok_url: string
+          waiting_count: number
         }[]
       }
       shops_admin_set_hidden: {
         Args: { p_hidden: boolean; p_reason: string; p_shop_id: string }
-        Returns: boolean
+        Returns: Json
       }
       shops_admin_take_down_item: {
         Args: { p_item_id: string; p_note: string; p_report_id: string }

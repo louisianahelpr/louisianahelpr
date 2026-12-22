@@ -23630,6 +23630,7 @@ export type Database = {
         }
         Returns: string
       }
+      open_job_has_photo: { Args: { p_job_id: string }; Returns: boolean }
       ops_alert_apply: {
         Args: {
           p_sample?: string

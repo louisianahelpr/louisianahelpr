@@ -371,8 +371,8 @@ interface PublicJob {
   helpers_needed: number | null;
   helper_fee_flat_cents: number | null;
   helper_fee_percent: number | null;
-  /** Public job-photos URLs (the guest page already shows them). Only whether one exists is used here. */
-  photos: string[] | null;
+  /** Whether the job has a photo at all (open_job_has_photo). Guests read no photo URL of a job (JOB-014, F268a). */
+  hasPhoto: boolean;
 }
 
 /**
@@ -396,13 +396,35 @@ type JobLookup =
   | { state: "absent" }
   | { state: "unknown" };
 
+/** Does this open job have a photo? A yes/no only; a failed ask is "no", so the card keeps the shell's own image. */
+async function fetchJobHasPhoto(id: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/open_job_has_photo`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ p_job_id: id }),
+      signal: AbortSignal.timeout(DB_TIMEOUT_MS),
+    });
+    return res.ok && (await res.json()) === true;
+  } catch {
+    // Timeout or network: we did not learn of a photo, so the card keeps the site's own image.
+    return false;
+  }
+}
+
 async function fetchPublicJob(id: string): Promise<JobLookup> {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return { state: "unknown" };
   const columns =
-    "id,title,category,budget,location,date_needed,pricing_mode,expires_at,photos,parish,date_window_end,urgent_fee,is_group_job,helpers_needed,helper_fee_flat_cents,helper_fee_percent";
+    "id,title,category,budget,location,date_needed,pricing_mode,expires_at,parish,date_window_end,urgent_fee,is_group_job,helpers_needed,helper_fee_flat_cents,helper_fee_percent";
   const endpoint =
     `${SUPABASE_URL}/rest/v1/open_jobs_browse` +
     `?select=${encodeURIComponent(columns)}&id=eq.${encodeURIComponent(id)}&limit=1`;
+  const photoAsk = fetchJobHasPhoto(id);
   try {
     const res = await fetch(endpoint, {
       headers: {
@@ -413,9 +435,9 @@ async function fetchPublicJob(id: string): Promise<JobLookup> {
       signal: AbortSignal.timeout(DB_TIMEOUT_MS),
     });
     if (!res.ok) return { state: "unknown" };
-    const rows = (await res.json()) as PublicJob[];
+    const rows = (await res.json()) as Omit<PublicJob, "hasPhoto">[];
     if (!Array.isArray(rows)) return { state: "unknown" };
-    return rows.length ? { state: "found", job: rows[0] } : { state: "absent" };
+    return rows.length ? { state: "found", job: { ...rows[0], hasPhoto: await photoAsk } } : { state: "absent" };
   } catch {
     // Timeout, DNS, connection refused — we did not learn anything.
     return { state: "unknown" };
@@ -799,8 +821,7 @@ async function metaForJob(id: string, url: string): Promise<Meta | null> {
  * (index.html og-image.png), stays: the logo fallback the owner asked for (owner 11-11, F269a).
  */
 function jobImage(job: PublicJob, title: string): Meta["image"] | undefined {
-  const first = Array.isArray(job.photos) ? job.photos.find((p) => typeof p === "string" && p.length > 0) : undefined;
-  if (!first || !UUID_RE.test(job.id) || !SUPABASE_URL) return undefined;
+  if (!job.hasPhoto || !UUID_RE.test(job.id) || !SUPABASE_URL) return undefined;
   return {
     url: `${SUPABASE_URL}/functions/v1/shop-photo?id=${job.id}&kind=job&w=1200&og=1`,
     type: "image/jpeg",

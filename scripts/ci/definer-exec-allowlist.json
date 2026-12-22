@@ -10,6 +10,7 @@
     "get_public_profile_stats(uuid[])": "client",
     "get_ranked_open_jobs(integer, integer, boolean, numeric, numeric, numeric)": "reviewed 2026-10-05 (Q14): public ranked browse data (masked, seed-gated, src/config/showSeedJobs.ts); no app caller since /jobs was deleted, scripts/launch-go.mjs calls it as anon at launch.",
     "get_safe_profiles(uuid[])": "client",
+    "open_job_has_photo(uuid)": "reviewed 2026-12-21 (Q14): JOB-014, the job link preview (api/share.ts, publishable key) asks whether an open, public job has a photo. One yes/no; guests read no photo URL.",
     "my_credential_tier()": "reviewed 2026-10-05 (Q14): read inside the open_jobs_browse view; answers for auth.uid() only.",
     "seed_jobs_hidden_publicly()": "reviewed 2026-10-12 (Q14): the global launch switch, one public boolean. No app code calls it (the old client match was the feature-flag KEY constant in src/config/showSeedJobs.ts, and live 2026-10-12 only definer functions call it, no view or policy); scripts/check-launch-flags.sh reads it as anon with the publishable key.",
     "seed_hidden_in_discovery()": "reviewed 2026-10-07 (Q552): read inside the open_jobs_browse view, whose callers need EXECUTE (a view's function EXECUTE is checked against the caller); answers only whether the launch switch hides test rows from the CALLER.",

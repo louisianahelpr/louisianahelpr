@@ -39,7 +39,7 @@ import { SectionScreen } from "@/components/sections/SectionScreen";
 import { ExploreSearchEntry } from "@/components/sections/ExploreSearchEntry";
 import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
-import { tabSwitchParams, withTabHints } from "./declutterTabRow";
+import { phoneTabs, tabSwitchParams, withTabHints } from "./declutterTabRow";
 import { DeclutterMemberIntro } from "./DeclutterMemberIntro";
 import { OLD_DECLUTTER_VIEWS, oldDeclutterView, tabFromOldTabLink, type DeclutterTab, type DeclutterTodo, type OldDeclutterView } from "@/lib/declutter/tabs";
 import { OldOffersLinkHint } from "./OldOffersLinkHint";
@@ -263,7 +263,7 @@ function DeclutterMemberHome() {
     // Owner 11-14 (Depop/Vinted item 5): on Browse the chips slide away while the grid scrolls down (ScrollAway.tsx).
     // The tabs stay pinned, as on Jobs (M14, owner 11-16: "keep tabs pinned"), so a tab switch never needs a scroll up.
     // Owner 11-25: no category chips under the tabs any more (they are in Filters).
-    tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} showHint end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} />, // FTUD-188/190: gear + tab line
+    tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={phoneTabs(tabDefs, view)} end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} />, // FTUD-188: gear. D-071: three tabs, one header height (no line under them)
   };
   // Owner pick 4 (11-08, design audit B #12): no "+ Sell" pill on a screen with its own main button (Wanted's "Post what
   // you're looking for", Deliver's vehicle form): two filled primaries competed there, and the pill covered "I have a truck".

@@ -10,6 +10,9 @@ import type { RefObject } from "react";
 import { FilterSheet, type FilterSheetSection } from "@/components/dashboard/FilterSheet";
 import { BrowseViewToggle } from "@/components/dashboard/browseTasksToolbar/BrowseViewToggle";
 import type { DeclutterOrigin } from "./useDeclutterOrigin";
+import { ListRowLink } from "@/components/ui/ListRow";
+import { useFeature } from "@/hooks/useFeature";
+import { ChevronRight } from "lucide-react";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
 
@@ -32,6 +35,21 @@ export interface OriginAsk {
 export function offerAsk(ask: OriginAsk): boolean {
   const fromDevice = ask.origin.status === "ready" && ask.origin.source === "device";
   return !fromDevice && (!ask.asked || ask.canAskAgain);
+}
+
+/** D-071: on a phone Wanted is a choice in Filters, not a tab. A page of its own, so a row that goes there. Free is a
+ *  chip under Category. Only while Wanted is on for the member. */
+function WantedRow() {
+  if (!useFeature("declutter_wanted")) return null;
+  return (
+    <ListRowLink to="/declutter?tab=wanted" data-testid="filters-wanted-row" className="-mx-3 w-[calc(100%+1.5rem)] text-ds-15 font-semibold text-foreground">
+      <span className="min-w-0 flex-1">
+        {t("decl.tab.wanted")}
+        <span className="block text-ds-13 font-normal text-muted-foreground">{t("decl.tabHint.wanted")}</span>
+      </span>
+      <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+    </ListRowLink>
+  );
 }
 
 /** The shared filter sheet with Declutter's sections; `view` adds Jobs' List / Map choice (phone only). */
@@ -73,6 +91,7 @@ export function DeclutterFilterSheet({
       resultCount={shown}
       resultNoun={["item", "items"]}
       moreLabel={t("decl.sheet.more")}
+      footer={view ? <WantedRow /> : undefined}
     />
   );
 }

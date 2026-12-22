@@ -23,6 +23,16 @@ export function withTabHints<L extends { value: string }>(lists: readonly L[], t
 }
 
 /**
+ * D-071 (design audit 12-21): a phone's row has three tabs, Browse, Buying and Selling (six overflowed at 375). Free
+ * and Wanted are choices in Browse's Filters; Deliver for pay is on Selling. My Declutter still lists every one, and
+ * a link to one still opens it: the open tab then shows in the row, so the row always says where you are.
+ */
+const PHONE_TABS: readonly string[] = ["buying", "selling"];
+export function phoneTabs<L extends { value: string }>(tabs: readonly L[], open: string): L[] {
+  return tabs.filter((l) => PHONE_TABS.includes(l.value) || l.value === open);
+}
+
+/**
  * FTUD-40 (first-time-user audit 12-11): after opening a to-do ("Hand over Lamp", &order=...), tapping Buying jumped
  * straight back to Selling, because the order link stayed in the address and useLinkedOrderOutcome moved the tab to
  * the order's side again. A tab switch now takes off every "open this one thing" link: the order, the offer, and the

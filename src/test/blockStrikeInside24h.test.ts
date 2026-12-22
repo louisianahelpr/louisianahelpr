@@ -6,9 +6,10 @@
  *    helper_cancel_booking: fee 0, and the Helpr's strike (apply_job_denial_consequence) inside 24 hours only.
  * Behaviour, red then green with planted defects: src/test/pglite/blockStrikeInside24h.pglite.mjs.
  *
- * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql | AND v_committed AND public.is_late_cancellation(v_committed, v_hours) THEN | AND v_committed THEN
- * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |       WHEN v_helpr_blocks THEN 0\n |
- * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |     v_helpr_blocks := v_job.helper_id = v_user; |     v_helpr_blocks := false;
+ * @mutate supabase/migrations/20261221202008_helpr_block_reopens_the_job.sql | AND v_committed AND public.is_late_cancellation(v_committed, v_hours) THEN | AND v_committed THEN
+ * @mutate supabase/migrations/20261221202008_helpr_block_reopens_the_job.sql |       WHEN v_helpr_blocks THEN 0\n |
+ * @mutate supabase/migrations/20261221202008_helpr_block_reopens_the_job.sql |     v_helpr_blocks := v_job.helper_id = v_user; |     v_helpr_blocks := false;
+ * @mutate supabase/migrations/20261221202008_helpr_block_reopens_the_job.sql | IF v_helpr_blocks AND v_job.status = 'accepted' AND COALESCE(v_hours, 1) > 0 THEN | IF false THEN
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
@@ -23,7 +24,7 @@ describe("a block strikes and charges like a cancel (Q2675, Q2692)", () => {
   it("reads the newest definition", () => {
     // JOB-406 (20261206163412) restated it with one waiver insert for a Helpr's block; JOB-413 (20261209162206, Q4-70)
     // added poster_cancel_job's ID / frozen waivers and the crew strike's 24-hour gate. The rules below still hold.
-    expect(def?.file).toBe("20261209162206_q4_70_block_honours_cancel_waivers.sql");
+    expect(def?.file).toBe("20261221202008_helpr_block_reopens_the_job.sql");
     expect(body.length).toBeGreaterThan(5000);
   });
 
@@ -35,5 +36,11 @@ describe("a block strikes and charges like a cancel (Q2675, Q2692)", () => {
     expect(body).toMatch(/v_helpr_blocks\s*:=\s*v_job\.helper_id\s*=\s*v_user;/);
     expect(body).toMatch(/v_fee\s*:=\s*CASE\s+WHEN\s+v_helpr_blocks\s+THEN\s+0\s+WHEN/);
     expect(body).toMatch(/IF\s+v_helpr_blocks\s+AND\s+v_job\.helper_confirmed_at\s+IS\s+NOT\s+NULL\s+AND\s+public\.is_late_cancellation\(true,\s*v_hours\)\s+THEN\s+PERFORM\s+public\.apply_job_denial_consequence\(\s*v_user,\s*v_job\.id,/);
+  });
+
+  it("a hired Helpr's block before the start reopens the job instead of cancelling it (JOB-415)", () => {
+    // Behaviour: src/test/pglite/job415HelprBlockReopens.pglite.mjs (the poster's back-out notice, email, strike).
+    expect(body).toMatch(/IF\s+v_helpr_blocks\s+AND\s+v_job\.status\s*=\s*'accepted'\s+AND\s+COALESCE\(v_hours,\s*1\)\s*>\s*0\s+THEN/);
+    expect(body).toMatch(/UPDATE\s+public\.jobs\s+SET\s+status\s*=\s*'open',\s+helper_id\s*=\s*NULL/);
   });
 });

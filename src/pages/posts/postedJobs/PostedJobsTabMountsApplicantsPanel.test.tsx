@@ -28,6 +28,7 @@ vi.mock("./ApplicantsPanel", () => ({
     return <div data-testid="applicants-panel">{job ? `${job.id}:${job.title}` : "no job"}</div>;
   },
 }));
+vi.mock("@/pages/posts/hiddenCardsSync", async () => ({ useAccountHiddenCards: (await import("@/pages/posts/useBulkDismiss")).useBulkDismiss }));
 vi.mock("./RecurringVisitPayments", () => ({ RecurringVisitPayments: () => null }));
 // The cards are not what this test is about (the tab returns its empty state, and no panel, without one).
 vi.mock("../PostedJobCard", () => ({ PostedJobCard: () => <div data-testid="posted-card" /> }));

@@ -108,6 +108,7 @@ export const esJobLines: Record<keyof typeof enJobLines, string> = {
   "jl.approveLeftV2": "Le quedan {left} para tocar Aprobar y pagar o Algo no está bien. Su dinero sigue retenido hasta que lo apruebe.",
   "jl.nowOnWayBack": "{name} va de regreso en camino",
   "jl.nowArrivedBack": "{name} ya regresó",
+  "cd.comeBackDone": "Podrá marcarlo como hecho el {when}, cuando acordó volver.",
   "cd.youAsked": "Pidió terminar el {when}",
   "cd.waitingOn": "esperando a {name}",
   "cd.yourHelpr": "Su Helpr",

@@ -31,8 +31,7 @@ export function jobsFeedUrls(supabaseUrl: string, userId: string): { feed: strin
   const feed = new URL(`${rest}open_jobs_browse`);
   feed.searchParams.set("select", FEED_SELECT);
   feed.searchParams.set("payment_status", "neq.abandoned");
-  feed.searchParams.set("order", "boosted_at.desc.nullslast,created_at.desc");
-  feed.searchParams.set("offset", "0");
+  feed.searchParams.set("order", "boosted_at.desc.nullslast,created_at.desc,id.desc");
   feed.searchParams.set("limit", String(PAGE_SIZE + 1));
   const availability = new URL(`${rest}helper_availability`);
   availability.searchParams.set("select", "day_of_week,is_available,start_time,end_time");

@@ -17,7 +17,7 @@
 // @mutate src/hooks/useDashboardFilters.ts |         const pay = Math.floor(displayedPayDollars(job, effectiveFee)); |         const pay = job.budget;
 // @mutate src/lib/browseSearch.ts | \|\| (job.description ?? "").toLowerCase().includes(q) | \|\| false
 // @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |         '/jobs?tab=browse', |         '/home',
-// @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
+// @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { render, screen, renderHook, act, cleanup, waitFor } from "@testing-library/react";
@@ -173,7 +173,7 @@ const NEW_MIGRATION = "20261204004751_job_alerts_take_home_and_map_description.s
 // 20261204085617_declutter_saved_search_buyer_price_trades_ways.sql, keeping its Jobs branch as is. Q3-27 (JOB-002)
 // restated both after that, adding the town and parish to the query match and keeping the budget lines as is; the
 // take-home checks below still run on that newest body.
-const TOWN_MIGRATION = "20261207201426_saved_search_jobs_match_town_parish.sql";
+const TOWN_MIGRATION = "20261221202003_saved_search_jobs_measure_from_origin.sql";
 const defs = effectiveDefs(MIG);
 function newest(fn: string): string {
   const d = defs.get(fn);
@@ -272,7 +272,7 @@ describe("Q4-35 Jobs Browse", () => {
     expect(f(mapJob({ description: "Wash a car" }))).toBe(false);
     const map = newest("get_open_jobs_for_map");
     // JOB-154 (Q4-38) restated the map RPC after this packet, masking the description for every caller (a guest too).
-    expect([NEW_MIGRATION, "20261208035957_job_text_masked_for_everyone_but_the_poster.sql"]).toContain(defs.get("get_open_jobs_for_map")!.file);
+    expect([NEW_MIGRATION, "20261208035957_job_text_masked_for_everyone_but_the_poster.sql", "20261221202010_map_pins_every_open_job.sql"]).toContain(defs.get("get_open_jobs_for_map")!.file);
     expect(map).toMatch(/RETURNS TABLE\([^)]*\bdescription text\)/);
     expect(map).toMatch(/(?:CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END|public\.mask_guest_contact\(j\.description\)) AS description/);
     const sql = readFileSync(`${MIG}/${NEW_MIGRATION}`, "utf8");

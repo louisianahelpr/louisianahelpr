@@ -75,7 +75,7 @@ describe("DEC-465: the seller's questions, trades, bundle asks and buyer reports
 
   it("the newest my_badge_reads returns seller_asks on the To-answer rules, under the caller's RLS", () => {
     const def = effectiveDefs(resolve(ROOT, "supabase/migrations")).get("my_badge_reads");
-    // 20261213073237, restated by SHO-241/230 (20261216120300) and SHO-331 (20261221210810) with the seller_asks part unchanged.
+    // 20261213073237, restated by SHO-241/230 (20261216120300), JOB-206 (20261221202006) and SHO-331 (20261221210810) with the seller_asks part unchanged.
     expect(def?.file).toBe("20261221210810_sho331_sho482_sho483_badge_reads_shop_steps.sql");
     const sql = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
     expect(sql.length).toBeGreaterThan(3000);

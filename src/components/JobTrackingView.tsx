@@ -432,7 +432,10 @@ export function JobTrackingView(m: JobTrackingModel) {
 
         const disabledReason = updating
           ? "Saving your update — one moment…"
-          : isLocked
+          // JOB-486: a come-back moved the job's start, so its lock would name 2 hours before it, too early for done.
+          : doneBeforeContinueDay
+            ? continueDayNote
+            : isLocked
             ? lockMessage
             : arrivalBlockReason
               ?? arrivalRefusalReason
@@ -442,7 +445,6 @@ export function JobTrackingView(m: JobTrackingModel) {
               // photograph "as it was when you got there" anyway.
               ?? (needsBeforePhoto ? BEFORE_PHOTO_GATE_REASON : null)
               ?? (needsProof ? requiredProof({ require_photo_proof: requirePhotoProof ?? true }).reason : null)
-              ?? (doneBeforeContinueDay ? continueDayNote : null)
               ?? (doneNeedsNewDayPhoto ? continueDayPhotoNote : null);
         // Amber, like the arrival gate: both are the helper being told what
         // blocks the next step, not a neutral status. The before-photo gate is

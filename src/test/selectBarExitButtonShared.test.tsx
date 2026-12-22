@@ -8,7 +8,7 @@
  * @mutate src/components/ui/SelectBarExitButton.tsx | "h-9 w-9 ctl-exit bg-[hsl(var(--parchment)/0.06)] ctl-tint-invert | "h-9 w-9 ctl-exit bg-[hsl(var(--parchment)/0.08)] ctl-tint-invert
  * @mutate src/components/ui/SelectBarExitButton.tsx |       style={{ color: "hsl(var(--parchment) / 0.85)", ...style }} |       style={{ color: "hsl(var(--parchment) / 0.7)", ...style }}
  * @mutate src/components/ui/SelectBarExitButton.tsx |       <X className="w-4 h-4" /> |       <X className="w-5 h-5" />
- * @mutate src/pages/posts/BulkDismissBar.tsx |             onClick={() => { hapticLight(); onCancel(); }}\n            aria-label="Cancel selection" |             onClick={onCancel}\n            aria-label="Cancel selection"
+ * @mutate src/pages/posts/BulkDismissBar.tsx |             onClick={() => { hapticLight(); onCancel(); }}\n            aria-label={t("jp.bulkCancelAria")} |             onClick={onCancel}\n            aria-label={t("jp.bulkCancelAria")}
  */
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
@@ -39,7 +39,7 @@ describe("the select bar's ✕ is the shared SelectBarExitButton, class for clas
       expect(s, f).toContain("<SelectBarExitButton\n");
     }
     const posts = readFileSync(FILES[0], "utf8");
-    expect(posts).toContain('onClick={() => { hapticLight(); onCancel(); }}\n            aria-label="Cancel selection"');
+    expect(posts).toContain('onClick={() => { hapticLight(); onCancel(); }}\n            aria-label={t("jp.bulkCancelAria")}');
     const messages = readFileSync(FILES[1], "utf8");
     expect(messages).toContain('onClick={exitSelectMode}\n                    aria-label={t("chat.cancelSelection")}');
   });

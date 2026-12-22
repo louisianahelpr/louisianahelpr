@@ -21,6 +21,7 @@ import { Sparkles, Loader2, ChevronDown, Mic, MicOff } from "lucide-react";
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { toast } from "sonner";
 import { userFacingError } from "@/lib/userFacingError";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export interface AiGeneratedJob {
   title?: string;
@@ -84,7 +85,7 @@ export function AiJobBuilder({ locationContext = "", onGenerated, open: controll
 
   const generate = async () => {
     if (!prompt.trim() && !photo) {
-      toast.error("Describe what you need help with, or add a photo.");
+      toast.error(wordInLang("pjs.aiNeed", "Describe what you need help with, or add a photo."));
       return;
     }
     setLoading(true);
@@ -114,18 +115,19 @@ export function AiJobBuilder({ locationContext = "", onGenerated, open: controll
       setOpen(false);
     } catch (err) {
       if (err instanceof UnsupportedPhotoError) {
-        toast.error(UNSUPPORTED_PHOTO_MESSAGE);
+        toast.error(wordInLang("pjs.aiPhoto", UNSUPPORTED_PHOTO_MESSAGE));
         return;
       }
       const raw = (err as Error).message || "";
       const busy = /503|high demand|overloaded|429|rate limit/i.test(raw);
+      const failed = wordInLang("pjs.aiFailed", "Couldn't generate a posting just now. Try again, or start from a blank form.");
       const message = busy
-        ? "The AI builder is busy right now — give it a few seconds and try again."
+        ? wordInLang("pjs.aiBusy", "The AI builder is busy right now. Give it a few seconds and try again.")
         : /AI service error|non-2xx|Unknown error|Failed to generate/i.test(raw) || !raw
-          ? "Couldn't generate a posting just now. Try again, or start from a blank form."
-          : userFacingError(err, "Couldn't generate a posting just now. Try again, or start from a blank form.");
+          ? failed
+          : userFacingError(err, failed);
       // The action only when there is a blank form to go to (no trailing undefined argument otherwise).
-      if (onBlankForm && !busy) toast.error(message, { action: { label: "Start from a blank form", onClick: onBlankForm } });
+      if (onBlankForm && !busy) toast.error(message, { action: { label: wordInLang("pjs.aiBlank", "Start from a blank form"), onClick: onBlankForm } });
       else toast.error(message);
     } finally {
       setLoading(false);
@@ -136,15 +138,15 @@ export function AiJobBuilder({ locationContext = "", onGenerated, open: controll
         <div className={headless ? "space-y-2" : "space-y-2 mt-3"}>
           {!headless && <div className="h-px bg-border/50" />}
           <Textarea
-            aria-label="Describe your job"
+            aria-label={wordInLang("pjs.aiDescribe", "Describe your job")}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="e.g. I need help moving furniture from my apartment to a new house across town. Or just add a photo, or say it."
+            placeholder={wordInLang("pjs.aiPlaceholder", "e.g. I need help moving furniture from my apartment to a new house across town. Or just add a photo, or say it.")}
             rows={5}
             className="text-ds-13 mt-2"
           />
           <div className="flex flex-wrap items-center gap-2">
-            <PhotoPickButton id="ai-job-photo" words="Add a photo" picked={photo} disabled={loading} onPick={setPhoto} />
+            <PhotoPickButton id="ai-job-photo" words={wordInLang("pjs.aiAddPhoto", "Add a photo")} picked={photo} disabled={loading} onPick={setPhoto} />
             {voice.supported && (
               <Button
                 variant="outline"
@@ -161,7 +163,7 @@ export function AiJobBuilder({ locationContext = "", onGenerated, open: controll
                 ) : (
                   <Mic className="h-4 w-4 shrink-0" aria-hidden />
                 )}
-                {voice.isListening ? "Stop listening" : "Say it"}
+                {voice.isListening ? wordInLang("pjs.aiStop", "Stop listening") : wordInLang("pjs.aiSay", "Say it")}
               </Button>
             )}
           </div>
@@ -180,11 +182,11 @@ export function AiJobBuilder({ locationContext = "", onGenerated, open: controll
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" /> {wordInLang("pjs.aiWorking", "Generating…")}
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 mr-2" /> Fill in my job
+                <Sparkles className="w-4 h-4 mr-2" /> {wordInLang("pjs.aiFill", "Fill in my job")}
               </>
             )}
           </Button>
@@ -226,10 +228,10 @@ export function AiJobBuilder({ locationContext = "", onGenerated, open: controll
             className="block font-display font-bold text-ds-17"
             style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}
           >
-            Try the AI job builder
+            {wordInLang("pjs.aiTitle", "Try the AI job builder")}
           </span>
           <span className="block font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Describe your job and let AI fill the form.
+            {wordInLang("pjs.aiSub", "Describe your job and let AI fill the form.")}
           </span>
         </span>
         {/* Same rotating ChevronDown the sibling expander rows on this

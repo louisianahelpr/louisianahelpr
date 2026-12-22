@@ -21,7 +21,7 @@ const ROOT = resolve(__dirname, "../..");
 const SRC = join(ROOT, "src");
 
 type Kind =
-  | { kind: "cleared-on-sign-out"; reset: string }
+  | { kind: "cleared-on-sign-out"; reset: string; /** The reset sign-out calls, when it in turn calls this one. */ through?: { file: string; reset: string } }
   | { kind: "keyed-by-user-id" }
   | { kind: "not-user-data"; why: string };
 
@@ -58,7 +58,7 @@ const CLASSIFIED: Record<string, Kind> = {
   "src/pages/info/giftGuides/fun/plannerStore.ts:viewer": { kind: "not-user-data", why: "who is looking at the gift planner (an account id or signed out), set from the auth state on every render of the planner page; a copy owned by anyone else is never shown, and sign-out clears the copy itself (clearPlannerDevice)" },
   "src/pages/info/giftGuides/fun/santaIdeas.ts:listeners": { kind: "not-user-data", why: "subscriber callbacks that redraw a Secret Santa reveal's device-only gift ideas when one is saved (owner 11-20); the ideas are per browser (localStorage, by group code), saved only when signed out, never read from or tied to an account" },
   "src/pages/posts/useBulkDismiss.ts:EMPTY": { kind: "not-user-data", why: "the one frozen empty Set the server snapshot of the hidden-posts store returns (FTU-0247); never written to" },
-  "src/pages/posts/useBulkDismiss.ts:cache": { kind: "not-user-data", why: "a mirror of the browser's own localStorage 'activity:dismissed:<tab>' (FTU-0247, 12-03), re-checked against the stored string on every read, so it never holds what the browser's storage does not; device-only UI hides of row ids, never read from or tied to an account" },
+  "src/pages/posts/useBulkDismiss.ts:cache": { kind: "not-user-data", why: "a mirror of the browser's own localStorage 'activity:dismissed:<tab>' (FTU-0247, 12-03), re-checked against the stored string on every read, so it never holds what the browser's storage does not; job ids hidden from a list. JOB-211: the account's own list (job_card_hidden) is loaded per signed-in user and replaces it, and a stored owner id keeps one member's hides from being uploaded for another" },
   "src/pages/posts/useBulkDismiss.ts:listeners": { kind: "not-user-data", why: "subscriber callbacks that redraw every reader of a tab's hidden-posts set when it changes (FTU-0247); nothing about the account" },
   "src/pages/info/giftGuides/giftList.tsx:listeners": { kind: "not-user-data", why: "subscriber callbacks that redraw the gift guides' hearts when the browser-only My list changes (owner 11-18); the list is per browser (localStorage), never read from or tied to an account" },
   "src/pages/info/giftGuides/fun/santaWishStore.ts:listeners": { kind: "not-user-data", why: "subscriber callbacks that redraw a Secret Santa participant's own wish list (owner 11-21); the list is per browser (localStorage, by group code and first name), never read from or tied to an account" },
@@ -77,6 +77,13 @@ const CLASSIFIED: Record<string, Kind> = {
   "src/lib/proofPhotoSignCache.ts:signed": { kind: "cleared-on-sign-out", reset: "resetProofPhotoSignCache" },
   "src/lib/declutter/itemViewsSent.ts:sent": { kind: "cleared-on-sign-out", reset: "resetSentItemViews" },
   "src/lib/activityCoreContinueDays.ts:kept": { kind: "cleared-on-sign-out", reset: "resetActiveContinueDays" },
+  "src/lib/shops/unreadHandoff.ts:answers": { kind: "cleared-on-sign-out", reset: "resetShopUnreadHandoff", through: { file: "src/lib/helprTasks/onlineHandoff.ts", reset: "resetOnlineHandoff" } },
+  "src/lib/shops/unreadHandoff.ts:done": { kind: "cleared-on-sign-out", reset: "resetShopUnreadHandoff", through: { file: "src/lib/helprTasks/onlineHandoff.ts", reset: "resetOnlineHandoff" } },
+  "src/lib/shops/unreadHandoff.ts:expected": { kind: "cleared-on-sign-out", reset: "resetShopUnreadHandoff", through: { file: "src/lib/helprTasks/onlineHandoff.ts", reset: "resetOnlineHandoff" } },
+  "src/lib/shops/unreadHandoff.ts:waiters": { kind: "cleared-on-sign-out", reset: "resetShopUnreadHandoff", through: { file: "src/lib/helprTasks/onlineHandoff.ts", reset: "resetOnlineHandoff" } },
+  "src/components/sections/guestJobsCount.ts:listeners": { kind: "not-user-data", why: "subscriber callbacks for the signed-out tab row's \"Jobs (4)\" count (quiet list, owner 12-21): the public board's count for a visitor, nothing about an account" },
+  "src/lib/enRouteWatchStore.ts:entries": { kind: "not-user-data", why: "the location watches running on this phone right now, by tracking row (JOB-259), never read back for another member: the member's own mount (EnRouteWatcher, keepEnRouteWatchesAcrossPages) ends every one no open card holds when it unmounts at sign-out, and a card's own hold ends as the signed-in page unmounts" },
+  "src/lib/enRouteWatchStore.ts:listeners": { kind: "not-user-data", why: "subscriber callbacks that redraw the en-route watch's readers when a watch starts, stops or changes mode (JOB-259); nothing about the account" },
   "src/lib/helprTasks/onlineHandoff.ts:answers": { kind: "cleared-on-sign-out", reset: "resetOnlineHandoff" },
   "src/lib/helprTasks/onlineHandoff.ts:done": { kind: "cleared-on-sign-out", reset: "resetOnlineHandoff" },
   "src/lib/helprTasks/onlineHandoff.ts:expected": { kind: "cleared-on-sign-out", reset: "resetOnlineHandoff" },
@@ -185,11 +192,17 @@ describe("module-level caches vs sign-out (Q724)", () => {
   const signOut = readFileSync(join(SRC, "lib/authSignOut.ts"), "utf8");
   const cleared = Object.entries(CLASSIFIED).filter(([, v]) => v.kind === "cleared-on-sign-out");
   it.each(cleared)("%s is cleared by signOutWithPushCleanup", (key, v) => {
-    const reset = (v as { reset: string }).reset;
+    const { reset, through } = v as Extract<Kind, { kind: "cleared-on-sign-out" }>;
     const file = key.split(":")[0];
     expect(readFileSync(join(ROOT, file), "utf8")).toMatch(new RegExp(`export function ${reset}\\(`));
     const body = signOut.slice(signOut.indexOf("export async function signOutWithPushCleanup"));
-    expect(body.slice(0, body.indexOf("\n}\n")), `${reset}() not called on sign-out`).toMatch(new RegExp(`\\b${reset}\\(\\)`));
+    const called = through?.reset ?? reset;
+    expect(body.slice(0, body.indexOf("\n}\n")), `${called}() not called on sign-out`).toMatch(new RegExp(`\\b${called}\\(\\)`));
+    if (through) {
+      const via = readFileSync(join(ROOT, through.file), "utf8");
+      const fn = via.slice(via.indexOf(`export function ${through.reset}(`));
+      expect(fn.slice(0, fn.indexOf("\n}\n")), `${through.reset}() no longer calls ${reset}()`).toMatch(new RegExp(`\\b${reset}\\(\\)`));
+    }
   });
 
   const keyed = Object.entries(CLASSIFIED).filter(([, v]) => v.kind === "keyed-by-user-id").map(([k]) => k);

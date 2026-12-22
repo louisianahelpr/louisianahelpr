@@ -238,11 +238,11 @@ export function SpentSection() {
 
       <div className="rounded-ds-md flex items-start gap-2.5 px-3 py-2.5" style={{ background: "hsl(var(--ivory-sand) / 0.4)" }}>
         <CreditCard className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} />
-        {/* Q3-24 (FTU-0667 / FTU-1355): checkouts save the card and the app has no remove button, so say so and
-            point to Help (the same words as Settings' acct.paymentMethodsBody). */}
+        {/* Q3-24 (FTU-0667 / FTU-1355): checkouts save the card, so say so. JOB-108: the cards are listed, changed and
+            removed in Settings > Payment methods, so the link opens that. */}
         <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-spent-cards="">
           {t("mny.s.cardsKept")}{" "}
-          <Link to="/support" className="link-standard tap-44 font-semibold">{t("mny.s.cardsHelp")}</Link>.
+          <Link to="/profile?tab=settings&cards=1" className="link-standard tap-44 font-semibold">{t("mny.s.cardsHelp")}</Link>.
         </p>
       </div>
     </section>

@@ -82,16 +82,22 @@ export const enJobPoster = {
   "jp.fixAnswerPassed": "The time to answer ran out. Helpr support will reach out. Your payment stays held.",
   "jp.fixWaiting": "That's how long {name} has to fix it. After that you can open a dispute, or approve if you're happy.",
   "jp.fixLate": "{name} didn't fix it in time. You can open a dispute or approve.",
-  // FTU-0247 (audit 12-03): hiding cancelled posts from the Posted list (this device only, never a delete).
-  "jp.bulkSelect": "Hide cancelled posts",
+  // FTU-0247 (audit 12-03): hiding finished cards from Jobs > Posted and Working (JOB-211: kept on the account, never a delete).
+  "jp.bulkSelect": "Hide finished jobs",
   "jp.bulkHide": "Hide",
-  "jp.bulkHideAria1": "Hide 1 post from this list",
-  "jp.bulkHideAria": "Hide {n} posts from this list",
+  "jp.bulkHideAria1": "Hide 1 job from this list",
+  "jp.bulkHideAria": "Hide {n} jobs from this list",
   "jp.bulkHidden": "Hidden from this list",
   "jp.bulkUndo": "Undo",
-  // JOB-218: the way back to hidden cancelled posts.
+  // JOB-218: the way back to hidden cards.
   "jp.bulkShowHidden": "Show {n} hidden",
-  "jp.bulkAllHidden": "All your cancelled jobs here are hidden",
+  "jp.bulkAllHidden": "All your jobs here are hidden",
+  "jp.bulkHideFailed": "Couldn't hide that. Check your connection and try again.",
+  "jp.bulkShowFailed": "Couldn't bring that back. Check your connection and try again.",
+  "jp.bulkBarAria": "Hide finished jobs",
+  "jp.bulkCancelAria": "Stop choosing",
+  "jp.bulkPick": "Choose this job to hide",
+  "jp.bulkUnpick": "Leave this job in the list",
   // FTU-1436 / FTU-1701 (audit 12-03): the Hire and Book now sheets, for a poster whose ID is not verified yet.
   "jp.idFirstOffer": "Your first offer: Stripe checks a photo ID and a selfie before it goes out. It takes about 2 minutes, once.",
   // FTU-1701 (audit 12-03): the applicants list's ID line (awardGate APPLICANTS_ID_NOTE / APPLICANTS_ID_NOTE_WITH_POSTER).
@@ -177,6 +183,7 @@ export const enJobPoster = {
   "jp.notDoneRightAria": "Not done right: ask your Helpr to come back and fix it",
   "jp.approveGuarantee": "Approved and then found a problem? You have 48 hours to tell us (Helpr Guarantee).",
   // Q4-67 JOB-288: a dispute closed on a job the Helpr never marked done (nothing is released yet).
+  "jp.disputeStillOpen": "This isn't resolved yet: your dispute is still open and nothing was paid. Try again.",
   "jp.disputeClosedWaitsForDone": "Dispute closed. Your Helpr is paid once they mark the job done and you approve it.",
   // JOB-178 / JOB-181 / FTU-0241 (fix queue 1203 Q4-58): the Hire sheet (ResponseDeadlineDialog) in both languages.
   "jp.hire.title": "Hire {name}",

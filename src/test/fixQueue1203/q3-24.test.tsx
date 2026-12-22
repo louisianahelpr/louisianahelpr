@@ -92,15 +92,15 @@ beforeEach(() => {
 });
 
 describe("Q3-24 money pages", () => {
-  it("FTU-0667 FTU-1355: Spent no longer says cards are 'managed at checkout'; it says Stripe keeps them and links Help to remove one", () => {
+  it("FTU-0667 FTU-1355: Spent no longer says cards are 'managed at checkout'; it says Stripe keeps them and links the saved cards to change or remove one", () => {
     const spent = src("src/components/profile/earningsTab/SpentSection.tsx");
     expect(spent).not.toContain('t("mny.s.cards")');
     expect(spent).toContain('{t("mny.s.cardsKept")}{" "}');
-    expect(spent).toMatch(/<Link to="\/support"[^>]*>\{t\("mny\.s\.cardsHelp"\)\}<\/Link>\./);
-    expect(enMoneyPages["mny.s.cardsKept"]).toBe("Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To remove a saved card,");
-    expect(enMoneyPages["mny.s.cardsHelp"]).toBe("message us from Help");
+    expect(spent).toMatch(/<Link to="\/profile\?tab=settings&cards=1"[^>]*>\{t\("mny\.s\.cardsHelp"\)\}<\/Link>\./);
+    expect(enMoneyPages["mny.s.cardsKept"]).toBe("Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To change or remove a saved card,");
+    expect(enMoneyPages["mny.s.cardsHelp"]).toBe("open your payment methods");
     expect(esMoneyPages["mny.s.cardsKept"]).toMatch(/^Stripe, nuestra empresa de pagos, guarda las tarjetas/);
-    expect(esMoneyPages["mny.s.cardsHelp"]).toBe("escríbanos desde Ayuda");
+    expect(esMoneyPages["mny.s.cardsHelp"]).toBe("abra sus métodos de pago");
     for (const w of [enMoneyPages["mny.s.cardsKept"], esMoneyPages["mny.s.cardsKept"]]) expect(w).not.toMatch(/managed|at checkout\.|gestion/i);
   });
 

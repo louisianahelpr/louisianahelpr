@@ -5,6 +5,7 @@ import type { WebhookContext } from "../context.ts";
 import { postSlackOpsAlert } from "../../_shared/slack-alerts.ts";
 import { caughtMessage } from "../../_shared/caughtMessage.ts";
 import { storedStripeCustomer } from "../../_shared/stripeCustomer.ts";
+import { walletChosenAt } from "../../_shared/walletCards.ts";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -19,7 +20,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  *     declutter_save_card stored it: recordDeclutterCardAsWalletDefault; and
  *     the order page (owner 11-07, setup_future_usage), after saveOrderCard
  *     stored it: recordDeclutterOrderCardAsWalletDefault.
- * Both go through setWalletDefaultCard, the ONE place our code sets a default.
+ * Both go through setWalletDefaultCard. The only other place our code sets a default is chooseWalletCard
+ * (_shared/walletCards.ts, JOB-108): the member's own pick in Settings, which an older save never undoes.
  *
  * Set ONLY when every fact agrees: a member's uuid, a customer that IS that
  * member's stored wallet customer in the event's mode, and a card attached to
@@ -69,6 +71,11 @@ async function setWalletDefaultCard(
     const defOwner = defCard ? (typeof defCard.customer === "string" ? defCard.customer : defCard.customer?.id ?? null) : null;
     if (defCard && defCard.id !== card.id && defOwner === stored && (defCard.created ?? 0) > (card.created ?? 0)) {
       logStep("Wallet default card kept: the current default was saved more recently", { sessionId, section });
+      return;
+    }
+    // JOB-108: a card the member picked themselves after this one was saved stays the default.
+    if (defCard && defCard.id !== card.id && defOwner === stored && walletChosenAt(current as Stripe.Customer) > (card.created ?? 0)) {
+      logStep("Wallet default card kept: the member chose it after this card was saved", { sessionId, section });
       return;
     }
   } catch (err) {

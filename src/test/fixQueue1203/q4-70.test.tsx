@@ -174,7 +174,7 @@ describe("Q4-70", () => {
   });
 
   it("JOB-413: the newest block_user_and_settle applies poster_cancel_job's ID and frozen waivers and gates the crew strike", () => {
-    const sql = src("supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql");
+    const sql = src("supabase/migrations/20261221202008_helpr_block_reopens_the_job.sql");
     expect(sql).toContain("public.payout_waits_on_identity(v_job.helper_id)");
     expect(sql).toContain("public.cancel_fee_payee_frozen(v_job.helper_id)");
     expect(sql).toMatch(/ELSIF v_id_outstanding THEN\s+INSERT INTO public\.job_cancel_id_waivers/);

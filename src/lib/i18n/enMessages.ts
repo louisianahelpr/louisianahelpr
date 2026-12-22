@@ -417,6 +417,8 @@ export const enMessages = {
   "msg.blk.title": "Block {name}?",
   "msg.blk.cancels1": "Blocking {name} also cancels 1 job.",
   "msg.blk.cancelsN": "Blocking {name} also cancels {n} jobs.",
+  "msg.blk.takesOff1": "Blocking {name} also takes you off 1 job you were hired for.",
+  "msg.blk.takesOffN": "Blocking {name} also takes you off {n} jobs you were hired for.",
   "msg.blk.pay1": "You will pay about",
   "msg.blk.pay2": "for the Helpr’s time and it counts as a strike against you.",
   "msg.blk.noFee": "Nothing is kept for the Helpr’s time and it isn’t a strike.",

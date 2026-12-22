@@ -5497,6 +5497,7 @@ export type Database = {
           payout_split: Json | null
           poster_answer: string | null
           poster_answered_at: string | null
+          prior_status: string | null
           reason: string
           status: string
         }
@@ -5524,6 +5525,7 @@ export type Database = {
           payout_split?: Json | null
           poster_answer?: string | null
           poster_answered_at?: string | null
+          prior_status?: string | null
           reason: string
           status?: string
         }
@@ -5551,6 +5553,7 @@ export type Database = {
           payout_split?: Json | null
           poster_answer?: string | null
           poster_answered_at?: string | null
+          prior_status?: string | null
           reason?: string
           status?: string
         }
@@ -7573,6 +7576,35 @@ export type Database = {
             foreignKeyName: "job_cancel_id_waivers_job_id_fkey"
             columns: ["job_id"]
             isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_card_hidden: {
+        Row: {
+          hidden_at: string
+          job_id: string
+          jobs_list: string
+          user_id: string
+        }
+        Insert: {
+          hidden_at?: string
+          job_id: string
+          jobs_list: string
+          user_id: string
+        }
+        Update: {
+          hidden_at?: string
+          job_id?: string
+          jobs_list?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_card_hidden_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
@@ -23702,6 +23734,14 @@ export type Database = {
           shown: boolean
         }[]
       }
+      series_offer_candidates: {
+        Args: { p_job_id: string }
+        Returns: {
+          applied: boolean
+          helper_id: string
+          waiting: boolean
+        }[]
+      }
       set_job_photo_shown: {
         Args: { p_job_id: string; p_photo_path: string; p_shown: boolean }
         Returns: boolean
@@ -24776,6 +24816,10 @@ export type Database = {
         Returns: Json
       }
       rpc_poster_withdraw_offer: { Args: { p_job_id: string }; Returns: Json }
+      rpc_request_fix: {
+        Args: { p_description: string; p_job_id: string; p_photos?: string[] }
+        Returns: string
+      }
       rpc_record_application_attempt: {
         Args: { _applicant_id: string }
         Returns: undefined

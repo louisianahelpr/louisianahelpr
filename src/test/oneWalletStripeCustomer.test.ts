@@ -51,7 +51,11 @@ const LEGACY_CUSTOMER_CREATE: string[] = [];
  * customer: the member choosing their own wallet card (one wallet card everywhere, owner 2026-10-18).
  */
 // @two-way src/test/oneWalletStripeCustomer.test.ts:stale default-card setter ${f} — remove it (lower the baseline)
-const DEFAULT_CARD_SETTERS = ["supabase/functions/stripe-webhook/handlers/_walletDefaultCard.ts"];
+const DEFAULT_CARD_SETTERS = [
+  "supabase/functions/stripe-webhook/handlers/_walletDefaultCard.ts",
+  // JOB-108: the member's own pick in Settings > Payment methods (chooseWalletCard).
+  "supabase/functions/_shared/walletCards.ts",
+];
 
 /** Functions that still find a customer BY EMAIL (plan slice 3; auto-tip left in slice 0, Q2138). */
 // @two-way src/test/oneWalletStripeCustomer.test.ts:stale baseline entry ${f} — remove it (lower the baseline)

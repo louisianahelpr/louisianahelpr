@@ -41,6 +41,8 @@ import { esSellingNow } from "./esSellingNow";
 import { esYourPage } from "./esYourPage";
 import { esHomeMore } from "./esHomeMore";
 import { esSuggest } from "./esSuggest";
+import { esEditJob } from "./esEditJob";
+import { esPostJobSubmit } from "./esPostJobSubmit";
 import { esItemPage } from "./esItemPage";
 import { esJobCats } from "./esJobCats";
 import { esGuest } from "./esGuest";
@@ -118,6 +120,8 @@ export const es: Record<MsgKey, string> = {
   ...esYourPage,
   ...esHomeMore,
   ...esSuggest,
+  ...esEditJob,
+  ...esPostJobSubmit,
   ...esItemPage,
   ...esJobCats,
   ...esGuest,
@@ -1229,4 +1233,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.zip.unknown": "No conocemos el código postal {zip} en Luisiana. Revíselo o elija su dirección de la lista.",
   "postJob.zip.short": "Escriba el código postal de 5 dígitos.",
   "postJob.checkZip": "Revise el código postal para seguir",
+  // Audit 12-21 JOB-059.
+  "postJob.tooSoon": "Elija un inicio por lo menos 2 horas después de ahora, para que un Helpr alcance a verlo y llegar.",
+  "postJob.todayClosed": "Ya es muy tarde para publicar un trabajo para hoy. Elija mañana o después.",
 };

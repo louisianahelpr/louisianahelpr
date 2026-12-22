@@ -10,7 +10,7 @@
 --      shop_refund_sweep 20261112200351 ready_date + 1, plus 3 days). STABLE sql, SECURITY DEFINER
 --      (shop_custom_requests is not granted to members), the caller read as (SELECT auth.uid()).
 --   2. my_badge_reads (RESTATED from 20261216120300, its newest definition; only the lines marked CHANGED
---      20261221210810 differ): a 'shop_steps' section; is_digital, helpr_unfilled_at and each line's at_buyer.
+--      20261221210810 differ; it keeps the 'schedule_asks' section 20261221202006 (JOB-206) added): a 'shop_steps' section; is_digital, helpr_unfilled_at and each line's at_buyer.
 -- MONEY: none moves; no amount is returned. AUTHZ: one new definer helper, granted to authenticated, returning only the
 -- caller's own rows (needs lh-authz-rls review); allowlisted in scripts/ci/definer-exec-allowlist.json.
 -- REPLAY-SAFE: CREATE OR REPLACE only.
@@ -234,6 +234,21 @@ BEGIN
       v_part := NULL;
     END;
     v_out := v_out || jsonb_build_object('shop_requests', v_part);
+  END IF;
+
+  -- 20261221202006 (JOB-206): the jobs whose new date or time waits on the caller's answer, so the dock badge and
+  -- Home's To-do count what the Posted / Working "Needs you" counts. The table's RLS ('The two parties read a change
+  -- request') AND responder_id = the caller; a request past its expiry is not my move.
+  IF 'schedule_asks' = ANY (p_keys) THEN
+    BEGIN
+      SELECT COALESCE(jsonb_agg(DISTINCT r.job_id), '[]'::jsonb)
+        INTO v_part
+        FROM public.job_schedule_change_requests r
+       WHERE r.responder_id = v_uid AND r.status = 'pending' AND r.expires_at > now();
+    EXCEPTION WHEN OTHERS THEN
+      v_part := NULL;
+    END;
+    v_out := v_out || jsonb_build_object('schedule_asks', v_part);
   END IF;
 
   -- CHANGED 20261221210810 (SHO-331, SHO-482): the Shops steps with a deadline beyond an order or a request to answer:

@@ -4,7 +4,7 @@
  * marked done closes the case and says the Helpr is paid once they mark it done and the poster approves, instead of
  * a release that would come back as "the payment didn't release, contact support".
  *
- * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |       if (!job.helper_completed_at) {\n        hapticSuccess(); |       if (false) {\n        hapticSuccess();
+ * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |       if (!job.helper_completed_at) { |       if (false) {
  * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx | confirmConsequential(t("jp.disputeClosedWaitsForDone")); | confirmConsequential("Dispute closed. Your Helpr is paid once they mark the job done and you approve it.");
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -107,6 +107,6 @@ describe("Q4-67 JOB-288: closing a dispute before the Helpr marked done", () => 
   it("JOB-288 control: with the Helpr's done, closing the case releases the payment as before", async () => {
     renderCard(new Date(Date.now() - 3600e3).toISOString());
     await closeAndRelease();
-    await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("create-payment", { body: { action: "release", jobId: "job-1" } }));
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("create-payment", { body: { action: "resolve_dispute_release", jobId: "job-1" } }));
   });
 });

@@ -41,7 +41,7 @@ export const shopStepsKey = (uid: string): readonly unknown[] => ["shops", "step
  * call). SHO-241: "shop_requests" is a shop's custom requests waiting for its answer (no old single call either).
  * SHO-482: "shop_steps" is a price to order, the rest of a deposit order to pay, and a ready photo to post.
  */
-export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks" | "shop_requests" | "shop_steps";
+export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks" | "shop_requests" | "shop_steps" | "schedule_asks";
 
 /** What one badge read can be asked for: the to-do sections, and the count handed to the Messages badge (SHO-405). */
 export type BadgeAsk = BadgeSection | "shop_talks_unread";
@@ -63,6 +63,9 @@ export function badgeSectionKey(section: BadgeSection, uid: string): readonly un
       return ["shops", "shop-orders", uid];
     case "seller_asks":
       return sellerAsksKey(uid);
+    case "schedule_asks":
+      // JOB-206: the job ids the Posted / Working lists read (useActivityData).
+      return ["activity", "scheduleAsks", uid];
     case "shop_requests":
       return shopRequestsKey(uid);
     case "shop_steps":

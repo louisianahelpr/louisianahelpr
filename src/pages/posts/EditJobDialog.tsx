@@ -1,4 +1,4 @@
-import { useState, useEffect, useId } from "react";
+import { useState, useEffect, useId, useMemo } from "react";
 import { Switch } from "@/components/ui/switch";
 import { TimePickerWheel } from "@/components/TimePickerWheel";
 import { DatePickerField } from "@/components/DatePickerField";
@@ -14,6 +14,7 @@ import {
   DialogCallout,
   DialogContent,
   DialogFooter,
+  DialogBody,
   DialogHero,
   DialogBody,
   DialogPrimaryAction,
@@ -25,6 +26,12 @@ import {
 // catches it. Same trap for Range / Selection / Notification / Image / Text.
 import { Lock } from "lucide-react";
 import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enEditJob";
+import { useLanguage } from "@/lib/i18n/language";
+import { AddressBlock } from "@/components/postjob/AddressBlock";
+import { composeLocationString, parseLocationIntoFields } from "../post-job/postJobFormHelpers";
+import { zipBlocks, zipProblem, zipProblemWords } from "../post-job/zipCheck";
+import { resolveParishByZip } from "@/lib/parishLookup";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { unwrapMutation, mutationErrorMessage } from "@/lib/mutationResult";
@@ -32,7 +39,7 @@ import { categories, type Job } from "../../components/job-card/activityConstant
 import { todayLocalISO } from "@/lib/dateUtils";
 import { formatPriceExact } from "@/lib/format";
 import { computeJobExpiresAt, isScheduleTooSoon } from "@/lib/jobExpiry";
-import { SCHEDULE_TOO_SOON_COPY } from "@/lib/jobScheduleCopy";
+import { scheduleTooSoonCopy } from "@/lib/jobScheduleCopy";
 import { asksTaxKind, isLaborTaxable, taxKindFor } from "@/lib/salesTax";
 import { useJobAccessNote } from "@/hooks/useJobAccessNote";
 import { saveJobAccessNote } from "@/lib/jobAccessNotes";
@@ -69,23 +76,54 @@ export const EDIT_JOB_DESCRIPTION_MAX = 1000;
 export function editJobTextProblem(title: string, description: string): string | null {
   const t = [...title.trim()].length;
   const d = [...description.trim()].length;
-  if (t === 0) return "Add a job title.";
-  if (t > EDIT_JOB_TITLE_MAX) return `Shorten the job title to ${EDIT_JOB_TITLE_MAX} characters or fewer.`;
-  if (d === 0) return "Add a description.";
-  if (d > EDIT_JOB_DESCRIPTION_MAX) return `Shorten the description to ${EDIT_JOB_DESCRIPTION_MAX} characters or fewer.`;
+  if (t === 0) return wordInLang("ej.needTitle", "Add a job title.");
+  if (t > EDIT_JOB_TITLE_MAX) return wordInLang("ej.longTitle", `Shorten the job title to ${EDIT_JOB_TITLE_MAX} characters or fewer.`, { n: EDIT_JOB_TITLE_MAX });
+  if (d === 0) return wordInLang("ej.needDescription", "Add a description.");
+  if (d > EDIT_JOB_DESCRIPTION_MAX) return wordInLang("ej.longDescription", `Shorten the description to ${EDIT_JOB_DESCRIPTION_MAX} characters or fewer.`, { n: EDIT_JOB_DESCRIPTION_MAX });
   return null;
+}
+
+/** The address as Post a job's four fields hold it. */
+interface AddressFields { streetAddress: string; city: string; addrState: string; zipCode: string }
+const addressFieldsOf = (location: string | null | undefined): AddressFields =>
+  ({ city: "", addrState: "LA", zipCode: "", ...parseLocationIntoFields(location) });
+
+/** JOB-069: the confirm's one line, how many people applied and that they hear about it. */
+export function applicantsToldLine(n: number): string {
+  return n === 1
+    ? wordInLang("ej.toldOne", "1 person applied. We'll tell them what changed.")
+    : wordInLang("ej.toldMany", `${n} people applied. We'll tell them what changed.`, { n });
 }
 
 /** JOB-228: the access note was saved, then the job's other changes were refused. */
 export const NOTE_SAVED_REST_NOT = "Your access note was saved, but your other changes weren't.";
 
 export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
+  // JOB-059: the whole sheet in the member's language (enEditJob.ts / esEditJob.ts).
+  useLanguage();
   // A0-L1: one id for "Date needed" and whichever date control is showing.
   const dateId = useId();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<string>("other");
-  const [location, setLocation] = useState("");
+  // JOB-069: an open job's address is edited in Post a job's own address fields. `location` stays the saved string
+  // until a field really changes, so a save that never touched it does not re-geocode the job.
+  const [address, setAddress] = useState<AddressFields>(() => addressFieldsOf(job?.location));
+  const setAddressField = (patch: Partial<AddressFields>) => setAddress((prev) => ({ ...prev, ...patch }));
+  const savedAddress = useMemo(() => composeLocationString(addressFieldsOf(job?.location)), [job?.location]);
+  const composedAddress = composeLocationString(address);
+  const addressChanged = !!job && !job.helper_id && composedAddress !== savedAddress;
+  const location = addressChanged ? composedAddress : (job?.location ?? "");
+  // JOB-050's rule for a changed ZIP: one Louisiana doesn't have is said under the field and is not saved.
+  const [zipNotFound, setZipNotFound] = useState<string | null>(null);
+  const zipDigits = address.zipCode.replace(/\D/g, "");
+  useEffect(() => {
+    if (!addressChanged || zipDigits.length !== 5) { setZipNotFound(null); return; }
+    let live = true;
+    void resolveParishByZip(zipDigits).then((r) => { if (live) setZipNotFound(r.status === "unknown-zip" ? r.zip : null); });
+    return () => { live = false; };
+  }, [addressChanged, zipDigits]);
+  const zipIssue = addressChanged ? zipProblem(address.zipCode, zipNotFound) : null;
   const [dateNeeded, setDateNeeded] = useState("");
   const [startTime, setStartTime] = useState("");
   const [isFlexible, setIsFlexible] = useState(false);
@@ -103,14 +141,22 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
   // category_locked_after_applications). Read here only to grey the picker and say why; a failed read leaves the
   // picker open and the server still holds the rule, so the error is deliberately not surfaced.
   const [hasApplicants, setHasApplicants] = useState(false);
+  // JOB-069: the ones still waiting on an answer are the ones the database tells about an edit
+  // (notify_applicants_of_open_job_edit), so they are the ones the save confirm counts.
+  const [waitingApplicants, setWaitingApplicants] = useState(0);
   useEffect(() => {
+    setHasApplicants(false);
+    setWaitingApplicants(0);
     if (!job?.id || job.helper_id) return;
     let live = true;
     try {
       void Promise.resolve(
-        supabase.from("applications").select("id", { count: "exact", head: true }).eq("job_id", job.id),
+        supabase.from("applications").select("status").eq("job_id", job.id),
       ).then((res) => {
-        if (live && res && !res.error) setHasApplicants((res.count ?? 0) > 0);
+        if (!live || !res || res.error) return;
+        const rows = res.data ?? [];
+        setHasApplicants(rows.length > 0);
+        setWaitingApplicants(rows.filter((row) => row.status === "pending").length);
       }).catch(() => {});
     } catch {
       // Best-effort read (see above): the server holds the rule either way.
@@ -126,7 +172,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
       setTitle(job.title || "");
       setDescription(job.description || "");
       setCategory(job.category || "other");
-      setLocation(job.location || "");
+      setAddress(addressFieldsOf(job.location));
       setDateNeeded(job.date_needed || "");
       setStartTime(job.start_time || "");
       setIsFlexible(job.is_flexible_schedule ?? false);
@@ -154,29 +200,32 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
     return isScheduleTooSoon(hasDateWindow(job) && dateNeeded === job.date_needed ? job.date_window_end! : dateNeeded, startTime);
   };
 
-  const save = async () => {
-    if (!job) return;
+  // Everything that stops a save, in words, checked before the confirm so nobody confirms a refused edit.
+  const saveProblem = (): string | null => {
     // Same rule as the post wizard and the jobs_start_time_required CHECK: a
     // job names a start time or is flexible. Said here instead of letting the
     // server refuse the row with a constraint error.
-    if (!isFlexible && !startTime) {
-      toast.error("Pick a start time, or mark the schedule as flexible.");
-      return;
-    }
+    if (!isFlexible && !startTime) return wordInLang("ej.needStart", "Pick a start time, or mark the schedule as flexible.");
     // Audit 11-20 night #16: the same checks as the post form (jobs_title_length / jobs_description_length:
     // 32 and 1000), said by field name instead of a refused save or a blank job card. Only while the fields
     // can be edited (they lock once a Helpr is booked).
     if (!hasHelper) {
       const problem = editJobTextProblem(title, description);
-      if (problem) {
-        toast.error(problem);
-        return;
-      }
+      if (problem) return problem;
     }
-    if (movedTooSoon()) {
-      toast.error(SCHEDULE_TOO_SOON_COPY);
-      return;
+    // JOB-069: a changed address is a whole one, as on Post a job.
+    if (addressChanged) {
+      if (!address.streetAddress.trim()) return wordInLang("postJob.err.street", "Add a street address.");
+      if (!address.city.trim()) return wordInLang("postJob.err.city", "Add a city.");
+      if (!address.zipCode.trim()) return wordInLang("postJob.err.zip", "Add a zip code.");
+      if (zipIssue && zipBlocks(zipIssue)) return zipProblemWords(zipIssue, address.zipCode);
     }
+    if (movedTooSoon()) return scheduleTooSoonCopy();
+    return null;
+  };
+
+  const save = async () => {
+    if (!job) return;
     setSaving(true);
     const scheduleChanged =
       dateNeeded !== (job.date_needed || "") || startTime !== (job.start_time || "");
@@ -249,10 +298,10 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
     } catch (err) {
       hapticError();
       if (noteSaved) {
-        toast.error(`${NOTE_SAVED_REST_NOT} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, "Please try them again.")}`);
+        toast.error(`${wordInLang("ej.noteSavedRestNot", NOTE_SAVED_REST_NOT)} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang("ej.tryThemAgain", "Please try them again."))}`);
         onSaved();
       } else {
-        toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, "We couldn't save your changes — please try again."));
+        toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, wordInLang("ej.couldNotSave", "We couldn't save your changes. Please try again.")));
       }
     } finally {
       setSaving(false);
@@ -260,11 +309,18 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
   };
 
   const handleSaveClick = () => {
-    if (movedTooSoon()) {
-      toast.error(SCHEDULE_TOO_SOON_COPY);
+    const problem = saveProblem();
+    if (problem) {
+      toast.error(problem);
       return;
     }
-    setShowConfirm(true);
+    // JOB-069: the confirm is for the people who applied. Nobody waiting, or only the private access note changed
+    // (no applicant is told about that one): one tap saves.
+    if (waitingApplicants > 0 && jobChanged) {
+      setShowConfirm(true);
+      return;
+    }
+    void save();
   };
 
   // Dirty check — did the user actually edit anything? Compares current
@@ -272,7 +328,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
   // Discard-changes prompt on close so a user who opened the dialog and
   // typed nothing exits with one tap (no confirm), while a user with
   // unsaved edits sees "Discard changes?" instead of losing them silently.
-  const isDirty = !!job && (
+  const jobChanged = !!job && (
     title !== (job.title || "") ||
     description !== (job.description || "") ||
     category !== (job.category || "other") ||
@@ -281,10 +337,10 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
     startTime !== (job.start_time || "") ||
     isFlexible !== (job.is_flexible_schedule ?? false) ||
     materialsNote !== (job.materials_note || "") ||
-    accessNote.trim() !== savedAccess.trim() ||
     // FTU-0256 (audit 12-16): turning photo proof off (the one change a booked job takes) is an edit too.
     requirePhotoProof !== ((job as { require_photo_proof?: boolean | null }).require_photo_proof ?? true)
   );
+  const isDirty = jobChanged || (!!job && accessNote.trim() !== savedAccess.trim());
 
   const handleClose = (nextOpen: boolean) => {
     if (nextOpen) return; // Radix passes true on programmatic open — no-op
@@ -344,52 +400,52 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
           Wanted and Edit listing. r3 #5: field labels are 14 px sentence case like every other form (were 11 px
           uppercase eyebrows). Guard: src/test/auditR3Mediums.test.tsx. */}
       <DialogContent keepClose>
-        <DialogHero title="Edit job" />
+        <DialogHero title={wordInLang("ej.title", "Edit job")} />
         {job.title ? <p className="-mt-2 truncate text-ds-14 text-muted-foreground" data-edit-job-name="">{job.title}</p> : null}
         <div className="space-y-5">
           {locked && (
             <DialogCallout icon={Lock}>
-              The place and details are locked once a Helpr is booked. You can still update the access and parking notes here; your Helpr is told.
+              {wordInLang("ej.locked", "The place and details are locked once a Helpr is booked. You can still update the access and parking notes here; your Helpr is told.")}
             </DialogCallout>
           )}
           {/* Board 172 (owner 2026-10-21): the price is locked after posting, said here rather than left to guess. */}
           <div className="flex items-start justify-between gap-3 rounded-ds-md border border-border px-3.5 py-3" data-edit-price-locked="">
             <div className="min-w-0">
-              <p className="text-ds-14 font-semibold text-foreground">Price{typeof job.budget === "number" && job.budget > 0 ? <> · <span className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(job.budget)}</span></> : null}</p>
+              <p className="text-ds-14 font-semibold text-foreground">{wordInLang("ej.price", "Price")}{typeof job.budget === "number" && job.budget > 0 ? <> · <span className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(job.budget)}</span></> : null}</p>
               {/* FTU-0238: a card-held job has not been charged; a paid one is told the cancel screen shows what comes back. */}
-              <p className="text-ds-12 text-muted-foreground">{job.payment_status === "held" ? "Set when you posted. Your card isn't charged until a Helpr accepts." : "Set when you paid. To change it, cancel and post again. The cancel screen shows what comes back to you before you confirm."}</p>
+              <p className="text-ds-12 text-muted-foreground">{job.payment_status === "held" ? wordInLang("ej.priceHeld", "Set when you posted. Your card isn't charged until a Helpr accepts.") : wordInLang("ej.pricePaid", "Set when you paid. To change it, cancel and post again. The cancel screen shows what comes back to you before you confirm.")}</p>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 text-ds-12 font-semibold text-muted-foreground"><Lock className="h-3.5 w-3.5" aria-hidden />Locked</span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-ds-12 font-semibold text-muted-foreground"><Lock className="h-3.5 w-3.5" aria-hidden />{wordInLang("ej.lockedTag", "Locked")}</span>
           </div>
 
           {/* ── The task — what it is ─────────────────────────────────── */}
           <section className="space-y-4">
-            <SectionHeading>The job</SectionHeading>
+            <SectionHeading>{wordInLang("ej.theJob", "The job")}</SectionHeading>
             <div className="space-y-1.5">
-              <Label className="text-ds-14 font-sans font-semibold text-foreground">Title</Label>
-              <Input aria-label="Job title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={EDIT_JOB_TITLE_MAX} disabled={hasHelper} autoCapitalize="sentences" enterKeyHint="next" />
+              <Label className="text-ds-14 font-sans font-semibold text-foreground">{wordInLang("ej.titleLabel", "Title")}</Label>
+              <Input aria-label={wordInLang("ej.titleAria", "Job title")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={EDIT_JOB_TITLE_MAX} disabled={hasHelper} autoCapitalize="sentences" enterKeyHint="next" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-ds-14 font-sans font-semibold text-foreground">Description</Label>
-              <Textarea aria-label="Description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={EDIT_JOB_DESCRIPTION_MAX} disabled={hasHelper} autoCapitalize="sentences" />
+              <Label className="text-ds-14 font-sans font-semibold text-foreground">{wordInLang("ej.description", "Description")}</Label>
+              <Textarea aria-label={wordInLang("ej.description", "Description")} value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={EDIT_JOB_DESCRIPTION_MAX} disabled={hasHelper} autoCapitalize="sentences" />
               <p className="text-ds-13 text-muted-foreground" data-street-hint="">{wordInLang("jp.streetHint", "Leave your street address out. Helprs get it after they accept.")}</p>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-ds-14 font-sans font-semibold text-foreground">Category</Label>
+              <Label className="text-ds-14 font-sans font-semibold text-foreground">{wordInLang("ej.category", "Category")}</Label>
               <Select value={category} onValueChange={setCategory} disabled={hasHelper || hasApplicants}>
-                <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={wordInLang("ej.category", "Category")}><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {categories.map((c) => <SelectItem key={c.value} value={c.value} disabled={crossesTaxClass(c.value)}>{c.label}</SelectItem>)}
+                  {categories.map((c) => <SelectItem key={c.value} value={c.value} disabled={crossesTaxClass(c.value)}>{wordInLang(`jc.${c.value}`, c.label)}</SelectItem>)}
                 </SelectContent>
               </Select>
               {hasApplicants && !hasHelper && (
                 <p className="text-ds-12 text-muted-foreground" data-testid="category-applicants-lock-hint">
-                  People have applied to this kind of work, so the category stays. Applicants are told when you change the date, time, place or details.
+                  {wordInLang("ej.categoryApplied", "People have applied to this kind of work, so the category stays. Applicants are told when you change the date, time, place or details.")}
                 </p>
               )}
               {funded && !hasHelper && !hasApplicants && (
                 <p className="text-ds-12 text-muted-foreground" data-testid="category-tax-lock-hint">
-                  Sales tax was set by this category when you paid, so some categories are unavailable.
+                  {wordInLang("ej.categoryTax", "Sales tax was set by this category when you paid, so some categories are unavailable.")}
                 </p>
               )}
             </div>
@@ -397,13 +453,31 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
 
           {/* ── When & where — the logistics ──────────────────────────── */}
           <section className="space-y-4">
-            <SectionHeading>When &amp; where</SectionHeading>
+            <SectionHeading>{wordInLang("ej.whenWhere", "When & where")}</SectionHeading>
+            {hasHelper ? (
+              <div className="space-y-1.5">
+                <Label className="text-ds-14 font-sans font-semibold text-foreground">{wordInLang("ej.location", "Location")}</Label>
+                <Input aria-label={wordInLang("ej.location", "Location")} className="text-ellipsis" value={location} readOnly disabled={hasHelper} />
+              </div>
+            ) : (
+              // JOB-069: Post a job's address fields (search, city list, ZIP check), not one free-text line that could
+              // save an address with no ZIP. Its own "Location" label heads it.
+              <AddressBlock
+                key={job.id}
+                streetAddress={address.streetAddress}
+                setStreetAddress={(v) => setAddressField({ streetAddress: v })}
+                city={address.city}
+                setCity={(v) => setAddressField({ city: v })}
+                addrState={address.addrState}
+                setAddrState={(v) => setAddressField({ addrState: v })}
+                zipCode={address.zipCode}
+                setZipCode={(v) => setAddressField({ zipCode: v })}
+                zipWarning={zipIssue ? zipProblemWords(zipIssue, address.zipCode) : null}
+                privacyLine={false}
+              />
+            )}
             <div className="space-y-1.5">
-              <Label className="text-ds-14 font-sans font-semibold text-foreground">Location</Label>
-              <Input aria-label="Location" className="text-ellipsis" value={location} onChange={(e) => setLocation(e.target.value)} disabled={hasHelper} autoCapitalize="words" enterKeyHint="next" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor={dateId} className="text-ds-14 font-sans font-semibold text-foreground">Date needed</Label>
+              <Label htmlFor={dateId} className="text-ds-14 font-sans font-semibold text-foreground">{wordInLang("ej.dateNeeded", "Date needed")}</Label>
               {hasHelper ? (
                 // When a helpr is locked in, the field is read-only. Show a
                 // disabled Input mirroring the locked state of the other
@@ -420,12 +494,12 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
               )}
               {hasDateWindow(job) && (
                 <p className="text-ds-12 text-muted-foreground" data-testid="edit-week-window">
-                  {jobDayLabel(job)}. Changing the day makes it a one-day job.
+                  {jobDayLabel(job)}. {wordInLang("ej.weekWindow", "Changing the day makes it a one-day job.")}
                 </p>
               )}
             </div>
             <div className="space-y-1.5">
-              <Label className="text-ds-14 font-sans font-semibold text-foreground">Start time</Label>
+              <Label className="text-ds-14 font-sans font-semibold text-foreground">{wordInLang("ej.startTime", "Start time")}</Label>
               <TimePickerWheel value={startTime} onChange={setStartTime} disabled={hasHelper} />
             </div>
             {/* Same control shape as the photo-proof row below, same copy as
@@ -433,10 +507,10 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <Label htmlFor="edit-flexible-schedule" className="text-ds-14 font-sans font-semibold text-foreground">
-                  Flexible schedule
+                  {wordInLang("ej.flexible", "Flexible schedule")}
                 </Label>
                 <p className="text-ds-11 mt-1 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  Any time that day works. Leave the start time blank, or set one the Helpr can shift either way.
+                  {wordInLang("ej.flexibleNote", "Any time that day works. Leave the start time blank, or set one the Helpr can shift either way.")}
                 </p>
               </div>
               <Switch
@@ -444,23 +518,23 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
                 checked={isFlexible}
                 onCheckedChange={setIsFlexible}
                 disabled={hasHelper}
-                aria-label="Flexible schedule"
+                aria-label={wordInLang("ej.flexible", "Flexible schedule")}
               />
             </div>
           </section>
 
           {/* ── Anything else — optional extras ───────────────────────── */}
           <section className="space-y-4">
-            <SectionHeading>Anything else</SectionHeading>
+            <SectionHeading>{wordInLang("ej.anythingElse", "Anything else")}</SectionHeading>
             {/* Q1461: the post form's two notes, under the post form's labels.
                 Both lock with the other details once a Helpr is booked. */}
             <div className="space-y-1.5">
-              <Label className="text-ds-14 font-sans font-semibold text-foreground">Materials I'll provide</Label>
-              <Textarea aria-label="Materials I'll provide" value={materialsNote} onChange={(e) => setMaterialsNote(e.target.value)} rows={2} maxLength={500} disabled={hasHelper} autoCapitalize="sentences" placeholder="Optional. Everyone viewing the job sees this." />
+              <Label className="text-ds-14 font-sans font-semibold text-foreground">{wordInLang("ej.materials", "Materials I'll provide")}</Label>
+              <Textarea aria-label={wordInLang("ej.materials", "Materials I'll provide")} value={materialsNote} onChange={(e) => setMaterialsNote(e.target.value)} rows={2} maxLength={500} disabled={hasHelper} autoCapitalize="sentences" placeholder={wordInLang("ej.materialsPh", "Optional. Everyone viewing the job sees this.")} />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-ds-14 font-sans font-semibold text-foreground">Access &amp; Parking notes</Label>
-              <Textarea aria-label="Access and parking notes" value={accessNote} onChange={(e) => { setAccessTouched(true); setAccessNote(e.target.value); }} rows={2} maxLength={500} disabled={jobEnded} autoCapitalize="sentences" placeholder="Gate codes, where to park, which door… Only your booked Helpr sees these." />
+              <Label className="text-ds-14 font-sans font-semibold text-foreground">{wordInLang("ej.access", "Access & parking notes")}</Label>
+              <Textarea aria-label={wordInLang("ej.accessAria", "Access and parking notes")} value={accessNote} onChange={(e) => { setAccessTouched(true); setAccessNote(e.target.value); }} rows={2} maxLength={500} disabled={jobEnded} autoCapitalize="sentences" placeholder={wordInLang("ej.accessPh", "Gate codes, where to park, which door… Only your booked Helpr sees these.")} />
             </div>
             {/* PHOTO PROOF — can still be turned OFF once a Helpr is assigned
                 (never back on: the server refuses it, Q1204), which is the
@@ -474,15 +548,15 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <Label htmlFor="edit-require-photo-proof" className="text-ds-14 font-sans font-semibold text-foreground">
-                  Require before &amp; after photos
+                  {wordInLang("ej.photos", "Require before & after photos")}
                 </Label>
                 {/* Olivewood, not shadcn's `text-muted-foreground` grey — the
                     app's own body voice, which is what dialogShell.test.ts's
                     grey-prose rule exists to hold the line on. */}
                 <p className="text-ds-11 mt-1 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                   {requirePhotoProof
-                    ? "Your Helpr can't mark this job done without them."
-                    : "Your Helpr can finish without photos — good for deliveries, errands and dog walks."}
+                    ? wordInLang("ej.photosOn", "Your Helpr can't mark this job done without them.")
+                    : wordInLang("ej.photosOff", "Your Helpr can finish without photos. Good for deliveries, errands and dog walks.")}
                 </p>
               </div>
               <Switch
@@ -490,7 +564,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
                 checked={requirePhotoProof}
                 onCheckedChange={setRequirePhotoProof}
                 disabled={hasHelper && !savedPhotoProof}
-                aria-label="Require before and after photos"
+                aria-label={wordInLang("ej.photosAria", "Require before and after photos")}
               />
             </div>
           </section>
@@ -501,13 +575,13 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
               was re-declaring it by hand, one hover token off from every other
               dialog's Cancel. */}
           <DialogSecondaryAction onClick={() => handleClose(false)}>
-            Cancel
+            {wordInLang("ej.cancel", "Cancel")}
           </DialogSecondaryAction>
           <DialogPrimaryAction
             onClick={handleSaveClick}
             disabled={saving || bookedNothingToSave}
           >
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? wordInLang("ej.saving", "Saving…") : wordInLang("ej.save", "Save changes")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>
@@ -517,16 +591,14 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
       <DialogContent role="alertdialog">
         {/* FTU-0256: the second tap says what it does (jobs_open_edit_tells_applicants, 20261021111723 / 20261203200000). */}
         <DialogHero
-          title="Save these changes?"
+          title={wordInLang("ej.saveTitle", "Save these changes?")}
         />
-        {!hasHelper && (
-          <DialogBody>
-            <p data-edit-confirm-body="">Applicants are told when you change the date, time, place or details.</p>
-          </DialogBody>
-        )}
+        <DialogBody>
+          <p className="text-ds-14 font-sans text-foreground">{applicantsToldLine(waitingApplicants)}</p>
+        </DialogBody>
         <DialogFooter>
-          <DialogSecondaryAction>Cancel</DialogSecondaryAction>
-          <DialogPrimaryAction onClick={save}>Save changes</DialogPrimaryAction>
+          <DialogSecondaryAction>{wordInLang("ej.cancel", "Cancel")}</DialogSecondaryAction>
+          <DialogPrimaryAction onClick={save}>{wordInLang("ej.save", "Save changes")}</DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -538,11 +610,11 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
     <Dialog open={showDiscard} onOpenChange={setShowDiscard}>
       <DialogContent role="alertdialog">
         <DialogHero
-          title="Discard your changes?"
+          title={wordInLang("ej.discardTitle", "Discard your changes?")}
         />
         <DialogFooter>
-          <DialogSecondaryAction>Cancel</DialogSecondaryAction>
-          <DialogPrimaryAction onClick={confirmDiscard}>Discard changes</DialogPrimaryAction>
+          <DialogSecondaryAction>{wordInLang("ej.cancel", "Cancel")}</DialogSecondaryAction>
+          <DialogPrimaryAction onClick={confirmDiscard}>{wordInLang("ej.discard", "Discard changes")}</DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>
     </Dialog>

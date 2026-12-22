@@ -106,7 +106,7 @@ describe("job visits: messaging opens only on an accepted visit", () => {
 describe("job visits: notices, email and the reminder", () => {
   it("every visit notice is emailed under Job updates by the live email map", () => {
     const { file, body } = live("jobs_notice_email_type");
-    // 20261217110430 (JOB-377) and 20261221212002 (FTU-0442) restate the map with the review titles; the visit line is unchanged.
+    // 20261217110430 (JOB-377), 20261221202007 (JOB-171) and 20261221212002 (FTU-0442) restate the map with the review titles; the visit line is unchanged.
     expect(file).toBe("20261221212002_ftu0442_review_reminder_titles.sql");
     const line = body.slice(body.indexOf("'Visit request', 'Visit confirmed'"));
     for (const t of VISIT_TITLES) expect(line.slice(0, 260), t).toContain(`'${t}'`);

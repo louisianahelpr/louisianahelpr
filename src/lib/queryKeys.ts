@@ -142,6 +142,11 @@ export const queryKeys = {
     all: ["credentials"] as const,
     byUser: (userId: string) => ["credentials", userId] as const,
   },
+  /** JOB-108: the member's saved cards (wallet-cards). */
+  walletCards: {
+    all: ["wallet-cards"] as const,
+    byUser: (userId: string | undefined) => ["wallet-cards", userId] as const,
+  },
   /** Customer's saved/favorited helpers for one-tap re-booking. */
   savedHelpers: {
     all: ["savedHelpers"] as const,

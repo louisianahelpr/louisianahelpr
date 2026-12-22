@@ -396,7 +396,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/pages/jobs/appliedJobCard/DisputedSection.tsx` | textarea×1 |  | 500 |  |
 | `src/pages/jobs/appliedJobCard/PendingApplicationSection.tsx` | textarea×1 |  |  | Remove attachment |
 | `src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx` | input×4, textarea×1 | text | 80, 2000 |  |
-| `src/pages/posts/EditJobDialog.tsx` | input×3, textarea×3, select×1, checkbox/switch/radio×2, date/calendar×1 | text, date | 500 | Job title · Description · Category · category-applicants-lock-hint · category-tax-lock-hint · Location · edit-week-window · edit-flexible-schedule |
+| `src/pages/posts/EditJobDialog.tsx` | input×3, textarea×3, select×1, checkbox/switch/radio×2, date/calendar×1 | text, date | 500 | category-applicants-lock-hint · category-tax-lock-hint · edit-week-window · edit-flexible-schedule · edit-require-photo-proof |
 | `src/pages/posts/postedJobs/applicantsPanel/ApplicantCompare.tsx` | input×1 | checkbox |  |  |
 | `src/pages/posts/postedJobs/applicantsPanel/ApplicantPrivateNote.tsx` | textarea×1 |  |  | e.g. Asked about weekend times |
 | `src/pages/posts/postedJobs/DeclineApplicantSheet.tsx` | textarea×1 |  |  | decline-note |
@@ -457,14 +457,14 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/components/postjob/AccessNotesField.tsx` | textarea×1 |  | 500 | requirements · requirements-contact-leak |
 | `src/components/postjob/AddressBlock.tsx` | input×3 | text | 200, 10 | location-label · address-summary · streetAddress · city · state · zipCode |
-| `src/components/postjob/AiJobBuilder.tsx` | textarea×1 |  |  | Describe your job · ai-job-photo |
+| `src/components/postjob/AiJobBuilder.tsx` | textarea×1 |  |  | ai-job-photo |
 | `src/components/postjob/BudgetSection.tsx` | input×1, checkbox/switch/radio×1 | number |  | budget · urgent · urgent-same-day-hint · custom-urgent-fee |
 | `src/components/postjob/CheckoutGlanceCard.tsx` | date/calendar×1 |  |  |  |
 | `src/components/postjob/CheckoutStep.tsx` | checkbox/switch/radio×2 |  |  | gift-sales-tax · checkout-total-notes · save-card · confirm-details · confirm-details-error |
 | `src/components/postjob/detailsSection/DescriptionField.tsx` | textarea×1 |  |  | description · description-contact-leak |
 | `src/components/postjob/detailsSection/PhotoProofToggle.tsx` | checkbox/switch/radio×1 |  |  | require-photo-proof |
 | `src/components/postjob/detailsSection/TitleField.tsx` | input×1 | text |  | title · title-too-long · title-contact-leak |
-| `src/components/postjob/GroupJobCard.tsx` | input×1 | number |  | One fewer Helpr · helpers-needed · Number of Helprs needed · One more Helpr |
+| `src/components/postjob/GroupJobCard.tsx` | input×1 | number |  | helpers-needed |
 | `src/components/postjob/JobCategoryGroups.tsx` | input×1 | search |  | category-picker |
 | `src/components/postjob/MaterialsToggle.tsx` | textarea×1, checkbox/switch/radio×1 |  | 500 | include-materials · materials-note · e.g. 1 gallon of Sherwin-Williams  · materials-note-contact-leak |
 | `src/components/postjob/SellForMeBlanks.tsx` | input×2 | text | 40, 120 |  |

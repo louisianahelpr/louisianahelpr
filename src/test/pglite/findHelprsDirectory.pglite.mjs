@@ -324,8 +324,9 @@ await db.exec(`
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS handle text;
 UPDATE public.profiles SET handle = lower(split_part(full_name, ' ', 1)) WHERE user_id IN ('${ANA}', '${BEN}');
 CREATE TABLE public.reviews (id uuid DEFAULT gen_random_uuid(), reviewee_id uuid, status text, feedback_visible_at timestamptz);
-CREATE TABLE public.jobs (id uuid DEFAULT gen_random_uuid(), helper_id uuid, status text, is_seed boolean NOT NULL DEFAULT false);
-GRANT SELECT ON public.reviews, public.jobs TO anon, authenticated;
+CREATE TABLE public.jobs (id uuid DEFAULT gen_random_uuid(), helper_id uuid, is_group_job boolean, status text, is_seed boolean NOT NULL DEFAULT false);
+CREATE TABLE public.group_job_helpers (job_id uuid, helper_id uuid);
+GRANT SELECT ON public.reviews, public.jobs, public.group_job_helpers TO anon, authenticated;
 -- Stand-in for handle_for_user (20261105171316; its own proof is handleForUser.pglite.mjs): the handle, when set.
 CREATE OR REPLACE FUNCTION public.handle_for_user(p_user_id uuid) RETURNS text LANGUAGE sql STABLE SECURITY DEFINER
   AS $f$ SELECT p.handle FROM public.profiles p WHERE p.user_id = p_user_id $f$;
@@ -344,6 +345,13 @@ const three = (r) => ids(r).filter((x) => [ANA, BEN, TRICK].includes(x));
 const ordered = await find("anon", null);
 check("FTU-0206: more public reviews first, then completed jobs, then a photo (never oldest sign-up first)",
   JSON.stringify(three(ordered)) === JSON.stringify([TRICK, BEN, ANA]), ordered.error ?? JSON.stringify(three(ordered)));
+// Q728: a crew job has no lead (helper_id is null); it counts for every member on its roster.
+await db.exec(`
+WITH c AS (INSERT INTO public.jobs (is_group_job, status) VALUES (true, 'completed'), (true, 'completed') RETURNING id)
+INSERT INTO public.group_job_helpers (job_id, helper_id) SELECT id, '${ANA}' FROM c;`);
+const crewed = await find("anon", null);
+check("FTU-0206/Q728: completed crew jobs count for the member on the roster (two crew jobs go before one)",
+  JSON.stringify(three(crewed)) === JSON.stringify([TRICK, ANA, BEN]), crewed.error ?? JSON.stringify(three(crewed)));
 for (const typed of ["Lafayette Parish", "lafayette parish, LA", "Lafayette, Louisiana"]) {
   const r = await find("anon", null, null, typed);
   check(`FTU-0207/0206: "${typed}" finds the town's own Helpr first, then the parish's`, JSON.stringify(three(r)) === JSON.stringify([BEN, TRICK]) && ids(r).at(-1) === TRICK, r.error ?? JSON.stringify(ids(r)));

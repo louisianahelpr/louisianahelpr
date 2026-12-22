@@ -404,6 +404,8 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.blk.title": "¿Bloquear a {name}?",
   "msg.blk.cancels1": "Bloquear a {name} también cancela 1 trabajo.",
   "msg.blk.cancelsN": "Bloquear a {name} también cancela {n} trabajos.",
+  "msg.blk.takesOff1": "Bloquear a {name} también le quita 1 trabajo para el que le contrataron.",
+  "msg.blk.takesOffN": "Bloquear a {name} también le quita {n} trabajos para los que le contrataron.",
   "msg.blk.pay1": "Usted pagará unos",
   "msg.blk.pay2": "por el tiempo del Helpr y cuenta como una falta en su contra.",
   "msg.blk.noFee": "No se retiene nada por el tiempo del Helpr y no cuenta como falta.",

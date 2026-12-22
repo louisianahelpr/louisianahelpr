@@ -346,15 +346,10 @@ const AUTO_RESOLVE = {
     ),
 };
 const paidOut = (s) => s.payment_status === "payout_pending" || s.status === "completed";
-/** create-payment request_revision, exactly as index.ts writes it (status pinned to in_progress). */
+/** The poster's fix request (JOB-289): the job row lock lets one through and the second reads fix_already_asked. */
 const REQUEST_REVISION = {
-  as: "service",
-  run: (c, f) =>
-    c.query(
-      `UPDATE public.jobs SET status = 'revision_requested', revision_note = 'race-runner Q975', revision_requested_at = now()
-        WHERE id = $1 AND status = 'in_progress'`,
-      [f.job],
-    ),
+  as: "poster",
+  run: (c, f) => c.query("SELECT public.rpc_request_fix($1, 'race-runner Q975')", [f.job]),
 };
 /** create-payment resolve_revision, exactly as index.ts writes it (the double-tap guard is revision_completed_at IS NULL). */
 const RESOLVE_REVISION = {
@@ -485,10 +480,10 @@ const RACES = {
     bad: (s) => s.withdrawn > 0 && (paidOut(s) || s.dispute_status === "auto_resolved"),
   },
   10: {
-    name: "Q975 request_revision double-tap (one request, one notice)",
+    name: "Q975 rpc_request_fix double-tap (one request, one notice)",
     A: REQUEST_REVISION,
     B: REQUEST_REVISION,
-    refusal: /^$/,
+    refusal: /fix_already_asked/,
     bad: (s, f, b) => secondLanded(b),
   },
   11: {

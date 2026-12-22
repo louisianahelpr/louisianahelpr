@@ -139,7 +139,7 @@ describe("FTU-0560: a direct job offer's email says what to do", () => {
     // The SQL half (JOB-169, Q1-13): the newest jobs_notice_email_type sends the direct offer under Job offers.
     const def = effectiveDefs("supabase/migrations").get("jobs_notice_email_type");
     expect(def?.stmt).toBeTruthy();
-    expect(blankSqlComments(def?.stmt ?? "")).toMatch(/WHEN p_type = 'new_offers' AND p_title IN \('You got a direct job offer!'\) THEN 'new_offers'/);
+    expect(blankSqlComments(def?.stmt ?? "")).toMatch(/WHEN p_type = 'new_offers' AND p_title IN \('You got a direct job offer!', 'New job offer'\) THEN 'new_offers'/);
   });
 });
 

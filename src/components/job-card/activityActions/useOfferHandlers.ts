@@ -324,9 +324,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     // just set to `accepted` above, so `?job=` resolves against it and Activity
     // both selects the live bucket ("Needs you", since the offer is being held
     // for them) and pulses the card.
-    // Server-built copy (Q223): the deadline comes from jobs.response_deadline, or on a crew job the
-    // member's own group_job_helpers.response_deadline (JOB-504).
-    await notifyJobParty({ user_id: deadlineDialogApp.helper_id, job_id: selectedJob.id, template: "job_offer" });
+    // JOB-171: the Helpr's "New job offer" is written by the database in the offer's own transaction
+    // (trg_notify_helper_on_job_offer / _crew_offer), so nothing here can leave an offer nobody was told about.
     // Success moment — the poster just hired an applicant. hapticSuccess is
     // a result haptic (fires even under Reduce Motion); the overlay itself
     // self-respects reduced motion (static check, no draw-in).

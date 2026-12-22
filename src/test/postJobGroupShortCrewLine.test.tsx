@@ -5,7 +5,7 @@
  * crew_completes_when_hired_done). The Group job block now says so, and the share reads "at least $X per Helpr"
  * (crewSmallestShare is the smallest share, so no Helpr gets less).
  *
- * @mutate src/components/postjob/GroupJobCard.tsx | will be split: at least ${formatPriceExact( | will be split: ~${formatPriceExact(
+ * @mutate src/components/postjob/GroupJobCard.tsx | will be split: at least $${share} per Helpr. | will be split: ~$${share} per Helpr.
  * @mutate src/components/postjob/GroupJobCard.tsx |         {wordInLang("jw.crewShortPost", "If fewer Helprs sign up, the ones hired still do the job.")} {crewShareBack()} |         More Helprs, more help.
  */
 import { useState } from "react";

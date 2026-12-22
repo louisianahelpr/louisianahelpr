@@ -2,7 +2,7 @@
 --
 -- FTU-0206: the list was photo-first, then OLDEST sign-up, with nothing about how a Helpr has done. It now puts first,
 --   when a town is typed, members whose town is that town, then those whose town contains it, then parish matches;
---   then Helprs with more published reviews, then more completed jobs as the Helpr, then a photo, then newest sign-up.
+--   then Helprs with more published reviews, then more completed jobs as the Helpr (crew jobs included), then a photo, then newest sign-up.
 --   The two counts are ordering hints only (the card's numbers still come from get_public_profile_stats); both read
 --   one indexed column each (idx_reviews_reviewee_id, idx_jobs_helper_id) and never a test or seed job.
 -- FTU-0207: typed "Lafayette Parish", "New Iberia, LA" or "Abbeville Louisiana" found nothing because parish is stored
@@ -84,7 +84,11 @@ BEGIN
        WHERE r.reviewee_id = p.user_id AND r.status = 'published'
          AND r.feedback_visible_at IS NOT NULL AND r.feedback_visible_at <= now()) DESC,
      (SELECT count(*) FROM public.jobs j
-       WHERE j.helper_id = p.user_id AND j.status = 'completed' AND j.is_seed IS NOT TRUE) DESC,
+       WHERE j.helper_id = p.user_id AND j.status = 'completed' AND j.is_seed IS NOT TRUE)
+     -- Q728: a crew has no lead, so a crew job counts for every member on its roster (get_helper_completed_counts' rule).
+     + (SELECT count(*) FROM public.group_job_helpers g JOIN public.jobs j ON j.id = g.job_id
+         WHERE g.helper_id = p.user_id AND j.is_group_job IS TRUE AND j.helper_id IS DISTINCT FROM p.user_id
+           AND j.status = 'completed' AND j.is_seed IS NOT TRUE) DESC,
      (p.avatar_url IS NOT NULL) DESC,
      p.created_at DESC,
      p.user_id

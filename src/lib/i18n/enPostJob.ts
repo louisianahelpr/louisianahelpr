@@ -452,6 +452,9 @@ export const enPostJob = {
   "postJob.zip.unknown": "We don't know ZIP {zip} in Louisiana. Check it, or pick your address from the list.",
   "postJob.zip.short": "Enter the 5-digit ZIP.",
   "postJob.checkZip": "Check the ZIP to continue",
+  // Audit 12-21 JOB-059 (src/lib/jobScheduleCopy.ts).
+  "postJob.tooSoon": "Pick a start at least 2 hours from now, so a Helpr has time to see it and get there.",
+  "postJob.todayClosed": "It is too late to post a job for today. Pick tomorrow or later.",
 } as const;
 
 addEnglish(enPostJob);

@@ -1,5 +1,6 @@
 import { TimePickerWheel } from "@/components/TimePickerWheel";
 import { STREET_ADDRESS_RULE } from "@/lib/streetAddressRule";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { DatePickerField } from "@/components/DatePickerField";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ import { AccessNotesField } from "@/components/postjob/AccessNotesField";
 import { useWeekWindowFollowsDay } from "@/components/postjob/useWeekWindowFollowsDay";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { GROUP_JOBS_ENABLED } from "@/lib/groupJobs";
-import { SCHEDULE_TOO_SOON_COPY, TODAY_CLOSED_COPY } from "@/lib/jobScheduleCopy";
+import { scheduleTooSoonCopy, todayClosedCopy } from "@/lib/jobScheduleCopy";
 import { useSameDayPick } from "@/components/postjob/useSameDayPick";
 import { jobTypeCols } from "@/components/postjob/jobTypeCols";
 import { MaterialsToggle } from "@/components/postjob/MaterialsToggle";
@@ -303,7 +304,7 @@ export function LogisticsSection({
   return (
     <SectionCard
       stepNumber={stepNumber}
-      title="Logistics"
+      title={wordInLang("pjs.logistics", "Logistics")}
       icon={MapPin}
       complete={logisticsComplete}
     >
@@ -360,7 +361,7 @@ export function LogisticsSection({
               </button>
             </div>
             {!sameDayStart ? (
-              <p className="text-ds-12 text-muted-foreground leading-snug">{TODAY_CLOSED_COPY}</p>
+              <p className="text-ds-12 text-muted-foreground leading-snug">{todayClosedCopy()}</p>
             ) : isToday ? (
               <p className="text-ds-12 text-muted-foreground leading-snug" data-testid="need-it-today-note">
                 {startTime.trim() ? tr("postJob.w.todayAt", { time: jobStartTimeLabel(startTime) ?? startTime.trim() }) : tr("postJob.w.today")}
@@ -410,7 +411,7 @@ export function LogisticsSection({
           })}
         </div>
         {/* A held-over today: the error sits on the date, the field to change. */}
-        <FieldError id="date-closed-error">{holdsClosedToday ? TODAY_CLOSED_COPY : undefined}</FieldError>
+        <FieldError id="date-closed-error">{holdsClosedToday ? todayClosedCopy() : undefined}</FieldError>
         {!showCalendar && (
           <Button type="button" variant="link" size="sm" onClick={() => setMoreDates(true)} className="self-start px-0 font-sans text-ds-13 font-semibold text-[hsl(var(--bark))]">
             {tr("postJob.f.moreDates")}
@@ -467,7 +468,7 @@ export function LogisticsSection({
         {/* Live, not submit-only: this clears the moment the poster moves the
             date or the time, so fixing it visibly changes the screen. */}
         <FieldError id="start-time-error">
-          {scheduleInPast && !holdsClosedToday ? SCHEDULE_TOO_SOON_COPY : undefined}
+          {scheduleInPast && !holdsClosedToday ? scheduleTooSoonCopy() : undefined}
         </FieldError>
       </div>
       </div>
@@ -508,7 +509,10 @@ export function LogisticsSection({
         <div data-flat-row="" className="flex items-start gap-2.5">
           <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--bark))]" aria-hidden />
           <p className="font-sans text-ds-13 leading-snug text-muted-foreground">
-            Helprs see <span className="font-semibold text-foreground">{town || "your town"}</span> and the distance. {STREET_ADDRESS_RULE}
+            {wordInLang("pjs.seeTown", "Helprs see")}{" "}
+            <span className="font-semibold text-foreground">{town || wordInLang("pjs.yourTown", "your town")}</span>{" "}
+            {wordInLang("pjs.andDistance", "and the distance.")}{" "}
+            {wordInLang("pjs.streetRule", STREET_ADDRESS_RULE)}
           </p>
         </div>
       </div>

@@ -163,7 +163,7 @@ describe("Q4-74 one money-back sentence", () => {
 describe("Q4-74 series Visit dates panel", () => {
   const D = (date: string, state: string, booked?: true) => ({ date, state, releasedBy: null, holder: null, ...(booked ? { booked } : {}) });
   const panel = (props: Partial<React.ComponentProps<typeof SeriesDatesPanel>> = {}) =>
-    wrap(<SeriesDatesPanel jobId="p1" jobTitle="Dog walks" dateNeeded="2054-09-02" recurrenceDays={[3]} recurrenceWeeks={4}
+    wrap(<SeriesDatesPanel hiredOnce jobId="p1" jobTitle="Dog walks" dateNeeded="2054-09-02" recurrenceDays={[3]} recurrenceWeeks={4}
       userId="me" isPoster={false} firstHelpr={null} splitOk {...props} />);
 
   it("JOB-521: a Helpr reads their own rule, never the poster's money line, and an unbooked date says when it books", async () => {

@@ -59,6 +59,7 @@ describe("Jobs notices email (Jobs audit 11-08 #2)", () => {
     // titles on the Job updates switch.
     // 20261217110200 (JOB-180) restates that with the offer endings (accepted, withdrawn, lost) and the booking clash;
     // 20261217110430 (JOB-377) restates that with the review notices themselves;
+    // 20261221202007 (JOB-171) restates that with the hire offer;
     // 20261221212002 (FTU-0442) restates that with the review reminders that name the person and the job.
     expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261221212002_/);
     expect(matcher).toContain(`p_title LIKE 'How did % do on "%"?'`);

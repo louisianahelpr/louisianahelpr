@@ -6,7 +6,7 @@
  * sentence-case label.
  *
  * @mutate src/components/BlockUserDialog.tsx |               t("msg.blk.block")\n |               t("msg.blk.block") && "Just Block"\n
- * @mutate src/components/BlockUserDialog.tsx | <p className="not-italic font-sans font-semibold text-ds-15 leading-snug text-foreground">\n                    {activeJobCount === 1 | <p className="not-italic font-sans font-semibold text-ds-15 leading-snug" style={{ color: "hsl(var(--burnt-sienna))" }}>\n                    {activeJobCount === 1
+ * @mutate src/components/BlockUserDialog.tsx | <p className="not-italic font-sans font-semibold text-ds-15 leading-snug text-foreground">\n                    {/* JOB-415 | <p className="not-italic font-sans font-semibold text-ds-15 leading-snug" style={{ color: "hsl(var(--burnt-sienna))" }}>\n                    {/* JOB-415
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

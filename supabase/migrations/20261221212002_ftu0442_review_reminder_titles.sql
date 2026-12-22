@@ -4,7 +4,7 @@
 -- the new titles join the 'review' line; the old two stay for rows already written.
 --
 -- Restates 20261217110430_review_notices_emailed.sql's jobs_notice_email_type (JOB-377, with JOB-180's offer endings)
--- verbatim but for the one added 'review' line.
+-- verbatim but for the one added 'review' line, and keeps the hire offer 20261221202007 (JOB-171) added.
 -- Replay-safe: CREATE OR REPLACE of a self-contained IMMUTABLE sql function.
 
 CREATE OR REPLACE FUNCTION public.jobs_notice_email_type(p_type text, p_title text)
@@ -48,7 +48,9 @@ AS $fn$
     -- CHANGED 20261217110430 (JOB-377): the review notices themselves, held and revealed, under the Reviews switch.
     WHEN p_type = 'review' AND (p_title IN ('You have a new review') OR p_title LIKE 'New review from %') THEN 'review'
     -- CHANGED 20261203220649 (JOB-169): a direct offer (notify_helper_on_direct_offer), under the Job offers switch.
-    WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers'
+    -- 20261221202007 (JOB-171): the hire offer too, now that the database writes it (create-notification emailed
+    -- it before).
+    WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!', 'New job offer') THEN 'new_offers'
     -- CHANGED 20261203220649 (JOB-237): the day-before confirm, the confirm reminder, the Nudge, the Helpr's
     -- "Job reposted ... Don't go" and the poster's T-12h alert, under Job updates. Matched on the type each row
     -- carries once the BEFORE INSERT triggers ran ('Your Helpr hasn''t confirmed yet' is refiled to job_updates).

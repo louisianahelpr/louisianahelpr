@@ -193,6 +193,16 @@ export const RPC_ERROR_COPY = {
     confirm_not_open: "You can confirm starting at midnight the day before.",
     not_signed_in: "You're signed out. Sign in and try again.",
   },
+  // JOB-289 (20261221202009): the approve sheet's "Something's not right".
+  rpc_request_fix: {
+    not_authenticated: "You're signed out. Sign in and try again.",
+    job_not_found: "Couldn't send that. The job may already be done or cancelled. Refresh the page.",
+    job_not_in_progress: "Couldn't send that. The job may already be done or cancelled. Refresh the page.",
+    fix_already_asked: "You already asked for a fix. They haven't sent it yet.",
+    fix_needs_description: "Describe what needs fixing so the Helpr knows where to start.",
+    fix_photos_invalid: "Those photos couldn't be used. Take them off, add them again, and send.",
+    crew_job_no_revision: "On a crew job, use Report a problem. It reaches everyone on the crew.",
+  },
   // useOfferHandlers — accepting an applicant (single and group).
   accept_application: {
     ...ACCEPT_REASONS,
@@ -547,6 +557,8 @@ export const RPC_ERROR_COPY = {
   // SeriesDatesPanel — the poster offers the open dates to someone who applied.
   offer_series_dates: {
     not_an_applicant: "You can offer dates only to someone who applied to this series, or who has finished a job for you before.",
+    series_not_hired_yet: "Hire someone from your applicants first. Then you can offer the open dates.",
+    series_one_helpr: "This series has one Helpr for every visit, so you can offer only a date they gave up.",
     nothing_to_offer: "Every upcoming date already has a Helpr, so there is nothing to offer.",
     helper_unavailable: "That person's account is restricted right now, so they can't take dates.",
     series_blocked: "You can't offer dates to someone you've blocked or who has blocked you.",

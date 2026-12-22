@@ -13,7 +13,7 @@
 // @mutate src/hooks/jobsPrefetchTake.ts |   s[part] = undefined; |
 // @mutate src/hooks/jobsPrefetchTake.ts |   if (!p \|\| now - s.at > JOBS_PREFETCH_MAX_AGE_MS \|\| s.userId !== userId) return null; |   if (!p \|\| now - s.at > JOBS_PREFETCH_MAX_AGE_MS) return null;
 // @mutate src/hooks/jobsPrefetchTake.ts |   return posterIds.every((id) => typeof id !== "string" \|\| p.has(id)) && crewIds.every((id) => c.has(id)); |   return true;
-// @mutate src/hooks/useDashboardData.ts |         feedPre = offset === 0 && user ? await takeJobsFeedPrefetch(user.id) : null; |         feedPre = user ? await takeJobsFeedPrefetch(user.id) : null;
+// @mutate src/hooks/useDashboardData.ts |         feedPre = cursor === null && user ? await takeJobsFeedPrefetch(user.id) : null; |         feedPre = user ? await takeJobsFeedPrefetch(user.id) : null;
 // @mutate src/boot/signedInPrefetch.ts |   startJobsPrefetch(pathname); |
 // @mutate src/hooks/jobsPrefetchTake.ts |   return { profile, isAdmin: x.admin[0]?.role === "admin" }; |   return { profile, isAdmin: x.admin.length > 0 \|\| x.profile.length > 0 };
 // @mutate src/hooks/jobsPrefetchTake.ts |   if (profile && profile.user_id !== userId) return null; |
@@ -94,7 +94,7 @@ describe("signed-in /jobs' first reads start from the entry (B43, Q1158)", () =>
     expect(dash).toContain("const PAGE_SIZE = 25;");
     const want = {
       feed: url(sb.from("open_jobs_browse").select(select!).neq("payment_status", "abandoned")
-        .order("boosted_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).range(0, 25)),
+        .order("boosted_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(26)),
       availability: url(sb.from("helper_availability").select("day_of_week, is_available, start_time, end_time")
         .eq("helper_id", UID).is("specific_date", null).order("day_of_week")),
       applied: url(sb.from("applications").select("job_id").eq("helper_id", UID)),
@@ -111,7 +111,7 @@ describe("signed-in /jobs' first reads start from the entry (B43, Q1158)", () =>
     expect(cur).toMatch(/const pre = await takeJobsMePrefetch\(userId\);\s*if \(pre\) return \{ profile: pre\.profile as Profile \| null, isAdmin: pre\.isAdmin, adminCheckFailed: false \};/);
     expect(crewSpotsUrl(BASE, ["a", "b"])).toBe(url(sb.from("open_jobs_browse").select("id, crew_spots_open").in("id", ["a", "b"])));
     // ...and the query asks exactly those chains.
-    expect(dash).toMatch(/\.from\("open_jobs_browse"\)\s*\.select\(columns\)\s*\.neq\("payment_status", "abandoned"\)\s*\.order\("boosted_at", \{ ascending: false, nullsFirst: false \}\)\s*\.order\("created_at", \{ ascending: false \}\)\s*\.range\(offset, offset \+ PAGE_SIZE\)/);
+    expect(dash).toMatch(/\.from\("open_jobs_browse"\)\s*\.select\(columns\)\s*\.neq\("payment_status", "abandoned"\);\s*return \(cursor \? read\.or\(afterFeedCursor\(cursor\)\) : read\)\s*\.order\("boosted_at", \{ ascending: false, nullsFirst: false \}\)\s*\.order\("created_at", \{ ascending: false \}\)\s*\.order\("id", \{ ascending: false \}\)\s*\.limit\(PAGE_SIZE \+ 1\)/);
     expect(dash).toMatch(/\.from\("helper_availability"\)\s*\.select\("day_of_week, is_available, start_time, end_time"\)\s*\.eq\("helper_id", userId\)\s*\.is\("specific_date", null\)\s*\.order\("day_of_week"\)/);
     expect(dash).toMatch(/\.from\("applications"\)\s*\.select\("job_id"\)\s*\.eq\("helper_id", userId\)/);
     expect(dash).toContain('supabase.rpc("get_public_platform_settings")');
@@ -134,7 +134,7 @@ describe("signed-in /jobs' first reads start from the entry (B43, Q1158)", () =>
     expect(importers).toEqual(["src/boot/homePrefetch.ts", "src/boot/shopsPrefetch.ts", "src/boot/signedInPrefetch.ts"]);
     // The feed query takes the first page only, and the context its four reads.
     const dash = code("src/hooks/useDashboardData.ts");
-    expect(dash).toContain("feedPre = offset === 0 && user ? await takeJobsFeedPrefetch(user.id) : null;");
+    expect(dash).toContain("feedPre = cursor === null && user ? await takeJobsFeedPrefetch(user.id) : null;");
     expect(dash).toContain("const pre = await takeJobsCtxPrefetch(userId);");
     expect(dash).toContain("const postersPre = feedPre && coversPosters(feedPre, posterIds, crewIds) ? feedPre : null;");
   });

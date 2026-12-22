@@ -55,12 +55,12 @@
 // Registered mutations - each turns this guard RED on its own:
 //   A per-call idempotency key means the retry after a no-answer failure is a
 //   SECOND real charge instead of Stripe replaying the first.
-// @mutate supabase/functions/charge-recurring-visits/index.ts | : `recurring-visit:${parent.id}:${visitDate}:${hold.id}`; | : `recurring-visit:${parent.id}:${visitDate}:${hold.id}:${Math.random()}`;
+// @mutate supabase/functions/charge-recurring-visits/index.ts | : `recurring-visit:${parent.id}:${visitDate}:${hold.id}${cardKey}`; | : `recurring-visit:${parent.id}:${visitDate}:${hold.id}:${Math.random()}`;
 //   20260927012806: the cron charges a date nobody holds / books someone other than its holder.
 // @mutate supabase/functions/charge-recurring-visits/index.ts |         if (!hold) { |         if (false && !hold) {
 // @mutate supabase/functions/charge-recurring-visits/index.ts | payout follows helper_id.\n            helper_id: holderId, | payout follows helper_id.\n            helper_id: parent.recurring_helper_id,
 // @mutate supabase/functions/charge-recurring-visits/index.ts |       if (holdsRes.error) { |       if (false) {
-// @mutate supabase/functions/charge-recurring-visits/index.ts |           : `recurring-visit:${parent.id}:${visitDate}:${hold.id}`; |           : `recurring-visit:${parent.id}:${visitDate}`;
+// @mutate supabase/functions/charge-recurring-visits/index.ts |           : `recurring-visit:${parent.id}:${visitDate}:${hold.id}${cardKey}`; |           : `recurring-visit:${parent.id}:${visitDate}`;
 //   Money audit 2026-09-25: chargeback, pre-charge re-read, holder changed mid-run.
 // @mutate supabase/functions/charge-recurring-visits/index.ts |       if ((chargebackRes.data ?? []).length > 0) { |       if (false) {
 // @mutate supabase/functions/charge-recurring-visits/index.ts |       if (parent.payment_status === "chargeback" \|\| parent.dispute_status === "stripe_chargeback") { |       if (false) {
@@ -1249,6 +1249,27 @@ describe("charge-recurring-visits edge function", () => {
     expect(charge.payment_method).toBe("pm_series");
     expect(stripeMock.customers.list).not.toHaveBeenCalled();
     expect(stripeMock.paymentMethods.list).not.toHaveBeenCalled();
+  });
+
+  // @mutate supabase/functions/charge-recurring-visits/index.ts |     walletChosenAt(customer as Stripe.Customer) > (pi.created ?? 0) && chosen | chosen
+  // @mutate supabase/functions/charge-recurring-visits/index.ts |           if (card.chosen) cardKey = `:card-${card.paymentMethodId}`; |
+  it("charges the card the poster picked in Settings after the series was paid for, on its own key (JOB-108)", async () => {
+    for (const [chosenAt, paysWith] of [[1_760_000_500, "pm_picked"], [1_760_000_000, "pm_series"]] as const) {
+      resetStripeMock(); resetSupabaseMock(); resetSharedMocks();
+      const fn = await loadConfigured();
+      seedHappyPath();
+      seriesPiRetrieve.mockResolvedValue(seriesCheckoutIntent({ customer: "cus_series", payment_method: "pm_series", created: 1_760_000_100 }));
+      stripeMock.customers.retrieve.mockResolvedValue({
+        id: "cus_series", metadata: { wallet_chosen_at: String(chosenAt) },
+        invoice_settings: { default_payment_method: { id: "pm_picked", type: "card", customer: "cus_series" } },
+      });
+
+      expect((await body(await runOn(fn, "2026-09-01"))).funded).toBe(1);
+      const [charge, opts] = stripeMock.paymentIntents.create.mock.calls[0];
+      expect(charge.customer).toBe("cus_series");
+      expect(charge.payment_method).toBe(paysWith);
+      expect(opts.idempotencyKey.endsWith(":card-pm_picked")).toBe(paysWith === "pm_picked");
+    }
   });
 
   it("a series with no saved card (gift-card checkout) is never charged: both parties are told (Q734)", async () => {

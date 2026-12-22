@@ -119,6 +119,7 @@ export const enJobLines = {
   "jl.approveLeftV2": "{left} left to tap Approve and release or Something's not right. Your money stays held until you approve.",
   "jl.nowOnWayBack": "{name} is on the way back",
   "jl.nowArrivedBack": "{name} is back",
+  "cd.comeBackDone": "You can mark it done on {when}, when you agreed to come back.",
   "cd.youAsked": "You asked to finish {when}",
   "cd.waitingOn": "waiting on {name}",
   "cd.yourHelpr": "Your Helpr",

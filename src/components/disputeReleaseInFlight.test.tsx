@@ -216,11 +216,14 @@ describe("dispute release — same-frame double click sends one request", () => 
     }];
     render(<AdminDisputes />);
     fireEvent.click(await screen.findByRole("button", { name: /Quick: Release to Helpr/ }));
+    // FTU-1663: the decision needs its one line of reason before it can be pressed.
+    expect((await screen.findByRole("button", { name: /^Release payment$/i }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(/Why \(both sides see it\)/), { target: { value: "Photos show it was finished" } });
     doubleClick(await screen.findByRole("button", { name: /^Release payment$/i }));
     await waitFor(() => expect(invokeMock).toHaveBeenCalled());
     await settle();
     expect(invokeMock).toHaveBeenCalledTimes(1);
-    expect(invokeMock.mock.calls[0][1]).toEqual({ body: { action: "admin_release_dispute", jobId: "job-2" } });
+    expect(invokeMock.mock.calls[0][1]).toEqual({ body: { action: "admin_release_dispute", jobId: "job-2", decisionNote: "Photos show it was finished" } });
   });
 });
 

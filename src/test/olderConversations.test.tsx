@@ -79,7 +79,7 @@ describe("threads older than the newest 200 messages (FTU-0475)", () => {
     expect(await inbox()).toEqual(["job-new"]);
     expect(report).toHaveBeenCalled();
     older = { data: [msg("old-1", "job-old", 5)], error: null };
-    fireEvent.click(await screen.findByRole("button", { name: "Couldn't load older conversations. Try again" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Couldn’t load older conversations. Try again." }));
     expect(await inbox()).toEqual(["job-new", "job-old"]);
     expect(rpcMock.mock.calls.filter(([fn]) => fn === "get_older_conversations").map(([, a]) => (a as { p_limit: number }).p_limit)).toEqual([51, 51]);
   });

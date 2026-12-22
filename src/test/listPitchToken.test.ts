@@ -205,7 +205,7 @@ describe("every job-card list uses the one --list-gap pitch (Q213a)", () => {
     const render = code.slice(code.indexOf("renderItem={(job, i) =>"), code.indexOf("<JobFeedCard"));
     expect(render).toContain("setHoveredJobId?.(job.id)");
     expect(render).not.toMatch(/\b(?:pb|mb|gap|space-y)-/);
-    // ~79 px row, no gap (owner 12-21, quiet list).
+    // ~79 px row, no gap (measured 2026-12-21, quiet list).
     expect(code).toMatch(/estimateSize=\{79\}/);
   });
 

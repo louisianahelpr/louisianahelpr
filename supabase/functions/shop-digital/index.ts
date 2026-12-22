@@ -197,8 +197,9 @@ async function remove(body: Record<string, unknown>, userId: string, admin: Supa
   if (error) return rpcRefusal(error);
   if (typeof path === "string") {
     const gone = await admin.storage.from(BUCKET).remove([path]);
-    // The row is gone, so nobody can download it; a left-over object is only storage. No sweep removes it yet
-    // (SHO-377): the log line below is the only record of it.
+    // No path comes back when a buyer paid for this file: it leaves the listing and stays for them (SHO-363).
+    // The row is gone, so nobody can download it; a left-over object is taken by the daily sweep in
+    // listing-photo-purge (shop_digital_orphans).
     if (gone.error) console.error(JSON.stringify({ event: "shop_digital_orphan_object", path, detail: gone.error.message }));
   }
   return json({ ok: true });

@@ -67,7 +67,7 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
       <p className="text-ds-11 text-muted-foreground">
         {wordInLang(
           "sed.ie.filesBody",
-          "PDF, ZIP, PNG or JPG, up to 100 MB each. A ZIP can't hold programs, web pages, SVG files or other ZIP files. Buyers can download them as soon as they pay, for as long as they have an account. Your photos above are the preview; the files stay private. You're paid 72 hours after each sale, unless the buyer reports a problem with the file.",
+          "PDF, ZIP, PNG or JPG, up to 100 MB each. A ZIP can't hold programs, web pages, SVG files or other ZIP files. Buyers can download them as soon as they pay, for as long as they have an account, even if you remove the file or close your shop later. Your photos above are the preview; the files stay private. You're paid 72 hours after each sale, unless the buyer reports a problem with the file.",
         )}
       </p>
       {files.isError && (

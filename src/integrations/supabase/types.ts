@@ -15528,6 +15528,50 @@ export type Database = {
           },
         ]
       }
+      shop_order_digital_files: {
+        Row: {
+          byte_size: number
+          created_at: string
+          ext: string
+          file_id: string
+          file_name: string
+          id: string
+          order_id: string
+          position: number
+          storage_path: string
+        }
+        Insert: {
+          byte_size: number
+          created_at?: string
+          ext: string
+          file_id: string
+          file_name: string
+          id?: string
+          order_id: string
+          position: number
+          storage_path: string
+        }
+        Update: {
+          byte_size?: number
+          created_at?: string
+          ext?: string
+          file_id?: string
+          file_name?: string
+          id?: string
+          order_id?: string
+          position?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_order_digital_files_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "shop_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_order_lines: {
         Row: {
           at_buyer: boolean

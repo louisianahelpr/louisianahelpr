@@ -1139,16 +1139,21 @@ async function clearAvatarPointer(
   });
 }
 
-async function purgeIdentityStorage(
+export async function purgeIdentityStorage(
   admin: PurgeCapableClient,
   userId: string,
   steps: PurgeStep[],
   extraPaths: { bucket: string; paths: string[] }[] = [],
   /** job-photos objects under this member's folder that belong to someone else's listing (listedForSellerPhotoPlan). */
   keepJobPhotos: ReadonlySet<string> = new Set(),
+  /** shop-digital files a buyer paid for (collectSoldDownloads); null = could not be read, so that bucket is not touched. */
+  keepDownloads: ReadonlySet<string> | null = new Set(),
 ): Promise<boolean> {
   let allOk = true;
-  const kept = (bucket: string, paths: string[]) => (bucket === "job-photos" ? paths.filter((p) => !keepJobPhotos.has(p)) : paths);
+  const kept = (bucket: string, paths: string[]) =>
+    bucket === "job-photos" ? paths.filter((p) => !keepJobPhotos.has(p))
+      : bucket === "shop-digital" ? paths.filter((p) => !keepDownloads?.has(p))
+      : paths;
   let totalRemoved = 0;
   const failures: string[] = [];
   const notes: string[] = [];
@@ -1190,7 +1195,12 @@ async function purgeIdentityStorage(
       failures.push(`${bucket}: bucket does not exist — nothing there could be erased`);
       allOk = false;
     }
-    present = IDENTITY_BUCKETS.filter((b) => !missing.includes(b));
+    // SHO-477: with no list of what buyers paid for, erasing the folder could take a paid file. Fail and retry instead.
+    if (keepDownloads === null) {
+      failures.push("shop-digital: could not read which files buyers paid for, so nothing there was erased");
+      allOk = false;
+    }
+    present = IDENTITY_BUCKETS.filter((b) => !missing.includes(b) && !(b === "shop-digital" && keepDownloads === null));
   } catch (err) {
     const msg = caughtMessage(err);
     console.error(`[accountPurge] could not check identity buckets exist:`, msg);
@@ -1200,7 +1210,7 @@ async function purgeIdentityStorage(
 
   for (const bucket of present) {
     try {
-      targets.push({ bucket, paths: await listAllObjects(admin, bucket, userId) });
+      targets.push({ bucket, paths: kept(bucket, await listAllObjects(admin, bucket, userId)) });
     } catch (err) {
       const msg = caughtMessage(err);
       console.error(`[accountPurge] list ${bucket}/${userId} failed:`, msg);
@@ -1270,7 +1280,7 @@ async function purgeIdentityStorage(
   // and it matters here because these are government ID scans.
   for (const bucket of present) {
     try {
-      const left = await listAllObjects(admin, bucket, userId);
+      const left = kept(bucket, await listAllObjects(admin, bucket, userId));
       if (left.length > 0) {
         failures.push(`${bucket}: ${left.length} object(s) still present after remove`);
         allOk = false;
@@ -1504,6 +1514,32 @@ export async function collectListedForSellerPhotos(
     detail: `${plan.sellerExtra.length} seller photo(s) in a Helpr's folder queued; ${plan.helprKeep.size} kept for their sellers`,
   });
   return { ok: true, ...plan };
+}
+
+/**
+ * SHO-477 (owner 2026-12-22): buyers keep the downloads they paid for after the shop's account is gone. The stored
+ * paths in this member's shop-digital folder that a paid order still names. null = not readable: the caller leaves
+ * that bucket alone and fails the storage step, so the deletion is retried rather than a paid file erased.
+ */
+export async function collectSoldDownloads(
+  admin: PurgeCapableClient,
+  userId: string,
+  steps: PurgeStep[],
+): Promise<Set<string> | null> {
+  const { data, error }: PostgrestLike<string[]> = await admin.rpc("shop_digital_sold_paths", { p_owner: userId });
+  // The function ships with the table that records sold files: before it is there, no order names one.
+  if (error?.code === "PGRST202") {
+    steps.push({ step: "sold_downloads", ok: true, detail: "not recorded yet" });
+    return new Set();
+  }
+  if (error || !Array.isArray(data)) {
+    const why = error ? `${error.code ?? "?"}: ${error.message}` : "no list came back";
+    console.error(`[accountPurge] could not read sold downloads for ${userId}:`, why);
+    steps.push({ step: "sold_downloads", ok: false, detail: `read failed (${why})` });
+    return null;
+  }
+  steps.push({ step: "sold_downloads", ok: true, detail: `${data.length} paid download(s) kept for their buyers` });
+  return new Set(data);
 }
 
 /**
@@ -1752,10 +1788,11 @@ export async function purgeAccount(
   await clearAvatarPointer(admin, userId, steps);
   // LEAD-LIST-FOR-SELLER: also before the RPC (see collectListedForSellerPhotos).
   const listed = await collectListedForSellerPhotos(admin, userId, steps);
+  const soldDownloads = await collectSoldDownloads(admin, userId, steps);
   const storageOk = (await purgeIdentityStorage(admin, userId, steps, [
     { bucket: "message-attachments", paths: attachmentPaths },
     { bucket: "job-photos", paths: listed.sellerExtra },
-  ], listed.helprKeep)) && listed.ok;
+  ], listed.helprKeep, soldDownloads)) && listed.ok;
   // BEFORE purgeDatabaseRows, always. It reads `profiles.email`, which step 4e
   // of `purge_user_data` nulls — reversing these two lines turns the retention
   // into a silent no-op that returns 0 and no error. See retainBanIfAny.

@@ -23632,6 +23632,14 @@ export type Database = {
           shown: boolean
         }[]
       }
+      series_offer_candidates: {
+        Args: { p_job_id: string }
+        Returns: {
+          applied: boolean
+          helper_id: string
+          waiting: boolean
+        }[]
+      }
       set_job_photo_shown: {
         Args: { p_job_id: string; p_photo_path: string; p_shown: boolean }
         Returns: boolean

@@ -547,6 +547,8 @@ export const RPC_ERROR_COPY = {
   // SeriesDatesPanel — the poster offers the open dates to someone who applied.
   offer_series_dates: {
     not_an_applicant: "You can offer dates only to someone who applied to this series, or who has finished a job for you before.",
+    series_not_hired_yet: "Hire someone from your applicants first. Then you can offer the open dates.",
+    series_one_helpr: "This series has one Helpr for every visit, so you can offer only a date they gave up.",
     nothing_to_offer: "Every upcoming date already has a Helpr, so there is nothing to offer.",
     helper_unavailable: "That person's account is restricted right now, so they can't take dates.",
     series_blocked: "You can't offer dates to someone you've blocked or who has blocked you.",

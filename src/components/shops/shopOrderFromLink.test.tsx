@@ -116,7 +116,8 @@ describe.each(VIEWS)("SHO-488: $name opens the order a notice names", ({ view, g
     open(view(true), "?order=gone");
     await waitFor(() => expect(toast).toHaveBeenCalledWith("That order isn't here anymore."));
     expect(toast).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId("where").textContent).toBe("");
+    // The address is cleared by its own render, which can land after the toast.
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(""));
     expect(scrolled).toEqual([]);
   });
 });

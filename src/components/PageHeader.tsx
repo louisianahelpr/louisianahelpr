@@ -1,4 +1,5 @@
 import { HelpEntry } from "@/components/help/HelpEntry";
+import { HeaderInboxEntry } from "@/components/inbox/TopBarInbox";
 import BackButton, { BACK_BUTTON_BOX_CLASS } from "@/components/BackButton";
 import HelprMark from "@/components/HelprMark";
 import { PageTitleBar } from "@/components/header/PageTitleBar";
@@ -261,6 +262,9 @@ const PageHeader = ({ title, meta, onBack, backTo, rightSlot, titleActions, phon
   // Otherwise we skip the empty 48px bar and let the title block absorb the
   // safe-area-top padding — pages like PostJob were paying ~100px of dead
   // space for a header bar that had nothing in it.
+  // V-332: with the page's own icons, Help and the Inbox in the row, a long title had under 100px at 375. On a phone it
+  // takes the full width of the row's second line instead; back and the icons keep the first.
+  const longTitleBelow = wrapTitle && !!titleActions && titleTag === "h1" && !hidesTitle && !phoneHidesTitle && title.length > LONG_TITLE_CHARS;
   const showTopBar = showBrand || !!rightSlot;
   // Only absorb the safe-area inset when nothing above us has already cleared
   // it: no own top bar AND no sibling header stacked above (topInsetHandled).
@@ -337,7 +341,7 @@ const PageHeader = ({ title, meta, onBack, backTo, rightSlot, titleActions, phon
               it) so the chevron reads as a lead-in to the heading and the title
               stays the dominant element. Vertically centered against the whole
               eyebrow/title/meta stack. Consistent across every PageHeader page. */}
-          <div className="flex items-center gap-3">
+          <div className={`flex items-center gap-3${longTitleBelow ? " max-sm:flex-wrap max-sm:gap-y-1" : ""}`}>
             {!hideBack && (
               <div className="shrink-0">
                 <BackButton onClick={onBack} to={backTo} label={backLabel} />
@@ -354,7 +358,7 @@ const PageHeader = ({ title, meta, onBack, backTo, rightSlot, titleActions, phon
             )}
             {/* No `mb-1` — see the equal-air note above; the space below the
                 title belongs to the page body's `pt-4`, not to this column. */}
-            <div className="flex flex-col leading-none min-w-0">
+            <div className={`flex flex-col leading-none min-w-0${longTitleBelow ? " max-sm:order-last max-sm:basis-full" : ""}`}>
               {/* Eyebrow render intentionally removed (2026-07-25 decision):
                   the small burnt-sienna uppercase kicker above the title read as
                   redundant noise app-wide (FRESH TODAY / POSTED JOBS / ACTIVITY
@@ -400,10 +404,12 @@ const PageHeader = ({ title, meta, onBack, backTo, rightSlot, titleActions, phon
                 {title}
               </span>
             )}
-            {/* UX-6: the one Help entry on a phone's back-arrow screens. `empty:hidden`: a guest, who has none, keeps the row as it was. */}
+            {/* UX-6: the one Help entry on a phone's back-arrow screens. `empty:hidden`: a guest, who has none, keeps the row as it was.
+                V-332 (owner 12-22): Help stays, and the Inbox sits beside it. */}
             <div className="ml-auto flex items-center gap-1 shrink-0 empty:hidden">
               {titleActions}
               <HelpEntry />
+              <HeaderInboxEntry />
             </div>
           </div>
         </>,

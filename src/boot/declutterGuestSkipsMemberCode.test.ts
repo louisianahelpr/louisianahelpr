@@ -15,7 +15,7 @@
  * src/boot/routePreload.declutter.test.ts.
  *
  * @mutate src/pages/declutter/DeclutterPage.tsx | import DeclutterHome from "@/components/declutter/DeclutterHomeEntry"; | import DeclutterHome from "@/components/declutter/DeclutterHomeView";
- * @mutate src/components/sections/AppTopBar.tsx | import { hasPersistedAuthToken } from "@/lib/persistedAuthToken"; | import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";\nimport "@/components/inbox/InboxButton";
+ * @mutate src/components/inbox/TopBarInbox.tsx | import { hasPersistedAuthToken } from "@/lib/persistedAuthToken"; | import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";\nimport "@/components/inbox/InboxButton";
  * @mutate src/components/savedSearches/SaveSearchButton.tsx | import { whenPageSettled } from "@/lib/routePrefetch"; | import { whenPageSettled } from "@/lib/routePrefetch";\nimport "./SaveSearchSheet";
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | import "@/lib/i18n/enDeclutter"; | import "@/lib/i18n/enDeclutter";\nimport "./ListedWhatNext";
  * @mutate src/components/declutter/DeclutterHomeEntry.tsx | const DeclutterMemberHome = lazy(() => loadModule(() => import("./DeclutterHomeView")) | const DeclutterMemberHome = lazy(() => (() => import("./DeclutterHomeView"))()
@@ -61,7 +61,7 @@ describe("a guest's /declutter first round carries no signed-in chrome", () => {
     const src = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8"));
     expect(src("src/components/declutter/DeclutterHomeEntry.tsx")).toMatch(/lazy\(\(\) => loadModule\(\(\) => import\("\.\/DeclutterHomeView"\)\)/);
     expect(src("src/components/declutter/DeclutterGuestHome.tsx")).toMatch(/lazy\(\(\) => loadModule\(\(\) => import\("\.\/DeclutterBrowseView"\)\)/);
-    const bar = src("src/components/sections/AppTopBar.tsx");
+    const bar = src("src/components/inbox/TopBarInbox.tsx");
     expect(bar).toMatch(/loadModule\(\(\) => import\("@\/components\/inbox\/InboxButton"\)\)/);
     expect(bar).toMatch(/if \(hasPersistedAuthToken\(\)\) void loadInbox\(\)/);
     expect(src("src/components/savedSearches/SaveSearchButton.tsx")).toMatch(/loadModule\(\(\) => import\("\.\/SaveSearchSheet"\)\)/);

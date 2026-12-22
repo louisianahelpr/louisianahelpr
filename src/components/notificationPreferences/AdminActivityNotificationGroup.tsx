@@ -9,6 +9,7 @@ import "@/lib/i18n/enNotifPrefs";
  * The "Member activity" group on the Notifications screen, admins only (owner 11-12, migration 20261112061000): the
  * admin bell's notice for every real member activity (listings, offers, sales, jobs, Shops orders). The notices are
  * always in the bell; this switch only adds push and email, both OFF by default (one per activity would flood them).
+ * A member report has its own row (JOB-575), whose push is ON by default.
  * Not a member-facing preference: an account that is not an admin never gets these notices, so it never sees the row.
  */
 export function AdminActivityNotificationGroup({ renderRow }: { renderRow: (row: Row) => ReactNode }) {

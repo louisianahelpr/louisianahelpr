@@ -1,7 +1,7 @@
 import {
   Briefcase, MessageSquare, DollarSign, Star, Megaphone,
   Navigation, CheckCircle2, Users, RefreshCw, Receipt, ShieldAlert, Sparkles,
-  Tag, HandCoins, MessageCircleQuestion, ShoppingBag, CalendarClock, Undo2, TrendingDown, Search, Store, Info, Gift, Heart,
+  Tag, HandCoins, MessageCircleQuestion, ShoppingBag, CalendarClock, Undo2, TrendingDown, Search, Store, Info, Gift, Heart, Flag,
 } from "lucide-react";
 import type { Prefs, Row } from "./types";
 
@@ -33,6 +33,8 @@ export const defaultPrefs: Prefs = {
   giveaway_reminders: true, email_giveaway_reminders: false,
   // Admin bell activity (20261112061000): the notices are always in an admin's bell; push and email default OFF.
   admin_activity: false, email_admin_activity: false,
+  // A new member report (JOB-575): the one thing an admin acts on, so push defaults ON.
+  admin_report: true, email_admin_report: false,
   declutter_sales: true, email_declutter_sales: true,
   declutter_pickups: true, email_declutter_pickups: true,
   declutter_refunds: true, email_declutter_refunds: true,
@@ -172,6 +174,7 @@ export const declutterRows: Row[] = [
 // The admin bell's notice for every real member activity (listings, offers, sales, jobs, Shops orders). Always in the
 // bell; push and email are OFF until the admin turns them on (they would be one push or email per activity).
 export const adminActivityRows: Row[] = [
+  { key: "admin_report", emailKey: "email_admin_report", label: "Member reports", description: "A member reported a job, a person, a message, a review or a listing. Always in your Inbox; push is on and email is off unless you change them.", icon: <Flag className="w-3.5 h-3.5" /> },
   { key: "admin_activity", emailKey: "email_admin_activity", label: "Member activity", description: "Listings, offers, sales, jobs and Shops orders by members. Always in your Inbox; push and email are off unless you turn them on.", icon: <Info className="w-3.5 h-3.5" /> },
 ];
 

@@ -211,6 +211,8 @@ export const queryKeys = {
   dashboard: {
     context: (userId: string | undefined | null) => ["dashboardContext", userId] as const,
     jobs: (userId: string | undefined | null) => ["dashboardJobs", userId] as const,
+    /** JOB-251: the days the member marked "not available" on Schedule. */
+    daysOff: (userId: string | undefined | null) => ["daysOff", userId] as const,
     proTier: (userId: string | undefined | null) => ["proTier", userId] as const,
     savedSearches: (userId: string | undefined | null) => ["savedSearches", userId] as const,
     lastApplication: (userId: string | undefined | null) => ["lastApplication", userId] as const,

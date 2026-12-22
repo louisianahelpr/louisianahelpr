@@ -191,6 +191,7 @@ rpc_exempt(fn, why) AS (
   ('set_available_now', 'writes profiles.available_until, refused by the banned-profile lock'),
   ('clear_available_now', 'clearing available_until only removes the account from Available now; the profile lock allows exactly that'),
   ('save_weekly_availability', 'SECURITY INVOKER: its INSERT is ban-gated; a delete-only call just clears own hours'),
+  ('set_day_off', 'SECURITY INVOKER (JOB-251, 20261222070105): its INSERT is ban-gated; clearing a day off only removes own row'),
   -- Admin-only: the body refuses anyone without has_role admin.
   ('admin_delete_review', 'admin-only (body checks has_role admin)'),
   ('admin_set_job_flag_review', 'admin-only (body checks has_role admin; JOB-572 flagged-job review mark, 20261217110030)'),

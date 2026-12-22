@@ -18,6 +18,8 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { ProfileSectionError } from "@/components/profile/ProfileSectionError";
 
 import { ScheduleCard } from "@/components/profile/schedule/ScheduleCard";
+import { DayOffToggle } from "@/components/profile/schedule/DayOffToggle";
+import { useDaysOff } from "@/hooks/useDaysOff";
 
 // jobs.offered_to_helper_id is not client-selectable (20260915045110).
 type Job = ReadableJobRow;
@@ -83,7 +85,7 @@ const upcomingFilterWord = (value: UpcomingFilter) =>
  */
 export { SCHEDULE_LAYOUT_CLASS }; // re-exported for the layout test; lives in ./scheduleLayout so the placeholder draws the same grid (Q2013)
 
-export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHeader = false, loadError = false, onRetry }: ScheduleTabProps) {
+export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack, hideHeader = false, loadError = false, onRetry }: ScheduleTabProps) {
   // The viewer's own tier rate — the fallback used for assigned jobs whose
   // stamped fee isn't yet authoritative. Resolved once here rather than per
   // card. Same ladder the Money tab and Work Record use.
@@ -117,8 +119,9 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
   // not raw applications.
   const [upcomingFilter, setUpcomingFilter] = useState<UpcomingFilter>("all");
 
-  // FTU-1397: the self-marked "unavailable" dates read is gone: no screen writes a dated helper_availability row
-  // (HelperAvailability.tsx saves weekly slots only), so the legend no longer promises a block nobody can make.
+  // JOB-251: the days the member marked off from the day view below (set_day_off). Undefined until read, and the
+  // toggle waits for it: before that it could not say which way it goes.
+  const { data: daysOff } = useDaysOff(userId);
   const { lang } = useLanguage();
   const locale = lang === "es" ? "es-US" : "en-US";
 
@@ -268,7 +271,9 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
                   ? (dayJobs.some((j) => j.status === "in_progress")
                     ? wordInLang("sch.blockedJob", "Blocked: job in progress")
                     : wordInLang("sch.bookedDay", "Booked: you have a job this day"))
-                  : null;
+                  : daysOff?.includes(dateStr)
+                    ? wordInLang("sch.dayOff", "Marked not available")
+                    : null;
                 const isBlocked = blockedReason !== null;
                 return (
                   <button
@@ -338,7 +343,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
               const monthHasBlocked = days.some((d) => {
                 if (d === null) return false;
                 const ds = getDateStr(d);
-                return (jobsByDate.get(ds) ?? []).some((j) => j.status === "in_progress" || j.status === "accepted");
+                return !!daysOff?.includes(ds) || (jobsByDate.get(ds) ?? []).some((j) => j.status === "in_progress" || j.status === "accepted");
               });
               return (
                 // V-400 (audit 12-16): 13px in the darker ink (it was 11px light gray). The Today sample is a small copy of
@@ -388,6 +393,9 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
                   {new Date(selectedDate + "T12:00:00").toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}
                 </h3>
               </div>
+              {daysOff && selectedDate >= today && (
+                <DayOffToggle key={selectedDate} userId={userId} date={selectedDate} isOff={daysOff.includes(selectedDate)} />
+              )}
               {selectedJobs.length === 0 ? (
                 <div className="rounded-2xl liquid-glass flex flex-col items-center text-center gap-3 px-6 py-8">
                   <div

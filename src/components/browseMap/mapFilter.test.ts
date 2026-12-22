@@ -238,6 +238,15 @@ describe("the map applies the filters it used to only name (owner 2026-09-21)", 
     expect(f(job({ start_time: "19:00:00" })), "a job past the helper's end time survived").toBe(false);
   });
 
+  // @mutate src/components/browseMap/mapFilter.ts |     if (f.matchAvailability && f.daysOff?.includes(job.date_needed)) return false; |
+  it("JOB-251: a day marked off beats the weekly hours, only while the filter is on", () => {
+    const avail = [{ day_of_week: 5, is_available: true, start_time: "08:00:00", end_time: "17:00:00" }];
+    const on = { ...base, matchAvailability: true, helperAvailability: avail };
+    expect(buildMapJobFilter({ ...on, daysOff: ["2099-01-02"] })(job())).toBe(false);
+    expect(buildMapJobFilter({ ...on, daysOff: ["2099-01-09"] })(job())).toBe(true);
+    expect(buildMapJobFilter({ ...on, matchAvailability: false, daysOff: ["2099-01-02"] })(job())).toBe(true);
+  });
+
   /*
    * THE DEPLOY WINDOW. Migrations auto-deploy on merge but not instantly, so
    * between the merge and db-deploy finishing the RPC returns the old row and

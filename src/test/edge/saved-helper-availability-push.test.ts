@@ -207,5 +207,9 @@ describe("FTU-0661: openings fingerprint", () => {
     expect(change).toEqual({ kind: "opened", newDays: [0, 6], widerDays: [] });
     // A day turned off is not news.
     expect(openingsChange(fp, "v2:6@09:00-17:00")).toEqual({ kind: "none" });
+    // JOB-251: marking one date off, or taking it back, leaves the fingerprint as it was.
+    const week = [{ day_of_week: 6, start_time: "09:00:00", end_time: "17:00:00", is_available: true }];
+    expect(availabilityFingerprint([...week, { day_of_week: 6, specific_date: "2026-12-26", is_available: false, start_time: null, end_time: null }]))
+      .toBe(availabilityFingerprint(week));
   });
 });

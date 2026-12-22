@@ -17,6 +17,7 @@ import { useMembershipsOn } from "@/hooks/useMembershipsOn";
 import type { MapJobFilterInput } from "@/components/browseMap/mapFilter";
 import { useDashboardJobsCount } from "@/hooks/useDashboardJobsCount";
 import { jobMatchesWhen, jobWhenRange } from "@/lib/jobWhenFilter";
+import { useDaysOff } from "@/hooks/useDaysOff";
 import { jobLastDay } from "@/lib/jobDateWindow";
 import { isJobExcludedForViewer, type ViewerFeedExclusions } from "@/pages/home/viewerFeedExclusions";
 
@@ -112,6 +113,7 @@ interface UseDashboardFiltersOptions {
 }
 
 const EMPTY_ID_SET: ReadonlySet<string> = new Set();
+const NO_DAYS: readonly string[] = [];
 
 /** The filters a view stands on, as one comparable string (JOB-037). */
 const filterKeyOf = (read: (key: string) => string): string =>
@@ -160,6 +162,8 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
   // Board 24 "When": which day the job is on (jobWhenFilter.ts).
   const [jobWhen, setJobWhen] = useState(() => param("when"));
   const [matchAvailability, setMatchAvailability] = useState(() => param("avail") === "1");
+  // JOB-251: days marked off on Schedule. Read only while the filter that uses them is on.
+  const daysOff = useDaysOff(userId, matchAvailability).data ?? NO_DAYS;
   const [boostedOnly, setBoostedOnly] = useState(() => param("boost") === "1");
   const [urgentOnly, setUrgentOnly] = useState(() => param("urgent") === "1");
 
@@ -452,6 +456,8 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       // enforces it via `public.early_access_cutoff()`.
       const jobAge = Date.now() - new Date(job.created_at).getTime();
       if (jobAge < earlyAccessDelayMs(earlyAccessTier, membershipsOn)) return false;
+      // JOB-251: a day marked off on Schedule beats the weekly hours.
+      if (matchAvailability && daysOff.includes(job.date_needed)) return false;
       if (matchAvailability && helperAvailability.length > 0) {
         const jobDate = new Date(job.date_needed + "T12:00:00");
         const jobDow = jobDate.getDay();
@@ -513,7 +519,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
         }
         default: return compareJobsBySortMode(a, b, sortBy, effectiveFee);
       }
-    }), [browsableJobs, userId, searchQuery, searchCategories, selectedCategory, minBudget, maxBudget, locationFilter, nearbyMiles, userLoc, expiresWithin, whenRange, earlyAccessTier, matchAvailability, helperAvailability, sortBy, boostedOnly, urgentOnly, profile?.parish, profile?.location, smartIndexByJobId, todayLocalDate, effectiveFee, viewerExclusions, membershipsOn]);
+    }), [browsableJobs, userId, searchQuery, searchCategories, selectedCategory, minBudget, maxBudget, locationFilter, nearbyMiles, userLoc, expiresWithin, whenRange, earlyAccessTier, matchAvailability, helperAvailability, daysOff, sortBy, boostedOnly, urgentOnly, profile?.parish, profile?.location, smartIndexByJobId, todayLocalDate, effectiveFee, viewerExclusions, membershipsOn]);
 
   // The same filter state, shaped for the Browse map. The map runs its own
   // (unpaginated) fetch against a narrow PII-safe row, so it can't reuse
@@ -543,13 +549,14 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       // there, just never wired up, and the map went on showing every pin
       // while the list narrowed.
       helperAvailability,
+      daysOff,
       // JOB-016: the price filter compares the card's take-home, which depends on the viewer's rate.
       effectiveFee,
     }),
     [
       selectedCategory, searchQuery, minBudget, maxBudget, urgentOnly, boostedOnly,
       expiresWithin, whenRange, matchAvailability, nearbyMiles, userLoc, earlyAccessTier,
-      helperAvailability, effectiveFee,
+      helperAvailability, daysOff, effectiveFee,
     ],
   );
 

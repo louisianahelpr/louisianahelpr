@@ -23844,6 +23844,10 @@ export type Database = {
           waiting: boolean
         }[]
       }
+      set_day_off: {
+        Args: { p_date: string; p_off: boolean }
+        Returns: boolean
+      }
       set_job_photo_shown: {
         Args: { p_job_id: string; p_photo_path: string; p_shown: boolean }
         Returns: boolean

@@ -615,6 +615,12 @@ export const enAccount = {
   "sch.blocked": "Blocked",
   "sch.blockedJob": "Blocked: job in progress",
   "sch.bookedDay": "Booked: you have a job this day",
+  // JOB-251: one day marked off on Schedule.
+  "sch.dayOff": "Marked not available",
+  "sch.dayOffSet": "I'm not available this day",
+  "sch.dayOffUndo": "I'm available this day",
+  "sch.dayOffNote": "You marked this day as not available. Your weekly hours stay the same.",
+  "sch.dayOffFailed": "We couldn't save that day. Please try again.",
   "sch.showingNext": "Showing the next 10.",
   "sch.seeAll": "See all",
   "acct.wr.footMade": "Made from this member's completed jobs on Louisiana Helpr on {date}.",

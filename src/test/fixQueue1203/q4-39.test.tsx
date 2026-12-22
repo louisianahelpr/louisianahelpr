@@ -165,7 +165,7 @@ describe("Q4-39: Holiday Hub", () => {
     expect(url("E132")).toMatch(/^https:\/\/www\.shrevearts\.org\/events-2-1\/2026\/11\/21\/happy-holidays-wrap-it-up/);
     expect(url("E167")).toBe("https://www.nsula.edu/press-room/campus-events-and-activities-for-nov-29-dec-5/");
     expect(url("E138")).toBe("https://www.radiancetechnologiesindependencebowl.com/50th-anniversary");
-    // FTU-0910 (12-21): the season was over for the events with no 2026 page, so they were dropped, never given a guessed
+    // FTU-0910 (2026-12-21): the season was over for the events with no page for this year, so they were dropped, never given a guessed
     // date. Land of Lights stays undated, and so do the Christmas Eve bonfires (E095).
     const dropped = ["E007", "E012", "E018", "E021", "E022", "E023", "E035", "E037", "E048", "E049", "E050", "E051", "E058", "E103", "E104", "E135", "E136", "E156", "E157", "E158"];
     expect(all.filter((x) => dropped.includes(x.id))).toEqual([]);

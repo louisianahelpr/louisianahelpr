@@ -4,7 +4,7 @@
  *
  * SHO-390: a message carries the order or request it is about, only when that belongs to the chat; the notice names it.
  * SHO-391: an admin reads the messages around a reported one and takes it down; the words are gone for both sides.
- * SHO-400: 60 chats page 50 + 10, by side, and the summary counts all 60.
+ * SHO-400: a side with more chats than one page holds gets the rest on the next page, and the summary counts them all.
  *
  *   node src/test/pglite/sho390ShopChatAboutRemovePages.pglite.mjs                    # ALL OK (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/sho390ShopChatAboutRemovePages.pglite.mjs # RED (the old bodies)

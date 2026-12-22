@@ -1,5 +1,5 @@
 /**
- * Audit 12-1 Medium #75: the Helpr's Wrapped showed "180 neighbors helped" next to "1 person worked with". The 180 is
+ * Audit 2026-12-01 Medium #75: the Helpr's Wrapped showed "180 neighbors helped" next to "1 person worked with". The 180 is
  * stats.jobsCompleted, a count of JOBS (all 180 were for one poster), so the tile and the share line now say jobs.
  * The people count stays on its own tile ("people worked with", from distinct customer ids).
  *

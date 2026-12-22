@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * PGlite proof for 20261221202006_badge_reads_schedule_asks.sql (JOB-206): my_badge_reads(['schedule_asks']) returns
- * only the jobs whose LIVE date/time request waits on the caller. 20261221210810 restates the function after it (the
- * shop section), so it is applied next and the same checks run on the definition that wins. Run: node src/test/pglite/job206ScheduleAsksBadge.pglite.mjs
+ * only the jobs whose LIVE date/time request waits on the caller. A later migration (20261221210810_*.sql) states the function
+ * again for the shop section, so it is applied next and the same checks run on the definition that wins. Run: node src/test/pglite/job206ScheduleAsksBadge.pglite.mjs
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";

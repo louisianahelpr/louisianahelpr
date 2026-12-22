@@ -226,6 +226,7 @@ export const SHOPS_RPC_ERROR_COPY = {
   shops_create_item: {
     account_restricted: SC.account_restricted,
     description_too_long: SC.description_too_long,
+    downloads_not_open: SC.downloads_not_open,
     digital_no_stock: SC.digital_no_stock,
     feature_disabled: SC.feature_disabled,
     invalid_kind: SC.invalid_kind,
@@ -369,6 +370,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     account_restricted: SC.account_restricted,
     description_too_long: SC.description_too_long,
     feature_disabled: SC.feature_disabled,
+    downloads_not_open: SC.downloads_not_open,
     digital_no_stock: SC.digital_no_stock,
     invalid_kind: SC.invalid_kind,
     invalid_lead_time: SC.invalid_lead_time,

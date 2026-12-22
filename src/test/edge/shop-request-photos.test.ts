@@ -66,7 +66,7 @@ describe("SHO-327: photos on a custom request", () => {
     expect(await call({ action: "confirm", path: PATH })).toEqual({ status: 200, body: { ok: true } });
   });
 
-  // @mutate supabase/functions/shop-request-photos/index.ts | if (!served && res.status !== 404 && res.status !== 400) throw | if (res.status >= 500) throw
+  // @mutate supabase/functions/shop-request-photos/index.ts | if (!missing) throw | if (res.status >= 500) throw
   it.each([403, 429, 503])("storage answering %s is our failure, not 'you did not upload it'", async (status) => {
     uploaded(JPEG);
     vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status })));
@@ -80,6 +80,27 @@ describe("SHO-327: photos on a custom request", () => {
     uploaded(JPEG);
     vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 404 })));
     expect(await call({ action: "confirm", path: PATH })).toEqual({ status: 400, body: { error: "photo_not_uploaded" } });
+  });
+
+  // @mutate supabase/functions/shop-request-photos/index.ts | (res.status === 400 && saysMissing(await res.text().catch(() => ""))) | res.status === 400
+  it("storage's 400 means not uploaded only when it says the file is missing", async () => {
+    uploaded(JPEG);
+    const answer = (body: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status: 400 })));
+    answer(JSON.stringify({ statusCode: "404", error: "not_found", message: "Object not found" }));
+    expect(await call({ action: "confirm", path: PATH })).toEqual({ status: 400, body: { error: "photo_not_uploaded" } });
+    for (const body of [JSON.stringify({ statusCode: "400", error: "InvalidJWT", message: "jwt expired" }), "bad request"]) {
+      answer(body);
+      const res = await call({ action: "confirm", path: PATH });
+      expect(res.status).toBeGreaterThanOrEqual(500);
+      expect(res.body.error).not.toBe("photo_not_uploaded");
+    }
+  });
+
+  // @mutate supabase/functions/shop-request-photos/index.ts | if (left.data) throw | if (false) throw
+  it("a photo checked while its file was being deleted is a failure, not a quiet yes", async () => {
+    uploaded(JPEG);
+    scenario.writeSelectRows["shop_custom_request_photos:delete"] = [];
+    expect((await call({ action: "remove", path: PATH })).status).toBeGreaterThanOrEqual(500);
   });
 
   it("links are made only for the paths the database gives the signed-in caller", async () => {

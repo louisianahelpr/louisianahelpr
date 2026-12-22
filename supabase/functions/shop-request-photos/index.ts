@@ -42,6 +42,17 @@ function ownPath(path: string, userId: string): boolean {
   return more.length === 0 && uid === userId && folder === "shop-requests" && UUID.test(request ?? "") && UUID.test(file ?? "");
 }
 
+/** Storage's own "no such file" inside a 400, for example {"statusCode":"404","error":"not_found"}. */
+function saysMissing(text: string): boolean {
+  try {
+    const said = JSON.parse(text) as { statusCode?: unknown; error?: unknown };
+    return String(said?.statusCode) === "404" || said?.error === "not_found";
+  } catch {
+    // Not JSON, so storage did not say "no such file": the caller treats it as our failure and throws.
+    return false;
+  }
+}
+
 async function readHead(admin: SupabaseClient, path: string): Promise<Uint8Array | null> {
   const link = await admin.storage.from(BUCKET).createSignedUrl(path, 60);
   if (link.error || !link.data?.signedUrl) {
@@ -51,13 +62,15 @@ async function readHead(admin: SupabaseClient, path: string): Promise<Uint8Array
   }
   const res = await fetch(link.data.signedUrl, { headers: { Range: `bytes=0-${SNIFF_BYTES - 1}` } });
   const served = res.status === 206 || res.status === 200;
-  // Only 404 (or storage's 400 for the same thing) can mean "you did not upload it". A refusal, a limit or an outage
-  // is this function's failure, not the member's.
-  if (!served && res.status !== 404 && res.status !== 400) throw new Error(`upload check failed: storage answered ${res.status}`);
-  if (!served || !res.body) {
+  // Only a missing file can mean "you did not upload it". Storage says so with a 404, or with a 400 whose body names a
+  // 404. A bad link, a refusal, a limit or an outage is this function's failure, not the member's.
+  if (!served) {
+    const missing = res.status === 404 || (res.status === 400 && saysMissing(await res.text().catch(() => "")));
+    if (!missing) throw new Error(`upload check failed: storage answered ${res.status}`);
     console.error("[shop-request-photos] upload check answered", res.status);
     return null;
   }
+  if (!res.body) throw new Error("upload check failed: storage sent no file bytes");
   // Only the first bytes, even when the server ignores Range and sends the whole object.
   const reader = res.body.getReader();
   const head = new Uint8Array(SNIFF_BYTES);
@@ -77,8 +90,13 @@ async function readHead(admin: SupabaseClient, path: string): Promise<Uint8Array
 async function dropPhoto(admin: SupabaseClient, path: string): Promise<void> {
   const gone = await admin.storage.from(BUCKET).remove([path]);
   if (gone.error) throw new Error(`photo not removed: ${gone.error.message}`);
-  const row = await admin.from("shop_custom_request_photos").delete().eq("path", path).is("checked_at", null);
+  const row = await admin.from("shop_custom_request_photos").delete().eq("path", path).is("checked_at", null).select("path");
   if (row.error) throw new Error(`photo row not removed: ${row.error.message}`);
+  if (row.data?.length) return;
+  // Nothing deleted: a second tap already removed it (fine), or it was checked meanwhile and its file is now gone.
+  const left = await admin.from("shop_custom_request_photos").select("path").eq("path", path).maybeSingle();
+  if (left.error) throw new Error(`photo row not re-read: ${left.error.message}`);
+  if (left.data) throw new Error("photo row not removed: it was checked while its file was being deleted");
 }
 
 serve(async (req) => {

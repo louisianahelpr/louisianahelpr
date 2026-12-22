@@ -43,7 +43,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | .gg-card-more{min-height:44px; | .gg-card-more{min-height:32px;
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-top10 .gg-nm .gg-nm-meta{justify-content:flex-start;margin-top:0; | .gg-top10 .gg-nm .gg-nm-meta{justify-content:flex-start;margin-top:auto;
  * @mutate src/pages/info/holidays/holidayParts.tsx |       <h3 className="text-ds-16 font-semibold leading-snug text-foreground">{item.name}</h3> |       <h3 className="text-ds-16 font-semibold leading-snug text-foreground">{item.name}{tag}</h3>
- * @mutate src/pages/info/holidays/HolidayHub.tsx | <HolidayNothing onClear={() => setQuery("")} clearLabel="Clear search"> | <HolidayNothing onClear={clearAll}>
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | <HolidayNothing onClear={() => setQuery("")} clearLabel={W.searchClear}> | <HolidayNothing onClear={clearAll}>
  * @mutate src/pages/info/giftGuides/giftWishStyles.ts | .gg-savefor-box{display:flex;flex-wrap:wrap;align-items:center} | .gg-savefor-box{}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | @media (max-width:479px){.gg-countrow{gap:4px}} | @media (max-width:479px){.gg-countrow{gap:12px}}
  */
@@ -231,8 +231,9 @@ describe("polish audit 1122 #17/#28/#29: the Holiday Hub", () => {
   it("#28/#29: Home hidden on /holidays; a no-match search says so and clears the search", () => {
     expect(src("src/components/Navbar.tsx")).toContain('const NAV_HOME_HIDDEN_ON = ["/browse", "/jobs", "/declutter", "/gift-guides", "/holidays"] as const;');
     const hub = src("src/pages/info/holidays/HolidayHub.tsx");
-    expect(hub).toContain('<HolidayNothing onClear={() => setQuery("")} clearLabel="Clear search">');
-    expect(hub).toContain("{`No lights or events match \"${query.trim()}\".`}");
+    expect(hub).toContain('<HolidayNothing onClear={() => setQuery("")} clearLabel={W.searchClear}>');
+    expect(hub).toContain("{W.searchNothing(query.trim())}");
+    expect(src("src/content/holidayHub/holidayHubWords.ts")).toContain("`No lights or events match \"${q}\".`");
     // #28's "Shopping too?" link sat above the filters; owner 2026-11-22 ("Remove the words above 82 light displays then
     // move that and the and filter and search up") took it and the intro out, so the count, search and filter row is the
     // first thing in the page body, right under the banner.

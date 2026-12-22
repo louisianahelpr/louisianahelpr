@@ -7,6 +7,7 @@
 import { checkedDays, type GiftGuidesWords } from "./giftGuides";
 import { bitsEs, dealCardsEs, dealNamesEs, dealsEs, samsEs, sbsEs, sbsSaysEs, smallBizEs } from "./giftGuidesEsDeals";
 import { qaEs } from "./giftGuidesEsQa";
+import { hubEs } from "./giftGuidesEsHub";
 import { alertErrorsEs, alertsEs, dupeEs, finderEs, funEs } from "./giftGuidesEsFun";
 import { printableTextEs, printablesEs, quizTextEs } from "./giftGuidesEsPrint";
 import { listsEs, wishFullEs } from "./giftGuidesEsWish";
@@ -69,6 +70,7 @@ const tablesEs = {
   dealNames: dealNamesEs,
   bits: bitsEs,
   qa: qaEs,
+  hub: hubEs,
   smallBiz: smallBizEs,
   sams: samsEs,
   sbs: sbsEs,

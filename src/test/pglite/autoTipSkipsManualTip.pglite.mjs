@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261203200340_auto_tip_skips_manual_tip.sql (fix queue 12-03, Q1-11: JOB-363).
+ * PGlite proof for 20261222200102_auto_tip_goes_to_each_crew_member.sql (fix queue 12-03, Q1-11: JOB-363).
  *
  * A paid manual tip from the poster removes that (job, member) from auto_tip_candidates, in the one-Helpr arm and in
  * the crew arm (only the member who was tipped). A manual tip still being paid (pending) or a failed one does not, nor
@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261203200340_auto_tip_skips_manual_tip.sql`, "utf8");
+const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261222200102_auto_tip_goes_to_each_crew_member.sql`, "utf8");
 const FUNDED = /CREATE OR REPLACE FUNCTION public\.job_payment_is_funded[\s\S]*?\n\$\$;/.exec(readFileSync(`${DIR}20260907060556_gate_helper_award_on_funded_escrow.sql`, "utf8"))[0];
 
 const db = new PGlite();
@@ -27,7 +27,7 @@ await db.exec(`
   create role anon; create role authenticated; create role service_role;
   create type public.auto_tip_mode as enum ('off','percent','fixed');
   create type public.job_status as enum ('open','accepted','in_progress','completed','cancelled','revision_requested','disputed','pending_approval');
-  create table public.profiles(user_id uuid primary key, auto_tip_mode public.auto_tip_mode not null default 'off', auto_tip_enabled_at timestamptz);
+  create table public.profiles(user_id uuid primary key, auto_tip_mode public.auto_tip_mode not null default 'off', auto_tip_enabled_at timestamptz, auto_tip_cap numeric);
   create table public.jobs(id uuid primary key, customer_id uuid, helper_id uuid, budget numeric, status public.job_status,
     completed_at timestamptz, payment_status text, has_active_dispute boolean default false, dispute_status text,
     is_group_job boolean default false, helpers_needed integer, stripe_payment_intent_id text);
@@ -50,7 +50,7 @@ if (process.env.NEW_MIGRATION === "skip") {
 const P = "00000000-0000-4000-8000-0000000000a1", OTHER = "00000000-0000-4000-8000-0000000000a2";
 const H = "00000000-0000-4000-8000-0000000000b1", C1 = "00000000-0000-4000-8000-0000000000c1", C2 = "00000000-0000-4000-8000-0000000000c2";
 const J = (n) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
-await db.exec(`insert into public.profiles values ('${P}', 'percent', now() - interval '30 days'), ('${OTHER}', 'off', null);`);
+await db.exec(`insert into public.profiles values ('${P}', 'percent', now() - interval '30 days', null), ('${OTHER}', 'off', null, null);`);
 // Jobs 1-5: one Helpr. 6: a crew of two.
 for (const n of [1, 2, 3, 4, 5]) {
   await db.query(`insert into public.jobs (id, customer_id, helper_id, budget, status, completed_at, payment_status)

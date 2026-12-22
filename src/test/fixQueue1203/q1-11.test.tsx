@@ -14,7 +14,7 @@
  *
  * @mutate supabase/migrations/20261203200338_review_notice_pairs_the_reciprocal.sql |       AND reviewer_id = NEW.reviewee_id -- JOB-365 |       -- JOB-365
  * @mutate supabase/migrations/20261221202011_withdrawn_dispute_returns_to_its_fix.sql |   IF NEW.status = 'revision_requested'\n     AND (OLD.status IS DISTINCT FROM 'revision_requested'\n          OR NEW.revision_requested_at IS DISTINCT FROM OLD.revision_requested_at) THEN\n    NEW.revision_deadline | IF NEW.status = 'revision_requested'\n     AND (OLD.status IS DISTINCT FROM 'revision_requested') THEN\n    NEW.revision_deadline
- * @mutate supabase/migrations/20261203200340_auto_tip_skips_manual_tip.sql |         AND mt.source <> 'auto' AND mt.payment_status = 'paid'\n    )\n  UNION ALL |         AND false\n    )\n  UNION ALL
+ * @mutate supabase/migrations/20261222200102_auto_tip_goes_to_each_crew_member.sql |         AND mt.source <> 'auto' AND mt.payment_status = 'paid'\n    )\n  UNION ALL |         AND false\n    )\n  UNION ALL
  * @mutate supabase/functions/auto-tip-charge/index.ts |         if ((manualTips ?? []).length > 0) { |         if (false) {
  * @mutate supabase/functions/create-payment/index.ts |       if ((autoTips ?? []).length > 0) { |       if (false) {
  * @mutate src/lib/autoTipForJob.ts |   if (rows.some((r) => TIPPED.has(r.payment_status ?? "") \|\| (r.source === "auto" && r.payment_status === "pending"))) return "tipped"; |   if (false) return "tipped";
@@ -181,7 +181,7 @@ describe("fix queue 12-03 Q1-11", () => {
   it("JOB-363 a paid manual tip ends the automatic tip (SQL both arms, the edge's pre-charge read), an auto tip ends the manual one, and the tip surfaces read both", () => {
     // SQL: both arms of auto_tip_candidates leave out a (job, member) the poster already tipped by hand.
     const cands = flat("auto_tip_candidates");
-    expect(DEFS.get("auto_tip_candidates")?.file).toBe("20261203200340_auto_tip_skips_manual_tip.sql");
+    expect(DEFS.get("auto_tip_candidates")?.file).toBe("20261222200102_auto_tip_goes_to_each_crew_member.sql");
     expect(cands).toMatch(/mt\.helper_id = j\.helper_id AND mt\.tipper_id = j\.customer_id AND mt\.source <> 'auto' AND mt\.payment_status = 'paid'/);
     expect(cands).toMatch(/mt\.helper_id = g\.helper_id AND mt\.tipper_id = j\.customer_id AND mt\.source <> 'auto' AND mt\.payment_status = 'paid'/);
     // Edge: the same predicate is read after the claim and before the charge; found = a terminal row, no notice, no charge.

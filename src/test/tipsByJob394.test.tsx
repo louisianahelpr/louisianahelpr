@@ -12,7 +12,7 @@ const h = vi.hoisted(() => ({ files: [] as { blob: Blob }[] }));
 vi.mock("@/lib/fileExport", () => ({ saveOrShareFile: async (f: { blob: Blob }) => { h.files.push(f); } }));
 vi.mock("@/integrations/supabase/client", () => {
   const paid = { data: [{ job_id: "j1", amount: 5, created_at: "2026-03-05T10:00:00Z" }, { job_id: "j1", amount: 2.5, created_at: "2026-03-05T10:00:00Z" }, { job_id: "j1", amount: 9, created_at: "2024-03-05T10:00:00Z" }], error: null };
-  const read: Record<string, unknown> = { select: () => read, eq: () => read, then: (ok: (v: unknown) => unknown) => Promise.resolve(paid).then(ok) };
+  const read: Record<string, unknown> = { select: () => read, eq: () => read, order: () => read, range: () => read, then: (ok: (v: unknown) => unknown) => Promise.resolve(paid).then(ok) };
   const job = (id: string, title: string) => ({ job_id: id, date_completed: "2026-03-04", job_title: title, category: "yard_work", parish: "Lafayette", tax_status: "exempt", gross_budget: 50, platform_fee: 0, parish_tax_collected: 0, net_payout: 45 });
   return { supabase: {
     from: () => read,

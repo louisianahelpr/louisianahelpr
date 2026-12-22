@@ -7,7 +7,7 @@
 import { addEnglish } from "./enRegistry";
 
 export const enJobsSettings = {
-  "jset.pageTitle": "Jobs settings — Helpr",
+  "jset.pageTitle": "Your job tools — Helpr",
   "jset.group.post": "When you hire help",
   "jset.group.work": "When you do jobs for others",
   "jset.saved_helpers.label": "Saved Helprs",

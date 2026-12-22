@@ -181,9 +181,9 @@ for (const [i, variant] of [
       }
       // The Jobs settings gear is the LAST control at the tabs row's right end, on every width, never in the top bar
       // (owner 2026-10-28, desktop: "move gear down with the other icons").
-      const gear = page.getByRole("button", { name: "Jobs settings" });
+      const gear = page.getByRole("button", { name: "Your job tools" });
       await expect(gear, `one gear @ ${variant.tag}`).toHaveCount(1);
-      await expect(bar.getByRole("button", { name: "Jobs settings" }), `no gear in the top bar @ ${variant.tag}`).toHaveCount(0);
+      await expect(bar.getByRole("button", { name: "Your job tools" }), `no gear in the top bar @ ${variant.tag}`).toHaveCount(0);
       const gearBox = (await gear.boundingBox())!;
       expect(gearBox.y, `the gear sits in the tabs row @ ${variant.tag}`).toBeGreaterThanOrEqual(tabsRow.y - 1);
       expect(gearBox.y + gearBox.height, `the gear sits in the tabs row @ ${variant.tag}`).toBeLessThanOrEqual(tabsRow.y + tabsRow.height + 1);

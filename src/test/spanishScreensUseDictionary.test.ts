@@ -384,7 +384,7 @@ const ALLOWED: Record<string, string[]> = {
   "src/pages/auth/signup/SignupStep1.tsx": ["CapsLock", "Enter", "Enter", "Enter", "Enter"],
   // English config names (tests and the @mutate lines read them); the member sees each tab's labelKey and
   // the gear's labelKey through t() (jobsTabsInSpanish.test.tsx renders them in Spanish).
-  "src/pages/jobs/JobsSection.tsx": ["Jobs settings", "Posted", "Working"],
+  "src/pages/jobs/JobsSection.tsx": ["Your job tools", "Posted", "Working"],
   // Keyboard key names; the Browse tab reads tr("tabs.browse") (F260q, 11-11).
   "src/components/sections/SectionTabs.tsx": ["ArrowRight", "ArrowLeft", "Home", "End"],
   // SHO-054: the category radios' key names (KeyboardEvent.key), never shown.

@@ -155,8 +155,8 @@ describe("Q3-45", () => {
     expect(jobs).toBeGreaterThan(sections);
     expect(updates).toBeGreaterThan(jobs);
     expect(src.slice(sections, jobs)).not.toContain("</Group>");
-    expect(src.slice(jobs, updates)).toContain('label="Jobs settings" sub="Hours, licenses, saved Helprs, pets" onClick={() => navigate("/jobs/settings")}');
-    expect(enSettings["settings.jobsSettings"]).toBe("Jobs settings");
+    expect(src.slice(jobs, updates)).toContain('label="Your job tools" sub="Hours, licenses, saved Helprs, pets" onClick={() => navigate("/jobs/settings")}');
+    expect(enSettings["settings.jobsSettings"]).toBe("Your job tools");
     expect(esStr["settings.jobsSettings"]).toBeTruthy();
     expect(esStr["settings.jobsSettingsSub"]).toBeTruthy();
   });

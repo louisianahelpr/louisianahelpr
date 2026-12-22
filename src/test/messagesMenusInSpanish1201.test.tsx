@@ -80,7 +80,7 @@ describe("audit 12-1 #53: chat and inbox menus in Spanish", () => {
     expect(header).toContain('wordInLang("msg.mt.muteItem", "Mute notifications…")');
     expect(header).toContain('wordInLang("msg.blockUser", "Block user")');
     const menus = src("src/components/messages/InboxMenus.tsx");
-    expect(menus).toContain('wordInLang("msg.selectMessages", "Select messages")');
+    expect(menus).toContain('wordInLang("msg.selectMessages", "Select conversations")');
     expect(menus).toContain('wordInLang("msg.pinned", "Pinned")');
     expect(menus).toContain("wordInLang(`msg.tab.${key}`, INBOX_TAB_LABEL[key])");
   });

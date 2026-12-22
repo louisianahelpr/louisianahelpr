@@ -136,7 +136,7 @@ describe("Q2140: withWalletCustomer replaces a customer Stripe no longer has, on
   });
 
   it("every wallet Checkout caller goes through withWalletCustomer, none resolves the id itself", () => {
-    const callers = ["create-payment", "declutter-card", "declutter-checkout", "create-bgc-payment", "create-boost-payment", "create-gift-card-checkout", "pay-onboarding-fee"];
+    const callers = ["create-payment", "declutter-card", "declutter-checkout", "create-bgc-payment", "create-boost-payment", "create-gift-card-checkout", "pay-onboarding-fee", "wallet-cards"];
     for (const fn of callers) {
       const src = blankComments(readFileSync(`supabase/functions/${fn}/index.ts`, "utf8"));
       expect(src, fn).toMatch(/withWalletCustomer\(/);

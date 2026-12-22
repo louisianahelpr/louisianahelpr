@@ -55,7 +55,6 @@ const NOT_A_PAGE_HEADER: Record<string, string> = {
   "src/pages/sponsor/SponsorPage.tsx": "the same stand-alone 25 Days sponsor page's ended state (FTU-1143, audit 12-3): every old /25days or /sponsor link, signed out, in its own lh25 design with no app header row",
   "src/components/messages/ChatView.tsx": "sr-only conversation heading (the chat's visible title is ChatHeader's name pill)",
   "src/components/declutter/DeclutterItemView.tsx": "sr-only desktop h1 of the item's title (owner 11-20 item page polish); the visible title is the h2 beside Save and Share",
-  "src/components/profile/SupportInline.tsx": "a 'Message sent' confirmation moment, not the page row",
   "src/components/ui/ScreenHeaderRow.tsx": "toolbar row whose title is sr-only on the desktop website (titleSrOnly); phone headers are AppTopBar",
   "src/pages/auth/AccountBanned.tsx": "account-state screen (AuthShell)",
   "src/pages/auth/Login.tsx": "signed out",

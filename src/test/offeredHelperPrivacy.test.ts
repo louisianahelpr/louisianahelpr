@@ -35,8 +35,8 @@
 // statement text. Every group-(b) and group-(d) assertion now reads the
 // comment-BLANKED form (`DbObject.code`, `maskComments(...)`), and the
 // registered mutation below IS the comment shape, so both doors are pinned.
-// @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
-// @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
+// @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
+// @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
 
 import { describe, it, expect } from "vitest";
 import { walkSource, readSource } from "./helpers/walkSource";
@@ -205,6 +205,8 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // F300 (20261111160809): reads offered_to_helper_id only to leave an offered job alone; returns
     // {deleted, skipped} counts and EXECUTE is service_role only (the hourly cron).
     "function:sweep_unpaid_job_drafts": "no-return",
+    // JOB-462 (20261221203040): cron only (revoked from every client role); writes the offer-deadline reminder to the offeree.
+    "function:sweep_jobs_needs_you_reminders": "no-return",
     // Quotes slice 1 (20261015091114): WRITES the offeree (the agreed quoter) on the
     // booked job's insert and returns only the new job id; never reads it back.
     "function:quote_insert_job": "no-return",
@@ -306,6 +308,8 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     "function:rpc_my_instant_bookings": "no-return",
     // Q2604 (20261102103429): the poster withdraws their own offer; returns only { kind, open_to_everyone }.
     "function:rpc_poster_withdraw_offer": "no-return",
+    // 20261221205005: a yes/no ("is this job still in its early window?"); reads the column only in its WHERE.
+    "function:job_not_open_yet": "no-return",
   };
 
   const touching = (): Array<[string, DbObject]> =>

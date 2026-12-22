@@ -25,7 +25,7 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
  */
 
 // @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |     IF v_job.status::text = 'accepted' AND v_remaining = 0 THEN | IF v_job.status::text = 'accepted' AND v_remaining < COALESCE(v_job.helpers_needed, 1) THEN
-// @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql | ELSIF v_crew.status = 'accepted' AND v_remaining = 0 THEN | ELSIF v_crew.status = 'accepted' AND v_remaining < COALESCE(v_crew.helpers_needed, 1) THEN
+// @mutate supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql | ELSIF v_crew.status = 'accepted' AND v_remaining = 0 THEN | ELSIF v_crew.status = 'accepted' AND v_remaining < COALESCE(v_crew.helpers_needed, 1) THEN
 // @mutate supabase/migrations/20261217110110_q4_58_offer_closed_at_start.sql |       IF v_cjob.status = 'accepted' AND v_remaining = 0 THEN |       IF v_cjob.status = 'accepted' AND v_remaining < COALESCE(v_cjob.helpers_needed, 1) THEN
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |   IF v_job_status IS NULL OR v_job_status NOT IN ('open', 'accepted') THEN |   IF v_job_status IS DISTINCT FROM 'open' THEN
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |    WHERE id = v_job_id\n     -- A refill of a booked crew (Q1378) leaves it booked, full or not.\n     AND v_job_status = 'open'; |    WHERE id = v_job_id;
@@ -62,7 +62,7 @@ const Q1_29 = "20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql
 const NEWEST: Record<string, string> = {
   helper_cancel_booking: Q1_29, // JOBS-21, then Q1-29 (JOB-498: judged on the member's own slot); the crew rules hold there.
   // Q1380 restated it (the slotless hire-order fallback); the crew rules hold there.
-  block_user_and_settle: "20261209162206_q4_70_block_honours_cancel_waivers.sql", // JOB-413 (Q4-70): + ID / frozen waivers, 24 h crew strike
+  block_user_and_settle: "20261221203030_block_quote_and_unaccepted_offer_reopens.sql", // JOB-413 (Q4-70): + ID / frozen waivers, 24 h crew strike
   expire_unanswered_offers: OFFER_WORDS,
 };
 

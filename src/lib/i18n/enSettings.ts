@@ -13,9 +13,9 @@ import { addEnglish } from "./enRegistry";
 export const enSettings = {
   "settings.title": "Settings",
   // Group headings
-  "settings.look": "Look",
+  "settings.look": "Look and language",
   "settings.yourSections": "Your sections",
-  "settings.updates": "Updates",
+  "settings.updates": "Alerts",
   "settings.yourAccount": "Your account",
   "settings.more": "More",
   "settings.privacy": "Privacy",
@@ -54,7 +54,7 @@ export const enSettings = {
   "settings.idFailed": "Couldn't verify",
   "settings.idVerified": "Verified",
   "settings.download": "Download my data",
-  "settings.downloadSub": "A copy of what Louisiana Helpr holds about you",
+  "settings.downloadSub": "A file (JSON) with everything Louisiana Helpr holds about you. Opens on a computer.",
   "settings.downloadBusy": "Preparing your file…",
   "settings.sharePhotos": "Let Helpr share my job photos",
   "settings.sharePhotosSub": "Before and after photos may show what Helprs do. Faces and addresses are hidden.",
@@ -91,7 +91,7 @@ export const enSettings = {
   "settings.sharePhotosWhere": "We may show them on our website, social media and ads to show off good work. We always hide faces, house numbers and street names.",
   // Fix queue 1203 Q3-45 (FTU-0605, FTU-1398).
   "settings.sectionsNote": "Off hides a section from your tabs and Home. Nothing is deleted. Turn it back on here.",
-  "settings.jobsSettings": "Jobs settings",
+  "settings.jobsSettings": "Your job tools",
   "settings.jobsSettingsSub": "Hours, licenses, saved Helprs, pets",
 } as const;
 

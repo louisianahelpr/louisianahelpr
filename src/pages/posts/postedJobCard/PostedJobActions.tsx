@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
-import { notifyJobParty } from "@/lib/notifications";
+import { functionErrorMessage } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
 import { isExpectedLifecycleRefusal, lifecycleErrorMessage } from "@/lib/lifecycleErrors";
 import { mutationErrorMessage } from "@/lib/mutationResult";
@@ -233,7 +233,7 @@ export function PostedJobActions({
         }
       } catch (err) {
         hapticError();
-        toast.error(mutationErrorMessage(err, "We couldn't escalate that — please try again."));
+        toast.error(mutationErrorMessage(err, "Couldn’t escalate that. Try again."));
         return;
       }
       hapticSuccess();
@@ -257,59 +257,54 @@ export function PostedJobActions({
     disputeInFlight.current = true;
     setDisputeActing(true);
     try {
-      // Two steps, both server-side: close the dispute record
-      // (rpc_withdraw_dispute hands the job back to 'in_progress'), then
-      // settle through the SAME release path an ordinary completion uses.
-      // The old version wrote status='completed' straight from the client and
-      // promised the helper payment that no release path would ever pick up —
-      // escrow stayed held forever.
-      const { error } = await supabase.rpc("rpc_withdraw_dispute", { _job_id: job.id });
-      // REPORTED, not just toasted. This call failed 100% of the time from
-      // 20260901032007 until 20260907034644 — the dispute column whitelist
-      // pinned `decided_at`, which the RPC stamps in the same statement as the
-      // status flip, so every tap came back 42501 "only the evidence on a
-      // dispute may be changed". Nothing logged it: the toast said "please try
-      // again", the user did, and it failed identically, forever. A money
-      // control that is dead for months with zero Sentry events is the whole
-      // argument for this line.
-      if (error) {
-        // A settlement in progress (dispute_settlement_in_progress) is the lock
-        // working, not a defect: shown, never reported.
-        const expected = isExpectedLifecycleRefusal(error);
-        if (!expected) {
-          report(error, { tags: { source: "PostedJobCard.withdrawDispute" }, context: { job_id: job.id } });
-        }
-        hapticError();
-        // Wording unchanged: `mutationErrorMessage` returns its fallback for a
-        // plain PostgrestError, so routing through it would only look like it
-        // was doing something.
-        toast.error(
-          expected
-            ? (lifecycleErrorMessage(error) ?? "We couldn't mark that resolved — please try again.")
-            : "We couldn't mark that resolved — please try again.",
-        );
-        return;
-      }
-      // JOB-288: the poster's release needs the Helpr's done (create-payment refuses it before that). With no done
-      // yet, the case is closed and the money stays held until the Helpr marks it done and the poster approves.
       if (!job.helper_completed_at) {
+        // JOB-288: the poster's release needs the Helpr's done (create-payment refuses it before that). With no done
+        // yet, this only closes the case: the money stays held until the Helpr marks it done and the poster approves.
+        const { error } = await supabase.rpc("rpc_withdraw_dispute", { _job_id: job.id });
+        // REPORTED, not just toasted. This call failed 100% of the time from
+        // 20260901032007 until 20260907034644 — the dispute column whitelist
+        // pinned `decided_at`, which the RPC stamps in the same statement as the
+        // status flip, so every tap came back 42501 "only the evidence on a
+        // dispute may be changed". Nothing logged it: the toast said "please try
+        // again", the user did, and it failed identically, forever. A money
+        // control that is dead for months with zero Sentry events is the whole
+        // argument for this line.
+        if (error) {
+          // A settlement in progress (dispute_settlement_in_progress) is the lock
+          // working, not a defect: shown, never reported.
+          const expected = isExpectedLifecycleRefusal(error);
+          if (!expected) {
+            report(error, { tags: { source: "PostedJobCard.withdrawDispute" }, context: { job_id: job.id } });
+          }
+          hapticError();
+          // Wording unchanged: `mutationErrorMessage` returns its fallback for a
+          // plain PostgrestError, so routing through it would only look like it
+          // was doing something.
+          toast.error(
+            expected
+              ? (lifecycleErrorMessage(error) ?? "Couldn’t mark that resolved. Try again.")
+              : "Couldn’t mark that resolved. Try again.",
+          );
+          return;
+        }
         hapticSuccess();
         confirmConsequential(t("jp.disputeClosedWaitsForDone"));
         onActionComplete();
         return;
       }
-      const { data: releaseData, error: releaseError } = await supabase.functions.invoke("create-payment", { body: { action: "release", jobId: job.id } });
+      // JOB-215: ONE request. The server closes the dispute and schedules the payout together, or does neither, so a
+      // refused or lost release never leaves a closed case with nobody paid.
+      const { data: releaseData, error: releaseError } = await supabase.functions.invoke("create-payment", { body: { action: "resolve_dispute_release", jobId: job.id } });
       if (releaseError || releaseData?.error) {
-        report(releaseError ?? new Error(String(releaseData?.error)), { tags: { source: "PostedJobCard.resolveDisputeRelease" }, context: { job_id: job.id } });
+        const failure = releaseError ?? new Error(String(releaseData?.error));
+        report(failure, { tags: { source: "PostedJobCard.resolveDisputeRelease" }, context: { job_id: job.id } });
         hapticError();
-        toast.error("Dispute closed, but the payment didn't release. Contact support so we can finish it.");
+        toast.error(await functionErrorMessage(failure, t("jp.disputeStillOpen")));
         onActionComplete();
         return;
       }
       // Analytics (Q222): closing the dispute released and completed the job.
       trackJobCompleted(job.id, releaseData, "dispute_resolved", job.customer_id);
-      // Server-built copy (Q223).
-      if (job.helper_id) await notifyJobParty({ user_id: job.helper_id, job_id: job.id, template: "dispute_resolved" });
       hapticSuccess();
       // The one action in this card that moves money and said NOTHING when it
       // landed — every sibling handler (confirm arrival, confirm working)

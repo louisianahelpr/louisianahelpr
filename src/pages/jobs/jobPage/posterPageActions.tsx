@@ -12,6 +12,7 @@
  *
  * Guard: src/pages/jobs/jobPage/JobPage.test.tsx ("the poster acts on the job page").
  */
+import { useBoostLabel } from "@/hooks/useBoostQuote";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -48,6 +49,7 @@ export function usePosterPageActions({
   posterWait,
   open,
   pending,
+  total = 0,
   onChanged,
   flows,
   refundOpen = false,
@@ -60,6 +62,8 @@ export function usePosterPageActions({
   posterWait: string | null;
   open: boolean;
   pending: number;
+  /** FTU-1713: every application ever, answered ones too: Boost is offered only while it is 0. */
+  total?: number;
   /** Re-read the page after a write here (the confirm). */
   onChanged: () => void;
   /** The Posted card's own flows, mounted on this page (usePosterPageFlows). */
@@ -95,6 +99,7 @@ export function usePosterPageActions({
   const { gate: ageGate } = useAgeGate();
   // Q2604 (JA-49): an offer out can be taken back without cancelling the job (useWithdrawOffer).
   const withdrawOffer = useWithdrawOffer(enabled ? job : null, helperFirst, onChanged);
+  const boostLabel = useBoostLabel();
   if (!enabled || !job) return { primary: null, row: () => null, panel: null, dialogs: null, edit: () => {}, notRight: null };
 
   const id = encodeURIComponent(job.id);
@@ -117,7 +122,7 @@ export function usePosterPageActions({
   // JA-48 / JA-49: not while an offer or a booking is out to a Helpr (they are answering the job as it stands).
   const canEdit = !draft && status === "open" && !job.is_group_job && job.direct_offer_status !== "pending";
   // JOB-209: the Posted card's Boost (OpenStep) on the page too (flows.canBoost reads the card's own row).
-  const canBoost = !draft && status === "open" && flows.canBoost;
+  const canBoost = !draft && status === "open" && flows.canBoost && total === 0 && pending === 0;
   const startPassed = status === "open" && hasJobStarted(job.date_needed, job.start_time ?? null);
   // FTU-0382: Pick a new date IS Edit job, so the row does not list Edit job a second time.
   const pickDateLeads = open && pending === 0 && startPassed && canEdit;
@@ -154,7 +159,7 @@ export function usePosterPageActions({
   // the left. Every other action is the one button beside it, or "More options" opening them all in one tap.
   const pageExtras = (): RowAction[] => [
     canEdit && !pickDateLeads && { key: "edit", label: t("jobPage.editJob"), go: flows.edit, disabled: !flows.ready },
-    canBoost && { key: "boost", label: t("jobPage.boost"), go: flows.boost, disabled: !flows.ready },
+    canBoost && { key: "boost", label: boostLabel, go: flows.boost, disabled: !flows.ready },
     canChange && { key: "change", label: tr("jp.changeDate"), go: () => setChangeOpen(true) },
     withdrawOffer.action,
     canCancel && { key: "cancel", label: t("jobPage.cancelJob"), go: flows.cancel, disabled: !flows.ready, danger: true },

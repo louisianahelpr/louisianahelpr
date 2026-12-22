@@ -17,7 +17,7 @@
 // @mutate src/lib/lifecycleErrors.ts | if (!table) return null; // the words are on their way | if (!table) return rawMessage(error) \|\| null; // the words are on their way
 // @mutate src/lib/lifecycleErrors.ts | const m = await loadLifecycleErrorCopy();\n  return m ? codeNamedIn | const m = loadedCopy();\n  return m ? codeNamedIn
 // @mutate src/lib/lifecycleErrors.ts |     void loadLifecycleErrorCopy();\n    return null; // the words are on their way |     return null; // the words are on their way
-// @mutate src/components/series/EndSeriesControl.tsx | rpcErrorMessage("end_recurring_series", error) ?? "Couldn't | rpcErrorMessage("end_recurring_series", error) ?? error.message ?? "Couldn't
+// @mutate src/components/series/EndSeriesControl.tsx | rpcErrorMessage("end_recurring_series", error) ?? "Couldn’t | rpcErrorMessage("end_recurring_series", error) ?? error.message ?? "Couldn’t
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

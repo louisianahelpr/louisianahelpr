@@ -350,7 +350,7 @@ describe("legacy refusal parsing (pre-20260919155016 servers and queued errors)"
       // Never send them to a poster control that cannot exist in this state.
       expect(copy).not.toContain("Confirm they've arrived");
       // Say plainly that it did not happen, and give the one way forward.
-      expect(copy).toMatch(/couldn't check you in/i);
+      expect(copy).toMatch(/couldn’t check you in/i);
       // Was `toContain("Try my location again")` until 2026-09-19, when the
       // owner removed that button and the pull-to-refresh gesture was wired to
       // genuinely re-request a fix (src/lib/arrivalRefresh.ts). The assertion

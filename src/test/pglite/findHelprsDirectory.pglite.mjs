@@ -318,5 +318,53 @@ check("F071: a member's own list is unchanged (blocks both ways, never themselve
 const acl = (await db.query(`SELECT coalesce(proacl::text, '') a FROM pg_proc WHERE proname = 'find_helprs'`)).rows[0]?.a;
 check("F071: EXECUTE for anon and authenticated, never PUBLIC", /anon=X/.test(acl) && /authenticated=X/.test(acl) && !/(^|[{,])=[^,}]*X/.test(acl), String(acl));
 
+// ── Audit 12-16 FTU-0206 / FTU-0207 / FTU-0231: ordering, a typed parish or ", LA", and the /u handle ──
+//   FTU12=skip node src/test/pglite/findHelprsDirectory.pglite.mjs   # RED: "Lafayette Parish" finds nobody, no handle
+await db.exec(`
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS handle text;
+UPDATE public.profiles SET handle = lower(split_part(full_name, ' ', 1)) WHERE user_id IN ('${ANA}', '${BEN}');
+CREATE TABLE public.reviews (id uuid DEFAULT gen_random_uuid(), reviewee_id uuid, status text, feedback_visible_at timestamptz);
+CREATE TABLE public.jobs (id uuid DEFAULT gen_random_uuid(), helper_id uuid, is_group_job boolean, status text, is_seed boolean NOT NULL DEFAULT false);
+CREATE TABLE public.group_job_helpers (job_id uuid, helper_id uuid);
+GRANT SELECT ON public.reviews, public.jobs, public.group_job_helpers TO anon, authenticated;
+-- Stand-in for handle_for_user (20261105171316; its own proof is handleForUser.pglite.mjs): the handle, when set.
+CREATE OR REPLACE FUNCTION public.handle_for_user(p_user_id uuid) RETURNS text LANGUAGE sql STABLE SECURITY DEFINER
+  AS $f$ SELECT p.handle FROM public.profiles p WHERE p.user_id = p_user_id $f$;
+GRANT EXECUTE ON FUNCTION public.handle_for_user(uuid) TO anon, authenticated;
+-- The Scott Helpr has two public reviews and one hidden one; Ben has one completed job (and one seed job, never counted).
+INSERT INTO public.reviews (reviewee_id, status, feedback_visible_at) VALUES
+  ('${TRICK}', 'published', now() - interval '1 day'), ('${TRICK}', 'published', now() - interval '1 day'),
+  ('${ANA}', 'published', NULL), ('${ANA}', 'pending', now() - interval '1 day');
+INSERT INTO public.jobs (helper_id, status, is_seed) VALUES ('${BEN}', 'completed', false), ('${ANA}', 'completed', true);
+`);
+const FTU12 = readFileSync(new URL("../../../supabase/migrations/20261221212001_find_helprs_order_town_handle.sql", import.meta.url).pathname, "utf8");
+if (process.env.FTU12 === "skip") console.log("FTU12=skip: running WITHOUT 20261221212001 (expect FAILs)");
+else { for (let i = 0; i < 3; i++) await db.exec(FTU12); check("FTU-0206/0207/0231 migration applies 3x (replay-safe)", true); }
+// A guest's list also has the members ME blocks (blocks are the caller's own); these three are the ones placed here.
+const three = (r) => ids(r).filter((x) => [ANA, BEN, TRICK].includes(x));
+const ordered = await find("anon", null);
+check("FTU-0206: more public reviews first, then completed jobs, then a photo (never oldest sign-up first)",
+  JSON.stringify(three(ordered)) === JSON.stringify([TRICK, BEN, ANA]), ordered.error ?? JSON.stringify(three(ordered)));
+// Q728: a crew job has no lead (helper_id is null); it counts for every member on its roster.
+await db.exec(`
+WITH c AS (INSERT INTO public.jobs (is_group_job, status) VALUES (true, 'completed'), (true, 'completed') RETURNING id)
+INSERT INTO public.group_job_helpers (job_id, helper_id) SELECT id, '${ANA}' FROM c;`);
+const crewed = await find("anon", null);
+check("FTU-0206/Q728: completed crew jobs count for the member on the roster (two crew jobs go before one)",
+  JSON.stringify(three(crewed)) === JSON.stringify([TRICK, ANA, BEN]), crewed.error ?? JSON.stringify(three(crewed)));
+for (const typed of ["Lafayette Parish", "lafayette parish, LA", "Lafayette, Louisiana"]) {
+  const r = await find("anon", null, null, typed);
+  check(`FTU-0207/0206: "${typed}" finds the town's own Helpr first, then the parish's`, JSON.stringify(three(r)) === JSON.stringify([BEN, TRICK]) && ids(r).at(-1) === TRICK, r.error ?? JSON.stringify(ids(r)));
+}
+const iberia = await find("anon", null, null, "New Iberia, LA");
+check('FTU-0207: "New Iberia, LA" finds the New Iberia Helpr', JSON.stringify(ids(iberia)) === JSON.stringify([ANA]), iberia.error ?? JSON.stringify(ids(iberia)));
+const inside = await find("anon", null, null, "iberia");
+check("FTU-0207: a town matches anywhere in the member's town too", ids(inside).includes(ANA), inside.error ?? JSON.stringify(ids(inside)));
+const handles = Object.fromEntries((ordered.rows ?? []).map((r) => [r.user_id, r.handle]));
+check("FTU-0231: each row carries its /u handle (null when there is none)", handles[ANA] === "ana" && handles[BEN] === "ben" && handles[TRICK] === null, JSON.stringify(handles));
+check("FTU-0231: still no rate, phone, email or address", !("hourly_rate" in (ordered.rows?.[0] ?? {})) && !("phone" in (ordered.rows?.[0] ?? {})) && !("location" in (ordered.rows?.[0] ?? {})));
+const acl2 = (await db.query(`SELECT coalesce(proacl::text, '') a FROM pg_proc WHERE proname = 'find_helprs'`)).rows[0]?.a;
+check("FTU-0231: EXECUTE for anon and authenticated, never PUBLIC (restated after the drop)", /anon=X/.test(acl2) && /authenticated=X/.test(acl2) && !/(^|[{,])=[^,}]*X/.test(acl2), String(acl2));
+
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

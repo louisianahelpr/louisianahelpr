@@ -147,6 +147,7 @@ async function guestFillsAndAsksToPost() {
   fireEvent.click(screen.getByRole("button", { name: "Add price" }));
   fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
   // DEC-321: the size row shows our guess, so it is Edit (FTUD-223: once a photo is in; it says "Add a size" before).
+  fireEvent.click(screen.getByRole("button", { name: /More options/ })); // FTU-1696
   fireEvent.click(await screen.findByRole("button", { name: "Edit size" }));
   fireEvent.click(screen.getByText("Small (fits in a car)"));
   pickCategoryAndCondition();

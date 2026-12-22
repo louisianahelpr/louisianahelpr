@@ -1058,7 +1058,8 @@ describe("declutter-money: skipped payouts never starve the queue (/code-review 
       stripe_charges_enabled: true, stripe_payouts_enabled: true, email: "seller@example.test" }] };
     scenario.reads.payment_method_fingerprints = { rows: [] };
     await run({ payouts: [payoutRow(), payoutRow({ payout_id: "0000000b-0000-4000-8000-0000000000c2", order_id: "0000000b-0000-4000-8000-0000000000a2" })] });
-    const writes = scenario.writes.filter((w: any) => w.table === "profiles" && w.op === "update");
+    // The bank-check date (FTU-1437) is its own write; the gates are written once.
+    const writes = scenario.writes.filter((w: any) => w.table === "profiles" && w.op === "update" && "stripe_payouts_enabled" in w.payload);
     expect(writes).toHaveLength(1);
     expect(writes[0].payload).toMatchObject({ stripe_payouts_enabled: false });
   });

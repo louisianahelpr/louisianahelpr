@@ -105,7 +105,7 @@ describe("Q5-152 emails", () => {
     expect(winBack).toContain('label="See open jobs"');
     expect(winBack.replace(/\s+/g, " ")).toContain("there's work to pick up, help to hire, and things to buy or sell near you on Louisiana Helpr.");
     expect(winBack).not.toMatch(/whether you/i);
-    const reEngage = fn.slice(fn.indexOf("React.createElement(ReEngagementEmail"), fn.indexOf("'re_engagement',"));
+    const reEngage = fn.slice(fn.indexOf("React.createElement(user.language === 'es' ? WinBackEmailEs : ReEngagementEmail"), fn.indexOf("'re_engagement',"));
     expect(reEngage).toContain("dashboardUrl: `${getAppUrl()}/jobs`,");
     // FTU-0133
     const lead = component(drip, "SignupLeadReminderEmail").replace(/\s+/g, " ");

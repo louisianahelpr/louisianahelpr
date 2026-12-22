@@ -9,7 +9,7 @@
  * asserts: badge === the number of inbox threads with unread > 0, and every unread thread is in the inbox.
  *
  * @mutate src/components/mobileNav/useNavUnreadCount.ts |     const next = unreadConversationCount((data ?? []) as unknown as Parameters<typeof unreadConversationCount>[0], userId, blockedSet); |     const next = (data ?? []).length;
- * @mutate src/pages/messages/messagesData/loadConversations.ts |   const msgs = [...windowRows, ...olderUnread] |   const msgs = [...windowRows]
+ * @mutate src/pages/messages/messagesData/loadConversations.ts |   const msgs = [...windowRows, ...olderUnread, |   const msgs = [...windowRows,
  * @mutate src/lib/unreadConversations.ts |     if (threadUnread(t.messages, uid) === 0) continue; |
  * @mutate src/lib/unreadConversations.ts |     if (isArchived(uid, t.jobId, t.otherUserId, lastAt)) continue; |
  * @mutate src/lib/unreadConversations.ts |   if (m.flagged_hidden && m.sender_id !== uid) return false; |

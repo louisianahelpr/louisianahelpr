@@ -1,14 +1,14 @@
 /**
- * Owner 11-21 on the public /browse page: "needs a back button to the left of browse jobs", then "just name it jobs not
- * browse jobs". The web page's PublicHeaderPage header now carries the shared BackButton FIRST on the title's row
- * (PageHeader's own back slot, the same pattern as Declutter's guest page: src/test/declutterGuestHomeLinks1120.test.tsx),
- * named "Go to Home", always to "/", and the title is "Jobs" (nav.jobs, as the native branch's AppTopBar says). Its
- * loading frame (GuestBrowseSkeleton) and the raw-HTML first paint (browseShellCards.mjs) hold the arrow's box and say
- * "Jobs", so nothing moves when the page lands.
+ * Owner 11-21 on the public /browse page: "just name it jobs not browse jobs". The arrow she asked for that day went with
+ * the quiet list she picked 12-21 (docs: the header is the logo and "Join / Log in", nothing else; D-145): Jobs is a
+ * top-level page the site bar already names, and the logo beside it leads home. So the title is "Jobs" ("Jobs (4)" with
+ * the count) with NO arrow, on the page, in its loading frame (GuestBrowseSkeleton) and in the raw-HTML first paint
+ * (browseShellCards.mjs), so nothing moves when the page lands. PublicHeaderPage keeps its named back for the pages
+ * that pass one.
  *
- * @mutate src/pages/home/DashboardGuest.tsx |       onBack={goHome}\n      backLabel={tr("nav.goHome")} |       hideBack
- * @mutate src/pages/home/DashboardGuest.tsx |   const goHome = () => navigate("/"); |   const goHome = () => navigate(-1);
- * @mutate src/pages/home/DashboardGuest.tsx |     <PublicHeaderPage\n      title={tr("nav.jobs")} |     <PublicHeaderPage\n      title="Browse jobs"
+ * @mutate src/pages/home/DashboardGuest.tsx |       hideBack\n |       onBack={() => navigate("/")}\n
+ * @mutate src/pages/home/DashboardGuest.tsx | `${tr("nav.jobs")} (${countLabel})` : tr("nav.jobs")} | `${tr("nav.jobs")} (${countLabel})` : "Browse jobs"}
+ * @mutate src/components/GuestBrowseSkeleton.tsx | <PageHeader title={t("nav.jobs")} hideBack width="public" topInsetHandled /> | <PageHeader title={t("nav.jobs")} hideBack reserveBackSlot width="public" topInsetHandled />
  * @mutate src/components/marketing/PublicHeaderPage.tsx |       onBack={onBack}\n | \n
  * @mutate src/components/PageHeader.tsx | <BackButton onClick={onBack} to={backTo} label={backLabel} /> | <BackButton onClick={onBack} to={backTo} />
  * @mutate src/components/BackButton.tsx | aria-label={label ?? wordInLang("pub.goBack", "Go back")} | aria-label="Go back"
@@ -34,14 +34,12 @@ const guest = read("src/pages/home/DashboardGuest.tsx");
 /** The web branch's PublicHeaderPage element, from its opening tag to its first `>` line. */
 const webHeader = /<PublicHeaderPage\n([\s\S]*?)\n {4}>/.exec(guest)?.[1] ?? "";
 
-describe("/browse: a back arrow left of the title, and the title is Jobs", () => {
-  it("the web page passes the title Jobs, an always-Home back with its name, and no hideBack", () => {
+describe("/browse: the title is Jobs, with no back arrow (owner 11-21, quiet list 12-21)", () => {
+  it("the web page passes the title Jobs with its count, and hides the back", () => {
     expect(webHeader.length).toBeGreaterThan(40);
-    expect(webHeader).toContain('title={tr("nav.jobs")}');
-    expect(webHeader).toContain("onBack={goHome}");
-    expect(guest).toContain('const goHome = () => navigate("/");');
-    expect(webHeader).toContain('backLabel={tr("nav.goHome")}');
-    expect(webHeader).not.toMatch(/\bhideBack\b/);
+    expect(webHeader).toContain('title={countLabel ? `${tr("nav.jobs")} (${countLabel})` : tr("nav.jobs")}');
+    expect(webHeader).toMatch(/^ {6}hideBack$/m);
+    expect(webHeader).not.toMatch(/\bonBack=|\bbackLabel=/);
     expect(guest).not.toContain("Browse jobs");
   });
 
@@ -70,11 +68,12 @@ describe("/browse: a back arrow left of the title, and the title is Jobs", () =>
     expect(screen.queryByText("legal page")).toBeNull();
   });
 
-  it("the loading frame and the raw-HTML first paint hold the arrow's box and say Jobs", () => {
+  it("the loading frame and the raw-HTML first paint say Jobs and hold no arrow's box", () => {
     const skel = read("src/components/GuestBrowseSkeleton.tsx");
-    expect(skel).toContain('<PageHeader title={t("nav.jobs")} hideBack reserveBackSlot width="public" topInsetHandled />');
+    expect(skel).toContain('<PageHeader title={t("nav.jobs")} hideBack width="public" topInsetHandled />');
     const html = browseShellHtml([{ title: "Mow the front yard", category: "yard_work", budget: 85, location: "Lafayette, LA", status: "open", created_at: "2026-10-31T12:00:00Z" }], Date.parse("2026-11-01T12:00:00Z"), { src: "/e.webp", srcset: "/e.webp 96w" });
-    expect(html).toMatch(/<div class="flex items-center gap-3"><div class="shrink-0" aria-hidden="true"><span class="w-11 h-11 -ml-2 [^"]*"[^>]*><svg[^>]*lucide-arrow-left[\s\S]*?<\/span><\/div><div class="flex flex-col leading-none min-w-0"><h1 class="text-page-title leading-tight truncate">Jobs<\/h1>/);
+    expect(html).toMatch(/<h1 class="text-page-title leading-tight truncate">Jobs \(1\)<\/h1>/);
+    expect(html).not.toContain("lucide-arrow-left");
     expect(html).not.toContain("Browse jobs");
   });
 });

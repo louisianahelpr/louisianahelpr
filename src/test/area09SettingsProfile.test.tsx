@@ -20,7 +20,6 @@
  * @mutate src/components/auth/SignOutConfirmDialog.tsx | title={wordInLang("acct.logoutTitle", "Log out?")} | title={wordInLang("acct.logoutTitle", "Sign out?")}
  * @mutate src/lib/i18n/enScreens.ts | "profileGate.signOut": "Log out" | "profileGate.signOut": "Sign out"
  * @mutate src/components/help/HelpEntry.tsx |   if (onHelpScreen(pathname, search)) return null; |
- * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")}</p> | data-support-reply-time="">A real person reads every message. {SUPPORT_REPLY_PROMISE}</p>
  * @mutate src/components/profile/DeleteAccountDialog.tsx |   return <WhatHappensList lines={lines} extra={<DownloadFirst />} />; |   return <WhatHappensList lines={[...lines, DOWNLOAD_LINE]} />;
  * @mutate src/components/profile/ProfileEditForm.tsx |             Neighbors read this on your public profile. | People read this when deciding who to hire.
  * @mutate src/components/profile/SettingsTab.tsx | data-sub-line="" className="block text-ds-13 text-muted-foreground mt-0.5 truncate" | data-sub-line="" className="block text-ds-13 text-muted-foreground mt-0.5"
@@ -168,11 +167,13 @@ describe("design audit area 09: one name for the public profile (M3)", () => {
 });
 
 describe("design audit area 09: Privacy shows the saved address and where cards live (M14)", () => {
-  it("Settings' Privacy group has a Saved address row and a Payment methods row", () => {
+  it("Settings' Your account group has a Saved address row and a Payment methods row, and Privacy has neither (FTU-0613)", () => {
     const tab = src("src/components/profile/SettingsTab.tsx");
     const privacy = tab.slice(tab.indexOf('<Group title="Privacy">'));
-    expect(privacy.indexOf("<SavedAddressRow />")).toBeGreaterThan(0);
-    expect(privacy.indexOf("<PaymentMethodsRow />")).toBeGreaterThan(0);
+    const account = tab.slice(tab.indexOf('<Group title="Your account">'), tab.indexOf('<Group title="Privacy">'));
+    expect(account.indexOf("<SavedAddressRow />")).toBeGreaterThan(0);
+    expect(account.indexOf("<PaymentMethodsRow />")).toBeGreaterThan(0);
+    expect(privacy).not.toContain("<SavedAddressRow />\n");
     expect(enAccount["acct.paymentMethodsBodyJob"]).toContain("Stripe");
     expect(esAccount["acct.paymentMethodsBodyJob"]).toContain("Stripe");
   });

@@ -32,7 +32,7 @@ const JOB_INSERT_REFUSAL_COPY: ReadonlyArray<{ match: RegExp; copy: string }> = 
 
 /** The member-facing words for a quote RPC failure (or the escrow checkout's refusal). */
 export function quoteErrorMessage(err: unknown): string {
-  if (err instanceof EscrowCheckoutError) return `Couldn't start payment: ${err.message}`;
+  if (err instanceof EscrowCheckoutError) return `Couldn’t start payment: ${err.message}`;
   // The words src/lib/quotes/api.ts attached from RPC_ERROR_COPY at the call.
   const attached = (err as { userMessage?: unknown } | null)?.userMessage;
   if (typeof attached === "string" && attached) return attached;
@@ -43,5 +43,5 @@ export function quoteErrorMessage(err: unknown): string {
   for (const r of JOB_INSERT_REFUSAL_COPY) if (r.match.test(code)) return r.copy;
   // The contact-leak trigger's sentence is written for the member already.
   if (/detected/i.test(code) && code.length < 300) return code;
-  return "Couldn't do that just now. Check your connection and try again.";
+  return "Couldn’t do that just now. Check your connection and try again.";
 }

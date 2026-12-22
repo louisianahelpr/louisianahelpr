@@ -2,7 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import type { User } from "@supabase/supabase-js";
 import { useFeature } from "@/hooks/useFeature";
 import { useChromeReadsMayStart } from "@/hooks/usePageReadsSettled";
-import { fetchShopTalkSummary, SHOP_TALKS_UNREAD_EVENT } from "@/lib/shops/talkUnread";
+import { fetchShopTalksUnread, SHOP_TALKS_UNREAD_EVENT } from "@/lib/shops/talkUnread";
+import { takeShopUnreadFromBadge } from "@/lib/shops/unreadHandoff";
 import { getNotificationServerSnapshot, getNotificationSnapshot, subscribeNotifications } from "@/components/notificationPanel/notificationStore";
 import { stores } from "./navUnreadStore";
 
@@ -23,7 +24,8 @@ function sharedShopUnread(userId: string, bell: number | null, front: number): P
     if (prev.bell === null) prev.bell = bell;
     return prev.promise;
   }
-  const promise = fetchShopTalkSummary().then((s) => s.unread);
+  // SHO-405: the first count of a page load comes with the badge read; a later reason reads the one number.
+  const promise = takeShopUnreadFromBadge(userId).then((handed) => handed ?? fetchShopTalksUnread());
   const entry: SharedRead = { bell, front, promise };
   reads.set(userId, entry);
   // A failed read is not kept: the next reason (or the other nav's next render) reads again.

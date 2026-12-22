@@ -321,13 +321,13 @@ describe("Q4-03: Reviews about you (JOB-375 FTU-0429)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reply" }));
     fireEvent.change(screen.getByLabelText("Write a public reply"), { target: { value: "Sorry about that." } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't save your reply. Try again?"));
-    expect(enJobWorking["jdn.replyFailed"]).toBe("Couldn't save your reply. Try again?");
-    expect(esJobWorking["jdn.replyFailed"]).toBe("No se pudo guardar su respuesta. ¿Lo intenta otra vez?");
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn’t save your reply. Try again."));
+    expect(enJobWorking["jdn.replyFailed"]).toBe("Couldn’t save your reply. Try again.");
+    expect(esJobWorking["jdn.replyFailed"]).toBe("No se pudo guardar su respuesta. Inténtelo otra vez.");
     expect(enJobWorking["jdn.report"]).toBe("Report");
     expect(esJobWorking["jdn.report"]).toBe("Reportar");
     const src = blankComments(readFileSync("src/components/profile/reviewsTab/reviewsAboutYou.tsx", "utf8"));
-    expect(src).toContain('wordInLang("jdn.replyFailed", "Couldn\'t save your reply. Try again?")');
+    expect(src).toContain('wordInLang("jdn.replyFailed", "Couldn’t save your reply. Try again.")');
     expect(src).not.toContain("Couldn't save your reply right now");
     expect(src).toMatch(/data-report="review">\s*\{wordInLang\("jdn\.report", "Report"\)\}/);
   });

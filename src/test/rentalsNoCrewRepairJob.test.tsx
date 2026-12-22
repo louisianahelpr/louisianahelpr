@@ -70,14 +70,14 @@ describe("Q2081: no crew job from a tenant's repair request", () => {
     render(<Host />);
     const types = jobTypes();
     expect(types.length).toBeGreaterThan(2);
-    expect(types.map((t) => t.label)).toContain("Group");
+    expect(types.map((t) => t.label)).toContain("Crew (2+ Helprs)");
   });
 
   it("a repair-request post offers no Group", () => {
     render(<Host crewAllowed={false} />);
     const labels = jobTypes().map((t) => t.label);
     expect(labels).toContain("One-time");
-    expect(labels).not.toContain("Group");
+    expect(labels).not.toContain("Crew (2+ Helprs)");
   });
 
   it("a draft that carried Group reads One-time on a repair-request post", () => {

@@ -403,13 +403,20 @@ export function MyListIcon({ current = false }: { current?: boolean }) {
  * `share` off (FTU-1017, audit 12-3): My Wish List and a shared list, whose own "Share my list" sends the list; the
  * row's Share would send the guides landing instead.
  */
-export function GiftGuideTools({ path, title, image, many = false, myList = false, sort, filter, search = true, heart = true, share = true }: { path: string; title: string; image?: string; many?: boolean; myList?: boolean; sort?: { order: SortOrder; onChange: (o: SortOrder) => void }; filter?: ToolsFilter; search?: boolean; heart?: boolean; share?: boolean }) {
+/**
+ * `inSheet` (FTU-1510, audit 12-3): the search alone, always open, as the first row of the phone's guides menu
+ * (GiftGuidesPhoneSheet). It takes no focus by itself (the keyboard would cover the menu) and its results sit in the
+ * sheet's own scroller, not in a dropdown.
+ */
+export function GiftGuideTools({ path, title, image, many = false, myList = false, sort, filter, search = true, heart = true, share = true, inSheet = false }: { path: string; title: string; image?: string; many?: boolean; myList?: boolean; sort?: { order: SortOrder; onChange: (o: SortOrder) => void }; filter?: ToolsFilter; search?: boolean; heart?: boolean; share?: boolean; inSheet?: boolean }) {
   const [query, setQuery] = useState("");
   // Owner 2026-11-21 ("make search an icon always"): at every width the search is a magnifier icon like the heart and
   // Share; tapping it opens the field (focused); Escape or its close button shuts it again, and it stays open while a
   // query is typed. The results list is unchanged.
   const [searchOpen, setSearchOpen] = useState(false);
   const open = searchOpen || !!query;
+  const fieldOpen = open || inSheet;
+  const resultsId = inSheet ? "gift-search-sheet-results" : "gift-search-results";
   const searchButton = useRef<HTMLButtonElement>(null);
   const closeSearch = () => {
     setQuery("");
@@ -482,14 +489,14 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
   return (
     <div className="gg-tools" role="group" aria-label={G.quickLabel} data-gift-quick="">
       {search && (
-      <div ref={searchBox} className={open ? "gg-tools-search is-open" : "gg-tools-search"} data-gift-search-box={open ? "open" : "closed"}>
-        {open ? (
+      <div ref={searchBox} className={fieldOpen ? "gg-tools-search is-open" : "gg-tools-search"} data-gift-search-box={fieldOpen ? "open" : "closed"}>
+        {fieldOpen ? (
           // Owner 2026-11-22 ("Polish the search bar somehow"): a soft field, a thin light-olive ring on focus (was the
           // dark 2px ring), 44px tall with 16px words (no iOS zoom), magnifier left and a 44px ✕ right.
-          <label id="gift-search" className="gg-search rounded-xl focus-within:ring-2 focus-within:ring-[hsl(var(--bark)/0.22)]">
+          <label id={inSheet ? undefined : "gift-search"} className="gg-search rounded-xl focus-within:ring-2 focus-within:ring-[hsl(var(--bark)/0.22)]">
             <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth={ICON_STROKE_PX} /><path d="M20 20l-4-4" stroke="currentColor" strokeWidth={ICON_STROKE_PX} strokeLinecap="round" /></svg>
             {/* Opened by a tap on the magnifier, so the field takes the focus at once (never on page load). */}
-            <Input look="bare" type="search" autoFocus value={query} onChange={(e) => { setQuery(e.target.value); setResultsOpen(true); }} onFocus={() => setResultsOpen(true)}
+            <Input look="bare" type="search" autoFocus={!inSheet} value={query} onChange={(e) => { setQuery(e.target.value); setResultsOpen(true); }} onFocus={() => setResultsOpen(true)}
               onKeyDown={(e) => {
                 if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
                 // Audit 11-30 #10 ("Enter does nothing"): Enter lists every match and lowers the phone keyboard, so the
@@ -497,15 +504,15 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
                 else if (e.key === "Enter" && query.trim()) { e.preventDefault(); setAllShown(query); setResultsOpen(true); e.currentTarget.blur(); }
               }}
               onBlur={(e) => { if (!query && !searchBox.current?.contains(e.relatedTarget as Node | null)) setSearchOpen(false); }}
-              placeholder={G.searchPlaceholder} aria-label={G.searchLabel} role="combobox" aria-autocomplete="list" aria-expanded={showResults} aria-controls="gift-search-results" data-gift-search="" />
-            <RoundIconButton className="gg-search-close" aria-label={G.searchCloseLabel} onClick={closeSearch} data-gift-search-close="">
+              placeholder={G.searchPlaceholder} aria-label={G.searchLabel} role="combobox" aria-autocomplete="list" aria-expanded={showResults} aria-controls={resultsId} data-gift-search="" />
+            {(!inSheet || !!query) && <RoundIconButton className="gg-search-close" aria-label={G.searchCloseLabel} onClick={closeSearch} data-gift-search-close="">
               <Icon d={CLOSE} />
-            </RoundIconButton>
+            </RoundIconButton>}
           </label>
         ) : null}
         {/* The magnifier's own box stays held while the field is open (desktop: the field grows to its left), so the
             ✕ never lands where the magnifier was and a quick second tap cannot close what it just opened. */}
-        {open ? (
+        {inSheet ? null : open ? (
           <SearchTriggerSlot />
         ) : (
           <RoundIconButton ref={searchButton} className="gg-icon gg-icon-lbl" aria-label={G.searchLabel} aria-expanded={false} onClick={() => setSearchOpen(true)} data-gift-search-button="">
@@ -514,7 +521,7 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
           </RoundIconButton>
         )}
         {showResults && (
-          <ul id="gift-search-results" className="gg-search-results" data-gift-search-results="" aria-live="polite">
+          <ul id={resultsId} className="gg-search-results" data-gift-search-results="" aria-live="polite">
             {shown > 0 && <li className="gg-search-count" data-gift-search-count={shown}>{G.searchCount(shown)}</li>}
             {itemsFailed && !items && <li className="gg-search-none" data-gift-search-offline="">{G.searchFailed}</li>}
             {found.length === 0 && foundItems.length === 0 && pages.length === 0 && !(itemsFailed && !items) && <li className="gg-search-none">{G.searchNone}</li>}

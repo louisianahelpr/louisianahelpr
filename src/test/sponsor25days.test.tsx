@@ -8,7 +8,6 @@
 // @mutate src/components/sponsor/ClaimSection.tsx |   const err = (k: FieldKey) => errors[k] ?? null; |   if (Date.now() > Date.UTC(2026, 10, 29)) return null; const err = (k: FieldKey) => errors[k] ?? null;
 // @mutate supabase/functions/sponsor-25days/index.ts |   if (!(await switchOn(admin, userId))) { |   if (Date.now() > 0) return json({ error: 'closed' }, 410); if (!(await switchOn(admin, userId))) {
 // @mutate src/content/sponsorPage.ts |     deadline: "Late sponsors welcome! Pick any day still to come.", |     deadline: "Sign up by Nov 28.",
-// @mutate src/content/sponsorPage.ts |     deadline: "Late sponsors are always welcome. Pick any day still to come.", |     deadline: "Please sign up by Sunday, November 22 so we can include you in the full lineup.",
 // @mutate src/components/sponsor/Sections.tsx |         <p className="lh25-deadline">{C.hero.deadline}</p> |         {null}
 // @mutate src/components/sponsor/ClaimSection.tsx |   shipTo: "helpr", notes: "", |   shipTo: "", notes: "",
 // @mutate src/components/sponsor/ClaimSection.tsx |   if (delivery === "helpr" \|\| delivery === "winner") return { ...form, shipTo: delivery }; |   if (delivery === "helpr" \|\| delivery === "winner") return { ...form, shipTo: "helpr" };
@@ -41,7 +40,7 @@ import { sponsorPage } from "@/content/sponsorPage";
 import { checkLogo, cleanDays, normalizeRef, slugifyBrand, sniffLogoType, validateSponsorSignup } from "../../supabase/functions/_shared/sponsorSignup";
 import { filledUrl, hasPlaceholder, onlyFilled, statNumber } from "@/lib/sponsor/placeholders";
 import { buildIcs, countdown, dayStartUtc, daysLabel } from "@/lib/sponsor/dates";
-import { About, BrandGets, Faq, Footer, Founder, Hero, Reach, filledStats } from "@/components/sponsor/Sections";
+import { About, BrandGets, Faq, Footer, Founder, Hero, Reach, SponsorWall, filledStats } from "@/components/sponsor/Sections";
 import { ClaimSection, EMPTY as EMPTY_SIGNUP, dayTileLabel, errorMessage, withDelivery } from "@/components/sponsor/ClaimSection";
 import { prizeValueLabel, signupsCsv } from "@/pages/admin/sponsors/AdminSponsorsPage";
 import type { SponsorAdminSignup, SponsorPublicState } from "@/lib/sponsor/types";
@@ -183,6 +182,18 @@ describe("hidden until filled", () => {
 
   it("stats: the admin's number wins, a blank stat is hidden", () => {
     expect(filledStats({ group_members: 1200, page_followers: null })).toEqual([{ key: "group_members", value: 1200, label: "group members" }]);
+  });
+});
+
+describe("FTU-1103 / FTU-1488: the entrant page speaks to people entering, not to brands", () => {
+  const wall = [{ id: "s1", name: "Cajun Candle Co", website: null, hasLogo: false }] as unknown as SponsorPublicState["wall"];
+  it("the wall thanks the sponsors on /25days and keeps the brand title on the sponsor page", () => {
+    const { rerender } = render(<SponsorWall wall={wall} title={sponsorPage.sponsorWall.entrantTitle} logoUrl={() => ""} />);
+    expect(screen.getByText("Thank you to our sponsors")).toBeInTheDocument();
+    rerender(<SponsorWall wall={wall} logoUrl={() => ""} />);
+    expect(screen.getByText(sponsorPage.sponsorWall.title)).toBeInTheDocument();
+    expect(fs.readFileSync(path.join(ROOT, "src/pages/sponsor/SponsorPage.tsx"), "utf8")).toMatch(/<EntrantPage[^\n]*title=\{C\.sponsorWall\.entrantTitle\}/);
+    expect(sponsorPage.entrant.businessAsk).not.toMatch(/Louisiana/);
   });
 });
 
@@ -351,10 +362,10 @@ describe("dates, calendar file and CSV", () => {
 });
 
 describe("sign-ups never close (owner 2026-11-18; the Nov 22 ask retired once the giveaways went live, audit 12-1 #11)", () => {
-  const ASK = "Late sponsors are always welcome. Pick any day still to come.";
+  const ASK = "Tap any day still to come, or as many as you like.";
   it("the hero asks short, the sign-up section asks in full; neither names a closing date", () => {
     expect(sponsorPage.hero.deadline).toBe("Late sponsors welcome! Pick any day still to come.");
-    expect(sponsorPage.claim.deadline).toBe(ASK);
+    expect(sponsorPage.claim.intro.startsWith(ASK)).toBe(true);
     const files = [
       "src/content/sponsorPage.ts",
       "src/components/sponsor/Sections.tsx",
@@ -417,7 +428,7 @@ describe("link preview (api/share.ts, before JavaScript runs)", () => {
     const first = html.indexOf('<meta property="og:image" ');
     const block = html.slice(first, html.indexOf('<meta property="og:image" ', first + 1));
     // Owner 2026-11-19: /sponsor keeps the brand card; /25days gets the entrant card.
-    const card = id === "sponsor" ? "og-25days.png?v=2" : "og-25days-enter.png?v=1";
+    const card = id === "sponsor" ? "og-25days.png?v=3" : "og-25days-enter.png?v=2";
     expect(block).toContain(`<meta property="og:image" content="https://www.louisianahelpr.com/${card}"`);
     expect(block).toContain('<meta property="og:image:width" content="1200"');
     expect(html).toMatch(kind === "page" ? /<meta name="robots" content="index, follow"/ : /<meta name="robots" content="noindex/);

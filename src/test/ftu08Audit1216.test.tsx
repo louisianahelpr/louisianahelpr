@@ -144,9 +144,9 @@ describe("FTU-0958 + FTU-0964: Help's common problems and the support pages", ()
   it("no uppercase tracked labels; the sent icon is olive and the AI box is muted, never rust", () => {
     expect(src("src/pages/info/HelpCenter.tsx")).not.toMatch(/uppercase tracking-wide text-muted-foreground">\{wl\("fd\.help\.common"/);
     expect(src("src/pages/info/support/SupportFormParts.tsx")).not.toMatch(/uppercase tracking-\[0\.14em\]"[^>]*>\s*\{wordInLang\("fd\.sup\.sendingAs"/);
-    expect(src("src/pages/info/Support.tsx")).not.toContain("burnt-sienna");
+    expect(src("src/components/support/SupportForm.tsx")).not.toContain("burnt-sienna");
     expect(src("src/pages/info/SupportAi.tsx")).not.toContain("burnt-sienna");
-    expect(src("src/pages/info/Support.tsx")).toContain('<CheckCircle2 className="w-7 h-7 text-primary" />');
+    expect(src("src/components/support/SupportForm.tsx")).toContain('<CheckCircle2 className="w-7 h-7 text-primary" />');
   });
 });
 

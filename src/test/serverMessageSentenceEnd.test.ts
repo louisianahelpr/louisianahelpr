@@ -1,9 +1,9 @@
 // @mutate src/lib/endSentence.ts | return /[?!]$/.test(trimmed) ? trimmed : `${trimmed}.`; | return `${trimmed}.`;
-// @mutate src/pages/post-job/useJobSubmit.ts | ${errorMsg} Please try again. | ${errorMsg}. Please try again.
+// @mutate src/pages/post-job/useJobSubmit.ts | ${errorMsg} Try again. | ${errorMsg}. Try again.
 /**
  * A SERVER MESSAGE ENDING "?" OR "!" NEVER GETS ". " BOLTED ON (Q34).
  *
- * The press sweep saw "…?. Please try again." — our copy appended ". " to a
+ * The press sweep saw "…?. Try again." — our copy appended ". " to a
  * server sentence that had already ended. Two call sites did it by hand
  * (useJobSubmit, and useFundExistingJob until Finish Paying was removed on
  * 2026-09-27). useJobSubmit closes the sentence with
@@ -45,7 +45,7 @@ describe("server messages end their own sentence", () => {
   });
 
   it("the scan is RED on the original shape", () => {
-    const planted = "toast.error(`Couldn't start payment: ${errorMsg}. Please try again.`);";
+    const planted = "toast.error(`Couldn't start payment: ${errorMsg}. Try again.`);";
     expect([...planted.matchAll(CLASS)]).toHaveLength(1);
   });
 });

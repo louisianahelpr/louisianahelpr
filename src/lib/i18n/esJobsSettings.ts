@@ -2,7 +2,7 @@
 import type { enJobsSettings } from "./enJobsSettings";
 
 export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
-  "jset.pageTitle": "Ajustes de trabajos — Helpr",
+  "jset.pageTitle": "Sus herramientas de trabajo — Helpr",
   "jset.group.post": "Cuando contrata ayuda",
   "jset.group.work": "Cuando hace trabajos para otros",
   "jset.saved_helpers.label": "Helprs guardados",

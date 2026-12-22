@@ -4,7 +4,7 @@ import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
 import { SosShareButton, SosShareSheet, sosOffered, sosOfferedForCrew } from "@/components/SosShareButton";
 import { PhotoProofDialog } from "@/components/PhotoProof";
-import { Dialog, DialogContent, DialogFooter, DialogHero, DialogSecondaryAction } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHero, DialogPrimaryAction, DialogSecondaryAction } from "@/components/ui/dialog";
 import DeadlineCountdown from "@/components/job-card/DeadlineCountdown";
 import { CompletionChoiceSheet } from "@/pages/posts/CompletionChoiceSheet";
 import { RELEASE_ACTION } from "@/lib/releaseCopy";
@@ -401,6 +401,8 @@ export function InProgressStep(ctx: PosterStepCtx) {
               </div>
               <DialogFooter>
                 <DialogSecondaryAction onClick={() => setWhyOpen(false)}>Close</DialogSecondaryAction>
+                {/* FTU-0387: the detail names Mark done and release, which lives on the job page; this is the way there. */}
+                <DialogPrimaryAction data-stalled-open-job="" onClick={() => { setWhyOpen(false); navigate(`/jobs/${job.id}`); }}>Open the job</DialogPrimaryAction>
               </DialogFooter>
             </DialogContent>
           </Dialog>

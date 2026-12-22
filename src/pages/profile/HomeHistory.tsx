@@ -33,6 +33,7 @@ import { JOB_READABLE_COLUMNS, readJobsAheadOfDb, readableJobRows, type Readable
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import { groupByYear, NON_HOME_CATEGORIES, recordPlace, serviceDate } from "./homeHistoryDates";
 
 // jobs.offered_to_helper_id is not selectable (20260915045110): named columns.
@@ -45,6 +46,9 @@ interface GroupRosterRow {
   helper_id: string;
   joined_at: string | null;
 }
+
+/** A Helpr with no name on file. The record (an English PDF) keeps this; the screen says it in the reader's language. */
+const NO_NAME_HELPR = "a Helpr";
 
 interface CompletedJobWithHelper extends Job {
   /** EVERY Helpr who did the job, not just the lead. Empty when unresolved. */
@@ -174,7 +178,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
       const profileMap = new Map(
         profiles.map((p) => [
           p.user_id,
-          p.user_id === userId ? (p.full_name ?? "").trim() || "Name not on file" : formatName(p.full_name, "a Helpr"),
+          p.user_id === userId ? (p.full_name ?? "").trim() || "Name not on file" : formatName(p.full_name, NO_NAME_HELPR),
         ]),
       );
 
@@ -182,13 +186,14 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
         ...j,
         ownerName: profileMap.get(userId) ?? null,
         helperNames: (idsByJob.get(j.id) ?? []).map(
-          (id) => profileMap.get(id) ?? "a Helpr",
+          (id) => profileMap.get(id) ?? NO_NAME_HELPR,
         ),
       })) as CompletedJobWithHelper[];
     },
   });
 
   // FTU-0644: home work first; other finished jobs behind one toggle; a place filter once records span places.
+  const locale = useLanguage() === "es" ? "es-US" : "en-US"; // FTU-0630
   const [showAll, setShowAll] = useState(false);
   const [place, setPlace] = useState<string | null>(null);
   const homeJobs = useMemo(() => (data ?? []).filter((j) => !NON_HOME_CATEGORIES.has(j.category ?? "other")), [data]);
@@ -246,7 +251,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
       const outcome = await shareFileNative({
         ...file,
         title: "Helpr Home Service Record",
-        dialogTitle: "Share my home service record",
+        dialogTitle: wordInLang("jt.home.shareMyHomeServiceRecord", "Share my home service record"),
         source: "homeHistory",
         // This screen states the download in its own terms below, so the
         // generic confirmation would stack on top of it.
@@ -256,16 +261,16 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
       // pixel-identical afterwards — the bare `toast(...)` callable, NOT
       // `toast.success`, which `src/lib/toastPolicy.ts` no-ops app-wide.
       if (outcome === "downloaded") {
-        toast("Home record saved", { description: `${file.fileName} — attach it or print it.` });
+        toast(wordInLang("jt.home.homeRecordSaved", "Home record saved"), { description: wordInLang("jt.home.attachItOrPrintIt", `${file.fileName} — attach it or print it.`, { file: file.fileName }) });
       }
     } catch (err) {
       // The PDF couldn't be built (offline, chunk-load failure). Fall back to
       // the text summary — and note there is still NO url on it.
       report(err, { severity: "error", tags: { source: "homeHistory.buildPdf" } });
       await shareNative({
-        title: "My Helpr home service record",
+        title: wordInLang("jt.home.myHelprHomeServiceRecord", "My Helpr home service record"),
         text: buildHomeHistorySummaryLines(input).join("\n"),
-        dialogTitle: "Share my home service record",
+        dialogTitle: wordInLang("jt.home.shareMyHomeServiceRecord", "Share my home service record"),
       });
     } finally {
       setIsSharing(false);
@@ -277,7 +282,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
     // matching every other tab. Profile.tsx owns the AppShell and the centered
     // content column that used to come from AppPage.
     <ProfileTabBody>
-      <ProfileTabHeader title="My home's job history" onBack={onBack} />
+      <ProfileTabHeader title={wordInLang("jt.home.myHomesJobHistory", "My home's job history")} onBack={onBack} />
       {/* The shared section rhythm (--section-gap, Q191) between the
           per-year timeline sections — was a hand-typed space-y-5. */}
       <div className="space-y-section">
@@ -290,7 +295,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
 
         {offlineEmpty && (
           <OfflineEmptyState
-            body="Your home's service history will load here as soon as you're back online."
+            body={wordInLang("jt.home.yourHomesServiceHistoryWill", "Your home's service history will load here as soon as you're back online.")}
             onRetry={() => void refetch()}
           />
         )}
@@ -298,7 +303,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
         {isError && !loading && !offlineEmpty && (
           <ErrorState
             variant="inline"
-            title="We couldn't load your home history"
+            title={wordInLang("jt.home.weCouldntLoadYourHome", "We couldn't load your home history")}
             onRetry={() => refetch()}
           />
         )}
@@ -311,23 +316,23 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
           <EmptyState
             variant="inline"
             icon={Home}
-            title="No finished jobs yet"
+            title={wordInLang("jt.home.noFinishedJobsYet", "No finished jobs yet")}
             // V-354 (audit 12-16): no line starting with a dash. V-355: a faded example row and one line on why the
             // list helps, so a first-timer can picture the page once it fills in.
             body={
               <>
-                <span className="block">Every finished job is saved here: who did it, what it cost, and the date. It's your home's service record.</span>
+                <span className="block">{wordInLang("jt.home.everyFinishedJobIsSaved", "Every finished job is saved here: who did it, what it cost, and the date. It's your home's service record.")}</span>
                 <span data-home-history-sample="" className="mt-3 block rounded-xl border border-dashed border-border px-3 py-2 text-left">
-                  <span className="block text-ds-11 font-semibold uppercase tracking-[0.06em] text-muted-foreground">Example</span>
-                  <span className="block text-ds-13 text-muted-foreground">Lawn mowing · Mar 3 · $60 · done by Jordan B.</span>
+                  <span className="block text-ds-11 font-semibold uppercase tracking-[0.06em] text-muted-foreground">{wordInLang("jt.home.example", "Example")}</span>
+                  <span className="block text-ds-13 text-muted-foreground">{wordInLang("jt.home.lawnMowingMar360", "Lawn mowing · Mar 3 · $60 · done by Jordan B.")}</span>
                 </span>
-                <span className="mt-3 block">Handy for warranties, insurance, or selling your house.</span>
+                <span className="mt-3 block">{wordInLang("jt.home.handyForWarrantiesInsuranceOr", "Handy for warranties, insurance, or selling your house.")}</span>
               </>
             }
             action={
               <span className="flex flex-col items-center gap-2">
                 <BarkPillButton onClick={ageGate("post", () => navigate("/post-job"))} {...ageGatedProps("post")}>
-                  Post your first job
+                  {wordInLang("jt.home.postYourFirstJob", "Post your first job")}
                 </BarkPillButton>
                 {/* V-357 (audit 12-16): what posting costs, in the words the town pages already use (pub.town.free). */}
                 <span data-home-history-cost="" className="text-ds-13 text-muted-foreground">
@@ -373,17 +378,17 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
               ) : (
                 <Share2 className="w-4 h-4" />
               )}
-              {isSharing ? "Preparing record\u2026" : "Share record (PDF)"}
+              {isSharing ? wordInLang("jt.home.preparingRecord", "Preparing record\u2026") : wordInLang("jt.home.shareRecordPdf", "Share record (PDF)")}
             </Button>
           </div>
         )}
 
         {/* FTU-0644: one pill per place once the record spans more than one (a home and a rental, say). */}
         {!loading && !isError && places.length > 1 && (
-          <div data-home-history-places="" role="group" aria-label="Filter by place" className="flex flex-wrap gap-2">
+          <div data-home-history-places="" role="group" aria-label={wordInLang("jt.home.filterByPlace", "Filter by place")} className="flex flex-wrap gap-2">
             {[null, ...places].map((p) => (
               <ToggleChip key={p ?? "all"} pressed={placeOn === p} onClick={() => setPlace(p)}>
-                {p ?? "All places"}
+                {p ?? wordInLang("jt.home.allPlaces", "All places")}
               </ToggleChip>
             ))}
           </div>
@@ -406,7 +411,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
                   {year}
                 </span>
                 <div className="flex-1 h-px" style={{ background: "hsl(var(--olivewood) / 0.12)" }} />
-                <span className="text-ds-10 text-muted-foreground">{jobs.length} {jobs.length === 1 ? "job" : "jobs"}</span>
+                <span className="text-ds-10 text-muted-foreground">{jobs.length === 1 ? wordInLang("jt.home.oneJob", "1 job") : wordInLang("jt.home.manyJobs", `${jobs.length} jobs`, { n: jobs.length })}</span>
               </div>
             )}
 
@@ -429,7 +434,8 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
                 {jobs.map((job) => {
                   const Icon = getCategoryIcon(job.category);
                   const cat = job.category ?? "other";
-                  const label = categoryLabels[cat] ?? "Other";
+                  const known = categoryLabels[cat] ?? "";
+                  const label = known ? wordInLang(`jc.${cat}`, known) : wordInLang("jt.home.other", "Other");
 
                   return (
                     <div key={job.id} data-home-history-row="" className="relative">
@@ -485,9 +491,9 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
                             </p>
                             {job.helperNames.length > 0 && (
                               <p className="text-ds-11 text-muted-foreground mt-0.5">
-                                done by{" "}
+                                {wordInLang("jt.home.doneBy", "done by")}{" "}
                                 <span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
-                                  {formatHelperList(job.helperNames)}
+                                  {formatHelperList(job.helperNames.map((n) => (n === NO_NAME_HELPR ? wordInLang("jt.home.aHelpr", NO_NAME_HELPR) : n)), wordInLang("jt.home.and", "and"))}
                                 </span>
                               </p>
                             )}
@@ -498,7 +504,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                           <span className="inline-flex items-center gap-1 text-ds-11 text-muted-foreground">
                             <Calendar className="w-3 h-3 shrink-0" />
-                            {formatRecordDate(serviceDate(job))}
+                            {formatRecordDate(serviceDate(job), locale, wordInLang("jt.home.unknownDate", "Unknown date"))}
                           </span>
                           {/* A currency symbol is typography, not an icon: the
                               "$" belongs in the same text node as the digits.
@@ -521,7 +527,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
                           {posterPaidDollars(job) > 0 && (
                             <span className="inline-flex items-center gap-1 text-ds-11 font-medium tabular-nums" style={{ color: "hsl(var(--accent-ink))" }}>
                               ${formatPriceExact(posterPaidDollars(job))}
-                              <span className="font-normal text-muted-foreground">paid</span>
+                              <span className="font-normal text-muted-foreground">{wordInLang("jt.home.paid", "paid")}</span>
                             </span>
                           )}
                           {job.location && (
@@ -554,7 +560,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
         {!loading && !isError && otherCount > 0 && (
           <div className="flex justify-center">
             <Button type="button" variant="ghost" data-home-history-show-all="" aria-pressed={showAll} onClick={() => setShowAll((v) => !v)}>
-              {showAll ? "Show home jobs only" : `Show all finished jobs (${otherCount} more)`}
+              {showAll ? wordInLang("jt.home.showHomeJobsOnly", "Show home jobs only") : wordInLang("jt.home.showAllFinishedJobsMore", `Show all finished jobs (${otherCount} more)`, { n: otherCount })}
             </Button>
           </div>
         )}

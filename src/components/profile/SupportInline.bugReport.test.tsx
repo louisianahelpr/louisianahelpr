@@ -1,7 +1,8 @@
 // @mutate src/components/support/BugReportAttachments.tsx | {PLAIN_LABEL[i.label] ? wl(PLAIN_KEY[i.label], PLAIN_LABEL[i.label]) : i.label}</dt> | {i.label}</dt>
-// @mutate src/components/profile/SupportInline.tsx |     () => supportCategories.find((c) => c.key === searchParams.get("topic"))?.key ?? "message", |     () => "message",
-// @mutate src/components/profile/SupportInline.tsx |         {bugContext && <BugReportAttachments context={bugContext} />} |         {null}
-// @mutate src/components/profile/SupportInline.tsx |     const text = bugContext ? withBugReport(message.trim(), bugContext, BUG_REPORT_MAX_CHARS) : message.trim(); |     const text = message.trim();
+// @mutate src/components/support/SupportForm.tsx | findSupportTopic(searchParams.get("topic"))?.key ?? (inTab ? "message" : ""); | (inTab ? "message" : "");
+// @mutate src/components/support/SupportForm.tsx | {bugContext && <BugReportAttachments context={bugContext} />} | {null}
+// @mutate src/components/support/SupportForm.tsx | bugContext ? withBugReport(text, bugContext, room) : text.slice(0, room) | text.slice(0, room)
+// @mutate src/components/support/SupportForm.tsx | {canAttach && <SupportScreenshotField shot={shot} />} | {null}
 // @mutate src/components/profile/profileLanding/useProfileLandingDerived.tsx | href: "/profile?tab=support&topic=report" }, | href: "/profile?tab=support" },
 /*
  * Q1028 (owner, 2026-10-07): "Report a bug" on the Profile menu opens the
@@ -9,22 +10,32 @@
  * BEFORE sending, and sends exactly that with the report.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const db = vi.hoisted(() => ({ inserted: [] as Record<string, unknown>[] }));
+const sent = vi.hoisted(() => ({ bodies: [] as Record<string, unknown>[], uploads: [] as string[] }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u-1" }, isReady: true }) }));
+vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ data: { full_name: "Lucy Malveaux", email: "lucy@bayoumail.net" }, isLoading: false }) }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null })); // Its top bar's Help needs the app's providers.
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    from: () => ({
-      insert: async (row: Record<string, unknown>) => {
-        db.inserted.push(row);
-        return { data: null, error: null };
+    functions: {
+      invoke: async (name: string, opts: { body: Record<string, unknown> }) => {
+        if (name === "contact-support") sent.bodies.push(opts.body);
+        return { data: { success: true }, error: null };
       },
-    }),
-    storage: { from: () => ({ upload: async () => ({ error: null }) }) },
+    },
+    storage: {
+      from: () => ({
+        upload: async (path: string) => {
+          sent.uploads.push(path);
+          return { data: { path }, error: null };
+        },
+      }),
+    },
   },
 }));
 vi.mock("@/lib/haptics", () => ({ hapticError: vi.fn(), hapticLight: vi.fn(), hapticSuccess: vi.fn(), hapticMedium: vi.fn() }));
@@ -33,14 +44,15 @@ import { SupportInline } from "@/components/profile/SupportInline";
 import { _resetBugReportContext, noteRecentError, noteScreen } from "@/lib/bugReportContext";
 
 beforeEach(() => {
-  db.inserted = [];
+  sent.bodies = [];
+  sent.uploads = [];
   _resetBugReportContext();
 });
 
 function renderAt(url: string) {
   return render(
     <MemoryRouter initialEntries={[url]}>
-      <SupportInline userId="u-1" onBack={() => {}} />
+      <SupportInline onBack={() => {}} />
     </MemoryRouter>,
   );
 }
@@ -71,12 +83,28 @@ describe("Report a bug: the in-app support form (Q1028)", () => {
     renderAt("/profile?tab=support&topic=report");
     fireEvent.change(screen.getByLabelText(/What went wrong\?/), { target: { value: "Save did nothing on the job card." } });
     fireEvent.submit(screen.getByLabelText(/What went wrong\?/).closest("form")!);
-    await waitFor(() => expect(db.inserted).toHaveLength(1));
-    const description = String(db.inserted[0].description);
+    await waitFor(() => expect(sent.bodies).toHaveLength(1));
+    expect(sent.bodies[0].topic).toBe("report");
+    const description = String(sent.bodies[0].message);
     expect(description.startsWith("Save did nothing on the job card.\n\n--- Attached automatically ---")).toBe(true);
     expect(description).toContain("Screen: Home · Helpr");
     expect(description).toContain("Route: /home");
     expect(description).toContain("2026-10-07T05:10:00.000Z TypeError: cannot read job");
+  });
+
+  it("FTU-1539: a bug report takes a screenshot and names it in the message; no other topic asks for one", async () => {
+    renderAt("/profile?tab=support");
+    expect(document.querySelector("[data-support-screenshot]")).toBeNull();
+    cleanup();
+    renderAt("/profile?tab=support&topic=report");
+    const input = document.querySelector<HTMLInputElement>('[data-support-screenshot] input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [new File(["x"], "broken.png", { type: "image/png" })] } });
+    fireEvent.change(screen.getByLabelText(/What went wrong\?/), { target: { value: "Save did nothing on the job card." } });
+    fireEvent.submit(screen.getByLabelText(/What went wrong\?/).closest("form")!);
+    await waitFor(() => expect(sent.bodies).toHaveLength(1));
+    expect(sent.uploads).toHaveLength(1);
+    expect(sent.uploads[0]).toMatch(/^u-1\//);
+    expect(String(sent.bodies[0].message)).toContain(sent.uploads[0]);
   });
 
   it("the Profile menu's \"Report a bug\" row opens exactly that form", () => {

@@ -2,6 +2,8 @@ import { AlertTriangle, MapPin } from "lucide-react";
 import { haversineMiles } from "@/lib/geo";
 import { STATUS_IDX } from "@/lib/jobProgressIndex";
 import { trackingProofCaption } from "./trackingProofCaption";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enTracker";
 import type { JobTrackingModel } from "./JobTracking";
 
 /**
@@ -20,7 +22,8 @@ export function TrackingStatusLine({
   displaySteps,
   displayIdx,
   viewer = "helpr",
-}: Pick<JobTrackingModel, "tracking" | "currentArrivalState" | "jobLatitude" | "jobLongitude" | "arrivalOnMap" | "jobStamps" | "settledArrivalLabel" | "displaySteps" | "displayIdx"> & {
+  seen,
+}: Pick<JobTrackingModel, "tracking" | "currentArrivalState" | "jobLatitude" | "jobLongitude" | "arrivalOnMap" | "jobStamps" | "settledArrivalLabel" | "displaySteps" | "displayIdx" | "seen"> & {
   /** JOB-271: who is reading, so the poster's line says "you" for themselves. */
   viewer?: "poster" | "helpr";
 }) {
@@ -39,7 +42,8 @@ export function TrackingStatusLine({
               expanded card now carries the Helpr as a PersonTile of their own
               (VN-22), so this line was the second print of one name. */}
           {/* JOB-271: the job's Louisiana time, never the device's zone (the rest of the card's times are Louisiana). */}
-          Updated {new Date(tracking.updated_at).toLocaleTimeString("en-US", { hour: 'numeric', minute: '2-digit', timeZone: "America/Chicago" })}
+          {/* JOB-259: on the way with no new point for 5 minutes, the line says how long ago, not a clock time that reads as live. */}
+          {seen ? t(seen.key, { n: seen.n }) : <>Updated {new Date(tracking.updated_at).toLocaleTimeString("en-US", { hour: 'numeric', minute: '2-digit', timeZone: "America/Chicago" })}</>}
           {/* THE PROOF CLAUSE. Derived from `arrivalState()` — the same single
               input as the unverified-arrival toast, the completion gate and
               the DB trigger — so the line can never again say "GPS confirmed"
@@ -84,7 +88,7 @@ export function TrackingStatusLine({
               estimate — so this line never carries a stale number once they
               have arrived. `tabular-nums` keeps the digits from reflowing the
               line as the estimate ticks down. */}
-          {tracking?.status === "on_the_way" && tracking.eta_minutes != null && (
+          {tracking?.status === "on_the_way" && tracking.eta_minutes != null && !seen && (
             <span
               className="ml-2 inline-flex items-center gap-0.5 tabular-nums font-semibold"
               style={{ color: "hsl(var(--bark))" }}

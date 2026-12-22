@@ -11,7 +11,7 @@
  *    waiting total, which only an admin draws, so every member's /profile carried it (~4.2 KB gz). The count loads
  *    from its own chunk (YouAdminCount.tsx), for an admin only.
  *
- * @mutate vite.config.ts | \|components[\\/]sections[\\/]GuestSectionSwitch\.tsx\|components | \|components
+ * @mutate vite.config.ts | \|components[\\/]sections[\\/]GuestSectionSwitch\.tsx)$/; | )$/;
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | import { optionalLazy } from "@/lib/optionalLazy"; | import { optionalLazy } from "@/lib/optionalLazy";\nimport "@/components/admin/adminRailBadges";
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | const YouAdminCountLazy = optionalLazy(() => import("./YouAdminCount"), "YouAdminCount"); | import YouAdminCountLazy from "./YouAdminCount";
  */

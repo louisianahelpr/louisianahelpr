@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DollarSign, CheckCircle2, Star, RotateCcw, Image, CalendarPlus, Tag, ShieldCheck } from "lucide-react";
+import { DollarSign, CheckCircle2, Star, RotateCcw, Image, CalendarPlus, Tag, ShieldCheck, Receipt } from "lucide-react";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
 import { PhotoProofDialog } from "@/components/PhotoProof";
@@ -224,6 +224,15 @@ export function CompletedStep({
               />
             )
           : null,
+        /* FTU-0405: what the job cost, one tap away (the job page offers the same link on a released job). Quiet, in More. */
+        <JobActionChip
+          key="receipt"
+          icon={Receipt}
+          label={wordInLang("jp.seeReceipt", "See your receipt")}
+          ariaLabel={wordInLang("jp.seeReceiptAria", "See your receipt: what this job cost")}
+          tone="neutral"
+          onClick={() => navigate(`/profile?tab=receipts&job=${job.id}`)}
+        />,
         /* JOB-461: "Not done right" opens the job page with the Helpr Guarantee form open. Quiet, in More. */
         guaranteeBy ? (
           <JobActionChip

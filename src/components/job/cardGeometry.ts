@@ -24,9 +24,6 @@
 export const JOB_CARD_FRAME =
   "relative h-full rounded-2xl border border-border/60 bg-card shadow-[var(--card-shadow)]";
 
-/** Inner clip — rounds the rail, tab and body into one continuous shape. */
-export const JOB_CARD_CLIP = "relative h-full overflow-hidden rounded-2xl";
-
 /** The badge rail: category tab + at most one secondary chip, in flow. */
 export const JOB_CARD_BADGE_ROW = "relative z-20 flex items-stretch gap-1";
 
@@ -39,26 +36,22 @@ export const JOB_CARD_TITLE_ROW = "flex items-center justify-between gap-3";
 /** The meta block below the title row. */
 export const JOB_CARD_META = "mt-1 flex flex-col gap-0.5 text-ds-11 leading-tight";
 
-/** Photo-first rows (Q2043): the tile and the text column side by side. Shared with the pre-boot Browse shell
- *  (src/lib/browseShellCards.mjs), which must match byte for byte, and with JobCardSkeleton (Jobs audit 11-21, P10). */
+/** The Deliveries rows' tile and text, side by side (JobsDeliveries). */
 export const JOB_CARD_MEDIA_ROW = "flex items-stretch";
-/** The text column beside the tile; `job-card-media-col` is the container index.css's meta-row query reads (P9). */
-export const JOB_CARD_TEXT_COL = "job-card-media-col min-w-0 flex-1";
-/** The feed card's ROW frame (every Browse card that is not a photo hero): a hairline under it, no box. JobCard and
+/** The feed card's ROW frame (every Browse card but the map pin card): a hairline under it, no box. JobCard and
  *  JobCardSkeleton both wear it, so the bones' frame is the row's by construction (Jobs audit 11-21, P10). */
 export const JOB_CARD_ROW_FRAME = "group relative h-full cursor-pointer border-b border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 /**
- * THE COMPACT ROW (owner 11-25, signed-out Jobs on her phone: "This needs polishing. They take up too much space."):
- * a 40px tile (was 48), 10px above and below (was 12), ONE meta line (category · place · day · time, no calendar or
- * clock icons; index.css "compact rows"), a semibold title, and no empty poster line on a guest
- * row (JobCard): 6+ jobs on a 375 phone screen. JobCard, JobCardSkeleton and the pre-boot Browse shell
- * (src/lib/browseShellCards.mjs, byte for byte) all wear these. Guard: src/test/phoneCompactBrowse1125.test.tsx.
+ * THE QUIET ROW (owner 2026-12-21, "Quiet list": "very busy" before it): the title and its price, then one grey line
+ * of words that wraps and is never cut. No tile, icon, category or chevron. JobQuietRow, JobCardSkeleton and the
+ * pre-boot Browse shell (src/lib/browseShellCards.mjs, byte for byte) all wear these. Guard: src/test/quietJobRows1221.test.tsx.
  */
-export const JOB_ROW_MEDIA_PAD = "py-2.5";
+export const JOB_ROW_BODY = "w-full py-4";
+export const JOB_ROW_TITLE = "job-card-title text-headline-card flex-1 min-w-0 font-bold leading-snug break-words text-foreground";
+export const JOB_ROW_META = "mt-0.5 text-ds-13 leading-normal text-muted-foreground";
+/** The 40px tile a delivery row still leads with (JobsDeliveries), and a boxed card's own tile. */
 export const JOB_ROW_MEDIA = "relative shrink-0 self-start w-10 h-10 overflow-hidden rounded-xl";
-export const JOB_ROW_BADGE_LINE = "flex pl-3 pt-2.5 -mb-1.5 empty:hidden";
-export const JOB_ROW_BODY = "w-full pl-3 pt-2.5 pb-2.5";
 /** V-102: the small muted chevron at a row's right edge, so a row at rest reads as something to open (touch too).
- *  The pre-boot Browse shell (src/lib/browseShellCards.mjs SHELL_CARD_CLASSES.chevron) wears the same classes. */
+ *  Delivery rows only since the quiet list (owner 2026-12-21). */
 export const JOB_ROW_CHEVRON = "flex items-center shrink-0 pl-1 pr-1.5 text-muted-foreground/70";

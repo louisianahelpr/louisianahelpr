@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { rpcErrorMessage } from "./rpcErrorCopy";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { shopWords } from "./shopWords";
 import { blobToBase64, cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
@@ -159,7 +160,9 @@ export const HOME_KITCHEN_CARD_LINE = "Home kitchen";
 
 interface ShopItemPhoto {
   id: string;
-  storage_path: string;
+  /** SHO-047: the shop's own owner only; everyone else gets photo_ref (the signed ref shop-photo serves). */
+  storage_path?: string;
+  photo_ref?: string;
   position: number;
 }
 
@@ -369,6 +372,32 @@ export async function reorderShopItemPhotos(itemId: string, photoIds: string[]):
 export async function withdrawShopItem(itemId: string): Promise<void> {
   const paths = rpcData(await supabase.rpc("shops_withdraw_item", { p_item_id: itemId }), (e) => rpcErrorMessage("shops_withdraw_item", e));
   await removeObjects((paths ?? []) as string[]);
+}
+
+/** SHO-120: an item the owner took down, kept whole so it can be listed again. */
+export interface TakenDownItem {
+  id: string;
+  title: string;
+  cover_path: string | null;
+}
+
+/** SHO-120: the caller's own taken-down items. None on a server without the RPC yet: the list says nothing then. */
+export async function fetchTakenDownItems(): Promise<TakenDownItem[]> {
+  const res = await supabase.rpc("shops_my_taken_down_items");
+  if (res.error && isMissingRpcNamed(res.error, "shops_my_taken_down_items")) return [];
+  return (rpcData(res, (e) => rpcErrorMessage("shops_my_taken_down_items", e)) ?? []) as unknown as TakenDownItem[];
+}
+
+/** SHO-120: a taken-down item back as a draft; Publish checks it again as it checks a new one. */
+export async function relistShopItem(itemId: string): Promise<void> {
+  rpcData(await supabase.rpc("shops_relist_item", { p_item_id: itemId }), (e) => rpcErrorMessage("shops_relist_item", e));
+}
+
+/** SHO-120: how many of the owner's open orders name this item (0 on a server without the RPC yet). */
+export async function fetchItemOpenOrders(itemId: string): Promise<number> {
+  const res = await supabase.rpc("shops_item_open_orders", { p_item_id: itemId });
+  if (res.error && isMissingRpcNamed(res.error, "shops_item_open_orders")) return 0;
+  return Number(rpcData(res, (e) => rpcErrorMessage("shops_item_open_orders", e)) ?? 0);
 }
 
 /** AI help from the item's photos (L51): the shared declutter-ai-draft edge function, target 'shop_item'. */

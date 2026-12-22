@@ -2,7 +2,7 @@
  * A3-C14 (app audit 2026-10-29): /profile?tab=subscription showed the full
  * paid membership price table, and a Free tier "20 min after posting" line, to
  * members for whom the `memberships` switch is off. While it is off the plans
- * are not rendered: the member reads "Memberships aren't available right now."
+ * are not rendered: the member reads "Memberships aren’t available right now."
  * Someone who holds a plan or may still be billed keeps the tab (Manage
  * billing). Until the switch's answer is in, a skeleton, never the table.
  */

@@ -103,7 +103,7 @@ describe("CancellationDialog shows amounts, never fees", () => {
         <CancellationDialog {...makeProps({ hasHelper: false, jobDate: isoDateHoursFromNow(72), feeStamp })} />,
       );
       expect(screen.getByText(/Most of your payment comes back to your card within the hour\./)).toBeInTheDocument();
-      expect(screen.getByText("Nothing goes to a Helpr · No consequences")).toBeInTheDocument();
+      expect(screen.getByText("Nothing goes to a Helpr · No strike for you")).toBeInTheDocument();
       expect(shown()).not.toMatch(FEE_WORDS);
       unmount();
     }

@@ -303,12 +303,12 @@ export function JobConfirmation({
       hapticError();
       toast.error(
         jobGone
-          ? wordInLang("jw.confirmGone", "We couldn't save that. This job may have been cancelled. Refresh the page.")
+          ? wordInLang("jw.confirmGone", "Couldn’t save that. This job may have been cancelled. Refresh the page.")
           : notOpen
             ? wordInLang("jw.confirmNotOpen", "You can confirm starting at midnight the day before.")
             : signedOut
-              ? wordInLang("jw.confirmSignedOut", "You're signed out. Sign in and try again.")
-              : wordInLang("jw.confirmTryAgain", "We couldn't confirm just now. Try again."),
+              ? wordInLang("jw.confirmSignedOut", "You’re signed out. Sign in and try again.")
+              : wordInLang("jw.confirmTryAgain", "Couldn’t confirm. Try again."),
       );
     }
     if (!confirmFailed) {

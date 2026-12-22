@@ -1,6 +1,6 @@
 /**
  * The "Screenshot: <path>" line a support ticket carries in
- * `reports.description` — written by SupportInline, read by AdminSupport.
+ * `reports.description` — written by SupportForm, read by AdminSupport.
  *
  * It holds the user-documents STORAGE PATH (`<uid>/support/<ms>.<ext>`), never
  * a signed URL. Until 2026-09-27 SupportInline pasted a 30-day signed URL here,
@@ -13,6 +13,8 @@
 import { isStorageObjectPath } from "@/lib/storagePath";
 
 const PREFIX = "Screenshot: ";
+/** What contact-support adds after the sender's message; it stays in the ticket's text, below the split-off path. */
+const SUBMITTED_FROM = "\n\n(Submitted from /support)";
 
 /** The folder a support screenshot lives in, under the reporter's own uid. */
 export function supportScreenshotPath(userId: string, ext: string, now = Date.now()): string {
@@ -39,9 +41,11 @@ export function splitSupportScreenshot(
   reporterId: string | null,
 ): { body: string; path: string | null } {
   if (!reporterId) return { body: description, path: null };
-  const idx = description.lastIndexOf(`\n\n${PREFIX}`);
+  const tail = description.endsWith(SUBMITTED_FROM) ? SUBMITTED_FROM : "";
+  const text = description.slice(0, description.length - tail.length);
+  const idx = text.lastIndexOf(`\n\n${PREFIX}`);
   if (idx === -1) return { body: description, path: null };
-  const candidate = description.slice(idx + 2 + PREFIX.length).trim();
+  const candidate = text.slice(idx + 2 + PREFIX.length).trim();
   // EXACT shape only: `<reporter>/support/<digits>.<ext>`. A prefix check is
   // not enough — storage-js puts the path into the sign URL unencoded, and the
   // URL parser resolves `%2e%2e` as `..`, so `<me>/support/%2e%2e/%2e%2e/<other>/x`
@@ -51,5 +55,5 @@ export function splitSupportScreenshot(
     candidate.startsWith(`${reporterId}/support/`) &&
     /^\d+\.[a-z0-9]{1,8}$/.test(candidate.slice(`${reporterId}/support/`.length));
   if (!ok) return { body: description, path: null };
-  return { body: description.slice(0, idx), path: candidate };
+  return { body: text.slice(0, idx) + tail, path: candidate };
 }

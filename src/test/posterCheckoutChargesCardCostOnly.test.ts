@@ -59,12 +59,14 @@ const POSTER_JOB_SITES: Record<string, { sites: number; what: string; proof: { f
     // parked, priced there). The fourth site in this file is the TIP, below.
     // Q2399 (card hold at post): a fourth poster-job site, the SETUP-mode checkout of a job more than 6 days out.
     // It charges nothing; it saves the card for a hold of exactly the escrow checkout's line items (no poster fee).
-    sites: 4,
-    what: "escrow checkout, gift-card shortfall checkout, on-session recurring visit, card-hold setup checkout (a job far out)",
+    // JOB-110: a fifth, the page that holds the SAME amount again before a card hold runs out (no fee line of its own).
+    sites: 5,
+    what: "escrow checkout, gift-card shortfall checkout, on-session recurring visit, card-hold setup checkout (a job far out), card-hold confirmed again",
     proof: [
       { file: "src/test/edge/create-payment.test.ts", title: "poster checkout charges the job price only, on every tier (F3, owner 2026-10-14/15)" },
       { file: "src/test/edge/create-payment.test.ts", title: "Q362: a non-urgent gift shortfall has no card fee line and stamps a zero fee (clearing any stale one)" },
       { file: "src/test/edge/card-hold.test.ts", title: "switch ON, a job 20 days out: the card is saved (setup mode) for a hold 4 days before the start" },
+      { file: "src/test/edge/card-hold.test.ts", title: "opens a manual-capture page for exactly the held amount, tagged with the hold it replaces, and writes nothing" },
     ],
   },
   // Q2399: a job far out has its card SAVED at posting; these two PaymentIntents charge it later, for hold.amount_cents,
@@ -93,6 +95,7 @@ const NOT_A_JOB_CHECKOUT: Record<string, { sites: number; why: string }> = {
   "create-bgc-payment/index.ts": { sites: 1, why: "a background-check purchase at a fixed price" },
   "create-boost-payment/index.ts": { sites: 1, why: "a Job Boost purchase at a fixed price" },
   "declutter-card/index.ts": { sites: 1, why: "Declutter: a SETUP page that saves a card and charges nothing (row 36)" },
+  "wallet-cards/index.ts": { sites: 1, why: "Settings > Payment methods: a SETUP page that saves a card and charges nothing (JOB-108)" },
   "declutter-checkout/index.ts": { sites: 4, why: "Declutter: an item sale (items + the 5% + 70c buyer's fee, F1), not a job; the card fee comes out of the fee. Second site (Q1929): the buyer's delivery-pay raise, the raise plus its card fee, paid by the buyer; not a poster job. Third site (Q2453): a tip on a done delivery, the job tip's pricing (tipFees.ts: 100% to the Helpr, the card fee on top); not a poster job. Fourth site (VD-10, owner 2026-12-11 \"$1 a day or $5 for 7 days\", real money): the SELLER's Bump of their own live listing, a platform charge for exactly declutter_bumps.amount_cents (priced in SQL, declutter_bump_price_cents, 1 day 100c / 7 days 500c, CHECK-pinned; never the request's number), nobody else paid; not a poster job" },
   "shop-checkout/index.ts": { sites: 3, why: "Shops M1: a card HOLD for a shop order (items + the same F1 5% + 70c buyer's fee + Stripe Tax), not a job; the card fee comes out of the fee. Second site (custom orders slice 2b, m1 11-07): the buyer's pay-the-rest page of a 50% deposit order, exactly the frozen balance_cents (its fee and tax share were priced on the deposit's page), not a job. Third site (digital downloads, 20261108185110): a card HOLD for one download (its price + the same 5% + 70c buyer's fee + sales tax at the billing address), not a job" },
   "_shared/shopBalance.ts": { sites: 1, why: "custom orders slice 2b (m1, 11-07): the off-session charge of a 50% deposit order's rest on the card saved at the deposit's Checkout, exactly the frozen balance_cents (fee and tax share priced on the deposit's page); a Shops order, not a job" },

@@ -87,6 +87,10 @@ interface ActivityCoresPayload {
    */
   poster_guarantee_claims?: unknown[];
   helpr_guarantee_claims?: unknown[];
+  /** JOB-468: my open refund requests (20261221201003), as poster and as Helpr: job_id, status, amount_cents,
+   *  refund_scope, answer_by. Optional, as above (src/lib/refundRequests/cardRequest.ts). */
+  poster_refund_requests?: unknown[];
+  helpr_refund_requests?: unknown[];
 }
 
 /** Each core's keys: what fetchPostedActivity and fetchAppliedActivity read (useActivityData.ts), and what p_parts computes. */

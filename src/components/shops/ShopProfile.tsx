@@ -17,6 +17,7 @@ import { PreorderCardLines } from "./ShopPreorderBits";
 import { formatItemPrice, HOME_KITCHEN_CARD_LINE, HOME_KITCHEN_NOTICE, itemPhotoUrl, readinessLabel, SHOP_ITEM_TYPE_LABEL, type ShopItem } from "@/lib/shops/items";
 import { shopWords } from "@/lib/shops/shopWords";
 import { publicPhotoUrl } from "@/lib/shops/publicShop";
+import { shopBrowsePhotoUrl } from "@/lib/shops/browsePhoto";
 import { CARD_PHOTO_SMALL_PX, squarePhotoUrl, widePhotoUrl } from "@/lib/declutter/photoSizes";
 import { ShopBadgeList, ShopRating, WEEKDAYS } from "./shopsUi";
 import { fmtTime, louisianaNow, openStatus } from "@/lib/shops/hours";
@@ -29,22 +30,25 @@ import { ShopInitials, shopInitials } from "./ShopInitials";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 
 /** A member's read carries storage paths; the public read carries ids only (publicPhotoUrl). */
-type Photo = { id: string; kind: ShopPhotoKind; storage_path?: string };
-type ItemPhoto = { id: string; storage_path?: string };
+type Photo = { id: string; kind: ShopPhotoKind; storage_path?: string; photo_ref?: string };
+type ItemPhoto = { id: string; storage_path?: string; photo_ref?: string };
 
 /**
  * SHO-163 (Shops audit 12-03): a member's read used to load the ORIGINAL (up to 1920px) into an 80px logo, a 160px
  * cover strip and every ~162px card. It now asks the render endpoint for the size each place draws, as the public
  * page's shop-photo widths and Declutter's squarePhotoUrl do: the cover at its width (its own shape), everything else
  * as a square. A URL that is not a public Storage object keeps the original.
+ * SHO-047: a member who is not the owner gets a signed ref per photo, never the path (it starts with the owner's id).
  */
 function shopSrc(p: Photo, width: number): string {
+  if (p.photo_ref) return shopBrowsePhotoUrl(p.photo_ref, width, p.kind === "cover" ? "wide" : "square");
   if (!p.storage_path) return publicPhotoUrl(p.id, "shop", width);
   const original = shopPhotoUrl(p.storage_path);
   return (p.kind === "cover" ? widePhotoUrl(original, width) : squarePhotoUrl(original, width)) ?? original;
 }
 /** An item photo: 340 on a card (a 2x phone's half-width card), 640 in the item sheet. */
 export function shopItemSrc(p: ItemPhoto, width = CARD_PHOTO_SMALL_PX): string {
+  if (p.photo_ref) return shopBrowsePhotoUrl(p.photo_ref, width <= CARD_PHOTO_SMALL_PX ? 320 : width, "square");
   if (!p.storage_path) return publicPhotoUrl(p.id, "item", width <= CARD_PHOTO_SMALL_PX ? 320 : width);
   const original = itemPhotoUrl(p.storage_path);
   return squarePhotoUrl(original, width) ?? original;

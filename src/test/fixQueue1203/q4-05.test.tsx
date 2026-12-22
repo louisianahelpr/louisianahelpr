@@ -2,11 +2,11 @@
  * Fix queue 12-3, Q4-05 (help, legal and info pages: Support, HireTownPage, NotFound, Legal, Help center, SMS opt-in).
  * One test per finding, named by its id (First-time user audit 1203).
  *
- * @mutate src/pages/info/Support.tsx | ? wl("fd.sup.replyInApp", REPLY_LINE_MEMBER_EN) | ? wl("fd.sup.replyByEmail", REPLY_LINE_EN)
- * @mutate src/pages/info/Support.tsx | : wl("fd.sup.sentBodyGuest", `We’ll reply to ${draft.email.trim()}. Wrong address? Tap Send another.`, { email: draft.email.trim() })} | : wl("fd.sup.sentBodyGuest", "We'll reply by email.")}
- * @mutate src/pages/info/Support.tsx | && !skipsAiCheck(draft.topic, initialSubject)) { | ) {
+ * @mutate src/components/support/SupportForm.tsx | ? wl("fd.sup.replyInApp", REPLY_LINE_MEMBER_EN) | ? wl("fd.sup.replyByEmail", REPLY_LINE_EN)
+ * @mutate src/components/support/SupportForm.tsx | : wl("fd.sup.sentBodyGuest", `We’ll reply to ${draft.email.trim()}. Wrong address? Tap Send another.`, { email: draft.email.trim() })} | : wl("fd.sup.sentBodyGuest", "We'll reply by email.")}
+ * @mutate src/components/support/SupportForm.tsx | && !skipsAiCheck(draft.topic, initialSubject)) { | ) {
  * @mutate src/pages/info/SupportAi.tsx |   return raceVisibleDeadline(askSupportAi(subject, message), ms, "support AI answer late").catch(() => null); |   return askSupportAi(subject, message);
- * @mutate src/pages/info/Support.tsx | {wl("fd.sup.orEmail", "Or email us at")} | {""}
+ * @mutate src/components/support/SupportForm.tsx | {wl("fd.sup.orEmail", "Or email us at")} | {""}
  * @mutate src/pages/info/HelpCenter.tsx |       headerWrapperClassName={NARROW_HEADER_COLUMN}\n |
  * @mutate src/pages/info/Legal.tsx |           reserveBottomNav={!!user} |           reserveBottomNav={false}
  * @mutate src/pages/info/HireTownPage.tsx |   if (category) return <Navigate replace to={helprsFor(category, townSlug)} />; |   if (category) return <Navigate replace to={`/browse?cat=${category}`} />;
@@ -63,7 +63,8 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-import Support, { SUPPORT_EMAIL } from "@/pages/info/Support";
+import Support from "@/pages/info/Support";
+import { SUPPORT_EMAIL } from "@/components/support/supportDraft";
 import { askSupportAiWithin, skipsAiCheck } from "@/pages/info/SupportAi";
 import HireTownPage from "@/pages/info/HireTownPage";
 import NotFound from "@/pages/info/NotFound";

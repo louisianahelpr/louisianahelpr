@@ -81,6 +81,7 @@ export function SeriesDatesForJob({
       isPoster={isPoster}
       firstHelpr={job.recurring_helper_id && job.recurring_helper_id === job.helper_id ? job.recurring_helper_id : null}
       firstVisitHasHelpr={!!job.helper_id}
+      hiredOnce={!!job.recurring_helper_id}
       splitOk={!!job.series_split_ok}
       nextStep={nextStep}
     />
@@ -220,7 +221,7 @@ export function JobRequestRows({
 }) {
   return (
     <>
-      <ScheduleChangeForJob job={job} userId={userId} viewer={viewer} expanded={expanded} hideAsk />
+      <ScheduleChangeForJob job={job} userId={userId} otherFirst={(otherName ?? "").trim().split(/\s+/)[0] || null} viewer={viewer} expanded={expanded} hideAsk />
       <RefundRequestPanel job={job} userId={userId} otherName={otherName} feeFallbackPercent={feeFallbackPercent} expanded={expanded} />
     </>
   );

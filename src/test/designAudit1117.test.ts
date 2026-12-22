@@ -117,7 +117,7 @@ describe("design audit 11-17", () => {
   // Deep audit 11-22 #47: the left-aligned 576px column left a 568px empty band at 1440. The title and the column are
   // now ONE centered column (AppPage `narrow`), so the column still lines up with its title (#7) and fills no one side.
   it("#7 / #47: the Sell column lines up with its title, both one centered column (AppPage narrow)", () => {
-    for (const f of ["src/components/declutter/SellOneScreen.tsx", "src/components/declutter/DeclutterSellView.tsx", "src/components/declutter/DeclutterSellChooser.tsx"]) {
+    for (const f of ["src/components/declutter/SellOneScreen.tsx", "src/components/declutter/DeclutterSellChooser.tsx"]) {
       const s = src(f);
       expect(s, f).toMatch(/<AppPage [^>]*\bnarrow>/);
       expect(s, f).not.toMatch(/max-w-xl/);

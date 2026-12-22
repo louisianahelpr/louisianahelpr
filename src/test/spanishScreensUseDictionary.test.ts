@@ -36,9 +36,12 @@
  * @mutate src/components/declutter/ManagerActForSeller.tsx | font-semibold">{t("dsl.mgr.draftsHead")}</h3> | font-semibold">Drafts</h3>
  * @mutate src/components/declutter/MeetupTimesCard.tsx | {save.isPending ? t("dsl.mt.saving") : t("dsl.mt.save")} | {save.isPending ? "Saving…" : "Save times"}
  * @mutate src/components/messages/ConversationListBody.tsx |                 {t("msg.noneMatch")}\n |                 No conversations match\n
+ * @mutate src/components/wallet/PayoutCelebration.tsx | {wordInLang("mny.pc.details", "View details")} | View details
+ * @mutate src/components/ReferralSection.tsx | dialogTitle: wordInLang("ref.shareDialog", "Share your referral") | dialogTitle: "Share your referral"
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { join, resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { en } from "@/lib/i18n/en";
@@ -51,6 +54,24 @@ const ROOT = resolve(__dirname, "..", "..");
 
 /** Screens (and shared pieces of them) whose words all go through t(). */
 const CONVERTED = [
+  // SHO-332/365/511: every Shops screen; the walk below keeps a new one from being left out.
+  "src/components/shops/OlderShopTalks.tsx",
+  "src/components/shops/PublicShopExtras.tsx",
+  "src/components/shops/ShopCloseCard.tsx",
+  "src/components/shops/ShopCustomOrderForm.tsx",
+  "src/components/shops/ShopCustomQuoteForm.tsx",
+  "src/components/shops/ShopCustomRequestsList.tsx",
+  "src/components/shops/ShopDigitalFiles.tsx",
+  "src/components/shops/ShopDigitalOrder.tsx",
+  "src/components/shops/ShopHomeKitchenCard.tsx",
+  "src/components/shops/ShopItemKindType.tsx",
+  "src/components/shops/ShopItemNeeds.tsx",
+  "src/components/shops/ShopItemNextSteps.tsx",
+  "src/components/shops/ShopParishesField.tsx",
+  "src/components/shops/ShopPayoutLine.tsx",
+  "src/components/shops/ShopPayoutRow.tsx",
+  "src/components/shops/ShopsFollowing.tsx",
+  "src/components/shops/ShopsGuestRoute.tsx",
   "src/components/LanguageToggle.tsx",
   "src/components/notificationPreferences/SmsAlertsCard.tsx",
   "src/components/auth/OrRule.tsx",
@@ -206,7 +227,7 @@ const CONVERTED = [
   // SHO-511 (fix queue 12-03, Q2-08): the rest of Shops a buyer reads (a shop's page, its policies, Report, a visitor's
   // item sheet, Ask for a custom order, Downloads) and the open-a-shop / Edit my shop form with its sections and settings.
   // Still English and so not listed: the custom-order inbox and forms and the download files and orders
-  // (ShopCustomRequestsList, ShopCustomOrderForm, ShopCustomQuoteForm, ShopDigitalFiles, ShopDigitalOrder).
+  // (ShopCustomRequestsList, ShopCustomOrderForm, ShopCustomQuoteForm, ShopDigitalFiles).
   // SHO-135 (12-16): the item editor a Spanish owner opens from Productos reads every word through the dictionary
   // (wordInLang / t), so it is listed and stays that way.
   "src/components/shops/ShopItemEditor.tsx",
@@ -320,11 +341,37 @@ const CONVERTED = [
   "src/components/payouts/HiredPayoutSetupDialog.tsx",
   "src/components/identity/IdentityPromptCard.tsx",
   "src/components/job-card/PaymentHeldDialog.tsx",
+  // FTU-0689: the last English on the money screens (analytics, referrals, gift cards, the old plan's billing card,
+  // the payout celebration and the payouts CSV toasts).
+  "src/pages/profile/HelperAnalytics.tsx",
+  "src/components/analytics/NotEnoughYet.tsx",
+  "src/components/analytics/ApplicationsPanel.tsx",
+  "src/components/analytics/CategoryPanel.tsx",
+  "src/components/analytics/DemandPanel.tsx",
+  "src/components/analytics/EarningsFeePanel.tsx",
+  "src/components/profile/subscriptionTab/MembershipStillBilled.tsx",
+  "src/components/wallet/PayoutCelebration.tsx",
+  "src/components/profile/earningsTab/usePayoutsCsvExport.ts",
+  "src/components/ReferralSection.tsx",
+  "src/lib/fileExport.ts",
+  "src/pages/profile/giftCards/GiftCardPreview.tsx",
+  "src/pages/profile/giftCards/useGiftClaimAndReturn.ts",
+  "src/pages/profile/giftCards/useResendGiftEmail.ts",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  // SHO-332/365/511: the zone a Louisiana date is read in, the source and title an error report carries (never shown),
+  // and the two card sentences shopWords() turns into Spanish (their keys are in enShopWords/esShopWords).
+  "src/components/shops/PublicShopExtras.tsx": ["America/Chicago"],
+  "src/components/shops/ShopCustomOrderForm.tsx": [
+    "Your card is held, not charged. The shop confirms your ready date within 24 hours, or before that day ends if that's sooner. Your card is charged only then.",
+    "Half is charged when the shop accepts, and the rest on the ready date to the same card.",
+  ],
+  "src/components/shops/ShopCustomRequestsList.tsx": ["America/Chicago", "ShopCustomRequestsList.load", "We couldn't load your custom requests."],
+  "src/components/shops/ShopDigitalFiles.tsx": ["ShopDigitalFiles.list", "We couldn't load your files."],
+  "src/components/shops/ShopDigitalOrder.tsx": ["America/Chicago", "ShopDigitalOrder.files"],
   // SHO-135 (12-16): the item editor's English fallbacks built from a count (wordInLang with {n}: the Spanish key has
   // the same words), and the source name an error report carries (never shown).
   "src/components/shops/ShopItemEditor.tsx": [
@@ -384,7 +431,7 @@ const ALLOWED: Record<string, string[]> = {
   "src/pages/auth/signup/SignupStep1.tsx": ["CapsLock", "Enter", "Enter", "Enter", "Enter"],
   // English config names (tests and the @mutate lines read them); the member sees each tab's labelKey and
   // the gear's labelKey through t() (jobsTabsInSpanish.test.tsx renders them in Spanish).
-  "src/pages/jobs/JobsSection.tsx": ["Jobs settings", "Posted", "Working"],
+  "src/pages/jobs/JobsSection.tsx": ["Your job tools", "Posted", "Working"],
   // Keyboard key names; the Browse tab reads tr("tabs.browse") (F260q, 11-11).
   "src/components/sections/SectionTabs.tsx": ["ArrowRight", "ArrowLeft", "Home", "End"],
   // SHO-054: the category radios' key names (KeyboardEvent.key), never shown.
@@ -413,6 +460,14 @@ const ALLOWED: Record<string, string[]> = {
   // the tests compare (the screen shows t("shb.soonBody")).
   // Q4-71 review: the error reports' source tags, never shown.
   "src/components/PayoutSetupForm.tsx": ["PayoutSetupForm.onboard", "PayoutSetupForm.completedTrack"],
+  // FTU-0689: the brand name, a font stack and the error reports' source tags, never translated.
+  "src/components/wallet/PayoutCelebration.tsx": ["Montserrat, system-ui, sans-serif"],
+  "src/components/ReferralSection.tsx": ["Louisiana Helpr"],
+  // An Error's own text for the report; the screen shows mny.fx.failed.
+  "src/lib/fileExport.ts": ["Could not read the generated file."],
+  "src/pages/profile/giftCards/GiftCardPreview.tsx": ["Louisiana Helpr"],
+  "src/pages/profile/giftCards/useGiftClaimAndReturn.ts": ["GiftCard.claim"],
+  "src/pages/profile/giftCards/useResendGiftEmail.ts": ["GiftCard.resend"],
   "src/components/shops/shopsUi.tsx": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
     "Local shops open here soon. Until then, hire help in Jobs or buy and sell in Declutter."],
 };
@@ -476,6 +531,13 @@ describe("converted screens take every word from the dictionary", () => {
       expect(readFileSync(join(ROOT, file), "utf8")).toMatch(/\bt\(\s*["'`]|useLanguage\(|\b(?:wl|wordInLang)\(\s*"[\w.]+"/);
     });
   }
+  it("every Shops screen is converted, or holds no words of its own (SHO-332, SHO-365, SHO-511)", () => {
+    const files = ["src/components/shops", "src/pages/shops"].flatMap((d) =>
+      readdirSync(join(ROOT, d)).filter((f) => f.endsWith(".tsx") && !f.includes(".test.")).map((f) => `${d}/${f}`));
+    const wordless = files.filter((f) => !CONVERTED.includes(f));
+    expect(files.length).toBeGreaterThan(60);
+    for (const f of wordless) expect(findRawStrings(readFileSync(join(ROOT, f), "utf8")), f).toEqual([]);
+  });
   it("ALLOWED names only converted files", () => {
     expect(Object.keys(ALLOWED).filter((f) => !CONVERTED.includes(f))).toEqual([]);
   });

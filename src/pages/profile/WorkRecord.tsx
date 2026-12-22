@@ -14,11 +14,12 @@ import {
   Loader2,
 } from "lucide-react";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import {
-  WORK_RECORD_FACT_ROW, WORK_RECORD_FACTS_GRID, WORK_RECORD_ID_FIELD, WORK_RECORD_ID_NOT_YET, WORK_RECORD_NO_JOBS_YET, WORK_RECORD_WHAT,
+  WORK_RECORD_FACT_ROW, WORK_RECORD_FACTS_GRID, WORK_RECORD_WHAT, workRecordIdField, workRecordIdNotYet, workRecordNoJobsYet,
 } from "@/components/profile/WorkRecordReserve";
 import "@/lib/i18n/enAccount";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -42,6 +43,7 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { fetchWorkRecord, type WorkRecordData } from "./workRecord/fetchWorkRecord";
 import { WorkRecordFooter } from "./workRecord/WorkRecordFooter";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 
 // `formatMonthYear` now lives in `@/lib/workRecordDocument` alongside the rest
 // of the document's content rules, so the shared PDF and this screen cannot
@@ -77,7 +79,8 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
   });
 
   const loading = isLoading && !data;
-  const today = formatLongDate(new Date());
+  const locale = useLanguage() === "es" ? "es-US" : "en-US"; // FTU-0630
+  const today = formatLongDate(new Date(), locale);
 
   // WHAT GETS SHARED: THE RECORD, AS A PDF.
   //
@@ -128,7 +131,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
       const outcome = await shareFileNative({
         ...file,
         title: "Helpr Work and Earnings Record",
-        dialogTitle: "Share my Helpr Work Record",
+        dialogTitle: wordInLang("jt.record.shareMyHelprWorkRecord", "Share my Helpr Work Record"),
         source: "workRecord",
         // `shareFileNative` confirms its own web downloads now; this screen
         // opts out and says it in the terms that matter HERE — what the file is
@@ -144,7 +147,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
       // payload without an `action`. The line read as live and rendered
       // nothing, on the exact branch it was written to cover.
       if (outcome === "downloaded") {
-        toast("Work record saved", { description: `${file.fileName} — attach or print it.` });
+        toast(wordInLang("jt.record.workRecordSaved", "Work record saved"), { description: wordInLang("jt.record.attachOrPrintIt", `${file.fileName} — attach or print it.`, { file: file.fileName }) });
       }
     } catch (err) {
       // The PDF itself couldn't be built. Fall back to the text summary — and
@@ -152,9 +155,9 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
       // thing that must never happen again is sending the homepage.
       report(err, { severity: "error", tags: { source: "workRecord.buildPdf" } });
       await shareNative({
-        title: "My Helpr Work Record",
+        title: wordInLang("jt.record.myHelprWorkRecord", "My Helpr Work Record"),
         text: buildWorkRecordSummaryLines(input).join("\n"),
-        dialogTitle: "Share my Helpr Work Record",
+        dialogTitle: wordInLang("jt.record.shareMyHelprWorkRecord", "Share my Helpr Work Record"),
       });
     } finally {
       setIsSharing(false);
@@ -167,8 +170,8 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
     try {
       window.print();
     } catch {
-      toast.error("Couldn't open the print dialog", {
-        description: "Use Share record (PDF) to send this record instead.",
+      toast.error(wordInLang("jt.record.couldntOpenThePrintDialog", "Couldn’t open the print dialog"), {
+        description: wordInLang("jt.record.useShareRecordPdfTo", "Use Share record (PDF) to send this record instead."),
       });
     }
   }
@@ -180,7 +183,8 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
     // Earnings" eyebrow has no equivalent on this header; the document card
     // below already prints "Employment & Earnings Record" as its own heading.
     <ProfileTabBody>
-      <ProfileTabHeader title="Work record" onBack={onBack} />
+      <ProfileTabHeader title={wordInLang("jt.record.workRecord", "Work record")} onBack={onBack} />
+      <WhoItsFor tab="work_record" />
       {/* The shared section rhythm (--section-gap, Q191) between the
           document card and the share/print controls — was space-y-5. */}
       <div className="space-y-section">
@@ -194,7 +198,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
         {isError && !loading && (
           <ErrorState
             variant="inline"
-            title="We couldn't load your work record"
+            title={wordInLang("jt.record.weCouldntLoadYourWork", "We couldn't load your work record")}
             onRetry={() => refetch()}
           />
         )}
@@ -225,12 +229,12 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                     {/* The H mark alone (owner 2026-10-20: the H replaces every
                         "Helpr" wordmark); no "Helpr · LA" lockup on the sheet. */}
                     <HelprMark size="md" emblemOnly />
-                    <h2 className="font-sans font-bold mt-3 text-ds-20 leading-tight" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}>Work and earnings record</h2>
+                    <h2 className="font-sans font-bold mt-3 text-ds-20 leading-tight" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}>{wordInLang("jt.record.workAndEarningsRecord", "Work and earnings record")}</h2>
                     {/* Fix queue 1203 V-421: says what this is and who would read it. It speaks to the member, so
                         data-print-hide keeps it off the printed record the landlord or employer reads. */}
                     <p data-work-record-what="" data-print-hide className="font-sans text-ds-13 mt-1 max-w-prose" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("acct.workRecordWhat", WORK_RECORD_WHAT)}</p>
                     <p className="font-sans text-ds-12 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                      Generated {today}
+                      {wordInLang("jt.record.generated", "Generated")} {today}
                     </p>
                   </div>
                   {/* Fix queue 1203 V-422: decoration only, so no filled box (it looked like a button). */}
@@ -259,27 +263,27 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                 <div className={WORK_RECORD_FACTS_GRID}>
                   <div className={WORK_RECORD_FACT_ROW}>
                     <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">
-                      Issued to
+                      {wordInLang("jt.record.issuedTo", "Issued to")}
                     </p>
                     <p className="text-ds-14 font-semibold text-right sm:text-left min-w-0 break-words" style={{ color: "hsl(var(--ink-deep))" }}>
-                      {data.profile.full_name ?? "Helpr Member"}
+                      {data.profile.full_name ?? wordInLang("jt.record.helprMember", "Helpr Member")}
                     </p>
                   </div>
                   {/* FTU-1400: no "Not verified" while the ID check is off (nobody can verify then). */}
                   {(idCheckOn || data.identityVerified) && (
                   <div className={WORK_RECORD_FACT_ROW}>
                     <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">
-                      {WORK_RECORD_ID_FIELD}
+                      {workRecordIdField()}
                     </p>
                     <p className="text-ds-13 font-semibold inline-flex items-center gap-1">
                       {data.identityVerified ? (
                         <>
                           <CheckCircle className="w-4 h-4" style={{ color: "hsl(var(--bark))" }} />
-                          <span style={{ color: "hsl(var(--bark))" }}>Verified</span>
+                          <span style={{ color: "hsl(var(--bark))" }}>{wordInLang("jt.record.verified", "Verified")}</span>
                         </>
                       ) : (
                         // V-424 (audit 12-16): "Not verified" read as a red flag; the footer already says "has not been checked yet".
-                        <span style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{WORK_RECORD_ID_NOT_YET}</span>
+                        <span style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{workRecordIdNotYet()}</span>
                       )}
                     </p>
                   </div>
@@ -288,13 +292,13 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                       rather than printing "Invalid Date" at an employer. An
                       absent row reads as "not shown"; the literal string reads
                       as a fact about the person. */}
-                  {formatMonthYear(data.profile.created_at) && (
+                  {formatMonthYear(data.profile.created_at, locale) && (
                     <div className={WORK_RECORD_FACT_ROW}>
                       <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">
-                        Member since
+                        {wordInLang("jt.record.memberSince", "Member since")}
                       </p>
                       <p className="text-ds-13 text-right sm:text-left" style={{ color: "hsl(var(--ink-deep))" }}>
-                        {formatMonthYear(data.profile.created_at)}
+                        {formatMonthYear(data.profile.created_at, locale)}
                       </p>
                     </div>
                   )}
@@ -310,7 +314,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
               <div style={{ borderBottom: "1px solid var(--doc-hairline)" }}>
                 <div className="doc-band px-5 py-2">
                   <p className="font-sans font-semibold text-ds-12 text-muted-foreground">
-                    Work summary
+                    {wordInLang("jt.record.workSummary", "Work summary")}
                   </p>
                 </div>
                 <div className="px-5 py-4">
@@ -318,7 +322,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                     {/* Jobs completed */}
                     <StatBlock
                       icon={<Briefcase className="w-4 h-4" />}
-                      label="Jobs completed"
+                      label={wordInLang("jt.record.jobsCompleted", "Jobs completed")}
                       value={String(data.completedJobs.length)}
                     />
                     {/* Total earnings. EXACT, not floored — reversed
@@ -347,7 +351,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                         surfaces say the same thing. Only the caption went. */}
                     <StatBlock
                       icon={<DollarSign className="w-4 h-4" />}
-                      label="Total earnings"
+                      label={wordInLang("jt.record.totalEarnings", "Total earnings")}
                       value={`$${formatPriceExact(data.totalEarnings)}`}
                       money={data.totalEarnings > 0}
                     />
@@ -359,21 +363,21 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                         the previous month. */}
                     <StatBlock
                       icon={<Calendar className="w-4 h-4" />}
-                      label="Active period"
+                      label={wordInLang("jt.record.activePeriod", "Active period")}
                       value={
                         data.workDays
-                          ? `${formatWorkDayMonthYear(data.workDays.first)} – ${formatWorkDayMonthYear(data.workDays.last)}`
-                          : WORK_RECORD_NO_JOBS_YET // V-427 (audit 12-16): a lone dash looked like missing data
+                          ? `${formatWorkDayMonthYear(data.workDays.first, locale)} – ${formatWorkDayMonthYear(data.workDays.last, locale)}`
+                          : workRecordNoJobsYet() // V-427 (audit 12-16): a lone dash looked like missing data
                       }
                     />
                     {/* Rating */}
                     <StatBlock
                       icon={<Star className="w-4 h-4" />}
-                      label="Average rating"
+                      label={wordInLang("jt.record.averageRating", "Average rating")}
                       value={
                         data.avgRating !== null
                           ? `${data.avgRating.toFixed(1)} (${data.reviewCount})`
-                          : "No reviews yet"
+                          : wordInLang("jt.record.noReviewsYet", "No reviews yet")
                       }
                     />
                   </div>
@@ -404,10 +408,10 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                 <div className="px-5 py-8 flex flex-col items-center gap-3 text-center">
                   <Briefcase className="w-8 h-8 text-muted-foreground/50" />
                   <p className="text-ds-13 text-muted-foreground font-sans">
-                    No completed jobs yet. Once you complete your first job, your work record will fill in automatically.
+                    {wordInLang("jt.record.noCompletedJobsYetOnce", "No completed jobs yet. Once you complete your first job, your work record will fill in automatically.")}
                   </p>
                   <BarkPillButton onClick={() => navigate("/jobs")} className="mt-1">
-                    Browse jobs
+                    {wordInLang("jt.record.browseJobs", "Browse jobs")}
                   </BarkPillButton>
                 </div>
               )}
@@ -453,7 +457,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
             {/* Fix queue 1203 V-423: with no record yet the way to share stays in sight, turned off, and says when it opens. */}
             {data.completedJobs.length === 0 && (
               <div data-print-hide data-work-record-share-later="" className="flex flex-col items-center gap-2">
-                <Button type="button" variant="outline" size="md" disabled className="w-full sm:w-auto"><Share2 className="w-4 h-4" />Share record (PDF)</Button>
+                <Button type="button" variant="outline" size="md" disabled className="w-full sm:w-auto"><Share2 className="w-4 h-4" />{wordInLang("jt.record.shareRecordPdf", "Share record (PDF)")}</Button>
                 <p className="font-sans text-ds-13 text-center text-muted-foreground">{wordInLang("acct.wr.shareLater", "You can share or print this record after your first completed job.")}</p>
               </div>
             )}
@@ -480,7 +484,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                 ) : (
                   <Share2 className="w-4 h-4" />
                 )}
-                {isSharing ? "Preparing record\u2026" : "Share record (PDF)"}
+                {isSharing ? wordInLang("jt.record.preparingRecord", "Preparing record\u2026") : wordInLang("jt.record.shareRecordPdf", "Share record (PDF)")}
               </Button>
               {canPrintDocument && (
                 <Button
@@ -490,7 +494,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                   onClick={handlePrint}
                 >
                   <Printer className="w-4 h-4" />
-                  Print
+                  {wordInLang("jt.record.print", "Print")}
                 </Button>
               )}
             </div>
@@ -508,8 +512,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
                 {/* FTU-1461: the same three moments the Terms and Help name. */}
-                Your ID is checked once: when you send your first offer, get hired, or take a delivery. Then this
-                record says Verified.
+                {wordInLang("jt.record.yourIdIsCheckedOnce", "Your ID is checked once: when you send your first offer, get hired, or take a delivery. Then this record says Verified.")}
               </p>
             )}
 
@@ -527,9 +530,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                 className="font-sans text-ds-12 text-center leading-relaxed px-2"
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
-                Printing isn&rsquo;t available inside the app, so Share Record sends this
-                document as a PDF you can save to Files, attach to an email, or hand
-                to a landlord or lender.
+                {wordInLang("jt.record.printingIsntAvailableInsideThe", "Printing isn’t available inside the app, so Share Record sends this document as a PDF you can save to Files, attach to an email, or hand to a landlord or lender.")}
               </p>
             )}
           </>

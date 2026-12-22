@@ -16,6 +16,8 @@ import { ActivityOfferDialogs } from "@/components/job-card/ActivityOfferDialogs
 import { applicantsLinkJobId, failedHoldOpensItsPage, notOnPostedCopy, onPostedList, waitsOnPostsForBank, useFollowOpenCard, useManageDeepLink, useOpenWorkingDeepLink, useReviewApplicantsDeepLink } from "./useManageDeepLink";
 import { useToastClearance } from "@/hooks/useToastClearance";
 import { RecurringVisitPayments } from "@/pages/posts/postedJobs/RecurringVisitPayments";
+import { UnfinishedPostCard } from "@/components/job-card/UnfinishedPostCard";
+import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { PendingBankPayments } from "@/pages/posts/postedJobs/PendingBankPayments";
 import { type Tab } from "@/components/job-card/activityConstants";
 
@@ -324,7 +326,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
   // old filter labels ("Nothing under scheduled") while the status boxes above
   // it say Upcoming / Booked / Not picked. One name per bucket: the box's.
   const activeStatusFilters = boxLabelledFilters(tab, tab === "posted" ? POSTED_STATUS_FILTERS : APPLIED_STATUS_FILTERS);
-  const activeCounts = useActiveCounts(tab, { counts: postedCounts, jobs: postedJobs, pending: pendingApplicantCounts, partial }, appliedCounts); // Q2705, FTU-0247
+  const activeCounts = useActiveCounts(tab, { counts: postedCounts, jobs: postedJobs, pending: pendingApplicantCounts, partial }, appliedCounts, appliedApps); // Q2705, FTU-0247
 
   /* No auto-switch on open. The old My Posts / My Jobs pages opened on the
      first bucket that held anything (owner, 2026-10-08); the Jobs section
@@ -376,9 +378,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
       {/* ONE BOX on the desktop website (owner: "merge into 1"). The header
           used to be the scaffold's own floating title card, so the screen was
           two stacked liquid-glass boxes with a gap between them saying one
-          thing between them. On desktop it is now the panel's first child,
-          under a hairline, so the count + controls sit directly on top of the
-          cards they describe.
+          thing between them. On desktop it is the panel's first child, right on top of its cards.
 
           Phone and native keep the two-card stack: there the header carries
           the VISIBLE page name (no app bar exists to carry it), and that name
@@ -389,10 +389,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
         titleCardClassName="" oneBlur tightGutter
       >
           {isWebDesktop && (
-            <div
-              className="shrink-0 -ml-px -mt-px pb-1"
-              style={{ borderBottom: "1px solid hsl(var(--olivewood) / 0.12)" }}
-            >
+            // V-043: no line of its own; the tabs row (SectionTabs) already draws one, and two stacked read as a glitch.
+            <div className="shrink-0 -ml-px -mt-px pb-1" data-jobs-panel-header="">
               {headerEl}
             </div>
           )}
@@ -418,6 +416,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
             {/* F280a (audit 11-10, offline on Working): a failed tab read already shows the page's one ErrorState below; the
                 quotes block's own inline error stacked a second box above it saying the same thing. */}
             {!loadError && <JobListQuotesSlot tab={tab} className="mt-3" postedEmpty={tab === "posted" && postedCounts.all === 0} />}
+            {/* FTU-1693: a job typed but never paid for is named here, not lost behind "Post your first job". */}
+            {tab === "posted" && user && !loadError && postedCounts.all === 0 && !searchQuery.trim() && !postedJobs.some(jobAwaitsBankPayment) && <UnfinishedPostCard className="mt-3" />}
             {/* Empty state — a liquid-glass card that fills the panel and bleeds beneath the
                 dock (flat bottom, no hard edge), matching the Dashboard / Messages pattern. */}
             <ActivityEmptyState

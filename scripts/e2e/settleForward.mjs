@@ -137,6 +137,7 @@ const JOB_COLUMNS = [
   "require_photo_proof",
   "proof_before_urls",
   "proof_after_urls",
+  "helper_on_the_way_at",
   "helper_arrived_at",
   "poster_confirmed_arrival_at",
   "poster_confirmed_working_at",
@@ -317,6 +318,12 @@ export async function settleJobForward({ base, anon, posterToken, helperToken, p
   //    claim otherwise) and never raises on distance, so this leg does not care
   //    where the runner is. It also walks accepted → in_progress.
   if (!job.helper_arrived_at) {
+    // Arrival needs On the way first (JOB-262, 20261221203110).
+    if (!job.helper_on_the_way_at) {
+      const w = await post(base, "/rest/v1/rpc/helper_mark_on_the_way", headers(anon, helperToken), { p_job_id: jobId });
+      if (!w.ok) throw new Error(`helper_mark_on_the_way ${jobId}: HTTP ${w.status} ${w.body}`);
+      steps.push("on-the-way");
+    }
     const r = await post(base, "/rest/v1/rpc/mark_helper_arrival", headers(anon, helperToken), {
       p_job_id: jobId,
       p_lat: job.latitude,
@@ -361,8 +368,10 @@ export async function settleJobForward({ base, anon, posterToken, helperToken, p
   //    rather than sleeping half an hour in a teardown. Same concession the
   //    journey itself makes, and the only one here.
   job = await readJobRow({ base, anon, posterToken, jobId });
-  const anchor = job.poster_confirmed_working_at ?? job.helper_arrived_at;
-  if (!job.helper_completed_at && anchor && Date.now() - Date.parse(anchor) < MIN_JOB_TIME_MS) {
+  //    The same stamp is what says work started: done is refused without it
+  //    (completion_requires_working, JOB-262), so a missing stamp is written too.
+  const anchor = job.poster_confirmed_working_at;
+  if (!job.helper_completed_at && (!anchor || Date.now() - Date.parse(anchor) < MIN_JOB_TIME_MS)) {
     const r = await patchJob(base, anon, posterToken, jobId, {
       poster_confirmed_working_at: new Date(Date.now() - WORK_BACKDATE_MS).toISOString(),
     });

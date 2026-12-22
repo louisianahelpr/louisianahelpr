@@ -104,7 +104,7 @@ export default function HolidayHire() {
             ))}
           </ul>
         </section>
-        <nav aria-label={wl("pub.hol.moreNav", "More from the Holiday Hub")} className="flex flex-wrap gap-x-6 gap-y-2 text-ds-15">
+        <nav aria-label={wl("pub.hol.moreNav", "More holiday pages")} className="flex flex-wrap gap-x-6 gap-y-2 text-ds-15">
           <Link to={HOLIDAY_HUB_PATH} className="link-standard inline-flex min-h-11 items-center font-semibold text-[hsl(var(--bark))]" data-holiday-hire-hub-link="">{wl("pub.hol.hubLink", "Christmas lights and holiday events")}&nbsp;›</Link>
         </nav>
       </div>

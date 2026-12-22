@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -64,6 +65,7 @@ export default function InstantBookTab({ onBack }: { onBack: () => void }) {
   return (
     <ProfileTabBody data-testid="instant-book-tab">
       <ProfileTabHeader title={TAB_TITLES.instant_book} onBack={onBack} />
+      <WhoItsFor tab="instant_book" />
       {floors.isLoading ? (
         <ProfileTabBodyReserve tab="instant_book" />
       ) : floors.isError ? (

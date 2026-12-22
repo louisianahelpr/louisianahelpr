@@ -1,14 +1,14 @@
 /**
  * Audit 11-30 round 2 (lead queue, from #5078): /browse's server-drawn first cards (browseShellCards.mjs, PERF-SHELL
- * Q652) drew the DESKTOP page shape at every width: the site bar, its spacer, the big "← Jobs" title row and the site
+ * Q652) drew the DESKTOP page shape at every width: the site bar, its spacer, the big "Jobs" title row and the site
  * footer. Since Q2836 (owner 11-29, "One look for both") a phone's /browse is the app's guest screen, so for the moment
  * before the app took over a phone saw the desktop layout flash. Now every desktop-only piece is drawn only from 900px
- * (useIsWebDesktop's breakpoint), and below it the shell draws the app bar's first row (back arrow to Home, then the H)
+ * (useIsWebDesktop's breakpoint), and below it the shell draws the app's own header (the H and its name, no arrow since the quiet list of 12-21) and tab row
  * over the same rows (the rows were already one responsive shape). The cards stay, so the phone LCP the shell exists
  * for (prod-audit 11-14) is unchanged.
  *
  * @mutate src/lib/browseShellCards.mjs | export const SHELL_DESKTOP_ONLY = "hidden min-[900px]:block"; | export const SHELL_DESKTOP_ONLY = "block";
- * @mutate src/lib/browseShellCards.mjs |     shellPhoneTopHtml(emblem, empty) +\n | \n
+ * @mutate src/lib/browseShellCards.mjs |     shellPhoneTopHtml(emblem, count) +\n | \n
  * @mutate src/lib/browseShellCards.mjs |     (emblem ? `<div class="${SHELL_DESKTOP_ONLY}">${shellFooterHtml(emblem, now)}</div>` : "") + |     (emblem ? shellFooterHtml(emblem, now) : "") +
  */
 import { describe, expect, it } from "vitest";
@@ -33,20 +33,24 @@ describe("/browse first paint: a phone sees the app look, not the desktop page (
     expect(spacer?.getAttribute("style") ?? "").toContain("var(--public-nav-h)");
     expect(desktopOnly(spacer)).toBe(true);
     const h1 = doc.querySelector("h1");
-    expect(h1?.textContent).toBe("Jobs");
+    expect(h1?.textContent).toBe("Jobs (2)");
     expect(desktopOnly(h1!.closest(".page-measure"))).toBe(true);
     const footer = doc.querySelector("footer[data-site-footer]");
     expect(footer).not.toBeNull();
     expect(desktopOnly(footer!.parentElement)).toBe(true);
   });
 
-  it("below 900px the app bar's first row: the back arrow to Home, then the H, at the 16px gutter", () => {
+  it("below 900px the app bar: the H and its name, no arrow and no search, then the tab row, at the 16px gutter", () => {
     const top = doc.querySelector("[data-shell-phone-top]");
     expect(top).not.toBeNull();
     expect((top!.getAttribute("class") ?? "").split(/\s+/)).toEqual(expect.arrayContaining(["min-[900px]:hidden", "px-4"]));
     const row = top!.querySelector(".app-top-bar")!;
     expect(row).not.toBeNull();
-    expect(row.firstElementChild!.querySelector("svg.lucide-arrow-left")).not.toBeNull();
+    expect(top!.querySelector(".lucide-arrow-left")).toBeNull();
+    expect(row.querySelector("svg")).toBeNull();
+    expect(row.textContent).toBe("LouisianaHelpr");
+    expect(top!.textContent).toContain("Jobs (2)");
+    expect(top!.textContent).toContain("Declutter");
     expect(row.querySelector("img.helpr-emblem")?.getAttribute("class")).toContain("h-8");
     // The phone row is not inside any desktop-only piece, and comes before the rows.
     for (let el: Element | null = top; el; el = el.parentElement) expect(desktopOnly(el)).toBe(false);

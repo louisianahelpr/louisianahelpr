@@ -1,5 +1,6 @@
 import { TimePickerWheel } from "@/components/TimePickerWheel";
 import { STREET_ADDRESS_RULE } from "@/lib/streetAddressRule";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { DatePickerField } from "@/components/DatePickerField";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -23,49 +24,16 @@ import { sameTown } from "@/lib/louisianaCities";
 import { useAiTownPlace } from "@/components/postjob/useAiTownPlace";
 import { AccessNotesField } from "@/components/postjob/AccessNotesField";
 import { useWeekWindowFollowsDay } from "@/components/postjob/useWeekWindowFollowsDay";
-import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { GROUP_JOBS_ENABLED } from "@/lib/groupJobs";
-import { SCHEDULE_TOO_SOON_COPY, TODAY_CLOSED_COPY } from "@/lib/jobScheduleCopy";
+import { scheduleTooSoonCopy, todayClosedCopy } from "@/lib/jobScheduleCopy";
 import { useSameDayPick } from "@/components/postjob/useSameDayPick";
+import { JOB_TYPE_OPTIONS, JOB_TYPE_OPTIONS_NO_CREW } from "@/components/postjob/jobTypeOptions";
 import { jobTypeCols } from "@/components/postjob/jobTypeCols";
 import { MaterialsToggle } from "@/components/postjob/MaterialsToggle";
 import { weekWindowEnd } from "@/lib/jobDateWindow";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
-
-/**
- * Repeats is ON as of 2026-08-23 (owner approved).
- *
- * The gate this replaces was a WIRING gate, not a feature flag: the picker, the
- * schema, the standing-helper model and the per-visit charge function were all
- * finished and tested, and the only thing missing was the deployment. Until
- * `charge-recurring-visits` was deployed AND scheduled, nothing billed the saved
- * card for visit 2 onward — a poster would book twelve visits and receive one.
- *
- * Both halves are now true: the function is deployed and ACTIVE on prod, and
- * migration 20260823170000 schedules it daily at 06:00 UTC. That migration ships
- * in the SAME COMMIT as this line, which is what 20260821020000 asked for when
- * it unscheduled the withdrawn path — so the charge path and the feature cannot
- * drift apart again.
- *
- * The ordering that makes this safe lives in the function, not here: the
- * PaymentIntent succeeds FIRST and the visit's job row is inserted after, so an
- * unfunded visit cannot exist for a helpr to walk into.
- */
-const RECURRING_ENABLED = true;
-
-
-/** "Repeats", not "Recurring" — it names what the poster is doing rather than
- *  the billing category. */
-const JOB_TYPE_OPTIONS: SegmentedOption<"once" | "recurring" | "group">[] = [
-  { value: "once", label: "One-time" },
-  ...(RECURRING_ENABLED ? ([{ value: "recurring", label: "Repeats" }] as const) : []),
-  ...(GROUP_JOBS_ENABLED ? ([{ value: "group", label: "Group" }] as const) : []),
-];
-
-/** Q2081 (lead 11-06): a job posted from a tenant's repair request is never a crew
- *  job, so Group is left out of the choice there. */
-const JOB_TYPE_OPTIONS_NO_CREW = JOB_TYPE_OPTIONS.filter((o) => o.value !== "group");
 
 interface LogisticsSectionProps {
   /** 1-based chapter number for the section header. */
@@ -303,7 +271,7 @@ export function LogisticsSection({
   return (
     <SectionCard
       stepNumber={stepNumber}
-      title="Logistics"
+      title={wordInLang("pjs.logistics", "Logistics")}
       icon={MapPin}
       complete={logisticsComplete}
     >
@@ -360,7 +328,7 @@ export function LogisticsSection({
               </button>
             </div>
             {!sameDayStart ? (
-              <p className="text-ds-12 text-muted-foreground leading-snug">{TODAY_CLOSED_COPY}</p>
+              <p className="text-ds-12 text-muted-foreground leading-snug">{todayClosedCopy()}</p>
             ) : isToday ? (
               <p className="text-ds-12 text-muted-foreground leading-snug" data-testid="need-it-today-note">
                 {startTime.trim() ? tr("postJob.w.todayAt", { time: jobStartTimeLabel(startTime) ?? startTime.trim() }) : tr("postJob.w.today")}
@@ -410,7 +378,7 @@ export function LogisticsSection({
           })}
         </div>
         {/* A held-over today: the error sits on the date, the field to change. */}
-        <FieldError id="date-closed-error">{holdsClosedToday ? TODAY_CLOSED_COPY : undefined}</FieldError>
+        <FieldError id="date-closed-error">{holdsClosedToday ? todayClosedCopy() : undefined}</FieldError>
         {!showCalendar && (
           <Button type="button" variant="link" size="sm" onClick={() => setMoreDates(true)} className="self-start px-0 font-sans text-ds-13 font-semibold text-[hsl(var(--bark))]">
             {tr("postJob.f.moreDates")}
@@ -467,7 +435,7 @@ export function LogisticsSection({
         {/* Live, not submit-only: this clears the moment the poster moves the
             date or the time, so fixing it visibly changes the screen. */}
         <FieldError id="start-time-error">
-          {scheduleInPast && !holdsClosedToday ? SCHEDULE_TOO_SOON_COPY : undefined}
+          {scheduleInPast && !holdsClosedToday ? scheduleTooSoonCopy() : undefined}
         </FieldError>
       </div>
       </div>
@@ -508,7 +476,10 @@ export function LogisticsSection({
         <div data-flat-row="" className="flex items-start gap-2.5">
           <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--bark))]" aria-hidden />
           <p className="font-sans text-ds-13 leading-snug text-muted-foreground">
-            Helprs see <span className="font-semibold text-foreground">{town || "your town"}</span> and the distance. {STREET_ADDRESS_RULE}
+            {wordInLang("pjs.seeTown", "Helprs see")}{" "}
+            <span className="font-semibold text-foreground">{town || wordInLang("pjs.yourTown", "your town")}</span>{" "}
+            {wordInLang("pjs.andDistance", "and the distance.")}{" "}
+            {wordInLang("pjs.streetRule", STREET_ADDRESS_RULE)}
           </p>
         </div>
       </div>

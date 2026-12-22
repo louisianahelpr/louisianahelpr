@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ID_VERIFIED_LABEL } from "@/components/profile/IdVerifiedPill";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Work Record's loading state: the SHEET it is about to show (owner,
@@ -58,12 +59,16 @@ function Ghost({ className, children }: { className?: string; children: ReactNod
 }
 
 const FIELD_LABEL = "text-ds-12 font-sans mb-0.5";
+/** FTU-0630: the three fixed strings above, in the reader's language. The sheet and this reserve print the same ones. */
+export const workRecordIdField = () => wordInLang("jt.record.idField", WORK_RECORD_ID_FIELD);
+export const workRecordIdNotYet = () => wordInLang("jt.record.idNotYet", WORK_RECORD_ID_NOT_YET);
+export const workRecordNoJobsYet = () => wordInLang("jt.record.noJobsYet", WORK_RECORD_NO_JOBS_YET);
 /** [label, stand-in value, the value's type style on the sheet] */
-const IDENTITY: Array<[string, string, string]> = [
-  ["Issued to", "Helpr Member", "text-ds-14 font-semibold"],
-  [WORK_RECORD_ID_FIELD, WORK_RECORD_ID_NOT_YET, "text-ds-13 font-semibold"],
+const identityGhosts = (): Array<[string, string, string]> => [
+  [wordInLang("jt.record.issuedTo", "Issued to"), wordInLang("jt.record.helprMember", "Helpr Member"), "text-ds-14 font-semibold"],
+  [workRecordIdField(), workRecordIdNotYet(), "text-ds-13 font-semibold"],
   // Every "<Month> 2026" wraps to two lines in the 87px column at 375.
-  ["Member since", "October 2026", "text-ds-13"],
+  [wordInLang("jt.record.memberSince", "Member since"), wordInLang("jt.record.ghostMonth", "October 2026"), "text-ds-13"],
 ];
 /**
  * Stand-in values are the zero state (Q722: a cold visit draws the state that
@@ -71,12 +76,12 @@ const IDENTITY: Array<[string, string, string]> = [
  * period with jobs ("October 2026 – October 2026") is taller and grows the
  * sheet downward, never collapses it.
  */
-const STATS: Array<[string, string]> = [
-  ["Jobs completed", "0"],
-  ["Total earnings", "$0"],
-  ["Active period", WORK_RECORD_NO_JOBS_YET],
+const statGhosts = (): Array<[string, string]> => [
+  [wordInLang("jt.record.jobsCompleted", "Jobs completed"), "0"],
+  [wordInLang("jt.record.totalEarnings", "Total earnings"), "$0"],
+  [wordInLang("jt.record.activePeriod", "Active period"), workRecordNoJobsYet()],
   // One line, like "4.0 (1)"; "No reviews yet" can wrap.
-  ["Average rating", "—"],
+  [wordInLang("jt.record.averageRating", "Average rating"), "—"],
 ];
 
 /** Fix queue 1203 V-421: what the Work and earnings record is, under its title (acct.workRecordWhat in Spanish). */
@@ -91,17 +96,17 @@ export function WorkRecordReserve() {
             <div data-testid="work-record-reserve-mark" className="min-h-11 flex items-center">
               <Skeleton className="h-6 w-36 rounded" />
             </div>
-            <Ghost className="font-sans font-bold mt-3 text-ds-20 leading-tight">Work and earnings record</Ghost>
+            <Ghost className="font-sans font-bold mt-3 text-ds-20 leading-tight">{wordInLang("jt.record.workAndEarningsRecord", "Work and earnings record")}</Ghost>
             {/* Fix queue 1203 V-421: the same explainer line the record draws, so it does not push the card down. */}
-            <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{WORK_RECORD_WHAT}</Ghost>
-            <Ghost className="font-sans text-ds-12 mt-0.5">Generated September 30, 2026</Ghost>
+            <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{wordInLang("acct.workRecordWhat", WORK_RECORD_WHAT)}</Ghost>
+            <Ghost className="font-sans text-ds-12 mt-0.5">{wordInLang("jt.record.ghostGenerated", "Generated September 30, 2026")}</Ghost>
           </div>
           <Skeleton className="shrink-0 w-14 h-14 rounded-ds-lg" />
         </div>
       </div>
       <div className="px-5 py-4" style={hairline}>
         <div className={WORK_RECORD_FACTS_GRID}>
-          {IDENTITY.map(([label, value, valueClass]) => (
+          {identityGhosts().map(([label, value, valueClass]) => (
             <div key={label} className={WORK_RECORD_FACT_ROW}>
               <Ghost className={FIELD_LABEL}>{label}</Ghost>
               <Ghost className={valueClass}>{value}</Ghost>
@@ -111,11 +116,11 @@ export function WorkRecordReserve() {
       </div>
       <div style={hairline}>
         <div className="doc-band px-5 py-2">
-          <Ghost className="font-sans font-semibold text-ds-12">Work summary</Ghost>
+          <Ghost className="font-sans font-semibold text-ds-12">{wordInLang("jt.record.workSummary", "Work summary")}</Ghost>
         </div>
         <div className="px-5 py-4">
           <div className="grid grid-cols-2 gap-4">
-            {STATS.map(([label, value]) => (
+            {statGhosts().map(([label, value]) => (
               <div key={label} data-stat className="py-1">
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <Skeleton data-testid="work-record-reserve-stat-icon" className="w-4 h-4 rounded shrink-0" />

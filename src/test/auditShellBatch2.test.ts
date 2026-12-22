@@ -8,7 +8,7 @@
  *
  * @mutate src/components/profile/profileLanding/workMenuGroup.tsx |   work: "var(--stormy-sky)", |   work: "var(--burnt-sienna)",
  * @mutate src/components/profile/savedHelpersTab/SavedHelperCard.tsx | style={{ color: "hsl(var(--bark))", fill: "hsl(var(--bark))" }} | style={{ color: "hsl(var(--burnt-sienna))", fill: "hsl(var(--burnt-sienna))" }}
- * @mutate src/lib/i18n/enMoneyPages.ts | "Download for taxes (PDF)" | "Download For Taxes (PDF)"
+ * @mutate src/lib/i18n/enMoneyPages.ts | "Tax statement (PDF or CSV)" | "Download For Taxes (PDF)"
  * @mutate src/pages/search/SearchPage.tsx | outline-none focus-visible:outline-none font-sans | outline-none font-sans
  * @mutate src/pages/profile/petProfiles/petProfilesHelpers.ts | emoji: "🐶" | emoji: "🐕"
  */
@@ -35,7 +35,7 @@ describe("audit batch 2 SHELL fixes", () => {
     expect(m).toContain('t("mny.tools.label")');
     const en = read("src/lib/i18n/enMoneyPages.ts");
     expect(en).toContain('"mny.tools.label": "Money tools"');
-    expect(en).toContain('"mny.tools.taxPdf": "Download for taxes (PDF)"');
+    expect(en).toContain('"mny.tools.taxPdf": "Tax statement (PDF or CSV)"');
     expect(m + en).not.toMatch(/Earnings tools|Export for Taxes|Download For Taxes|Payout Settings/);
   });
   it("#29 dog and cat read as dog and cat", () => {

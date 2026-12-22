@@ -46,7 +46,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | <SmallBizGrid arrange={bizOrder === "category" ? undefined : byName(bizOrder)} /> | <SmallBizGrid />
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | @media (max-width:767px){.gg-sbs-row .gg-sbs-toplink{font-size:12px; | @media (max-width:767px){.gg-sbs-row .gg-sbs-toplink{font-size:14px;
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |               <MyListIcon />\n |
- * @mutate src/pages/info/giftGuides/SmallBizFeatureCta.tsx | <span className="whitespace-nowrap">{CTA_GO}&nbsp;›</span> | {CTA_GO}&nbsp;›
+ * @mutate src/pages/info/giftGuides/SmallBizFeatureCta.tsx | <span className="whitespace-nowrap">{goWords}&nbsp;›</span> | {goWords}&nbsp;›
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";

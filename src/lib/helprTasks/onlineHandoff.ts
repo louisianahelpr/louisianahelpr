@@ -17,6 +17,7 @@
  */
 import type { OnlineStatus } from "./online";
 import { raceVisibleDeadline } from "@/lib/visibleDeadline";
+import { resetShopUnreadHandoff } from "@/lib/shops/unreadHandoff";
 
 /** How long the pill's first read waits for the badge read before reading on its own. */
 const ONLINE_HANDOFF_CAP_MS = 10_000;
@@ -94,4 +95,5 @@ export function resetOnlineHandoff(): void {
   done.clear();
   expected.clear();
   for (const uid of [...waiters.keys()]) wake(uid);
+  resetShopUnreadHandoff(); // SHO-405: the badge read's other handoff (the shop chat count) ends with it
 }

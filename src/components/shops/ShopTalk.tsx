@@ -6,7 +6,7 @@
  * and the contact-leak filter and the block check run there.
  */
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, ChevronRight, MessageCircle, MoreHorizontal, SendHorizontal } from "lucide-react";
@@ -27,9 +27,13 @@ import { rowAge } from "@/components/messages/rowAge";
 import "@/lib/i18n/enMessages";
 import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { blockShopTalkOther, fetchMyShopTalks, fetchShopTalk, markShopTalkRead, MY_SHOP_TALKS_KEY, openShopOrderTalk, openShopRequestTalk, openShopTalk, sendShopTalkMessage, type ShopTalkView } from "@/lib/shops/talk";
-import { refreshShopTalksBadge, SHOP_TALKS_SUMMARY_KEY } from "@/lib/shops/talkUnread";
+import { blockShopTalkOther, fetchShopTalk, fetchShopTalkContext, markShopTalkRead, MY_SHOP_TALKS_KEY, openShopOrderTalk, openShopRequestTalk, openShopTalk, sendShopTalkMessage, type ShopTalkAbout, type ShopTalkContext, type ShopTalkView } from "@/lib/shops/talk";
+import { joinShopTalk } from "@/lib/shops/talkPages";
+import { useMyShopTalks } from "@/lib/shops/useMyShopTalks";
+import { customDayText } from "@/lib/shops/customRequests";
+import { fetchShopTalkSummary, refreshShopTalksBadge, SHOP_TALKS_SUMMARY_KEY } from "@/lib/shops/talkUnread";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
+import { OlderShopTalks } from "./OlderShopTalks";
 import { ShopCard } from "./ShopProfile";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
@@ -53,15 +57,32 @@ function useTalkParam() {
   const location = useLocation();
   const navigate = useNavigate();
   const talkId = params.get("talk");
-  const set = (id: string | null) => {
+  const set = (id: string | null, about?: ShopTalkAbout) => {
     // SHO-410: a sheet this app opened with a push closes by going back over it, so the first Back afterwards
     // leaves the page instead of landing on an identical copy. A sheet opened from a link keeps the replace.
     if (!id && (location.state as { talkPushed?: boolean } | null)?.talkPushed) { navigate(-1); return; }
     const next = new URLSearchParams(params);
+    // SHO-390: the card's order or request goes in the link, so the chat says what it is about.
+    next.delete("about");
     if (id) next.set("talk", id); else { next.delete("talk"); next.delete("ask"); }
+    if (id && about) next.set("about", `${about.kind}:${about.id}`);
     setParams(next, id ? { state: { talkPushed: true } } : { replace: true });
   };
   return [talkId && UUID.test(talkId) ? talkId : null, set] as const;
+}
+
+/** SHO-390: "order:<id>" or "request:<id>" from the link; anything else is ignored. */
+export function shopTalkAboutParam(raw: string | null): ShopTalkAbout | null {
+  const [kind, id] = (raw ?? "").split(":");
+  return (kind === "order" || kind === "request") && UUID.test(id ?? "") ? { kind, id } : null;
+}
+
+/** SHO-390: "About: Lemon pie × 2 and 1 more · Ready Fri, Dec 5". */
+export function shopTalkAboutLine(c: Pick<ShopTalkContext, "kind" | "title" | "quantity" | "more" | "ready_date">): string {
+  const what = `${c.title}${(c.quantity ?? 1) > 1 ? ` × ${c.quantity}` : ""}${c.more > 0 ? ` ${tr("msg.shop.aboutMore", { n: c.more })}` : ""}`;
+  const about = tr(c.kind === "order" ? "msg.shop.aboutOrder" : "msg.shop.aboutRequest", { item: what });
+  if (!c.ready_date) return about;
+  return `${about} · ${tr(c.kind === "order" ? "msg.shop.aboutReady" : "msg.shop.aboutWanted", { day: customDayText(c.ready_date) })}`;
 }
 
 /**
@@ -102,7 +123,7 @@ export function ShopOrderMessageButton({ orderId, requestId, side }: { orderId?:
   // can ask a question before a price is sent or ordered.
   const open = useMutation({
     mutationFn: () => (requestId ? openShopRequestTalk(requestId) : openShopOrderTalk(orderId ?? "")),
-    onSuccess: (id) => setTalk(id),
+    onSuccess: (id) => setTalk(id, requestId ? { kind: "request", id: requestId } : orderId ? { kind: "order", id: orderId } : undefined),
   });
   return (
     <div className="space-y-1" data-shop-order-message="">
@@ -119,8 +140,9 @@ export function ShopOrderMessageButton({ orderId, requestId, side }: { orderId?:
 export function ShopTalksCard() {
   useLanguage();
   const [, setTalk] = useTalkParam();
-  const talks = useQuery({ queryKey: MY_SHOP_TALKS_KEY, queryFn: fetchMyShopTalks });
-  const mine = (talks.data ?? []).filter((t) => t.side === "shop");
+  // SHO-400: only the shop's own chats, a page at a time, so chats with other shops never push one out.
+  const talks = useMyShopTalks("shop");
+  const mine = talks.data ?? [];
   return (
     <ShopCard id="shop-messages" title={tr("msg.shop.cardTitle")}>
       {talks.isError ? (
@@ -130,6 +152,7 @@ export function ShopTalksCard() {
       ) : mine.length === 0 ? (
         <p className="text-ds-13 text-muted-foreground">{tr("msg.shop.ownerEmpty")}</p>
       ) : (
+        <>
         <ul className="divide-y divide-border" data-shop-talks="">
           {mine.map((t) => (
             <li key={t.talk_id}>
@@ -143,6 +166,8 @@ export function ShopTalksCard() {
             </li>
           ))}
         </ul>
+        <OlderShopTalks talks={talks} />
+        </>
       )}
     </ShopCard>
   );
@@ -150,15 +175,13 @@ export function ShopTalksCard() {
 
 /**
  * SHO-403: the owner's working screen (Shops -> Shop) shows the shop's chats as one row, "Messages · 2 new", that
- * opens Messages -> Shops. Nothing while the shop has no chat yet. The same list read as the owner's card and
- * Messages (MY_SHOP_TALKS_KEY), so it is one cached request.
+ * opens Messages -> Shops. Nothing while the shop has no chat yet. SHO-400: counted by the server over every chat.
  */
 export function ShopTalksDashRow() {
   useLanguage();
-  const talks = useQuery({ queryKey: MY_SHOP_TALKS_KEY, queryFn: fetchMyShopTalks, staleTime: 30_000 });
-  const mine = (talks.data ?? []).filter((t) => t.side === "shop");
-  if (mine.length === 0) return null;
-  const fresh = mine.filter((t) => t.unread).length;
+  const counts = useQuery({ queryKey: [...MY_SHOP_TALKS_KEY, "dash"], queryFn: fetchShopTalkSummary, staleTime: 30_000 });
+  if (!counts.data?.shop_total) return null;
+  const fresh = counts.data.shop_unread;
   return (
     <ListRowLink to="/messages?section=shops" data-shop-talks-dash="">
       <span className="flex min-w-0 items-center gap-2">
@@ -178,7 +201,7 @@ export function ShopTalkFromLink() {
   const [params] = useSearchParams();
   if (!talkId) return null;
   const quote = params.get("ask") === "quote";
-  return <ShopTalkSheet talkId={talkId} onClose={() => setTalk(null)} initialDraft={quote ? quoteDraft() : ""} quote={quote} />;
+  return <ShopTalkSheet talkId={talkId} onClose={() => setTalk(null)} initialDraft={quote ? quoteDraft() : ""} quote={quote} about={shopTalkAboutParam(params.get("about"))} />;
 }
 
 /** SHO-406: the sheet's title. "Chat" while loading; "Message this shopper" when the shopper's name is hidden. */
@@ -188,16 +211,23 @@ export function shopTalkTitle(t: Pick<ShopTalkView, "side" | "other_label"> | un
   return tr("msg.shop.titleTo", { name: t.other_label });
 }
 
-function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { talkId: string; onClose: () => void; initialDraft?: string; quote?: boolean }) {
+function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false, about = null }: { talkId: string; onClose: () => void; initialDraft?: string; quote?: boolean; about?: ShopTalkAbout | null }) {
   useLanguage();
   const webDesktop = useIsWebDesktop();
   const qc = useQueryClient();
   const key = ["shops", "talk", talkId] as const;
   // The newest message this open sheet has marked read: undefined until the first mark ("" for a chat with none).
   const markedNewest = useRef<string | undefined>(undefined);
+  const firstRead = useRef(true);
   // A light poll while the thread is open (the other side's new message shows within 15 seconds).
   const talk = useQuery({ queryKey: key, queryFn: async () => {
-    const view = await fetchShopTalk(talkId);
+    // SHO-414: the first read of an open sheet takes the newest 100; each check after it only what came since. The part
+    // is joined to what is held when it arrives, so a "Show earlier" that landed meanwhile is kept.
+    const held = firstRead.current ? undefined : qc.getQueryData<ShopTalkView>(key);
+    const last = held?.messages[held.messages.length - 1];
+    const part = await fetchShopTalk(talkId, last ? { after: last.created_at } : {});
+    const view = firstRead.current ? part : joinShopTalk(qc.getQueryData<ShopTalkView>(key), part);
+    firstRead.current = false;
     // Seen = read, marked once per newest message (lead 11-05: the 15 s poll wrote every 15 s while a thread sat
     // open). A failed read mark only leaves the thread bold in the owner's list; the next poll tries again.
     const newest = view.messages[view.messages.length - 1]?.id ?? "";
@@ -215,6 +245,11 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
     }
     return view;
   }, refetchInterval: 15_000 });
+  // SHO-390: the order or request this chat was opened from, pinned under the title. A failed read only leaves it off.
+  const context = useQuery({
+    queryKey: ["shops", "talk-context", talkId, about?.kind, about?.id], enabled: !!about,
+    queryFn: () => fetchShopTalkContext(talkId, about as ShopTalkAbout),
+  });
   const [draft, setDraft] = useState(initialDraft);
   const [refusal, setRefusal] = useState<string | null>(null);
   // SHO-413: after the quote line is sent, say once where the answer comes.
@@ -236,7 +271,7 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
     onError: (err) => { setBlocking(false); toast.error(shopsErrorMessage(err)); },
   });
   const send = useMutation({
-    mutationFn: () => sendShopTalkMessage(talkId, draft.trim()),
+    mutationFn: () => sendShopTalkMessage(talkId, draft.trim(), context.data ? about : null),
     onSuccess: () => { setDraft(""); setRefusal(null); if (quote) setQuoteSent(true); void qc.invalidateQueries({ queryKey: key }); void qc.invalidateQueries({ queryKey: MY_SHOP_TALKS_KEY }); },
     onError: (err) => setRefusal(shopsErrorMessage(err)),
   });
@@ -260,6 +295,26 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [newestId]);
+  // SHO-414: "Show earlier" adds messages above, so what was on screen is kept where it was (the browser would
+  // otherwise leave the list at the top, on messages the person has not reached yet).
+  const heightBefore = useRef<number | null>(null);
+  const oldestId = t?.messages[0]?.id;
+  const earlier = useMutation({
+    mutationFn: () => fetchShopTalk(talkId, { before: oldestId }),
+    onSuccess: (part) => {
+      const el = listRef.current;
+      heightBefore.current = el ? el.scrollHeight - el.scrollTop : null;
+      // The button goes away with the last part: focus stays in the list instead of falling out of the sheet.
+      if (!part.has_earlier) el?.focus({ preventScroll: true });
+      qc.setQueryData<ShopTalkView>(key, (now) => joinShopTalk(now, part));
+    },
+  });
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el || heightBefore.current === null) return;
+    el.scrollTop = el.scrollHeight - heightBefore.current;
+    heightBefore.current = null;
+  }, [oldestId]);
   // S2-025 (Shops audit 2): a message from the other side that arrives while the chat is open is read out (a polite
   // live region); the ones already there when it opens are not.
   const seenNewest = useRef<string | null | undefined>(undefined);
@@ -270,7 +325,7 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
     if (seenNewest.current === undefined) { seenNewest.current = last?.id ?? null; return; }
     if (!last || last.id === seenNewest.current) return;
     seenNewest.current = last.id;
-    if (!last.mine) setAnnounce(tr("msg.shop.newFrom", { name: t.other_label, body: last.body }));
+    if (!last.mine) setAnnounce(tr("msg.shop.newFrom", { name: t.other_label, body: bubbleText(last) }));
   }, [t]);
   return (
     <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -278,13 +333,18 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
         className={`bg-premium-page flex max-h-[90dvh] flex-col gap-0 overflow-hidden ${webDesktop ? "sm:max-w-[520px]" : ""}`} data-shop-talk="">
         {/* S2-036: the title and the reply box stay put; only the middle (note + messages) scrolls. */}
         <SheetHero title={t ? shopTalkTitle(t) : tr("msg.shop.loadingTitle")} />
+        {context.data && (
+          <p className="mt-2 shrink-0 break-words rounded-xl border border-border bg-card px-3 py-2 text-ds-13 font-semibold text-foreground" data-shop-talk-about="">
+            {shopTalkAboutLine(context.data)}
+          </p>
+        )}
         {talk.isError ? (
           <ErrorState variant="inline" title={tr("msg.shop.chatFailed")} body={shopsErrorMessage(talk.error)} onRetry={() => void talk.refetch()} />
         ) : talk.isPending || !t ? (
           <p className="mt-2 text-ds-14 text-muted-foreground">{tr("msg.shop.loading")}</p>
         ) : (
           <>
-          <div ref={listRef} className="mt-2 min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain" data-shop-talk-scroll="">
+          <div ref={listRef} tabIndex={-1} className="outline-none mt-2 min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain" data-shop-talk-scroll="">
             <div className="flex items-start gap-1">
               <p className="min-w-0 flex-1 rounded-xl px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }}>
                 {t.side === "buyer" ? tr("msg.shop.privacyBuyer") : tr("msg.shop.privacyShop")}
@@ -297,6 +357,14 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
               </p>
             )}
             <p className="sr-only" aria-live="polite" data-shop-talk-live="">{announce}</p>
+            {t.has_earlier && (
+              <div className="space-y-1 text-center" data-shop-talk-earlier="">
+                <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={earlier.isPending} onClick={() => earlier.mutate()}>
+                  {earlier.isPending ? tr("msg.shop.loading") : tr("msg.shop.showEarlier")}
+                </Button>
+                {earlier.isError && <p role="alert" className="text-ds-13 text-destructive-ink">{shopsErrorMessage(earlier.error)}</p>}
+              </div>
+            )}
             <ol className="space-y-2" aria-label={tr("msg.shop.listLabel")}>
               {t.messages.length === 0 && (
                 <li className="text-ds-13 text-muted-foreground" data-shop-talk-empty="">
@@ -314,11 +382,12 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
                 ),
                 <li key={m.id} className={`flex flex-col ${m.mine ? "items-end" : "items-start"}`}>
                   <div className={`max-w-[85%] ${chatBubbleShape(m.mine)}`} style={chatBubbleStyle(m.mine)} data-shop-talk-bubble={m.mine ? "mine" : "theirs"}>
-                    <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                    {m.about && !m.removed && <p className="mb-0.5 break-words text-ds-11 font-semibold opacity-80" data-shop-talk-message-about="">{tr("msg.shop.aboutItem", { item: m.about })}</p>}
+                    <p className={`whitespace-pre-wrap break-words ${m.removed ? "italic" : ""}`}>{bubbleText(m)}</p>
                   </div>
                   <p className="mt-0.5 flex items-center gap-1 px-1 text-ds-11 text-muted-foreground" data-shop-talk-meta="">
                     <span>{m.mine ? tr("msg.shop.you") : t.other_label} · {clock(m.created_at)}</span>
-                    {!m.mine && (
+                    {!m.mine && !m.removed && (
                       <>
                         <span aria-hidden>·</span>
                         <InlineTextButton data-report-shop-talk-message=""
@@ -386,6 +455,9 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
     </Sheet>
   );
 }
+
+/** SHO-391: a message an admin removed says so, in the reader's language. */
+const bubbleText = (m: ShopTalkView["messages"][number]) => (m.removed ? tr("msg.shop.removed") : m.body);
 
 /** SHO-386: who Block names. The shop side never sees a hidden shopper's name, so it reads "this shopper". */
 export function blockName(t: Pick<ShopTalkView, "side" | "other_label">): string {

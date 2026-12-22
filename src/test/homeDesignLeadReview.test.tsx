@@ -31,7 +31,7 @@
  *    lays nothing out, so this cannot see visibility; the e2e axe sweeps do).
  * @mutate src/lib/avatarImage.ts |   return initials ? `${word}, ${initials}` : word; |   return word;
  * @mutate src/components/notificationPanel/NotificationTrigger.tsx |   return count > 0 ? t("notif.bellUnread", { name, n: formatUnreadBadge(count) }) : name; |   return name;
- * @mutate src/components/MobileNav.tsx | : showBadge ? badgeName : soon | : soon
+ * @mutate src/components/MobileNav.tsx | : showBadge ? badgeName : shown | : shown
  * @mutate src/components/MobileNav.tsx |         {" "}\n        <span data-dock-label |         <span data-dock-label
  * Polish audit 11-27 #117: the dock's count uses the shared 99+ cap (it said "9+" beside "Needs you · 17").
  * @mutate src/components/MobileNav.tsx |   return formatUnreadBadge(n); |   return n > 9 ? "9+" : String(n);

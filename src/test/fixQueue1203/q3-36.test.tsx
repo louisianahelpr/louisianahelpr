@@ -126,7 +126,7 @@ describe("Q3-36 admin ban tools", () => {
     fireEvent.change(screen.getByLabelText(/Reason they.ll read/), { target: { value: "Spam listings." } });
     fireEvent.click(screen.getByRole("button", { name: /Ban for 7 days/ }));
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
-    expect(toast.warning).toHaveBeenCalledWith("The action is in place, but their email didn't go out. They got the app notice only.");
+    expect(toast.warning).toHaveBeenCalledWith("The action is in place, but their email didn’t go out. They got the app notice only.");
     expect(createNotificationMock).not.toHaveBeenCalled();
   });
 

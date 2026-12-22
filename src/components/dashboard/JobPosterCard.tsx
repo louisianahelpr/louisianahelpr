@@ -1,8 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
 import { hasPerk, tierDisplayName } from "@/lib/subscriptionTiers";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { usePaidTierBadge } from "@/hooks/usePaidTierBadge";
 import { TrustRow } from "@/components/TrustRow";
 import { PersonTile } from "@/components/PersonTile";
+import { ReplySpeedLine } from "@/components/TrustLine";
+import { memberSinceLabel } from "@/lib/declutter/memberSince";
+import { fetchSellerCard, fetchSellerRating, personCardKey, personRatingKey } from "@/lib/personCard";
 import type { EnrichedJob } from "./types";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { avatarInitials } from "@/lib/avatarImage";
@@ -31,6 +35,14 @@ interface JobPosterCardProps {
 export function JobPosterCard({ job, repeatJobs, guest = false }: JobPosterCardProps) {
   // Called before the early return below (rules-of-hooks).
   const paidTierBadge = usePaidTierBadge();
+  // JOB-159: the job page's "Posted by" card shows this rating, join date and reply speed from these same reads, so the
+  // sheet and the page agree about one person. Members only (a guest may not read them); the feed's own rating shows
+  // until the read answers, and stays if it fails.
+  const posterId = job.customer_id ?? "";
+  const memberReads = !guest && posterId !== "";
+  const stats = useQuery({ queryKey: personRatingKey(posterId), queryFn: () => fetchSellerRating(posterId), enabled: memberReads });
+  const person = useQuery({ queryKey: personCardKey(posterId), queryFn: () => fetchSellerCard(posterId), enabled: memberReads });
+  const joined = memberSinceLabel(person.data?.joinedAt);
   // Nothing to show. The guest /jobs feed comes from `get_ranked_open_jobs`,
   // whose RETURNS TABLE has no `customer_id` — so this tile rendered with a
   // blank name, a "U" fallback avatar, and a link to a literal `/user/` with no
@@ -101,14 +113,18 @@ export function JobPosterCard({ job, repeatJobs, guest = false }: JobPosterCardP
       avatarUrl={job.posterAvatarUrl}
       initials={posterInitials}
       eyebrow={wordInLang("jh.postedBy", "Posted by")}
-      rating={job.posterAvgRating}
-      reviewCount={job.posterReviewCount}
+      rating={stats.data?.avg ?? job.posterAvgRating}
+      reviewCount={stats.data?.count ?? job.posterReviewCount}
       subline={
-        (job.posterCompletedJobs ?? 0) > 0 && (
-          <p className="font-sans text-ds-11 leading-tight" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            {job.posterCompletedJobs} {job.posterCompletedJobs === 1 ? "job" : "jobs"}
-          </p>
-        )
+        <>
+          {(job.posterCompletedJobs ?? 0) > 0 && (
+            <p className="font-sans text-ds-11 leading-tight" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+              {job.posterCompletedJobs} {job.posterCompletedJobs === 1 ? "job" : "jobs"}
+            </p>
+          )}
+          {memberReads && <ReplySpeedLine userId={posterId} className="leading-tight text-foreground" />}
+          {joined && <span className="block text-ds-11 leading-tight text-muted-foreground">{joined}</span>}
+        </>
       }
     >
       {/* Trust signal row — poster tier (Pro/Elite) is rendered inline;

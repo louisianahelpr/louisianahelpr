@@ -6,6 +6,7 @@
  */
 
 import { printableGuideLink, type Box, type OverlayDesign, type OverlayProduct, type SheetLayout } from "./printables";
+import { inGuideLang } from "./giftGuidesLang";
 
 /** Self-hosted name fonts (public/fonts, never loaded from Google). The tag maker declares the two new faces itself. */
 export const NAME_FONTS = [
@@ -172,7 +173,7 @@ export function fitLine(box: Box, prefix: string, name: string, measure: (text: 
 // ---------------------------------------------------------------------------------------------------------------
 // Words
 
-export const PRINTABLES_WORDS = {
+const PRINTABLES_WORDS_EN = {
   title: "Free holiday printables",
   lead: "Gift tags with names and more, made by Louisiana Helpr. Type the names, see them on the design, and print at home. Free, no sign-up, nothing saved.",
   tile: { title: "Free printables", body: "Gift tags with names and more, free to print." },
@@ -223,4 +224,7 @@ export const PRINTABLES_WORDS = {
   blankHint: "Leave blank to write names by hand.",
   sampleName: "Name",
   sampleNote: "Sample name shown so you can see the style. Blank boxes print blank.",
-} as const;
+};
+/** FTU-1026: in the reader's language (Spanish twin: giftGuidesEs.ts "printables"). */
+export const PRINTABLES_WORDS: typeof PRINTABLES_WORDS_EN = inGuideLang(PRINTABLES_WORDS_EN, "printables");
+export type PrintablesWords = typeof PRINTABLES_WORDS_EN;

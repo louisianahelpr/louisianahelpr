@@ -21,7 +21,7 @@ import { sameDayStartTime } from "@/lib/sameDayJob";
 
 /** An RPC refusal in plain words (the code's copy), else a generic line; the original is reported, never dropped. */
 class GuaranteeError extends Error {}
-const GENERIC = "We couldn't save that. Check your connection and try again.";
+const GENERIC = "We couldn’t save that. Check your connection and try again.";
 /** What a failed guarantee action says: the copy this module wrote (GuaranteeError), never a platform error's own text. */
 export function guaranteeErrorText(e: unknown): string {
   return e instanceof GuaranteeError ? e.message : GENERIC;

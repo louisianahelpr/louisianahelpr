@@ -120,12 +120,12 @@ describe("the Archived chip", () => {
     expect(onArchivedViewChange).toHaveBeenCalledWith(false);
   });
 
-  it("the menus' Archived entry turns the chip on instead of a local view", () => {
-    const onArchivedViewChange = vi.fn();
-    list({ conversations: [convo()], allConversations: [convo()], onArchivedViewChange });
+  // FTU-0457 (audit 12-03): Archived was offered twice (this menu and the chip). The chip is the one way now.
+  it("the menu offers no second Archived entry: the chip is the way to the archive", () => {
+    list({ conversations: [convo()], allConversations: [convo()], onArchivedViewChange: vi.fn() });
     openMenu(screen.getByRole("button", { name: "Inbox views and options" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Archived" }));
-    expect(onArchivedViewChange).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole("menuitem", { name: "Archived" })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Pinned" })).toBeTruthy();
   });
 });
 

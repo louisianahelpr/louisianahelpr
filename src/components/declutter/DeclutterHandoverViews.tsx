@@ -74,7 +74,7 @@ import { BuyerOrderHead, byBucket, refundStanding, type BuyerOrderView } from ".
 import { fetchRefundRequestView, refundedInFull, refundHoldsTheItem, refundTookItBack } from "@/lib/declutter/refundRequests";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { orderWhen } from "@/lib/declutter/timeLeft";
-import { CancelFreePickup, DoorPickupTips, MeetupTips, PickupAddresses, SellerAfterActions } from "./DeclutterOrderBits";
+import { CancelFreePickup, DoorPickupTips, MeetupTips, PickupAddresses, SellerAfterActions, SellerMoveHelpr } from "./DeclutterOrderBits";
 import { currentPosition } from "@/lib/declutter/position";
 import { useLinkedOrder, useScrollToLinkedOrder } from "./useLinkedOrder";
 // The delivery screens load on their own (Q178, 2026-10-17): imported statically from two Declutter screens, the shared
@@ -336,7 +336,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {/* D-NEW11: the seller's side of "I'm on my way". The notice can be missed; the card says it too. */}
           {order.side === "seller" && !problem && buyerOnWayToday(booking) && (
             <p className="text-ds-13 font-semibold text-[hsl(var(--sage-ink))]" role="status" data-buyer-on-way="">{t("dho.buyerOnWay")}</p>
-          )}
+          )}{order.side === "seller" && !problem && !noShowWaiting && <SellerMoveHelpr orderId={order.orderId} /> /* FTU-0986 */}
           {/* Q2425: a safe-spot meetup shows the public place, never the seller's home address. */}
           {order.side === "buyer" && order.handover !== "meetup" && <PickupAddresses lines={order.lines} />}
           {order.handover === "porch" && <OrderPorchPlace orderId={order.orderId} side={order.side} />}

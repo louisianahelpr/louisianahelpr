@@ -15,6 +15,7 @@ import type { Job } from "../../components/job-card/activityConstants";
 
 const saveNote = vi.fn(async () => {});
 const refuse = { value: true };
+vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => "Gate code 12", fetchJobAccessNote: async () => null }));
 vi.mock("@/lib/jobAccessNotes", async (orig) => ({ ...(await orig<object>()), saveJobAccessNote: (...a: unknown[]) => saveNote(...(a as [])) }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
@@ -45,8 +46,6 @@ const job = { id: "j1", title: "Shelves", description: "Hang two", category: "cl
 
 const saveAndConfirm = async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-  const both = await screen.findAllByRole("button", { name: "Save changes" });
-  fireEvent.click(both[both.length - 1]);
 };
 
 Element.prototype.scrollTo = () => {};

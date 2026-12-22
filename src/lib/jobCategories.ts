@@ -29,7 +29,8 @@ export const JOB_CATEGORY_LABELS: Record<JobCategory, string> = {
   errands: "Errands",
   // "Sell it for me" (owner 2026-10-19): a Helpr photographs and lists a
   // seller's Declutter items with them, in person. Untaxed like errands.
-  declutter_help: "Declutter help",
+  // V-171 (audit 12-21): it read "Declutter help", which only means something to a member who knows Declutter.
+  declutter_help: "Clearing out stuff",
   delivery: "Delivery",
   pet_care: "Pet care",
   assembly: "Assembly",
@@ -63,12 +64,19 @@ export const JOB_CATEGORIES: ReadonlyArray<{ value: JobCategory; label: string }
 /**
  * The wording a category's SKILL chip uses on the profile editor (saved into
  * profiles.skills). "Moving" and "Events" get a nudge ("Moving help" / "Event
- * Help") since they describe a skill offered, not a job being posted. Mirrored
+ * Help") since they describe a skill offered, not a job being posted. "Declutter
+ * help" stays the SAVED word (members already have it in profiles.skills, find_helprs
+ * and ?skill= links match on it); skillWords() below is how it reads. Mirrored
  * by supabase/functions/_shared/categorySkillMatch.ts SKILL_CHIP_LABELS, which
  * job-match scoring reads (Q1832; src/test/edge/instant-job-match.test.ts).
  */
 export function skillChipLabel(value: JobCategory): string {
-  return value === "moving" ? "Moving help" : value === "events" ? "Event help" : JOB_CATEGORY_LABELS[value];
+  return value === "moving" ? "Moving help" : value === "events" ? "Event help" : value === "declutter_help" ? "Declutter help" : JOB_CATEGORY_LABELS[value];
+}
+
+/** V-171: saved skills text (one skill or the whole comma line) in the words the app shows. Never save the result. */
+export function skillWords(saved: string): string {
+  return saved.replace(/\bdeclutter help\b/gi, JOB_CATEGORY_LABELS.declutter_help);
 }
 
 /**
@@ -80,7 +88,7 @@ export function skillChipLabel(value: JobCategory): string {
 export function categoriesMatchingSearch(query: string): JobCategory[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-  return JOB_CATEGORY_VALUES.filter((c) => JOB_CATEGORY_LABELS[c].toLowerCase().includes(q));
+  return JOB_CATEGORY_VALUES.filter((c) => JOB_CATEGORY_LABELS[c].toLowerCase().includes(q) || skillChipLabel(c).toLowerCase().includes(q));
 }
 
 /** Label for a category value, falling back to the raw value. */

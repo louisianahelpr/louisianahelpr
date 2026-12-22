@@ -52,7 +52,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { lazy, Suspense, useState } from "react";
 import { usePosterHelperId } from "./usePosterHelperId";
-import { HIDE_WHEN_BLANK } from "./blankCard";
+import { CARD, HIDE_WHEN_BLANK } from "./blankCard";
+import { JobDetailsText } from "./JobDetailsText";
+import { CREW_ROSTER_STATUSES, DONE_FACE_LABEL, NO_ARRIVAL_WAITS } from "./jobPageSets";
 import { posterStatusLine } from "@/components/job-card/jobStatusLine";
 import type { Job } from "@/components/job-card/activityConstants";
 import { usePageConfirmArrival } from "./usePageConfirmArrival";
@@ -63,7 +65,9 @@ import { HAS_HELPR, usePosterPageActions } from "./posterPageActions";
 import { usePosterPageFlows } from "./usePosterPageFlows";
 import { useContinueDayActions } from "./useContinueDayActions";
 import { continueDayHeader, jobOnContinueDay } from "@/lib/continueDay";
+import { useCardReconfirm } from "./useCardReconfirm";
 import { usePosterFinish } from "./usePosterFinish";
+import { useCaseOpen } from "./useCaseOpen";
 import { useHelprPageExits } from "./useHelprPageExits";
 import { MineFaceNote } from "@/components/job-card/MineJobFace";
 import { doneFloorStart, useDoneFloorMinutesLeft } from "@/components/job-card/useDoneFloor";
@@ -84,6 +88,7 @@ import { offerIsOut } from "./useWithdrawOffer";
 import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
 import { RefundRequestPanel } from "@/components/refund/RefundRequestPanel";
 import { useRefundRequest } from "@/components/refund/refundParts";
+import { useComeBackNote } from "@/components/refund/useComeBackNote";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 import { takesApplications } from "@/lib/takesApplications";
 import { finishPostHref } from "@/pages/post-job/finishPostLink";
@@ -94,24 +99,16 @@ const ReviewForm = lazy(() => import("@/components/ReviewPanel").then((m) => ({ 
 // From the job lists' chunk (it holds useActivityActions already), never a chunk of its own: see JobListPage.tsx.
 const PageOfferPanel = lazy(() => import("@/components/job-card/JobListPage").then((m) => ({ default: m.PageOfferPanel })));
 
-const CARD = "rounded-2xl border border-border bg-card";
-/** The poster waits on a Helpr who never checked in (posterStatusLine): no-show leads, release only warns (G15). */
-const NO_ARRIVAL_WAITS: ReadonlySet<string> = new Set(["overdue_no_show", "started_no_checkin"]);
-// Area 11 H2: no visible child (the phone bar portals out, step controls are hidden), no card.
-/** The hired Helpr's done step (helperFaceAction.ts, key "done"). */
-const DONE_FACE_LABEL = "Mark it done"; // helperFaceAction's done label (JA-56)
-/** A crew job whose roster the poster follows on the page (JA-32): filling, booked, under way, being fixed, done. */
-const CREW_ROSTER_STATUSES: ReadonlySet<string> = new Set(["open", "accepted", "in_progress", "revision_requested", "completed", "disputed"]);
-
 export default function JobPage({ id, userId }: { id: string; userId: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   // Jobs in Spanish (A3-3): the page's headings, states and links follow the member's language.
   const { t, lang } = useLanguage();
-  const { job: q, applicants, isPoster, myApplication, tracking, onCrew, crewConfirmed, closedForMe } = useJobPage(id, userId);
+  const { job: q, applicants, isPoster, myApplication, tracking, onCrew, crewConfirmed, closedForMe, notOpenYet } = useJobPage(id, userId);
   const offeredToMe = useOfferedToMe(id, !isPoster && q.data?.job.direct_offer_status === "pending");
   // A3-33 (audit 11-01): a crew member's own roster row (the Working card's read, shared by its query key).
   const crewSlot = useCrewSlot(id, userId, !isPoster && onCrew);
+  const cardReconfirm = useCardReconfirm(q.data?.job, isPoster); // JOB-110: a hold only the poster can place again
   // CMP-4: the booked Helpr's instant booking (Confirm / Decline, the 2-hour countdown), the Working offer card's own.
   // Instant book is off for everyone (owner 11-01, switch 'instant_book'): no Book now list, no booking card.
   const instantBookOn = useFeature("instant_book");
@@ -143,8 +140,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const owed = useOwesReview(q.data?.job, userId, !isPoster);
   const owesReview = owed.owes;
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const [caseOpen, setCaseOpen] = useState(false);
+  const [caseOpen, setCaseOpen] = useCaseOpen(id);
   const [menuHost, setMenuHost] = useState<HTMLElement | null>(null); // the top bar's "..." slot (owner pick 11-08, JP2)
   const menuShare = useJobMenuShare(q.data?.job); // L23: share is a line in that menu when there is one (menuShare.tsx)
   const seriesState = useJobSeriesState(isPoster ? null : q.data?.job);
@@ -167,12 +163,14 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const pj = q.data?.job;
   const refundParty = !!pj?.helper_id && !pj.is_group_job && (pj.customer_id === userId || pj.helper_id === userId);
   const refundAsk = useRefundRequest(id, refundsOn && refundParty);
+  // JOB-486: the Helpr's done waits for an agreed come-back time (completion_before_come_back).
+  const comeBackNote = useComeBackNote(id, pj, refundsOn && refundParty && pj?.helper_id === userId && (pj?.status === "in_progress" || pj?.status === "revision_requested"));
   const refundOpen = refundsOn && refundParty && refundAsk.data?.status === "open";
   const repost = useExpiredRepost(q.data?.job, isPoster); // F116: an expired listing's one action under its line (desktop)
   const posterActions = usePosterPageActions({
     job: q.data?.job, userId, enabled: isPoster, flows: posterFlows, refundOpen,
     posterWait: isPoster && q.data ? posterStatusLine(q.data.job as unknown as Job, applicants.data?.pending ?? 0).id : null,
-    open: q.data?.job.status === "open", pending: applicants.data?.pending ?? 0, onChanged: () => void q.refetch(),
+    open: q.data?.job.status === "open", pending: applicants.data?.pending ?? 0, total: applicants.data?.total ?? 0, onChanged: () => void q.refetch(),
   });
 
   // Couldn't finish: continue another day (owner 2026-11-01, Yusef's job): the poster's and the hired Helpr's controls.
@@ -206,14 +204,16 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   }
   if (!q.data) {
     // #33: the Helpr applied, the job closed to them: the Working row's own name, date and words (JobClosedForMe).
-    if (closedForMe?.isPending || closedForMe?.data) return <JobClosedForMe closedForMe={closedForMe} />;
+    if (closedForMe?.isPending || closedForMe?.data || notOpenYet?.isPending) return <JobClosedForMe closedForMe={closedForMe} checking={notOpenYet?.isPending} />;
+    // FTU-1757: posted but not paid yet, so it isn't filled, expired or taken down. A failed read keeps the plain words.
+    const waitsOnPayment = notOpenYet?.data === true;
     return (
       <AppPage title={t("jobPage.title")} backTo="/jobs">
         <EmptyState
           variant="inline"
           icon={Briefcase}
-          title={t("jobPage.unavailable")}
-          body={t("jobPage.unavailableBody")}
+          title={t(waitsOnPayment ? "jobPage.notOpenYet" : "jobPage.unavailable")}
+          body={t(waitsOnPayment ? "jobPage.notOpenYetBody" : "jobPage.unavailableBody")}
           action={<Button variant="outline" size="sm" className="rounded-full" onClick={() => navigate("/jobs")}>{t("jobPage.browseJobs")}</Button>}
         />
       </AppPage>
@@ -277,7 +277,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     ? { label: t("jp.payToPost"), go: () => navigate(finishPostHref(job.id)) } // JOB-078: the finish link, not the repost one
     // LEAD-JOBPAGE-LAYOUT (owner 2026-10-31): the step due now, or the next useful thing; never "Manage job"
     // (posterPageActions.tsx: confirm, approve, cancel and the card's steps all on this page).
-    : undefined;
+    : cardReconfirm.step;
   // The hired Helpr's row (owner 2026-11-01, the poster's rules, JobPageActionRow.tsx): the Working card's step leads on
   // the right, Message and "Open in working" beside it (one, or More options); when the face's button IS Message or Open
   // in working, it leads and the other sits beside it. JA-30: while a dispute is open "See the case" opens the case itself
@@ -293,7 +293,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     // JA-18: a face that opens the Working card ("See your crew steps") IS "Open in working": never both.
     // A continue day still ahead (Auditor 11, 11-01): the server refuses "done" until that day (continue_day_ahead),
     // so the row never leads with Mark job complete then; Message leads and the note under it says when.
-    const doneLocked = continueDay.doneAhead && hiredFace.label === DONE_FACE_LABEL;
+    const doneLocked = (continueDay.doneAhead || !!comeBackNote) && hiredFace.label === DONE_FACE_LABEL;
     const faceIs = doneLocked ? (msg ? "message" : "working") : hiredFace.onClick === messagePoster ? "message" : hiredFace.onClick === openWorking ? "working" : "step";
     const lead: RowAction = faceIs === "message" && msg ? msg
       : faceIs === "working" ? { ...work, label: doneLocked ? work.label : hiredFace.label }
@@ -376,8 +376,6 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const approveBy = isPoster && (posterWait === "approve" || posterWait === "revision_fixed") && !instantRelease ? approveDeadlineMs(job) : null; // JOB-292: fix-sent too
   const approveLeft = approveBy == null ? null : reviewTimeLeft(approveBy);
   const posterDetails = job.description?.trim() ?? "";
-  // V-114: on a phone the details read up to eight lines, then "Show more"; a short one shows in full.
-  const detailsLong = posterDetails.length > 320 || posterDetails.split("\n").length > 8;
   const helprPrice = isPoster || closedToMe ? null : <HelprPrice job={job} noShow={myApplication.data?.closed_reason === "no_show"} />;
   // Q2599 (owner 11-02, mockup 4 overruled here): the price is in the header row at EVERY width, beside the title
   // block as on a phone; never a separate "Job price" / "Your pay" box in the side card at computer size.
@@ -434,21 +432,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           <div data-job-details="" className="space-y-4 lg:col-start-1">
             {/* The poster's scope video (A2-B6), for the poster and the Helpr alike; nothing when there is none. */}
             {hasVideo && <ScopeVideo url={job.scope_video_url} />}
-            {posterDetails && (
-              <section aria-labelledby="job-page-details" className={`${CARD} p-4 lg:p-5`}>
-                <h2 id="job-page-details" className="text-ds-16 font-semibold">{t("jobPage.details")}</h2>
-                <p data-details-text="" data-clamped={detailsLong && !detailsOpen ? "" : undefined}
-                  className={`mt-1.5 whitespace-pre-line text-ds-15 leading-relaxed [overflow-wrap:anywhere] ${detailsLong && !detailsOpen ? "line-clamp-[8] lg:line-clamp-none" : ""}`}>
-                  {posterDetails}
-                </p>
-                {detailsLong && (
-                  <Button type="button" variant="link" data-details-more="" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((v) => !v)}
-                    size="sm" className="mt-1 px-0 text-ds-15 font-normal lg:hidden">
-                    {detailsOpen ? t("jobPage.showLess") : t("jobPage.showMore")}
-                  </Button>
-                )}
-              </section>
-            )}
+            {posterDetails && <JobDetailsText text={posterDetails} />}
           </div>
         )}
 
@@ -472,6 +456,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           {repost.inline}{isHired && <HelprIdNeededLine job={job} />}{/* FTU-0322 */}{isHired && <HelprPayoutHeldNotice job={job} hired />}{/* FTU-1738 */}
         </section>
         )}
+        {cardReconfirm.note}
         {noApplicantsCard && <NoApplicantsYet job={job} onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} />}
 
         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1">
@@ -554,13 +539,13 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {isPoster && posterActions.panel}
             {hiredRow}
             {/* The one button (Apply, View application, Open in Jobs, Browse jobs) in the same sticky bar (JP2). */}
-            {primary && <ViewerPrimaryBar primary={primary} />}
+            {primary && <ViewerPrimaryBar primary={primary} waitingOn={viewer.action.kind === "view_application" && userId && job.customer_id ? { jobId: job.id, posterId: job.customer_id, viewerId: userId, posterFirst } : null} />}
             {!isPoster && !hiredFace && !instantUntil && viewer.action.kind === "see_offer" && (
               <Suspense fallback={seeOffer}>
                 <PageOfferPanel jobId={job.id} onChanged={refetchPage} fallback={seeOffer} />
               </Suspense>
             )}
-            {!isPoster && <MineFaceNote note={continueDay.doneAheadNote ?? hiredFace?.note} />}
+            {!isPoster && <MineFaceNote note={continueDay.doneAheadNote ?? comeBackNote ?? hiredFace?.note} />}
             {/* LEAD-LIST-FOR-SELLER: the Working card's done rule, said here too (its panel lives on that card). */}
             {isHired && isSellForMeJob(job.category) && !job.helper_completed_at && hiredFace && (
               <p data-sell-for-me-done-note="" className="text-center text-ds-13 text-muted-foreground">{sellForMeDoneNote(lang)}</p>
@@ -586,7 +571,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             jobId={job.id} revieweeId={job.customer_id} revieweeName={posterCard.data?.name ?? ""} />
         </Suspense>
       )}
-      {caseOpen && (
+      {caseOpen && party && (
         <Suspense fallback={null}>
           <DisputeTimelineDialog jobId={job.id} jobTitle={job.title} userId={userId} open
             onClose={() => setCaseOpen(false)} onUpdated={() => void q.refetch()} />

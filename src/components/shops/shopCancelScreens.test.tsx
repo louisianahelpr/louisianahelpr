@@ -81,7 +81,7 @@ vi.mock("@/components/declutter/useDeclutterOrigin", () => ({ useDeclutterOrigin
 vi.mock("./ShopItemsSection", () => ({ default: () => null, ShopItemsSection: () => null }));
 
 import ShopOrdersPage from "@/pages/shops/ShopOrdersPage";
-import ShopDashboardPage from "@/pages/shops/ShopDashboardPage";
+import ShopDashboardPage from "@/test/helpers/ShopDashboardHarness";
 import { orderStatusLabel, requestOrder } from "@/lib/shops/orders";
 
 const order = (over: Partial<ShopOrder>): ShopOrder => ({

@@ -56,7 +56,7 @@ const JobListPage = lazy(() =>
   }),
 );
 
-const JOBS_SETTINGS = { label: "Jobs settings", labelKey: "jobs.settings", path: "/jobs/settings" } as const;
+const JOBS_SETTINGS = { label: "Your job tools", labelKey: "jobs.settings", path: "/jobs/settings" } as const;
 
 export const JOBS_TABS = [
   { value: "posted", label: "Posted", labelKey: "jobs.tabPosted" },

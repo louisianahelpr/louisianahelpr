@@ -2,6 +2,7 @@ import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-quer
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { queryKeys } from "@/lib/queryKeys";
+import { fetchOtherEarnings, type OtherEarning } from "@/lib/otherEarnings";
 import type { PayoutLedgerRow, StripePayoutData } from "./types";
 import { functionInvokeError, unwrap } from "@/lib/supabaseResult";
 import { earnedSalePayoutsKey, fetchMyEarnedSalePayouts, type SalePayout } from "@/lib/declutter/salePayouts";
@@ -107,6 +108,22 @@ export function useEarningsData(helperId: string) {
   const salesSettled = !helperId || (readSettled(sales) && beforeHandover.settled);
   const salesKnown = sales.data !== undefined && beforeHandover.answered;
 
+  // JOB-336: cancellation fees, crew block fees and delivery pay, which Earned left out. An app ahead of the database
+  // reads none (null); a failed read is reported and adds nothing, and the rest of the figure still shows.
+  const other = useQuery<OtherEarning[]>({
+    queryKey: queryKeys.otherEarnings.byHelper(helperId),
+    queryFn: async () => {
+      try {
+        return (await fetchOtherEarnings(helperId, "2020-01-01", "2099-12-31")) ?? [];
+      } catch (err) {
+        reportPayoutReadOnce(err, "EarningsTab.fetchOtherEarnings");
+        throw err;
+      }
+    },
+    enabled: !!helperId,
+    staleTime: 60_000,
+  });
+
   const refreshing = isFetching && !stripeLoading;
   const handleRefresh = () => {
     // Prefix invalidate — matches any user-scoped stripe-payouts key the
@@ -114,6 +131,7 @@ export function useEarningsData(helperId: string) {
     // a Retry after a failed load refetches both surfaces.
     qc.invalidateQueries({ queryKey: queryKeys.stripePayouts.all });
     qc.invalidateQueries({ queryKey: queryKeys.payoutTransfers.byHelper(helperId) });
+    qc.invalidateQueries({ queryKey: queryKeys.otherEarnings.byHelper(helperId) });
     refetch();
   };
 
@@ -122,6 +140,6 @@ export function useEarningsData(helperId: string) {
   return {
     stripeData, stripeLoading, stripeError, ledgerError, ledgerPending: !!helperId && ledgerPending, payoutLedger, refreshing, handleRefresh,
     salePayouts: sales.data, salesError: sales.isError, refetchSales: () => { void sales.refetch(); },
-    salesBeforeHandover, salesSettled, salesKnown,
+    salesBeforeHandover, salesSettled, salesKnown, otherEarnings: other.data,
   };
 }

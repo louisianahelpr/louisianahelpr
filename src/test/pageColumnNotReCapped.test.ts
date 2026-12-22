@@ -28,7 +28,7 @@ const EXEMPT = new Set([
   "admin/preview/DeclutterPreviewPage.tsx:136",
   // Q5-03 (V-091, 12-11): /search keeps its 768px reading column (audit 11-21 P15) and centres it on purpose.
   "search/SearchPage.tsx:422",
-  "admin/preview/JobPreviewPage.tsx:174",
+  "admin/preview/JobPreviewPage.tsx:226",
   "admin/preview/MessagesPreviewPage.tsx:163",
 ]);
 

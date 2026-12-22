@@ -6,7 +6,7 @@
  * and every admin with Shops links, and sets no stuck_stage and no strike. The Helpr's sheet says so for a shop task.
  * Run in PGlite: src/test/pglite/shopsHelprCantFinish.pglite.mjs (applied 3x: ALL PASS; NEW_MIGRATION=skip: 60 FAIL).
  *
- * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |   IF t.source_kind = 'shop_delivery' THEN |   IF t.source_kind = 'shop_delivery_off' THEN
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | -- decides in Admin > Shops orders, with the shop's payout held (shop_complete_handover refuses all but an admin).\n  IF t.source_kind = 'shop_delivery' THEN | -- decides in Admin > Shops orders, with the shop's payout held (shop_complete_handover refuses all but an admin).\n  IF t.source_kind = 'shop_delivery_off' THEN
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |   const shop = v.source_kind === "shop_delivery"; |   const shop = false;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -65,8 +65,8 @@ describe("SHO-252: a Helpr's can't-finish on a Shops delivery goes to Louisiana 
     expect(branch).toContain("INSERT INTO public.shop_handovers (order_id, problem_at, problem_note, is_seed)");
     expect(branch).toContain("RETURN jsonb_build_object('result', 'with_admin')");
     // Shops links for both sides and the admins; nothing Declutter in the branch.
-    expect(branch).toContain("'/shops/orders'");
-    expect(branch).toContain("'/shops/dashboard'");
+    expect(branch).toContain("'/shops/orders?order=' ||");
+    expect(branch).toContain("'/shops/dashboard?order=' ||");
     expect(branch).toContain("'/admin'");
     for (const declutterOnly of ["declutter_problems", "stuck_stage", "helpr_task_give_job_strike", "/declutter?tab="]) {
       expect(branch, declutterOnly).not.toContain(declutterOnly);

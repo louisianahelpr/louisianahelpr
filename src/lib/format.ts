@@ -99,7 +99,7 @@ export function formatTimestamp(date: string | Date | null | undefined): string 
  * disambiguate. Use for dense activity/review lists; use `formatTimestamp`
  * when the year must always show.
  */
-export function formatShortDate(date: string | Date | null | undefined): string {
+export function formatShortDate(date: string | Date | null | undefined, locale: "en-US" | "es-US" = "en-US"): string {
   if (!date) return "";
   const d = toDisplayDate(date);
   if (isNaN(d.getTime())) return "";
@@ -107,7 +107,7 @@ export function formatShortDate(date: string | Date | null | undefined): string 
     d.getFullYear() === new Date().getFullYear()
       ? { month: "short", day: "numeric" }
       : { month: "short", day: "numeric", year: "numeric" };
-  return d.toLocaleDateString("en-US", opts);
+  return d.toLocaleDateString(locale, opts);
 }
 
 export function formatPrice(amount: number): string {

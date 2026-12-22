@@ -17,7 +17,7 @@ export const enDeclBuy = {
   "dbuy.checkOutBy": "Check out by {by}. If you don't, you get a Declutter strike and the item goes back up for sale. 3 strikes pause buying and selling until one goes away.",
   "dbuy.bundleHint": " Buy 2 or more, get {pct}% off. Add 1 more from this seller. ",
   "dbuy.seeOther": "See their other items",
-  "dbuy.cart.claimed": "Claimed",
+  "dbuy.cart.claimed": "Yours for free",
   "dbuy.cart.trades": "Trades",
   "dbuy.cart.toPickUp": "To pick up",
   "dbuy.cart.yours": "Your cart",
@@ -89,6 +89,7 @@ export const enDeclBuy = {
   "dbuy.tip.serviceFee": "$0.70 plus 5% of the items, once per checkout, however many items you buy from this seller. It pays for card processing and keeps Declutter running. The seller gets the full item price, after any bundle discount.",
   "dbuy.tip.serviceFeeSellerDelivery": "$0.70 plus 5% of the items and the seller's delivery, once per checkout. It pays for card processing and keeps Declutter running. The seller gets the full item price, after any bundle discount.",
   "dbuy.tip.serviceFeeShip": "$0.70 plus 5% of the items and the shipping, once per checkout. It pays for card processing and keeps Declutter running. The seller gets the full item price, after any bundle discount.",
+  "dbuy.tip.allFees": "See all fees",
   "dbuy.tip.pickup": "Picking it up yourself is always free.",
   "dbuy.tip.delivery": "A local Helpr picks it up and brings it to you. It's $5, or $50 if any item is large, at any distance. If no Helpr takes it within 48 hours, what you paid for delivery comes back.",
   "dbuy.tip.sellerDelivery": "The seller brings it to you at the time you picked.",
@@ -465,8 +466,8 @@ export const enDeclBuy = {
   // FTU-1336: the giver's no-show sheet on a free item: no "buyer", and the taker's 30-day pause.
   "dhs.ns.againstTakerFree": "Missed pickups count against the person picking it up, not you. If this pickup is cancelled for a no-show, they can't ask for free items for 30 days.",
   // DEC-182: the seller's own move. The server refuses a time past the buyer's 7-day deadline (invalid_slot).
-  "dbk.sellerBadSlot": "Pick a time before the buyer's 7-day pickup deadline ({by}).",
-  "dbk.sellerBadSlotNoDate": "Pick a time before the buyer's 7-day pickup deadline.",
+  "dbk.sellerBadSlot": "Pick a time before the buyer’s 7-day pickup deadline ({by}).",
+  "dbk.sellerBadSlotNoDate": "Pick a time before the buyer’s 7-day pickup deadline.",
   "dbk.before": "before {by}",
   // Reviewer 12-03: no free date-and-time box for the seller (small call S6: a time outside their hours needs the
   // buyer's OK), so the line says how to get a time instead.

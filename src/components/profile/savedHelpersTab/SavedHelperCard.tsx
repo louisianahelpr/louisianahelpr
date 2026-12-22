@@ -9,6 +9,7 @@ import { jobsTogetherLine, lastJobLine } from "./lastJobLine";
 import type { SavedHelper } from "./types";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { Textarea } from "@/components/ui/textarea";
+import { skillWords } from "@/lib/jobCategories";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 
 interface SavedHelperCardProps {
@@ -88,7 +89,7 @@ export function SavedHelperCard({
           and the action row at `z-10`, is what keeps the controls clickable. */}
       <Link
         to={memberProfilePath(h.helper_id)}
-        aria-label={`View ${formatName(h.full_name)}'s profile`}
+        aria-label={wordInLang("jt.saved.viewSProfile", `View ${formatName(h.full_name)}'s profile`, { name: formatName(h.full_name) })}
         className="absolute inset-0 z-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       {/* `items-center`, not `items-start`. The avatar is a 48px block and the
@@ -173,7 +174,7 @@ export function SavedHelperCard({
           )}
           {h.skills && (
             <p className="font-sans mt-1.5 line-clamp-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {h.skills}
+              {skillWords(h.skills)}
             </p>
           )}
         </div>

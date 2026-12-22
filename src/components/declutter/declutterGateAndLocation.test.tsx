@@ -418,7 +418,7 @@ describe("Declutter location ask", () => {
     at("/declutter", <DeclutterPage />);
     await screen.findByText("Oak Rocking Chair");
     // ONE search on Browse: "Search Declutter" with its filters, never Explore's "Search all sections" above it.
-    // @mutate src/components/declutter/DeclutterBrowseView.tsx | globalSearch={false} search={head.search} mine={head.mine} fab={fab} tabs={head.tabs} homeBack={!member}> | globalSearch search={head.search} mine={head.mine} fab={fab} tabs={head.tabs} homeBack={!member}>
+    // @mutate src/components/declutter/DeclutterBrowseView.tsx | subtitle={newcomer} globalSearch={false} | subtitle={newcomer} globalSearch
     expect(screen.queryByTestId("explore-search-entry")).toBeNull();
     // Owner 11-21: it starts as its one magnifier.
     expect(screen.getAllByRole("button", { name: "Search Declutter" })).toHaveLength(1);

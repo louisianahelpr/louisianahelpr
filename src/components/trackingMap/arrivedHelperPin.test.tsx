@@ -323,7 +323,8 @@ describe("the rendered tracker hands MapKit one pin once the arrival is settled"
         latitude: HELPER.lat + 0.05,
         longitude: HELPER.lng,
         eta_minutes: 12,
-        updated_at: AT,
+        // JOB-259: a ping older than a few minutes is named "last shared", so "current" needs a fresh one.
+        updated_at: new Date().toISOString(),
       },
     });
     await waitFor(() => expect(maps).toHaveLength(1));

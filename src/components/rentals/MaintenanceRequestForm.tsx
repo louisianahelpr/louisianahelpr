@@ -72,7 +72,7 @@ export function MaintenanceRequestForm({ tenancyId, uid, onFiled }: { tenancyId:
       aria-label="Repair request"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!category || !urgency) return toast.error("Choose what's wrong and how urgent it is.");
+        if (!category || !urgency) return toast.error("Choose what’s wrong and how urgent it is.");
         if (showEmergencySteps) return;
         m.mutate();
       }}

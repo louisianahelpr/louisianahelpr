@@ -57,8 +57,8 @@ function RemoveButton({ disabled, onClick, className = "" }: { disabled: boolean
  * every photo in the private shop-photos-held bucket, so the public URL is a broken image and a remove would delete
  * from the wrong bucket (an orphan). A held shop shows a plain tile per photo, says why, and Remove is off.
  */
-function HeldOrImg({ held, path, className }: { held: boolean; path: string; className: string }) {
-  if (!held) return <img src={shopPhotoUrl(path)} alt="" className={className} />;
+function HeldOrImg({ held, path, className }: { held: boolean; path?: string; className: string }) {
+  if (!held) return <img src={shopPhotoUrl(path ?? "")} alt="" className={className} />;
   return (
     <div className={`${className} flex items-center justify-center bg-muted text-muted-foreground`} data-photo-held="">
       <ImageOff className="h-6 w-6" aria-hidden />
@@ -67,7 +67,7 @@ function HeldOrImg({ held, path, className }: { held: boolean; path: string; cla
 }
 
 export default function ShopEditPhotos({ photos, busy: working, adding = false, lockedNote = null, removeLocked = false, held = false, onAdd, onRemove }: {
-  photos: { id: string; kind: ShopPhotoKind; storage_path: string }[];
+  photos: { id: string; kind: ShopPhotoKind; storage_path?: string }[];
   busy: boolean;
   /** SHO-058: a photo is on its way up (re-encode, upload, check, attach). */
   adding?: boolean;

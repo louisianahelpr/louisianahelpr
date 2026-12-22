@@ -234,7 +234,7 @@ function JobReviewReply({ reviewId, initial }: { reviewId: string; initial: stri
     try {
       const { error } = await supabase.rpc("respond_to_review", { _review_id: reviewId, _response_text: text });
       if (error) {
-        toast.error(wordInLang("jdn.replyFailed", "Couldn't save your reply. Try again?"));
+        toast.error(wordInLang("jdn.replyFailed", "Couldn’t save your reply. Try again."));
         return;
       }
       setReply(text);
@@ -305,7 +305,7 @@ function DeclutterReviewReply({ reviewId, initial }: { reviewId: string; initial
       if (error) {
         const already = /already_replied/.test(error.message ?? "");
         toast.error(already ? wordInLang("dcr.replyAlready", "You already replied to this review.")
-          : rpcErrorMessage("declutter_reply_to_review", error) ?? wordInLang("jdn.replyFailed", "Couldn't save your reply. Try again?"));
+          : rpcErrorMessage("declutter_reply_to_review", error) ?? wordInLang("jdn.replyFailed", "Couldn’t save your reply. Try again."));
         return;
       }
       setReply(text);

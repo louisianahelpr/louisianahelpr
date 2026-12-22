@@ -14,6 +14,7 @@ import { JobStatTiles } from "./jobDetailDialog/JobStatTiles";
 import { JobDetailFooter } from "./jobDetailDialog/JobDetailFooter";
 import { askQuestionCounterpart } from "./jobDetailDialog/askQuestionCounterpart";
 import { cornerIconLaneReservePx, CROWDED_RAIL_RESERVE_PX } from "./jobDetailDialog/cornerLane";
+import { JobPetsLine } from "@/components/jobs/JobPetsLine";
 import { JobDetailTitleRow } from "./jobDetailDialog/JobDetailTitleRow";
 import { JobDetailBadgeRow } from "./jobDetailDialog/JobDetailBadgeRow";
 import { JobDetailPhotoCover } from "./jobDetailDialog/JobDetailPhotoCover";
@@ -449,6 +450,11 @@ const JobDetailDialog = ({
 
         {/* Frame chrome after the hero: the category caption + Recommended/Urgent/Boosted row (see JobDetailBadgeRow). */}
         <JobDetailBadgeRow job={job} isRecommended={isRecommended} railIsCrowded={railIsCrowded} iconLaneReservePx={iconLaneReservePx} />
+
+        {/* FTU-0361: which pets, before applying. */}
+        <JobPetsLine job={job} signedIn={!!viewerUserId}>
+          {(pets) => <p data-job-pets="" className="font-sans text-ds-14 text-foreground"><span className="text-muted-foreground">{wordInLang("jobCard.petsRow", "Pets")}:</span> {pets}</p>}
+        </JobPetsLine>
 
         {/* One column at every width. This used to become a 7/5 split-pane
             at xl — sized for the era when the dialog opened at xl:max-w-6xl

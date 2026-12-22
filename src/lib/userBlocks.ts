@@ -9,6 +9,9 @@ import { loadModule } from "@/lib/loadModule";
 const lifecycleErrors = () => loadModule(() => import("@/lib/lifecycleErrors"));
 import { unwrapMutation, isWriteRejected } from "@/lib/mutationResult";
 import { unwrap } from "@/lib/supabaseResult";
+import { isCancelledEntry, type SettledJob } from "@/lib/blockQuote";
+
+export type { SettledJob };
 
 /**
  * Returns the set of user IDs that the current user has blocked,
@@ -138,14 +141,6 @@ export async function areUsersBlocked(userA: string, userB: string): Promise<boo
   return !!data;
 }
 
-/** One live job the block settled, as reported by the server. */
-export interface SettledJob {
-  job_id: string;
-  title: string | null;
-  cancellation_fee: number;
-  fee_percent: number;
-}
-
 /**
  * Block a user, settling any live shared job through the REAL cancellation
  * path — server-side, in a single transaction.
@@ -199,7 +194,7 @@ export async function blockUser(
   // The blocked person reaches the blocker's list only through blocker_id, so
   // the blocker's read is the one that must not be joined (Q330 shared read).
   forgetBlockRead(blockerId);
-  return { ok: true, cancelledJobIds: settled.map((s) => s.job_id), settled };
+  return { ok: true, cancelledJobIds: settled.filter(isCancelledEntry).map((s) => s.job_id), settled };
 }
 
 /**

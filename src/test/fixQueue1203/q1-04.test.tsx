@@ -12,21 +12,21 @@
  *
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |             OR (p_viewer IS NOT NULL AND NOT public.seed_hidden_for(p_viewer))) |             OR false)
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF v_owner IS NULL OR NOT public.shop_state_ok_for(p_shop_id, v_uid) THEN |   IF v_owner IS NULL OR NOT public.shop_state_ok(p_shop_id) THEN
- * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |                            OR COALESCE(t.shop_read_at, '-infinity'::timestamptz) >= t.shop_notified_at) THEN |                            ) THEN
+ * @mutate supabase/migrations/20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |                            OR COALESCE(t.shop_read_at, '-infinity'::timestamptz) >= t.shop_notified_at) THEN |                            ) THEN
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NEW.type IS NOT DISTINCT FROM 'message' OR NEW.type IS NOT DISTINCT FROM 'shops_messages' THEN |   IF NEW.type IS NOT DISTINCT FROM 'message' THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     RETURN public.helpr_task_customer_confirm(v_task); |     RETURN public.shop_complete_handover(o.id, 'buyer');
- * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
- * @mutate supabase/migrations/20261216120100_sho264_handover_nudge_words.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
- * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
- * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
  * @mutate supabase/migrations/20261203155011_shops_held_item_rings_admin_bell.sql |   AFTER INSERT OR UPDATE OF status ON public.shop_items |   AFTER INSERT ON public.shop_items
  * @mutate src/components/admin/AdminShopsOrders.tsx |            <ShopHandoverPhoto path={p.ready_photo_path} alt="The shop's photo of the order" | <ShopHandoverPhoto path={p.problem_at} alt="The shop's photo of the order"
  * @mutate src/components/admin/AdminShopsOrders.tsx |       <ShopItemsReviewCard />\n |
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && allowOpenOrders && uid && openOrder.data === true) { |   if (false) {
  * @mutate src/pages/shops/ShopOrdersPage.tsx |  backTo="/shops" allowOpenOrders> |  backTo="/shops">
- * @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12) |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund') AND v_status = 'failed' AND v_attempts >= 12)
- * @mutate supabase/migrations/20261211220200_q5_24_held_payouts_name_the_sale.sql |        WHERE p.status = 'failed' AND p.attempts >= 12\n      UNION ALL\n      -- SHO-441: a Shops refund | WHERE false\n      UNION ALL\n      -- SHO-441: a Shops refund
- * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |   IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN |   IF r.status IS DISTINCT FROM 'held_for_review' THEN
+ * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12) |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund') AND v_status = 'failed' AND v_attempts >= 12)
+ * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql |        WHERE p.status = 'failed' AND p.attempts >= 12\n      UNION ALL\n      -- SHO-441: a Shops refund | WHERE false\n      UNION ALL\n      -- SHO-441: a Shops refund
+ * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql |   IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN |   IF r.status IS DISTINCT FROM 'held_for_review' THEN
  * @mutate src/lib/shops/handover.ts |     case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return | case "failed": if (false) return
  * @mutate src/components/admin/AdminShopsOrders.tsx |                 {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && ( |                 {false && (
  * @mutate src/lib/shops/rpcErrorCopy.ts |     delivery_on_the_way: SHOPS_PICKUP_DELIVERY_COPY.delivery_on_the_way,\n |
@@ -37,8 +37,8 @@
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprPickup = helprDelivery ? p.helpr_pickup_photo_path ?? null : null; |   const helprPickup = p.helpr_pickup_photo_path ?? null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} /> |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={() => undefined} />
  * @mutate supabase/migrations/20261217013059_shops_browse_hidden_left_out_for_owner.sql |          public.shops_browse_photo_ref((SELECT ph.id FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1)), |          (SELECT ph.storage_path FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1),
- * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |      AND s.hidden_at IS NULL\n |
- * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |   IF public.rentals_photo_sig('shop.' \|\| v_parts[1] | IF public.rentals_photo_sig(v_parts[1]
+ * @mutate supabase/migrations/20261221210850_sho047_shop_owner_id_stays_private.sql | \n     AND s.hidden_at IS NULL\n | \n
+ * @mutate supabase/migrations/20261221210850_sho047_shop_owner_id_stays_private.sql |   IF public.rentals_photo_sig('shop.' \|\| v_parts[1] | IF public.rentals_photo_sig(v_parts[1]
  * @mutate src/components/shops/ShopBrowseCard.tsx |       src={shopBrowsePhotoUrl(photoRef, width, shape)} |       src={photoRef}
  * @mutate supabase/functions/shop-photo/index.ts |         ? await admin.rpc("shops_browse_photo_path", { p_ref: ref }) |         ? await admin.rpc("shops_public_photo_path", { p_photo_id: id, p_kind: "shop" })
  * @mutate src/pages/search/SearchPage.tsx | thumb={<Thumb src={shopThumbSrc(s.logo_ref ?? s.cover_ref)} | thumb={<Thumb photo={s.logo_ref ?? s.cover_ref}
@@ -293,10 +293,10 @@ describe("fix queue 12-03 Q1-04", () => {
   it("SHO-441 a shop payout or Shops refund past its 12 tries is listed in Payouts held for review and can be settled by hand", async () => {
     const held = flat("admin_payouts_held_for_review");
     expect(held).toContain("SELECT 'shop', p.id, o.seller_id, p.amount_cents, 'gave_up: ' || COALESCE(p.last_error, 'no error recorded'), p.created_at, 'shop_order_' || p.order_id::text, true FROM public.shop_payouts p JOIN public.shop_orders o ON o.id = p.order_id WHERE p.status = 'failed' AND p.attempts >= 12");
-    expect(held).toContain("SELECT 'shop_refund', r.id, o.buyer_id, r.refund_cents, 'gave_up: ' || COALESCE(r.last_error, 'no error recorded'), r.created_at, r.stripe_payment_intent_id, true FROM public.shop_refunds r JOIN public.shop_orders o ON o.id = r.order_id WHERE r.status = 'failed' AND r.attempts >= 12");
+    expect(held).toContain("SELECT 'shop_refund', r.id, o.buyer_id, r.refund_cents - r.gift_refund_cents, 'gave_up: ' || COALESCE(r.last_error, 'no error recorded'), r.created_at, r.stripe_payment_intent_id, true FROM public.shop_refunds r JOIN public.shop_orders o ON o.id = r.order_id WHERE r.status = 'failed' AND r.attempts >= 12");
     const settle = flat("admin_payout_settle_by_hand");
     expect(settle).toContain("SELECT status, attempts INTO v_status, v_attempts FROM public.shop_payouts WHERE id = p_id FOR UPDATE;");
-    expect(settle).toContain("SELECT status, refund_cents, attempts INTO v_status, v_refund_cents, v_attempts FROM public.shop_refunds WHERE id = p_id FOR UPDATE;");
+    expect(settle).toContain("SELECT status, refund_cents - gift_refund_cents, attempts INTO v_status, v_refund_cents, v_attempts FROM public.shop_refunds WHERE id = p_id FOR UPDATE;");
     expect(settle).toContain("AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12)");
     expect(flat("shops_admin_settle_held_refund")).toContain("IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN");
     // The column grant: found in whichever migration states it (Q4-31's file restated admin_payout_settle_by_hand, so the
@@ -347,7 +347,7 @@ describe("fix queue 12-03 Q1-04: SHO-020 (Browse photos by signed ref, never the
   it("SHO-020: the ?r= lookup checks the 'shop.' signature, the expiry and, on every fetch, the shop and the switch", () => {
     const p = flat("shops_browse_photo_path");
     expect(p).toContain("IF v_exp <= extract(epoch FROM now()) OR v_exp > extract(epoch FROM now()) + 7260 THEN RETURN NULL;");
-    expect(p).toContain("IF public.rentals_photo_sig('shop.' || v_parts[1] || '.' || v_parts[2]) IS DISTINCT FROM v_parts[3] THEN RETURN NULL;");
+    expect(p).toContain("IF public.rentals_photo_sig('shop.' || v_parts[1] || '.' || v_parts[2]) IS DISTINCT FROM v_parts[3] THEN IF public.rentals_photo_sig('shopitem.' || v_parts[1] || '.' || v_parts[2]) IS DISTINCT FROM v_parts[3] THEN RETURN NULL;");
     expect(p).toContain("WHERE fs.key = 'shops' AND fs.audience <> 'off') THEN RETURN NULL;");
     expect(p).toContain("AND s.hidden_at IS NULL AND s.closed_at IS NULL AND public.shop_owner_in_good_standing(s.owner_id);");
     expect(flat("shops_browse_photo_ref")).toContain("public.rentals_photo_sig('shop.' || m.body)");

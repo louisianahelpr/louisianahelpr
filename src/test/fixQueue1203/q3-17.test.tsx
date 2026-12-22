@@ -4,9 +4,9 @@
  *
  * @mutate src/pages/info/SupportAi.tsx | const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments"]; | const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments", "other"];
  * @mutate src/pages/info/SupportAi.tsx |         {wl("fd.sup.ai.notSent", "Your message hasn’t been sent yet.")} |
- * @mutate src/pages/info/Support.tsx |                     placeholder={wl("fd.sup.subjectPh", "A few words, like: My payout hasn’t arrived")} // V-645: what goes here, not the topic again |
- * @mutate src/pages/info/Support.tsx |   return draft.subject.trim() \|\| (findSupportTopic(draft.topic)?.label ?? ""); |   return draft.subject.trim();
- * @mutate src/pages/info/Support.tsx |                     {wl("fd.sup.subjectOptional", "Subject (optional)")} |                     {wl("fd.sup.subject", "Subject")} *
+ * @mutate src/components/support/SupportForm.tsx |           placeholder={wl("fd.sup.subjectPh", "A few words, like: My payout hasn’t arrived")} // V-645: what goes here, not the topic again |
+ * @mutate src/components/support/supportDraft.ts |   return draft.subject.trim() \|\| (findSupportTopic(draft.topic)?.label ?? ""); |   return draft.subject.trim();
+ * @mutate src/components/support/SupportForm.tsx | {wl("fd.sup.subjectOptional", "Subject (optional)")} | {wl("fd.sup.subject", "Subject")} *
  * @mutate src/pages/info/NotFound.tsx |   const guestPhone = knownGuest && !isWebDesktop; |   const guestPhone = false;
  * @mutate src/pages/info/NotFound.tsx |   const knownGuest = isReady && !user; |   const knownGuest = !user;
  * @mutate src/pages/info/SmsOptIn.tsx | <SmsOptInBody signedIn={!!user} authReady={isReady} /> | <SmsOptInBody signedIn={!!user} />

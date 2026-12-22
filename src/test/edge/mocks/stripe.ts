@@ -74,6 +74,8 @@ export interface StripeMock {
   /** Saved-card lookup — what makes an off-session auto-tip possible at all. */
   paymentMethods: {
     list: ReturnType<typeof vi.fn>;
+    retrieve: ReturnType<typeof vi.fn>;
+    detach: ReturnType<typeof vi.fn>;
   };
   /** Declutter card on file: the webhook reads the saved card off the setup page's SetupIntent. */
   setupIntents: {
@@ -202,6 +204,8 @@ export const stripeMock: StripeMock = {
   },
   paymentMethods: {
     list: vi.fn(),
+    retrieve: vi.fn(),
+    detach: vi.fn(),
   },
   setupIntents: {
     retrieve: vi.fn(),
@@ -358,6 +362,8 @@ export function resetStripeMock() {
   // a new customer is made, and the claim (supabase mock) keeps it.
   stripeMock.customers.search.mockResolvedValue({ data: [] });
   stripeMock.customers.create.mockResolvedValue({ id: "cus_walletnew" });
+  // JOB-108: a wallet whose member never picked a card themselves, unless a test says so.
+  stripeMock.customers.retrieve.mockImplementation(async (id: string) => ({ id }));
 }
 
 /**

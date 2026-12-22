@@ -15,8 +15,11 @@ export const enTracker = {
   "trk.act.done": "Mark it done",
   "trk.retryLocation": "Try my location again",
   // JOB-256 (12-03): what the en-route location watch actually got, told to the Helpr while on the way.
+  // JOB-259: no new point for 5 minutes while on the way.
+  "trk.seen.min": "Last seen {n} min ago",
+  "trk.seen.hr": "Last seen {n} hr ago",
   "trk.share.background": "Sharing your location with {name} until you tap I've arrived.",
-  "trk.share.foreground": "Sharing your location with {name} while this screen is open. Keep it open until you tap I've arrived.",
+  "trk.share.foreground": "Sharing your location with {name} while Helpr is open. Keep it open until you tap I've arrived.",
   "trk.share.denied": "Location is off, so {name} can't see you on the map. Turn on Location for Helpr in your phone's Settings, then tap Try again.",
   "trk.share.unavailable": "We can't get your location, so {name} can't see you on the map.",
   "trk.share.retry": "Try again",

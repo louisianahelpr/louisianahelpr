@@ -347,7 +347,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
     await screen.findByText("Item free");
     expect(card("free")).toHaveTextContent("Free.");
     expect(card("free").textContent).not.toMatch(/You paid|\$0/);
-    expect(card("free").querySelector('[aria-label^="Step 1 of 4: Claimed"]')).not.toBeNull();
+    expect(card("free").querySelector('[aria-label^="Step 1 of 4: Spoken for"]')).not.toBeNull();
     // Audit 12-1 #151: the paid figure is in the head once, never repeated as "You paid $X." under the status.
     // @mutate src/components/declutter/BuyingOrders.tsx |       money: facts.free ? t("dbuy.order.free") : null, |       money: facts.free ? t("dbuy.order.free") : total != null ? t("dbuy.order.paid", { amount: formatPrice(total) }) : null,
     await waitFor(() => expect(card("home0").textContent).toContain("$42.30"));

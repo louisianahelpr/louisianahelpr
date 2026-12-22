@@ -114,6 +114,17 @@ describe("payout-setup-reminders", () => {
     expect(noJob.link).toBe("/jobs?tab=working&verify_id=1&verify_reason=start");
   });
 
+  it("FTU-1437: Stripe still checking the bank: only the ID check can be owed, so the ID words go out; a stale stamp asks for payouts", async () => {
+    const waiting = { stripe_account_id: "acct_1", stripe_payouts_enabled: false };
+    scenario.reads.profiles = { rows: [{ ...waiting, stripe_payout_checking_at: new Date(Date.now() - 3_600_000).toISOString() }] };
+    scenario.rpc.claim_payout_setup_reminders = [claim("day1")];
+    await run();
+    expect(notices().at(-1)?.title).toBe("Verify your ID before you head out");
+    scenario.reads.profiles = { rows: [{ ...waiting, stripe_payout_checking_at: new Date(Date.now() - 73 * 3_600_000).toISOString() }] };
+    await run();
+    expect(notices().at(-1)?.title).not.toBe("Verify your ID before you head out");
+  });
+
   it("a notice the database refuses releases the claim, sends no email, and is a defect", async () => {
     scenario.rpc.claim_payout_setup_reminders = [claim("day1")];
     scenario.writeErrors.notifications = { message: "permission denied", code: "42501" };

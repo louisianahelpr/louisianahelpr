@@ -4,9 +4,9 @@ import { toast } from "sonner";
 
 import { isNativePlatform } from "@/lib/nativeInit";
 
-export const OFFLINE_MESSAGE = "You're offline. Try again when you're back.";
+export const OFFLINE_MESSAGE = "You’re offline. Try again when you’re back.";
 /** F473 (audit 11-10): the chat keeps the typed message on a refused send, so its toast says so. */
-export const OFFLINE_MESSAGE_KEPT = "You're offline. Your message is kept. Tap send when you're back.";
+export const OFFLINE_MESSAGE_KEPT = "You’re offline. Your message is kept. Tap send when you’re back.";
 
 /**
  * Synchronous gate for high-stakes mutation entry points (Apply, Post,

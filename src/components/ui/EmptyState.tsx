@@ -21,11 +21,12 @@ import { cn } from "@/lib/utils";
  *   these lists drew their own dashed card with a square tile, a fourth
  *   empty-state look; they now come through here.
  */
-type EmptyStateVariant = "dock" | "inline" | "bare" | "compact";
+type EmptyStateVariant = "dock" | "inline" | "bare" | "compact" | "quiet";
 
 interface EmptyStateProps {
   /** Lucide icon rendered inside the frosted circle. */
-  icon: LucideIcon;
+  /** Not drawn by `quiet`. */
+  icon?: LucideIcon;
   /**
    * Optional branded line-art illustration. When provided, it renders in
    * place of the frosted-circle icon — used to give high-traffic empty
@@ -188,11 +189,24 @@ export function EmptyState({
       "0 6px 18px -4px hsl(var(--olivewood) / 0.10)",
   };
 
+  // Owner 12-21 (quiet list): the signed-out lists' empty screens are words and one button: a 28px headline, one muted
+  // line, 32px, the button. No picture, no box. Guard: src/test/quietJobRows1221.test.tsx.
+  if (variant === "quiet") {
+    return (
+      <div className="flex min-w-0 max-w-full flex-1 flex-col items-center justify-center px-1 py-12 text-center" data-empty-state="quiet">
+        {title && <p data-empty-title="" className="font-sans text-ds-28 font-bold leading-tight tracking-[-0.015em] text-[hsl(var(--ink-deep))] break-words [text-wrap:balance]">{title}</p>}
+        <p className="mt-2 max-w-[26rem] font-sans text-ds-16 leading-normal text-muted-foreground break-words [text-wrap:balance]">{body}</p>
+        {action && <div className="mt-8">{action}</div>}
+        {footnote}
+      </div>
+    );
+  }
+
   if (variant === "compact") {
     return (
       <div className="flex min-w-0 max-w-full items-start gap-3 rounded-[20px] border border-border bg-card px-4 py-4 text-left" style={surfaceStyle} data-empty-state="compact">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full" style={iconBubbleStyle} aria-hidden="true">
-          <Icon className="h-5 w-5" style={{ color: "hsl(var(--bark))" }} />
+          {Icon && <Icon className="h-5 w-5" style={{ color: "hsl(var(--bark))" }} />}
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           {title ? (
@@ -265,10 +279,10 @@ export function EmptyState({
           style={iconBubbleStyle}
           aria-hidden="true"
         >
-          <Icon
+          {Icon && <Icon
             className="w-9 h-9"
             style={{ color: "hsl(var(--bark))" }}
-          />
+          />}
         </div>
       )}
 

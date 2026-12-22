@@ -23,12 +23,13 @@ const COMPANY = /(?<!Louisiana )\b(?:through|off) Helpr\b(?![-·])|(?<!Louisiana
 /**
  * Left on purpose, EXACT counts:
  * - "Payment requested off Helpr": a report reason's label, which reportReasons.ts sends as the stored reason; renaming
- *   it splits the admin's report history (its own change, not this copy fix).
+ *   it splits the admin's report history (its own change, not this copy fix). One per place a chat or note is reported;
+ *   the 7th is a Shops custom request (SHO-336), filed under the same stored reason.
  * - settleRecurringVisitCheckout: "no Helpr holds this visit date" is the person, in a server refund reason.
  */
 // @two-way src/test/auditHighs1215/v003-helpr-company-is-louisiana-helpr.test.ts:stale allowlist entry
 const ALLOWED: Record<string, number> = {
-  "src/components/reportDialog/reportReasons.ts": 6,
+  "src/components/reportDialog/reportReasons.ts": 7,
   "src/lib/i18n/enReport.ts": 1,
   "supabase/functions/stripe-webhook/handlers/settleRecurringVisitCheckout.ts": 1,
 };

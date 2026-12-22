@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { formatName } from "@/lib/utils";
 import { fetchRatingStats } from "@/lib/reviewStats";
@@ -27,6 +27,8 @@ export function useGuestPosterEnrichment(baseJobs: EnrichedJob[]) {
     queryKey: queryKeys.dashboard.guestJobPosters(posterIds),
     enabled: posterIds.length > 0,
     staleTime: 60 * 1000,
+    // Another page adds poster ids (JOB-013): the cards on screen keep their names while the new ones load.
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const [profilesRes, reviewStatsMap] = await Promise.all([
         supabase.rpc("get_safe_profiles", { user_ids: posterIds }),

@@ -9,7 +9,7 @@
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |           label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on"), |           label: "The job day",
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |   const setupPaused = usePayoutSetupPaused() && block !== "needs_hire"; |   const setupPaused = usePayoutSetupPaused();
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx | placement === "money" && c && c.cents > 0 && c.hasPayoutAccount | placement !== "never" && c && c.cents > 0 && c.hasPayoutAccount
- * @mutate src/components/payouts/useHiredPayoutPrompt.ts |       await queryClient\n        .fetchQuery |       void queryClient\n        .fetchQuery
+ * @mutate src/components/payouts/useHiredPayoutPrompt.ts |       if (payouts) await queryClient\n        .fetchQuery |       if (payouts) void queryClient\n        .fetchQuery
  * @mutate src/components/payouts/useHiredPayoutPrompt.ts | staleTime: 0, retry: false | staleTime: 60_000, retry: false
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx | <ApplyPayoutSetupNote /> | <PayoutSetupPausedNotice compact className="text-ds-11" />
  */
@@ -92,15 +92,15 @@ beforeEach(() => {
 });
 
 describe("Q3-24 money pages", () => {
-  it("FTU-0667 FTU-1355: Spent no longer says cards are 'managed at checkout'; it says Stripe keeps them and links Help to remove one", () => {
+  it("FTU-0667 FTU-1355: Spent no longer says cards are 'managed at checkout'; it says Stripe keeps them and links the saved cards to change or remove one", () => {
     const spent = src("src/components/profile/earningsTab/SpentSection.tsx");
     expect(spent).not.toContain('t("mny.s.cards")');
     expect(spent).toContain('{t("mny.s.cardsKept")}{" "}');
-    expect(spent).toMatch(/<Link to="\/support"[^>]*>\{t\("mny\.s\.cardsHelp"\)\}<\/Link>\./);
-    expect(enMoneyPages["mny.s.cardsKept"]).toBe("Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To remove a saved card,");
-    expect(enMoneyPages["mny.s.cardsHelp"]).toBe("message us from Help");
+    expect(spent).toMatch(/<Link to="\/profile\?tab=settings&cards=1"[^>]*>\{t\("mny\.s\.cardsHelp"\)\}<\/Link>\./);
+    expect(enMoneyPages["mny.s.cardsKept"]).toBe("Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To change or remove a saved card,");
+    expect(enMoneyPages["mny.s.cardsHelp"]).toBe("open your payment methods");
     expect(esMoneyPages["mny.s.cardsKept"]).toMatch(/^Stripe, nuestra empresa de pagos, guarda las tarjetas/);
-    expect(esMoneyPages["mny.s.cardsHelp"]).toBe("escríbanos desde Ayuda");
+    expect(esMoneyPages["mny.s.cardsHelp"]).toBe("abra sus métodos de pago");
     for (const w of [enMoneyPages["mny.s.cardsKept"], esMoneyPages["mny.s.cardsKept"]]) expect(w).not.toMatch(/managed|at checkout\.|gestion/i);
   });
 
@@ -179,7 +179,7 @@ describe("Q3-24 money pages", () => {
     expect(screen.getByRole("link", { name: "See fees" }).getAttribute("href")).toBe("/fees");
     // Decided from data (no rows, tips, sales or Stripe account), inside the Earned half's own gate (pageReady).
     const tab = src("src/components/profile/EarningsTab.tsx");
-    expect(tab).toContain("const brandNew = earningsJobs.length === 0 && tips.length === 0 && salesKnown && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount;");
+    expect(tab).toContain("const brandNew = earningsJobs.length === 0 && tips.length === 0 && salesKnown && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount && otherEarnings.length === 0;");
     expect(tab).toContain("{earnedFailed ? null : !salesSettled ? <EarningsSummaryBones /> : brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard");
     // The render proof (sales read pending, then landing) is q3-24-sales-gate.test.tsx.
     const gate = tab.indexOf('{view === "earned" && pageReady && (');

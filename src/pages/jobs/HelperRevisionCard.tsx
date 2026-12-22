@@ -204,7 +204,7 @@ export function HelperRevisionCard({
       report(err instanceof Error ? err : new Error(String(err)), {
         tags: { source: "HelperRevisionCard.accept" },
       });
-      toast.error("Couldn't update the revision status. Please try again.");
+      toast.error("Couldn’t update the revision status. Try again.");
     } finally {
       setAccepting(false);
     }

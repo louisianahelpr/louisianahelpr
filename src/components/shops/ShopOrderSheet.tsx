@@ -26,7 +26,6 @@ import { Lock } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,7 +33,7 @@ import { DatePickerField } from "@/components/DatePickerField";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchShopItems, formatItemPrice, hasNothingToDeliver } from "@/lib/shops/items";
 import { fetchItemOptions } from "@/lib/shops/variants";
-import { deliveryAddressProblem, fetchDeliveryOffer, fetchHelprDeliveryQuote, shopHelprDeliveryWords, type HelprQuote } from "@/lib/shops/delivery";
+import { deliveryAddressProblem, fetchDeliveryOffer, fetchHelprDeliveryQuote, type HelprQuote } from "@/lib/shops/delivery";
 import {
   buyerFeeCents,
   cancelPolicyText,
@@ -56,7 +55,8 @@ import { shopWords } from "@/lib/shops/shopWords";
 import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopOrders";
-import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { useFirstPayoutFeeCents } from "@/hooks/useFirstPayoutFee";
+import { ShopDeliveryChoice, ShopWorkAddressFields } from "./ShopFulfillmentFields";
 import { ShopsNotice } from "./shopsUi";
 import ShopMyStrikes from "./ShopMyStrikes";
 import { fetchMyShopStrikes, SHOP_STRIKE_LIMIT } from "@/lib/shops/strikes";
@@ -118,7 +118,6 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   useLanguage();
   // The first-time account setup fee shop-checkout adds (20261105181603 B; Declutter's BuyerTotal reads the same hook).
   const setupFeeOwed = useFirstPayoutFeeCents();
-  const setupFeeKnown = useFirstPayoutFeeKnown();
   const navigate = useNavigate();
   const qc = useQueryClient();
   // One heading id per instance (A0-L1), for whichever state is showing.
@@ -411,104 +410,11 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         })}
       </ul>
 
-      {delivers || helprOffered ? (
-        <div className="space-y-2" data-testid="shop-order-delivery">
-          <p className="text-ds-13 font-semibold">{tr("sho.sheet.how")}</p>
-          <div className={`grid gap-2 ${delivers && helprOffered ? "grid-cols-3" : "grid-cols-2"}`} role="group" aria-label={tr("sho.sheet.how")}>
-            <Button type="button" variant={!wantsDelivery && !wantsHelpr ? "default" : "outline"}
-              className={`${!wantsDelivery && !wantsHelpr ? "btn-grad-primary " : ""}h-auto whitespace-normal py-2`}
-              aria-pressed={!wantsDelivery && !wantsHelpr} onClick={() => choose("pickup")}>
-              {tr("sho.sheet.pickupBtn")}
-            </Button>
-            {delivers ? (
-              <Button type="button" variant={wantsDelivery ? "default" : "outline"}
-                className={`${wantsDelivery ? "btn-grad-primary " : ""}h-auto whitespace-normal py-2`}
-                aria-pressed={wantsDelivery} onClick={() => choose("shop")}>
-                {/* SHO-224: each choice names its cost on the button; the totals keep "Shop delivery" / "Helpr delivery". */}
-                {offer.data && offer.data.fee_cents > 0 ? tr("sho.sheet.shopDeliversFor", { price: formatCents(offer.data.fee_cents) }) : tr("sho.sheet.shopDeliversFree")}
-              </Button>
-            ) : null}
-            {helprOffered ? (
-              <Button type="button" variant={wantsHelpr ? "default" : "outline"}
-                className={`${wantsHelpr ? "btn-grad-primary " : ""}h-auto whitespace-normal py-2`}
-                aria-pressed={wantsHelpr} onClick={() => choose("helpr")}>
-                {tr("sho.sheet.helprBtn", shopHelprDeliveryWords())}
-              </Button>
-            ) : null}
-          </div>
-          {delivering || helpring ? (
-            <div className="space-y-2">
-              <p className="text-ds-11 text-muted-foreground">
-                {helpring
-                  ? tr("sho.sheet.helprAbout", shopHelprDeliveryWords())
-                  : tr("sho.sheet.shopAbout", { n: offer.data?.radius_miles ?? 0 })}
-              </p>
-              <div className="space-y-1">
-                <Label htmlFor="shop-order-addr1">{tr("sho.sheet.street")}</Label>
-                <Input id="shop-order-addr1" autoComplete="address-line1" value={addr.line1} onChange={(e) => setAddr((a) => ({ ...a, line1: e.target.value }))} />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="shop-order-addr2">{tr("sho.sheet.apt")}</Label>
-                <Input id="shop-order-addr2" autoComplete="address-line2" value={addr.line2} onChange={(e) => setAddr((a) => ({ ...a, line2: e.target.value }))} />
-              </div>
-              <div className="grid grid-cols-[1fr_8rem] gap-2">
-                <div className="space-y-1">
-                  <Label htmlFor="shop-order-city">{tr("sho.sheet.city")}</Label>
-                  <Input id="shop-order-city" autoComplete="address-level2" value={addr.city} onChange={(e) => setAddr((a) => ({ ...a, city: e.target.value }))} />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="shop-order-zip">{tr("sho.sheet.zip")}</Label>
-                  <Input id="shop-order-zip" inputMode="numeric" autoComplete="postal-code" maxLength={5} value={addr.postal_code}
-                    onChange={(e) => setAddr((a) => ({ ...a, postal_code: e.target.value }))} />
-                </div>
-              </div>
-              {addrProblem && (addr.line1 || addr.city || addr.postal_code) ? (
-                <p className="text-ds-11 text-muted-foreground">{addrProblem}</p>
-              ) : null}
-              {helpring ? (
-                <div className="flex items-center justify-between gap-2" data-testid="shop-order-helpr-price">
-                  <p className="text-ds-13" aria-live="polite">
-                    {helprCents !== null && quote
-                      ? tr(quote.q.delivery_miles === 1 ? "sho.sheet.helprPrice1" : "sho.sheet.helprPrice", { price: formatCents(helprCents), n: quote.q.delivery_miles })
-                      : tr("sho.sheet.seePriceHelp")}
-                  </p>
-                  <Button type="button" variant="outline" size="sm" disabled={addrProblem !== null || quoting || helprCents !== null}
-                    onClick={() => void lookUpHelprPrice()}>
-                    {quoting ? tr("sho.sheet.looking") : tr("sho.sheet.seePrice")}
-                  </Button>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+      <ShopDeliveryChoice idPrefix="shop-order" offer={offer.data} delivers={delivers} helprOffered={helprOffered}
+        how={helpring ? "helpr" : delivering ? "shop" : "pickup"} onHow={choose} addr={addr} onAddr={setAddr} addrProblem={addrProblem}
+        helprCents={helprCents} quote={quote?.q ?? null} quoting={quoting} onSeePrice={() => void lookUpHelprPrice()} />
 
-      {atHome && (
-        <fieldset className="space-y-2" data-testid="shop-order-service-address">
-          <legend className="text-ds-13 font-semibold">{tr("sho.sheet.where")}</legend>
-          {atHomeMixed && (
-            <p className="text-ds-11 text-destructive-ink">{tr("sho.sheet.mixed")}</p>
-          )}
-          <div className="space-y-1">
-            <Label htmlFor="shop-order-svc-line1">{tr("sho.sheet.street")}</Label>
-            <Input id="shop-order-svc-line1" autoComplete="address-line1" maxLength={120} value={svc.line1}
-              onChange={(e) => setSvc((a) => ({ ...a, line1: e.target.value }))} />
-          </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="shop-order-svc-city">{tr("sho.sheet.city")}</Label>
-              <Input id="shop-order-svc-city" autoComplete="address-level2" maxLength={60} value={svc.city}
-                onChange={(e) => setSvc((a) => ({ ...a, city: e.target.value }))} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="shop-order-svc-zip">{tr("sho.sheet.zipCode")}</Label>
-              <Input id="shop-order-svc-zip" autoComplete="postal-code" inputMode="numeric" maxLength={5} value={svc.postal_code}
-                onChange={(e) => setSvc((a) => ({ ...a, postal_code: e.target.value }))} />
-            </div>
-          </div>
-          <p className="text-ds-11 text-muted-foreground">{tr("sho.sheet.svcHelp")}</p>
-        </fieldset>
-      )}
+      {atHome && <ShopWorkAddressFields idPrefix="shop-order" value={svc} onValue={setSvc} mixed={atHomeMixed} />}
 
       {preorder ? null : (
       <div className="space-y-1">
@@ -576,7 +482,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         {setupFeeCents > 0 ? <div className="flex justify-between"><dt>{tr("sho.sheet.setupFee")}</dt><dd data-testid="shop-order-setup-fee">{formatCents(setupFeeCents)}</dd></div> : null}
         <div className="flex justify-between font-semibold"><dt>{tr("sho.sheet.total")}</dt><dd data-testid="shop-order-total">{formatCents(itemsCents + feeCents + deliveryCents + (helprCents ?? 0) + setupFeeCents)}</dd></div>
         {/* S010 (Shops audit 11-12): no fee row or formula (10-25 rule); the total says in words a service fee is in it. */}
-        <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-fee-words">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${setupFeeKnown ? tr("sho.sheet.taxAdded") : tr("sho.sheet.taxSetupAdded")}`}</p>
+        <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-fee-words">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${tr("sho.sheet.taxAdded")}`}</p>
         {/* SHO-506 (owner 12-03 #1 A): Shops opens without gift cards; shop-checkout refuses gift_card_id until SHOP_GIFT_CARDS is on. */}
         <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-no-gift-cards">{tr("sho.sheet.noGiftCards")}</p>
       </dl>

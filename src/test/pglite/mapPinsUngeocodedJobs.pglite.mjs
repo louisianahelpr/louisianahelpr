@@ -110,5 +110,24 @@ const stored = (await db.query(`SELECT count(*)::int n FROM public.jobs WHERE la
 check("jobs.latitude stays NULL (read-time only; the arrival check trusts these columns)", stored === 4, String(stored));
 check("same result columns, grants, SECURITY DEFINER, STABLE and settings", JSON.stringify(await shape()) === JSON.stringify(beforeShape), JSON.stringify(await shape()));
 
+// JOB-028 (20261221202010): the list has no cap, so neither does the map. One more job than the old cap: a pin for each.
+await db.exec(`
+  CREATE TABLE public.user_blocks (blocker_id uuid, blocked_id uuid);
+  CREATE FUNCTION public.mask_guest_contact(t text) RETURNS text LANGUAGE sql AS $$ SELECT t $$;
+  ALTER TABLE public.jobs ADD COLUMN description text;
+  DROP FUNCTION public.get_open_jobs_for_map();
+  DELETE FROM public.jobs;
+  INSERT INTO public.jobs (id, title, customer_id, latitude, longitude)
+    SELECT gen_random_uuid(), 'job ' || n, '${P}', 30.2, -92.0 FROM generate_series(1, 101) n;`);
+const pins = async () => (await db.query(`SELECT id FROM public.get_open_jobs_for_map()`)).rows.map((r) => r.id);
+await db.exec(cut("20261208035957_job_text_masked_for_everyone_but_the_poster.sql", "CREATE OR REPLACE FUNCTION public.get_open_jobs_for_map("));
+const capped = (await pins()).length;
+check("before 20261221202010: the map stopped at 100", capped === 100, String(capped));
+for (let i = 0; i < 3; i++) await db.exec(read("20261221202010_map_pins_every_open_job.sql"));
+const all = await pins();
+check("101 open jobs make 101 pins, each once", all.length === 101 && new Set(all).size === 101, String(all.length));
+check("rows posted in the same instant still come in one fixed order (the client may read in pages)",
+  JSON.stringify(all) === JSON.stringify([...all].sort().reverse()));
+
 console.log(failures === 0 ? "ALL PASS" : `${failures} FAILED`);
 process.exit(failures === 0 ? 0 : 1);

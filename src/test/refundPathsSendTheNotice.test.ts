@@ -81,7 +81,7 @@ const RELEASE_EXEMPT: Record<string, string> = {
   "supabase/functions/card-hold-sweep/index.ts":
     "Q2399: cancels authorizations that were never charged and are not the job's money: a hold superseded because the poster paid another way, the old authorization a renewal replaced, and one Stripe placed that no row recorded. Nothing was taken, so there is nothing to refund or announce",
   "supabase/functions/stripe-webhook/handlers/cardHoldCheckout.ts":
-    "Q2399: cancels a duplicate hold-mode authorization when the job already holds another one; it was never charged, so there is nothing to refund or announce",
+    "Q2399: cancels a duplicate hold-mode authorization when the job already holds another one, and (JOB-110) the old hold once the poster's new one has replaced it; neither was ever charged, so there is nothing to refund or announce",
   "supabase/functions/_shared/shipLabelRun.ts":
     "Shipping S3/S6 (testers only): the shipped order's card HOLD. captureWith captures with amount_to_capture, leaving only a setup fee the account already paid elsewhere on the authorization (never charged, released with the hold; the same rule as cardHoldPlan's partial capture); release cancels a hold still in requires_capture when the label could not be bought, which was never charged, and declutter_ship_hold_released then closes the order and tells the buyer 'the hold on your card was released. You pay nothing.' (20261102030530)",
   "supabase/functions/stripe-webhook/handlers/declutterCheckout.ts":
@@ -178,7 +178,9 @@ describe("Q1714: every refund path tells the person their money is back", () => 
     // cardHoldPlan partialCaptureParams (its return type and its value), the capture without the setup fee.
     // 18 since custom orders slice 2 (m1, 11-07): _shared/shopHolds.ts captureShopHold captures only a deposit order's
     // 50% deposit (amount_to_capture); the rest was only authorized (RELEASE_EXEMPT, the shopHolds reason).
-    expect(releaseSites.map((s) => `${s.file}:${s.line}`)).toHaveLength(18); // 17 since Shipping S3/S6 (B145 11-01): 2 in _shared/shipLabelRun.ts (the hold capture without an already-paid setup fee; the release when no label could be bought) and 1 in declutterCheckout.ts (a hold the order does not take), each RELEASE_EXEMPT; 4 since Shops M1: _shared/shopHolds.ts releases an ended order's hold (RELEASE_EXEMPT); 5 since lane-b-money-1: paymentIntentPaymentFailed cancels a failed bank debit (RELEASE_EXEMPT)
+    // 19 since JOB-110 (2026-12-21): cardHoldCheckout releases the OLD hold once the poster's new one replaces it; the
+    // old one was never charged (RELEASE_EXEMPT, the cardHoldCheckout reason).
+    expect(releaseSites.map((s) => `${s.file}:${s.line}`)).toHaveLength(19); // 17 since Shipping S3/S6 (B145 11-01): 2 in _shared/shipLabelRun.ts (the hold capture without an already-paid setup fee; the release when no label could be bought) and 1 in declutterCheckout.ts (a hold the order does not take), each RELEASE_EXEMPT; 4 since Shops M1: _shared/shopHolds.ts releases an ended order's hold (RELEASE_EXEMPT); 5 since lane-b-money-1: paymentIntentPaymentFailed cancels a failed bank debit (RELEASE_EXEMPT)
     // Floors, so a parser that silently reads nothing cannot pass.
     expect(refundSites.length).toBeGreaterThan(8);
     expect(new Set(refundSites.map((s) => s.file)).size).toBeGreaterThan(5);

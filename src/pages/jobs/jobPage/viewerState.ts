@@ -6,10 +6,15 @@
 import { isExpiredListing } from "@/lib/expiredListing";
 import { jobStartDateTime } from "@/lib/dateUtils";
 import { takesApplications } from "@/lib/takesApplications";
+import { getLang } from "@/lib/i18n/language";
+import { wordInLang as w } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 import { closedCardLabel } from "@/pages/jobs/appliedJobCard/appliedJobCardHelpers";
 
 /** What an applicant (or anyone not on the job) reads on a listing that expired with nobody hired (Q2595). */
-const EXPIRED_BEFORE_HIRE = "This job expired before anyone was hired.";
+const expiredBeforeHire = () => w("jw.page.st.expired", "This job expired before anyone was hired.");
+/** JOB-157: every line below in the reader's language (jw.page.st.*). */
+const gone = () => w("jw.page.st.gone", "This job is no longer available");
 
 export type ViewerAction =
   | { kind: "apply" }
@@ -35,7 +40,7 @@ export function jobPageViewerState(o: {
   if (o.isPoster) return { action: { kind: "manage" }, status: null };
   // A crew member is hired the moment they are on the roster: their Working card, never "no longer available".
   if (o.onCrew) return { action: { kind: "open_working" }, status: null };
-  const them = o.posterFirst || "the person who posted it";
+  const them = o.posterFirst || w("jw.page.st.who", "the person who posted it");
   const mineAssigned = !!o.userId && o.job.helper_id === o.userId;
   // JA-16 (audit 11-01): the hired-but-not-accepted Helpr's tracker already says "<Name> offered you this job"; no
   // second bold line saying it again under it.
@@ -44,25 +49,26 @@ export function jobPageViewerState(o: {
   }
   if (mineAssigned) return { action: { kind: "open_working" }, status: null };
   if (o.offeredToMe && o.job.status === "open") {
-    return { action: { kind: "see_offer" }, status: `${o.posterFirst || "The person who posted it"} offered you this job` };
+    const who = o.posterFirst || w("jw.page.st.whoCap", "The person who posted it");
+    return { action: { kind: "see_offer" }, status: w("jw.page.st.offered", `${who} offered you this job`, { who }) };
   }
   const app = o.myApplication;
   if (app === undefined) return { action: { kind: "none" }, status: null };
   // Q2595 (Jobs audit 1102b row 9): a listing that expired with nobody hired was never cancelled (owner 10-31), and
   // its applicants were never hired: they read that, not "no longer available".
-  if (isExpiredListing(o.job)) return { action: { kind: "none" }, status: EXPIRED_BEFORE_HIRE };
+  if (isExpiredListing(o.job)) return { action: { kind: "none" }, status: expiredBeforeHire() };
   if (app) {
-    if (app.closed_reason === "job_cancelled") return { action: { kind: "none" }, status: "This job is no longer available" };
-    if (app.closed_reason === "no_show") return { action: { kind: "none" }, status: "This job was reported as a no-show" };
+    if (app.closed_reason === "job_cancelled") return { action: { kind: "none" }, status: gone() };
+    if (app.closed_reason === "no_show") return { action: { kind: "none" }, status: w("jw.page.st.noShow", "This job was reported as a no-show") };
     if (app.status === "rejected" && app.closed_reason === "helper_cancelled") return { action: { kind: "none" }, status: helprCancelledStatus(app.updated_at, o.job) };
-    if (app.status === "rejected" && app.closed_reason === "offer_withdrawn") return { action: { kind: "none" }, status: "The offer was withdrawn" };
+    if (app.status === "rejected" && app.closed_reason === "offer_withdrawn") return { action: { kind: "none" }, status: w("jw.page.st.theOfferWithdrawn", "The offer was withdrawn") };
     // JOB-148: an offer that ran out or a booking they didn't confirm is not "Not picked": the Working card's words.
     if (app.status === "rejected") return { action: { kind: "none" }, status: closedCardLabel(app) };
-    if (app.status === "pending" && takesApplications(o.job)) return { action: { kind: "view_application" }, status: `You applied · Waiting on ${them}` };
-    return { action: { kind: "none" }, status: "This job is no longer available" };
+    if (app.status === "pending" && takesApplications(o.job)) return { action: { kind: "view_application" }, status: w("jw.page.st.applied", `You applied · Waiting on ${them}`, { who: them }) };
+    return { action: { kind: "none" }, status: gone() };
   }
   if (takesApplications(o.job)) return { action: { kind: "apply" }, status: null };
-  return { action: { kind: "none" }, status: "This job is no longer available" };
+  return { action: { kind: "none" }, status: gone() };
 }
 
 /**
@@ -74,9 +80,11 @@ export function jobPageViewerState(o: {
  */
 function helprCancelledStatus(closedAt: string | null | undefined, job: { date_needed?: string | null; start_time?: string | null }): string {
   const atMs = Date.parse(closedAt ?? "");
-  if (Number.isNaN(atMs)) return "You cancelled this job";
-  const when = new Date(atMs).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
+  if (Number.isNaN(atMs)) return w("jw.page.st.youCancelled", "You cancelled this job");
+  const when = new Date(atMs).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
   const start = job.date_needed && job.start_time ? jobStartDateTime(job.date_needed, job.start_time) : null;
   const late = !!start && start.getTime() - atMs < 24 * 3_600_000;
-  return late ? `You cancelled ${when}, under 24 hours before the start, so it counts as a strike` : `You cancelled ${when}`;
+  return late
+    ? w("jw.page.st.cancelledLate", `You cancelled ${when}, under 24 hours before the start, so it counts as a strike`, { when })
+    : w("jw.page.st.cancelledAt", `You cancelled ${when}`, { when });
 }

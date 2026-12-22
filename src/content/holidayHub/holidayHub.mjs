@@ -429,7 +429,7 @@ export const HOLIDAY_HELP = [
 
 /** The hub's words (one place, read by the pages and the pre-JavaScript bodies alike). */
 export const HOLIDAY_WORDS = {
-  hubTitle: "Louisiana Holiday Hub",
+  hubTitle: "Louisiana holiday lights & events",
   hubIntro: "Christmas lights, parades, markets and holiday events across Louisiana for the 2026 season, by date.",
   stripTitle: "Hire a Helpr for the holidays",
   stripLine: "Lights, decorating, cleaning and party setup.",

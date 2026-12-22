@@ -1,6 +1,8 @@
 import { Check } from "lucide-react";
 import { useLongPress } from "@/hooks/useLongPress";
 import { hapticMedium } from "@/lib/haptics";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobPoster";
 
 /**
  * BulkDismissibleWrapper — when selectionMode is off, presses are
@@ -50,7 +52,7 @@ export function BulkDismissibleWrapper({
           type="button"
           onClick={onTapInSelection}
           aria-pressed={selected}
-          aria-label={selected ? "Deselect this post" : "Select this post"}
+          aria-label={t(selected ? "jp.bulkUnpick" : "jp.bulkPick")}
           className="absolute inset-0 z-10 rounded-ds-md transition"
           style={{
             background: selected

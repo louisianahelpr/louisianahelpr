@@ -303,6 +303,10 @@ export function LiveJobsSection({ onNoJobs }: { onNoJobs?: () => void } = {}) {
             );
           })}
       </ul>
+      {/* V-051 (visual audit 12-21): who runs it, right under the first real jobs, not only in the footer. */}
+      <p className="text-ds-14 lg:text-ds-15" style={{ color: "var(--lp-body)" }} data-landing-built-here="">
+        {w("landing.live.builtHere", "Built and run in Delcambre, Louisiana.")}
+      </p>
     </LandingBrowseShell>
   );
 }

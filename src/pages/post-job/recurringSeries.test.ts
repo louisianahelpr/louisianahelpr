@@ -130,7 +130,7 @@ describe("recurring series wiring", () => {
     // So the assertion is a LINK, not a constant: if the flag is on, a
     // migration that schedules charge-recurring-visits must exist. Flipping the
     // flag back on in a future branch without the schedule fails here.
-    const src = read("../../components/postjob/LogisticsSection.tsx");
+    const src = read("../../components/postjob/jobTypeOptions.ts");
     const enabled = /const RECURRING_ENABLED = true/.test(src);
     if (!enabled) {
       expect(src).toMatch(/const RECURRING_ENABLED = false/);

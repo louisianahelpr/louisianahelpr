@@ -7,7 +7,7 @@
  * @mutate src/pages/auth/completeProfile/CompleteProfileIntro.tsx | {t(nameShown ? "profileGate.introName" : "profileGate.introRest")} | {t("profileGate.intro")}
  * @mutate src/pages/auth/CompleteProfile.tsx |             {!(moreOpen \|\| location \|\| zipCode \|\| bio) ? ( |             {false ? (
  * @mutate src/components/declutter/SellHandoverChoices.tsx | (free ? w === "porch" : | (free ? w !== "delivery" :
- * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} /> |
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | foot={<GuestFootRow at="declutter" | foot={null && <GuestFootRow at="declutter"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -77,6 +77,7 @@ describe("Q3-35", () => {
     const { SellHandoverChoices } = await import("@/components/declutter/SellHandoverChoices");
     const { container } = wrap(<SellHandoverChoices ways={["porch"]} setWays={() => {}} free sellerDeliveryOpen pickupDays={[]} />);
     const tiles = [...container.querySelectorAll("[data-handover-tile]")].map((e) => e.getAttribute("data-handover-tile"));
+    expect(tiles).toHaveLength(1);
     expect(tiles).toEqual(["porch"]);
   });
 
@@ -100,19 +101,15 @@ describe("Q3-35", () => {
     expect(enScreens["profileGate.introRest"]).not.toMatch(/before you can use/);
   });
   it("FTU-0032 / FTU-1563: the app's guest first screen says what Louisiana Helpr is and has a way to post and to sell", async () => {
-    // Fixed by the first-launch work of 12-03 (GuestIntro, + Post a job, + Sell): no welcome card, per the design
-    // spec's "No welcome card, modal or 'What brings you here?' screen" (11-24 freeze).
+    // Owner 12-21 (quiet list): one bottom row on each tab holds the add action and How it works, which says what this is.
     const code = (f: string) => blankComments(readFileSync(f, "utf8"));
-    const guest = code("src/pages/home/DashboardGuest.tsx");
-    // App look (native /browse): the intro lines scroll with the list; owner 12-12: + Post a job is the round floating "+".
-    expect(guest).toContain('<GuestIntro at="jobs" hidePriceLine={hidePriceLine} />');
-    expect(guest).toContain('<SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round />');
-    // The Declutter tab (one tap away on the same switch): its round "+" is Sell (owner 12-12).
-    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('<SectionCreateFab section="declutter" text={t("decl.hv.sell")} round />');
-    const { GuestIntroLines } = await import("@/components/sections/GuestIntroLines");
-    const { container } = render(<GuestIntroLines at="jobs" />);
-    expect(container.textContent).toContain("Louisiana’s local marketplace.");
-    const decl = render(<GuestIntroLines at="declutter" />);
-    expect(decl.container.textContent).toBe("Louisiana’s local marketplace."); // owner 12-12: one line, no second
+    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('<GuestFootRow at="jobs" to="/post-job" label={wordInLang("cs.postJob", "Post a job")} pinned />');
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('foot={<GuestFootRow at="declutter" to={SELL_START_PATH} label={t("decl.sellSomething")}');
+    const { GuestHowItWorks } = await import("@/components/sections/GuestHowItWorks");
+    for (const tab of ["jobs", "declutter"] as const) {
+      const { container, unmount } = wrap(<GuestHowItWorks at={tab} />);
+      expect(container.textContent).toContain("Louisiana’s local marketplace.");
+      unmount();
+    }
   });
 });

@@ -21,10 +21,10 @@ const calls = vi.hoisted(() => ({ n: 0, unread: 1, fail: false }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/shops/talkUnread", async (io) => ({
   ...(await io<typeof import("@/lib/shops/talkUnread")>()),
-  fetchShopTalkSummary: async () => {
+  fetchShopTalksUnread: async () => {
     calls.n++;
     if (calls.fail) throw new Error("read failed");
-    return { total: 3, unread: calls.unread };
+    return calls.unread;
   },
 }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "shops" }));

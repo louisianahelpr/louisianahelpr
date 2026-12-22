@@ -59,7 +59,7 @@
  * @mutate src/components/landing/LandingBrowseShell.tsx | <h2 id={titleId} className="font-display landing-serif landing-h2" | <h2 id={titleId} className="font-display landing-serif landing-h2 sm:text-[44px]"
  * @mutate src/index.css |   font-size: clamp(40px, 5vw, 56px); |   font-size: clamp(40px, 5vw, 60px);
  * @mutate src/components/LanguageToggle.tsx | <Languages className="h-4 w-4 shrink-0" aria-hidden | <Languages className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden
- * @mutate src/components/ui/EmptyState.tsx |             style={{ color: "hsl(var(--bark))" }}\n          />\n        </div>\n      )} |             style={{ color: "hsl(var(--bark))" }}\n            strokeWidth={1.4}\n          />\n        </div>\n      )}
+ * @mutate src/components/ui/EmptyState.tsx |             style={{ color: "hsl(var(--bark))" }}\n          />} |             style={{ color: "hsl(var(--bark))" }}\n            strokeWidth={1.4}\n          />}
  * @mutate src/lib/chartText.ts | export const CHART_TOOLTIP_PX = 13; | export const CHART_TOOLTIP_PX = 12;
  * @mutate src/components/analytics/AnalyticsCharts.tsx |   fontSize: CHART_TOOLTIP_PX,\n} as const; |   fontSize: "0.78rem",\n} as const;
  * @mutate src/index.css | .job-card-title { font-size: 1rem !important; } | .job-card-title { font-size: 1.0625rem !important; }

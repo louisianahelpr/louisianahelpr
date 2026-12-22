@@ -16,6 +16,7 @@
  *
  * Guard: src/pages/jobs/jobPage/posterPageFlows.test.tsx.
  */
+import { boostIsDue } from "@/lib/boostOffer";
 import { Suspense, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigateIfRouted } from "@/hooks/useNavigateIfRouted";
@@ -53,7 +54,7 @@ export interface PosterPageFlows {
   edit: () => void;
   /** JOB-209: the card's Boost (ActivityDialogs' JobBoostDialog, the same boostJobId), on the page. */
   boost: () => void;
-  /** JOB-209: OpenStep's Boost rule: an open job, not boosted now, its start not passed, purchases not paused here. */
+  /** JOB-209: OpenStep's Boost rule: an open job, not boosted now, its start not passed, purchases not paused here, up for 12 hours (FTU-1713). */
   canBoost: boolean;
   /** How many card actions the page offers beside Message (jobStepMenu.tsx): 0, 1 (drawn in `setSecondHost`), or a list. */
   moreCount: number;
@@ -283,7 +284,7 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
     edit: () => setEditJob(job),
     boost: () => setBoostJobId(job.id),
     canBoost: job.status === "open" && !(job.boost_expires_at && new Date(job.boost_expires_at) > new Date())
-      && !(!job.recurrence_days?.length && hasJobStarted(job.date_needed, job.start_time)) && !boostPurchasePausedHere(),
+      && !(!job.recurrence_days?.length && hasJobStarted(job.date_needed, job.start_time)) && !boostPurchasePausedHere() && boostIsDue(job, 0),
     moreCount,
     leadCount,
     loneSos,

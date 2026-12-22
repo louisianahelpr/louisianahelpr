@@ -17,7 +17,7 @@
  * @mutate src/components/profile/ProfileEditForm.tsx |   useLanguage(); // FTU-0595 (Q3-28): the form's words follow a language switch |
  * @mutate src/components/profile/ProfileEditForm.tsx | text-muted-foreground">{wordInLang(`postJob.group.${g.id}`, g.label)}</p> | text-muted-foreground">{g.label}</p>
  * @mutate src/components/profile/ProfileEditForm.tsx | aria-label={wordInLang(`postJob.group.${g.id}`, g.label)} data-skill-group | aria-label={g.label} data-skill-group
- * @mutate src/components/profile/ProfileEditForm.tsx | whitespace-nowrap">{wordInLang(`jc.${value}`, label)}</span> | whitespace-nowrap">{label}</span>
+ * @mutate src/components/profile/ProfileEditForm.tsx | whitespace-nowrap">{wordInLang(`jc.${value}`, skillWords(label))}</span> | whitespace-nowrap">{label}</span>
  * @mutate src/components/profile/ProfileEditForm.tsx | onClick={() => toggleSkillPreset(label)} | onClick={() => toggleSkillPreset(wordInLang(`jc.${value}`, label))}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

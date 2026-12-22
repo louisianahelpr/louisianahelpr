@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { mapsSearchUrl } from "@/lib/mapsLink";
 import { openableDocumentUrl } from "@/lib/storagePath";
-import { DATES_TBA, holidayDateLabel, holidayMapsQuery, holidayPriceLabel, holidayWhereLabel, regionLabel, type HolidayItem } from "@/content/holidayHub/holidayHub.mjs";
+import { DATES_TBA, holidayDateLabel, holidayMapsQuery, holidayPriceLabel, type HolidayItem } from "@/content/holidayHub/holidayHub.mjs";
+import { HUB_WORDS as W } from "@/content/holidayHub/holidayHubWords";
 import { START_OPEN } from "@/pages/info/giftGuides/startOpen";
 import { GuideSectionHead } from "@/pages/info/giftGuides/GuideSectionHead";
 
@@ -67,10 +68,17 @@ export function holidayDatesDisplay(dates: string): string {
 export function placeLine(address: string | null | undefined, city: string | null | undefined): string {
   const a = (address ?? "").trim();
   const c = (city ?? "").trim();
-  if (!a) return c || "Open in Maps";
+  if (!a) return c || W.maps;
   const named = c.split(" / ").some((t) => t && a.toLowerCase().includes(t.toLowerCase()));
   if (!c || named || /\b\d{5}\b|, LA\b/.test(a)) return a;
   return `${a}, ${c}`;
+}
+
+/** holidayWhereLabel with the region in the reader's language: the city, then the region unless it starts with the city. */
+export function hubWhere(item: Pick<HolidayItem, "city" | "region">): string {
+  const region = W.region[item.region] ?? "";
+  if (!item.city || region.toLowerCase().startsWith(item.city.toLowerCase())) return region;
+  return [item.city, region].filter(Boolean).join(" · ");
 }
 
 /**
@@ -84,15 +92,18 @@ export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "lig
   const when = holidayDateLabel(item);
   const tba = when === DATES_TBA;
   // V-558 (audit 12-3): the region is its own small line; the place line is only "Venue or street, Town".
-  const region = regionLabel(item.region);
-  const price = holidayPriceLabel(item.price);
+  const region = W.region[item.region] ?? "";
+  const cost = holidayPriceLabel(item.price);
+  const price = cost && W.fact(cost);
+  const hours = item.hours && W.fact(item.hours);
+  const note = item.note && W.fact(item.note);
   const maps = mapsSearchUrl(holidayMapsQuery(item));
   const site = openableDocumentUrl(item.url);
   // V-556 (review 12-7): no organizer page, so the published listing that shows the 2026 date, named as what it is.
   const listing = site ? null : openableDocumentUrl(item.source);
   // Owner 2026-11-22 ("make everything open expanded"): a card's whole note shows on arrival (START_OPEN).
   const [more, setMore] = useState(START_OPEN);
-  const facts = [item.hours, price].filter(Boolean).join(" · ");
+  const facts = [hours, price].filter(Boolean).join(" · ");
   return (
     <li className="flex min-w-0 flex-col gap-1 rounded-[16px] border border-border bg-card px-4 py-3 font-sans" data-holiday-item={item.id}>
       {/* Polish audit 1122 #17: the kind is its own small line under the name, on one line (inside the title it broke
@@ -105,18 +116,18 @@ export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "lig
       {/* Polish audit 11-27 #14: one fact per line (the type above, then the dates, the hours and cost, the place). The
           dates no longer share a line with the region, so "Nov" / "27-Dec 20" never split and "2026" is gone. */}
       {!tba && (
-        <p className="text-ds-15 font-semibold text-foreground" data-holiday-when="">{holidayDatesDisplay(when)}</p>
+        <p className="text-ds-15 font-semibold text-foreground" data-holiday-when="">{W.dates(when, holidayDatesDisplay(when))}</p>
       )}
       {facts && (
         <p className="text-ds-15 text-foreground" data-holiday-facts="">
-          {item.hours && <span>{item.hours}</span>}
-          {item.hours && price && <span>{"\u00a0· "}</span>}
+          {hours && <span>{hours}</span>}
+          {hours && price && <span>{"\u00a0· "}</span>}
           {price && <span data-holiday-price="">{price}</span>}
         </p>
       )}
-      {item.note && (
+      {note && (
         <p className={`text-ds-15 text-muted-foreground ${more ? "" : "line-clamp-1"}`} data-holiday-note="">
-          {item.note}
+          {note}
         </p>
       )}
       {/* Polish audit 1122 #17: the place on its own line (squeezed beside the links it was cut to "Cane ..."), then
@@ -129,8 +140,8 @@ export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "lig
           className="flex min-h-11 min-w-0 items-start gap-1.5 py-2.5 text-ds-15 text-muted-foreground link-standard" data-holiday-place="">
           {/* Polish audit 11-27 #136: the pin sits on the first line of a 2-3 line address, not centred on it. */}
           <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--olivewood))]" aria-hidden />
-          <span className="min-w-0" title={item.address || "Open in Maps"}>{placeLine(item.address, item.city)}</span>
-          <span className="sr-only"> (open in Maps, a new tab)</span>
+          <span className="min-w-0" title={item.address || W.maps}>{placeLine(item.address, item.city)}</span>
+          <span className="sr-only">{W.mapsNote}</span>
         </a>
       )}
       {/* Polish audit 11-27 #136: two equal buttons, "Website" and "Add to calendar" (14px/600, 44px). V-555 (audit 12-3):
@@ -139,26 +150,26 @@ export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "lig
         {site && (
           <a href={site} target="_blank" rel="noopener noreferrer" data-holiday-site={item.id} className={ACTION_PILL}>
             <Globe className="h-4 w-4 shrink-0" aria-hidden />
-            Website<span className="sr-only"> for {item.name} (opens in a new tab)</span>
+            {W.website}<span className="sr-only">{W.linkFor(item.name)}</span>
           </a>
         )}
         {listing && (
           <a href={listing} target="_blank" rel="noopener noreferrer" data-holiday-source={item.id} className={ACTION_PILL}>
             <Globe className="h-4 w-4 shrink-0" aria-hidden />
-            Event listing<span className="sr-only"> for {item.name} (opens in a new tab)</span>
+            {W.listing}<span className="sr-only">{W.linkFor(item.name)}</span>
           </a>
         )}
         {/* Holiday audit 1121 area 5 #20: a dated item goes into the visitor's calendar (an all-day .ics entry). */}
         {item.start && !item.tba && (
           <InlineTextButton onClick={() => void addToCalendar(item)} data-holiday-ics={item.id} className={ACTION_PILL}>
             <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden />
-            Add to calendar<span className="sr-only"> for {item.name}</span>
+            {W.calendar}<span className="sr-only">{W.calendarFor(item.name)}</span>
           </InlineTextButton>
         )}
-        {item.note && item.note.length > 60 && !more && (
+        {note && note.length > 60 && !more && (
           <InlineTextButton onClick={() => setMore(true)} data-holiday-more={item.id}
             className="inline-flex min-h-11 shrink-0 items-center text-ds-14 font-semibold text-[hsl(var(--olivewood))]">
-            More details
+            {W.more}
           </InlineTextButton>
         )}
       </div>
@@ -208,8 +219,9 @@ export function HolidaySection({ id, title, count, note, nested = false, rows = 
  * said "Dates TBA": the name, then "area · price · Website". The section's own heading says the dates are not out.
  */
 export function HolidayUndatedRow({ item, kind }: { item: HolidayItem; kind: "light" | "event" }) {
-  const where = holidayWhereLabel(item);
-  const price = holidayPriceLabel(item.price);
+  const where = hubWhere(item);
+  const cost = holidayPriceLabel(item.price);
+  const price = cost && W.fact(cost);
   const site = openableDocumentUrl(item.url);
   const maps = mapsSearchUrl(holidayMapsQuery(item));
   // Each part after the first starts with a separator that stays on the line before it (never a line that starts with
@@ -231,7 +243,7 @@ export function HolidayUndatedRow({ item, kind }: { item: HolidayItem; kind: "li
             {/* V-555 (audit 12-3): "Directions", styled as Website beside it (a plain grey "Map" did not look tappable). */}
             <a href={maps} target="_blank" rel="noopener noreferrer" data-holiday-maps={item.id} className="font-semibold text-[hsl(var(--olivewood))] link-standard"
               onClick={() => track("holiday_maps_click", { kind, id: item.id, region: item.region })}>
-              Directions<span className="sr-only"> to {item.name} (opens in a new tab)</span>
+              {W.directions}<span className="sr-only">{W.directionsTo(item.name)}</span>
             </a>
           </>
         )}
@@ -239,7 +251,7 @@ export function HolidayUndatedRow({ item, kind }: { item: HolidayItem; kind: "li
           <>
             {where || price || maps ? linkSep : null}
             <a href={site} target="_blank" rel="noopener noreferrer" data-holiday-site={item.id} className="font-semibold text-[hsl(var(--olivewood))] link-standard">
-              Website<span className="sr-only"> for {item.name} (opens in a new tab)</span>
+              {W.website}<span className="sr-only">{W.linkFor(item.name)}</span>
             </a>
           </>
         )}
@@ -249,11 +261,11 @@ export function HolidayUndatedRow({ item, kind }: { item: HolidayItem; kind: "li
 }
 
 /** Shown when the filters leave nothing. */
-export function HolidayNothing({ onClear, children, clearLabel = "Clear filters" }: { onClear: () => void; children: ReactNode; clearLabel?: string }) {
+export function HolidayNothing({ onClear, children, clearLabel }: { onClear: () => void; children: ReactNode; clearLabel?: string }) {
   return (
     <div className="rounded-[20px] border border-border bg-card p-6 text-center font-sans" data-holiday-empty="">
       <p className="text-ds-15 text-foreground">{children}</p>
-      <Button variant="outline" size="sm" className="mt-3 rounded-full" onClick={onClear}>{clearLabel}</Button>
+      <Button variant="outline" size="sm" className="mt-3 rounded-full" onClick={onClear}>{clearLabel ?? W.filtersClear}</Button>
     </div>
   );
 }

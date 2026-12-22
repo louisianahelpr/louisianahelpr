@@ -218,7 +218,7 @@ export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
     void hapticLight();
     if (loading) return;
     if (!isNativePlatform && (typeof navigator === "undefined" || !navigator.geolocation)) {
-      toast.error("Location isn't supported on this device.");
+      toast.error("Location isn’t supported on this device.");
       return;
     }
 
@@ -252,8 +252,8 @@ export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
         code === 1 /* PERMISSION_DENIED */ || /denied|permission/i.test(msg);
       toast.error(
         denied
-          ? "Location access is off — turn it on in Settings, or type the address instead."
-          : "Couldn't get your location — try again or type it in.",
+          ? "Location access is off. Turn it on in Settings, or type the address instead."
+          : "Couldn’t get your location. Try again or type it in.",
       );
       return;
     }
@@ -268,7 +268,7 @@ export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
     }
     setLoading(false);
     if (!picked) {
-      toast.error("Couldn't resolve your address. Try typing it instead.");
+      toast.error("Couldn’t resolve your address. Try typing it instead.");
       return;
     }
     // Louisiana-only: reject a geocode that clearly resolved out of state

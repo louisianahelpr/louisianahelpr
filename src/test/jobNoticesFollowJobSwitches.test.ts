@@ -7,8 +7,8 @@
  * src/test/pglite/jobNoticesFollowJobSwitches.pglite.mjs; these are the anchors, built from the newest definitions.
  *
  * @mutate supabase/migrations/20261208013948_job_cancelled_follows_job_switch.sql | 'Your Helpr cancelled', 'Your Helpr didn''t confirm', 'Offer declined', | 'Your Helpr didn''t confirm', 'Offer declined',
- * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | WHEN p_type IN ('warning', 'job_updates') AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute' | WHEN p_type = 'warning' AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute'
- * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | WHEN p_type = 'job_updates' AND p_title IN ('Offer declined', 'Offer expired', | WHEN p_type = 'job_updates' AND p_title IN ('Offer never',
+ * @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql | WHEN p_type IN ('warning', 'job_updates') AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute' | WHEN p_type = 'warning' AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute'
+ * @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql | WHEN p_type = 'job_updates' AND p_title IN ('Offer declined', 'Offer expired', | WHEN p_type = 'job_updates' AND p_title IN ('Offer never',
  * @mutate supabase/functions/_shared/notification-templates.ts |         type: "new_offers",\n        link: jobPage(f), |         type: "info",\n        link: jobPage(f),
  * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Your Helpr cancelled") { |   if (n.type === "warning" && n.title === "Your Helpr cancelled") {
  */
@@ -42,7 +42,8 @@ const cancelledReminderType = (() => {
   for (const sql of migrations) for (const m of sql.matchAll(re)) found = m[1] ?? m[2];
   return found;
 })();
-const backoutText = newest(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.backout_notice_text\s*\([\s\S]*?AS\s+(\$[A-Za-z_]*\$)[\s\S]*?\1/gi);
+// The three-argument form writes the titles; the visit form (JOB-419) wraps it and changes only the message.
+const backoutText = newest(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.backout_notice_text\s*\(\s*p_kind text,\s*p_actor text,\s*p_title text\s*\)[\s\S]*?AS\s+(\$[A-Za-z_]*\$)[\s\S]*?\1/gi);
 const smsKind = newest(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.sms_kind_for\s*\([\s\S]*?AS\s+(\$[A-Za-z_]*\$)[\s\S]*?\1/gi).replace(/\s+/g, " ");
 
 describe("job notices follow the job switches (#17)", () => {

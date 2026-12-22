@@ -32,7 +32,8 @@ import { guideCountWords } from "./giftGuides/guideItemCount";
 import { showsPrice } from "@/components/giftGuides/PickPrice";
 import { GiftGuidesSidebar } from "./giftGuides/GiftGuidesSidebar";
 import { GuidesDisclosure } from "./giftGuides/GuidesDisclosure";
-import { DEALS_COVER, DEALS_SLUG, DEALS_TINT, DEALS_WORDS, dealDay, oldDealsTarget } from "@/content/giftGuideDeals.mjs";
+import { DEALS_COVER, DEALS_SLUG, DEALS_TINT, dealDay, oldDealsTarget } from "@/content/giftGuideDeals.mjs";
+import { DEALS_WORDS, DEAL_NAMES } from "@/content/giftGuideDealsWords";
 import { OLD_PEOPLE_ANCHORS } from "@/content/giftGuidePeople.mjs";
 import { isDealTheme, isKidsTheme, isLiveGuide, isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { SAMS_BF_SLUG } from "@/content/samsClubBlackFriday1125";
@@ -463,7 +464,7 @@ export default function GiftGuides() {
   const footer = <GuidesDisclosure scope={page} />;
 
   // The search, My list heart and Share for this page (one set, on the row under the header).
-  const tools = deals ? <GiftGuideTools path={`/gift-guides/${deals.id}`} title={deals.pageTitle} image={deals.kind === "deals" ? DEALS_COVER : undefined} />
+  const tools = deals ? <GiftGuideTools path={`/gift-guides/${deals.id}`} title={DEAL_NAMES.name(deals.pageTitle)} image={deals.kind === "deals" ? DEALS_COVER : undefined} />
     // Holiday audit 1121: shared text opens with a capital ("Gifts for Her", not "gifts for Her https://...").
     : guide ? <GiftGuideTools path={`/gift-guides/${guide.slug}`} title={capitalFirst(`${guide.lead} ${guide.title}`)} image={guide.cover} sort={kidsTools ? undefined : sort} filter={toolsFilter} />
     : <GiftGuideTools path="/gift-guides" title={G.title} many myList={myList} share={!(myList || shared)} />;
@@ -471,7 +472,7 @@ export default function GiftGuides() {
   const sidePage = deals ? deals.id : landing && finderAsked(params.toString() ? `?${params.toString()}` : "", hash) ? "finder" : undefined;
   // Every page but the landing opens on its gingham banner (its own h1; owner 11-22 #13: the wish lists and Find a gift
   // too, as the guides and the deals days); the landing's h1 is the head row's title.
-  const banner: GuidesBanner | null = deals ? { lead: deals.lead, title: deals.pageTitle, tint: deals.kind === "small-biz" ? "green" : DEALS_TINT, sub: false }
+  const banner: GuidesBanner | null = deals ? { lead: DEAL_NAMES.name(deals.lead), title: DEAL_NAMES.name(deals.pageTitle), tint: deals.kind === "small-biz" ? "green" : DEALS_TINT, sub: false }
     : guide ? { lead: guide.age ? `${G.guideLead(guide.lead)}, ${guide.age}` : G.guideLead(guide.lead), title: G.guideTitle(guide.title), tint: guide.tint, sub: false }
     : myList ? G.pageBanners.myList
     : shared ? G.pageBanners.shared

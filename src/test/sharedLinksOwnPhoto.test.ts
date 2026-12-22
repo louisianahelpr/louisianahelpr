@@ -5,13 +5,14 @@
  * Now api/share.ts gives:
  *  - a job with a photo: og:image = shop-photo kind=job keyed by the JOB id, 1200x630 JPEG. Never the photo's
  *    own URL (its storage path starts with the poster's user id). shop-photo reads the path from open_jobs_browse
- *    (the guest page's public view) on every fetch and serves only this project's job-photos bucket.
+ *    (with the service role) on every fetch; share.ts asks open_job_has_photo
+ *    whether there is one, since a guest reads no photo URL (JOB-014, F268a), and serves only this project's job-photos bucket.
  *  - a Helpr's /book link: og:image = their own avatars/<user id>/avatar.jpg|png through the storage render
  *    endpoint, 630x630, format=origin so the declared type is true. A social-login photo, another folder or an
  *    unknown type gives no image block (the shell's card image stays).
  *
  * @mutate api/share.ts |     image: jobImage(job, title), |
- * @mutate api/share.ts |     url: `${SUPABASE_URL}/functions/v1/shop-photo?id=${job.id}&kind=job&w=1200&og=1`, |     url: first,
+ * @mutate api/share.ts |     url: `${SUPABASE_URL}/functions/v1/shop-photo?id=${job.id}&kind=job&w=1200&og=1`, |     url: job.id,
  * @mutate api/share.ts |     image: bookImage(lookup.profile.avatar_url, id, name), |
  * @mutate api/share.ts |   if (!avatarUrl.startsWith(prefix)) return undefined; |
  * @mutate supabase/functions/shop-photo/index.ts |  askedKind === "job" ? "job" : "shop"; |  "shop";
@@ -31,6 +32,7 @@ const HELPR = "5e6f7a8b-1111-4222-8333-444455556666";
 describe("GROW-6: job and Helpr links preview with their own photo (api/share.ts)", () => {
   let handler: { fetch: (req: Request) => Promise<Response> };
   let jobRows: unknown[] = [];
+  let hasPhoto = false;
   let profiles: unknown[] = [];
   beforeAll(async () => {
     vi.stubEnv("VITE_SUPABASE_URL", SB);
@@ -38,6 +40,7 @@ describe("GROW-6: job and Helpr links preview with their own photo (api/share.ts
     vi.stubGlobal("fetch", async (url: string) => {
       const u = String(url);
       const body = u.includes("/rest/v1/open_jobs_browse?") ? jobRows
+        : u.endsWith("/rpc/open_job_has_photo") ? hasPhoto
         : u.endsWith("/rpc/get_safe_profiles") ? profiles
         : u.endsWith("/rpc/get_public_profile_stats") ? []
         : undefined;
@@ -55,13 +58,14 @@ describe("GROW-6: job and Helpr links preview with their own photo (api/share.ts
   const html = async (kind: string, id: string) =>
     (await handler.fetch(new Request(`https://www.louisianahelpr.com/api/share?_og=${kind}&_id=${id}`))).text();
   const ogImage = (h: string) => h.match(/<meta property="og:image" content="([^"]*)"/)?.[1];
-  const job = (photos: string[] | null) => ({
+  const job = () => ({
     id: JOB, title: "Mow the back yard", category: "yard_work", budget: 60, location: "Lafayette",
-    date_needed: null, pricing_mode: "set_price", expires_at: null, photos,
+    date_needed: null, pricing_mode: "set_price", expires_at: null,
   });
 
   it("a job with a photo previews with it, by job id through shop-photo, never the poster's storage path", async () => {
-    jobRows = [job([`${SB}/storage/v1/object/public/job-photos/${POSTER}/jobs/a.jpg`])];
+    jobRows = [job()];
+    hasPhoto = true;
     const h = await html("job", JOB);
     expect(ogImage(h)).toBe(`${SB}/functions/v1/shop-photo?id=${JOB}&amp;kind=job&amp;w=1200&amp;og=1`);
     expect(h).toContain('<meta property="og:image:width" content="1200"');
@@ -76,14 +80,11 @@ describe("GROW-6: job and Helpr links preview with their own photo (api/share.ts
   });
 
   it("a job with no photo keeps the shell's card image", async () => {
-    jobRows = [job([])];
-    const none = await html("job", JOB);
-    jobRows = [job(null)];
-    const nul = await html("job", JOB);
-    for (const h of [none, nul]) {
-      expect(ogImage(h)).not.toContain("shop-photo");
-      expect(h).toContain('<meta property="og:title" content="Mow the back yard"');
-    }
+    jobRows = [job()];
+    hasPhoto = false;
+    const h = await html("job", JOB);
+    expect(ogImage(h)).not.toContain("shop-photo");
+    expect(h).toContain('<meta property="og:title" content="Mow the back yard"');
   });
 
   it("a Helpr's Book me link previews with their own stored photo, square, with its true type", async () => {

@@ -45,7 +45,7 @@
  * @mutate src/components/rentals/LandlordIdReview.tsx |   const ready = (!needsId \|\| front !== null) && (!needsProof \|\| proof !== null); |   const ready = !needsProof \|\| proof !== null;
  * @mutate src/components/rentals/LandlordIdReview.tsx |           {id.reviewNote && <p className="text-muted-foreground">Reason: {id.reviewNote}</p>} |           {null}
  * @mutate src/components/rentals/LandlordIdReview.tsx | => !!id && !id.verified && id.idStatus !== "pending_review"; | => !!id && id.idStatus !== "pending_review" && id.idStatus !== "approved";
- * @mutate src/components/rentals/LandlordIdReview.tsx |         toast.error(`${words} Your ID was sent for review; only the ownership proof didn't go through.`); |         toast.error(words);
+ * @mutate src/components/rentals/LandlordIdReview.tsx |         toast.error(`${words} Your ID was sent for review; only the ownership proof didn’t go through.`); |         toast.error(words);
  * @mutate src/components/rentals/listings/RentBrowse.tsx |     const t = setTimeout(() => setCity(place.trim()), SEARCH_SETTLE_MS); |     const t = setTimeout(() => undefined, SEARCH_SETTLE_MS);
  * @mutate src/components/rentals/listings/RentBrowse.tsx |                       setMinBeds(b.value); |                       setMinBeds(null);
  * @mutate src/components/rentals/RentalsHomeView.tsx |                     <Link to="/rentals">Browse homes for rent</Link> |                     <span>Browse homes for rent</span>
@@ -624,7 +624,7 @@ describe("Rentals screens", () => {
       fireEvent.change(screen.getByLabelText(/Photo of your ID, front/), { target: { files: [file("front.jpg")] } });
       fireEvent.change(screen.getByLabelText(/Ownership proof/), { target: { files: [file("deed.pdf", "application/pdf")] } });
       fireEvent.click(send);
-      await waitFor(() => expect(toastError).toHaveBeenCalledWith("That file didn't upload. Try adding it again. Your ID was sent for review; only the ownership proof didn't go through."));
+      await waitFor(() => expect(toastError).toHaveBeenCalledWith("That file didn't upload. Try adding it again. Your ID was sent for review; only the ownership proof didn’t go through."));
       toastError.mockRestore();
     });
 

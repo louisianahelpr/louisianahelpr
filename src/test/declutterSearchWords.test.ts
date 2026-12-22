@@ -18,7 +18,7 @@
  * @mutate src/lib/declutter/searchMatch.ts | const trimmed = w.length >= 3 && w.endsWith("y") ? w.slice(0, -1) : w; | const trimmed = w;
  * @mutate src/lib/declutter/searchMatch.ts |     return `or(${t}.imatch.${loose},${d}.imatch.${loose},${c}.imatch.${loose})`; |     return `or(${t}.imatch.${loose})`;
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |       AND public.declutter_search_matches(s.query, v_item.title, v_item.description, v_item.category) |       AND (s.query IS NULL OR strpos(lower(v_item.title), lower(btrim(s.query))) > 0)
- * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |           AND public.declutter_search_matches(s.query, i.title, i.description, i.category) |           AND (s.query IS NULL OR strpos(lower(i.title), lower(btrim(s.query))) > 0)
+ * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |           AND public.declutter_search_matches(s.query, i.title, i.description, i.category) |           AND (s.query IS NULL OR strpos(lower(i.title), lower(btrim(s.query))) > 0)
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -145,7 +145,7 @@ const isWideDesktopBrowser = () =>
 const GUEST_PHONE_APP_SHELL_PREFIXES = ["/jobs/"];
 /** A guest page in the public frame that draws AppShell (and so must keep the lock) below the wide desktop browser. */
 const isGuestPhoneAppShellRoute = (pathname: string) =>
-  !isWideDesktopBrowser() && GUEST_PHONE_APP_SHELL_PREFIXES.some((route) => pathname.startsWith(route));
+  !isWideDesktopBrowser() && (pathname === "/declutter" || GUEST_PHONE_APP_SHELL_PREFIXES.some((route) => pathname.startsWith(route)));
 
 /**
  * The pathname currently rendering the `path="*"` catch-all (NotFound), or

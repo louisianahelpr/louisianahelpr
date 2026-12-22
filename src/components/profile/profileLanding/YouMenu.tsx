@@ -26,13 +26,13 @@ export const YOU_ROWS = [
   { key: "earnings", label: "Money" },
   { key: "notifications", label: "Notification settings" }, // FTU-0604: not the bell
   { key: "settings", label: "Settings" },
-  // FTU-0603 (Q3-39): the row carries the title of the screen it opens ("Help"); its line says what is there.
-  { key: "support", label: "Help" },
+  // FTU-0603 (Q3-39): the row carries the title of the screen it opens (FTU-0927: "Contact support", as on /support).
+  { key: "support", label: "Contact support" },
 ] as const;
 
 /**
  * ADMINS ONLY: the way into /admin from the phone (owner, 2026-10-21: "I can't
- * find the admin panel"). It sits directly above "Help" and is
+ * find the admin panel"). It sits directly above "Contact support" and is
  * drawn only for a CONFIRMED admin: useCurrentUser's `isAdmin`, the same signal
  * the desktop rail's Admin group reads, which is false while the role is
  * loading and when the role read failed, so it never flashes for anyone else.
@@ -43,7 +43,7 @@ export const ADMIN_ROW = { key: "admin", label: "Admin" } as const;
 
 type RowKey = (typeof YOU_ROWS)[number]["key"] | typeof ADMIN_ROW.key;
 
-/** The rows to draw: YOU_ROWS, plus Admin above "Help" for a confirmed admin. */
+/** The rows to draw: YOU_ROWS, plus Admin above "Contact support" for a confirmed admin. */
 function youRows(showAdmin: boolean): ReadonlyArray<{ key: RowKey; label: string }> {
   if (!showAdmin) return YOU_ROWS;
   const at = YOU_ROWS.findIndex((r) => r.key === "support");
@@ -64,7 +64,7 @@ export const YOU_STATIC_CAPTIONS: Partial<Record<RowKey, string>> = {
   // you, and how", Settings) would be cut at 375 beside it.
   // Fix queue 1203 V-304: names bigger text and dark mode (Settings > Color and text), so someone who needs them finds them.
   settings: "Bigger text, dark mode, account",
-  support: "Questions, the tour, a real person",
+  support: "Messages to our team",
 };
 
 export function youMoneyCaption(money: ReturnType<typeof useHomeMoney>): string | null {

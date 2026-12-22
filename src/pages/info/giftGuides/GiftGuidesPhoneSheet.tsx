@@ -4,6 +4,13 @@ import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { giftGuides as G } from "@/content/giftGuides";
 import type { CatalogGuide } from "@/content/giftGuideCatalog";
 import { GiftGuidesMenu } from "./GiftGuidesSidebar";
+import { GiftGuideTools } from "./GiftGuideShare";
+
+/** The search is the sheet's first field: opening the menu focuses the sheet itself, so no keyboard pops up over it. */
+const noFieldFocus = (e: Event) => {
+  e.preventDefault();
+  (e.currentTarget as HTMLElement | null)?.focus();
+};
 
 /**
  * The phone's menu sheet (owner 2026-11-21; 11-22 opened by the head row's three-line icon): the whole grouped menu,
@@ -31,10 +38,12 @@ export function GiftGuidesPhoneSheet({ open, onClose, active, myList, page, idPr
   // "Join / Log in" (the same sign-up screen, whose Log in tab is one tap away).
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <SheetContent side="bottom" className="gg gg-sheet-menu" data-gift-menu-sheet="">
+      <SheetContent side="bottom" className="gg gg-sheet-menu" onOpenAutoFocus={noFieldFocus} data-gift-menu-sheet="">
         <SheetHero title={G.menuSheetTitle} />
         {/* Not a <nav>: the sheet IS the menu, a dialog opened from the head row's three-line button. */}
         <div className="gg-sheet-menu-body" onClick={closeOnLink} role="presentation">
+          {/* FTU-1510 (audit 12-3): the phone landing had no search anywhere, so the menu opens on it. */}
+          <div className="gg-sheet-search"><GiftGuideTools inSheet path={location.pathname} title={G.title} heart={false} share={false} /></div>
           {join && <Link to={`/signup?redirect=${encodeURIComponent(location.pathname + location.search)}`} className="gg-sheet-join" data-gift-menu-join="">
             {G.sheetAbout.join}<small data-gift-menu-join-sub="">{G.sheetAbout.joinSub}</small>
           </Link>}

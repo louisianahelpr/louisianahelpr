@@ -13,7 +13,9 @@
  * @mutate src/components/profile/WarningsTab.tsx | declutterStrikeEnds.length >= 3 ? t("acct.goodDeclutterPaused") : t("acct.good") | t("acct.good")
  * @mutate src/components/profile/WarningsTab.tsx | "bg-transparent border border-[hsl(var(--olivewood)/0.45)]" | "bg-[hsl(var(--olivewood)/0.15)]"
  * @mutate src/components/profile/WarningsTab.tsx | data-warning-dispute="" | data-x=""
+ * @mutate src/components/profile/WarningsTab.tsx | (v.violation_type === "no_show" ? v.job_id : null) | (null as string | null)
  */
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -150,5 +152,19 @@ describe("DEC-507 / V-419 / FTU-0588: the Warnings tab", () => {
     const href = link.getAttribute("href")!;
     expect(href.startsWith("/support?topic=message&subject=")).toBe(true);
     expect(decodeURIComponent(href)).toMatch(/Warning on .+: .+/);
+  });
+
+  it("JOB-420: a no-show with its job asks for the Helpr's side and carries the job into the support case", async () => {
+    ends.value = [];
+    renderTab([{ id: "v1", violation_type: "no_show", description: null, action_taken: "final_warning", created_at: "2026-12-01T12:00:00Z", job_id: "3f2a9c1e-7b4d-4e8a-9c11-000000000001" }]);
+    await waitFor(() => expect(document.querySelector("[data-warning-dispute]")?.textContent).toContain("Tell us what happened"));
+    const href = (document.querySelector("[data-warning-dispute]") as HTMLAnchorElement).getAttribute("href")!;
+    expect(href.startsWith("/support?topic=message&subject=")).toBe(true);
+    const subject = new URL(href, "https://x.test").searchParams.get("subject")!;
+    expect(subject).toBe("No-show on job #3f2a9c1e");
+    expect(screen.queryByText("Think this is a mistake? Tell us")).toBeNull();
+    // The case the Help form files with that subject is what the admin support list shows.
+    expect(readFileSync("src/components/admin/AdminSupport.tsx", "utf8")).toContain("subjectFromReason(ticket.reason)");
+    expect(readFileSync("src/components/support/SupportForm.tsx", "utf8")).toMatch(/get\("subject"\)/);
   });
 });

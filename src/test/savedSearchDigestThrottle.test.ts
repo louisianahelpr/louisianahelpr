@@ -16,7 +16,7 @@
  * may name match_digest again: the queue has no reader left, so a row written
  * there would be a match nobody is ever told about.
  *
- * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |         OR s.last_notified_at < now() - interval '1 hour'\n      )\n    GROUP BY |         OR true\n      )\n    GROUP BY
+ * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |         OR s.last_notified_at < now() - interval '1 hour'\n      )\n    GROUP BY |         OR true\n      )\n    GROUP BY
  * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  UPDATE public.saved_searches SET last_notified_at = now() WHERE id = ANY(p_search_ids);\n\n  -- ST-011: the matched
  * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  UPDATE public.saved_searches SET last_notified_at = now() WHERE id = ANY(p_search_ids);\n\n  -- ST-011: the matched
  * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  INSERT INTO public.match_digest_queue (user_id, job_id) VALUES (p_user_id, p_job_id) ON CONFLICT DO NOTHING;\n\n  -- ST-011: the matched

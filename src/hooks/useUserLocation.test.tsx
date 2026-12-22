@@ -187,7 +187,7 @@ describe("useUserLocation", () => {
 
     await waitFor(() => expect(result.current.status).toBe("error"));
     if (result.current.status === "error") {
-      expect(result.current.message).toMatch(/couldn't get/i);
+      expect(result.current.message).toMatch(/couldn’t get/i);
     }
   });
 

@@ -10,7 +10,7 @@
  * @mutate src/components/shops/ShopOrderSheet.tsx |           : orderablePreorders === orderable.length ? | : false ?
  * @mutate src/components/shops/ShopOrderSheet.tsx |       {struck ? null : (<> |       {false ? null : (<>
  * @mutate src/components/shops/ShopCustomRequestSheet.tsx |       {struck ? ( |       {false ? (
- * @mutate src/components/shops/ShopTalk.tsx |   if (mine.length === 0) return null;\n  const fresh | if (mine.length >= 0) return null;\n  const fresh
+ * @mutate src/components/shops/ShopTalk.tsx |   if (!counts.data?.shop_total) return null; |   if (counts.data) return null;
  * @mutate src/lib/i18n/enShopEdit.ts |   "sed.po.goalBy": "Reach the goal by", |   "sed.po.goalBy": "By",
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -38,6 +38,15 @@ vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import(
 vi.mock("@/lib/shops/delivery", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/delivery")>()), fetchDeliveryOffer: async () => ({ delivers: false, fee_cents: 0, radius_miles: 0, helpr_delivery: false }) }));
 vi.mock("@/lib/shops/strikes", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/strikes")>()), fetchMyShopStrikes: async () => fx.strikes }));
 vi.mock("@/lib/shops/talk", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/talk")>()), fetchMyShopTalks: async () => fx.talks }));
+vi.mock("@/lib/shops/talkUnread", async (orig) => ({
+  ...(await orig<typeof import("@/lib/shops/talkUnread")>()),
+  fetchShopTalkSummary: async () => {
+    const count = (rows: { unread: boolean }[]) => [rows.length, rows.filter((r) => r.unread).length];
+    const [total, unread] = count(fx.talks);
+    const [shop_total, shop_unread] = count(fx.talks.filter((r) => r.side === "shop"));
+    return { total, unread, shop_total, shop_unread };
+  },
+}));
 
 import ShopOrderSheet from "@/components/shops/ShopOrderSheet";
 import ShopCustomRequestSheet from "@/components/shops/ShopCustomRequestSheet";

@@ -16,6 +16,7 @@
  * migration 3x.
  */
 import { readFileSync, readdirSync } from "node:fs";
+import { realNotifyStrictSql } from "./realNotifyStrict.mjs";
 import os from "node:os";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
@@ -139,6 +140,21 @@ await db.exec(DECLUTTER);
 await db.exec(newestDefinition("declutter_area_label_problem").stmt);
 // 20261105171508: get_public_profile_stats (newest) calls profile_review_same_person; stubbed false here (its own proof is publicProfileFull's PGlite run).
 await db.exec("CREATE OR REPLACE FUNCTION public.profile_review_same_person(uuid, uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;");
+// get_public_profile_stats (newest) reads Declutter's refund requests too: empty here.
+await db.exec(`CREATE TABLE IF NOT EXISTS public.declutter_refund_requests (id uuid PRIMARY KEY, refund_id uuid, order_id uuid, status text,
+  answer_by timestamptz, offer_answer_by timestamptz, is_seed boolean DEFAULT false);
+  CREATE TABLE public.declutter_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, stripe_payment_intent_id text,
+  refund_cents integer, status text, stripe_refund_ref text, payment_livemode boolean, is_seed boolean NOT NULL DEFAULT false,
+  review_reason text, review_held_at timestamptz, held_notified_at timestamptz,
+  settled_by_hand_ref text, settled_by_hand_cents integer, settled_by_hand_note text, executed_at timestamptz);
+  CREATE TABLE IF NOT EXISTS public.helpr_tasks (id uuid PRIMARY KEY);
+  ALTER TABLE public.helpr_tasks ADD COLUMN IF NOT EXISTS status text, ADD COLUMN IF NOT EXISTS confirmed_at timestamptz,
+    ADD COLUMN IF NOT EXISTS is_seed boolean;
+  CREATE TABLE IF NOT EXISTS public.helpr_task_reviews (task_id uuid, reviewer_id uuid, reviewee_id uuid, stars smallint,
+    removed_at timestamptz, is_seed boolean);
+  -- Never reached: no Declutter order, review or refund exists in this proof.
+  CREATE FUNCTION public.declutter_full_refund_cents(p uuid) RETURNS integer LANGUAGE sql AS 'SELECT 0';
+`);
 await db.exec(newestDefinition("get_public_profile_stats").stmt);
 await db.exec(SLICE1);
 await db.exec(`
@@ -171,12 +187,8 @@ const ok = (cond, label) => {
 // --- what M1 builds on, once (as prod will have it)
 await db.exec(`CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL,
   type text NOT NULL, title text NOT NULL, message text NOT NULL, link text, created_at timestamptz NOT NULL DEFAULT now());`);
-// Stubbed, and said so: declutter_notify_strict (the newest declutter_notify wraps it, 20261028162048) writes the bell
-// row only. Its link and preference helpers are not what this proof checks; without it every notice here was swallowed
-// into cron_defects and the facilitator alert counted 0 notices.
-await db.exec(`CREATE FUNCTION public.declutter_notify_strict(p_user uuid, p_type text, p_title text, p_message text, p_link text,
-  p_other uuid DEFAULT NULL) RETURNS void LANGUAGE sql AS $f$
-  INSERT INTO public.notifications (user_id, type, title, message, link) VALUES (p_user, p_type, p_title, p_message, p_link) $f$;`);
+// The notices are the real writer's (realNotifyStrict.mjs, SHO-484).
+await db.exec(realNotifyStrictSql());
 for (const name of ["declutter_buyer_fee_cents", "declutter_card_fee_estimate", "declutter_notify"]) {
   await db.exec(newestDefinition(name).stmt);
 }
@@ -218,13 +230,9 @@ ALTER TABLE public.declutter_orders ADD COLUMN buyer_id uuid;
 CREATE TABLE public.declutter_payouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, seller_id uuid, amount_cents integer,
   status text, stripe_transfer_id text, review_reason text, review_held_at timestamptz, held_notified_at timestamptz,
   settled_by_hand_ref text, settled_by_hand_cents integer, settled_by_hand_note text, executed_at timestamptz);
-CREATE TABLE public.helpr_tasks (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), source_kind text, source_id uuid);
+ALTER TABLE public.helpr_tasks ALTER COLUMN id SET DEFAULT gen_random_uuid(), ADD COLUMN source_kind text, ADD COLUMN source_id uuid;
 CREATE TABLE public.helpr_task_payouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_id uuid, helpr_id uuid, amount_cents integer,
   status text, stripe_transfer_id text, review_reason text, review_held_at timestamptz, held_notified_at timestamptz,
-  settled_by_hand_ref text, settled_by_hand_cents integer, settled_by_hand_note text, executed_at timestamptz);
-CREATE TABLE public.declutter_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, stripe_payment_intent_id text,
-  refund_cents integer, status text, stripe_refund_ref text, payment_livemode boolean, is_seed boolean NOT NULL DEFAULT false,
-  review_reason text, review_held_at timestamptz, held_notified_at timestamptz,
   settled_by_hand_ref text, settled_by_hand_cents integer, settled_by_hand_note text, executed_at timestamptz);
 CREATE TABLE public.declutter_delivery_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, stripe_payment_intent_id text,
   refund_cents integer, status text, stripe_refund_ref text, is_seed boolean NOT NULL DEFAULT false,

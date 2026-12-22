@@ -20,8 +20,8 @@
  *
  * @mutate supabase/functions/expiring-jobs-push/index.ts |       .in("payment_status", LISTED_FOR_FINAL) |       .eq("payment_status", "escrow")
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | (job.payment_status === "escrow" \|\| job.payment_status === "held") | job.payment_status === "escrow"
- * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text, 'held'::text])) AND (offered_to_helper_id | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text])) AND (offered_to_helper_id
- * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text, 'held'::text])) AND (offered_to_helper_id | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text])) AND (offered_to_helper_id
+ * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text, 'held'::text])) AND (offered_to_helper_id | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text])) AND (offered_to_helper_id
+ * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text, 'held'::text])) AND (offered_to_helper_id | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text])) AND (offered_to_helper_id
  * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql | IF NOT public.job_payment_is_listed(v_payment_status) THEN | IF NOT public.job_payment_is_funded(v_payment_status) THEN
  * @mutate supabase/functions/_shared/accountPurge.ts |   "payment_status.in.(escrow,payout_pending,held)"; |   "payment_status.in.(escrow,payout_pending)";
  * @mutate supabase/functions/instant-job-match/index.ts |     const FUNDED_PAYMENT_STATUSES = [...LISTED_PAYMENT_STATUSES]; |     const FUNDED_PAYMENT_STATUSES = ["escrow", "payout_pending", "released"];
@@ -53,6 +53,11 @@ function admitsHeld(code: string): boolean {
 
 /** Posted and payable: must admit a held card. */
 const LISTED = [
+  // 20261221203040: reminds a Helpr of a direct offer waiting on a listed job, held included; every other step reads
+  // only escrow, and it moves no money.
+  "sweep_jobs_needs_you_reminders",
+  // JOB-582 (20261221201001): the admin tab's flagged count skips a job that is not listed (read only), held included.
+  "admin_flagged_job_count",
   "open_jobs_browse", "get_ranked_open_jobs", "get_open_jobs_for_map", "get_public_open_jobs", "job_announceable_to",
   "apply_to_job", "job_is_funded", /* deliver_saved_search_alert: JOB-027 (20261217110300) reads the set through job_announceable_to */ "notify_helpers_on_job_post", "notify_saved_searches_on_new_job",
   "notify_helper_on_direct_offer", "restart_direct_offer_clock_on_funding", "expire_pending_direct_offers",

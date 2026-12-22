@@ -13,6 +13,7 @@
 // excludes seeded rows, so this panel truthfully reports that there is not yet
 // enough real posting history. That is the correct answer, not a broken one.
 
+import { wordInLang } from "@/lib/i18n/inLang";
 import { AnalyticsPanel } from "@/components/analytics/AnalyticsPanel";
 import { NotEnoughYet } from "@/components/analytics/NotEnoughYet";
 import {
@@ -26,6 +27,9 @@ import {
   type AnalyticsMarket,
 } from "@/lib/helperAnalytics";
 
+/** The day's three letters in the reader's language. */
+const dowLabel = (dow: number) => wordInLang(`mny.an.dow.${dow}`, DOW_LABELS[dow]);
+
 interface DemandPanelProps {
   market: AnalyticsMarket | undefined;
   floors: AnalyticsFloors;
@@ -36,21 +40,20 @@ export function DemandPanel({ market, floors }: DemandPanelProps) {
   const where = scopeLabel(market);
   const caption = (
     <>
-      Jobs posted in {where} over the last {market?.window_days ?? 180} days, in Louisiana time.
-      Each row is a 4-hour block starting at the hour shown.
+      {wordInLang("mny.an.whenCaption", `Jobs posted in ${where} over the last ${market?.window_days ?? 180} days, in Louisiana time. Each row is a 4-hour block starting at the hour shown.`, { where, days: market?.window_days ?? 180 })}
       {market?.scope === "statewide" &&
-        " Add a parish to your profile and this narrows to your area."}
+        ` ${wordInLang("mny.an.addParish", "Add a parish to your profile and this narrows to your area.")}`}
     </>
   );
 
   if (!grid || grid.total === 0) {
     return (
-      <AnalyticsPanel title="When work shows up" caption={caption}>
+      <AnalyticsPanel title={wordInLang("mny.an.when", "When work shows up")} caption={caption}>
         <NotEnoughYet
-          what="the posting clock"
+          what={wordInLang("mny.an.whatClock", "the posting clock")}
           have={market?.sample ?? 0}
           need={floors.market_jobs}
-          unit="jobs posted nearby"
+          unit={wordInLang("mny.an.unitNearby", "jobs posted nearby")}
         />
       </AnalyticsPanel>
     );
@@ -59,7 +62,7 @@ export function DemandPanel({ market, floors }: DemandPanelProps) {
   const busiest = grid.busiest!;
 
   return (
-    <AnalyticsPanel title="When work shows up" caption={caption}>
+    <AnalyticsPanel title={wordInLang("mny.an.when", "When work shows up")} caption={caption}>
       {/* Fixed 7-column grid of equal fractions — it shrinks rather than
           scrolls, so the page body never gains a horizontal scrollbar at 320. */}
       {/* Capped: at 1440 the seven fluid columns stretched to ~170px each and
@@ -68,13 +71,13 @@ export function DemandPanel({ market, floors }: DemandPanelProps) {
       <div className="space-y-1 max-w-[520px]">
         <div className="grid grid-cols-[30px_repeat(7,minmax(0,1fr))] gap-1">
           <span />
-          {DOW_SHORT.map((d) => (
+          {DOW_SHORT.map((d, i) => (
             <span
               key={d}
               className="text-ds-11 text-center"
               style={{ color: "hsl(var(--olivewood) / 0.7)" }}
             >
-              {d}
+              {wordInLang(`mny.an.dowShort.${i}`, d)}
             </span>
           ))}
         </div>
@@ -94,7 +97,7 @@ export function DemandPanel({ market, floors }: DemandPanelProps) {
               return (
                 <div
                   key={d}
-                  title={`${d} ${blockLabel}: ${n} ${n === 1 ? "job" : "jobs"}`}
+                  title={`${dowLabel(dow)} ${blockLabel}: ${n === 1 ? wordInLang("mny.an.jobOne", "1 job") : wordInLang("mny.an.jobMany", `${n} jobs`, { n })}`}
                   className="h-5 rounded"
                   style={{
                     background:
@@ -110,11 +113,11 @@ export function DemandPanel({ market, floors }: DemandPanelProps) {
       </div>
 
       <p className="text-ds-12 leading-snug" style={{ color: "hsl(var(--olivewood))" }}>
-        Busiest stretch:{" "}
+        {wordInLang("mny.an.busiest", "Busiest stretch:")}{" "}
         <span className="font-semibold">
-          {DOW_LABELS[busiest.dow]} {BLOCK_SPAN_LABELS[busiest.block]}
-        </span>{" "}
-        — {busiest.jobs} of {grid.total} postings.
+          {dowLabel(busiest.dow)} {BLOCK_SPAN_LABELS[busiest.block]}
+        </span>
+        {", "}{wordInLang("mny.an.busiestOf", `${busiest.jobs} of ${grid.total} postings.`, { n: busiest.jobs, total: grid.total })}
       </p>
     </AnalyticsPanel>
   );

@@ -175,9 +175,14 @@ export function sheetFilterCount(filters: { activeFilterCount: number; searchQue
   return Math.max(0, filters.activeFilterCount - (filters.searchQuery ? 1 : 0));
 }
 
-export function BrowseFiltersButton({ filters, filtersButtonRef }: Pick<BrowseTasksActionsProps, "filters" | "filtersButtonRef">) {
+export function BrowseFiltersButton({ filters, filtersButtonRef, short = false }: Pick<BrowseTasksActionsProps, "filters" | "filtersButtonRef"> & {
+  /** Owner 12-21: the signed-out tab row names it "Filter", beside "Search". */
+  short?: boolean;
+}) {
   const count = sheetFilterCount(filters);
-  const name = count > 0 ? wordInLang("section.filtersActive", `Filters (${count} active)`, { n: count }) : wordInLang("section.filters", "Filters");
+  const name = short
+    ? (count > 0 ? wordInLang("section.filterActive", `Filter (${count} active)`, { n: count }) : wordInLang("section.filter", "Filter"))
+    : count > 0 ? wordInLang("section.filtersActive", `Filters (${count} active)`, { n: count }) : wordInLang("section.filters", "Filters");
   return (
     <Button
       /* type="button": this button sits inside SectionSearchBar's <form role="search"> on a phone, and an untyped

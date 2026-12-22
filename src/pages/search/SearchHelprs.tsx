@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import UserAvatar from "@/components/UserAvatar";
 import type { DirectoryHelpr } from "@/pages/helprs/findHelprsModel";
-import { skillChipLabel, type JobCategory } from "@/lib/jobCategories";
+import { skillChipLabel, skillWords, type JobCategory } from "@/lib/jobCategories";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enSearch";
 import { t } from "@/lib/i18n/language";
@@ -40,7 +40,7 @@ export function HelprThumb({ helpr, name, className }: { helpr: DirectoryHelpr; 
 
 /** FTU-0193: the way on to every Helpr with the skill, on Find a Helpr. */
 export function SearchHelprsSeeAll({ category, href }: { category: JobCategory | null; href: string }) {
-  const skill = category ? wordInLang(`jc.${category}`, skillChipLabel(category)) : "";
+  const skill = category ? wordInLang(`jc.${category}`, skillWords(skillChipLabel(category))) : "";
   return (
     <Link to={href} data-search-helprs-all="" className="block px-4 font-sans font-semibold text-ds-13 min-h-[44px] leading-[44px]" style={LINK_STYLE}>
       {skill ? t("srch.helprsSeeAll", { skill: skill.toLowerCase() }) : t("srch.findHelpr")}

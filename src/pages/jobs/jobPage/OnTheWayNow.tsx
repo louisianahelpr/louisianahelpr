@@ -19,7 +19,9 @@ import { lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchOnTheWayPosition } from "./onTheWayPosition";
 import type { JobPageRow } from "./useJobPage";
+import { useLastSeen } from "@/components/tracker/useLastSeen";
 import "@/lib/i18n/enJobLines";
+import "@/lib/i18n/enTracker";
 import { t } from "@/lib/i18n/language";
 
 const TrackingMap = lazy(() => import("@/components/TrackingMap").then((m) => ({ default: m.TrackingMap })));
@@ -70,6 +72,7 @@ export function OnTheWayNow({ job, helperFirst, trackingStatus = null, back = fa
     // The Helpr's watch writes a new point as he drives; the poster's map follows it while the block shows.
     refetchInterval: on ? 30_000 : false,
   });
+  const seen = useLastSeen(on && !arrived ? pos.data : null);
   if (!on) return null;
   const p = pos.data;
   const name = helperFirst ?? t("jl.yourHelpr");
@@ -92,10 +95,12 @@ export function OnTheWayNow({ job, helperFirst, trackingStatus = null, back = fa
       {!arrived && job.helper_on_the_way_at && pos.isSuccess && (p == null || p.latitude == null || p.longitude == null) && (
         <p data-not-sharing="" className="text-ds-13 text-muted-foreground">{t("jl.nowNotSharing", { name })}</p>
       )}
+      {/* JOB-259: the phone stopped sending: the map keeps the last point, and this says how old it is. */}
+      {seen && mapped && <p data-last-seen="" className="text-ds-13 text-muted-foreground">{t(seen.key, { n: seen.n })}</p>}
       {mapped && (
         <div data-on-the-way-map="" className="overflow-hidden rounded-2xl">
           <Suspense fallback={null}>
-            <TrackingMap helperLat={p.latitude!} helperLng={p.longitude!} destLat={job.latitude!} destLng={job.longitude!} helperLive={!arrived} />
+            <TrackingMap helperLat={p.latitude!} helperLng={p.longitude!} destLat={job.latitude!} destLng={job.longitude!} helperLive={!arrived && !seen} />
           </Suspense>
         </div>
       )}

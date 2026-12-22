@@ -5,7 +5,6 @@
  * screens (owner 2026-10-27: set up at first sale) but sits under the form, where its arrival moves nothing above it.
  *
  * @mutate src/components/declutter/SellOneScreen.tsx |         {!form.free && !s.isGuest && <SellerPayoutPrompt />}\n      </div>\n    </AppPage> |       </div>\n    </AppPage>
- * @mutate src/components/declutter/DeclutterSellView.tsx |       {step === 1 && <SellerPayoutPrompt />}\n |
  */
 // @mutate src/components/declutter/DeclutterBunchView.tsx |       <SellerPayoutPrompt />{/* F342: last, so its late arrival moves nothing */}\n |
 import { readFileSync } from "node:fs";
@@ -24,7 +23,6 @@ describe("F327/F342: the payouts prompt sits under each sell form", () => {
   const screens: [string, string][] = [
     ["src/components/declutter/SellOneScreen.tsx", 'data-post-step=""'],
     ["src/components/declutter/DeclutterBunchView.tsx", "<BunchListStep"],
-    ["src/components/declutter/DeclutterSellView.tsx", 'title={tr("sf.showItOff")}'],
   ];
   it.each(screens)("%s draws the prompt after its form", (file, formMark) => {
     const src = read(file);
@@ -32,6 +30,6 @@ describe("F327/F342: the payouts prompt sits under each sell form", () => {
     expect(at(src, "<SellerPayoutPrompt />")).toBeGreaterThan(at(src, formMark));
   });
   it("covers every sell screen that shows it", () => {
-    expect(screens.length).toBeGreaterThan(2);
+    expect(screens.length).toBeGreaterThan(1);
   });
 });

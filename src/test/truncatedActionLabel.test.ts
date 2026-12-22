@@ -38,7 +38,7 @@
  */
 // @mutate src/components/profile/credentialsTab/CredentialCard.tsx | text-ds-13 text-primary underline break-words | text-ds-13 text-primary underline truncate
 // @mutate src/components/messages/ConversationRow.tsx | title={headline} | data-q116-mutant={headline}
-// @mutate src/test/truncatedActionLabel.test.ts | ?.label":\n    "MEASURED NOT CLIPPED | ?.label":\n    "Q119 not yet measured
+// @mutate src/test/truncatedActionLabel.test.ts | "":\n    "MEASURED NOT CLIPPED | "":\n    "Q119 not yet measured
 // @mutate src/components/policy/CollapsedPolicy.tsx | <span className="text-ds-13 font-semibold text-foreground leading-snug"> | <span className="text-ds-13 font-semibold text-foreground line-clamp-2 leading-snug">
 // @mutate src/components/dashboard/browseTasksToolbar/BrowseSearchBar.tsx | <span className="truncate" title={q}>{q}</span> | <span className="truncate">{q}</span>
 import { readFileSync, statSync } from "node:fs";
@@ -100,7 +100,7 @@ const KNOWN: Record<string, string> = {
     "MEASURED NOT CLIPPED 2026-09-27 (Q119, prod): recent-chat subtitles (\"Helper reply ...\") sw==cw 194/194 at 320 as poster-e2e",
   "src/components/policy/CollapsedPolicy.tsx:CollapsibleTrigger:{isSearching ? highlight(shownSubtitle, query) : shownSubtit":
     "MEASURED NOT CLIPPED 2026-09-26 (Q119): all 23 section subtitles on /legal, /terms, /privacy, /rules sh==ch at 320, 375 and 1440 (guest, local build on prod)",
-  "src/pages/profile/petProfiles/PetCard.tsx:ListRow:{SPECIES_OPTIONS.find((s) => s.value === pet.species)?.label":
+  "src/pages/profile/petProfiles/PetCard.tsx:ListRow:{speciesWord(pet.species)}{pet.breed ? ` · ${pet.breed}` : \"":
     "MEASURED NOT CLIPPED 2026-09-27 (Q119, prod): species line sw==cw 166/166 at 320 on the pets page as poster-e2e",
   "src/pages/post-job/FormStep.tsx:Button:{blockerWords(submitLabel)}":
     "MEASURED NOT CLIPPED 2026-09-27 (Q119, prod): \"Add a title to continue\" sw==cw on /post-job (Start fresh) at 320, 375 and 1440 as poster-e2e",

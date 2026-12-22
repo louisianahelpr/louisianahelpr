@@ -54,7 +54,7 @@ export function usePortfolio({ profile, onPortfolioChange }: UsePortfolioArgs) {
       .update({ portfolio_urls: next })
       .eq("user_id", userId);
     if (error) {
-      toast.error("Couldn't save your work photos.");
+      toast.error("Couldn’t save your work photos.");
       return;
     }
     onPortfolioChange?.(next);
@@ -66,7 +66,7 @@ export function usePortfolio({ profile, onPortfolioChange }: UsePortfolioArgs) {
     const { staleRemaining } = await reconcilePortfolioObjects(supabase, userId, next);
     if (staleRemaining.length > 0) {
       toast.error(
-        "Your profile is updated, but we couldn't delete the removed photo from storage yet — it may still be viewable. Please try again.",
+        "Your profile is updated, but we couldn’t delete the removed photo from storage yet. It may still be viewable. Try again.",
       );
     }
   };
@@ -92,7 +92,7 @@ export function usePortfolio({ profile, onPortfolioChange }: UsePortfolioArgs) {
         return true;
       } catch (err) {
         toast.error(
-          `Skipping ${f.name} — ${err instanceof Error ? err.message : "unsupported file."}`,
+          `Skipping ${f.name}: ${err instanceof Error ? err.message : "unsupported file."}`,
         );
         return false;
       }
@@ -114,7 +114,7 @@ export function usePortfolio({ profile, onPortfolioChange }: UsePortfolioArgs) {
         const { publicUrl } = await uploadPortfolioImage(supabase, userId, clean, clean.type);
         uploaded.push(publicUrl);
       } catch {
-        toast.error(`Couldn't upload ${file.name}.`);
+        toast.error(`Couldn’t upload ${file.name}.`);
         continue;
       }
     }

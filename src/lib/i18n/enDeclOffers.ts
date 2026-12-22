@@ -131,7 +131,7 @@ export const enDeclOffers = {
   "dbe.invalid_request_sellers": "Ask about at most 200 sellers at a time.",
   "dbe.bundle_size": "Pick 2 to 20 items from one seller.",
   "dbe.bundle_one_seller": "A bundle request is for one seller's items.",
-  "dbe.bundle_free_item": "Free items are claimed on their own, not in a bundle request.",
+  "dbe.bundle_free_item": "Free items are asked for on their own, not in a bundle request.",
   "dbe.bundle_already_open": "You already asked this seller. Wait for their answer or take it back.",
   "dbe.bundle_rate_limited": "You can ask one seller 3 times a day. Try again tomorrow.",
   "dbe.bundle_not_found": "That bundle request isn't available anymore.",

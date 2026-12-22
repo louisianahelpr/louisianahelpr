@@ -1,3 +1,4 @@
+import { wordInLang as w } from "@/lib/i18n/inLang";
 /**
  * Q2437: what one "Find a Helpr" card says, pure so it can be tested.
  * No rate of any kind (the poster sets the price), no address (the town the
@@ -13,6 +14,13 @@ export interface DirectoryHelpr {
   town: string | null;
   parish: string | null;
   is_id_verified: boolean | null;
+  /** FTU-0231: the member's /u handle (handle_for_user), null when the public page would not open. */
+  handle?: string | null;
+}
+
+/** FTU-0231: straight to /u/<handle> (one read), else the /user/<id> forward as before. */
+export function directoryProfilePath(h: Pick<DirectoryHelpr, "user_id" | "handle">, fallback: (id: string) => string): string {
+  return h.handle ? `/u/${encodeURIComponent(h.handle)}` : fallback(h.user_id);
 }
 
 /** The get_public_profile_stats columns a card reads. */
@@ -34,9 +42,14 @@ export function directoryCardFacts(h: DirectoryHelpr, s: DirectoryStats | undefi
   return {
     name: h.full_name?.trim() || "A neighbor",
     place: h.town?.trim() || parish,
-    rating: reviews > 0 && avg !== null && Number.isFinite(avg) ? `${avg.toFixed(1)} (${reviews} ${reviews === 1 ? "review" : "reviews"})` : "New",
+    // FTU-0204: the words in the reader's language ("New" stays the sentinel the page tests, drawn through pub.helprs.noReviews).
+    rating: reviews > 0 && avg !== null && Number.isFinite(avg)
+      ? reviews === 1
+        ? w("pub.helprs.rating1", `${avg.toFixed(1)} (1 review)`, { avg: avg.toFixed(1) })
+        : w("pub.helprs.ratingN", `${avg.toFixed(1)} (${reviews} reviews)`, { avg: avg.toFixed(1), n: reviews })
+      : "New",
     // L016 (landing audit 11-09): 28 of 30 cards read "New · 0 jobs done". Zero says nothing "New" did not; it is left out.
-    jobsDone: done > 0 ? `${done} ${done === 1 ? "job" : "jobs"} done` : null,
+    jobsDone: done > 0 ? (done === 1 ? w("pub.helprs.done1", "1 job done") : w("pub.helprs.doneN", `${done} jobs done`, { n: done })) : null,
     skills: skills.slice(0, SHOWN_SKILLS),
     // Exec review 12-07 E8: "+N more" opens the rest of the card's skills, so the card carries them all.
     allSkills: skills,

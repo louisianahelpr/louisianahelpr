@@ -15,6 +15,7 @@ import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { isExpiredListing } from "@/lib/expiredListing";
 import { seriesHasFutureVisit } from "@/lib/recurringSchedule";
 import { guaranteeHelprMove, guaranteePosterMove } from "@/lib/guarantee/cardClaim";
+import { refundAnswerDue } from "@/lib/refundRequests/cardRequest";
 import { continueDayNextStep, type ContinueDay } from "@/lib/continueDayWords";
 import {
   BUCKET_ORDER,
@@ -329,6 +330,12 @@ function posterMoveDueWhileInProgress(
 }
 
 /**
+ * JOB-206 (audit 12-03): a new date or time asked of ME (useActivityData's `schedule_change_asked_of_me`) is my move. It
+ * lapses at the job's original start, so it must not sit under Scheduled.
+ */
+export const scheduleAskedOfMe = (j: unknown): boolean => !!(j as { schedule_change_asked_of_me?: boolean } | null)?.schedule_change_asked_of_me;
+
+/**
  * JOB-205 (audit 12-03): a job under way with an active continue day (proposed or set) is filed by that day's next
  * step, the same rule Home's to-do list and the nav badges use (needsYouTodos: continueDayNextStep(...).who === 'you').
  * useActivityData attaches the day as `active_continue_day`. Null = no day attached: the bucket's own rules decide.
@@ -391,6 +398,11 @@ export function postedActivityBucket(
   // JOB-457 (fix queue 12-03 Q3-27): the Helpr says the Guarantee fix is done and my answer-by is still ahead.
   if (j.status === "completed" && guaranteePosterMove(j, now.getTime())) return "needs_you";
   if (j.status === "completed") return seriesHasFutureVisit(j, now) ? "scheduled" : "done";
+  // JOB-206: a new time asked of me waits on my answer, whatever the day's own step is.
+  if (scheduleAskedOfMe(j)) return "needs_you";
+  // JOB-468: my refund request is with the Helpr until they answer or answer_by passes. Work already marked done is
+  // still mine to approve, so that stays under Needs You.
+  if (!submissionAwaitingPoster(j) && refundAnswerDue(j, now.getTime())) return "waiting";
   // JOB-205: a job under way on a continue day follows that day's next step (Home's rule).
   const onDay = continueDayBucket(j as { status?: string | null; active_continue_day?: ContinueDay | null }, "poster", now);
   if (onDay) return onDay;
@@ -482,6 +494,14 @@ export function workingChip(app: AppliedApp): WorkingChip | null {
   return app.status === "accepted" ? "active" : "applied";
 }
 
+/**
+ * Which cards a member may hide from Jobs (JOB-211): finished and cancelled ones, and applications not picked. JOB-201:
+ * never a dispute or anything else in Needs you, whose badge would keep counting a card that is gone.
+ */
+export const postedCardCanHide = (j: Parameters<typeof postedActivityBucket>[0], pendingApplicantCount: number): boolean =>
+  ["done", "cancelled"].includes(postedActivityBucket(j, pendingApplicantCount));
+export const workingCardCanHide = (app: AppliedApp): boolean => ["done", "cancelled"].includes(appliedActivityBucket(app));
+
 /** Which bucket a job I APPLIED to belongs in. */
 export function appliedActivityBucket(app: AppliedApp): ActivityBucket {
   const jobStatus = app.job?.status;
@@ -516,6 +536,10 @@ export function appliedActivityBucket(app: AppliedApp): ActivityBucket {
   // JOB-457 (fix queue 12-03 Q3-27): a Helpr Guarantee request waits on my answer, or on the fix I said I'd make.
   if (jobStatus === "completed" && guaranteeHelprMove(app.job)) return "needs_you";
   if (jobStatus === "completed") return "done";
+  // JOB-206: a new time asked of me waits on my answer, whatever the day's own step is.
+  if (scheduleAskedOfMe(app.job)) return "needs_you";
+  // JOB-468: a refund request waits on my answer (after answer_by our team decides).
+  if (refundAnswerDue(app.job)) return "needs_you";
   // JOB-205: a job under way on a continue day follows that day's next step (Home's rule).
   const onDay = continueDayBucket(app.job as { status?: string | null; active_continue_day?: ContinueDay | null }, "helpr");
   if (onDay) return onDay;

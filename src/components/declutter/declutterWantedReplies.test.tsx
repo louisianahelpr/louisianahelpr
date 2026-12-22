@@ -115,7 +115,7 @@ describe("board 117: Wanted near you and I have this", () => {
     const rows = await screen.findAllByRole("listitem");
     expect(rows[0].textContent).toContain("Up to $30 · Lexi L. · 4 mi");
     expect(within(rows[0]).getByText("$30").className).toContain("--burnt-sienna");
-    expect(within(rows[1]).getByText("Answered")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("Offer sent")).toBeInTheDocument();
     expect(within(rows[1]).queryByRole("button", { name: "I have this" })).toBeNull();
   });
 
@@ -131,17 +131,17 @@ describe("board 117: Wanted near you and I have this", () => {
     renderIt();
     const rows = await screen.findAllByRole("listitem");
     const row = (what: string) => rows.find((r) => r.textContent?.includes(what))!;
-    expect(within(row("Waiting one")).getByText("You answered · Waiting for them")).toBeInTheDocument();
-    expect(within(row("Waiting one")).queryByRole("button", { name: /I have this|Answer again/ })).toBeNull();
-    expect(within(row("Accepted one")).getByText("You answered · They accepted")).toBeInTheDocument();
-    expect(within(row("Accepted one")).queryByRole("button", { name: /I have this|Answer again/ })).toBeNull();
-    expect(within(row("Declined one")).getByText("They said no to your answer")).toBeInTheDocument();
-    expect(within(row("Expired one")).getByText("Your answer expired")).toBeInTheDocument();
-    expect(within(row("Voided one")).getByText("Your answer closed: that listing is no longer available")).toBeInTheDocument();
-    for (const w of ["Declined one", "Expired one", "Voided one"]) expect(within(row(w)).getByRole("button", { name: "Answer again" })).toBeInTheDocument();
+    expect(within(row("Waiting one")).getByText("Offer sent · Waiting for them")).toBeInTheDocument();
+    expect(within(row("Waiting one")).queryByRole("button", { name: /I have this|Send another offer/ })).toBeNull();
+    expect(within(row("Accepted one")).getByText("They accepted your offer")).toBeInTheDocument();
+    expect(within(row("Accepted one")).queryByRole("button", { name: /I have this|Send another offer/ })).toBeNull();
+    expect(within(row("Declined one")).getByText("They said no to your offer")).toBeInTheDocument();
+    expect(within(row("Expired one")).getByText("Your offer expired")).toBeInTheDocument();
+    expect(within(row("Voided one")).getByText("Your offer closed: that listing is no longer available")).toBeInTheDocument();
+    for (const w of ["Declined one", "Expired one", "Voided one"]) expect(within(row(w)).getByRole("button", { name: "Send another offer" })).toBeInTheDocument();
     expect(within(row("Fresh one")).getByRole("button", { name: "I have this" })).toBeInTheDocument();
     expect(row("Fresh one").querySelector("[data-wanted-answer-outcome]")).toBeNull();
-    fireEvent.click(within(row("Declined one")).getByRole("button", { name: "Answer again" }));
+    fireEvent.click(within(row("Declined one")).getByRole("button", { name: "Send another offer" }));
     expect(within(await screen.findByRole("dialog")).getByText("Declined one")).toBeInTheDocument();
   });
 
@@ -158,7 +158,7 @@ describe("board 117: Wanted near you and I have this", () => {
     const price = within(sheet).getByLabelText("Your price");
     expect(price).toHaveValue("30");
     expect(within(sheet).getByText(/You keep the whole/).textContent).toBe("You keep the whole $30. If Lexi accepts, Lexi pays and you're paid after the handover.");
-    expect(within(sheet).getByText(/48 hours to accept/).textContent).toBe("Lexi has 48 hours to accept. Your listing stays up at $40; if someone else buys it first, this answer ends.");
+    expect(within(sheet).getByText(/48 hours to accept/).textContent).toBe("Lexi has 48 hours to accept. Your listing stays up at $40; if someone else buys it first, this offer ends.");
     expect(sheet.textContent).not.toMatch(/\b(he|she|his|her)\b/);
     fireEvent.change(price, { target: { value: "31" } });
     expect(within(sheet).getByRole("alert").textContent).toContain("Up to $30, the lower of their Wanted price and your listing's price.");
@@ -262,7 +262,7 @@ describe("board 117: Wanted near you and I have this", () => {
 
   it("from an alert on a post that has closed: says so, and opens nothing", async () => {
     renderIt("/declutter?tab=wanted&answer=gone&item=i1");
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("That post has closed, or your listing is no longer close enough to answer it."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("That post has closed, or your listing is no longer close enough to offer."));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

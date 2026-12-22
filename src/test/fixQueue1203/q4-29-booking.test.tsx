@@ -93,7 +93,7 @@ describe("DEC-182: the seller's move of a booked pickup", () => {
     expect(screen.getByTestId("declutter-slot-picker")).toBeTruthy();
     refuse(Object.assign(new Error("invalid_slot"), { code: "P0001" }));
     await waitFor(() => expect(st.toastError).toHaveBeenCalledOnce());
-    expect(st.toastError.mock.calls[0][0]).toMatch(/^Pick a time before the buyer's 7-day pickup deadline \(.+\)\.$/);
+    expect(st.toastError.mock.calls[0][0]).toMatch(/^Pick a time before the buyer’s 7-day pickup deadline \(.+\)\.$/);
     expect(st.toastError.mock.calls[0][0]).not.toMatch(/seller's pickup times/);
     expect(screen.getByTestId("declutter-slot-picker")).toBeTruthy();
   });

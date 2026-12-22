@@ -19,8 +19,6 @@
  * Types: browseShellCards.d.mts.
  */
 
-import { jobCategoryTint } from "./jobCategoryTint.mjs";
-
 /** TIER_PERKS.free.platformFeePercent: the rate every guest card is priced at (DashboardGuest, GUEST_FEE_PERCENT). */
 export const SHELL_GUEST_FEE_PERCENT = 12;
 /** helprFlatFee.ts HELPR_FLAT_FEE_PERCENT / HELPR_FLAT_FEE_CENTS / the giveaway stamp. */
@@ -38,7 +36,7 @@ export const SHELL_CATEGORY_LABELS = {
   handyman: "Handyman",
   moving: "Moving",
   errands: "Errands",
-  declutter_help: "Declutter help",
+  declutter_help: "Clearing out stuff",
   delivery: "Delivery",
   pet_care: "Pet care",
   assembly: "Assembly",
@@ -60,6 +58,9 @@ export const SHELL_CATEGORY_LABELS = {
   other: "Other",
 };
 
+/** The most rows one read brings back. */
+const SHELL_READ_LIMIT = 40;
+
 /** The columns api/share.ts selects. Nothing else is read, so nothing else can reach the markup. */
 export const SHELL_JOB_COLUMNS =
   "title,category,budget,location,status,expires_at,boost_expires_at,boosted_at,created_at,is_urgent,urgent_fee,is_group_job,helpers_needed,helper_fee_flat_cents,helper_fee_percent,date_needed,date_window_end,start_time,is_flexible_schedule";
@@ -76,7 +77,7 @@ export function browseShellRowsUrl(supabaseUrl) {
   u.searchParams.set("select", SHELL_JOB_COLUMNS);
   u.searchParams.set("payment_status", "neq.abandoned");
   u.searchParams.set("order", "boosted_at.desc.nullslast,created_at.desc");
-  u.searchParams.set("limit", "40");
+  u.searchParams.set("limit", String(SHELL_READ_LIMIT));
   return u.toString();
 }
 
@@ -236,31 +237,21 @@ export function escapeShellText(value) {
 }
 
 /**
- * The guest JobCard's own class strings (src/components/dashboard/JobCard.tsx, JobCategoryTab, MoneyAmount), so the
- * HTML card stands where the real one lands. The test renders the real guest JobCard and requires each of these on
- * the matching element.
+ * The guest JobCard's own class strings (src/components/dashboard/JobCard.tsx, JobQuietRow, MoneyAmount), so the
+ * HTML row stands where the real one lands. The test renders the real guest JobCard and requires each of these on
+ * the matching element. Owner 12-21 (quiet list): title and price, then one grey line of words.
  */
 export const SHELL_CARD_CLASSES = {
-  // Design audit A J2 (owner approved 11-08): the feed's cards are hairline ROWS (data-feed-row), the category on
-  // the place line, at most one badge in its own line above the title (the shell draws none: an empty line is hidden).
   root: "group relative h-full cursor-pointer border-b border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors lg:hover:bg-muted/50",
   inner: "relative h-full",
-  badgeLine: "flex pl-3 pt-2.5 -mb-1.5 empty:hidden",
-  catLabel: "job-cat-label inline-flex items-center gap-1.5 min-w-0 text-ds-11 font-semibold text-muted-foreground shrink-0",
-  body: "w-full pl-3 pt-2.5 pb-2.5",
+  body: "w-full py-4",
   titleRow: "flex items-center justify-between gap-3",
-  title: "job-card-title senior-clamp-2 text-headline-card flex-1 font-display font-bold text-foreground leading-tight line-clamp-2 break-words min-w-0",
+  title: "job-card-title text-headline-card flex-1 min-w-0 font-bold leading-snug break-words text-foreground",
   chip: "money-chip inline-flex flex-col items-center justify-center rounded-ds-md text-center px-2.5 py-1 shrink-0 self-start",
   amount: "font-sans leading-none tabular-nums text-ds-17",
-  metaWrap: "mt-1 flex flex-col gap-0.5 text-ds-11 leading-tight text-muted-foreground",
-  metaRow: "job-meta-row flex items-center gap-x-2.5 flex-nowrap max-[359px]:flex-wrap overflow-hidden",
-  // Photo-first cards (Q2043 + Q2036): the picture tile beside the text, same size as the app's (owner 11-25: no poster-face line, a guest card draws none).
-  mediaRow: "flex items-stretch",
-  mediaPad: "py-2.5",
-  media: "relative shrink-0 self-start w-10 h-10 overflow-hidden rounded-xl",
-  textCol: "job-card-media-col min-w-0 flex-1",
-  // V-102: the muted chevron at the row's right edge (cardGeometry JOB_ROW_CHEVRON), so the shell row is the real one.
-  chevron: "flex items-center shrink-0 pl-1 pr-1.5 text-muted-foreground/70",
+  meta: "mt-0.5 text-ds-13 leading-normal text-muted-foreground",
+  town: "break-words",
+  part: "whitespace-nowrap",
 };
 
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -280,28 +271,6 @@ export function shellDayLabel(job) {
   return `Any day ${a}-${a.split(" ")[0] === b.split(" ")[0] ? b.split(" ")[1] : b}`;
 }
 
-/** jobDayLabelShort (src/lib/jobDateWindow.ts): a phone row's one day, "Sun 11/29"; a window as shellDayLabel. */
-function shellDayLabelShort(job) {
-  const first = typeof job.date_needed === "string" ? job.date_needed.slice(0, 10) : "";
-  if (!YMD.test(first)) return "";
-  const end = typeof job.date_window_end === "string" ? job.date_window_end.slice(0, 10) : "";
-  if (!YMD.test(end) || end <= first) return `${utcDay(first, { weekday: "short" })} ${utcDay(first, { month: "numeric", day: "numeric" })}`;
-  return shellDayLabel(job);
-}
-
-/**
- * The row's meta icons (owner 2026-11-27: a pin, a calendar and a clock name the town, the day and the time, in place
- * of the "·" between them), lucide's own drawings at JobCard's JOB_ROW_META_ICON size.
- */
-const shellIcon = (name, inner) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-${name} w-3 h-3 shrink-0" aria-hidden="true">${inner}</svg>`;
-const SHELL_PIN_SVG = shellIcon("map-pin", '<path vector-effect="non-scaling-stroke" d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle vector-effect="non-scaling-stroke" cx="12" cy="10" r="3"></circle>');
-const SHELL_CALENDAR_SVG = shellIcon("calendar", '<path vector-effect="non-scaling-stroke" d="M8 2v3"></path><path vector-effect="non-scaling-stroke" d="M16 2v3"></path><rect vector-effect="non-scaling-stroke" x="3" y="3" width="18" height="18" rx="2"></rect><path vector-effect="non-scaling-stroke" d="M3 9h18"></path>');
-/** V-102: lucide chevron-right at w-4 h-4, inside the row's chevron span (JobCard's ChevronRight). */
-const SHELL_CHEVRON_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right w-4 h-4" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="m9 18 6-6-6-6"></path></svg>';
-const SHELL_CLOCK_SVG = shellIcon("clock", '<circle vector-effect="non-scaling-stroke" cx="12" cy="12" r="10"></circle><path vector-effect="non-scaling-stroke" d="M12 6v6l4 2"></path>');
-
 /** jobStartTimeLabel (src/lib/jobDate.ts): "9:00 AM", "Flexible", "9:00 AM · Flexible", or null. */
 export function shellTimeLabel(startTime, isFlexible) {
   const raw = typeof startTime === "string" ? startTime.trim() : "";
@@ -317,53 +286,33 @@ export function shellTimeLabel(startTime, isFlexible) {
 }
 
 /**
- * The guest JobCard's "when" group (date · time, or Flexible), with the line break it takes below 360 px: without
- * it the shell's cards were a line shorter than the app's, so the list and the footer jumped when the app took over
- * (lead 11-14). src/test/browseShellMatchesFirstRender.test.tsx renders the real card for each case and requires the
- * same text and the same element classes.
+ * The row's grey line, "Baton Rouge · Wed, Dec 30 · 9:00 AM", as JobQuietRow draws it: each dot stays with the words
+ * before it, and the line wraps rather than cutting a town, a day or a time.
+ * src/test/browseShellMatchesFirstRender.test.tsx renders the real row for each case and requires the same markup.
  */
-export function shellWhenHtml(job) {
+export function shellMetaHtml(job) {
+  const c = SHELL_CARD_CLASSES;
   const day = shellDayLabel(job);
   const time = shellTimeLabel(job.start_time, job.is_flexible_schedule);
-  // Phone "Sun 11/29", from 640px "Sun, Nov 29" (owner 2026-11-27: the one line fits at 375).
-  const dayHtml = (label) =>
-    `<span class="flex items-center gap-1">${SHELL_CALENDAR_SVG}<span class="font-sans whitespace-nowrap sm:hidden">${escapeShellText(shellDayLabelShort(job))}</span><span class="font-sans whitespace-nowrap hidden sm:inline">${escapeShellText(label)}</span></span>`;
-  let inner;
-  // JobCard's own test: no date_needed and no start_time (raw), whatever the Flexible tick says.
-  if (!job.date_needed && !job.start_time) inner = `<span class="flex items-center gap-1">${SHELL_CALENDAR_SVG}<span class="font-sans">Flexible</span></span>`;
-  else {
-    inner = day ? dayHtml(day) : "";
-    // Visual check 2 (12-03), as JobCard's row: the clock whole, a " · Flexible" after it ends in "…" when the line runs out.
-    const t = time ? time.replace(/:00(?= [AP]M)/g, "") : "";
-    const cut = t.indexOf(" · ");
-    const label = cut > 0
-      ? `<span class="font-sans whitespace-nowrap">${escapeShellText(t.slice(0, cut))}</span><span class="font-sans truncate" data-meta-time-tail="">${escapeShellText(t.slice(cut))}</span>`
-      : `<span class="font-sans whitespace-nowrap">${escapeShellText(t)}</span>`;
-    if (time) inner += `<span data-meta-time="true" class="min-w-0 flex items-center gap-1">${SHELL_CLOCK_SVG}${label}</span>`;
-  }
-  return (
-    '<span aria-hidden="true" data-meta-break="true" class="hidden max-[359px]:block basis-full h-0.5"></span>' +
-    `<span class="inline-flex items-center min-w-0 gap-x-2.5">${inner}</span>`
-  );
+  const parts = [`<span class="${c.town}" data-meta-town="">${escapeShellText(shellTown(job.location))}</span>`];
+  if (day) parts.push(escapeShellText(day));
+  if (time) parts.push(`<span data-meta-time="">${escapeShellText(time)}</span>`);
+  else if (!day) parts.push("Flexible");
+  return parts
+    .map((part, i) => `<span${i === 0 ? "" : ` class="${c.part}"`}>${part}${i < parts.length - 1 ? '<span aria-hidden="true"> ·</span>' : ""}</span>`)
+    .join(" ");
 }
 
 function cardHtml(job) {
   const c = SHELL_CARD_CLASSES;
-  const label = escapeShellText(SHELL_CATEGORY_LABELS[job.category]);
   const title = escapeShellText(String(job.title).trim());
-  const town = escapeShellText(shellTown(job.location));
   const net = shellTakeHomeDollars(job).toLocaleString("en-US");
+  // The price's rust, size and bare look are index.css's own ([data-feed-row] .money-chip), over the app's same chip.
   return (
-    `<div data-feed-card="" data-feed-row="" class="${c.root}"><div class="${c.inner}">` +
-    `<div class="${c.mediaRow}"><div class="${c.mediaPad}"><div class="${c.media}" style="background:${jobCategoryTint(job.category).background}"></div></div><div class="${c.textCol}">` +
-    `<div data-job-badge-line="" class="${c.badgeLine}"></div>` +
-    `<div class="${c.body}"><div class="${c.titleRow}">` +
-    `<h2 class="${c.title}" style="color:hsl(var(--ink-deep));letter-spacing:-0.02em">${title}</h2>` +
-    `<div class="${c.chip}" style="background:hsl(var(--bark) / 0.1);border:0.5px solid hsl(var(--bark) / 0.28)">` +
-    // Owner 2026-11-27: the price stands alone, no "after fees" under it (as the app's chip).
-    `<span class="${c.amount}" style="font-weight:800;color:hsl(var(--bark));letter-spacing:-0.02em"><span style="font-size:0.82em;vertical-align:0.02em;margin-right:0.5px">$</span>${net}</span></div>` +
-    `</div><div class="${c.metaWrap}"><div class="${c.metaRow}"><span class="${c.catLabel}" style="color:${jobCategoryTint(job.category).color}"><span class="font-sans truncate">${label}</span></span><span class="flex items-center gap-1 min-w-[3.625rem] overflow-hidden shrink-[999]">${SHELL_PIN_SVG}<span class="truncate font-sans min-w-[2.75rem]">${town}</span></span>${shellWhenHtml(job)}</div></div>` +
-    `</div></div><span data-row-chevron="" aria-hidden="true" class="${c.chevron}">${SHELL_CHEVRON_SVG}</span></div></div></div>`
+    `<div data-feed-card="" data-feed-row="" class="${c.root}"><div class="${c.inner}"><div class="${c.body}"><div class="${c.titleRow}">` +
+    `<h2 class="${c.title}">${title}</h2>` +
+    `<div class="${c.chip}"><span class="${c.amount}" style="letter-spacing:-0.02em"><span style="font-size:0.82em;vertical-align:0.02em;margin-right:0.5px">$</span>${net}</span></div>` +
+    `</div><p class="${c.meta}" data-job-row-meta="">${shellMetaHtml(job)}</p></div></div></div>`
   );
 }
 
@@ -402,7 +351,7 @@ export function shellFooterHtml(emblem, now = Date.now()) {
  * Edit the empty state, then paste the string the test prints.
  */
 export const SHELL_EMPTY_HTML =
-  `<div aria-hidden="true" inert="" class="flex flex-col"><div class="empty-state-dock flex-1 min-w-0 max-w-full flex flex-col items-center text-center justify-center gap-5 px-5 sm:px-8 py-10" style="border-top-left-radius:0;border-top-right-radius:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:none;padding-bottom:calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 2rem)" data-empty-state="dock"><div class="w-[88px] h-[88px] rounded-full flex items-center justify-center" style="background-color:var(--empty-bubble-bg);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid hsl(var(--olivewood) / 0.09);box-shadow:inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 1px 0 hsl(var(--bark) / 0.06), 0 1px 3px hsl(var(--olivewood) / 0.06), 0 6px 18px -4px hsl(var(--olivewood) / 0.10)" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search w-9 h-9" aria-hidden="true" style="color:hsl(var(--bark))"><path vector-effect="non-scaling-stroke" d="m21 21-4.34-4.34"></path><circle vector-effect="non-scaling-stroke" cx="11" cy="11" r="8"></circle></svg></div><div class="w-full min-w-0 flex flex-col items-center gap-3"><div class="w-full min-w-0 space-y-2"><p data-empty-title="" class="font-sans font-bold leading-tight break-words [text-wrap:balance] text-headline-section" style="color:hsl(var(--ink-deep));letter-spacing:-0.015em">No open jobs right now.</p><p class="font-sans text-ds-13 leading-relaxed max-w-[26rem] mx-auto break-words [text-wrap:balance]" style="color:hsl(var(--olivewood) / 0.8)">New jobs show up here as people post them.</p></div><div class="flex flex-col items-center gap-2.5"><button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full tracking-[-0.01em] ring-offset-background transition-[transform,box-shadow,filter,background-color] duration-[150ms] ease-ds-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-[18px] [&amp;_svg]:shrink-0 ctl-tint border-[1.5px] border-foreground/70 bg-background/70 backdrop-blur-md shadow-none active:scale-[0.97] h-11 px-5 text-ds-16 font-semibold">Get job alerts</button><button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold tracking-[-0.01em] ring-offset-background transition-[transform,box-shadow,filter,background-color] duration-[150ms] ease-ds-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-[18px] [&amp;_svg]:shrink-0 link-standard shadow-none h-11 px-4 text-ds-14 text-muted-foreground" type="button">Browse used items for sale (Declutter)</button></div></div></div></div>`;
+  `<div aria-hidden="true" inert="" class="flex flex-col"><div class="flex min-w-0 max-w-full flex-1 flex-col items-center justify-center px-1 py-12 text-center" data-empty-state="quiet"><p data-empty-title="" class="font-sans text-ds-28 font-bold leading-tight tracking-[-0.015em] text-[hsl(var(--ink-deep))] break-words [text-wrap:balance]">No open jobs right now.</p><p class="mt-2 max-w-[26rem] font-sans text-ds-16 leading-normal text-muted-foreground break-words [text-wrap:balance]">New jobs show up here as people post them.</p><div class="mt-8"><button class="inline-flex items-center justify-center gap-2 whitespace-nowrap tracking-[-0.01em] ring-offset-background transition-[transform,box-shadow,filter,background-color] duration-[150ms] ease-ds-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-[18px] [&amp;_svg]:shrink-0 btn-grad-primary !text-[hsl(var(--parchment))] [&amp;_*]:!text-[hsl(var(--parchment))] hover:brightness-110 shadow-[0_1px_2px_hsl(var(--ink-deep)/0.10),0_2px_6px_-2px_hsl(var(--ink-deep)/0.12)] active:scale-[0.97] active:shadow-[0_1px_1px_hsl(var(--ink-deep)/0.14)] h-14 px-6 py-2 text-ds-16 min-w-[240px] max-w-full rounded-full font-semibold" type="button" data-guest-alerts="">Get job alerts</button></div></div></div>`;
 
 /** PublicLayout's root class for a signed-out web visitor (src/test/browseShellFooter.test.tsx holds them equal). */
 export const SHELL_LAYOUT_CLASS =
@@ -413,63 +362,48 @@ export const SHELL_LAYOUT_CLASS =
 export const SHELL_PUBLIC_CONTAINER = "max-w-[78rem] mx-auto";
 
 /**
- * Owner 11-21: the page's back arrow (PageHeader's BackButton, left of "Jobs"), drawn inert in the same 44px box
- * (BackButton's BACK_BUTTON_BOX_CLASS) so the title sits where the app puts it and the arrow does not pop in.
- */
-const SHELL_BACK_HTML =
-  `<div class="shrink-0" aria-hidden="true"><span class="w-11 h-11 -ml-2 flex items-center justify-center" style="color:hsl(var(--olivewood))">` +
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left w-5 h-5" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="m12 19-7-7 7-7"></path><path vector-effect="non-scaling-stroke" d="M19 12H5"></path></svg>` +
-  `</span></div>`;
-
-/**
  * The desktop browser starts at 900px (useIsWebDesktop's WEB_DESKTOP_QUERY), where /browse wears the site frame; below
  * it the page is the app's guest screen (Q2836). The shell's desktop-only pieces carry this.
  */
 export const SHELL_DESKTOP_ONLY = "hidden min-[900px]:block";
 
-// First launch 12-03: the guest screen's rows under the app bar, so the first job does not move when the app takes
-// over: the Jobs | Declutter tab row (GuestSectionSwitch: 44px, "Jobs" underlined, "Declutter" muted; owner 12-12: no
-// "+ Post a job" at its end, the page's round "+" floats instead) and the two intro lines (GuestIntro). Same look as those components; English only,
-// aria-hidden, like the shell's other words. Guard: src/test/firstLaunchPolish1203.test.tsx.
-// CI 12-03: /browse's inlined CSS is capped at 6,000 B gz (MAX_BROWSE_INLINE_BYTES, never raised), so the declarations
-// only this overlay used are inline styles or svg sizes here (tint border/fill/text, intro padding, text-wrap, the H's
-// object-fit), and classes with no visible effect in this markup are left off (items-end and ml-auto in a two-child
-// justify-between row of equal 44px tabs; rounded-sm on tabs with no fill; ring/hover on an inert overlay). 6,005 -> 5,869 B gz.
-const SHELL_TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-13 min-[420px]:text-ds-15 font-semibold";
-// mt-1: the page's row sits 4px under the 54px bar (PageScaffold tightPanelGap), so y58 here too.
-export const SHELL_GUEST_TABS_HTML =
-  `<div data-shell-guest-tabs="" class="flex items-center justify-between gap-3 border-b border-border/60 mt-1">` +
-  `<div class="flex gap-5"><span class="${SHELL_TAB} text-foreground section-tab-selected">Jobs</span><span class="${SHELL_TAB} text-muted-foreground">Declutter</span></div>` +
-  `</div>` +
-  `<div data-shell-guest-intro="" style="padding:.5rem 0"><p class="text-ds-13 font-semibold text-foreground" style="text-wrap:pretty">Louisiana’s local marketplace.</p>` +
-  `<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.</p></div>`;
-/** Review 12-03: over the empty state line 2 (prices, "tap one") points at nothing, so it is held invisible, as the page does. */
-const SHELL_PRICE_LINE = '<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">';
-export const SHELL_GUEST_TABS_EMPTY_HTML = SHELL_GUEST_TABS_HTML.replace(SHELL_PRICE_LINE, '<p class="text-ds-13 text-muted-foreground invisible" style="text-wrap:pretty">');
+/** How many jobs the tab says, as the page counts them: null at zero, and null when the read may have been cut short. */
+export function shellJobsCount(rows, now = Date.now()) {
+  if (!Array.isArray(rows) || rows.length >= SHELL_READ_LIMIT) return null;
+  return rows.filter((j) => j && typeof j === "object" && (!j.expires_at || Date.parse(j.expires_at) > now)).length || null;
+}
+const jobsWord = (count) => (count ? `Jobs (${count})` : "Jobs");
+
+// Owner 12-21 (quiet list): the guest screen's one tab row (GuestSectionSwitch: "Jobs (4)" underlined, "Declutter"
+// muted, the search and filter icons at the right end), then the list with nothing between. English only, aria-hidden.
+// /browse's inlined CSS is capped at 6,000 B gz (MAX_BROWSE_INLINE_BYTES, never raised), so classes with no visible
+// effect on an inert picture (focus rings, group names) are left off. Guard: src/test/quietJobRows1221.test.tsx.
+const SHELL_TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-15 min-[375px]:text-ds-17";
+const shellTabIcon = (inner) =>
+  `<span class="flex h-11 w-11 items-center justify-end text-muted-foreground"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg></span>`;
+const SHELL_SEARCH_ICON = shellTabIcon('<path vector-effect="non-scaling-stroke" d="m21 21-4.34-4.34"></path><circle vector-effect="non-scaling-stroke" cx="11" cy="11" r="8"></circle>');
+const SHELL_FILTER_ICON = shellTabIcon('<path vector-effect="non-scaling-stroke" d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3"></path>');
+export function shellGuestTabsHtml(count = null) {
+  return (
+    `<div data-shell-guest-tabs="" class="flex min-h-11 items-center justify-between border-b border-border/60 mt-1">` +
+    `<div class="flex gap-5 min-[375px]:gap-7"><span class="${SHELL_TAB} font-semibold text-foreground section-tab-selected">${jobsWord(count)}</span><span class="${SHELL_TAB} font-medium text-muted-foreground">Declutter</span></div>` +
+    `<div class="flex">${SHELL_SEARCH_ICON}${SHELL_FILTER_ICON}</div></div>`
+  );
+}
 
 /**
- * First launch 12-03: the desktop page's rows between the "Jobs" title and the list (GuestIntroLines desktop, then
- * GuestBrowseHeaderRow's count row: min-h-11, mb-3, held invisible), so the cards do not drop ~92px when the app
- * replaces the overlay (design rule 10). From 900px only, like the page (no intro row on the desktop frame below it).
+ * The app guest bar (AppTopBar's signed-out row at PageScaffold's 16px gutter, 56px): the H and the wordmark, nothing
+ * else (no back arrow; "Join / Log in" is the app's to draw). Below 900px only.
  */
-export const SHELL_GUEST_DESK_ROWS_HTML =
-  `<div class="${SHELL_DESKTOP_ONLY}"><p data-shell-guest-intro-desk="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Louisiana’s local marketplace.</span> Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.</p>` +
-  `<div class="mb-3 flex min-h-11 items-center invisible"></div></div>`;
-
-/**
- * The app guest bar's first row (AppTopBar's COMPACT_TOP_ROW at PageScaffold's 16px gutter): the back arrow to Home
- * (owner 11-21; the web only, and the shell is only ever served on the web) and the H (HelprMark sm, emblemOnly, h-8;
- * hidden below 360px as AppTopBar's is, never squashed: visual check 12-03).
- * Below 900px only.
- */
-function shellPhoneTopHtml(emblem, empty = false) {
+function shellPhoneTopHtml(emblem, count) {
   const h = emblem
-    ? `<img src="${escapeShellText(emblem.src)}" srcset="${escapeShellText(emblem.srcset)}" sizes="32px" alt="" class="helpr-emblem h-8 w-auto shrink-0 max-[359px]:hidden select-none" style="object-fit:contain" draggable="false">`
+    ? `<img src="${escapeShellText(emblem.src)}" srcset="${escapeShellText(emblem.srcset)}" sizes="32px" alt="" class="helpr-emblem h-8 w-auto shrink-0 select-none" style="object-fit:contain" draggable="false">`
     : "";
   return (
     `<div data-shell-phone-top="" aria-hidden="true" class="min-[900px]:hidden px-4" style="padding-top:var(--safe-area-top, 0px)">` +
-    `<div class="app-top-bar flex items-center gap-1 pt-2 pb-0.5">${SHELL_BACK_HTML.replace(' aria-hidden="true"', "")}` +
-    `<div class="flex min-w-0 flex-1 items-center">${h}</div></div>${empty ? SHELL_GUEST_TABS_EMPTY_HTML : SHELL_GUEST_TABS_HTML}</div>`
+    `<div class="app-top-bar flex items-center gap-2 h-14">${h}` +
+    `<span class="helpr-lockup-sm flex min-w-0 flex-col font-sans leading-none"><span class="helpr-lockup-state uppercase" style="font-weight:600;color:hsl(var(--accent-ink));margin-bottom:0.2em">Louisiana</span><span class="helpr-lockup-name" style="font-weight:600;color:hsl(var(--ink-deep))">Helpr</span></span>` +
+    `</div>${shellGuestTabsHtml(count)}</div>`
   );
 }
 
@@ -486,6 +420,7 @@ export function browseShellHtml(rows, now = Date.now(), emblem = null) {
   const jobs = selectShellJobs(rows, now);
   const empty = shellFeedIsEmpty(rows, now);
   if (jobs.length === 0 && !empty) return "";
+  const count = shellJobsCount(rows, now);
   // The nav's H emblem (HelprMark size md, emblemOnly), the very file the page's own <img> and index.html's
   // #emblem-preload fetch, so the bar reads as the page's own from the first paint.
   const mark = emblem
@@ -503,14 +438,14 @@ export function browseShellHtml(rows, now = Date.now(), emblem = null) {
     `<div class="${SHELL_LAYOUT_CLASS}" style="--bottom-nav-h:0px"><div aria-hidden="true" class="mesh-gradient-global"></div>` +
     // Audit 11-30 round 2 (lead queue, from #5078): below 900px the page is the app's guest screen (Q2836), so the
     // desktop pieces (the site bar, its spacer, the big "Jobs" title row and the footer) are drawn only from 900px
-    // (SHELL_DESKTOP_ONLY), and a phone gets the app bar's own first row instead (SHELL_PHONE_TOP_HTML: the back
-    // arrow to Home, then the H). Before, a phone saw the desktop shape for the moment before the app replaced it.
+    // (SHELL_DESKTOP_ONLY), and a phone gets the app bar's own first row instead (shellPhoneTopHtml: the H and the wordmark,
+    // then the tab row). Before, a phone saw the desktop shape for the moment before the app replaced it.
     `<div aria-hidden="true" class="fixed top-0 left-0 right-0 z-50 glass-nav ${SHELL_DESKTOP_ONLY}" style="padding-top:max(var(--safe-area-top, 0px), 0.25rem)"><div class="w-full flex items-center justify-between h-[var(--public-nav-h)] px-5 sm:px-8 lg:px-12 ${SHELL_PUBLIC_CONTAINER}">${mark}</div></div>` +
     `<div aria-hidden="true" class="${SHELL_DESKTOP_ONLY}" style="height:calc(max(var(--safe-area-top, 0px), 0.25rem) + var(--public-nav-h))"></div>` +
-    shellPhoneTopHtml(emblem, empty) +
-    `<div class="flex-1 outline-none"><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure px-5 sm:px-8 lg:px-12 pt-[var(--shell-gap)] pb-[var(--shell-gap)] sm:pt-6 sm:pb-6 ${SHELL_DESKTOP_ONLY}"><div class="flex items-center gap-3">${SHELL_BACK_HTML}<div class="flex flex-col leading-none min-w-0"><h1 class="text-page-title leading-tight truncate">Jobs</h1></div></div></div>` +
-    `<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">${SHELL_GUEST_DESK_ROWS_HTML}` +
-    (empty ? SHELL_EMPTY_HTML : `<div class="grid grid-cols-1 gap-list md:grid-cols-2 md:gap-4">${jobs.map(cardHtml).join("")}</div>`) +
+    shellPhoneTopHtml(emblem, count) +
+    `<div class="flex-1 outline-none"><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure px-5 sm:px-8 lg:px-12 pt-[var(--shell-gap)] pb-[var(--shell-gap)] sm:pt-6 sm:pb-6 ${SHELL_DESKTOP_ONLY}"><div class="flex items-center gap-3"><div class="flex flex-col leading-none min-w-0"><h1 class="text-page-title leading-tight truncate">${jobsWord(count)}</h1></div></div></div>` +
+    `<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">` +
+    (empty ? SHELL_EMPTY_HTML : `<div class="grid grid-cols-1 md:grid-cols-2 md:gap-x-8">${jobs.map(cardHtml).join("")}</div>`) +
     `</div></div></div></div>` +
     (emblem ? `<div class="${SHELL_DESKTOP_ONLY}">${shellFooterHtml(emblem, now)}</div>` : "") +
     `</div></div>`

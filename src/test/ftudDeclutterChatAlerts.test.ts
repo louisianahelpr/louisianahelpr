@@ -3,7 +3,7 @@
  * Behaviour of the SQL is proved in PGlite (src/test/pglite/ftudDeclutterChatAlerts.pglite.mjs); this guard holds the
  * newest definitions, the email switch, the Spanish shapes and the Settings words to it.
  *
- * @mutate supabase/migrations/20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql | '/declutter?tab=deliver' \|\| CASE WHEN t.source_kind = 'declutter_delivery' THEN '&delivery_talk=' \|\| t.id::text ELSE '' END | '/declutter?tab=deliver'
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | '/declutter?tab=deliver' \|\| CASE WHEN t.source_kind = 'declutter_delivery' THEN '&delivery_talk=' \|\| t.id::text ELSE '' END | '/declutter?tab=deliver'
  * @mutate supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql |          'Unread message', 'messages') |          'Unread message', 'declutter_sales')
  * @mutate supabase/migrations/20261212174946_push_carries_notification_id.sql |     SELECT COALESCE(title_pref_columns ->> NEW.title, pref_column) INTO pref_col |     SELECT pref_column INTO pref_col
  * @mutate supabase/functions/_shared/notificationTypes.ts | ? NOTIFICATION_TYPE_MAP.message.prefCol : null | ? null : null

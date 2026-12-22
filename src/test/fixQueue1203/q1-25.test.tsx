@@ -35,8 +35,8 @@
  * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |      OR h.problem_note LIKE 'The Helpr can''t finish the delivery:%'\n     OR h.problem_note LIKE 'The Helpr says | OR h.problem_note LIKE 'The Helpr says
  * @mutate src/lib/shops/errors.ts |   problem_not_yours: "shb.err.problemNotYours", |
  * @mutate src/components/shops/ShopDigitalOrder.tsx | && !reportedAt && !withdrawn && !handover.isLoading && ( | && !reportedAt && !handover.isLoading && (
- * @mutate supabase/migrations/20261209091011_shops_no_report_after_withdraw.sql | AND h.problem_withdrawn_at IS NOT NULL) THEN | AND false) THEN
- * @mutate supabase/migrations/20261217013357_shops_problem_alert_names_the_kind.sql |   IF h.problem_withdrawn_at IS NOT NULL THEN |   IF false THEN
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | AND h.problem_withdrawn_at IS NOT NULL) THEN | AND false) THEN
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |   IF h.problem_withdrawn_at IS NOT NULL THEN |   IF false THEN
  * @mutate src/lib/i18n/enShopOrders.ts | "The shop gets paid when the 72 hours are up." | "The shop gets paid and the sale is final."
  * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |   PERFORM public.shops_confirm_pickup(o.id); |   NULL;
  * @mutate src/components/shops/ShopHandoverActions.tsx |   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") { |   if (false) {

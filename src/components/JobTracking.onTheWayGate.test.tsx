@@ -195,7 +195,7 @@ describe("the gate keys on the STEP, not on where the rail happens to sit", () =
 // F260q (owner 11-11 "Spanish EVERYTHING now"): the tracker's step button speaks the member's language (enTracker /
 // esTracker); "Ya llegué" is the same words Home's To-do button says.
 // @mutate src/components/JobTrackingView.tsx | label={arrivalRefusedHere ? t("trk.retryLocation") : nextStatus.action ? stepAction(nextStatus.key) : nextStatus.label} | label={arrivalRefusedHere ? t("trk.retryLocation") : (nextStatus.action ?? nextStatus.label)}
-// @mutate src/components/JobTrackingView.tsx | const stepAction = (key: string): string => t(`trk.act.${key}` as MsgKey); | const stepAction = (key: string): string => STATUSES.find((s) => s.key === key)?.action ?? key;
+// @mutate src/components/tracker/stepAction.ts | export const stepAction = (key: string): string => t(`trk.act.${key}` as MsgKey); | export const stepAction = (key: string): string => key;
 describe("the tracker's step button in Spanish (F260q)", () => {
   it("a Spanish Helpr reads Voy en camino; the words match trackerSteps' English and Home's Ya llegué", async () => {
     const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");

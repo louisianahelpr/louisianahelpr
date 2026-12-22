@@ -371,7 +371,7 @@ function payoutDayText(iso: string): string {
  * SHO-266: where a pending payout stands for this shop: payouts work ("ready"), no payout account yet ("needs_setup"),
  * payout setup not offered right now ("blocked"), or not known (null: the neutral words).
  */
-export type ShopPayoutSetup = "ready" | "needs_setup" | "blocked" | null;
+export type ShopPayoutSetup = "ready" | "needs_setup" | "checking" | "blocked" | null;
 
 /** The payout line under a handed-over order, in the shop's words. SHO-258: every status has words (never blank). */
 export function payoutText(
@@ -402,6 +402,7 @@ export function payoutText(
     case "pending":
       if (payoutSetup === "ready") return t("shb.payout.pendingReady", { amount: dollars(p.amount_cents), debt });
       if (payoutSetup === "needs_setup") return t("shb.payout.pendingNeedsSetup", { amount: dollars(p.amount_cents), debt });
+      if (payoutSetup === "checking") return t("shb.payout.pendingChecking", { amount: dollars(p.amount_cents), debt }); // FTU-1437
       if (payoutSetup === "blocked") return t("shb.payout.pendingBlocked", { amount: dollars(p.amount_cents), debt });
       return t("shb.payout.pending", { amount: dollars(p.amount_cents), debt });
     // SHO-258: an admin is holding this payout (a refund made in Stripe, a payee check): it was a blank line.

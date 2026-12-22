@@ -5,7 +5,7 @@
  * and its loading skeleton's header row the same 16px.
  *
  * @mutate src/pages/home/DashboardGuest.tsx |         tightGutter\n |
- * @mutate src/components/GuestBrowseSkeleton.tsx | flex h-14 items-center gap-1 px-4 lg:px-8" data-skeleton-top-row=""> | flex h-14 items-center gap-1 px-5 lg:px-8" data-skeleton-top-row="">
+ * @mutate src/components/GuestBrowseSkeleton.tsx | flex h-14 items-center gap-2 px-4 lg:px-8" data-skeleton-top-row=""> | flex h-14 items-center gap-2 px-5 lg:px-8" data-skeleton-top-row="">
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

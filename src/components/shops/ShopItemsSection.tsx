@@ -1,7 +1,7 @@
 /**
  * /shops/mine, below the shop form: the owner's items and the shop's daily
  * order limit (Shops slice 2; docs/specs/local-shops-prep.md L20-L22, L52).
- * Every item that is not withdrawn, with where it stands (draft, waiting for
+ * Every item, taken-down ones in their own list (SHO-120), with where it stands (draft, waiting for
  * a review, listed, not approved), Edit and Take down. The server decides
  * every rule (shops_* RPCs) and this shows its words.
  */
@@ -13,14 +13,18 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import {
+  fetchItemOpenOrders,
   fetchShopItems,
+  fetchTakenDownItems,
   itemPhotoUrl,
   readinessLabel,
+  relistShopItem,
   SHOP_ITEM_TYPE_LABEL,
   withdrawShopItem,
   type ShopItem,
   type ShopItemKind,
   type ShopItemStatus,
+  type TakenDownItem,
 } from "@/lib/shops/items";
 import { shopWords } from "@/lib/shops/shopWords";
 import { fetchMyDigitalFiles, removeDigitalFile } from "@/lib/shops/digitalFiles";
@@ -69,7 +73,7 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked, hasOptions = fals
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {/* SHO-142: the first photo, so the owner finds the item by sight. */}
         {cover ? (
-          <img src={itemPhotoUrl(cover.storage_path)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" data-testid="shop-item-thumb" />
+          <img src={itemPhotoUrl(cover.storage_path ?? "")} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" data-testid="shop-item-thumb" />
         ) : (
           <span className="block h-12 w-12 shrink-0 rounded-lg bg-muted" aria-hidden data-testid="shop-item-thumb" />
         )}
@@ -93,6 +97,43 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked, hasOptions = fals
         </Button>
       </div>
     </li>
+  );
+}
+
+const TAKEN_DOWN_KEY = ["shops", "taken-down-items"] as const;
+
+/** SHO-120: the owner's taken-down items, each with "List again". Nothing shows when there are none. */
+function TakenDownItems({ items, failed, onRetry, busy, onRelist }: { items: TakenDownItem[]; failed: boolean; onRetry: () => void; busy: boolean; onRelist: (id: string) => void }) {
+  const { t } = useLanguage();
+  if (failed) {
+    return (
+      <div className="flex items-center gap-2" role="alert">
+        <p className="text-ds-13 text-muted-foreground">{t("sed.it.downFailed")}</p>
+        <Button type="button" size="sm" variant="outline" onClick={onRetry}>{t("sed.tryAgain")}</Button>
+      </div>
+    );
+  }
+  if (items.length === 0) return null;
+  return (
+    <div className="space-y-2" data-testid="shop-taken-down">
+      <h3 className="text-ds-13 font-semibold">{t("sed.it.downTitle")}</h3>
+      <p className="text-ds-11 text-muted-foreground">{t("sed.it.downHelp")}</p>
+      <ul className="space-y-2">
+        {items.map((i) => (
+          <li key={i.id} className="flex items-center gap-3 rounded-xl border border-border p-3">
+            {i.cover_path ? (
+              <img src={itemPhotoUrl(i.cover_path)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover opacity-80" />
+            ) : (
+              <span className="block h-12 w-12 shrink-0 rounded-lg bg-muted" aria-hidden />
+            )}
+            <p className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{i.title}</p>
+            <Button type="button" size="sm" variant="outline" disabled={busy} aria-label={t("sed.it.relistNamed", { title: i.title })} onClick={() => onRelist(i.id)}>
+              {t("sed.it.relist")}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -160,6 +201,23 @@ export default function ShopItemsSection({ shopId, ownerId, newKind = "made", sh
     ...(preorderDirty ? [t("shb.edit.holdPreorder")] : []),
   ];
   const [takeDown, setTakeDown] = useState<ShopItem | null>(null);
+  // SHO-120: taking a listed item down keeps it whole, so it can come back. The question says how many open orders stay.
+  const takenDown = useQuery({ queryKey: TAKEN_DOWN_KEY, queryFn: fetchTakenDownItems, enabled: !ownScreen });
+  const listedTakeDown = takeDown && !itemIsDeleted(takeDown.status) ? takeDown.id : null;
+  const openOrders = useQuery({ queryKey: ["shops", "item-open-orders", listedTakeDown], queryFn: () => fetchItemOpenOrders(listedTakeDown as string), enabled: !!listedTakeDown, staleTime: 0 });
+  const ordersStay = openOrders.data === undefined ? t("sed.it.takeDownOrders")
+    : openOrders.data === 1 ? t("sed.it.takeDownOrders1")
+    : openOrders.data > 1 ? t("sed.it.takeDownOrdersN", { n: openOrders.data }) : "";
+  const relist = useMutation({
+    mutationFn: (itemId: string) => relistShopItem(itemId),
+    onSuccess: async (_, itemId) => {
+      await qc.invalidateQueries({ queryKey: ["shops", "items"] });
+      void qc.invalidateQueries({ queryKey: TAKEN_DOWN_KEY });
+      if (onEdit) onEdit(itemId);
+      else setEditing(itemId);
+    },
+    onError: (err) => toast.error(shopsErrorMessage(err)),
+  });
   const withdraw = useMutation({
     mutationFn: async (item: ShopItem) => {
       // SHO-136: a download draft's files sit in the private bucket; deleting the draft cascades their rows away and
@@ -177,6 +235,7 @@ export default function ShopItemsSection({ shopId, ownerId, newKind = "made", sh
       setTakeDown(null);
       toast.success(t("sed.it.takenDown"));
       void qc.invalidateQueries({ queryKey: ["shops", "items"] });
+      void qc.invalidateQueries({ queryKey: TAKEN_DOWN_KEY });
       refreshShopTakesOrders(qc); // SHO-353: the last item off can change whether the shop takes orders
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
@@ -288,6 +347,13 @@ export default function ShopItemsSection({ shopId, ownerId, newKind = "made", sh
             {t("sed.it.add")}
           </Button>
           {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-items-locked">{lockedNote}</p>}
+          <TakenDownItems
+            items={takenDown.data ?? []}
+            failed={takenDown.isError && !takenDown.data}
+            onRetry={() => void takenDown.refetch()}
+            busy={relist.isPending || !!lockedNote}
+            onRelist={(id) => relist.mutate(id)}
+          />
         </>
       )}
       <BrandConfirmDialog
@@ -296,7 +362,7 @@ export default function ShopItemsSection({ shopId, ownerId, newKind = "made", sh
           if (!next && !withdraw.isPending) setTakeDown(null);
         }}
         title={takeDown && itemIsDeleted(takeDown.status) ? t("sed.it.deleteTitle") : t("sed.it.takeDownTitle")}
-        description={takeDown && itemIsDeleted(takeDown.status) ? t("sed.it.deleteBody") : t("sed.it.takeDownBody")}
+        description={takeDown && itemIsDeleted(takeDown.status) ? t("sed.it.deleteBody") : [t("sed.it.takeDownBody"), ordersStay].filter(Boolean).join(" ")}
         primaryLabel={withdraw.isPending ? t("sed.it.working") : takeDown && itemIsDeleted(takeDown.status) ? t("sed.it.delete") : t("sed.it.takeDown")}
         primaryTone="sienna"
         primaryDisabled={withdraw.isPending}

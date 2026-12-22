@@ -18,12 +18,13 @@ import { requireOnline } from "@/lib/requireOnline";
 import { assertWritable } from "@/hooks/useImpersonation";
 import { hapticError } from "@/lib/haptics";
 import { geocodeJobAddress } from "@/lib/geocode";
-import { POST_PARTIAL_COPY, rememberPostPartial } from "./postPartialProblems";
+import { postPartialWords, rememberPostPartial } from "./postPartialProblems";
 import { recordJobActionForPermissionPrompt } from "@/hooks/useNotificationPermissionPrompt";
 import { buildJobInsertPayload } from "./jobSubmitHelpers";
 import { hasUnfilledPlaceholders } from "@/lib/postingTemplates";
 import { isScheduleTooSoon } from "@/lib/jobExpiry";
-import { SCHEDULE_TOO_SOON_COPY } from "@/lib/jobScheduleCopy";
+import { scheduleTooSoonCopy } from "@/lib/jobScheduleCopy";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { Step } from "./postJobFormTypes";
 import { materialsNoteForPost, scrollToField } from "./postJobFormHelpers";
 import { GROUP_JOBS_ENABLED, crewSizeProblem } from "@/lib/groupJobs";
@@ -53,7 +54,10 @@ import { LISTED_PAYMENT_STATUSES } from "../../../supabase/functions/_shared/lis
 /** Q1922: a haul-away's items some of which could not be put back on sale after a failed booking. */
 export const HAUL_AWAY_NOT_BACK_COPY = "Some items are still off sale. Put them back from Selling in Declutter.";
 /** The sentence added to a failure toast when `notBack` items stayed off sale; "" when every item went back. */
-const stillOffSaleMessage = (notBack: number) => (notBack > 0 ? ` ${HAUL_AWAY_NOT_BACK_COPY}` : "");
+const stillOffSaleMessage = (notBack: number) => (notBack > 0 ? ` ${wordInLang("pjs.haulNotBack", HAUL_AWAY_NOT_BACK_COPY)}` : "");
+const connectionTroubleCopy = () => wordInLang("pjs.connection", CONNECTION_TROUBLE_COPY);
+const haulAwayFailedMessage = (why: string, notBack: number) =>
+  `${wordInLang("pjs.haulFailed", `Couldn’t book the haul-away: ${why}`, { why })}${stillOffSaleMessage(notBack)}`;
 
 // Declutter haul-away: loaded only for a haul-away post (off the critical path, Q178).
 // Q1967: as a BACKGROUND import (as the Add a Helpr link): a stale chunk across a deploy is a failed load the
@@ -263,8 +267,8 @@ async function linkMaintenanceJobOrTell(requestId: string, jobId: string): Promi
     const again = await mod.linkMaintenanceJob(requestId, jobId).catch(() => false);
     if (again) return "go";
   }
-  toast.error("Your job posted, but it isn't linked to the repair request", {
-    description: "Your tenant won't see it on their request. Tell them once a Helpr is booked.",
+  toast.error(wordInLang("pjs.notLinked", "Your job posted, but it isn’t linked to the repair request"), {
+    description: wordInLang("pjs.notLinkedBody", "Your tenant won’t see it on their request. Tell them once a Helpr is booked."),
   });
   return "go";
 }
@@ -306,8 +310,8 @@ async function linkSetupJobOrTell(orderId: string, jobId: string): Promise<void>
   pending?.rememberPendingSetupLink({ orderId, jobId });
   // A refusal the server explains (banned, switch off, already paid)
   // carries its words in userMessage (setupHelpr.ts, RPC_ERROR_COPY).
-  toast.error("Your job posted, but it isn't showing on your Declutter purchase", {
-    description: result.why ?? "Find it under your posted jobs.",
+  toast.error(wordInLang("pjs.notOnPurchase", "Your job posted, but it isn’t showing on your Declutter purchase"), {
+    description: result.why ?? wordInLang("pjs.findInPosts", "Find it under your posted jobs."),
   });
 }
 
@@ -485,14 +489,14 @@ export function useJobSubmit(params: UseJobSubmitParams) {
   /** `quotes`: Review opened from Get quotes (A2-C32): no price yet, so the budget checks do not apply. */
   const handleReview = (e: React.FormEvent, opts: { quotes?: boolean } = {}) => {
     e.preventDefault();
-    if (!title.trim()) { toast.error("Give your job a title."); scrollToField("title"); return; }
+    if (!title.trim()) { toast.error(wordInLang("pjs.needTitle", "Give your job a title.")); scrollToField("title"); return; }
     // Upper bound too, not just presence. `maxLength` on the input guards
     // typing but not a prefill, and Repost (`?rebook=`) hands this form the
     // previous job's title verbatim — prod still holds titles up to 45 chars
     // from before TITLE_MAX existed. Without this the form happily carried an
     // over-length title to checkout while the field counter read "45/32".
     if (title.length > TITLE_MAX) {
-      toast.error(`Shorten your title to ${TITLE_MAX} characters — it's ${title.length - TITLE_MAX} too long.`);
+      toast.error(wordInLang("pjs.titleLong", `Shorten your title to ${TITLE_MAX} characters. It’s ${title.length - TITLE_MAX} too long.`, { max: TITLE_MAX, n: title.length - TITLE_MAX }));
       scrollToField("title");
       return;
     }
@@ -503,11 +507,11 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       const titleLeak = contactLeakFieldError(title, "job title");
       if (titleLeak) { toast.error(titleLeak); scrollToField("title"); return; }
     }
-    if (!description.trim()) { toast.error("Add a description."); scrollToField("description"); return; }
+    if (!description.trim()) { toast.error(wordInLang("pjs.needDescription", "Add a description.")); scrollToField("description"); return; }
     // Same reason as the title: a prefill can pass the textarea's maxLength,
     // and the DB refuses over DESCRIPTION_MAX (jobs_description_length, Q782).
     if (description.length > DESCRIPTION_MAX) {
-      toast.error(`Shorten your description to ${DESCRIPTION_MAX} characters — it's ${description.length - DESCRIPTION_MAX} too long.`);
+      toast.error(wordInLang("pjs.descriptionLong", `Shorten your description to ${DESCRIPTION_MAX} characters. It’s ${description.length - DESCRIPTION_MAX} too long.`, { max: DESCRIPTION_MAX, n: description.length - DESCRIPTION_MAX }));
       scrollToField("description");
       return;
     }
@@ -515,25 +519,25 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       const descLeak = contactLeakFieldError(description, "job description");
       if (descLeak) { toast.error(descLeak); scrollToField("description"); return; }
     }
-    if (hasUnfilledPlaceholders(description)) { toast.error("Replace the [bracketed] placeholders with your own details before posting."); scrollToField("description"); return; }
-    if (!category) { toast.error("Pick a category."); scrollToField("category-picker"); return; }
+    if (hasUnfilledPlaceholders(description)) { toast.error(wordInLang("pjs.placeholders", "Replace the [bracketed] placeholders with your own details before posting.")); scrollToField("description"); return; }
+    if (!category) { toast.error(wordInLang("pjs.needCategory", "Pick a category.")); scrollToField("category-picker"); return; }
     // Photo is optional — a photo dramatically improves applicant count and
     // quote accuracy, so it's strongly nudged in the UI, but tasks like
     // dog-walking or errands have no natural photo and shouldn't be blocked.
-    if (!streetAddress.trim()) { toast.error("Add a street address."); scrollToField("streetAddress"); return; }
-    if (!city.trim()) { toast.error("Add a city."); scrollToField("city"); return; }
-    if (!addrState.trim()) { toast.error("Add a state."); scrollToField("state"); return; }
-    if (!zipCode.trim()) { toast.error("Add a zip code."); scrollToField("zipCode"); return; }
+    if (!streetAddress.trim()) { toast.error(wordInLang("pjs.needStreet", "Add a street address.")); scrollToField("streetAddress"); return; }
+    if (!city.trim()) { toast.error(wordInLang("pjs.needCity", "Add a city.")); scrollToField("city"); return; }
+    if (!addrState.trim()) { toast.error(wordInLang("pjs.needState", "Add a state.")); scrollToField("state"); return; }
+    if (!zipCode.trim()) { toast.error(wordInLang("pjs.needZip", "Add a zip code.")); scrollToField("zipCode"); return; }
     // JOB-050: the same ZIP rule as When and where's Continue.
     const zipIssue = zipProblem(zipCode, params.zipNotFound ?? null);
     if (zipIssue && zipBlocks(zipIssue)) { toast.error(zipProblemWords(zipIssue, zipCode)); scrollToField("zipCode"); return; }
-    if (!dateNeeded) { toast.error("Pick a date for the job."); scrollToField("date"); return; }
+    if (!dateNeeded) { toast.error(wordInLang("pjs.needDate", "Pick a date for the job.")); scrollToField("date"); return; }
     // Validate date is not in the past
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const selectedDate = new Date(dateNeeded + "T00:00:00");
-    if (selectedDate < today) { toast.error("That date has already passed — pick a future date."); scrollToField("date"); return; }
-    if (!isFlexibleSchedule && !startTime) { toast.error("Start time is required (or mark the schedule as flexible)."); scrollToField("flexible"); return; }
+    if (selectedDate < today) { toast.error(wordInLang("pjs.datePassed", "That date has already passed. Pick a future date.")); scrollToField("date"); return; }
+    if (!isFlexibleSchedule && !startTime) { toast.error(wordInLang("pjs.needStart", "Start time is required (or mark the schedule as flexible).")); scrollToField("flexible"); return; }
     // The date check above is midnight-to-midnight, so TODAY at a time that
     // has already gone by used to sail through — and the listing expiry is
     // derived from exactly that instant, so the job was created already
@@ -543,7 +547,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // any path that gets past this.)
     // Q2408: a window job is measured from its LAST day, as refuse_short_notice_job does.
     if (isScheduleTooSoon(dateWindowEnd && dateWindowEnd > dateNeeded ? dateWindowEnd : dateNeeded, startTime)) {
-      toast.error(SCHEDULE_TOO_SOON_COPY);
+      toast.error(scheduleTooSoonCopy());
       // The START TIME, not the date. When the poster picked today, the date
       // is correct and the time is the thing that is wrong — scrolling to the
       // date field pointed at the one field they had no reason to change.
@@ -560,25 +564,25 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // skipped entirely in "Accept bids" mode, which is how a bid job reached
     // checkout carrying a stale hidden budget and got charged for it.
     if (opts.quotes) { setStep("checkout"); return; }
-    if (!budget || parseFloat(budget) < MIN_JOB_BUDGET_DOLLARS) { toast.error(`Minimum budget is ${formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS)}.`); scrollToField("budget"); return; }
-    if (parseFloat(budget) > MAX_JOB_BUDGET_DOLLARS) { toast.error(`Maximum budget is ${formatDollarsWhole(MAX_JOB_BUDGET_DOLLARS)}.`); scrollToField("budget"); return; }
+    if (!budget || parseFloat(budget) < MIN_JOB_BUDGET_DOLLARS) { toast.error(wordInLang("pjs.minBudget", `Minimum budget is ${formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS)}.`, { amount: formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS) })); scrollToField("budget"); return; }
+    if (parseFloat(budget) > MAX_JOB_BUDGET_DOLLARS) { toast.error(wordInLang("pjs.maxBudget", `Maximum budget is ${formatDollarsWhole(MAX_JOB_BUDGET_DOLLARS)}.`, { amount: formatDollarsWhole(MAX_JOB_BUDGET_DOLLARS) })); scrollToField("budget"); return; }
     // JOB-045: a crew is 2 to 10 Helprs, each paid at least $10 (owner Q18 A); typing got past the field's min/max.
     if (GROUP_JOBS_ENABLED && isGroupJob) {
       const crewIssue = crewSizeProblem(helpersNeeded, parseFloat(budget));
       if (crewIssue) { toast.error(crewIssue); scrollToField("helpers-needed"); return; }
     }
-    if (isUrgent && (parseFloat(urgentFee) < URGENT_FEE_FLOOR_DOLLARS || isNaN(parseFloat(urgentFee)))) { toast.error(`Urgent bonus must be at least ${formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS)}.`); scrollToField("custom-urgent-fee"); return; }
+    if (isUrgent && (parseFloat(urgentFee) < URGENT_FEE_FLOOR_DOLLARS || isNaN(parseFloat(urgentFee)))) { toast.error(wordInLang("pjs.minUrgent", `Urgent bonus must be at least ${formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS)}.`, { amount: formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS) })); scrollToField("custom-urgent-fee"); return; }
     // The bonus had a floor but no CEILING, while the budget it rides on is
     // capped at $5,000. $99,999 in this field on a $100 job reached a live
     // Stripe checkout for $103,088.88 with Pay enabled.
-    if (isUrgent && parseFloat(urgentFee) > MAX_URGENT_FEE_DOLLARS) { toast.error(`Urgent bonus can't be more than ${formatDollarsWhole(MAX_URGENT_FEE_DOLLARS)}.`); scrollToField("custom-urgent-fee"); return; }
+    if (isUrgent && parseFloat(urgentFee) > MAX_URGENT_FEE_DOLLARS) { toast.error(wordInLang("pjs.maxUrgent", `Urgent bonus can’t be more than ${formatDollarsWhole(MAX_URGENT_FEE_DOLLARS)}.`, { amount: formatDollarsWhole(MAX_URGENT_FEE_DOLLARS) })); scrollToField("custom-urgent-fee"); return; }
     // A series with no days is not a series. The picker seeds the job's own
     // weekday so this should be unreachable from a fresh form, but a restored
     // draft predating the day set would come back empty — and letting it
     // through would create a parent that never spawns a second visit and never
     // says why.
     if (isRecurring && recurrenceDays.length === 0) {
-      toast.error("Pick at least one day this job repeats on.");
+      toast.error(wordInLang("pjs.needRepeatDay", "Pick at least one day this job repeats on."));
       // JOB-062: the weekday picker itself (in the "More options" fold, which scrollToField opens), not the date strip.
       scrollToField("recurrence-days");
       return;
@@ -659,7 +663,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // Cooldown check
     const lastSubmit = safeStorage.getItem(COOLDOWN_KEY);
     if (lastSubmit && Date.now() - parseInt(lastSubmit) < COOLDOWN_MS) {
-      toast.error("Please wait before posting another job. You recently submitted one.");
+      toast.error(wordInLang("pjs.cooldown", "Wait before posting another job. You recently submitted one."));
       return null;
     }
 
@@ -668,7 +672,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      toast.error("Sign in to post a job.");
+      toast.error(wordInLang("pjs.signIn", "Sign in to post a job."));
       setSaving(false);
       submittingRef.current = false;
       return null;
@@ -684,13 +688,13 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     const { count: openCount, error: openCountErr } = await supabase.from("jobs").select("id", { count: "exact", head: true }).eq("customer_id", user.id).eq("status", "open").not("payment_status", "in", `(${NEVER_PAID_STATUSES.join(",")})`);
     if (openCountErr) {
       report(openCountErr, { tags: { source: "usePostJobForm.openJobLimit" } });
-      toast.error("Couldn't check your open job count — please try again.");
+      toast.error(wordInLang("pjs.openCountFailed", "Couldn’t check your open job count. Try again."));
       setSaving(false);
       submittingRef.current = false;
       return null;
     }
     if ((openCount ?? 0) >= 5) {
-      toast.error("You can have a maximum of 5 open jobs at a time. Close or wait for existing jobs first.");
+      toast.error(wordInLang("pjs.tooManyOpen", "You can have a maximum of 5 open jobs at a time. Close or wait for existing jobs first."));
       setSaving(false);
       submittingRef.current = false;
       return null;
@@ -864,7 +868,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           }
           hapticError();
           const haul = await haulAwayLibOrNull();
-          toast.error(`Couldn't book the haul-away: ${haul ? haul.haulAwayErrorMessage(linkErr) : CONNECTION_TROUBLE_COPY}${stillOffSaleMessage(notBack)}`);
+          toast.error(haulAwayFailedMessage(haul ? haul.haulAwayErrorMessage(linkErr) : connectionTroubleCopy(), notBack));
           setSaving(false);
           setStep("checkout");
           setConfirmed(false);
@@ -935,32 +939,32 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         leakRejection
           ? leakRejection
           : tooSoon
-            ? SCHEDULE_TOO_SOON_COPY
+            ? scheduleTooSoonCopy()
           // Q2291: the server's Louisiana-only address rule, in its own words.
           : notLouisiana
-            ? (lifecycleErrorMessage(error) ?? "Helpr is in Louisiana only for now. Use a Louisiana address.")
+            ? (lifecycleErrorMessage(error) ?? wordInLang("pjs.louisianaOnly", "Helpr is in Louisiana only for now. Use a Louisiana address."))
           // Q1586(c): the server's under-18 refusal (also 42501) in its own words.
           : isUnder18Refusal(error)
-            ? UNDER_18_POST_COPY
+            ? wordInLang("pjs.under18", UNDER_18_POST_COPY)
           // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer).
           : isPosterIdRefusal(error)
             ? posterIdAtOfferCopy()
           // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked).
           : isPolicyRefusal && offerToHelperId
-            ? "You can't send an offer to this member. Post it without the offer, or pick someone else."
+            ? wordInLang("pjs.offerBlocked", "You can’t send an offer to this member. Post it without the offer, or pick someone else.")
           // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account.
           // It is about the Helpr, not the poster's account, and a refresh cannot help.
           : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? "")
-            ? "This Helpr can't be offered a job. Pick someone else."
+            ? wordInLang("pjs.offerTestAccount", "This Helpr can’t be offered a job. Pick someone else.")
           : isPolicyRefusal
-            ? "We couldn't post this job from your account. Refresh the page and try again."
+            ? wordInLang("pjs.accountRefused", "Couldn’t post this job from your account. Refresh the page and try again.")
             // Q270: never the raw text. A dropped connection gets connection
             // copy (and the attempt's key is kept, so the retry is safe);
             // anything else goes through the shared internal-text filter.
             : isNetworkFailure(error)
-              ? CONNECTION_TROUBLE_COPY
+              ? connectionTroubleCopy()
               // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line.
-              : (lifecycleErrorMessage(error) ?? userFacingError(error, "Couldn't post your job just yet — give it another try?")),
+              : (lifecycleErrorMessage(error) ?? userFacingError(error, wordInLang("pjs.postFailed", "Couldn’t post your job. Try again."))),
       );
       setSaving(false);
       submittingRef.current = false;
@@ -993,8 +997,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           context: { job_id: jobData.id },
         });
         const leak = contactLeakRejectionMessage(accessErr);
-        toast.error("Your job posted, but the access and parking notes didn't save", {
-          description: leak ?? "Open the job and add them from Edit so your Helpr can see them.",
+        toast.error(wordInLang("pjs.accessNotSaved", "Your job posted, but the access and parking notes didn’t save"), {
+          description: leak ?? wordInLang("pjs.accessNotSavedBody", "Open the job and add them from Edit so your Helpr can see them."),
         });
         // JOB-056: told again on /payment-success; this toast leaves for Stripe a second later.
         rememberPostPartial(jobData.id, "access");
@@ -1018,8 +1022,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           context: { job_id: jobData.id, pet_count: selectedPetIds.length },
         });
         // JOB-055: Edit has no pets field, so point at a path that exists.
-        toast.error("Your job posted, but the pet details didn't attach", {
-          description: POST_PARTIAL_COPY.pets,
+        toast.error(wordInLang("pjs.petsNotAttached", "Your job posted, but the pet details didn’t attach"), {
+          description: postPartialWords("pets"),
         });
         rememberPostPartial(jobData.id, "pets");
       }
@@ -1053,7 +1057,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         handedOffRef.current = null;
         safeStorage.removeItem(COOLDOWN_KEY);
         hapticError();
-        toast.error(`Couldn't book the haul-away: ${haul ? haul.haulAwayErrorMessage(linkErr) : CONNECTION_TROUBLE_COPY}${stillOffSaleMessage(notBack)}`);
+        toast.error(haulAwayFailedMessage(haul ? haul.haulAwayErrorMessage(linkErr) : connectionTroubleCopy(), notBack));
         setSaving(false);
         setRedirecting(false);
         setStep("checkout");
@@ -1079,8 +1083,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       safeStorage.removeItem(COOLDOWN_KEY);
       hapticError();
       // "may": a stop also follows a re-check that could not be read.
-      toast.error("This repair may already have a job", {
-        description: "Nothing was charged here. Open the repair request to see its job.",
+      toast.error(wordInLang("pjs.maybeHasJob", "This repair may already have a job"), {
+        description: wordInLang("pjs.maybeHasJobBody", "Nothing was charged here. Open the repair request to see its job."),
       });
       setSaving(false);
       setRedirecting(false);
@@ -1265,7 +1269,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
             (paymentError ? await functionErrorMessage(paymentError, "Payment setup failed") : "Payment setup failed"),
           );
         hapticError();
-        toast.error(outcomeUnknown ? CONNECTION_TROUBLE_COPY : `Couldn't start payment: ${errorMsg} Please try again.${stillOffSaleMessage(notBack)}`);
+        toast.error(outcomeUnknown ? connectionTroubleCopy() : `${wordInLang("pjs.payFailed", `Couldn’t start payment: ${errorMsg} Try again.`, { why: errorMsg })}${stillOffSaleMessage(notBack)}`);
         setRedirecting(false);
         setStep("checkout");
         // Reset consent — payment failed, so the user must re-confirm
@@ -1352,7 +1356,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // poster walks away it is an unpaid draft in Post a Job.
       safeStorage.removeItem(COOLDOWN_KEY);
       hapticError();
-      toast.error("We couldn't set up payment just yet — please try again.");
+      toast.error(wordInLang("pjs.payNotSet", "Couldn’t set up payment. Try again."));
       setSaving(false);
       setRedirecting(false);
       setStep("checkout");

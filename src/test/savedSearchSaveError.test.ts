@@ -1,10 +1,10 @@
 /**
  * NIGHT-SAVEDS1-SS-3 (audit 1030 night, save-cap-375-cap.png): saving an 11th search said "We couldn't save your
- * search. Please try again." though trying again can never work: the saved_searches trigger (20260426132214) refuses
+ * search. Try again." though trying again can never work: the saved_searches trigger (20260426132214) refuses
  * it with "You can save up to 10 searches. Delete one to add another." Both save screens now say the limit.
  *
  * @mutate src/lib/savedSearches.ts |   if (/save up to 10 searches/i.test(message)) return SAVED_SEARCH_CAP_COPY; |   if (false) return SAVED_SEARCH_CAP_COPY;
- * @mutate src/components/savedSearches/SaveSearchSheet.tsx | toast.error(savedSearchSaveError(err, t("srch.ss.saveFailed"))); | toast.error("We couldn't save your search. Please try again.");
+ * @mutate src/components/savedSearches/SaveSearchSheet.tsx | toast.error(savedSearchSaveError(err, t("srch.ss.saveFailed"))); | toast.error("Couldn’t save your search. Try again.");
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -14,7 +14,7 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 
 const ROOT = resolve(__dirname, "../..");
 const trigger = effectiveDefs(resolve(ROOT, "supabase", "migrations")).get("enforce_saved_search_limit")?.stmt ?? "";
-const FALLBACK = "We couldn't save your search. Please try again.";
+const FALLBACK = "Couldn’t save your search. Try again.";
 
 describe("the saved-search limit is said, not 'try again' (SS-3)", () => {
   it("the trigger still refuses with the words this matches", () => {

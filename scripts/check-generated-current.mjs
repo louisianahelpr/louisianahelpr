@@ -453,6 +453,7 @@ export const WRITES_NOT_COMMITTED = {
   "scripts/e2e/request-budget.mjs": "request-budget/summary.json (gitignored, per CI run) + GITHUB_STEP_SUMMARY (Q104)",
   "scripts/gate.mjs": "~/.lh-gate/last.json — per-machine record of the last local gate, read by the scoreboard's gate row",
   "scripts/gateLock.mjs": "lock file",
+  "scripts/caption-appstore-screenshots.mjs": "binary App Store pictures in fastlane/screenshots/en-US from raw frames shot by hand (FTU-1567); an asset made on purpose, not an inventory CI can re-derive; src/test/appStoreShotsAreCaptioned.test.ts guards the committed set",
   "scripts/generate-ios-icons.mjs": "binary app icons from the source artwork; ios-icon-sync.yml",
   "scripts/measure-back-control-hover.mjs": "--out measurement dir",
   "scripts/morning-page.mjs": "docs/morning/<date>.md, a DATED daily record that claims only its own date (Q67); morning-page.yml publishes it as the job summary + artifact and lands it through an auto-merging refresh PR (Q57, .github/actions/refresh-pr)",

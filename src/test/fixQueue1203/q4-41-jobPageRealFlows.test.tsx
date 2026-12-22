@@ -15,7 +15,8 @@
  * is not.
  *
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx | import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch"; | import { Fragment as RefundsSwitchProvider } from "react";
- * @mutate src/pages/jobs/jobPage/NoApplicantsYet.tsx |     onBoost && { key: "boost", title: t("jobPage.boost"), detail: t("jobPage.boostWhy"), go: onBoost }, |     false,
+ * @mutate src/lib/boostOffer.ts | now - posted >= BOOST_OFFER_AFTER_HOURS * 3_600_000 | now >= posted
+ * @mutate src/pages/jobs/jobPage/NoApplicantsYet.tsx |     onBoost && { key: "boost", title: boostLabel, detail: t("jobPage.boostWhy"), go: onBoost }, |     false,
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} | onBoost={posterFlows.boost}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -34,7 +35,7 @@ const JOB = vi.hoisted(() => ({
   helpers_needed: 1, is_group_job: false, photos: [], helper_fee_flat_cents: 70, helper_fee_percent: 5,
   poster_fee_flat_cents: null, helper_confirmed_at: "2032-12-20T12:00:00Z" as string | null, poster_confirmed_arrival_at: null,
   helper_arrived_at: null, helper_completed_at: null, poster_completed_at: null, proof_before_urls: [], proof_after_urls: [],
-  recurrence_days: null, parent_job_id: null, onboarding_fee_amount: 2, boost_expires_at: null as string | null,
+  recurrence_days: null, parent_job_id: null, onboarding_fee_amount: 2, created_at: "2026-01-01T00:00:00Z", boost_expires_at: null as string | null,
 }));
 const BASE = vi.hoisted(() => ({ ...JOB }));
 const sw = vi.hoisted(() => ({ refunds: true, applicants: 1, paused: false }));
@@ -167,7 +168,7 @@ describe("JOB-475: the poster's job page offers Ask for a refund from the card's
 
 describe("JOB-209: the No applicants yet card offers Boost under OpenStep's rule", () => {
   const openNobody = (over: Partial<typeof JOB> = {}) => {
-    Object.assign(JOB, { status: "open", helper_id: null, helper_confirmed_at: null, boost_expires_at: null, date_needed: "2033-01-10" }, over);
+    Object.assign(JOB, { status: "open", helper_id: null, helper_confirmed_at: null, boost_expires_at: null, date_needed: "2033-01-10", created_at: "2026-01-01T00:00:00Z" }, over);
     sw.applicants = 0;
   };
   const card = async () => (await screen.findByRole("heading", { name: "No applicants yet" }, { timeout: 4000 })).closest("section") as HTMLElement;
@@ -178,7 +179,8 @@ describe("JOB-209: the No applicants yet card offers Boost under OpenStep's rule
     openNobody();
     renderPage();
     const c = await card();
-    const boost = await within(c).findByRole("button", { name: /^Boost/ }, { timeout: 4000 });
+    const boost = await within(c).findByRole("button", { name: /Boost/ }, { timeout: 4000 });
+    expect(boost.textContent).toContain("Not getting applicants? Boost for $3");
     expect(boost.textContent).toContain("Put your job at the top of the feed for a while");
     expect(screen.queryByRole("dialog", { name: "boost dialog" })).toBeNull();
     fireEvent.click(boost);
@@ -187,6 +189,7 @@ describe("JOB-209: the No applicants yet card offers Boost under OpenStep's rule
 
   for (const [why, over, paused] of [
     ["already boosted", { boost_expires_at: "2099-01-01T00:00:00Z" }, false],
+    ["up for under 12 hours (FTU-1713)", { created_at: new Date(Date.now() - 11 * 3_600_000).toISOString() }, false],
     ["its start has passed", { date_needed: "2024-01-10" }, false],
     ["purchases paused here (the iPhone app)", {}, true],
   ] as const) {
@@ -196,7 +199,7 @@ describe("JOB-209: the No applicants yet card offers Boost under OpenStep's rule
       renderPage();
       const c = await card();
       await settle();
-      expect(within(c).queryByRole("button", { name: /^Boost/ })).toBeNull();
+      expect(within(c).queryByRole("button", { name: /Boost/ })).toBeNull();
       // The card's other row is still there (inventory floor: the card did render its rows).
       expect(within(c).getAllByRole("button").length).toBeGreaterThan(0);
     });

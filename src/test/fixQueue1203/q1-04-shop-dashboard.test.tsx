@@ -11,7 +11,7 @@
  * @mutate src/pages/shops/ShopDashboardPage.tsx |     <ShopsGate title={t("shb.dash.pageTitle")} backTo="/shops" allowOpenOrders> |     <ShopsGate title={t("shb.dash.pageTitle")} backTo="/shops">
  * @mutate src/pages/shops/ShopsPage.tsx | const OPEN_ORDER_TABS = ["orders", "shop"]; | const OPEN_ORDER_TABS = ["orders"];
  * @mutate src/components/shops/ShopDashboardView.tsx |         <ShopsPausedNotice />\n        {/* SHO-038 | {/* SHO-038
- * @mutate src/components/shops/ShopDashboardView.tsx |     queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId, |     queryFn: fetchMyShopId,
+ * @mutate src/components/shops/ShopDashboardView.tsx |     queryFn: paused ? fetchOwnShopIdWhilePaused : fetchMyShopId, |     queryFn: fetchMyShopId,
  * @mutate src/components/shops/ShopDashboardView.tsx |       {!paused && <div className="min-w-0 space-y-6"> |       {<div className="min-w-0 space-y-6">
  * @mutate src/components/shops/ShopDashboardView.tsx |                       {!paused && !strikeBlocked && (\n                        <Button | {true && (\n                        <Button
  * @mutate src/components/shops/ShopDashboardView.tsx |                     {paused && (\n                      <p | {false && (\n                      <p
@@ -65,7 +65,7 @@ const handover = vi.hoisted(() => ({
 vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/handover")>()), ...handover }));
 vi.mock("@/lib/shops/pickupAddress", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/pickupAddress")>()), fetchOrderServiceAddress: vi.fn() }));
 
-import ShopDashboardPage from "@/pages/shops/ShopDashboardPage";
+import ShopDashboardPage from "@/test/helpers/ShopDashboardHarness";
 import ShopsPage from "@/pages/shops/ShopsPage";
 
 const accepted = (over: Partial<ShopOrder> = {}): ShopOrder => ({
@@ -104,8 +104,8 @@ describe("fix queue 12-03 Q1-04 SHO-004, the shop's side", () => {
     expect(await screen.findByRole("button", { name: /Mark ready/ })).toBeTruthy();
     expect(screen.queryByText("Coming soon")).toBeNull();
     expect(orders.fetchHasOpenShopOrder).toHaveBeenCalledWith("u2");
-    // The shop id comes from its own row; the RPC that refuses while Shops is off is never asked.
-    expect(api.fetchOwnShopIdWhilePaused).toHaveBeenCalledWith("u2");
+    // The shop id comes from shops_own_shop_id (SHO-047); the RPC that refuses while Shops is off is never asked.
+    expect(api.fetchOwnShopIdWhilePaused).toHaveBeenCalled();
     expect(api.fetchMyShopId).not.toHaveBeenCalled();
     // Products, settings and custom requests need Shops on: not drawn, not read.
     expect(screen.queryByTestId("shop-settings")).toBeNull();

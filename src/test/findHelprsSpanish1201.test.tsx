@@ -2,8 +2,8 @@
  * Whole-app walk 12-1 #163: /helprs (footer "Buscar un Helpr") in Spanish kept its intro, every skill chip
  * ("Cleaning", "Yard work") and its search names English. The chip's URL value stays the saved English label.
  *
- * @mutate src/pages/helprs/FindHelprs.tsx |   return v ? w(`jc.${v}`, label) : label; |   return label;
- * @mutate src/pages/helprs/FindHelprs.tsx |           {w("pub.helprs.intro", "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.")} |           Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.
+ * @mutate src/pages/helprs/FindHelprs.tsx |   return v ? w(`jc.${v}`, skillWords(label)) : label; |   return label;
+ * @mutate src/pages/helprs/FindHelprs.tsx |           {w("pub.helprs.intro", "Pick a skill, add your town, then offer someone your job at your price. If they pass, it opens to everyone.")} |           Pick a skill, add your town, then offer someone your job at your price. If they pass, it opens to everyone.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";

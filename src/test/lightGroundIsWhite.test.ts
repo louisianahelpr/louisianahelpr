@@ -17,7 +17,7 @@
  * @mutate src/index.css |   --photo-empty: 60 4% 82%; |   --photo-empty: 40 23% 82%;
  * @mutate src/index.css |   box-shadow: 0 0 0 1px hsl(var(--card-hairline)), 0 1px 2px | box-shadow: 0 1px 2px
  * @mutate src/index.css |   --stormy-sky:   40 6% 36%; |   --stormy-sky:   40 6% 39.6%;
- * @mutate ios/App/App/AppDelegate.swift | UIColor(red: 1, green: 1, blue: 1, alpha: 1) | UIColor(red: 0.9882, green: 0.9843, blue: 0.9725, alpha: 1)
+ * @mutate ios/App/App/AppDelegate.swift | UIColor(named: "LaunchBackground") | UIColor(red: 0.9882, green: 0.9843, blue: 0.9725, alpha: 1)
  * @mutate public/manifest.webmanifest | "background_color": "#FFFFFF" | "background_color": "#F1F2F4"
  */
 import { describe, it, expect } from "vitest";
@@ -89,9 +89,10 @@ describe("the light ground is white #FFFFFF (owner 2026-11-17) everywhere the ca
     expect(html).toContain('<meta name="theme-color" content="#FFFFFF" />');
     expect(html.match(/background:linear-gradient\(135deg, #FFFFFF 0%, #FFFFFF 100%\);background-color:#FFFFFF;/g)?.length).toBe(2);
     const cap = blankComments(read("capacitor.config.ts"));
-    expect(cap.match(/backgroundColor: '#FFFFFF'/g)?.length).toBe(2);
-    expect(read("ios/App/App/AppDelegate.swift")).toContain("UIColor(red: 1, green: 1, blue: 1, alpha: 1)");
-    expect(read("ios/App/App/Base.lproj/LaunchScreen.storyboard")).toContain('red="1" green="1" blue="1"');
+    // StatusBar only: the splash ground is the LaunchBackground colour set (FTU-1576), checked in splashPngGroundMatchesLaunch.
+    expect(cap.match(/backgroundColor: '#FFFFFF'/g)?.length).toBe(1);
+    expect(read("ios/App/App/AppDelegate.swift")).toContain('UIColor(named: "LaunchBackground")');
+    expect(read("ios/App/App/Base.lproj/LaunchScreen.storyboard")).toContain('<color key="backgroundColor" name="LaunchBackground"/>');
     const manifest = JSON.parse(read("public/manifest.webmanifest")) as { theme_color: string; background_color: string };
     expect([manifest.theme_color, manifest.background_color]).toEqual(["#FFFFFF", "#FFFFFF"]);
     expect(read("vite.config.ts")).toMatch(/theme_color: "#FFFFFF",\s*background_color: "#FFFFFF",/);

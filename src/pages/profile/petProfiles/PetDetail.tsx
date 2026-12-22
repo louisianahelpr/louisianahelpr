@@ -5,7 +5,7 @@ import {
   UtensilsCrossed, Fingerprint,
 } from "lucide-react";
 import type { PetProfile } from "./types";
-import { SPECIES_OPTIONS, speciesEmoji } from "./petProfilesHelpers";
+import { speciesEmoji, speciesWord } from "./petProfilesHelpers";
 import { PetForm } from "./PetForm";
 
 interface PetDetailProps {
@@ -52,7 +52,7 @@ export function PetDetail({
     );
   }
 
-  const speciesLabel = SPECIES_OPTIONS.find((s) => s.value === pet.species)?.label;
+  const speciesLabel = speciesWord(pet.species);
 
   return (
     <div className="rounded-ds-lg liquid-glass overflow-hidden">
@@ -77,8 +77,8 @@ export function PetDetail({
           <p className="text-ds-13 text-muted-foreground leading-snug mt-1">
             {speciesLabel}
             {pet.breed ? ` · ${pet.breed}` : ""}
-            {pet.age_years != null ? ` · ${pet.age_years}yr` : ""}
-            {pet.weight_lbs != null ? ` · ${pet.weight_lbs} lbs` : ""}
+            {pet.age_years != null ? wordInLang("jt.pets.yr", ` · ${pet.age_years}yr`, { n: pet.age_years }) : ""}
+            {pet.weight_lbs != null ? wordInLang("jt.pets.lbs", ` · ${pet.weight_lbs} lbs`, { n: pet.weight_lbs }) : ""}
           </p>
           {pet.color_markings && (
             <p className="text-ds-12 text-muted-foreground leading-snug mt-0.5">
@@ -104,17 +104,17 @@ export function PetDetail({
           <div className="flex flex-wrap gap-2">
             {pet.microchip_id && (
               <span className="inline-flex items-center gap-1 text-ds-10 font-semibold px-2 py-0.5 rounded-full" style={{ background: "hsl(var(--sage) / 0.12)", color: "hsl(var(--sage-ink))" }}>
-                <Fingerprint className="w-3 h-3" /> Microchipped
+                <Fingerprint className="w-3 h-3" /> {wordInLang("jt.pets.microchipped", "Microchipped")}
               </span>
             )}
             {pet.vet_name && (
               <span className="inline-flex items-center gap-1 text-ds-10 font-semibold px-2 py-0.5 rounded-full" style={{ background: "hsl(var(--bark) / 0.10)", color: "hsl(var(--bark))" }}>
-                <Stethoscope className="w-3 h-3" /> Vet on file
+                <Stethoscope className="w-3 h-3" /> {wordInLang("jt.pets.vetOnFile", "Vet on file")}
               </span>
             )}
             {pet.emergency_contact && (
               <span className="inline-flex items-center gap-1 text-ds-10 font-semibold px-2 py-0.5 rounded-full" style={{ background: "hsl(var(--burnt-sienna) / 0.10)", color: "hsl(var(--burnt-sienna))" }}>
-                <Phone className="w-3 h-3" /> Emergency contact
+                <Phone className="w-3 h-3" /> {wordInLang("jt.pets.emergencyContact", "Emergency contact")}
               </span>
             )}
           </div>
@@ -122,42 +122,42 @@ export function PetDetail({
 
         {/* Medical notes */}
         {pet.medical_notes && (
-          <DetailBlock icon={Stethoscope} label="Medical notes">
+          <DetailBlock icon={Stethoscope} label={wordInLang("jt.pets.medicalNotes", "Medical notes")}>
             {pet.medical_notes}
           </DetailBlock>
         )}
 
         {/* Behavioral notes */}
         {pet.behavioral_notes && (
-          <DetailBlock icon={AlertTriangle} label="Behavior">
+          <DetailBlock icon={AlertTriangle} label={wordInLang("jt.pets.behavior", "Behavior")}>
             {pet.behavioral_notes}
           </DetailBlock>
         )}
 
         {/* Feeding schedule */}
         {pet.feeding_schedule && (
-          <DetailBlock icon={UtensilsCrossed} label="Feeding">
+          <DetailBlock icon={UtensilsCrossed} label={wordInLang("jt.pets.feeding", "Feeding")}>
             {pet.feeding_schedule}
           </DetailBlock>
         )}
 
         {/* Vet info */}
         {(pet.vet_name || pet.vet_phone) && (
-          <DetailBlock label="Vet">
+          <DetailBlock label={wordInLang("jt.pets.vet", "Vet")}>
             {[pet.vet_name, pet.vet_phone].filter(Boolean).join(" · ")}
           </DetailBlock>
         )}
 
         {/* Microchip */}
         {pet.microchip_id && (
-          <DetailBlock label="Microchip ID">
+          <DetailBlock label={wordInLang("jt.pets.microchipId", "Microchip ID")}>
             {pet.microchip_id}
           </DetailBlock>
         )}
 
         {/* Emergency contact */}
         {pet.emergency_contact && (
-          <DetailBlock label="Emergency contact">
+          <DetailBlock label={wordInLang("jt.pets.emergencyContact", "Emergency contact")}>
             {pet.emergency_contact}
           </DetailBlock>
         )}
@@ -183,7 +183,7 @@ export function PetDetail({
             className="flex-1"
             onClick={() => setEditing(true)}
           >
-            Edit
+            {wordInLang("jt.pets.edit", "Edit")}
           </Button>
           <Button
             size="sm"
@@ -192,7 +192,7 @@ export function PetDetail({
             disabled={deletePending}
             onClick={() => onRequestDelete(pet)}
           >
-            Remove
+            {wordInLang("jt.pets.remove2", "Remove")}
           </Button>
         </div>
       </div>

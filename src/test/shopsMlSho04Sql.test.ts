@@ -4,7 +4,7 @@
  * that drops a fix turns this red.
  *
  * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql | 'Order cancelled late', 'No-show recorded', | 'No-show recorded',
- * @mutate supabase/migrations/20261217014349_shops_cancel_refund_words_and_emails.sql |   IF v_outcome IN ('closed_refunded', 'closed_partially_refunded') THEN | IF false THEN
+ * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql |   IF v_outcome IN ('closed_refunded', 'closed_partially_refunded') THEN | IF false THEN
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -60,7 +60,7 @@ describe("SHO-310: a refund made by hand in Stripe tells the buyer", () => {
     expect(at).toBeGreaterThan(0);
     const tail = b.slice(at, at + 600);
     expect(tail).toMatch(/declutter_notify\(o\.buyer_id, 'payment', 'Order refunded'/);
-    expect(tail).toContain("'/shops/orders'");
+    expect(tail).toContain("'/shops/orders?order=' || o.id::text");
   });
 });
 

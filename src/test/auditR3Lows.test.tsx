@@ -2,7 +2,7 @@
  * Design audit round 3 (11-18), the Lows fixed on design/audit-r3-fixes-1118 (~/.lh-shots/design-audit-r3/FINDINGS.md).
  *
  * @mutate src/components/dashboard/PhotoLightbox.tsx |       {mode === "single" && photos.length > 1 && ( |       {mode === "single" && (
- * @mutate src/pages/posts/EditJobDialog.tsx | <Input aria-label="Location" className="text-ellipsis" value={location} | <Input aria-label="Location" value={location}
+ * @mutate src/pages/posts/EditJobDialog.tsx | className="text-ellipsis" value={location} | value={location}
  * @mutate src/lib/i18n/enSellForm.ts | "sf.taxHead": "Before you post, confirm it's yours", | "sf.taxHead": "Confirm about this item",
  * @mutate src/pages/auth/ResetPassword.tsx | (ready && !linkError) \|\| verifying \|\| (tokenHash && !linkError) ? wl("fd.reset.setNew", "Set a new password") : wl("fd.reset.title", "Reset your password") | wl("fd.reset.setNew", "Set a new password")
  * @mutate src/pages/auth/ResetPassword.tsx | <Button asChild variant="primary" size="authMain" className="w-full rounded-full"> | <Button asChild variant="outline" size="authMain" className="w-full rounded-full">
@@ -24,7 +24,7 @@ describe("design audit round 3, Lows", () => {
   });
 
   it("#21 Edit job's location field ends in an ellipsis, not a cut digit", () => {
-    expect(code("src/pages/posts/EditJobDialog.tsx")).toMatch(/<Input aria-label="Location" className="text-ellipsis"/);
+    expect(code("src/pages/posts/EditJobDialog.tsx")).toMatch(/<Input aria-label=\{wordInLang\("ej\.location", "Location"\)\} className="text-ellipsis"/);
   });
 
   it("#27 the Sell form's confirm card is titled 'Before you post' and says why the tick (FTU-1256), in Spanish too", () => {

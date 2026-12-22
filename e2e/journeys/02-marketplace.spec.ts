@@ -536,6 +536,8 @@ test.describe.serial("marketplace chain", () => {
       const sheet = pp.getByRole("dialog").filter({ has: pp.getByRole("heading", { name: /^Hire / }) });
       await expect(sheet, "the hire sheet did not open").toBeVisible({ timeout: 20_000 });
       await expect(sheet.getByRole("combobox", { name: "Response deadline" }), "the hire sheet asks for no response deadline").toBeVisible();
+      // FTU-0260: the optional message opens from its link.
+      await sheet.getByRole("button", { name: /Add a message/ }).click();
       await sheet.getByPlaceholder(/Say something to/).fill(`Offer for ${RUN}: see you Tuesday.`);
       await journey.milestone(pp, "offer-sheet");
       await sheet.getByRole("button", { name: /^Hire / }).click();

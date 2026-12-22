@@ -15,7 +15,7 @@
  * @mutate scripts/giftGuidePriceAgeRule.mjs |  \|\| oldestAge >= OLDEST_MAX_DAYS \|\| |  \|\|
  * @mutate src/pages/info/holidays/holidayParts.tsx |   const listing = site ? null : openableDocumentUrl(item.source); |   const listing = null as string \| null;
  * @mutate src/content/holidayHub/events.mjs | "url":"https://www.radiancetechnologiesindependencebowl.com/50th-anniversary" | "url":null
- * @mutate src/pages/info/holidays/HolidayHub.tsx | checkedDay(HOLIDAY_CHECKED_DAY) | checkedDay(GUIDE_UPDATED.holidays?.day)
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | W.shortDay(HOLIDAY_CHECKED_DAY) | W.shortDay(GUIDE_UPDATED.holidays?.day)
  * @mutate src/pages/info/holidays/holidayParts.tsx | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5
  */
 import { readFileSync } from "node:fs";
@@ -145,7 +145,7 @@ describe("Q4-39: Holiday Hub", () => {
     expect(top).toBeGreaterThan(hub.indexOf("data-holiday-days="));
     expect(top).toBeLessThan(hub.indexOf("{searching ? ("));
     // Review 12-7: the date is the day a person checked the links, not the content hash's day (it moves on any edit).
-    expect(hub).toContain("W.checkedTop.replace(\"{date}\", checkedDay(HOLIDAY_CHECKED_DAY))");
+    expect(hub).toContain("W.checkedTop.replace(\"{date}\", W.shortDay(HOLIDAY_CHECKED_DAY))");
     expect(hub).not.toContain("GUIDE_UPDATED");
     expect(HOLIDAY_CHECKED_DAY).toMatch(/^2026-12-\d{2}$/);
     expect(HOLIDAY_WORDS.undatedNote).toMatch(/^We don't have 2026 dates for these yet\./);
@@ -165,9 +165,12 @@ describe("Q4-39: Holiday Hub", () => {
     expect(url("E132")).toMatch(/^https:\/\/www\.shrevearts\.org\/events-2-1\/2026\/11\/21\/happy-holidays-wrap-it-up/);
     expect(url("E167")).toBe("https://www.nsula.edu/press-room/campus-events-and-activities-for-nov-29-dec-5/");
     expect(url("E138")).toBe("https://www.radiancetechnologiesindependencebowl.com/50th-anniversary");
-    // No organizer page or listing showed a 2026 date for these, so they moved to the undated list (Dates TBA, no date
-    // kept), the same way as Land of Lights, rather than being dropped.
-    const unconfirmed = ["E007", "E012", "E018", "E021", "E022", "E023", "E035", "E037", "E044", "E048", "E049", "E050", "E051", "E058", "E103", "E104", "E135", "E136", "E156", "E157", "E158", "L077"];
+    // FTU-0910 (12-21): the season was over for the events with no 2026 page, so they were dropped, never given a guessed
+    // date. Land of Lights stays undated, and so do the Christmas Eve bonfires (E095).
+    const dropped = ["E007", "E012", "E018", "E021", "E022", "E023", "E035", "E037", "E048", "E049", "E050", "E051", "E058", "E103", "E104", "E135", "E136", "E156", "E157", "E158"];
+    expect(all.filter((x) => dropped.includes(x.id))).toEqual([]);
+    expect(HOLIDAY_EVENTS.filter((e) => !e.start).map((e) => e.id)).toEqual(["E095"]);
+    const unconfirmed = ["E095", "L077"];
     for (const id of unconfirmed) {
       const i = all.find((x) => x.id === id);
       expect(i, id).toBeTruthy();

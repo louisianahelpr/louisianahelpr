@@ -1,4 +1,5 @@
 import { safeStorage } from "@/lib/safeStorage";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * JOB-056 (Jobs deep audit 12-03): what did not make it onto a job after its row was created (the access and parking
@@ -16,6 +17,11 @@ export const POST_PARTIAL_COPY: Record<PostPartialKind, string> = {
   pets: "Your pet details didn't attach. Send your Helpr your pet's care details in Messages once you hire someone.",
   photos: "Some of your photos didn't upload. Add them again from the job page.",
 };
+
+/** The words for one problem, in the member's language. */
+export function postPartialWords(kind: PostPartialKind): string {
+  return wordInLang(`pjs.partial.${kind}`, POST_PARTIAL_COPY[kind]);
+}
 
 export function rememberPostPartial(jobId: string, kind: PostPartialKind): void {
   const kinds = new Set(readKinds(jobId));

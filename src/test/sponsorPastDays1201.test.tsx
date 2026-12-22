@@ -92,14 +92,13 @@ describe("audit 12-1 #11: no passed date on the brand page", () => {
   it("the hero, sign-up ask, days notes, thank-you, FAQ and sample caption", () => {
     const lines = [
       sponsorPage.hero.deadline,
-      sponsorPage.claim.deadline,
-      sponsorPage.claim.daysNote,
+      sponsorPage.claim.intro,
       sponsorPage.lineup.daysNote,
       sponsorPage.thankYou.daysNote,
       sponsorPage.preview.caption,
       ...sponsorPage.faq.items.map((i) => i.a),
     ];
-    expect(lines.length).toBeGreaterThan(8);
+    expect(lines.length).toBeGreaterThan(7);
     for (const l of lines) expect(l).not.toMatch(/Nov(ember|\.)? 22|before December 1\b|coming soon/i);
     expect(sponsorPage.hero.deadline).toMatch(/Late sponsors welcome/);
   });

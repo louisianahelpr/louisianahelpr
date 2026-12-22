@@ -5,13 +5,13 @@
  * @mutate src/lib/i18n/enPermission.ts | While you're on your way to a job, the person who hired you sees where you are on a map until you arrive. The rest of the time, people only see a rough distance, never your exact location." | Other people only ever see a rough distance range, never your exact location."
  * @mutate src/components/create/CreateSheet.tsx | data-create-invite={s.key}>{t(`cz.inv.${s.key}` as MsgKey)}</p> | data-create-invite={s.key}></p>
  * @mutate src/components/help/HelpEntryPanel.tsx |             to="/help" |             to="/support"
- * @mutate src/components/help/HelpEntryPanel.tsx | {wordInLang("acct.help.getHelpNow", "Get help now")} | Get help now
+ * @mutate src/components/help/HelpEntryPanel.tsx | {wordInLang("acct.help.contactSupport", "Contact support")} | Contact support
  * @mutate src/components/rentals/rentalsUi.tsx |             <Link to="/jobs">{t("homes.soon.browseJobs")}</Link> |             <Link to="/home">{t("homes.soon.browseJobs")}</Link>
  * @mutate src/components/rentals/rentalsUi.tsx |       title={t("soon.full")} |       title="Coming soon"
  * @mutate src/lib/i18n/enRentalsGate.ts | apartment to rent from its local owner | apartment to rent or buy from its local owner
  * @mutate src/components/shops/shopsUi.tsx |             <Link to="/jobs">{tr("shb.soon.browseJobs")}</Link> |             <Link to="/home">{tr("nav.goHome")}</Link>
  * @mutate src/components/shops/shopsUi.tsx |             <Link to="/declutter">{tr("shb.soon.browseDeclutter")}</Link> |             <Link to="/home">{tr("shb.soon.browseDeclutter")}</Link>
- * @mutate src/pages/info/giftGuides/printables/Printables.tsx | {busy === f.href ? W.downloading : <>{f.label}{"\u00a0›"}</>} | {f.label}{"\u00a0›"}
+ * @mutate src/pages/info/giftGuides/printables/Printables.tsx | {busy === f.href ? W.downloading : <>{T(f.label)}{"\u00a0›"}</>} | {T(f.label)}{"\u00a0›"}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -107,20 +107,20 @@ describe("Q3-08", () => {
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
     const answers = await screen.findByRole("link", { name: "Find a quick answer" });
     expect(answers.getAttribute("href")).toBe("/help");
-    expect(screen.getByRole("button", { name: "Get help now" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Contact support" })).toBeTruthy();
     fireEvent.click(answers);
     expect(screen.getByTestId("where").textContent).toBe("/help");
     expect(screen.queryByText("Find a quick answer")).toBeNull();
   });
 
-  it("FTU-1541 / FTU-0928: in Español the panel reads Obtener ayuda ahora and Buscar una respuesta rápida", async () => {
+  it("FTU-1541 / FTU-0928: in Español the panel reads Contactar a soporte and Buscar una respuesta rápida", async () => {
     setLang("es");
     await ensureLangLoaded();
     wrap(<HelpEntry />, "/home");
     fireEvent.click(screen.getByRole("button", { name: "Ayuda" }));
-    expect(await screen.findByRole("button", { name: "Obtener ayuda ahora" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Contactar a soporte" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Buscar una respuesta rápida" })).toBeTruthy();
-    expect(screen.queryByText("Get help now")).toBeNull();
+    expect(screen.queryByText("Contact support")).toBeNull();
   });
 
   it("FTU-0897: Homes' Coming soon screen says what Homes is and offers Browse Jobs and Browse Declutter, never Go to Home", () => {

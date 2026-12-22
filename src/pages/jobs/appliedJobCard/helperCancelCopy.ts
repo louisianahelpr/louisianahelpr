@@ -45,11 +45,11 @@ export interface HelperCancelResult {
 export function helperCancelToast(result: HelperCancelResult | null | undefined): string {
   const action = result?.action;
   const reason = result?.reason;
-  if (action === "temp_ban") return "Job cancelled — third strike: your account is suspended for 7 days.";
-  if (action === "warning") return "Job cancelled — final warning. One more strike is a 7-day suspension.";
-  if (action === "shielded") return "Job cancelled. Your Elite protection covered this strike, so it doesn't count.";
+  if (action === "temp_ban") return "Job cancelled. Third strike: your account is suspended for 7 days.";
+  if (action === "warning") return "Job cancelled. Final warning. One more strike is a 7-day suspension.";
+  if (action === "shielded") return "Job cancelled. Your Elite protection covered this strike, so it doesn’t count.";
   if (reason === "more_than_24h_before_start") return "Job cancelled. No strike: the start was more than 24 hours away.";
-  if (reason === "spot_never_confirmed") return "Job cancelled. No strike: you hadn't confirmed your spot yet.";
+  if (reason === "spot_never_confirmed") return "Job cancelled. No strike: you hadn’t confirmed your spot yet.";
   if (action === "none") return "Job cancelled. This is your 1st reliability strike. Nothing happens yet, but a 2nd is a final warning.";
   return "Job cancelled. This counts as a reliability strike.";
 }

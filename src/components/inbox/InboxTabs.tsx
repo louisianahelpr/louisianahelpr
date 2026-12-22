@@ -17,6 +17,10 @@ import { useInboxCounts } from "./useInboxCounts";
  * header through InboxTabsSlot, so the conversation list keeps its own shell. Guard: src/test/inboxOneIconTwoTabs.test.tsx.
  */
 export const INBOX_PANEL_ID = "inbox-tab-panel";
+/** V-269: the desktop column both Inbox tabs draw their title, tabs and list in: left-aligned under "Inbox", so the tabs
+ *  never move when you switch between Messages and Notifications. The list rows bring the same 16px gutter. */
+export const INBOX_GUTTER_CLASS = "px-4 pt-2";
+export const INBOX_COLUMN_CLASS = `${INBOX_GUTTER_CLASS} w-full max-w-2xl`;
 
 export function InboxTabs({ tab }: { tab: InboxTab }) {
   const navigate = useNavigate();

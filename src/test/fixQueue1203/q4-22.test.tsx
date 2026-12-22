@@ -25,8 +25,8 @@
  * @mutate supabase/functions/expiring-jobs-push/index.ts | message: `Nobody has applied to ${who} yet, and it closes | message: `${who} expires in less than 24 hours and nobody's been picked yet, and it closes
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx |             note={hired && cardShowsReportProblem(job) ? { |             note={hired ? {
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx |  && !job.has_active_dispute && |  &&
- * @mutate src/pages/posts/PostedJobsTab.tsx |       {!bulkDismiss.selectionMode && visibleJobs.some( |       {!groupByStatus && !bulkDismiss.selectionMode && visibleJobs.some(
- * @mutate src/components/job-card/postedHiddenCounts.ts |     if (bucket === "needs_you") continue; |
+ * @mutate src/pages/posts/PostedJobsTab.tsx | canHideAny={visibleJobs.some(canDismiss)} | canHideAny={!groupByStatus && visibleJobs.some(canDismiss)}
+ * @mutate src/components/job-card/postedHiddenCounts.ts |     if (!postedCardCanHide(j, pending)) continue; |
  * @mutate src/components/job-card/postedHiddenCounts.ts |     out.all = Math.max(0, (out.all ?? 0) - 1); |
  * @mutate src/components/job-card/postedLeanFirst.tsx | leanFirstCounts(shown, posted.partial) | leanFirstCounts(posted.counts, posted.partial)
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (noTown) out.push("town"); |
@@ -37,7 +37,7 @@
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | note={hired && cardShowsReportProblem(job) ? { | note={false ? {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst={posterFirst} hired={isHired} job={job} /> | posterFirst={posterFirst} job={job} />
  * @mutate src/pages/posts/PostedJobCard.tsx | consequenceText={t("jp.fixCheckIt")} | consequenceText="Accept the fix, or dispute. If you haven't answered by then, Helpr support steps in."
- * @mutate src/pages/posts/PostedJobsTab.tsx |   return job.status === "cancelled" && postedActivityBucket | return (job.status === "cancelled" \|\| job.status === "disputed") && postedActivityBucket
+ * @mutate src/pages/posts/HiddenCards.tsx |  onClick: () => hidden.undismissIds(ids) |  onClick: () => {}
  * @mutate src/pages/posts/useBulkDismiss.ts |     localStorage.setItem(key, | sessionStorage.setItem(key,
  * @mutate src/pages/posts/postedJobCard/steps/OpenStep.tsx |   if (n > 0) return `Review ${n} applicant${n === 1 ? "" : "s"}`; |
  * @mutate src/components/job-card/useManageDeepLink.ts |   const [target, setTarget] = useState(() => idFromUrl ?? params.get(APPLICANTS_PANEL_PARAM)); |   const [target, setTarget] = useState(() => idFromUrl);
@@ -204,16 +204,16 @@ describe("Q4-22", () => {
     }
   });
 
-  it("FTU-0247: only cancelled posts hide, the button is a neutral Hide, it lasts past this session, and Undo brings them back", () => {
+  it("FTU-0247: only finished posts hide, the button is a neutral Hide, it lasts past this session, and Undo brings them back", () => {
     const tab = code("src/pages/posts/PostedJobsTab.tsx");
     expect(tab).not.toMatch(/"disputed"/);
-    expect(tab).toContain('return job.status === "cancelled" && postedActivityBucket(job, pendingApplicantCount) !== "needs_you";');
     expect(tab).toContain("if (!canDismiss(job)) return card;");
-    expect(tab).toContain('toast(t("jp.bulkHidden"), { action: { label: t("jp.bulkUndo"), onClick: () => bulkDismiss.undismissIds(ids) } });');
-    expect(tab).toMatch(/data-bulk-hide-start=""[^>]*onClick=\{\(\) => bulkDismiss\.enterSelectionMode\(\)\}/);
+    const cards = code("src/pages/posts/HiddenCards.tsx");
+    expect(cards).toContain('toast(t("jp.bulkHidden"), { action: { label: t("jp.bulkUndo"), onClick: () => hidden.undismissIds(ids) } });');
+    expect(cards).toMatch(/data-bulk-hide-start=""[^>]*onClick=\{\(\) => hidden\.enterSelectionMode\(\)\}/);
 
     render(<BulkDismissBar selectedCount={2} onDismiss={() => {}} onCancel={() => {}} />);
-    const hide = screen.getByRole("button", { name: "Hide 2 posts from this list" });
+    const hide = screen.getByRole("button", { name: "Hide 2 jobs from this list" });
     expect(hide.textContent).toBe("Hide");
     expect(hide.getAttribute("style")).not.toMatch(/destructive/);
     expect(code("src/pages/posts/BulkDismissBar.tsx")).not.toMatch(/Trash2/);
@@ -269,17 +269,15 @@ describe("Q4-22", () => {
 
   it("FTU-0247: the Hide button shows in the grouped All view too, and hidden posts leave the Cancelled and All counts", async () => {
     const tab = code("src/pages/posts/PostedJobsTab.tsx");
-    const btn = tab.slice(tab.indexOf("data-bulk-hide-start") - 300, tab.indexOf("data-bulk-hide-start"));
-    expect(btn).toContain("{!bulkDismiss.selectionMode && visibleJobs.some(canDismiss) && (");
-    expect(btn).not.toMatch(/groupByStatus/);
-    expect(code("src/components/job-card/JobListPage.tsx")).toContain("useActiveCounts(tab, { counts: postedCounts, jobs: postedJobs, pending: pendingApplicantCounts, partial }, appliedCounts)");
+    expect(tab).toContain("<HideCardsLinks hidden={bulkDismiss} canHideAny={visibleJobs.some(canDismiss)}");
+    expect(code("src/components/job-card/JobListPage.tsx")).toContain("useActiveCounts(tab, { counts: postedCounts, jobs: postedJobs, pending: pendingApplicantCounts, partial }, appliedCounts, appliedApps)");
 
     const { countsLessHidden, usePostedCountsLessHidden } = await import("@/components/job-card/postedHiddenCounts");
     type J = Parameters<typeof countsLessHidden>[1][number];
     const job = (id: string, status: string, extra: Record<string, unknown> = {}) => ({ id, status, payment_status: "paid", ...extra }) as unknown as J;
     const jobs = [job("c1", "cancelled"), job("c2", "cancelled"), job("c3", "cancelled"), job("d1", "disputed"), job("o1", "open")];
     const counts = { all: 5, cancelled: 3, waiting: 1, needs_you: 1, done: 0 };
-    // A stale id on a disputed job never changes a count (only cancelled posts hide).
+    // A stale id on a disputed job never changes a count (only finished posts hide).
     expect(countsLessHidden(counts, jobs, new Set(["c1", "c2", "d1"]))).toMatchObject({ all: 3, cancelled: 1 });
     expect(countsLessHidden(counts, jobs, new Set())).toBe(counts);
     // A cancelled post still in Needs you (a back-out notice waits) can't be hidden, so it stays counted (JOB-201).

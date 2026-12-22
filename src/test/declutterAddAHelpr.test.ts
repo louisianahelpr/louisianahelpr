@@ -37,14 +37,14 @@
  * @mutate scripts/ci/null-arg-validators.sql | links the caller''s own open job that is not paid yet or was paid in the last 2 hours (any category) | links the caller''s own open assembly/handyman job
  * @mutate src/integrations/supabase/types.ts |       declutter_order_jobs: {\n        Row: {\n          created_at: string\n          job_id: string\n |       declutter_order_jobs: {\n        Row: {\n          created_at: string\n
  * @mutate src/test/pglite/declutterAddAHelpr.pglite.mjs |   if (refs.length === 0 \|\| bad.length) { |   if (false) {
- * @mutate src/pages/post-job/useJobSubmit.ts |     description: result.why ?? "Find it under your posted jobs.", |     description: "Find it under your posted jobs.",
+ * @mutate src/pages/post-job/useJobSubmit.ts |     description: result.why ?? wordInLang("pjs.findInPosts", "Find it under your posted jobs."), |     description: "Find it under your posted jobs.",
  * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql | REVOKE ALL ON FUNCTION public.declutter_link_setup_job(uuid, uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_link_setup_job(uuid, uuid) FROM PUBLIC;
  * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql | VALUES ('declutter_add_helpr', 'testers', | VALUES ('declutter_add_helpr', 'off',
  * @mutate src/pages/post-job/usePostJobForm.ts |  \|\| searchParams.get("declutterOrder") \|\| |  \|\|
  * @mutate src/pages/post-job/useJobSubmit.ts |     return linkSetupJob(orderId, jobId); |     return true;
  * @mutate src/pages/post-job/useJobSubmit.ts |       if (declutterOrderId) await linkSetupJobOrTell(declutterOrderId, attempt.jobId); |
  * @mutate src/pages/post-job/useJobSubmit.ts |       if ((!haulAwayItemIds \|\| haulAwayItemIds.length === 0) && !declutterOrderId) {\n        flushDraft(); |       if (true) {\n        flushDraft();
- * @mutate src/pages/post-job/useJobSubmit.ts |   toast.error("Your job posted, but it isn't showing on your Declutter purchase", { |   void ("Your job posted, but it isn't showing on your Declutter purchase", {
+ * @mutate src/pages/post-job/useJobSubmit.ts |   toast.error(wordInLang("pjs.notOnPurchase", "Your job posted, but it isn’t showing on your Declutter purchase"), { |   void ("Your job posted, but it isn’t showing on your Declutter purchase", {
  * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql |   WHEN (NEW.fee_policy = 'full_seller_pays_fee') |   WHEN (NEW.fee_policy IS NOT NULL)
  * @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql |              cancellation_fee = 0, |              cancellation_fee = 20,
  * @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql |       PERFORM set_config('app.sanctioned_cancel', v_prev, true);\n      UPDATE public.declutter_order_jobs |       PERFORM set_config('app.sanctioned_cancel', v_prev, true);\n      PERFORM public.apply_cancellation_violation_consequence(r.job_id);\n      UPDATE public.declutter_order_jobs
@@ -151,7 +151,7 @@ describe("Declutter Add a Helpr", () => {
     expect(Object.keys(copy).sort()).toEqual(all);
     // Q1942: the refusal's words are read in setupLinkPending (shared with PaymentSuccess's retry).
     expect(code("src/lib/declutter/setupLinkPending.ts")).toContain("const why = (err as { userMessage?: string } | null)?.userMessage;");
-    expect(code("src/pages/post-job/useJobSubmit.ts")).toContain('description: result.why ?? "Find it under your posted jobs.",');
+    expect(code("src/pages/post-job/useJobSubmit.ts")).toContain('description: result.why ?? wordInLang("pjs.findInPosts", "Find it under your posted jobs."),');
   });
 
   it("the null-argument class check calls the link an action and says what it really links (C)", () => {
@@ -257,7 +257,7 @@ describe("Declutter Add a Helpr", () => {
     expect(form).toContain("const flushDraft = useCallback(() => { if (!noDraft) flushAnyDraft(); }, [noDraft, flushAnyDraft]);");
     // A failed link is told to the buyer, not only logged (lh-silent-failure review #1).
     // Q1942: and remembered first, so PaymentSuccess tries again and tells it on a screen that stays.
-    expect(submit).toMatch(/if \(result\.ok\) \{[\s\S]*?return;\n {2}\}[\s\S]*?pending\?\.rememberPendingSetupLink\(\{ orderId, jobId \}\);[\s\S]*?toast\.error\("Your job posted, but it isn't showing on your Declutter purchase"/);
+    expect(submit).toMatch(/if \(result\.ok\) \{[\s\S]*?return;\n {2}\}[\s\S]*?pending\?\.rememberPendingSetupLink\(\{ orderId, jobId \}\);[\s\S]*?toast\.error\(wordInLang\("pjs\.notOnPurchase", "Your job posted, but it isn’t showing on your Declutter purchase"/);
   });
 
   it("the buyer's paid order card offers the choices behind the switch, each opening Post a job", () => {

@@ -10,7 +10,7 @@
  * title's LEFT (AppTopBar `backHome`), named "Go to Home", and always goes to "/". On a phone (the search bar row) it
  * is first on that row, left of the search. The same row on /browse: src/test/browseJobsBackAndTitle1121.test.tsx.
  *
- * @mutate src/components/sections/SectionScreen.tsx | backHome={guestFrame && homeBack} | backHome={homeBack}
+ * @mutate src/components/sections/SectionScreen.tsx | backHome={homeBack && !desktop && !isNativePlatform} | backHome={!desktop && !isNativePlatform}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | homeBack={!member}> | homeBack={false}>
  * @mutate src/components/Navbar.tsx |             {location.pathname !== "/" && !navHomeHiddenOn(location.pathname) && ( |             {false && (
  * @mutate src/components/Navbar.tsx |             {location.pathname !== "/" && !navHomeHiddenOn(location.pathname) && ( |             {location.pathname !== "/" && (

@@ -1,7 +1,8 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { ListRow } from "@/components/ui/ListRow";
 import { Pencil, Trash2 } from "lucide-react";
 import type { PetProfile } from "./types";
-import { SPECIES_OPTIONS, speciesEmoji } from "./petProfilesHelpers";
+import { speciesEmoji, speciesWord } from "./petProfilesHelpers";
 
 interface PetRailRowProps {
   pet: PetProfile;
@@ -36,7 +37,7 @@ export function PetRailRow({
   onRequestDelete,
   deletePending = false,
 }: PetRailRowProps) {
-  const speciesLabel = SPECIES_OPTIONS.find((s) => s.value === pet.species)?.label;
+  const speciesLabel = speciesWord(pet.species);
   return (
     <div
       className="group/row w-full flex items-center gap-1 pr-2 transition-colors"
@@ -68,12 +69,12 @@ export function PetRailRow({
             {pet.name}
           </p>
           <p
-            title={`${speciesLabel}${pet.breed ? ` · ${pet.breed}` : ""}${pet.age_years != null ? ` · ${pet.age_years}yr` : ""}`}
+            title={`${speciesLabel}${pet.breed ? ` · ${pet.breed}` : ""}${pet.age_years != null ? wordInLang("jt.pets.yr", ` · ${pet.age_years}yr`, { n: pet.age_years }) : ""}`}
             className="text-ds-11 text-muted-foreground truncate leading-tight mt-0.5"
           >
             {speciesLabel}
             {pet.breed ? ` · ${pet.breed}` : ""}
-            {pet.age_years != null ? ` · ${pet.age_years}yr` : ""}
+            {pet.age_years != null ? wordInLang("jt.pets.yr", ` · ${pet.age_years}yr`, { n: pet.age_years }) : ""}
           </p>
         </div>
       </ListRow>
@@ -84,7 +85,7 @@ export function PetRailRow({
       <button
         type="button"
         onClick={() => onEdit(pet)}
-        aria-label={`Edit ${pet.name}`}
+        aria-label={wordInLang("jt.pets.edit2", `Edit ${pet.name}`, { name: pet.name })}
         className="shrink-0 w-9 h-9 rounded-ds-md inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary/60 active:scale-[0.94] transition-colors"
       >
         <Pencil className="w-4 h-4" />
@@ -93,7 +94,7 @@ export function PetRailRow({
         type="button"
         onClick={() => onRequestDelete(pet)}
         disabled={deletePending}
-        aria-label={`Delete ${pet.name}`}
+        aria-label={wordInLang("jt.pets.delete", `Delete ${pet.name}`, { name: pet.name })}
         className="shrink-0 w-9 h-9 rounded-ds-md inline-flex items-center justify-center transition-colors active:scale-[0.94] disabled:opacity-40 disabled:pointer-events-none hover:bg-[hsl(var(--destructive)/0.10)]"
         style={{ color: "hsl(var(--destructive-ink))" }}
       >

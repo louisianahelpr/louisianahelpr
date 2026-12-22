@@ -13,7 +13,7 @@
  *      a badge that never answers lets the pill read on its own after the cap.
  * PGlite proof of the key: src/test/pglite/myBadgeReads.pglite.mjs (section 7).
  *
- * @mutate src/lib/badgeReads.ts | p_keys: [...sections, "delivery_online"] | p_keys: sections
+ * @mutate src/lib/badgeReads.ts | p_keys: [...asks, "delivery_online"] | p_keys: sections
  * @mutate src/lib/badgeReads.ts |     handOnlineFromBadge(uid, false); |     // no handoff on failure
  * @mutate src/lib/authSignOut.ts |     .then((m) => m?.resetOnlineHandoff()) |     .then(() => undefined)
  * @mutate src/lib/helprTasks/onlineHandoff.ts |   answers.clear();\n  done.clear();\n  expected.clear(); |   done.clear();\n  expected.clear();

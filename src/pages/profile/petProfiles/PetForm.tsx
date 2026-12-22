@@ -1,3 +1,4 @@
+import { endSentence } from "@/lib/utils";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +17,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import type { PetProfile } from "./types";
 import { BREED_SUGGESTIONS, FieldError, petProfilePayload, savePetProfile } from "./petFormParts";
 import {
-  SPECIES_OPTIONS,
+  SPECIES_OPTIONS, speciesWord,
   PET_AGE_MAX,
   PET_WEIGHT_MAX,
   buildPetForm,
@@ -91,7 +92,7 @@ export function PetForm({
 
   const handleSave = async () => {
     if (nameMissing) {
-      toast.error("Pet name is required.");
+      toast.error(wordInLang("jt.pets.petNameIsRequired", "Pet name is required."));
       hapticError();
       return;
     }
@@ -111,26 +112,26 @@ export function PetForm({
       !confirmedDuplicate
     ) {
       setConfirmedDuplicate(true);
-      toast.warning(`You already have a pet named ${form.name.trim()} — tap Save again if this is a different ${form.species}.`);
+      toast.warning(wordInLang("jt.pets.sameName", `You already have a pet named ${endSentence(form.name.trim())} Tap Save again if this is a different ${form.species}.`, { name: endSentence(form.name.trim()) }));
       return;
     }
     setSaving(true);
     try {
       await savePetProfile(petProfilePayload(form, ownerId), initialValues?.id);
       hapticSuccess();
-      toast(initialValues ? "Pet updated" : "Pet added");
+      toast(initialValues ? wordInLang("jt.pets.petUpdated", "Pet updated") : wordInLang("jt.pets.petAdded", "Pet added"));
       onSaved();
       onClose();
     } catch (err) {
       report(err, { tags: { area: "pet_profiles.save" } });
-      toast.error("Couldn't save pet profile — please try again.");
+      toast.error(wordInLang("jt.pets.couldntSavePetProfilePlease", "Couldn’t save pet profile. Try again."));
       hapticError();
     } finally {
       setSaving(false);
     }
   };
 
-  const saveLabel = saving ? "Saving…" : initialValues ? "Save changes" : "Add pet";
+  const saveLabel = saving ? wordInLang("jt.pets.saving", "Saving…") : initialValues ? wordInLang("jt.pets.saveChanges", "Save changes") : wordInLang("jt.pets.addPet", "Add pet");
 
   // ── The form itself ──────────────────────────────────────────────────────
   // ONE body, rendered into two shells (the popup on mobile, the desktop
@@ -149,12 +150,12 @@ export function PetForm({
           className="font-sans font-semibold text-ds-14 mb-3"
           style={{ color: "hsl(var(--ink-deep))" }}
         >
-          Basic info
+          {wordInLang("jt.pets.basicInfo", "Basic info")}
         </h3>
         <div className="rounded-ds-lg liquid-glass overflow-hidden px-4 py-3 space-y-3">
           {/* Species chips */}
           <div>
-            <p id="pet-species-label" className="text-ds-11 text-muted-foreground block mb-1.5">Species</p>
+            <p id="pet-species-label" className="text-ds-11 text-muted-foreground block mb-1.5">{wordInLang("jt.pets.species", "Species")}</p>
             {/* A REAL 3-COLUMN GRID, not `flex flex-wrap`.
                 All six species belong (dog · cat · bird · rabbit · reptile ·
                 other) — the owner's screenshot showed the second row sliced in
@@ -191,14 +192,14 @@ export function PetForm({
                     className={`justify-center gap-1.5 px-2 text-ds-12 font-medium ${active ? "" : "border-foreground/25 bg-background"}`}
                   >
                     <span aria-hidden>{s.emoji}</span>
-                    <span>{s.label}</span>
+                    <span>{speciesWord(s.value)}</span>
                   </ChoicePill>
                 );
               })}
             </div>
           </div>
           <div>
-            <label htmlFor="pet-name" className="text-ds-11 text-muted-foreground block mb-1">Name</label>
+            <label htmlFor="pet-name" className="text-ds-11 text-muted-foreground block mb-1">{wordInLang("jt.pets.name", "Name")}</label>
             <Input
               id="pet-name"
               className="glass-field w-full rounded-ds-md px-3 py-2 text-ds-14 text-foreground bg-transparent focus:outline-none"
@@ -210,12 +211,12 @@ export function PetForm({
               }
             />
             {isDirty && nameMissing && (
-              <FieldError id="pet-name-error">Pet name is required.</FieldError>
+              <FieldError id="pet-name-error">{wordInLang("jt.pets.petNameIsRequired", "Pet name is required.")}</FieldError>
             )}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="pet-breed" className="text-ds-11 text-muted-foreground block mb-1">Breed</label>
+              <label htmlFor="pet-breed" className="text-ds-11 text-muted-foreground block mb-1">{wordInLang("jt.pets.breed", "Breed")}</label>
               <Input
                 id="pet-breed"
                 list="pet-breed-suggestions"
@@ -224,7 +225,7 @@ export function PetForm({
                 // column, and iOS forces every field to a 16px minimum
                 // (index.css, `@media (pointer: coarse)`), so the longer
                 // string was clipped mid-word at 393 and below.
-                placeholder="Lab mix"
+                placeholder={wordInLang("jt.pets.labMix", "Lab mix")}
                 value={form.breed ?? ""}
                 onChange={(e) => set("breed", e.target.value)}
               />
@@ -238,7 +239,7 @@ export function PetForm({
               </datalist>
             </div>
             <div>
-              <label htmlFor="pet-age" className="text-ds-11 text-muted-foreground block mb-1">Age (years)</label>
+              <label htmlFor="pet-age" className="text-ds-11 text-muted-foreground block mb-1">{wordInLang("jt.pets.ageYears", "Age (years)")}</label>
               <Input
                 id="pet-age"
                 type="number"
@@ -260,7 +261,7 @@ export function PetForm({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="pet-weight" className="text-ds-11 text-muted-foreground block mb-1">Weight (lbs)</label>
+              <label htmlFor="pet-weight" className="text-ds-11 text-muted-foreground block mb-1">{wordInLang("jt.pets.weightLbs", "Weight (lbs)")}</label>
               <Input
                 id="pet-weight"
                 type="number"
@@ -280,7 +281,7 @@ export function PetForm({
               )}
             </div>
             <div>
-              <label htmlFor="pet-color" className="text-ds-11 text-muted-foreground block mb-1">Color / markings</label>
+              <label htmlFor="pet-color" className="text-ds-11 text-muted-foreground block mb-1">{wordInLang("jt.pets.colorMarkings", "Color / markings")}</label>
               <Input
                 id="pet-color"
                 className="glass-field w-full rounded-ds-md px-3 py-2 text-ds-14 text-foreground bg-transparent focus:outline-none"
@@ -298,12 +299,12 @@ export function PetForm({
           className="font-sans font-semibold text-ds-14 mb-3"
           style={{ color: "hsl(var(--ink-deep))" }}
         >
-          Vet &amp; medical
+          {wordInLang("jt.pets.vetMedical", "Vet & medical")}
         </h3>
         <div className="rounded-ds-lg liquid-glass overflow-hidden px-4 py-3 space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="pet-vet-name" className="text-ds-11 text-muted-foreground block mb-1">Vet name</label>
+              <label htmlFor="pet-vet-name" className="text-ds-11 text-muted-foreground block mb-1">{wordInLang("jt.pets.vetName", "Vet name")}</label>
               <Input
                 id="pet-vet-name"
                 className="glass-field w-full rounded-ds-md px-3 py-2 text-ds-14 text-foreground bg-transparent focus:outline-none"
@@ -312,7 +313,7 @@ export function PetForm({
               />
             </div>
             <div>
-              <label htmlFor="pet-vet-phone" className="text-ds-11 text-muted-foreground block mb-1">Vet phone</label>
+              <label htmlFor="pet-vet-phone" className="text-ds-11 text-muted-foreground block mb-1">{wordInLang("jt.pets.vetPhone", "Vet phone")}</label>
               <Input
                 id="pet-vet-phone"
                 type="tel"
@@ -328,7 +329,7 @@ export function PetForm({
             </div>
           </div>
           <div>
-            <label htmlFor="pet-microchip" className="text-ds-11 text-muted-foreground block mb-1">Microchip ID</label>
+            <label htmlFor="pet-microchip" className="text-ds-11 text-muted-foreground block mb-1">{wordInLang("jt.pets.microchipId", "Microchip ID")}</label>
             <Input
               id="pet-microchip"
               className="glass-field w-full rounded-ds-md px-3 py-2 text-ds-14 text-foreground bg-transparent focus:outline-none"
@@ -343,7 +344,7 @@ export function PetForm({
           </div>
           <div>
             <label htmlFor="pet-medical-notes" className="text-ds-11 text-muted-foreground block mb-1">
-              Medical notes
+              {wordInLang("jt.pets.medicalNotes", "Medical notes")}
             </label>
             <Textarea
               id="pet-medical-notes"
@@ -355,7 +356,7 @@ export function PetForm({
           </div>
           <div>
             <label htmlFor="pet-behavioral-notes" className="text-ds-11 text-muted-foreground block mb-1">
-              Behavioral notes
+              {wordInLang("jt.pets.behavioralNotes", "Behavioral notes")}
             </label>
             {/* rows={3}, not 2. The placeholder below wraps to three lines at
                 the 16px minimum iOS forces on touch devices (index.css,
@@ -368,7 +369,7 @@ export function PetForm({
               id="pet-behavioral-notes"
               rows={3}
               className="glass-field w-full rounded-ds-md px-3 py-2 text-ds-14 text-foreground bg-transparent focus:outline-none resize-none"
-              placeholder="Anxious around thunder, reactive on leash, loves people…"
+              placeholder={wordInLang("jt.pets.anxiousAroundThunderReactiveOn", "Anxious around thunder, reactive on leash, loves people…")}
               value={form.behavioral_notes ?? ""}
               onChange={(e) => set("behavioral_notes", e.target.value)}
             />
@@ -382,11 +383,11 @@ export function PetForm({
           className="font-sans font-semibold text-ds-14 mb-3"
           style={{ color: "hsl(var(--ink-deep))" }}
         >
-          Care instructions
+          {wordInLang("jt.pets.careInstructions", "Care instructions")}
         </h3>
         <div className="rounded-ds-lg liquid-glass overflow-hidden px-4 py-3 space-y-3">
           <div>
-            <label htmlFor="pet-feeding" className="text-ds-11 text-muted-foreground block mb-1">Feeding schedule</label>
+            <label htmlFor="pet-feeding" className="text-ds-11 text-muted-foreground block mb-1">{wordInLang("jt.pets.feedingSchedule", "Feeding schedule")}</label>
             <Textarea
               id="pet-feeding"
               rows={2}
@@ -396,7 +397,7 @@ export function PetForm({
             />
           </div>
           <div>
-            <label htmlFor="pet-emergency-contact" className="text-ds-11 text-muted-foreground block mb-1">Emergency contact</label>
+            <label htmlFor="pet-emergency-contact" className="text-ds-11 text-muted-foreground block mb-1">{wordInLang("jt.pets.emergencyContact", "Emergency contact")}</label>
             <Input
               id="pet-emergency-contact"
               className="glass-field w-full rounded-ds-md px-3 py-2 text-ds-14 text-foreground bg-transparent focus:outline-none"
@@ -418,22 +419,22 @@ export function PetForm({
       onOpenChange={(open) => { if (!open) setConfirmDiscard(false); }}
       title={
         initialValues
-          ? `Discard changes to ${initialValues.name}?`
-          : "Discard this pet?"
+          ? wordInLang("jt.pets.discardChangesTo", `Discard changes to ${initialValues.name}?`, { name: initialValues.name })
+          : wordInLang("jt.pets.discardThisPet", "Discard this pet?")
       }
       description={
         initialValues
           ? "Your edits haven't been saved. Closing keeps the details you had before."
           : "Nothing has been saved yet — everything you typed will be lost."
       }
-      primaryLabel="Discard"
+      primaryLabel={wordInLang("jt.pets.discard", "Discard")}
       primaryTone="bark"
       primaryHaptic="warning"
       onPrimary={() => {
         setConfirmDiscard(false);
         onClose();
       }}
-      secondaryLabel="Cancel"
+      secondaryLabel={wordInLang("jt.pets.cancel", "Cancel")}
     />
   );
 
@@ -455,7 +456,7 @@ export function PetForm({
                 letterSpacing: "-0.02em",
               }}
             >
-              {initialValues ? `Edit ${initialValues.name}` : "Add a pet"}
+              {initialValues ? wordInLang("jt.pets.edit2", `Edit ${initialValues.name}`, { name: initialValues.name }) : wordInLang("jt.pets.addAPet", "Add a pet")}
             </h2>
             <Button
               type="button"
@@ -463,7 +464,7 @@ export function PetForm({
               size="iconCompact"
               onClick={requestClose}
               className="ctl-exit"
-              aria-label="Close"
+              aria-label={wordInLang("jt.pets.close", "Close")}
             >
               <X className="w-5 h-5 text-muted-foreground" />
             </Button>
@@ -581,7 +582,7 @@ export function PetForm({
             "content-start",
           ].join(" ")}
         >
-          <DialogHero title={initialValues ? `Edit ${initialValues.name}` : "Add a pet"} />
+          <DialogHero title={initialValues ? wordInLang("jt.pets.edit2", `Edit ${initialValues.name}`, { name: initialValues.name }) : wordInLang("jt.pets.addAPet", "Add a pet")} />
           {formBody}
           <DialogFooter>
             <DialogPrimaryAction

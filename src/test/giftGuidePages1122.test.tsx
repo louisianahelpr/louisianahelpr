@@ -40,7 +40,7 @@
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx |   const books = booksOf(p);\n |   const books = null as Book[] \| null;\n
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-books{grid-template-columns:repeat(2,minmax(0,1fr))} | .pr-books{grid-template-columns:minmax(0,1fr)}
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-book{align-items:center} | .pr-book{flex-direction:column;padding:16px}
- * @mutate src/pages/info/giftGuides/printables/Printables.tsx |               <h2 className="pr-card-title">{b.title}</h2>\n |               <h2 className="pr-card-title">{b.title}</h2>\n              <p>A cover and 20 Christmas pages to color.</p>\n
+ * @mutate src/pages/info/giftGuides/printables/Printables.tsx |               <h2 className="pr-card-title">{T(b.title)}</h2>\n |               <h2 className="pr-card-title">{T(b.title)}</h2>\n              <p>A cover and 20 Christmas pages to color.</p>\n
  * @mutate src/pages/info/giftGuides/fun/SecretSanta.tsx |           <p className="gg-fun-lead">{W.santaLead}</p>\n |           <p className="gg-fun-lead">{W.santaLead}</p>\n          <p data-gift-hint="fun-santa">Tip: we never ask for emails or phone numbers. You send each link yourself.</p>\n
  * @mutate src/pages/info/giftGuides/fun/SwipeSavedGrid.tsx |             <PickThumb pick={p} /> |
  * @mutate src/pages/info/giftGuides/fun/FunPage.tsx | @media (min-width:768px){.gg .gg-top10.gg-swipe-saved{grid-template-columns:repeat(4,minmax(0,1fr)); | @media (min-width:768px){.gg .gg-top10.gg-swipe-saved{grid-template-columns:repeat(5,minmax(0,1fr));
@@ -109,7 +109,7 @@ const ROUTES: Record<string, [url: string, title: RegExp][]> = {
     ["/gift-guides/my-list", /^your saved gifts My Wish List$/],
   ],
   "/gift-guides/list/:code": [["/gift-guides/list/abc123def456", /^shared with you Wish List$/]],
-  "/holidays": [["/holidays", /^Louisiana Holiday Hub Christmas lights & holiday events$/]],
+  "/holidays": [["/holidays", /^Louisiana Christmas lights & holiday events$/]],
 };
 /** Find a gift is the landing's finder view (/gift-guides#gift-finder), not a route of its own. */
 const FINDER: [url: string, title: RegExp] = ["/gift-guides#gift-finder", /^make it fun Find a Gift$/];

@@ -76,7 +76,7 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
     }
     setSubmitting(true);
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { hapticError(); toast.error("Please sign back in to leave your review."); setSubmitting(false); return; }
+    if (!user) { hapticError(); toast.error("Sign back in to leave your review."); setSubmitting(false); return; }
 
     // `.select("id")`: a review is a trust artifact and the row must be proven
     // to exist before we celebrate, fire analytics and close the form. The
@@ -103,20 +103,20 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
         // The server holds this review already: the card must stop offering it
         // (on a crew the invalidate inside re-reads which members are left).
         recordReviewInActivityCache(jobId);
-        toast.error("You've already reviewed this person for this job.");
+        toast.error("You’ve already reviewed this person for this job.");
       } else if (error?.code === "23514" && error.message) {
         // The validity trigger raises check_violation with a HUMAN sentence —
         // "Reviews can only be left after the job is marked completed.",
         // "You cannot review yourself." Swallowing those behind a generic
         // "please try again" left the user retrying forever with no idea what
         // was wrong; a job that went completed → disputed is the common case.
-        toast.error(userFacingError(error, "Couldn't post your review — try again?"));
+        toast.error(userFacingError(error, "Couldn’t post your review. Try again."));
       } else if (!error) {
         toast.error(
-          "We couldn't post your review — this job may no longer be open for reviews. Refresh and try again.",
+          "Couldn’t post your review. This job may no longer be open for reviews. Refresh and try again.",
         );
       } else {
-        toast.error("We couldn't post your review — please try again.");
+        toast.error("Couldn’t post your review. Try again.");
       }
     } else {
       hapticSuccess();

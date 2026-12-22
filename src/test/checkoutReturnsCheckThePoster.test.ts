@@ -75,7 +75,10 @@ const OWNER_CHECK: Record<string, RegExp> = {
   // DEC-496 (Q4-34): DeclutterReviewForm reads the "You have a new review" notice's &order=<id>&review=1 only to open
   // the review sheet on the card whose order id it equals; that card is one of the viewer's own order cards (the form
   // gets its orderId from them), so it is not a checkout return and claims no payment to anyone.
-  order: /my_side === "buyer"|if \(params\.get\("paid"\)\) return null;|trackFunnel\("returned_from_stripe"|linked=\{o\.order_id === linked\}|p\.get\("order"\) === orderId && p\.get\("review"\) === "1"/,
+  // SHO-488: useOrderFromLink (Shops notices, /shops/orders?order= and /shops/dashboard?order=) only scrolls to and
+  // rings the card with that id among the rows the viewer's own list loaded; not found says "not here". It is not a
+  // checkout return and claims no payment to anyone.
+  order: /my_side === "buyer"|if \(params\.get\("paid"\)\) return null;|trackFunnel\("returned_from_stripe"|linked=\{o\.order_id === linked\}|p\.get\("order"\) === orderId && p\.get\("review"\) === "1"|\(rows \?\? \[\]\)\.find\(\(r\) => r\.id === linked\)/,
 };
 const ownerCheck = (param: string) => OWNER_CHECK[param] ?? /\bisJobPoster\(/;
 

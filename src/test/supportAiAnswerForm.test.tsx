@@ -4,9 +4,9 @@
  * "Send my message to the team" (contact-support, as before; FTU-1538 renamed both). The ticket goes to the team unless they say it was
  * answered, and any AI failure, or the switch being off, sends it exactly as before.
  *
- * @mutate src/pages/info/Support.tsx |     if (aiOn && askedKey !== key && !skipsAiCheck(draft.topic, initialSubject)) { |     if (false) {
- * @mutate src/pages/info/Support.tsx |       if (answer) {\n        setSuggestion(answer);\n        return;\n      } |
- * @mutate src/pages/info/Support.tsx | onAnswered={() => setAnsweredByAi(true)} | onAnswered={sendTicket}
+ * @mutate src/components/support/SupportForm.tsx |     if (aiOn && askedKey !== key && !skipsAiCheck(draft.topic, initialSubject)) { |     if (false) {
+ * @mutate src/components/support/SupportForm.tsx |       if (answer) {\n        setSuggestion(answer);\n        return;\n      } |
+ * @mutate src/components/support/SupportForm.tsx | onAnswered={() => setAnsweredByAi(true)} | onAnswered={sendTicket}
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -122,7 +122,7 @@ describe("/support: Claude's answer before the ticket is sent", () => {
 // F044 (owner UI audit 11-09): the form stretched the full 1440px on a tinted beige card. It is capped at 640px,
 // centred, on the white card style (the card surface and border tokens).
 // @mutate src/pages/info/Support.tsx | <div className="w-full max-w-[640px] mx-auto" data-support-measure=""> | <div className="w-full" data-support-measure="">
-// @mutate src/pages/info/Support.tsx |   background: "hsl(var(--card))", |   background: "hsl(var(--burnt-sienna) / 0.04)",
+// @mutate src/components/support/SupportForm.tsx |   background: "hsl(var(--card))", |   background: "hsl(var(--burnt-sienna) / 0.04)",
 describe("F044: the support form is a centred 640px white card", () => {
   it("caps and centres the form column, on the card surface", () => {
     const { container } = render(

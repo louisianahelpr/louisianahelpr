@@ -4,15 +4,17 @@
  * every Browse re-render (save counts, watch list, ships, bundles, each heart tap) re-rendered ~400 cards mid-scroll.
  *
  * (a) a long list (ROWS) mounts GRID_PAGE cards, plus one end marker;
- * (b) the end marker coming within GROW_AHEAD_PX of the list's scroller mounts the next GRID_PAGE;
+ * (b) the end marker coming within GROW_AHEAD_PX of the list's scroller mounts the next GRID_PAGE, up to AUTO_GROW_TO;
+ *     then a "Show more" button adds each page, so the footer can be reached (V-200);
  * (c) Back to the same Browse address mounts as many as were shown (the restored scroll lands on the same card);
  * (d) with no IntersectionObserver every row shows (never a list cut short);
  * (e) Browse's grid goes through DeclutterGrowingGrid, never a bare map over every row;
  * (f) the Free tab's near and farther grids go through it too, each remembering its own count.
  *
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       {rows.slice(0, shown).map((row, index) => ( |       {rows.map((row, index) => (
- * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |         const next = n + GRID_PAGE; |         const next = n;
- * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |           shownByAddress.set(address, next); |           shownByAddress.delete(address);
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       const next = n + GRID_PAGE; |       const next = n;
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       shownByAddress.set(address, next); |       shownByAddress.delete(address);
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |   const growsAlone = more && shown < AUTO_GROW_TO; |   const growsAlone = more;
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       setShown(rows.length); |       setShown(GRID_PAGE);
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       { root: scrollParent(el), rootMargin: `0px 0px ${GROW_AHEAD_PX}px 0px` }, |       { root: null },
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} rows={gridRows} rowKey={(r) => r.item.id} |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} rows={gridRows.slice(0, 0)} rowKey={(r) => r.item.id}
@@ -21,12 +23,12 @@
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |   const address = `${pathname}${search}#${memoryKey}`; |   const address = `${pathname}${search}`;
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, cleanup, act } from "@testing-library/react";
+import { render, cleanup, act, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
-import { DeclutterGrowingGrid, GRID_PAGE, GROW_AHEAD_PX, resetGrowingGridMemory } from "@/components/declutter/DeclutterGrowingGrid";
+import { AUTO_GROW_TO, DeclutterGrowingGrid, GRID_PAGE, GROW_AHEAD_PX, resetGrowingGridMemory } from "@/components/declutter/DeclutterGrowingGrid";
 
 const ROOT = resolve(__dirname, "../..");
 const ROWS = Array.from({ length: 400 }, (_, n) => ({ id: `i${n}` }));
@@ -57,6 +59,8 @@ const nearEnd = () => {
   act(() => o.cb([{ isIntersecting: true, target: o.target! } as unknown as IntersectionObserverEntry], o as unknown as IntersectionObserver));
 };
 
+const showMore = (c: HTMLElement) => fireEvent.click(c.querySelector("[data-grid-show-more]")!);
+
 beforeEach(() => {
   observers.length = 0;
   resetGrowingGridMemory();
@@ -81,14 +85,25 @@ describe("Declutter Browse grid grows a page at a time (owner 12-12, not a smoot
     expect(observers[observers.length - 1].opts?.rootMargin).toBe(`0px 0px ${GROW_AHEAD_PX}px 0px`);
     nearEnd();
     expect(cards(container)).toBe(GRID_PAGE * 2);
+  });
+
+  it("(b) past AUTO_GROW_TO cards a Show more button adds each page, never the scroll (V-200)", () => {
+    const { container, getByRole } = grid();
+    expect(container.querySelector("[data-grid-show-more]")).toBeNull();
     nearEnd();
+    expect(cards(container)).toBe(AUTO_GROW_TO);
+    expect(container.querySelectorAll("[data-grid-end]").length).toBe(0);
+    expect(observers.filter((x) => x.live).length).toBe(0);
+    expect(getByRole("button", { name: "Show more" })).toBeTruthy();
+    showMore(container);
     expect(cards(container)).toBe(GRID_PAGE * 3);
+    expect(container.querySelector("[data-grid-show-more]")).not.toBeNull();
   });
 
   it("(c) Back to the same address mounts as many cards as were shown", () => {
     const first = grid("/declutter?q=lamp");
     nearEnd();
-    nearEnd();
+    showMore(first.container);
     first.unmount();
     const { container } = grid("/declutter?q=lamp");
     expect(cards(container)).toBe(GRID_PAGE * 3);

@@ -26,6 +26,8 @@ import { useAvatarShowsPhoto } from "@/lib/avatarVerdicts";
 import { ListRow } from "@/components/ui/ListRow";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { useStartPicks, type StartPick } from "@/components/tour/startPicks";
+import { useUnfinishedPost } from "@/hooks/useUnfinishedPost";
+import { GUEST_POST_RESUME_PATH } from "@/lib/guestPostDraft";
 import { ChecklistProgress } from "./ChecklistProgress";
 import { optInToEmails } from "./emailsOptIn";
 import { toast } from "sonner";
@@ -185,6 +187,8 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   const recent = !!state && Date.now() - state.startedAt < GUIDE_DAYS * 86_400_000;
   const shown = !!userId && !state?.dismissed && (fresh || recent);
   const facts = useGuideFacts(userId, shown, shop && declutterOpen);
+  // FTU-1693: a job typed but not paid for is the step to finish, not "Post your first job".
+  const unfinished = useUnfinishedPost(shown && facts.data?.posted === false);
   // FTU-0070: the same open-jobs read as the strip under the guide (one cached query).
   const near = useJobsNearYou(shown && shop && declutterOpen);
   const fewJobs = (near.data?.length ?? 0) < FEW_JOBS;
@@ -238,7 +242,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
     shop: () => navigate("/declutter"),
     apply: () => navigate("/jobs"),
     skills: () => navigate(SKILLS_FOCUS_PATH),
-    post: gate.gate("post", () => navigate("/post-job")),
+    post: gate.gate("post", () => navigate(unfinished ? GUEST_POST_RESUME_PATH : "/post-job")),
     list: () => navigate(SELL_START_PATH),
     save: () => navigate("/declutter"),
     photo: () => navigate("/profile?tab=profile"),
@@ -253,7 +257,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
       );
     },
   };
-  const steps = keys.map((k) => ({ key: k, label: t(`home.gs.${k}`), done: DONE[k](f), go: go[k] }));
+  const steps = keys.map((k) => ({ key: k, label: k === "post" && unfinished && !f.posted ? t("home.gs.postFinish", { job: unfinished.price ? `${unfinished.title} · ${unfinished.price}` : unfinished.title }) : t(`home.gs.${k}`), done: DONE[k](f), go: go[k] }));
   if (steps.every((s) => s.done)) return null;
   const hide = () => {
     const next = { startedAt: state?.startedAt ?? Date.now(), dismissed: true };

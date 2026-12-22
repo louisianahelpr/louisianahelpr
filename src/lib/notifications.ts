@@ -66,7 +66,6 @@ export type NotificationTemplate =
   | "revision_requested"
   | "arrival_confirmed"
   | "work_confirmed"
-  | "job_offer"
   | "application_declined"
   | "no_show_reported";
 

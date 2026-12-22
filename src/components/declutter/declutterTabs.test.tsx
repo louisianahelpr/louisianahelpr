@@ -586,41 +586,41 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
       { ...FREE, line_id: "f3", item_id: "if3", item_title: "Free vase", my_side: "buyer", seller_id: "s2" },
     ];
     const { container, unmount } = at("/declutter?tab=selling");
-    const claimed = await screen.findByRole("region", { name: "Claimed, they're choosing a pickup" });
+    const claimed = await screen.findByRole("region", { name: "Spoken for, they're choosing a pickup" });
     expect(within(claimed).getByText(/They're choosing how to pick it up/)).toBeInTheDocument();
-    expect(within(claimed).getByRole("button", { name: "Cancel claim" })).toBeInTheDocument();
+    expect(within(claimed).getByRole("button", { name: "Cancel this pickup" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Waiting for the buyer to pay" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Cancel sale" })).toBeNull();
-    expect(container.querySelector('[data-status-box="waiting"]')?.textContent ?? "").toMatch(/^Claimed/);
+    expect(container.querySelector('[data-status-box="waiting"]')?.textContent ?? "").toMatch(/^Spoken for/);
     expect(screen.getByRole("heading", { name: /^Given away: pickup/ })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /^Sold: pickup and payout/ })).toBeNull();
-    fireEvent.click(within(claimed).getByRole("button", { name: "Cancel claim" }));
+    fireEvent.click(within(claimed).getByRole("button", { name: "Cancel this pickup" }));
     const sheet = await screen.findByRole("dialog");
-    expect(sheet).toHaveTextContent("Cancel this claim?");
-    expect(within(sheet).getByRole("button", { name: "Keep the claim" })).toBeInTheDocument();
+    expect(sheet).toHaveTextContent("Cancel this pickup?");
+    expect(within(sheet).getByRole("button", { name: "Keep the pickup" })).toBeInTheDocument();
     // B100 (owner 2026-10-30, 20261030132149): cancelling a free claim gives no strike and the item goes back up.
     expect(sheet).toHaveTextContent("No strike for a free item.");
     expect(sheet).toHaveTextContent("it goes back up so others can ask for it.");
     expect(sheet).not.toHaveTextContent(/Declutter strike|comes down/);
     const said = vi.mocked(toast);
     said.mockClear();
-    fireEvent.click(within(sheet).getByRole("button", { name: "Cancel claim" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Cancel this pickup" }));
     await vi.waitFor(() => expect(state.calls).toContainEqual(["cancel_sale", "if1"]));
-    await vi.waitFor(() => expect(said).toHaveBeenCalledWith("Claim cancelled. It's back up."));
+    await vi.waitFor(() => expect(said).toHaveBeenCalledWith("Pickup cancelled. It's back up."));
     unmount();
 
     // A paid sale waiting beside the free claim keeps the sale words; the chip names both.
     state.cart = [...state.cart, { ...LINE, line_id: "p1", item_id: "ip1", item_title: "Paid lamp", my_side: "seller", seller_id: "u1" }];
     const both = at("/declutter?tab=selling");
     expect(await screen.findByRole("region", { name: "Waiting for the buyer to pay" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Claimed, they're choosing a pickup" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Spoken for, they're choosing a pickup" })).toBeInTheDocument();
     expect(both.container.querySelector('[data-status-box="waiting"]')?.textContent ?? "").toMatch(/^Waiting/);
     both.unmount();
 
     // The claimer: no cart, no checkout.
     state.cart = state.cart.filter((l) => (l as { line_id: string }).line_id === "f3");
     at("/declutter?view=buying");
-    expect(await screen.findByRole("heading", { name: /^Claimed/ })).toHaveTextContent("to choose a pickup");
+    expect(await screen.findByRole("heading", { name: /^Yours for free/ })).toHaveTextContent("to choose a pickup");
     expect(screen.getByRole("heading", { name: "Choose how you'll get it" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /^Your cart/ })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Checkout" })).toBeNull();

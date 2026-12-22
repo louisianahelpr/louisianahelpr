@@ -268,8 +268,8 @@ export function ApplyBody({
     // pitch and keep the step up with a clear retry affordance instead.
     if (!online) {
       if (applyMessage && draftKey) safeStorage.setItem(draftKey, applyMessage);
-      errorToast(wordInLang("jh.ap.offline", "You're offline"), {
-        description: wordInLang("jh.ap.offlineBody", "We saved your message. Try again once you're back online."),
+      errorToast(wordInLang("jh.ap.offline", "You’re offline"), {
+        description: wordInLang("jh.ap.offlineBody", "We saved your message. Try again once you’re back online."),
         critical: true,
         id: OFFLINE_TOAST_ID,
         onRetry: () => {

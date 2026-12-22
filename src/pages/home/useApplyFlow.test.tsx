@@ -146,7 +146,7 @@ describe("useApplyFlow writes an application only through apply_to_job (Q1009)",
 // @mutate src/pages/home/useApplyFlow.ts | if (!user \|\| !jobId \|\| applyLoading \|\| applyInFlight.current) return; | if (!user \|\| !jobId \|\| applyLoading) return;
 // @mutate src/pages/home/useApplyFlow.ts | { onSettled: () => { applyInFlight.current = false; setApplyLoading(false); toast.dismiss(APPLY_PENDING_TOAST_ID); } }, | { onSettled: () => { setApplyLoading(false); toast.dismiss(APPLY_PENDING_TOAST_ID); } },
 // Q324: the dialog closes at once, so this toast is the only sign the apply is on its way.
-// @mutate src/pages/home/useApplyFlow.ts | toast.loading("Sending your application…", { id: APPLY_PENDING_TOAST_ID }); | void 0;
+// @mutate src/pages/home/useApplyFlow.ts | toast.loading(wordInLang("jh.ap.sending", "Sending your application…"), { id: APPLY_PENDING_TOAST_ID }); | void 0;
 // @mutate src/pages/home/useApplyFlow.ts | setApplyLoading(false); toast.dismiss(APPLY_PENDING_TOAST_ID); } }, | setApplyLoading(false); } },
 // Q1009: the direct-INSERT fallback comes back on a PGRST202.
 // @mutate src/pages/home/useApplyFlow.ts |         const recoveredId = await confirmThisAttemptLanded(rpcError);\n        if (!recoveredId) { |         if ((rpcError as { code?: string }).code === "PGRST202") { await supabase.from("applications").insert({ job_id: jobId, helper_id: helperId, message: message.trim() \|\| null }); return; }\n        const recoveredId = await confirmThisAttemptLanded(rpcError);\n        if (!recoveredId) {

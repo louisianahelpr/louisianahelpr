@@ -12,7 +12,7 @@ export const enJobCats = {
   "jc.handyman": "Handyman",
   "jc.moving": "Moving",
   "jc.errands": "Errands",
-  "jc.declutter_help": "Declutter help",
+  "jc.declutter_help": "Clearing out stuff",
   "jc.delivery": "Delivery",
   "jc.pet_care": "Pet care",
   "jc.assembly": "Assembly",

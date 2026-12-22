@@ -298,7 +298,7 @@ function PropertyCard({
                   size="sm"
                   variant="outline"
                   className="mt-2"
-                  onClick={() => navigator.clipboard?.writeText(links[u.id]).then(() => toast.success("Link copied."), () => toast.error("Couldn't copy. Select the link and copy it."))}
+                  onClick={() => navigator.clipboard?.writeText(links[u.id]).then(() => toast.success("Link copied."), () => toast.error("Couldn’t copy. Select the link and copy it."))}
                 >
                   Copy link
                 </Button>

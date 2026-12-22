@@ -37,7 +37,7 @@ type HelperAvailabilityRow = Database["public"]["Tables"]["helper_availability"]
 type HelperAvailabilityInsert = Database["public"]["Tables"]["helper_availability"]["Insert"];
 
 const getErrorMessage = (error: unknown) =>
-  userFacingError(error, wordInLang("jh.a.saveFailed", "Couldn't save that. Try again."));
+  userFacingError(error, wordInLang("jh.a.saveFailed", "Couldn’t save that. Try again."));
 
 export function HelperAvailability({ userId, compact = false, onSaved }: { userId: string; compact?: boolean; onSaved?: () => void }) {
   const [slots, setSlots] = useState<AvailabilitySlot[]>(suggestedWeek);
@@ -199,11 +199,11 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
             .eq("helper_id", userId)
             .is("specific_date", null)
             .select("id"),
-          { action: "update your weekly hours", min: 0, context: { helperId: userId } },
+          { action: wordInLang("jt.av.updateYourWeeklyHours", "update your weekly hours"), min: 0, context: { helperId: userId } },
         );
         unwrapMutation(
           await supabase.from("helper_availability").insert(inserts).select("id"),
-          { action: "save your weekly hours", min: inserts.length, context: { helperId: userId } },
+          { action: wordInLang("jt.av.saveYourWeeklyHours", "save your weekly hours"), min: inserts.length, context: { helperId: userId } },
         );
       } else if (Number(savedCount) !== inserts.length) {
         throw new Error(wordInLang("jh.a.partialSave", "Only part of your week was saved. Please try again."));

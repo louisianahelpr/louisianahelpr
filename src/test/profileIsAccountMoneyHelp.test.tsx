@@ -17,7 +17,7 @@
  *
  * @mutate src/components/profile/profileLanding/useProfileLandingDerived.tsx |       title: "Help", |       title: "Legal",
  * @mutate src/components/profile/profileLanding/jobsSettingsGroups.tsx |       { key: "credentials", label: TAB_TITLES.credentials, |       { key: "credentials-x", label: TAB_TITLES.credentials,
- * @mutate src/pages/jobs/JobsSection.tsx | const JOBS_SETTINGS = { label: "Jobs settings", labelKey: "jobs.settings", path: "/jobs/settings" } as const; | const JOBS_SETTINGS = { label: "Jobs settings", labelKey: "jobs.settings", path: "/jobs" } as const;
+ * @mutate src/pages/jobs/JobsSection.tsx | const JOBS_SETTINGS = { label: "Your job tools", labelKey: "jobs.settings", path: "/jobs/settings" } as const; | const JOBS_SETTINGS = { label: "Your job tools", labelKey: "jobs.settings", path: "/jobs" } as const;
  * @mutate src/pages/jobs/JobsSection.tsx | end={<>{browse?.end}<SectionSettingsButton settings={JOBS_SETTINGS} /></>} | end={browse?.end}
  * @mutate src/pages/jobs/JobsSection.tsx | end={<>{browse?.end}<SectionSettingsButton settings={JOBS_SETTINGS} /></>} | end={<><SectionSettingsButton settings={JOBS_SETTINGS} />{browse?.end}</>}
  * @mutate src/pages/jobs/JobsSection.tsx |     settings: { label: tr(JOBS_SETTINGS.labelKey), to: JOBS_SETTINGS.path },\n |
@@ -104,7 +104,7 @@ describe("Jobs settings", () => {
 
   it("Jobs settings is a gear in the Jobs header, and no card is left at the foot of the list (owner 2026-10-21)", () => {
     const jobs = src("src/pages/jobs/JobsSection.tsx");
-    expect(jobs).toContain('const JOBS_SETTINGS = { label: "Jobs settings", labelKey: "jobs.settings", path: "/jobs/settings" } as const;');
+    expect(jobs).toContain('const JOBS_SETTINGS = { label: "Your job tools", labelKey: "jobs.settings", path: "/jobs/settings" } as const;');
     // Never in the top bar any more (owner 2026-10-28): AppTopBar takes no settings at all.
     const bar = src("src/components/sections/AppTopBar.tsx");
     const topBar = bar.slice(bar.indexOf("export function AppTopBar("), bar.indexOf("export function SectionSettingsButton("));
@@ -134,13 +134,13 @@ describe("Jobs settings", () => {
     renderJobs(url);
     // Posted / Working are JobsSection's lazy chunk (B52): wait for the list's own search before reading the row.
     if (url !== "/jobs") await screen.findByRole("button", { name: "Search this list" });
-    const gear = screen.getByRole("button", { name: "Jobs settings" });
+    const gear = screen.getByRole("button", { name: "Your job tools" });
     const row = screen.getByTestId("section-tabs");
     const controls = Array.from(row.querySelectorAll("button:not([role='tab'])"));
     expect(controls.length).toBeGreaterThan(0);
     expect(controls[controls.length - 1]).toBe(gear);
-    if (url === "/jobs") expect(controls.map((b) => b.getAttribute("aria-label"))).toEqual(["Show the map", "Jobs settings"]);
-    else expect(controls.map((b) => b.getAttribute("aria-label"))).toEqual(["Search this list", "Jobs settings"]);
+    if (url === "/jobs") expect(controls.map((b) => b.getAttribute("aria-label"))).toEqual(["Show the map", "Your job tools"]);
+    else expect(controls.map((b) => b.getAttribute("aria-label"))).toEqual(["Search this list", "Your job tools"]);
     expect(screen.queryByTestId("app-top-bar")?.contains(gear) ?? false).toBe(false);
     expect(screen.queryByTestId("section-add")).toBeNull();
     fireEvent.click(gear);
@@ -153,14 +153,14 @@ describe("Jobs settings", () => {
   it.each(["/jobs", "/jobs?tab=posted", "/jobs?tab=working"])("phone, %s: no gear (the tabs row carries none); the photo's My Jobs sheet holds Jobs settings, which opens /jobs/settings", async (url) => {
     renderJobs(url);
     if (url !== "/jobs") await screen.findByTestId("app-top-bar");
-    expect(within(screen.getByTestId("section-tabs")).queryByRole("button", { name: /Jobs settings/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Jobs settings" })).toBeNull();
+    expect(within(screen.getByTestId("section-tabs")).queryByRole("button", { name: /Your job tools/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Your job tools" })).toBeNull();
     const bar = screen.getByTestId("app-top-bar");
-    expect(within(bar).queryByText("Jobs settings")).toBeNull();
+    expect(within(bar).queryByText("Your job tools")).toBeNull();
     fireEvent.click(within(bar).getByTestId("top-bar-profile"));
     const sheet = await screen.findByRole("dialog");
     const row = sheet.querySelector<HTMLAnchorElement>("[data-mine-settings]");
-    expect(row?.textContent).toContain("Jobs settings");
+    expect(row?.textContent).toContain("Your job tools");
     expect(row?.getAttribute("href")).toBe("/jobs/settings");
     fireEvent.click(row!);
     expect(screen.getByTestId("where").textContent).toBe("/jobs/settings");

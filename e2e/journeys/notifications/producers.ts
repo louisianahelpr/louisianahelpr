@@ -31,6 +31,7 @@ export type ProducerCoverage =
 const NOTIF = "e2e/journeys/notifications/notifications.spec.ts";
 const MONEY = "e2e/journeys/04-money-outcomes.spec.ts";
 const MARKET = "e2e/journeys/02-marketplace.spec.ts";
+const DECLUTTER = "e2e/journeys/06-declutter-notices.spec.ts";
 const ADMIN_SAFETY = "e2e/journeys/04-admin-safety.spec.ts";
 
 /* Reasons shared by several producers. Each names the concrete obstacle. */
@@ -74,6 +75,8 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:sweep_unfilled_series_visit_reminders": { uncovered: "tells a poster a funded series visit is still empty the day before it; the journeys create no recurring series, and the sweep runs once a day. Proven on a fixed clock in src/test/pglite/unfilledSeriesVisitReminder.pglite.mjs." },
   "sql:propose_job_continue_day": { uncovered: "continue another day (B118, 20261101231015): the job's party proposes a new day for an unfinished job; the journeys finish every job in one pass. Proven in src/test/pglite/jobContinueDay.pglite.mjs." },
   "sql:notify_helper_work_confirmed": { uncovered: "JOB-229 (20261217110130): the Helpr's 'Work confirmed' notice, written by a jobs trigger when the poster first stamps poster_confirmed_working_at; the journeys' poster finishes without the optional working confirm. Proven in src/test/pglite/workConfirmedNoticeServerSide.pglite.mjs." },
+  "sql:notify_helper_arrival_confirmed": { uncovered: "JOB-276 (20261221203130): the Helpr's 'Arrival confirmed' notice, written by a jobs trigger when the poster first stamps poster_confirmed_arrival_at; no journey reads the row yet. Proven in src/test/pglite/arrivalAndWorkStartedNotices.pglite.mjs." },
+  "sql:notify_poster_work_started": { uncovered: "JOB-276 (20261221203130): the poster's '<Name> started work' notice, written by a job_tracking trigger when the step becomes working; no journey reads the row yet. Proven in src/test/pglite/arrivalAndWorkStartedNotices.pglite.mjs." },
   "sql:report_helper_no_show": { uncovered: "Jobs audit 11-08 (20261108202000, #7): the solo no-show notice, written by the server when the poster reports the Helpr did not come; the journeys never stage a no-show (it releases or refunds a real hold). Proven in src/test/pglite/noShowNoticeServerSide.pglite.mjs." },
   "sql:answer_job_continue_day": { uncovered: "continue another day (B118): the other party answers the proposed day; the journeys never leave a job unfinished. Proven in src/test/pglite/jobContinueDay.pglite.mjs." },
   "sql:continue_day_check_in": { uncovered: "continue another day (20261108160000): the agreed new day's check-in notice; the journeys finish every job in one pass, so no job reaches a second day. Proven in src/test/pglite/continueDayResumes.pglite.mjs." },
@@ -95,6 +98,7 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:sweep_confirm_reminders_and_repost": { uncovered: "reminds every 3 h and reposts at T-2h only on jobs posted by real (non-seed) accounts; the journeys post as is_seed and are exempt by design. Proven in src/test/pglite/confirmRepost.pglite.mjs." },
   "sql:send_new_member_daily_summary": { uncovered: "the daily cron (13:11 UTC, service_role only) sends each admin ONE notice naming the real members who confirmed since the last run (owner, 2026-10-30; it replaced the per-member \"New member joined\"); the journeys' shared accounts confirmed long ago and are test accounts, skipped by design, and a journey cannot click a real verification email or wait out the cron. Proven in src/test/pglite/newMemberDailySummary.pglite.mjs." },
   "sql:admin_activity_notice": { uncovered: "the admin bell's member-activity notice (owner 11-12, 20261112061000): it rings only for a real member's activity, and the journeys' shared accounts are test accounts (skipped by design); a real member's activity would ring the real admins. Proven in src/test/pglite/adminActivityBell.pglite.mjs." },
+  "sql:shop_specials_tell_followers": { uncovered: "tells a shop's followers once when its special starts (SHO-502, 20261221210909); Shops is testers-only and the journeys' shared accounts are test accounts, whose shops never notify by design. Proven in src/test/pglite/shopSpecials.pglite.mjs." },
   "sql:shop_items_tell_followers": { uncovered: "tells a shop's followers that it listed something new (Q1948 L92, 20261112070000); Shops is testers-only and the journeys' shared accounts are test accounts, whose shops never notify by design. Proven in src/test/pglite/shopsFollowAlerts.pglite.mjs." },
   "sql:notify_admins_support_ticket": { uncovered: "rings every admin when a real member or a guest files a support ticket; the journeys' shared accounts are test accounts (skipped by design), and a guest ticket would ring the real admins. Proven in src/test/pglite/supportTicketAdminBell.pglite.mjs." },
   "sql:notify_reporter_report_outcome": { uncovered: "tells a real member their report was resolved or dismissed (A3-113); the journeys' shared accounts are test accounts (skipped by design), and closing a real member's report from a journey would send a real notice. Proven in src/test/pglite/reporterHearsTheOutcome.pglite.mjs (both outcomes, never the reported party or typed words, test/seed/support skipped, failing notice logged)." },
@@ -287,13 +291,19 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:sweep_open_ban_settlement_reviews": { uncovered: CRON("ban-review-watch") },
   "sql:sweep_release_last_chance": { uncovered: CRON("sweep-release-last-chance") },
   "sql:sweep_helpr_start_reminders": { uncovered: CRON("sweep-helpr-start-reminders") },
+  "sql:sweep_jobs_needs_you_reminders": { uncovered: "JOB-462 (20261221203040): job deadline reminders, called by the sweep_deadline_reminders cron; a journey cannot move the clock. Proven in src/test/pglite/jobsDeadlineReminders.pglite.mjs." },
   // Declutter (20261014210518 / 20261014224914): on for everyone since 2026-10-30 (feature_switches.declutter and
-  // declutter_wanted audience 'everyone'); no journey leg drives a Declutter notice yet (DEC-481, open: needs a Playwright run).
+  // declutter_wanted audience 'everyone'); offers and Wanted are driven between the two
+  // shared accounts (DEC-481, DEC-424). The paid notices are not: Declutter money is live Stripe, and journeys never pay it.
   "sql:bill_helpr_fault_card_fee": { uncovered: "the Helpr's 'Card fee added' notice after an admin rules the Helpr at fault (J4, 20261019015301): called only by create-payment's full-refund path (EXECUTE service_role only), which needs a real paid job refunded, and journeys never pay on live Stripe. Proven in src/test/edge/create-payment.test.ts (the bill call and its cents) and src/test/helprFaultFullRefund.test.ts." },
-  "sql:declutter_notify_strict": { uncovered: "GAP — the one notification writer of the Declutter RPCs and sweeps (offers, cart, checkout, strikes, handover, pickup reminders, listing submitted, questions), since 20261028162048: it types each notice with its Declutter kind (declutter_notice_type) and raises on failure; declutter_notify wraps it and logs instead. Declutter is on for everyone since 2026-10-30, but no journey leg drives a Declutter trade yet. Its rows are proven in src/test/pglite/declutterNoticeKinds.pglite.mjs (routing per kind, the push gate per Declutter switch, seed rule, a lost notice logged, a failed pickup reminder retried) and src/test/pglite/declutterSlice3.pglite.mjs." },
+  // The one writer behind both Declutter and Shops notices (since 20261028162048; declutter_notify wraps it). The
+  // Declutter notices journey drives it, and so do the Shops order journeys (06-shops-money.spec.ts, "Order accepted";
+  // SHO-484). Its other kinds are pinned by src/test/pglite/declutterNoticeKinds.pglite.mjs.
+  "sql:declutter_notify_strict": { driven: { spec: DECLUTTER, evidence: "type=eq.declutter_offers&link=eq." } },
   "sql:guarantee_tell": { uncovered: "GAP: the one notification writer of the Helpr Guarantee (Q2450, 20261027200455): a request opened, the Helpr answering, marked fixed, the poster answering, the sweep escalating or closing. No journey leg completes a job and opens a request yet. Its rows are proven in src/test/pglite/helprGuarantee.pglite.mjs (the Helpr is told on opening; each answer and the sweep tell the other side)." },
   "sql:declutter_decline_listed_for_me": { uncovered: "GAP — LEAD-LIST-FOR-SELLER (20261101034159): when the seller taps Not this one on a listing a hired Helpr wrote, that Helpr gets 'A listing wasn't used' (job_update, on their job; a seed seller never notifies a real Helpr). Declutter is on for everyone since 2026-10-30, but no journey leg hires a Helpr for Have a Helpr list it yet. Proven in src/test/pglite/declutterListForSeller.pglite.mjs (the row, its words, its link and job)." },
-  "sql:declutter_wanted_notify": { uncovered: "GAP — the one notification writer of Declutter wanted posts (20261016053541): the seller's 'Someone near you wants one' and the poster's 'A match for what you want'. Both switches are 'everyone' on prod (read-only SQL 2026-12-13, DEC-424), but no journey leg posts a wanted item yet (prod 2026-12-13: 1 declutter_wanted row ever, 0 Wanted offers, 0 notifications of this type); called only from declutter_create_wanted and the 'declutter-wanted' cron (EXECUTE service_role only). Proven in src/test/pglite/declutterWantedPriceHint.pglite.mjs (wording, caps, blocks, mutes, seed isolation, stamps only on a written row)." },
+  // Wanted posts: both switches are 'everyone' on prod (read-only SQL 2026-12-13, DEC-424). Wording, caps and seed isolation: declutterWantedPriceHint.pglite.mjs.
+  "sql:declutter_wanted_notify": { driven: { spec: DECLUTTER, evidence: "type=eq.declutter_wanted&link=eq." } },
   "sql:declutter_record_ai_check": { uncovered: "GAP — the photo check's verdict on a live listing (LEAD-POST-SLOW, 20261031152545): a flag takes the listing down and tells the seller 'Your listing is waiting for a check' and each offer or cart buyer 'Listing changed'; a flag on a reserved or sold listing holds the payout and sends every admin an admin_alert (test accounts skipped). service_role only, called by the declutter-ai-check edge function; Declutter is on for everyone since 2026-10-30, but no journey leg posts a listing the check flags. Proven in src/test/pglite/declutterCheckAfterPost.pglite.mjs." },
   "sql:declutter_hold_unchecked_listings": { uncovered: "GAP — the 15-minute sweep for listings whose photo check never came back (LEAD-POST-SLOW, 20261031152545): it holds the listing and tells the seller 'Your listing is waiting for a check' (or 'Your sale is waiting for a check' with an admin_alert to every admin, test accounts skipped, when it was reserved or sold) and each offer or cart buyer 'Listing changed'. service_role only, run by cron; a journey cannot wait 15 minutes on an unchecked live listing. Proven in src/test/pglite/declutterCheckAfterPost.pglite.mjs." },
   "sql:instant_book_captured_not_hired": { uncovered: INSTANT_BOOK },
@@ -395,6 +405,14 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "template:arrival_confirmed": { uncovered: GAP("the 02-marketplace day-of ladder") },
   "template:dispute_resolved": { uncovered: DISPUTE },
   "template:dispute_response": { uncovered: DISPUTE },
+  "sql:refund_request_closed_notice": {
+    uncovered:
+      "Refund request closed (20261221202012): needs an open refund request on an escrow-funded hired job (a paid live Stripe checkout, which the journeys never make), closed by its deadline or by the job ending. It tells each side once.",
+  },
+  // Proven in src/test/pglite/job289FixRequestOneCall.pglite.mjs.
+  "sql:rpc_request_fix": { uncovered: GAP("02-marketplace J5's revision") },
+  // Proven in src/test/pglite/job171OfferNotice.pglite.mjs.
+  "sql:write_job_offer_notice": { uncovered: GAP("the 02-marketplace hire (the poster's offer to an applicant)") },
   "template:dispute_withdrawn": { uncovered: DISPUTE },
   "template:job_confirmed": { uncovered: GAP("the 02-marketplace hire (the helper confirms)") },
   "template:job_offer": { uncovered: GAP("the 02-marketplace hire (the poster's offer to an applicant)") },

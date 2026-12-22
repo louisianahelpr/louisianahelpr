@@ -22,6 +22,7 @@
  * @mutate src/pages/jobs/JobDetail.tsx |                      onClick={() => navigate("/browse")}\n                      className="w-full max-w-[280px] rounded-full" |                      onClick={() => navigate(`/login?redirect=${encodeURIComponent(`/jobs/${id}`)}`)}\n                      className="w-full max-w-[280px] rounded-full"
  * @mutate src/pages/jobs/JobDetail.tsx | onBrowse={() => navigate("/browse")} | onBrowse={() => navigate("/home")}
  * @mutate src/pages/jobs/JobDetail.tsx |             <GuestJobPage job={job} | <GuestJobPreview onClose={() => navigate("/browse")} job={job}
+ * @mutate src/components/dashboard/GuestJobPage.tsx |           {area && ( |           {false && (
  * @mutate src/components/dashboard/GuestJobPage.tsx |       {details && ( |       {false && (
  * @mutate src/pages/jobs/JobDetail.tsx | parish: row.parish, description: row.description, | parish: row.parish,
  * @mutate src/pages/jobs/JobDetail.tsx | if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id ?? "")) return null; | if (id === "") return null;
@@ -147,6 +148,18 @@ describe("a guest opening a shared link", () => {
     // No poster and no Message button on a guest's page.
     expect(screen.queryByText(/Posted by/)).toBeNull();
     expect(screen.queryByRole("button", { name: /^Message/ })).toBeNull();
+  });
+
+  it("V-116: the page is laid out like the signed-in one: category eyebrow and pay, then one When and one Where row", async () => {
+    state.row = { ...state.row!, start_time: "14:30:00", date_needed: "2027-03-10" };
+    openLink();
+    await screen.findByText("Sign up to apply");
+    const head = document.querySelector("[data-guest-job-head]")!;
+    expect(head.querySelector("[data-job-category]")?.textContent).toMatch(/Moving/);
+    expect(head.querySelector("[data-guest-job-pay]")?.textContent).toMatch(/\$\d+/);
+    expect([...head.querySelectorAll("dl[data-job-facts] dt")].map((d) => d.textContent)).toEqual(["When", "Where"]);
+    expect(head.querySelector("[data-job-meta]")?.textContent).toMatch(/Mar 10.* · 2:30 PM$/);
+    expect(head.querySelector("[data-job-town]")?.textContent).toBe("Lafayette, Lafayette Parish");
   });
 
   it("F268a: no description, no Details block (nothing guessed)", async () => {

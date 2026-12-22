@@ -7,7 +7,7 @@
  * worked example; planted: base without "- delivery" 3 FAIL, floor for ceil 6 FAIL, delivery share 0 3 FAIL;
  * measured 2026-11-18). This file keeps the newest bodies wired the same way.
  */
-// @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql | CASE WHEN p.paid - p.tax - p.delivery > 0 THEN p.paid - p.tax - p.delivery END AS taxed_base | CASE WHEN p.paid - p.tax > 0 THEN p.paid - p.tax END AS taxed_base
+// @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql | CASE WHEN p.paid - p.tax - p.delivery > 0 THEN p.paid - p.tax - p.delivery END AS taxed_base | CASE WHEN p.paid - p.tax > 0 THEN p.paid - p.tax END AS taxed_base
 // @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql | ELSE ceil(p_kept::numeric * p_tax / NULLIF(p_base, 0))::integer END; | ELSE floor(p_kept::numeric * p_tax / NULLIF(p_base, 0))::integer END;
 // @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql | a.setup_fee_refund_cents, a.taxed_base_cents, | a.setup_fee_refund_cents, NULL,
 import { describe, expect, it } from "vitest";

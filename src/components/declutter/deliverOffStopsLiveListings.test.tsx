@@ -33,7 +33,7 @@ vi.mock("@/lib/declutter/stopSellerDelivery", () => ({
   fetchDeliveryOnlyListings: async () => [],
   stopMySellerDeliveryAs: async () => {
     h.stops += 1;
-    if (h.stopFails) throw Object.assign(new Error("server_error"), { userMessage: "We couldn't stop delivery on your listings. Please try again." });
+    if (h.stopFails) throw Object.assign(new Error("server_error"), { userMessage: "We couldn't stop delivery on your listings. Try again." });
     return 2;
   },
 }));
@@ -75,7 +75,7 @@ describe("LEAD-DELIVER-OFF-ALL: I'll deliver off stops it on live listings", () 
     fireEvent.click(tile());
     await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).not.toBeDisabled());
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(h.toasts).toEqual(["error:We couldn't stop delivery on your listings. Please try again."]));
+    await waitFor(() => expect(h.toasts).toEqual(["error:We couldn't stop delivery on your listings. Try again."]));
     expect(h.stops).toBe(1);
     expect(h.saved).toBeNull();
   });

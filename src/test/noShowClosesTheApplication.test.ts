@@ -19,7 +19,7 @@
  * @mutate src/pages/posts/postedJobs/applicantBadge.ts |   no_show: "No-show", |   no_show: "Declined",
  * @mutate src/components/job-card/jobStatusLine.ts |   if (app.status === "rejected" && app.closed_reason === "no_show") return "reported_no_show"; |
  * @mutate src/pages/jobs/appliedJobCard/appliedJobCardHelpers.ts |   if (app.closed_reason === "no_show") return "This job was reported as a no-show"; |
- * @mutate src/pages/jobs/jobPage/viewerState.ts |     if (app.closed_reason === "no_show") return { action: { kind: "none" }, status: "This job was reported as a no-show" }; |
+ * @mutate src/pages/jobs/jobPage/viewerState.ts |     if (app.closed_reason === "no_show") return { action: { kind: "none" }, status: w("jw.page.st.noShow", "This job was reported as a no-show") }; |
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {myApplication.data?.closed_reason === "no_show" && <Link to={`/rules#${NO_SHOW_ROW_ANCHOR}`} | {false && <Link to={`/rules#${NO_SHOW_ROW_ANCHOR}`}
  */
 import { describe, expect, it } from "vitest";

@@ -6,7 +6,14 @@
 //
 // Owner 2026-11-17: the ground is white #FFFFFF now; the PNG grounds were recoloured from #FCFBF8 the same way.
 //
-// @mutate capacitor.config.ts | backgroundColor: '#FFFFFF', // WHITE ground | backgroundColor: '#FCFBF8', // WHITE ground
+// FTU-1576: the launch had ONE appearance, so a phone in dark mode opened on a white screen and then snapped to
+// charcoal. The ground is now the LaunchBackground colour set (light white, Dark = the dark #boot-loader's
+// hsl(36 10% 9%)), used by the storyboard and the app-switcher cover, and the Splash image has a Dark variant. The
+// SplashScreen plugin must NOT set its own fixed backgroundColor: it would paint over the storyboard's.
+//
+// @mutate capacitor.config.ts |       launchAutoHide: false, |       launchAutoHide: false, backgroundColor: '#FFFFFF',
+// @mutate ios/App/App/Assets.xcassets/LaunchBackground.colorset/Contents.json | "red": "0x19" | "red": "0xFF"
+// @mutate ios/App/App/AppDelegate.swift | UIColor(named: "LaunchBackground") | UIColor(red: 1, green: 1, blue: 1, alpha: 1)
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it, expect } from "vitest";
@@ -17,47 +24,66 @@ const REPO = process.cwd();
 const SET = "ios/App/App/Assets.xcassets/Splash.imageset";
 const read = (f: string) => fs.readFileSync(path.join(REPO, f), "utf8");
 
-function hex(h: string): [number, number, number] {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(h.trim());
-  if (!m) throw new Error(`not a hex colour: ${h}`);
-  return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+type Rgb = [number, number, number];
+type Look = "light" | "dark";
+type Entry = { appearances?: { appearance: string; value: string }[] };
+const lookOf = (e: Entry): Look => (e.appearances?.some((a) => a.value === "dark") ? "dark" : "light");
+
+/** Both appearances of the LaunchBackground colour set. */
+function launchGround(): Record<Look, Rgb> {
+  const set = JSON.parse(read("ios/App/App/Assets.xcassets/LaunchBackground.colorset/Contents.json")) as {
+    colors: (Entry & { color: { components: Record<"red" | "green" | "blue", string> } })[];
+  };
+  const out = {} as Record<Look, Rgb>;
+  for (const c of set.colors) {
+    const k = c.color.components;
+    out[lookOf(c)] = [Number(k.red), Number(k.green), Number(k.blue)];
+  }
+  return out;
 }
 
-/** The SplashScreen plugin's backgroundColor in capacitor.config.ts (comments blanked). */
-function pluginGround(): [number, number, number] {
-  const src = blankComments(read("capacitor.config.ts"));
-  const block = /SplashScreen\s*:\s*\{([\s\S]*?)\}/.exec(src);
-  expect(block, "capacitor.config.ts has no SplashScreen block").not.toBeNull();
-  const bg = /backgroundColor\s*:\s*['"](#[0-9A-Fa-f]{6})['"]/.exec(block![1]);
-  expect(bg, "SplashScreen has no backgroundColor").not.toBeNull();
-  return hex(bg![1]);
-}
-
-/** The LaunchScreen storyboard's view backgroundColor (sRGB floats). */
-function storyboardGround(): [number, number, number] {
-  const xml = read("ios/App/App/Base.lproj/LaunchScreen.storyboard");
-  const m = /<color key="backgroundColor" red="([\d.]+)" green="([\d.]+)" blue="([\d.]+)"/.exec(xml);
-  expect(m, "LaunchScreen.storyboard has no backgroundColor").not.toBeNull();
-  return [Math.round(Number(m![1]) * 255), Math.round(Number(m![2]) * 255), Math.round(Number(m![3]) * 255)];
+/** The dark boot shell's first ground in index.html, hsl to rgb. */
+function darkBootGround(): Rgb {
+  const at = read("index.html").indexOf('[data-theme="dark"] #boot-loader {');
+  const m = /background-color:\s*hsl\((\d+) (\d+)% (\d+)%\)/.exec(read("index.html").slice(at));
+  expect(m, "no dark #boot-loader ground").not.toBeNull();
+  const [h, s, l] = [Number(m![1]), Number(m![2]) / 100, Number(m![3]) / 100];
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return [f(0), f(8), f(4)];
 }
 
 const close = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) <= 1);
 
-describe("L7: the splash PNG ground is the launch's ground", () => {
-  const contents = JSON.parse(read(`${SET}/Contents.json`)) as { images: { filename?: string }[] };
-  const files = contents.images.map((i) => i.filename).filter((f): f is string => !!f);
+describe("L7: the splash PNG ground is the launch's ground, in light and in dark", () => {
+  const { images } = JSON.parse(read(`${SET}/Contents.json`)) as { images: (Entry & { filename: string; scale: string })[] };
 
-  it("inventories the splash PNGs from Contents.json", () => {
-    expect(files.length).toBeGreaterThan(2);
+  it("inventories a light and a dark splash PNG at every scale", () => {
+    expect(images.map((i) => `${i.scale} ${lookOf(i)}`).sort()).toEqual(["1x dark", "1x light", "2x dark", "2x light", "3x dark", "3x light"]);
+    expect(new Set(images.map((i) => i.filename)).size).toBe(6);
   });
 
-  it("the storyboard and the SplashScreen plugin agree", () => {
-    expect(close(storyboardGround(), pluginGround())).toBe(true);
+  it("the launch ground is white in light and the dark boot shell's charcoal in dark", () => {
+    const g = launchGround();
+    expect(g.light).toEqual([255, 255, 255]);
+    expect(close(g.dark, darkBootGround()), `${g.dark} vs ${darkBootGround()}`).toBe(true);
   });
 
-  it("every splash PNG's corners and edges are the plugin's ground", async () => {
-    const want = pluginGround();
-    for (const f of files) {
+  it("the storyboard and the app-switcher cover use that colour set, and the plugin sets none of its own", () => {
+    expect(read("ios/App/App/Base.lproj/LaunchScreen.storyboard")).toContain('<color key="backgroundColor" name="LaunchBackground"/>');
+    expect(blankComments(read("ios/App/App/AppDelegate.swift"))).toMatch(/cover\.backgroundColor = UIColor\(named: /);
+    const block = /SplashScreen\s*:\s*\{([\s\S]*?)\}/.exec(blankComments(read("capacitor.config.ts")));
+    expect(block, "capacitor.config.ts has no SplashScreen block").not.toBeNull();
+    expect(block![1]).not.toContain("backgroundColor");
+  });
+
+  it("every splash PNG's corners and edges are its appearance's ground", async () => {
+    const ground = launchGround();
+    for (const image of images) {
+      const f = image.filename;
+      const want = ground[lookOf(image)];
       const { data, info } = await sharp(path.join(REPO, SET, f)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
       const w = info.width, h = info.height;
       const points = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [w >> 1, 0], [w >> 1, h - 1], [0, h >> 1], [w - 1, h >> 1], [w >> 1, Math.round(h * 0.85)]];

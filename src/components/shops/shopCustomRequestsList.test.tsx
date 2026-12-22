@@ -23,7 +23,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
-import ShopCustomRequestsList from "./ShopCustomRequestsList";
+import ShopCustomRequestsList, { goodUntilText } from "./ShopCustomRequestsList";
 
 const req = (over: Partial<CustomRequest>): CustomRequest => ({
   id: "r1", shop_id: "sh1", shop_name: "Bayou Bakes", role: "buyer", description: "A blue cake for 12", wanted_date: null,
@@ -53,7 +53,11 @@ describe("custom requests, each side", () => {
     expect(cards).toHaveLength(1);
     expect(cards[0].textContent).toContain("Bayou Bakes");
     expect(cards[0].textContent).toContain("$45.00");
-    expect(cards[0].textContent).toContain("The shop sent a price, good until");
+    // SHO-346 (fix queue 12-03): the status is the order cards' pill and the deadline is its own line.
+    expect(within(cards[0]).getByTestId("shop-order-status").textContent).toBe("The shop sent a price");
+    const until = within(cards[0]).getByText(`Good until ${goodUntilText("2026-11-13T10:00:00Z")}`);
+    expect(until.tagName).toBe("P");
+    expect(until.getAttribute("data-testid")).not.toBe("shop-order-status");
     expect(cards[0].textContent).toContain("Shop's note: Two tiers");
     expect(screen.queryByText("Someone else's ask")).toBeNull();
   });

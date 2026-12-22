@@ -23,7 +23,7 @@ vi.mock("@/components/savedSearches/SaveSearchButton", () => ({ SaveSearchButton
 import { JobsSaveSearchRow } from "@/components/dashboard/JobsSaveSearchRow";
 
 const user = { id: "u1" } as User;
-const filters = { searchQuery: "yard", selectedCategory: null, minBudget: "", maxBudget: "", nearbyMiles: null, nearbyUnavailable: false } as unknown as Parameters<typeof JobsSaveSearchRow>[0]["filters"];
+const filters = { searchQuery: "yard", selectedCategory: null, minBudget: "", maxBudget: "", nearbyMiles: null, nearbyUnavailable: false, userLoc: { status: "idle" } } as unknown as Parameters<typeof JobsSaveSearchRow>[0]["filters"];
 const scope = (overlay: boolean): Scope => ({
   rows: overlay, setRows: () => {}, spacer: overlay ? document.createElement("div") : null, setSpacer: () => {}, height: overlay ? 92 : 0, setHeight: () => {},
 });

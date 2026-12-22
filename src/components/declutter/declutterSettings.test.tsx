@@ -387,7 +387,7 @@ describe("Declutter settings", () => {
     const button = await save();
     fireEvent.click(radio("How much each evening", "20%"));
     fireEvent.click(button);
-    await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith("We couldn't save your listing defaults yet. Try again in a little while."));
+    await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn’t save your listing defaults yet. Try again in a little while."));
     expect(toast).not.toHaveBeenCalled();
     expect(radio("How much each evening", "20%")).toHaveAttribute("aria-checked", "true");
     expect(button).toBeEnabled();

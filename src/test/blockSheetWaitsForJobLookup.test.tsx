@@ -13,6 +13,8 @@ vi.mock("@/lib/userBlocks", () => ({ blockUser: vi.fn() }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    // This database has no block_quote (JOB-414), so the sheet uses its own read, which these tests are about.
+    rpc: vi.fn(() => Promise.resolve({ data: null, error: { code: "PGRST202", message: "Could not find the function public.block_quote(p_blocked) in the schema cache" } })),
     auth: { getUser: vi.fn(() => Promise.resolve({ data: { user: { id: "poster-1" } } })) },
     from: vi.fn(() => ({
       select: vi.fn(() => ({ or: vi.fn(() => ({ in: vi.fn(() => ({ is: vi.fn(() => Promise.resolve(h.result)) })) })) })),

@@ -1,8 +1,8 @@
 /**
  * The seller card on a Declutter item (owner, 2026-10-19, as on Marketplace /
  * OfferUp / Mercari): photo, name ("First L."), stars ONLY when the seller has
- * reviews, and "Member since <Mon YYYY>" (owner 11-20; was "Joined <month year>"). No response time: we hold no reply-time
- * figure for another member, and an invented one would be a lie. F359d (owner 11-11): "12 handovers" (DEC-058, was "12 pickups"), the seller's
+ * reviews, and "Member since <Mon YYYY>" (owner 11-20; was "Joined <month year>"). No response time on a
+ * seller: get_reply_speed measures job conversations only. The job page's poster and Helpr cards show it (JOB-159). F359d (owner 11-11): "12 handovers" (DEC-058, was "12 pickups"), the seller's
  * completed handovers, a count only (no dates, items or buyers). The whole
  * card opens the seller's profile. Messages open after checkout, so there is
  * no "Message seller" here; questions go in the public Questions below.
@@ -14,6 +14,8 @@ import { ChevronRight, Star } from "lucide-react";
 import UserAvatar from "@/components/UserAvatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchSellerCard, fetchSellerPickupCount, fetchSellerRating, fetchSellerReviewTags, pickupsLabel } from "@/lib/declutter/api";
+import { personCardKey, personRatingKey } from "@/lib/personCard";
+import { ReplySpeedLine } from "@/components/TrustLine";
 import { topReviewTags } from "@/lib/declutter/reviewTags";
 import { formatName } from "@/lib/utils";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
@@ -33,8 +35,8 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
   /** Owner mockup 11-01: the item page folds "12+ more items · check out together" into the card (BundleLine). */
   extra?: ReactNode;
 }) {
-  const card = useQuery({ queryKey: ["declutter", "seller-card", sellerId], queryFn: () => fetchSellerCard(sellerId) });
-  const stats = useQuery({ queryKey: ["declutter", "seller-stats", sellerId], queryFn: () => fetchSellerRating(sellerId) });
+  const card = useQuery({ queryKey: personCardKey(sellerId), queryFn: () => fetchSellerCard(sellerId) });
+  const stats = useQuery({ queryKey: personRatingKey(sellerId), queryFn: () => fetchSellerRating(sellerId) });
   // Q2265: what buyers said most (Declutter only; never on the job page's poster card). A failed read shows nothing.
   const tagLists = useQuery({
     queryKey: ["declutter", "seller-tags", sellerId],
@@ -108,6 +110,7 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
                 {wordInLang("ip.newSeller", "New seller")} <span aria-hidden>·</span> <span data-seller-email-ok="">{wordInLang("ip.emailConfirmed", "Email confirmed")}</span>
               </span>
             )}
+            {noun !== "seller" && <ReplySpeedLine userId={sellerId} className="text-foreground" />}
             {joined && <span className="block text-ds-11 text-muted-foreground">{joined}</span>}
             {noun === "seller" && <Suspense fallback={null}><SellerChecksRow sellerId={sellerId} /></Suspense>}
             {extra}

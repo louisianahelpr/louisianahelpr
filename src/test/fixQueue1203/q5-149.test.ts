@@ -9,7 +9,7 @@
  * @mutate src/lib/ogProfileCard.mjs |   const town = name === HELPR_TEAM_CARD_NAME ? "" : clean(card?.town, 60); |   const town = clean(card?.town, 60);
  * @mutate src/lib/profileLink/api.ts | ...(isHelprTeam(raw.handle) ? { name: HELPR_TEAM_NAME } : {}), | ...({}),
  * @mutate src/lib/supportTopics.ts |     key: "suggestion", |     key: "suggestionx",
- * @mutate src/pages/info/Support.tsx |       setSendFailed(true); |       setSendFailed(false);
+ * @mutate src/components/support/SupportForm.tsx |       setSendFailed(true); |       setSendFailed(false);
  * @mutate src/content/giftGuideDeals.mjs |     end && end === today ? "Ends today" : DEALS_WORDS.runs |     end && end === "never" ? "Ends today" : DEALS_WORDS.runs
  * @mutate src/content/giftGuideDeals.mjs | \|\| (end ? "" : "No end date listed"), | \|\| "",
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | line-height:20px;min-height:0;padding-block:12px} | line-height:20px}
@@ -97,7 +97,7 @@ describe("Q5-149", () => {
     expect(enFrontDoor["fd.sup.err.subject"] + esFrontDoor["fd.sup.err.subject"]).not.toMatch(/triage|organizarlo/i);
     expect(enFrontDoor["fd.sup.sendFailedEmail"]).toBe("Still not sending? Email admin@louisianahelpr.com.");
     expect(esFrontDoor["fd.sup.sendFailedEmail"]).toContain("admin@louisianahelpr.com");
-    const page = code("src/pages/info/Support.tsx");
+    const page = code("src/components/support/SupportForm.tsx");
     expect(page).not.toContain("so we can triage this");
     expect(page).toMatch(/hapticError\(\);\n\s+setSendFailed\(true\);/);
     expect(page).toMatch(/sendFailed && \(\s*<p[^>]*data-support-send-failed="">\s*\{wl\("fd\.sup\.sendFailedEmail"/);

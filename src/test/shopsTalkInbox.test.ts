@@ -4,15 +4,15 @@
  * the whole shop-state rule. Reads the EFFECTIVE (newest) definitions and the screens that mount it; behaviour on a
  * real database is src/test/pglite/shopsTalkInbox.pglite.mjs (3x, 10 planted defects each RED).
  *
- * @mutate supabase/migrations/20261112094500_shops_review_report.sql |       IF v_stm_side = stm.sender_side THEN | IF false THEN
- * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |   IF NOT public.shop_state_ok_for(s.id, v_uid) THEN\n    RAISE EXCEPTION 'talk_closed' |   IF s.hidden_at IS NOT NULL THEN\n    RAISE EXCEPTION 'talk_closed'
+ * @mutate supabase/migrations/20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql |       IF v_stm_side = stm.sender_side THEN | IF false THEN
+ * @mutate supabase/migrations/20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |   IF NOT public.shop_state_ok_for(s.id, v_uid) THEN\n    RAISE EXCEPTION 'talk_closed' |   IF s.hidden_at IS NOT NULL THEN\n    RAISE EXCEPTION 'talk_closed'
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |      OR (v_uid IS DISTINCT FROM o.buyer_id AND v_uid IS DISTINCT FROM v_owner) THEN |      THEN
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql | REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC;
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NOT public.shop_state_ok_for(o.shop_id, v_uid) THEN | IF false THEN
  * @mutate src/pages/messages/useMessageSections.tsx |     if (section === "shops" && shopsOn) empty.Lead = ShopTalkLead;\n |
  * @mutate src/components/shops/ShopOrderCard.tsx |       {order.buyer_id && <ShopOrderMessageButton orderId={order.id} side={side} />}\n |
  * @mutate src/components/shops/ShopTalk.tsx | reportedType="shop_talk_message" | reportedType="message"
- * @mutate src/components/admin/adminReports/reportedShops.ts | ["shop", "shop_item", "shop_talk_message"] | ["shop", "shop_item"]
+ * @mutate src/components/admin/adminReports/reportedShops.ts | ["shop", "shop_item", "shop_talk_message", "shop_custom_request"] | ["shop", "shop_item"]
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -69,7 +69,7 @@ describe("Q1947: shop chats in Messages, from an order, and reportable", () => {
     }
     const sheet = src("src/components/shops/ShopTalk.tsx");
     expect(sheet).toContain('reportedType="shop_talk_message"');
-    expect(sheet).toContain("{!m.mine && (");
-    expect(src("src/components/admin/adminReports/reportedShops.ts")).toContain('["shop", "shop_item", "shop_talk_message"]');
+    expect(sheet).toContain("{!m.mine && !m.removed && (");
+    expect(src("src/components/admin/adminReports/reportedShops.ts")).toContain('["shop", "shop_item", "shop_talk_message", "shop_custom_request"]');
   });
 });

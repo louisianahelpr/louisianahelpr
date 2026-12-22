@@ -134,6 +134,11 @@ export const SHOPS_RPC_ERROR_COPY = {
     not_authenticated: SC.not_authenticated,
     talk_not_found: SC.talk_not_found,
   },
+  shops_talk_page: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+    talk_not_found: SC.talk_not_found,
+  },
   shops_send_talk_message: {
     account_restricted: SC.account_restricted,
     feature_disabled: SC.feature_disabled,

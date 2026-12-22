@@ -337,6 +337,7 @@ export const enMessages = {
   "msg.shop.cardTitle": "Messages",
   "msg.shop.loadFailed": "We couldn't load your messages.",
   "msg.shop.loading": "Loading…",
+  "msg.shop.showEarlier": "Show earlier messages",
   "msg.shop.ownerEmpty": "When a shopper messages your shop, the chat shows up here.",
   "msg.shop.titleTo": "Message {name}",
   "msg.shop.newFrom": "New message from {name}: {body}",

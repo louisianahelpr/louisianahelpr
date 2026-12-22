@@ -25474,6 +25474,7 @@ export type Database = {
       shops_open_order_talk: { Args: { p_order_id: string }; Returns: string }
       shops_open_request_talk: { Args: { p_request_id: string }; Returns: string }
       shops_talk_view: { Args: { p_talk_id: string }; Returns: Json }
+      shops_talk_page: { Args: { p_talk_id: string; p_before?: string; p_after?: string }; Returns: Json }
       shops_send_talk_message: { Args: { p_talk_id: string; p_body: string }; Returns: string }
       shops_my_talks: { Args: never; Returns: Json }
       shops_mark_talk_read: { Args: { p_talk_id: string }; Returns: undefined }

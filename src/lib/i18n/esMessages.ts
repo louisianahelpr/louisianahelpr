@@ -324,6 +324,7 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.shop.cardTitle": "Mensajes",
   "msg.shop.loadFailed": "No pudimos cargar sus mensajes.",
   "msg.shop.loading": "Cargando…",
+  "msg.shop.showEarlier": "Mostrar mensajes anteriores",
   "msg.shop.ownerEmpty": "Cuando un cliente le escriba a su tienda, el chat sale aquí.",
   "msg.shop.titleTo": "Escribirle a {name}",
   "msg.shop.newFrom": "Mensaje nuevo de {name}: {body}",

@@ -24850,6 +24850,19 @@
     "nargs": 3
    }
   ],
+  "shops_talk_page": [
+   {
+    "anon": false,
+    "args": [
+     "p_talk_id",
+     "p_before",
+     "p_after"
+    ],
+    "authenticated": true,
+    "nargdefaults": 2,
+    "nargs": 3
+   }
+  ],
   "shops_talk_view": [
    {
     "anon": false,

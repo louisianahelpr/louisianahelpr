@@ -176,6 +176,11 @@ async function openFilters() {
   // 5 s, as declutterTabs does: the phone header carries the section tabs too since F153, and a role query over the
   // bigger tree under a loaded run took past the 1 s default (2026-11-09: 5 of its tests, one run).
   fireEvent.click(await screen.findByRole("button", { name: /^Filters/ }, { timeout: 5000 }));
+  openRow(await screen.findByRole("dialog"), "distance");
+}
+/** D-054 (12-22): each filter is a closed row; a tap opens it. */
+function openRow(sheet: HTMLElement, key: string) {
+  fireEvent.click(sheet.querySelector(`[data-filter-section="${key}"] [data-filter-row]`)!);
 }
 
 function at(path: string, el: React.ReactNode, route = path.split("?")[0]) {
@@ -427,9 +432,10 @@ describe("Declutter location ask", () => {
     expect(screen.queryByRole("group", { name: "Categories" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Filters" }));
     const sheet = await screen.findByRole("dialog");
-    // Category is the sheet's first section, open (not behind "More filters"). DEC-017: its five headings are one row of
+    // Category is the sheet's first row (not behind "More filters"). DEC-017: its five headings are one row of
     // chips and a heading opens its own categories.
     expect(within(sheet).queryByRole("button", { name: "Kitchen" })).toBeNull();
+    openRow(sheet, "category");
     fireEvent.click(within(sheet).getByRole("button", { name: "Home" }));
     const kitchen = within(sheet).getByRole("button", { name: "Kitchen" });
     // One category-name map (lead 2026-10-28): the sheet says what Sell and Wanted say.
@@ -495,6 +501,7 @@ describe("Declutter location ask", () => {
       fireEvent.click(within(strip).getByRole("button", { name: "Filters" }));
       const sheet = await screen.findByRole("dialog");
       fireEvent.click(within(sheet).getByRole("button", { name: "More filters" }));
+      openRow(sheet, "category");
       fireEvent.click(within(sheet).getByRole("button", { name: "Home" }));
       expect(within(sheet).getByRole("button", { name: "Kitchen" })).toBeInTheDocument();
       expect(within(sheet).queryByRole("radiogroup", { name: "Feed view" })).toBeNull();

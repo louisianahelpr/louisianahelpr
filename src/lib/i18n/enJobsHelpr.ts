@@ -56,6 +56,7 @@ export const enJobsHelpr = {
   "jh.f.when.today": "Today",
   "jh.f.when.next7": "Next 7 days",
   "jh.f.clearAll": "Clear all",
+  "jh.f.close": "Close",
   "jh.f.showJobs": "Show jobs",
   "jh.f.noJobs": "No jobs match",
   "jh.f.showOne": "Show 1 job",

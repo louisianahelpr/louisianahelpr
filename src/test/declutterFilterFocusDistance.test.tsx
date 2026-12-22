@@ -71,6 +71,6 @@ describe("DEC-017: Change opens Filters at Distance", () => {
     expect(src).toMatch(/<DeclutterNearYou [^>]*onChange=\{\(\) => openFilters\("distance"\)\}/);
     expect(src).toMatch(/<DeclutterMilesOrigin [^>]*onChange=\{\(\) => openFilters\("distance"\)\}/);
     // openFilters scrolls the named section into view.
-    expect(src).toMatch(/const openFilters = \(section\?: string\) => \{[\s\S]{0,300}data-filter-section="\$\{section\}"[\s\S]{0,80}scrollIntoView/);
+    expect(src).toMatch(/const openFilters = \(section\?: string\) => \{[\s\S]{0,400}data-filter-section="\$\{section\}"[\s\S]{0,200}\.click\(\)[\s\S]{0,120}scrollIntoView/);
   });
 });

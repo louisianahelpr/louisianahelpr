@@ -136,7 +136,13 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot }: { userId: st
   // sheet's body is drawn by then. Guard: src/test/declutterFilterFocusDistance.test.tsx.
   const openFilters = (section?: string) => {
     setFiltersOpen(true);
-    if (section) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-filter-section="${section}"]`)?.scrollIntoView({ block: "start" })));
+    // D-054: the section is a closed row, and the sheet's code may still be loading: look each frame until it is open.
+    const show = (left: number) => requestAnimationFrame(() => {
+      const el = document.querySelector(`[data-filter-section="${section}"]`), closed = el?.querySelector<HTMLElement>('[data-filter-row][aria-expanded="false"]');
+      closed?.click();
+      if (left > 0 && (!el || closed)) show(left - 1); else el?.scrollIntoView({ block: "start" });
+    });
+    if (section) show(120);
   };
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
   // Phone: the list or the map (the sheet's View). Desktop: the map column shown or hidden.

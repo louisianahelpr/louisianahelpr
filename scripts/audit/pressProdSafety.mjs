@@ -939,6 +939,7 @@ export const STRIPE_WRITE_FUNCTIONS = new Set([
   "auto-tip-charge",
   "cleanup-abandoned-accounts", // purgeAccount
   "cash-out-credits",
+  "saved-cards", // FTU-1716: paymentMethods.detach (remove a saved card)
   "send-to-bank",
   "charge-recurring-visits",
   "card-hold-sweep", // Q2399 cron: places, captures, renews and cancels card holds (_shared/cardHold.ts)

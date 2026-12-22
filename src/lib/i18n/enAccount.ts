@@ -500,7 +500,7 @@ export const enAccount = {
   "acct.trust.bankAfterFirst": "After first hire or sale", // FTU-0619: TrustMarksCard's payout bank row while setup waits on a first hire or sale
   "pef.saveBar.discard": "Discard", // FTU-1410: SaveBar's button that puts the fields back as saved
   // Review 12-06 (JOB-100): Settings > Payment methods, names the card a job keeps (a card hold saves it off-session; nothing detaches it).
-  "acct.paymentMethodsBodyJob": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number. To remove a card, message us from Help.",
+  "acct.paymentMethodsBodyJob": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number. Trouble removing a card? Message us from Help.",
   // V-395 (fix queue 1203): Saved searches with nothing saved yet.
   "ss.emptyTitle": "No saved searches yet",
   "ss.emptyBody": "Search Jobs or Declutter (used items for sale near you), then tap \"Save this search.\" We'll send you a notification when something new matches.",
@@ -606,7 +606,28 @@ export const enAccount = {
   "pef.trustBank": "Bank for getting paid",
   // FTU-1417 (Q3-39): the saved-cards line in two parts, so "message us from Help" can be a link.
   "acct.paymentMethodsKept": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number.",
-  "acct.paymentMethodsRemoveLink": "To remove a card, message us from Help.",
+  "acct.paymentMethodsRemoveLink": "Trouble removing a card? Message us from Help.",
+  // FTU-1716: the saved cards, each with Remove.
+  "acct.cards.show": "See or remove your cards",
+  "acct.cards.hide": "Hide your cards",
+  "acct.cards.loading": "Loading your cards",
+  "acct.cards.loadFailed": "We couldn't load your cards.",
+  "acct.cards.retry": "Try again",
+  "acct.cards.none": "No saved cards.",
+  "acct.cards.card": "Card",
+  "acct.cards.expires": "Expires {date}",
+  "acct.cards.remove": "Remove",
+  "acct.cards.removeNamed": "Remove {card}",
+  "acct.cards.removed": "Card removed",
+  "acct.cards.removeFailed": "We couldn't remove that card. Please try again.",
+  "acct.cards.useJob": "This card is holding the pay for a job you posted. You can remove it once that job is paid or cancelled.",
+  "acct.cards.useShop": "This card is set to pay the rest of a shop order. You can remove it once that order is paid.",
+  "acct.cards.useSeries": "This card pays for a repeating job. End the repeating job first, then remove the card.",
+  "acct.cards.useMembership": "This card pays for your membership. Change the card or cancel the membership first.",
+  "acct.cards.confirmTitle": "Remove this card?",
+  "acct.cards.confirmBody": "{card} won't be offered the next time you pay, and automatic tips won't use it. You can add it again any time you pay.",
+  "acct.cards.confirmYes": "Remove card",
+  "acct.cards.confirmNo": "Keep card",
   // Fix queue 1203 Q3-45.
   "acct.wrapped.emptyHead": "Your year in review will show up here",
   "acct.wrapped.emptyBody": "As you post jobs and help neighbors, we'll add up your jobs done, the people you worked with, and what you earned or paid for help this year.",

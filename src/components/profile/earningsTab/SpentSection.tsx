@@ -242,7 +242,7 @@ export function SpentSection() {
             point to Help (the same words as Settings' acct.paymentMethodsBody). */}
         <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-spent-cards="">
           {t("mny.s.cardsKept")}{" "}
-          <Link to="/support" className="link-standard tap-44 font-semibold">{t("mny.s.cardsHelp")}</Link>.
+          <Link to="/profile?tab=settings" className="link-standard tap-44 font-semibold">{t("mny.s.cardsHelp")}</Link>.
         </p>
       </div>
     </section>

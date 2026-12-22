@@ -351,7 +351,7 @@ export const enMoneyPages = {
   "mny.ph.needsHire": "You'll set up payouts once you're hired or make your first sale.",
   // Fix queue 12-03 Q3-24 (FTU-0667 / FTU-1355): cards are kept for the next checkout, and removing one is a Help message.
   "mny.s.cardsKept": "Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To remove a saved card,",
-  "mny.s.cardsHelp": "message us from Help",
+  "mny.s.cardsHelp": "open Payment methods in Settings",
   // Q3-24 (V-309): the tile names where the money goes.
   "mny.w.howPaid2": "How you get paid: approved job pay shows in Heading to your bank, comes here {n} days after approval, then goes to your bank on its own, usually within {bankDays} business days.",
   // Q3-24 (V-311): the tax note in two plain lines.

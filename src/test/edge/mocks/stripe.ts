@@ -74,6 +74,9 @@ export interface StripeMock {
   /** Saved-card lookup — what makes an off-session auto-tip possible at all. */
   paymentMethods: {
     list: ReturnType<typeof vi.fn>;
+    /** FTU-1716: saved-cards checks whose card it is, then detaches it. */
+    retrieve: ReturnType<typeof vi.fn>;
+    detach: ReturnType<typeof vi.fn>;
   };
   /** Declutter card on file: the webhook reads the saved card off the setup page's SetupIntent. */
   setupIntents: {
@@ -202,6 +205,8 @@ export const stripeMock: StripeMock = {
   },
   paymentMethods: {
     list: vi.fn(),
+    retrieve: vi.fn(),
+    detach: vi.fn(),
   },
   setupIntents: {
     retrieve: vi.fn(),

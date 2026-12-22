@@ -6,7 +6,7 @@
  * @mutate src/pages/auth/AccountBanned.tsx | {violations && <BanHistoryList rows={violations} lang={lang} />} | {null}
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Help" }, |   { key: "support", label: "Talk to a real person" },
  * @mutate src/lib/i18n/enYourPage.ts | "yp.you.cap.support": "Questions, the tour, a real person", | "yp.you.cap.support": "Help",
- * @mutate src/components/profile/SettingsTab.tsx | <Link to={REMOVE_CARD_HELP} className="link-standard" data-remove-card-help="">{t("acct.paymentMethodsRemoveLink")}</Link> | {t("acct.paymentMethodsRemoveLink")}
+ * @mutate src/components/profile/PaymentMethodsRow.tsx | <Link to={REMOVE_CARD_HELP} className="link-standard" data-remove-card-help="">{t("acct.paymentMethodsRemoveLink")}</Link> | {t("acct.paymentMethodsRemoveLink")}
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | onClick={() => navigate(openShop ? "/shops/mine" : next ? next.to : t.to)} | onClick={() => navigate(openShop ? "/shops/mine" : t.to)}
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) | tr("yp.you.count.none")
  * @mutate src/lib/i18n/enJobsSettings.ts | "jset.group.post": "When you hire help", | "jset.group.post": "When you post",
@@ -124,12 +124,12 @@ describe("Q3-39", () => {
   });
 
   it("FTU-1417: Settings' saved-card line links 'message us from Help' to Help on the payments topic, in both languages", async () => {
-    const src = read("src/components/profile/SettingsTab.tsx");
+    const src = read("src/components/profile/PaymentMethodsRow.tsx");
     expect(src).toContain('const REMOVE_CARD_HELP = "/profile?tab=support&topic=payments";');
     expect(src).toMatch(/<Link to=\{REMOVE_CARD_HELP\}[^>]*>\{t\("acct\.paymentMethodsRemoveLink"\)\}<\/Link>/);
     const { enAccount } = await import("@/lib/i18n/enAccount");
     const { esAccount } = await import("@/lib/i18n/esAccount");
-    expect(enAccount["acct.paymentMethodsRemoveLink"]).toBe("To remove a card, message us from Help.");
+    expect(enAccount["acct.paymentMethodsRemoveLink"]).toBe("Trouble removing a card? Message us from Help.");
     expect(`${enAccount["acct.paymentMethodsKept"]} ${enAccount["acct.paymentMethodsRemoveLink"]}`).toBe(enAccount["acct.paymentMethodsBodyJob"]);
     expect(`${esAccount["acct.paymentMethodsKept"]} ${esAccount["acct.paymentMethodsRemoveLink"]}`).toBe(esAccount["acct.paymentMethodsBodyJob"]);
   });

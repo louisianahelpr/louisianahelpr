@@ -72,6 +72,7 @@ const GATED = [
   "support-ai-answer",
   "calculate-tax",
   "cash-out-credits",
+  "saved-cards",
   "send-to-bank",
   "check-pro-subscription",
   "claim-gift-card",

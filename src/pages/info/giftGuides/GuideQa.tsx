@@ -5,9 +5,11 @@ import smallBiz from "@/content/giftGuideSmallBiz.json";
 import { HOLIDAY_LIGHTS } from "@/content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "@/content/holidayHub/events.mjs";
 import { louisianaDay } from "@/content/giftGuideDeals.mjs";
-import { QA_BYLINE, QA_TITLE, catalogGuideQa, dealsDayQa, holidayHubQa, newestPriceDay, smallBizQa, toStoreQaPick, updatedLine, type QaDeal, type QaDealListed, type QaItem } from "@/lib/guideQa.mjs";
+import { catalogGuideQa, dealsDayQa, holidayHubQa, newestPriceDay, smallBizQa, toStoreQaPick, updatedLine, type QaDeal, type QaDealListed, type QaItem } from "@/lib/guideQa.mjs";
 import { STORES, type CatalogPick } from "@/content/giftGuideCatalog";
 import { THEME_GUIDE_NAMES_1124, isDealTheme } from "@/content/giftGuideLive.mjs";
+import { QA_WORDS } from "@/content/giftGuideQaWords";
+import { useGuideWords } from "./useGuideWords";
 import { themeGuideSearch } from "@/content/themeGuideSearch.mjs";
 
 /**
@@ -22,8 +24,6 @@ export type GuideQaProps =
   | { kind: "deals"; page: string; deals: readonly QaDeal[]; listed: QaDealListed }
   | { kind: "small-biz"; page: string }
   | { kind: "holidays"; page: "holidays" };
-
-const QA_ABOUT = "About this guide";
 
 const QA_CSS = `
 .gqa{margin:32px 0 8px;max-width:46rem}
@@ -57,13 +57,15 @@ function themeIntro(page: string, picks: readonly CatalogPick[], today: string):
 }
 
 export function GuideQa(props: GuideQaProps) {
+  // FTU-1507: the questions, their answers and the intro read Spanish for a Spanish reader (giftGuidesEsQa.ts).
+  useGuideWords();
   const today = louisianaDay(new Date());
-  const qa = questions(props, today);
+  const qa = questions(props, today).map((x) => QA_WORDS.item(x));
   if (qa.length === 0) return null;
   // A themed kids guide has no row in guideUpdated.mjs: its Updated day is its newest price check (as api/share.ts says).
   const updatedDay = Object.prototype.hasOwnProperty.call(GUIDE_UPDATED, props.page) ? GUIDE_UPDATED[props.page].day : props.kind === "catalog" && themeName(props.page) ? newestPriceDay([...props.picks]) : undefined;
-  const updated = updatedDay ? updatedLine(updatedDay) : "";
-  const byline = props.kind === "catalog" && props.page !== "25-days-sponsors" ? QA_BYLINE.gifts : QA_BYLINE.other;
+  const updated = updatedDay ? QA_WORDS.updated(updatedLine(updatedDay)) : "";
+  const byline = props.kind === "catalog" && props.page !== "25-days-sponsors" ? QA_WORDS.bylineGifts : QA_WORDS.bylineOther;
   // Google search setup (owner 11-23): Her, Him and Kids open this section with their short intro (guideSearch.mjs), the
   // same words the pre-JS body has under its H1. Not under the banner: owner 11-18, no subtitle under a guide's title.
   const intro = props.kind !== "catalog" ? null : Object.prototype.hasOwnProperty.call(GUIDE_SEARCH, props.page) ? GUIDE_SEARCH[props.page as keyof typeof GUIDE_SEARCH].intro : themeIntro(props.page, props.picks, today);
@@ -71,9 +73,9 @@ export function GuideQa(props: GuideQaProps) {
     <section className="gqa" aria-labelledby="guide-qa-title" data-guide-qa={props.page}>
       <style>{QA_CSS}</style>
       {/* FTU-1524 (fix queue 12-03): the intro under its own heading, so it reads as a section, not a stray paragraph. */}
-      {intro && <h2 data-guide-intro-title="">{QA_ABOUT}</h2>}
-      {intro && <p className="gqa-intro" data-guide-intro="">{intro}</p>}
-      <h2 id="guide-qa-title">{QA_TITLE}</h2>
+      {intro && <h2 data-guide-intro-title="">{QA_WORDS.about}</h2>}
+      {intro && <p className="gqa-intro" data-guide-intro="">{QA_WORDS.intro(intro)}</p>}
+      <h2 id="guide-qa-title">{QA_WORDS.title}</h2>
       <dl>
         {qa.map(({ q, a }) => (
           <div key={q} data-guide-qa-item="">

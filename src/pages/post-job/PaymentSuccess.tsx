@@ -542,7 +542,7 @@ const PaymentSuccess = () => {
               >
                 {/* JOB-097: a bank payment on its way waits in Posts (PendingBankPayments), so it points there. */}
                 {/* V-293: with no job in the link, the two buttons say in plain words which payment each one checks. */}
-                {confirmState === "not_held" ? (releasedHoldTitle != null ? t("postJob.ret.postAgain") : t("postJob.ret.tryAgain")) : resolvedJobId ? "Open Posts" /* FTU-0300: the nav's one name for it */ : t("postJob.ret.jobIPosted")}
+                {confirmState === "not_held" ? (releasedHoldTitle != null ? t("postJob.ret.postAgain") : t("postJob.ret.tryAgain")) : resolvedJobId ? t("postJob.limit.link") /* FTU-0300: the nav's one name for it */ : t("postJob.ret.jobIPosted")}
               </Button>
               {/* F141 (owner UI audit 11-09): opened with no job reference, this page cannot tell a job's checkout from
                   a Declutter one, so it offers both lists. */}

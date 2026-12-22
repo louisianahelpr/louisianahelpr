@@ -145,7 +145,7 @@ describe("PaymentSuccess", () => {
     it("tells the user what to do next and gives a way out", async () => {
       renderAt();
       await screen.findByText(/double-checking your payment/i);
-      expect(screen.getByRole("button", { name: /^open posts$/i })).toBeInTheDocument(); // FTU-0300
+      expect(screen.getByRole("button", { name: /^go to posts$/i })).toBeInTheDocument(); // FTU-0300
       expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /contact support/i })).toBeInTheDocument();
       expect(screen.getByText(/don't pay again/i)).toBeInTheDocument();
@@ -358,7 +358,7 @@ describe("PaymentSuccess", () => {
       expect(screen.queryByRole("button", { name: /view applicants/i })).toBeNull();
       expect(screen.queryByRole("button", { name: /^share job$/i })).toBeNull();
       expect(screen.queryByRole("button", { name: /post another/i })).toBeNull();
-      expect(screen.queryByRole("button", { name: /see your posted jobs/i })).toBeNull();
+      expect(screen.queryByRole("button", { name: /go to posts/i })).toBeNull();
       // …and a way back.
       expect(screen.getByRole("button", { name: /go to home/i })).toBeInTheDocument();
     });

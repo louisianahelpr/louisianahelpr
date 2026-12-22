@@ -110,7 +110,7 @@ describe("Q3-20", () => {
   it("V-293: with no job in the link the body says to check the job or item, and the buttons say 'A job I posted' / 'Something I bought (Declutter)'", () => {
     expect(unknownPaymentBody("no-reference")).toMatch(/Check the job or item you paid for/);
     const page = src("src/pages/post-job/PaymentSuccess.tsx");
-    expect(page).toContain('resolvedJobId ? "Open Posts"'); // FTU-0300: the nav's name
+    expect(page).toContain('resolvedJobId ? t("postJob.limit.link")'); // FTU-0300: the nav's name
     expect(page).toContain(': t("postJob.ret.boughtDeclutter")}');
     expect(page).not.toContain("See your Declutter orders");
     const en = readFileSync("src/lib/i18n/enPostJob.ts", "utf8");

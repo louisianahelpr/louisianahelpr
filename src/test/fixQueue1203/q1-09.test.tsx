@@ -106,7 +106,7 @@ describe("Q1-09 checkout return", () => {
     expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
     // Posts shows a job waiting on its bank payment (PendingBankPayments), so that is where it points.
     // Plain Posts: a ?job= link to an unpaid job toasts "That job is no longer in Posted." (review 12-06).
-    fireEvent.click(screen.getByRole("button", { name: /see your posted jobs/i }));
+    fireEvent.click(screen.getByRole("button", { name: /go to posts/i }));
     expect(navigateMock).toHaveBeenCalledTimes(1);
     expect(navigateMock).toHaveBeenCalledWith("/posts");
     // The copy itself: its own heading and title, distinct from every other state; no em dash.
@@ -127,7 +127,7 @@ describe("Q1-09 checkout return", () => {
     expect(screen.queryByText(/bank payment is on its way/i)).toBeNull();
     // FTU-0268 (review 12-06): the unconfirmed screen's primary button opens plain Posts, never /posts?job=<id>,
     // where the unpaid job is in no bucket and Posts said "That job is no longer in Posted."
-    fireEvent.click(screen.getByRole("button", { name: /see your posted jobs/i }));
+    fireEvent.click(screen.getByRole("button", { name: /go to posts/i }));
     expect(navigateMock).toHaveBeenCalledTimes(1);
     expect(navigateMock).toHaveBeenCalledWith("/posts");
   });
@@ -140,7 +140,7 @@ describe("Q1-09 checkout return", () => {
     expect(text).not.toMatch(/from your posted jobs/i);
     // JOB-104: the retry opens the job's finish link with its details filled in, on any device.
     expect(text).toMatch(/your details are already filled in/);
-    expect(screen.queryByRole("button", { name: /see your posted jobs/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /go to posts/i })).toBeNull();
     const tryAgain = screen.getAllByRole("button", { name: /try again/i });
     expect(tryAgain).toHaveLength(1);
     fireEvent.click(tryAgain[0]);

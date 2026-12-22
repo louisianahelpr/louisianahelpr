@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261206204013_shops_hide_always_tells_owner.sql |       r := public.shop_write_refund(o.id, 'shop_removed', left(btrim(p_reason), 500)); |       r := NULL;
  * @mutate supabase/migrations/20261206204013_shops_hide_always_tells_owner.sql |               WHERE so.shop_id = p_shop_id AND so.status IN ('held', 'awaiting_hold') ORDER BY so.id FOR UPDATE |               WHERE false
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const inPerson = order.handover_mode === "in_person" && !helprDelivers; |   const inPerson = order.handover_mode === "in_person";
- * @mutate src/components/shops/ShopHandoverActions.tsx |           {(due \|\| !!h?.ready_at \|\| !!h?.shop_confirmed_at) && (\n            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}> |           {true && (\n            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}>
+ * @mutate src/components/shops/ShopHandoverActions.tsx |           {!byHelpr && (due \|\| !!h?.ready_at \|\| !!h?.shop_confirmed_at) && (\n            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}> |           {true && (\n            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}>
  */
 
 import { describe, expect, it } from "vitest";
@@ -48,7 +48,7 @@ describe("Shops audit 11-12 Highs", () => {
     const b = body("shops_confirm_pickup");
     expect(b).toContain("AND public.shop_local_today() < o.ready_date AND NOT EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND (h.ready_at IS NOT NULL OR h.shop_confirmed_at IS NOT NULL)) THEN RAISE EXCEPTION 'not_ready_yet'");
     expect(b.indexOf("not_ready_yet")).toBeLessThan(b.indexOf("shop_complete_handover"));
-    expect(blankComments(read("src/components/shops/ShopHandoverActions.tsx"))).toMatch(/\{\(due \|\| !!h\?\.ready_at \|\| !!h\?\.shop_confirmed_at\) && \(\s+<Button type="button" size="sm" className="btn-grad-primary" disabled=\{busy\} onClick=\{\(\) => setConfirming\(true\)\}>\s+(?:\{\s*\}\s+)?\{service \? tr\("sho\.ho\.service\.buyerGotIt"\) : tr\("sho\.ho\.goods\.buyerGotIt"\)\}/); // (train) SHO-1216 sho-03 names the keys
+    expect(blankComments(read("src/components/shops/ShopHandoverActions.tsx"))).toMatch(/\{!byHelpr && \(due \|\| !!h\?\.ready_at \|\| !!h\?\.shop_confirmed_at\) && \(\s+<Button type="button" size="sm" className="btn-grad-primary" disabled=\{busy\} onClick=\{\(\) => setConfirming\(true\)\}>\s+(?:\{\s*\}\s+)?\{service \? tr\("sho\.ho\.service\.buyerGotIt"\) : tr\("sho\.ho\.goods\.buyerGotIt"\)\}/); // (train) SHO-1216 sho-03 names the keys
     expect(read("src/lib/shops/errors.ts")).toContain('not_ready_yet: "You can confirm once it\'s ready."');
   });
 

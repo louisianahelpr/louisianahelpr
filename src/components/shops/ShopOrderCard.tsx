@@ -8,7 +8,7 @@
  * instead, to the buyer always and to the shop once it has accepted (the
  * server returns nothing to the shop earlier or after the handover).
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -35,6 +35,9 @@ import ShopOrderRefundLine from "./ShopOrderRefundLine";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 import { ShopsNotice } from "./shopsUi";
+
+/** SHO-261: the buyer's view of the Helpr's delivery, loaded only on a card that has one. */
+const ShopHelprDelivery = lazy(() => import("./ShopHelprDelivery"));
 
 /** The order statuses in which the buyer may read the shop's pickup address (shops_order_pickup_address). */
 /** S013: the statuses where the buyer can still cancel, so the card shows the cancel rule. */
@@ -400,6 +403,12 @@ export function ShopOrderCard({
       {side === "shop" && order.status === "held" && (delivered || atBuyer) && <HeldOrderWhereLine orderId={order.id} />}
       {delivered && (side === "buyer" || order.status === "accepted") && <DeliveryAddress orderId={order.id} side={side} />}
       {byHelpr && side === "buyer" && <DeliveryAddress orderId={order.id} side={side} />}
+      {/* SHO-261: once the shop accepted, the buyer follows the Helpr here; a finished order keeps the stars and the tip. */}
+      {byHelpr && side === "buyer" && (order.status === "accepted" || order.status === "handed_over") && (
+        <Suspense fallback={null}>
+          <ShopHelprDelivery orderId={order.id} thanksOnly={order.status === "handed_over"} />
+        </Suspense>
+      )}
       {side === "buyer" ? (
         <p className="text-ds-11 text-muted-foreground">
           {/* S010: no fee name or number (10-25 rule); S036: the one-time setup fee the card carried is its own part. */}

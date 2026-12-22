@@ -460,8 +460,10 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
   let transfer: Stripe.Transfer | undefined;
   try {
     const prior = await stripe.transfers.list({ transfer_group: group, limit: 10 });
-    transfer = (prior?.data ?? []).find((t) =>
-      t.metadata?.type === "tip_hold_repay" && t.metadata?.tip_id === r.tip_id && !t.reversed);
+    const repays = (prior?.data ?? []).filter((t) => t.metadata?.type === "tip_hold_repay" && t.metadata?.tip_id === r.tip_id);
+    transfer = repays.find((t) => !t.reversed);
+    // JOB-379: a re-payment a chargeback took back, then won, is sent again on a NEW key (the old one would replay it).
+    const takenBack = repays.length;
     if (!transfer) {
       // Owner 2026-10-30: no money reaches a Helpr who has not verified their ID, and that includes a tip
       // held back before the switch went on. A NEW transfer only: one Stripe already holds moves no money.
@@ -509,7 +511,7 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
         transfer_group: group,
         metadata: { type: "tip_hold_repay", tip_id: r.tip_id },
       },
-      { idempotencyKey: `tip-hold-repay-${r.tip_id}` },
+      { idempotencyKey: `tip-hold-repay-${r.tip_id}${takenBack ? `-${takenBack}` : ""}` },
     );
   } catch (err) {
     if (isTransient(err)) {

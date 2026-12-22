@@ -17,6 +17,7 @@ import {
   isChargebackDisputeStatus,
   type InternalPayoutHold,
 } from "./_chargebackHold.ts";
+import { tipDisputeClosed } from "./_tipDispute.ts";
 import { alertGiftDisputeClosed } from "./_giftCardRefund.ts";
 import { finalizeLostClawback, notifyPayee, repayClawback, wasToldOnHold, type RepayResult } from "../../_shared/chargebackClawback.ts";
 import { reverseVisitTaxForLostDispute } from "./_visitTaxReversal.ts";
@@ -84,6 +85,9 @@ export async function handleChargeDisputeClosed(
     // collected; record the correction in our ledger. Never throws.
     await recordLostDisputeTax({ stripe, supabase, piId: closedPiId, dispute: closedDispute, logStep, alert: postSlackOpsAlert });
   }
+
+  // JOB-379: a tip's dispute never touches a job. Won: the tip goes to the Helpr again.
+  if (await tipDisputeClosed(closedDispute, closedPiId, { stripe, supabase, logStep })) return;
 
   const finalDisputeStatus =
     outcome === "won" ? "dispute_won"

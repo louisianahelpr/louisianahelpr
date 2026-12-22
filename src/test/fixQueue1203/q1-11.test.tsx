@@ -174,7 +174,8 @@ describe("fix queue 12-03 Q1-11", () => {
     expect(flat("set_revision_deadline")).toMatch(/NEW\.revision_deadline := now\(\) \+ interval '72 hours'; NEW\.revision_completed_at := NULL; NEW\.revision_acceptance_deadline := NULL;/);
     expect(flat("track_revision_scope_creep")).toMatch(/NEW\.revision_count := COALESCE\(OLD\.revision_count, 0\) \+ 1;/);
     // The client's second "Something's not right" stamps a new revision_requested_at, which is what makes it a round.
-    expect(src("src/pages/posts/CompletionChoiceSheet.tsx")).toMatch(/status: "revision_requested",\s*revision_note: description\.trim\(\),\s*revision_requested_at: now,/);
+    // JOB-289: the stamp is the server's now (rpc_request_fix), not the browser's clock.
+    expect(flat("rpc_request_fix")).toMatch(/SET status = 'revision_requested', revision_note = v_text, revision_requested_at = clock_timestamp\(\)/);
   });
 
   it("JOB-363 a paid manual tip ends the automatic tip (SQL both arms, the edge's pre-charge read), an auto tip ends the manual one, and the tip surfaces read both", () => {

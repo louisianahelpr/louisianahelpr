@@ -63,8 +63,6 @@ const EDGE_EXEMPT: Record<string, string> = {
     "admin-only free-text branch (has_role gate); every non-admin path is template-built — behaviour pinned in src/test/edge/create-notification.test.ts",
   "supabase/functions/create-notification/index.ts :: message ← message":
     "same admin-only branch as the title entry",
-  "supabase/functions/create-payment/index.ts :: message ← note":
-    "request_revision: poster-only (job.customer_id === caller), job must be in_progress, written only by the revision transition it performs; the note is the revision itself, attributed 'The person who posted … has requested revisions:'",
   "supabase/functions/create-payment/index.ts :: message ← reason":
     "admin_refund_general: admin-only action (the admin audit row names the caller); the support-cancel reason is the admin's",
   "supabase/functions/create-payment/index.ts :: message ← amount":
@@ -195,6 +193,8 @@ function edgeOffenders(): Map<string, string> {
  */
 // @two-way src/test/notificationCopyIsServerBuilt.test.ts:SQL_EXEMPT entries the scan no longer flags
 const SQL_EXEMPT: Record<string, string> = {
+  rpc_request_fix:
+    "poster-only (jobs.customer_id = auth.uid() under the row lock), refused unless the job is in progress; it quotes the fix request it just wrote to job_revisions, attributed by name to that poster: the same words create-notification's revision_requested template builds",
   answer_job_visit:
     "job visits (20261209235000): the hit is v_at, the caller's p_time PARSED to a timestamptz (job_visit_parse_local / job_visit_parse_time raise visit_time_invalid on anything but 'YYYY-MM-DD HH:MM'); only its server-formatted label (job_visit_label, 'Thu 12/10 at 3 PM') is written, never the caller's text",
   helper_abort_job:

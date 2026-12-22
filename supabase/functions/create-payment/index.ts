@@ -2444,67 +2444,6 @@ serve(async (req) => {
       });
     }
 
-    // ─── REQUEST REVISION ───
-    if (action === "request_revision") {
-      const { jobId, note } = body;
-      if (!jobId) throw new PublicError("Missing jobId");
-
-      const { data: job, error: jobError } = await supabaseAdmin
-        .from("jobs").select("*").eq("id", jobId).single();
-      if (jobError || !job) throw new PublicError("Job not found");
-      if (job.customer_id !== user.id) throw new PublicError("Not authorized");
-      if (job.status !== "in_progress") throw new PublicError("Job must be in progress to request revision");
-      // JOB-496 (owner Q7 A): a crew has no one Helpr (helper_id is null) to tell or to mark the fix done; its
-      // poster reports a problem instead, which reaches every member (group_crew_disputes).
-      if (job.is_group_job) throw new PublicError("On a crew job, use Report a problem. It reaches everyone on the crew.");
-
-      // Conditional on the status just read (race-class audit 2026-09-14).
-      // enforce_job_status_transition already refuses completed/disputed/
-      // cancelled → revision_requested, but a same-status write passes it: a
-      // double-tap re-stamped revision_requested_at and the note and sent the
-      // Helpr a second "Revision requested", and a request queued behind the
-      // Helpr's resolve_revision would have rewritten the note on a revision
-      // they had just delivered.
-      const { data: revisionUpdated, error: revisionUpdateErr } = await supabaseAdmin.from("jobs").update({
-        status: "revision_requested",
-        revision_note: note || "The person who posted this job has requested revisions.",
-        revision_requested_at: new Date().toISOString(),
-      }).eq("id", jobId).eq("status", "in_progress").select("id");
-      if (revisionUpdateErr) {
-        console.error("[create-payment] request_revision update failed:", revisionUpdateErr);
-        throw new PublicError("Failed to record revision request — please try again");
-      }
-      if (!revisionUpdated || revisionUpdated.length === 0) {
-        // Zero rows: the job left in_progress between the read and the write.
-        // Re-read to tell "a concurrent request already did this" (a clean,
-        // notification-free success) from "the job moved somewhere else".
-        const { data: nowJob, error: nowErr } = await supabaseAdmin
-          .from("jobs").select("status").eq("id", jobId).maybeSingle();
-        if (!nowErr && nowJob?.status === "revision_requested") {
-          return new Response(JSON.stringify({ success: true, alreadyRequested: true }), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
-          });
-        }
-        console.error("[create-payment] request_revision matched 0 rows; job now:", nowErr ?? nowJob?.status);
-        if (nowErr) throw new PublicError("Failed to record revision request — please try again");
-        throw new PublicError("This job is no longer in progress, so a revision can't be requested. Refresh to see its current state.");
-      }
-
-      if (job.helper_id) {
-        await insertNotifications(supabaseAdmin, {
-          user_id: job.helper_id,
-          job_id: job.id, // JOB-310
-          title: "Revision requested",
-          message: `The person who posted "${job.title}" has requested revisions: ${note || "Please check the details."}`,
-          type: "warning", link: `/jobs?job=${job.id}`,
-        });
-      }
-
-      return new Response(JSON.stringify({ success: true }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
-      });
-    }
-
     // ─── RESOLVE REVISION ───
     if (action === "resolve_revision") {
       const { jobId } = body;

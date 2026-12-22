@@ -160,6 +160,7 @@ rpc_exempt(fn, why) AS (
   ('helper_cancel_booking', 'writes applications + jobs UPDATE, both ban-gated'),
   ('helper_mark_on_the_way', 'writes job_tracking + jobs, both ban-gated'),
   ('helper_running_late', 'JOB-610 (Q4-61, 20261209214119): writes messages INSERT, ban-gated; the notifications row beside it is the notice to the poster'),
+  ('rpc_request_fix', 'JOB-289 (20261221202009): its job_revisions row and the notice to the hired person are in the same transaction as its jobs UPDATE (jobs UPDATE, ban-gated), so a call by a banned account rolls back whole'),
   ('confirm_job_still_on', 'Q4-08 JOB-238 (20261206043000): its one write is the jobs UPDATE that stamps the day-before confirm of the caller (jobs UPDATE, ban-gated), with the notice to the other side in the same transaction, so a call by a banned account rolls back whole'),
   ('ack_backout_notice', 'only stamps a back-out notice addressed to the caller as seen (Q1575); changes nothing about any job or person'),
   ('mark_applications_viewed', 'writes applications UPDATE, ban-gated'),

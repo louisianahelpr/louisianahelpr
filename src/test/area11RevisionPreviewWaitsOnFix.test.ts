@@ -1,5 +1,5 @@
 // Area 11 M2 (11-18): the "Fix asked for" stage preview read "Next: approve Eli's work" with Approve primary while the
-// fix was still owed. The real request (create-payment request_revision) stamps revision_requested_at; the sample did
+// fix was still owed. The real request (rpc_request_fix) stamps revision_requested_at; the sample did
 // not, so the page timed the first "done". With the stamp, the tracker waits on the fix with its due time.
 //
 // @mutate src/pages/admin/preview/jobPreviewSamples.ts |         revision_requested_at: ago(60), |

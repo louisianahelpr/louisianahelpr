@@ -2534,59 +2534,14 @@ describe("create-payment edge function", () => {
     });
   });
 
-  describe("action: request_revision", () => {
-    it("only the poster may request a revision", async () => {
-      seedAuth(scenario, HELPER);
-      scenario.reads.jobs = {
-        rows: [
-          {
-            id: "job-1",
-            customer_id: POSTER.id,
-            helper_id: HELPER.id,
-            status: "in_progress",
-          },
-        ],
-      };
-      const fn = await load();
-      const res = await fn.fetch(
-        fn.request({
-          headers: AUTH,
-          body: { action: "request_revision", jobId: "job-1" },
-        }),
-      );
-      expect((await json(res)).error).toMatch(/not authorized/i);
-    });
-
-    it("flips the job to revision_requested and notifies the helper", async () => {
-      seedAuth(scenario, POSTER);
-      scenario.reads.jobs = {
-        rows: [
-          {
-            id: "job-1",
-            customer_id: POSTER.id,
-            helper_id: HELPER.id,
-            status: "in_progress",
-            title: "Paint fence",
-          },
-        ],
-      };
-      const fn = await load();
-      const res = await fn.fetch(
-        fn.request({
-          headers: AUTH,
-          body: { action: "request_revision", jobId: "job-1", note: "Missed a spot" },
-        }),
-      );
-      expect(res.status).toBe(200);
-      const jobUpdate = scenario.writes.find(
-        (w) => w.table === "jobs" && w.op === "update",
-      );
-      expect((jobUpdate?.payload as Record<string, unknown>).status).toBe(
-        "revision_requested",
-      );
-      const notif = scenario.writes.find((w) => w.table === "notifications");
-      expect((notif?.payload as Record<string, unknown>).user_id).toBe(HELPER.id);
-    });
+  // JOB-289: asking for a fix is rpc_request_fix now, one transaction with its own notice. The old action is gone.
+  it("no longer has a request_revision action", async () => {
+    seedAuth(scenario, POSTER);
+    scenario.reads.jobs = { rows: [{ id: "job-1", customer_id: POSTER.id, helper_id: HELPER.id, status: "in_progress" }] };
+    const fn = await load();
+    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "request_revision", jobId: "job-1" } }));
+    expect(res.status).not.toBe(200);
+    expect(scenario.writes.filter((w) => w.table === "jobs")).toHaveLength(0);
   });
 
   describe("action: resolve_revision", () => {

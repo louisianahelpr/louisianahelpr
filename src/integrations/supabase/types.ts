@@ -24743,6 +24743,10 @@ export type Database = {
         Returns: Json
       }
       rpc_poster_withdraw_offer: { Args: { p_job_id: string }; Returns: Json }
+      rpc_request_fix: {
+        Args: { p_description: string; p_job_id: string; p_photos?: string[] }
+        Returns: string
+      }
       rpc_record_application_attempt: {
         Args: { _applicant_id: string }
         Returns: undefined

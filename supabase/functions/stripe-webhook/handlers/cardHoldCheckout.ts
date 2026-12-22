@@ -187,9 +187,14 @@ export async function settleCardHoldCheckout(
   // A redelivered "confirm your card again" whose new hold was already captured or released: finish what the first
   // delivery may not have (the job's pointer, then the old hold, which would otherwise sit on the poster's card).
   const replacedPi = meta.card_hold_reconfirm;
-  if (replacedPi && (pi.status === "succeeded" || pi.status === "canceled") && (await readHold(supabase, jobId))?.payment_intent_id === pi.id) {
+  const movedHold = replacedPi && (pi.status === "succeeded" || pi.status === "canceled") ? await readHold(supabase, jobId) : null;
+  if (replacedPi && movedHold?.payment_intent_id === pi.id) {
+    // A hold that failed cleared the job's session so the poster can pay again. Putting this finished one back would
+    // make "Finish paying" answer "already in progress" for good.
+    const mustPayAgain = movedHold.state === "failed" || movedHold.state === "needs_action";
     // No row changed is fine: the job already names the new hold, or has moved on.
-    const { error: pointErr } = await supabase.from("jobs").update({ stripe_payment_intent_id: pi.id, stripe_session_id: session.id })
+    const { error: pointErr } = await supabase.from("jobs")
+      .update(mustPayAgain ? { stripe_payment_intent_id: pi.id } : { stripe_payment_intent_id: pi.id, stripe_session_id: session.id })
       .eq("id", jobId).eq("stripe_payment_intent_id", replacedPi);
     if (pointErr) throw new Error(`card-hold: job ${jobId} not pointed at its moved hold ${pi.id}: ${pointErr.message}`);
     await releaseHold(stripe, replacedPi, "abandoned", `card-hold-renewed-${replacedPi}`);

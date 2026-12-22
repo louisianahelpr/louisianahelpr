@@ -66,6 +66,22 @@ describe("SHO-327: photos on a custom request", () => {
     expect(await call({ action: "confirm", path: PATH })).toEqual({ status: 200, body: { ok: true } });
   });
 
+  // @mutate supabase/functions/shop-request-photos/index.ts | if (!served && res.status !== 404 && res.status !== 400) throw | if (res.status >= 500) throw
+  it.each([403, 429, 503])("storage answering %s is our failure, not 'you did not upload it'", async (status) => {
+    uploaded(JPEG);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status })));
+    const res = await call({ action: "confirm", path: PATH });
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    expect(res.body.error).not.toBe("photo_not_uploaded");
+    expect(scenario.storage.removeCalls).toEqual([]);
+  });
+
+  it("a file storage does not have is said to be not uploaded", async () => {
+    uploaded(JPEG);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 404 })));
+    expect(await call({ action: "confirm", path: PATH })).toEqual({ status: 400, body: { error: "photo_not_uploaded" } });
+  });
+
   it("links are made only for the paths the database gives the signed-in caller", async () => {
     scenario.storage.objects.add(PATH);
     scenario.rpc.shop_custom_request_photo_paths = (a?: unknown) =>

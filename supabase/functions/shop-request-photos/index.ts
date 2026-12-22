@@ -46,13 +46,15 @@ async function readHead(admin: SupabaseClient, path: string): Promise<Uint8Array
   const link = await admin.storage.from(BUCKET).createSignedUrl(path, 60);
   if (link.error || !link.data?.signedUrl) {
     // Only a missing file means "not uploaded". Anything else is our fault, and the member is told to try again.
-    if (/not found/i.test(link.error?.message ?? "")) return null;
+    if (/object not found/i.test(link.error?.message ?? "")) return null;
     throw new Error(`upload check failed: ${link.error?.message ?? "no url"}`);
   }
   const res = await fetch(link.data.signedUrl, { headers: { Range: `bytes=0-${SNIFF_BYTES - 1}` } });
-  // Storage being down is not "you did not upload it": a 5xx is this function's failure, not the member's.
-  if (res.status >= 500) throw new Error(`upload check failed: storage answered ${res.status}`);
-  if ((res.status !== 206 && res.status !== 200) || !res.body) {
+  const served = res.status === 206 || res.status === 200;
+  // Only 404 (or storage's 400 for the same thing) can mean "you did not upload it". A refusal, a limit or an outage
+  // is this function's failure, not the member's.
+  if (!served && res.status !== 404 && res.status !== 400) throw new Error(`upload check failed: storage answered ${res.status}`);
+  if (!served || !res.body) {
     console.error("[shop-request-photos] upload check answered", res.status);
     return null;
   }

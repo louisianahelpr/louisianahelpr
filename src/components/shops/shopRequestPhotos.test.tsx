@@ -100,6 +100,34 @@ describe("photos on a custom request", () => {
     expect(actions()).toEqual(["upload_url", "confirm", "remove"]);
   });
 
+  /** Sends two photos, the first of which is answered `confirm` and then `remove` with these errors. */
+  async function firstOfTwo(confirm: string, remove: string | null) {
+    let first = true;
+    sb.invoke.mockImplementation(async (_: string, { body }: { body: { action: string } }) => {
+      if (body.action === "confirm" && first) { first = false; return { data: null, error: new Error(confirm) }; }
+      if (body.action === "remove" && remove) return { data: null, error: new Error(remove) };
+      return { data: body.action === "upload_url" ? { path: `path-${++n}`, token: "t" } : { ok: true }, error: null };
+    });
+    show(<ShopCustomRequestSheet shopId="sh1" />);
+    await ask([photo(1), photo(2)]);
+    send();
+  }
+
+  // @mutate src/lib/shops/requestPhotos.ts | if (e instanceof Error && e.message === "photo_already_added") return true; |
+  it("a photo that was added but whose answer was lost is not called missing", async () => {
+    await firstOfTwo("offline", "photo_already_added");
+    await screen.findByRole("button", { name: "Ask for something else" });
+    expect(actions()).toEqual(["upload_url", "confirm", "remove", "upload_url", "confirm"]);
+    expect(screen.queryByTestId("shop-custom-request-photos-unsent")).toBeNull();
+  });
+
+  // @mutate src/lib/shops/requestPhotos.ts | if (e instanceof Error && e.message === "photo_not_an_image") throw e; |
+  it("a file the check turned away is not given back a second time", async () => {
+    await firstOfTwo("photo_not_an_image", null);
+    await screen.findByText("The shop has your request, but 1 photo wasn't added.");
+    expect(actions()).toEqual(["upload_url", "confirm", "upload_url", "confirm"]);
+  });
+
   const row = (over: Record<string, unknown>) => ({
     id: "r1", shop_id: "sh1", shop_name: "Test Bakes", role: "shop", description: "A blue cake", wanted_date: null, payment_plan: "full_hold",
     status: "requested", quote_cents: null, quote_note: null, quoted_at: null, expires_at: null, created_at: "2026-12-06T10:00:00Z", ...over,

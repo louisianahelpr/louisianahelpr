@@ -13,7 +13,7 @@
  *      paid -> { paid: true } and no ledger row; the ledger row names the page actually handed out.
  *
  * @mutate supabase/functions/create-payment/index.ts |         }, buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, false)), |         }, buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, true)),
- * @mutate supabase/functions/create-payment/index.ts | -${tipAttemptId}${surfaceKeySuffix(surface)}${keyExtra} | -${tipAttemptId}${keyExtra}
+ * @mutate supabase/functions/create-payment/index.ts | -${tipAttemptId}${tipWaitsForBank ? "-held" : ""}${surfaceKeySuffix(surface)}${keyExtra} | -${tipAttemptId}${tipWaitsForBank ? "-held" : ""}${keyExtra}
  * @mutate supabase/functions/create-payment/index.ts |       if (closedTipPages === "paid") return | if (closedTipPages === "nope") return
  * @mutate supabase/functions/create-payment/index.ts |       if (pendingTipsErr) { |       if (pendingTipsErr && false) {
  * @mutate supabase/functions/create-payment/index.ts |       if (tipPageOutcome === "paid") return | if (tipPageOutcome === "nope") return

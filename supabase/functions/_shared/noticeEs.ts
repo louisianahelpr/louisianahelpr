@@ -403,6 +403,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your automatic tip didn't go through", "Su propina automática no se pudo cobrar"],
   ["Your automatic tip to {name} was sent", "Su propina automática para {name} se envió"],
   ["Your automatic tip was sent", "Su propina automática se envió"],
+  // JOB-389 (12-22): a tip for a Helpr with no bank yet is saved until they add one.
+  ["Your automatic tip is saved for your Helpr", "Su propina automática está guardada para su Helpr"],
+  ["Your automatic tip is saved for {name}", "Su propina automática está guardada para {name}"],
+  ["Your {amount} tip from {name} was sent", "Su propina de {amount} de {name} se envió"],
   ["Buyer paid", "El comprador pagó"],
   ["Your Helpr confirmed", "Su Helpr confirmó"],
   ["Checkout closed", "El pago se cerró"],
@@ -671,6 +675,13 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // FTU-0387 (12-16): the stalled reminders point at Mark done and release, not a report control the card lacks.
   ['"{q}": your Helpr still hasn\'t marked it done, so your payment is still on hold. If the work is finished, open the job and tap Mark done and release. If not, message them or contact Helpr support.', '"{q}": su Helpr todavía no lo ha marcado como terminado, así que su pago sigue retenido. Si el trabajo está hecho, abra el trabajo y toque Marcar como hecho y pagar. Si no, escríbale o comuníquese con el soporte de Helpr.'],
   ['"{q}": its scheduled time has passed and nobody has marked it done. Message your Helpr, or open the job and tap Mark done and release if the work is finished.', '"{q}": ya pasó la hora programada y nadie lo ha marcado como terminado. Escríbale a su Helpr, o abra el trabajo y toque Marcar como hecho y pagar si el trabajo está hecho.'],
+  // JOB-389 (12-22): tips saved until the Helpr adds a bank.
+  ['It is saved for you, for "{q}". Add your bank and we send it.', 'Está guardada para usted, por "{q}". Agregue su banco y se la enviamos.'],
+  ['You added your bank, so we sent it. All of it is yours, for "{q}".', 'Usted agregó su banco, así que la enviamos. Es toda suya, por "{q}".'],
+  ['Your {amount} tip for "{q}" goes to your Helpr once they add their bank. They get all of it. Your card was charged {amount2} in total. No action needed.', 'Su propina de {amount} por "{q}" será para su Helpr cuando agregue su banco. Recibe todo. A su tarjeta se le cobró {amount2} en total. No tiene que hacer nada.'],
+  ['Your {amount} tip for this job goes to your Helpr once they add their bank. They get all of it. Your card was charged {amount2} in total. No action needed.', 'Su propina de {amount} por este trabajo será para su Helpr cuando agregue su banco. Recibe todo. A su tarjeta se le cobró {amount2} en total. No tiene que hacer nada.'],
+  ['Your {amount} tip for "{q}" goes to {name} once they add their bank. They get all of it. Your card was charged {amount2} in total. No action needed.', 'Su propina de {amount} por "{q}" será para {name} cuando agregue su banco. Recibe todo. A su tarjeta se le cobró {amount2} en total. No tiene que hacer nada.'],
+  ['Your {amount} tip for this job goes to {name} once they add their bank. They get all of it. Your card was charged {amount2} in total. No action needed.', 'Su propina de {amount} por este trabajo será para {name} cuando agregue su banco. Recibe todo. A su tarjeta se le cobró {amount2} en total. No tiene que hacer nada.'],
   // FTU-0440 (12-16): automatic tip messages name the Helpr and the job.
   ['We sent {name} a {amount} tip for "{q}". They get all of it. Your card was charged {amount2} in total. No action needed.', 'Le enviamos a {name} una propina de {amount} por "{q}". Recibe todo. A su tarjeta se le cobró {amount2} en total. No tiene que hacer nada.'],
   ['We sent your Helpr a {amount} tip for "{q}". They get all of it. Your card was charged {amount2} in total. No action needed.', 'Le enviamos a su Helpr una propina de {amount} por "{q}". Recibe todo. A su tarjeta se le cobró {amount2} en total. No tiene que hacer nada.'],

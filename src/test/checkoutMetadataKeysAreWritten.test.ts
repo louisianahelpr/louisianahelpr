@@ -38,7 +38,7 @@ import { blankComments } from "./helpers/blankNonCode";
  * 'chargeback'.
  *
  * @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts | const sessionType = (session.metadata as any)?.type; | const sessionType = (session.metadata as any)?.type ?? (session.metadata as any)?.repay;
- * @mutate supabase/functions/create-payment/index.ts | metadata: { job_id: jobId, tipper_id: user.id, helper_id: helperId, type: "tip" }, | metadata: { job_id: jobId, tipper_id: user.id, helper_id: helperId },
+ * @mutate supabase/functions/create-payment/index.ts | metadata: { job_id: jobId, tipper_id: user.id, helper_id: helperId, type: "tip", ...(tipWaitsForBank | metadata: { job_id: jobId, tipper_id: user.id, helper_id: helperId, ...(tipWaitsForBank
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefunded.ts | .in("payment_status", [...REFUND_CLOSABLE_PAYMENT_STATES]) | .neq("id", "")
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefunded.ts | "escrow", "payout_pending", "cancelling", | "escrow", "payout_pending", "cancelling", "released",
  */
@@ -178,6 +178,9 @@ export function objectEntries(obj: string): Map<string, string> {
   }
   parts.push(cur);
   for (const raw of parts.map((p) => p.trim()).filter(Boolean)) {
+    // `...(cond ? { held: "1" } : {})` writes held="1" (JOB-389); any other spread says nothing about values.
+    const cond = /^\.\.\.\([^{]*?\?\s*(\{[\s\S]*\})\s*:\s*\{\s*\}\s*\)$/.exec(raw);
+    if (cond) objectEntries(cond[1]).forEach((v, k) => out.set(k, v));
     if (raw.startsWith("...")) continue;
     const m = raw.match(/^["'`]?([A-Za-z_$][\w$]*)["'`]?\s*(?::\s*([\s\S]*))?$/);
     if (!m) continue;

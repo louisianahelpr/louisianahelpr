@@ -27,7 +27,7 @@ import { asksForEmbeddedCheckout, checkoutPageFrom } from "@/lib/payments/checko
 import { useFeature } from "@/hooks/useFeature";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { TipCostBreakdown, TipPicker, tipForJobLine, tipPayLabel, useTipJob } from "@/components/TipCostBreakdown";
-import { useHelprTakesTips } from "@/hooks/useHelprTakesTips";
+import { tipSavedUntilBankLine, useHelprPayoutWaitsOnBank, useHelprTakesTips } from "@/hooks/useHelprTakesTips";
 import { formatPriceExact } from "@/lib/format";
 import { recordReviewInActivityCache } from "@/lib/reviewActivityCache";
 import { unwrapMutation, WriteRejectedError } from "@/lib/mutationResult";
@@ -91,6 +91,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
   const afterTipStep = askToShareAfterReview(sentRating) ? "share" : "nps";
   // F29: the tip step is skipped when the person reviewed can't receive a tip yet.
   const takesTips = useHelprTakesTips(revieweeId);
+  const waitsOnBank = useHelprPayoutWaitsOnBank(revieweeId);
   // UX-7: the prompt now opens for the Helpr too (review the poster after the
   // "Mark done" that finished the job). A Helpr never tips the poster, and a
   // poster who already tipped is not asked again: both go review → share.
@@ -420,6 +421,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
             </p>
             <TipPicker jobPriceDollars={tipJob?.shareDollars ?? null} valueDollars={customTip} onChange={setCustomTip} />
             {tipValid && <TipCostBreakdown tipDollars={customTip!} receiverName={revieweeName} />}
+            {waitsOnBank && <p className="font-sans text-ds-13 text-foreground" data-testid="tip-saved-until-bank">{tipSavedUntilBankLine(revieweeName || waitsOnBank.firstName)}</p>}
             {tipRecentAsk && (
               <p role="status" className="font-sans text-ds-13 text-foreground" data-testid="tip-recent-ask">{tipRecentAskLine(revieweeName)}</p>
             )}

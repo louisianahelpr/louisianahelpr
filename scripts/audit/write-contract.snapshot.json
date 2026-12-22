@@ -64896,7 +64896,9 @@
   "tip_hold_redrives": {
    "checks": [
     "CHECK ((amount_cents > 0))",
-    "CHECK ((status = ANY (ARRAY['owed'::text, 'reversed'::text, 'repaying'::text, 'repaid'::text, 'failed'::text, 'not_reversed'::text, 'kept'::text])))",
+    "CHECK ((status = ANY (ARRAY['owed'::text, 'reversed'::text, 'repaying'::text, 'repaid'::text, 'failed'::text, 'not_reversed'::text, 'kept'::text, 'cancelled'::text])))",
+    "CHECK ((held_for = ANY (ARRAY['payout_hold'::text, 'no_bank'::text])))",
+    "CHECK (((transfer_id IS NOT NULL) OR ((held_for = 'no_bank'::text) AND (status <> 'owed'::text))))",
     "CHECK (((stripe_mode IS NULL) OR (stripe_mode = ANY (ARRAY['live'::text, 'test'::text]))))",
     "CHECK ((tip_source = ANY (ARRAY['job'::text, 'delivery'::text])))"
    ],
@@ -64936,6 +64938,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "timestamp with time zone"
+    },
+    "held_for": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "text"
     },
     "helper_id": {
      "enum": null,
@@ -64997,7 +65006,7 @@
      "enum": null,
      "generated": false,
      "hasDefault": false,
-     "notNull": true,
+     "notNull": false,
      "type": "text"
     },
     "updated_at": {

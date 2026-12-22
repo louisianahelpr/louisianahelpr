@@ -6,14 +6,17 @@
  * app already knew: the hire row's Select said "payout setup not finished yet"
  * (get_safe_profiles.is_payout_ready).
  *
- * Now every tip surface asks useHelprTakesTips first, from that same fact:
- * when the Helpr is not payout-ready, no tip is offered and one honest line
- * says why. Unknown (loading, read error) still offers it; create-payment stays
+ * Now every tip surface asks useHelprTakesTips first: when the server says the
+ * Helpr can't take a tip (their ID check), no tip is offered and one honest line
+ * says why. JOB-389 (owner 2026-12-22): a missing bank is NOT that. The tip is
+ * offered, the sheet says it is saved until they add one, and the server holds it. Unknown (loading, read error) still offers it; create-payment stays
  * the backstop.
  *
  * @mutate src/hooks/useHelprTakesTips.ts |     return wordInLang("mny.tip.waitsOnId", `Tips open once ${who} finishes their ID check. The Tip button comes back here when they do.`, { name: who }); |     return `${who} can receive tips once verified. Nothing was charged.`;
  * @mutate src/hooks/useHelprTakesTips.ts |     return row\n      ? { |     return null && row\n      ? {
- * @mutate src/hooks/useHelprTakesTips.ts |   return a.payoutReady && (!idCheckOn \|\| a.idVerified); |   return a.payoutReady;
+ * @mutate src/hooks/useHelprTakesTips.ts |   return !idCheckOn \|\| a.idVerified; |   return true;
+ * @mutate src/hooks/useHelprTakesTips.ts |   if (a.tipWaitsOnId !== null) return !a.tipWaitsOnId; |   if (a.tipWaitsOnId !== null) return a.payoutReady && !a.tipWaitsOnId;
+ * @mutate src/components/TipDialog.tsx |           {waitsOnBank && <p |           {false && <p
  * @mutate src/components/TipDialog.tsx |         {takesTips === false ? ( |         {false ? (
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |   const offerTip = tipOpen && takesTips !== false; |   const offerTip = tipOpen;
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |       return job.is_group_job \|\| h.tipsReady === false |       return job.is_group_job
@@ -33,7 +36,7 @@ import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
 
 const HELPR = "00000000-0000-4000-8000-0000000000aa";
 const POSTER = "00000000-0000-4000-8000-0000000000bb";
-const db = vi.hoisted(() => ({ ready: false as boolean | null, idVerified: false, rpcCalls: 0, byId: {} as Record<string, boolean> }));
+const db = vi.hoisted(() => ({ ready: false as boolean | null, bank: true, idVerified: false, rpcCalls: 0, byId: {} as Record<string, boolean> }));
 const invoke = vi.fn();
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -48,7 +51,9 @@ vi.mock("@/integrations/supabase/client", () => {
         if (name !== "get_safe_profiles") return { data: null, error: { message: `unexpected rpc ${name}` } };
         db.rpcCalls++;
         if (db.ready === null) return { data: null, error: { message: "read failed" } };
-        return { data: args.user_ids.map((id) => ({ user_id: id, is_payout_ready: id in db.byId ? db.byId[id] : db.ready, is_id_verified: db.idVerified })), error: null };
+        return { data: args.user_ids.map((id) => ({ user_id: id, is_payout_ready: db.bank, is_id_verified: db.idVerified,
+          // The server's own answer (payout_waits_on_identity). Absent = an older RPC, when the ID rule below decides.
+          ...((id in db.byId ? db.byId[id] : db.ready) === false ? { tip_waits_on_id: true } : db.bank ? {} : { tip_waits_on_id: false }) })), error: null };
       },
       from: () => jobsChain,
       functions: { invoke: (...a: unknown[]) => invoke(...a) },
@@ -98,6 +103,7 @@ beforeEach(() => {
   invoke.mockReset();
   db.rpcCalls = 0;
   db.byId = {};
+  db.bank = true;
   __resetHelprTakesTipsCache();
 });
 
@@ -132,9 +138,9 @@ describe("Owner 2026-10-30: tips wait until the Helpr has verified their ID", ()
   });
 });
 
-describe("F29: a Helpr whose payout setup is not finished is never offered a tip", () => {
-  it("the line names the Helpr and says why, in plain words", () => {
-    expect(LINE).toBe("Hallie hasn't added their bank yet, so a tip can't reach them. You can tip once they do.");
+describe("F29: a Helpr who cannot take a tip is never offered one", () => {
+  it("the line names the Helpr, in plain words", () => {
+    expect(LINE).toBe("Tips aren't open for Hallie yet. The Tip button comes back here when they are.");
   });
 
   it("tip sheet: no amounts and no Tip button, just the line; create-payment is never called", async () => {
@@ -161,6 +167,23 @@ describe("F29: a Helpr whose payout setup is not finished is never offered a tip
     }
   });
 
+  it("JOB-389: no bank yet: the tip is offered and the sheet says it is saved until they add one", async () => {
+    db.ready = true;
+    db.bank = false;
+    wrap(<TipDialog jobId="job-1" helperName="Hallie H." open onClose={() => {}} />);
+    expect((await screen.findByTestId("tip-saved-until-bank")).textContent).toBe("Hallie hasn't added a bank yet. We save your tip and send it as soon as they do.");
+    expect(tipButtons().length).toBeGreaterThan(0);
+    expect(screen.queryByTestId("tips-not-ready")).toBeNull();
+  });
+
+  it("JOB-389: a Helpr with a bank gets no saved line", async () => {
+    db.ready = true;
+    wrap(<TipDialog jobId="job-1" helperName="Hallie H." open onClose={() => {}} />);
+    await waitFor(() => expect(tipButtons().length).toBeGreaterThan(0));
+    await waitFor(() => expect(db.rpcCalls).toBeGreaterThan(0));
+    expect(screen.queryByTestId("tip-saved-until-bank")).toBeNull();
+  });
+
   it("Done card: no Tip button; the line takes its place", async () => {
     db.ready = false;
     wrap(<CompletedStep {...ctx()} />);
@@ -176,7 +199,7 @@ describe("F29: a Helpr whose payout setup is not finished is never offered a tip
     expect(screen.queryByText(LINE)).toBeNull();
   });
 
-  it("crew: each member is asked on their own; one not payout-ready gets the line, the other keeps Tip", async () => {
+  it("crew: each member is asked on their own; one who can't take tips gets the line, the other keeps Tip", async () => {
     const READY = "00000000-0000-4000-8000-0000000000c1";
     const NOT_READY = "00000000-0000-4000-8000-0000000000c2";
     db.ready = true;

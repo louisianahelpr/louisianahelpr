@@ -32,7 +32,8 @@
  * to agree; every test here uses a whole-dollar tip.
  */
 // @mutate supabase/functions/auto-tip-charge/index.ts | if (!released \|\| released.length === 0) { | if (false) {
-// @mutate supabase/functions/auto-tip-charge/index.ts | if (await featureEnabledForUser(supabase, "payout_after_hire", { id: c.helper_id as string })) { | if (false) {
+// @mutate supabase/functions/auto-tip-charge/index.ts |         const tipWaitsForBank = !helperProfile.stripe_account_id \|\| helperProfile.stripe_payouts_enabled === false; |         const tipWaitsForBank = false;
+// @mutate supabase/functions/auto-tip-charge/index.ts |               await recordTipForNoBank(supabase, waiting).catch(() => recordTipForNoBank(supabase, waiting)); |               void waiting;
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction, type EdgeHarness } from "./harness";
 import { setEnv, resetEnv } from "./mocks/deno-runtime";
@@ -225,13 +226,13 @@ describe("auto-tip-charge edge function", () => {
   });
 
   describe("giveUp() — the terminal failure write", () => {
-    /** Helper profile reads fine but has no connected account → giveUp(). */
+    /** The Helpr's profile is gone, so there is nobody to pay → giveUp(). */
     async function runGiveUp(): Promise<Response> {
       const fn = await loadConfigured();
       scenario.rpc.auto_tip_candidates = [
         { job_id: "job-1", customer_id: "poster-1", helper_id: "helper-1", budget: 100, tip_amount: 10, tip_state: "chargeable" },
       ];
-      scenario.reads.profiles = { rows: [{ stripe_account_id: null }] };
+      scenario.reads.profiles = { rows: [] };
       return fn.fetch(cronRequest(fn));
     }
 
@@ -252,33 +253,6 @@ describe("auto-tip-charge edge function", () => {
       expect(scenario.writes.some((w) => w.table === "tips" && w.op === "delete")).toBe(false);
       // `helper_not_connected` is the helper's account state — never surfaced
       // to the poster, who can do nothing about it.
-      expect(scenario.writes.some((w) => w.table === "notifications")).toBe(false);
-    });
-
-    // Owner 2026-10-25 (payout_after_hire): payout setup comes after the hire,
-    // so a Helpr with no account yet is a normal wait. The tip is NOT given up:
-    // the claim is released for a later tick, nothing is charged, nobody is told
-    // (lh-money-escrow review #3).
-    it("payout_after_hire on for the Helpr: releases the claim for a retry instead of giving up", async () => {
-      scenario.rpc.feature_enabled_for_user = (a?: unknown) =>
-        (a as { p_key?: string; p_user_id?: string } | undefined)?.p_key === "payout_after_hire" &&
-        (a as { p_user_id?: string }).p_user_id === "helper-1";
-      const res = await runGiveUp();
-      expect(res.status).toBe(200);
-      expect(tipUpdate(), "no give-up write").toBeUndefined();
-      expect(scenario.writes.some((w) => w.table === "tips" && w.op === "delete")).toBe(true);
-      // JOB-368: the Helpr hears once that a tip waits on their payout setup; the poster is not told yet.
-      const notes = scenario.writes.filter((w) => w.table === "notifications");
-      expect(notes).toHaveLength(1);
-      expect(notes[0].payload).toMatchObject({ user_id: "helper-1", job_id: "job-1", title: "A tip is waiting for you", link: "/profile?tab=payment" });
-      // Inside the window nothing is recorded as unsent.
-      expect(scenario.writes.some((w) => w.table === "tips" && w.op === "insert" && (w.payload as Record<string, unknown>).payment_status === "failed")).toBe(false);
-    });
-
-    it("JOB-368: the Helpr already told for this job is not told again", async () => {
-      scenario.rpc.feature_enabled_for_user = (a?: unknown) => (a as { p_key?: string }).p_key === "payout_after_hire";
-      scenario.reads.notifications = { rows: [{ id: "n-1" }] };
-      await runGiveUp();
       expect(scenario.writes.some((w) => w.table === "notifications")).toBe(false);
     });
 
@@ -337,12 +311,12 @@ describe("auto-tip-charge edge function", () => {
 
   describe("paid settlement — the write that runs AFTER the money moves", () => {
     /** Full happy path: saved card, off-session intent succeeds. */
-    async function runSuccessfulCharge(): Promise<Response> {
+    async function runSuccessfulCharge(helpr: Record<string, unknown> = { stripe_account_id: "acct_helper" }): Promise<Response> {
       const fn = await loadConfigured();
       scenario.rpc.auto_tip_candidates = [
         { job_id: "job-1", customer_id: "poster-1", helper_id: "helper-1", budget: 100, tip_amount: 10, tip_state: "chargeable" },
       ];
-      scenario.reads.profiles = { rows: [{ stripe_account_id: "acct_helper" }] };
+      scenario.reads.profiles = { rows: [helpr] };
       // The card sits on the poster's stored wallet customer (Q2138: never
       // a customer found by email); the email is for the receipt only.
       scenario.adminUsers = { "poster-1": { email: "poster@test.com" } };
@@ -361,6 +335,35 @@ describe("auto-tip-charge edge function", () => {
           (w.payload as { payment_status?: string }).payment_status === "paid",
       );
     }
+
+    // JOB-389 (owner 2026-12-22): "a tip is held until the Helpr adds a bank". Charged to us, no transfer, one waiting row.
+    for (const [name, profile] of [
+      ["no payout account", { stripe_account_id: null }],
+      ["payouts turned off", { stripe_account_id: "acct_helper", stripe_payouts_enabled: false }],
+    ] as const) {
+      it(`${name}: the tip is charged and held until they add a bank`, async () => {
+        const res = await runSuccessfulCharge(profile);
+        expect(res.status).toBe(200);
+        const [args, opts] = stripeMock.paymentIntents.create.mock.calls[0] as [Record<string, unknown>, { idempotencyKey: string }];
+        expect(args.amount).toBe(1061);
+        expect(args).not.toHaveProperty("transfer_data");
+        expect(args).not.toHaveProperty("application_fee_amount");
+        expect(args.metadata).toMatchObject({ held: "1" });
+        expect(opts.idempotencyKey).toBe("auto-tip:mock-matched-row:c1061:held");
+        const row = scenario.writes.find((w) => w.table === "tip_hold_redrives" && w.op === "insert")?.payload;
+        expect(row).toMatchObject({ tip_id: "mock-matched-row", helper_id: "helper-1", amount_cents: 1000, status: "reversed", held_for: "no_bank" });
+        const notice = scenario.writes.find((w) => w.table === "notifications")?.payload as Record<string, unknown>;
+        expect(String(notice.title)).toMatch(/^Your automatic tip is saved for /);
+        expect(String(notice.message)).toContain("once they add their bank");
+      });
+    }
+
+    it("charged with no bank and the waiting row not written: a defect names the payment", async () => {
+      scenario.writeErrors.tip_hold_redrives = { message: "permission denied", code: "42501" };
+      const res = await runSuccessfulCharge({ stripe_account_id: null });
+      expect(res.status).toBe(500);
+      expect(String((await body(res)).defectReasons)).toContain("pi_auto_1");
+    });
 
     // Lead 2026-10-23: a tip is a destination charge; Stripe refuses it when
     // the Helpr's account cannot receive money. Loud, not silent: the poster is

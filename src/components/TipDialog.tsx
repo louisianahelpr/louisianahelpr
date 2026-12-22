@@ -21,7 +21,7 @@ import { currentScreen } from "@/lib/currentScreen";
 import { TipCostBreakdown, TipPicker, tipForJobLine, tipPayLabel, useTipJob } from "@/components/TipCostBreakdown";
 import { TIP_MAX_CENTS, TIP_MIN_CENTS } from "../../supabase/functions/_shared/tipFees";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
+import { tipSavedUntilBankLine, tipsNotReadyLine, useHelprPayoutWaitsOnBank, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
 import { t } from "@/lib/i18n/language";
 import { tipRecentAskLine } from "@/lib/tipRecentAsk";
 import "@/lib/i18n/enJobPoster";
@@ -46,6 +46,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
   // F29: a Helpr who can't receive a tip is told so here, not at the last tap.
   const takesTips = useHelprTakesTips(helperId ?? tipJob?.helperId, open);
   const waitsOnId = useTipWaitsOnId(helperId ?? tipJob?.helperId, open);
+  const waitsOnBank = useHelprPayoutWaitsOnBank(helperId ?? tipJob?.helperId, open);
   // ME-007: one id per opening of the prompt. The server salts the Stripe
   // idempotency key with it, so a retry while open collapses onto one
   // session and a deliberate second tip after reopening gets its own.
@@ -146,6 +147,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
           </p>
           <TipPicker jobPriceDollars={tipJob?.shareDollars ?? null} valueDollars={amount} onChange={setAmount} />
           {tipValid && <TipCostBreakdown tipDollars={amount!} receiverName={helperName} feeSplit />}
+          {waitsOnBank && <p className="font-sans text-ds-13 text-foreground" data-testid="tip-saved-until-bank">{tipSavedUntilBankLine(helperName || waitsOnBank.firstName)}</p>}
           {recentAsk && (
             <p role="status" className="font-sans text-ds-13 text-foreground" data-testid="tip-recent-ask">{tipRecentAskLine(helperName)}</p>
           )}

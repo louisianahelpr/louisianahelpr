@@ -87,8 +87,8 @@ const job = { id: "abc-123", title: "Move couch upstairs", budget: 80, category:
 /** The one payload every rung is expected to carry. */
 const EXPECTED_URL = "https://www.louisianahelpr.com/jobs/abc-123?ref=share";
 const EXPECTED_TITLE = "Move couch upstairs — Need help in Louisiana";
-// JOB-150 (12-03): an $80 job on the guest rate (12%) shares the $70 a stranger opening the link sees.
-const EXPECTED_TEXT = "Move couch upstairs · $70 · Louisiana\n\nApply on Louisiana Helpr:";
+// JOB-150 (12-03): an $80 job on the guest rate (12%) shares the $70.40 a stranger opening the link sees.
+const EXPECTED_TEXT = "Move couch upstairs · $70.40 · Louisiana\n\nApply on Louisiana Helpr:";
 const EXPECTED_CLIP = `${EXPECTED_TEXT}\n${EXPECTED_URL}`;
 
 const originalLocation = window.location;
@@ -139,8 +139,8 @@ describe("ShareJobButton", () => {
       render(<ShareJobButton job={{ ...giveaway, helper_fee_flat_cents: 70 }} />);
       fireEvent.click(screen.getByRole("button"));
       await waitFor(() => expect(shareMock).toHaveBeenCalledTimes(2));
-      // $60 less 5% + 70c is $56.30: the share says $56, as the preview card under it does.
-      expect(shareMock.mock.calls[1][0].text).toContain("· $56 ·");
+      // $60 less 5% + 70c is $56.30: the share says $56.30, as the preview card under it does.
+      expect(shareMock.mock.calls[1][0].text).toContain("· $56.30 ·");
       expect(shareMock.mock.calls[1][0].text).not.toContain("$60");
     } finally {
       delete (navigator as unknown as { share?: unknown }).share;

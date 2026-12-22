@@ -19,7 +19,7 @@ import { memberDisplayNameOf } from "../../_shared/memberDisplayName.ts";
 import { caughtMessage } from "../../_shared/caughtMessage.ts";
 import { modeFromLivemode } from "../../_shared/stripeMode.ts";
 
-type Tip = { id: string; job_id: string | null; tipper_id: string | null; helper_id: string; amount: number; payment_status: string };
+type Tip = { id: string; job_id: string | null; tipper_id: string | null; helper_id: string; payment_status: string; amount: number };
 type Row = { tip_id: string; status: string; transfer_id: string | null; reversal_id: string | null; repay_transfer_id: string | null };
 
 const nowIso = () => new Date().toISOString();

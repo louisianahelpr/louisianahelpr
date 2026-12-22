@@ -43,8 +43,8 @@ describe("board 186: the pay line names only live wallets", () => {
     expect(form).toContain('t("postJob.m.chargedAtPost")');
     expect(enPostJob["postJob.m.chargedAtPost"]).toBe("You're charged when you post. The money is held until you approve the work.");
     // A gift card can cover all of it (money review 2026-10-21 #1): never promise a charge then.
-    // JOB-099: the gift line is one shared constant (CARD_HOLD_COPY.giftRest), said on Review too.
-    expect(form).toContain("form.hasGift ? CARD_HOLD_COPY.giftRest :");
+    // JOB-099: the gift line is one shared helper (giftRestInLang), said on Review too.
+    expect(form).toContain("form.hasGift ? giftRestInLang(form.cardHoldOn === true, bankPayAllowed(form.dateNeeded, form.startTime)) :");
     expect(CARD_HOLD_COPY.giftRest).toMatch(/^Your gift card pays first\. Anything left is charged when you post/);
     // A3-3 part 2: the label is the "postJob.reviewThenPay" key, whose English is "Review your post".
     expect(form).toMatch(/submitLabel = t\("postJob\.reviewThenPay"\)/);

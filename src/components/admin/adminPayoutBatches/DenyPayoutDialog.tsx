@@ -51,7 +51,7 @@ export function DenyPayoutDialog({ draft, onChange, onClose, denyHold, onSettled
       const { refunded, failures } = await refundDeniedJobs(jobs, reason);
       if (refunded > 0) confirmConsequential(`Refunded ${countJobs(refunded)} to the customer.`);
       if (failures.length > 0) {
-        toast.error(`${countJobs(failures.length)} not refunded. Press Deny again to retry. ${failures.join(" ")}`);
+        toast.error(`${failures.join(" ")} ${countJobs(failures.length)} not refunded. Press Deny again to retry.`);
       }
       onClose();
     } finally {
@@ -114,19 +114,15 @@ export function DenyPayoutDialog({ draft, onChange, onClose, denyHold, onSettled
           </DialogBody>
         )}
         <DialogFooter>
-          {confirming ? (
-            <>
-              <DialogSecondaryAction onClick={() => setConfirming(false)} disabled={busy}>Back</DialogSecondaryAction>
-              <DialogDestructiveAction onClick={() => void denyAndRefund()} disabled={!jobs || busy}>
-                {busy ? "Working..." : goingBack.length > 0 ? "Deny and Refund" : "Deny Payout"}
-              </DialogDestructiveAction>
-            </>
-          ) : (
-            <>
-              <DialogSecondaryAction onClick={onClose}>Cancel</DialogSecondaryAction>
-              <DialogDestructiveAction onClick={() => setConfirming(true)} disabled={!reason}>Continue</DialogDestructiveAction>
-            </>
-          )}
+          <DialogSecondaryAction onClick={() => (confirming ? setConfirming(false) : onClose())} disabled={busy}>
+            {confirming ? "Back" : "Cancel"}
+          </DialogSecondaryAction>
+          <DialogDestructiveAction
+            onClick={() => (confirming ? void denyAndRefund() : setConfirming(true))}
+            disabled={confirming ? !jobs || busy : !reason}
+          >
+            {!confirming ? "Continue" : busy ? "Working..." : goingBack.length > 0 ? "Deny and Refund" : "Deny Payout"}
+          </DialogDestructiveAction>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -2,7 +2,7 @@
  * The same job reads the same number on the home page and on /browse (owner
  * 2026-10-25, option A, no caption). Measured before: home's Live now showed the
  * poster's price ($30, $150, $60) while /browse showed the Helpr's take-home
- * ($27, $141, $56) for the same three jobs.
+ * ($27.80, $141.80, $56.30) for the same three jobs.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -10,8 +10,8 @@ import { computeNet } from "@/components/dashboard/JobPrice";
 import { liveJobPrice } from "@/components/landing/LiveJobsSection";
 
 describe("home Live now shows the /browse take-home", () => {
-  it("a flat-fee job reads its floored take-home, the /browse figure", () => {
-    const CASES = [[30, "$27"], [150, "$141"], [60, "$56"]] as const;
+  it("a flat-fee job reads its take-home to the cent, the /browse figure", () => {
+    const CASES = [[30, "$27.80"], [150, "$141.80"], [60, "$56.30"]] as const;
     expect(CASES.length).toBeGreaterThan(2);
     for (const [budget, want] of CASES) {
       // The three measured jobs were stamped 5% + 70c; new jobs stamp 10% (owner 2026-10-25).

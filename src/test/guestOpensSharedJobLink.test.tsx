@@ -33,6 +33,7 @@
  * @mutate src/pages/jobs/JobDetail.tsx | onBrowse={() => navigate("/browse")} onSignUp={requireSignup} /> | onBrowse={() => navigate("/browse")} onSignUp={() => navigate("/signup")} />
  * @mutate src/pages/auth/Login.tsx | const signupHref = signupUrlFor(pendingRedirect); | const signupHref = pendingRedirect?.match(/^\/jobs\/([^/?#]+)$/) ? signupUrlFor(pendingRedirect) : "/signup";
  */
+import { formatPriceExact } from "@/lib/format";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -128,7 +129,7 @@ describe("a guest opening a shared link", () => {
     const net = guestTakeHome({ id: JOB_ID, title: "Move a sofa", category: "moving", budget: 120, location: "Lafayette, LA" });
     expect(net).toBeGreaterThan(0);
     expect(net).toBeLessThan(120);
-    expect(screen.getByText(`$${Math.floor(net!)}`)).toBeTruthy();
+    expect(screen.getByText(`$${formatPriceExact(net!)}`)).toBeTruthy();
     expect(screen.getByText("Pay")).toBeTruthy();
     expect(screen.queryByText("$120")).toBeNull();
     expect(screen.queryByText(/Oak St/)).toBeNull();

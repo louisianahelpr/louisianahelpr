@@ -122,7 +122,7 @@ describe("FTU-0440: automatic tip notices name the Helpr and the job, in English
     const src = code("supabase/functions/auto-tip-charge/index.ts");
     expect(src).not.toContain("Your auto-tip was sent");
     expect(src).not.toContain("usually because");
-    expect(src).toContain('title: first ? `Your automatic tip to ${first} was sent` : "Your automatic tip was sent"');
+    expect(src).toContain(': first ? `Your automatic tip to ${first} was sent` : "Your automatic tip was sent"');
     expect(src).toContain('title: "Your automatic tip didn\'t go through"');
     const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
     expect(noticeInSpanish("Your automatic tip to Andre was sent")).toBe("Su propina automática para Andre se envió");

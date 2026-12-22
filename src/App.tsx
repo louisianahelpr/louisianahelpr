@@ -68,6 +68,8 @@ const DesktopTopNav = optionalLazy(() => import("./components/DesktopTopNav"), "
 const DeliveryOnlinePill = optionalLazy(() => import("./components/declutter/DeliveryOnlinePill").then((m) => ({ default: () => <m.DeliveryOnlinePill placement="dock" /> })), "DeliveryOnlinePill");
 // Badge = To-do (owner, 2026-10-20): publishes Home's to-do count for the navs.
 const NeedsYouMount = optionalLazy(() => import("./components/NeedsYouMount"), "NeedsYouMount");
+// JOB-259: a Helpr on the way keeps sharing their location on every page.
+const EnRouteWatchMount = optionalLazy(() => import("./components/EnRouteWatchMount"), "EnRouteWatchMount");
 import { SidePanelProvider } from "./components/sidePanelOpen";
 import { LucideProvider } from "lucide-react";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
@@ -561,6 +563,7 @@ const App = () => (
           <SignedInChrome>
             <QuietBoundary source="MobileNav"><Suspense fallback={null}><MobileNav /></Suspense></QuietBoundary>
             <QuietBoundary source="NeedsYouMount"><Suspense fallback={null}><NeedsYouMount /></Suspense></QuietBoundary>
+            <QuietBoundary source="EnRouteWatchMount"><Suspense fallback={null}><EnRouteWatchMount /></Suspense></QuietBoundary>
             <QuietBoundary source="DeliveryOnlinePill"><Suspense fallback={null}><DeliveryOnlinePill /></Suspense></QuietBoundary>
             {/* Terms re-consent is a gate, so it stays under the app-wide boundary: drawing nothing on a crash would let a member past it. */}
             <Suspense fallback={null}><TermsReconsentMount /></Suspense>

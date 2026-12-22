@@ -57,8 +57,7 @@ export function JobTrackingView(m: JobTrackingModel) {
     displaySteps,
     doneFloorActive,
     embedded,
-    enRouteMode,
-    retryEnRoute,
+    enRouteMode, retryEnRoute, seen,
     helperConfirmedAt,
     helperDayofConfirmedAt,
     helperHasConfirmed,
@@ -133,6 +132,7 @@ export function JobTrackingView(m: JobTrackingModel) {
         displaySteps={displaySteps}
         displayIdx={displayIdx}
         viewer={_isOwner ? "poster" : "helpr"}
+        seen={seen}
       />
 
       {/* THE OTHER PARTY IS NO LONGER DRAWN HERE. It sat between the rail and
@@ -158,7 +158,7 @@ export function JobTrackingView(m: JobTrackingModel) {
               destLat={jobLatitude}
               destLng={jobLongitude}
               destinationLabel={arrivalOnMap ? settledArrivalLabel : null}
-              helperLive={tracking.status === "on_the_way"}
+              helperLive={tracking.status === "on_the_way" && !seen}
               viewer={_isOwner ? "poster" : "helpr"}
             />
           </Suspense>

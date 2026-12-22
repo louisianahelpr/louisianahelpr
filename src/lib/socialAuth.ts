@@ -308,7 +308,7 @@ function accountChoiceFrom(err: unknown): AccountChoiceRef | null {
 // Flow audit 11-23 (A3): each outcome is counted (method only; a cancel and an account choice are not failures).
 export async function signInWithProvider(
   provider: SocialProvider,
-  opts: { redirectTo?: string } = {},
+  opts: { redirectTo?: string; intent?: "signup" } = {},
 ): Promise<SocialSignInResult> {
   const r = await signInWithProviderOnce(provider, opts);
   if (r.kind === "success") track(AhaEvent.LoginSucceeded, { method: provider });
@@ -385,7 +385,7 @@ async function signInWithProviderOnce(
     // OA-018: lets the boot-time capture (oauthRedirectError.ts) recognise a
     // failed round trip and explain it on Login instead of dropping it.
     const redirectTo = opts.redirectTo ?? `${getPublicOrigin()}/home`;
-    markOAuthPending(provider, new URL(redirectTo, getPublicOrigin()).pathname);
+    markOAuthPending(provider, new URL(redirectTo, getPublicOrigin()).pathname, opts.intent);
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo },

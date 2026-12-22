@@ -48,13 +48,13 @@ interface DashboardHomeProps {
 export const DashboardHome = ({
   stats, statsLoading, onNavigate,
   dateRange, setDateRange, customDays, setCustomDays,
-  rangeLabel, prevLabel, dataError, standing, seriousAlerts, alertsPending = false, attention = null, stuckJobs = 0, banReviews = 0, children,
+  rangeLabel, prevLabel, dataError, standing, seriousAlerts, alertsPending = false, attention = null, stuckJobs = 0, banReviews = 0, payoutsOnHold = 0, idReviews = 0, children,
 }: DashboardHomeProps) => {
   // Design audit r2 #47: "There are items needing attention today." named nothing; the line names what is waiting.
   const standingLine = standing === "attention" && attention ? attention : HOME_STANDING_LINE[standing];
   const v = (val: number | string) => statsLoading ? "—" : val;
   const healthAlerts = seriousAlerts ?? 0;
-  const alertCount = [stats.disputedJobs, stats.openReports, stats.supportTickets, healthAlerts, stuckJobs, banReviews].filter((n) => n > 0).length;
+  const alertCount = [stats.disputedJobs, stats.openReports, stats.supportTickets, healthAlerts, stuckJobs, payoutsOnHold, idReviews, banReviews].filter((n) => n > 0).length;
   const hasAlerts = alertCount > 0;
   // A SUM OF NULLS IS NOT ZERO PROFIT.
   // `totalFees` adds up `jobs.platform_fee_amount + customer_fee_amount` across
@@ -175,7 +175,13 @@ export const DashboardHome = ({
               <PriorityAlert label="Open disputes" count={stats.disputedJobs} color="destructive" onClick={() => onNavigate("disputes")} />
             )}
             {stuckJobs > 0 && (
-              <PriorityAlert label="Stuck jobs" count={stuckJobs} color="destructive" onClick={() => onNavigate("stalled")} />
+              <PriorityAlert label="Stuck jobs, money held" count={stuckJobs} color="destructive" onClick={() => onNavigate("stalled")} />
+            )}
+            {payoutsOnHold > 0 && (
+              <PriorityAlert label="Payouts on hold" count={payoutsOnHold} color="destructive" onClick={() => onNavigate("payouts")} />
+            )}
+            {idReviews > 0 && (
+              <PriorityAlert label="ID reviews waiting" count={idReviews} color="accent" onClick={() => onNavigate("idvreview")} />
             )}
             {banReviews > 0 && (
               <PriorityAlert label="Ban reviews" count={banReviews} color="destructive" onClick={() => onNavigate("banreview")} />

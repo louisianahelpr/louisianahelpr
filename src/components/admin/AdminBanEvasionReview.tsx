@@ -169,8 +169,8 @@ export function AdminBanEvasionReview() {
     } catch (err) {
       toast.error(
         action === "confirm"
-          ? rpcErrorMessage("admin_confirm_ban_settlement", err) ?? mutationErrorMessage(err, "Couldn't confirm the ban — try again.")
-          : mutationErrorMessage(err, "Couldn't lift the ban — try again."),
+          ? rpcErrorMessage("admin_confirm_ban_settlement", err) ?? mutationErrorMessage(err, "Couldn’t confirm the ban. Try again.")
+          : mutationErrorMessage(err, "Couldn’t lift the ban. Try again."),
       );
     } finally {
       setBusy(null);
@@ -187,7 +187,7 @@ export function AdminBanEvasionReview() {
       await qc.invalidateQueries({ queryKey: NAMES_KEY });
     } catch (err) {
       toast.error(
-        rpcErrorMessage("admin_resolve_ban_evasion_match", err) ?? mutationErrorMessage(err, "Couldn't mark that match checked — try again."),
+        rpcErrorMessage("admin_resolve_ban_evasion_match", err) ?? mutationErrorMessage(err, "Couldn’t mark that match checked. Try again."),
       );
     } finally {
       setBusy(null);

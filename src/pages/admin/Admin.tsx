@@ -184,7 +184,7 @@ const Admin = () => {
       // number is its OPEN count (useAdminPendingCounts), which a visit does
       // not clear. Their "new since you looked" counts hid a waiting ticket the
       // moment the screen was opened once.
-      { key: "jobs", table: "jobs", dateCol: "created_at", excludeSeed: true },
+      // No jobs entry (JOB-582): its number is the flagged jobs waiting on a look, from the same hook.
       { key: "referrals", table: "referrals", dateCol: "created_at" },
     ];
     const counts: Record<string, number> = {};
@@ -557,6 +557,8 @@ const Admin = () => {
           seriousAlerts={seriousAlertCount}
           stuckJobs={openQueues.stalled ?? 0}
           banReviews={openQueues.banreview ?? 0}
+          payoutsOnHold={openQueues.payouts ?? 0}
+          idReviews={openQueues.idvreview ?? 0}
           alertsPending={statsLoading || ([openQueues.disputes, openQueues.reports, openQueues.support].includes(undefined) && !pendingCounts.isError) || (seriousAlertCount === undefined && !seriousAlertsFailed)}
           attention={attentionLine(openQueues, seriousAlertCount)}
           standing={homeStanding({

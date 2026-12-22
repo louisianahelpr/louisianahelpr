@@ -196,11 +196,7 @@ export function earliestComeBackDate(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-/** "$20" for whole dollars, "$20.50" otherwise (the server's own format). */
-export function refundDollars(cents: number): string {
-  if (!Number.isFinite(cents)) return "$0";
-  return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
-}
+export { refundDollars } from "./cardRequest";
 
 /** The job's rush (urgent) fee in cents, as the split reads it (netUrgentFeeDollars: whole, never negative). */
 function rushCentsOf(job: Pick<RefundJob, "urgent_fee">): number {
@@ -301,28 +297,6 @@ function notDeployedOr(notDeployed: boolean): string {
   return "Something went wrong. Check your connection and try again.";
 }
 
-/**
- * JOB-486 / JOB-491: the agreed come-back time (accepting moves the job's date and start there), as
- * "Thu, Dec 4 at 2:00 PM", and whether it is still ahead (Louisiana time, as refund_come_back_pending reads it).
- */
-export function comeBackWhen(
-  job: Pick<RefundJob, "date_needed" | "start_time">,
-  now: Date = new Date(),
-): { label: string; ahead: boolean } | null {
-  const ymd = job.date_needed?.slice(0, 10);
-  if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
-  const [hh, mm] = (job.start_time ?? "00:00").split(":").map(Number);
-  const day = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${ymd}T00:00:00Z`));
-  const time = job.start_time
-    ? new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, hh || 0, mm || 0)))
-    : null;
-  // The wall time in Louisiana as an instant: try the CST and CDT offsets and keep the one that reads back the same.
-  const wall = `${ymd}T${String(hh || 0).padStart(2, "0")}:${String(mm || 0).padStart(2, "0")}:00`;
-  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  let at = new Date(`${wall}-06:00`);
-  const cdt = new Date(`${wall}-05:00`);
-  const read = (d: Date) => fmt.format(d).replace(", ", "T");
-  if (read(cdt) === wall.slice(0, 16)) at = cdt;
-  return { label: time ? `${day} at ${time}` : day, ahead: now.getTime() < at.getTime() };
-}
+// Its own small module: the job cards read it without this file (useComeBackNote).
+export { comeBackWhen } from "@/lib/comeBackWhen";
 

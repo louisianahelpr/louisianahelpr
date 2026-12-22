@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useMemo } from "react";
 import { toast } from "sonner";
 import { saveOrShareFile } from "@/lib/fileExport";
@@ -31,14 +32,14 @@ export function usePayoutsCsvExport(payouts: StripePayout[] | undefined, hasMore
         yearPayouts = all.payouts;
       } catch (e) {
         report(e, { severity: "warning", tags: { area: "earnings", op: "payoutsCsvYear" }, context: { year } });
-        toast.error("Couldn't load all your payouts", { description: `Your ${year} payouts CSV wasn't made. Try again in a moment.` });
+        toast.error(wordInLang("mny.csv.loadFailed", "Couldn’t load all your payouts"), { description: wordInLang("mny.csv.loadFailedBody", `Your ${year} payouts CSV wasn’t made. Try again in a moment.`, { year }) });
         return;
       }
     }
     const { rows, csv } = buildPayoutsCsv(yearPayouts, year);
 
     if (!rows.length) {
-      toast("No payouts to export", { description: `No payouts found for ${year}.` });
+      toast(wordInLang("mny.csv.none", "No payouts to export"), { description: wordInLang("mny.csv.noneBody", `No payouts found for ${year}.`, { year }) });
       return;
     }
 
@@ -53,7 +54,7 @@ export function usePayoutsCsvExport(payouts: StripePayout[] | undefined, hasMore
     await saveOrShareFile({
       blob: new Blob([csv], { type: "text/csv;charset=utf-8;" }),
       filename: `helpr-payouts-${year}.csv`,
-      label: `your ${year} payouts CSV`,
+      label: wordInLang("mny.csv.fileLabel", `your ${year} payouts CSV`, { year }),
     });
   };
 

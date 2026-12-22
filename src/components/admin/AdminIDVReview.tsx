@@ -188,7 +188,7 @@ const AdminIDVReview = () => {
       qc.invalidateQueries({ queryKey });
     } catch (err) {
       report(err, { tags: { source: "AdminIDVReview.run", decision } });
-      toast.error(userFacingError(err, "Couldn't record that decision — try again."));
+      toast.error(userFacingError(err, "Couldn’t record that decision. Try again."));
     } finally {
       setBusy(null);
     }
@@ -237,7 +237,7 @@ const AdminIDVReview = () => {
     // Report the partial outcome honestly. A blanket "Approved" after two of
     // five succeeded is how a queue silently keeps stale rows.
     if (failures.length === 0) toast.success(`Approved ${ok} ${ok === 1 ? "person" : "people"}.`);
-    else if (ok === 0) toast.error(`None approved — ${failures.length} failed.`);
+    else if (ok === 0) toast.error(`None approved. ${failures.length} failed.`);
     else toast.warning(`Approved ${ok}, but ${failures.length} failed: ${failures.join(", ")}.`);
   };
 

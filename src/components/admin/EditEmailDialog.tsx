@@ -43,7 +43,7 @@ export function EditEmailDialog({ profile, onClose, onSuccess }: EditEmailDialog
   const submit = async () => {
     if (!profile) return;
     if (email1 !== email2) {
-      toast.error("Emails don't match.");
+      toast.error("Emails don’t match.");
       return;
     }
     if (!email1.trim()) {
@@ -52,7 +52,7 @@ export function EditEmailDialog({ profile, onClose, onSuccess }: EditEmailDialog
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email1)) {
-      toast.error("That doesn't look like a valid email address.");
+      toast.error("That doesn’t look like a valid email address.");
       return;
     }
 
@@ -79,7 +79,7 @@ export function EditEmailDialog({ profile, onClose, onSuccess }: EditEmailDialog
       onClose();
     } catch (err: unknown) {
       const e = err as { message?: string; context?: { json?: () => Promise<{ error?: string }> } };
-      let message = userFacingError(err, "Couldn't update the email — try again.");
+      let message = userFacingError(err, "Couldn’t update the email. Try again.");
       if (e?.context && typeof e.context.json === "function") {
         try {
           const body = await e.context.json();

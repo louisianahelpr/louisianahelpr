@@ -32,7 +32,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobWorking";
 
 const POSTER_PLATFORM_OPENED =
-  "We opened this for you after your Helpr Guarantee request, or because the fix deadline passed. Our team decides. Add your side in What's been sent, or tap Ask support to decide now.";
+  "We opened this for you after your Helpr Guarantee request, or because the fix deadline passed. Our team decides. Add your side in See the dispute, or tap Ask support to decide now.";
 
 /** The subset of a `jobs` row this decision reads. */
 export interface PosterDisputeJob {

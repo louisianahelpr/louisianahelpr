@@ -364,7 +364,7 @@ const AdminSupport = () => {
       );
     } catch (err) {
       updated = false;
-      toast.error(mutationErrorMessage(err, "Couldn't update that ticket — try again?"));
+      toast.error(mutationErrorMessage(err, "Couldn’t update that ticket. Try again."));
     }
     if (updated) {
       await logAdminAction("support_ticket_status", "report", id, { status });

@@ -45,7 +45,7 @@ export function JobPayoutHolds() {
       if (released) confirmConsequential("Hold released. This job's payout can run now.");
       else toast.error("That hold was already released. The list is up to date now.");
     },
-    onError: (e) => toast.error(rpcErrorMessage("admin_release_job_payout_hold", e) ?? userFacingError(e, "Couldn't release the hold. Try again.")),
+    onError: (e) => toast.error(rpcErrorMessage("admin_release_job_payout_hold", e) ?? userFacingError(e, "Couldn’t release the hold. Try again.")),
     onSettled: () => { setConfirm(null); void qc.invalidateQueries({ queryKey: KEY }); },
   });
 

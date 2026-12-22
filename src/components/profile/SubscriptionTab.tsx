@@ -104,7 +104,7 @@ export const SubscriptionTab = ({ profile, user: _user, onBack }: { profile: Pro
       // so without this the button is indistinguishable from a dead one.
       confirmConsequential("Membership status refreshed.");
     } catch {
-      toast.error("Couldn't refresh your membership — try again?");
+      toast.error("Couldn’t refresh your membership. Try again.");
     } finally {
       setRefreshing(false);
     }
@@ -163,7 +163,7 @@ export const SubscriptionTab = ({ profile, user: _user, onBack }: { profile: Pro
     } catch (err: unknown) {
       // functionErrorMessage digs the edge function's real reason out of the
       // response body — the SDK's own .message is just "non-2xx status code".
-      toast.error(await functionErrorMessage(err, "Couldn't open the billing portal — try again?"));
+      toast.error(await functionErrorMessage(err, "Couldn’t open the billing portal. Try again."));
     } finally {
       setLoadingPortal(false);
     }
@@ -171,7 +171,7 @@ export const SubscriptionTab = ({ profile, user: _user, onBack }: { profile: Pro
 
   const handleSubscribe = async (tier: string) => {
     if (!membershipsOn) {
-      toast.error("Memberships aren't available right now.");
+      toast.error("Memberships aren’t available right now.");
       return;
     }
     setLoadingCheckout(tier);
@@ -209,7 +209,7 @@ export const SubscriptionTab = ({ profile, user: _user, onBack }: { profile: Pro
         toast.error(err.message);
         return;
       }
-      toast.error(await functionErrorMessage(err, "Couldn't start checkout — try again?"));
+      toast.error(await functionErrorMessage(err, "Couldn’t start checkout. Try again."));
     } finally {
       setLoadingCheckout(null);
     }
@@ -226,7 +226,7 @@ export const SubscriptionTab = ({ profile, user: _user, onBack }: { profile: Pro
       await refreshSubscription();
       confirmConsequential("Purchases restored. If you had a membership, it's back on your account.");
     } catch {
-      toast.error("Couldn't restore purchases — try again?");
+      toast.error("Couldn’t restore purchases. Try again.");
     } finally {
       setRestoring(false);
     }

@@ -26,7 +26,7 @@ import { HAND_OUTCOME } from "./adminShopsOrdersWords";
 export function OrderIdTools({ orderId, onRecord }: { orderId: string; onRecord: (orderId: string) => void }) {
   const copy = async () => {
     if (await copyToClipboard(orderId)) toast.success("Order id copied.");
-    else toast.error("We couldn't copy it. Select the id and copy it by hand.");
+    else toast.error("Couldn’t copy it. Select the id and copy it by hand.");
   };
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" data-testid="admin-shops-order-id">

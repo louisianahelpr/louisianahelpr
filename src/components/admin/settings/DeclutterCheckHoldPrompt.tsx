@@ -52,7 +52,7 @@ export function CheckHoldPrompt({ sellerId, sellerName, onDone }: { sellerId: st
       unwrap(await supabase.rpc("admin_release_payout_hold", { p_helper_id: sellerId }));
     } catch (err) {
       setBusy(false);
-      toast.error(rpcErrorMessage("admin_release_payout_hold", err) ?? userFacingError(err, "Couldn't lift the hold. Try again."));
+      toast.error(rpcErrorMessage("admin_release_payout_hold", err) ?? userFacingError(err, "Couldn’t lift the hold. Try again."));
       return;
     }
     const synced = await syncStripeAfterRelease(sellerId);

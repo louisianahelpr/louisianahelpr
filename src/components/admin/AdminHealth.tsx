@@ -123,7 +123,7 @@ const AdminHealth = () => {
           return;
         }
         const body = await functionErrorBody(error);
-        const message = await functionErrorMessage(error, "Couldn't send the test push.");
+        const message = await functionErrorMessage(error, "Couldn’t send the test push.");
         report(error, { tags: { source: "AdminHealth.sendTestPush" }, context: { body } });
         toast.error("Test push failed", { description: message });
         return;

@@ -82,7 +82,7 @@ async function fetchClaimsDue(includeTest = false): Promise<{ rows: ClaimDue[]; 
   return { rows, names, accounts };
 }
 
-const FAILED = "That didn't go through. Try again.";
+const FAILED = "That didn’t go through. Try again.";
 
 /**
  * FTUD-213 (12-11): Record a claim and Request a return label acted on one tap, with boxes that had no label. Each box

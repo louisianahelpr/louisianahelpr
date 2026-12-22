@@ -128,10 +128,10 @@ const AdminReports = () => {
             },
           );
         } catch (fallbackErr) {
-          toast.error(mutationErrorMessage(fallbackErr, "Couldn't assign that report — try again."));
+          toast.error(mutationErrorMessage(fallbackErr, "Couldn’t assign that report. Try again."));
         }
       } else {
-        toast.error(userFacingError(error, "Couldn't update that report — try again."));
+        toast.error(userFacingError(error, "Couldn’t update that report. Try again."));
       }
     } else if (!rows || rows.length === 0) {
       // Zero rows on the primary path — same treatment as the fallback: report
@@ -146,7 +146,7 @@ const AdminReports = () => {
           },
         );
       } catch (err) {
-        toast.error(mutationErrorMessage(err, "Couldn't assign that report — try again."));
+        toast.error(mutationErrorMessage(err, "Couldn’t assign that report. Try again."));
         setUpdating(null);
         return;
       }
@@ -169,7 +169,7 @@ const AdminReports = () => {
     });
     setDeletingReview(false);
     if (error) {
-      toast.error(userFacingError(error, "Couldn't remove that review — try again."));
+      toast.error(userFacingError(error, "Couldn’t remove that review. Try again."));
       return;
     }
     toast.success("Review removed.");
@@ -193,7 +193,7 @@ const AdminReports = () => {
         },
       );
     } catch (err) {
-      toast.error(mutationErrorMessage(err, "Couldn't update that report — try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t update that report. Try again."));
       setUpdating(null);
       return;
     }

@@ -33,7 +33,7 @@ export const CancelHeldJobButton = ({ jobId, onCancelled }: { jobId: string; onC
       onCancelled();
     } catch (err: unknown) {
       report(err, { tags: { source: "money.adminCancelHeld", action: "cancel_escrow", screen: "/admin" }, context: { jobId } });
-      toast.error(userFacingError(err, "Couldn't cancel this job. Try again."));
+      toast.error(userFacingError(err, "Couldn’t cancel this job. Try again."));
     } finally {
       inFlight.current = false;
       setSending(false);

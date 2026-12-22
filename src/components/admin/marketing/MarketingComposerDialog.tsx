@@ -172,7 +172,7 @@ export function MarketingComposerDialog({ open, onOpenChange, row, onSaved }: Pr
       toast.success("Image attached.");
     } catch (err) {
       report(err, { tags: { source: "MarketingComposerDialog.upload" } });
-      toast.error(userFacingError(err, "Couldn't upload that image — try again."));
+      toast.error(userFacingError(err, "Couldn’t upload that image. Try again."));
     } finally {
       setUploading(false);
     }
@@ -192,7 +192,7 @@ export function MarketingComposerDialog({ open, onOpenChange, row, onSaved }: Pr
       onOpenChange(false);
     } catch (err) {
       report(err, { tags: { source: "MarketingComposerDialog.submit", mode } });
-      toast.error(mutationErrorMessage(err, "Couldn't save that post — try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t save that post. Try again."));
     } finally {
       setSaving(false);
     }

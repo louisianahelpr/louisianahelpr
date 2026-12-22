@@ -212,7 +212,7 @@ const AdminJobs = () => {
       setDeleteReason("");
       setDetailJob(null);
     } catch (err: unknown) {
-      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn't remove that job — try again.")));
+      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn’t remove that job. Try again.")));
     } finally {
       setDeleting(false);
     }
@@ -278,7 +278,7 @@ const AdminJobs = () => {
       faultForm.reset();
       setDetailJob(null);
     } catch (err) {
-      const msg = userFacingError(err, "Couldn't issue that refund — try again.");
+      const msg = userFacingError(err, "Couldn’t issue that refund. Try again.");
       report(err, { tags: { source: "money.adminRefund", action: "admin_refund_general", screen: "/admin" }, context: { jobId: detailJob.id, partial: isPartial, helprFault: !!fault } });
       toast.error(msg);
     } finally {
@@ -383,7 +383,7 @@ const AdminJobs = () => {
       // `instanceof Error` is true of it — so the raw read showed that string
       // to an admin. This picks the userMessage when there is one.
       // accept_required (Q1180): an offer the Helpr has not accepted cannot be pushed forward, even by an admin.
-      toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, userFacingError(err, "Couldn't override status — try again.")));
+      toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, userFacingError(err, "Couldn’t override status. Try again.")));
     } finally {
       setOverriding(false);
     }

@@ -80,7 +80,7 @@ export function MarketingSettingsCard({
       onChanged();
     } catch (err) {
       report(err, { tags: { source: "MarketingSettingsCard.save" } });
-      toast.error(mutationErrorMessage(err, "Couldn't save that — try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t save that. Try again."));
     } finally {
       setBusy(false);
     }

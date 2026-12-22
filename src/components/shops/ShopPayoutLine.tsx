@@ -37,7 +37,7 @@ function PendingPayoutLine({ payout }: { payout: ShopPayout }) {
   const { profile } = useCurrentUser();
   const { payoutPrompt } = useStripeConnectStatus();
   const setup: ShopPayoutSetup = block !== null ? "blocked"
-    : payoutPrompt.kind === "setup" ? "needs_setup"
+    : payoutPrompt.kind === "setup" ? (payoutPrompt.checking ? "checking" : "needs_setup")
       : payoutPrompt.kind === "none" && !!profile ? "ready"
         : null;
   return (

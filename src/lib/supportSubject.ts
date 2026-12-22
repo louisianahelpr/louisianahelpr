@@ -32,6 +32,11 @@ export function disputeSupportSubject(job: { id: string; title?: string | null }
   return jobSubject("Dispute on ", job);
 }
 
+/** JOB-420: a Helpr answering a no-show they were reported for, from Warnings and strikes. The job is attached by id. */
+export function noShowSupportSubject(jobId: string): string {
+  return jobSubject("No-show on ", { id: jobId });
+}
+
 /** Get help now (Q2478 part 3): the same title + short id, worded as asking for help. */
 export function helpSupportSubject(job: { id: string; title?: string | null }): string {
   return jobSubject("Help with ", job);

@@ -21,7 +21,7 @@
  *   5. the Helpr's offer card draws the step rail when expanded;
  *   6. before the tap, the offer card's primary is "Accept job" whatever the
  *      accept gate says (owner, 2026-10-06: anyone can accept, payout setup
- *      comes after; this reverses the 2026-10-05 "Set up payouts" primary);
+ *      comes after; this reverses the 2026-10-05 "Add your bank" primary);
  *      only an accept already waiting on Stripe makes the setup step the
  *      primary, full width, with one line why. The wiring through to
  *      accept_job_offer: src/test/offerAcceptForEveryone.test.tsx.
@@ -338,7 +338,7 @@ describe("6. the offer card's primary is Accept before the tap, for every Helpr"
     renderOffer();
     expect(screen.getByRole("button", { name: /Accept job/ })).toBeEnabled();
     expect(screen.getByRole("button", { name: /^Decline$/ })).toBeEnabled();
-    expect(screen.queryByRole("button", { name: /Set up payouts|Finish Stripe Setup/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add your bank|Finish Stripe Setup/ })).toBeNull();
     expect(document.querySelector("[data-offer-gate-line]")).toBeNull();
   });
 
@@ -374,9 +374,9 @@ describe("6. the offer card's primary is Accept before the tap, for every Helpr"
   // one row, Decline LEFT of Accept, the primary still says Accept, and the
   // card says plainly it is NOT accepted yet and what it waits on.
   it.each([
-    [["payout_setup", "stripe_id"], /Not accepted yet: waiting on your payout setup and Stripe ID check/],
+    [["payout_setup", "stripe_id"], /Not accepted yet: waiting on your bank details and Stripe ID check/],
     [["stripe_id"], /Not accepted yet: waiting on your Stripe ID check/],
-    [["payout_setup"], /Not accepted yet: waiting on your payout setup\./],
+    [["payout_setup"], /Not accepted yet: waiting on your bank details\./],
   ] as const)("accepted, waiting on %j: Decline | Finish accepting in one row, and the status says not accepted yet", (missing, line) => {
     pendingJobs.add("job-1");
     gateState.missing = [...missing];
@@ -387,7 +387,7 @@ describe("6. the offer card's primary is Accept before the tap, for every Helpr"
     const row = accept.parentElement!;
     const labels = [...row.querySelectorAll(":scope > button")].map((b) => b.textContent?.trim());
     expect(labels).toEqual(["Decline", "Finish accepting"]);
-    expect(screen.queryByRole("button", { name: /Set up payouts|Finish Stripe setup|Finish Stripe Setup|Decline this job/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add your bank|Finish Stripe setup|Finish Stripe Setup|Decline this job/i })).toBeNull();
     expect(document.querySelector("[data-offer-pending-status]")?.textContent).toMatch(line);
   });
 });

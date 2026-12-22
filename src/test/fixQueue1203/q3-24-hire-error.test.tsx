@@ -1,6 +1,6 @@
 /**
  * Fix queue 12-03, packet Q3-24, review of FTU-0324: when payout_setup_hire_allowed_for_me fails, the hired pop-up
- * must not stay stuck on a waiting "Finish payout setup" forever. The REAL hire hook runs here (src/test/setup.ts
+ * must not stay stuck on a waiting "Finish with Stripe" forever. The REAL hire hook runs here (src/test/setup.ts
  * mocks it for every other test): the RPC rejects, the answer settles as an error, and the button turns usable so
  * start() can go to stripe-connect, which decides on its own. The not-hired note never shows.
  *
@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 describe("Q3-24 review FTU-0324: hired pop-up when the hire read fails", () => {
-  it("waits while the hire answer is loading, then enables 'Finish payout setup' once the RPC rejects; no not-hired note", async () => {
+  it("waits while the hire answer is loading, then enables 'Finish with Stripe' once the RPC rejects; no not-hired note", async () => {
     let fail: (e: Error) => void = () => {};
     h.rpc.mockImplementation(() => new Promise((_, reject) => { fail = reject; }));
     // Retries on, with a long delay: the button must not wait out every retry either.

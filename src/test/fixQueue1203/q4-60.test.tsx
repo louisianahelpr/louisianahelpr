@@ -116,7 +116,7 @@ describe("Q4-60 JOB-430: the Helpr's cancelled-job pay line follows the transfer
   const EST = "$9";
   it("JOB-430: failed + payout not set up: waiting on payout setup, with the setup link", () => {
     const l = cancellationFeeLine("charged", { status: "failed", helper_amount: 9 }, EST, false);
-    expect(l).toEqual({ label: "About $9 for the cancelled job is waiting on your payout setup.", sent: false, finishSetup: true });
+    expect(l).toEqual({ label: "About $9 for the cancelled job is waiting until you add your bank.", sent: false, finishSetup: true });
   });
   it("JOB-430: failed for another reason (or unknown): delayed, never 'on its way'", () => {
     for (const ready of [true, null]) {
@@ -130,7 +130,7 @@ describe("Q4-60 JOB-430: the Helpr's cancelled-job pay line follows the transfer
     expect(cancellationFeeLine("charged", { status: "pending", helper_amount: 9 }, EST).label).toBe("About $9 for the cancelled job is on its way, usually within the hour.");
     expect(cancellationFeeLine("charged", null, EST).label).toBe("About $9 for the cancelled job. We'll tell you when it's sent.");
   });
-  it("JOB-430: the pill links Finish payout setup to Earnings and reads the same payout status", () => {
+  it("JOB-430: the pill links Finish with Stripe to Earnings and reads the same payout status", () => {
     const src = readFileSync(resolve(__dirname, "../../pages/jobs/appliedJobCard/CancellationFeePill.tsx"), "utf8");
     expect(src).toContain('<Link to="/profile?tab=earnings"');
     expect(src).toContain("queryKeys.payoutSetup.status(helperId)");

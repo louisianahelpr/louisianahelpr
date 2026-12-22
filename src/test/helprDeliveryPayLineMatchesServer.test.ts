@@ -9,7 +9,7 @@
  *
  * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | WHERE x.status = 'delivered' AND x.delivered_at + interval '24 hours' <= now() | WHERE x.status = 'delivered' AND x.delivered_at + interval '48 hours' <= now()
  * @mutate src/lib/i18n/enDeclDeliver.ts | You're paid when the buyer confirms, or after 24 hours. | You're paid when the buyer confirms, or after 48 hours.
- * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql |           CASE WHEN v_amount = 0 THEN 'nothing_due' ELSE 'pending' END) | CASE WHEN v_amount = 0 THEN 'nothing_due' ELSE 'scheduled' END)
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |           CASE WHEN v_amount = 0 THEN 'nothing_due' ELSE 'pending' END) | CASE WHEN v_amount = 0 THEN 'nothing_due' ELSE 'scheduled' END)
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

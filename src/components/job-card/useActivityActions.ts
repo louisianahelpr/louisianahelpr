@@ -120,7 +120,7 @@ export function useActivityActions({
   const [paymentHeldSide, setPaymentHeldSide] = useState<PaymentHeldSide | null>(null);
   // Board 78: who was offered the job and when, for the poster's what-next sheet.
   const [paymentHeldWho, setPaymentHeldWho] = useState<PaymentHeldWho | null>(null);
-  // Owner 2026-10-25 (payout_after_hire): "You're hired. Set up payouts to get paid." after an accept.
+  // Owner 2026-10-25 (payout_after_hire): "You're hired. Add your bank to get paid." after an accept.
   const hiredPayout = useHiredPayoutPrompt();
 
   // Optimistic cache helpers shared by every money-path handler.

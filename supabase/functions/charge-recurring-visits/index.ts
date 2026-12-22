@@ -1731,7 +1731,7 @@ serve(async (req) => {
           if (gone.length === 0 && kept.length === 0) continue;
           const step = why === "helper_identity_unverified"
             ? "Verify your ID"
-            : why === "helper_payout_setup_incomplete" ? "Finish your payout setup" : "Finish your account setup";
+            : why === "helper_payout_setup_incomplete" ? "Add your bank" : "Finish your account setup";
           const said = [
             gone.length > 0
               ? `${listVisitDates(gone)} went back to the series because your setup isn't done yet.`

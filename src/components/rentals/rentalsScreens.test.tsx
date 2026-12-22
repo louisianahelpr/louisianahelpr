@@ -498,7 +498,7 @@ describe("Rentals screens", () => {
       const send = await screen.findByRole("button", { name: "Send for review" });
       expect(screen.getByText(/It's free/)).toBeTruthy();
       expect(screen.queryByText(/\$\d/)).toBeNull();
-      expect(screen.getByRole("link", { name: "set up payouts" }).getAttribute("href")).toBe("/profile?tab=earnings");
+      expect(screen.getByRole("link", { name: "add your bank" }).getAttribute("href")).toBe("/profile?tab=earnings");
       expect(screen.getByText(/We delete the photo 30 days after it's checked/)).toBeTruthy();
       // Nothing is sent until both required files are there.
       expect((send as HTMLButtonElement).disabled).toBe(true);

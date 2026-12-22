@@ -196,9 +196,9 @@ describe("Q4-05: Legal, Help center, SMS opt-in", () => {
   it("FTU-1536: Common problems has a Where's my pay? tile, in Spanish too, and the grid stays even", () => {
     const tile = COMMON_PROBLEMS.find((p) => p.id === "wheres-my-pay");
     expect(tile?.title).toBe("Where's my pay?");
-    expect(tile?.steps[0]).toContain("Set up payouts");
-    expect(tile?.steps.join(" ")).not.toMatch(/Finish payout setup/);
-    expect(COMMON_PROBLEMS_ES.find((p) => p.id === "wheres-my-pay")?.steps[0]).toContain("Configurar pagos");
+    expect(tile?.steps[0]).toContain("Add your bank");
+    expect(tile?.steps.join(" ")).not.toMatch(/Finish with Stripe/);
+    expect(COMMON_PROBLEMS_ES.find((p) => p.id === "wheres-my-pay")?.steps[0]).toContain("Agregar su banco");
     expect(tile?.steps.join(" ")).toMatch(/days after the person who posted the job approves it/);
     expect(COMMON_PROBLEMS_ES.find((p) => p.id === "wheres-my-pay")?.title).toBe("¿Dónde está mi pago?");
     expect(COMMON_PROBLEMS.length % 2).toBe(0);

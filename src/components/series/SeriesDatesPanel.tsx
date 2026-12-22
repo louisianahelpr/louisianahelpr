@@ -80,7 +80,7 @@ export function SeriesDatesPanel({
   const [busy, setBusy] = useState(false);
   const queryClient = useQueryClient();
   // Owner ruling 2026-10-23: payout setup is paused; a claim that waits on it
-  // says so instead of "Set up payouts" (claimSetupStep).
+  // says so instead of "Add your bank" (claimSetupStep).
   const setupPaused = usePayoutSetupPaused();
   const key = ["series-dates", jobId, userId];
 

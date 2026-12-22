@@ -536,7 +536,7 @@ describe("Q4-64: free items on the server (20261204004921)", () => {
 
 describe("Q4-33 / Q4-64 copy (both languages, no em dashes)", () => {
   it("DEC-286 (words) / DEC-327 (no-date line): new strings exist in English and Spanish and read plainly", () => {
-    expect(enDeclPayout["dpo.onceSetup"]).toBe("{gets} once you set up payouts.");
+    expect(enDeclPayout["dpo.onceSetup"]).toBe("{gets} once you add your bank.");
     expect(esDeclPayout["dpo.onceSetup"]).not.toMatch(/Ajustes/);
     const pairs: [Record<string, string>, Record<string, string>, string[]][] = [
       [enSellForm, esSellForm, ["sf.startOverBody", "sf.keepMyListing", "sf.gu.keepNote", "sf.fillIn", "sf.fillMyself", "sf.fs.defaultsPorch"]],

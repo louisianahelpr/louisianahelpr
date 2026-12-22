@@ -21,7 +21,7 @@
  * @mutate src/pages/info/legal/TermsSection.tsx | Each strike lasts 1 year. | Each strike lasts 6 months.
  * @mutate src/pages/info/legal/TermsSection.tsx |       anchorId="declutter" |       anchorId="secondhand"
  * Q2415 (owner 2026-10-27: list without payout setup; set it up at the first PAID sale, money held until then):
- * @mutate src/pages/info/legal/TermsSection.tsx | Sellers can list without setting up payouts. A seller sets up payouts with Stripe at their first paid sale | Sellers set up payouts with Stripe before their first listing
+ * @mutate src/pages/info/legal/TermsSection.tsx | Sellers can list without setting up payouts. A seller sets up payouts with Stripe at their first paid sale | Sellers add your bank with Stripe before their first listing
  * @mutate src/pages/info/legal/TermsSection.tsx | and the sale money is held until that setup is finished. | and the sale money is paid out at once.
  */
 import { describe, expect, it } from "vitest";

@@ -120,7 +120,7 @@ describe("nothing starts the ID check early or voluntarily", () => {
     const apply = code("src/components/dashboard/applyConfirmDialog/ApplyBody.tsx");
     expect(apply).toMatch(/awardBlockReason === "helper_payout_setup_incomplete" && !payoutSetupPausedHere/);
     const notice = code("src/lib/awardGate.ts").match(/export function helperApplyBlockNotice[\s\S]*?\n}\n/)?.[0] ?? "";
-    expect(notice).toContain("Set up payouts");
+    expect(notice).toContain("Add your bank");
     expect(notice).not.toMatch(/[Ii]dentity|[Vv]erify|\bID\b|verify_id/);
   });
 

@@ -11,9 +11,9 @@
  * v_crew_too_late, ahead of "hire someone from your applicants" and "pick somebody else". Backend proof:
  * src/test/pglite/expiredOfferTooLateToRehire.pglite.mjs (3x; NEW_MIGRATION=skip RED).
  *
- * @mutate supabase/migrations/20261217110110_q4_58_offer_closed_at_start.sql |              WHEN v_too_late\n             THEN 'Your Helpr didn''t answer | WHEN false\n             THEN 'Your Helpr didn''t answer
- * @mutate supabase/migrations/20261217110110_q4_58_offer_closed_at_start.sql | v_locked.start_time) <= now() + interval '15 minutes'; | v_locked.start_time) <= now() - interval '15 minutes';
- * @mutate supabase/migrations/20261217110110_q4_58_offer_closed_at_start.sql |                WHEN v_crew_too_late\n               THEN '". It''s now too late | WHEN false\n               THEN '". It''s now too late
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |              WHEN v_too_late\n             THEN 'Your Helpr didn''t answer | WHEN false\n             THEN 'Your Helpr didn''t answer
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | v_locked.start_time) <= now() + interval '15 minutes'; | v_locked.start_time) <= now() - interval '15 minutes';
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |                WHEN v_crew_too_late\n               THEN '". It''s now too late | WHEN false\n               THEN '". It''s now too late
  */
 import { describe, expect, it } from "vitest";
 import { resolve, join } from "node:path";

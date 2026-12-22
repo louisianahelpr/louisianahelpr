@@ -3,7 +3,7 @@
  *
  * @mutate src/components/profile/earningsTab/SpentSection.tsx |           {t("mny.s.cardsKept")}{" "} |           {t("mny.s.cards")}{" "}
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   const nothingCaption = placement === "money" ? t("mt.nothingHeading") : t("mt.nothingYet"); |   const nothingCaption = t("mt.nothingYet");
- * @mutate src/lib/payoutSetupPaused.ts | we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments."; | we'll set up payouts.";
+ * @mutate src/lib/payoutSetupPaused.ts | we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments."; | we'll add your bank.";
  * @mutate src/components/profile/EarningsTab.tsx | : brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard | : false ? <MoneyNewMemberCard /> : <EarningsSummaryCard
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx | {tipCount === 0 ? t("mny.noTips") : tipCount === 1 | {tipCount === 1
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |           label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on"), |           label: "The job day",

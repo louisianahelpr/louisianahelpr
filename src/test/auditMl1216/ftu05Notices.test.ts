@@ -50,8 +50,8 @@ describe("FTU-0574 notice email buttons name where they go", () => {
     expect(notificationActionLabel("/home")).toBe("Open Louisiana Helpr");
     expect(notificationActionLabel("/jobs", "More jobs near you")).toBe("See new jobs");
     expect(notificationActionLabel("/jobs/j1", "New application")).toBe("See who applied");
-    expect(notificationActionLabel("/profile?tab=payment")).toBe("Set up payouts");
-    for (const l of ["See new jobs", "See who applied", "Set up payouts"]) expect(actionLabelInLanguage(l, "es")).not.toBe(l);
+    expect(notificationActionLabel("/profile?tab=payment")).toBe("Add your bank");
+    for (const l of ["See new jobs", "See who applied", "Add your bank"]) expect(actionLabelInLanguage(l, "es")).not.toBe(l);
   });
   it("the closing line fits an informational notice and a desktop reader", () => {
     const tpl = readFileSync(resolve(root, "supabase/functions/_shared/email-templates/notification.tsx"), "utf8");

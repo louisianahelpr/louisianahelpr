@@ -165,12 +165,12 @@ describe("the owner's pickup address form", () => {
   });
 
   it("a refusal shows the server's words", async () => {
-    api.saveMyPickupAddress.mockRejectedValue(Object.assign(new Error("payout_setup_incomplete"), { userMessage: "Finish payout setup first." }));
+    api.saveMyPickupAddress.mockRejectedValue(Object.assign(new Error("payout_setup_incomplete"), { userMessage: "Finish with Stripe first." }));
     wrap(<ShopPickupAddressSection />);
     await screen.findByLabelText("Street address");
     fill("705 W University Ave", "Lafayette", "70506");
     fireEvent.click(screen.getByRole("button", { name: "Add pickup address" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Finish payout setup first."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Finish with Stripe first."));
   });
 
   it("loads a saved address back into the form", async () => {

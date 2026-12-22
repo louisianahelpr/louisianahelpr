@@ -18,12 +18,12 @@
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   IF o.handover NOT IN ('pickup_home', 'meetup') THEN\n    RAISE EXCEPTION 'not_a_door_pickup' | IF false THEN\n    RAISE EXCEPTION 'not_a_door_pickup'
  * @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |          AND (o.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h\n                                                WHERE h.order_id = o.id AND h.set_out_photo_path IS NOT NULL\n                                                  AND h.set_out_at + interval '24 hours' <= now())) THEN |          THEN
  * @mutate supabase/migrations/20261018183715_declutter_handover_no_qr_no_code.sql |   IF NEW.confirmed_by = 'code' AND | IF false AND
- * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql |   IF p_by IS NULL OR p_by NOT IN ('customer', 'auto', 'admin') THEN |   IF p_by IS NULL OR p_by NOT IN ('code', 'customer', 'auto', 'admin') THEN
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   IF p_by IS NULL OR p_by NOT IN ('customer', 'auto', 'admin') THEN |   IF p_by IS NULL OR p_by NOT IN ('code', 'customer', 'auto', 'admin') THEN
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   IF EXISTS (SELECT 1 FROM public.declutter_bookings b WHERE b.order_id = o.id AND b.slot_start > now()) THEN | IF false THEN
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | They leave it at your door with a photo; | Have your 4-digit code ready;
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql |   order_id uuid NOT NULL UNIQUE REFERENCES public.declutter_orders(id) ON DELETE RESTRICT, |   order_id uuid NOT NULL REFERENCES public.declutter_orders(id) ON DELETE RESTRICT,
- * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | IF p_by <> 'admin' AND EXISTS (SELECT 1 FROM public.declutter_problems p WHERE p.order_id = o.id AND p.status = 'open') THEN | IF false THEN
- * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |   v_debt := public.declutter_consume_fee_debt(o.seller_id, 'declutter_order_' \|\| o.id::text, o.items_cents + v_rate - v_share); |   v_debt := 0;
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | IF p_by <> 'admin' AND EXISTS (SELECT 1 FROM public.declutter_problems p WHERE p.order_id = o.id AND p.status = 'open') THEN | IF false THEN
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   v_debt := public.declutter_consume_fee_debt(o.seller_id, 'declutter_order_' \|\| o.id::text, o.items_cents + v_rate - v_share); |   v_debt := 0;
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql |                       WHEN reason IN ('buyer_no_show', 'admin_buyer_fault') THEN 'keep_buyer_fee' |                       WHEN reason IN ('buyer_no_show', 'admin_buyer_fault') THEN 'keep_card_fee'
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_kept := v_order.premium_cents; |     v_kept := 1;
  * @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |                  ELSE b.slot_start + interval '15 minutes' END; |                  ELSE b.slot_start END;
@@ -198,7 +198,7 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // Then 20261109224952 (Part 3 F193): restated from LIVE, wording only; the payout is as above.
     // Then Q4-78 FTU-0978 (20261211004103): only the no-payout-account "Delivery done" words and link.
     // Then the Q4-78 review (20261211060100): the same notice says You › Money, the screen's real name.
-    expect(DEFS.get("helpr_task_confirm")?.file).toBe("20261211060100_q4_78_delivery_done_says_you_money.sql");
+    expect(DEFS.get("helpr_task_confirm")?.file).toBe("20261222070202_ftu1456_add_your_bank_notice_words.sql");
     // helpr_task_view: restated by Q2390 packet 13 (20261103061500, ERRCODE-only) with every line kept.
     // Then DEC-202 (fix queue 12-03 Q1-07, 20261203175650): stuck_choice for the pickup contact too, every other line kept.
     // Then FTU-0982 (fix queue 12-03 Q4-15, 20261203235910): seller_moved_pickup for the seller, every other line kept.

@@ -45,7 +45,7 @@ export function IdentityCheckMount() {
   // Unmounted on sign-out: the next account starts from "not known", never this one's answer (lh-money-escrow review 4).
   useEffect(() => () => setIdentityCheckLastAnswer(null), []);
   // Payout setup after the hire (owner 2026-10-25): published the same way, for
-  // the accept-gate mirror and the job card's "Finish payout setup" line.
+  // the accept-gate mirror and the job card's "Finish with Stripe" line.
   const payoutAfterHire = useFeature("payout_after_hire");
   useEffect(() => setPayoutAfterHireOn(payoutAfterHire), [payoutAfterHire]);
 

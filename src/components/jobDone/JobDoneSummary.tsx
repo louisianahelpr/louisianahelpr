@@ -308,7 +308,7 @@ function HelprPayNote({ transfers, held, scheduledAt, viewerId }: {
     enabled: !!viewerId && transfers.length === 0,
   });
   const needsPayoutSetup = transfers.length === 0 && payout != null && !payout.payouts_enabled;
-  // Owner ruling 2026-10-23: while payout setup is paused the "Set up payouts"
+  // Owner ruling 2026-10-23: while payout setup is paused the "Add your bank"
   // link gives way to the paused notice.
   const setupPaused = usePayoutSetupPaused();
   if (held || (transfers.length > 0 && cents === 0)) {
@@ -350,8 +350,8 @@ function HelprPayNote({ transfers, held, scheduledAt, viewerId }: {
       )}
       {needsPayoutSetup && !setupPaused && (
         <p className="font-sans text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
-          {payout?.connected ? "Finish setting up payouts so it can be sent." : "Add a payout account so it can be sent."}{" "}
-          <Link to="/profile?tab=payment" className="font-bold" style={{ color: "hsl(var(--bark))" }}>Set up payouts</Link>
+          It can't be sent until Stripe has your bank.{" "}
+          <Link to="/profile?tab=payment" className="font-bold" style={{ color: "hsl(var(--bark))" }}>{payout?.connected ? "Finish with Stripe" : "Add your bank"}</Link>
         </p>
       )}
       {/* F288 (audit 11-10): no "The job with <name> is confirmed." here; it read as a job not done yet, and the

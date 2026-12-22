@@ -124,7 +124,7 @@ export function useProfileLandingDerived({
           key: "earnings",
           label: "Money",
           icon: <TrendingUp className="w-5 h-5" />,
-          desc: "Wallet, analytics, payout setup & tax exports",
+          desc: "Wallet, analytics, your bank & tax exports",
           tint: SECTION_TINT.money,
         },
         // Owner 2026-10-21 (#23): only a member who holds a plan, or may still be

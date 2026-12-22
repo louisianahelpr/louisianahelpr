@@ -100,13 +100,13 @@ describe("DEC-285: a cleared payout account with sale money waiting tells the me
     return fn.fetch(fn.request({ headers: { Authorization: "Bearer good" }, body: { action: "delete_payout_method", method_id: "ba_any" } }));
   };
 
-  it("DEC-285: a pending sale payout: one notice linking to Money that says to set up payouts again", async () => {
+  it("DEC-285: a pending sale payout: one notice linking to Money that says to add your bank again", async () => {
     scenario.reads.declutter_payouts = { rows: [{ seller_id: MEMBER.id, order_id: "o1", status: "pending" }] };
     const res = await removeMethod();
     expect(res.status).toBe(409);
     expect(notices()).toEqual([expect.objectContaining({
       user_id: MEMBER.id,
-      message: "Set up payouts again to get paid. Your earlier payout account can no longer be used.",
+      message: "Add your bank again to get paid. Your earlier payout account can no longer be used.",
       link: "/profile?tab=earnings",
     })]);
     const q = (scenario.readQueries ?? []).filter((r) => r.table === "declutter_payouts");
@@ -117,9 +117,9 @@ describe("DEC-285: a cleared payout account with sale money waiting tells the me
     scenario.reads.declutter_payouts = { rows: [{ seller_id: MEMBER.id, order_id: "o1", status: "pending" }] };
     await removeMethod();
     const [note] = notices();
-    expect(note?.title).toBe("Set up payouts again");
-    expect(noticeInSpanish(String(note?.title))).toBe("Vuelva a configurar sus pagos");
-    expect(noticeInSpanish(String(note?.message))).toBe("Vuelva a configurar sus pagos para cobrar. Su cuenta de pagos anterior ya no se puede usar.");
+    expect(note?.title).toBe("Add your bank again");
+    expect(noticeInSpanish(String(note?.title))).toBe("Vuelva a agregar su banco");
+    expect(noticeInSpanish(String(note?.message))).toBe("Vuelva a agregar su banco para cobrar. Su cuenta de pagos anterior ya no se puede usar.");
   });
 
   it("DEC-285: money history but no sale money waiting: no notice (the owner chose not to notify those, Q2794)", async () => {

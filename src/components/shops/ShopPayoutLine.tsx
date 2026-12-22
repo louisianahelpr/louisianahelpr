@@ -3,7 +3,7 @@
  * A pending payout read "...once payouts are set up in Settings and nothing is on hold" for every shop, including one
  * whose payouts work, with no link and a screen name that doesn't exist. Now:
  *   - payouts work: it is being sent, and when banks show it;
- *   - no payout account yet: "Set up payouts" links to You > Money (/profile?tab=payment);
+ *   - no payout account yet: "Add your bank" links to You > Money (/profile?tab=payment);
  *   - payout setup not offered right now (paused, or not open to this member yet): it waits safely, no link;
  *   - not known yet: the neutral words.
  * A sent payout names its day; a failed one links to the payout account (Declutter's FailedPayoutLink).

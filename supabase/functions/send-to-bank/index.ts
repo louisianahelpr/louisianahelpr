@@ -86,7 +86,7 @@ serve(async (req) => {
       .maybeSingle();
     if (profileErr) throw new PublicError("Could not load your payout account right now. Please try again in a moment.");
     if (!profile?.stripe_account_id) {
-      return json({ error: "No payout account connected. Set up your payout account first.", code: "no_account" }, 400);
+      return json({ error: "No payout account connected. Add your bank first.", code: "no_account" }, 400);
     }
 
     let client: { stripe: Stripe; seed: boolean } | null = null;

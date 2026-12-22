@@ -67,7 +67,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   under_18: "You must be 18 or older to buy or sell on Declutter.",
   // Owner 2026-11-20: Declutter asks no ID check and no setup fee, so it has no words for identity_required_to_* or
   // setup_fee_required_to_* any more (20261120184430 removed every server refusal).
-  payout_setup_incomplete: "Set up your payouts first, so we can pay you when your item sells.",
+  payout_setup_incomplete: "Add your bank first, so we can pay you when your item sells.",
   photos_required: "Add at least 1 photo of the item (up to 12).",
   attestation_required: "Tick the box under the four statements before you list this item.",
   attestation_incomplete: "The box under the four statements isn't ticked yet. Tick it to list this item.",
@@ -460,7 +460,7 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   raise_unavailable: "Raising the pay isn't available yet. Nothing was charged.",
   // declutter-checkout's delivery_tip (Q2453): the job tip's own refusals, word for word (create-payment action "tip").
   payment_review: "This payment can't go through right now. Please contact support.",
-  tip_helpr_no_payout: "This Helpr hasn't set up their payout account yet and cannot receive tips at this time.",
+  tip_helpr_no_payout: "This Helpr hasn't added their bank yet and cannot receive tips at this time.",
   tip_helpr_held: "This Helpr can't receive tips right now. Please try again later.",
   tip_check_failed: "Couldn’t verify the Helpr’s payout account. Try again.",
   tip_not_sent: "Your tip couldn't be sent, so nothing was charged. Please try again later.",

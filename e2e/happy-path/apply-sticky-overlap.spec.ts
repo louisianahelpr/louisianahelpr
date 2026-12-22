@@ -264,10 +264,10 @@ for (const { width, height, label } of [
         mockRpc("get_public_platform_settings", [{ helper_fee_percent: 10 }]),
         mockRpc("get_safe_profiles", [POSTER_PROFILE]),
         // Payout setup OPEN (switch payout_setup on): while it is paused (owner 2026-10-23) the apply sheet shows
-        // the paused notice instead of the "Set up payouts" one this spec measures.
+        // the paused notice instead of the "Add your bank" one this spec measures.
         mockRpc("feature_switches_for_me", { payout_setup: true }),
         // Payout setup allowed for this Helpr (owner 2026-10-25, payout after the hire): an unhired Helpr sees
-        // "You'll set up payouts when you're hired" instead; this spec measures the "Set up payouts" notice.
+        // "You'll set up payouts when you're hired" instead; this spec measures the "Add your bank" notice.
         mockRpc("payout_setup_hire_allowed_for_me", true),
         mockTable("open_jobs_browse", [BASE_JOB]),
         mockTable("helper_availability", []),
@@ -324,7 +324,7 @@ for (const { width, height, label } of [
     //
     // Before the notice was moved inside the sticky block, this failed at
     // scroll-top on the phone by 21.1px: the lifted row covered the notice's
-    // last line, which is the line carrying "Set up payouts".
+    // last line, which is the line carrying "Add your bank".
     for (const fraction of [0, 0.5, 1]) {
       await page.evaluate((f) => {
         const dialogs = document.querySelectorAll('[role="dialog"],[role="alertdialog"]');
@@ -352,7 +352,7 @@ for (const { width, height, label } of [
       ).toBeLessThanOrEqual(0.5);
       expect(
         n.linkVisible,
-        `"Set up payouts" — the only control that clears the block — is not readable at scroll ${fraction}`,
+        `"Add your bank" — the only control that clears the block — is not readable at scroll ${fraction}`,
       ).toBe(true);
     }
 

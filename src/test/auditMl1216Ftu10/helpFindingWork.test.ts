@@ -23,17 +23,17 @@ describe("FTU-1534: Finding Work answers a new Helpr's real questions", () => {
     // Train merge: ftu-03 (FTU-0947) already answers "What happens after I'm hired?"; FTU-1534's duplicate entry was
     // folded into it, so this reads that one answer.
     setHelpIdOn(true);
-    expect(answer(FAQ_SECTIONS, "What happens after I'm hired?")).toMatch(/photo ID with Stripe[\s\S]*set up payouts/);
+    expect(answer(FAQ_SECTIONS, "What happens after I'm hired?")).toMatch(/photo ID with Stripe[\s\S]*add your bank/);
     expect(answer(FAQ_SECTIONS_ES, "¿Qué pasa después de que me contratan?")).toMatch(/identificación con foto/);
     setHelpIdOn(false);
     const off = answer(FAQ_SECTIONS, "What happens after I'm hired?") ?? "";
     expect(off).not.toMatch(/\bID\b/);
-    expect(off).toMatch(/your pay is held until payouts are set up/);
+    expect(off).toMatch(/your pay is held until you do/);
     expect(answer(FAQ_SECTIONS_ES, "¿Qué pasa después de que me contratan?")).not.toMatch(/identificación/);
   });
 
   it("'When do I get paid?' names the payout-setup gate", () => {
-    expect(answer(FAQ_SECTIONS, "When do I get paid?")).toMatch(/first payout also waits for your payout setup with Stripe\.$/);
-    expect(answer(FAQ_SECTIONS_ES, "¿Cuándo me pagan?")).toMatch(/primer pago también espera a que configure sus pagos con Stripe\.$/);
+    expect(answer(FAQ_SECTIONS, "When do I get paid?")).toMatch(/first payout also waits until you add your bank with Stripe\.$/);
+    expect(answer(FAQ_SECTIONS_ES, "¿Cuándo me pagan?")).toMatch(/primer pago también espera a que agregue su banco con Stripe\.$/);
   });
 });

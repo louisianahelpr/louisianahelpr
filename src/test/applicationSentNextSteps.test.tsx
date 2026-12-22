@@ -28,13 +28,13 @@ describe("FTU-1744: what happens once you're picked", () => {
     state.profile = { stripe_account_id: "acct_1", stripe_payouts_enabled: true };
     render(<ApplicationSentDialog sent={sent} onClose={() => {}} onView={() => {}} />);
     expect(pickedStep()).toContain("Accept the offer in Jobs > Working, then confirm the day before.");
-    expect(pickedStep()).not.toContain("set up payouts");
+    expect(pickedStep()).not.toContain("add your bank");
   });
 
   it("a member with no payout account is told the one-time setup", () => {
     state.profile = { stripe_account_id: null, stripe_payouts_enabled: false };
     render(<ApplicationSentDialog sent={sent} onClose={() => {}} onView={() => {}} />);
-    expect(pickedStep()).toContain("The first time, you set up payouts with Stripe");
+    expect(pickedStep()).toContain("The first time, you add your bank with Stripe");
   });
 
   it("JOB-157: the whole sheet reads Spanish", async () => {
@@ -53,7 +53,7 @@ describe("FTU-1744: what happens once you're picked", () => {
     state.profile = { stripe_account_id: null, stripe_payouts_enabled: false };
     state.block = "paused";
     render(<ApplicationSentDialog sent={sent} onClose={() => {}} onView={() => {}} />);
-    expect(pickedStep()).not.toContain("set up payouts");
+    expect(pickedStep()).not.toContain("add your bank");
   });
 });
 

@@ -37,7 +37,7 @@ describe("Finish Stripe Setup goes to Stripe on the first tap", () => {
   it("opens Stripe before anything closes, and the web dialog does not close itself", async () => {
     const onOpenChange = vi.fn((o: boolean) => { calls.push(`close:${o}`); });
     render(<AwardGateDialog open onOpenChange={onOpenChange} reason="helper_payout_setup_incomplete" pendingMissing={["payout_setup", "stripe_id"]} />);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /set up payouts/i })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /add your bank/i })); });
     expect(calls).toEqual(["open"]);
   });
 

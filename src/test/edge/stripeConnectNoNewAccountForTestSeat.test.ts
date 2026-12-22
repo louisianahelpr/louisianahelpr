@@ -22,7 +22,7 @@
  *   - a real (non-enrolled) caller still gets an account created (the refusal
  *     is scoped to seats, not a blanket stop);
  *   - the App Store review account (enrolled is_seed, exempt by id) can still
- *     onboard in TEST mode, so Apple's reviewer can reach "Set up payouts".
+ *     onboard in TEST mode, so Apple's reviewer can reach "Add your bank".
  *
  * Runs the REAL function source through the edge harness (Stripe and
  * Supabase are doubled; nothing here reaches Stripe).

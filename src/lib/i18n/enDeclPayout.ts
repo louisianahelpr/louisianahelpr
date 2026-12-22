@@ -10,7 +10,7 @@ import { addEnglish } from "./enRegistry";
 
 export const enDeclPayout = {
   "dpo.promptTitle": "Add your bank to get your {amount}.",
-  "dpo.setUp": "Set up payouts",
+  "dpo.setUp": "Add your bank",
   "dpo.youSold": "You sold {items}.",
   "dpo.heldSafely": "We hold the money safely until you add your bank with Stripe. It takes about 5 minutes.",
   "dpo.two": "{a} and {b}",
@@ -21,7 +21,7 @@ export const enDeclPayout = {
   "dpo.paidOn": "{gets}, paid on {day}.",
   "dpo.heldProblem": "It's held while Louisiana Helpr looks at the problem.",
   "dpo.waitsRefund": "It waits until the refund request is settled.",
-  "dpo.onceSetup": "{gets} once you set up payouts.",
+  "dpo.onceSetup": "{gets} once you add your bank.",
   "dpo.onceReady": "{gets} once your payout account is ready.",
   "dpo.refundHold": "It's on hold until the buyer's refund goes through.",
   "dpo.final": "The sale is final, so we send it next.",

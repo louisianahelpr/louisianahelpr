@@ -80,7 +80,7 @@ export const enMoneyPages = {
   "mny.saleNotSent": "Not sent yet",
   "mny.saleWaits": "It goes out once your payout account is ready.",
   "mny.checkPayouts": "Check your payouts",
-  "mny.setUpPayouts": "Set up payouts",
+  "mny.setUpPayouts": "Add your bank",
   // Wallet (WalletCard)
   "mny.w.title": "Your payout balance",
   "mny.w.refresh": "Refresh",
@@ -90,7 +90,7 @@ export const enMoneyPages = {
   // FTU-1464: the payout is held until the one-time ID check (payout_waits_on_identity).
   "mny.w.waitsOnId": "Your pay waits on your one-time ID check with Stripe. It's sent as soon as that's done. Look for the ID check notice in your notifications.",
   "mny.w.ready": "ready to pay out",
-  "mny.w.afterSetup": "goes to your bank once payout setup is done",
+  "mny.w.afterSetup": "goes to your bank once it's added",
   "mny.w.onWay": "sent to your bank · arrives {day}",
   "mny.w.usually": "goes to your bank on its own · usually by {day}",
   "mny.w.owed": "Your balance is short {amount}. It comes out of your next payment.",
@@ -180,7 +180,7 @@ export const enMoneyPages = {
   "mny.bal.seeIt": "See it",
   // Payout history
   "mny.ph.none": "No payouts yet. When Stripe sends money to your bank, it shows here.",
-  "mny.ph.notSetUp": "Set up payouts on the Money page and your bank payouts will show here.",
+  "mny.ph.notSetUp": "Add your bank on the Money page and your payouts will show here.",
   "mny.ph.failed": "We couldn't load your payouts.",
   "mny.ph.older": "Show older payouts",
   "mny.ph.olderLoading": "Loading older payouts…",
@@ -232,8 +232,8 @@ export const enMoneyPages = {
   "mny.ps.stillStuckLead": "Still stuck?",
   "mny.ps.talkPerson": "Talk to a real person.",
   "mny.ps.redirecting": "Redirecting to Stripe…",
-  "mny.ps.completeVerify": "Finish payout setup",
-  "mny.ps.addBank": "Set up payouts",
+  "mny.ps.completeVerify": "Finish with Stripe",
+  "mny.ps.addBank": "Add your bank",
   "mny.ps.nothingChangedLead": "Nothing was changed. Try again, or",
   "mny.ps.talkPersonLower": "talk to a real person.",
   "mny.ps.resetting": "Resetting…",
@@ -259,19 +259,19 @@ export const enMoneyPages = {
   "mny.ph.cancelledHelp": "This payout was cancelled. We'll help you get it sent.",
   // FTU-0672: the Wallet's not-enabled line, in the payout card's own words, with its button.
   "mny.w.notEnabledStep": "One more step before payouts can run.",
-  "mny.w.finishSetup": "Finish payout setup",
+  "mny.w.finishSetup": "Finish with Stripe",
   // FTU-0671: the payout account's Stripe button while a payout failure is open.
   "mny.ps.fixBank": "Fix your bank on Stripe",
   // FTU-0673: More insights' bucket for paid Declutter sales.
   "mny.ins.sales": "Declutter sales",
   // FTU-0670 / DEC-291: the line at the top of Money after Stripe sends the member back (ConnectReturnBanner).
   "mny.back.success": "Welcome back. Stripe is checking your bank. Money you're owed goes out as soon as it's ready.",
-  "mny.back.refresh": "Stripe needs a little more. Tap Finish payout setup below to finish.",
+  "mny.back.refresh": "Stripe needs a little more. Tap Finish with Stripe below.",
   // DEC-292: the Declutter sale row's fix, which scrolls Money to the payout account.
   "mny.addMyBank": "Add my bank",
   "mny.checkMyPayoutAccount": "Check my payout account",
   // DEC-285: a payout account Stripe no longer accepts was cleared, so setup is back.
-  "mny.ps.cleared": "Set up payouts again to get paid. Your earlier payout account can no longer be used.",
+  "mny.ps.cleared": "Add your bank again to get paid. Your earlier payout account can no longer be used.",
   "mny.saleChecking": "It goes out as soon as Stripe finishes checking your bank.",
   // Fix queue 12-3 Q5-144: the Money help box's too-short hint, the payment-problem notice's actions,
   // and the Money tools menu.
@@ -355,7 +355,7 @@ export const enMoneyPages = {
   "mny.ph.emptyStripe": "Stripe, the payment company we use, sends it to your bank.",
   "mny.ph.findJob": "Find a job",
   "mny.ph.sellDeclutter": "Sell on Declutter",
-  "mny.ph.needsHire": "You'll set up payouts once you're hired or make your first sale. If you only hire, you can skip this.",
+  "mny.ph.needsHire": "You'll add your bank once you're hired or make your first sale. If you only hire, you can skip this.",
   // Fix queue 12-03 Q3-24 (FTU-0667 / FTU-1355): cards are kept for the next checkout, and removing one is a Help message.
   "mny.s.cardsKept": "Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To change or remove a saved card,",
   "mny.s.cardsHelp": "open your payment methods",
@@ -473,7 +473,7 @@ export const enMoneyPages = {
   "mny.ps.bizNameNeeded": "Enter your business’s legal name, as it appears on its tax papers.",
   "mny.ps.bioConfirm": "Confirm changes to your payout account",
   "mny.ps.bioFirstBank": "Confirm it's you to add your bank",
-  "mny.ps.startFailed": "We couldn't start payout setup. Try again in a moment.",
+  "mny.ps.startFailed": "We couldn't open Stripe to add your bank. Try again in a moment.",
   "mny.ps.noSetupLink": "Stripe didn't return a setup link. Try again in a moment.",
   "mny.ps.bioDashboard": "Confirm access to your Stripe payout dashboard",
   "mny.ps.dashFailed": "Couldn’t open your Stripe dashboard. Try again in a moment.",
@@ -482,8 +482,8 @@ export const enMoneyPages = {
   "mny.ps.resetFailed": "Couldn’t reset your account. Try again in a moment.",
   "mny.ps.cantOpenStripe": "Couldn't open Stripe",
   "mny.ps.cantOpenStripeRetry": "Couldn’t open Stripe. Try again in a moment.",
-  "mny.hp.title": "You're hired. Set up payouts to get paid.",
-  "mny.hp.body": "The job is yours. Set up payouts with Stripe (your details and your bank, a few minutes, once) so your pay can reach you. Your pay for this job is held safely until then.",
+  "mny.hp.title": "You're hired. Add your bank to get paid.",
+  "mny.hp.body": "The job is yours. Add your bank with Stripe (a few details about you, a few minutes, once) so your pay can reach you. Your pay for this job is held safely until then.",
   // FTU-0317 / FTU-0509: the ID check is its own step, said only to a Helpr who still needs it.
   "mny.hp.twoTitle": "You're hired. Two quick steps before the job.",
   "mny.hp.oneTitle": "You're hired. One quick step before the job.",
@@ -491,15 +491,15 @@ export const enMoneyPages = {
   "mny.hp.idDone": "ID verified",
   "mny.hp.idChecking": "Your ID is being checked now. We'll tell you when it's done.",
   "mny.hp.idDetail": "Before you head out, Stripe checks a photo ID and a selfie. About 2 minutes. You can't tap I'm on my way until it's done.",
-  "mny.hp.payoutsDone": "Payouts are set up",
+  "mny.hp.payoutsDone": "Your bank is added",
   "mny.hp.payoutsHeld": "Your pay for this job is held safely until your payout account is ready.",
   "mny.hp.payoutsDetail": "Your details and your bank, a few minutes, once. Your pay for this job is held safely until then.",
   "mny.hp.pausedTitle": "You're hired.",
   "mny.hp.pausedBody": "The job is yours. Your pay for this job is held safely until your payout account is ready.",
   "mny.hp.ok": "OK",
   "mny.hp.later": "Later",
-  "mny.hp.finish": "Finish payout setup",
-  "mny.hp.setUp": "Set up payouts",
+  "mny.hp.finish": "Finish with Stripe",
+  "mny.hp.setUp": "Add your bank",
   // FTU-0339: the job card's by-line; the pay also waits for the job to be done and approved.
   "mny.hp.paidAfter": "your {amount} is paid after the job, once your bank is added",
   "mny.hp.checking": "Stripe is checking your bank. There's nothing you need to do.",

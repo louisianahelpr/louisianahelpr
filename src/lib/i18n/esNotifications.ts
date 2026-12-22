@@ -42,7 +42,7 @@ export const esNotifications: Record<keyof typeof enNotifications, string> = {
   "notif.jobsPostedBody": "Toque para ver trabajos cerca de usted.",
   "notif.fold.showAllJobs": "Ver los {n}",
   "notif.choosePickup": "Elegir la hora de recogida",
-  "notif.setUpPayouts": "Configurar los pagos",
+  "notif.setUpPayouts": "Agregar su banco",
   // Fix queue Q3-16 FTU-0502.
   "notif.refreshFailed": "No se pudieron cargar las notificaciones. Intente de nuevo.",
   "notif.pushOffDevice": "Las notificaciones están apagadas. Actívelas en los ajustes del teléfono.",

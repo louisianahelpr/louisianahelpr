@@ -7,7 +7,7 @@ import { addEnglish } from "./enRegistry";
 
 export const enMoneyTiles = {
   "mt.kept": "Kept for you",
-  "mt.addPayout": "Kept for you until you add a payout account",
+  "mt.addPayout": "Kept for you until you add your bank",
   "mt.payoutsOff": "Kept for you until Stripe turns on your payouts",
   "mt.notSent": "Approved, not sent yet",
   "mt.reaches": "In your Stripe balance {day}, then your bank within 2 business days",
@@ -49,7 +49,7 @@ export const enMoneyTiles = {
   "mt.getsPaidAfter": "{name} gets paid after you confirm the job is done",
   "mt.salesN": "{n} Declutter sales",
   "mt.saleSoon": "From {items}. It goes out once the sale is final.",
-  "mt.saleKept": "From {items}. Kept for you until you add a payout account.",
+  "mt.saleKept": "From {items}. Kept for you until you add your bank.",
   "mt.jobsAndSales": "From your jobs and Declutter sales",
   "mt.salesSoon": "From {items}. It goes out once each sale is final.",
   "mt.saleAfterHandover": "From {items}. It goes out after the handover.",

@@ -168,7 +168,7 @@ export const enShopsBrowse = {
   "shb.dash.accepting": "Accepting…",
   // SHO-091 / SHO-084 / SHO-090: the accept dialog's money lines, and a held order while Shops is paused for strikes.
   "shb.dash.acceptDebt": "If you owe a card cost from an earlier cancel, it comes out first.",
-  "shb.dash.acceptPayoutSetup": "To get this money, add your payout account afterward. It's at the top of your Shop tab.",
+  "shb.dash.acceptPayoutSetup": "To get this money, add your bank afterward. It's at the top of your Shop tab.",
   "shb.dash.strikesHeldOrder": "Shops is paused for you, so you can't accept new orders. Decline so the buyer's hold drops.",
   "shb.dash.acceptCharge": "Accept and charge",
   "shb.dash.notNow": "Not now",
@@ -272,7 +272,7 @@ export const enShopsBrowse = {
   // SHO-441: a shop payout the money job stopped trying (12 tries), and one an admin sent by hand.
   // SHO-084: the Shop tab's payout row.
   "shb.payout.rowLead": "Money from a sale is waiting.",
-  "shb.payout.rowRest": "Add your payout account so we can send it.",
+  "shb.payout.rowRest": "Add your bank so we can send it.",
   "shb.payout.rowAction": "Add",
   "shb.payout.byHand": "{amount} is owed to you. Louisiana Helpr is sending this by hand.",
   "shb.payout.sentByHand": "{amount} was sent to you by Louisiana Helpr.",
@@ -409,11 +409,11 @@ export const enShopsBrowse = {
   // SHO-258: a pending shop payout (true whether it waits on payout setup, an admin payout hold or a review), and one an admin is holding.
   "shb.payout.pending": "{amount} is owed to you{debt}. We send it to your payout account once it's set up and nothing is holding it.",
   "shb.payout.pendingReady": "{amount} is being sent to your payout account{debt}. Most banks show it in 2 to 5 business days.",
-  "shb.payout.pendingNeedsSetup": "{amount} is waiting for you{debt}. Set up payouts to get it.",
+  "shb.payout.pendingNeedsSetup": "{amount} is waiting for you{debt}. Add your bank to get it.",
   "shb.payout.pendingChecking": "{amount} is waiting for you{debt}. Stripe is checking your bank, and we send it when that's done.",
   "shb.payout.pendingBlocked": "{amount} is waiting for you{debt}. It stays safe here until payouts open.",
   "shb.payout.sentOn": "{amount} sent to your payout account on {date}{debt}. Most banks show it in 2 to 5 business days.",
-  "shb.payout.setUpLink": "Set up payouts",
+  "shb.payout.setUpLink": "Add your bank",
   "shb.payout.heldForReview": "{amount} is owed to you{debt}. Louisiana Helpr is checking this payout before it's sent. We'll tell you when it goes out.",
   // SHO-418: an admin strike's note, and the way to ask a person about a strike.
   "shb.strike.note": "Louisiana Helpr's note: {note}",
@@ -731,8 +731,8 @@ export const enShopsBrowse = {
   "shb.dash.welcomeKeep": "Free to open, and you keep the full price you set.",
   "shb.dash.welcomeSetupFee": "A one-time {fee} setup fee comes out of your first payout.",
   "shb.dash.welcomeCardFee": "If you cancel an order after you accept it, the card cost comes out of your next payout.",
-  "shb.dash.welcomePaid": "We send your money to your bank after the buyer gets their order. You set up payouts once in Settings.",
-  "shb.dash.welcomePaidPaused": "We send your money to your bank after the buyer gets their order. Payout setup is paused for now, and we'll let you know when it's back.",
+  "shb.dash.welcomePaid": "We send your money to your bank after the buyer gets their order. You add your bank once in Settings.",
+  "shb.dash.welcomePaidPaused": "We send your money to your bank after the buyer gets their order. Adding a bank is paused for now, and we'll let you know when it's back.",
   // Q3-26 review (V-466): the custom box's hint names services, so a cleaner sees how a job with no set price sells.
   "shb.edit.quotesServicesHint": "Buyers tell you what they need, like a house cleaning or a yard job, and you send a price. They pay for it in the app. They pay in full when they accept it.",
   // Q3-47 (V-437): the one line under the Shops title on Browse.

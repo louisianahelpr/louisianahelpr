@@ -14,8 +14,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchCustomOrders } from "@/lib/shops/orders";
 import { CUSTOM_REQUEST_MAX, sendCustomRequest } from "@/lib/shops/customRequests";
+import { addRequestPhotos } from "@/lib/shops/requestPhotos";
 import { louisianaToday } from "@/lib/shops/preorders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { ShopRequestPhotoPicker } from "./ShopRequestPhotos";
 import { ShopCard } from "./ShopProfile";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -41,16 +43,33 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
   // "Wanted by", and an unanswered request ends on that day.
   const [needBy, setNeedBy] = useState("");
   const bounds = wantedDateBounds();
+  // SHO-327: up to 3 photos, held on the device until the request exists. The ones that didn't go stay for a retry:
+  // the request itself is already with the shop, so a failed photo never reads as a failed request.
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [unsent, setUnsent] = useState<{ requestId: string; files: File[] } | null>(null);
   // SHO-420: at the Shops strike limit the server refuses a request (shop_strikes_blocked); say so up front instead.
   const struck = useShopsPausedForMe();
   const send = useMutation({
-    mutationFn: () => sendCustomRequest(shopId, text, needBy || null),
-    onSuccess: () => {
+    mutationFn: async () => {
+      const requestId = await sendCustomRequest(shopId, text, needBy || null);
+      return { requestId, files: await addRequestPhotos(requestId, photos) };
+    },
+    onSuccess: (left) => {
+      setUnsent(left.files.length > 0 ? left : null);
+      setPhotos([]);
       setSent(true);
       setText("");
       setNeedBy("");
       setError(null);
       // SHO-337: the confirmation links to My orders, so the request list is read fresh there.
+      void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
+    },
+    onError: (err) => setError(shopsErrorMessage(err)),
+  });
+  const retryPhotos = useMutation({
+    mutationFn: async (left: { requestId: string; files: File[] }) => ({ ...left, files: await addRequestPhotos(left.requestId, left.files) }),
+    onSuccess: (left) => {
+      setUnsent(left.files.length > 0 ? left : null);
       void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
     },
     onError: (err) => setError(shopsErrorMessage(err)),
@@ -71,7 +90,17 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
             {t("shb.sp.cr.sentBefore")}{" "}
             <Link to="/shops/orders" className="font-semibold underline underline-offset-2">{t("shb.tab.myOrders")}</Link>{t("shb.sp.cr.sentAfter")}
           </p>
-          <Button type="button" variant="outline" onClick={() => setSent(false)}>{t("shb.sp.cr.again")}</Button>
+          {unsent && (
+            <div className="space-y-2" data-testid="shop-custom-request-photos-unsent">
+              <p className="text-ds-13 text-destructive-ink">
+                {unsent.files.length === 1 ? t("shb.sp.cr.photosFailed1") : t("shb.sp.cr.photosFailed", { n: unsent.files.length })}
+              </p>
+              <Button type="button" variant="outline" disabled={retryPhotos.isPending} onClick={() => retryPhotos.mutate(unsent)}>
+                {retryPhotos.isPending ? t("shb.sp.cr.photosRetrying") : t("shb.sp.cr.photosRetry")}
+              </Button>
+            </div>
+          )}
+          <Button type="button" variant="outline" disabled={retryPhotos.isPending} onClick={() => { setUnsent(null); setSent(false); }}>{t("shb.sp.cr.again")}</Button>
         </div>
       ) : (
         <div className="space-y-4">
@@ -111,6 +140,7 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
               {needByOut ? t("shb.sp.cr.needByRange") : t("shb.sp.cr.needByHint")}
             </p>
           </div>
+          <ShopRequestPhotoPicker photos={photos} setPhotos={setPhotos} busy={send.isPending} />
           <Button type="button" className="btn-grad-primary w-full" disabled={!trimmed || send.isPending || needByOut} onClick={() => send.mutate()}>
             {send.isPending ? t("shb.sp.cr.sending") : t("shb.sp.cr.send")}
           </Button>

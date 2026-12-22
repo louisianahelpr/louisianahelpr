@@ -5370,12 +5370,14 @@ html body .app-top-bar h1.text-page-title {
    measured 28px lower before (dashboards build run 4 shots). */
 /* The section shell (owner, 2026-10-19): a title card holding the shared top bar is no card at all, no padding
    and no border, so Jobs and Messages put the bar, toggle and search row exactly where SectionScreen does. */
-.page-title-card:has(.app-top-bar) { padding: 0 !important; border-width: 0 !important; }
+.page-title-card:has(.app-top-bar) { padding: 0 !important; border-width: 0 !important; border-radius: 0 !important; }
 /* The Explore header at rest is that same no-card box on every width (on the desktop website its bar's title moves
    into the global header, so :has(.app-top-bar) alone missed it and the card kept 16px of padding and a 1px border
    that the scrolled reset below then took away: the header moved 1px and the list jumped 22px at 1440). */
-.page-title-card:has(.explore-header) { padding: 0 !important; border-width: 0 !important; }
-.container:has(> div > .page-title-card .app-top-bar) .page-panel { border-width: 0 !important; }
+.page-title-card:has(.explore-header) { padding: 0 !important; border-width: 0 !important; border-radius: 0 !important; }
+/* D-052: with no border the panel is unseen, and its rounded corner cut the first letter of the first line in it.
+   The title card above drops its corner for the same reason: on the desktop website it cut the first tab's underline. */
+.container:has(> div > .page-title-card .app-top-bar) .page-panel { border-width: 0 !important; border-radius: 0 !important; }
 .container:has(> div > .page-title-card .app-top-bar) { padding-top: 0 !important; }
 
 /* THE EXPLORE HEADER IS STEADY (owner, 2026-10-22: "header doesn't collapse ... 3px header nudge = jumpy";

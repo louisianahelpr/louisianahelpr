@@ -80,6 +80,13 @@ export const CARD_HOLD_COPY = {
     `We couldn't charge your card for "${title}", so the hire didn't go through. Your card was not charged and the hold is released. Open the job and tap Pay to post to pay again.`,
   confirmTitle: "Confirm your card",
   confirm: (title: string) => `Your bank needs you to confirm your card for "${title}" before you can hire. Open the job and tap Pay to post to pay with your card again.`,
+  /** JOB-110: a held card Stripe lets go of soon. The job stays listed; the button is the job page's "Confirm your card". */
+  reconfirmTitle: "Confirm your card to keep your job listed",
+  reconfirm: (title: string) =>
+    `The hold on your card for "${title}" ends in about 2 days. Open the job and tap Confirm your card to hold the same amount again. The old hold is released and you're only charged when you hire someone.`,
+  reconfirmCheckout: (amountCents: number) =>
+    `This replaces the ${holdDollars(amountCents)} hold on your card, which ends soon. You're not charged now. You're only charged when you hire a Helpr.`,
+  reconfirmLine: (title: string) => `Your card hold for ${title}`,
   helprWaitingTitle: "Waiting on payment",
   helprWaiting: (title: string) =>
     `"${title}" is waiting on payment from the person who posted it. We've let them know, and we'll tell you when you can accept.`,

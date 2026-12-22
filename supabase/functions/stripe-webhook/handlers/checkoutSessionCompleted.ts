@@ -28,6 +28,7 @@ import { sessionJobTaxCents, JOB_TAX_CALC_KEY } from "../../_shared/jobTaxAddres
 import { checkCheckoutCardFingerprint } from "./_checkoutCardFingerprint.ts";
 import { recordWalletDefaultCard } from "./_walletDefaultCard.ts";
 import { isDeclutterSession, settleDeclutterSession } from "./declutterCheckout.ts";
+import { isWalletCardSession, saveWalletCard } from "./walletCard.ts";
 import { isShopSession, settleShopSession } from "./shopCheckout.ts";
 import { SHOP_BALANCE_KIND } from "../../_shared/shopBalance.ts";
 import { isCardHoldSession, settleCardHoldCheckout } from "./cardHoldCheckout.ts";
@@ -57,6 +58,11 @@ async function settleCheckoutSession(
   // the job / Pro / gift branches below, which match by email and job id.
   if (isDeclutterSession(session)) {
     await settleDeclutterSession(event, session, { stripe, supabase, logStep });
+    return;
+  }
+  // JOB-108: a card added in Settings > Payment methods. Nothing is charged.
+  if (isWalletCardSession(session)) {
+    await saveWalletCard(event, session, { stripe, supabase, logStep });
     return;
   }
   // Shops M1: a card HOLD for a shop order (capture_method=manual). Nothing is

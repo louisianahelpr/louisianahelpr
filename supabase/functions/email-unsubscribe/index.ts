@@ -80,7 +80,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeadersFull as corsHeaders } from '../_shared/cors.ts'
 import { getAppUrl } from '../_shared/appUrl.ts'
-import { unsubscribeListFrom, unsubscribeSigningConfigured, verifyUnsubscribeToken } from '../_shared/unsubscribe.ts'
+import { unsubscribeListFrom, unsubscribeSigningConfigured, verifyGiftAlertConfirmToken, verifyUnsubscribeToken } from '../_shared/unsubscribe.ts'
 import { serve } from "../_shared/buildStamp.ts";
 
 /**
@@ -239,7 +239,7 @@ function text(body: string, status: number): Response {
 }
 
 type PageResult =
-  | { status: 'unsubscribed' | 'resubscribed'; list: string }
+  | { status: 'unsubscribed' | 'resubscribed' | 'confirmed'; list: string }
   | { error: 'invalid_link' | 'unavailable' | 'failed' }
 
 /** The /unsubscribe web page's answer: JSON it renders as words. */
@@ -257,7 +257,7 @@ function json(body: PageResult, status: number): Response {
  */
 function toConfirmPage(url: URL): Response {
   const q = new URLSearchParams()
-  for (const k of ['e', 'sig', 'list']) {
+  for (const k of ['e', 'sig', 'list', 'confirm']) {
     const v = url.searchParams.get(k)
     if (v !== null) q.set(k, v)
   }
@@ -270,6 +270,45 @@ function toConfirmPage(url: URL): Response {
       'X-Robots-Tag': 'noindex, nofollow',
     },
   })
+}
+
+/**
+ * FTU-1024: the inbox's owner said yes. A list that was waiting replaces the old one. The update applies only to the row
+ * as it was read, so a sign-up or a send landing in between is never overwritten; the page says to try again.
+ */
+async function confirmGiftAlerts(email: string): Promise<Response> {
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    (Deno.env.get('SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'))!,
+  )
+  const { data: row, error: readError } = await supabase
+    .from('gift_price_alerts')
+    .select('id, pending_items, updated_at')
+    .eq('email', email)
+    .maybeSingle()
+  if (readError) {
+    console.error('[email-unsubscribe] gift_price_alerts confirm read failed:', readError.message)
+    return json({ error: 'failed' }, 500)
+  }
+  // The season's sign-ups are deleted after January, so an old link has nothing left to confirm.
+  if (!row) return json({ error: 'invalid_link' }, 400)
+  const now = new Date().toISOString()
+  const { data: written, error: writeError } = await supabase
+    .from('gift_price_alerts')
+    .update({
+      confirmed_at: now,
+      unsubscribed_at: null,
+      updated_at: now,
+      ...(row.pending_items ? { items: row.pending_items, pending_items: null } : {}),
+    })
+    .eq('id', row.id)
+    .eq('updated_at', row.updated_at)
+    .select('id')
+  if (writeError || (written?.length ?? 0) === 0) {
+    console.error('[email-unsubscribe] gift_price_alerts confirm write failed:', writeError?.message ?? 'row changed since read')
+    return json({ error: 'failed' }, 500)
+  }
+  return json({ status: 'confirmed', list: 'gift_price_alerts' }, 200)
 }
 
 serve(async (req) => {
@@ -292,13 +331,13 @@ serve(async (req) => {
   //   anything else, `List-Unsubscribe=One-Click` included: an RFC 8058
   //       one-click unsubscribe from a mail client, answered with text, the
   //       signed parameters read from the query as before.
-  let action: 'unsubscribe' | 'resubscribe' = 'unsubscribe'
+  let action: 'unsubscribe' | 'resubscribe' | 'confirm' = 'unsubscribe'
   let fromPage = false
   let token = url.searchParams
   try {
     const form = new URLSearchParams(await req.text())
     const sent = form.get('action')
-    if (sent === 'unsubscribe' || sent === 'resubscribe') {
+    if (sent === 'unsubscribe' || sent === 'resubscribe' || sent === 'confirm') {
       action = sent
       fromPage = true
       token = form
@@ -314,6 +353,13 @@ serve(async (req) => {
     // worked when nothing was written is the exact defect this replaces.
     console.error('[email-unsubscribe] no EMAIL_UNSUBSCRIBE_SECRET or CRON_SECRET configured')
     return fail('unavailable', 503, 'Unsubscribe temporarily unavailable')
+  }
+
+  // FTU-1024: "Confirm price alerts". Its own signature, checked before any unsubscribe token.
+  if (action === 'confirm') {
+    const confirmed = await verifyGiftAlertConfirmToken(token.get('e'), token.get('sig'))
+    if (!confirmed) return fail('invalid_link', 400, 'Invalid or expired confirm link')
+    return await confirmGiftAlerts(confirmed)
   }
 
   // The list is part of what was signed: a promotions link verifies only as
@@ -334,7 +380,12 @@ serve(async (req) => {
   if (list === 'gift_price_alerts') {
     const { error: alertError } = await supabase
       .from('gift_price_alerts')
-      .update({ unsubscribed_at: action === 'resubscribe' ? null : new Date().toISOString(), updated_at: new Date().toISOString() })
+      .update({
+        unsubscribed_at: action === 'resubscribe' ? null : new Date().toISOString(),
+        // The link came from this inbox, so turning alerts back on confirms the address too (FTU-1024).
+        ...(action === 'resubscribe' ? { confirmed_at: new Date().toISOString() } : {}),
+        updated_at: new Date().toISOString(),
+      })
       .eq('email', email)
       .select('id')
     if (alertError) {

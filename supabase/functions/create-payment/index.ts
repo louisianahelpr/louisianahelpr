@@ -43,10 +43,12 @@ import {
   markCapturedNotHired,
   notifyHelprWaiting,
   readHold,
+  readJob,
+  LIVE_JOB_STATUSES,
   refundInstantBookingWith,
   releaseCardHold,
 } from "../_shared/cardHold.ts";
-import { holdPlanFor, offSessionAllowed } from "../_shared/cardHoldPlan.ts";
+import { holdPlanFor, offSessionAllowed, reconfirmDue } from "../_shared/cardHoldPlan.ts";
 import { endCapturedNotHired } from "../_shared/instantBookSweep.ts";
 
 /**
@@ -64,6 +66,7 @@ import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { formatExactDollars, payoutWithheldMetadata, roundPayoutDownCents } from "../_shared/money.ts";
 import { payoutPromiseSentence, readPromisedPayout } from "../_shared/payoutPromise.ts";
 import { POSTER_RELEASE_BEFORE_HELPR_DONE, posterFinishRefusalMessage } from "../_shared/posterFinish.ts";
+import { decisionTextFrom, disputeDecisionLink, READ_OUR_DECISION } from "../_shared/disputeDecisionNotice.ts";
 import { helprFaultFeeCapCents, helprFaultFeeDeductedClause, ledgerHelprFaultFeeCents, restoreHelprFaultFee, takeHelprFaultFee } from "../_shared/helprFaultFee.ts";
 import { arrivalEstablished, arrivalGateMessage } from "../_shared/arrivalRule.ts";
 import { checkUnsettledDispute } from "../_shared/unsettledDispute.ts";
@@ -129,6 +132,8 @@ const ACTION_MONEY_KIND: Record<string, MoneyKind> = {
   // Q2399: the hire captures a hold already placed, where it sits (the stored
   // checkout's mode), and pays a Helpr later, so every payee shares that mode.
   capture_hold: "payout",
+  // JOB-110: opens a Checkout page that replaces the job's own card hold, so where that hold sits.
+  reconfirm_card_hold: "refund",
 };
 const STRIPE_MODE_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -285,8 +290,8 @@ const FUNDING_CLOSED_JOB_STATUSES = new Set(["completed", "cancelled"]);
  * literal buildRedirectUrl path (src/test/deepLinkOneRouter.test.ts proves
  * every literal is a route App.tsx serves).
  */
-/** The actions that make a new commitment; each needs the current Terms (see the check after `const { action } = body`). */
-const TERMS_GATED_ACTIONS: ReadonlySet<unknown> = new Set(["escrow", "capture_hold", "tip", "recurring_visit"]);
+/** The actions that make a new commitment; each needs the current Terms (see the check after `const action = ...`). */
+const TERMS_GATED_ACTIONS: ReadonlySet<unknown> = new Set(["escrow", "capture_hold", "reconfirm_card_hold", "tip", "recurring_visit"]);
 
 const QUOTE_REQUEST_RETURN_PATH = /^\/quotes\/request\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
@@ -429,7 +434,10 @@ serve(async (req) => {
 
     const body = await req.json();
     const isNative = isNativeRequest(body);
-    const { action } = body;
+    // JOB-215: "Mark resolved and pay" is the release below, plus closing the poster's own dispute in the
+    // same write (resolve_dispute_and_release). Everything else about it is an ordinary release.
+    const resolvesDispute = body.action === "resolve_dispute_release";
+    const action = resolvesDispute ? "release" : body.action;
 
     // Funding a job, a Helpr accepting a hire or offer, a tip and a series
     // visit are commitments: the caller must have accepted the current Terms
@@ -1708,6 +1716,80 @@ serve(async (req) => {
     // Not behind the switch: it acts only on a job ALREADY held (the poster's
     // switch decided that at posting), and turning the switch off must never
     // strand a card hold with nobody able to hire.
+    // ─── CONFIRM YOUR CARD AGAIN (JOB-110 / Q2444, owner answer 1 on #3658) ───
+    // A hold of $300 or more, or on a taxed kind, cannot be renewed off-session.
+    // In its last two days the poster confirms the SAME amount on a Checkout page
+    // while the job stays listed; stripe-webhook swaps the holds and releases the
+    // old one. Nothing is written here, and nothing is charged.
+    if (action === "reconfirm_card_hold") {
+      const { jobId } = body;
+      if (typeof jobId !== "string" || !STRIPE_MODE_UUID_RE.test(jobId)) throw new PublicError("Missing jobId");
+      const job = await readJob(supabaseAdmin, jobId);
+      if (!job) throw new PublicError("Job not found");
+      if (job.customer_id !== user.id) throw new PublicError("Not authorized");
+      const hold = await readHold(supabaseAdmin, jobId);
+      const oldPi = hold?.payment_intent_id;
+      if (!hold || !oldPi || job.payment_status !== "held" || !LIVE_JOB_STATUSES.includes(String(job.status)) || !reconfirmDue(hold, job)) {
+        throw new PublicError("Your card doesn't need confirming right now. Refresh the job to see where it stands.");
+      }
+      const current = await stripe.paymentIntents.retrieve(oldPi);
+      if (current.status !== "requires_capture") throw new PublicError("This hold on your card has already ended. Refresh the job to see where it stands.");
+      const cents = hold.amount_cents;
+      const carried = current.metadata ?? {};
+      const bucketSec = Math.floor(Date.now() / 1000 / 600) * 600;
+      const session = await payerWallet((walletCustomer, walletRetry) => stripe.checkout.sessions.create({
+        customer: walletCustomer,
+        mode: "payment",
+        submit_type: "book",
+        line_items: [{
+          price_data: { currency: "usd", unit_amount: cents, product_data: { name: CARD_HOLD_COPY.reconfirmLine((job.title ?? "your job").slice(0, 120)) } },
+          quantity: 1,
+        }],
+        custom_text: { submit: { message: CARD_HOLD_COPY.reconfirmCheckout(cents) } },
+        // Methods that can be HELD only: a bank payment cannot replace a card hold.
+        payment_method_types: ["card", "link"],
+        adaptive_pricing: { enabled: false },
+        payment_method_options: holdCheckoutPaymentMethodOptions(threeDSecureOptions(cents)),
+        // Every key a posting checkout writes on its PaymentIntent (paymentIntentExtras, above), named one by one:
+        // a creator never spreads metadata (Q343). An empty value is a key Stripe leaves unset.
+        payment_intent_data: {
+          metadata: {
+            job_id: jobId,
+            customer_id: user.id,
+            customer_fee_percent: carried.customer_fee_percent ?? "",
+            helper_fee_percent: carried.helper_fee_percent ?? "",
+            helper_fee_flat_cents: carried.helper_fee_flat_cents ?? "",
+            fee_model: carried.fee_model ?? "",
+            poster_fee_flat_cents: carried.poster_fee_flat_cents ?? "",
+            service_fee_cents: carried.service_fee_cents ?? "",
+            pay_in_four: carried.pay_in_four ?? "",
+            onboarding_fee_charged: carried.onboarding_fee_charged ?? "",
+            [JOB_TAX_CALC_KEY]: carried[JOB_TAX_CALC_KEY] ?? "",
+            [JOB_TAX_CENTS_KEY]: carried[JOB_TAX_CENTS_KEY] ?? "",
+            card_hold: "1",
+            card_hold_off_session: carried.card_hold_off_session ?? "",
+            card_hold_reconfirm: oldPi,
+          },
+        },
+        success_url: buildRedirectUrl(`/payment-success?job_id=${jobId}`, isNative),
+        cancel_url: buildRedirectUrl(`/jobs/${jobId}`, isNative),
+        expires_at: bucketSec + 60 * 60,
+        metadata: {
+          job_id: jobId, customer_id: user.id, card_hold: "1", card_hold_reconfirm: oldPi,
+          onboarding_fee_charged: hold.onboarding_fee_cents > 0 ? "true" : "false", onboarding_fee_cents: String(hold.onboarding_fee_cents),
+          [JOB_TAX_CALC_KEY]: carried[JOB_TAX_CALC_KEY] ?? "",
+          [JOB_TAX_CENTS_KEY]: carried[JOB_TAX_CENTS_KEY] ?? "",
+          wallet_save: "",
+        },
+      }, {
+        idempotencyKey: `reconfirm-${jobId}-${oldPi}-b${bucketSec}${walletRetry ? ":new-wallet" : ""}`,
+        apiVersion: CARD_HOLD_CHECKOUT_API_VERSION,
+      } as Stripe.RequestOptions));
+      return new Response(JSON.stringify({ url: session.url, cardHold: "hold" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+      });
+    }
+
     if (action === "capture_hold") {
       const { jobId } = body;
       if (typeof jobId !== "string" || !STRIPE_MODE_UUID_RE.test(jobId)) throw new PublicError("Missing jobId");
@@ -1935,6 +2017,12 @@ serve(async (req) => {
       const isPoster = forPoster || job.customer_id === user.id;
       const isHelper = !forPoster && job.helper_id === user.id;
       if (!isPoster && !isHelper) throw new PublicError("Not authorized");
+      if (resolvesDispute && (!isPoster || isHelper || forPoster || body.posterFinishes === true)) {
+        throw new PublicError("Only the person who posted this job can mark it resolved and pay.");
+      }
+      // JOB-215: a disputed job may pass the gates below only for the poster resolving it, and only through
+      // resolve_dispute_and_release (which closes the dispute and schedules the payout together, or neither).
+      const resolvableDispute = (status: string) => resolvesDispute && status === "disputed";
       // THE POSTER FINISHES THE JOB (owner 11-10, "Mow and Weed Eat" 7b1da54b): past the job's day (or its continue
       // day's) with no done from the Helpr, the poster may mark it done and release the money themselves. The one rule
       // is public.poster_finish_job_refusal (20261110160451), asked with the token's user id, never the body's. The
@@ -1997,7 +2085,7 @@ serve(async (req) => {
       // Excludes "disputed" (and every other terminal state): a disputed job
       // can only be resolved through the admin dispute actions below, never the
       // normal two-party release path.
-      if (!["in_progress", "revision_requested", "accepted"].includes(job.status)) {
+      if (!["in_progress", "revision_requested", "accepted"].includes(job.status) && !resolvableDispute(job.status)) {
         throw new PublicError(
           job.status === "disputed"
             ? "This job is currently under dispute. Payment cannot be released until the dispute is resolved."
@@ -2156,7 +2244,7 @@ serve(async (req) => {
           }
           const done = alreadyDone(job);
           if (done) return done;
-          if (!LIVE_RELEASE_STATUSES.includes(job.status)) {
+          if (!LIVE_RELEASE_STATUSES.includes(job.status) && !resolvableDispute(job.status)) {
             throw new PublicError(
               job.status === "disputed"
                 ? "This job is currently under dispute. Payment cannot be released until the dispute is resolved."
@@ -2185,7 +2273,9 @@ serve(async (req) => {
           // charge.refunded), over 'chargeback' and over 'unpaid' (no intent,
           // no check), and the payout cron paid the Helpr ~3 days later. The
           // payment_status read here is ALSO pinned on the write below.
-          if (job.payment_status !== "escrow") {
+          // JOB-215: approved before the dispute, so its payout is already scheduled; resolving only closes the case.
+          const alreadyScheduled = resolvableDispute(job.status) && ["payout_pending", "released"].includes(job.payment_status);
+          if (job.payment_status !== "escrow" && !alreadyScheduled) {
             console.error(`[create-payment] release REFUSED for job ${jobId}: payment_status '${job.payment_status}' is not held escrow`);
             throw new PublicError(
               "This job's payment isn't held right now (it is being refunded, was refunded, is under a card dispute, or was never paid), so it can't be released. Nothing was moved.",
@@ -2223,6 +2313,36 @@ serve(async (req) => {
         } else if (job.status === "accepted") {
           // If job was still in accepted, move to in_progress when one party marks complete
           updateFields.status = "in_progress";
+        }
+
+        if (resolvableDispute(job.status)) {
+          const { data: outcome, error: resolveErr } = await supabaseAdmin.rpc("resolve_dispute_and_release", {
+            p_job_id: jobId, p_user_id: user.id, p_payout_at: updateFields.payout_scheduled_at,
+          });
+          if (resolveErr) {
+            // Every refusal rolled the whole step back: the dispute is still open and nothing moved.
+            const why = String(resolveErr.message ?? "");
+            console.error(`[create-payment] resolve_dispute_release for job ${jobId} refused:`, why);
+            if (/\bban_review_open\b/.test(why)) throw new PublicError(BAN_REVIEW_RELEASE_MESSAGE);
+            if (isRefundRequestHoldRefusal(why)) throw new PublicError(REFUND_REQUEST_RELEASE_MESSAGE);
+            if (/\bdispute_settlement_in_progress\b/.test(why)) {
+              throw new PublicError("Our team is settling this dispute's payment right now. Refresh in a few minutes.");
+            }
+            if (/\bresolve_release_not_opener\b/.test(why)) {
+              throw new PublicError("Only the person who opened this dispute can close it. Our team is reviewing it.");
+            }
+            throw new PublicError("We couldn't mark that resolved, so your dispute is still open and nothing was paid. Try again.");
+          }
+          if (outcome === "already_released") {
+            return new Response(JSON.stringify({
+              success: true, bothDone: true, alreadyReleased: true, helperPayout: 0, platformFee: 0,
+            }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
+          }
+          if (outcome === "released") {
+            jobUpdated = [{ id: jobId }];
+            break;
+          }
+          continue; // The dispute was closed while this ran: re-read and decide again.
         }
 
         let conditional = supabaseAdmin.from("jobs").update(updateFields)
@@ -2318,7 +2438,9 @@ serve(async (req) => {
             user_id: job.helper_id,
             job_id: job.id,
             title: "Job approved!",
-            message: forPoster
+            message: resolvesDispute
+              ? `The dispute on "${job.title}" was marked resolved and the job was approved. ${promise}`
+              : forPoster
               ? `Our team approved "${job.title}". ${promise}`
               : `"${job.title}" was approved. ${promise}`,
             type: "payment", link: "/profile?tab=earnings",
@@ -2397,67 +2519,6 @@ serve(async (req) => {
         helperPayout: bothDone ? helperPayout : 0,
         platformFee: bothDone ? (job.platform_fee_amount || 0) : 0,
       }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
-      });
-    }
-
-    // ─── REQUEST REVISION ───
-    if (action === "request_revision") {
-      const { jobId, note } = body;
-      if (!jobId) throw new PublicError("Missing jobId");
-
-      const { data: job, error: jobError } = await supabaseAdmin
-        .from("jobs").select("*").eq("id", jobId).single();
-      if (jobError || !job) throw new PublicError("Job not found");
-      if (job.customer_id !== user.id) throw new PublicError("Not authorized");
-      if (job.status !== "in_progress") throw new PublicError("Job must be in progress to request revision");
-      // JOB-496 (owner Q7 A): a crew has no one Helpr (helper_id is null) to tell or to mark the fix done; its
-      // poster reports a problem instead, which reaches every member (group_crew_disputes).
-      if (job.is_group_job) throw new PublicError("On a crew job, use Report a problem. It reaches everyone on the crew.");
-
-      // Conditional on the status just read (race-class audit 2026-09-14).
-      // enforce_job_status_transition already refuses completed/disputed/
-      // cancelled → revision_requested, but a same-status write passes it: a
-      // double-tap re-stamped revision_requested_at and the note and sent the
-      // Helpr a second "Revision requested", and a request queued behind the
-      // Helpr's resolve_revision would have rewritten the note on a revision
-      // they had just delivered.
-      const { data: revisionUpdated, error: revisionUpdateErr } = await supabaseAdmin.from("jobs").update({
-        status: "revision_requested",
-        revision_note: note || "The person who posted this job has requested revisions.",
-        revision_requested_at: new Date().toISOString(),
-      }).eq("id", jobId).eq("status", "in_progress").select("id");
-      if (revisionUpdateErr) {
-        console.error("[create-payment] request_revision update failed:", revisionUpdateErr);
-        throw new PublicError("Failed to record revision request — please try again");
-      }
-      if (!revisionUpdated || revisionUpdated.length === 0) {
-        // Zero rows: the job left in_progress between the read and the write.
-        // Re-read to tell "a concurrent request already did this" (a clean,
-        // notification-free success) from "the job moved somewhere else".
-        const { data: nowJob, error: nowErr } = await supabaseAdmin
-          .from("jobs").select("status").eq("id", jobId).maybeSingle();
-        if (!nowErr && nowJob?.status === "revision_requested") {
-          return new Response(JSON.stringify({ success: true, alreadyRequested: true }), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
-          });
-        }
-        console.error("[create-payment] request_revision matched 0 rows; job now:", nowErr ?? nowJob?.status);
-        if (nowErr) throw new PublicError("Failed to record revision request — please try again");
-        throw new PublicError("This job is no longer in progress, so a revision can't be requested. Refresh to see its current state.");
-      }
-
-      if (job.helper_id) {
-        await insertNotifications(supabaseAdmin, {
-          user_id: job.helper_id,
-          job_id: job.id, // JOB-310
-          title: "Revision requested",
-          message: `The person who posted "${job.title}" has requested revisions: ${note || "Please check the details."}`,
-          type: "warning", link: `/jobs?job=${job.id}`,
-        });
-      }
-
-      return new Response(JSON.stringify({ success: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
       });
     }
@@ -4464,7 +4525,7 @@ serve(async (req) => {
         jobId,
         outcome: "helper",
         decidedBy: user.id,
-        decisionText: "Resolved by admin Quick Release: the full escrow was released to the helpr.",
+        decisionText: decisionTextFrom(body.decisionNote, "Resolved by admin Quick Release: the full escrow was released to the helpr."),
         helperCents: settledTransfer.amountCents,
         transferId: settledTransfer.transferId,
       });
@@ -4513,15 +4574,15 @@ serve(async (req) => {
           job_id: job.id,
           title: "Dispute resolved — payment released!",
           // Q2167: and say so when a Helpr-fault card fee came off it.
-          message: `The dispute on "${job.title}" has been resolved in your favor. ${ledgerTransferredCents != null ? `$${formatExactDollars(ledgerTransferredCents / 100)} has been transferred` : "Your payment has been transferred"}${faultClause ? ` (${faultClause})` : ""}.`,
-          type: "payment", link: "/profile?tab=earnings",
+          message: `The dispute on "${job.title}" has been resolved in your favor. ${ledgerTransferredCents != null ? `$${formatExactDollars(ledgerTransferredCents / 100)} has been transferred` : "Your payment has been transferred"}${faultClause ? ` (${faultClause})` : ""}.${READ_OUR_DECISION}`,
+          type: "payment", link: disputeDecisionLink(job.id),
         });
       }
       await insertNotifications(supabaseAdmin, {
         user_id: job.customer_id,
         title: "Dispute resolved",
-        message: `The dispute on "${job.title}" has been resolved. Payment was released to the Helpr.`,
-        type: "info", link: `/posts?job=${job.id}`,
+        message: `The dispute on "${job.title}" has been resolved. Payment was released to the Helpr.${READ_OUR_DECISION}`,
+        type: "info", link: disputeDecisionLink(job.id),
       });
 
       // Settled. The claim would expire on its own and the job is no longer
@@ -5021,9 +5082,9 @@ serve(async (req) => {
         jobId,
         outcome: "poster",
         decidedBy: user.id,
-        decisionText: disputeHelprFault && !disputeHelprFaultGone
+        decisionText: decisionTextFrom(body.decisionNote, disputeHelprFault && !disputeHelprFaultGone
           ? "Resolved by an admin Quick Refund: the Helpr was at fault, so all of the payment for the job went back to the person who posted it."
-          : "Resolved by an admin Quick Refund: most of the payment went back to the person who posted this job.",
+          : "Resolved by an admin Quick Refund: most of the payment went back to the person who posted this job."),
         refundCents: disputeRefundCents + disputeGift.spendableCents,
         refundId: disputeRefundId,
       });
@@ -5066,22 +5127,23 @@ serve(async (req) => {
           keptUnnamed: true,
           recipientId: job.customer_id ?? null,
           jobId: job.id,
-          extra: `The dispute on "${job.title}" was resolved in your favor.${disputeHelprFault ? (disputeHelprFaultGone ? " The Helpr was at fault." : " The Helpr was at fault, so all of your payment for the job comes back to you.") : ""}${disputeGift.posterSentence}`,
+          extra: `The dispute on "${job.title}" was resolved in your favor.${disputeHelprFault ? (disputeHelprFaultGone ? " The Helpr was at fault." : " The Helpr was at fault, so all of your payment for the job comes back to you.") : ""}${disputeGift.posterSentence}${READ_OUR_DECISION}`,
+          link: disputeDecisionLink(job.id, disputeRefundId),
         });
       } else {
         await insertNotifications(supabaseAdmin, {
           user_id: job.customer_id,
           title: "Dispute resolved",
-          message: `The dispute on "${job.title}" has been resolved in your favor.${disputeGift.posterSentence}`,
-          type: "payment", link: `/posts?job=${job.id}`,
+          message: `The dispute on "${job.title}" has been resolved in your favor.${disputeGift.posterSentence}${READ_OUR_DECISION}`,
+          type: "payment", link: disputeDecisionLink(job.id),
         });
       }
       if (job.helper_id) {
         await insertNotifications(supabaseAdmin, {
           user_id: job.helper_id,
           title: "Dispute resolved",
-          message: `The dispute on "${job.title}" has been resolved. The person who posted it has been refunded.`,
-          type: "info", link: `/jobs?job=${job.id}`,
+          message: `The dispute on "${job.title}" has been resolved. The person who posted it has been refunded.${READ_OUR_DECISION}`,
+          type: "info", link: disputeDecisionLink(job.id),
         });
       }
 

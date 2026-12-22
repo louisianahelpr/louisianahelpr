@@ -6,6 +6,7 @@ import { isUnusableConnectAccountError } from "../../_shared/stripeAccountUsable
 import { enforceConnectAccountFingerprints } from "../../_shared/paymentFingerprint.ts";
 import { postSlackOpsAlert } from "../../_shared/slack-alerts.ts";
 import { handlePlatformAccountUpdated } from "./platformAccountUpdated.ts";
+import { recordPayoutChecking } from "../../_shared/payoutChecking.ts";
 import { recordConnectChange } from "../../_shared/connectRecord.ts";
 
 const NEEDS_ATTENTION_TITLE = "Payout account needs attention";
@@ -257,6 +258,8 @@ export async function handleAccountUpdated(
       });
     }
   }
+
+  await recordPayoutChecking(supabase, helperProfile.user_id, account);
 
   if (becameEnabled) {
     // Q872 — the residual same-snapshot race. Two deliveries can read the

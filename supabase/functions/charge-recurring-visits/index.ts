@@ -57,6 +57,8 @@
 // see the 23505 branch, which now proves whose intent it is holding before it
 // decides.
 
+import { isMissingCustomerError } from "../_shared/stripeCustomer.ts";
+import { cardOwner, walletChosenAt } from "../_shared/walletCards.ts";
 import { isTestObjectUnderLiveKey, logTestObjectUnderLiveKey } from "../_shared/stripeAccountUsable.ts";
 import { serve } from "../_shared/buildStamp.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
@@ -179,7 +181,7 @@ function addDays(ymd: string, n: number): string {
  *   email the poster about a problem that is ours) and never as a card.
  */
 type SeriesCard =
-  | { kind: "card"; customerId: string; paymentMethodId: string }
+  | { kind: "card"; customerId: string; paymentMethodId: string; chosen?: boolean }
   | { kind: "none"; reason: string }
   | { kind: "test_object"; paymentIntentId: string }
   | { kind: "unknown"; message: string };
@@ -200,7 +202,7 @@ async function seriesCard(stripe: Stripe, paymentIntentId: string | null): Promi
     if (err?.type === "StripeInvalidRequestError" && err?.code === "resource_missing") {
       return { kind: "none", reason: `checkout payment ${paymentIntentId} not found` };
     }
-    return { kind: "unknown", message: e instanceof Error ? e.message : String(e) };
+    return { kind: "unknown", message: caughtMessage(e) };
   }
   // Q2399 (lh-money-escrow review #4): a card-hold checkout saves the card per
   // method (payment_method_options.card/link.setup_future_usage), and a hold
@@ -217,6 +219,24 @@ async function seriesCard(stripe: Stripe, paymentIntentId: string | null): Promi
   const paymentMethodId = typeof pi.payment_method === "string" ? pi.payment_method : pi.payment_method?.id;
   if (!customerId || !paymentMethodId) {
     return { kind: "none", reason: `checkout payment ${paymentIntentId} has no saved card to charge` };
+  }
+  // JOB-108: a card the poster chose in Settings > Payment methods AFTER this series was paid for replaces the one the
+  // series started on (so an expired or lost card can be changed). Only on this same Stripe customer, and only a card
+  // still attached to it. Stripe not answering is `unknown`, like the read above: never a guess at which card.
+  let customer: Stripe.Customer | Stripe.DeletedCustomer;
+  try {
+    customer = await stripe.customers.retrieve(customerId, { expand: ["invoice_settings.default_payment_method"] });
+  } catch (e) {
+    if (isMissingCustomerError(e, customerId)) return { kind: "card", customerId, paymentMethodId };
+    return { kind: "unknown", message: caughtMessage(e) };
+  }
+  if ((customer as Stripe.DeletedCustomer).deleted) return { kind: "card", customerId, paymentMethodId };
+  const chosen = (customer as Stripe.Customer).invoice_settings?.default_payment_method;
+  if (
+    walletChosenAt(customer as Stripe.Customer) > (pi.created ?? 0) && chosen && typeof chosen === "object" &&
+    chosen.type === "card" && cardOwner(chosen) === customerId && chosen.id !== paymentMethodId
+  ) {
+    return { kind: "card", customerId, paymentMethodId: chosen.id, chosen: true };
   }
   return { kind: "card", customerId, paymentMethodId };
 }
@@ -1365,7 +1385,7 @@ serve(async (req) => {
               } is on its way back to your card.`
               : `The visit on ${listVisitDates([String(row.visit_date)])} wasn't booked because the series ended or the date changed hands after it was paid. Nothing from the $${
                 (Number(row.amount_cents) / 100).toFixed(2)
-              } payment could come back to your card. Questions: admin@louisianahelpr.com.`)
+              } payment could come back to your card. Questions? Tap Helpr support in the app.`)
             : `The visit on ${listVisitDates([String(row.visit_date)])} couldn't be booked, so we refunded what you paid for it.`,
           type: "job_updates",
           link,
@@ -2076,6 +2096,7 @@ serve(async (req) => {
         // Q210(b): a paid row already holds the money; no card is looked up.
         let customerId: string | undefined;
         let paymentMethodId: string | undefined;
+        let cardKey = "";
         if (!paidRow) {
           const card = await seriesCard(stripe, parent.stripe_payment_intent_id as string | null);
           if (card.kind === "unknown") {
@@ -2096,6 +2117,9 @@ serve(async (req) => {
           }
           customerId = card.customerId;
           paymentMethodId = card.paymentMethodId;
+          // JOB-108: Stripe refuses one key with two different cards, so a changed card has its own key. An earlier
+          // charge on the old card is still found first by the lookup below, whichever key it was made on.
+          if (card.chosen) cardKey = `:card-${card.paymentMethodId}`;
         }
 
         // ── Re-read right before the charge (money audit LOW-10) ──────────
@@ -2209,8 +2233,8 @@ serve(async (req) => {
         // two overlapping runs of one day (they read the same list).
         const refundedOfClaim = prior.kind === "none" ? prior.refundedIds ?? [] : [];
         const chargeKey = refundedOfClaim.length > 0
-          ? `recurring-visit:${parent.id}:${visitDate}:${hold.id}:after-${refundedOfClaim[0]}`
-          : `recurring-visit:${parent.id}:${visitDate}:${hold.id}`;
+          ? `recurring-visit:${parent.id}:${visitDate}:${hold.id}:after-${refundedOfClaim[0]}${cardKey}`
+          : `recurring-visit:${parent.id}:${visitDate}:${hold.id}${cardKey}`;
 
         // ONE call site, but up to TWO attempts on the SAME key — see
         // `attemptVisitCharge`. A network fault here is not a decline.
@@ -2749,7 +2773,7 @@ serve(async (req) => {
                 } after it was charged. $${(refundedCents / 100).toFixed(2)} is on its way back to your card.`
                 : `The visit on ${listVisitDates([visitDate])} wasn't booked because ${
                   seriesEndedMidRun ? "the series ended" : "the date changed hands"
-                } after it was charged. Nothing from the $${(withheldCents / 100).toFixed(2)} charge could come back to your card. Questions: admin@louisianahelpr.com.`,
+                } after it was charged. Nothing from the $${(withheldCents / 100).toFixed(2)} charge could come back to your card. Questions? Tap Helpr support in the app.`,
               type: "job_updates",
               link,
             }).select("id");
@@ -2862,7 +2886,7 @@ serve(async (req) => {
             user_id: holderId,
             job_id: child.id,
             title: "Your next visit is booked",
-            message: `"${parent.title}" on ${visitDate} is confirmed and paid. Can't make it? Cancel this visit from My Jobs.`,
+            message: `"${parent.title}" on ${listVisitDates([visitDate])} is confirmed and paid. Can't make it? Cancel this visit from My Jobs.`,
             type: "job_updates",
             // THIS visit, not the My Jobs default bucket — a confirmed booking
             // is `scheduled`, and /jobs opens on "Needs you".
@@ -2872,7 +2896,7 @@ serve(async (req) => {
             user_id: parent.customer_id,
             job_id: child.id,
             title: "Next visit funded",
-            message: `"${parent.title}" on ${visitDate} is booked and its payment is held.`,
+            message: `"${parent.title}" on ${listVisitDates([visitDate])} is booked and its payment is held.`,
             type: "job_updates",
             link: `/posts?job=${child.id}`,
           },
@@ -3064,7 +3088,7 @@ async function notifyPosterCardProblem(
   // `job_id: parent.id` is the SUBJECT (Q139): the Q137 seed boundary reads it,
   // so a seed series never notifies a real party. A zero-row insert it dropped
   // BY DESIGN is not a failure (same rule as the booking rows above, Q158).
-  const posterLink = cause === "held" ? "/posts" : "/profile?tab=payment";
+  const posterLink = cause === "held" || reason === "no_saved_card" ? "/posts" : "/profile?tab=settings&cards=1";
   // JOB-532 (audit 1216): the notices printed the raw "2026-12-05"; they say "Sat Dec 5" like every series notice.
   const day = listVisitDates([visitDate]);
   const { data: posterRows, error } = await supabase.from("notifications").insert({

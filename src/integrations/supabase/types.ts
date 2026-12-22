@@ -5497,6 +5497,7 @@ export type Database = {
           payout_split: Json | null
           poster_answer: string | null
           poster_answered_at: string | null
+          prior_status: string | null
           reason: string
           status: string
         }
@@ -5524,6 +5525,7 @@ export type Database = {
           payout_split?: Json | null
           poster_answer?: string | null
           poster_answered_at?: string | null
+          prior_status?: string | null
           reason: string
           status?: string
         }
@@ -5551,6 +5553,7 @@ export type Database = {
           payout_split?: Json | null
           poster_answer?: string | null
           poster_answered_at?: string | null
+          prior_status?: string | null
           reason?: string
           status?: string
         }

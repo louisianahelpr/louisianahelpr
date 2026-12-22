@@ -13,7 +13,7 @@
  * mounted (JOB-286 with payout_pending and no payout account; FTU-0384 as the side that did not file).
  *
  * @mutate supabase/migrations/20261203200338_review_notice_pairs_the_reciprocal.sql |       AND reviewer_id = NEW.reviewee_id -- JOB-365 |       -- JOB-365
- * @mutate supabase/migrations/20261203200339_second_fix_request_resets_the_round.sql |   IF NEW.status = 'revision_requested'\n     AND (OLD.status IS DISTINCT FROM 'revision_requested'\n          OR NEW.revision_requested_at IS DISTINCT FROM OLD.revision_requested_at) THEN\n    NEW.revision_deadline | IF NEW.status = 'revision_requested'\n     AND (OLD.status IS DISTINCT FROM 'revision_requested') THEN\n    NEW.revision_deadline
+ * @mutate supabase/migrations/20261221202011_withdrawn_dispute_returns_to_its_fix.sql |   IF NEW.status = 'revision_requested'\n     AND (OLD.status IS DISTINCT FROM 'revision_requested'\n          OR NEW.revision_requested_at IS DISTINCT FROM OLD.revision_requested_at) THEN\n    NEW.revision_deadline | IF NEW.status = 'revision_requested'\n     AND (OLD.status IS DISTINCT FROM 'revision_requested') THEN\n    NEW.revision_deadline
  * @mutate supabase/migrations/20261203200340_auto_tip_skips_manual_tip.sql |         AND mt.source <> 'auto' AND mt.payment_status = 'paid'\n    )\n  UNION ALL |         AND false\n    )\n  UNION ALL
  * @mutate supabase/functions/auto-tip-charge/index.ts |         if ((manualTips ?? []).length > 0) { |         if (false) {
  * @mutate supabase/functions/create-payment/index.ts |       if ((autoTips ?? []).length > 0) { |       if (false) {
@@ -168,7 +168,7 @@ describe("fix queue 12-03 Q1-11", () => {
   it("JOB-285 a second fix request (same status, a new revision_requested_at) resets the round and is counted", () => {
     const round = /IF NEW\.status = 'revision_requested' AND \(OLD\.status IS DISTINCT FROM 'revision_requested' OR NEW\.revision_requested_at IS DISTINCT FROM OLD\.revision_requested_at\) THEN/;
     for (const fn of ["set_revision_deadline", "track_revision_scope_creep"]) {
-      expect(DEFS.get(fn)?.file, fn).toBe("20261203200339_second_fix_request_resets_the_round.sql");
+      expect(DEFS.get(fn)?.file, fn).toBe("20261221202011_withdrawn_dispute_returns_to_its_fix.sql");
       expect(flat(fn), fn).toMatch(round);
     }
     expect(flat("set_revision_deadline")).toMatch(/NEW\.revision_deadline := now\(\) \+ interval '72 hours'; NEW\.revision_completed_at := NULL; NEW\.revision_acceptance_deadline := NULL;/);

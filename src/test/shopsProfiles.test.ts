@@ -245,6 +245,7 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       // SHO-263 / SHO-300 / SHO-364: the 24 h problem window and the 48 h no-show answer.
       "20261222200302_sho263_300_364_problem_windows.sql": ["no_show_reported", "no_show_answer_closed", "problem_window_closed"],
       // SHO-301: part of the price back.
+      "20261222200306_sho070_home_food_waits_for_the_year.sql": ["cottage_year_unconfirmed"],
       "20261222200304_sho301_part_refunds.sql": ["part_already_refunded", "part_refund_too_big"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {

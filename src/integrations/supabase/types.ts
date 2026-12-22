@@ -16489,6 +16489,7 @@ export type Database = {
           cancel_policy: string
           category: string
           closed_at: string | null
+          cottage_year_asked: number | null
           created_at: string
           custom_orders: string
           daily_order_cap: number | null
@@ -16528,6 +16529,7 @@ export type Database = {
           cancel_policy?: string
           category: string
           closed_at?: string | null
+          cottage_year_asked?: number | null
           created_at?: string
           custom_orders?: string
           daily_order_cap?: number | null
@@ -16567,6 +16569,7 @@ export type Database = {
           cancel_policy?: string
           category?: string
           closed_at?: string | null
+          cottage_year_asked?: number | null
           created_at?: string
           custom_orders?: string
           daily_order_cap?: number | null

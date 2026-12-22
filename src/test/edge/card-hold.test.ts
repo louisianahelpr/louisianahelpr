@@ -901,6 +901,13 @@ describe("card hold at posting (Q2399)", () => {
       expect(updates("jobs")[0].payload).toMatchObject({ stripe_payment_intent_id: "pi_new" });
       expect(updates("jobs")[0].filters).toContainEqual({ op: "eq", column: "stripe_payment_intent_id", value: "pi_hold" });
     });
+    // @mutate supabase/functions/stripe-webhook/handlers/cardHoldCheckout.ts | .update(mustPayAgain ? { stripe_payment_intent_id: pi.id } : { | .update(false ? { stripe_payment_intent_id: pi.id } : {
+    it.each(["failed", "needs_action"])("a redelivery whose new hold is %s leaves the session cleared, so the poster can pay again", async (state) => {
+      await confirmed(due({ state, payment_intent_id: "pi_new" }), [], "canceled");
+      expect(updates("jobs")).toHaveLength(1);
+      expect(updates("jobs")[0].payload).toEqual({ stripe_payment_intent_id: "pi_new" });
+      expect(stripeMock.paymentIntents.cancel.mock.calls.map((c: unknown[]) => c[0])).toEqual(["pi_hold"]);
+    });
   });
 
   describe("ROUND 2 (2026-10-25 go-live reviews)", () => {

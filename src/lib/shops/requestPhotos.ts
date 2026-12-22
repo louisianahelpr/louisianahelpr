@@ -26,7 +26,16 @@ async function addOne(requestId: string, file: File): Promise<void> {
   if (typeof path !== "string" || typeof token !== "string") throw new Error("request_photos_unavailable");
   const { error } = await supabase.storage.from(BUCKET).uploadToSignedUrl(path, token, cleaned, { contentType: cleaned.type });
   // Gives the place back, so a retry isn't refused as a fourth photo. The daily purge clears it if this fails too.
-  const giveBack = () => invokeRequestPhotos({ action: "remove", path }).catch((e: unknown) => report(e, { tags: { area: "shops-request-photos", action: "free-place" } }));
+  // True when the photo turns out to be on the request already: its check passed and only the answer was lost.
+  const giveBack = async (): Promise<boolean> => {
+    try {
+      await invokeRequestPhotos({ action: "remove", path });
+    } catch (e) {
+      if (e instanceof Error && e.message === "photo_already_added") return true;
+      report(e, { tags: { area: "shops-request-photos", action: "free-place" } });
+    }
+    return false;
+  };
   if (error) {
     await giveBack();
     throw error;
@@ -34,8 +43,9 @@ async function addOne(requestId: string, file: File): Promise<void> {
   try {
     await invokeRequestPhotos({ action: "confirm", path });
   } catch (e) {
-    await giveBack();
-    throw e;
+    // The function already deleted a file that isn't a photo, so there is no place to give back.
+    if (e instanceof Error && e.message === "photo_not_an_image") throw e;
+    if (!(await giveBack())) throw e;
   }
 }
 

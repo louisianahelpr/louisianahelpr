@@ -11,8 +11,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 
 const h = vi.hoisted(() => ({ jobs: [] as unknown[], other: { data: [] as unknown[] | null, error: null as unknown }, files: [] as Blob[], toast: vi.fn() }));
 vi.mock("sonner", () => ({ toast: Object.assign(h.toast, { error: vi.fn(), success: vi.fn() }) }));
+const noTips = vi.hoisted(() => {
+  const q = { select: () => q, eq: () => q, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(ok) };
+  return q;
+});
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { rpc: vi.fn(async (fn: string) => (fn === "get_other_earnings_export" ? h.other : { data: h.jobs, error: null })) },
+  supabase: { from: () => noTips, rpc: vi.fn(async (fn: string) => (fn === "get_other_earnings_export" ? h.other : { data: h.jobs, error: null })) },
 }));
 vi.mock("@/lib/fileExport", () => ({ saveOrShareFile: vi.fn(async (f: { blob: Blob }) => { h.files.push(f.blob); }) }));
 

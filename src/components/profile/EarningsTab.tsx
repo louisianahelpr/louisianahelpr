@@ -38,6 +38,7 @@ import { usePayoutsCsvExport } from "@/components/profile/earningsTab/usePayouts
 import { EarningsToolsMenu, TaxDownloadLink } from "@/components/profile/earningsTab/EarningsToolsMenu";
 import { type EarningsRange } from "@/components/profile/earningsTab/EarningsRangeToggle";
 import { EarningsSummaryCard } from "@/components/profile/earningsTab/EarningsSummaryCard";
+import { TipsByJob } from "@/components/profile/earningsTab/TipsByJob";
 import { DeclutterSalesEarned } from "@/components/profile/earningsTab/DeclutterSalesEarned";
 import { ConnectReturnBanner } from "@/components/profile/earningsTab/ConnectReturnBanner";
 import { salesEarnedIn } from "@/lib/declutter/salePayouts";
@@ -441,6 +442,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             inProgressCount={inProgressJobs.length}
             weekProjectionShown={weekProjectionShown}
           />}
+          {!earnedFailed && salesSettled && <TipsByJob tips={rangeTipRows} jobs={completedJobs} />}
 
           <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} onSetUp={scrollToPayoutAccount} payoutChecking={salesPayoutChecking} />
 

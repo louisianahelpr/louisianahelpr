@@ -28,6 +28,7 @@ import {
 import { JOB_READABLE_COLUMNS, readableJobRows, type ReadableJobRow } from "@/lib/jobColumns";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import type { EarnedTip } from "@/components/profile/earningsTab/types";
 import { reviewText, withReviewTags } from "@/lib/reviewTags";
 
 // The row as a signed-in client can read it: jobs.offered_to_helper_id is not
@@ -259,7 +260,7 @@ export function useProfileReviews(userId: string | undefined, enabled: boolean) 
 
 /** Earnings tab — helper's non-cancelled jobs + tips on completed jobs. */
 export function useProfileEarnings(userId: string | undefined, enabled: boolean) {
-  return useQuery<{ jobs: Job[]; tips: { amount: number; job_id: string; created_at: string }[] }>({
+  return useQuery<{ jobs: Job[]; tips: EarnedTip[] }>({
     queryKey: profileKey(userId ?? "", "earnings"),
     enabled: !!userId && enabled,
     queryFn: async () => {
@@ -322,7 +323,7 @@ export function useProfileEarnings(userId: string | undefined, enabled: boolean)
         // `pending` row — written by create-payment before the tipper even
         // reaches Stripe, and left behind for good if they abandon checkout —
         // inflated the helper's earnings by money that never arrived.
-        supabase.from("tips").select("amount, job_id, created_at").eq("helper_id", id).eq("payment_status", "paid"),
+        supabase.from("tips").select("id, amount, job_id, created_at, tipper_id").eq("helper_id", id).eq("payment_status", "paid"),
       ]);
       // Cast, not `.overrideTypes()`: see the note in src/lib/jobColumns.ts.
       const jobs = readableJobRows<Job>(unwrap(jobsRes));

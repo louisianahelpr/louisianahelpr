@@ -263,7 +263,6 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   hand_refund_short: "That Stripe refund is less than this refund owes. Once the buyer has the rest, use \"other:\" with the refund ids.",
   // SHO-421 (20261216121600): an admin's own order or strike (refund through shop-checkout's admin_refund).
   // SHO-301 (20261222200304): an admin gives part of the price back.
-  order_not_charged_yet: "The buyer hasn't been charged for this order yet, so there is nothing to give back.",
   part_refund_two_payments: "This order was paid in two parts, so give the money back in Stripe and record it here.",
   order_already_refunded: "This order was already refunded.",
   part_refund_decide_by_hand: "The bank or our team is already looking at the money for this order. Settle that first.",

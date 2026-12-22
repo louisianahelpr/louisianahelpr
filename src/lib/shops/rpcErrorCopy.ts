@@ -801,6 +801,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     order_not_found: SC.order_not_found,
     order_not_open: SC.order_not_open,
     photo_not_uploaded: SC.photo_not_uploaded,
+    withdrawn_report: SC.withdrawn_report,
   },
   // SHO-263: "Something's wrong" in the 24 hours after "I got it".
   shops_report_problem_after_handover: {

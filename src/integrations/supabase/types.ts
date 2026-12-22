@@ -14967,6 +14967,7 @@ export type Database = {
           held_admin_at: string | null
           held_nudged_at: string | null
           is_seed: boolean
+          no_show_at: string | null
           order_id: string
           problem_at: string | null
           problem_note: string | null
@@ -14974,6 +14975,7 @@ export type Database = {
           problem_withdrawn_at: string | null
           ready_at: string | null
           ready_photo_path: string | null
+          reported_after_at: string | null
           shop_confirmed_at: string | null
           shop_side_at: string | null
           shop_side_note: string | null
@@ -14986,6 +14988,7 @@ export type Database = {
           held_admin_at?: string | null
           held_nudged_at?: string | null
           is_seed?: boolean
+          no_show_at?: string | null
           order_id: string
           problem_at?: string | null
           problem_note?: string | null
@@ -14993,6 +14996,7 @@ export type Database = {
           problem_withdrawn_at?: string | null
           ready_at?: string | null
           ready_photo_path?: string | null
+          reported_after_at?: string | null
           shop_confirmed_at?: string | null
           shop_side_at?: string | null
           shop_side_note?: string | null
@@ -15005,6 +15009,7 @@ export type Database = {
           held_admin_at?: string | null
           held_nudged_at?: string | null
           is_seed?: boolean
+          no_show_at?: string | null
           order_id?: string
           problem_at?: string | null
           problem_note?: string | null
@@ -15012,6 +15017,7 @@ export type Database = {
           problem_withdrawn_at?: string | null
           ready_at?: string | null
           ready_photo_path?: string | null
+          reported_after_at?: string | null
           shop_confirmed_at?: string | null
           shop_side_at?: string | null
           shop_side_note?: string | null
@@ -25420,6 +25426,83 @@ export type Database = {
           p_payment_method_id: string
         }
         Returns: Json
+      }
+      shop_untaken_delivery_cents: {
+        Args: { p_order_id: string }
+        Returns: number
+      }
+      shop_settle_no_show: {
+        Args: { p_order_id: string }
+        Returns: Json
+      }
+      shop_refund_parts_items_cents: {
+        Args: { p_order_id: string }
+        Returns: number
+      }
+      shop_refund_part_amounts: {
+        Args: { p_items_cents: number; p_order_id: string }
+        Returns: {
+          card_left_cents: number
+          items_cents: number
+          items_left_cents: number
+          premium_cents: number
+          refund_cents: number
+          tax_cents: number
+        }[]
+      }
+      shop_refund_part_block: {
+        Args: { o: Database["public"]["Tables"]["shop_orders"]["Row"] }
+        Returns: string
+      }
+      shop_refund_parts_due: {
+        Args: { p_limit: number }
+        Returns: {
+          attempts: number
+          buyer_id: string
+          checkout_session_id: string
+          livemode: boolean
+          order_id: string
+          payment_intent_id: string
+          refund_cents: number
+          refund_id: string
+          reversals: number
+          seller_id: string
+        }[]
+      }
+      shop_refund_part_executed: {
+        Args: {
+          p_error: string
+          p_refund_id: string
+          p_stripe_refund_id: string
+          p_succeeded: boolean
+        }
+        Returns: string
+      }
+      shop_refund_part_reversed: {
+        Args: { p_id: string; p_stripe_refund_id: string; p_why: string }
+        Returns: string
+      }
+      shop_digital_path_sold: {
+        Args: { p_path: string }
+        Returns: boolean
+      }
+      shop_digital_sold_paths: {
+        Args: { p_owner: string }
+        Returns: string[]
+      }
+      shop_digital_orphans: {
+        Args: { p_limit?: number }
+        Returns: {
+          storage_path: string
+        }[]
+      }
+      shop_cottage_confirmed: {
+        Args: { p_owner_id: string }
+        Returns: boolean
+      }
+      shops_cottage_year_notice_sweep: {
+        Args: never
+        Returns: number
       }
       shop_order_shop_cents: {
         Args: { o: Database["public"]["Tables"]["shop_orders"]["Row"] }

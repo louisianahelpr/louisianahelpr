@@ -18,12 +18,12 @@
  * (43 PASS on the migrations; NEW_MIGRATION=skip 0 PASS / 43 FAIL; 8 planted
  * defects each caught, measured 2026-10-15).
  */
-// @mutate supabase/migrations/20261118055848_shops_suggest_a_category.sql | BEGIN\n  PERFORM public.require_feature('suggest_category');\n  IF v_uid IS NULL THEN | BEGIN\n  IF v_uid IS NULL THEN
-// @mutate supabase/migrations/20261118055848_shops_suggest_a_category.sql |   IF public.is_caller_banned() THEN | IF false THEN
+// @mutate supabase/migrations/20261222200309_sho517_suggest_a_shop_category.sql |     PERFORM public.require_feature('suggest_category');\n |     NULL;\n
+// @mutate supabase/migrations/20261222200309_sho517_suggest_a_shop_category.sql |   IF public.is_caller_banned() THEN | IF false THEN
 // @mutate supabase/migrations/20261015051141_category_suggestions.sql | REVOKE ALL ON FUNCTION public.suggest_category(text, text) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.suggest_category(text, text) FROM PUBLIC;
 // @mutate supabase/migrations/20261015051141_category_suggestions.sql | VALUES ('suggest_category', 'testers', | VALUES ('suggest_category', 'off',
 // @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql | INSERT INTO public.admin_audit_log (admin_id, action, target_type, target_id, details)\n  VALUES (v_uid, 'review_category_suggestion' | INSERT INTO public.audit_nothing (admin_id, action, target_type, target_id, details)\n  VALUES (v_uid, 'review_category_suggestion'
-// @mutate supabase/migrations/20261118055848_shops_suggest_a_category.sql |   PERFORM pg_advisory_xact_lock(hashtext('suggest_category'), hashtext(v_uid::text)); |   PERFORM 1;
+// @mutate supabase/migrations/20261222200309_sho517_suggest_a_shop_category.sql |   PERFORM pg_advisory_xact_lock(hashtext('suggest_category'), hashtext(v_uid::text)); |   PERFORM 1;
 // @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |   SELECT * INTO v_row FROM public.category_suggestions WHERE id = p_id;\n |   SELECT * INTO v_row FROM public.category_suggestions WHERE id = p_id FOR UPDATE;\n
 // @mutate src/components/SuggestCategory.tsx |   if (!on) return null; |   if (false) return null;
 // @mutate src/components/declutter/SellSummaryCard.tsx |           <SuggestCategory area="declutter" /> | {null}
@@ -67,7 +67,11 @@ describe("Suggest a category: hidden, gated, closed (20261015051141)", () => {
   });
 
   it("1. every RPC starts with require_feature('suggest_category'); the switch is created for testers", () => {
-    for (const fn of RPCS) {
+    // SHO-517: in Shops the member's call follows the Shops switch; jobs and Declutter keep this one.
+    expect(flat(body("suggest_category"))).toContain(
+      "BEGIN IF p_area = 'shops' THEN PERFORM public.require_feature('shops'); ELSE PERFORM public.require_feature('suggest_category'); END IF;",
+    );
+    for (const fn of RPCS.slice(1)) {
       expect(body(fn), fn).toMatch(/\bBEGIN\s+PERFORM\s+public\.require_feature\('suggest_category'\);/i);
     }
     expect(flat(MIG)).toContain("VALUES ('suggest_category', 'testers',");

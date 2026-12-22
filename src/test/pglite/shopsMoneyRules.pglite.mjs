@@ -359,6 +359,8 @@ await section("SHO-070", async () => {
   const year = Number((await one("SELECT public.shop_cottage_year() AS y")).y);
   const setYear = (y) => db.exec(`CREATE OR REPLACE FUNCTION public.shop_cottage_year() RETURNS smallint LANGUAGE sql STABLE SET search_path TO 'public', 'pg_temp' AS $$ SELECT ${y}::smallint $$;`);
   const pie = uuid(), spoon = uuid();
+  // Earlier sections leave the shared test buyer with strikes, which would stop the ask before the year check.
+  await seed(() => db.query("UPDATE public.shop_strikes SET expires_at = now() - interval '1 day' WHERE user_id = $1", [BUYER]));
   // Shops is a hidden section until it opens; open it for this proof only so the ask reaches the year check.
   const was = (await one("SELECT audience FROM public.feature_switches WHERE key = 'shops'")).audience;
   await seed(() => db.exec("UPDATE public.feature_switches SET audience = 'everyone' WHERE key = 'shops'"));
@@ -391,6 +393,48 @@ await section("SHO-070", async () => {
   check(!/cottage_year_unconfirmed/.test(got ?? ""), "SHO-070: once the baker confirms, orders open again", got);
   await setYear(year);
   await seed(() => db.query("UPDATE public.feature_switches SET audience = $1 WHERE key = 'shops'", [was]));
+});
+
+await section("SHO-284", async () => {
+  // The mail sender is a recorder here: the real one posts to the email function, which reads the member's switches.
+  const real = (await one("SELECT pg_get_functiondef('public.send_notice_email(uuid,text,text,text,text,uuid)'::regprocedure) AS d")).d;
+  await db.exec(`CREATE TABLE IF NOT EXISTS public.proof_mail (user_id uuid, title text, message text);
+    CREATE OR REPLACE FUNCTION public.send_notice_email(p_user_id uuid, p_title text, p_message text, p_type text, p_link text, p_job_id uuid)
+    RETURNS void LANGUAGE sql SECURITY DEFINER AS $$ INSERT INTO public.proof_mail VALUES (p_user_id, p_title, p_message) $$;`);
+  const mail = (title, who) => rows("SELECT message FROM public.proof_mail WHERE title = $1 AND user_id = $2", [title, who]);
+  const id = await order({ readyInDays: 0 });
+  const err = await refusal(() => rpcAs(SELLER, "shops_mark_handed_over", id));
+  check(!err, "SHO-284: the shop marks the order handed over", err);
+  const got = await mail("The shop says you have your order", BUYER);
+  check(got.length === 1, "SHO-284: the buyer is emailed once that the shop says they have it", got.length);
+  check(/ by [A-Z][a-z]+day, [A-Z][a-z]+ \d+ at \d+:\d\d [AP]M; after that the shop is paid\.$/.test(got[0]?.message ?? ""), "SHO-284: the notice names the day and time to answer by", got[0]?.message);
+  const say = (who, title, link) => db.query("SELECT public.declutter_notify($1, 'payment', $2, 'words', $3)", [who, title, link]);
+  for (const t of ["The shop says the work is done", "Did you get your order?", "The shop says you missed your pickup", "The shop says you missed your delivery", "The shop says you missed your appointment", "Part of your order refunded"]) {
+    await say(BUYER, t, "/shops/orders?order=" + id);
+    check((await mail(t, BUYER)).length === 1, `SHO-284: buyer emailed once: ${t}`);
+  }
+  for (const t of ["Pickup problem reported", "Delivery problem reported", "Problem reported", "No-show reported", "Did the buyer get this order?", "Part of an order refunded", "An order was refunded"]) {
+    await say(SELLER, t, "/shops/dashboard?tab=orders");
+    check((await mail(t, SELLER)).length === 1, `SHO-284: shop emailed once: ${t}`);
+  }
+  await say(ADMIN, "Shops pickup problem reported", "/admin");
+  check((await mail("Shops pickup problem reported", ADMIN)).length === 0, "SHO-284: an admin alert is not a buyer or shop email");
+  await db.exec(real);
+});
+
+await section("SHO-517", async () => {
+  const sw = async (key) => (await one("SELECT audience FROM public.feature_switches WHERE key = $1", [key]))?.audience;
+  const set = (key, a) => seed(() => db.query("UPDATE public.feature_switches SET audience = $1 WHERE key = $2", [a, key]));
+  const was = { shops: await sw("shops"), suggest_category: await sw("suggest_category") };
+  check(was.shops !== "everyone", "SHO-517: the migration does not open Shops", was.shops);
+  const ask = (area, words) => refusal(() => as(BUYER, "SELECT public.suggest_category($1, $2)", [area, words]));
+  await set("suggest_category", "off"); await set("shops", "off");
+  check(/feature_disabled/.test((await ask("shops", "Candle making")) ?? ""), "SHO-517: refused while Shops is closed");
+  await set("shops", "everyone");
+  const got = await ask("shops", "Candle making");
+  check(!got, "SHO-517: anyone can suggest once Shops is open, whatever the testers switch says", got);
+  check(/feature_disabled/.test((await ask("jobs", "Boat washing")) ?? ""), "SHO-517: Jobs still waits for its own switch");
+  await set("shops", was.shops); await set("suggest_category", was.suggest_category);
 });
 
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");

@@ -12,7 +12,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 const h = vi.hoisted(() => ({ jobs: [] as unknown[], other: { data: [] as unknown[] | null, error: null as unknown }, files: [] as Blob[], toast: vi.fn() }));
 vi.mock("sonner", () => ({ toast: Object.assign(h.toast, { error: vi.fn(), success: vi.fn() }) }));
 const noTips = vi.hoisted(() => {
-  const q = { select: () => q, eq: () => q, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(ok) };
+  const q = { select: () => q, eq: () => q, order: () => q, range: () => q, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(ok) };
   return q;
 });
 vi.mock("@/integrations/supabase/client", () => ({

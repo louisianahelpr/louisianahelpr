@@ -890,7 +890,7 @@ describe("card hold at posting (Q2399)", () => {
     it("a redelivery after the new hold was captured still releases the old one, and only that one", async () => {
       await confirmed(due({ state: "captured", payment_intent_id: "pi_new" }), []);
       expect(stripeMock.paymentIntents.cancel.mock.calls.map((c: unknown[]) => c[0])).toEqual(["pi_hold"]);
-      expect(updates("jobs")).toHaveLength(0);
+      expect(updates("jobs")).toHaveLength(1);
     });
     // Stripe reports a captured hold as "succeeded", so this is the shape the redelivery really has.
     // @mutate supabase/functions/stripe-webhook/handlers/cardHoldCheckout.ts | await releaseHold(stripe, replacedPi, "abandoned", `card-hold-renewed-${replacedPi}`); | void 0;

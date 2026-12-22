@@ -488,7 +488,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.x.pdfColTip": "Propina",
   "mny.x.pdfKeep": "El pago neto se muestra antes de las propinas. Guarde este resumen para sus impuestos.",
   "mny.x.pdfFileLabel": "Resumen de ganancias de {period}",
-  "mny.x.tipsListed": "El pago neto de los trabajos no incluye propinas. Las propinas están en la columna Propina y otra vez en sus propias líneas, que es donde cuentan en el total.",
+  "mny.x.tipsListed": "El pago neto de los trabajos no incluye propinas. Las propinas están en la columna Propina y otra vez en sus propias líneas, que es donde cuentan en el total. La columna va por el día en que se pagó la propina, así que puede diferir de esas líneas si alguna llegó fuera de tus fechas.",
   "mny.x.pdfKeepAll": "El pago neto de los trabajos no incluye propinas. Las propinas están en la columna Propina y otra vez en sus propias líneas, que es donde cuentan en el total. Guarde este resumen para sus impuestos.",
   "mny.x.typeCol": "Tipo",
   "mny.x.whatCol": "Por qué fue",

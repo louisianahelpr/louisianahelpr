@@ -60,7 +60,7 @@ r = await as(db, "authenticated", USERS.A, "select public.export_my_data() as d"
 check("Download my data has the member's own four", r.ok && r.rows[0].d.saved_addresses.length === 4 && "shop_item_variants" in r.rows[0].d, r.err);
 await db.exec("select set_config('test.banned', '1', false)");
 r = await as(db, "authenticated", USERS.A, "update public.saved_addresses set city = 'Scott' where street = '5 Test Ln'");
-check("a banned member cannot edit one", !r.ok && /account_banned|permission denied/.test(r.err ?? ""), r.err);
+check("a banned member cannot edit one", !r.ok && /account_banned/.test(r.err ?? ""), r.err);
 r = await as(db, "authenticated", USERS.A, "delete from public.saved_addresses where street = '5 Test Ln'");
 check("the member removes one, banned or not", r.ok && (await rows()).length === 4, r.err);
 r = await as(db, "authenticated", USERS.A, add(USERS.A, "8 Test Ln"));

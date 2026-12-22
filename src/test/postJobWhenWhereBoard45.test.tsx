@@ -28,9 +28,9 @@
  * @mutate src/pages/post-job/useSavedJobAddress.ts |     if ((f.addrState ?? "").toUpperCase() !== "LA") continue; |
  * @mutate src/pages/post-job/FormStep.tsx |             savedAddress={form.savedAddress} |             savedAddress={null}
  * GROW-4 (repeat posters): the poster's other places are more WHERE cards; a rebook at one of them shows it chosen.
- * @mutate src/components/postjob/LogisticsSection.tsx |               ...otherSavedAddresses.map((p, i) => ({ value: `saved-${i + 1}`, label: p.streetAddress, sub: p.fromSettings ? tr("postJob.w.fromSettings", { city: p.city }) : tr("postJob.w.fromEarlier", { city: p.city }) })), |
- * @mutate src/components/postjob/LogisticsSection.tsx |    const picked = v === "saved" ? savedAddress : /^saved-\d+$/.test(v) ? places[Number(v.slice(6))] : undefined; |    const picked = v === "saved" ? savedAddress : undefined;
- * @mutate src/components/postjob/LogisticsSection.tsx |   const places = savedAddress ? [savedAddress, ...otherSavedAddresses] : NO_OTHER_PLACES; |   const places = savedAddress ? [savedAddress] : NO_OTHER_PLACES;
+ * @mutate src/components/postjob/LogisticsSection.tsx |               ...places.map((p, i) => ({ value: i === 0 ? "saved" : `saved-${i}`, label: p.streetAddress, sub: tr(p.fromSettings ? "postJob.w.fromSettings" : p === savedAddress ? "postJob.w.fromLast" : "postJob.w.fromEarlier", { city: p.city }) })), |               ...places.slice(0, 1).map((p, i) => ({ value: i === 0 ? "saved" : `saved-${i}`, label: p.streetAddress, sub: tr(p.fromSettings ? "postJob.w.fromSettings" : p === savedAddress ? "postJob.w.fromLast" : "postJob.w.fromEarlier", { city: p.city }) })),
+ * @mutate src/components/postjob/LogisticsSection.tsx |     const picked = v === "saved" ? places[0] : /^saved-\d+$/.test(v) ? places[Number(v.slice(6))] : undefined; |     const picked = v === "saved" ? places[0] : undefined;
+ * @mutate src/components/postjob/LogisticsSection.tsx |   const places = savedAddress ? [savedAddress, ...otherSavedAddresses] : otherSavedAddresses; |   const places = savedAddress ? [savedAddress] : otherSavedAddresses;
  * @mutate src/pages/post-job/useSavedJobAddress.ts |     if (out.some((p) => samePlace(p, place))) continue; |
  * @mutate src/pages/post-job/useSavedJobAddress.ts |     return { savedAddress: places[0] ?? null, otherSavedAddresses: places.slice(1) }; |     return { savedAddress: places[0] ?? null, otherSavedAddresses: [] };
  * JA-44 (audit 11-01): with today picked, the chips offer only the starts today allows.
@@ -295,6 +295,17 @@ describe("GROW-4: a repeat poster's places are one tap each", () => {
     fireEvent.click(radio("Where", /Somewhere else/));
     expect(seen).toMatchObject({ streetAddress: "", zipCode: "" });
     expect(screen.getByLabelText("Street address")).toBeTruthy();
+  });
+
+  it("other places are still offered when the main address is missing, and none is filled in unasked", () => {
+    render(<Host saved={null} others={[RENTAL, CAMP]} />);
+    expect(radio("Where", /40 Levee St/)).toBeTruthy();
+    expect(checked(radio("Where", /Somewhere else/))).toBe(true);
+    expect((screen.getByLabelText("Street address") as HTMLInputElement).value).toBe("");
+    fireEvent.click(radio("Where", /7 Marsh Ln/));
+    expect(seen).toMatchObject({ streetAddress: "7 Marsh Ln", city: "Abbeville", addrState: "LA", zipCode: "70510" });
+    expect(checked(radio("Where", /7 Marsh Ln/))).toBe(true);
+    expect(screen.queryByLabelText("Street address")).toBeNull();
   });
 
   it("Post again for a job at another property opens with that property chosen, the rest one tap away", () => {

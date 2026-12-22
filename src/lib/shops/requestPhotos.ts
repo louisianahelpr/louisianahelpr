@@ -14,7 +14,7 @@ export const REQUEST_PHOTOS_MAX = 3;
 
 async function invokeRequestPhotos(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const { data, error } = await supabase.functions.invoke("shop-request-photos", { body });
-  // Throws the function's own code (shopErrorText reads it) and keeps the response, so a refused read is not sent twice.
+  // Throws the function's own code and keeps the response, so a refused read is not sent twice.
   if (error) throw await functionInvokeError(error);
   return (data ?? {}) as Record<string, unknown>;
 }
@@ -25,12 +25,18 @@ async function addOne(requestId: string, file: File): Promise<void> {
   const { path, token } = await invokeRequestPhotos({ action: "upload_url", request_id: requestId });
   if (typeof path !== "string" || typeof token !== "string") throw new Error("request_photos_unavailable");
   const { error } = await supabase.storage.from(BUCKET).uploadToSignedUrl(path, token, cleaned, { contentType: cleaned.type });
+  // Gives the place back, so a retry isn't refused as a fourth photo. The daily purge clears it if this fails too.
+  const giveBack = () => invokeRequestPhotos({ action: "remove", path }).catch((e: unknown) => report(e, { tags: { area: "shops-request-photos", action: "free-place" } }));
   if (error) {
-    // Give the place back, so a retry isn't refused as a fourth photo. The daily purge clears it if this fails too.
-    await invokeRequestPhotos({ action: "remove", path }).catch((e: unknown) => report(e, { tags: { area: "shops-request-photos", action: "free-place" } }));
+    await giveBack();
     throw error;
   }
-  await invokeRequestPhotos({ action: "confirm", path });
+  try {
+    await invokeRequestPhotos({ action: "confirm", path });
+  } catch (e) {
+    await giveBack();
+    throw e;
+  }
 }
 
 /** Adds the photos one at a time; returns the ones that did not go, so the member can try them again. */

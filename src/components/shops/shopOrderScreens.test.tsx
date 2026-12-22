@@ -50,7 +50,7 @@
  * @mutate src/components/shops/ShopDashboardView.tsx |   return name ? tr("shb.dash.title", { name, item }) : item; |   return item;
  * @mutate src/components/shops/ShopDashboardView.tsx |   const item = rest.length > 0 ? tr("shb.dash.more", { item: one, n: rest.length }) : one; |   const item = one;
  * @mutate src/components/shops/ShopDashboardView.tsx |   const from = (o: ShopOrder) => orderTitle(o, buyerNames.data?.[o.id]); |   const from = (_o: ShopOrder) => "New order";
- * @mutate src/pages/shops/ShopDashboardPage.tsx |           <ShopDashboardView embedded header={(id) => <MyShopActions shopId={id} />} footer={<ShopSettings />} />\n | \n
+ * @mutate src/components/shops/ShopsHomeView.tsx | <ShopDashboardView embedded header={(id) => <MyShopActions shopId={id} />} footer={<ShopSettings />} /> | null
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -185,7 +185,7 @@ vi.mock("@/components/declutter/useDeclutterOrigin", () => ({ useDeclutterOrigin
 import ShopPage from "@/pages/shops/ShopPage";
 import "@/components/shops/ShopView"; // ShopPage loads it on demand (SHO-156): warm, so the first case is not timing its import
 import ShopOrdersPage from "@/pages/shops/ShopOrdersPage";
-import ShopDashboardPage from "@/pages/shops/ShopDashboardPage";
+import ShopDashboardPage from "@/test/helpers/ShopDashboardHarness";
 import ShopsPage from "@/pages/shops/ShopsPage";
 import { readyDateProblem } from "@/lib/shops/orders";
 import { __resetLangForTests, setLang } from "@/lib/i18n/language";
@@ -563,7 +563,6 @@ describe("/shops/dashboard", () => {
     expect(screen.queryByTestId("shop-handover-settings-toggle")).toBeNull();
   });
   // One name (F12), V-462: the page is "My shop" (as "My orders"); never "Shop dashboard".
-  // @mutate src/pages/shops/ShopDashboardPage.tsx |       <AppPage title={t("shb.dash.pageTitle")} backTo="/shops"> |       <AppPage title="Shop dashboard" backTo="/shops">
   it("the page is titled My shop", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
     orders.fetchCancelPolicy.mockResolvedValue("until_accept");

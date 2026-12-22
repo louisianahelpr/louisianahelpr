@@ -1,5 +1,5 @@
 /**
- * /shops/dashboard: the shop owner's dashboard, M1 skeleton (SH7). Orders
+ * The shop owner's dashboard: the Shops section's Shop tab (SHO-250: /shops/dashboard forwards there), M1 skeleton (SH7). Orders
  * waiting for an answer with the time left to answer (the card hold drops
  * after 24 hours), Accept (the buyer's card is charged) and Decline with a
  * reason (the hold drops, nothing is charged), the rest of the shop's orders,

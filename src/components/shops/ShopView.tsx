@@ -176,7 +176,7 @@ export default function ShopView() {
   const canOrder = !s.mine && !s.paused && !ordersOff;
   const ownerButtons = (size: "sm" | "default", round: string) => (
     <>
-      <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops/dashboard")}>
+      <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops?tab=shop")}>
         {t("shv.dashboard")}
       </Button>
       <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops/mine")}>

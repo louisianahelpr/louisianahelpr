@@ -38,7 +38,9 @@ export function ReferralCodeField({
   const { t } = useLanguage();
 
   return (
-    <div className="space-y-2">
+    // V-069: closed, the 44px tap row carries its own 12px of blank above and below its words, so the form's gaps around
+    // it are pulled in to read as 16px like every other one. The row keeps its full tap height and covers nothing.
+    <div className={open ? "space-y-2" : "!mt-1 !-mb-5"}>
       {!open && (
         <InlineTextButton
           data-testid="referral-code-toggle"

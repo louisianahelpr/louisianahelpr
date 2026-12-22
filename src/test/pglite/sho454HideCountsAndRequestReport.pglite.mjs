@@ -91,6 +91,7 @@ CREATE FUNCTION public.shop_refund_amounts(p uuid, r text) RETURNS TABLE (refund
 CREATE FUNCTION public.shop_write_refund(p uuid, reason text, note text) RETURNS public.shop_refunds LANGUAGE sql AS $f$
   INSERT INTO public.shop_refunds (order_id, reason, fee_policy, card_fee_cents, refund_cents, note)
   SELECT p, reason, 'full_shop_pays_fee', 30, a.refund_cents, note FROM public.shop_refund_amounts(p, reason) a RETURNING * $f$;
+${fnFrom("20261121233442_member_display_name_skips_suffixes.sql", "member_display_name")}
 CREATE FUNCTION public.shop_return_stock(uuid) RETURNS void LANGUAGE sql AS 'SELECT NULL::void';
 CREATE FUNCTION public.declutter_notify(u uuid, ty text, ti text, m text, l text, a uuid DEFAULT NULL) RETURNS void LANGUAGE sql AS 'SELECT NULL::void';
 CREATE TABLE public.reports (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), reporter_id uuid, reported_type text NOT NULL, reported_id uuid,

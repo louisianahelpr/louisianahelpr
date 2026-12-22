@@ -43,6 +43,7 @@ function initialLang(): Lang {
 let lang: Lang = initialLang();
 let esDict: Record<MsgKey, string> | null = null;
 let esNotice: ((text: string) => string) | null = null;
+let esRow: ((text: string) => string | null) | null = null;
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 // Bumps on every change (language or a dictionary arriving) so subscribers re-render.
@@ -71,6 +72,7 @@ export function ensureLangLoaded(): Promise<void> {
         }
         esDict = m.es;
         esNotice = m.noticeInSpanish;
+        esRow = m.jobRowPhraseEs;
         emit();
       },
       (err: unknown) => {
@@ -124,6 +126,11 @@ export function spanishNotice(text: string): string {
   return esNotice ? esNotice(text) : text;
 }
 
+/** A Jobs list row's phrase (JobQuietRow) in the reader's language: the English as written, or jobRowEs.ts's Spanish. */
+export function rowPhrase(text: string): string {
+  return (lang === "es" && esRow?.(text)) || text;
+}
+
 function subscribe(fn: () => void) {
   listeners.add(fn);
   return () => {
@@ -142,6 +149,7 @@ export function __resetLangForTests() {
   lang = "en";
   esDict = null;
   esNotice = null;
+  esRow = null;
   loading = null;
   applyHtmlLang();
   emit();

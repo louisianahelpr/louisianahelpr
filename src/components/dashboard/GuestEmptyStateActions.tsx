@@ -51,7 +51,8 @@ export function GuestEmptyStateActions({
   return <GuestAlertsButton onNotify={onNotify} />;
 }
 
-/** The one filled button of the signed-out Jobs list: after the rows and on the empty screen. */
+/** The one filled button at the end of the Jobs list, signed out and signed in (JobsEndCard), and on the signed-out empty
+ *  screen. */
 export function GuestAlertsButton({ onNotify }: { onNotify: () => void }) {
   return (
     <Button type="button" onClick={onNotify} data-guest-alerts="" className="min-w-[240px] max-w-full rounded-full font-semibold">

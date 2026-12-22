@@ -9,7 +9,7 @@
  *   FTUD-289 the embedded payment sheet reads in Spanish, and Back closes it.
  *   FTUD-361 the haul-away job's origin line reads "Artículos a recoger:".
  *
- * @mutate src/lib/i18n/esDeclutter.ts | "decl.loc.near": "Cerca de usted · lo más cercano primero" | "decl.loc.near": "Cerca de ti · lo más cercano primero"
+ * @mutate src/lib/i18n/esDeclutter.ts | "decl.loc.near": "Cerca de usted" | "decl.loc.near": "Cerca de ti · lo más cercano primero"
  * @mutate src/lib/i18n/esDeclTop5.ts | "dt5.so.noRoom": "Su precio más bajo | "dt5.so.noRoom": "Tu precio más bajo
  * @mutate src/lib/i18n/esListingParts.ts | "lp.m.tMenu": "Administrar anuncio" | "lp.m.tMenu": "Administrar publicación"
  * @mutate src/lib/i18n/esItemPage.ts | "ip.porchPickup": "Recoger en el porche" | "ip.porchPickup": "Recogida en el porche"
@@ -59,7 +59,7 @@ describe("FTUD-249: Declutter's Spanish says usted", () => {
     const rows = [...Object.entries(esDeclutter), ...Object.entries(esDeclTop5)];
     expect(rows.length).toBeGreaterThan(400);
     expect(rows.filter(([, v]) => TU.test(v)).map(([k]) => k)).toEqual([]);
-    expect(esDeclutter["decl.loc.near"]).toBe("Cerca de usted · lo más cercano primero");
+    expect(esDeclutter["decl.loc.near"]).toBe("Cerca de usted");
     expect(esDeclTop5["dt5.so.noRoom"]).toMatch(/^Su precio más bajo .* baje su precio más bajo en Administrar anuncio\.$/);
   });
 });

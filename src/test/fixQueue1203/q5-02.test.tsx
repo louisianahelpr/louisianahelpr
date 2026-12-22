@@ -7,7 +7,6 @@
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const distanceOnly = filterCount === 1 && from !== null && maxMiles !== null && q === ""; |   const distanceOnly = false;
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx | : WANTED_POST_PATH; // DEC-451 | : "/declutter?tab=wanted"; // DEC-451
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | {showFresh && <AllItemsHeading />} | {false}
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | {member && !searched && !preview && <OwnItemsNote count={ownCount} />} | {false}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | footnote={<>{saveSearch(true)}{guestAlert}<WantedLink | footnote={<>{guestAlert}<WantedLink
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | rounded-2xl bg-photo-empty lg:aspect-[4/5] | rounded-2xl bg-photo-empty lg:aspect-square
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | tab === "selling" ? <ListingsSkeleton /> : | false ? <ListingsSkeleton /> :
@@ -133,20 +132,15 @@ describe("Q5-02 Browse", () => {
     expect(screen.queryByText("Nothing for sale within 5 mi.")).toBeNull();
   });
 
-  it("DEC-451 and FTU-0736/1084: the no-words Wanted link opens the form; own listings get a pointer to Selling", async () => {
+  it("DEC-451 and FTU-0736/1084: the no-words Wanted link opens the form; own listings stay out of Browse", async () => {
     render(<MemoryRouter><WantedLink /></MemoryRouter>);
     expect(screen.getByTestId("declutter-wanted-link").getAttribute("href")).toBe(WANTED_POST_PATH);
     cleanup();
+    // D-050 (12-21): one line at a time over the grid, so the own-listings pointer is gone; they still stay out of Browse.
     st.items = [...mixed(), item("mine1", { seller_id: "me" }), item("mine2", { seller_id: "me" })];
     mount("/declutter");
-    const note = await screen.findByText("Your 2 listings aren't shown here.");
-    expect(note.closest("[data-own-items-note]")?.querySelector("a")?.getAttribute("href")).toBe("/declutter?tab=selling");
-    expect(screen.queryByText("Thing mine1")).toBeNull();
-  });
-
-  it("FTU-0736: no own listings, no note; and none while searching", async () => {
-    mount("/declutter");
     await screen.findByText("Thing o1");
+    expect(screen.queryByText("Thing mine1")).toBeNull();
     expect(document.querySelector("[data-own-items-note]")).toBeNull();
   });
 

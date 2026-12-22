@@ -117,7 +117,7 @@ describe("Q3-08 review", () => {
     await waitFor(() => expect(line("declutter")?.textContent).toBe(esCreateSheets["cz.inv.declutter"]));
   });
 
-  it("FTU-0167: the top bar draws the subtitle under its row, and only Jobs and Declutter Browse pass it, lazily", () => {
+  it("FTU-0167: the top bar draws the subtitle under its row, and only Jobs and Declutter Browse pass it", () => {
     const bar = code("src/components/sections/AppTopBar.tsx");
     expect(bar).toMatch(/subtitle\?: ReactNode;/);
     expect(bar).toMatch(/\n {4}\/>\n {4}\{subtitle\}\n {4}<\/>/);
@@ -127,8 +127,8 @@ describe("Q3-08 review", () => {
     expect(jobs).toContain('const newcomer = tab === "browse" ? <SectionNewcomerSubtitle section="jobs" /> : undefined;');
     expect(jobs.match(/subtitle=\{newcomer\}/g)?.length).toBe(2);
     const decl = code("src/components/declutter/DeclutterBrowseView.tsx");
-    // FTUD-158: a member still gets the lazy newcomer line; a Spanish guest gets a plain line saying what Declutter is.
-    expect(decl).toContain('const newcomer = member ? <SectionNewcomerSubtitle section="declutter" />');
+    // D-050: a member's first visit has DeclutterMemberIntro's one line, not a second one here. FTUD-158: a Spanish guest gets a plain line saying what Declutter is.
+    expect(decl).toContain('const newcomer = !member && lang === "es" ? <p');
     expect(decl).toMatch(/<SectionScreen section="declutter" title="Declutter" subtitle=\{newcomer\} /);
     // Off first paint: the line, its reads and its words load in their own chunk.
     const lazyFile = code("src/components/sections/sectionNewcomerLazy.tsx");

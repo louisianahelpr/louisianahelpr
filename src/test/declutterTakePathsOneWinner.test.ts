@@ -19,7 +19,7 @@
  * re-checks its WHERE after the commit (PostgreSQL's EvalPlanQual), which is what the four races rely on. The run
  * itself is scripts/ci/declutter-race-runner.mjs, nightly in race-runner.yml; the last test here keeps it wired.
  *
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |    WHERE id = p_item_id AND status = 'live'\n  RETURNING seller_id, title INTO v_seller, v_title; |    WHERE id = p_item_id\n  RETURNING seller_id, title INTO v_seller, v_title;
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |    WHERE id = p_item_id AND status = 'live'\n  RETURNING seller_id, title INTO v_seller, v_title; |    WHERE id = p_item_id\n  RETURNING seller_id, title INTO v_seller, v_title;
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |    FOR UPDATE; |    ;
  */
 import { describe, it, expect } from "vitest";

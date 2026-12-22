@@ -1,3 +1,4 @@
+import { GUIDE_BITS } from "@/content/giftGuideDealsWords";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { useSyncExternalStore, type ReactNode } from "react";
 
@@ -59,7 +60,7 @@ export function Hint({ id, children, show = true, className = "" }: { id: string
   return (
     <p role="note" className={`gg-hint ${className}`} data-gift-hint={id}>
       <span className="gg-hint-text">{children}</span>
-      <RoundIconButton size="sm" className="gg-hint-x" onClick={dismiss} aria-label="Got it, hide this tip" data-gift-hint-close={id}>
+      <RoundIconButton size="sm" className="gg-hint-x" onClick={dismiss} aria-label={GUIDE_BITS.gotItHideTip} data-gift-hint-close={id}>
         <span aria-hidden="true">×</span>
       </RoundIconButton>
     </p>

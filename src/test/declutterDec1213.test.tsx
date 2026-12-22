@@ -153,7 +153,7 @@ describe("DEC-330: uploaded photos on a draft can be made the cover and reordere
     expect(document.querySelectorAll("[data-uploaded-cover]").length).toBe(0);
   });
 
-  it("the one screen (new or draft) passes the reorder, and it saves the whole order through declutter_set_photo_order", () => {
+  it("the one screen, a saved draft included, passes the reorder, and it saves the whole order through declutter_set_photo_order", () => {
     for (const f of ["src/components/declutter/SellOneScreen.tsx"]) {
       expect(read(f)).toContain("onReorderUploaded={(from, to) => void s.reorderUploaded(from, to)}");
     }

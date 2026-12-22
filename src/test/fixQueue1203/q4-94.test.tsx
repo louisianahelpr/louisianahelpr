@@ -6,9 +6,9 @@
  * The SQL runs verbatim in PGlite: src/test/pglite/fixQueueQ494.pglite.mjs (18 PASS; 9 FAILED with
  * NEW_MIGRATION=skip). These tests read the NEWEST definitions so a later restatement cannot quietly undo them.
  *
- * @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql |     IF r.seller_sent AND r.awaiting = 'buyer' THEN |     IF false THEN
- * @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql |       ELSIF public.declutter_member_out(v_line.buyer_id) THEN |       ELSIF false THEN
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |     IF r.buyer_id IS DISTINCT FROM p_buyer THEN |     IF true THEN
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |     IF r.seller_sent AND r.awaiting = 'buyer' THEN |     IF false THEN
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |       ELSIF public.declutter_member_out(v_line.buyer_id) THEN |       ELSIF false THEN
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |     IF r.buyer_id IS DISTINCT FROM p_buyer THEN |     IF true THEN
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | return tr("dof.st.voidedSeller.own_hold"); | return tr("dof.st.voided.own_hold");
  * @mutate src/components/declutter/ShopSaleCard.tsx |       toast(tomorrow ? t("dt5.sale.set") : shopSaleStartedWords(pct, reach)); |       toast(tomorrow ? t("dt5.sale.set") : t("dt5.sale.started"));
  * @mutate src/components/shops/ShopsHomeView.tsx | <ShopsBrowseEnd hasShop={!noShop} /> | <BrowseEndCard />

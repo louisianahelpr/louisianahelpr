@@ -4,7 +4,7 @@
  * Every step question is 20px now, one size under the page title, as Post a job's step question already is (design
  * audit r2 #4, designAuditR2.test.ts).
  *
- * Inventory: every <StepHead> call in the Sell screen (one screen for new listings and drafts since DEC-313).
+ * Inventory: every <StepHead> call on the Sell screen (the photos heading, and a saved draft's "How can buyers get it?").
  *
  * @mutate src/components/declutter/DeclutterSellSteps.tsx | <h2 id="sell-step" className="font-display font-moment text-ds-20 | <h2 id="sell-step" className="font-display font-moment text-ds-32
  */
@@ -19,11 +19,11 @@ import { blankComments } from "./helpers/blankNonCode";
 const src = (f: string) => blankComments(readFileSync(f, "utf8"));
 
 describe("Sell an item: the step headings sit one size under the page title", () => {
-  it("inventory: the Sell screens draw their step questions with StepHead", () => {
-    const n = ["src/components/declutter/SellOneScreen.tsx"]
+  it("inventory: the Sell screen draws their step questions with StepHead", () => {
+    const n = ["src/components/declutter/SellOneScreen.tsx", "src/components/declutter/SellDraftSettings.tsx"]
       .map((f) => (src(f).match(/<StepHead\b/g) ?? []).length)
       .reduce((a, b) => a + b, 0);
-    expect(n).toBeGreaterThan(0);
+    expect(n).toBe(2);
   });
 
   it("StepHead's question is 20px (text-ds-20), not 32px", () => {

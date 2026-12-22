@@ -90,7 +90,7 @@ describe("FTUD-254 limits said ahead of time", () => {
     // words in the item page's strings so the cold item page loads no extra string file, Q178).
     expect(enItemPage["vd2.offer.dailyLimit"].replace("{n}", "3")).toBe("You can make 3 offers a day on this item.");
     expect(esItemPage["vd2.offer.dailyLimit"].replace("{n}", "3")).toMatch(/3 ofertas/);
-    expect(enDeclSell["dsl.wr.dailyLimit"]).toBe("You can answer up to 10 Wanted posts a day.");
+    expect(enDeclSell["dsl.wr.dailyLimit"]).toBe("You can send offers on up to 10 Wanted posts a day.");
     expect(esDeclSell["dsl.wr.dailyLimit"]).toMatch(/10/);
     expect(src("src/components/declutter/DeclutterOfferPanel.tsx")).toContain('{t("vd2.offer.dailyLimit", { n: OFFERS_PER_ITEM_PER_DAY })}');
     expect(src("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('{t("dsl.wr.dailyLimit")}');

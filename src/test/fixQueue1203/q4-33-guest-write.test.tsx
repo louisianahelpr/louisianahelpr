@@ -6,8 +6,8 @@
  *
  * The harness is q3-15-guest.test.tsx's (real DeclutterSellPage, SellOneScreen, useSellFlowState, useSellSaved).
  *
- * @mutate src/components/declutter/SellOneScreen.tsx |   if (s.isGuest && s.photoTotal >= 1) return out; |   void 0;
- * @mutate src/components/declutter/SellOneScreen.tsx | const guestCta = s.photoTotal >= 1 && !form.title.trim() && !guestSelfFill ? "sf.gu.ctaWrite" : "sf.gu.cta"; | const guestCta = "sf.gu.cta";
+ * @mutate src/components/declutter/SellOneScreen.tsx |   if (s.isGuest && s.photoTotal > 0) return out; |   void 0;
+ * @mutate src/components/declutter/SellOneScreen.tsx | const guestCta = s.photoTotal > 0 && !form.title.trim() && !guestSelfFill ? "sf.gu.ctaWrite" : "sf.gu.cta"; | const guestCta = "sf.gu.cta";
  * @mutate src/components/declutter/SellSummaryCard.tsx | {s.isGuest ? t(selfFill ? "sf.gu.selfNote" : "sf.gu.aiNote2") | {s.isGuest ? t(selfFill ? "sf.gu.selfNote" : "sf.gu.aiNote")
  * @mutate src/components/declutter/useSellFlowState.ts | setBroughtBack(back.form.title.trim() && !(wantsDraftResume(params) && !back.aiMemory) ? "written" : "unwritten"); | setBroughtBack(back.form.title.trim() ? "written" : "unwritten");
  */

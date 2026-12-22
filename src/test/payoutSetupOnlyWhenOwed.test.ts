@@ -17,6 +17,7 @@
  * @mutate supabase/migrations/20261203154639_payout_setup_counts_manager_share.sql | owes the giver nothing\n                  AND o.paid_with <> 'free') | owes the giver nothing\n                  )
  * @mutate supabase/migrations/20261203154639_payout_setup_counts_manager_share.sql |                 WHERE so.seller_id = p_user_id AND so.captured_at IS NOT NULL\n |                 WHERE so.seller_id = p_user_id\n
  * @mutate supabase/migrations/20261203171627_ended_listing_put_back_on_sale.sql | -- Publish's own checks (authz review 7): a pickup time on file. (No payout | IF public.helper_award_block_reason(v_uid) IS NOT NULL THEN RAISE EXCEPTION 'payout_setup_incomplete'; END IF;\n  -- (No payout
+ * @mutate src/components/declutter/SellOneScreen.tsx |   if (s.photoTotal < DECLUTTER_MIN_PHOTOS) out.push( |   if (s.photoTotal < DECLUTTER_MIN_PHOTOS \|\| payoutBlock) out.push(
  * @mutate src/components/shops/ShopPayoutRow.tsx |   if (setupBlock !== null) return null; |
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |   if (!owed) return null; |   if (false) return null;
  */

@@ -6,8 +6,8 @@
  * Reads the EFFECTIVE definitions. Backend proof: src/test/pglite/declutterSellerNoticesNameTheBuyer.pglite.mjs (3x;
  * 6 FAIL without the migration).
  */
-// @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql | CASE WHEN o.wanted_id IS NULL AND NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT | CASE WHEN NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT
-// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |     IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL))\n | IF true\n
+// @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql | CASE WHEN o.wanted_id IS NULL AND NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT | CASE WHEN NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT
+// @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |     IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL))\n | IF true\n
 // @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |           COALESCE(v_buyer, 'A buyer'), cardinality(v_ids) |           v_buyer, cardinality(v_ids)
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
@@ -29,11 +29,11 @@ describe("F356 follow-up part 2: more seller notices name the buyer", () => {
     // Fix queue 1203 Q4-10 (DEC-127) restated it verbatim, adding only the test-vs-real refusal.
     // Fix queue 1203 Q4-53 (DEC-085) restated it verbatim, adding only close_reason = 'hold' on the offers a hold closes.
     // Q4-94 (DEC-086/DEC-088) restated it, adding only its CHANGED lines.
-    expect(defs.get("declutter_take_item")?.file).toMatch(/20261211200400_q5_10_dec099_auto_accept_one_seller_notice\.sql$/);
+    expect(defs.get("declutter_take_item")?.file).toMatch(/20261221204002_ftu1062_seller_told_when_payment_page_opens\.sql$/);
     // Restated with the block/ban rule (20261112010100).
     // Then Q4-34 DEC-501 / DEC-496 (20261209150000), restated with the buyer-blocked branch and the review asks.
     // Then Q4-94 DEC-086 / DEC-500 (20261210233000): the saver-offer expiry and the buyer-out branch.
-    expect(defs.get("declutter_deadline_sweep")?.file).toMatch(/20261215194349_dec081_one_strike_per_missed_checkout\.sql$/); // Q4-99 DEC-472 restated it after Q4-94; DEC-482 (20261213071506) after that; DEC-081 (20261215194349) after that
+    expect(defs.get("declutter_deadline_sweep")?.file).toMatch(/20261221204002_ftu1062_seller_told_when_payment_page_opens\.sql$/); // FTU-1062 last; Q4-99 DEC-472 restated it after Q4-94; DEC-482 (20261213071506) after that; DEC-081 (20261215194349) after that
   });
 
   it("bundle request", () => {
@@ -53,9 +53,12 @@ describe("F356 follow-up part 2: more seller notices name the buyer", () => {
     const t = flat("declutter_take_item");
     expect(t).toContain("IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL)) AND NOT public.declutter_names_hidden(p_buyer, v_seller) THEN SELECT public.member_display_name(bp.full_name, NULL) INTO v_buyer");
     expect(t).toContain(`THEN format('%s claimed "%s". They have 48 hours to choose a pickup.', v_buyer, v_title)`);
-    expect(t).toContain("COALESCE(v_buyer, 'Someone'), v_title, v_price)");
+    // FTU-1062: a Buy now names the buyer from the pay-page notice, with the same block and ban rule.
+    const a = flat("declutter_attach_checkout_session");
+    expect(a).toContain("COALESCE(v_buyer, 'Someone')");
+    expect(a).toContain("declutter_names_hidden(");
     expect(t).toContain("v_title, COALESCE(v_buyer, 'the buyer'), v_price)");
-    expect(t.match(/'Someone''s buying your item'/g)?.length).toBe(2);
+    expect(t.match(/'Someone''s buying your item'/g)?.length).toBe(1);
     expect(t).toContain("'Someone claimed your free item'");
   });
 });

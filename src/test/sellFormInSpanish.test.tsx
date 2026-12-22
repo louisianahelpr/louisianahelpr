@@ -3,21 +3,19 @@
  * own words (titles, what blocks Post, the photo trouble box, the progress view, Post it), the parts of SellFormParts
  * it shows (price box steppers, "You get at this price", the free note, Accept offers, the tax box head) and the
  * trades switch come from enSellForm.ts / esSellForm.ts. An English member reads the old words, word for word.
- * formProblem's messages come from codes (sellForm.ts formProblemCode, "sf.fp.*"); the row Post marks and the price
- * step's check key off the code, never the words (a Spanish message used to land every problem on Settings).
+ * formProblem's messages come from codes (sellForm.ts formProblemCode, "sf.fp.*"); the row Post marks keys off the code, never the words (a Spanish message used to land every problem on Settings).
  * Not yet: the tax statements (TaxStatementsCheck) and the post steps.
  *
  * @mutate src/components/declutter/SellTradesRow.tsx | >{t("sf.tradesTitle")}< | >Open to trades?<
  * @mutate src/components/declutter/SellFormParts.tsx | >{t(offersWanted ? "sf.offersOn" : "sf.offersOff")}</span> | >{offersWanted ? "Buyers can offer a lower price, and you say yes or no." : "Buyers pay your price with Buy now; no offers."}</span>
  * @mutate src/components/declutter/SellFormParts.tsx |       {t("sf.youGet")}\n |       You get at this price\n
- * @mutate src/components/declutter/SellFormParts.tsx | <div className="flex min-h-11 items-center gap-3 border-t border-border py-2 pt-3" data-sell-offers | <div className="flex min-h-11 items-center gap-3 py-2" data-sell-offers
+ * @mutate src/components/declutter/SellFormParts.tsx | <li className="flex min-h-11 items-center gap-3 px-4 py-3.5" data-sell-offers | <li className="flex items-center gap-3" data-sell-offers
  * @mutate src/components/declutter/CategoryDrillDown.tsx | const headingWords = (h: CategoryGroupHeading) => t(HEADING_KEY[h]); | const headingWords = (h: CategoryGroupHeading) => h;
  * @mutate src/components/declutter/CategoryDrillDown.tsx | const catWords = (k: string) => (CATEGORY_LABEL[k] ? t(`decl.cat.${k}` as MsgKey) : k); | const catWords = (k: string) => CATEGORY_LABEL[k] ?? k;
  * @mutate src/components/declutter/CategoryDrillDown.tsx |   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() |   return s.toLowerCase()
  * @mutate src/components/declutter/SellOneScreen.tsx | >{tr("sf.stillWriting")}</p> | >Still writing your listing. Check it when it's done, then post.</p>
  * @mutate src/components/declutter/sellForm.ts |   tr(code === "address" && free ? "sf.fp.addressFree" : (`sf.fp.${code}` as MsgKey)); |   String(code);
  * @mutate src/components/declutter/sellForm.ts |   if (code === "price" \|\| code === "floor" \|\| code === "dropPct") return "price"; |   if (code === "price") return "price";
- * @mutate src/components/declutter/sellForm.ts | if (step === 3) return code && problemRow(code) === "price" ? formProblemWords(code) : null; | if (step === 3) return code && /price/i.test(formProblemWords(code)) ? formProblemWords(code) : null;
  * @mutate src/components/declutter/useSellFlowState.ts |   const postStage = postStepOf(postStepAt?.key ?? null); |   const postStage = postStepOf(null);
  * @mutate src/components/declutter/SellOneScreen.tsx | step: s.postStage | step: "photos" as const
  * @mutate src/components/declutter/SellOneScreen.tsx | const row = problemRow(code); | const row = /name/i.test(formProblemWords(code)) ? "title" : /price\|lowest\|drops/i.test(formProblemWords(code)) ? "price" : "settings";
@@ -40,7 +38,7 @@ import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
 import { fireEvent } from "@testing-library/react";
 import { CATEGORY_GROUPS } from "@/lib/declutter/categoryIcons";
-import { formProblem, formProblemCode, problemRow, sellStepProblem, type FormState } from "@/components/declutter/sellForm";
+import { formProblem, formProblemCode, problemRow, type FormState } from "@/components/declutter/sellForm";
 
 
 const { SellTradesRow } = await import("@/components/declutter/SellTradesRow");
@@ -112,8 +110,9 @@ describe("the sell screen follows the member's language (F260q)", () => {
     expect(screen.getByRole("textbox", { name: "Precio" })).toBeTruthy();
     expect(screen.getByText(/^La gente cercana lo pide y escoge una hora/)).toBeTruthy();
     expect(screen.getByText("Aceptar ofertas")).toBeTruthy();
-    // Polish audit 11-27 #62 (11-25 #35): Accept offers is its own row under a hairline.
-    expect(document.querySelector("[data-sell-offers]")?.className).toMatch(/\bborder-t\b/);
+    // Polish audit 11-27 #62 (11-25 #35): Accept offers is its own row (FTU-1696: in More options, which draws the hairlines).
+    expect(document.querySelector("[data-sell-offers]")?.tagName).toBe("LI");
+    expect(document.querySelector("[data-sell-offers]")?.className).toMatch(/\bpy-3\.5\b/);
     expect(screen.getByText(/^Los compradores pueden ofrecer un precio más bajo/)).toBeTruthy();
     expect(screen.getByText("Antes de publicar, confirme que es suyo")).toBeTruthy();
     expect(document.body.textContent).toMatch(/\$20(\.00)?/);
@@ -181,19 +180,18 @@ describe("the sell form's problems follow the member's language and mark their r
   it("English: the old words, word for word", () => {
     expect(formProblem({ ...ok, floor: "50" })).toBe("Set your lowest price: at least $1 and below your price. Or turn price drops off.");
     expect(formProblem({ ...ok, title: "ab" })).toBe("Give the item a name of at least 3 characters.");
-    expect(sellStepProblem(3, { ...ok, dropPct: 7 }, 3)).toBe("Pick how much the price drops each evening.");
+    expect(formProblem({ ...ok, dropPct: 7 })).toBe("Pick how much the price drops each evening.");
   });
 
-  it("Spanish: every problem in Spanish, and the price step still stops on a price problem only", async () => {
+  it("Spanish: every problem in Spanish", async () => {
     setLang("es");
     await ensureLangLoaded();
     expect(formProblem({ ...ok, price: "" })).toBe("Ponga un precio entre $1 y $1,000.");
     expect(formProblem({ ...ok, areaLabel: "1234 Example St" })).toMatch(/^No pudimos saber la ciudad/);
-    expect(sellStepProblem(2, { ...ok, title: "ab" }, 3)).toMatch(/^Póngale al artículo un nombre/);
-    expect(sellStepProblem(3, { ...ok, floor: "50" }, 3)).toMatch(/^Ponga su precio más bajo/);
-    expect(sellStepProblem(3, { ...ok, dropPct: 7 }, 3)).toBe("Elija cuánto baja el precio cada tarde.");
-    expect(sellStepProblem(3, { ...ok, pickupAddress: "" }, 3)).toBeNull();
-    expect(sellStepProblem(4, { ...ok, pickupAddress: "" }, 3)).toMatch(/^Agregue la dirección de recogida/);
+    expect(formProblem({ ...ok, title: "ab" })).toMatch(/^Póngale al artículo un nombre/);
+    expect(formProblem({ ...ok, floor: "50" })).toMatch(/^Ponga su precio más bajo/);
+    expect(formProblem({ ...ok, dropPct: 7 })).toBe("Elija cuánto baja el precio cada tarde.");
+    expect(formProblem({ ...ok, pickupAddress: "" })).toMatch(/^Agregue la dirección de recogida/);
   });
 
   it("SellOneScreen marks the row from the code, not by reading the words", () => {

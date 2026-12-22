@@ -15,7 +15,7 @@
  * @mutate src/lib/declutter/tabs.ts |   return tab === "managing" ? "selling" : null; |   return null;
  * @mutate src/components/declutter/DeclutterHomeView.tsx | asked === "buying" \|\| asked === "selling" ? asked : tabFromOldTabLink(params.get("tab")); | asked === "buying" \|\| asked === "selling" ? asked : null;
  * @mutate supabase/migrations/20261211210050_q5_29_manager_withdrawn_notice_and_bundle_member_out.sql | -- 'managing' tab, so the old link fell back to Browse.\n    '/declutter?tab=selling', v_uid); | -- 'managing' tab, so the old link fell back to Browse.\n    '/declutter?tab=managing', v_uid);
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |                v_title, v_buyer_price), -- CHANGED 20261203173255 (DEC-124) |                v_title, v_price), -- CHANGED 20261203173255 (DEC-124)
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |              v_title, v_buyer_price, v_by_words) END, |              v_title, v_price, v_by_words) END,
  * @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |     IF v_floor IS NULL OR v_price IS NULL OR v_floor >= v_price THEN |     IF false THEN
  * @mutate src/components/declutter/DeclutterOfferRules.tsx | disabled={busy \|\| !priv.isSuccess \|\| (!auto && !floorUsable)} | disabled={busy \|\| !priv.isSuccess}
  * @mutate src/components/declutter/DeclutterOfferRules.tsx |   const floorUsable = floorCents != null && floorCents < priceCents; |   const floorUsable = floorCents != null;
@@ -110,18 +110,18 @@ describe("DEC-124: buyer notices say the one price the app shows", () => {
   it("DEC-124: every buyer notice in declutter_take_item formats price + buyer fee; the seller's keep the item price", () => {
     const fn = def("declutter_take_item");
     // Q4-94 (DEC-086/DEC-088) restated it, adding only its CHANGED lines.
-    expect(defs.get("declutter_take_item")?.file).toContain("20261211200400"); // Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason 'hold'
+    expect(defs.get("declutter_take_item")?.file).toContain("20261221204002"); // FTU-1062 last; Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason 'hold'
     expect(fn).toContain("v_buyer_price text := public.declutter_price_text(p_price + public.declutter_buyer_fee_cents(p_price));");
     // The three buyer branches with a price, cut at their declutter_notify(p_buyer, ...) calls.
     const buyerCalls = [...fn.matchAll(/declutter_notify\(p_buyer, 'declutter_sales',[\s\S]*?'\/declutter\?view=cart', v_seller\);/g)].map((m) => m[0]);
-    expect(buyerCalls.length).toBe(2);
+    expect(buyerCalls.length).toBe(1); // FTU-1062: a Buy now take sends nothing
     for (const c of buyerCalls) {
       expect(c).toContain("v_buyer_price");
       expect(c).not.toMatch(/\bv_price\b/);
     }
-    expect(buyerCalls.join("\n").match(/v_buyer_price/g)?.length).toBe(4);
+    expect(buyerCalls.join("\n").match(/v_buyer_price/g)?.length).toBe(3);
     const sellerCalls = [...fn.matchAll(/declutter_notify\(v_seller, 'declutter_sales',[\s\S]*?p_buyer\);/g)].map((m) => m[0]);
-    expect(sellerCalls.length).toBe(2);
+    expect(sellerCalls.length).toBe(1);
     for (const c of sellerCalls) {
       expect(c).toMatch(/\bv_price\b/);
       expect(c).not.toContain("v_buyer_price");
@@ -189,7 +189,7 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
     expect(start.match(/OR \(c2?\.order_id = v_existing\.id AND v_existing\.stripe_checkout_session_id IS NOT NULL\)/g)?.length).toBe(2);
     // The BUY-1 window itself is kept for every other line.
     expect(start.match(/now\(\) <= c2?\.created_at \+ public\.declutter_hold_length\(c2?\.price_cents, c2?\.source\) \+ interval '10 minutes'/g)?.length).toBe(2);
-    expect(defs.get("declutter_my_cart")?.file).toContain("20261212030000"); // FTUD-13 added seller_name; Q4-98 DEC-475 restated it after DEC-122 (FIX), adding the booking state
+    expect(defs.get("declutter_my_cart")?.file).toContain("20261221204001"); // FTU-1150 last; FTUD-13 added seller_name; Q4-98 DEC-475 restated it after DEC-122 (FIX), adding the booking state
     const cart = def("declutter_my_cart");
     expect(cart).toContain("pay_until timestamp with time zone, pickup_booked boolean");
     expect(cart).toContain("WHEN o.status = 'awaiting_payment' AND o.stripe_checkout_session_id IS NOT NULL THEN c.checkout_by");

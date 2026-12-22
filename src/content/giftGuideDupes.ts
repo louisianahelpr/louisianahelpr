@@ -11,6 +11,7 @@
  * array (owner 11-23 ~1:50 PM: a gift can have more than one; the UGG Evelina has three). Every dupe link is a plain
  * Amazon product link with our Associates tag. Guard: src/test/giftGuideDupes1123.test.tsx.
  */
+import { inGuideLang } from "./giftGuidesLang";
 
 export interface GuideDupe {
   name: string;
@@ -47,7 +48,7 @@ export interface DupeEntry {
 type DupeKind = "dupe" | "similar";
 
 /** The plain-word copy for the "shop similar" link and its panel. */
-export const DUPE = {
+const DUPE_EN = {
   word: "shop similar",
   /** The count the screen reader hears after the words: "shop similar: 3 similar items". */
   count: (n: number) => `${n} similar item${n === 1 ? "" : "s"}`,
@@ -55,6 +56,9 @@ export const DUPE = {
   panelLabel: (of: string) => `Shop similar for ${of}`,
   close: "Close",
 };
+/** FTU-1507: in the reader's language (Spanish twin: giftGuidesEs.ts "dupe"). */
+export const DUPE: typeof DUPE_EN = inGuideLang(DUPE_EN, "dupe");
+export type DupeWords = typeof DUPE_EN;
 
 /** A pick's dupes (records matched by its link, else by brand + name), in file order; empty when it has none. */
 export const dupesFor = (pick: { href: string; name: string; brand?: string }, entries: readonly DupeEntry[]): GuideDupe[] =>

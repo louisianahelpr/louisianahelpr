@@ -10,7 +10,7 @@
  * @mutate src/lib/i18n/enDeclSell.ts | "dsl.mgr.changeParts": "Change what {name} handles", | "dsl.mgr.changeParts": "Change parts",
  * @mutate src/lib/i18n/enDeclSell.ts | "dsl.mgr.mine": "My share", | "dsl.mgr.mine": "Mine",
  * @mutate src/lib/i18n/enDeclSell.ts | "dsl.mgr.part.messages": "Questions and messages", | "dsl.mgr.part.messages": "Messages",
- * - FTU-1251 (part): the saved-draft step form is titled "Give it away" for a free draft, as the one screen is.
+ * - FTU-1251 (part): the sell screen (a saved draft included) is titled "Give it away" for a free listing.
  * @mutate src/components/declutter/SellOneScreen.tsx | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={goBack} narrow> | <AppPage title={tr("sf.sellAnItem")} onBack={goBack} narrow>
  * - FTU-1174: the "The seller said no" refund notice names the order's button, "Ask us to decide" (drf.askUs).
  *   Backend proof: src/test/pglite/ftu1174RefundNoNoticeNamesButton.pglite.mjs (3x).
@@ -66,7 +66,7 @@ describe("FTU-1221: manager card words", () => {
   });
 });
 
-describe("FTU-1251: the saved draft's title follows Free", () => {
+describe("FTU-1251: the sell screen's title follows Free", () => {
   it("titles a free draft 'Give it away'", () => {
     const view = blankComments(readFileSync(resolve(__dirname, "../components/declutter/SellOneScreen.tsx"), "utf8"));
     expect(view.length).toBeGreaterThan(2000);

@@ -41,7 +41,7 @@ import { sponsorPage } from "@/content/sponsorPage";
 import { checkLogo, cleanDays, normalizeRef, slugifyBrand, sniffLogoType, validateSponsorSignup } from "../../supabase/functions/_shared/sponsorSignup";
 import { filledUrl, hasPlaceholder, onlyFilled, statNumber } from "@/lib/sponsor/placeholders";
 import { buildIcs, countdown, dayStartUtc, daysLabel } from "@/lib/sponsor/dates";
-import { About, BrandGets, Faq, Footer, Founder, Hero, Reach, filledStats } from "@/components/sponsor/Sections";
+import { About, BrandGets, Faq, Footer, Founder, Hero, Reach, SponsorWall, filledStats } from "@/components/sponsor/Sections";
 import { ClaimSection, EMPTY as EMPTY_SIGNUP, dayTileLabel, errorMessage, withDelivery } from "@/components/sponsor/ClaimSection";
 import { prizeValueLabel, signupsCsv } from "@/pages/admin/sponsors/AdminSponsorsPage";
 import type { SponsorAdminSignup, SponsorPublicState } from "@/lib/sponsor/types";
@@ -183,6 +183,18 @@ describe("hidden until filled", () => {
 
   it("stats: the admin's number wins, a blank stat is hidden", () => {
     expect(filledStats({ group_members: 1200, page_followers: null })).toEqual([{ key: "group_members", value: 1200, label: "group members" }]);
+  });
+});
+
+describe("FTU-1103 / FTU-1488: the entrant page speaks to people entering, not to brands", () => {
+  const wall = [{ id: "s1", name: "Cajun Candle Co", website: null, hasLogo: false }] as unknown as SponsorPublicState["wall"];
+  it("the wall thanks the sponsors on /25days and keeps the brand title on the sponsor page", () => {
+    const { rerender } = render(<SponsorWall wall={wall} title={sponsorPage.sponsorWall.entrantTitle} logoUrl={() => ""} />);
+    expect(screen.getByText("Thank you to our sponsors")).toBeInTheDocument();
+    rerender(<SponsorWall wall={wall} logoUrl={() => ""} />);
+    expect(screen.getByText(sponsorPage.sponsorWall.title)).toBeInTheDocument();
+    expect(fs.readFileSync(path.join(ROOT, "src/pages/sponsor/SponsorPage.tsx"), "utf8")).toMatch(/<EntrantPage[^\n]*title=\{C\.sponsorWall\.entrantTitle\}/);
+    expect(sponsorPage.entrant.businessAsk).not.toMatch(/Louisiana/);
   });
 });
 

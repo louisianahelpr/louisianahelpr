@@ -10,6 +10,8 @@
  *  - the card on the Black Friday page that opens this guide.
  * Guard: src/test/samsClubBlackFriday1125.test.tsx.
  */
+import { inGuideLang } from "./giftGuidesLang";
+
 export const SAMS_BF_SLUG = "sams-club-black-friday";
 
 export const SAMS_MEMBERSHIP = {
@@ -21,10 +23,12 @@ export const SAMS_MEMBERSHIP = {
   checked: "2026-11-25",
 } as const;
 
-export const SAMS_BF_WORDS = {
+export type SamsWords = typeof SAMS_BF_WORDS_EN;
+const SAMS_BF_WORDS_EN = {
   // Polish audit 1127 #92: the one line at the top of the guide (the membership prices and the sale's days, Sam's Club's
   // ad Nov 26-29; "Join" links). It was a 280px "Members only" card with the dates in a paragraph and a second olive pill.
   tip: `Sam's Club members only ($${SAMS_MEMBERSHIP.clubPerYear}/yr, Plus $${SAMS_MEMBERSHIP.plusPerYear}) · Sale Nov 26–29 ·`,
   joinShort: "Join",
   featureTitle: "Sam's Club Black Friday Deals",
 } as const;
+export const SAMS_BF_WORDS: SamsWords = inGuideLang(SAMS_BF_WORDS_EN, "sams");

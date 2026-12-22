@@ -43,11 +43,6 @@ const state = {
 };
 
 // TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
-// DEC-313: a seller whose pickup and times are saved, so no first-sale questions (their own guard: declutterSellResume).
-vi.mock("@/components/declutter/FirstSalePickup", async (orig) => ({
-  ...(await orig<object>()),
-  useFirstSale: () => ({ settled: true, failed: false, needs: null, reload: () => {}, timesProblem: null, save: async () => true }),
-}));
 vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
 vi.mock("@/lib/declutter/sellerTools", async (orig) => ({ ...(await orig<object>()), fetchSaverFloors: async () => new Map() })); // FTUD-15 (H3): saver floors per item
 vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
@@ -189,7 +184,7 @@ vi.mock("@/lib/declutter/api", () => ({
   fetchItem: async () => state.item,
   fetchMyItemReview: async () => ({ review_note: "Used car seats cannot be sold.", ai_flagged: true }),
   fetchMyItemPrivate: async () => ({ floor_price_cents: 3000, pickup_address: "100 Main Street, Baton Rouge, LA 70802", pickup_lat: 30.45, pickup_lng: -91.15 }),
-  updateDraft: vi.fn(async () => "i1"),
+  updateDraft: async () => "i1",
   setPorchOk: async () => true,
   setHandovers: vi.fn(async (_id: string, ways: string[]) => ways),
   fetchItemHandovers: async () => state.itemHandovers,
@@ -261,6 +256,12 @@ const ITEM = {
   category: "furniture", condition_stars: 4, delivery_size: "large", price_cents: 4000, current_price_cents: 4000,
   area_label: "Mid-City, Baton Rouge", area_lat: 30.45, area_lng: -91.15, created_at: "2026-10-14", live_at: null, porch_ok: true,
 };
+
+/** A loaded draft on the one sell screen (FTU-0855: no steps to walk). */
+async function draftReady() {
+  await waitFor(() => expect(document.querySelector("[data-sell-one-screen]")).not.toBeNull());
+  await screen.findByText(/^\d+ of 12/);
+}
 
 // The tabs and the agreed-sales view are lazy since train 13 (B74/B77): load their code once up front, so a cold CI
 // shard's first findBy never times out on a chunk import instead of the screen (#3938, Vitest shards 2 and 6).
@@ -576,10 +577,11 @@ describe("Declutter controls are the shared ones", () => {
     await screen.findByRole("button", { name: /^Finish listing/ });
     check();
     home.unmount();
-    // Sell: a saved draft opens on the one screen (DEC-313), Post it once there is a photo.
+    // Sell: the saved draft on the one screen, with a photo.
     state.item = { ...ITEM, status: "draft" };
     state.photos = [1, 2, 3].map((n) => ({ id: `p${n}`, item_id: "i1", storage_path: `u1/declutter/i1/${n}.jpg`, position: n }));
     const sell = at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
+    await draftReady();
     await screen.findByRole("button", { name: "Post it" });
     check();
     sell.unmount();
@@ -594,18 +596,25 @@ describe("Declutter controls are the shared ones", () => {
     at("/declutter/item/0f0e0d0c-0b0a-4908-8706-050403020100", <DeclutterItemPage />, "/declutter/item/:id");
     await screen.findByRole("button", { name: "Answer" });
     check();
-    // Inventory floor: Finish listing, Continue, List it, Ask, Answer. (The top bar's
+    // Inventory floor: Finish listing, Post it, Ask, Answer. (The top bar's
     // "Sell an item" + is a plain icon button since 2026-10-19, the same as the bell: not glossy.)
-    expect(seen).toBeGreaterThan(4);
+    expect(seen).toBeGreaterThan(3);
   });
 
-  it("the tax confirmation is ONE shared Checkbox stating all four facts, never a native input", async () => {
+  it("the tax confirmation is ONE shared Checkbox stating all four facts, and the ways buyers get it are shared Checkboxes, never native inputs", async () => {
     state.item = { ...ITEM, status: "draft" };
     state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    await waitFor(() => expect(document.querySelector("[data-tax-statements] ul")).not.toBeNull());
+    await draftReady();
+    // Owner 2026-10-28: the seller ticks the ways; an older draft with porch on shows porch ticked. DC-4 (owner
+    // 2026-10-29): Helpr delivery is never a tick (buyers can always choose it).
+    const porch = await screen.findByRole("checkbox", { name: "Porch pickup" });
+    expect(porch.tagName).toBe("BUTTON");
+    expect(porch).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByRole("checkbox", { name: "Helpr delivery" })).toBeNull();
+    expect(screen.queryByText(/Pickup at your door/)).toBeNull();
     // Owner 2026-10-28 "make these checks 1": exactly one box.
-    const boxes = screen.getAllByRole("checkbox");
+    const boxes = within(document.querySelector<HTMLElement>('[data-sell-row="tax"]')!).getAllByRole("checkbox");
     expect(boxes.length).toBe(1);
     expect(boxes[0].tagName).toBe("BUTTON");
     expect(document.querySelectorAll('input[type="checkbox"]').length).toBe(0);
@@ -614,9 +623,9 @@ describe("Declutter controls are the shared ones", () => {
     for (const fact of [/own personal or household use/, /not in the business of selling items like this/, /occasional sale/, /keep the item until I hand it over/]) {
       expect(name).toMatch(fact);
     }
-    // Unticked: Post it refuses and lists nothing; one tick lists, attesting all four.
+    // Untick: List it refuses and lists nothing; one tick lists, attesting all four.
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
-    await screen.findByTestId("sell-form-pointer");
+    await new Promise((r) => setTimeout(r, 20));
     expect(api.attestItem).not.toHaveBeenCalled();
     fireEvent.click(boxes[0]);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -624,34 +633,28 @@ describe("Declutter controls are the shared ones", () => {
     await waitFor(() => expect(api.publishItem).toHaveBeenCalledWith("i1"));
   });
 
-  // DEC-313: a saved draft opens on the one screen, filled in: no steps, the draft's own words, "Save draft" under Post
-  // it, and its keep-up switch saved on the draft (owner 2026-10-29) with the line that says how long it stays up
-  // (owner 2026-10-28: "it also never said how long it will stay open").
-  // @mutate src/components/declutter/SellOneScreen.tsx | {draftId && <KeepUpSwitch keep={s.keepUp} | {draftId && <KeepUpSwitch keep={{ ...s.keepUp, itemId: null }}
-  // @mutate src/components/declutter/SellOneScreen.tsx | data-save-draft="" onClick={() => void s.saveDetails()} | data-save-draft=""
-  it("a saved draft opens filled in on the one screen, with Save draft and its keep-up switch", async () => {
+  // Owner 2026-10-28: "it also never said how long it will stay open"; decided the same day (Q2461 / #3728):
+  // "30 days per round". The draft says the rule the server runs (the copy is bound to the migration
+  // by src/test/declutterListingRounds.test.ts).
+  // @mutate src/components/declutter/SellDraftSettings.tsx | {tr(keepUp.on ? "lp.lifeKeepUp" : "lp.life")}</p> | </p>
+  it("a saved draft says how long the listing stays up, as the server runs it", async () => {
     state.item = { ...ITEM, status: "draft" };
     state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    const save = await screen.findByRole("button", { name: "Save draft" });
-    expect(document.querySelector("[data-sell-one-screen]")).not.toBeNull();
-    expect(screen.queryByText(/^\d of \d$/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /^(Continue|Save and continue)$/ })).toBeNull();
-    expect(screen.getAllByText(ITEM.title).length).toBeGreaterThan(0);
-    expect(document.querySelector('[data-selling-settings="draft"]')!.textContent).toMatch(/Saved with this draft/);
-    const sw = await screen.findByRole("switch", { name: "Keep it up until it sells" });
-    // FTUD-129: the off switch's line says what off does, never "renews every 30 days".
-    expect(screen.getByText(/It comes down after about 4 months if it hasn't sold\./)).toBeInTheDocument();
-    await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(sw);
-    await waitFor(() => expect(api.setKeepUp).toHaveBeenCalledWith("i1", true));
-    fireEvent.click(save);
-    await waitFor(() => expect(api.updateDraft).toHaveBeenCalled());
-    expect(api.publishItem).not.toHaveBeenCalled();
+    await draftReady();
+    const row = document.querySelector("[data-sell-draft-stays]");
+    expect(row).not.toBeNull();
+    expect(row!.textContent).toMatch(/30 days\. If it hasn't sold, it stays up by itself up to 3 more times/);
+    // Not editable: the seller has no length to choose.
+    expect(row!.querySelector("button")).toBeNull();
   });
 
-  // F260q (owner 11-11 "Spanish EVERYTHING now"): the saved draft in Spanish.
-  // @mutate src/components/declutter/SellOneScreen.tsx | {tr("sf.saveDraft")} | Save draft
+  // F260q (owner 11-11 "Spanish EVERYTHING now"): a saved draft in Spanish: the page's heads, the free box, the ways,
+  // the address and times words, how long it stays up (enListingParts) and the buttons.
+  // @mutate src/components/declutter/SellFormParts.tsx |       {t("sf.ds.giveFree")}\n |       Give it away free\n
+  // @mutate src/components/declutter/SellFormParts.tsx | text-foreground">{t("sf.wy.timesHead")}</h3> | text-foreground">Your usual pickup times</h3>
+  // @mutate src/components/declutter/SellFormParts.tsx |           : (form.free ? t("sf.wy.privFree") : t("sf.wy.priv"))} |           : (form.free ? t("sf.wy.privFree") : "Private. Only the buyer who pays sees it.")}
+  // @mutate src/components/declutter/SellDraftSettings.tsx | <StepHead title={tr("sf.ds.waysQ")} | <StepHead title="How can buyers get it?"
   it("F260q: a Spanish member's saved draft reads in Spanish", async () => {
     setLang("es");
     await ensureLangLoaded();
@@ -659,13 +662,36 @@ describe("Declutter controls are the shared ones", () => {
       state.item = { ...ITEM, status: "draft" };
       state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
       at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-      expect(await screen.findByRole("button", { name: "Guardar borrador" })).toBeInTheDocument();
+      await screen.findByRole("heading", { name: "¿Cómo pueden recibirlo los compradores?" });
+      expect(screen.getByRole("heading", { name: "Sus horas habituales de recogida" })).toBeInTheDocument();
+      expect(document.querySelector("[data-sell-address-note]")!.textContent).toMatch(/^Privada\./);
+      expect(document.querySelector("[data-sell-draft-stays]")!.textContent).toMatch(/30 días\. Si no se ha vendido/);
       expect(screen.getByRole("button", { name: "Publicarlo" })).toBeInTheDocument();
-      expect(document.querySelector('[data-selling-settings="draft"]')!.textContent).toMatch(/Guardado con este borrador/);
-      expect(document.body.textContent).not.toMatch(/Save draft|Post it|Saved with this draft/);
+      expect(document.querySelector("[data-sell-save-draft]")!.textContent).toBe("Guardar y terminar después");
+      fireEvent.click(document.querySelector<HTMLElement>('[data-summary-row="price"] button')!);
+      expect(await screen.findByText("Regalarlo gratis")).toBeInTheDocument();
+      expect(document.querySelector("[data-sell-drops]")!.textContent).toMatch(/Bajar el precio cada noche si no se vende|Encendido\. Baja|Apagado\. Se queda|A este precio no hay/);
+      expect(document.body.textContent).not.toMatch(/Post it|Save and finish|How can buyers|Show it off|Give it away/);
     } finally {
       __resetLangForTests();
     }
+  });
+
+  // Owner 2026-10-29: "Keep it up until it sells", saved on the draft; the "how long" line follows it.
+  // @mutate src/components/declutter/SellDraftSettings.tsx |       <KeepUpSwitch keep={keepUp} as="div" | <KeepUpSwitch keep={{ ...keepUp, itemId: null }} as="div"
+  // @mutate src/components/declutter/SellDraftSettings.tsx | {tr(keepUp.on ? "lp.lifeKeepUp" : "lp.life")} | {tr("lp.life")}
+  it("a saved draft offers Keep it up until it sells, and the stays-up line says what it means", async () => {
+    state.item = { ...ITEM, status: "draft" };
+    state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
+    at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
+    await draftReady();
+    const sw = await screen.findByRole("switch", { name: "Keep it up until it sells" });
+    // FTUD-129: the off switch's line says what off does, never "renews every 30 days".
+    expect(screen.getByText(/It comes down after about 4 months if it hasn't sold\./)).toBeInTheDocument();
+    await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(sw);
+    await waitFor(() => expect(api.setKeepUp).toHaveBeenCalledWith("i1", true));
+    await waitFor(() => expect(document.querySelector("[data-sell-draft-stays]")!.textContent).toMatch(/Until it sells\. We put it back up every 30 days, so you don't have to\./));
   });
 
   it("a long unbroken question, answer or description can wrap inside its card", async () => {

@@ -5,11 +5,11 @@
  * the lines that proof exercises, plus the two restated bodies the proof cannot run in its small world
  * (declutter_deadline_sweep's free branch and declutter_my_cart's source).
  *
- * @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql |           IF v_line.swap_id IS NOT NULL THEN\n            PERFORM public.declutter_end_swap(v_line.swap_id, NULL); |           IF false THEN\n            PERFORM 1;
- * @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql |           v_reopened := v_reopened + public.declutter_reopen_voided_offers(v_line.id);\n          -- CHANGED (trades #2) |           -- CHANGED (trades #2)
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |           IF v_line.swap_id IS NOT NULL THEN\n            PERFORM public.declutter_end_swap(v_line.swap_id, NULL); |           IF false THEN\n            PERFORM 1;
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |           v_reopened := v_reopened + public.declutter_reopen_voided_offers(v_line.id);\n          -- CHANGED (trades #2) |           -- CHANGED (trades #2)
  * @mutate supabase/migrations/20261108195151_declutter_trades_fixes.sql |     PERFORM public.declutter_end_swap(v_line.swap_id, v_uid);\n    RETURN public.declutter_active_strike_count(v_uid); |     RETURN public.declutter_give_strike(v_uid, 'seller', 'cancelled_after_offers', p_item_id, 'x', v_line.id);
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql |   UPDATE public.declutter_cart_items SET swap_id = p_swap_id WHERE id IN (v_buyer_line, v_seller_line); |   NULL;
- * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |          CASE WHEN c.swap_id IS NOT NULL THEN 'swap' ELSE c.source END,  -- DB-5; | c.source,  -- DB-5;
+ * @mutate supabase/migrations/20261221204001_ftu1150_my_cart_buyer_state.sql |          CASE WHEN c.swap_id IS NOT NULL THEN 'swap' ELSE c.source END,  -- DB-5; | c.source,  -- DB-5;
  * @mutate supabase/migrations/20261108195151_declutter_trades_fixes.sql |   PERFORM public.send_notice_email(NEW.user_id, NEW.title, NEW.message, NEW.type, NEW.link, NULL);\n  RETURN NULL; |   RETURN NULL;
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql |                           'Trade cancelled', 'Trade ended, no strike')) |                           'Trade ended, no strike'))
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql |   AFTER INSERT ON public.notifications\n  FOR EACH ROW\n  WHEN (COALESCE(NEW.link, '') LIKE '/declutter%' |   AFTER INSERT ON public.notifications\n  FOR EACH ROW\n  WHEN (true

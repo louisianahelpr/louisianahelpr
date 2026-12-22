@@ -4,11 +4,11 @@
  * memory and every Declutter API call recorded, as in src/test/guestSellDraftSurvivesSignup.test.tsx.
  *
  * @mutate src/components/declutter/SellOneScreen.tsx | onClick={() => setAskStartOver(true)}>{tr("sf.startOver")} | onClick={() => void s.keptWork.finish().then(onStartOver)}>{tr("sf.startOver")}
- * @mutate src/components/declutter/SellOneScreen.tsx |               stays={draftId ? null : tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")} |               stays={null}
+ * @mutate src/components/declutter/SellOneScreen.tsx |               stays={tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")} |               stays={null}
  * @mutate src/components/declutter/FirstSalePickup.tsx | {tr("sf.fs.settingsAsk")}{" "} | {tr("sf.fs.defaults")}{" "}
  * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.pickup \|\| first.needs?.times)} | hidePickup={!!(first.needs?.pickup && first.needs?.times)}
- * @mutate src/components/declutter/SellOneScreen.tsx | hideHead={!!(first.needs && anyNeeded(first.needs))} | hideHead={false}
- * @mutate src/components/declutter/SellOneScreen.tsx |   const folded = !draftId && !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored; |   const folded = false;
+ * @mutate src/components/declutter/SellOneScreen.tsx | hideHead={firstSale} | hideHead={false}
+ * @mutate src/components/declutter/SellOneScreen.tsx |   const folded = !itemId && !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored; |   const folded = false;
  * @mutate src/components/declutter/SellOneScreen.tsx |   // DEC-313: the size is not one of the owner's six, so it never blocks Post. Until it is answered it follows the |   if (!s.sizeKnown) out.push({ message: tr("sf.sizeProblem"), at: "size" }); //
  * @mutate src/components/declutter/SellOneScreen.tsx |         {s.isGuest && !askSignup && <p | {false && <p
  * @mutate src/components/declutter/SellOneScreen.tsx |     track("declutter_sell_post_tapped", { guest: s.isGuest }); |     void 0;
@@ -381,6 +381,7 @@ describe("Q4-33: listing an item", () => {
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
     fireEvent.click(screen.getByRole("button", { name: "Add price" }));
     fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
+    fireEvent.click(screen.getByRole("button", { name: /More options/ })); // FTU-1696
     fireEvent.click(screen.getByRole("button", { name: "Edit size" }));
     fireEvent.click(await screen.findByRole("radio", { name: "Small (fits in a car)" }));
     pickCategoryAndCondition();
@@ -456,12 +457,10 @@ describe("Q4-64: free items", () => {
     expect(read("src/components/declutter/DeclutterSellChooser.tsx")).toContain('title={t("dsc.free")} line={t("dsc.freeLine")}');
     expect(enDeclSell["dsc.freeLine"]).toBe("Neighbors ask, you pick who gets it.");
     expect(read("src/components/declutter/DeclutterSellChooser.tsx") + enDeclSell["dsc.freeLine"]).not.toContain("Someone nearby picks it up.");
-    // The other give-away words that said "claim" (sf.ds.freeBody, lp.b.freeNote, decl.lwn.askFree), in both languages.
-    expect(enSellForm["sf.ds.freeBody"]).toBe("Free: people ask, you pick who gets it. No offers or price drops.");
+    // The other give-away words that said "claim" (lp.b.freeNote, decl.lwn.askFree), in both languages.
     expect(enListingParts["lp.b.freeNote"]).toBe("Free items: people nearby ask, you pick who gets it, and they pick it up from your porch. No offers, no price drops.");
     expect(enDeclutter["decl.lwn.askFree"]).toBe("Someone asks a question or asks for it");
-    for (const v of [enSellForm["sf.ds.freeBody"], enListingParts["lp.b.freeNote"], enDeclutter["decl.lwn.askFree"]]) expect(v).not.toMatch(/claim/i);
-    expect(esSellForm["sf.ds.freeBody"]).toMatch(/usted escoge/);
+    for (const v of [enListingParts["lp.b.freeNote"], enDeclutter["decl.lwn.askFree"]]) expect(v).not.toMatch(/claim/i);
     expect(esListingParts["lp.b.freeNote"]).toMatch(/usted escoge/);
     expect(esDeclutter["decl.lwn.askFree"]).toBe("Alguien hace una pregunta o lo pide");
   });

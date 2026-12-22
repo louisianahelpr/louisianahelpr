@@ -3,7 +3,9 @@
  * List, the gift planner, a list's Stop sharing and Delete), kept out of src/content/giftWishList.ts, which every guide
  * page loads (lander3, train 1121i: /gift-guides/:slug was over its critical-path budget).
  */
-export const LISTS = {
+import { inGuideLang } from "./giftGuidesLang";
+
+const LISTS_EN = {
   stopSharing: "Stop sharing this link",
   sharingStopped: "Link stopped. It doesn't open anymore.",
   deleteMyListTitle: "Delete your wish list?",
@@ -19,3 +21,6 @@ export const LISTS = {
   /** Holiday audit 1121 (#8): what has been marked Bought, after the list's count, total and budget ("· $12 bought"). */
   listBought: (amount: string) => `${amount} bought`,
 } as const;
+/** FTU-1507: in the reader's language (Spanish twin: giftGuidesEs.ts "lists"). */
+export const LISTS: typeof LISTS_EN = inGuideLang(LISTS_EN, "lists");
+export type ListsWords = typeof LISTS_EN;

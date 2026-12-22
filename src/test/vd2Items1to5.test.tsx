@@ -77,7 +77,7 @@ describe("item 1: what each condition means", () => {
     }
   });
 
-  it("the Filters sheet, both sell forms and Edit listing draw it under their condition chips", () => {
+  it("the Filters sheet, the sell form and Edit listing draw it under their condition chips", () => {
     for (const f of [
       "src/components/declutter/DeclutterFilterPanel.tsx",
       "src/components/declutter/SellSummaryCard.tsx",

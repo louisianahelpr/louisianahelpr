@@ -9,7 +9,7 @@
  * defaults and saved-pickup reads); only the data layer is stubbed, and Post records what it sent.
  *
  * @mutate src/components/declutter/useSellerDefaultsPrefill.ts |     if (row.handovers.length > 0) setWays(() => row.handovers.slice()); |
- * @mutate src/components/declutter/useSellFlowState.ts |     if (!fromPlaces && !(urlItemId && !form.pickupAddress.trim())) return;\n    setForm((f) => ({ ...f, areaLabel: p.areaLabel, pickupAddress: p.address })); |     if (!fromPlaces && !(urlItemId && !form.pickupAddress.trim())) return;\n    void setForm;
+ * @mutate src/components/declutter/useSellFlowState.ts |     if (urlItemId ? form.pickupAddress.trim() !== "" : !fromPlaces) return;\n    setForm((f) => ({ ...f, areaLabel: p.areaLabel, pickupAddress: p.address })); |     if (urlItemId ? form.pickupAddress.trim() !== "" : !fromPlaces) return;\n    void setForm;
  * @mutate src/components/declutter/useSellFlowState.ts |   useSavedPickup((urlItemId ? loadedId === urlItemId : broughtBack !== "no" && !createdId) ? user?.id : undefined, | useSavedPickup(undefined,
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

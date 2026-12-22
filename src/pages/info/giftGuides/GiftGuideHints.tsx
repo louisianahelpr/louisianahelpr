@@ -1,3 +1,4 @@
+import { GUIDE_BITS } from "@/content/giftGuideDealsWords";
 import { Button } from "@/components/ui/button";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { useEffect, useSyncExternalStore } from "react";
@@ -115,7 +116,7 @@ export function FirstHeartHint() {
           <span className="gg-toast-short">{G.saveForOtherShort} ›</span>
         </Button>
       )}
-      <RoundIconButton size="sm" className="gg-hint-x" onClick={close} aria-label="Hide this tip" data-gift-hint-close="first-heart">
+      <RoundIconButton size="sm" className="gg-hint-x" onClick={close} aria-label={GUIDE_BITS.hideTip} data-gift-hint-close="first-heart">
         <span aria-hidden="true">×</span>
       </RoundIconButton>
     </div>,

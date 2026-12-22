@@ -138,7 +138,8 @@ export const sponsorPage = {
         "We only contact winners from the Louisiana Helpr Facebook page or an @louisianahelpr.com email. We'll never ask you to pay, or for a card or bank number, to get your prize.",
       link: "See the winners on our Facebook page",
     },
-    businessAsk: "Are you a Louisiana business?",
+    /** FTU-1103 / FTU-1488: national brands sponsor too, so the line is not only for Louisiana businesses. */
+    businessAsk: "Have a business or brand?",
     businessLink: "Become a sponsor →",
     /**
      * FTU-1085 (+ FTU-1467, FTU-1685; audit 12-3): the way into the app for someone who came for the giveaway. Body is
@@ -268,6 +269,8 @@ export const sponsorPage = {
 
   sponsorWall: {
     title: "Brands already joining the fun!",
+    /** FTU-1103: on /25days the reader is entering, not pitching, so the wall thanks the sponsors. */
+    entrantTitle: "Thank you to our sponsors",
   },
 
   /**

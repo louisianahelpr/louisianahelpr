@@ -34,48 +34,41 @@ import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { HOLIDAY_LIGHTS } from "@/content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "@/content/holidayHub/events.mjs";
 import {
-  HOLIDAY_CHECKED_DAY, HOLIDAY_EVENT_KIND, HOLIDAY_LIGHT_FORMAT, HOLIDAY_REGIONS, HOLIDAY_WHAT, HOLIDAY_WORDS as W,
-  endedEarlierToday, filterHolidayItems, holidayCountLabel, holidayDayChipLabel, holidayDayChoices, holidayWhereLabel, holidayDayHeading, holidayItemsByDay, holidayItemsOn, isHolidayLight, louisianaMinutes, louisianaToday,
+  HOLIDAY_CHECKED_DAY, HOLIDAY_REGIONS, HOLIDAY_WHAT,
+  endedEarlierToday, filterHolidayItems, holidayDayChoices, holidayWhereLabel, holidayItemsByDay, holidayItemsOn, isHolidayLight, louisianaMinutes, louisianaToday,
   resolveHolidayWhat, type HolidayCostFilter, type HolidayItem, type HolidayRegion, type HolidayWhen,
 } from "@/content/holidayHub/holidayHub.mjs";
-import { HolidayCard, HolidayNothing, HolidaySection, HolidayUndatedRow, useHolidayPageView } from "./holidayParts";
+import { HUB_WORDS as W } from "@/content/holidayHub/holidayHubWords";
+import { HolidayCard, HolidayNothing, HolidaySection, HolidayUndatedRow, hubWhere, useHolidayPageView } from "./holidayParts";
 import { giftGuides as G } from "@/content/giftGuides";
 import { GIFT_GUIDES_CSS } from "../giftGuides/giftGuidesStyles";
 import { GuidesFrame } from "../giftGuides/fun/FunPage";
 import { LazyGuideQa } from "../giftGuides/LazyGuideQa";
 
-/** "Nov 23" for "2026-11-23" (the list's Updated day), or "" when it is missing. */
-function checkedDay(day: string | undefined): string {
-  const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day ?? "");
-  if (!p) return "";
-  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" }).format(new Date(Date.UTC(Number(p[1]), Number(p[2]) - 1, Number(p[3]))));
-}
-
 type Option = { value: string; label: string };
-const WHAT_OPTIONS: Option[] = [{ value: "all", label: "Everything" }, ...HOLIDAY_WHAT.map((w) => ({ value: w.slug, label: w.label }))];
+/** The filters' choices in the page's order; their labels are read while rendering (HUB_WORDS), so they follow the language. */
+const WHAT = ["all", ...HOLIDAY_WHAT.map((w) => w.slug)] as const;
 // Holiday audit 1121 area 5 #20: Today and Next 7 days beside This weekend.
-const WHEN_OPTIONS: Option[] = [{ value: "all", label: "All dates" }, { value: "today", label: "Today" }, { value: "weekend", label: "This weekend" }, { value: "week", label: "Next 7 days" }];
-const WHEN_NOTHING: Record<string, string> = { weekend: "this weekend", today: "today", week: "in the next 7 days" };
-const REGION_OPTIONS: Option[] = [{ value: "all", label: "All regions" }, ...HOLIDAY_REGIONS.map((r) => ({ value: r.slug, label: r.label }))];
+const WHEN = ["all", "today", "weekend", "week"] as const;
+const REGION = ["all", ...HOLIDAY_REGIONS.map((r) => r.slug)] as const;
 // Holiday audit 1121 area 5 #3: items with no cost listed have their own choice (they showed under neither Free nor Paid).
-const COST_OPTIONS: Option[] = [{ value: "all", label: "Any" }, { value: "free", label: "Free" }, { value: "paid", label: "Paid" }, { value: "unlisted", label: "Cost not listed" }];
+const COST = ["all", "free", "paid", "unlisted"] as const;
+const optionsOf = <K extends string>(values: readonly K[], labels: Record<K, string>): Option[] => values.map((value) => ({ value, label: labels[value] }));
 
-const pick = <T extends string>(v: string | null, allowed: readonly Option[]): T | "all" =>
-  v && allowed.some((o) => o.value === v) ? (v as T) : "all";
-const labelOf = (options: readonly Option[], value: string) => options.find((o) => o.value === value)?.label ?? value;
+const pick = <T extends string>(v: string | null, allowed: readonly (T | "all")[]): T | "all" => allowed.find((a) => a === v) ?? "all";
 
 /** The search (owner 2026-11-21): every word typed is in the name, the town, the address or the region. */
 function matchesQuery(item: HolidayItem, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return true;
-  const hay = [item.name, item.city, item.address, holidayWhereLabel(item)].filter(Boolean).join(" ").toLowerCase();
+  const hay = [item.name, item.city, item.address, holidayWhereLabel(item), hubWhere(item)].filter(Boolean).join(" ").toLowerCase();
   return words.every((w) => hay.includes(w));
 }
 
 /** A light card's tag says it is a light display and how you see it; an event's says its kind. */
 function tagFor(item: HolidayItem): string {
-  if (isHolidayLight(item)) return item.format ? `Christmas lights · ${HOLIDAY_LIGHT_FORMAT[item.format]}` : "Christmas lights";
-  return HOLIDAY_EVENT_KIND[item.category];
+  if (isHolidayLight(item)) return item.format ? `${W.lights} · ${W.format[item.format]}` : W.lights;
+  return W.kind[item.category];
 }
 
 /** One filter's chips inside the panel, wrapping; one pressed. */
@@ -124,9 +117,9 @@ export default function HolidayHub() {
   };
   const filtersButton = useRef<HTMLButtonElement>(null);
   const what = resolveHolidayWhat(params.get("what"), params.get("kind")) ?? "all";
-  const when = pick<HolidayWhen>(params.get("when"), WHEN_OPTIONS);
-  const region = pick<HolidayRegion>(params.get("region"), REGION_OPTIONS);
-  const cost = pick<HolidayCostFilter>(params.get("cost"), COST_OPTIONS);
+  const when = pick<HolidayWhen>(params.get("when"), WHEN);
+  const region = pick<HolidayRegion>(params.get("region"), REGION);
+  const cost = pick<HolidayCostFilter>(params.get("cost"), COST);
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     // A redirected URL may still carry the old pages' `kind` or `way`: fold `kind` into `what`, drop both.
@@ -182,7 +175,7 @@ export default function HolidayHub() {
       {g.items.map((i) => <HolidayUndatedRow key={i.id} item={i} kind={isHolidayLight(i) ? "light" : "event"} />)}
     </HolidaySection>
   ) : (
-    <HolidaySection key={g.key} id={`holidays-${g.key}`} title={g.day ? holidayDayHeading(g.day, today) : "Happening now"}
+    <HolidaySection key={g.key} id={`holidays-${g.key}`} title={g.day ? W.dayHeading(g.day, today) : W.now}
       count={g.items.length}>
       {g.items.map((i) => <HolidayCard key={i.id} item={i} kind={isHolidayLight(i) ? "light" : "event"} tag={tagFor(i)} />)}
     </HolidaySection>
@@ -213,20 +206,20 @@ export default function HolidayHub() {
     [what, region, cost, when, today],
   );
   // The count's words, drawn once: the row's left when closed, and (open) the words a wide row shows beside the field.
-  const countWords = <>{shown.length ? holidayCountLabel(shown) : ""}{unlisted > 0 && <span data-holiday-unlisted="">{` · plus ${unlisted} with no cost listed`}</span>}</>;
+  const countWords = <>{shown.length ? W.count(shown) : ""}{unlisted > 0 && <span data-holiday-unlisted="">{W.unlisted(unlisted)}</span>}</>;
 
   // Every filter in effect, in the panel's order: a removable chip each, and the Filters button's count.
   const active = [
-    ...(what !== "all" ? [{ key: "what", label: labelOf(WHAT_OPTIONS, what) }] : []),
-    ...(when !== "all" ? [{ key: "when", label: labelOf(WHEN_OPTIONS, when) }] : []),
-    ...(region !== "all" ? [{ key: "region", label: labelOf(REGION_OPTIONS, region) }] : []),
-    ...(cost !== "all" ? [{ key: "cost", label: labelOf(COST_OPTIONS, cost) }] : []),
+    ...(what !== "all" ? [{ key: "what", label: W.what[what] }] : []),
+    ...(when !== "all" ? [{ key: "when", label: W.when[when] }] : []),
+    ...(region !== "all" ? [{ key: "region", label: W.region[region] }] : []),
+    ...(cost !== "all" ? [{ key: "cost", label: W.cost[cost] }] : []),
   ];
   const sections: FilterSheetSection[] = [
-    { key: "what", title: "What", content: <ChipChoice label="What" options={WHAT_OPTIONS} value={what} onChange={(v) => set("what", v)} attr="data-holiday-what" /> },
-    { key: "when", title: "When", content: <ChipChoice label="When" options={WHEN_OPTIONS} value={when} onChange={(v) => set("when", v)} attr="data-holiday-when-filter" /> },
-    { key: "region", title: "Region", content: <ChipChoice label="Region" options={REGION_OPTIONS} value={region} onChange={(v) => set("region", v)} attr="data-holiday-region" /> },
-    { key: "cost", title: "Cost", content: <ChipChoice label="Cost" options={COST_OPTIONS} value={cost} onChange={(v) => set("cost", v)} attr="data-holiday-cost" /> },
+    { key: "what", title: W.groups.what, content: <ChipChoice label={W.groups.what} options={optionsOf(WHAT, W.what)} value={what} onChange={(v) => set("what", v)} attr="data-holiday-what" /> },
+    { key: "when", title: W.groups.when, content: <ChipChoice label={W.groups.when} options={optionsOf(WHEN, W.when)} value={when} onChange={(v) => set("when", v)} attr="data-holiday-when-filter" /> },
+    { key: "region", title: W.groups.region, content: <ChipChoice label={W.groups.region} options={optionsOf(REGION, W.region)} value={region} onChange={(v) => set("region", v)} attr="data-holiday-region" /> },
+    { key: "cost", title: W.groups.cost, content: <ChipChoice label={W.groups.cost} options={optionsOf(COST, W.cost)} value={cost} onChange={(v) => set("cost", v)} attr="data-holiday-cost" /> },
   ];
 
   return (
@@ -265,8 +258,8 @@ export default function HolidayHub() {
                 <Search width={15} height={15} aria-hidden />
                 <Input look="bare" ref={searchInput} type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus
                   onKeyDown={(e) => { if (e.key === "Escape") closeSearch(); }}
-                  placeholder="Name or town" aria-label="Search lights and events by name, town or place" data-holiday-search="" />
-                <RoundIconButton className="gg-search-close" onClick={closeSearch} aria-label="Close search" data-holiday-search-close="">
+                  placeholder={W.searchHint} aria-label={W.searchField} data-holiday-search="" />
+                <RoundIconButton className="gg-search-close" onClick={closeSearch} aria-label={W.searchClose} data-holiday-search-close="">
                   <X className="h-5 w-5" aria-hidden />
                 </RoundIconButton>
               </label>
@@ -278,7 +271,7 @@ export default function HolidayHub() {
                 consistent"): the search and filter are the guides' toolbar icon (gg-icon), a 44px circle fill on a
                 desktop hover only, and the same focus ring, never the square ghost fill. */}
             {!searchOpen && (
-              <RoundIconButton ref={searchButton} className="gg-icon" aria-label="Search lights and events" aria-expanded={false} onClick={() => setSearchOpen(true)} data-holiday-search-button="">
+              <RoundIconButton ref={searchButton} className="gg-icon" aria-label={W.search} aria-expanded={false} onClick={() => setSearchOpen(true)} data-holiday-search-button="">
                 <Search className="h-5 w-5" aria-hidden />
               </RoundIconButton>
             )}
@@ -292,10 +285,10 @@ export default function HolidayHub() {
             </RoundIconButton>
           </div>
           {active.length > 0 && (
-            <ul aria-label="Filters on" className="flex flex-wrap gap-2" data-holiday-active="">
+            <ul aria-label={W.filtersOn} className="flex flex-wrap gap-2" data-holiday-active="">
               {active.map((f) => (
                 <li key={f.key}>
-                  <FilterChip size="tight" onClick={() => set(f.key, "all")} aria-label={`Remove filter: ${f.label}`} data-holiday-active-chip={f.key}>
+                  <FilterChip size="tight" onClick={() => set(f.key, "all")} aria-label={W.filterRemove(f.label)} data-holiday-active-chip={f.key}>
                     {f.label}<X className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                   </FilterChip>
                 </li>
@@ -304,19 +297,19 @@ export default function HolidayHub() {
           )}
         </div>
         <FilterSheet open={filtersOpen} onOpenChange={setFiltersOpen} sections={sections} activeFilterCount={active.length}
-          onClearAll={clearAll} title="Filters" resultCount={shown.length} resultNoun={["result", "results"]} anchorRef={filtersButton} />
+          onClearAll={clearAll} title={W.filters} resultCount={shown.length} resultNoun={[W.result, W.results]} anchorRef={filtersButton} />
 
         {days.length > 0 && (
           // V-562 (audit 12-3): from md up the row's right edge fades out, so a cut-off chip reads as "scroll for more".
           // One row, sideways scroll on a phone (and a thin bar to drag on a mouse screen); 44px chips in the guides'
           // chip look (gg-chip: filled when chosen, outlined otherwise, as the For Her people chips).
-          <div ref={dayRow} role="group" aria-label="Pick a day" className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] md:pr-12 md:[mask-image:linear-gradient(to_right,#000_calc(100%-48px),transparent)]" data-holiday-days="">
+          <div ref={dayRow} role="group" aria-label={W.pickDay} className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] md:pr-12 md:[mask-image:linear-gradient(to_right,#000_calc(100%-48px),transparent)]" data-holiday-days="">
             {days.map((d) => {
               const on = !searching && d === day;
               return (
                 <Button key={d} type="button" variant={on ? "default" : "outline"} size="sm" className="gg-chip shrink-0" aria-pressed={on}
                   onClick={() => pickDay(d)} data-holiday-day={d}>
-                  {holidayDayChipLabel(d, today)}
+                  {W.dayChip(d, today)}
                 </Button>
               );
             })}
@@ -326,8 +319,8 @@ export default function HolidayHub() {
             scrolled the whole state. One row of region chips right under the day chips (the day chips stay right under the
             count, search and filter row, owner 11-22), All regions first, sideways scroll on a phone: the same ?region=
             filter as the panel's Region group (the panel keeps it too). Guard: src/test/holidayHub.test.tsx (E13). */}
-        <div role="group" aria-label="Region" className="flex -mx-1 min-w-0 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] md:pr-12 md:[mask-image:linear-gradient(to_right,#000_calc(100%-48px),transparent)]" data-holiday-region-row="">
-          {REGION_OPTIONS.map((o) => (
+        <div role="group" aria-label={W.groups.region} className="flex -mx-1 min-w-0 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] md:pr-12 md:[mask-image:linear-gradient(to_right,#000_calc(100%-48px),transparent)]" data-holiday-region-row="">
+          {optionsOf(REGION, W.region).map((o) => (
             <FilterChip key={o.value} className="shrink-0 whitespace-nowrap" pressed={region === o.value} onClick={() => set("region", o.value)} data-holiday-region-chip={o.value}>
               {o.label}
             </FilterChip>
@@ -335,29 +328,29 @@ export default function HolidayHub() {
         </div>
         {/* V-556 (audit 12-3): who checked the list and when, plus "check before you go", up top (it sat ~8,500px down).
             It sits under the day chips so the chips stay right under the count, search and filter row (owner 11-22). */}
-        <p className="text-ds-14 text-muted-foreground" data-holiday-checked="">{W.checkedTop.replace("{date}", checkedDay(HOLIDAY_CHECKED_DAY))}</p>
+        <p className="text-ds-14 text-muted-foreground" data-holiday-checked="">{W.checkedTop.replace("{date}", W.shortDay(HOLIDAY_CHECKED_DAY))}</p>
         {searching ? (
           groups.length === 0 ? (
             // Polish audit 1122 #29: a search with no match says so and clears the search, not "these filters".
             active.length === 0 ? (
-              <HolidayNothing onClear={() => setQuery("")} clearLabel="Clear search">
-                {`No lights or events match "${query.trim()}".`}
+              <HolidayNothing onClear={() => setQuery("")} clearLabel={W.searchClear}>
+                {W.searchNothing(query.trim())}
               </HolidayNothing>
             ) : (
-              <HolidayNothing onClear={clearAll}>Nothing matches these filters.</HolidayNothing>
+              <HolidayNothing onClear={clearAll}>{W.nothing}</HolidayNothing>
             )
           ) : [...groups.filter((g) => g.key !== "lights-tba" && g.key !== "tba"), ...undated].map(section)
         ) : filtered.length === 0 ? (
           <HolidayNothing onClear={clearAll}>
-            {when !== "all" ? `Nothing matches these filters ${WHEN_NOTHING[when]}.` : "Nothing matches these filters."}
+            {when !== "all" ? W.nothingWhen[when] : W.nothing}
           </HolidayNothing>
         ) : (
           <>
             {day && (
-              <HolidaySection key={day} id="holidays-day" title={holidayDayHeading(day, today)} count={onDay.length}
+              <HolidaySection key={day} id="holidays-day" title={W.dayHeading(day, today)} count={onDay.length}
                 note={days.length > 1 ? <span data-holiday-day-more="">{W.dayMore}</span> : undefined} data={{ "data-holiday-day-list": day }}>
                 {onDay.length ? onDay.map((i) => <HolidayCard key={i.id} item={i} kind={isHolidayLight(i) ? "light" : "event"} tag={tagFor(i)} />)
-                  : <li className="text-ds-14 text-muted-foreground" data-holiday-day-empty="">Nothing listed for this day. Try another day.</li>}
+                  : <li className="text-ds-14 text-muted-foreground" data-holiday-day-empty="">{W.dayEmpty}</li>}
               </HolidaySection>
             )}
             {/* Everything with no 2026 date yet stays reachable under the day, in one open band (polish audit 11-27 #15). */}

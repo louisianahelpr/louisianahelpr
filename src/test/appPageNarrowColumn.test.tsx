@@ -1,5 +1,5 @@
 /**
- * Deep audit 11-22 #47: Declutter's Sell screens (/declutter/sell, ?mode=choose, the step form, Set up selling) were a
+ * Deep audit 11-22 #47: Declutter's Sell screens (/declutter/sell, ?mode=choose, a saved draft, Set up selling) were a
  * 576px column hugging the left with ~568px of blank space beside it at 1440. A one-column form now asks the shared
  * shell for it (AppPage `narrow`): the title row and the content are ONE centered max-w-xl column.
  * CLASS: no screen rendering <AppPage> sets its own left-hugging max-w-xl..7xl column inside it (one with no mx-auto; it

@@ -11,7 +11,6 @@
 // @mutate src/components/declutter/CategoryDrillDown.tsx |               const Icon = CATEGORY_GROUP_ICON[g.heading]; |               const Icon = () => null;
 // @mutate src/components/declutter/CategoryDrillDown.tsx | <FieldClearButton aria-label={t("sf.clearSearch")} onClick={() => setQuery("")} | <FieldClearButton aria-label={t("sf.clearSearch")} onClick={() => undefined}
 // @mutate src/components/declutter/SellSummaryCard.tsx | <CategoryDrillDown label={t("sell.category")} | <ChipGroup options={[]} label={t("sell.category")}
-// @mutate src/components/declutter/SellSummaryCard.tsx | <CategoryDrillDown label={t("sell.category")} | <ChipGroup options={[]} label={t("sell.category")}
 import { readFileSync } from "node:fs";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
@@ -81,12 +80,12 @@ describe("Sell form category drill-down", () => {
     expect(CATEGORY_LABEL.other).toBe("Other");
   });
 
-  it("both posting screens use the drill-down (no category chip list)", () => {
-    for (const f of ["src/components/declutter/SellSummaryCard.tsx", "src/components/declutter/DeclutterEditListing.tsx"]) {
+  it("the posting screen (new listing and saved draft) uses the drill-down (no category chip list)", () => {
+    for (const f of ["src/components/declutter/SellSummaryCard.tsx"]) {
       const src = blankComments(readFileSync(f, "utf8"));
       // F260q: the Sell summary card reads its label from the dictionary.
-      expect(src, f).toMatch(/<CategoryDrillDown label=(?:"Category"|\{t\("sell\.category"\)\}|\{t\("lp\.ed\.category"\)\}) groups=\{CATEGORY_GROUPS\}/);
-      expect(src, f).not.toMatch(/<ChipGroup[^>]*label=(?:"Category"|\{t\("lp\.ed\.category"\)\})/);
+      expect(src, f).toMatch(/<CategoryDrillDown label=\{t\("sell\.category"\)\} groups=\{CATEGORY_GROUPS\}/);
+      expect(src, f).not.toMatch(/<ChipGroup[^>]*label=(?:"Category"|\{t\("sell\.category"\)\})/);
     }
   });
 });

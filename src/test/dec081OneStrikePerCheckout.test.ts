@@ -6,8 +6,8 @@
  * say missing it is a strike. Behaviour: src/test/pglite/dec081OneStrikePerCheckout.pglite.mjs (3x; red with
  * NEW_MIGRATION=skip: 3 strikes for the bundle).
  *
- * @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql |              AND (v_checkout = ANY (v_struck) |              AND (false
- * @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql |             v_struck := v_struck \|\| v_checkout; |             NULL;
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |              AND (v_checkout = ANY (v_struck) |              AND (false
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |             v_struck := v_struck \|\| v_checkout; |             NULL;
  * @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql | or they go back on sale and you get a strike (one for the whole checkout).' | or they go back on sale.'
  * @mutate src/lib/i18n/enDeclOffers.ts | pay within 24 hours. If you don't, it counts as a strike (one for the whole checkout)." | pay within 24 hours."
  */

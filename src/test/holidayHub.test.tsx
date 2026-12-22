@@ -36,7 +36,7 @@
  * @mutate src/pages/info/holidays/HolidayHub.tsx |     window.history.replaceState(window.history.state, "", `${window.location.pathname}${q ? `?${q}` : ""}`); |     void q;
  * @mutate src/pages/info/holidays/HolidayHub.tsx |   const [filtersOpen, setFiltersOpen] = useState(false); |   const [filtersOpen, setFiltersOpen] = useState(true);
  * @mutate src/pages/info/holidays/HolidayHub.tsx |                   <FilterChip size="tight" onClick={() => set(f.key, "all")} |                   <FilterChip size="tight" onClick={() => undefined}
- * @mutate src/pages/info/holidays/HolidayHub.tsx |     ...(region !== "all" ? [{ key: "region", label: labelOf(REGION_OPTIONS, region) }] : []), |
+ * @mutate src/pages/info/holidays/HolidayHub.tsx |     ...(region !== "all" ? [{ key: "region", label: W.region[region] }] : []), |
  * @mutate src/content/holidayHub/holidayHub.mjs |     ...(now.length ? [{ key: "now", day: null, items: now.sort(closingSoonest) }] : []), |     ...(now.length ? [{ key: "now", day: null, items: now.sort(byName) }] : []),
  * @mutate src/content/holidayHub/holidayHub.mjs |     if (today && isOver(e, today)) return false; |
  * @mutate src/components/Footer.tsx |               <Link to="/holidays" className={FOOTER_LINK}> |               <Link to="/help" className={FOOTER_LINK}>
@@ -491,7 +491,7 @@ describe("/holidays: lights and events in one list", () => {
 
   // Polish audit 11-27 #136: Website and Add to calendar are two equal 14px/600 buttons, each labelled in words.
   // V-555 (audit 12-3) supersedes #136's "no icon": each is an outlined pill with its icon beside the words.
-  // @mutate src/pages/info/holidays/holidayParts.tsx |             Add to calendar<span className="sr-only"> for {item.name}</span> |             <span className="sr-only">Add {item.name} to your calendar</span>
+  // @mutate src/pages/info/holidays/holidayParts.tsx |             {W.calendar}<span className="sr-only">{W.calendarFor(item.name)}</span> |             <span className="sr-only">Add {item.name} to your calendar</span>
   it("a dated card's actions read 'Website' and 'Add to calendar' in one text style", () => {
     const l = HOLIDAY_LIGHTS.find((x) => x.url && x.start && !x.tba)!;
     const { container } = render(<MemoryRouter><ul><HolidayCard item={l} kind="light" tag="Lights" /></ul></MemoryRouter>);
@@ -656,7 +656,7 @@ describe("Holiday Hub SEO before JavaScript", () => {
  * @mutate src/content/holidayHub/holidayHub.mjs | export const costMatches = (itemCost, cost) => !cost \|\| (cost === "unlisted" ? itemCost == null : itemCost === cost); | export const costMatches = (itemCost, cost) => !cost \|\| itemCost === cost;
  * @mutate src/pages/info/holidays/HolidayHub.tsx | {unlisted > 0 && <span data-holiday-unlisted=""> | {false && <span data-holiday-unlisted="">
  * @mutate src/content/holidayHub/holidayHub.mjs |     if ((e.tba \|\| (!e.start && !e.end)) && isHolidayLight(e)) lightsTba.push(e); |     if (false) lightsTba.push(e);
- * @mutate src/pages/info/holidays/holidayParts.tsx |   const price = holidayPriceLabel(item.price);\n  const maps = |   const price = item.price;\n  const maps =
+ * @mutate src/pages/info/holidays/holidayParts.tsx |   const cost = holidayPriceLabel(item.price);\n  const price = cost && W.fact(cost);\n  const hours |   const cost = item.price;\n  const price = cost && W.fact(cost);\n  const hours
  * @mutate src/content/holidayHub/holidayHub.mjs |   if (region && region.toLowerCase().startsWith(item.city.toLowerCase())) return region; |
  * @mutate src/pages/info/holidays/HolidayHub.tsx |     }, today).filter((i) => !endedEarlierToday(i, today, minutes)), |     }, today),
  * @mutate src/pages/info/holidays/HolidayHub.tsx |         <div className="space-y-2.5" data-holiday-filters=""> |         <p className="text-ds-17">{W.hubIntro}</p>\n        <div className="space-y-2.5" data-holiday-filters="">
@@ -743,7 +743,7 @@ describe("Holiday Hub audit 1121 area 5: cost not listed, undated lights, prices
 /**
  * Holiday audit 1121 area 5 #20: When offers Today and Next 7 days beside This weekend.
  * @mutate src/content/holidayHub/holidayHub.mjs |   if (when === "week") return [today, addDays(today, 6)]; |
- * @mutate src/pages/info/holidays/HolidayHub.tsx | , { value: "week", label: "Next 7 days" }] | ]
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | "weekend", "week"] as const; | "weekend"] as const;
  */
 describe("Holiday Hub When: Today and Next 7 days", () => {
   it("Today keeps only what runs today; Next 7 days what runs from today through 6 days on", () => {
@@ -828,7 +828,7 @@ describe("Holiday Hub: undated bands of two-line rows (polish audit 11-27 #15; V
  * @mutate src/pages/info/holidays/holidayParts.tsx |     .replace(/,? 2026\b/g, "") |     .replace(/,? 2025\b/g, "")
  * @mutate src/pages/info/holidays/holidayParts.tsx | g, `${NB}· `) | g, " · ")
  * @mutate src/pages/info/holidays/holidayParts.tsx |     .replace(new RegExp(`\\b(${MONTH}) (?=\\d)`, "g"), `$1${NB}`); |     ;
- * @mutate src/pages/info/holidays/holidayParts.tsx |         <p className="text-ds-15 font-semibold text-foreground" data-holiday-when="">{holidayDatesDisplay(when)}</p> |         <p className="text-ds-15 font-semibold text-foreground" data-holiday-when="">{holidayWhereLabel(item)} · {when}</p>
+ * @mutate src/pages/info/holidays/holidayParts.tsx |         <p className="text-ds-15 font-semibold text-foreground" data-holiday-when="">{W.dates(when, holidayDatesDisplay(when))}</p> |         <p className="text-ds-15 font-semibold text-foreground" data-holiday-when="">{holidayWhereLabel(item)} · {when}</p>
  */
 describe("Holiday Hub cards: one fact per line (polish audit 11-27 #14)", () => {
   it("holidayDatesDisplay drops 2026, keeps 2027, joins ranges and month-days, and hangs the separator", () => {

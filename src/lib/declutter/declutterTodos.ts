@@ -1,4 +1,4 @@
-import type { CartLine, FreeAskToPick, MyOffer } from "@/lib/declutter/api";
+import type { BuyerState, CartLine, FreeAskToPick, MyOffer } from "@/lib/declutter/api";
 import { openCheckouts } from "@/lib/declutter/tabs";
 import { checkoutLinkFor } from "@/lib/declutter/buyNowHold";
 import { isDeclutterBuyingTodo } from "@/lib/declutter/buyingTodo";
@@ -66,6 +66,40 @@ function byWhen(ms: number): string {
   const day = d.toLocaleDateString(loc, { timeZone: "America/Chicago", weekday: "short" });
   const time = d.toLocaleTimeString(loc, { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" });
   return `${day} ${time}`;
+}
+
+/** "I got it" opens an hour before the booked time, as on the order card (OrderSteps gotItOpen). */
+const GOT_IT_OPENS_MS = 60 * 60_000;
+
+/**
+ * FTU-1150: the one thing a paid order waits on its buyer for, or null while it waits on the seller, the carrier or the
+ * clock. The order card's own rule (OrderSteps orderWaitsOnYou), read from the cart's facts, so Home and the badges
+ * never list an order the card says is waiting. Only a booked order gets here (an unbooked one is dt.bookTime).
+ */
+function buyerMove(l: CartLine, s: BuyerState, now: number): Pick<TodoItem, "title" | "action"> | null {
+  const v = { item: l.item_title };
+  const gotIt = { title: w("dt.gotIt", `Tap "I got it" for ${l.item_title}`, v), action: w("dt.gotItAction", "I got it") };
+  if (s.no_show_reported_at) return null;
+  if (s.buyer_no_show_answer_by && Date.parse(s.buyer_no_show_answer_by) > now) {
+    return { title: w("dt.missedSay", `The seller says you missed the pickup for ${l.item_title}`, v), action: w("dt.answer", "Answer") };
+  }
+  if (s.confirmed_at) return null;
+  switch (l.handover) {
+    case "porch":
+      return s.set_out_at && !s.picked_up_at ? { title: w("dt.pickUpPorch", `Pick up ${l.item_title} from the porch`, v), action: w("dt.openOrder", "Open order") } : null;
+    case "seller_delivery":
+      if (s.delivered_at) return gotIt;
+      if (s.needs_time) return { title: w("dt.pickDelivery", `Pick a delivery time for ${l.item_title}`, v), action: w("dt.pickDeliveryAction", "Pick a time") };
+      if (s.move_asked) return { title: w("dt.moveAsked", `The seller asked for a new delivery time for ${l.item_title}`, v), action: w("dt.answer", "Answer") };
+      return s.late_from && now >= Date.parse(s.late_from)
+        ? { title: w("dt.didArrive", `Did ${l.item_title} arrive?`, v), action: w("dt.openOrder", "Open order") } : null;
+    case "ship":
+      return null;
+    default: {
+      const slot = l.pickup_at ? Date.parse(l.pickup_at) : NaN;
+      return s.seller_confirmed_at || (Number.isFinite(slot) && now >= slot - GOT_IT_OPENS_MS) ? gotIt : null;
+    }
+  }
 }
 
 /**
@@ -241,6 +275,17 @@ export function declutterTodos(
           action: w("dt.bookTimeAction", "Choose time"),
         },
       });
+      continue;
+    }
+    // FTU-1150: the buyer's row is there only while the order waits on them. An older server (no facts) keeps the old row.
+    if (!seller && l.buyer_state) {
+      const move = buyerMove(l, l.buyer_state, now);
+      if (move) {
+        out.push({ due: null, waiting: true, item: {
+          id: `dh-${id}`, section: "declutter", title: move.title, meta: w("dt.paid", "Buying · paid"),
+          to: `/declutter?tab=buying&order=${id}`, action: move.action,
+        } });
+      }
       continue;
     }
     // DEC-475: a booked pickup names its time as the "by".

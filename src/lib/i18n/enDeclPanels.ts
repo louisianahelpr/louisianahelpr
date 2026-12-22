@@ -91,7 +91,7 @@ export const enDeclPanels = {
   "dbuy.step.Packed": "Packed",
   "dbuy.step.Shipped": "Shipped",
   "dbuy.step.Trade": "Trade",
-  "dbuy.step.Claimed": "Claimed",
+  "dbuy.step.Claimed": "Spoken for",
   "dbuy.step.Problem reported": "Problem reported",
   "dbuy.step.Refund asked": "Refund asked",
   "dbuy.step.Refund offered": "Refund offered",

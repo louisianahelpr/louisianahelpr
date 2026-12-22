@@ -2,9 +2,10 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { guideBySlug, guidePicksVersion, loadGuidePicks, picksReady, subscribeGuidePicks } from "@/content/giftGuideCatalog";
+import { giftGuides as G } from "@/content/giftGuides";
 import { EXTRAS_WORDS as W, FINDER_ANCHOR } from "@/content/giftGuideExtras1120";
 import {
-  QUIZ_AGES, QUIZ_FIRST, QUIZ_WHO, giftQuiz, quizBudgets, quizForWords, quizIntoChips, quizStep, readQuiz,
+  QUIZ_AGES, QUIZ_FIRST, QUIZ_TEXT, QUIZ_WHO, giftQuiz, quizBudgets, quizForWords, quizIntoChips, quizStep, readQuiz,
   type QuizAnswers,
 } from "@/content/giftQuiz";
 import { PricesAsOf } from "@/components/giftGuides/PickPrice";
@@ -77,25 +78,25 @@ export function GiftFinder() {
   else if (step === "who") {
     body = (
       <Step n={1} question={W.finderWho}>
-        {QUIZ_WHO.map((x) => <Answer key={x.id} label={x.label} attr={`who:${x.id}`} onPick={() => go({ who: x.id })} />)}
+        {QUIZ_WHO.map((x) => <Answer key={x.id} label={QUIZ_TEXT.label(x.label)} attr={`who:${x.id}`} onPick={() => go({ who: x.id })} />)}
       </Step>
     );
   } else if (step === "age") {
     body = (
       <Step n={2} of={total} question={W.quizAge} onBack={back("who")}>
-        {QUIZ_AGES.map((x) => <Answer key={x.id} label={x.label} attr={`age:${x.id}`} onPick={() => go({ ...a, age: x.id })} />)}
+        {QUIZ_AGES.map((x) => <Answer key={x.id} label={QUIZ_TEXT.label(x.label)} attr={`age:${x.id}`} onPick={() => go({ ...a, age: x.id })} />)}
       </Step>
     );
   } else if (step === "budget") {
     body = (
       <Step n={kids ? 3 : 2} of={total} question={W.finderBudget} onBack={back(kids ? "age" : "who")}>
-        {quizBudgets(pool, a).map((b) => <Answer key={b.id} label={b.label} attr={`budget:${b.id}`} onPick={() => go({ ...a, budget: b.id })} />)}
+        {quizBudgets(pool, a).map((b) => <Answer key={b.id} label={QUIZ_TEXT.label(b.label)} attr={`budget:${b.id}`} onPick={() => go({ ...a, budget: b.id })} />)}
       </Step>
     );
   } else if (step === "into") {
     body = (
       <Step n={total} of={total} question={W.quizInto} onBack={back("budget")}>
-        {quizIntoChips(pool, a).map((c) => <Answer key={c.id} label={c.label} attr={`into:${c.id}`} onPick={() => go({ ...a, into: c.id })} />)}
+        {quizIntoChips(pool, a).map((c) => <Answer key={c.id} label={QUIZ_TEXT.label(c.label)} attr={`into:${c.id}`} onPick={() => go({ ...a, into: c.id })} />)}
       </Step>
     );
   } else {
@@ -119,7 +120,7 @@ export function GiftFinder() {
           <Button type="button" variant="outline" size="inline" className="gg-more-picks" onClick={() => setMore(true)} data-gift-quiz-more="">{W.quizMore}</Button>
         )}
         <span className="gg-chips gg-quiz-after">
-          {guide && <Link to={`/gift-guides/${guide.slug}`} className="gg-link" data-gift-quiz-guide="">{W.quizWholeGuide(guide.title)} ›</Link>}
+          {guide && <Link to={`/gift-guides/${guide.slug}`} className="gg-link" data-gift-quiz-guide="">{W.quizWholeGuide(G.guideTitle(guide.title))} ›</Link>}
           <Button type="button" variant="outline" size="sm" className="gg-chip" onClick={copy} data-gift-finder-share="">{copied ? W.finderCopied : W.finderShare}</Button>
           <Button asChild variant="link" size="inline" className="gg-link"><Link to={`/gift-guides#${FINDER_ID}`} data-gift-finder-again="">{W.finderAgain}</Link></Button>
         </span>

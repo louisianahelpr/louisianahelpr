@@ -59,7 +59,7 @@ describe("a seller's listing status words follow the member's language (F260q)",
     expect(line({ status: "pending_review" })).toBe("En revisión. Le enviaremos un aviso cuando termine.");
     expect(line({ status: "sold" }, 4000)).toBe("Vendido · Se paga 24 horas después de la entrega");
     expect(line({ status: "completed" }, 4000, PAID)).toMatch(/^Entregado · Pagado el 29\u00a0oct/);
-    expect(line({ status: "reserved", current_price_cents: 0 })).toBe("Pedido");
+    expect(line({ status: "reserved", current_price_cents: 0 })).toBe("Apartado");
     expect(sellerStatusLabel(item({ status: "reserved" }), "Bike")).toBe("Intercambiado por Bike");
     expect(statusHelp("withdrawn")).toBe("Los compradores no lo ven. Vuelva a publicarlo para ponerlo de nuevo con fotos nuevas.");
     expect(es["decl.yourListing"].replace("{status}", sellerStatusLabel(item({ status: "rejected" })))).toBe("Su anuncio: No aprobado");

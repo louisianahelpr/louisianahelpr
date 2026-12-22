@@ -17,7 +17,7 @@
  * DEC-480: the seller's "Someone's buying your item" (Buy now tapped, nothing paid) is not emailed; behaviour in
  * src/test/pglite/declutterBuyingNoticeNotEmailed.pglite.mjs (3 replays; MUTANT=noSkip red).
  * @mutate supabase/migrations/20261212175247_declutter_buying_notice_not_emailed.sql |           'Someone''s buying your item') |           'Listing updated')
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Someone''s buying your item',\n        -- CHANGED 20261112023602 |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Sold: waiting for the buyer to pay',\n        -- CHANGED 20261112023602
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Someone''s buying your item',\n        -- CHANGED 20261112023602 |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Sold: waiting for the buyer to pay',\n        -- CHANGED 20261112023602
  * @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql |             OR (q.pickup_at IS NULL AND q.created_at <= p_now - interval '48 hours')) |             OR false)
  * @mutate supabase/functions/declutter-checkout/index.ts |   "We'll save this card so your next Declutter buy is quicker. It's only charged when you tap Pay | "We'll save this card. It's only charged when you tap Pay
  * @mutate supabase/functions/declutter-checkout/index.ts |       ...consentText, |
@@ -105,7 +105,9 @@ describe("M1: a seller is not told Sold before the payment lands", () => {
     for (const fn of ["declutter_take_item", "declutter_answer_bundle"]) {
       expect(body(fn), fn).not.toMatch(/'(Bundle )?[Ss]old: waiting/);
     }
-    expect(body("declutter_take_item").match(/'Someone''s buying your item'/g)?.length).toBe(2);
+    // FTU-1062: one from an accepted offer, one when a Buy now's payment page opens.
+    expect(body("declutter_take_item").match(/'Someone''s buying your item'/g)?.length).toBe(1);
+    expect(body("declutter_attach_checkout_session")).toContain("'Someone''s buying your item'");
     expect(body("declutter_answer_bundle")).toContain("'Bundle accepted: waiting on payment'");
   });
 });

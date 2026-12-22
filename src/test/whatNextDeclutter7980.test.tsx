@@ -122,7 +122,7 @@ describe("board 80: after listing", () => {
     expect(await screen.findByRole("heading", { name: "Your free listing is live" })).toBeTruthy();
     const text = screen.getByTestId("what-next-sheet").textContent ?? "";
     expect(text).toContain("Listed for free");
-    expect(text).toContain("When it's claimed");
+    expect(text).toContain("When you pick who gets it");
     expect(text).not.toMatch(/\$0|up for sale|When it sells|Buyers ask/);
   });
 

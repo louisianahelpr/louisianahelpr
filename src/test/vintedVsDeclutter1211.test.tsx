@@ -135,7 +135,7 @@ describe("VD-7: the bundle discount at the price field", () => {
     const b = wrap(<SellBundleLine />);
     await new Promise((r) => setTimeout(r, 30));
     expect(b.container.querySelector("[data-sell-bundle]")).toBeNull();
-    expect(code("src/components/declutter/SellOneScreen.tsx")).toMatch(/<SellBundleLine \/><SellOffersToggle s=\{s\} \/>/);
+    expect(code("src/components/declutter/SellOneScreen.tsx")).toMatch(/<SellBundleLine \/>/);
   });
 });
 

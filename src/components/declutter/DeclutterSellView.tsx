@@ -1,13 +1,11 @@
 /**
- * /declutter/sell: a new listing and a saved draft (?item=<draft id>) are the SAME one screen (SellOneScreen; owner
- * 2026-10-29: "ai should always be doing most of the work for declutter listing"; DEC-313). The five steps a draft used
- * to walk through are gone: it opens filled in, on the same photos, summary card and settings rows as a new listing.
+ * /declutter/sell: ONE screen for a new listing and for a saved draft (?item=<id>). FTU-0855: a draft used to open a
+ * separate five-step form with its own words; it now opens on the same screen, filled in (SellOneScreen).
  */
 import { useSearchParams } from "react-router-dom";
 import { SellOneScreen } from "./SellOneScreen";
 
 export default function SellFlow() {
   const [params] = useSearchParams();
-  const itemId = params.get("item");
-  return <SellOneScreen key={itemId ?? "new"} itemId={itemId} />;
+  return <SellOneScreen itemId={params.get("item")} />;
 }

@@ -137,10 +137,7 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
   const location = useLocation();
   // FTU-1229: opened from the Sell form's Change (?from=sell), Back goes back to the listing (kept on the device).
   const params = new URLSearchParams(location.search);
-  // DEC-313: from a saved draft (&item=), back to that draft, which then takes what was changed here.
-  const fromDraft = params.get("item");
-  const backTo = params.get("from") !== "sell" ? "/declutter?tab=selling"
-    : fromDraft && /^[0-9a-f-]{36}$/i.test(fromDraft) ? `/declutter/sell?item=${fromDraft}&from=settings` : SELL_START_PATH;
+  const backTo = params.get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling";
   // FTUD-185: "Choose a safe meeting spot" (FirstSalePickup) opens with Safe meeting spot ticked and the spot form open.
   const addMeetSpot = params.get("focus") === "meetup";
   // DEC-377: the Meetup times card shows only when a meetup is offered, so its index chip does too.

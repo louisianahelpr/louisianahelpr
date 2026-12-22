@@ -5,7 +5,7 @@
  * @mutate src/components/declutter/GoOnlineCard.tsx |       if (on) offerPushAfterAction("online"); |       void on;
  * @mutate src/lib/pushAskWords.ts | "listed", "message", "online", | "listed", "message",
  * @mutate src/components/declutter/SellAiDraft.tsx | {t("aid.notAllowed")}</a> | </a>
- * @mutate src/components/declutter/SellingSettingsRows.tsx | {t(draft ? "lp.sr.draft" : starting ? "lp.sr.starting" : "lp.sr.from")} | {t("lp.sr.from")}
+ * @mutate src/components/declutter/SellingSettingsRows.tsx | {t(starting ? "lp.sr.starting" : "lp.sr.from")} | {t("lp.sr.from")}
  * @mutate src/components/declutter/SellingSettingsRows.tsx |       {hidePickup ? ( |       {false ? (
  * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.pickup \|\| first.needs?.times)} | hidePickup={false}
  * @mutate src/components/SaveHelperButton.tsx |         <Heart className={`w-4 h-4 text-muted-foreground${variant === "full" ? " mr-1.5" : ""}`} aria-hidden /> |         <Loader2 className="w-4 h-4 animate-spin" />
@@ -164,8 +164,8 @@ describe("FTU-1229 FTU-1778: the sell form's settings rows for a first listing",
 
   it("FTU-1778: Sell one passes starting from the first-sale read, with the drops switch inline", () => {
     const src = code("src/components/declutter/SellOneScreen.tsx");
-    expect(src).toContain("const starting = !draftId && !!first.needs?.defaults;");
-    expect(src).toMatch(/dropsControl=\{\(starting \|\| draftId\) && !form\.free \? \(\s*<Switch [^>]*checked=\{form\.drops\}/);
+    expect(src).toContain("const starting = !!first.needs?.defaults;");
+    expect(src).toMatch(/<SellDropsLine [^>]*control=\{starting \? \(\s*<Switch [^>]*checked=\{form\.drops\}/);
   });
 
   it("FTU-1229: while the first sale's Pickup box shows the times, the Pickup row is left out; Change comes back", () => {
@@ -184,7 +184,7 @@ describe("FTU-1229 FTU-1778: the sell form's settings rows for a first listing",
     expect(sell).toContain("hidePickup={!!(first.needs?.pickup || first.needs?.times)}");
     expect(sell).toContain('changeTo="/declutter/settings?from=sell"');
     const page = code("src/pages/declutter/DeclutterSettingsPage.tsx");
-    expect(page).toContain('const backTo = params.get("from") !== "sell" ? "/declutter?tab=selling"');
+    expect(page).toContain('const backTo = params.get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling";');
     expect(page).toContain("backTo={backTo}");
   });
 });

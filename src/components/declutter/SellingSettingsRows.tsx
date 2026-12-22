@@ -108,6 +108,27 @@ function SettingRow({ id, title, children, extra, sellRow }: { id: string; title
 }
 
 /**
+ * FTU-1696: Sell one's price drops, said in the Price row in body text. A starting seller gets the switch (`control`),
+ * a set-up one a Change link; a first sale with saved settings gets neither (DEC-312: nothing leaves mid-listing).
+ */
+export function SellDropsLine({ value, firstSale, control, changeTo }: { value: string | null; firstSale: boolean; control?: ReactNode; changeTo: string }) {
+  if (value === null) return null;
+  return (
+    <div className="flex items-start gap-3" data-settings-row="drops">
+      <div className="min-w-0 flex-1">
+        <p className="text-ds-13 font-semibold text-muted-foreground">{t(firstSale ? "lp.sr.dropsStartsAs" : "lp.sr.drops")}</p>
+        <p className="text-ds-15 text-foreground [overflow-wrap:anywhere]" data-settings-value="">{value}</p>
+      </div>
+      {control ?? (firstSale ? null : (
+        <Button asChild variant="link" size="sm" className="shrink-0 px-2 text-ds-14 font-bold text-[hsl(var(--sage-ink))]">
+          <Link to={changeTo} aria-label={t("lp.dropsChange")} data-drops-change="">{t("lp.sr.change")}</Link>
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/**
  * The rows themselves, as <li>s for a summary card's list. `drops`/`makeFree` null: that row is left out (a free item).
  * `dropsControl`: a switch beside the drops value (Sell a bunch's for this bunch; Sell one's for a starting seller).
  * `problem`: what blocks Post here.
@@ -115,7 +136,7 @@ function SettingRow({ id, title, children, extra, sellRow }: { id: string; title
  * `hidePickup` (FTU-1229): a first sale's Pickup box (FirstSalePickup) shows and edits the times, so they aren't said
  * twice with two different Change buttons. `changeTo`: where Change goes (Sell one adds ?from=sell so Back returns).
  */
-export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, problem, starting = false, hidePickup = false, hideHead = false, changeTo = "/declutter/settings", onChange, draft = false, stays = null }: {
+export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, problem, starting = false, hidePickup = false, hideHead = false, changeTo = "/declutter/settings", stays = null }: {
   pickup: string[];
   drops: string | null;
   makeFree: string | null;
@@ -129,21 +150,16 @@ export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, pro
    */
   hideHead?: boolean;
   changeTo?: string;
-  /** DEC-313: a saved draft saves what is on screen before Change leaves for Settings, so the tap is the caller's. */
-  onChange?: () => void;
-  /** DEC-313: a saved draft's rows are what it was saved with, not the seller's settings. */
-  draft?: boolean;
   /** DEC-315: how long the listing stays up (lp.lifeKeepUp / lp.life), after Pickup. Null: the row is left out. */
   stays?: string | null;
 }) {
   return (
     <>
       {!hideHead && (
-      <li className="flex items-center gap-3 bg-muted/40 px-4 py-1" data-selling-settings={draft ? "draft" : starting ? "starting" : ""}>
-        <p className="min-w-0 flex-1 text-ds-14 font-semibold text-foreground">{t(draft ? "lp.sr.draft" : starting ? "lp.sr.starting" : "lp.sr.from")}</p>
+      <li className="flex items-center gap-3 bg-muted/40 px-4 py-1" data-selling-settings={starting ? "starting" : ""}>
+        <p className="min-w-0 flex-1 text-ds-14 font-semibold text-foreground">{t(starting ? "lp.sr.starting" : "lp.sr.from")}</p>
         <Button asChild variant="link" size="sm" className="shrink-0 px-2 text-ds-14 font-bold text-[hsl(var(--sage-ink))]">
-          <Link to={changeTo} aria-label={t("lp.sr.changeAria")} data-settings-change=""
-            onClick={onChange ? (e) => { e.preventDefault(); onChange(); } : undefined}>{t("lp.sr.change")}</Link>
+          <Link to={changeTo} aria-label={t("lp.sr.changeAria")} data-settings-change="">{t("lp.sr.change")}</Link>
         </Button>
       </li>
       )}

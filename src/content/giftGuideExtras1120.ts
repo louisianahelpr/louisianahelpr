@@ -8,6 +8,7 @@
  *       on (a one-line change below) on the owner's word, (c) only after her Sunday Nov 22 Facebook post.
  * Guard: src/test/giftGuideExtras1120.test.tsx.
  */
+import { inGuideLang } from "./giftGuidesLang";
 
 // ---------------------------------------------------------------------------------------------------------------
 // (a) Gift finder
@@ -77,7 +78,7 @@ export const declutterTieInOn = (flags: { on: boolean } = GIFT_GUIDE_FLAGS.declu
 export const FINDER_ANCHOR = "gift-finder";
 
 /** The gift quiz's words (owner 2026-11-21 ~6:15 PM: a real quiz that narrows the list; src/content/giftQuiz.ts). */
-export const EXTRAS_WORDS = {
+const EXTRAS_WORDS_EN = {
   /** Owner via the lead, 11-21 PM: "Find a gift" (was "Find a gift in 3 taps"; the Kids path is 4 steps). */
   finderTitle: "Find a gift",
   finderLead: "A few quick questions, then a short list of gifts that fit.",
@@ -100,3 +101,6 @@ export const EXTRAS_WORDS = {
   finderCopied: "Link copied",
   finderAgain: "Start over",
 };
+/** FTU-1026: in the reader's language (Spanish twin: giftGuidesEs.ts "finder"). */
+export const EXTRAS_WORDS: typeof EXTRAS_WORDS_EN = inGuideLang(EXTRAS_WORDS_EN, "finder");
+export type FinderWords = typeof EXTRAS_WORDS_EN;

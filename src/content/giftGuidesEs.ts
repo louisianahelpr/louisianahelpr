@@ -5,9 +5,14 @@
  * Voice: usted, like the rest of the app's Spanish (esFrontDoor.ts).
  */
 import { checkedDays, type GiftGuidesWords } from "./giftGuides";
+import { bitsEs, dealCardsEs, dealNamesEs, dealsEs, samsEs, sbsEs, sbsSaysEs, smallBizEs } from "./giftGuidesEsDeals";
+import { qaEs } from "./giftGuidesEsQa";
+import { hubEs } from "./giftGuidesEsHub";
+import { alertErrorsEs, alertsEs, dupeEs, finderEs, funEs } from "./giftGuidesEsFun";
+import { printableTextEs, printablesEs, quizTextEs } from "./giftGuidesEsPrint";
+import { listsEs, wishFullEs } from "./giftGuidesEsWish";
+import type { Twin } from "./giftGuidesTwin";
 import type { HintWords, WishCoreWords } from "./giftWishListCore";
-
-type Twin<T> = T extends string ? string : T extends (...a: infer A) => infer R ? (...a: A) => (R extends string ? string : R) : T extends readonly unknown[] ? T : T extends object ? { [K in keyof T]?: Twin<T[K]> } : T;
 
 const day = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString("es-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const gifts = (n: number) => `${n} ${n === 1 ? "regalo" : "regalos"}`;
@@ -32,20 +37,48 @@ const MENU_TOOLS: Record<string, string> = {
   wishList: "Mi lista de deseos",
 };
 
-export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; hints: Twin<HintWords> } = {
-  wish: {
-    title: "Mi lista de deseos",
-    loading: "Cargando su lista…",
-    sharedLead: "Alguien compartió su lista de deseos con usted",
-    sharedFailed: "No se pudo cargar esta lista. Revise su conexión e inténtelo de nuevo.",
-    sharedLoading: "Cargando la lista…",
-    saveForLabel: (name: string) => `Guardar ${name} para alguien`,
-    countLabel: (n: number) => `Mi lista de deseos, ${n} ${n === 1 ? "guardado" : "guardados"}`,
-    syncFailed: "No se pudo guardar en su cuenta ahora. Se queda en este dispositivo y lo intentaremos de nuevo.",
-    saveLabel: (name: string) => `Guardar ${name} en Mi lista de deseos`,
-    listFull: "Su lista está llena (100). Quite uno para agregar más.",
-    listFullShort: "Lista llena (100)",
-  },
+/** WISH_CORE (giftWishListCore.ts): the wish words every guide page loads; also the first part of "wishFull". */
+const wishCoreEs: Twin<WishCoreWords> = {
+  title: "Mi lista de deseos",
+  loading: "Cargando su lista…",
+  sharedLead: "Alguien compartió su lista de deseos con usted",
+  sharedFailed: "No se pudo cargar esta lista. Revise su conexión e inténtelo de nuevo.",
+  sharedLoading: "Cargando la lista…",
+  saveForLabel: (name: string) => `Guardar ${name} para alguien`,
+  countLabel: (n: number) => `Mi lista de deseos, ${n} ${n === 1 ? "guardado" : "guardados"}`,
+  syncFailed: "No se pudo guardar en su cuenta ahora. Se queda en este dispositivo y lo intentaremos de nuevo.",
+  saveLabel: (name: string) => `Guardar ${name} en Mi lista de deseos`,
+  listFull: "Su lista está llena (100). Quite uno para agregar más.",
+  listFullShort: "Lista llena (100)",
+};
+
+/** The other word tables a guide page reads, each under the key its English is wrapped with (inGuideLang(table, key)). */
+const tablesEs = {
+  wish: wishCoreEs,
+  wishFull: { ...wishCoreEs, ...wishFullEs },
+  lists: listsEs,
+  dupe: dupeEs,
+  finder: finderEs,
+  fun: funEs,
+  alerts: alertsEs,
+  alertErrors: alertErrorsEs,
+  quizText: quizTextEs,
+  printables: printablesEs,
+  printableText: printableTextEs,
+  deals: dealsEs,
+  dealCards: dealCardsEs,
+  dealNames: dealNamesEs,
+  bits: bitsEs,
+  qa: qaEs,
+  hub: hubEs,
+  smallBiz: smallBizEs,
+  sams: samsEs,
+  sbs: sbsEs,
+  sbsSays: sbsSaysEs,
+};
+
+export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Twin<HintWords> } = {
+  ...tablesEs,
   hints: {
     firstHeart: "Guardado en su lista de deseos",
     firstHeartShort: "Guardado ♥",

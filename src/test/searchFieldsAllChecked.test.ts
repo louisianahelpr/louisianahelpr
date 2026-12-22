@@ -52,6 +52,7 @@ import path from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 import { readdirSync } from "./helpers/trackedFiles";
 import { en } from "@/lib/i18n/en";
+import { HUB_WORDS } from "@/content/holidayHub/holidayHubWords";
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const SRC = path.join(ROOT, "src");
@@ -147,7 +148,13 @@ const rel = (p: string) => path.relative(ROOT, p).split(path.sep).join("/");
  * 10-30) is still seen as the search field it is. A key with no English stays as written. */
 const english = en as Record<string, string>;
 const withEnglish = (src: string) => src.replace(/\bt\("([\w.]+)"\)/g, (call, key: string) => (key in english ? JSON.stringify(english[key]) : call));
-const sources = walk(SRC).map((p) => ({ file: rel(p), src: withEnglish(blankComments(readFileSync(p, "utf8"))) }));
+/** The Holiday Hub's words moved to their own list for its Spanish (FTU-1507): `{W.key}` there reads as its English too. */
+const hubWords = HUB_WORDS as unknown as Record<string, unknown>;
+const withHubEnglish = (file: string, src: string) =>
+  file.startsWith("src/pages/info/holidays/")
+    ? src.replace(/\{W\.(\w+)\}/g, (as, key: string) => (typeof hubWords[key] === "string" ? JSON.stringify(hubWords[key]) : as))
+    : src;
+const sources = walk(SRC).map((p) => ({ file: rel(p), src: withHubEnglish(rel(p), withEnglish(blankComments(readFileSync(p, "utf8")))) }));
 
 /** The attribute text of each opening tag, braces balanced (JSX values hold `>`). */
 function openingTags(src: string, names: string[]): { name: string; attrs: string }[] {

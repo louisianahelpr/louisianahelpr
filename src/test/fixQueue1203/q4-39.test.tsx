@@ -15,7 +15,7 @@
  * @mutate scripts/giftGuidePriceAgeRule.mjs |  \|\| oldestAge >= OLDEST_MAX_DAYS \|\| |  \|\|
  * @mutate src/pages/info/holidays/holidayParts.tsx |   const listing = site ? null : openableDocumentUrl(item.source); |   const listing = null as string \| null;
  * @mutate src/content/holidayHub/events.mjs | "url":"https://www.radiancetechnologiesindependencebowl.com/50th-anniversary" | "url":null
- * @mutate src/pages/info/holidays/HolidayHub.tsx | checkedDay(HOLIDAY_CHECKED_DAY) | checkedDay(GUIDE_UPDATED.holidays?.day)
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | W.shortDay(HOLIDAY_CHECKED_DAY) | W.shortDay(GUIDE_UPDATED.holidays?.day)
  * @mutate src/pages/info/holidays/holidayParts.tsx | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5
  */
 import { readFileSync } from "node:fs";
@@ -145,7 +145,7 @@ describe("Q4-39: Holiday Hub", () => {
     expect(top).toBeGreaterThan(hub.indexOf("data-holiday-days="));
     expect(top).toBeLessThan(hub.indexOf("{searching ? ("));
     // Review 12-7: the date is the day a person checked the links, not the content hash's day (it moves on any edit).
-    expect(hub).toContain("W.checkedTop.replace(\"{date}\", checkedDay(HOLIDAY_CHECKED_DAY))");
+    expect(hub).toContain("W.checkedTop.replace(\"{date}\", W.shortDay(HOLIDAY_CHECKED_DAY))");
     expect(hub).not.toContain("GUIDE_UPDATED");
     expect(HOLIDAY_CHECKED_DAY).toMatch(/^2026-12-\d{2}$/);
     expect(HOLIDAY_WORDS.undatedNote).toMatch(/^We don't have 2026 dates for these yet\./);

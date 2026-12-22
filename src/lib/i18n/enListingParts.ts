@@ -1,5 +1,5 @@
 /**
- * The listing-setting parts shared by the Sell page's saved-draft step form, Manage listing and Declutter settings, in
+ * The listing-setting parts shared by the Sell page's saved drafts, Manage listing and Declutter settings, in
  * English (F260q, owner 11-11 "Spanish everything"): "Keep it up until it sells" (KeepUpRow), "make it free after __
  * days" (AutoFreeRow / autoFree.ts), how long a listing stays up (LISTING_LIFETIME), the price-drops switch name and
  * the "If it doesn't sell" strip (DropSchedule). Its own small chunk (vite.config.ts I18N_SCREEN_DICTS), so Manage
@@ -148,9 +148,9 @@ export const enListingParts = {
   "lp.ms.add": "Add a safe meeting spot",
   "lp.ms.police": "Or start from a police safe exchange spot",
   "lp.sr.from": "From your settings",
-  "lp.sr.draft": "Saved with this draft",
   "lp.sr.changeAria": "Change your selling settings",
   "lp.sr.change": "Change",
+  "lp.dropsChange": "Change your price drops",
   "lp.sr.pickup": "Pickup",
   "lp.sr.notSet": "Not set yet",
   "lp.sr.drops": "Price drops",

@@ -1658,6 +1658,23 @@ export interface MyOffer {
   accepts_offers?: boolean;
 }
 
+/** FTU-1150: the facts behind "does this paid order wait on its buyer" (declutter_my_cart buyer_state). */
+export interface BuyerState {
+  set_out_at: string | null;
+  picked_up_at: string | null;
+  confirmed_at: string | null;
+  seller_confirmed_at: string | null;
+  /** The buyer said the seller didn't show; the report is waiting. */
+  no_show_reported_at: string | null;
+  /** The seller said the buyer missed it: the buyer answers by this time. */
+  buyer_no_show_answer_by: string | null;
+  /** The seller's own delivery: a time to pick, a new time to answer, dropped off, late from. */
+  needs_time: boolean;
+  move_asked: boolean;
+  delivered_at: string | null;
+  late_from: string | null;
+}
+
 export interface CartLine {
   line_id: string;
   /** Null on a settled sale whose seller deleted their account (the listing went with them; Q2307). */
@@ -1706,6 +1723,8 @@ export interface CartLine {
   book_by?: string | null;
   /** DEC-475: the booked pickup time (declutter_bookings.slot_start); same lines as pickup_booked. */
   pickup_at?: string | null;
+  /** FTU-1150 (20261221204001): whose move the buyer's paid order is on; null on any other line, absent before that deploy. */
+  buyer_state?: BuyerState | null;
   /**
    * FTUD-13 (20261212030000): the seller as "Ann S." on the buyer's own lines, so each checkout card says who it pays.
    * Null on the seller's side, across a block or ban, and for a deleted seller; absent before that deploy.

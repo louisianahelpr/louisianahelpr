@@ -133,6 +133,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   day_full: "That day is full. Pick another day.",
   cottage_limit_reached:
     "This home kitchen has reached its yearly sales limit, so home-kitchen food can't be ordered or accepted this year.",
+  // SHO-070: each January a home kitchen confirms its sales before it takes orders again.
+  cottage_year_unconfirmed: "This home kitchen isn't taking home-food orders yet this year. Try again in a few days, or message the shop.",
   order_not_found: "This order isn't available.",
   // SHO-312: raised by accept/decline AND by a cancel the other side just beat (shop_lock_open_charged_order), so the
   // words fit both.

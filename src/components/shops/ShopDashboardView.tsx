@@ -59,7 +59,7 @@ import ShopMyStrikes from "./ShopMyStrikes";
 import HandoverModePicker from "./ShopHandoverModePicker";
 import ShopDeliveryPicker from "./ShopDeliveryPicker";
 import CustomOrdersPicker from "./ShopCustomOrdersPicker";
-import ShopHomeKitchenCard from "./ShopHomeKitchenCard";
+import ShopHomeKitchenCard, { ShopHomeKitchenPaused } from "./ShopHomeKitchenCard";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import { ShopHandoverActions } from "./ShopHandoverActions";
 import { HandoverSettingsRow } from "./ShopHandoverSettingsRow";
@@ -325,6 +325,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
             emptyLine={false}
           />
         )}
+        {/* SHO-070: each January, home-kitchen orders wait for the yearly confirmation; the notice jumps to it. */}
+        {!paused && <ShopHomeKitchenPaused shopId={myId.data} onConfirm={toSettings} />}
         {/* Only while payouts are not set up (SH12): an accepted order pays out to this account. */}
         <ShopPayoutRow />
         {/* Q2110: the member's own Shops strikes and when each ends (nothing when there are none). */}

@@ -54,6 +54,8 @@ const files = readdirSync(MIG)
 
 /** Exactly the jobs that may be re-run late, each with its reason in the migration. */
 const CATCH_UP_SAFE = [
+  // SHO-070: once per shop per year by its own mark, so a repeat tells nobody twice.
+  "shops-cottage-year-notice",
   "cleanup-notifications",
   "cleanup-observability-tables",
   "cleanup-stripe-webhook-events",

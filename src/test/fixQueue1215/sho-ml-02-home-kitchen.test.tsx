@@ -7,6 +7,8 @@
  * @mutate src/components/shops/ShopHomeKitchenCard.tsx |       {!c.confirmed && ( |       {false && (
  * @mutate src/components/shops/ShopHomeKitchenCard.tsx |       ) : c.warn ? ( |       ) : false ? (
  * @mutate src/components/shops/ShopDashboardView.tsx |           <ShopHomeKitchenCard shopId={myId.data} /> |           {null}
+ * @mutate src/components/shops/ShopHomeKitchenCard.tsx |   if (!c \|\| c.confirmed) return null; |   if (c) return null;
+ * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopHomeKitchenPaused shopId={myId.data} onConfirm={toSettings} />} |         {null}
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -16,7 +18,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 const lib = vi.hoisted(() => ({ fetchShopItems: vi.fn(), fetchCottageStatus: vi.fn(), confirmCottageYear: vi.fn(async () => 2027) }));
 vi.mock("@/lib/shops/items", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/items")>()), ...lib }));
-import ShopHomeKitchenCard from "@/components/shops/ShopHomeKitchenCard";
+import ShopHomeKitchenCard, { ShopHomeKitchenPaused } from "@/components/shops/ShopHomeKitchenCard";
 
 const wrap = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ShopHomeKitchenCard shopId="s1" /></QueryClientProvider>);
 const status = (over = {}) => ({ year: 2027, cap_cents: 10_000_000, sales_cents: 8_200_000, warn: true, reached: false, confirmed: false, ...over });
@@ -47,6 +49,21 @@ describe("SHO-070: the home-kitchen card on the Shop tab", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByTestId("shop-home-kitchen")).toBeNull();
     expect(lib.fetchCottageStatus).not.toHaveBeenCalled();
+  });
+
+  it("an unconfirmed kitchen is told at the top that new orders are paused, and one tap goes to the confirmation", async () => {
+    lib.fetchShopItems.mockResolvedValue([{ id: "a", kind: "home_food", status: "live" }]);
+    lib.fetchCottageStatus.mockResolvedValue(status());
+    const go = vi.fn();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><ShopHomeKitchenPaused shopId="s1" onConfirm={go} /></QueryClientProvider>);
+    expect(await screen.findByText("New home-kitchen orders are paused")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Go to confirm" }));
+    expect(go).toHaveBeenCalledTimes(1);
+    client.setQueryData(["shops", "cottage"], status({ confirmed: true }));
+    await waitFor(() => expect(client.getQueryData(["shops", "cottage"])).toMatchObject({ confirmed: true }));
+    await waitFor(() => expect(document.body.textContent).toBe(""));
+    expect(readFileSync("src/components/shops/ShopDashboardView.tsx", "utf8")).toContain("{!paused && <ShopHomeKitchenPaused shopId={myId.data} onConfirm={toSettings} />}");
   });
 
   it("the card sits in the dashboard's Shop settings", () => {

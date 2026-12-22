@@ -195,6 +195,7 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.ready_date_too_far": "Elija una fecha dentro de los próximos 90 días.",
   "she.shop_closed_that_day": "La tienda no prepara pedidos ese día. Elija otro día.",
   "she.day_full": "Ese día está lleno. Elija otro día.",
+  "she.cottage_year_unconfirmed": "Esta cocina casera todavía no recibe pedidos de comida casera este año. Inténtelo en unos días o escriba a la tienda.",
   "she.cottage_limit_reached": "Esta cocina casera llegó a su límite de ventas del año, así que su comida casera no se puede pedir ni aceptar este año.",
   "she.shop_paused": "Esta tienda está tomando un descanso y no recibe pedidos nuevos ahora.",
   "she.under_18_to_order": "Debe tener 18 años o más para pedir en Shops.",

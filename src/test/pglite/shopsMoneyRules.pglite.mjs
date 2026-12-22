@@ -354,5 +354,44 @@ await section("SHO-363 SHO-477 a buyer keeps the files they paid for", async () 
 });
 
 
+await section("SHO-070", async () => {
+  // The clock moves to January 1: everything reads the year through shop_cottage_year().
+  const year = Number((await one("SELECT public.shop_cottage_year() AS y")).y);
+  const setYear = (y) => db.exec(`CREATE OR REPLACE FUNCTION public.shop_cottage_year() RETURNS smallint LANGUAGE sql STABLE SET search_path TO 'public', 'pg_temp' AS $$ SELECT ${y}::smallint $$;`);
+  const pie = uuid(), spoon = uuid();
+  // Shops is a hidden section until it opens; open it for this proof only so the ask reaches the year check.
+  const was = (await one("SELECT audience FROM public.feature_switches WHERE key = 'shops'")).audience;
+  await seed(() => db.exec("UPDATE public.feature_switches SET audience = 'everyone' WHERE key = 'shops'"));
+  await seed(async () => { for (let d = 0; d < 7; d++) await insert("shop_hours", { shop_id: SHOP, weekday: d, opens_local: "08:00", closes_local: "18:00" }); });
+  await seed(async () => {
+    await insert("shop_items", { id: pie, shop_id: SHOP, owner_id: SELLER, kind: "home_food", subtype: "baked_goods", title: "Fig pie", price_cents: 1500, stock_count: null, lead_time_days: 1, status: "live" });
+    await insert("shop_items", { id: spoon, shop_id: SHOP, owner_id: SELLER, kind: "made", subtype: "handmade", title: "Oak spoon", price_cents: 1500, stock_count: null, lead_time_days: 1, status: "live" });
+    await insert("shop_cottage_confirmations", { owner_id: SELLER, limit_year: year });
+  });
+  const day = (await one("SELECT ((now() AT TIME ZONE 'America/Chicago')::date + 5)::text AS d")).d;
+  const ask = (item) => refusal(() => as(BUYER, "SELECT public.shops_request_order($1, $2::jsonb, $3::date, '')", [SHOP, JSON.stringify([{ item_id: item, quantity: 1 }]), day]));
+  const told = async () => Number((await one("SELECT count(*)::int AS n FROM public.notifications WHERE user_id = $1 AND title = 'Confirm your home-kitchen sales'", [SELLER])).n);
+  let got = await ask(pie);
+  check(!/cottage_year_unconfirmed/.test(got ?? ""), "SHO-070: confirmed this year, a home-food order is not stopped by the year check", got);
+  if (!SKIP) check(Number((await one("SELECT public.shops_cottage_year_notice_sweep() AS n")).n) === 0, "SHO-070: a confirmed kitchen is not asked");
+  await setYear(year + 1);
+  got = await ask(pie);
+  check(/cottage_year_unconfirmed/.test(got ?? ""), "SHO-070: a December confirmation does not cover January, so the order is refused", got);
+  got = await ask(spoon);
+  check(!/cottage_year_unconfirmed/.test(got ?? ""), "SHO-070: the same shop's other items are not touched", got);
+  if (!SKIP) {
+    await one("SELECT public.shops_cottage_year_notice_sweep() AS n");
+    await one("SELECT public.shops_cottage_year_notice_sweep() AS n");
+    check((await told()) === 1, "SHO-070: the baker is told once, not every morning", await told());
+    const m = (await one("SELECT message FROM public.notifications WHERE user_id = $1 AND title = 'Confirm your home-kitchen sales'", [SELLER])).message;
+    check(m.includes(`your ${year + 1} sales`), "SHO-070: the notice names the year", m);
+  }
+  await seed(() => insert("shop_cottage_confirmations", { owner_id: SELLER, limit_year: year + 1 }));
+  got = await ask(pie);
+  check(!/cottage_year_unconfirmed/.test(got ?? ""), "SHO-070: once the baker confirms, orders open again", got);
+  await setYear(year);
+  await seed(() => db.query("UPDATE public.feature_switches SET audience = $1 WHERE key = 'shops'", [was]));
+});
+
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);

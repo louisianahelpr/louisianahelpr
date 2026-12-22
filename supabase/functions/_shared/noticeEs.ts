@@ -914,6 +914,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // '"Pralines" and 2 more'. {fee} is the optional setup-fee words and {next} the closing what-to-do-now sentence.
   ["{name} ordered {what} for {date} ({amount} for you). Accept or decline by {wd} {time}, or it's cancelled and the buyer isn't charged.", "{name} pidió {what} para el {date} ({amount} para usted). Acéptelo o rechácelo antes del {wd} a las {time}, o se cancela y no se le cobra al comprador."],
   // SHO-301 (20261222200304): part of a shop order given back, and a hand refund after the shop was paid.
+  ["Confirm your home-kitchen sales", "Confirme sus ventas de cocina casera"],
+  ["It's a new year, so new home-kitchen orders are paused. Open Shop settings and confirm your {n} sales are under the Louisiana limit to take orders again.", "Es un año nuevo, así que los pedidos nuevos de cocina casera están en pausa. Abra los ajustes de su tienda y confirme que sus ventas de {n} están bajo el límite de Luisiana para volver a recibir pedidos."],
   ["Part of your order refunded", "Parte de su pedido reembolsada"],
   ["Part of an order refunded", "Parte de un pedido reembolsada"],
   ["An order was refunded", "Se reembolsó un pedido"],

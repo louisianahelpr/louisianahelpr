@@ -54,6 +54,7 @@ type Kind = "money-gate" | "hides" | "tags" | "alerts" | "safety-skip" | "locks"
 const SQL_CARVE_OUTS: Record<string, Kind> = {
   // 20261121035500 (referral bonus counts Declutter): a test Declutter order never counts as the finished sale or
   // purchase that earns the $5; is_seed only keeps a bonus from paying (fails safe), it never lets one pay.
+  admin_flagged_job_count: "hides", // JOB-582 (20261221201001): the Active Jobs badge leaves test jobs out; a read-only count
   admin_job_payout_holds: "tags", // JOB-577 (20261217110810): returns is_seed so the admin card hides test jobs; read-only
   check_referral_bonus_declutter: "hides",
   referral_member_has_completed_job: "hides",

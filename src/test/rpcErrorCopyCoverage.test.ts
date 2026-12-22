@@ -88,6 +88,8 @@ const SILENT_PET_READ = "no message exists at this site: JobPetCareSheet's query
 
 /** Codes a client cannot reach from the place it calls the RPC. Each says why. */
 const UNREACHABLE: Allowlist = {
+  // JOB-582 (20261221201001): the admin rail's Jobs badge. A failed read shows no number and no words (adminRailBadges).
+  admin_flagged_job_count: { admin_only: { reason: "the admin rail's Jobs badge shows a number or nothing; no code's words at that site, and the rail draws only for admins" } },
   // DEC-604 (20261213073124): the admin problems list calls declutter_admin_problem_case(p.id) for each row it is
   // already returning, after its own admin check, so that read's problem_not_found has no row to miss.
   declutter_admin_open_problems: { problem_not_found: { reason: "declutter_admin_problem_case is called only with the id of a problem row the list is returning, after the list's own admin check" } },

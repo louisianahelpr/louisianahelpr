@@ -193,8 +193,9 @@ export async function settleCardHoldCheckout(
     // make "Finish paying" answer "already in progress" for good.
     const mustPayAgain = movedHold.state === "failed" || movedHold.state === "needs_action";
     // No row changed is fine: the job already names the new hold, or has moved on.
+    // An undefined column is left out of the request, so the cleared session stays cleared.
     const { error: pointErr } = await supabase.from("jobs")
-      .update(mustPayAgain ? { stripe_payment_intent_id: pi.id } : { stripe_payment_intent_id: pi.id, stripe_session_id: session.id })
+      .update({ stripe_payment_intent_id: pi.id, stripe_session_id: mustPayAgain ? undefined : session.id })
       .eq("id", jobId).eq("stripe_payment_intent_id", replacedPi);
     if (pointErr) throw new Error(`card-hold: job ${jobId} not pointed at its moved hold ${pi.id}: ${pointErr.message}`);
     await releaseHold(stripe, replacedPi, "abandoned", `card-hold-renewed-${replacedPi}`);

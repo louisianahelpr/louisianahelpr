@@ -7,7 +7,7 @@
  * @mutate src/pages/profile/giftCards/OccasionChips.tsx |                     {wordInLang(`gc.occ.${o.id}`, o.label)} |                     {o.label}
  * @mutate src/pages/profile/giftCards/StatusPill.tsx |       {wordInLang(`gc.pill.${MAP[status] ? status : "unknown"}`, s.label)} |       {s.label}
  * @mutate src/pages/profile/GiftCard.tsx | <ProfileTabHeader title={wordInLang("gc.title", "Gift cards")} onBack={onBack} /> | <ProfileTabHeader title="Gift cards" onBack={onBack} />
- * @mutate src/pages/profile/giftCards/giftChargeSentence.ts |   return wordInLang("gc.chargedTotal", `You'll be charged ${amount} in total.`, { amount }); |   return `You'll be charged ${amount} in total.`;
+ * @mutate src/pages/profile/giftCards/giftChargeSentence.ts |   return wordInLang("gc.chargedTotal", `You'll be charged ${amount} in total. That includes a one-time card handling charge. They get the whole gift.`, { amount }); |   return `You'll be charged ${amount} in total. That includes a one-time card handling charge. They get the whole gift.`;
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |       : wordInLang("gc.fromWho", `from ${donorFirst}`, { who: donorFirst }); |       : `from ${donorFirst}`;
  * @mutate src/pages/profile/giftCards/GiftCardPreview.tsx |                 {wordInLang("gc.goodToward", "Good toward a job or a Declutter buy on Louisiana Helpr.")} |                 Good toward a job or a Declutter buy on Louisiana Helpr.
  * @mutate src/pages/profile/giftCards/RecipientPicker.tsx | placeholder={wordInLang("gc.rp.placeholder", "Name or email address…")} | placeholder="Name or email address…"
@@ -90,7 +90,7 @@ describe("audit 12-1 #46 / #66: the Gift card tab in Spanish", () => {
   it("review 12-1: the charge line, the from/to line, the preview, picker, placeholders, errors and Try again read Spanish", async () => {
     setLang("es");
     await ensureLangLoaded();
-    expect(giftChargeSentence(1061)).toBe("Se le cobrará $10.61 en total.");
+    expect(giftChargeSentence(1061)).toBe("Se le cobrará $10.61 en total. Eso incluye un cargo único por el manejo de la tarjeta. La persona recibe el regalo completo.");
     expect(giftChargeSentence(null)).toBe("Verá su total antes de pagar.");
     const sent = { ...gift, recipient_id: null, recipient_email: "b@x.co" } as unknown as GiftCardRow;
     render(<>

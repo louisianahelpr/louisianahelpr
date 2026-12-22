@@ -20,6 +20,9 @@ import { giftChargeSentence } from "./giftChargeSentence";
 // plus odd amounts a donor can type into the custom field.
 const AMOUNTS_DOLLARS = [...AMOUNT_PRESETS, 10, 500, 37, 123.45];
 
+// FTU-0678 (owner 12-22): why the total is over the gift, and that the gift is whole. No fee figure.
+const WHY = " That includes a one-time card handling charge. They get the whole gift.";
+
 describe("the gift-card total sentence matches the Stripe charge to the cent", () => {
   it("names face + card-cost fee exactly, with cents, at every amount", () => {
     expect(AMOUNTS_DOLLARS.length).toBeGreaterThan(5);
@@ -34,14 +37,13 @@ describe("the gift-card total sentence matches the Stripe charge to the cent", (
   });
 
   it("pins the cents: a $10 gift reads $10.61, a $25 gift exactly $26 (the $1 cap)", () => {
-    expect(giftChargeSentence(1000 + giftCardHandlingFeeCents(1000))).toBe("You'll be charged $10.61 in total.");
-    expect(giftChargeSentence(2500 + giftCardHandlingFeeCents(2500))).toBe(
-      "You'll be charged $26 in total.",
-    );
+    expect(giftChargeSentence(1000 + giftCardHandlingFeeCents(1000))).toBe(`You'll be charged $10.61 in total.${WHY}`);
+    expect(giftChargeSentence(2500 + giftCardHandlingFeeCents(2500))).toBe(`You'll be charged $26 in total.${WHY}`);
   });
 
   it("states only the total, never a fee figure", () => {
     expect(giftChargeSentence(2606)).not.toMatch(/fee|processing/i);
+    expect(giftChargeSentence(2606).match(/\$/g)).toHaveLength(1);
     expect(giftChargeSentence(null)).toBe("Your total is shown before you pay.");
   });
 
@@ -54,3 +56,5 @@ describe("the gift-card total sentence matches the Stripe charge to the cent", (
 
 // Round the total to whole dollars again (the A3-B2 defect): the first test fails.
 // @mutate src/pages/profile/giftCards/giftChargeSentence.ts | formatPriceExact(totalCents / 100) | Math.round(totalCents / 100)
+// FTU-0678: drop the reason the total is over the gift.
+// @mutate src/pages/profile/giftCards/giftChargeSentence.ts | in total. That includes a one-time card handling charge. They get the whole gift.` | in total.`

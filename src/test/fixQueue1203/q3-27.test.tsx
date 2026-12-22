@@ -16,7 +16,7 @@
  *
  * @mutate src/lib/browseSearch.ts | \|\| (job.location ?? "").toLowerCase().includes(q) | \|\| false
  * @mutate src/lib/browseSearch.ts | ,location.ilike.${q},parish.ilike.${q} | ${""}
- * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql | OR strpos(lower(COALESCE(public.mask_job_location(NEW.location), '')), lower(btrim(s.query))) > 0 | OR false
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql | OR strpos(lower(COALESCE(public.mask_job_location(NEW.location), '')), lower(btrim(s.query))) > 0 | OR false
  * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql | OR strpos(lower(COALESCE(j.parish, '')), lower(btrim(s.query))) > 0 | OR false
  * @mutate src/hooks/useDashboardJobsCount.ts | query = query.or(jobSearchOr(searchQuery)); | query = query.or(`title.ilike.${searchQuery}`);
  * @mutate src/components/postjob/BudgetSection.tsx | <BudgetUnitLine budget={budgetNum} isRecurring={isRecurring} | <BudgetUnitLine budget={budgetNum} isRecurring={false}

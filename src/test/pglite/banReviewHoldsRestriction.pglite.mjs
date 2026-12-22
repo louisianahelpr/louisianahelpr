@@ -87,6 +87,8 @@ CREATE FUNCTION public.log_cron_defect(text, text, text, jsonb) RETURNS void LAN
   AS $f$ INSERT INTO public.cron_defects VALUES ($1, $2, $3) $f$;
 `);
 let hasReviewOpenFn = true;
+// The sweep also ends final warnings since 20261222200200 (finalWarningEnds.pglite.mjs); it asks this rule.
+if (FIXED) await db.exec(newestUpTo("final_warning_ends_at", LAST).stmt);
 for (const name of ["sweep_expired_auto_bans", "admin_apply_account_action", "my_ban_review_is_open"]) {
   let found;
   try { found = newestUpTo(name, LAST); } catch (e) {

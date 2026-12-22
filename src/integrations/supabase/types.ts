@@ -25412,6 +25412,7 @@ export type Database = {
         Args: { p_kind: string; p_document_path: string; p_expires_on: string }
         Returns: string
       }
+      shops_permit_files_due: { Args: { p_limit?: number; p_paths?: string[] }; Returns: { storage_path: string }[] }
       shops_my_permits: {
         Args: never
         Returns: { kind: string; status: string; expires_on: string; review_note: string | null; sent_at: string; expired: boolean }[]

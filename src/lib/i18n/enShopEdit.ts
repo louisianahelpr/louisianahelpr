@@ -127,6 +127,7 @@ export const enShopEdit = {
   "sed.pm.rejected": "We couldn't check it: {note}. Send a new copy below.",
   "sed.pm.noReason": "no reason given",
   "sed.pm.sent": "Sent. We check it within a few days.",
+  "sed.pm.renewalSent": "New copy sent. We're checking it, and your badge stays up while we do.",
   "sed.pm.sentToast": "Permit sent. We'll check it soon.",
   "sed.pm.needFile": "Choose a photo or PDF of the permit.",
   "sed.pm.badFile": "Upload a photo (JPG, PNG, WEBP, HEIC) or a PDF.",

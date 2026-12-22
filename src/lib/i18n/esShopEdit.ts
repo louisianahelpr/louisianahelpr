@@ -109,6 +109,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.pm.rejected": "No lo pudimos revisar: {note}. Mande una copia nueva abajo.",
   "sed.pm.noReason": "no se dio una razón",
   "sed.pm.sent": "Enviado. Lo revisamos en unos días.",
+  "sed.pm.renewalSent": "Copia nueva enviada. La estamos revisando y su insignia sigue mientras tanto.",
   "sed.pm.sentToast": "Permiso enviado. Lo revisaremos pronto.",
   "sed.pm.needFile": "Elija una foto o un PDF del permiso.",
   "sed.pm.badFile": "Suba una foto (JPG, PNG, WEBP, HEIC) o un PDF.",

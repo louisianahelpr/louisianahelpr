@@ -14,6 +14,7 @@
  * @mutate supabase/functions/declutter-photo-purge/index.ts |       const batch = ((still ?? []) as { storage_path: string }[]).map((r) => r.storage_path); |       const batch = claimed; void still;
  * @mutate supabase/functions/declutter-photo-purge/index.ts |       if (recheckError) { |       if (recheckError && false) {
  * @mutate supabase/functions/declutter-photo-purge/index.ts |     if (seller === null) { |     if (true) {
+ * @mutate supabase/functions/declutter-photo-purge/index.ts |         const out = await purgeShopPermitFiles(admin); |         const out = { due: 0, removed: 0, failures: [] as string[] };
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction, type EdgeHarness } from "./harness";
@@ -102,6 +103,30 @@ describe("declutter-photo-purge", () => {
     const own = await run(await load(), "Bearer user-jwt");
     expect(own.status).toBe(200);
     expect(handoverCalls()).toHaveLength(0);
+  });
+
+  // SHO-422 (20261221209003): the same run removes shop permit copies no permit row names, re-checked per batch.
+  it("the cron's run removes the shop permit copies a renewal left behind, a member's own call never does", async () => {
+    const OLD = "22222222-2222-2222-2222-222222222222/shop-permits/food_permit-1762800000000.pdf";
+    const NAMED = "22222222-2222-2222-2222-222222222222/shop-permits/food_permit-1762800000001.pdf";
+    scenario.rpc.declutter_photo_purge_due = [];
+    scenario.rpc.declutter_handover_photos_due = [];
+    scenario.rpc.shops_permit_files_due = (a?: unknown) =>
+      (a as { p_paths?: string[] }).p_paths ? [{ storage_path: OLD }] : [{ storage_path: OLD }, { storage_path: NAMED }];
+    const res = await run(await load());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, permit_files_due: 2, permit_files_removed: 1 });
+    expect(scenario.storage.removeCalls).toEqual([[OLD]]);
+    const permitCalls = () => (scenario.rpcCalls ?? []).filter((c) => c.name === "shops_permit_files_due");
+    expect(permitCalls().map((c) => c.args)).toEqual([{ p_limit: 500 }, { p_limit: 2, p_paths: [OLD, NAMED] }]);
+
+    resetSupabaseMock();
+    recheckAll();
+    scenario.authUser = { id: SELLER };
+    declutterOn();
+    scenario.rpc.declutter_photo_purge_due = [];
+    expect((await run(await load(), "Bearer user-jwt")).status).toBe(200);
+    expect(permitCalls()).toHaveLength(0);
   });
 
   it("a member the declutter switch is off for is refused before any claim", async () => {

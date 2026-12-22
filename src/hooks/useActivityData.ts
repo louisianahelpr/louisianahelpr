@@ -938,14 +938,16 @@ export function cancelActivityInvalidate(queryClient: QueryClient): void {
   }
 }
 
-/** Warm BOTH tabs' core caches (the Dashboard idle prefetch). The detail
+/** Warm BOTH tabs' core caches (the Dashboard idle prefetch). Posted warms its LEAN core (JOB-226): Posted paints its
+    first cards from it (`leanFirst` below) and reads the whole list, every job ever posted, only when it is opened.
+    Browse used to download that whole list in the background on every visit past CORE_STALE. The detail
     queries are deliberately NOT prefetched — they are keyed on the core data,
     so they cannot even be issued until the core has landed, and nothing on a
     first-paint path waits for them. */
 export function prefetchActivityCores(queryClient: QueryClient, userId: string) {
   queryClient.prefetchQuery({
-    queryKey: queryKeys.activity.posted(userId),
-    queryFn: () => fetchPostedActivity(userId),
+    queryKey: queryKeys.activity.postedLean(userId),
+    queryFn: () => fetchPostedActivity(userId, { lean: true }),
     staleTime: CORE_STALE,
   });
   queryClient.prefetchQuery({

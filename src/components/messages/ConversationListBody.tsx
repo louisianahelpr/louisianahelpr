@@ -21,6 +21,7 @@ import { ConversationRow } from "./ConversationRow";
 import { OrderTalkFromLink } from "@/components/declutter/DeclutterOrderTalk";
 import { OrderTalkLoadError, OrderTalkRow } from "./DeclutterOrderTalkInbox";
 import { inboxItemKey, mixInboxItems, visibleOrderTalks } from "./inboxItems";
+import { LoadOlderConversations } from "./LoadOlderConversations";
 import { RestoreConversationButton } from "./RestoreConversationButton";
 import { SwipeableConversationRow } from "./SwipeableConversationRow";
 import { ConversationRowMenu } from "./ConversationRowMenu";
@@ -294,7 +295,7 @@ export function ConversationListBody({
                 <MessageThreadSkeleton key={i} />
               ))}
             </div>
-          ) : nothingToList ? (
+          ) : nothingToList ? (<>
             <InboxLeadOr lead={emptyLead} query={query}>
             {/* V-262 (visual audit 12-3): this was a hand-made small green circle near the top, while "No messages
                yet" and the section empties use the shared EmptyState (bigger circle, centred, a button), so
@@ -332,10 +333,11 @@ export function ConversationListBody({
               }
             />
             </InboxLeadOr>
-          ) : nothingFound ? (
-            /* Active search filtered every thread out — a tidy in-place
+            {!selectMode && <LoadOlderConversations userId={userId} searching={false} />}
+          </>) : nothingFound ? (<>
+            {/* Active search filtered every thread out — a tidy in-place
                message rather than an empty list. SHO-395: unless a shop chat matches (the lead, filtered by the
-               same search). */
+               same search). */}
             <InboxLeadOr lead={emptyLead} query={query}>
             <div className="flex flex-col items-center text-center py-14 gap-2">
               <div
@@ -367,7 +369,8 @@ export function ConversationListBody({
               </p>
             </div>
             </InboxLeadOr>
-          ) : (
+            {!selectMode && <LoadOlderConversations userId={userId} searching />}
+          </>) : (
             <div className="space-y-2">{sectionEmpty?.Lead && !selectMode && <sectionEmpty.Lead empty={null} query={query} />}
               {/* S2-016: the member's shop chats above the threads under All / Unread. SHO-395: while searching, only
                   the ones whose name matches. */}
@@ -461,6 +464,8 @@ export function ConversationListBody({
                   </Button>
                 </div>
               )}
+              {/* FTU-0475: threads older than the newest 200 messages, once the whole list is showing. */}
+              {!selectMode && (showAllConvos || items.length <= CONVO_LIMIT) && <LoadOlderConversations userId={userId} searching={query.trim() !== ""} />}
             </div>
           )}
           </div>

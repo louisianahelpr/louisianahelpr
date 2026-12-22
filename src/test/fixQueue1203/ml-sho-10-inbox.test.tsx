@@ -5,7 +5,7 @@
  * - SHO-395: Messages' search finds a shop chat by its name; a match is not covered by "No conversations match".
  * - SHO-396: the shop chat list reads again when the bell's count goes up while Messages is open.
  *
- * @mutate src/components/messages/ConversationListBody.tsx |           ) : nothingToList ? (\n            <InboxLeadOr lead={emptyLead} query={query}> |           ) : nothingToList ? (\n            <InboxLeadOr lead={null} query={query}>
+ * @mutate src/components/messages/ConversationListBody.tsx |           ) : nothingToList ? (<>\n            <InboxLeadOr lead={emptyLead} query={query}> |           ) : nothingToList ? (<>\n            <InboxLeadOr lead={null} query={query}>
  * @mutate src/components/messages/ConversationListBody.tsx |             <InboxLeadOr lead={emptyLead} query={query}>\n            <div className="flex flex-col items-center text-center py-14 gap-2">\n              <div\n                className="w-12 h-12 rounded-full flex items-center justify-center"\n                style={{\n                  background: "hsl(var(--ivory-sand) | <InboxLeadOr lead={null} query={query}>\n            <div className="flex flex-col items-center text-center py-14 gap-2">\n              <div\n                className="w-12 h-12 rounded-full flex items-center justify-center"\n                style={{\n                  background: "hsl(var(--ivory-sand)
  * @mutate src/components/messages/ShopTalkInbox.tsx |   const rows = q ? unreadRows.filter((r) => r.other_label.toLocaleLowerCase().includes(q)) : unreadRows; |   const rows = unreadRows;
  * @mutate src/components/messages/ShopTalkInbox.tsx |     if (prev !== null && total !== null && total > prev) void | if (false) void

@@ -15,7 +15,7 @@ export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
   "declutter_admin_flagged_sales", "declutter_admin_open_problems", "declutter_admin_orders", "declutter_admin_pending_items", "declutter_admin_problem_case",
   "declutter_admin_problem_talk", "declutter_admin_reported_items", "declutter_admin_reported_questions",
   "declutter_admin_reported_reviews", "declutter_admin_reported_wanted", "declutter_admin_waiting_orders", "declutter_auto_free_days_state",
-  "declutter_block_preview", "declutter_free_picked_for_item", "declutter_job_origin",
+  "declutter_block_preview", "declutter_free_picked_for_item", "declutter_job_origin", "declutter_order_move_helpr_booked",
   "declutter_both_reviewed", "declutter_browse", "declutter_browse_pins", "declutter_bundle_applies", "declutter_bundle_preview", "declutter_bundle_rule", "declutter_bundle_sellers",
   "declutter_checkout_porch_days", "declutter_chosen_meetup_hours", "declutter_delivery_open_times",
   "declutter_delivery_raise_status", "declutter_donation_partners_near", "declutter_dropped_into_budget",

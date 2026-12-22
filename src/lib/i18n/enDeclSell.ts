@@ -86,6 +86,7 @@ export const enDeclSell = {
   "dho.askLook": "Ask Louisiana Helpr to look",
   "dho.findingHelpr": "Finding a Helpr for this delivery.",
   "dho.buyerOnWay": "Your buyer is on the way.",
+  "dho.moveHelpr": "The buyer booked a Helpr to collect it at the pickup time.",
   "dho.rule.porch": "The handover is when the buyer taps \"I got it\" or takes their pickup photo, or 24 hours after the later of the pickup time and your porch photo, if no problem is reported.",
   "dho.rule.from": "The handover is when the buyer taps \"I got it\" or you tap \"{done}\", from {from}.",
   "dho.rule.now": "The handover is when the buyer taps \"I got it\" or you tap \"{done}\".",

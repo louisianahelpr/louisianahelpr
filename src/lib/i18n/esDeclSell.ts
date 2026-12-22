@@ -239,6 +239,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dho.askLook": "Pedir a Louisiana Helpr que lo revise",
   "dho.findingHelpr": "Buscando un Helpr para esta entrega.",
   "dho.buyerOnWay": "Su comprador va en camino.",
+  "dho.moveHelpr": "El comprador contrató a un Helpr para recogerlo a la hora acordada.",
   "dho.rule.porch": "La entrega se completa cuando el comprador toca \"Lo recibí\" o toma su foto de recogida, o 24 horas después de la hora de entrega o de su foto del porche (lo que ocurra más tarde), si no se reporta ningún problema.",
   "dho.rule.from": "La entrega se completa cuando el comprador toca \"Lo recibí\" o usted toca \"{done}\", a partir de {from}.",
   "dho.rule.now": "La entrega se completa cuando el comprador toca \"Lo recibí\" o usted toca \"{done}\".",

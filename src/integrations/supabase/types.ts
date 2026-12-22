@@ -19919,6 +19919,10 @@ export type Database = {
       sbs_service_logo_path: { Args: { p_any: boolean; p_id: string }; Returns: string }
       sbs_town_key: { Args: { p_town: string }; Returns: string }
       secret_santa_cancel: { Args: { p_code: string; p_tokens: string[] }; Returns: boolean }
+      get_older_conversations: {
+        Args: { p_before: string; p_limit?: number }
+        Returns: Database["public"]["Tables"]["messages"]["Row"][]
+      }
       gift_price_alert_subscribe: { Args: { p_consent: boolean; p_email: string; p_items: Json }; Returns: Json }
       gift_price_alerts_expire: { Args: never; Returns: Json }
       secret_santa_create: { Args: { p_avoid?: number[]; p_budget?: number; p_exchange_on?: string; p_gives_to: number[]; p_names: string[] }; Returns: Json }
@@ -20236,6 +20240,7 @@ export type Database = {
           review_count: number
         }[]
       }
+      declutter_order_move_helpr_booked: { Args: { p_order_id: string }; Returns: boolean }
       declutter_job_origin: { Args: { p_job_id: string }; Returns: Json }
       declutter_guest_seller_first_name: {
         Args: { p_item_id: string }

@@ -12,6 +12,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
 // DEC-383: re-exported so the card imports it beside its other self-contained bits.
 export { CancelFreePickup } from "./DeclutterCancelFreePickup";
+export { SellerMoveHelpr } from "./SellerMoveHelpr";
 
 /**
  * The exact address is stored per ITEM, so a multi-item order can have more

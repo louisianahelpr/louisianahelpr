@@ -8953,6 +8953,17 @@
     "nargs": 1
    }
   ],
+  "declutter_order_move_helpr_booked": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_order_other_first_name": [
    {
     "anon": false,

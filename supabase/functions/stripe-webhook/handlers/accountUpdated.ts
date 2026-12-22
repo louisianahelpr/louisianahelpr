@@ -11,6 +11,20 @@ import { recordConnectChange } from "../../_shared/connectRecord.ts";
 
 const NEEDS_ATTENTION_TITLE = "Payout account needs attention";
 
+/**
+ * WHO THIS HANDLER SERVES (JOB-352, measured on production 2026-12-03).
+ *
+ * In practice the account events this endpoint can receive are our OWN platform account's: for Helpr (connected)
+ * accounts only the payout events are routed here (CONNECT_EVENT_TYPES in ../index.ts), and production had recorded no
+ * account.* event at all for a Helpr account when this was measured.
+ *
+ * A Helpr's payout and hiring flags are owned by `refreshAllConnectGates` (_shared/connectGateSync.ts), which asks
+ * Stripe for each linked account every 15 minutes from recheck-pending-accepts. A change to how those flags are kept
+ * belongs THERE; changing only this file changes nothing for Helprs.
+ *
+ * The Helpr branch below stays as a backstop, so a Helpr event that does arrive (someone turns account events on for
+ * connected accounts in Stripe) is still handled rather than dropped. Keep it in step with connectGateSync.ts.
+ */
 export async function handleAccountUpdated(
   event: Stripe.Event,
   { stripe, supabase, logStep }: WebhookContext,

@@ -1,7 +1,7 @@
 /**
  * V-322: Settings > Payment methods shows the member's saved cards and removes one.
  *
- * @mutate src/components/profile/PaymentMethodsRow.tsx | enabled: open && !!user | enabled: !!user
+ * @mutate src/components/profile/PaymentMethodsRow.tsx | {open && <SavedCardsList />} | {<SavedCardsList />}
  * @mutate src/components/profile/PaymentMethodsRow.tsx |   card_in_use: "acct.savedCardsInUse", |
  * @mutate src/components/profile/PaymentMethodsRow.tsx | onClick={() => setAsking(c)} | onClick={() => void remove(c)}
  */

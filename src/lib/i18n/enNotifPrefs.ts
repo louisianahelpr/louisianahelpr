@@ -219,7 +219,7 @@ export const enNotifPrefs = {
   "np.loadFailedTitle": "We couldn't load your notification settings.",
   "np.loadFailedBody": "Your saved settings are safe. Tap Try again to load them.",
   "np.admin.title": "Admin",
-  "np.admin.body": "Member activity always lands in your Inbox. Push and email are off unless you turn them on.",
+  "np.admin.body": "Member activity always lands in your Inbox. Email is off unless you turn it on. Push is on only for member reports.",
   "np.tr.sentPlain": "Test sent. Check your Inbox and your email.",
   "np.tr.inbox": "your Inbox",
   "np.tr.emailTo": "email to {to}",

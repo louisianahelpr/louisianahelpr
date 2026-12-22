@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AdminJobs from "./AdminJobs";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
@@ -26,6 +27,11 @@ vi.mock("@/lib/biometricGate", () => ({
   requireBiometric: (...args: unknown[]) =>
     (requireBiometricMock as unknown as (...a: unknown[]) => Promise<boolean>)(...args),
 }));
+
+/** Resolving a flag refreshes the "flagged jobs" count (JOB-582), so the screen needs a query client, as it has in the app. */
+const withClient = (ui: React.ReactElement) => (
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>
+);
 
 const JOB_ID = "job-refund-1";
 const POSTER_ID = "poster-1";
@@ -134,9 +140,9 @@ const refundCalls = () =>
 /** Deep-link straight to the job, open Refund Poster, land on Issue Refund. */
 async function openRefundDialog() {
   render(
-    <MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}>
+    withClient(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}>
       <AdminJobs />
-    </MemoryRouter>,
+    </MemoryRouter>),
   );
   fireEvent.click(await screen.findByRole("button", { name: /Refund Poster/i }));
   return await screen.findByRole("button", { name: /Issue Refund/i });
@@ -235,9 +241,9 @@ describe("AdminJobs — Flagged is live jobs only (NOID-24)", () => {
       { ...flagged, id: "j-gone", title: "Cancelled flagged job", status: "cancelled" },
     ];
     render(
-      <MemoryRouter initialEntries={["/admin?view=jobs"]}>
+      withClient(<MemoryRouter initialEntries={["/admin?view=jobs"]}>
         <AdminJobs />
-      </MemoryRouter>,
+      </MemoryRouter>),
     );
     const pill = await screen.findByRole("button", { name: /^Flagged \(\d+\)$/ });
     expect(pill.textContent).toContain("Flagged (1)");
@@ -250,7 +256,7 @@ describe("AdminJobs — Flagged is live jobs only (NOID-24)", () => {
 
 describe("JOB-570 / JOB-571 / JOB-581: the Jobs queue's read, its deep link, and a disputed job", () => {
   it("JOB-571: the read leaves test jobs out on the server and is capped", async () => {
-    render(<MemoryRouter initialEntries={["/admin?view=jobs"]}><AdminJobs /></MemoryRouter>);
+    render(withClient(<MemoryRouter initialEntries={["/admin?view=jobs"]}><AdminJobs /></MemoryRouter>));
     await screen.findByRole("button", { name: /Active/ });
     expect(jobsReadState.calls).toContainEqual(["eq", "is_seed", false]);
     expect(jobsReadState.calls.some(([k, n]) => k === "limit" && typeof n === "number" && n <= 1000)).toBe(true);
@@ -258,7 +264,7 @@ describe("JOB-570 / JOB-571 / JOB-581: the Jobs queue's read, its deep link, and
 
   it("JOB-570: a failed read shows an error with Try again, never 'No active jobs'", async () => {
     jobsReadState.fail = true;
-    render(<MemoryRouter initialEntries={["/admin?view=jobs"]}><AdminJobs /></MemoryRouter>);
+    render(withClient(<MemoryRouter initialEntries={["/admin?view=jobs"]}><AdminJobs /></MemoryRouter>));
     expect(await screen.findByText("We couldn't load the jobs.")).toBeTruthy();
     expect(screen.queryByText("No active jobs")).toBeNull();
     jobsReadState.fail = false;
@@ -270,18 +276,18 @@ describe("JOB-570 / JOB-571 / JOB-581: the Jobs queue's read, its deep link, and
     const older = { ...job, id: "job-older", title: "Old fence job", payment_status: "unpaid", status: "open", _older: true };
     jobRows.list = [job, older];
     // The list read is newest-first and capped; this job is reachable only by its id.
-    render(<MemoryRouter initialEntries={["/admin?view=jobs&job=job-older"]}><AdminJobs /></MemoryRouter>);
+    render(withClient(<MemoryRouter initialEntries={["/admin?view=jobs&job=job-older"]}><AdminJobs /></MemoryRouter>));
     expect(await screen.findByRole("heading", { name: "Old fence job" })).toBeTruthy();
   });
 
   it("JOB-571: a ?job= link to a job that does not exist says so", async () => {
-    render(<MemoryRouter initialEntries={["/admin?view=jobs&job=job-missing"]}><AdminJobs /></MemoryRouter>);
+    render(withClient(<MemoryRouter initialEntries={["/admin?view=jobs&job=job-missing"]}><AdminJobs /></MemoryRouter>));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("That job could not be found."));
   });
 
   it("JOB-581: a disputed job offers Open Disputes, never Refund, Remove or Override", async () => {
     jobRows.list = [{ ...job, status: "disputed", payment_status: "escrow" }];
-    render(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}><AdminJobs /></MemoryRouter>);
+    render(withClient(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}><AdminJobs /></MemoryRouter>));
     expect(await screen.findByRole("button", { name: /Open Disputes/ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Refund Poster/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Remove Job/ })).toBeNull();
@@ -295,14 +301,14 @@ describe("JOB-572: Mark Resolved lives on the server, not in this browser", () =
   it("a flag another admin reviewed shows as resolved here (read from admin_job_flag_reviews)", async () => {
     jobRows.list = [flagged];
     flagReviews.rows = [{ job_id: JOB_ID }];
-    render(<MemoryRouter initialEntries={["/admin?view=jobs"]}><AdminJobs /></MemoryRouter>);
+    render(withClient(<MemoryRouter initialEntries={["/admin?view=jobs"]}><AdminJobs /></MemoryRouter>));
     expect(await screen.findByRole("button", { name: /Resolved \(1\)/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Flagged \(0\)/ })).toBeTruthy();
   });
 
   it("Mark Resolved calls admin_set_job_flag_review and writes nothing to localStorage", async () => {
     jobRows.list = [flagged];
-    render(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}><AdminJobs /></MemoryRouter>);
+    render(withClient(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}><AdminJobs /></MemoryRouter>));
     fireEvent.click(await screen.findByRole("button", { name: /Mark Resolved/ }));
     await waitFor(() => expect(rpcCalls).toContainEqual(["admin_set_job_flag_review", { p_job_id: JOB_ID, p_reviewed: true }]));
     expect(window.localStorage.getItem("admin_resolved_job_flags")).toBeNull();

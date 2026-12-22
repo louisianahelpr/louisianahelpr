@@ -135,7 +135,7 @@ describe("QuickApplyHandler — the deep link opens the job sheet", () => {
     renderHandler([filled]);
 
     await waitFor(() => expect(toastErrorMock).toHaveBeenCalledTimes(1));
-    expect(String(toastErrorMock.mock.calls[0][0])).toMatch(/isn't accepting applications/i);
+    expect(String(toastErrorMock.mock.calls[0][0])).toMatch(/isn’t accepting applications/i);
     expect(openJobMock).not.toHaveBeenCalled();
     expect(navigateMock).not.toHaveBeenCalled();
     expect(handledMock).toHaveBeenCalled();

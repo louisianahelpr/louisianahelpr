@@ -41,7 +41,7 @@ describe("the block sheet says what the server will do (JOB-414)", () => {
   it("started work is not promised as cancelled", async () => {
     state.quote = { data: { settled: [REVIEW] }, error: null };
     open();
-    expect(await screen.findByText("“Fence repair” won't be cancelled because work has started. Our team will sort out the payment.")).toBeTruthy();
+    expect(await screen.findByText("“Fence repair” won’t be cancelled because work has started. Our team will sort out the payment.")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/will be cancelled/);
   });
 
@@ -52,7 +52,7 @@ describe("the block sheet says what the server will do (JOB-414)", () => {
     ] }, error: null };
     open();
     expect(await screen.findByText("Your offer for “Move a couch” closes and the job opens to everyone again.")).toBeTruthy();
-    expect(screen.getByText("Marie comes off the crew for “Clear a yard”. About $50 of that spot's share is for their time. It counts as a strike against you.")).toBeTruthy();
+    expect(screen.getByText("Marie comes off the crew for “Clear a yard”. About $50 of that spot’s share is for their time. It counts as a strike against you.")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/will be cancelled/);
   });
 
@@ -88,7 +88,7 @@ describe("the block sheet says what the server will do (JOB-414)", () => {
     expect(title).toBe("You blocked Marie");
     const { container } = render((opts as { description: ReactElement }).description);
     expect([...container.querySelectorAll("span")].map((e) => e.textContent)).toEqual([
-      "“Fence repair” wasn't cancelled because work had started. Our team will sort out the payment.",
+      "“Fence repair” wasn’t cancelled because work had started. Our team will sort out the payment.",
       "“Paint a room” was cancelled.",
     ]);
   });

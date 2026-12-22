@@ -112,7 +112,7 @@ export function SoldItemCard({ itemId }: { itemId: string }) {
   if (sold.isError) {
     return (
       <div data-sold-item-error="" className="mb-4">
-        <ErrorState variant="inline" title={wordInLang("ip.soldCardFailed", "We couldn't load this item's details.")} body={declutterErrorMessage(sold.error)} onRetry={() => void sold.refetch()} />
+        <ErrorState variant="inline" title={wordInLang("ip.soldCardFailed", "We couldn’t load this item’s details.")} body={declutterErrorMessage(sold.error)} onRetry={() => void sold.refetch()} />
       </div>
     );
   }

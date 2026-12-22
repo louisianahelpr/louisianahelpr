@@ -354,7 +354,7 @@ const SHOP_CHECKOUT_COPY: Record<string, string> = {
   nothing_owed: "Nothing more is owed on this order.",
   // Delivery (shop-checkout geocodes the drop-off address before the order freezes).
   invalid_address: "Enter the street, city and 5-digit ZIP code to deliver to.",
-  address_not_found: "We couldn't find that address. Check the street, city and ZIP code.",
+  address_not_found: "We couldn’t find that address. Check the street, city and ZIP code.",
   geocode_unavailable: "We couldn't look up that address just now. Nothing was charged. Try again in a minute.",
   // Helpr delivery (slice 2): the price the buyer saw must be the price charged.
   invalid_delivery_choice: "Choose pickup or a delivery, then look again at the price.",

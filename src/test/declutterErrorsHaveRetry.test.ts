@@ -9,9 +9,12 @@
  *   2. Every `if (<query>.isError ...) return ...` early return is one of: <ErrorState ... onRetry=...>; its own
  *      "Try again" (a refetch() in the returned markup); the item page's designed DeclutterItemUnavailable; or null,
  *      where the section is an optional extra that simply does not show (a price hint, a bundle card).
+ *      Or (2026-12-22) a named state, `return "failed"`, but only when the same file draws that very state as an
+ *      ErrorState with onRetry (`why === "failed" ? (<ErrorState ... onRetry=...`): SellOneScreen's draftStopFor.
  *   AutoFreeRow (a manage-listing row) was listed here until OWN-FREE (2026-10-30) gave it ErrorState with onRetry.
  *
  * @mutate src/components/declutter/DeclutterMeetup.tsx |   if (meetup.isError) return <ErrorState variant="inline" title={t("dmt.loadErr")} body={meetupErrorMessage(meetup.error)} onRetry={() => void meetup.refetch()} />; |   if (meetup.isError) return <p role="alert">The meeting spot couldn't load. Pull to refresh.</p>;
+ * @mutate src/components/declutter/SellOneScreen.tsx | onRetry={() => { void item.refetch(); void priv.refetch(); }} |
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | body={sellerDeliveryErrorMessage(times.error)} onRetry={() => void times.refetch()} /> | body={sellerDeliveryErrorMessage(times.error)} />
  */
 import { describe, expect, it } from "vitest";
@@ -22,6 +25,12 @@ import { walkSource } from "./helpers/walkSource";
 
 const ROOT = resolve(__dirname, "../..");
 const files = walkSource([join(ROOT, "src/components/declutter")], [".tsx"]).filter((f) => !/\.test\.tsx$/.test(f));
+
+/** `return "failed"` is a state for someone else to draw: true only when this file draws it as an ErrorState with onRetry. */
+const namedStateIsDrawnWithRetry = (src: string, returned: string): boolean => {
+  const state = /^"([A-Za-z_]+)"$/.exec(returned.trim())?.[1];
+  return !!state && new RegExp(`=== "${state}" \\? \\(\\s*<ErrorState\\b[^>]*\\bonRetry=`).test(src);
+};
 
 describe("a failed Declutter read offers a retry", () => {
   it("reads a real Declutter source tree", () => {
@@ -39,7 +48,7 @@ describe("a failed Declutter read offers a retry", () => {
       const src = blankComments(readFileSync(f, "utf8"));
       for (const m of src.matchAll(/if \(([^)]*\.isError[^)]*)\)\s*(?:\{\s*)?return\s+([^;]*);/g)) {
         seen++;
-        const ok = /<ErrorState\b[^>]*\bonRetry=/.test(m[2]) || /\.refetch\(/.test(m[2]) || /^null\b/.test(m[2].trim()) || /^<DeclutterItemUnavailable\b/.test(m[2].trim());
+        const ok = /<ErrorState\b[^>]*\bonRetry=/.test(m[2]) || /\.refetch\(/.test(m[2]) || /^null\b/.test(m[2].trim()) || /^<DeclutterItemUnavailable\b/.test(m[2].trim()) || namedStateIsDrawnWithRetry(src, m[2]);
         if (!ok) bad.push(`${relative(ROOT, f)}: if (${m[1]}) return ${m[2].slice(0, 80)}`);
       }
     }

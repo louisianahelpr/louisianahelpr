@@ -21,8 +21,8 @@ describe("scope video selection (archive L2889: no client-side size/duration gua
   });
 
   it("refuses a video type the bucket does not allow", () => {
-    expect(scopeVideoFileProblem({ type: "video/x-msvideo", size: 1024 })).toMatch(/format isn't supported/);
-    expect(scopeVideoFileProblem({ type: "image/png", size: 1024 })).toMatch(/format isn't supported/);
+    expect(scopeVideoFileProblem({ type: "video/x-msvideo", size: 1024 })).toMatch(/format isn’t supported/);
+    expect(scopeVideoFileProblem({ type: "image/png", size: 1024 })).toMatch(/format isn’t supported/);
   });
 
   it("refuses a clip longer than the 30 s the picker promises; allows an unreadable length", () => {

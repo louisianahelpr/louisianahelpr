@@ -22,7 +22,6 @@
   "src/components/profile/ScheduleTab.tsx",
   "src/components/ui/BarkPillButton.tsx",
   "src/pages/auth/CompleteProfile.tsx",
-  "src/pages/home/GuestAuthActions.tsx",
   "src/pages/user/VisitorProfileActions.tsx",
   "src/pages/info/legal/LegalChrome.tsx",
   "src/pages/post-job/DirectOfferBanner.tsx"

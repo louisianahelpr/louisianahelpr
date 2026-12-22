@@ -1,5 +1,5 @@
 /**
- * UX-6 (owner approved 2026-10-29): one Help entry on every signed-in screen. It opens Get help now with the shared
+ * UX-6 (owner approved 2026-10-29): one Help entry on every signed-in screen. It opens Contact support with the shared
  * "within a few hours" promise and goes to the same /support form as the job page's GetHelpNow. Renders the REAL
  * HelpEntry and follows its navigation; pins the shared mounts.
  *
@@ -55,15 +55,15 @@ describe("the one Help entry", () => {
   });
   afterEach(() => __resetLangForTests());
 
-  it("opens Get help now with the few-hours promise and goes to the talk-to-a-person form", async () => {
+  it("opens Contact support with the few-hours promise and goes to the talk-to-a-person form", async () => {
     mount();
-    expect(screen.queryByText("Get help now")).toBeNull();
+    expect(screen.queryByText("Contact support")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
     expect(await screen.findByText(SUPPORT_REPLY_PROMISE)).toBeTruthy();
     expect(SUPPORT_REPLY_PROMISE).toContain("within a few hours");
-    fireEvent.click(screen.getByRole("button", { name: "Get help now" }));
+    fireEvent.click(screen.getByRole("button", { name: "Contact support" }));
     expect(screen.getByTestId("where").textContent).toBe("/support?topic=message");
-    expect(screen.queryByText("Get help now")).toBeNull();
+    expect(screen.queryByText("Contact support")).toBeNull();
   });
 
   it("is not on a guest's screen", () => {

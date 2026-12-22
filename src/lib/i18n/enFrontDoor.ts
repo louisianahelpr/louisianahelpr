@@ -386,7 +386,7 @@ export const enFrontDoor = {
   "fd.sup.subjectPh": "A few words, like: My payout hasn’t arrived",
   "fd.sup.ai.region": "Suggested answer",
   "fd.sup.ai.notSent": "Your message hasn’t been sent yet.",
-  "fd.sup.ai.heading": "This might answer it, from our Help Center",
+  "fd.sup.ai.heading": "This might answer it, from our Help center",
   "fd.sup.ai.disclaimer": "Written by our AI assistant. It can’t see your account or change anything.",
   "fd.sup.ai.answered": "That answered it, don’t send",
   "fd.sup.ai.send": "Send my message to the team",

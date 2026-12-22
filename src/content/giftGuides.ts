@@ -329,15 +329,6 @@ const giftGuidesEnglish = {
   top10Title: "Top 10 gifts for her",
   /** The quiet line under a landing tile (lead 11-21): "36 gifts". */
   tileCount: (n: number) => `${n} ${n === 1 ? "gift" : "gifts"}`,
-  moreTitle: "More guides",
-  entries: [
-    { row: "by-person", title: "By person", sub: "Mom, Dad, Her & Him", cover: "her" },
-    { row: "for-kids", title: "For kids", sub: "Babies to teens", cover: "kids" },
-    { row: "by-budget", title: "By budget", sub: "Under $25, $50 & more", cover: "gifts-by-budget" },
-    { row: "louisiana", title: "Louisiana", sub: "Local food & shops", cover: "louisiana-food-gifts" },
-    { row: "by-store", title: "By store", sub: "Target, Walmart & more", cover: "store-target" },
-  ] as { row: string; title: string; sub: string; cover: string }[],
-  dealsEntry: { title: "Deals", sub: "Sales & codes" },
   /**
    * The footer's ONE disclosure line (owner 2026-11-22: "Make this small on 1 line"): the affiliate disclosure (FTC, 16
    * CFR Part 255) and Amazon's statement in one short sentence, `disclosureLead` + " " + `amazonStatement` (the footer
@@ -470,19 +461,11 @@ const giftGuidesEnglish = {
    * "Prices checked Nov 21–29, may change" (one day: "Prices checked Nov 21, may change"). Days are YYYY-MM-DD.
    */
   pricesAsOf: (first: string, last: string) => `Prices checked ${checkedDays(first, last, "en-US")}, may change`,
-  /** The landing's photo-card strip of the picks the most guides list, after the first guide rows (owner 11-18 PM). */
-  topTitle: "Top 10 This Week",
   /** A sponsor tile with no guide spot links to the 25 Days sponsors page (GiftGuideSponsorRow.tsx SponsorTile). */
   sponsorRow: {
     allHref: "/gift-guides/25-days-sponsors",
   },
   /** The 25 Days card on the landing (owner 2026-11-18). No shopper page exists yet, so it points to the Facebook page. */
-  // Louisiana Holiday Hub (owner-approved 2026-11-20): the landing's link to /holidays.
-  holidayHub: {
-    title: "Louisiana holiday lights & events",
-    body: "Christmas lights, parades and holiday events near you, and a Helpr when you need a hand.",
-    cta: "See the lights & events",
-  },
   giveaways: {
     title: "25 Days of Louisiana Giveaways",
     // FTU-0907 (audit 12-3): free to enter, where to enter, and the one Facebook line (sponsorPage.ts entrant words).
@@ -507,7 +490,6 @@ const giftGuidesEnglish = {
     cta: "Post a gift-wrapping job",
   },
   myListLabel: "My list",
-  myListEmpty: "Tap a heart on any guide or gift to save it here.",
   searchNone: "No gifts match that. Try another word.",
   /** The small line at the top of the search results while typing (owner 11-22 search polish). */
   searchCount: (n: number) => (n === 1 ? "1 result" : `${n} results`),

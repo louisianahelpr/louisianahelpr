@@ -113,8 +113,8 @@ function PartRefundForm({ orderId, onClose, onDone }: { orderId: string; onClose
                   : `Buyer gets ${money(p.refund_cents)} back: ${money(cents)} of the price, ${money(p.premium_cents)} of the fee and ${money(p.tax_cents)} of the tax. The shop is paid ${money(cents)} less.`}
       </p>
       <div className="flex flex-wrap gap-2 sm:col-span-2">
-        <Button type="submit" size="sm" disabled={!ready || send.isPending}>{send.isPending ? "Sending…" : "Refund this part"}</Button>
         <Button type="button" size="sm" variant="outline" disabled={send.isPending} onClick={onClose}>Close</Button>
+        <Button type="submit" size="sm" disabled={!ready || send.isPending}>{send.isPending ? "Sending…" : "Refund this part"}</Button>
       </div>
     </form>
   );

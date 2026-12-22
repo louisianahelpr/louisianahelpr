@@ -74,6 +74,8 @@ export const EXPECTED_PURGE_STEPS = [
   "message_attachments",
   // LEAD-LIST-FOR-SELLER: plans the listing photos a Helpr uploaded for a seller (reports on every run).
   "listed_for_seller_photos",
+  // SHO-363: which of a leaving shop's download files a buyer paid for, so they are kept (reports on every run).
+  "sold_downloads",
 ];
 
 /** Steps that appear only when the purge REFUSES (a malformed user id): absent on a good run. */

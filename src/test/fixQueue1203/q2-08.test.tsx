@@ -221,7 +221,7 @@ describe("SHO-196: a service reads as a service", () => {
     wrap(<ShopCancelOrder order={order({ kind: "service", at_buyer: true })} />);
     fireEvent.click(await screen.findByRole("button", { name: "Nobody was there" }));
     expect(await screen.findByText("Couldn't do the work?")).toBeTruthy();
-    expect(screen.getByText(/If nobody let you in on the booked day, it counts as a late cancel/)).toBeTruthy();
+    expect(screen.getByText(/^Only report this if you went on the booked day and nobody let you in\. The buyer has 48 hours/)).toBeTruthy();
     cleanup();
     wrap(<ShopCancelOrder order={order({ kind: "service" })} />);
     expect(await screen.findByRole("button", { name: "Buyer didn't show" })).toBeTruthy();
@@ -433,7 +433,7 @@ describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
     wrap(<ShopCancelOrder order={accepted({}, { kind: "service" })} />);
     fireEvent.click(await screen.findByRole("button", { name: "El comprador no vino" }));
     expect(await screen.findByText("¿El comprador no vino?")).toBeTruthy();
-    expect(screen.getByText(/^Una cita perdida cuenta como una cancelación tarde/)).toBeTruthy();
+    expect(screen.getByText(/^Repórtelo solo si de verdad no estuvo\. El comprador tiene 48 horas/)).toBeTruthy();
     expect(readAll(document.body)).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Ahora no" }));
     fireEvent.click(await screen.findByTestId("shop-seller-cancel"));
@@ -544,8 +544,8 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
     cleanup();
 
     hv.row = row();
-    await show(order({ ready_date: "2026-10-25" }), "shop");
-    expect((await screen.findByTestId("shop-preorder-ready-from")).textContent).toMatch(/^Puede marcarlo como listo desde el 24 oct/);
+    await show(order({ ready_date: "2026-11-25", preorder_item_id: "pre1" }), "shop");
+    expect((await screen.findByTestId("shop-preorder-ready-from")).textContent).toMatch(/^Esta es una preventa\. Puede marcarla como lista desde el 11 nov/);
     expect(readAll(document.body)).toEqual([]);
     cleanup();
 

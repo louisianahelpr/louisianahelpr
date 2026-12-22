@@ -9,6 +9,7 @@ import { readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { readdirSync } from "./helpers/trackedFiles";
 import { noticeInSpanish } from "../../supabase/functions/_shared/noticeEs";
 import { quickActionFor } from "@/components/notificationPanel/quickActions";
@@ -28,6 +29,12 @@ const KEPT: Record<string, string> = {
   "supabase/functions/declutter-money/index.ts": "staff-only status label",
 };
 
+const RESTATED = [
+  "complete_pending_accepts_on_setup", "declutter_complete_handover", "expire_pending_direct_offers", "expire_unanswered_offers",
+  "helpr_task_confirm", "helpr_task_tip_paid", "shop_complete_handover", "payout_payee_wait_seen", "quote_job_funded_hires_quoter",
+  "helpr_task_accept", "helpr_task_assert_helpr",
+];
+
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(join(ROOT, dir))) {
     const p = `${dir}/${name}`;
@@ -45,7 +52,13 @@ describe("FTU-1456: the payout step is called 'Add your bank' everywhere", () =>
   });
 
   it("the restated notices use the new words", () => {
-    const sql = readFileSync(join(ROOT, "supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql"), "utf8").replace(/--.*$/gm, "");
+    // Every function the rename restated, as the newest migration defines it now.
+    const defs = effectiveDefs(join(ROOT, "supabase/migrations"));
+    const sql = RESTATED.map((name) => {
+      const def = defs.get(name);
+      expect(def, name).toBeDefined();
+      return def!.stmt;
+    }).join("\n").replace(/--.*$/gm, "");
     expect(sql).not.toMatch(OLD);
     expect(sql).toContain("Add your bank in You › Money to get your $%s.");
     expect(sql).toContain("Finish with Stripe to get paid");

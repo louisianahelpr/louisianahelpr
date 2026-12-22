@@ -44,6 +44,9 @@ import { join } from "node:path";
  * `shops_admin_refund_preview` added 2026-12-07 (SHO-298, 20261206202338): plpgsql STABLE SECURITY DEFINER, an admin
  * check, then one SELECT over shop_refund_amounts (LANGUAGE sql STABLE) for three reasons, no INSERT/UPDATE/DELETE
  * (read from the migration; re-check provolatile = 's' after deploy).
+ * `shops_admin_refund_part_preview` added 2026-12-22 (SHO-301, 20261222200304): plpgsql STABLE SECURITY DEFINER, an
+ * admin check, then SELECTs over one order and its part refunds, no INSERT/UPDATE/DELETE (read from the migration;
+ * re-check provolatile = 's' after deploy).
  * `shops_admin_directory` added 2026-12-07 (SHO-444, 20261207121604): plpgsql STABLE SECURITY DEFINER, an admin
  * check, then one SELECT over shops, shop_orders, shop_order_lines and profiles, no INSERT/UPDATE/DELETE (read from the
  * migration; re-check provolatile = 's' after deploy).
@@ -55,7 +58,7 @@ import { join } from "node:path";
  * provolatile = 's' after deploy).
  */
 export const READ_RPC =
-  /\/rest\/v1\/rpc\/(get_|list_|count_|admin_get_|admin_list_|search_|admin_support_queue(\?|$)|admin_support_replies(\?|$)|admin_stalled_job_queue(\?|$)|admin_notification_crosses_seed_boundary(\?|$)|admin_last_activity(\?|$)|admin_payouts_held_for_review(\?|$)|admin_job_payout_holds(\?|$)|shops_admin_queue(\?|$)|admin_last_logins(\?|$)|admin_ban_settlement_reviews(\?|$)|admin_gift_card_paid_job_ids(\?|$)|admin_section_funnel(\?|$)|admin_sms_status(\?|$)|admin_approval_escalation_queue(\?|$)|admin_booking_sources(\?|$)|admin_signup_source_report(\?|$)|declutter_admin_fee_debts(\?|$)|declutter_funnel_counts(\?|$)|admin_payout_batch_money_modes(\?|$)|declutter_admin_ship_claims_due(\?|$)|admin_sales_tax_adjustments(\?|$)|admin_app_signins_week(\?|$)|admin_wish_link_requests(\?|$)|shops_admin_refund_preview(\?|$)|shops_admin_directory(\?|$)|declutter_admin_item(\?|$)|admin_test_user_ids(\?|$)|admin_flagged_job_count(\?|$)|admin_queue_counts(\?|$))/;
+  /\/rest\/v1\/rpc\/(get_|list_|count_|admin_get_|admin_list_|search_|admin_support_queue(\?|$)|admin_support_replies(\?|$)|admin_stalled_job_queue(\?|$)|admin_notification_crosses_seed_boundary(\?|$)|admin_last_activity(\?|$)|admin_payouts_held_for_review(\?|$)|admin_job_payout_holds(\?|$)|shops_admin_queue(\?|$)|admin_last_logins(\?|$)|admin_ban_settlement_reviews(\?|$)|admin_gift_card_paid_job_ids(\?|$)|admin_section_funnel(\?|$)|admin_sms_status(\?|$)|admin_approval_escalation_queue(\?|$)|admin_booking_sources(\?|$)|admin_signup_source_report(\?|$)|declutter_admin_fee_debts(\?|$)|declutter_funnel_counts(\?|$)|admin_payout_batch_money_modes(\?|$)|declutter_admin_ship_claims_due(\?|$)|admin_sales_tax_adjustments(\?|$)|admin_app_signins_week(\?|$)|admin_wish_link_requests(\?|$)|shops_admin_refund_preview(\?|$)|shops_admin_refund_part_preview(\?|$)|shops_admin_directory(\?|$)|declutter_admin_item(\?|$)|admin_test_user_ids(\?|$)|admin_flagged_job_count(\?|$)|admin_queue_counts(\?|$))/;
 
 /**
  * Admin RPCs that WRITE. Not an allow-list — the opposite: naming one here is
@@ -102,6 +105,7 @@ export const WRITE_RPC = new Set([
   // (shops_admin_queue) is STABLE and sits in READ_RPC above.
   "shops_admin_pay_shop",
   "shops_admin_refund_order",
+  "shops_admin_refund_part",
   "shops_admin_remove_strike",
   "shops_admin_give_strike",
   // 2026-12-07 (SHO-444): Hide shop… / Show again in Admin > Shops orders (newest 20261206204013). plpgsql VOLATILE,

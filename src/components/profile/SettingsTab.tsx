@@ -23,8 +23,6 @@ import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
 import { SoonPill } from "@/components/sections/SoonPill";
 import { PreviewPill } from "@/components/sections/PreviewPill";
 import { ShowInSearchSwitch } from "@/components/profile/ShowInSearchSwitch";
-import { useSavedJobAddress } from "@/pages/post-job/useSavedJobAddress";
-import { composeLocationString } from "@/pages/post-job/postJobFormHelpers";
 import "@/lib/i18n/enAccount";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLanguage } from "@/lib/i18n/language";
@@ -33,6 +31,7 @@ import { enSettings } from "@/lib/i18n/enSettings";
 import type { MsgKey } from "@/lib/i18n/en";
 import { ProfileLinkRow } from "@/components/profile/ProfileLinkRow";
 import { PaymentMethodsRow } from "@/components/profile/PaymentMethods";
+import { SavedAddressRow } from "@/components/profile/SavedAddresses";
 import { ShakeToReportCard } from "@/components/profile/ShakeToReportCard";
 
 /** Both sides of each section, the spec v2 §11 wording. */
@@ -381,27 +380,6 @@ export function AppVersionLine() {
     <p data-settings-version="" className="px-4 pb-2 text-center text-ds-11 text-muted-foreground">
       {wordInLang("acct.appVersion", `Version ${native}`, { v: native })}{updated ? wordInLang("acct.appUpdated", ` · Updated ${updated}`, { when: updated }) : ""}
     </p>
-  );
-}
-
-/**
- * Design audit area 09 M14: "Saved address", the street address Post a job offers first (useSavedJobAddress: the
- * newest whole Louisiana address on the member's own jobs; nothing new is stored). View only: it is read from the
- * jobs themselves, so there is no saved copy to clear.
- */
-function SavedAddressRow() {
-  const { t } = useLanguage();
-  const { savedAddress } = useSavedJobAddress();
-  const line = savedAddress
-    ? composeLocationString(savedAddress)
-    : t("acct.savedAddressNone");
-  return (
-    <div data-settings-row="saved-address" className="w-full min-h-[56px] flex items-center gap-3 px-4 py-3 text-left">
-      <span className="flex-1 min-w-0">
-        <span className="block text-ds-15 font-semibold leading-tight text-foreground">{t("acct.savedAddress")}</span>
-        <span className="block text-ds-13 text-muted-foreground mt-0.5 break-words">{line}</span>
-      </span>
-    </div>
   );
 }
 

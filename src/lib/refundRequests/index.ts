@@ -196,11 +196,7 @@ export function earliestComeBackDate(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-/** "$20" for whole dollars, "$20.50" otherwise (the server's own format). */
-export function refundDollars(cents: number): string {
-  if (!Number.isFinite(cents)) return "$0";
-  return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
-}
+export { refundDollars } from "./cardRequest";
 
 /** The job's rush (urgent) fee in cents, as the split reads it (netUrgentFeeDollars: whole, never negative). */
 function rushCentsOf(job: Pick<RefundJob, "urgent_fee">): number {

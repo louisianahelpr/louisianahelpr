@@ -28,6 +28,7 @@ import { CREW_TODAY_LINE, TODAY_ANY_TIME_LINE, hasStartTime } from "@/lib/anyTim
 import { workHasBegun } from "@/components/tracker/workHasBegun";
 import { cardLocale, eyebrowInLang, inLang } from "./cardLineLang";
 import { guaranteeHelprMove, guaranteePosterMove, type GuaranteeCardClaim } from "@/lib/guarantee/cardClaim";
+import { refundAnswerDue, refundDollars } from "@/lib/refundRequests/cardRequest";
 
 /**
  * WHAT THIS CARD IS WAITING ON — one sentence, on every collapsed job card.
@@ -314,6 +315,7 @@ export type PosterWait =
   | "crew_overdue"
   | "crew_confirm"
   | "guarantee_check"
+  | "refund_waiting"
   | "dispute"
   | "dispute_escalated"
   | "bank_dispute"
@@ -407,6 +409,8 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
   /* JOB-457 (fix queue 12-03 Q3-27): the Helpr tapped Mark fixed on a Helpr Guarantee request, and the poster has
      until poster_answer_by to say (else it counts as fixed). posterStatusLine adds the answer-by time. */
   guarantee_check: { detail: "Check the fix", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
+  /* JOB-468: the poster asked for money back and the Helpr has until answer_by to answer. */
+  refund_waiting: { detail: "Waiting on a refund answer", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
   /* THE OLD `DisputeOpenBadge`, VERBATIM — the words, the tone and the
      consequence line are unchanged, because this strip IS that badge
      generalised (owner: "similar to how dispute open displays"). The eyebrow
@@ -614,6 +618,8 @@ export function derivePosterWait(
       // Work submitted and not yet approved is the poster's move whatever else
       // is true of the job — the bucket checks this first too.
       if (submissionAwaitingPoster(job)) return "approve";
+      // JOB-468: my refund request is with the Helpr (bucketed Waiting the same way).
+      if (refundAnswerDue(job, now.getTime())) return "refund_waiting";
       if (job.status === "revision_requested") {
         return workIsBackWithHelper(job) ? "revision_out" : "revision_fixed";
       }
@@ -875,7 +881,8 @@ export type HelperWait =
   | "done_refunded"
   | "done_paid"
   | "guarantee_answer"
-  | "guarantee_fix";
+  | "guarantee_fix"
+  | "refund_answer";
 
 /**
  * The helper's sentence — the SAME jobs as POSTER_WAIT, read from the other end.
@@ -988,6 +995,8 @@ export const HELPER_WAIT: Record<HelperWait, WaitCopy> = {
      it. helperStatusLine adds the time and the day. */
   guarantee_answer: { detail: "Needs a fix · answer them", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
   guarantee_fix: { detail: "Fix it, then tap Mark fixed", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
+  /* JOB-468: the poster asked for money back. helperStatusLine adds the amount and the answer-by time. */
+  refund_answer: { detail: "Answer a refund request", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
 };
 
 /**
@@ -1048,6 +1057,8 @@ export function deriveHelperWait(app: AppliedApp, progress?: HelperCardProgress)
   const problem = app.status === "rejected" ? null : problemWait(job);
   if (problem) return problem;
   if (completedAndRefunded(job)) return "done_refunded";
+  // JOB-468: a refund request waits on this Helpr's answer (bucketed Needs You the same way).
+  if (refundAnswerDue(job)) return "refund_answer";
 
   switch (job.status) {
     case "cancelled":
@@ -1154,12 +1165,13 @@ export function helperStatusLine(
   // and never "Expired" (only the poster sees "Expired", on their own jobs).
   const expired = id === "cancelled" && !!app.job && isExpiredListing(app.job);
   const guarantee = (id === "guarantee_answer" || id === "guarantee_fix") && app.job ? guaranteeLine(id === "guarantee_answer" ? "h" : "fix", app.job, null) : null;
+  const refund = id === "refund_answer" && app.job ? refundAnswerLine(app.job) : null;
   return {
     id,
     eyebrow: expired ? inLang("cl.closed", APPLICANT_CLOSED_EYEBROW) : eyebrowInLang("h", id, copy.eyebrow ?? BUCKET_LABEL[bucket]),
     // Q2588: "It's time" never on a no-start-time job (anyTimeThatDay.ts): today, any time.
-    detail: guarantee ?? (expired ? inLang("cl.noLongerOpen", APPLICANT_CLOSED_DETAIL) : id === "today" && app.job?.is_group_job === true ? inLang("cl.crewToday", CREW_TODAY_LINE) : id === "today" && app.job && !hasStartTime(app.job) ? inLang("cl.todayAnyTime", TODAY_ANY_TIME_LINE) : named ?? inLang(`cl.h.${id}`, copy.detail)),
-    ...(guarantee ? { detailSaysWhen: true as const } : {}),
+    detail: guarantee ?? refund ?? (expired ? inLang("cl.noLongerOpen", APPLICANT_CLOSED_DETAIL) : id === "today" && app.job?.is_group_job === true ? inLang("cl.crewToday", CREW_TODAY_LINE) : id === "today" && app.job && !hasStartTime(app.job) ? inLang("cl.todayAnyTime", TODAY_ANY_TIME_LINE) : named ?? inLang(`cl.h.${id}`, copy.detail)),
+    ...(guarantee || refund ? { detailSaysWhen: true as const } : {}),
     tone: copy.tone ?? BUCKET_TONE[bucket],
     owesConfirmation: id === "confirm_booking" || id === "confirm_spot",
     suffix:
@@ -1283,12 +1295,23 @@ function guaranteeLine(side: "p" | "h" | "fix", job: Job, helperName: string | n
     ? inLang("cl.gu.checkByName", `${firstName(helperName)} says it's fixed · tell us by ${when}`, { name: firstName(helperName), when })
     : inLang("cl.gu.checkBy", `Check the fix · tell us by ${when}`, { when });
 }
+/** JOB-468: what the Helpr is asked for and by when ("$20 refund · answer by Fri 9:00 AM"). The card names the poster
+ *  already, and the line has to fit a 320px screen. */
+function refundAnswerLine(job: Job): string | null {
+  const r = refundAnswerDue(job);
+  if (!r) return null;
+  const when = dayTime(Date.parse(r.answer_by));
+  if (r.refund_scope === "all") return inLang("cl.rf.answerByAll", `Full refund · answer by ${when}`, { when });
+  const amount = refundDollars(r.amount_cents);
+  return inLang("cl.rf.answerBy", `${amount} refund · answer by ${when}`, { amount, when });
+}
 const POSTER_NAMED: Partial<Record<PosterWait, (name: string, job: Job) => string>> = {
   // Audit 11-01 JA-49: the name AND the answer-by time ("Yusef has until Mon 6:00 AM to answer").
   offer_out: (n, job) => {
     const by = offerAnswerByMs(job);
     return by ? inLang("cl.pn.offerUntil", `${firstName(n)} has until ${dayTime(by)} to answer`, { name: firstName(n), when: dayTime(by) }) : inLang("cl.pn.offerWith", `Your offer is with ${firstName(n)}`, { name: firstName(n) });
   },
+  refund_waiting: (n) => inLang("cl.pn.refund_waiting", `Waiting on ${firstName(n)} to answer your refund request`, { name: firstName(n) }),
   unconfirmed: (n) => inLang("cl.pn.unconfirmed", `Offer sent — ${firstName(n)} hasn't accepted yet`, { name: firstName(n) }),
   // WHAT IS NEXT, AND BY WHEN (owner, 2026-10-23, card critique item 5): not just "Hallie accepted".
   confirmed: (n, job) => {

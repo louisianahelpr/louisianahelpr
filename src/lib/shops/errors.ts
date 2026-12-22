@@ -309,6 +309,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   already_bought: "You already bought this. It is in Shops > Orders.",
   digital_not_cancellable: "A download can't be cancelled. If the file is broken or not as described, report a problem on the order.",
   digital_no_pickup: "A download has no pickup to confirm.",
+  downloads_not_open: "Digital downloads aren't open yet. Pick another kind.",
   digital_no_stock: "A download has no stock count and no wait.",
   service_no_stock: "A service is booked, not kept in stock, so it has no count to save.",
   // Fix queue 12-03 Q2-01 (20261206180247): SHO-110 a rental has no count; SHO-111 an order moved the count.

@@ -137,7 +137,7 @@ describe("SHO-131 / SHO-138: the kind survives the first save; a new item starts
     expect(newItemKind(undefined)).toBe("made");
     expect(fromItem(null, "service").kind).toBe("service");
     expect(fromItem(null, "service").subtype).toBe("home_service");
-    expect(enShopEdit["sed.it.none"]).toMatch(/a service, a rental or a download/);
+    expect(enShopEdit["sed.it.none"]).toMatch(/a service or a rental\./);
   });
 });
 

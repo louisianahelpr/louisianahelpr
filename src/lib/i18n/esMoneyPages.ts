@@ -314,7 +314,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ph.emptyStripe": "Stripe, la compañía de pagos que usamos, lo envía a su banco.",
   "mny.ph.findJob": "Buscar un trabajo",
   "mny.ph.sellDeclutter": "Vender en Declutter",
-  "mny.ph.needsHire": "Configurará sus pagos cuando lo contraten o haga su primera venta.",
+  "mny.ph.needsHire": "Configurará sus pagos cuando lo contraten o haga su primera venta. Si solo contrata, puede saltarse esto.",
   "mny.s.cardsKept": "Stripe, nuestra empresa de pagos, guarda las tarjetas con las que paga para su próxima compra. Nunca vemos el número completo. Para cambiar o quitar una tarjeta guardada,",
   "mny.s.cardsHelp": "abra sus métodos de pago",
   "mny.w.howPaid2": "Cómo le pagan: el pago de un trabajo aprobado aparece en Va a su banco, llega aquí {n} días después de la aprobación y luego va a su banco por sí solo, por lo general en {bankDays} días hábiles.",

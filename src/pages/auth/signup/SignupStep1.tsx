@@ -333,7 +333,12 @@ export function SignupStep1({
           )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="password" className={labelCls}>{t("login.password")}</Label>
+          {/* V-069 (visual audit 12-3): the one shared strength meter rides the label's row, so its reserved slot leaves
+              no blank line between the rules and the referral toggle. Nothing moves when the first key is typed. */}
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="password" className={labelCls}>{t("login.password")}</Label>
+            <div className="w-32 shrink-0" data-signup-strength=""><PasswordStrengthMeter password={password} /></div>
+          </div>
           <div className="relative">
             <Input ref={passwordRef} id="password" type={showPassword ? "text" : "password"} enterKeyHint="next" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={onPasswordKeyDown} onKeyUp={trackCaps} required minLength={PASSWORD_MIN_LENGTH} aria-invalid={passwordError} aria-describedby={passwordError ? "signup-password-error" : undefined}
               className={`${inputCls} pr-10 ${passwordError ? "!border-destructive focus-visible:!border-destructive" : ""}`} autoComplete="new-password" {...{ passwordrules: NEW_PASSWORD_RULES }} />
@@ -363,8 +368,6 @@ export function SignupStep1({
               unmet, each gone once met. Audit 11-30 #2: after "Create account" the red line points at the list ("Finish the
               password rules below.") instead of repeating a rule the list already shows. */}
           <PasswordRuleList password={password} />
-          {/* The one shared strength meter (also on Reset password). */}
-          <PasswordStrengthMeter password={password} />
         </div>
         {/* Collapsed by default so it costs nothing to the many who have none; open when a `?ref=` link brought one,
             so the person sees what will be sent. */}

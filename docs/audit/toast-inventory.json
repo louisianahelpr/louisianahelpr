@@ -15328,7 +15328,7 @@
     },
     {
       "file": "src/components/profile/AvailabilityTab.tsx",
-      "line": 276,
+      "line": 277,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15359,7 +15359,7 @@
     },
     {
       "file": "src/components/profile/AvailabilityTab.tsx",
-      "line": 298,
+      "line": 299,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15430,7 +15430,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 152,
+      "line": 153,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15461,7 +15461,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 156,
+      "line": 157,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15492,7 +15492,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 265,
+      "line": 266,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15502,7 +15502,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 287,
+      "line": 288,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15533,7 +15533,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 293,
+      "line": 294,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15564,7 +15564,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 302,
+      "line": 303,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15595,7 +15595,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 309,
+      "line": 310,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15626,7 +15626,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 346,
+      "line": 347,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15636,7 +15636,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 406,
+      "line": 407,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15646,7 +15646,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 419,
+      "line": 420,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -18276,7 +18276,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomOrderForm.tsx",
-      "line": 114,
+      "line": 113,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18286,7 +18286,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomOrderForm.tsx",
-      "line": 139,
+      "line": 138,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18457,7 +18457,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalBuy.tsx",
-      "line": 108,
+      "line": 107,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18467,7 +18467,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalBuy.tsx",
-      "line": 128,
+      "line": 127,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18477,7 +18477,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalBuy.tsx",
-      "line": 136,
+      "line": 135,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20066,7 +20066,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderSheet.tsx",
-      "line": 269,
+      "line": 268,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20076,7 +20076,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderSheet.tsx",
-      "line": 296,
+      "line": 295,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20103,7 +20103,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderSheet.tsx",
-      "line": 339,
+      "line": 338,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26631,7 +26631,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 147,
+      "line": 148,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26641,7 +26641,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 151,
+      "line": 152,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26651,7 +26651,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 176,
+      "line": 177,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26661,7 +26661,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 185,
+      "line": 186,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26675,7 +26675,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 303,
+      "line": 304,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26685,7 +26685,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 313,
+      "line": 314,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26695,7 +26695,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 339,
+      "line": 340,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -27317,7 +27317,7 @@
     },
     {
       "file": "src/pages/profile/WorkRecord.tsx",
-      "line": 149,
+      "line": 150,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -27373,7 +27373,7 @@
     },
     {
       "file": "src/pages/profile/WorkRecord.tsx",
-      "line": 172,
+      "line": 173,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

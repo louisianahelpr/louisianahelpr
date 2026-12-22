@@ -235,7 +235,6 @@ export const enJobsTools = {
   "jt.sched.upcomingJobs": "Upcoming jobs",
   "jt.sched.filterUpcomingJobs": "Filter upcoming jobs",
   "jt.sched.calendarsClear": "Calendar's clear.",
-  "jt.sched.noUpcomingJobsYetBook": "No upcoming jobs yet — book one and it'll show up here.",
   "jt.sched.postAJob": "Post a job",
   "jt.sched.browseJobs": "Browse jobs",
   "jt.sched.yourBudgetForThisJob": "Your budget for this job",

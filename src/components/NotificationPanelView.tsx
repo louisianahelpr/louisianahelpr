@@ -310,10 +310,6 @@ export function NotificationPanelView({
                                 {!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}
                                 {sayTitle(n)}
                               </p>
-                              {/* Polish audit 11-27 #13: the time ends the title line (12px grey), not a line of its own. */}
-                              <span data-notif-time="" className="shrink-0 self-start font-sans text-ds-12 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                                {timeAgo(n.created_at)}
-                              </span>
                               {/* Colour alone cannot carry "unread": the title says it (sr-only "Unread, " above). FTU-0508:
                                   the dot itself is no live region, so loading rows no longer announce "Unread" over and over. */}
                               {!n.read && (
@@ -325,7 +321,8 @@ export function NotificationPanelView({
                                 />
                               )}
                             </div>
-                            <NotificationMessage text={say(n.message)} />
+                            {/* V-283: the time shares the "Read more" line, so the title has the whole width on a phone. */}
+                            <NotificationMessage text={say(n.message)} time={timeAgo(n.created_at)} />
                             {/* Inline quick-action pills — only for actionable
                                 types so chat/review/payment rows stay clean. */}
                             {(() => {

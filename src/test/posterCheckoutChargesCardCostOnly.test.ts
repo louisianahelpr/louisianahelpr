@@ -59,12 +59,14 @@ const POSTER_JOB_SITES: Record<string, { sites: number; what: string; proof: { f
     // parked, priced there). The fourth site in this file is the TIP, below.
     // Q2399 (card hold at post): a fourth poster-job site, the SETUP-mode checkout of a job more than 6 days out.
     // It charges nothing; it saves the card for a hold of exactly the escrow checkout's line items (no poster fee).
-    sites: 4,
-    what: "escrow checkout, gift-card shortfall checkout, on-session recurring visit, card-hold setup checkout (a job far out)",
+    // JOB-110: a fifth, the page that holds the SAME amount again before a card hold runs out (no fee line of its own).
+    sites: 5,
+    what: "escrow checkout, gift-card shortfall checkout, on-session recurring visit, card-hold setup checkout (a job far out), card-hold confirmed again",
     proof: [
       { file: "src/test/edge/create-payment.test.ts", title: "poster checkout charges the job price only, on every tier (F3, owner 2026-10-14/15)" },
       { file: "src/test/edge/create-payment.test.ts", title: "Q362: a non-urgent gift shortfall has no card fee line and stamps a zero fee (clearing any stale one)" },
       { file: "src/test/edge/card-hold.test.ts", title: "switch ON, a job 20 days out: the card is saved (setup mode) for a hold 4 days before the start" },
+      { file: "src/test/edge/card-hold.test.ts", title: "opens a manual-capture page for exactly the held amount, tagged with the hold it replaces, and writes nothing" },
     ],
   },
   // Q2399: a job far out has its card SAVED at posting; these two PaymentIntents charge it later, for hold.amount_cents,

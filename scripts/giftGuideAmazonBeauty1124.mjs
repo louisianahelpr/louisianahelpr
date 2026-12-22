@@ -17,6 +17,9 @@
  * guide's white photo box with multiply blending shows no box around them.
  * A1: the review page's "$45" size was unconfirmed; the dp page shows the $45 option as "0.13 Fl Oz (Pack of 4)", a
  * set of four mini sprays, so it is named that way.
+ * Minis (audit V-031, 2026-12-21): A15, A38, A42 and A44 are the brands' mini sizes (the listing photo is the mini bottle or
+ * tube, and the price is half off the mini's list price, not the full size's), so the name says "Mini". No ounces: the listing's
+ * own size line was not read.
  *
  * Rows: [ASIN, price, Amazon image id, name, brand, type, commission %, campaign last day | "", line]. Names carry no
  * model year. Pulled into scripts/giftGuideHer1121.mjs (HER_ROWS). Guard: src/test/giftGuideAmazonBeauty1124.test.ts.
@@ -44,7 +47,7 @@ export const HER_AMAZON_BEAUTY_1124_ROWS = [
   /* A12 */ ["B0D19JDZJS", 30, "41G+kIWFR8L", "Too Faced Born This Way Natural Nudes Mini Eyeshadow Palette", "Too Faced", "makeup", 30, E, "Easy everyday nude shades in a small palette."],
   /* A13 */ ["B07KWM3JXN", 46.9, "31W74tR0oxL", "Clinique Happy Heart Eau de Parfum, 1 oz", "Clinique", "fragrance", 30, E, "A soft, fresh floral with a hint of mandarin."],
   /* A14 */ ["B00E1HJLEY", 97.3, "31Z9Cv1w7aL", "Kiehl's Midnight Recovery Concentrate, 3.4 oz", "Kiehl's", "skincare", 30, L, "A cult overnight face oil for glowing mornings."],
-  /* A15 */ ["B0DNLC5T7S", 9.6, "31qOZMWre+L", "Lancôme Lash Idôle Flutter Extension Mascara", "Lancôme", "makeup", 30, L, "A lengthening mascara that fits in her stocking."],
+  /* A15 */ ["B0DNLC5T7S", 9.6, "31qOZMWre+L", "Lancôme Lash Idôle Flutter Extension Mascara, Mini", "Lancôme", "makeup", 30, L, "A lengthening mascara that fits in her stocking."],
   /* A16 */ ["B0081KINZK", 65.1, "31uIrjbGXiL", "Bobbi Brown Beach Eau de Parfum, 1.7 oz", "Bobbi Brown", "fragrance", 30, E, "Sea spray, jasmine and mandarin, summer in a bottle."],
   /* A17 */ ["B0009OAIBI", 51, "21h+I-5iXwL", "Estée Lauder Beautiful Eau de Parfum, 1 oz", "Estée Lauder", "fragrance", 30, E, "A romantic bouquet of rose, lily and orange flower."],
   /* A18 */ ["B0012RSTIA", 31.5, "310XE5vDX+L", "Estée Lauder Youth-Dew Eau de Parfum", "Estée Lauder", "fragrance", 30, E, "A warm, spicy classic for the woman who loves one."],
@@ -67,13 +70,13 @@ export const HER_AMAZON_BEAUTY_1124_ROWS = [
   /* A35 */ ["B0DM3S16NM", 32.5, "310R8OkkT7L", "Lancôme Génifique Ultimate Recovery Serum", "Lancôme", "skincare", 30, L, "A hydrating serum for smooth, bouncy skin."],
   /* A36 */ ["B000S97MAY", 28, "21-Zcs5By2L", "Kiehl's Avocado Eye Treatment, 0.5 oz", "Kiehl's", "skincare", 30, L, "A rich avocado eye cream for tired eyes."],
   /* A37 */ ["B00EKT4MCY", 15.4, "31gw8QYh3fL", "Kiehl's Ultimate Strength Hand Salve, 2.5 oz", "Kiehl's", "hand-care", 30, L, "A rescue cream for hardworking, dry hands."],
-  /* A38 */ ["B08P541DPH", 14, "21J1t9dyksL", "Estée Lauder Advanced Night Repair Serum", "Estée Lauder", "skincare", 30, E, "The famous little brown bottle night serum."],
+  /* A38 */ ["B08P541DPH", 14, "21J1t9dyksL", "Estée Lauder Advanced Night Repair Serum, Mini", "Estée Lauder", "skincare", 30, E, "The famous little brown bottle night serum."],
   /* A39 */ ["B016Z69QF2", 18.2, "21Lb6+UcqiL", "Kiehl's Ultra Facial Cream, 0.95 oz", "Kiehl's", "skincare", 30, L, "Kiehl's cult daily moisturizer in a small jar."],
   /* A40 */ ["B007GOQYR6", 25.2, "31n6RXZaVXL", "Bobbi Brown Pot Rouge for Lips and Cheeks", "Bobbi Brown", "makeup", 30, E, "A creamy blush that doubles as a lip tint."],
   /* A41 */ ["B0CTL1F8LW", 22.4, "31YcYC3hYQL", "Lancôme Lip Idôle Butterglow Lip Balm", "Lancôme", "lip-balm", 30, L, "A glossy tinted balm that keeps lips soft."],
-  /* A42 */ ["B00DNGVPZW", 11.2, "31XN9nVUZOL", "Too Faced Better Than Sex Volumizing Mascara", "Too Faced", "makeup", 30, E, "A big-volume mascara, perfect for her stocking."],
+  /* A42 */ ["B00DNGVPZW", 11.2, "31XN9nVUZOL", "Too Faced Better Than Sex Volumizing Mascara, Mini", "Too Faced", "makeup", 30, E, "A big-volume mascara, perfect for her stocking."],
   /* A43 */ ["B083PXLPHC", 19.6, "31DB7-U5PvL", "Too Faced Pillow Balm Lip Treatment", "Too Faced", "lip-balm", 30, E, "A cushiony liquid lip balm for shiny, soft lips."],
-  /* A44 */ ["B074G4J1KK", 9.6, "31v-eSPI-GL", "Lancôme Monsieur Big Mascara", "Lancôme", "makeup", 30, L, "A big-volume mascara at a stocking stuffer price."],
+  /* A44 */ ["B074G4J1KK", 9.6, "31v-eSPI-GL", "Lancôme Monsieur Big Mascara, Mini", "Lancôme", "makeup", 30, L, "A big-volume mascara at a stocking stuffer price."],
   /* A45 */ ["B08LHFXTX7", 17.5, "21bykGr6KJL", "Lancôme Juicy Tubes Lip Gloss", "Lancôme", "lip", 30, L, "The classic shiny Juicy Tubes gloss, back for a new generation."],
   /* A46 */ ["B07Q6J2C9C", 16.8, "21pg+JIUp7L", "Clinique Moisture Surge Lip Hydro-Plump Treatment", "Clinique", "lip-balm", 30, E, "A plumping lip treatment that works overnight too."],
   /* A47 */ ["B07V5X4KDZ", 16.8, "31dnhY3VNjL", "Kiehl's Buttermask for Lips", "Kiehl's", "lip-balm", 30, L, "An overnight lip mask for soft lips by morning."],

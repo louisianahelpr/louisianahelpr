@@ -78,12 +78,13 @@ describe("S2-015: the custom-order total includes a first-time setup fee", () =>
     expect((await screen.findByTestId("shop-custom-order-setup-fee")).textContent).toBe("$2.00");
     expect(screen.getByTestId("shop-custom-order-total").textContent).toBe("$44.70");
   });
-  it("no setup line when none is owed; an unknown fee is named in words", async () => {
+  it("no setup line when none is owed; an unknown fee is never named (Q2895)", async () => {
     setup.known = false;
     show();
     expect((await screen.findByTestId("shop-custom-order-total")).textContent).toBe("$42.70");
     expect(screen.queryByTestId("shop-custom-order-setup-fee")).toBeNull();
-    expect(screen.getByText(/one-time setup fee are added on the payment page/)).toBeTruthy();
+    expect(screen.getByText(/Any sales tax is added on the payment page\./)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/setup fee/i);
   });
   it("the download Buy box counts the setup fee too", async () => {
     const { readFileSync } = await import("node:fs");
@@ -93,7 +94,6 @@ describe("S2-015: the custom-order total includes a first-time setup fee", () =>
     // SHO-511: the words moved to the dictionary (shb.sp.dl.pay*); the total still adds the setup fee to price + buyer fee.
     expect(src).toMatch(/const items = item\.price_cents \+ buyerFeeCents\(item\.price_cents\);/);
     expect(src).toMatch(/total: formatCents\(items \+ setupFeeCents\)/);
-    expect(src).toMatch(/useFirstPayoutFeeKnown\(\)/);
   });
 });
 

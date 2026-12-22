@@ -333,7 +333,7 @@ describe("fix queue 12-03 Q4-73", () => {
 
   it("JOB-476 filing says what can come back, and a whole-price refund reads Refunded with the card-cost line", () => {
     wrap(<DisputeDialog jobId="job-1" side="poster" open onClose={vi.fn()} onDisputed={vi.fn()} />);
-    expect(screen.getByText("Our team can refund some or all of the job price. The card cost, and a first job's one-time setup fee, aren't refunded.")).toBeTruthy();
+    expect(screen.getByText("Our team can refund some or all of the job price. The card cost isn't refunded.")).toBeTruthy();
     cleanup();
     expect(outcomeHeadline("poster", { poster: 1, helper: 0 }, true)).toBe("Refunded");
     const dispute = { status: "decided", decided_by: "a", execution_status: "executed", execution_helper_cents: 0, execution_refund_cents: 7612 };

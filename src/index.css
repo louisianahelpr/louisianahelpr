@@ -5437,12 +5437,14 @@ html.page-scrolled .page-title-card:has([data-top-bar-guest-logo]),
 [data-tabs-more-compact] [data-tabs-more-pill] {
   padding-left: 0.375rem;
 }
+/* V-043: at bottom 0, inside the tab. At -1px the strip's overflow-y: hidden cut the lower half off, so the 2px mark
+   showed as 1px on the grey line. */
 .section-tab-selected::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   border-radius: 2px;
   background: hsl(var(--bark));

@@ -36,7 +36,7 @@ import {
 } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { dropoffSent, EMPTY_DROPOFF, EMPTY_WORK_ADDRESS, ShopDeliveryChoice, ShopWorkAddressFields, workAddressOk, type FulfillmentHow } from "./ShopFulfillmentFields";
-import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { useFirstPayoutFeeCents } from "@/hooks/useFirstPayoutFee";
 
 /** The payment line for the request's plan: today's card hold, or half now and the rest on the ready date.
  * SHO-343: the shop already set the price, so what it confirms is the buyer's ready date (the same 24-hour or
@@ -75,7 +75,6 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   const price = request.quote_cents ?? 0;
   // S2-015 (Shops audit 2): the first-time setup fee shop-checkout adds, shown the order sheet's way.
   const setupFeeCents = useFirstPayoutFeeCents();
-  const setupFeeKnown = useFirstPayoutFeeKnown();
   const id = (s: string) => `custom-order-${request.id}-${s}`;
 
   // SHO-343: the date field's own height while the shop's days load, not a text line.
@@ -193,7 +192,7 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
         ) : null}
         {setupFeeCents > 0 ? <div className="flex justify-between gap-2"><dt>{words("shb.co.setupFee")}</dt><dd data-testid="shop-custom-order-setup-fee">{formatCents(setupFeeCents)}</dd></div> : null}
         <div className="flex justify-between gap-2 font-semibold"><dt>{words("shb.co.total")}</dt><dd data-testid="shop-custom-order-total">{formatCents(price + buyerFeeCents(price) + setupFeeCents + deliveryCents)}</dd></div>
-        <p className="text-ds-11 text-muted-foreground">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${words(setupFeeKnown ? "shb.co.tax" : "shb.co.taxSetup")}`}</p>
+        <p className="text-ds-11 text-muted-foreground">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${words("shb.co.tax")}`}</p>
       </dl>
       <div className="space-y-1">
         <p className="text-ds-13 font-semibold">{words("shb.co.rule", { rule: policy.label })}</p>

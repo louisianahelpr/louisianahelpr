@@ -23,7 +23,7 @@ const STEPS: Record<Side, [MsgKey, MsgKey, MsgKey]> = {
 // FTU-0143: in the app look a guest has no footer and no dock, so the sheet carries the web footer's doors too (the same
 // targets as Footer.tsx), and Gift guides, whose icon left the header on 12-21.
 const links = (): { to: string; key: MsgKey }[] => [
-  { to: "/helprs", key: "footer.findHelpr" },
+  { to: "/helprs", key: "footer.hireLocal" },
   { to: "/help", key: "footer.help" },
   { to: "/safety", key: "footer.safety" },
   { to: "/fees", key: "footer.fees" },

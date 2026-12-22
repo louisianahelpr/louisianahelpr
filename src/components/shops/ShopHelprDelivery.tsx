@@ -28,6 +28,7 @@ import { heldPastADay, stillInHandLine } from "@/lib/declutter/stillInHand";
 import { orderClock, orderWhen } from "@/lib/declutter/timeLeft";
 import { confirmReceived, fetchTaskView, type TaskView } from "@/lib/helprTasks/api";
 import { fetchOrderHelprTask } from "@/lib/shops/delivery";
+import { assertNeverSafe } from "@/lib/assertNever";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclDeliver";
 import "@/lib/i18n/enDeclSell";
@@ -57,8 +58,10 @@ function deliveryLine(v: TaskView, who: string): string {
     case "failed":
       // The item goes back to the shop, not to "the seller"; the other endings read the same as a Declutter delivery.
       return v.end_reason === "back_with_seller" ? tr("sho.hd.backAtShop") : customerEndLine(v, "buyer", who, tr("sho.hd.damaged"));
-    default:
+    case "cancelled":
       return tr("sho.hd.closed");
+    default:
+      return assertNeverSafe(v.status, tr("sho.hd.closed"), "delivery status");
   }
 }
 

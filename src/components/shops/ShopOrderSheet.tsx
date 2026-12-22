@@ -55,7 +55,7 @@ import { shopWords } from "@/lib/shops/shopWords";
 import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopOrders";
-import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { useFirstPayoutFeeCents } from "@/hooks/useFirstPayoutFee";
 import { ShopDeliveryChoice, ShopWorkAddressFields } from "./ShopFulfillmentFields";
 import { ShopsNotice } from "./shopsUi";
 import ShopMyStrikes from "./ShopMyStrikes";
@@ -118,7 +118,6 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   useLanguage();
   // The first-time account setup fee shop-checkout adds (20261105181603 B; Declutter's BuyerTotal reads the same hook).
   const setupFeeOwed = useFirstPayoutFeeCents();
-  const setupFeeKnown = useFirstPayoutFeeKnown();
   const navigate = useNavigate();
   const qc = useQueryClient();
   // One heading id per instance (A0-L1), for whichever state is showing.
@@ -483,7 +482,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         {setupFeeCents > 0 ? <div className="flex justify-between"><dt>{tr("sho.sheet.setupFee")}</dt><dd data-testid="shop-order-setup-fee">{formatCents(setupFeeCents)}</dd></div> : null}
         <div className="flex justify-between font-semibold"><dt>{tr("sho.sheet.total")}</dt><dd data-testid="shop-order-total">{formatCents(itemsCents + feeCents + deliveryCents + (helprCents ?? 0) + setupFeeCents)}</dd></div>
         {/* S010 (Shops audit 11-12): no fee row or formula (10-25 rule); the total says in words a service fee is in it. */}
-        <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-fee-words">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${setupFeeKnown ? tr("sho.sheet.taxAdded") : tr("sho.sheet.taxSetupAdded")}`}</p>
+        <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-fee-words">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${tr("sho.sheet.taxAdded")}`}</p>
         {/* SHO-506 (owner 12-03 #1 A): Shops opens without gift cards; shop-checkout refuses gift_card_id until SHOP_GIFT_CARDS is on. */}
         <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-no-gift-cards">{tr("sho.sheet.noGiftCards")}</p>
       </dl>

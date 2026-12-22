@@ -33,7 +33,7 @@ const json = (body: unknown, status = 200) =>
 
 const PM_ID_RE = /^(pm|card)_[A-Za-z0-9_]+$/;
 const TRY_AGAIN = "We couldn't reach your saved cards just now. Please try again.";
-const LIVE_SUBSCRIPTION = new Set(["active", "trialing", "past_due", "unpaid"]);
+const LIVE_SUBSCRIPTION = new Set(["active", "trialing", "past_due", "unpaid", "incomplete", "paused"]);
 
 /** How far back a repeating job can still have visits to pay for (a year of weeks, as charge-recurring-visits reads). */
 const SERIES_LOOKBACK_DAYS = 371;
@@ -168,7 +168,14 @@ serve(async (req) => {
       .not("stripe_payment_intent_id", "is", null).limit(200);
     if (series.error) throw new Error(`repeating jobs read failed: ${series.error.message}`);
     for (const row of (series.data ?? []) as Array<{ stripe_payment_intent_id: string }>) {
-      const pi = await stripe.paymentIntents.retrieve(row.stripe_payment_intent_id);
+      let pi: Stripe.PaymentIntent;
+      try {
+        pi = await stripe.paymentIntents.retrieve(row.stripe_payment_intent_id);
+      } catch (err) {
+        // Stripe has no such payment in this member's mode, so no later visit can charge the card it was paid with.
+        if ((err as { code?: unknown } | null)?.code === "resource_missing") continue;
+        throw err;
+      }
       const paidWith = typeof pi.payment_method === "string" ? pi.payment_method : pi.payment_method?.id ?? null;
       const charges = customer.defaultId && customer.chosenAt > (pi.created ?? 0) ? customer.defaultId : paidWith;
       if (charges === id) {

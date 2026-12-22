@@ -235,7 +235,6 @@ export const esJobsTools: Record<keyof typeof enJobsTools, string> = {
   "jt.sched.upcomingJobs": "Próximos trabajos",
   "jt.sched.filterUpcomingJobs": "Filtrar los próximos trabajos",
   "jt.sched.calendarsClear": "Tu calendario está libre.",
-  "jt.sched.noUpcomingJobsYetBook": "Aún no tienes próximos trabajos. Reserva uno y aparecerá aquí.",
   "jt.sched.postAJob": "Publicar un trabajo",
   "jt.sched.browseJobs": "Ver trabajos",
   "jt.sched.yourBudgetForThisJob": "Tu presupuesto para este trabajo",

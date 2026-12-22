@@ -126,6 +126,23 @@ describe("wallet-cards", () => {
     expect((await call({ action: "remove", payment_method: "pm_bb2222" })).status).toBe(200);
   });
 
+  it("a membership waiting on a payment still holds its card", async () => {
+    for (const status of ["incomplete", "paused"]) {
+      stripeMock.subscriptions.list.mockResolvedValue({ data: [{ status, default_payment_method: "pm_bb2222" }] });
+      expect((await call({ action: "remove", payment_method: "pm_bb2222" })).body).toEqual({ error: enAccount["acct.cards.why.member"] });
+    }
+    expect(stripeMock.paymentMethods.detach).not.toHaveBeenCalled();
+  });
+
+  it("a repeating job whose payment Stripe no longer has lets the card go; any other Stripe error does not", async () => {
+    scenario.reads.jobs = { rows: [{ id: "job-1", stripe_payment_intent_id: "pi_1" }] };
+    stripeMock.paymentIntents.retrieve.mockRejectedValue(Object.assign(new Error("down"), { code: "api_error" }));
+    expect((await call({ action: "remove", payment_method: "pm_bb2222" })).status).toBe(500);
+    expect(stripeMock.paymentMethods.detach).not.toHaveBeenCalled();
+    stripeMock.paymentIntents.retrieve.mockRejectedValue(Object.assign(new Error("No such payment_intent"), { code: "resource_missing" }));
+    expect((await call({ action: "remove", payment_method: "pm_bb2222" })).status).toBe(200);
+  });
+
   it("a check that could not be read never counts as free to remove", async () => {
     scenario.reads.jobs = { rows: [], error: { message: "timeout" } };
     expect((await call({ action: "remove", payment_method: "pm_bb2222" })).status).toBe(500);

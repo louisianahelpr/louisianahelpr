@@ -147,8 +147,7 @@ function RefundRequestPanelOpen({
         {request.refund_scope === "all" ? (
           <>
             {other} agreed to refund all of it. Most of what you paid goes back to how you paid in the next few minutes (everything
-            except the card cost, and the one-time setup fee if this was your first job). Card refunds take 5-10 business days to
-            show. Your receipt shows the exact amount.
+            except the card cost). Card refunds take 5-10 business days to show. Your receipt shows the exact amount.
           </>
         ) : (
           <>

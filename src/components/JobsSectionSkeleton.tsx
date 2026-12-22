@@ -129,7 +129,7 @@ function JobsListBodyBones({ tab }: { tab: "posted" | "applied" }) {
 
 /**
  * Posted / Working loading frame: the header stack in the title card on phone,
- * inside the panel under a hairline on the desktop website — exactly where
+ * inside the panel on the desktop website — exactly where
  * JobListPage puts the loaded one.
  */
 export function JobsListLoadingFrame({ header, tab }: { header: ReactNode; tab: "posted" | "applied" }) {
@@ -143,7 +143,7 @@ export function JobsListLoadingFrame({ header, tab }: { header: ReactNode; tab: 
   return (
     <PageScaffold animate oneBlur tightGutter titleCard={isWebDesktop ? undefined : head} titleCardClassName="">
       {isWebDesktop && (
-        <div className="shrink-0 -ml-px -mt-px pb-1" style={{ borderBottom: "1px solid hsl(var(--olivewood) / 0.12)" }}>
+        <div className="shrink-0 -ml-px -mt-px pb-1" data-jobs-panel-header="">
           {/* Same corner as Browse and JobListPage (tabs never move, owner 2026-10-25). */}
           {head}
         </div>

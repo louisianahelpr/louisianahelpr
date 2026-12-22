@@ -411,9 +411,9 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
                 <>
                   <li>Payment <strong className="not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>stays on hold</strong> while this is open.</li>
                   <li>If unresolved in 72 hours, our team decides, and the payment stays on hold until then.</li>
-                  {/* JOB-476: what can come back, before filing. refundAmount.ts keeps the card cost (owner 2026-10-14), and
-                      execute-dispute-split keeps a first job's setup fee too (setupFeeKeptCents). */}
-                  <li>{wordInLang("jw.dispute.posterRefundBullet", "Our team can refund some or all of the job price. The card cost, and a first job's one-time setup fee, aren't refunded.")}</li>
+                  {/* JOB-476: what can come back, before filing. refundAmount.ts keeps the card cost (owner 2026-10-14).
+                      The one-time setup fee is retired (owner 2026-12-15, Q2895), so filing never names one. */}
+                  <li>{wordInLang("jw.dispute.posterRefundBullet", "Our team can refund some or all of the job price. The card cost isn't refunded.")}</li>
                   <li>Evidence (photos, messages) makes your case stronger.</li>
                 </>
               )}

@@ -1,4 +1,5 @@
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -19,6 +20,7 @@ export function CredentialsLoadFailed({ onBack, onRetry }: { onBack: () => void;
   return (
     <ProfileTabBody>
       <ProfileTabHeader title={credentialsTitle()} onBack={onBack} />
+      <WhoItsFor tab="credentials" />
       <ErrorState
         variant="inline"
         title={wordInLang("cred.loadFailedTitle", "We couldn't load your documents.")}
@@ -37,6 +39,7 @@ export function CredentialsLoading({ onBack }: { onBack: () => void }) {
   return (
     <ProfileTabBody>
       <ProfileTabHeader title={credentialsTitle()} onBack={onBack} />
+      <WhoItsFor tab="credentials" />
       <div data-credentials-loading="">
         <ProfileTabBodyReserve tab="credentials" />
       </div>

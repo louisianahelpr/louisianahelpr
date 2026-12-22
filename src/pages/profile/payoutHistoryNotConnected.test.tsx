@@ -69,7 +69,7 @@ describe("payout history with no payout account while setup is not offered (#349
   it("not hired yet: the notice explains it, and the tab still says there are no payouts yet", async () => {
     block.value = "needs_hire";
     renderTab();
-    expect(await screen.findByText("You'll set up payouts once you're hired or make your first sale.")).toBeInTheDocument();
+    expect(await screen.findByText("You'll set up payouts once you're hired or make your first sale. If you only hire, you can skip this.")).toBeInTheDocument();
     expect(screen.getByText("No payouts yet")).toBeInTheDocument();
     expect(screen.queryByText(/Set up payouts on the Money page/)).toBeNull();
   });

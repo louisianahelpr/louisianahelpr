@@ -14,6 +14,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
@@ -183,6 +184,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
     // below already prints "Employment & Earnings Record" as its own heading.
     <ProfileTabBody>
       <ProfileTabHeader title={wordInLang("jt.record.workRecord", "Work record")} onBack={onBack} />
+      <WhoItsFor tab="work_record" />
       {/* The shared section rhythm (--section-gap, Q191) between the
           document card and the share/print controls — was space-y-5. */}
       <div className="space-y-section">

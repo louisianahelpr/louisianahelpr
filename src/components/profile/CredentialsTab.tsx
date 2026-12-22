@@ -18,6 +18,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { queryKeys } from "@/lib/queryKeys";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { CredentialsLoadFailed, CredentialsLoading, credentialsTitle } from "@/components/profile/credentialsTab/CredentialsLoadFailed";
 import { userFacingError } from "@/lib/userFacingError";
@@ -424,8 +425,8 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
 
   return (
     <ProfileTabBody>
-      {/* Header lives HERE, like every other Profile tab (ProfileTabPanels used to draw it on this tab's behalf). */}
       <ProfileTabHeader title={credentialsTitle()} onBack={onBack} />
+      <WhoItsFor tab="credentials" />
       {photoViewer.viewer}
       {docs.viewer}
 

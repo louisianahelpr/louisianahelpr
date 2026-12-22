@@ -144,6 +144,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.notDoneRightAria": "No quedó bien: pídale a su Helpr que regrese a arreglarlo",
   "jp.approveGuarantee": "¿Aprobó y luego encontró un problema? Tiene 48 horas para decirnos (Garantía Helpr).",
   // Q4-67 JOB-288
+  "jp.disputeStillOpen": "Esto todavía no se resolvió: su disputa sigue abierta y no se pagó nada. Inténtelo de nuevo.",
   "jp.disputeClosedWaitsForDone": "Disputa cerrada. Su Helpr recibe el pago cuando marque el trabajo como terminado y usted lo apruebe.",
   // JOB-178 / JOB-181 / FTU-0241 (fix queue 1203 Q4-58): the Hire sheet.
   "jp.hire.title": "Contratar a {name}",

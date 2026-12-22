@@ -2020,6 +2020,54 @@ describe("create-payment edge function", () => {
       expect((await json(res)).error).toMatch(/dispute|not in progress/i);
     });
 
+    // JOB-215: the poster closes their own dispute and pays in one server step.
+    // @mutate supabase/functions/create-payment/index.ts | if (resolvableDispute(job.status)) { | if (false) {
+    describe("resolve_dispute_release", () => {
+      const disputedJob = {
+        id: "job-1", title: "Fence", customer_id: POSTER.id, helper_id: HELPER.id, status: "disputed",
+        payment_status: "escrow", budget: 100, helper_arrived_at: longAgo, helper_completed_at: longAgo, stripe_payment_intent_id: "pi_1",
+      };
+      const call = async (rpc: { data?: unknown; error?: { message: string } }, who = POSTER, row: Record<string, unknown> = disputedJob) => {
+        seedAuth(scenario, who);
+        scenario.reads.jobs = { rows: [row] };
+        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_1", status: "succeeded" });
+        scenario.rpc.resolve_dispute_and_release = (rpc.data ?? null) as never;
+        if (rpc.error) scenario.rpcErrors = { resolve_dispute_and_release: rpc.error };
+        const fn = await load();
+        const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "resolve_dispute_release", jobId: "job-1" } }));
+        return json(res);
+      };
+      const jobsStatusWrites = () => scenario.writes.filter((w) => w.table === "jobs" && "status" in (w.payload as object));
+
+      it("closes the dispute and schedules the payout in one RPC, with no jobs write of its own", async () => {
+        const out = await call({ data: "released" });
+        expect(out).toMatchObject({ success: true, bothDone: true });
+        const rpc = (scenario.rpcCalls ?? []).filter((c) => c.name === "resolve_dispute_and_release");
+        expect(rpc).toHaveLength(1);
+        expect(rpc[0].args).toMatchObject({ p_job_id: "job-1", p_user_id: POSTER.id });
+        expect(Date.parse(String((rpc[0].args as { p_payout_at: string }).p_payout_at))).toBeGreaterThan(Date.now());
+        expect(jobsStatusWrites()).toHaveLength(0);
+      });
+
+      it.each([
+        ["refund_request_open", /./],
+        ["ban_review_open", /./],
+        ["dispute_settlement_in_progress", /settling this dispute/],
+        ["anything else", /still open and nothing was paid/],
+      ])("a refusal (%s) answers an error and tells nobody it was paid", async (message, says) => {
+        const out = await call({ error: { message } });
+        expect(String(out.error)).toMatch(says);
+        expect(jobsStatusWrites()).toHaveLength(0);
+        expect(scenario.writes.filter((w) => w.table === "notifications")).toHaveLength(0);
+      });
+
+      it("is the poster's alone, and needs the Helpr's done", async () => {
+        expect(String((await call({ data: "released" }, HELPER)).error)).toMatch(/only the person who posted/i);
+        expect(String((await call({ data: "released" }, POSTER, { ...disputedJob, helper_completed_at: null })).error)).toBeTruthy();
+        expect((scenario.rpcCalls ?? []).filter((c) => c.name === "resolve_dispute_and_release")).toHaveLength(0);
+      });
+    });
+
     it("enforces the 30-minute minimum job time", async () => {
       seedAuth(scenario, POSTER);
       scenario.reads.jobs = {

@@ -176,6 +176,7 @@ export const enJobPoster = {
   "jp.notDoneRightAria": "Not done right: ask your Helpr to come back and fix it",
   "jp.approveGuarantee": "Approved and then found a problem? You have 48 hours to tell us (Helpr Guarantee).",
   // Q4-67 JOB-288: a dispute closed on a job the Helpr never marked done (nothing is released yet).
+  "jp.disputeStillOpen": "This isn't resolved yet: your dispute is still open and nothing was paid. Try again.",
   "jp.disputeClosedWaitsForDone": "Dispute closed. Your Helpr is paid once they mark the job done and you approve it.",
   // JOB-178 / JOB-181 / FTU-0241 (fix queue 1203 Q4-58): the Hire sheet (ResponseDeadlineDialog) in both languages.
   "jp.hire.title": "Hire {name}",

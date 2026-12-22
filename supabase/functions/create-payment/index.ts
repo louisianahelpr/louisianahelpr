@@ -285,7 +285,7 @@ const FUNDING_CLOSED_JOB_STATUSES = new Set(["completed", "cancelled"]);
  * literal buildRedirectUrl path (src/test/deepLinkOneRouter.test.ts proves
  * every literal is a route App.tsx serves).
  */
-/** The actions that make a new commitment; each needs the current Terms (see the check after `const { action } = body`). */
+/** The actions that make a new commitment; each needs the current Terms (see the check after `const action = ...`). */
 const TERMS_GATED_ACTIONS: ReadonlySet<unknown> = new Set(["escrow", "capture_hold", "tip", "recurring_visit"]);
 
 const QUOTE_REQUEST_RETURN_PATH = /^\/quotes\/request\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
@@ -429,7 +429,10 @@ serve(async (req) => {
 
     const body = await req.json();
     const isNative = isNativeRequest(body);
-    const { action } = body;
+    // JOB-215: "Mark resolved and pay" is the release below, plus closing the poster's own dispute in the
+    // same write (resolve_dispute_and_release). Everything else about it is an ordinary release.
+    const resolvesDispute = body.action === "resolve_dispute_release";
+    const action = resolvesDispute ? "release" : body.action;
 
     // Funding a job, a Helpr accepting a hire or offer, a tip and a series
     // visit are commitments: the caller must have accepted the current Terms
@@ -1935,6 +1938,12 @@ serve(async (req) => {
       const isPoster = forPoster || job.customer_id === user.id;
       const isHelper = !forPoster && job.helper_id === user.id;
       if (!isPoster && !isHelper) throw new PublicError("Not authorized");
+      if (resolvesDispute && (!isPoster || isHelper || forPoster || body.posterFinishes === true)) {
+        throw new PublicError("Only the person who posted this job can mark it resolved and pay.");
+      }
+      // JOB-215: a disputed job may pass the gates below only for the poster resolving it, and only through
+      // resolve_dispute_and_release (which closes the dispute and schedules the payout together, or neither).
+      const resolvableDispute = (status: string) => resolvesDispute && status === "disputed";
       // THE POSTER FINISHES THE JOB (owner 11-10, "Mow and Weed Eat" 7b1da54b): past the job's day (or its continue
       // day's) with no done from the Helpr, the poster may mark it done and release the money themselves. The one rule
       // is public.poster_finish_job_refusal (20261110160451), asked with the token's user id, never the body's. The
@@ -1997,7 +2006,7 @@ serve(async (req) => {
       // Excludes "disputed" (and every other terminal state): a disputed job
       // can only be resolved through the admin dispute actions below, never the
       // normal two-party release path.
-      if (!["in_progress", "revision_requested", "accepted"].includes(job.status)) {
+      if (!["in_progress", "revision_requested", "accepted"].includes(job.status) && !resolvableDispute(job.status)) {
         throw new PublicError(
           job.status === "disputed"
             ? "This job is currently under dispute. Payment cannot be released until the dispute is resolved."
@@ -2156,7 +2165,7 @@ serve(async (req) => {
           }
           const done = alreadyDone(job);
           if (done) return done;
-          if (!LIVE_RELEASE_STATUSES.includes(job.status)) {
+          if (!LIVE_RELEASE_STATUSES.includes(job.status) && !resolvableDispute(job.status)) {
             throw new PublicError(
               job.status === "disputed"
                 ? "This job is currently under dispute. Payment cannot be released until the dispute is resolved."
@@ -2185,7 +2194,9 @@ serve(async (req) => {
           // charge.refunded), over 'chargeback' and over 'unpaid' (no intent,
           // no check), and the payout cron paid the Helpr ~3 days later. The
           // payment_status read here is ALSO pinned on the write below.
-          if (job.payment_status !== "escrow") {
+          // JOB-215: approved before the dispute, so its payout is already scheduled; resolving only closes the case.
+          const alreadyScheduled = resolvableDispute(job.status) && ["payout_pending", "released"].includes(job.payment_status);
+          if (job.payment_status !== "escrow" && !alreadyScheduled) {
             console.error(`[create-payment] release REFUSED for job ${jobId}: payment_status '${job.payment_status}' is not held escrow`);
             throw new PublicError(
               "This job's payment isn't held right now (it is being refunded, was refunded, is under a card dispute, or was never paid), so it can't be released. Nothing was moved.",
@@ -2223,6 +2234,36 @@ serve(async (req) => {
         } else if (job.status === "accepted") {
           // If job was still in accepted, move to in_progress when one party marks complete
           updateFields.status = "in_progress";
+        }
+
+        if (resolvableDispute(job.status)) {
+          const { data: outcome, error: resolveErr } = await supabaseAdmin.rpc("resolve_dispute_and_release", {
+            p_job_id: jobId, p_user_id: user.id, p_payout_at: updateFields.payout_scheduled_at,
+          });
+          if (resolveErr) {
+            // Every refusal rolled the whole step back: the dispute is still open and nothing moved.
+            const why = String(resolveErr.message ?? "");
+            console.error(`[create-payment] resolve_dispute_release for job ${jobId} refused:`, why);
+            if (/\bban_review_open\b/.test(why)) throw new PublicError(BAN_REVIEW_RELEASE_MESSAGE);
+            if (isRefundRequestHoldRefusal(why)) throw new PublicError(REFUND_REQUEST_RELEASE_MESSAGE);
+            if (/\bdispute_settlement_in_progress\b/.test(why)) {
+              throw new PublicError("Our team is settling this dispute's payment right now. Refresh in a few minutes.");
+            }
+            if (/\bresolve_release_not_opener\b/.test(why)) {
+              throw new PublicError("Only the person who opened this dispute can close it. Our team is reviewing it.");
+            }
+            throw new PublicError("We couldn't mark that resolved, so your dispute is still open and nothing was paid. Try again.");
+          }
+          if (outcome === "already_released") {
+            return new Response(JSON.stringify({
+              success: true, bothDone: true, alreadyReleased: true, helperPayout: 0, platformFee: 0,
+            }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
+          }
+          if (outcome === "released") {
+            jobUpdated = [{ id: jobId }];
+            break;
+          }
+          continue; // The dispute was closed while this ran: re-read and decide again.
         }
 
         let conditional = supabaseAdmin.from("jobs").update(updateFields)
@@ -2318,7 +2359,9 @@ serve(async (req) => {
             user_id: job.helper_id,
             job_id: job.id,
             title: "Job approved!",
-            message: forPoster
+            message: resolvesDispute
+              ? `The dispute on "${job.title}" was marked resolved and the job was approved. ${promise}`
+              : forPoster
               ? `Our team approved "${job.title}". ${promise}`
               : `"${job.title}" was approved. ${promise}`,
             type: "payment", link: "/profile?tab=earnings",

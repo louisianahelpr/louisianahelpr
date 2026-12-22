@@ -9,7 +9,7 @@
  *     the empty field keeps the meter's row (a slot), so neither the list nor the meter's first paint moves the form.
  *  3. The meter's rung 3 says "Almost" (it is reached only with a rule unmet); a password with any rule unmet is never
  *     labelled Good or Strong.
- *  4. After Create account, the red line points at the list ("Finish the password rules below.") instead of naming a
+ *  4. After Create account, the red line is short ("Your password is too short.") instead of naming a
  *     rule the list already shows. The owner's single meter (10-21) and the unmet-only list stay.
  *
  * @mutate src/components/auth/PasswordRuleList.tsx |                 {DOT}\n | <svg data-check="" />\n
@@ -39,7 +39,7 @@ vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 
 import Signup from "@/pages/auth/Signup";
 
-const SAMPLES = ["", "a", "abcdefgh1", "abcdefghijkl", "Abcdefghij12", "abcdefghijklmnop1!", "CoworkQA2026x", "Abcdefghij1!x"];
+const SAMPLES = ["", "a", "abcdefgh1", "abcdefghijk", "Ab1!efghijk", "abcdefghijkl", "Abcdefghij1!x"];
 
 describe.each([
   ["en", en],
@@ -53,7 +53,8 @@ describe.each([
   });
 
   it("unmet rows carry a dot, never a check, and the sizer always holds every rule", () => {
-    expect(PASSWORD_RULES.length).toBeGreaterThan(4);
+    expect(PASSWORD_RULES.length).toBeGreaterThan(0);
+    expect(SAMPLES.filter((s) => unmetPasswordRules(s).length > 0).length).toBeGreaterThan(3);
     for (const pw of SAMPLES) {
       const { container, unmount } = render(<PasswordRuleList password={pw} />);
       const rows = Array.from(container.querySelectorAll("[data-password-rules] li"));
@@ -92,8 +93,8 @@ describe.each([
         expect(label).toBe("Strong");
       }
     }
-    expect(passwordStrength("abcdefghijklmnop1!").label).toBe("Almost");
-    const { container } = render(<PasswordStrengthMeter password="abcdefghijklmnop1!" />);
+    expect(passwordStrength("Ab1!efghijk").label).toBe("Almost");
+    const { container } = render(<PasswordStrengthMeter password="Ab1!efghijk" />);
     expect(container.textContent).toBe(words["pub.pw.3"]);
     expect(en["pub.pw.3"]).toBe("Almost");
     expect(es["pub.pw.3"]).toBe("Casi");
@@ -112,7 +113,7 @@ describe.each([
     const line = document.getElementById("signup-password-error");
     expect(line, "no red line after Create account").not.toBeNull();
     expect(line!.textContent).toBe(words["pw.finishRules"]);
-    expect(line!.textContent).not.toContain(words["pw.needSymbol"]);
+    expect(line!.textContent).not.toContain(words["pw.needLength"].replace("{n}", "12"));
     // The list under it still names the unmet rules, with dots.
     expect(container.querySelectorAll("[data-password-rules] li")).toHaveLength(unmetPasswordRules("abcdefgh1").length);
   });

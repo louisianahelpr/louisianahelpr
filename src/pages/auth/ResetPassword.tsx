@@ -101,7 +101,7 @@ const ResetPassword = () => {
 
   // Derived from the SHARED rule list, not re-implemented. This line used to
   // read `length >= 8 && /[A-Z]/ && /[0-9]/` — three rules, one of them the
-  // wrong number — while the Supabase project enforces five (12 characters,
+  // wrong number — while the Supabase project enforced five (12 characters,
   // lower, upper, digit, symbol). So this screen graded `CoworkQA2026x` as
   // valid, drew the green tick, let the button enable, and the server answered
   // 422. See PASSWORD_RULES in signupHelpers for the probe that establishes

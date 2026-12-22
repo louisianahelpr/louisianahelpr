@@ -44,7 +44,7 @@ describe("sign-up step 1 fits one line per item", () => {
     expect(ruleList).toContain("const unmet = PASSWORD_RULES.filter((r) => !r.test(password));");
     expect(ruleList).toContain('t("signup.passwordHint", { n: PASSWORD_MIN_LENGTH })');
     expect(ruleList).toContain('data-rule-met="false"');
-    expect(en["signup.passwordHint"]).toMatch(/^At least \{n\} characters with a lowercase letter, a capital letter, a number and a symbol\.$/);
+    expect(en["signup.passwordHint"]).toMatch(/^At least \{n\} characters\.$/);
     expect(es["signup.passwordHint"]).toMatch(/\{n\}/);
     expect(step1).toContain('t("pw.finishRules")');
   });

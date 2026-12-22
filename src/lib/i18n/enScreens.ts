@@ -133,8 +133,8 @@ export const enScreens = {
   "signup.keepDomain": "Keep {domain}",
   "signup.capsLock": "Caps Lock is on",
   "signup.passwordMissing": "Add a password",
-  "signup.passwordHint": "At least {n} characters with a lowercase letter, a capital letter, a number and a symbol.",
-  "signup.passwordRulesAllMet": "Your password meets every rule.",
+  "signup.passwordHint": "At least {n} characters.",
+  "signup.passwordRulesAllMet": "Your password is long enough.",
   "signup.ruleNotMet": "still needed",
   "signup.agreeLead": "I’m 18 or older and agree to the",
   "signup.terms": "Terms",
@@ -232,12 +232,8 @@ export const enScreens = {
 
   // Shared helpers on Sign up / Finish your profile (password, photo file, timeout, notify, ZIP)
   "pw.stillNeeds": "Your password still needs {needs}.",
-  "pw.finishRules": "Finish the password rules below.", // audit 11-30 #2: Sign up's red line after Create account
+  "pw.finishRules": "Your password is too short.", // Sign up's red line after Create account; the list under it says how long
   "pw.needLength": "{n} characters or more",
-  "pw.needLower": "a lowercase letter",
-  "pw.needUpper": "an uppercase letter",
-  "pw.needNumber": "a number",
-  "pw.needSymbol": "a symbol like ! ? # or $",
   "pw.needsHeading": "Your password needs:",
   "login.welcomeNew": "Welcome, neighbor.",
   "login.newHere": "New here? Choose Create account below.",

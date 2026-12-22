@@ -5,7 +5,7 @@
  * time" / "You weren't picked" to the Helpr and "Declined" to the poster. Nobody declined anyone.
  * PGlite proof (old body RED, new migration 3x GREEN): src/test/pglite/helperCancelSaysWhy.pglite.mjs
  *
- * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |          closed_reason = 'helper_cancelled'\n |          closed_reason = NULL\n
+ * @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |          closed_reason = 'helper_cancelled'\n |          closed_reason = NULL\n
  * @mutate src/pages/posts/postedJobs/applicantBadge.ts |   helper_cancelled: "Cancelled", |   helper_cancelled: "Declined",
  * @mutate src/components/job-card/jobStatusLine.ts |   if (app.status === "rejected" && app.closed_reason === "helper_cancelled") return "helper_cancelled"; |
  * @mutate src/pages/jobs/jobPage/viewerState.ts |     if (app.status === "rejected" && app.closed_reason === "helper_cancelled") return { action: { kind: "none" }, status: helprCancelledStatus(app.updated_at, o.job) }; |
@@ -39,7 +39,7 @@ describe("the Helpr's own cancel", () => {
   });
   it("the newest constraint admits the reason", () => {
     // Read the NEWEST migration that adds the constraint, and the file holding the definition the database runs
-    // (Q1-29's 20261206175918 restates helper_cancel_booking), never a pinned older copy.
+    // (20261222200202 restates helper_cancel_booking), never a pinned older copy.
     const dir = resolve(__dirname, "../..", "supabase/migrations");
     const withCheck = migrationFiles(dir).filter((f) =>
       /ADD CONSTRAINT applications_closed_reason_check/.test(blankSqlComments(readFileSync(resolve(dir, f), "utf8"))),

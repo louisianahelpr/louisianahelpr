@@ -308,14 +308,8 @@ const CASES: Array<{
   {
     /* THE START HAS NOT PASSED — and that is the whole state this case names.
        It was written `date_needed: TODAY, start_time: "00:00"`, which is a job
-       whose start is already hours behind us; `ae6c80903` then (correctly)
-       hid the Cancel job chip in exactly that window, because
-       `helper_cancel_booking` REFUSES it there (`job_already_started`) and an
-       offered control that the server refuses is a dead-end tap. The fixture
-       had simply stopped reaching the state its own name describes, and the
-       floor caught it: three controls, not four. The product is right; the
-       clock in the fixture was wrong. Its companion below pins the other side
-       of that same gate. */
+       whose start is already hours behind us, so it never reached the state
+       its own name describes. Its companion below is that later state. */
     name: "Jobs · Confirmed (tracker CTA + Directions · Message · Cancel job)",
     render: () =>
       wrap(
@@ -335,13 +329,11 @@ const CASES: Array<{
     primaryDisabled: false,
   },
   {
-    /* THE SAME CARD PAST ITS START, so the pair states the rule rather than
-       one side of it: `helper_cancel_booking` refuses a cancel once the
-       scheduled start has passed (ae6c80903), so the chip is gone and the row
-       is legitimately three controls. Without this case, a future change that
-       hid Cancel EVERYWHERE would still pass the case above by accident of the
-       clock. */
-    name: "Jobs · Confirmed, start already passed (no Cancel job — the RPC would refuse it)",
+    /* THE SAME CARD PAST ITS START: Cancel job stays. Since FTU-0555
+       `helper_cancel_booking` takes a late back-out after the start (it counts
+       as a late cancel and the poster gets 24 hours to pick a new date), so a
+       Helpr who cannot make it still has a way to say so. */
+    name: "Jobs · Confirmed, start already passed (Cancel job stays)",
     render: () =>
       wrap(
         <ConfirmedSection
@@ -355,10 +347,10 @@ const CASES: Array<{
           navigate={vi.fn()}
         />,
       ),
-    // Four since board 187 (e1b80db64a): "Running late" joins Message and
-    // Directions in More on the job's day. Cancel job would make five.
-    minControls: 4,
-    maxControls: 4,
+    // "Running late" (board 187) joins Message, Directions and Cancel job in
+    // More on the job's day.
+    minControls: 5,
+    maxControls: 5,
     primary: ["I'm on my way"],
   },
   {

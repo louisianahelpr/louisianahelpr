@@ -13,7 +13,7 @@
  * @mutate src/components/schedule/ChangeJobSheet.tsx |         <SheetHero title={t("jw.askNewDateTimeTitle")} /> |         <SheetHero title="Change this job" />
  * @mutate src/components/schedule/ChangeJobSheet.tsx |                   {d === dateNeeded ? <span | {d === "never" ? <span
  * @mutate src/components/jobConfirmationWords.ts |     ? wordInLang("jw.helprWaitingNamed", | ? (() => "")("jw.helprWaitingNamed",
- * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |      AND NEW.helper_dayof_confirmed_at IS NOT NULL | AND false
+ * @mutate supabase/migrations/20261222200205_helpr_leaving_after_start_can_stamp_the_clock.sql |      AND NEW.helper_dayof_confirmed_at IS NOT NULL | AND false
  * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |      AND NEW.poster_confirmed_at IS NOT NULL | AND false
  * @mutate src/components/JobConfirmation.tsx | await supabase.rpc("confirm_job_still_on", { p_job_id: jobId }) | await supabase.from("jobs").update({ [field]: confirmedAt } as never).eq("id", jobId).select("id")
  * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |     INSERT INTO public.notifications (user_id, title, message, type, link, job_id)\n    VALUES (v_recipient, v_title, v_message, 'info', v_link, p_job_id) |     INSERT INTO public.notifications_off (user_id, title, message, type, link, job_id)\n    VALUES (v_recipient, v_title, v_message, 'info', v_link, p_job_id)

@@ -19,6 +19,8 @@ import { useCrewSlot } from "@/hooks/useCrewSlot";
 import {
   CrewActionError,
   confirmCrewSpot,
+  crewBackoutClosesAt,
+  crewBackoutNote,
   crewMemberMarkArrival,
   crewMemberMarkDone,
   crewMemberOnTheWay,
@@ -304,16 +306,23 @@ export function CrewMemberSection({
   // The canonical group gate (helperShareCount), floored at 2: a crew is never one.
   const crewSize = Math.max(2, helperShareCount(job));
 
-  // The same window helper_cancel_booking's crew branch admits: before the start, and THIS member has not set out
+  // The same window helper_cancel_booking's crew branch admits: THIS member has not set out
   // (JOB-498, 20261206175918: judged on their own slot, so a crewmate's "I'm on my way", which moves the job to
   // in_progress, no longer locks them in).
+  // JOB-505 (owner 2026-12-22): a member who took their spot can leave until 2 hours before the start; a spot not
+  // answered yet can be turned down until the start.
+  const confirmedMember = step === "waiting_for_crew" || step === "set_out";
+  const backoutClosesAt = crewBackoutClosesAt(job);
   const canCancel =
-    !startPassed &&
+    (confirmedMember ? !backoutClosesAt || Date.now() < backoutClosesAt.getTime() : !startPassed) &&
     (job.status === "open" || job.status === "accepted" || job.status === "in_progress") &&
     (step === "confirm" || step === "waiting_for_crew" || step === "set_out");
   // JOB-498: "I'm on my way" is greyed until 2 hours before the start (the server refuses earlier), with when it
   // turns on, as on a single job.
   const onTheWayLock = step === "set_out" ? crewOnTheWayLockNote(job) : null;
+
+  // Said until the start: when the way out closes, then that it has.
+  const leaveNote = confirmedMember && !startPassed ? crewBackoutNote(job) : null;
 
   const messageChip = (
     <JobActionChip
@@ -446,6 +455,13 @@ export function CrewMemberSection({
                 <JobStepRowSlot slot="note">
                   <p className="font-sans text-center text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-crew-on-the-way-lock="">
                     {onTheWayLock}
+                  </p>
+                </JobStepRowSlot>
+              )}
+              {leaveNote && (
+                <JobStepRowSlot slot="note">
+                  <p className="font-sans text-center text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-crew-leave-note="">
+                    {leaveNote}
                   </p>
                 </JobStepRowSlot>
               )}

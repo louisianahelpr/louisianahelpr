@@ -20,7 +20,7 @@
  * @mutate src/components/series/SeriesDatesPanel.tsx |   const open = openChoice ?? mustPick; |   const open = openChoice ?? false;
  * @mutate src/components/series/SeriesDatesPanel.tsx |             {isPoster\n |             {true\n
  * @mutate src/pages/posts/postedJobs/RecurringVisitPayments.tsx |         const dollars = formatPriceExact(row.amount_cents / 100); |         const dollars = (row.amount_cents / 100).toFixed(2);
- * @mutate supabase/migrations/20261209234500_crew_start_notice_tells_members.sql |                'Your crew job is going ahead', |                NULL,
+ * @mutate supabase/migrations/20261222200201_crew_books_and_locks_two_hours_before.sql |                'Your crew job is going ahead', |                NULL,
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";

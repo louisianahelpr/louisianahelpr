@@ -42,17 +42,8 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
   const askedOfMe = !!pendingChange && pendingChange.responder_id === userId;
   const askedByMe = !!pendingChange && pendingChange.requested_by === userId;
 
-  // helper_cancel_booking refuses once the scheduled start has passed
-  // (job_already_started: now >= date_needed + COALESCE(start_time,'00:00') in
-  // America/Chicago). Offering the chip in that window is a dead-end tap routed
-  // to "contact support" — the exact ghosting the sanctioned exit exists to
-  // prevent. auto-start-due-jobs runs every 15 min, so status stays 'accepted'
-  // (this card keeps rendering) for up to 15 min AFTER start; a null-start
-  // flexible job is "started" from midnight. Gate the chip on the SAME clock the
-  // RPC uses — hasJobStarted → jobLocalStartMs defaults a null start to 00:00,
-  // matching the RPC's COALESCE(...,'00:00'). Server guard still stands for
-  // direct calls / stale tabs. Past start, the in-progress abort exit is the
-  // right affordance, not cancel.
+  // JOB-417 (20261222200202): helper_cancel_booking takes a late back-out after the start too (the poster gets 24
+  // hours to pick a new date), so "Cancel job" stays until the Helpr sets out. Only the day's plan leaves at the start.
   const startPassed = hasJobStarted(job.date_needed, job.start_time);
   const confirmOpens = confirmationOpensClock(job.date_needed, job.status, false, undefined, job.start_time ?? null, repostsOnMissedConfirm(job));
 
@@ -164,15 +155,15 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
                 tone="neutral"
                 onClick={() => navigate(FIRST_JOB_DAY_HELP_HREF)}
               />,
-              <JobActionChip
-                key="cancel"
-                icon={CalendarX2}
-                label="Cancel job"
-                ariaLabel="Cancel this job? See what happens if you cancel now"
-                tone="danger"
-                onClick={() => setCancelOpen(true)}
-              />,
             ]),
+        <JobActionChip
+          key="cancel"
+          icon={CalendarX2}
+          label="Cancel job"
+          ariaLabel="Cancel this job? See what happens if you cancel now"
+          tone="danger"
+          onClick={() => setCancelOpen(true)}
+        />,
       ]}
       dialogs={
       <>

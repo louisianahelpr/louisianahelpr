@@ -331,7 +331,7 @@ describe("fix queue 12-03 Q3-30", () => {
       expect(a.note, wait).toBe("Report it and you can pick a new date or get a full refund.");
     }
     // The sheet's own outcome line (NoShowDialog) is the source of that promise.
-    expect(src("src/components/job-card/NoShowDialog.tsx")).toContain("If you don't pick a new date, you get a full refund");
+    expect(src("src/components/job-card/NoShowDialog.tsx")).toContain("If you don't pick a new date within 24 hours, you get a full refund");
   });
 
   it("V-127 V-129: the new face words are in English and Spanish and read like a person wrote them", () => {

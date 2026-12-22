@@ -78,3 +78,30 @@ export function ShopReportItem({ itemId, title }: { itemId: string; title: strin
     </>
   );
 }
+
+/** SHO-336: "Report" on a custom request card. The shop reports what was asked; the buyer reports the shop's price note. */
+export function ShopReportRequest({ requestId }: { requestId: string }) {
+  const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
+  return (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="gap-1 px-1 text-ds-11 font-normal tracking-normal text-muted-foreground [&_svg]:size-3"
+        aria-label={t("shb.custom.reportAria")}
+        data-report-request=""
+        onClick={() => setOpen(true)}
+      >
+        <Flag className="h-3 w-3" aria-hidden />
+        {t("shb.rev.report")}
+      </Button>
+      {open && (
+        <Suspense fallback={null}>
+          <ReportDialog open={open} onClose={() => setOpen(false)} reportedType="shop_custom_request" reportedId={requestId} />
+        </Suspense>
+      )}
+    </>
+  );
+}

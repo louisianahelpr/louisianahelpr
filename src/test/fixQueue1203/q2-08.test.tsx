@@ -65,6 +65,7 @@ vi.mock("@/lib/shops/handover", async (orig) => ({
 const TALK = "11111111-1111-4111-8111-111111111111";
 const talkView = vi.hoisted(() => ({ current: null as null | Record<string, unknown>, rows: [] as unknown[] }));
 vi.mock("@/lib/shops/talk", () => ({
+  SHOP_TALKS_PAGE: 50,
   MY_SHOP_TALKS_KEY: ["shops", "my-talks"],
   fetchMyShopTalks: async () => talkView.rows,
   openShopTalk: vi.fn(), openShopOrderTalk: vi.fn(), openShopRequestTalk: vi.fn(), sendShopTalkMessage: vi.fn(), blockShopTalkOther: vi.fn(),

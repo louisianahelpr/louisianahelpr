@@ -1,5 +1,5 @@
 /**
- * /shops/dashboard: the shop owner's dashboard, M1 skeleton (SH7). Orders
+ * The shop owner's dashboard: the Shops section's Shop tab (SHO-250: /shops/dashboard forwards there), M1 skeleton (SH7). Orders
  * waiting for an answer with the time left to answer (the card hold drops
  * after 24 hours), Accept (the buyer's card is charged) and Decline with a
  * reason (the hold drops, nothing is charged), the rest of the shop's orders,
@@ -129,7 +129,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   const paused = useShopsPaused();
   const myId = useQuery({
     queryKey: paused ? ["shops", "mine", "paused", user?.id ?? null] : ["shops", "mine"],
-    queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId,
+    queryFn: paused ? fetchOwnShopIdWhilePaused : fetchMyShopId,
     enabled: !paused || !!user?.id,
   });
   // SHO-106: the settings pickers' five reads become one, started as soon as the shop's id is known (not after the

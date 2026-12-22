@@ -19,7 +19,7 @@
  * @mutate src/components/shops/ShopView.tsx |         {s.mine && <ShopSetupCard shopId={s.id} />}\n | \n
  * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopSetupCard shopId={myId.data} />}\n | \n
  * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
- * @mutate supabase/migrations/20261216121000_shops_blocked_reads_as_not_found.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
+ * @mutate supabase/migrations/20261221208050_sho047_shop_owner_id_stays_private.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
  * @mutate supabase/migrations/20261209051000_shops_service_only_no_pickup_address.sql |   SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id)\n |   SELECT true\n
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |   UPDATE public.shops SET closed_at = now(), paused = true, updated_at = now() WHERE id = v_shop.id; |   DELETE FROM public.shops WHERE id = v_shop.id;
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |        AND s.closed_at IS NULL\n       AND NOT (s.is_seed AND |        AND NOT (s.is_seed AND
@@ -27,14 +27,14 @@
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql | WHERE owner_id = v_uid AND closed_at IS NULL); | WHERE owner_id = v_uid);
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |               WHERE o.shop_id = v_shop.id AND h.problem_at IS NOT NULL AND h.confirmed_at IS NULL | WHERE false
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | SET status = 'withdrawn', closed_reason = 'shop_closed', closed_at = now() | SET status = 'withdrawn', closed_at = now()
- * @mutate supabase/migrations/20261217021244_shops_audit_ml_sho05.sql |                  'closed_reason', r.closed_reason, |                  'closed_at', r.closed_at,
+ * @mutate supabase/migrations/20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql |                  'closed_reason', r.closed_reason, |                  'closed_at', r.closed_at,
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | SET status = 'withdrawn', live_at = NULL, updated_at = now() | SET status = 'withdrawn', updated_at = now()
  * @mutate src/components/shops/ShopCustomRequestsList.tsx | r.status === "withdrawn" && r.closed_reason === "shop_closed"; | false;
  * @mutate supabase/functions/declutter-ai-draft/index.ts |     .is("closed_at", null).maybeSingle(); |     .maybeSingle();
  * @mutate src/components/shops/ShopCloseCard.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
- * @mutate src/lib/shops/api.ts | .eq("owner_id", userId).is("closed_at", null).maybeSingle() | .eq("owner_id", userId).maybeSingle()
+ * @mutate supabase/migrations/20261221208050_sho047_shop_owner_id_stays_private.sql | WHERE s.owner_id = (SELECT auth.uid()) AND s.closed_at IS NULL; | WHERE s.owner_id = (SELECT auth.uid());
  * @mutate supabase/migrations/20261217013059_shops_browse_hidden_left_out_for_owner.sql |      AND s.closed_at IS NULL\n     -- NEW (SHO-027 |      -- NEW (SHO-027
- * @mutate supabase/migrations/20261216121000_shops_blocked_reads_as_not_found.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
+ * @mutate supabase/migrations/20261221208050_sho047_shop_owner_id_stays_private.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
  * @mutate src/pages/search/useShopHits.ts | m.browseShops({ lat, lng, query: q }) | m.searchShopsTable({ lat, lng, query: q })
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Custom order request closed", "Su pedido personalizado se cerró"],\n | \n
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["{name} closed its shop, so your custom order request is closed. Nothing was charged.", | ["{name} closed its shop.",
@@ -104,7 +104,7 @@ vi.mock("@/components/shops/ShopItemsList", () => ({ default: ({ orderable }: { 
 vi.mock("@/components/shops/ShopFaqs", () => ({ default: () => null }));
 vi.mock("@/components/shops/ShopPolicies", () => ({ default: () => null }));
 vi.mock("@/components/shops/ShopReviews", () => ({ ShopReviewsCard: () => null }));
-vi.mock("@/components/shops/ShopReport", () => ({ ShopReportShop: () => null }));
+vi.mock("@/components/shops/ShopReport", () => ({ ShopReportShop: () => null, ShopReportRequest: () => null }));
 vi.mock("@/components/shops/ShopTalk", () => ({ ShopMessageButton: () => null, ShopTalkFromLink: () => null, ShopTalksCard: () => null }));
 vi.mock("@/components/shops/ShopOrderSheet", () => ({ default: () => <p>Order sheet</p> }));
 vi.mock("@/components/shops/ShopReviewOrderBar", () => ({ default: () => <p>Review order bar</p> }));
@@ -344,8 +344,7 @@ describe("fix queue 12-03 Q1-08", () => {
     for (const fn of ["shop_state_ok", "shop_state_ok_for", "shop_visible_to"]) expect(flat(fn), fn).toContain("s.closed_at IS NULL");
     expect(flat("shops_my_shop_id")).toContain("WHERE owner_id = v_uid AND closed_at IS NULL");
     expect(flat("shops_save_my_shop")).toContain("paused = CASE WHEN s.closed_at IS NOT NULL THEN false ELSE s.paused END, closed_at = NULL");
-    const api = readFileSync(resolve(ROOT, "src/lib/shops/api.ts"), "utf8");
-    expect(api).toContain('.eq("owner_id", userId).is("closed_at", null).maybeSingle()');
+    expect(flat("shops_own_shop_id")).toContain("WHERE s.owner_id = (SELECT auth.uid()) AND s.closed_at IS NULL");
   }, 120_000);
 
   it("SHO-036 a request the shop's close withdrew says the shop closed, on both sides, never 'you withdrew it'", async () => {

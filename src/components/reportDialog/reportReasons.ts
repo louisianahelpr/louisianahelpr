@@ -1,6 +1,6 @@
 
 // Moved out of ReportDialog.tsx unchanged (component-size ratchet, Q806).
-export type ReportedType = "job" | "message" | "user" | "review" | "application" | "declutter_item" | "declutter_wanted" | "declutter_question" | "declutter_answer" | "declutter_review" | "shop" | "shop_item" | "shop_talk_message" | "home_listing" | "home_talk_message" | "shop_review";
+export type ReportedType = "job" | "message" | "user" | "review" | "application" | "declutter_item" | "declutter_wanted" | "declutter_question" | "declutter_answer" | "declutter_review" | "shop" | "shop_item" | "shop_talk_message" | "shop_custom_request" | "home_listing" | "home_talk_message" | "shop_review";
 
 interface Reason {
   label: string;
@@ -139,6 +139,15 @@ export const REASONS: Record<ReportedType, readonly Reason[]> = {
     { label: "Payment requested off Helpr" },
     { label: "Something else" },
   ],
+  // SHO-336: a custom request (what the buyer asked, read by the shop) or the shop's price note on it (read by the buyer).
+  shop_custom_request: [
+    { label: "Spam or scam" },
+    { label: "Harassment or abuse" },
+    { label: "Threats or violence" },
+    { label: "Inappropriate content" },
+    { label: "Payment requested off Helpr" },
+    { label: "Something else" },
+  ],
   // Homes report (audit 11-05 A-H2): a rent or for-sale listing. Listings go live at once once the property is
   // approved, so members report the ones that slip through. Fair housing first: a listing may not state a preference
   // by a protected class (42 U.S.C. 3604(c); La. R.S. 51:2606).
@@ -183,6 +192,7 @@ export const REPORTED_NOUN: Record<ReportedType, string> = {
   shop: "Shop",
   shop_item: "Item",
   shop_talk_message: "Message",
+  shop_custom_request: "Request",
   home_listing: "Listing",
   home_talk_message: "Message",
 };
@@ -207,6 +217,7 @@ export const REASON_PROMPT: Record<ReportedType, string> = {
   shop: "What's wrong with this shop?",
   shop_item: "What's wrong with this item?",
   shop_talk_message: "What's wrong with this message?",
+  shop_custom_request: "What's wrong with this request?",
   home_listing: "What's wrong with this listing?",
   home_talk_message: "What's wrong with this message?",
 };

@@ -17,6 +17,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { DatePickerField } from "@/components/DatePickerField";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import "@/lib/i18n/enShopEdit";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { shopWords } from "@/lib/shops/shopWords";
 import {
   confirmCottageYear,
   fetchCottageStatus,
@@ -122,7 +125,7 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
       } catch {
         // Private mode: the next price starts from the shop's items.
       }
-      toast("Price sent. The buyer has 7 days to order it; you then accept the order within 24 hours.");
+      toast(words("shb.cq.sent"));
       onDone();
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
@@ -142,7 +145,7 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
   return (
     <div className="space-y-3 border-t border-border pt-3" data-testid="shop-custom-quote-form">
       <div className="space-y-1.5">
-        <Label htmlFor={id("kind")}>What kind of order</Label>
+        <Label htmlFor={id("kind")}>{words("shb.cq.kind")}</Label>
         <NativeSelect
           id={id("kind")}
           value={kind}
@@ -154,12 +157,12 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
           }}
         >
           {CUSTOM_QUOTE_KINDS.map((k) => (
-            <option key={k} value={k}>{SHOP_ITEM_KIND_LABEL[k]}</option>
+            <option key={k} value={k}>{wordInLang(`sed.kind.${k}`, SHOP_ITEM_KIND_LABEL[k])}</option>
           ))}
         </NativeSelect>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor={id("type")}>Type</Label>
+        <Label htmlFor={id("type")}>{words("sed.ie.type")}</Label>
         <NativeSelect
           id={id("type")}
           value={subtype}
@@ -170,18 +173,18 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
           }}
         >
           {SHOP_ITEM_TYPES[kind].map((t) => (
-            <option key={t} value={t}>{SHOP_ITEM_TYPE_LABEL[t] ?? t}</option>
+            <option key={t} value={t}>{shopWords(SHOP_ITEM_TYPE_LABEL[t] ?? t)}</option>
           ))}
         </NativeSelect>
-        {serviceTypeHint(kind, subtype) && <p className="text-ds-11 text-muted-foreground">{serviceTypeHint(kind, subtype)}</p>}
+        {serviceTypeHint(kind, subtype) && <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.serviceHint", serviceTypeHint(kind, subtype) ?? "")}</p>}
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor={id("price")}>Price (dollars)</Label>
+        <Label htmlFor={id("price")}>{words("shb.cq.price")}</Label>
         <Input id={id("price")} inputMode="decimal" value={price} placeholder="40" onChange={(e) => setPrice(e.target.value)}
           aria-invalid={price !== "" && !priceOk} aria-describedby={id("price-help")} />
         <p id={id("price-help")} className="text-ds-11 text-muted-foreground">
           {/* SHO-344: whether anything comes out of the shop's price (nothing does; the buyer's total adds to it). */}
-          {`This is your price. What's added to the buyer's total, like sales tax, doesn't come out of it. From $1 to ${dollars(SHOP_ITEM_MAX_PRICE_CENTS)}.`}
+          {words("shb.cq.priceHelp", { max: dollars(SHOP_ITEM_MAX_PRICE_CENTS) })}
         </p>
       </div>
       <div className="space-y-1.5">
@@ -209,13 +212,13 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
         <p id={id("ready-help")} className="text-ds-11 text-muted-foreground">{words("shb.custom.readyFromHelp")}</p>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor={id("note")}>Note for the buyer (optional)</Label>
+        <Label htmlFor={id("note")}>{words("shb.cq.note")}</Label>
         <Textarea id={id("note")} value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)}
-          placeholder="What's included, and how long it takes" />
-        <p className="text-ds-11 text-muted-foreground">{note.length}/{NOTE_MAX}. No phone numbers, emails or links.</p>
+          placeholder={words("shb.cq.noteHint")} />
+        <p className="text-ds-11 text-muted-foreground">{words("shb.cq.noteCount", { n: note.length, max: NOTE_MAX })}</p>
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-ds-13 font-medium">Before you send a price, confirm</legend>
+        <legend className="text-ds-13 font-medium">{words("shb.cq.confirm")}</legend>
         {need.map((k) => (
           <div key={k} className="flex items-start gap-2">
             <Checkbox
@@ -223,19 +226,19 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
               checked={ticked.includes(k)}
               onCheckedChange={(v) => setTicked((t) => (v === true ? [...t, k] : t.filter((x) => x !== k)))}
             />
-            <Label htmlFor={id(`stmt-${k}`)} className="block min-h-11 flex-1 font-normal leading-snug">{SHOP_ITEM_STATEMENTS[k]}</Label>
+            <Label htmlFor={id(`stmt-${k}`)} className="block min-h-11 flex-1 font-normal leading-snug">{wordInLang(`sed.stmt.${k}`, SHOP_ITEM_STATEMENTS[k])}</Label>
           </div>
         ))}
         {cottageNeedsTick && (
           <div className="flex items-start gap-2">
             <Checkbox id={id("stmt-cottage")} checked={underCap} onCheckedChange={(v) => setUnderCap(v === true)} />
             <Label htmlFor={id("stmt-cottage")} className="block min-h-11 flex-1 font-normal leading-snug">
-              {`My home-kitchen food sales this year, in the app and outside it, are under ${dollars(cottage.data?.cap_cents ?? 0)} (the Louisiana limit).`}
+              {words("sed.stmt.cottageYear", { cap: dollars(cottage.data?.cap_cents ?? 0) })}
             </Label>
           </div>
         )}
         {cottageReached && (
-          <p className="text-ds-11 text-destructive-ink">You've reached this year's home-kitchen limit. Home-kitchen prices can be sent again in January.</p>
+          <p className="text-ds-11 text-destructive-ink">{words("shb.cq.capReached")}</p>
         )}
         {kind === "home_food" && cottage.isError && (
           <p className="text-ds-11 text-destructive-ink">{shopsErrorMessage(cottage.error)}</p>
@@ -243,12 +246,12 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
       </fieldset>
       {/* SHO-344: Send price waits on this year's home-kitchen total; say so while it loads. */}
       {kind === "home_food" && cottage.isLoading && (
-        <p className="text-ds-11 text-muted-foreground" role="status">Checking this year's home-kitchen total…</p>
+        <p className="text-ds-11 text-muted-foreground" role="status">{words("shb.cq.checking")}</p>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" disabled={send.isPending} onClick={onDone}>Cancel</Button>
+        <Button type="button" variant="outline" disabled={send.isPending} onClick={onDone}>{words("shb.cr.cancel")}</Button>
         <Button type="button" className="btn-grad-primary" disabled={!canSend} onClick={() => send.mutate()}>
-          {send.isPending ? "Sending…" : "Send price"}
+          {words(send.isPending ? "shb.cq.sending" : "shb.cq.send")}
         </Button>
       </div>
     </div>

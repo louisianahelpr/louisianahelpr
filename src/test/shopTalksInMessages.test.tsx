@@ -50,7 +50,7 @@ vi.mock("@/hooks/usePageReadsSettled", async (io) => ({
 import { useMessageSections } from "@/pages/messages/useMessageSections";
 import { useShopTalksInBadge } from "@/components/mobileNav/useShopTalksInBadge";
 import { stores, type UnreadStore } from "@/components/mobileNav/navUnreadStore";
-import { summarizeShopTalks } from "@/lib/shops/talkUnread";
+import { shopTalkSummary } from "@/lib/shops/talkUnread";
 
 const wrap = (entry: string) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -95,9 +95,9 @@ describe("S2-016: shop chats in Messages", () => {
     }
   });
 
-  it("summarizeShopTalks counts rows and unread rows only", () => {
-    expect(summarizeShopTalks([{ unread: true }, { unread: false }, { unread: "yes" }])).toEqual({ total: 3, unread: 1 });
-    expect(summarizeShopTalks(null)).toEqual({ total: 0, unread: 0 });
+  it("shopTalkSummary reads the server's counts, and anything missing is 0", () => {
+    expect(shopTalkSummary({ total: 63, unread: 2, shop_total: 60, shop_unread: 1 })).toEqual({ total: 63, unread: 2, shop_total: 60, shop_unread: 1 });
+    expect(shopTalkSummary(null)).toEqual({ total: 0, unread: 0, shop_total: 0, shop_unread: 0 });
   });
 });
 

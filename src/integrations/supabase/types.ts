@@ -15853,25 +15853,37 @@ export type Database = {
       }
       shop_talk_messages: {
         Row: {
+          about_order_id: string | null
+          about_request_id: string | null
           body: string
           created_at: string
           id: string
+          removed_at: string | null
+          removed_by: string | null
           sender_id: string | null
           sender_side: string
           talk_id: string
         }
         Insert: {
+          about_order_id?: string | null
+          about_request_id?: string | null
           body: string
           created_at?: string
           id?: string
+          removed_at?: string | null
+          removed_by?: string | null
           sender_id?: string | null
           sender_side: string
           talk_id: string
         }
         Update: {
+          about_order_id?: string | null
+          about_request_id?: string | null
           body?: string
           created_at?: string
           id?: string
+          removed_at?: string | null
+          removed_by?: string | null
           sender_id?: string | null
           sender_side?: string
           talk_id?: string
@@ -19763,6 +19775,7 @@ export type Database = {
       }
       shop_order_is_service: { Args: { p_order_id: string }; Returns: boolean }
       shop_requests_awaiting_me: { Args: never; Returns: Json }
+      shop_steps_awaiting_me: { Args: never; Returns: Json }
       shops_held_order_where: { Args: { p_order_id: string }; Returns: Json }
       shop_hold_needs_hand_refund: { Args: { p_order_id: string }; Returns: boolean }
       shop_order_refunds_recorded_cents: {
@@ -25471,8 +25484,12 @@ export type Database = {
       shops_open_order_talk: { Args: { p_order_id: string }; Returns: string }
       shops_open_request_talk: { Args: { p_request_id: string }; Returns: string }
       shops_talk_view: { Args: { p_talk_id: string }; Returns: Json }
-      shops_send_talk_message: { Args: { p_talk_id: string; p_body: string }; Returns: string }
-      shops_my_talks: { Args: never; Returns: Json }
+      shops_send_talk_message: { Args: { p_talk_id: string; p_body: string; p_about_order_id?: string; p_about_request_id?: string }; Returns: string }
+      shops_talk_context: { Args: { p_talk_id: string; p_order_id?: string; p_request_id?: string }; Returns: Json }
+      shops_my_talks: { Args: { p_before?: string; p_before_id?: string; p_side?: string }; Returns: Json }
+      shops_my_talks_summary: { Args: never; Returns: Json }
+      shops_admin_talk_context: { Args: { p_message_id: string }; Returns: Json }
+      shops_admin_remove_talk_message: { Args: { p_message_id: string; p_report_id: string }; Returns: boolean }
       shops_mark_talk_read: { Args: { p_talk_id: string }; Returns: undefined }
       shops_block_talk_other: { Args: { p_talk_id: string }; Returns: string }
       shops_admin_clear_links: {
@@ -25487,17 +25504,20 @@ export type Database = {
           is_seed: boolean
           kind: string
           label: string
+          open_charged_cents: number
+          open_charged_count: number
           owner_id: string
           reported_id: string
           shop_hidden: boolean
           shop_id: string
           status: string
           tiktok_url: string
+          waiting_count: number
         }[]
       }
       shops_admin_set_hidden: {
         Args: { p_hidden: boolean; p_reason: string; p_shop_id: string }
-        Returns: boolean
+        Returns: Json
       }
       shops_admin_take_down_item: {
         Args: { p_item_id: string; p_note: string; p_report_id: string }
@@ -25648,6 +25668,7 @@ export type Database = {
       }
       shops_my_pickup_address_problem: { Args: never; Returns: string }
       shops_my_shop_id: { Args: never; Returns: string }
+      shops_own_shop_id: { Args: never; Returns: string }
       shops_notify_item_held: { Args: { p_item_id: string }; Returns: undefined }
       shops_publish_item: { Args: { p_item_id: string }; Returns: string }
       shops_public_photo_path: {

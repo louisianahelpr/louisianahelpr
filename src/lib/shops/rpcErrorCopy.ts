@@ -144,7 +144,17 @@ export const SHOPS_RPC_ERROR_COPY = {
     talk_closed: SC.talk_closed,
     talk_not_found: SC.talk_not_found,
   },
+  shops_talk_context: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+    talk_not_found: SC.talk_not_found,
+  },
+  shops_my_talks_summary: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+  },
   shops_my_talks: {
+    invalid_side: "Something went wrong with that list. Refresh and try again.",
     feature_disabled: SC.feature_disabled,
     not_authenticated: SC.not_authenticated,
   },
@@ -412,6 +422,9 @@ export const SHOPS_RPC_ERROR_COPY = {
   },
   shops_my_shop_id: {
     feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+  },
+  shops_own_shop_id: {
     not_authenticated: SC.not_authenticated,
   },
   shops_remove_photo: {

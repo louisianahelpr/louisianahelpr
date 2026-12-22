@@ -38,7 +38,7 @@
  * @mutate src/components/messages/ConversationListBody.tsx |                 {t("msg.noneMatch")}\n |                 No conversations match\n
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { en } from "@/lib/i18n/en";
@@ -51,6 +51,24 @@ const ROOT = resolve(__dirname, "..", "..");
 
 /** Screens (and shared pieces of them) whose words all go through t(). */
 const CONVERTED = [
+  // SHO-332/365/511: every Shops screen; the walk below keeps a new one from being left out.
+  "src/components/shops/OlderShopTalks.tsx",
+  "src/components/shops/PublicShopExtras.tsx",
+  "src/components/shops/ShopCloseCard.tsx",
+  "src/components/shops/ShopCustomOrderForm.tsx",
+  "src/components/shops/ShopCustomQuoteForm.tsx",
+  "src/components/shops/ShopCustomRequestsList.tsx",
+  "src/components/shops/ShopDigitalFiles.tsx",
+  "src/components/shops/ShopDigitalOrder.tsx",
+  "src/components/shops/ShopHomeKitchenCard.tsx",
+  "src/components/shops/ShopItemKindType.tsx",
+  "src/components/shops/ShopItemNeeds.tsx",
+  "src/components/shops/ShopItemNextSteps.tsx",
+  "src/components/shops/ShopParishesField.tsx",
+  "src/components/shops/ShopPayoutLine.tsx",
+  "src/components/shops/ShopPayoutRow.tsx",
+  "src/components/shops/ShopsFollowing.tsx",
+  "src/components/shops/ShopsGuestRoute.tsx",
   "src/components/LanguageToggle.tsx",
   "src/components/notificationPreferences/SmsAlertsCard.tsx",
   "src/components/auth/OrRule.tsx",
@@ -327,6 +345,16 @@ const CONVERTED = [
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  // SHO-332/365/511: the zone a Louisiana date is read in, the source and title an error report carries (never shown),
+  // and the two card sentences shopWords() turns into Spanish (their keys are in enShopWords/esShopWords).
+  "src/components/shops/PublicShopExtras.tsx": ["America/Chicago"],
+  "src/components/shops/ShopCustomOrderForm.tsx": [
+    "Your card is held, not charged. The shop confirms your ready date within 24 hours, or before that day ends if that's sooner. Your card is charged only then.",
+    "Half is charged when the shop accepts, and the rest on the ready date to the same card.",
+  ],
+  "src/components/shops/ShopCustomRequestsList.tsx": ["America/Chicago", "ShopCustomRequestsList.load", "We couldn't load your custom requests."],
+  "src/components/shops/ShopDigitalFiles.tsx": ["ShopDigitalFiles.list", "We couldn't load your files."],
+  "src/components/shops/ShopDigitalOrder.tsx": ["America/Chicago", "ShopDigitalOrder.files", "We couldn't load your download."],
   // SHO-135 (12-16): the item editor's English fallbacks built from a count (wordInLang with {n}: the Spanish key has
   // the same words), and the source name an error report carries (never shown).
   "src/components/shops/ShopItemEditor.tsx": [
@@ -480,6 +508,13 @@ describe("converted screens take every word from the dictionary", () => {
       expect(readFileSync(join(ROOT, file), "utf8")).toMatch(/\bt\(\s*["'`]|useLanguage\(|\b(?:wl|wordInLang)\(\s*"[\w.]+"/);
     });
   }
+  it("every Shops screen is converted, or holds no words of its own (SHO-332, SHO-365, SHO-511)", () => {
+    const files = ["src/components/shops", "src/pages/shops"].flatMap((d) =>
+      readdirSync(join(ROOT, d)).filter((f) => f.endsWith(".tsx") && !f.includes(".test.")).map((f) => `${d}/${f}`));
+    const wordless = files.filter((f) => !CONVERTED.includes(f));
+    expect(files.length).toBeGreaterThan(60);
+    for (const f of wordless) expect(findRawStrings(readFileSync(join(ROOT, f), "utf8")), f).toEqual([]);
+  });
   it("ALLOWED names only converted files", () => {
     expect(Object.keys(ALLOWED).filter((f) => !CONVERTED.includes(f))).toEqual([]);
   });

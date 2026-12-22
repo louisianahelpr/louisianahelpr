@@ -10,8 +10,8 @@
  *   strike.
  *
  * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |      AND n.link ~ ('[?&]talk=' \|\| p_talk_id::text \|\| '($\|&)'); |      AND false;
- * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |       format('%s sent you a message.', s.name), |       format('%s answered you.', s.name),
- * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 20 THEN | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 2000 THEN
+ * @mutate supabase/migrations/20261221208020_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |       format('%s sent you a message%s.', s.name, v_about_words), |       format('%s answered you.', s.name),
+ * @mutate supabase/migrations/20261221208020_sho390_sho391_sho400_shop_chat_about_remove_pages.sql | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 20 THEN | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 2000 THEN
  * @mutate supabase/migrations/20261216121500_shops_review_notice_and_permit_admin_bell.sql |     NEW.reviewee_id, 'info', 'You got a review', |     NULL, 'info', 'You got a review',
  * @mutate supabase/migrations/20261216121500_shops_review_notice_and_permit_admin_bell.sql |     PERFORM public.admin_activity_notice(NEW.owner_id, NULL, 'shop_permit', | PERFORM public.admin_activity_notice(NULL, NULL, 'shop_permit',
  * @mutate supabase/migrations/20261216121600_shops_admin_own_case.sql |   IF EXISTS (SELECT 1 FROM public.shop_strikes x WHERE x.id = p_strike_id AND x.user_id = v_uid) THEN | IF false THEN
@@ -40,7 +40,7 @@ describe("ml-sho-10 shop chat server fixes", () => {
 
   it("SHO-397 the buyer's notice never says 'answered you'", () => {
     const fn = flat("shops_send_talk_message");
-    expect(fn).toContain("format('%s sent you a message.', s.name)");
+    expect(fn).toContain("format('%s sent you a message%s.', s.name, v_about_words)");
     expect(fn).not.toContain("answered you");
   });
 

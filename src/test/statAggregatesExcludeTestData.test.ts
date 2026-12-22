@@ -239,6 +239,8 @@ const ALLOWED: Record<string, string> = {
   shops_order_terms: LIMIT,
   shops_publish_item: VALID,
   shops_send_talk_message: LIMIT,
+  shop_talk_about: "the caller's own order or request: its item titles and count (SHO-390)",
+  shops_my_talks_summary: "the caller's own chats and unread count, as shops_my_talks lists them (SHO-400)",
   sms_dispatch_due: OPS,
   sms_inbound_keyword: LIMIT,
   sms_phone_prompt_due: "logic: asks for a phone only after the caller's own first job",

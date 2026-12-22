@@ -15,6 +15,7 @@ import { DatePickerField } from "@/components/DatePickerField";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import { shopWords } from "@/lib/shops/shopWords";
 import { customDayText, type CustomRequest } from "@/lib/shops/customRequests";
 import {
   buyerFeeCents,
@@ -66,12 +67,12 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   const id = (s: string) => `custom-order-${request.id}-${s}`;
 
   // SHO-343: the date field's own height while the shop's days load, not a text line.
-  if (terms.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" role="status" aria-label="Loading the shop's days" />;
+  if (terms.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" role="status" aria-label={words("shb.co.loading")} />;
   if (terms.isError || !t) {
     return (
       <div className="space-y-2" role="alert">
         <p className="text-ds-13">{shopsErrorMessage(terms.error)}</p>
-        <Button type="button" size="sm" variant="outline" disabled={terms.isFetching} onClick={() => void terms.refetch()}>Try again</Button>
+        <Button type="button" size="sm" variant="outline" disabled={terms.isFetching} onClick={() => void terms.refetch()}>{words("shb.custom.tryAgain")}</Button>
       </div>
     );
   }
@@ -104,9 +105,9 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   return (
     <div className="space-y-3 border-t border-border pt-3" data-testid="shop-custom-order-form">
       {/* SHO-343: the form opens under the card, so it says what it is. */}
-      <p className="text-ds-13 font-semibold">{request.shop_name ? `Order ${request.shop_name}'s price` : "Order the shop's price"}</p>
+      <p className="text-ds-13 font-semibold">{request.shop_name ? words("shb.co.title", { shop: request.shop_name }) : words("shb.co.titleNoName")}</p>
       <div className="space-y-1">
-        <Label htmlFor={id("date")}>Ready date</Label>
+        <Label htmlFor={id("date")}>{words("shb.co.date")}</Label>
         <DatePickerField
           id={id("date")}
           value={readyDate}
@@ -114,45 +115,45 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
           min={[earliestReadyDate(t, lead), readyFrom ?? ""].sort()[1]}
           isDateDisabled={(iso) => problemOn(iso, t) !== null}
           // Launch pass 1: a custom order can be a service, so the prompt doesn't assume a pickup.
-          placeholder={firstDate ? "Pick the day it's ready" : "No open days in the next 90 days"}
+          placeholder={words(firstDate ? "shb.co.pick" : "shb.co.noDays")}
           aria-invalid={dateProblem !== null}
           aria-describedby={id("date-help")}
         />
         <p id={id("date-help")} className="text-ds-11 text-muted-foreground">
           {dateProblem === "too_soon"
-            ? (readyFrom ? words("shb.custom.tooSoon", { date: customDayText(readyFrom) }) : "Pick a day from tomorrow on.")
+            ? (readyFrom ? words("shb.custom.tooSoon", { date: customDayText(readyFrom) }) : words("shb.co.fromTomorrow"))
             : dateProblem === "closed"
-              ? "The shop doesn't fill orders on that day."
+              ? words("shb.co.closed")
               : dateProblem === "full"
-                ? "That day is full. Pick another day."
+                ? words("shb.co.full")
                 : dateProblem === "too_far"
-                  ? "Pick a day in the next 90 days."
+                  ? words("shb.co.tooFar")
                   : readyFrom
                     ? words("shb.custom.shopReadyFrom", { date: customDayText(readyFrom) })
-                    : "Greyed-out days are closed or full."}
+                    : words("shb.co.greyed")}
         </p>
       </div>
       <dl className="space-y-1 text-ds-13">
-        <div className="flex justify-between gap-2"><dt>Price</dt><dd>{formatCents(price)}</dd></div>
-        {setupFeeCents > 0 ? <div className="flex justify-between gap-2"><dt>One-time account setup fee</dt><dd data-testid="shop-custom-order-setup-fee">{formatCents(setupFeeCents)}</dd></div> : null}
-        <div className="flex justify-between gap-2 font-semibold"><dt>You pay before tax</dt><dd data-testid="shop-custom-order-total">{formatCents(price + buyerFeeCents(price) + setupFeeCents)}</dd></div>
-        <p className="text-ds-11 text-muted-foreground">{`${SHOP_SERVICE_FEE_INCLUDED} ${setupFeeKnown ? "Any sales tax is added on the payment page." : "Any sales tax and one-time setup fee are added on the payment page."}`}</p>
+        <div className="flex justify-between gap-2"><dt>{words("shb.co.price")}</dt><dd>{formatCents(price)}</dd></div>
+        {setupFeeCents > 0 ? <div className="flex justify-between gap-2"><dt>{words("shb.co.setupFee")}</dt><dd data-testid="shop-custom-order-setup-fee">{formatCents(setupFeeCents)}</dd></div> : null}
+        <div className="flex justify-between gap-2 font-semibold"><dt>{words("shb.co.total")}</dt><dd data-testid="shop-custom-order-total">{formatCents(price + buyerFeeCents(price) + setupFeeCents)}</dd></div>
+        <p className="text-ds-11 text-muted-foreground">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${words(setupFeeKnown ? "shb.co.tax" : "shb.co.taxSetup")}`}</p>
       </dl>
       <div className="space-y-1">
-        <p className="text-ds-13 font-semibold">{`Cancel rule: ${policy.label}`}</p>
+        <p className="text-ds-13 font-semibold">{words("shb.co.rule", { rule: policy.label })}</p>
         <p className="text-ds-11 text-muted-foreground">{policy.detail}</p>
       </div>
-      <p className="text-ds-11 text-muted-foreground">{CUSTOM_ORDER_PAY_TEXT[request.payment_plan]}</p>
+      <p className="text-ds-11 text-muted-foreground">{shopWords(CUSTOM_ORDER_PAY_TEXT[request.payment_plan])}</p>
       {/* SHO-343: a custom order has no delivery; a service is done where the shop says, so only goods say pickup. */}
       {request.kind && request.kind !== "service" ? (
         <p className="text-ds-11 text-muted-foreground" data-testid="shop-custom-order-pickup">
-          Pickup only: you collect it from the shop. You see the pickup address once the shop confirms.
+          {words("shb.co.pickup")}
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" disabled={opening} onClick={onDone}>Cancel</Button>
+        <Button type="button" variant="outline" disabled={opening} onClick={onDone}>{words("shb.cr.cancel")}</Button>
         <Button type="button" className="btn-grad-primary" disabled={!canSend} onClick={() => void send()}>
-          {opening ? "Opening the payment page…" : "Go to payment"}
+          {words(opening ? "shb.co.opening" : "shb.co.go")}
         </Button>
       </div>
     </div>

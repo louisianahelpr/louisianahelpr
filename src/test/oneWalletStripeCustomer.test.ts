@@ -17,7 +17,7 @@
  *
  * @mutate supabase/functions/declutter-card/index.ts | withWalletCustomer(admin, stripe, user, mode, (customerId) => | withWalletCustomer(admin, stripe.customers.create({ email: user.email ?? undefined }) && stripe, user, mode, (customerId) =>
  * @mutate supabase/functions/declutter-checkout/index.ts | session = await withWalletCustomer(admin, stripe, user, mode, (payer, walletRetry) => | session = await withWalletCustomer(admin, stripe.customers.list({ email: user.email, limit: 1 }) && stripe, user, mode, (payer, walletRetry) =>
- * @mutate supabase/functions/shop-checkout/index.ts | customerId = (await storedStripeCustomer(admin, user.id, mode)) ?? undefined; | customerId = (await stripe.customers.list({ email: user.email, limit: 1 })).data[0]?.id;
+ * @mutate supabase/functions/shop-checkout/index.ts | const customerId: string \| undefined = walletSettled.value ?? undefined; | const customerId: string \| undefined = (await stripe.customers.list({ email: user.email, limit: 1 })).data[0]?.id;
  * @mutate supabase/functions/_shared/stripeCustomer.ts | .eq("wallet_mode", mode) | .eq("user_id", userId)
  * @mutate supabase/migrations/20261103100800_stripe_customer_not_found_is_404.sql | RETURNS text\nLANGUAGE plpgsql\nSECURITY INVOKER\nSET search_path TO 'public', 'pg_temp'\nAS $fn$\nDECLARE\n  v_id text; | RETURNS text\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path TO 'public', 'pg_temp'\nAS $fn$\nDECLARE\n  v_id text;
  * @mutate supabase/migrations/20261018090700_one_wallet_stripe_customers.sql | GRANT SELECT, INSERT, DELETE ON TABLE public.stripe_customers TO service_role; | GRANT ALL ON TABLE public.stripe_customers TO service_role;

@@ -321,6 +321,15 @@ export const enMessages = {
   "msg.shop.inboxLoading": "Loading your shop chats",
   "msg.shop.inboxLabel": "Shop chats",
   // SHO-403: the shop dashboard's Messages row.
+  // SHO-390, SHO-391, SHO-400: what a chat is about, a removed message, older chats.
+  "msg.shop.older": "Show older chats",
+  "msg.shop.aboutOrder": "About: {item}",
+  "msg.shop.aboutRequest": "About the request: {item}",
+  "msg.shop.aboutMore": "and {n} more",
+  "msg.shop.aboutReady": "Ready {day}",
+  "msg.shop.aboutWanted": "Wanted {day}",
+  "msg.shop.aboutItem": "About {item}",
+  "msg.shop.removed": "Removed by Louisiana Helpr",
   "msg.shop.dashNew": "Messages · {n} new",
   // Fix queue Q3-16 FTU-0472: a seller with a live listing goes to Selling from the empty Declutter chip.
   "msg.empty.declutter.goSelling": "Go to Selling",

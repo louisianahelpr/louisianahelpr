@@ -69,7 +69,7 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked, hasOptions = fals
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {/* SHO-142: the first photo, so the owner finds the item by sight. */}
         {cover ? (
-          <img src={itemPhotoUrl(cover.storage_path)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" data-testid="shop-item-thumb" />
+          <img src={itemPhotoUrl(cover.storage_path ?? "")} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" data-testid="shop-item-thumb" />
         ) : (
           <span className="block h-12 w-12 shrink-0 rounded-lg bg-muted" aria-hidden data-testid="shop-item-thumb" />
         )}

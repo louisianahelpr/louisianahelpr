@@ -51,6 +51,7 @@ export const READ_RPCS_BY_NAME = new Set([
   "rentals_my_identity",
   "shops_browse",
   "shops_my_shop_id",
+  "shops_own_shop_id",
   // press-every-control 39376366289 (2026-10-20, nightly-red #2353): aborted
   // as "writes" of the control that opened their page. Each verified
   // pg_proc.provolatile = 's' on prod 2026-10-21 (Builder 5).

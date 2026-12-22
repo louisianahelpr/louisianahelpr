@@ -42,7 +42,7 @@ describe("SHO-334 / SHO-346 / SHO-412 / SHO-338 / SHO-350: the custom request ca
     wrap(<ShopCustomRequestsList side="shop" />);
     expect(await screen.findByText("Ann's request")).toBeInTheDocument();
     expect(screen.getByText("A buyer's request")).toBeInTheDocument();
-    expect(esShopsBrowse["shb.req.named"]).toBe("Pedido de {name}");
+    expect(esShopsBrowse["shb.cr.fromBuyer"]).toBe("Solicitud de {name}");
     expect(read(MIG + "20261221212003_shops_custom_request_name_and_reopened.sql")).toContain("public.declutter_names_hidden(s.owner_id, r.buyer_id) THEN NULL");
   });
   it("SHO-346 / SHO-412: status pill, deadline on its own line, Message in the action row with the same pill shape", async () => {

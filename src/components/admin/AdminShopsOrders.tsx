@@ -61,19 +61,12 @@ import {
   REFUND_REASONS, problemHandoverWords, problemWhoAndWhat, type ProblemLine, REFUND_REASON_WORDS, STATUS_WORDS, STRIKE_REASON_WORDS, dollars, payoutWait, readyDay, reviewWhy, strikeWho, tries,
   words, problemSourceWords, type ProblemSource, waitingWords, refundStateWords, refundWho,
 } from "./adminShopsOrdersWords";
+import { payoutNeedsAdmin } from "./shopsQueueNeeds";
 import { ProblemFiles, type ProblemFile } from "./AdminShopsProblemFiles";
 import { OrderIdTools, RecordHandRefund, refundBackWords, useRefundPreview } from "./AdminShopsRefundTools";
 
 /** SHO-456: Payout batches' Held for review card, where held and stopped payouts and refunds are decided. */
 const HELD_FOR_REVIEW_LINK = `/admin?view=payouts#${HELD_FOR_REVIEW_ID}`;
-
-/**
- * SHO-456: a payout a person has to act on: on hold, held for review, or failed 3 times or more. Anything else is
- * pending or retrying on its own and pays on the next run.
- */
-function payoutNeedsAdmin(p: Pick<PayoutRow, "status" | "attempts" | "on_hold">): boolean {
-  return p.on_hold || p.status === "held_for_review" || (p.status === "failed" && p.attempts >= 3);
-}
 
 interface Problem {
   order_id: string; seller_id: string | null; shop_name: string | null; ready_date: string; total_cents: number;

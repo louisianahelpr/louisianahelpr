@@ -60,6 +60,12 @@ export const SKIP_ALLOWLIST: SkipEntry[] = [
     why: "the card-hold legs are REST calls plus Stripe's hosted Checkout page, which 02-marketplace already drives in WebKit; a second engine would double every Stripe test hold and prod write for no new surface (the same rule as 04-money-outcomes)",
   },
   {
+    file: "e2e/journeys/06-shops-money.spec.ts",
+    match: "REST + Stripe's hosted page, Chromium only",
+    verdict: "justified",
+    why: "the Shops order legs are REST calls plus Stripe's hosted Checkout page, which 02-marketplace already drives in WebKit; a second engine would double every Stripe test hold and prod write for no new surface (the same rule as 05-card-hold)",
+  },
+  {
     file: "e2e/prod-audit/messy-input.spec.ts",
     match: "test.skip(...args)",
     verdict: "justified",

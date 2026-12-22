@@ -3,7 +3,7 @@
  *   S2-024: a failed read says so with Try again (it showed nothing); closed requests fold under "Earlier".
  *   S2-021: an unanswered request shows its 7-day deadline to both sides.
  *   S2-020 (part): the shop's "Price sent" toast says it still accepts the order within 24 hours.
- * @mutate src/components/shops/ShopCustomRequestsList.tsx | >Earlier requests ({earlier.length})</summary> | >Older ({earlier.length})</summary>
+ * @mutate src/components/shops/ShopCustomRequestsList.tsx | {t("shb.cr.earlier", { n: earlier.length })}</summary> | {"Older"}</summary>
  * @mutate src/components/shops/ShopCustomRequestsList.tsx |   const day = wanted && wanted < sevenDays ? dayText(wanted) : | const day = false ? dayText(wanted ?? "") :
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -83,7 +83,7 @@ describe("S2-024 / S2-021 custom request list", () => {
     expect(await screen.findByRole("button", { name: "Change price" })).toBeTruthy();
   });
   it("S2-020: the Price sent toast names the 24-hour accept", () => {
-    const src = readFileSync(resolve(__dirname, "../components/shops/ShopCustomQuoteForm.tsx"), "utf8");
+    const src = readFileSync(resolve(__dirname, "../lib/i18n/enShopsBrowse.ts"), "utf8");
     expect(src).toContain("you then accept the order within 24 hours");
   });
 });

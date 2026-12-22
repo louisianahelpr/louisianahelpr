@@ -72,7 +72,7 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
         <ul className="grid grid-cols-3 gap-2">
           {photos.map((p, i) => (
             <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted" data-testid="item-photo-tile">
-              <img src={itemPhotoUrl(p.storage_path)} alt="" className="h-full w-full object-cover" />
+              <img src={itemPhotoUrl(p.storage_path ?? "")} alt="" className="h-full w-full object-cover" />
               {/* SHO-121: the first photo is the cover (every buyer card and the follower notice lead with it). */}
               {i === 0 ? (
                 <span className="absolute left-1 top-1 rounded-full bg-background/90 px-2 py-0.5 text-ds-11 font-semibold">{wordInLang("sed.ie.cover", "Cover")}</span>

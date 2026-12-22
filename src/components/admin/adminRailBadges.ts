@@ -1,3 +1,4 @@
+import { payoutNeedsAdmin, refundNeedsAdmin } from "@/components/admin/shopsQueueNeeds";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { loadModule, untilReload } from "@/lib/loadModule";
@@ -322,13 +323,14 @@ function useDeclutterQueueCount(enabled: boolean) {
 }
 
 /**
- * SHO-459 (fix queue 12-03): the Shops row's number. Open problems (shops_admin_queue, the Problems card's read),
+ * SHO-459 (fix queue 12-03): the Shops row's number. Open problems plus (SHO-515) refunds and
+ * payouts a person has to decide (shops_admin_queue, the read under the Problems, Refunds and Payouts cards),
  * items waiting for a check (shops_admin_pending_items, the review card's read) and permits plus Secretary of State
  * numbers waiting (shops_admin_paperwork, the paperwork card's read), test rows left out as each card leaves them out.
  * Each key sits under its card's own prefix, so a decision there refreshes the badge. Every read is behind the
  * 'shops' switch, so with it off for this admin nothing is read and it counts as none. A failed read throws.
  */
-function useShopsQueueCount(enabled: boolean) {
+export function useShopsQueueCount(enabled: boolean) {
   const on = useFeature("shops") && enabled;
   const opts = { enabled: on, staleTime: 60_000 } as const;
   const notSeed = (r: { is_seed?: boolean | null }) => r.is_seed !== true;
@@ -337,7 +339,12 @@ function useShopsQueueCount(enabled: boolean) {
     queryKey: ["admin-shops-queue", "rail-count"],
     queryFn: async () => {
       const res = await supabase.rpc("shops_admin_queue");
-      let data: { problems?: { is_seed?: boolean | null }[] } | null;
+      type Seed = { is_seed?: boolean | null };
+      let data: {
+        problems?: Seed[];
+        refunds?: (Seed & { status: string; attempts: number })[];
+        payouts?: (Seed & { status: string; attempts: number; on_hold: boolean })[];
+      } | null;
       try {
         data = unwrap(res) as unknown as typeof data;
       } catch (thrown) {
@@ -347,7 +354,9 @@ function useShopsQueueCount(enabled: boolean) {
         if (words && thrown instanceof Error && Object.isExtensible(thrown)) Object.assign(thrown, { userMessage: words });
         throw thrown;
       }
-      return (data?.problems ?? []).filter(notSeed).length;
+      return (data?.problems ?? []).filter(notSeed).length
+        + (data?.refunds ?? []).filter((r) => notSeed(r) && refundNeedsAdmin(r)).length
+        + (data?.payouts ?? []).filter((p) => notSeed(p) && payoutNeedsAdmin(p)).length;
     },
   });
   const items = useQuery({

@@ -6,7 +6,7 @@
  * @mutate src/components/admin/settings/ShopItemsReviewCard.tsx |   if (row.hold_reason === "recent_rejection" \|\| row.owner_last_rejected_at) return "30-day check after a rejection"; |   if (row.hold_reason === "recent_rejection") return "New shop (0 of 3 approved items)";
  * @mutate src/components/admin/settings/ShopItemsReviewCard.tsx |               onClick={() => photoViewer.show(itemPhotoUrl(p), alt)} |               onClick={() => undefined}
  * @mutate src/components/admin/settings/CategorySuggestionsCard.tsx |     queryFn: async () => withoutTestRows(await fetchCategorySuggestions("pending")), |     queryFn: async () => fetchCategorySuggestions("pending"),
- * @mutate src/components/admin/AdminShopsOrders.tsx |   return p.on_hold \|\| p.status === "held_for_review" \|\| (p.status === "failed" && p.attempts >= 3); |   return true;
+ * @mutate src/components/admin/shopsQueueNeeds.ts |   return p.on_hold \|\| p.status === "held_for_review" \|\| (p.status === "failed" && p.attempts >= 3); |   return true;
  * @mutate src/components/admin/adminRailBadges.ts |   if (id === "shops" && (openQueues.shops ?? 0) > 0) return openQueues.shops; |
  * @mutate supabase/migrations/20261217022211_shops_strike_notice_cant_order_or_sell.sql |        AND k.removed_at IS NULL AND k.expires_at > now()) THEN |        AND false) THEN
  * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |       'A shop sent a permit for you to check.', '/admin?view=shops'); |       'A shop sent a permit for you to check.', '/admin');

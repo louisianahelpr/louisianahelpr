@@ -176,7 +176,7 @@ export default function ShopView() {
   const canOrder = !s.mine && !s.paused && !ordersOff;
   const ownerButtons = (size: "sm" | "default", round: string) => (
     <>
-      <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops/dashboard")}>
+      <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops?tab=shop")}>
         {t("shv.dashboard")}
       </Button>
       <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops/mine")}>
@@ -280,7 +280,7 @@ export default function ShopView() {
                   type="button"
                   variant="outline"
                   className="rounded-full"
-                  onClick={() => void saveShopFlyer({ ...shareable, logoUrl: logo ? shopPhotoUrl(logo.storage_path) : null }).catch((e) => toast.error(shopsErrorMessage(e)))}
+                  onClick={() => void saveShopFlyer({ ...shareable, logoUrl: logo?.storage_path ? shopPhotoUrl(logo.storage_path) : null }).catch((e) => toast.error(shopsErrorMessage(e)))}
                 >
                   <Printer className="mr-1.5 h-4 w-4" aria-hidden />
                   {t("shv.printSign")}

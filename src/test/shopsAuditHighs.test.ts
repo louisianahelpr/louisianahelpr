@@ -17,8 +17,8 @@
  * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |        OR public.shop_owner_sell_block_reason(o.seller_id) IS NOT NULL\n |
  * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 >= (SELECT c.cap_cents
  * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql |          AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%')))) |          AND false))
- * @mutate supabase/migrations/20261206204013_shops_hide_always_tells_owner.sql |       r := public.shop_write_refund(o.id, 'shop_removed', left(btrim(p_reason), 500)); |       r := NULL;
- * @mutate supabase/migrations/20261206204013_shops_hide_always_tells_owner.sql |               WHERE so.shop_id = p_shop_id AND so.status IN ('held', 'awaiting_hold') ORDER BY so.id FOR UPDATE |               WHERE false
+ * @mutate supabase/migrations/20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql |       r := public.shop_write_refund(o.id, 'shop_removed', left(btrim(p_reason), 500)); |       r := NULL;
+ * @mutate supabase/migrations/20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql |               WHERE so.shop_id = p_shop_id AND so.status IN ('held', 'awaiting_hold') ORDER BY so.id FOR UPDATE |               WHERE false
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const inPerson = order.handover_mode === "in_person" && !helprDelivers; |   const inPerson = order.handover_mode === "in_person";
  * @mutate src/components/shops/ShopHandoverActions.tsx |           {(due \|\| !!h?.ready_at \|\| !!h?.shop_confirmed_at) && (\n            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}> |           {true && (\n            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}>
  */
@@ -86,6 +86,6 @@ describe("Shops audit 11-12 Highs", () => {
     expect(b).toContain("r := public.shop_write_refund(o.id, 'shop_removed',");
     expect(b).toContain("WHERE so.shop_id = p_shop_id AND so.status IN ('held', 'awaiting_hold')");
     expect(body("shop_refund_fee_policy")).toContain("WHEN p_reason IN ('shop_cancelled', 'no_ready_photo', 'shop_removed', 'problem_shop_fault') THEN 'full_shop_pays_fee'");
-    expect(read("src/components/admin/adminReports/ShopReportPanel.tsx")).toContain("Open orders are refunded in full, and orders still waiting are cancelled with no charge.");
+    expect(read("src/components/admin/adminReports/hideShopWords.ts")).toContain("Open orders are refunded in full, and orders still waiting are cancelled with no charge.");
   });
 });

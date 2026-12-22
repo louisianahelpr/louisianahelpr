@@ -12,7 +12,7 @@
  *
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |             OR (p_viewer IS NOT NULL AND NOT public.seed_hidden_for(p_viewer))) |             OR false)
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF v_owner IS NULL OR NOT public.shop_state_ok_for(p_shop_id, v_uid) THEN |   IF v_owner IS NULL OR NOT public.shop_state_ok(p_shop_id) THEN
- * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |                            OR COALESCE(t.shop_read_at, '-infinity'::timestamptz) >= t.shop_notified_at) THEN |                            ) THEN
+ * @mutate supabase/migrations/20261221208020_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |                            OR COALESCE(t.shop_read_at, '-infinity'::timestamptz) >= t.shop_notified_at) THEN |                            ) THEN
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NEW.type IS NOT DISTINCT FROM 'message' OR NEW.type IS NOT DISTINCT FROM 'shops_messages' THEN |   IF NEW.type IS NOT DISTINCT FROM 'message' THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     RETURN public.helpr_task_customer_confirm(v_task); |     RETURN public.shop_complete_handover(o.id, 'buyer');
  * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
@@ -37,8 +37,8 @@
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprPickup = helprDelivery ? p.helpr_pickup_photo_path ?? null : null; |   const helprPickup = p.helpr_pickup_photo_path ?? null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} /> |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={() => undefined} />
  * @mutate supabase/migrations/20261217013059_shops_browse_hidden_left_out_for_owner.sql |          public.shops_browse_photo_ref((SELECT ph.id FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1)), |          (SELECT ph.storage_path FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1),
- * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |      AND s.hidden_at IS NULL\n |
- * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |   IF public.rentals_photo_sig('shop.' \|\| v_parts[1] | IF public.rentals_photo_sig(v_parts[1]
+ * @mutate supabase/migrations/20261221208050_sho047_shop_owner_id_stays_private.sql | \n     AND s.hidden_at IS NULL\n | \n
+ * @mutate supabase/migrations/20261221208050_sho047_shop_owner_id_stays_private.sql |   IF public.rentals_photo_sig('shop.' \|\| v_parts[1] | IF public.rentals_photo_sig(v_parts[1]
  * @mutate src/components/shops/ShopBrowseCard.tsx |       src={shopBrowsePhotoUrl(photoRef, width, shape)} |       src={photoRef}
  * @mutate supabase/functions/shop-photo/index.ts |         ? await admin.rpc("shops_browse_photo_path", { p_ref: ref }) |         ? await admin.rpc("shops_public_photo_path", { p_photo_id: id, p_kind: "shop" })
  * @mutate src/pages/search/SearchPage.tsx | thumb={<Thumb src={shopThumbSrc(s.logo_ref ?? s.cover_ref)} | thumb={<Thumb photo={s.logo_ref ?? s.cover_ref}
@@ -347,7 +347,7 @@ describe("fix queue 12-03 Q1-04: SHO-020 (Browse photos by signed ref, never the
   it("SHO-020: the ?r= lookup checks the 'shop.' signature, the expiry and, on every fetch, the shop and the switch", () => {
     const p = flat("shops_browse_photo_path");
     expect(p).toContain("IF v_exp <= extract(epoch FROM now()) OR v_exp > extract(epoch FROM now()) + 7260 THEN RETURN NULL;");
-    expect(p).toContain("IF public.rentals_photo_sig('shop.' || v_parts[1] || '.' || v_parts[2]) IS DISTINCT FROM v_parts[3] THEN RETURN NULL;");
+    expect(p).toContain("IF public.rentals_photo_sig('shop.' || v_parts[1] || '.' || v_parts[2]) IS DISTINCT FROM v_parts[3] THEN IF public.rentals_photo_sig('shopitem.' || v_parts[1] || '.' || v_parts[2]) IS DISTINCT FROM v_parts[3] THEN RETURN NULL;");
     expect(p).toContain("WHERE fs.key = 'shops' AND fs.audience <> 'off') THEN RETURN NULL;");
     expect(p).toContain("AND s.hidden_at IS NULL AND s.closed_at IS NULL AND public.shop_owner_in_good_standing(s.owner_id);");
     expect(flat("shops_browse_photo_ref")).toContain("public.rentals_photo_sig('shop.' || m.body)");

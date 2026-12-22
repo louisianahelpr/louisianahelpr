@@ -21,6 +21,7 @@ const view = vi.hoisted(() => ({ current: null as null | Record<string, unknown>
 const rows = vi.hoisted(() => ({ current: [] as unknown[], pending: false }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/lib/shops/talk", () => ({
+  SHOP_TALKS_PAGE: 50,
   MY_SHOP_TALKS_KEY: ["shops", "my-talks"],
   fetchMyShopTalks: vi.fn(() => (rows.pending ? new Promise(() => undefined) : Promise.resolve(rows.current))),
   openShopTalk: vi.fn(async () => TALK),

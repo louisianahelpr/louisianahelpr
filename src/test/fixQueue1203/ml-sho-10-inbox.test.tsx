@@ -49,6 +49,7 @@ vi.mock("@/components/declutter/DeclutterOrderTalk", () => ({
 
 const shopRows = vi.hoisted(() => ({ calls: 0 }));
 vi.mock("@/lib/shops/talk", () => ({
+  SHOP_TALKS_PAGE: 50,
   MY_SHOP_TALKS_KEY: ["shops", "my-talks"],
   fetchMyShopTalks: vi.fn(async () => {
     shopRows.calls++;

@@ -9,7 +9,7 @@
  * SHO-074: the handover rule the sheet showed goes with the terms (shop-checkout refuses a switch to "left out").
  * @mutate src/components/shops/ShopOrderSheet.tsx | ready_tap_cancel: t.ready_tap_cancel, handover_mode: shownHandover.data }, | ready_tap_cancel: t.ready_tap_cancel },
  * @mutate src/lib/shops/orders.ts |     ...(terms.handover_mode === "porch" \|\| terms.handover_mode === "in_person" ? { handover_mode: terms.handover_mode } : {}), |
- * @mutate supabase/functions/shop-checkout/index.ts |     const handoverChanged = terms.handover_mode === "in_person" && ft.handover_mode === "porch"; |     const handoverChanged = false;
+ * @mutate supabase/functions/shop-checkout/index.ts |     const handoverChanged = terms.handover_mode === "in_person" && o.handover_mode === "porch"; |     const handoverChanged = false;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -112,9 +112,9 @@ describe("SHO-074: a handover switch between reading the sheet and paying is cau
 
   it("shop-checkout closes an order read as in person that froze as left out, and lets the server's own in-person move through", () => {
     const edge = readFileSync("supabase/functions/shop-checkout/index.ts", "utf8");
-    expect(edge).toContain('.select("cancel_policy, ready_tap_cancel, handover_mode").eq("id", frozen.order_id).maybeSingle();');
-    expect(edge).toContain('const handoverChanged = terms.handover_mode === "in_person" && ft.handover_mode === "porch";');
-    expect(edge).toContain("ft.ready_tap_cancel !== terms.ready_tap_cancel || handoverChanged) {");
+    expect(edge).toContain('"cancel_policy, ready_tap_cancel, handover_mode, fulfillment, delivery_cents, setup_fee_cents, payment_plan")');
+    expect(edge).toContain('const handoverChanged = terms.handover_mode === "in_person" && o.handover_mode === "porch";');
+    expect(edge).toContain("o.ready_tap_cancel !== terms.ready_tap_cancel || handoverChanged) {");
     expect(edge).toContain('(terms.handover_mode !== undefined && terms.handover_mode !== "porch" && terms.handover_mode !== "in_person")');
   });
 });

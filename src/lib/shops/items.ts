@@ -159,7 +159,9 @@ export const HOME_KITCHEN_CARD_LINE = "Home kitchen";
 
 interface ShopItemPhoto {
   id: string;
-  storage_path: string;
+  /** SHO-047: the shop's own owner only; everyone else gets photo_ref (the signed ref shop-photo serves). */
+  storage_path?: string;
+  photo_ref?: string;
   position: number;
 }
 

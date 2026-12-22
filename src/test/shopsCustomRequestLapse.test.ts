@@ -5,7 +5,7 @@
  * calls the sweep in its own try, the sweep stays service_role only, and the list has words for 'lapsed'.
  *
  * @mutate supabase/functions/declutter-money/index.ts |     const custom = await admin.rpc("shop_custom_request_sweep", {}); |     const custom = { error: null, data: null };
- * @mutate src/components/shops/ShopCustomRequestsList.tsx |   lapsed: { buyer: "The shop didn't answer in time", shop: "Not answered in time" }, |
+ * @mutate src/lib/i18n/enShopsBrowse.ts |   "shb.cr.st.lapsed.shop": "Not answered in time", |
  */
 import { readFileSync } from "node:fs";
 import { readdirSync } from "./helpers/trackedFiles";
@@ -33,7 +33,9 @@ describe("S045 custom requests lapse", () => {
     expect(read(MIG + "20261112091830_shops_custom_request_lapse.sql")).toMatch(/status IN \('declined', 'withdrawn', 'lapsed'\)/);
   });
   it("the request list says what a lapsed request is, to both sides", () => {
-    const src = read("src/components/shops/ShopCustomRequestsList.tsx");
-    expect(src).toMatch(/lapsed: \{ buyer: "The shop didn't answer in time", shop: "Not answered in time" \}/);
+    const words = read("src/lib/i18n/enShopsBrowse.ts");
+    expect(words).toContain('"shb.cr.st.lapsed.buyer": "The shop didn\'t answer in time"');
+    expect(words).toContain('"shb.cr.st.lapsed.shop": "Not answered in time"');
+    expect(read("src/components/shops/ShopCustomRequestsList.tsx")).toContain('t(`shb.cr.st.${r.status}.${side}`)');
   });
 });

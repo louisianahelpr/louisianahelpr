@@ -52,13 +52,17 @@ export type ShopPhotoKind = "logo" | "cover" | "gallery";
 interface ShopPhoto {
   id: string;
   kind: ShopPhotoKind;
-  storage_path: string;
+  /** SHO-047 (20261221208050): answered to the shop's own owner only (it starts with their user id). */
+  storage_path?: string;
+  /** SHO-047: everyone else's way to the photo: the signed ref shop-photo serves. */
+  photo_ref?: string;
   position: number;
 }
 
 export interface ShopPage {
   id: string;
-  owner_id: string;
+  /** SHO-047: only the owner reads their own. Null to everyone else: a shop never names the person behind it. */
+  owner_id: string | null;
   name: string;
   about: string;
   category: string;
@@ -187,13 +191,12 @@ export async function fetchMyShopId(): Promise<string | null> {
 
 /**
  * SHO-004 (L91): the member's own shop id while Shops is switched off for them. shops_my_shop_id refuses then
- * (require_feature), but the shops row's read policy always lets an owner read their own row, so the dashboard can
- * still finish its open orders (ShopsGate allowOpenOrders, ShopDashboardView).
+ * (require_feature); shops_own_shop_id (20261221208050) does not, so the dashboard can still finish its open orders
+ * (ShopsGate allowOpenOrders, ShopDashboardView). A closed shop (SHO-036) is no shop.
+ * SHO-047: it was a read of the shops table by owner_id, which no member may read any more.
  */
-export async function fetchOwnShopIdWhilePaused(userId: string): Promise<string | null> {
-  // SHO-036: a closed shop (soft close, 20261207103734) is no shop.
-  const row = unwrap(await supabase.from("shops").select("id").eq("owner_id", userId).is("closed_at", null).maybeSingle());
-  return (row as { id?: string } | null)?.id ?? null;
+export async function fetchOwnShopIdWhilePaused(): Promise<string | null> {
+  return (rpcData(await supabase.rpc("shops_own_shop_id"), (e) => rpcErrorMessage("shops_own_shop_id", e)) as string | null) ?? null;
 }
 
 export async function saveMyShop(f: ShopFields): Promise<string> {

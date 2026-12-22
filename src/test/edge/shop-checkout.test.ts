@@ -101,6 +101,8 @@
  * Helpr delivery, slice 2 (20261106223244):
  * @mutate supabase/functions/shop-checkout/index.ts |    if (!delErr && byHelpr && frozenHelprCents !== shownHelprCents) { |    if (false) {
  * @mutate supabase/functions/shop-checkout/index.ts |    const { data: setRow, error: delErr } = await admin.rpc(byHelpr ? "shop_set_order_helpr_delivery" : "shop_set_order_delivery", { |    const { data: setRow, error: delErr } = await admin.rpc("shop_set_order_delivery", {
+ * @mutate supabase/functions/shop-checkout/index.ts | premiumNow === "number") expectedPremiumCents = premiumNow; | premiumNow === "number") void premiumNow;
+ * @mutate supabase/functions/shop-checkout/index.ts | splitBuyerFeeByTaxCode(lines, o.premium_cents - deliveryFeePartCents) | splitBuyerFeeByTaxCode(lines, o.premium_cents - 0)
  * @mutate supabase/functions/shop-checkout/index.ts |  const askedFulfillment = !delivery ? "pickup" : byHelpr ? "helpr_delivers" : "shop_delivers"; |  const askedFulfillment = fulfillment;
  * @mutate supabase/functions/shop-checkout/index.ts |  if (byHelpr && (!delivery \|\| !Number.isInteger(shownHelprCents) \|\| shownHelprCents <= 0)) { |  if (false) {
  * @mutate supabase/functions/shop-checkout/index.ts |  const { error: gateErr } = await asBuyer.rpc("shops_order_terms", { p_shop_id: shopId });\n  if (gateErr) return rpcRefusal(gateErr);\n  const apple | const apple
@@ -865,6 +867,31 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
       expect(calc.customer_details.address).toMatchObject({ line1: "100 Main St", city: "Lafayette", postal_code: "70501", state: "LA" });
       // The delivery is not in the tax calculation (only the items and the fee).
       expect(calc.line_items.reduce((t: number, l: any) => t + l.amount, 0)).toBe(6100 + 375);
+    });
+
+    it("SHO-201: the shop's delivery raises the buyer's fee; its share is its own untaxed line and out of the tax base", async () => {
+      const fn = await load();
+      delivered();
+      scenario.rpc.shop_set_order_delivery = { order_id: ORDER, delivery_cents: 800, delivery_miles: 4, premium_cents: 415, total_cents: 7315 };
+      scenario.reads.shop_orders = { rows: [orderRow({ fulfillment: "shop_delivers", delivery_cents: 800, premium_cents: 415, total_cents: 7315 })] };
+      stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_shop", url: "https://x", amount_subtotal: 6100 + 415 + 800 + 150 });
+      expect((await fn.fetch(askDelivered(fn))).status).toBe(200);
+      const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
+      const line = params.line_items.find((l: any) => l.price_data.product_data.name === "Service fee, delivery");
+      expect(line?.price_data.unit_amount).toBe(40);
+      expect(line?.price_data.product_data.tax_code).toBe("txcd_00000000");
+      expect(params.line_items.reduce((t: number, l: any) => t + l.price_data.unit_amount * l.quantity, 0)).toBe(6100 + 415 + 800 + 150);
+      const [calc] = stripeMock.tax.calculations.create.mock.calls[0];
+      expect(calc.line_items.reduce((t: number, l: any) => t + l.amount, 0)).toBe(6100 + 375);
+    });
+
+    it("SHO-201: a fee on the order that is not the one the delivery answered opens no page", async () => {
+      const fn = await load();
+      delivered();
+      scenario.rpc.shop_set_order_delivery = { order_id: ORDER, delivery_cents: 800, delivery_miles: 4, premium_cents: 415, total_cents: 7315 };
+      expect((await fn.fetch(askDelivered(fn))).status).toBe(500);
+      expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+      expect(rpcs("shops_cancel_order_request")).toHaveLength(1);
     });
 
     it("Q2146: a drop-off Stripe cannot tax is the buyer's address: the shop's pickup address is never stamped", async () => {

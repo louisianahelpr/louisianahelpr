@@ -6,6 +6,9 @@
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const setupFeeCents = itemsCents > 0 ? setupFeeOwed : 0; |   const setupFeeCents = 0;
  * @mutate src/components/shops/ShopOrderSheet.tsx | <dt>{tr("sho.sheet.total")}</dt> | <dt>Total</dt>
  *
+ * SHO-201 (owner 12-22): the fee is 5% of the items plus the shop's own delivery fee.
+ * @mutate src/components/shops/ShopOrderSheet.tsx | buyerFeeCents(itemsCents + deliveryCents) | buyerFeeCents(itemsCents + 0)
+ *
  * SHO-506 (owner 12-03 #1 A): Shops opens without gift cards, so the sheet says so under the total.
  * @mutate src/components/shops/ShopOrderSheet.tsx | data-testid="shop-order-no-gift-cards">{tr("sho.sheet.noGiftCards")}</p> | data-testid="shop-order-no-gift-cards"></p>
  */
@@ -25,6 +28,7 @@ vi.mock("@/components/DatePickerField", () => ({
 }));
 const fee = vi.hoisted(() => ({ cents: 200, known: true }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => fee.cents, useFirstPayoutFeeKnown: () => fee.known }));
+const offer = vi.hoisted(() => ({ value: { delivers: false, fee_cents: 0, radius_miles: 0 } }));
 const items = vi.hoisted(() => ({ fetchShopItems: vi.fn() }));
 vi.mock("@/lib/shops/items", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/items")>()), ...items }));
 const orders = vi.hoisted(() => ({ fetchOrderTerms: vi.fn(), requestOrder: vi.fn() }));
@@ -34,7 +38,7 @@ vi.mock("@/lib/shops/preorders", async (orig) => ({ ...(await orig<typeof import
 vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/handover")>()), fetchHandoverMode: async () => "in_person" }));
 vi.mock("@/lib/shops/delivery", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/delivery")>()),
-  fetchDeliveryOffer: async () => ({ delivers: false, fee_cents: 0, radius_miles: 0 }),
+  fetchDeliveryOffer: async () => offer.value,
 }));
 
 import ShopOrderSheet from "./ShopOrderSheet";
@@ -56,6 +60,7 @@ async function pick() {
 }
 
 beforeEach(() => {
+  offer.value = { delivers: false, fee_cents: 0, radius_miles: 0 };
   fee.cents = 200;
   fee.known = true;
   items.fetchShopItems.mockResolvedValue([ITEM]);
@@ -83,6 +88,16 @@ describe("the order sheet's total", () => {
     fee.known = false;
     await pick();
     expect(screen.getByTestId("shop-order-fee-words").textContent).toBe("Includes a small Louisiana Helpr service fee. Sales tax is added at checkout.");
+  });
+
+  it("SHO-201: when the shop delivers, the fee is on the items plus its delivery fee", async () => {
+    fee.cents = 0;
+    offer.value = { delivers: true, fee_cents: 800, radius_miles: 10 };
+    await pick();
+    expect(screen.getByTestId("shop-order-total").textContent).toBe("$21.70");
+    fireEvent.click(await screen.findByRole("button", { name: /Shop delivers/ }));
+    // $20 + $8 + 5% of $28 + 70 cents = $30.10.
+    expect(screen.getByTestId("shop-order-total").textContent).toBe("$30.10");
   });
 
   it("SHO-506: the sheet says gift cards can't be used at Shops yet", async () => {

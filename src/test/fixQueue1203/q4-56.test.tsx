@@ -4,7 +4,7 @@
  *
  * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && ( | {!busy && sizePicked && (
  * @mutate src/components/declutter/SellSummaryCard.tsx | ${sizePicked ? "" : t("sf.sizeGuess")} | ${""}
- * @mutate src/components/declutter/useSellFlowState.ts |     if (urlItemId \|\| sizeKnown) return; |     return;
+ * @mutate src/components/declutter/useSellFlowState.ts |     if (sizeKnown \|\| (urlItemId && loadedId !== urlItemId)) return; |     return;
  * @mutate src/components/declutter/useSellFlowState.ts | setSizePicked(back.sizePicked ?? back.sizeKnown === true); | setSizePicked(back.sizeKnown === true);
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | title={t("dsc.bunch")} line={t("dsc.bunchLine")} | title="Several at once" line={t("dsc.bunchLine")}
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | aria-label={t("dsc.title")}> | aria-label="Sell something">

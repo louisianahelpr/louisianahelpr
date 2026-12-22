@@ -4,11 +4,11 @@
  * memory and every Declutter API call recorded, as in src/test/guestSellDraftSurvivesSignup.test.tsx.
  *
  * @mutate src/components/declutter/SellOneScreen.tsx | onClick={() => setAskStartOver(true)}>{tr("sf.startOver")} | onClick={() => void s.keptWork.finish().then(onStartOver)}>{tr("sf.startOver")}
- * @mutate src/components/declutter/SellOneScreen.tsx |               stays={tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")} |               stays={null}
+ * @mutate src/components/declutter/SellOneScreen.tsx |               stays={draftId ? null : tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")} |               stays={null}
  * @mutate src/components/declutter/FirstSalePickup.tsx | {tr("sf.fs.settingsAsk")}{" "} | {tr("sf.fs.defaults")}{" "}
  * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.pickup \|\| first.needs?.times)} | hidePickup={!!(first.needs?.pickup && first.needs?.times)}
  * @mutate src/components/declutter/SellOneScreen.tsx | hideHead={!!(first.needs && anyNeeded(first.needs))} | hideHead={false}
- * @mutate src/components/declutter/SellOneScreen.tsx |   const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored; |   const folded = false;
+ * @mutate src/components/declutter/SellOneScreen.tsx |   const folded = !draftId && !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored; |   const folded = false;
  * @mutate src/components/declutter/SellOneScreen.tsx |   // DEC-313: the size is not one of the owner's six, so it never blocks Post. Until it is answered it follows the |   if (!s.sizeKnown) out.push({ message: tr("sf.sizeProblem"), at: "size" }); //
  * @mutate src/components/declutter/SellOneScreen.tsx |         {s.isGuest && !askSignup && <p | {false && <p
  * @mutate src/components/declutter/SellOneScreen.tsx |     track("declutter_sell_post_tapped", { guest: s.isGuest }); |     void 0;

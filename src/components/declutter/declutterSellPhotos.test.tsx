@@ -221,7 +221,7 @@ describe("photo-first selling, one screen", () => {
   });
 
   // Owner 2026-10-29: a new listing is ONE screen. No step walk ("Continue", "1 of 5"); the summary rows and one Post.
-  // @mutate src/components/declutter/DeclutterSellView.tsx |   if (!itemId) return <SellOneScreen />; |   void SellOneScreen;
+  // @mutate src/components/declutter/DeclutterSellView.tsx | return <SellOneScreen key={itemId ?? "new"} itemId={itemId} />; | return null;
   // @mutate src/components/declutter/SellOneScreen.tsx |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : tr("sf.postIt")} |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : "Continue"}
   // @mutate src/components/declutter/SellSummaryCard.tsx | <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL | <Row {...row("size")} field="title" title={t("sell.size")} value={SIZE_LABEL
   it("a NEW listing is one screen: photos, the summary rows, the tax box and Post it; no step walk, and no settings on it (owner 2026-10-30)", async () => {
@@ -267,7 +267,7 @@ describe("photo-first selling, one screen", () => {
   // LEAD-OFFERS-CHOICE part (2) (owner 2026-10-31): the Price row's own Accept offers starts from the saved default,
   // and OFF is saved on the draft before it is listed. On (the server's default) sends nothing.
   // @mutate src/components/declutter/useSellerDefaultsPrefill.ts |     setOffersWanted?.(row ? row.acceptsOffers : SELLER_DEFAULTS.acceptsOffers); |     void row;
-  // @mutate src/components/declutter/useSellFlowState.ts |         !urlItemId && !offersWanted && !form.free | false
+  // @mutate src/components/declutter/useSellFlowState.ts |         !offersWanted && !form.free && (!urlItemId \|\| item.data?.accepts_offers !== false) | false
   // @mutate src/components/declutter/SellFormParts.tsx | onCheckedChange={(v) => setOffersWanted(v === true)} | onCheckedChange={() => {}}
   // @mutate src/components/declutter/useSellerDefaultsPrefill.ts |       acceptsOffers: offersWanted ?? saved.data?.acceptsOffers ?? SELLER_DEFAULTS.acceptsOffers, |       acceptsOffers: saved.data?.acceptsOffers ?? SELLER_DEFAULTS.acceptsOffers,
   it("Accept offers starts from the saved default; off is saved on the draft before it is listed, and remembered", async () => {
@@ -696,12 +696,11 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} onBack={goBack} narrow> | : "sf.sellAnItem")} onBack={goBack} phoneHidesTitle narrow>
   // @mutate src/components/declutter/SellSummaryCard.tsx | : field === "description" ? "text-foreground" : "font-semibold text-foreground"} | : "font-semibold text-foreground"}
   // @mutate src/components/declutter/SellSummaryCard.tsx | instead={form.free ? { label: t("sell.chargeForIt"), onClick: () => { set("free", false); setOpen(() => "price"); } } : undefined} | instead={undefined}
-  // @mutate src/components/declutter/SellOneScreen.tsx | {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />} | {<SellItForMeEntry />}
+  // @mutate src/components/declutter/SellOneScreen.tsx | {!draftId && !form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />} | {<SellItForMeEntry />}
   // Design audit r2 #12: a phone showed only back + help over "Show it off"; the app bar names the page.
   // Train 11-18: on the one screen area 06b L12 hid the title; deep audit 11-22 #12 (owner rule: the back arrow sits
   // beside the title, never alone) paints it again at every width, as a giveaway always did (F341).
   // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} onBack={goBack} narrow> | : "sf.sellAnItem")} onBack={goBack} phoneHidesTitle hidesTitle narrow>
-  // @mutate src/components/declutter/DeclutterSellView.tsx | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} narrow> | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} phoneHidesTitle narrow>
   it("r2 #12: the saved draft's steps keep their \"Sell an item\" title on a phone (the one screen too: 11-22 #12)", async () => {
     const first = open();
     const title = await screen.findByRole("heading", { name: "Sell an item", level: 1 });

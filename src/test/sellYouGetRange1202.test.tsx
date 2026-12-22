@@ -6,7 +6,6 @@
  *
  * @mutate src/components/declutter/SellSummaryCard.tsx | {!form.free && priceCanPost(priceCents) && <SellYouGet | {!form.free && !!priceCents && <SellYouGet
  * @mutate src/components/declutter/sellForm.ts | cents !== null && cents >= 100 && cents <= 100_000; | cents !== null && cents > 0;
- * @mutate src/components/declutter/DeclutterSellView.tsx | {step === 3 && priceCanPost(priceCents) && ( | {step === 3 && priceCents && (
  */
 import { render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -82,11 +81,11 @@ describe("You get shows only for a price that can be posted (polish 12-2 #138)",
     }
   });
 
-  it("priceCanPost is formProblem's range, and the saved draft's price step uses it too", () => {
+  it("priceCanPost is formProblem's range, and the one screen's price row (a saved draft too) uses it", () => {
     expect([null, 50, 99, 100, 2000, 100_000, 100_001].map(priceCanPost)).toEqual([false, false, false, true, true, true, false]);
-    const view = blankComments(readFileSync("src/components/declutter/DeclutterSellView.tsx", "utf8"));
+    const view = blankComments(readFileSync("src/components/declutter/SellSummaryCard.tsx", "utf8"));
     const calls = view.match(/<SellYouGet\b/g) ?? [];
     expect(calls.length).toBeGreaterThan(0);
-    expect(view).toContain("{step === 3 && priceCanPost(priceCents) && (");
+    expect(view).toContain("{!form.free && priceCanPost(priceCents) && <SellYouGet");
   });
 });

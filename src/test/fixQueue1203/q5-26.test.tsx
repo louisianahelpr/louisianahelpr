@@ -3,9 +3,9 @@
  * buyer's price), DEC-325 (loading / gone / taken-down draft), DEC-336 (range said once), DEC-338 + FTU-1255 (heading sizes).
  *
  * @mutate src/components/declutter/SellSummaryCard.tsx | font-moment text-ds-20 font-semibold | font-moment text-ds-24 font-semibold
- * @mutate src/components/declutter/DeclutterSellView.tsx | <BuyerPreviewCard src | <p data-x src
+ * @mutate src/components/declutter/SellOneScreen.tsx | <BuyerPreviewCard src | <p data-x src
  * @mutate src/components/declutter/SellAiDraft.tsx | !(hideGroundedReason && GROUNDED_REASON.test(draft.priceReason)) | true
- * @mutate src/components/declutter/DeclutterSellView.tsx | if (item.isLoading \|\| s.priv.isLoading) return <DeclutterSellSkeleton />; | 
+ * @mutate src/components/declutter/SellOneScreen.tsx | if (s.item.isLoading \|\| s.priv.isLoading) return <DeclutterSellSkeleton />; | 
  */
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -33,13 +33,13 @@ vi.mock("@/components/declutter/useSellFlowState", () => ({
     set: vi.fn(), saving: false, uploading: false, held: [], setHeld: vi.fn(), aiAsk: null, ai: { state: { status: "idle" }, run: vi.fn() },
     keepUp: { on: true, set: vi.fn(), busy: false }, savedWays: ["porch"], windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }],
     photoCount: 1, photoTotal: 1, priceCents: 2500, floorCents: null, hintAt: null,
-    saveDetails: vi.fn(), onPublish: vi.fn(), publishing: false, setWindows: vi.fn(), tax: { askBox: false },
+    saveDetails: vi.fn(), onPublish: vi.fn(), publishing: false, setWindows: vi.fn(), tax: { askBox: false }, keptWork: { restored: false },
   }),
 }));
 vi.mock("@/components/declutter/FirstSalePickup", () => ({ useFirstSale: () => ({ settled: true, failed: false, needs: { pickup: true, times: true, defaults: true }, reload: vi.fn() }) }));
 vi.mock("@/components/declutter/DeclutterSellPhotos", () => ({ MAX_PHOTOS: 12, SellPhotos: () => null }));
+vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [] }));
 vi.mock("@/components/declutter/SellerPayoutPrompt", () => ({ SellerPayoutPrompt: () => null }));
-vi.mock("@/components/declutter/SellOneScreen", () => ({ SellOneScreen: () => null }));
 
 import SellFlow from "@/components/declutter/DeclutterSellView";
 
@@ -67,8 +67,8 @@ describe("Q5-26", () => {
     for (const k of ["dsc.bunch", "dsc.kept.moveLine", "decl.hv.waysMoving"]) expect(m[k]).not.toMatch(/several at once|moving out|a bunch at once/i);
   });
 
-  it("DEC-324: step 5 of a saved draft shows the buyer's price card, not the seller's price", () => {
-    const v = src("components/declutter/DeclutterSellView.tsx");
+  it("DEC-324: a saved draft shows the buyer's price card, not the seller's price", () => {
+    const v = src("components/declutter/SellOneScreen.tsx");
     expect(v).toContain("<BuyerPreviewCard");
     expect(v).not.toContain("itemPriceLabel");
   });

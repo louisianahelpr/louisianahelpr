@@ -27,7 +27,7 @@
  * @mutate src/components/declutter/HelprListExplainSheet.tsx | navigate(sellForMePostJobPath()); | navigate("/post-job");
  * @mutate src/components/declutter/DeclutterHomeView.tsx |                 <SellChooserEntry movingOutOn={movingOutOn} />\n | \n
  * @mutate src/pages/post-job/useJobFormEffects.ts |     setCategory(p.category);\n    setTitle(kept?.title \|\| p.title); |     setTitle(kept?.title \|\| p.title);
- * @mutate src/components/declutter/SellOneScreen.tsx |         {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}\n | \n
+ * @mutate src/components/declutter/SellOneScreen.tsx |         {!draftId && !form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}\n | \n
  * @mutate src/pages/post-job/usePostJobForm.ts |   const skipEntry = !!(searchParams.get(SELL_FOR_ME_PARAM) \|\| | const skipEntry = !!(
  * @mutate src/lib/declutter/sellForMe.ts | const SELL_FOR_ME_TITLE = "Help me list my things to sell"; | const SELL_FOR_ME_TITLE = "Help me list my things to sell, please";
  * SHO-024: the member's own estate-sale shop is not offered back to them.
@@ -139,11 +139,9 @@ describe("Sell it for me: the entry", () => {
     // Owner 2026-10-30: under the listings, "More ways to sell" is ONE row to the sell chooser (so the empty state shows
     // it too), whose "Have a Helpr list it for me" is this option A (src/components/declutter/declutterSellChooser.test.tsx).
     expect(home).toMatch(/<MyListingsView userId=\{userId\} haulOn=\{haulOn\} search=\{search\} onClearSearch=\{onClearSearch\} \/>[\s\S]{0,600}?<SellChooserEntry movingOutOn=\{movingOutOn\} \/>/);
-    // A NEW listing is the one screen (owner 2026-10-29); a saved draft keeps the step form, without the entry.
+    // One screen for a new listing and a saved draft (DEC-313); a saved draft has no entry.
     const sell = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/SellOneScreen.tsx"), "utf8"));
-    expect(sell).toMatch(/<SellItForMeEntry \/>/);
-    const steps = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/DeclutterSellView.tsx"), "utf8"));
-    expect(steps).not.toMatch(/<SellItForMeEntry/);
+    expect(sell).toMatch(/\{!draftId && [^{}]*<SellItForMeEntry \/>\}/);
   });
 });
 

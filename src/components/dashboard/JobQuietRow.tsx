@@ -1,3 +1,4 @@
+import "@/lib/i18n/enJobCard";
 import { Fragment, type ReactNode } from "react";
 import { useLanguage } from "@/lib/i18n/language";
 import { FLEXIBLE_TIME_LABEL } from "@/lib/jobDate";

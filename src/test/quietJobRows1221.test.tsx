@@ -39,6 +39,7 @@ import { JobQuietRow } from "@/components/dashboard/JobQuietRow";
 import { JOB_ROW_META, JOB_ROW_TITLE } from "@/components/job/cardGeometry";
 import { GuestFootRow } from "@/components/sections/GuestFootRow";
 import { GuestHowItWorks } from "@/components/sections/GuestHowItWorks";
+import { GuestHowItWorksSheet } from "@/components/sections/GuestHowItWorksSheet";
 import { GuestListEnd } from "@/components/sections/GuestListEnd";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 import { setGuestJobsCount } from "@/components/sections/guestJobsCount";
@@ -183,6 +184,11 @@ describe("the foot row and its How it works sheet", () => {
     await waitFor(() => expect(document.querySelector("[data-guest-how]")).not.toBeNull(), { timeout: 15_000 });
     expect(screen.getByRole("dialog", { name: /How/ })).toBeTruthy();
   }, 20_000);
+
+  it("the sheet says where it was opened from: the Declutter one leads with selling", () => {
+    inRouter(<GuestHowItWorksSheet at="declutter" open onOpenChange={vi.fn()} />);
+    expect(document.querySelector("[data-guest-how-sheet] [data-guest-how-side]")!.getAttribute("data-guest-how-side")).toBe("sell");
+  });
 
   const facts = () => [...document.querySelectorAll("[data-guest-how] p")].map((p) => p.textContent);
   const sides = () => [...document.querySelectorAll("[data-guest-how-side]")].map((d) => d.getAttribute("data-guest-how-side"));

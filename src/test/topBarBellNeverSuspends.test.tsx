@@ -10,9 +10,9 @@
  * THE CHECK, read from source (comments blanked): TopBarBell's body holds no lazy() and no <Suspense>, starts from the
  * warmed module (bellLoaded) and draws the placeholder square when it has none.
  *
- * @mutate src/components/sections/AppTopBar.tsx | const [Impl, setImpl] = useState<InboxIcon \| null>(() => inboxLoaded); | const [Impl, setImpl] = useState<InboxIcon \| null>(() => inboxLoaded); const Lz = lazy(() => loadInbox().then((b) => ({ default: b as InboxIcon }))); if (!Impl) return <Suspense fallback={null}><Lz /></Suspense>;
- * @mutate src/components/sections/AppTopBar.tsx | const [Impl, setImpl] = useState<InboxIcon \| null>(() => inboxLoaded); | const [Impl, setImpl] = useState<InboxIcon \| null>(() => null);
- * @mutate src/components/sections/AppTopBar.tsx | return Impl ? <Impl /> : <span aria-hidden className="inline-block h-11 w-11" data-inbox-placeholder="" />; | return Impl ? <Impl /> : null;
+ * @mutate src/components/inbox/TopBarInbox.tsx | const [Impl, setImpl] = useState<InboxIcon \| null>(() => inboxLoaded); | const [Impl, setImpl] = useState<InboxIcon \| null>(() => inboxLoaded); const Lz = lazy(() => loadInbox().then((b) => ({ default: b as InboxIcon }))); if (!Impl) return <Suspense fallback={null}><Lz /></Suspense>;
+ * @mutate src/components/inbox/TopBarInbox.tsx | const [Impl, setImpl] = useState<InboxIcon \| null>(() => inboxLoaded); | const [Impl, setImpl] = useState<InboxIcon \| null>(() => null);
+ * @mutate src/components/inbox/TopBarInbox.tsx | return Impl ? <Impl /> : <span aria-hidden className="inline-block h-11 w-11" data-inbox-placeholder="" />; | return Impl ? <Impl /> : null;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -23,7 +23,7 @@ const ROOT = resolve(__dirname, "../..");
 
 /** TopBarInbox's body (TopBarBell until owner 11-15): from its signature to the next top-level declaration. */
 function topBarBellBody(): string {
-  const src = blankComments(readFileSync(resolve(ROOT, "src/components/sections/AppTopBar.tsx"), "utf8"));
+  const src = blankComments(readFileSync(resolve(ROOT, "src/components/inbox/TopBarInbox.tsx"), "utf8"));
   const start = src.indexOf("function TopBarInbox(");
   expect(start).toBeGreaterThan(-1);
   const rest = src.slice(start);

@@ -18,8 +18,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import { avatarButtonLabel } from "@/lib/avatarImage";
 import { COMPACT_TOP_ROW, TITLE_TOP_ROW } from "@/components/sections/browseHeaderSpacing";
-import { loadModule } from "@/lib/loadModule";
-import { report } from "@/lib/errorLogger";
+import { TopBarInbox } from "@/components/inbox/TopBarInbox";
 import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { GuestAuthActions } from "@/pages/home/GuestAuthActions";
@@ -27,39 +26,6 @@ import { signupUrlFor } from "@/lib/jobIntent";
 
 // "My Declutter" (etc.) loads on the photo's first tap, never on the first screen.
 const MySectionSheet = lazy(() => import("./MySectionSheet"));
-
-/**
- * THE INBOX ICON LOADS ON ITS OWN (Q2705, 2026-11-14, then the bell; the Inbox since owner 11-15). A guest (Declutter
- * Browse is open to them) never sees it (AUD31-74), so its code (the icon, the notification feed's prefetch, the arrival
- * chime) stays out of every guest /declutter's first round, beside the HTML-drawn first photos that are the LCP. A
- * visitor with a stored session starts it the moment this file runs, and a 44px square holds its place until it
- * draws, so the bar never moves. Guard: src/boot/declutterGuestSkipsMemberCode.test.ts.
- */
-type InboxIcon = typeof import("@/components/inbox/InboxButton").default;
-let inboxLoaded: InboxIcon | null = null;
-const loadInbox = () => loadModule(() => import("@/components/inbox/InboxButton")).then((m) => (m ? (inboxLoaded = m.default) : null));
-if (hasPersistedAuthToken()) void loadInbox().catch(() => {
-  // A failed warm-up is not an error: the icon's own load tries again, and reports, when the bar draws it.
-});
-
-function TopBarInbox() {
-  // NEVER SUSPENDS (Builder 2, 11-15, kept for the Inbox icon). Drawn through lazy() + Suspense, a page that mounted
-  // this bar before the icon's chunk was in hand had its whole first commit held until the chunk came: signed-in /jobs
-  // (cwv-lab, Slow 4G + 4x, 375) rendered its cards at 4.37 s with every read answered and committed them at 4.84 s, the
-  // moment the bell's chunks finished. The square holds the icon's place until it draws.
-  // Guard: src/test/topBarBellNeverSuspends.test.tsx.
-  const [Impl, setImpl] = useState<InboxIcon | null>(() => inboxLoaded);
-  useEffect(() => {
-    if (Impl) return;
-    let live = true;
-    loadInbox().then(
-      (b) => { if (live && b) setImpl(() => b); },
-      (err: unknown) => report(err, { severity: "warning", tags: { area: "chunk", op: "topBarInbox" } }),
-    );
-    return () => { live = false; };
-  }, [Impl]);
-  return Impl ? <Impl /> : <span aria-hidden className="inline-block h-11 w-11" data-inbox-placeholder="" />;
-}
 
 /** The tabs row's icon controls (search, filters, map, gear): 40px ghost squares with a 20px glyph, centred on the 44px tabs. */
 const TABS_ROW_ICON_CLASS = "h-10 w-10 shrink-0 self-center btn-press text-muted-foreground hover:text-foreground hover:!bg-[hsl(var(--bark)/0.06)] focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] [&>svg]:w-5 [&>svg]:h-5";

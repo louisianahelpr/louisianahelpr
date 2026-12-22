@@ -18,7 +18,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
                   WHERE table_schema = 'public' AND table_name = 'gift_price_alerts' AND column_name = 'confirmed_at') THEN
     ALTER TABLE public.gift_price_alerts ADD COLUMN confirmed_at timestamptz;
-    UPDATE public.gift_price_alerts SET confirmed_at = consent_at;
+    UPDATE public.gift_price_alerts SET confirmed_at = consent_at WHERE confirmed_at IS NULL;
   END IF;
 END
 $do$;

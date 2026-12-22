@@ -11,8 +11,6 @@
 -- scrubbed for (same accepted risk as the other template words).
 -- REPLAY-SAFE: CREATE OR REPLACE; REVOKE/GRANT are idempotent.
 
-CREATE OR REPLACE; REVOKE/GRANT are idempotent.
-
 CREATE OR REPLACE FUNCTION public.departed_name_stopwords()
 RETURNS text[]
 LANGUAGE sql

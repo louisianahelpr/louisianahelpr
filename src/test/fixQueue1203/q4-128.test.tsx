@@ -165,6 +165,6 @@ describe("DEC-507 / V-419 / FTU-0588: the Warnings tab", () => {
     expect(screen.queryByText("Think this is a mistake? Tell us")).toBeNull();
     // The case the Help form files with that subject is what the admin support list shows.
     expect(readFileSync("src/components/admin/AdminSupport.tsx", "utf8")).toContain("subjectFromReason(ticket.reason)");
-    expect(readFileSync("src/pages/info/Support.tsx", "utf8")).toMatch(/get\("subject"\)/);
+    expect(readFileSync("src/components/support/SupportForm.tsx", "utf8")).toMatch(/get\("subject"\)/);
   });
 });

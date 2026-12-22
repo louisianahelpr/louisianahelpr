@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { isRejectedAccount } from "../_shared/livePayoutGate.ts";
 
 /** The parts of a Stripe account this reads. */
@@ -38,6 +39,6 @@ export async function recordPayoutChecking(admin: SupabaseClient, userId: string
       .select("id");
     if (error) console.error(`[payoutChecking] stamp failed for ${userId}: ${error.message}`);
   } catch (e) {
-    console.error(`[payoutChecking] stamp failed for ${userId}: ${e instanceof Error ? e.message : String(e)}`);
+    console.error(`[payoutChecking] stamp failed for ${userId}: ${caughtMessage(e)}`);
   }
 }

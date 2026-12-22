@@ -47,6 +47,17 @@ export async function keepGiftForHold(db: Db, jobId: string, giftId: string): Pr
 }
 
 /**
+ * The card hold failed, so this job no longer uses its gift: the poster gets it back to use again. Nothing else would
+ * free it (void-cancelled-payments does so only for a cancelled job). Zero rows is fine: it was never set aside for this
+ * job, or is already back. Throws when the write fails.
+ */
+export async function giveBackHeldGift(db: Db, jobId: string, giftId: string): Promise<void> {
+  const { error } = await db.from("gift_cards").update({ status: "sent", job_id: null })
+    .eq("id", giftId).eq("status", "reserved").eq("job_id", jobId).eq("payment_status", "paid");
+  if (error) throw new Error(`gift ${giftId} not given back after the card hold on job ${jobId} failed: ${error.message}`);
+}
+
+/**
  * Spends the gift once the card is captured. Safe to run again: a gift already spent on this job is done. A gift that
  * is gone leaves the job short, so its payout is held and ops is paged. Throws when a write fails, so the claim stays
  * 'capturing' and card-hold-sweep finishes it.

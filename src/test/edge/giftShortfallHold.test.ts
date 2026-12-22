@@ -13,6 +13,9 @@
  * @mutate supabase/functions/_shared/heldGift.ts |   const { error: holdErr } = await db.from("job_payout_holds").upsert( |   const { error: holdErr } = await db.from("x").upsert(
  * @mutate supabase/functions/stripe-webhook/handlers/cardHoldCheckout.ts |   if (meta.gift_card_id && !(await keepGiftForHold(supabase, jobId, meta.gift_card_id))) { |   if (false) {
  * @mutate supabase/functions/stripe-webhook/handlers/cardHoldCheckout.ts |   const taxCents = meta.gift_card_id && !jobTaxed ? null : sessionJobTaxCents(session as any); |   const taxCents = sessionJobTaxCents(session as any);
+ * @mutate supabase/functions/_shared/cardHold.ts |   if (giftId) await giveBackHeldGift(db, jobId, giftId); |
+ * @mutate supabase/functions/_shared/heldGift.ts |     .eq("id", giftId).eq("status", "reserved").eq("job_id", jobId).eq("payment_status", "paid"); |     .eq("id", giftId);
+ * @mutate supabase/functions/_shared/heldGift.ts |   if (error) throw new Error(`gift ${giftId} not given back after the card hold on job ${jobId} failed: ${error.message}`); |
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadEdgeFunction } from "./harness";
@@ -168,6 +171,31 @@ describe("JOB-099: a gift card shortfall is held, and charged only at the hire",
       expect(stripeMock.paymentIntents.capture).toHaveBeenCalledTimes(1);
       expect(captured()).toBe(false);
       expect(JSON.stringify(slackAlerts)).toContain("gift card was not marked spent");
+    });
+
+    // The job goes off the listing for good on a failed hold, so its gift must be usable again.
+    const givenBack = () => updates("gift_cards").filter((w) => (w.payload as P).status === "sent");
+    const offListing = () => updates("jobs").some((w) => (w.payload as P).payment_status === "failed");
+    function failedHold() {
+      seed({ status: "reserved", job_id: JOB, payment_status: "paid" }, { state: "failed", failure_code: "card_declined", notified_state: "failed" }, { status: "open", helper_id: null });
+    }
+
+    it("a hold that failed gives the gift back before the job leaves the listing", async () => {
+      failedHold();
+      await sweep();
+      expect(givenBack().map((w) => w.payload)).toEqual([{ status: "sent", job_id: null }]);
+      expect(givenBack()[0].filters).toEqual(expect.arrayContaining([
+        { op: "eq", column: "id", value: GIFT }, { op: "eq", column: "status", value: "reserved" }, { op: "eq", column: "job_id", value: JOB }, { op: "eq", column: "payment_status", value: "paid" },
+      ]));
+      expect(offListing()).toBe(true);
+    });
+
+    it("a give-back that errors leaves the job 'held', so the sweep tries both again", async () => {
+      failedHold();
+      scenario.writeErrors = { gift_cards: { message: "db down" } };
+      const body = await (await sweep()).text();
+      expect(offListing()).toBe(false);
+      expect(body).toContain("not given back");
     });
 
     // The second pass over a capture that already moved the job to escrow: card-hold-sweep finishes it.

@@ -5,7 +5,9 @@ import type { User as SupaUser } from "@supabase/supabase-js";
 import { queryKeys } from "@/lib/queryKeys";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
+import "@/lib/i18n/enJobCard";
 import { IconActionButton } from "@/components/dashboard/IconActionButton";
+import { JobPetsLine } from "@/components/jobs/JobPetsLine";
 import { openCrewSpots } from "@/components/job-card/JobHelprsChip";
 import { listingDeadline } from "@/lib/listingDeadline";
 import { timeLeftInLang } from "@/lib/timeLeftInLang";
@@ -38,6 +40,9 @@ export function OpenJobFacts({ job }: { job: JobPageRow }) {
           {open == null ? t("jw.page.helprsNeeded", { n: job.helpers_needed ?? 0 }) : t(open === 1 ? "jw.page.spotOpen" : "jw.page.spotsOpen", { n: open })}
         </FactRow>
       )}
+      <JobPetsLine job={job} signedIn>
+        {(pets) => <FactRow label={t("jobCard.petsRow")} data-job-pets="">{pets}</FactRow>}
+      </JobPetsLine>
       {tier > 0 && (
         <FactRow label={t("jw.page.whoCanApply")} data-job-credential="">{tier === 2 ? t("jw.page.licensedPros") : t("jw.page.licensedInsured")}</FactRow>
       )}

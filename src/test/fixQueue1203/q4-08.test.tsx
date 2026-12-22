@@ -231,7 +231,11 @@ describe("Q4-08", () => {
     const body = fn("sweep_confirm_reminders_and_repost");
     expect(body).toMatch(/VALUES \(r\.customer_id, v_text\.title, v_text\.message, 'warning', '\/posts\?job='/);
     expect(body).toMatch(/UPDATE public\.backout_notices SET last_push_at = now\(\)/);
-    expect(fn("backout_notice_text")).toMatch(/Your payment stays held for whoever you hire next\. If nobody is hired before the start, it comes back to you\./);
+    // The newest three-argument text: 20261221203010's four-argument overload (a visit) calls it for everything else.
+    const three = /CREATE OR REPLACE FUNCTION public\.backout_notice_text\([^,)]*,[^,)]*,[^,)]*\)/;
+    const text = readdirSync(MIG).filter((f) => f.endsWith(".sql")).sort()
+      .map((f) => blankSqlComments(readFileSync(join(MIG, f), "utf8"))).filter((sql) => three.test(sql)).at(-1) ?? "";
+    expect(text.slice(text.search(three))).toMatch(/Your payment stays held for whoever you hire next\. If nobody is hired before the start, it comes back to you\./);
   });
 
   it("JOB-241: no 24-hour 'accept counts' grace, and no 'Still on for tomorrow?' to an unaccepted offer", () => {
@@ -422,7 +426,7 @@ describe("Q4-08", () => {
     vi.mocked(toast.error).mockClear();
     rpcAnswer.error = { message: "job_not_live" };
     await tapConfirm();
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("We couldn't save that. This job may have been cancelled. Refresh the page."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn’t save that. This job may have been cancelled. Refresh the page."));
     expect(reportSpy).not.toHaveBeenCalled();
   });
 
@@ -431,7 +435,7 @@ describe("Q4-08", () => {
     vi.mocked(toast.error).mockClear();
     rpcAnswer.error = { message: "connection reset" };
     await tapConfirm();
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("We couldn't confirm just now. Try again."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn’t confirm. Try again."));
     expect(reportSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -440,7 +444,7 @@ describe("Q4-08", () => {
     vi.mocked(toast.error).mockClear();
     rpcAnswer.error = { message: "not_signed_in" };
     await tapConfirm();
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("You're signed out. Sign in and try again."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("You’re signed out. Sign in and try again."));
     expect(reportSpy).not.toHaveBeenCalled();
   });
 

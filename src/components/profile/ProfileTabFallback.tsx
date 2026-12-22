@@ -3,6 +3,7 @@ import { WorkRecordReserve } from "@/components/profile/WorkRecordReserve";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SOCIAL_SIGN_IN_ENABLED } from "@/lib/socialAuth";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { currentSearch, profileTabTitle, type Tab } from "@/pages/profile/types";
 import { SCHEDULE_LAYOUT_CLASS } from "@/components/profile/scheduleLayout";
@@ -505,6 +506,7 @@ const ScreenfulReserve = ({ media }: { media: number }) => {
 export const ProfileTabFallback = ({ tab, onBack }: ProfileTabFallbackProps) => (
   <ProfileTabBody>
     <ProfileTabHeader title={profileTabTitle(tab, currentSearch())} onBack={onBack} />
+    <WhoItsFor tab={reserveTabFor(tab)} />
     <ProfileTabBodyReserve tab={tab} />
   </ProfileTabBody>
 );

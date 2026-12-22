@@ -46,7 +46,7 @@ describe("openJobFromPin", () => {
     const open = vi.fn(), onError = vi.fn();
     openJobFromPin({ jobId: "z", lists: [undefined], open, onError, fetchJob: vi.fn().mockRejectedValue(new Error("boom")) });
     await flush();
-    expect(onError).toHaveBeenCalledWith("Couldn't open that job. Try again.");
+    expect(onError).toHaveBeenCalledWith("Couldn’t open that job. Try again.");
   });
 
   it("tolerates a list that hasn't loaded yet", () => {
@@ -60,4 +60,4 @@ describe("openJobFromPin", () => {
 // and nothing happens. Second mutation: the fetch fails and is swallowed, so
 // the tap is dead again for a different reason.
 // @mutate src/components/browseMap/openJobFromPin.ts | void fetchJob(jobId) | if (jobId) return;\n  void fetchJob(jobId)
-// @mutate src/components/browseMap/openJobFromPin.ts | .catch(() => onError("Couldn't open that job. Try again.")); | .catch(() => {});
+// @mutate src/components/browseMap/openJobFromPin.ts | .catch(() => onError("Couldn’t open that job. Try again.")); | .catch(() => {});

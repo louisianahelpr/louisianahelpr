@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { PARISHES } from "@/lib/parishes";
+import { DEAL_NAMES } from "@/content/giftGuideDealsWords";
 import { SBS_WORDS as W, sbsDayWords, sbsFieldError } from "@/content/sbsFeaturedLocal";
 import { louisianaDay } from "@/content/giftGuideDeals.mjs";
 import { sbsDeviceId, submitFeaturedLocal } from "@/lib/sbsFeaturedApi";
@@ -147,7 +148,7 @@ export function SmallBizSubmitForm({ onClose }: { onClose: () => void }) {
         {W.fields.category}
         <NativeSelect value={f.category} onChange={(e) => set("category", e.target.value)} {...aria("category")}>
           <option value="">{W.fields.categoryPick}</option>
-          {SBS_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          {SBS_CATEGORIES.map((c) => <option key={c} value={c}>{DEAL_NAMES.name(c)}</option>)}
         </NativeSelect>
         {err("category")}
       </label>

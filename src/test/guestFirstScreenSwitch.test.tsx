@@ -7,11 +7,14 @@
  * the members' SectionTabs look: page links with aria-current (no pressed chips, no FilterChips), at y58 on both screens (no -mt-2: review 12-03),
  * Owner 12-12: the row is the two tabs only; "+ Post a job" / "+ Sell" is the round floating "+" (SectionCreateFab).
  *
- * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" />} |
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" /> | <div />
- * @mutate src/components/sections/GuestSectionSwitch.tsx |   if (at !== "declutter" && !open?.has("declutter")) return null; |   if (open) return null;
+ * Owner 12-21 (quiet list): search and filter came down into the row's end, so the row stays when Declutter is closed.
+ *
+ * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" end={ |     {false && <GuestSectionSwitch at="jobs" end={
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" end={browse.search} /> | <div />
+ * @mutate src/components/sections/GuestSectionSwitch.tsx |           if (v === "declutter" && closed) return null; |           if (v === "declutter" && open) return null;
  * @mutate src/components/sections/GuestSectionSwitch.tsx |               aria-current={sel ? "page" : undefined} |               aria-pressed={sel}
  */
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -26,10 +29,10 @@ import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 function Where() {
   return <span data-testid="where">{useLocation().pathname}</span>;
 }
-function show(at: "jobs" | "declutter") {
+function show(at: "jobs" | "declutter", end?: ReactNode) {
   render(
     <MemoryRouter initialEntries={[at === "jobs" ? "/browse" : "/declutter"]}>
-      <GuestSectionSwitch at={at} />
+      <GuestSectionSwitch at={at} end={end} />
       <Routes><Route path="*" element={<Where />} /></Routes>
     </MemoryRouter>,
   );
@@ -75,21 +78,29 @@ describe("a guest's first screen is labelled and reaches Declutter (M13, tabs si
     expect(row.querySelector("a[href='/post-job'], a[href='/declutter/sell']")).toBeNull();
   });
 
-  it("no tabs while Declutter is not open to everyone: nothing", () => {
-    state.open = new Set();
-    show("jobs");
-    expect(tabs()).toHaveLength(0);
-    expect(document.querySelector("[data-guest-section-switch]")).toBeNull();
-    cleanup();
-    state.open = null;
-    show("jobs");
-    expect(tabs()).toHaveLength(0);
+  it("owner 12-21: the icons sit at the row's end, after the tabs", () => {
+    show("jobs", <button>Search</button>);
+    const row = document.querySelector("[data-guest-section-switch]")!;
+    expect(row.children).toHaveLength(2);
+    expect(row.children[0].tagName).toBe("NAV");
+    expect(row.children[1].querySelector("button")!.textContent).toBe("Search");
+  });
+
+  it("no Declutter tab while Declutter is not open to everyone; Jobs and the icons stay", () => {
+    for (const open of [new Set<string>(), null]) {
+      state.open = open;
+      show("jobs", <button>Search</button>);
+      expect(tabs().map((c) => c.textContent)).toEqual(["Jobs"]);
+      expect(screen.queryByText("Declutter")).toBeNull();
+      expect(screen.getByRole("button", { name: "Search" })).toBeTruthy();
+      cleanup();
+    }
   });
 
   it("both guest screens draw it, with no margin of its own and no add button in it; no FilterChips", () => {
     const jobs = blankComments(readFileSync("src/pages/home/DashboardGuest.tsx", "utf8"));
-    expect(jobs).toContain('<GuestSectionSwitch at="jobs" />');
-    expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" />');
+    expect(jobs).toContain('{appLook && <GuestSectionSwitch at="jobs" end={');
+    expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" end={browse.search} />');
     expect(readFileSync("src/components/sections/GuestSectionSwitch.tsx", "utf8")).not.toMatch(/FilterChips|aria-pressed/);
   });
 });

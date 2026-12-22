@@ -44,8 +44,8 @@ export const enGuest = {
   "g.askLogin": "Log in",
   "g.reportLogin": "Report this listing", // V-213: the guest's Report line, which logs in first
   // Fix queue 12-03 Q3-23 (FTU-1131): the guest Jobs list's empty state.
+  "g.howItWorks": "How it works",
   "g.notifyWorkLands": "Get job alerts",
-  "g.declutterWhileYouWait": "Browse used items for sale (Declutter)", // FTU-0154 (Q3-39)
   "g.want.deliver": "Log in to see your deliveries", // DEC-012 (Q4-44): a signed-out ?tab=deliver / ?view=deliver link
   // DEC-054 (Q4-44): a guest on a reserved item (someone is checking out), the members' words plus the way in.
   "g.reservedTitle": "Someone is buying this item.",

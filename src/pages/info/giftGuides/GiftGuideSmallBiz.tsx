@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { giftGuides as G } from "@/content/giftGuides";
-import { SMALL_BIZ_SLUG, SMALL_BIZ_WORDS as W, giftLine, smallBizDay, smallBizFeatured, smallBizTitle, type SmallBiz } from "@/content/giftGuideSmallBiz.mjs";
+import { DEAL_NAMES, GUIDE_BITS, SMALL_BIZ_WORDS as W } from "@/content/giftGuideDealsWords";
+import { SMALL_BIZ_SLUG, giftLine, smallBizDay, smallBizFeatured, smallBizTitle, type SmallBiz } from "@/content/giftGuideSmallBiz.mjs";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { Heart, isSaved, itemId, togglePick, useGiftList } from "./giftList";
@@ -77,8 +78,8 @@ function SmallBizCard({ b, compact = false }: { b: SmallBiz; compact?: boolean }
         {b.href && !compact && [b.website, b.facebook, b.instagram].some((x) => x && x !== b.href) && (
           <span className="gg-sb-links">
             {b.website && b.href !== b.website && <Out href={b.website} className="gg-link">{W.website}</Out>}
-            {b.facebook && b.href !== b.facebook && <Out href={b.facebook} className="gg-link" label={`${b.name} on ${W.facebook} (${G.newTab})`}>{W.facebook}</Out>}
-            {b.instagram && b.href !== b.instagram && <Out href={b.instagram} className="gg-link" label={`${b.name} on ${W.instagram} (${G.newTab})`}>{W.instagram}</Out>}
+            {b.facebook && b.href !== b.facebook && <Out href={b.facebook} className="gg-link" label={`${GUIDE_BITS.onSite(b.name, W.facebook)} (${G.newTab})`}>{W.facebook}</Out>}
+            {b.instagram && b.href !== b.instagram && <Out href={b.instagram} className="gg-link" label={`${GUIDE_BITS.onSite(b.name, W.instagram)} (${G.newTab})`}>{W.instagram}</Out>}
           </span>
         )}
       </span>
@@ -148,7 +149,7 @@ export function SmallBizFeature({ now }: { now?: Date }) {
       <style>{SMALL_BIZ_CSS}</style>
       <Link to={`/gift-guides/${SMALL_BIZ_SLUG}`} className="gg-sb-feature" data-gift-sb-feature="">
         <span>
-          <b>{smallBizTitle(today)}</b>
+          <b>{DEAL_NAMES.name(smallBizTitle(today))}</b>
           <span>{W.featuredLine}</span>
           <i aria-hidden="true">{W.featuredCta} ›</i>
         </span>

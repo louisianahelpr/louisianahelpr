@@ -12,8 +12,8 @@
  * Here: the effective (newest) SQL definitions, the step cards and the job page mount the pet sheet, the arrival copy,
  * the Working chip mapping, and the poster's "not sharing" line.
  *
- * @mutate supabase/migrations/20261217110340_near_miss_notice_names_the_button.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
- * @mutate supabase/migrations/20261217110430_review_notices_emailed.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
+ * @mutate supabase/migrations/20261221203110_arrival_and_done_follow_the_step_order.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
+ * @mutate supabase/migrations/20261221212002_ftu0442_review_reminder_titles.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!', 'New job offer') THEN 'new_offers' |
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | {job.category === "pet_care" && <JobPetCareSheet jobId={app.job_id} />} | {null}
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx | notice={job.category === "pet_care" ? <JobPetCareSheet jobId={app.job_id} /> : undefined} | notice={undefined}
  * @mutate src/lib/i18n/enJobLines.ts |   "jl.petBehavior": "Behavior", |   "jl.petBehavior": "Behaviour",
@@ -162,7 +162,7 @@ describe("Q1-13 Day of the job", () => {
     // The crew RPC was restated by Q1-29's 20261206175918 (crew GPS arrival notices); its no-pin branch is unchanged.
     // JOB-281 (20261217110340) restated mark_helper_arrival's near-miss notice; its no-pin branch is unchanged.
     // JOB-494 (20261217110540, same train) restated the crew RPC for the roster update; its no-pin branch is unchanged.
-    const newest: Record<string, RegExp> = { mark_helper_arrival: /^(20261203220648|20261217110340)_/, rpc_group_member_mark_arrival: /^(20261206175918|20261217110540)_/ };
+    const newest: Record<string, RegExp> = { mark_helper_arrival: /^(20261203220648|20261217110340|20261221203110)_/, rpc_group_member_mark_arrival: /^(20261206175918|20261217110540)_/ };
     for (const fn of ["mark_helper_arrival", "rpc_group_member_mark_arrival"]) {
       expect(defs.get(fn)?.file, fn).toMatch(newest[fn]);
       const b = body(fn);
@@ -253,9 +253,10 @@ describe("Q1-13 Day of the job", () => {
     // JOB-610) restates that verbatim but for the 'Running late' line; 20261209235000 (job visits) verbatim but for the
     // visit titles' line; 20261217110200 (JOB-180) verbatim but for the offer endings.
     // 20261217110430 (JOB-377) restates it with the review notices' line and keeps JOB-180's offer endings.
-    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261217110430_/);
+    // 20261221212002 (FTU-0442) carries JOB-171's hire offer (20261221202007) and the named review reminders' line.
+    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261221212002_/);
     const m = body("jobs_notice_email_type");
-    expect(m).toMatch(/WHEN p_type = 'new_offers' AND p_title IN \('You got a direct job offer!'\) THEN 'new_offers'/);
+    expect(m).toMatch(/WHEN p_type = 'new_offers' AND p_title IN \('You got a direct job offer!', 'New job offer'\) THEN 'new_offers'/);
     // Restated over 20261203183925 (JOB-371), so review-nag-cron's reminders stay on the list.
     expect(m).toMatch(/WHEN p_type = 'review' AND p_title IN \('How was your experience\?', 'Last reminder — how was your experience\?'\) THEN 'review'/);
     // The title is the one the sender writes, with that type.

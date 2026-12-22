@@ -312,6 +312,8 @@ function ManagerPayoutPrompt() {
   // manager shares from 20261203154639), the same rule SellerPayoutPrompt uses. Before that, setup would be refused,
   // and the needs_hire notice's "once you're hired" words are wrong for a manager, so nothing shows.
   if (block === "needs_hire") return null;
+  // FTU-1437: the manager already gave Stripe everything; nothing to press.
+  if (payoutPrompt.checking) return <p role="status" className="mt-3 rounded-2xl bg-muted/50 p-3 text-sm" data-manager-payout-prompt="checking">{t("dsl.mgr.payoutChecking")}</p>;
   return (
     <div className="mt-3 rounded-2xl bg-muted/50 p-3" data-manager-payout-prompt="">
       <NextStep value={{ who: "you", text: t("dsl.mgr.payoutStep") }} />

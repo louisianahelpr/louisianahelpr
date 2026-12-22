@@ -18,8 +18,8 @@
  * Audit 11-30 High #8: the Money range and section words moved into the dictionary (enMoneyPages.ts); the same rule
  * reads them there.
  * @mutate src/lib/i18n/enMoneyPages.ts |   "mny.r.week": "This week", |   "mny.r.week": "This Week",
- * @mutate src/pages/posts/EditJobDialog.tsx | <DialogPrimaryAction onClick={confirmDiscard}>Discard changes</DialogPrimaryAction> | <DialogPrimaryAction onClick={confirmDiscard}>Discard Changes</DialogPrimaryAction>
- * @mutate src/pages/posts/EditJobDialog.tsx | <DialogPrimaryAction onClick={save}>Save changes</DialogPrimaryAction> | <DialogPrimaryAction onClick={save}>Save Changes</DialogPrimaryAction>
+ * @mutate src/pages/posts/EditJobDialog.tsx | wordInLang("ej.discard", "Discard changes") | wordInLang("ej.discard", "Discard Changes")
+ * @mutate src/pages/posts/EditJobDialog.tsx | <DialogPrimaryAction onClick={save}>{wordInLang("ej.save", "Save changes")} | <DialogPrimaryAction onClick={save}>{wordInLang("ej.save", "Save Changes")}
  * @mutate src/components/TermsReconsentDialog.tsx | wl("fd.terms.agree", "I agree") | wl("fd.terms.agree", "I Agree")
  */
 import { execFileSync } from "node:child_process";

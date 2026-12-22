@@ -67,7 +67,7 @@ describe("a stale notification for another sweep's fixture, answered truthfully"
     expect(harness.isForeignFixtureGoneRefusal({ toast: harness.NOT_VISIBLE_JOB_TOAST, chain: ["Notifications", 'New application on "[PRESS DO NOT ACCEPT] x" [E2E DO NOT ACCEPT]'] })).toBe(false);
     expect(harness.isForeignFixtureGoneRefusal({ toast: harness.NOT_VISIBLE_JOB_TOAST, chain: ["Notifications", 'Did you start this job? "Mow my lawn" was s'] })).toBe(false);
     // Any other toast on the fixture row still fails.
-    expect(harness.isForeignFixtureGoneRefusal({ toast: "Couldn't load this job. Check your connection and try again.", chain })).toBe(false);
+    expect(harness.isForeignFixtureGoneRefusal({ toast: "Couldn’t load this job. Check your connection and try again.", chain })).toBe(false);
   });
 
   it("QuickApplyHandler no longer prints the excused copy: a job not in Browse opens its own page (deep audit 11-22 #32)", () => {

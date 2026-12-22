@@ -1385,7 +1385,7 @@ describe("#6: a free claim never reads like a paid order", () => {
     show([free({ my_side: "seller" }), line({ line_id: "l2", item_id: "i2", item_title: "Brass lamp", my_side: "seller", price_cents: 2000, total_cents: 2135 })]);
     const card = (await screen.findByText(/Brass lamp/)).closest("article")!;
     await waitFor(() => expect(within(card).getAllByText(/^Paid/).length).toBeGreaterThan(0));
-    expect(card.textContent).not.toMatch(/Claimed/);
+    expect(card.textContent).not.toMatch(/Spoken for/);
   });
 
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | const doneWhen1 = side === "seller" && at === 1 && slot ? { ...doneWhen0, by: null } : doneWhen0; | const doneWhen1 = doneWhen0;
@@ -1397,7 +1397,7 @@ describe("#6: a free claim never reads like a paid order", () => {
         for (const at of [null, 30, -60] as const) {
           state.bookings = at === null ? [] : [{ ...slot(at), porch_mode: handover === "porch" ? "all_day" : null }];
           const { container, unmount } = show([free({ handover, my_side: side })]);
-          const card = (await screen.findByText("Claimed")).closest("article")!;
+          const card = (await screen.findByText("Spoken for")).closest("article")!;
           // Wait for the booking read: a booked door pickup moves to its second step.
           // Polish audit 11-27 #12 (date once): the seller's Next line no longer repeats the booked time the booking
           // panel's "Pickup:" line says right below it.
@@ -1408,7 +1408,7 @@ describe("#6: a free claim never reads like a paid order", () => {
           const acts = side === "buyer" ? at !== null && handover !== "porch" : handover === "pickup_home" && at === 30;
           const action = acts ? await within(card).findByRole("button", { name }) : null;
           expect(card.textContent, `${handover} ${side} ${at}`).not.toMatch(MONEY);
-          expect(within(card).getAllByText(/Claimed/).length).toBeGreaterThan(0);
+          expect(within(card).getAllByText(/Spoken for/).length).toBeGreaterThan(0);
           expect(container.querySelector("article")).toBe(card);
           if (action) {
             fireEvent.click(action);
@@ -2476,7 +2476,7 @@ describe("#49: a sold item's states are on its sale card", () => {
 
   it("SE-4: a free item's card says Claimed, never Sold; a paid one says Paid", async () => {
     const r = show([line({ my_side: "seller", price_cents: 0, premium_cents: 0, total_cents: 0, handover: "porch" })]);
-    await waitFor(async () => expect((await card()).textContent).toMatch(/Claimed\. Waiting on Dana to pick a pickup time\./));
+    await waitFor(async () => expect((await card()).textContent).toMatch(/Spoken for\. Waiting on Dana to pick a pickup time\./));
     expect((await card()).textContent).not.toMatch(/\bSold\b|You get|paid on/);
     r.unmount();
     show([line({ my_side: "seller", price_cents: 3200 })]);

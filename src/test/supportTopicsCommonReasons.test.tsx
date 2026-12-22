@@ -7,7 +7,7 @@
  *    label in front of the subject, so nothing is lost. A topic the old function knows never takes that path.
  *
  * @mutate supabase/functions/contact-support/index.ts |   declutter_order: 'Declutter Order', |
- * @mutate src/pages/info/Support.tsx |       if (said === OLD_FUNCTION_TOPIC_REFUSAL) ({ data, error } = await supabase.functions.invoke("contact-support", { body: fallback })); |
+ * @mutate src/components/support/SupportForm.tsx |       if (said === OLD_FUNCTION_TOPIC_REFUSAL) ({ data, error } = await supabase.functions.invoke("contact-support", { body: fallback })); |
  * @mutate src/lib/supportTopics.ts |   if (!topic \|\| !NEW_SUPPORT_TOPIC_KEYS.includes(topic.key)) return null; |   if (!topic) return null;
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

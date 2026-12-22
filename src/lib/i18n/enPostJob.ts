@@ -66,14 +66,14 @@ export const enPostJob = {
   // FTUD-153: haul-away's banner and toasts on Post a job.
   "postJob.haul.lineOne": "Haul-away for 1 item from your Declutter listings. Check the details, then set the pay.",
   "postJob.haul.lineMany": "Haul-away for {n} items from your Declutter listings. Check the details, then set the pay.",
-  "postJob.haul.badLink": "That haul-away link didn't name your items. Open Haul it away from your listing again.",
-  "postJob.haul.loadFailed": "Couldn't load your items: {why}",
+  "postJob.haul.badLink": "That haul-away link didn’t name your items. Open Haul it away from your listing again.",
+  "postJob.haul.loadFailed": "Couldn’t load your items: {why}",
   "postJob.haul.noCharity": "Couldn't find the charity you picked, so this is a plain haul-away. Pick it again on Haul it away to donate.",
   "postJob.haul.alreadyBooked": "A Helpr is already booked, or a checkout is open, for this haul-away.",
   "postJob.haul.cantNow": "These items can't be hauled away right now.",
   "postJob.haul.leftOne": "1 item couldn't be included (sold, booked, or not ready yet).",
   "postJob.haul.leftMany": "{n} items couldn't be included (sold, booked, or not ready yet).",
-  "postJob.haul.noAddress": "Couldn't load the pickup address. Type it in below.",
+  "postJob.haul.noAddress": "Couldn’t load the pickup address. Type it in below.",
   "postJob.detailsH": "A few words and a photo help Helprs say yes.",
   "postJob.priceQ": "What will you pay?",
   "postJob.whereQ": "When and where?",
@@ -101,7 +101,7 @@ export const enPostJob = {
   "postJob.f.jobType": "Job type",
   "postJob.f.once": "One-time",
   "postJob.f.repeats": "Repeats",
-  "postJob.f.group": "Group",
+  "postJob.f.group": "Crew (2+ Helprs)", // FTU-0305: "Group" read as a group event
   "postJob.f.setTime": "A set time",
   "postJob.f.anyWeek": "Any time this week",
   "postJob.f.needToday": "Need it today",
@@ -205,7 +205,7 @@ export const enPostJob = {
   // JOB-086: the 5-open-job cap, in calm words (an open job has no Helpr, so hiring or closing frees a slot).
   "postJob.limit.title": "You have {n} jobs waiting for a Helpr",
   "postJob.limit.body": "Hire someone for one, or close one you don't need, and you can post another.",
-  "postJob.limit.link": "See my posts",
+  "postJob.limit.link": "Go to Posts",
   // JOB-059: the address block (AddressBlock.tsx).
   "postJob.addr.location": "Location",
   "postJob.addr.change": "Change",
@@ -349,7 +349,14 @@ export const enPostJob = {
   "postJob.f.editRow": "Change {row}",
   // Fix queue 12-03 Q1-14 (JOB-049): back from Stripe's page without paying.
   "postJob.leftCheckout": "You left the payment page. Nothing was charged, and your job isn't posted yet.",
-  "postJob.draftLeftCheckout": "You left checkout before paying. Nothing was charged.",
+  "postJob.draftLeftCheckout": "You weren't charged. Tap to review it and pay.",
+  "postJob.draftUnpaidTitle": "“{job}” isn't posted yet",
+  "postJob.draftOpenCheckout": "We haven't received a payment for it. Tap to review it and pay.",
+  "postJob.draftUnnamed": "Your job",
+  "postJob.draftBankTitle": "“{job}” is almost posted",
+  "postJob.draftBankBody": "Your bank payment is on its way, so don't pay again. See it in Posts.",
+  "postJob.draftPostedTitle": "“{job}” is posted",
+  "postJob.draftPostedBody": "Your payment went through. See it in Posts.",
   // Fix queue 12-03 Q1-14 (FTU-0141): a guest's post opened in a browser that doesn't have it.
   "postJob.resumeNotHere": "We couldn't find your saved post in this browser. It's saved where you started it (for example inside Facebook). Open it there, or start again here.",
   // Review 12-06 (JOB-100): the save-card row names the automatic charges (one wallet, Q2143) instead of a vague clause.
@@ -449,9 +456,12 @@ export const enPostJob = {
   "postJob.resume.addPhotos": "Add photos",
   "postJob.resume.skip": "Skip",
   // JOB-050 (fix queue Q4-67).
-  "postJob.zip.unknown": "We don't know ZIP {zip} in Louisiana. Check it, or pick your address from the list.",
+  "postJob.zip.unknown": "We don’t know ZIP {zip} in Louisiana. Check it, or pick your address from the list.",
   "postJob.zip.short": "Enter the 5-digit ZIP.",
   "postJob.checkZip": "Check the ZIP to continue",
+  // Audit 12-21 JOB-059 (src/lib/jobScheduleCopy.ts).
+  "postJob.tooSoon": "Pick a start at least 2 hours from now, so a Helpr has time to see it and get there.",
+  "postJob.todayClosed": "It is too late to post a job for today. Pick tomorrow or later.",
 } as const;
 
 addEnglish(enPostJob);

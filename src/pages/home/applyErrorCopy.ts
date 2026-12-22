@@ -26,6 +26,8 @@
  */
 
 import { applicationsPausedCopy } from "@/lib/applicationsPaused";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobsHelpr";
 
 const EXACT: Record<string, string> = {
   "Already applied to this job": "You've already applied to this job.",
@@ -35,9 +37,9 @@ const EXACT: Record<string, string> = {
   // Q1009; apply_to_job is the only path). Which engine
   // answered is not something the helper can act on, so both resolve to the
   // same line — the same reasoning as the daily-limit prefix below.
-  "Cannot apply to your own job": "You can't apply to your own post.",
-  cannot_apply_to_own_job: "You can't apply to your own post.",
-  "Job is no longer accepting applications": "This job isn't accepting applications anymore.",
+  "Cannot apply to your own job": "You can’t apply to your own post.",
+  cannot_apply_to_own_job: "You can’t apply to your own post.",
+  "Job is no longer accepting applications": "This job isn’t accepting applications anymore.",
   "Job not found": "This job is no longer available.",
   // JOB-155 (12-03 audit): apply_to_job's funding gate (20261027185146). The job isn't paid for yet, so a retry
   // re-fails until the poster funds it: say so, and offer no retry.
@@ -73,7 +75,7 @@ const EXACT: Record<string, string> = {
   // The poster deleted their account; the job row survives, anonymised.
   job_has_no_owner: "The person who posted this job has closed their account.",
   // Status moved off `open` — filled, cancelled, already in progress.
-  job_not_open: "This job isn't accepting applications anymore.",
+  job_not_open: "This job isn’t accepting applications anymore.",
   // A visit inside a recurring series goes only to Helprs already on it.
   series_visit_not_open:
     "This visit is part of a recurring series, so only Helprs already on that series can take it.",
@@ -137,14 +139,56 @@ const PREFIXES: { prefix: string; copy: string }[] = [
   },
 ];
 
+/**
+ * JOB-157: each sentence above (and apply_to_job's three rate-limit sentences, lifecycleErrorCopy) by its dictionary
+ * key, so a Spanish reader gets the refusal in Spanish. Two codes that share a sentence share its key.
+ */
+export const APPLY_SENTENCE_KEY: Record<string, string> = {
+  "You've already applied to this job.": "jh.ap.err.already",
+  "You can’t apply to your own post.": "jh.ap.err.ownPost",
+  "This job isn’t accepting applications anymore.": "jh.ap.err.notAccepting",
+  "This job is no longer available.": "jh.ap.err.gone",
+  "This job isn't taking applications right now. Check back soon.": "jh.ap.err.notYet",
+  "You don't have the credentials this job requires. Add your license or insurance in your profile to apply.": "jh.ap.err.credentials",
+  "The person who posted this job has closed their account.": "jh.ap.err.noOwner",
+  "This visit is part of a recurring series, so only Helprs already on that series can take it.": "jh.ap.err.seriesOnly",
+  "This job is being held for another Helpr right now. It may open up if they pass.": "jh.ap.err.held",
+  "This job is in early access for members right now. It opens to everyone shortly.": "jh.ap.err.early",
+  "This job has already started, so it's closed to new applications.": "jh.ap.err.started",
+  "This posting has expired.": "jh.ap.err.expired",
+  "Agree to the updated Terms of Service first, then apply again.": "jh.ap.err.terms",
+  "This job isn't available to you.": "jh.ap.err.notForYou",
+  "You must be 18 or older to apply for jobs.": "jh.ap.err.under18",
+  "This applicant suggested a different day or time. Hiring them agrees to it.": "jh.ap.err.suggestedOther",
+  "This job keeps one time for everyone, so a different time can't be suggested.": "jh.ap.err.oneTime",
+  "Pick a day from today to 90 days out for the time you suggest.": "jh.ap.err.suggestDay",
+  "That's the job's own day and time. Choose \"Yes, that works\" instead.": "jh.ap.err.suggestSame",
+  "Pick a time at least 2 hours from now.": "jh.ap.timeTooSoon",
+  "Your account can't apply to jobs right now. Check your email or your profile for details.": "jh.ap.err.restricted",
+  "You've hit today's application limit — check back tomorrow.": "jh.ap.err.dayLimit",
+  "Slow down — you can apply again in a minute.": "jh.ap.err.minuteLimit",
+  "You've applied to a lot of jobs this hour — try again in a bit.": "jh.ap.err.hourLimit",
+  "You can’t apply to jobs for now. Questions? Message our team from Help.": "jh.ap.err.paused",
+};
+
+/** An apply-path sentence in the reader's language; one with no key is returned as given. */
+export function applySentenceInLang(english: string): string {
+  // The toasts write a curly apostrophe (FTU-1612); most keys above keep the straight one.
+  const key = APPLY_SENTENCE_KEY[english] ?? APPLY_SENTENCE_KEY[english.replace(/’/g, "'")];
+  return key ? wordInLang(key, english) : english;
+}
+
+/** Every sentence this file can answer with (the Spanish guard walks it: applySheetMoneySpanish1201). */
+export const allApplySentences = (): string[] => [...Object.values(EXACT), ...PREFIXES.map((r) => r.copy)];
+
 /** The helper-facing sentence for a server refusal, or null to fall through. */
 export function resolveApplyErrorCopy(message: string | null | undefined, detail?: string | null): string | null {
   if (!message) return null;
   if (message === "applications_paused") return applicationsPausedCopy(detail);
   const exact = EXACT[message];
-  if (exact) return exact;
+  if (exact) return applySentenceInLang(exact);
   for (const rule of PREFIXES) {
-    if (message.startsWith(rule.prefix)) return rule.copy;
+    if (message.startsWith(rule.prefix)) return applySentenceInLang(rule.copy);
   }
   return null;
 }

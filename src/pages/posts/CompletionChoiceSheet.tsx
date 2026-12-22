@@ -6,9 +6,8 @@
  * Path A: "All done — looks great!" → calls onConfirm(), which releases
  *          escrow via the existing complete-job flow.
  * Path B: "I need something fixed first" → expands inline revision form.
- *          On submit it writes a `job_revisions` row, updates
- *          `jobs.revision_note / revision_requested_at / status`, and
- *          notifies the helper via the notifications table.
+ *          On submit rpc_request_fix writes the `job_revisions` row, moves
+ *          the job and notifies the Helpr in one transaction (JOB-289).
  *
  * A failed job_revisions insert is a failure (Q2190: the old "PGRST202 =
  * table not deployed" skip could never fire on a table write, which answers
@@ -35,6 +34,8 @@ import { PROOF_PHOTO_TYPES, isAllowedUploadType, unsupportedUploadCopy } from "@
 import { hapticSuccess, hapticError, hapticMedium } from "@/lib/haptics";
 import { notifyJobParty } from "@/lib/notifications";
 import { report } from "@/lib/errorLogger";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { rpcErrorCode, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { PhotoProofGroup } from "@/components/PhotoProof";
 import { backgroundImport } from "@/lib/chunkReload";
 import { formatPriceExact } from "@/lib/format";
@@ -104,6 +105,33 @@ interface CompletionChoiceSheetProps {
    * closes itself when the release finishes, instead of closing first and leaving a dead grey button.
    */
   busy?: boolean;
+}
+
+/** The same request as separate writes, for the minutes between the app shipping and rpc_request_fix reaching the database. */
+async function requestFixBeforeRpc(ask: { jobId: string; userId: string; helperId: string | null | undefined; description: string; photos: string[] }) {
+  const { error: revErr } = await supabase.from("job_revisions").insert({
+    job_id: ask.jobId,
+    requested_by: ask.userId,
+    description: ask.description,
+    photos: ask.photos,
+    status: "pending",
+  });
+  if (revErr) throw revErr;
+  // track_revision_scope_creep counts the request; .select("id") catches the zero-row update that returns no error.
+  const { data, error } = await supabase
+    .from("jobs")
+    .update({ status: "revision_requested", revision_note: ask.description, revision_requested_at: new Date().toISOString() })
+    .eq("id", ask.jobId)
+    .select("id");
+  unwrapMutation(
+    { data, error },
+    {
+      action: "request this revision",
+      rejectedMessage: "Couldn't send that. The job may already be done or cancelled. Refresh the page.",
+      context: { jobId: ask.jobId },
+    },
+  );
+  if (ask.helperId) await notifyJobParty({ user_id: ask.helperId, job_id: ask.jobId, template: "revision_requested" });
 }
 
 export function CompletionChoiceSheet({
@@ -242,62 +270,28 @@ export function CompletionChoiceSheet({
       if (uploadFailed) {
         toast.error(
           photoPaths.length > 0
-            ? "Some photos couldn't be attached. Your note was still sent."
-            : "Your photos couldn't be attached. Your note was still sent.",
+            ? "Some photos couldn’t be attached. Your note was still sent."
+            : "Your photos couldn’t be attached. Your note was still sent.",
         );
       }
 
-      // The formal job_revisions row first.
-      const { error: revErr } = await supabase.from("job_revisions").insert({
-        job_id: jobId,
-        requested_by: userId,
-        description: description.trim(),
-        photos: photoPaths,
-        status: "pending",
+      // JOB-289: one call writes the request, moves the job and tells the Helpr, or does none of it.
+      const { error: askErr } = await supabase.rpc("rpc_request_fix", {
+        p_job_id: jobId,
+        p_description: description.trim(),
+        p_photos: photoPaths,
       });
-
-      if (revErr) throw revErr;
-
-      // Legacy path — always run to keep jobs.status in sync for all read paths
-      const now = new Date().toISOString();
-      const { data: jobRows, error: jobErr } = await supabase.from("jobs").update({
-        status: "revision_requested",
-        revision_note: description.trim(),
-        revision_requested_at: now,
-        revision_count: (await (async () => {
-          // Increment revision_count defensively
-          const { data, error } = await supabase
-            .from("jobs")
-            .select("revision_count")
-            .eq("id", jobId)
-            .single();
-          if (error) {
-            // Surface the swallowed read failure, but keep the `?? 0`
-            // fallback so a failed read doesn't silently reset the
-            // counter to 1 on the update below.
-            report(error, { tags: { source: "CompletionChoiceSheet.revisionCount" } });
-          }
-          return (data?.revision_count ?? 0) + 1;
-        })()),
-      }).eq("id", jobId).select("id");
-
-      // .select("id") + row check: this is the write that holds the payment in
-      // escrow while the fix happens. A zero-row update returns error === null,
-      // and the helper would be notified about a revision the job never entered.
-      unwrapMutation(
-        { data: jobRows, error: jobErr },
-        {
-          action: "request this revision",
-          rejectedMessage: "Couldn't send that. The job may already be done or cancelled. Refresh the page.",
-          context: { jobId },
-        },
-      );
-
-      // Notify helper
-      if (helperId) {
-        // Server-built copy (Q223): it quotes the job_revisions row written
-        // above, not this form's text.
-        await notifyJobParty({ user_id: helperId, job_id: jobId, template: "revision_requested" });
+      if (askErr && isMissingRpcNamed(askErr, "rpc_request_fix")) {
+        await requestFixBeforeRpc({ jobId, userId, helperId, description: description.trim(), photos: photoPaths });
+      } else if (askErr) {
+        const refused = (await rpcErrorCode("rpc_request_fix", askErr)) ? rpcErrorMessage("rpc_request_fix", askErr) : null;
+        if (refused) {
+          // The server said no for a reason she can act on: say it, and leave what she typed.
+          hapticError();
+          toast.error(refused);
+          return;
+        }
+        throw askErr;
       }
 
       hapticSuccess();
@@ -311,7 +305,7 @@ export function CompletionChoiceSheet({
       report(err instanceof Error ? err : new Error(String(err)), {
         tags: { source: "CompletionChoiceSheet.submitRevision" },
       });
-      toast.error("Couldn't send that. Please try again.");
+      toast.error("Couldn’t send that. Try again.");
     } finally {
       setSubmitting(false);
     }

@@ -9,8 +9,8 @@
  */
 // @mutate supabase/migrations/20261215211502_dec430_wanted_point_free.sql | 'seller_name', CASE WHEN public.declutter_names_hidden(v_uid, o.seller_id) THEN | 'seller_name', CASE WHEN false THEN
 // @mutate supabase/migrations/20261203154627_listed_for_me_shows_the_listing.sql | CASE WHEN public.declutter_names_hidden(l.seller_id, l.helpr_id) THEN '' | CASE WHEN false THEN ''
-// @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |                     WHEN public.declutter_names_hidden(s.owner_id, t.buyer_id) THEN 'A shopper'\n                    ELSE |                     WHEN false THEN 'A shopper'\n                    ELSE
-// @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |                         WHEN public.declutter_names_hidden(s.owner_id, t.buyer_id) THEN 'A shopper'\n                        ELSE |                         WHEN false THEN 'A shopper'\n                        ELSE
+// @mutate supabase/migrations/20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |                     WHEN public.declutter_names_hidden(s.owner_id, t.buyer_id) THEN 'A shopper'\n                    ELSE |                     WHEN false THEN 'A shopper'\n                    ELSE
+// @mutate supabase/migrations/20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |                         WHEN public.declutter_names_hidden(s.owner_id, t.buyer_id) THEN 'A shopper'\n                        ELSE |                         WHEN false THEN 'A shopper'\n                        ELSE
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -26,7 +26,7 @@ describe("no name across a block or a ban: My Wanted, Listed for you, Shops chat
     // test-account shop rule); the name rule below still reads it.
     // SHO-404 (20261217022619) restated shops_talk_view and shops_my_talks verbatim but for the switch-off carve-out.
     // declutter_listed_for_me: DEC-522 (20261203154627) restated it with the listing's own fields; the name rule is unchanged.
-    const NEWER: Record<string, RegExp> = { declutter_my_wanted: /20261215211502_dec430_wanted_point_free\.sql$/, shops_talk_view: /20261217022619_shops_talk_open_order_while_off\.sql$/, shops_my_talks: /20261217022619_shops_talk_open_order_while_off\.sql$/, declutter_listed_for_me: /20261203154627_listed_for_me_shows_the_listing\.sql$/ };
+    const NEWER: Record<string, RegExp> = { declutter_my_wanted: /20261215211502_dec430_wanted_point_free\.sql$/, shops_talk_view: /20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages\.sql$/, shops_my_talks: /20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages\.sql$/, declutter_listed_for_me: /20261203154627_listed_for_me_shows_the_listing\.sql$/ };
     for (const fn of ["declutter_my_wanted", "declutter_listed_for_me", "shops_my_talks", "shops_talk_view"]) {
       expect(defs.get(fn)?.file, fn).toMatch(NEWER[fn] ?? MIG);
       expect(body(fn).length, fn).toBeGreaterThan(600);

@@ -640,7 +640,7 @@ describe("PayoutSetupForm, a registered business sets up a business payout accou
     fireEvent.click(await screen.findByRole("checkbox", { name: /registered business/ }));
     fireEvent.click(screen.getByRole("button", { name: /Set up payouts/ }));
 
-    expect((await screen.findByTestId("payout-start-error")).textContent).toMatch(/business's legal name/);
+    expect((await screen.findByTestId("payout-start-error")).textContent).toMatch(/business’s legal name/);
     expect(onboardBodies()).toEqual([]);
     expect(requireBiometricMock).not.toHaveBeenCalled();
   });

@@ -9,6 +9,7 @@
 // the user sees an inline field error and a fix, instead of a failed save.
 // When the server still says no, its message is shown VERBATIM — it names
 // the class and the field, and it is the authority.
+import { wordInLang } from "@/lib/i18n/inLang";
 import { scanMessage } from "./messageScanner";
 
 export type ContactLeakField = "job title" | "job description" | "bio" | "materials note" | "access and parking notes";
@@ -21,7 +22,14 @@ export function contactLeakFieldError(text: string, field: ContactLeakField): st
   const fix = field === "bio"
     ? "Keep contact details and payment off your profile; hiring and payment happen in the app."
     : "Keep contact details and payment off the post; hiring and payment happen in the app.";
-  return `${hits[0].label} in ${where} ("${hits[0].match}"). ${fix}`;
+  // JOB-059: the same sentence in Spanish; the label's words are keyed by the scanner's own type.
+  const { label, match, type } = hits[0];
+  return wordInLang("pjs.leak", `${label} in ${where} ("${match}"). ${fix}`, {
+    label: wordInLang(label === "Asking to call" ? "pjs.leak.label.call" : `pjs.leak.label.${type}`, label),
+    where: wordInLang(`pjs.leak.where.${field}`, where),
+    match,
+    fix: wordInLang(field === "bio" ? "pjs.leak.fixBio" : "pjs.leak.fixPost", fix),
+  });
 }
 
 /**

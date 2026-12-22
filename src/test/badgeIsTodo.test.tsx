@@ -13,11 +13,11 @@
  * real Home (only the network is faked): badge == to-dos == "Needs you · n" (owner polish 11-20: a short list, its rows).
  *
  * @mutate src/components/mobileNav/dockBadgeCount.ts |     : badgeKey === "todoShops"\n          ? todo.shops |     : badgeKey === "todoShops"\n          ? todo.total
- * @mutate src/components/mobileNav/dockItems.ts | label: shops.label, badgeKey: "todoShops", comingSoon: true }, | label: shops.label, comingSoon: true },
+ * @mutate src/components/mobileNav/dockItems.ts | label: shops.label, badgeKey: "todoShops" }, | label: shops.label },
  * @mutate src/components/NeedsYouBridge.tsx | publishNeedsYou(uid, { total: jobs + shops + declutter, jobs, shops, declutter, declutterBuying, declutterSelling, jobsPosted, jobsWorking }); | publishNeedsYou(uid, { total: jobs, jobs, shops, declutter, declutterBuying, declutterSelling, jobsPosted, jobsWorking });
  * @mutate src/components/DesktopSidebarNav.tsx |     if (key === "todoShops") return todo.shops; |     if (key === "todoShops") return 0;
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |   const { todos, loading: todosLoading, onOldCall } = useNeedsYouTodos(user, { helperNames: posted.helperNames }); |   const { loading: todosLoading, onOldCall } = useNeedsYouTodos(user, { helperNames: posted.helperNames }); const todos = useNeedsYouTodos(user).todos.slice(1);
- * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |   const postedNeeds = posted.filter((j) => (cd[j.id] ? contStep(j.id, "poster", null)?.who === "you" : postedActivityBucket(j, i.pendingApplicantCounts[j.id] ?? 0) === "needs_you")); |   const postedNeeds = posted.flatMap((j) => (postedActivityBucket(j, i.pendingApplicantCounts[j.id] ?? 0) === "needs_you" ? Array.from({ length: Math.max(1, i.pendingApplicantCounts[j.id] ?? 0) }, () => j) : []));
+ * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |   const postedNeeds = posted.filter((j) => (cd[j.id] && !scheduleAskedOfMe(j) ? contStep(j.id, "poster", null)?.who === "you" : postedActivityBucket(j, i.pendingApplicantCounts[j.id] ?? 0) === "needs_you")); |   const postedNeeds = posted.flatMap((j) => (postedActivityBucket(j, i.pendingApplicantCounts[j.id] ?? 0) === "needs_you" ? Array.from({ length: Math.max(1, i.pendingApplicantCounts[j.id] ?? 0) }, () => j) : []));
  * @mutate src/components/DesktopSidebarNav.tsx | const count = soon \|\| (path === exploreItem.path && visibleSections.length > 0) ? 0 : badgeFor(badgeKey); | const count = soon ? 0 : badgeFor(badgeKey);
  */
 import { describe, it, expect, vi, afterEach } from "vitest";

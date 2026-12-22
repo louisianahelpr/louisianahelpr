@@ -58,8 +58,8 @@ describe("V-424 / V-427 / V-428: Work record", () => {
   });
   it("V-427: no lone dash for an Active period with no jobs", () => {
     expect(WORK_RECORD_NO_JOBS_YET).toBe("No jobs yet");
-    expect(src).toContain(": WORK_RECORD_NO_JOBS_YET");
-    expect(code("src/components/profile/WorkRecordReserve.tsx")).toContain('["Active period", WORK_RECORD_NO_JOBS_YET]');
+    expect(src).toContain(": workRecordNoJobsYet()");
+    expect(code("src/components/profile/WorkRecordReserve.tsx")).toContain('[wordInLang("jt.record.activePeriod", "Active period"), workRecordNoJobsYet()]');
   });
   it("V-428: the facts stack as rows on a phone and are three columns from sm, sheet and reserve alike", () => {
     expect(WORK_RECORD_FACTS_GRID).toMatch(/^grid grid-cols-1 .*sm:grid-cols-3/);

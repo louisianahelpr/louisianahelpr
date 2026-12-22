@@ -6,7 +6,7 @@
  *
  * Audit 11-21 (P25): the header and the shield card said the rule twice on one screen; only the card says it now.
  * @mutate src/lib/i18n/enPostJob.ts |   "postJob.whereH": "Pick the day, then the place.", |   "postJob.whereH": "Helprs see the area now and your street address after you hire.",
- * @mutate src/components/postjob/LogisticsSection.tsx | and the distance. {STREET_ADDRESS_RULE} | and the distance. The street address is shared after you hire.
+ * @mutate src/components/postjob/LogisticsSection.tsx | {wordInLang("pjs.streetRule", STREET_ADDRESS_RULE)} | {"The street address is shared after you hire."}
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync, statSync } from "node:fs";
@@ -34,7 +34,7 @@ describe("Q2614: one rule for the street address on Post a job", () => {
 
   it("the Location help says the same rule, from the same constant", () => {
     const src = blankComments(readFileSync("src/components/postjob/LogisticsSection.tsx", "utf8"));
-    expect(src).toContain("and the distance. {STREET_ADDRESS_RULE}");
+    expect(src).toContain('{wordInLang("pjs.streetRule", STREET_ADDRESS_RULE)}');
   });
 
   it("no Post a job source ties the address to the hire", () => {

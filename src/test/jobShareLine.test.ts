@@ -26,7 +26,7 @@ const POSTER = "0a0b0c0d-1111-4222-8333-444455556666";
 // 2037: a fixed far-out day (jobDayFixtureTimezone); 2037-11-29 is a Sunday.
 const row = (over: Record<string, unknown> = {}) => ({
   id: JOB, title: "Clean the kitchen", category: "cleaning", budget: 130, location: "New Iberia, LA", parish: "Iberia",
-  date_needed: "2037-11-29", date_window_end: null, pricing_mode: "set_price", expires_at: null, photos: null,
+  date_needed: "2037-11-29", date_window_end: null, pricing_mode: "set_price", expires_at: null,
   urgent_fee: 0, is_group_job: false, helpers_needed: 1, helper_fee_flat_cents: null, helper_fee_percent: null, ...over,
 });
 
@@ -50,12 +50,14 @@ describe("F269a: one share line for a job (jobShareLine.mjs)", () => {
 describe("F269a: api/share.ts and the page say the same words", () => {
   let handler: { fetch: (req: Request) => Promise<Response> };
   let jobRows: unknown[] = [];
+  let hasPhoto = false;
   let lastSelect = "";
   beforeAll(async () => {
     vi.stubEnv("VITE_SUPABASE_URL", SB);
     vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "anon-key");
     vi.stubGlobal("fetch", async (url: string) => {
       const u = String(url);
+      if (u.endsWith("/rpc/open_job_has_photo")) return new Response(JSON.stringify(hasPhoto), { status: 200, headers: { "Content-Type": "application/json" } });
       if (!u.includes("/rest/v1/open_jobs_browse?")) throw new Error(`unexpected fetch ${u}`);
       lastSelect = decodeURIComponent(new URL(u).searchParams.get("select") ?? "");
       return new Response(JSON.stringify(jobRows), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -87,12 +89,13 @@ describe("F269a: api/share.ts and the page say the same words", () => {
   });
 
   it("og:image/twitter:image is the job's own first photo, else the shell's Helpr mark", async () => {
-    jobRows = [row({ photos: [`${SB}/storage/v1/object/public/job-photos/${POSTER}/jobs/a.jpg`] })];
+    jobRows = [row({})];
+    hasPhoto = true;
     const withPhoto = await html();
     expect(meta(withPhoto, "property", "og:image")).toBe(`${SB}/functions/v1/shop-photo?id=${JOB}&amp;kind=job&amp;w=1200&amp;og=1`);
     expect(meta(withPhoto, "name", "twitter:image")).toBe(`${SB}/functions/v1/shop-photo?id=${JOB}&amp;kind=job&amp;w=1200&amp;og=1`);
     expect(withPhoto).not.toContain(POSTER);
-    jobRows = [row({ photos: [] })];
+    hasPhoto = false;
     const none = await html();
     expect(meta(none, "property", "og:image")).toMatch(/^https:\/\/www\.louisianahelpr\.com\/og-image\.png/);
   });

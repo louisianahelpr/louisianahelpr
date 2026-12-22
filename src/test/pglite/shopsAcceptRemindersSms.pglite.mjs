@@ -14,6 +14,7 @@
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";
+import { realNotifyStrictSql } from "./realNotifyStrict.mjs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const SMS = new URL("../../../supabase/migrations/20261021193738_sms_alerts.sql", import.meta.url).pathname;
@@ -80,25 +81,22 @@ CREATE TABLE public.declutter_orders (id uuid primary key default gen_random_uui
 CREATE TABLE public.declutter_cart_items (id uuid primary key default gen_random_uuid(), order_id uuid, item_id uuid, created_at timestamptz default now());
 CREATE TABLE public.declutter_refund_requests (id uuid primary key default gen_random_uuid(), order_id uuid, status text,
   answer_by timestamptz, offer_answer_by timestamptz, is_seed boolean default false);
-CREATE TABLE public.notify_fail (on_title text);
-CREATE FUNCTION public.declutter_notify_strict(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
-RETURNS void LANGUAGE plpgsql AS $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM public.notify_fail WHERE on_title = p_title) THEN RAISE EXCEPTION 'planted notice failure'; END IF;
-  INSERT INTO public.notifications (user_id, type, title, message, link) VALUES (p_user, p_type, p_title, p_message, p_link);
-END $$;
 CREATE TABLE public.shops (id uuid primary key default gen_random_uuid(), name text);
 CREATE TABLE public.shop_orders (id uuid primary key default gen_random_uuid(), shop_id uuid, buyer_id uuid, seller_id uuid,
   status text, accept_by timestamptz, is_seed boolean default false);
 CREATE FUNCTION public.declutter_book_by_reminder_sweep(p_now timestamptz DEFAULT now()) RETURNS integer LANGUAGE sql AS $$ SELECT 7 $$;
 `);
 
+await db.exec(realNotifyStrictSql());
 await db.exec(readFileSync(BASE, "utf8"));
 await db.exec(readFileSync(STEP_DONE, "utf8"));
 if (!skip) {
   const sql = readFileSync(NEW, "utf8");
   for (let i = 1; i <= 3; i++) { await db.exec(sql); console.log("apply", i, "ok"); }
 }
+// This migration alone texted nobody in production: it matched type 'new_offers', and the real notifier stores
+// 'shops_orders'. 20261206172242 is the fix that made these texts go, so the claims below hold with both applied.
+await db.exec(readFileSync(new URL("../../../supabase/migrations/20261206172242_shops_accept_reminder_texts.sql", import.meta.url), "utf8"));
 
 // Louisiana noon on a fixed day far from the real clock (CST = UTC-6 on 2030-11-12).
 const T = "2030-11-12T18:00:00Z";
@@ -122,7 +120,7 @@ const H1 = await order(at(10));
 check("H1 setup: one shop reminder", (await sweepAt(0)) === 1);
 await claim(0);
 const t1 = await texts(0);
-check("H1: 'Answer the new order' is texted as a needs-you reminder and goes", t1.length === 1 && t1[0].title === "Answer the new order" && t1[0].type === "new_offers" && t1[0].status === "queued", JSON.stringify(t1));
+check("H1: 'Answer the new order' is texted as a needs-you reminder and goes", t1.length === 1 && t1[0].title === "Answer the new order" && t1[0].type === "shops_orders" && t1[0].status === "queued", JSON.stringify(t1));
 await q(`update shop_orders set status='declined' where id=$1`, [H1]);
 
 // H2: the shop accepts while the text waits: dropped as step_done.

@@ -17,7 +17,8 @@ import { requireOnline } from "@/lib/requireOnline";
 // daily-application-limit entry can no longer be an exact string (the cap is
 // an admin setting now and the trigger interpolates it), and a lookup with a
 // prefix rule in it needs a unit test. See applyErrorCopy.ts.
-import { resolveApplyErrorCopy, isAlreadyAppliedRefusal } from "./applyErrorCopy";
+import { applySentenceInLang, resolveApplyErrorCopy, isAlreadyAppliedRefusal } from "./applyErrorCopy";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { ApplyVars, ApplySnapshot, DashboardContextSlice } from "./dashboardTypes";
 import type { ApplyTimeSuggestion } from "@/components/dashboard/applyConfirmDialog/ApplyTimeQuestion";
@@ -124,7 +125,7 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
     hapticMedium(); // confirm tap on Apply
     if (!user) { navigate("/login"); return false; }
     const job = allJobs.find((j) => j.id === jobId);
-    if (job && job.customer_id === user.id) { toast.error("You can't apply to your own post."); return false; }
+    if (job && job.customer_id === user.id) { toast.error(applySentenceInLang("You can’t apply to your own post.")); return false; }
 
     // Applying to a job never prompts identity verification — that gate belongs
     // to posting a job and to a helper's first accepted job, not to browsing +
@@ -247,11 +248,11 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
       }
       const code = (err as { code?: string } | null)?.code;
       if (code === "23505") {
-        toast.error("You've already applied.");
+        toast.error(applySentenceInLang("You’ve already applied to this job."));
       } else if (code === "RATE_LIMITED") {
         // The window-specific message from apply_to_job's refusal (lifecycleErrorCopy).
         // No retry — by definition the user has to wait the window out.
-        toast.error(userFacingError(err, "Couldn't send your application — try again?"));
+        toast.error(applySentenceInLang(userFacingError(err, wordInLang("jh.ap.notSentTry", "Couldn’t send your application. Try again."))));
       } else if (resolveApplyErrorCopy((err as { message?: string } | null)?.message, (err as { details?: string } | null)?.details)) {
         // The apply_to_job RPC RAISEs a specific human reason (empty bid price,
         // already applied, own job, job closed, not found). Surface THAT reason
@@ -270,8 +271,8 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
         }
         // A failure on the wire says so (slow-network 41599676917: Apply pressed offline
         // only ever said "Couldn't send", never that the connection was the reason).
-        errorToast("Couldn't send your application through", {
-          description: isNetworkFailure(err) ? "Check your connection, then tap retry." : "Tap retry to try again.",
+        errorToast(wordInLang("jh.ap.notSent", "Couldn’t send your application through"), {
+          description: isNetworkFailure(err) ? wordInLang("jh.ap.notSentNet", "Check your connection, then tap retry.") : wordInLang("jh.ap.notSentRetry", "Tap retry to try again."),
           onRetry: () => applyMutation.mutate(vars),
         });
       }
@@ -420,7 +421,7 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
     // trip (two, with the old rate check: 1.07s of blank screen on 3G in live
     // slow-network run 35936336468, Q324; JOB-145 dropped that check). Say it
     // is sending until the pop-up opens or the apply fails.
-    toast.loading("Sending your application…", { id: APPLY_PENDING_TOAST_ID });
+    toast.loading(wordInLang("jh.ap.sending", "Sending your application…"), { id: APPLY_PENDING_TOAST_ID });
     applyMutation.mutate(
       { jobId, helperId: user.id, message, suggestion },
       { onSettled: () => { applyInFlight.current = false; setApplyLoading(false); toast.dismiss(APPLY_PENDING_TOAST_ID); } },

@@ -61,9 +61,10 @@ describe("job Checkout Sessions name their payment methods and present dollars o
 
   it("finds every create-payment Checkout Session (escrow, gift shortfall, tip, recurring visit)", () => {
     // FLOOR and exact: five sessions since Q2399 (card hold at post, 2026-10-25): the fifth is the SETUP-mode
-    // session of a job more than 6 days out (it saves the card; the hold is placed later). A new one must be added here on purpose.
+    // session of a job more than 6 days out (it saves the card; the hold is placed later). Sixth (audit 12-21):
+    // the page that confirms a card again when a hold needs it, card and Link only (a bank payment cannot replace a hold). A new one must be added here on purpose.
     expect(calls.length).toBeGreaterThan(3);
-    expect(calls.length).toBe(5);
+    expect(calls.length).toBe(6);
   });
 
   it("each sets payment_method_types and turns Adaptive Pricing off (a setup session has no amount to convert)", () => {

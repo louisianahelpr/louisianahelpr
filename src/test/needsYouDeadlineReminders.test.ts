@@ -50,10 +50,10 @@ function newestScheduling(job: string): string {
 }
 
 describe("needs-you deadline reminders (A3-85)", () => {
-  // @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |      WHERE o.status = 'open' AND o.awaiting IN ('seller', 'buyer') |      WHERE o.awaiting IN ('seller', 'buyer')
-  // @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |        AND ((q.status = 'open' AND q.answer_by > p_now | AND ((q.answer_by > p_now
-  // @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |                       AND s.sent_at >= v_day_start) >= 2; |                       AND s.sent_at >= v_day_start) >= 3;
-  // @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |   IF public.needs_you_reminder_quiet(p_now) THEN\n    RETURN 0; |   IF false THEN\n    RETURN 0;
+  // @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |      WHERE o.status = 'open' AND o.awaiting IN ('seller', 'buyer') |      WHERE o.awaiting IN ('seller', 'buyer')
+  // @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |        AND ((q.status = 'open' AND q.answer_by > p_now | AND ((q.answer_by > p_now
+  // @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |                       AND s.sent_at >= v_day_start) >= 2; |                       AND s.sent_at >= v_day_start) >= 3;
+  // @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |   IF public.needs_you_reminder_quiet(p_now) THEN\n    RETURN 0; |   IF false THEN\n    RETURN 0;
   it("the sweep reminds only while the step is open and before its deadline, 2 a day per item, never in quiet hours", () => {
     const body = newestFunctionBody("sweep_needs_you_reminders");
     expect(body.length).toBeGreaterThan(2000);
@@ -70,8 +70,8 @@ describe("needs-you deadline reminders (A3-85)", () => {
     expect(quiet).toContain("< time '08:00'");
   });
 
-  // @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |                                                                   'Choose a pickup within 24 hours', '2 hours left to choose a pickup') THEN 'needs_you' |                                                                   'Choose a pickup within 24 hours') THEN 'needs_you'
-  // @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'needs_you' |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'job_update'
+  // @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql |                                                                   'Choose a pickup within 24 hours', '2 hours left to choose a pickup') THEN 'needs_you' |                                                                   'Choose a pickup within 24 hours') THEN 'needs_you'
+  // @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'needs_you' |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'job_update'
   // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'shops_orders', 'declutter_sales')) |                      'declutter_refunds', 'declutter_pickups', 'shops_orders', 'declutter_sales'))
   // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |       OR (r.kind = 'needs_you' AND n.created_at < v_now - interval '1 hour') |       OR false
   it("every needs-you notice is texted as 'needs_you', the trigger wakes for its types, and a late text is dropped", () => {
@@ -123,6 +123,7 @@ describe("needs-you deadline reminders (A3-85)", () => {
   });
 
   // @mutate supabase/migrations/20261102002011_needs_you_deadline_reminders.sql |       $c$SELECT public.cron_record_work('declutter-book-by-reminders', to_jsonb(public.sweep_deadline_reminders()));$c$); |       $c$SELECT public.cron_record_work('declutter-book-by-reminders', to_jsonb(public.declutter_book_by_reminder_sweep()));$c$);
+  // @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql |     v_jobs_needs_you := public.sweep_jobs_needs_you_reminders(p_now); |     v_jobs_needs_you := 0;
   it("the cron runs both deadline sweeps on the book-by job's existing line", () => {
     const sql = newestScheduling("declutter-book-by-reminders");
     expect(sql).toContain("PERFORM cron.schedule('declutter-book-by-reminders', '2-59/10 * * * *',");
@@ -130,5 +131,7 @@ describe("needs-you deadline reminders (A3-85)", () => {
     const wrap = newestFunctionBody("sweep_deadline_reminders");
     expect(wrap).toContain("v_book_by := public.declutter_book_by_reminder_sweep(p_now);");
     expect(wrap).toContain("v_needs_you := public.sweep_needs_you_reminders(p_now);");
+    // JOB-462: the Jobs steps (offer, refund request, Guarantee, asked-for fix) run on the same line.
+    expect(wrap).toContain("v_jobs_needs_you := public.sweep_jobs_needs_you_reminders(p_now);");
   });
 });

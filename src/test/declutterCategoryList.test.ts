@@ -60,7 +60,7 @@ describe("Declutter's one category list", () => {
   it("the Browse filter and the Sell pickers show the categories under their headings", () => {
     const filter = blankComments(readFileSync("src/components/declutter/DeclutterFilterPanel.tsx", "utf8"));
     expect(filter).toMatch(/\{CATEGORY_GROUPS\.map\(\(g\) => \{/);
-    for (const f of ["src/components/declutter/SellSummaryCard.tsx", "src/components/declutter/DeclutterSellView.tsx", "src/components/declutter/DeclutterEditListing.tsx"]) {
+    for (const f of ["src/components/declutter/SellSummaryCard.tsx", "src/components/declutter/DeclutterEditListing.tsx"]) {
       expect(blankComments(readFileSync(f, "utf8")), f).toMatch(/groups=\{CATEGORY_GROUPS\}/);
     }
   });

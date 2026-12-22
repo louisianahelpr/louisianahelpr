@@ -1,6 +1,6 @@
 // @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |   IF v_photos < 1 OR v_photos > 12 THEN |   IF v_photos < 3 OR v_photos > 12 THEN
 // @mutate src/lib/declutter/photoRules.ts | export const DECLUTTER_MIN_PHOTOS = 1; | export const DECLUTTER_MIN_PHOTOS = 3;
-// @mutate src/components/declutter/DeclutterSellView.tsx | photoCount >= DECLUTTER_MIN_PHOTOS && ( | photoCount >= 3 && (
+// @mutate src/components/declutter/SellOneScreen.tsx | s.photoTotal < DECLUTTER_MIN_PHOTOS | s.photoTotal < 3
 //
 // Owner decision 2026-10-20 (pop-up on the Cowork design audit): ONE photo is
 // enough to list on Declutter (it was 3). The minimum lived in five places:
@@ -45,7 +45,7 @@ describe("Declutter photo minimum: one number, app and server", () => {
     const offenders: string[] = [];
     for (const f of files) {
       const src = blankComments(readFileSync(join(DIR, f), "utf8"));
-      for (const m of src.matchAll(/\b(photoCount|count|n)\s*(?:>=|<|>|<=)\s*(\d+)\b|of \d+ photos|at least \d+ photos/g)) {
+      for (const m of src.matchAll(/\b(photoCount|photoTotal|count|n)\s*(?:>=|<|>|<=)\s*(\d+)\b|of \d+ photos|at least \d+ photos/g)) {
         // `n` is also the strikes count in StrikeCount; only lines about photos count.
         const line = src.slice(src.lastIndexOf("\n", m.index!) + 1, src.indexOf("\n", m.index!));
         // "> 0" (any photo at all, e.g. the AI draft) is not a minimum.

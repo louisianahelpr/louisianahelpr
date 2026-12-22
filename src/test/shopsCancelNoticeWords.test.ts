@@ -4,8 +4,8 @@
  * so no newest Shops function body may say "free-cancel time" in its text (20261118055756 changed the last four in
  * shops_buyer_cancel_order). Class guard over every newest function body that touches shop_orders.
  */
-// @mutate supabase/migrations/20261217014349_shops_cancel_refund_words_and_emails.sql | inside your refund time. Don''t make it; | inside your free-cancel time. Don''t make it;
-// @mutate supabase/migrations/20261217014349_shops_cancel_refund_words_and_emails.sql | 'The cancel-for-a-refund time for this order has changed. | 'The free-cancel time for this order has changed.
+// @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | inside your refund time. Don''t make it; | inside your free-cancel time. Don''t make it;
+// @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | 'The cancel-for-a-refund time for this order has changed. | 'The free-cancel time for this order has changed.
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { blankSqlComments } from "./helpers/blankNonCode";

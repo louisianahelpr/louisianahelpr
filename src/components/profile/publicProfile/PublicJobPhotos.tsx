@@ -73,7 +73,7 @@ export function MyJobPhotosPicker({ handle }: { handle: string }) {
       await setJobPhotoShown(jobId, path, next);
       await Promise.all([qc.invalidateQueries({ queryKey: MY_JOB_PHOTOS_KEY }), qc.invalidateQueries({ queryKey: publicJobPhotosKey(handle) })]);
     } catch (e) {
-      toast.error(userFacingError(e, "We couldn't change that photo on your page. Try again."));
+      toast.error(userFacingError(e, "Couldn’t change that photo on your page. Try again."));
     } finally {
       setBusy(null);
     }

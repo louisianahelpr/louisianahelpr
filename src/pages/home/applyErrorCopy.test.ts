@@ -42,11 +42,11 @@ describe("resolveApplyErrorCopy", () => {
       "You've already applied to this job.",
     );
     expect(resolveApplyErrorCopy("Cannot apply to your own job")).toBe(
-      "You can't apply to your own post.",
+      "You can’t apply to your own post.",
     );
     expect(resolveApplyErrorCopy("Job not found")).toBe("This job is no longer available.");
     expect(resolveApplyErrorCopy("Job is no longer accepting applications")).toBe(
-      "This job isn't accepting applications anymore.",
+      "This job isn’t accepting applications anymore.",
     );
     expect(resolveApplyErrorCopy("credential_tier_required")).toMatch(/license or insurance/);
   });
@@ -81,7 +81,7 @@ describe("resolveApplyErrorCopy", () => {
     // front of the client's direct-INSERT fallback. A helper who hits the
     // trigger path must not get the generic retry toast for a refusal that
     // re-fails identically on every retry.
-    const same = "You can't apply to your own post.";
+    const same = "You can’t apply to your own post.";
     expect(resolveApplyErrorCopy("Cannot apply to your own job")).toBe(same);
     expect(resolveApplyErrorCopy("cannot_apply_to_own_job")).toBe(same);
   });
@@ -95,7 +95,7 @@ describe("resolveApplyErrorCopy", () => {
     );
     const m = migration.match(/RAISE EXCEPTION '(cannot_apply_to_own_job)'/);
     expect(m, "the C3 guard's RAISE was not found — did the code move?").toBeTruthy();
-    expect(resolveApplyErrorCopy(m![1])).toBe("You can't apply to your own post.");
+    expect(resolveApplyErrorCopy(m![1])).toBe("You can’t apply to your own post.");
   });
 });
 
@@ -103,4 +103,4 @@ describe("resolveApplyErrorCopy", () => {
 // trigger interpolate the configured cap, so an exact-string key matches none
 // of the sentences prod can raise and the helper gets a generic Retry toast for
 // a refusal that re-fails identically.
-// @mutate src/pages/home/applyErrorCopy.ts | if (message.startsWith(rule.prefix)) return rule.copy; | if (message === rule.prefix) return rule.copy;
+// @mutate src/pages/home/applyErrorCopy.ts | if (message.startsWith(rule.prefix)) return applySentenceInLang(rule.copy); | if (message === rule.prefix) return applySentenceInLang(rule.copy);

@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useNavigate } from "react-router-dom";
 import { CalendarPlus } from "lucide-react";
 import { JobMetaLine, shortTime } from "@/components/job/JobMetaLine";
@@ -119,7 +120,7 @@ export const ScheduleCard = ({
   // Q1272 (2): says why the figure is lower while the one-time setup fee is still owed.
   const fixedPay = isGiveawayFixedPayJob(job);
   const feeTakenHere = !isPosted && !isSettledForDisplay(job) && job.status !== "disputed" && firstPayoutFee > 0;
-  const amountTitle = isPosted ? "Your budget for this job" : fixedPay ? undefined : `Your take-home${feeTakenHere ? ` after the one-time $${formatPrice(firstPayoutFee)} setup fee from your first payout` : ""}`;
+  const amountTitle = isPosted ? wordInLang("jt.sched.yourBudgetForThisJob", "Your budget for this job") : fixedPay ? undefined : feeTakenHere ? wordInLang("jt.sched.yourTakeHomeAfterSetup", `Your take-home after the one-time $${formatPrice(firstPayoutFee)} setup fee from your first payout`, { fee: formatPrice(firstPayoutFee) }) : wordInLang("jt.sched.yourTakeHome", "Your take-home");
 
   return (
     <JobCardShell
@@ -154,7 +155,9 @@ export const ScheduleCard = ({
              in the same words, plus where the tap goes — without it a screen
              reader would read title, money, place, date, time, status and role
              as one undifferentiated run. */
-          aria-label={`${job.title} — ${isPosted ? "you posted this" : "you're helping"}, ${statusWord}. Opens this job.`}
+          aria-label={isPosted
+            ? wordInLang("jt.sched.openPosted", `${job.title} — you posted this, ${statusWord}. Opens this job.`, { title: job.title, status: statusWord })
+            : wordInLang("jt.sched.openHelping", `${job.title} — you're helping, ${statusWord}. Opens this job.`, { title: job.title, status: statusWord })}
           className="peer absolute inset-0 w-full h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[hsl(var(--ring))]"
         />
         {/* `pt-6` clears the category tab JobCardShell paints over the top-left
@@ -229,7 +232,7 @@ export const ScheduleCard = ({
                 to a calendar, so it shows only while the job is still ahead. */}
             {job.status !== "completed" && <button
               type="button"
-              aria-label="Add to calendar"
+              aria-label={wordInLang("jt.sched.addToCalendar", "Add to calendar")}
               onClick={(e) => {
                 e.stopPropagation();
                 void exportJobRowToCalendar(job);
@@ -247,7 +250,7 @@ export const ScheduleCard = ({
                   two-column list), so the city in the same row is not cut to
                   "N…" or dropped. Measured on the cloud branch at 375: the city
                   vanished; at 1024: "N…". */}
-              <span className="hidden min-[480px]:inline min-[1024px]:hidden min-[1280px]:inline">Add to calendar</span>
+              <span className="hidden min-[480px]:inline min-[1024px]:hidden min-[1280px]:inline">{wordInLang("jt.sched.addToCalendar", "Add to calendar")}</span>
             </button>}
           </div>
           {/* The two chips that say what this job IS — STATUS (where the job
@@ -273,7 +276,7 @@ export const ScheduleCard = ({
                 color: "hsl(var(--olivewood))",
               }}
             >
-              {isPosted ? "You posted" : "You're helping"}
+              {isPosted ? wordInLang("jt.sched.youPosted", "You posted") : wordInLang("jt.sched.youreHelping", "You're helping")}
             </span>
           </div>
         </div>

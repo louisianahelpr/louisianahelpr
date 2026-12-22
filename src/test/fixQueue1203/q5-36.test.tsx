@@ -41,8 +41,8 @@ describe("Q5-36", () => {
     }
     expect(t("dsl.wh.mineErr")).toBe("We couldn't load your Wanted posts.");
     expect(t("dsl.wh.mineLoading")).toBe("Loading your Wanted posts…");
-    expect(read("src/pages/u/PublicProfilePage.tsx")).toContain('title="Wanted"');
-    expect(read("src/components/profile/publicProfile/PublicProfileTabs.tsx")).toContain('label: "Wanted"');
+    expect(read("src/pages/u/PublicProfilePage.tsx")).toContain('title={wordInLang("yp.pp.wanted", "Wanted")}');
+    expect(read("src/components/profile/publicProfile/PublicProfileTabs.tsx")).toContain('label: wordInLang("yp.pp.wanted", "Wanted")');
   });
 
   it("FTU-0793 the empty-cart words name the real button, Buy now", () => {
@@ -63,8 +63,8 @@ describe("Q5-36", () => {
     const { result } = renderHook(() => useTaskSteps("task", "user"), { wrapper: wrap });
     act(() => { result.current.delivered.mutate(new File(["x"], "a.jpg")); });
     await waitFor(() => expect(toastError).toHaveBeenCalled());
-    expect(toastError).toHaveBeenCalledWith("Turn on location so we can confirm you're at the drop-off address.");
-    expect(t("ddw.step.locSeller")).toBe("Turn on location so we can confirm you're at the seller's address.");
+    expect(toastError).toHaveBeenCalledWith("Turn on location so we can confirm you’re at the drop-off address.");
+    expect(t("ddw.step.locSeller")).toBe("Turn on location so we can confirm you’re at the seller’s address.");
     expect(read("src/components/declutter/DeliveryCantFinish.tsx")).toContain('t("ddw.step.locSeller")');
   });
 });

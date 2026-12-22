@@ -69,7 +69,7 @@ export function RunningLateSheet({
       onOpenChange(false);
     } catch (err) {
       hapticError();
-      toast.error(rpcErrorMessage("helper_running_late", err) ?? mutationErrorMessage(err, "That didn't send. Check your connection and try again."));
+      toast.error(rpcErrorMessage("helper_running_late", err) ?? mutationErrorMessage(err, "That didn’t send. Check your connection and try again."));
     } finally {
       setSending(false);
     }

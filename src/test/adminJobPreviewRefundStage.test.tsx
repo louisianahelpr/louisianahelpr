@@ -3,7 +3,7 @@
  * "Approve before payment", because the page reads the refund_requests switch and that switch is testers-only (off
  * for the owner). The stage now asks the preview backend to answer that switch on (PreviewSample.switchesOn), and the
  * job page draws the open request (Q2694, PageRefundRequest). Every write stays blocked (adminJobPreviewIsInert).
- * @mutate src/pages/admin/preview/jobPreviewSamples.ts | switchesOn: stage === "refund" ? ["refund_requests"] : [], | switchesOn: [],
+ * @mutate src/pages/admin/preview/jobPreviewSamples.ts | switchesOn: stage === "refund" ? ["refund_requests"] : hire?.switchesOn ?? [], | switchesOn: [],
  * @mutate src/pages/admin/preview/previewBackend.ts | for (const key of s.switchesOn) on[key] = true; | void on;
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";

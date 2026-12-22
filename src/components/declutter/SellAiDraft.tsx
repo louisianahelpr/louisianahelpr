@@ -150,7 +150,7 @@ export function useSellAiDraft<F extends AiFields>({
   /**
    * Audit 11-10 F326 (High): the form's EMPTY start. The first answer compared the form with itself as the run began,
    * so a title and price typed BEFORE the first photo counted as ours and were overwritten. Against the blank form
-   * they are the seller's from the start. Without it (a saved draft's step form), the run's start is the base.
+   * they are the seller's from the start. Without it, the run's start is the base.
    */
   blank?: AiFields;
 }) {
@@ -267,7 +267,7 @@ function AiBusyPanel({ free, onSkip }: { free: boolean; onSkip?: () => void }) {
 
 /**
  * `oneScreen` (audit DC-1): a NEW listing is one screen (SellOneScreen), so Claude's rows are below the panel, not
- * on "the next steps"; a saved draft's step form keeps the step words.
+ * on "the next steps"; elsewhere the step words stay.
  */
 export function SellAiDraftPanel({ state, onRun, oneScreen = false, free = false, onSkip }: { state: AiState; onRun: () => void; oneScreen?: boolean; free?: boolean; onSkip?: () => void }) {
   if (state.status === "busy") return <AiBusyPanel free={free} onSkip={onSkip} />;

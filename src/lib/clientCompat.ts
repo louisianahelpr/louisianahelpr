@@ -23,7 +23,7 @@ const supabaseClient = () => loadModule(() => import("@/integrations/supabase/cl
  * src/test/schemaBreakBumpsClientFloor.test.ts holds the two equal and fails
  * any migration that narrows authenticated privileges without a bump.
  */
-export const CLIENT_COMPAT_EPOCH = 3;
+export const CLIENT_COMPAT_EPOCH = 4;
 
 /** The floor's "off" value: unknown, unreadable, or not deployed yet. */
 export const FLOOR_UNKNOWN = 0;

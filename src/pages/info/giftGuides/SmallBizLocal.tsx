@@ -1,3 +1,4 @@
+import { DEAL_NAMES } from "@/content/giftGuideDealsWords";
 import { useEffect, useState } from "react";
 import { giftGuides as G } from "@/content/giftGuides";
 import { SBS_DAY, SBS_WORDS as W, sbsDayWords } from "@/content/sbsFeaturedLocal";
@@ -74,7 +75,7 @@ function LocalCard({ b }: { b: SbsListing }) {
       {href ? out("gg-sb-logo", logo, true) : <span className="gg-sb-logo">{logo}</span>}
       <span className="gg-sb-body">
         <p className="gg-sb-name">{href ? out("gg-sb-name-link", <>{b.name}<span className="sr-only"> ({G.newTab})</span></>) : b.name}</p>
-        <p className="gg-sb-town">{[b.town, b.category].filter(Boolean).join(" · ")}</p>
+        <p className="gg-sb-town">{[b.town, b.category && DEAL_NAMES.name(b.category)].filter(Boolean).join(" · ")}</p>
         <span className="gg-badges"><i className="gg-bdg gg-bdg-local" data-gift-badge="local">{W.badge}</i></span>
         {b.deal && <p className="gg-sb-text"><b>{sbsDayWords(louisianaDay(new Date())).dealLabel}</b> {b.deal}</p>}
       </span>

@@ -133,7 +133,7 @@ describe("mutationErrorMessage", () => {
 
   it("falls back for transport errors instead of leaking a raw code", () => {
     expect(mutationErrorMessage(Object.assign(new Error("PGRST301"), { code: "PGRST301" }))).toBe(
-      "Couldn't save that change — please try again.",
+      "Couldn’t save that change. Try again.",
     );
   });
 

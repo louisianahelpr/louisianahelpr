@@ -27,7 +27,7 @@
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx |           { value: "price", label: tr("postJob.f.priceSet") }, |           { value: "price", label: "Set my price" },
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx |         {quotesComingSoon ? tr("postJob.f.quotesSoonLine") : tr(PRICE_MODE_NEXT[value])}\n |         \n
  * @mutate src/lib/quotes/api.ts | export const DEFAULT_QUOTE_WINDOW: QuoteWindowHours = 48; | export const DEFAULT_QUOTE_WINDOW: QuoteWindowHours = 24;
- * @mutate src/pages/post-job/FormStep.tsx | helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : | helper={askingQuotes ? "Choose how long Helprs near you can send quotes. You pay only when you book one." :
+ * @mutate src/pages/post-job/FormStep.tsx | helper={askingQuotes ? wordInLang("pjs.quoteWindow", "Choose how long Helprs near you can send quotes.") : | helper={askingQuotes ? "Choose how long Helprs near you can send quotes. You pay only when you book one." :
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx | counter, or set your own price instead.\n | counter, or set your own price instead. Nothing is charged until you book.\n
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx | Each quote comes with a note | Members near you send a note
  */

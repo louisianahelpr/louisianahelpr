@@ -8,6 +8,8 @@
  *   3. "This needs polishing. They take up too much space." (signed-out Jobs list): compact job rows (40px tile, 10px
  *      above and below, ONE meta line with no calendar or clock icon, semibold title, no empty poster line on a
  *      guest card), and the guest Declutter's sign-up card is one slim line.
+ *      Owner 12-21 (quiet list, DECISIONS.md) goes further: no tile, no icons, no poster; a title, a price, one grey line.
+ *      The gift guides moved from the header into the "How it works" sheet, and the header keeps the words alone.
  *   4. Lead 11-25: with the chips gone, the app's signed-out Jobs bar gets the Filters icon (members' already had it).
  *
  * @mutate src/components/declutter/DeclutterFilterPanel.tsx |   sections.unshift(...sections.splice(at, 1)); |   sections.push(...sections.splice(at, 1));
@@ -15,15 +17,13 @@
  * @mutate src/components/declutter/DeclutterActiveFilters.tsx |   if (f.category) { |   if (f.category && false) {
  * @mutate src/components/dashboard/JobActiveFilters.tsx |   if (category) pills.push | if (category && false) pills.push
  * @mutate src/components/dashboard/JobActiveFilters.tsx | isJobCategoryGroupId(value) ? `postJob.group.${value}` : `jc.${value}` | `postJob.group.${value}`
- * @mutate src/pages/home/GuestAuthActions.tsx |         to="/gift-guides" |         to="/browse"
- * @mutate src/pages/home/GuestAuthActions.tsx | focus-visible:ring-ring group-has-[[data-search-open]]/top:hidden" | focus-visible:ring-ring"
+ * @mutate src/pages/home/GuestAuthActions.tsx | text-ds-15 min-[375px]:text-ds-16 | text-ds-11 min-[375px]:text-ds-14
+ * @mutate src/components/sections/GuestHowItWorks.tsx | "/gift-guides" | "/browse"
  * @mutate src/components/sections/AppTopBar.tsx |       {guestBar && ( |       {false && (
  * @mutate src/components/dashboard/JobCard.tsx |           {!isGuest && ( |           {(
- * @mutate src/components/job/cardGeometry.ts | export const JOB_ROW_MEDIA = "relative shrink-0 self-start w-10 h-10 | export const JOB_ROW_MEDIA = "relative shrink-0 self-start w-12 h-12
  * @mutate src/components/declutter/DeclutterGuest.tsx |   if (!want) return null; |   if (false) return null;
- * @mutate src/pages/home/DashboardGuest.tsx |               filter={<BrowseFiltersButton filters={filters} filtersButtonRef={filtersButtonRef} />} />} /> |               />} />
- * @mutate src/index.css |   [data-feed-row] .job-card-media-col .job-meta-row { flex-wrap: nowrap; } |   [data-feed-row] .job-card-media-col .job-meta-row { flex-wrap: wrap; }
- * @mutate src/components/dashboard/JobCard.tsx | <Clock className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} /> | {!row && <Clock className="w-2.5 h-2.5 shrink-0" />}
+ * @mutate src/pages/home/DashboardGuest.tsx |         filter={<BrowseFiltersButton short filters={filters} filtersButtonRef={filtersButtonRef} />} />\n    } />} |         />\n    } />}
+ * @mutate src/components/job/cardGeometry.ts | export const JOB_ROW_BODY = "w-full py-4"; | export const JOB_ROW_BODY = "w-full py-6";
  * @mutate src/pages/home/Dashboard.tsx |     <JobActiveFilters category={filters.selectedCategory} | <JobCategoryChips value={filters.selectedCategory}
  */
 import { readFileSync, existsSync } from "node:fs";
@@ -37,7 +37,7 @@ import { buildJobFilterSections } from "@/components/dashboard/filterSheet/jobFi
 import { JobActiveFilters } from "@/components/dashboard/JobActiveFilters";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { GuestAuthActions } from "@/pages/home/GuestAuthActions";
-import { JOB_ROW_BODY, JOB_ROW_MEDIA, JOB_ROW_MEDIA_PAD } from "@/components/job/cardGeometry";
+import { JOB_ROW_BODY } from "@/components/job/cardGeometry";
 import { SHELL_CARD_CLASSES } from "@/lib/browseShellCards.mjs";
 import { NO_FILTERS } from "@/lib/declutter/browseFilters";
 import JobCard from "@/components/dashboard/JobCard";
@@ -133,26 +133,25 @@ describe("1. no category chip row on Browse; Category leads Filters", () => {
   });
 });
 
-describe("2. the app's signed-out top bar has the gift guides", () => {
-  it("the guest actions are the gift icon (to /gift-guides, named Gift guides) and one Join / Log in pill", () => {
-    const signup = vi.fn();
-    render(<MemoryRouter><GuestAuthActions onSignup={signup} /></MemoryRouter>);
-    const gift = screen.getByRole("link", { name: "Gift guides" });
-    expect(gift.getAttribute("href")).toBe("/gift-guides");
-    fireEvent.click(screen.getByRole("button", { name: "Join / Log in" }));
-    expect(signup).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText("Log in")).toBeNull();
+describe("2. the signed-out header is the logo and the words; the gift guides are in How it works", () => {
+  it("the guest action is one text link, Join / Log in: no pill, no gift icon, never an icon alone", () => {
+    render(<MemoryRouter><GuestAuthActions to="/auth?mode=signup" /></MemoryRouter>);
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => a.textContent)).toEqual(["Join / Log in"]);
+    expect(links[0].getAttribute("href")).toBe("/auth?mode=signup");
+    expect(links[0].querySelector("svg")).toBeNull();
+    expect(links[0].className).not.toMatch(/btn-grad-primary|rounded-full|(?:^|\s)(?:max-\S+:)?hidden(?:\s|$)/);
   });
 
-  it("first launch 12-03 (spec section 12): Join reads 13px from 360px; the gift and Join hide while search is open", () => {
-    render(<MemoryRouter><GuestAuthActions onSignup={vi.fn()} /></MemoryRouter>);
-    const join = screen.getByTestId("top-bar-join");
-    expect(join.className.split(/\s+/)).toEqual(expect.arrayContaining(["text-ds-11", "min-[360px]:text-ds-13", "min-[375px]:text-ds-14", "group-has-[[data-search-open]]/top:hidden"]));
-    expect(screen.getByTestId("top-bar-gift-guides").className.split(/\s+/)).toContain("group-has-[[data-search-open]]/top:hidden");
+  it("its words never shrink under 15px and its target is 44px", () => {
+    render(<MemoryRouter><GuestAuthActions to="/auth" /></MemoryRouter>);
+    const join = screen.getByTestId("top-bar-join").className.split(/\s+/);
+    expect(join).toEqual(expect.arrayContaining(["h-11", "whitespace-nowrap", "text-ds-15", "min-[375px]:text-ds-16"]));
   });
 
-  it("AppTopBar draws them on its signed-out bar", () => {
+  it("AppTopBar draws it on its signed-out bar, and the sheet links the gift guides", () => {
     expect(code("src/components/sections/AppTopBar.tsx")).toMatch(/\{guestBar && \(\s*<div className="flex items-center" data-testid="top-bar-guest">\s*<GuestAuthActions /);
+    expect(code("src/components/sections/GuestHowItWorks.tsx")).toContain('"/gift-guides"');
   });
 });
 
@@ -164,37 +163,33 @@ describe("3. compact job rows and a slim guest sign-up line", () => {
     customer_id: "poster-1", is_urgent: false, urgent_fee: 0, is_group_job: false, helpers_needed: 1, is_recurring: false,
   } as unknown as EnrichedJob;
 
-  it("the row's tile is 40px in 10px padding, and the pre-boot shell wears the same classes", () => {
-    expect(JOB_ROW_MEDIA.split(/\s+/)).toEqual(expect.arrayContaining(["w-10", "h-10"]));
-    expect(JOB_ROW_MEDIA_PAD).toBe("py-2.5");
-    expect(SHELL_CARD_CLASSES.media).toBe(JOB_ROW_MEDIA);
-    expect(SHELL_CARD_CLASSES.mediaPad).toBe(JOB_ROW_MEDIA_PAD);
+  it("the row has no tile: 16px above and below its words, and the pre-boot shell wears the same classes", () => {
+    expect(JOB_ROW_BODY).toBe("w-full py-4");
     expect(SHELL_CARD_CLASSES.body).toBe(JOB_ROW_BODY);
-    expect("face" in SHELL_CARD_CLASSES).toBe(false);
+    for (const gone of ["media", "mediaPad", "face", "chevron"]) expect(gone in SHELL_CARD_CLASSES, gone).toBe(false);
   });
 
-  it("a guest card draws no empty poster line; a member's card keeps the poster's face", () => {
-    const guest = render(<JobCard job={job} variant="guest" effectiveFee={0.15} onApply={vi.fn()} onReport={vi.fn()} onSelect={vi.fn()} />).container;
-    expect(guest.querySelector("[data-testid=job-card-media]")!.className).toContain("w-10");
-    expect(guest.querySelector("[data-testid=job-card-poster]")).toBeNull();
-    cleanup();
-    const member = render(<JobCard job={{ ...job, posterName: "Lexi" } as EnrichedJob} effectiveFee={0.15} onApply={vi.fn()} onReport={vi.fn()} onSelect={vi.fn()} />).container;
-    expect(member.querySelector("[data-testid=job-card-poster]")).not.toBeNull();
+  it("no row draws a photo, a poster or an icon, a member's included (they are on the job's own page)", () => {
+    for (const el of [
+      <JobCard key="g" job={job} variant="guest" effectiveFee={0.15} onApply={vi.fn()} onReport={vi.fn()} onSelect={vi.fn()} />,
+      <JobCard key="m" job={{ ...job, posterName: "Pat" } as EnrichedJob} effectiveFee={0.15} onApply={vi.fn()} onReport={vi.fn()} onSelect={vi.fn()} />,
+    ]) {
+      const row = render(el).container;
+      expect(row.querySelector("h2")!.textContent).toBe("Deep clean 2 bedroom house");
+      expect(row.querySelector("[data-testid=job-card-media], [data-testid=job-card-poster], img, svg")).toBeNull();
+      cleanup();
+    }
   });
 
-  // Owner 2026-11-27 reversed 11-25's "no calendar or clock icon": the one line names each part by its icon instead of
-  // "·" (src/test/jobRowsPriceAlone1127.test.tsx). Still ONE line from 360px, still "9 AM".
-  it("a row's meta is ONE line from 360px, with a clock before the time, and says 9 AM for 9:00 AM", () => {
-    const css = readFileSync("src/index.css", "utf8");
-    expect(css).toMatch(/@media \(min-width: 360px\) \{\s*\[data-feed-row\] \.job-card-media-col \.job-meta-row \{ flex-wrap: nowrap; \}/);
+  it("the grey line says the hour as the job page does, in words with no icon", () => {
     const row = render(<JobCard job={{ ...job, date_needed: jobLocalDateISO(4), start_time: "09:00" } as EnrichedJob} variant="guest" effectiveFee={0.15} onApply={vi.fn()} onReport={vi.fn()} onSelect={vi.fn()} />).container;
-    const meta = row.querySelector(".job-meta-row")!;
-    expect(meta.querySelector("[data-meta-time] .lucide-clock")).not.toBeNull();
-    expect(meta.querySelector("[data-meta-time]")!.textContent).toBe("9 AM");
+    const meta = row.querySelector("[data-job-row-meta]")!;
+    expect(meta.textContent).toMatch(/^New Iberia · \w{3}, \w{3} \d{1,2} · 9:00 AM$/);
+    expect(meta.querySelector("svg")).toBeNull();
   });
 
   it("the app's signed-out Jobs bar has the Filters icon", () => {
-    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/<SectionSearchBar noun="jobs" home="\/browse"[^>]*\s+filter=\{<BrowseFiltersButton filters=\{filters\} filtersButtonRef=\{filtersButtonRef\} \/>\}/);
+    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/<SectionSearchBar noun="jobs" home="\/browse" shortLabel[\s\S]{0,120}?\s+filter=\{<BrowseFiltersButton short filters=\{filters\} filtersButtonRef=\{filtersButtonRef\} \/>\}/);
   });
 
   // Owner 2026-11-27 ("there is a repetitive sign up"): 11-25's slim line is gone too; the top bar's "Join / Log in" is

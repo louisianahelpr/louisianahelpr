@@ -82,24 +82,24 @@ describe("functionErrorMessage", () => {
   });
 
   it("falls back when the body carries no error string", async () => {
-    await expect(functionErrorMessage(invokeError({ ok: true }))).resolves.toMatch(/please try again/i);
+    await expect(functionErrorMessage(invokeError({ ok: true }))).resolves.toMatch(/couldn’t complete that action\. try again\./i);
   });
 
   it("falls back when the error string is only whitespace", async () => {
     // A blank toast is worse than a generic one — it reads as a silent failure.
-    await expect(functionErrorMessage(invokeError({ error: "   " }))).resolves.toMatch(/please try again/i);
+    await expect(functionErrorMessage(invokeError({ error: "   " }))).resolves.toMatch(/couldn’t complete that action\. try again\./i);
   });
 
   it("falls back when the body is not JSON", async () => {
     await expect(functionErrorMessage(invokeError("<html>502 Bad Gateway</html>"))).resolves.toMatch(
-      /please try again/i,
+      /couldn’t complete that action\. try again\./i,
     );
   });
 
   it("falls back when there is no Response context at all (network error, thrown string)", async () => {
-    await expect(functionErrorMessage(new Error("Failed to fetch"))).resolves.toMatch(/please try again/i);
-    await expect(functionErrorMessage(null)).resolves.toMatch(/please try again/i);
-    await expect(functionErrorMessage("just a string")).resolves.toMatch(/please try again/i);
+    await expect(functionErrorMessage(new Error("Failed to fetch"))).resolves.toMatch(/couldn’t complete that action\. try again\./i);
+    await expect(functionErrorMessage(null)).resolves.toMatch(/couldn’t complete that action\. try again\./i);
+    await expect(functionErrorMessage("just a string")).resolves.toMatch(/couldn’t complete that action\. try again\./i);
   });
 
   it("uses the caller's fallback when one is given", async () => {

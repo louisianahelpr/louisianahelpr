@@ -51,6 +51,8 @@ interface EarningsSummaryCardProps {
   /** DEC-293: the member has Declutter sale payouts (sent or not). With no jobs and no tips in the range, the card
    *  drops "· 0 jobs" and the empty tips column, so a seller does not read "$0.00 · 0 jobs" and "$0.00 in tips". */
   hasSales?: boolean;
+  /** JOB-336: cancellation fees, crew block fees and delivery pay inside earnedDollars, in cents. 0 draws no line. */
+  otherCents?: number;
   /** Tips inside the selected range: the whole tip, which is what the Helpr receives (ME-006). */
   tipsDollars: number;
   tipCount: number;
@@ -68,6 +70,7 @@ export function EarningsSummaryCard({
   jobCount,
   saleCount = 0,
   hasSales = false,
+  otherCents = 0,
   tipsDollars,
   tipCount,
   inProgressCount,
@@ -135,6 +138,11 @@ export function EarningsSummaryCard({
               {/* Area 06b M8 (design audit 11-18): "· 0 sales" told every non-seller about Declutter; the count shows once there is one. */}
               {rangeLabel}{sellerOnly ? null : <> · {jobs(jobCount)}</>}{saleCount > 0 ? <> · {saleCount === 1 ? t("mny.salesOne") : t("mny.salesN", { n: saleCount })}</> : null}
             </p>
+            {otherCents > 0 && (
+              <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+                {t("mny.otherEarned", { amount: formatCents(otherCents) })}
+              </p>
+            )}
           </div>
           {!sellerOnly && <div className="border-l border-border/40 pl-4">
             {/* Design audit r3 #30: no lone gift icon here (the left column has none, so the two amounts sat at

@@ -20,6 +20,8 @@ vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonner
 vi.mock("@/lib/userBlocks", () => ({ blockUser: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    // This database has no block_quote (JOB-414), so the sheet uses its own read, which these tests are about.
+    rpc: vi.fn(() => Promise.resolve({ data: null, error: { code: "PGRST202", message: "Could not find the function public.block_quote(p_blocked) in the schema cache" } })),
     auth: { getUser: vi.fn(() => Promise.resolve({ data: { user: { id: "poster-1" } } })) },
     from: vi.fn(() => ({
       select: vi.fn(() => ({
@@ -100,8 +102,8 @@ describe("the block sheet names the jobs and speaks to both seats (Q2675, Q2676)
   it("the hired Helpr reads their own rule, never the poster's (Q2676)", async () => {
     rows.push(job({ customer_id: "helper-1", helper_id: "poster-1", title: "Mow", helper_confirmed_at: "2026-09-20T12:00:00Z" }));
     open();
-    await liText(/also cancels/);
-    expect(await liText(/hired for/)).toBe("Blocking Marie also cancels 1 job. A job you were hired for that starts within 24 hours counts as a strike, the same as cancelling.");
+    // JOB-415: their block takes them off the job; it goes back to the poster, nothing is cancelled.
+    expect(await liText(/hired for/)).toBe("Blocking Marie also takes you off 1 job you were hired for. A job you were hired for that starts within 24 hours counts as a strike, the same as cancelling.");
     expect(screen.queryByText(/Helpr.s time/)).toBeNull();
   });
 

@@ -15,7 +15,7 @@
  * @mutate src/lib/i18n/enDeclDeliver.ts | you paid for delivery is coming back to you the way you paid. | you paid for delivery is coming back to your card.
  * @mutate src/lib/i18n/esDeclDeliver.ts | que pagó por la entrega le vuelven por donde pagó. | que pagó por la entrega vuelven a su tarjeta.
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |      OR public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(o_seller_id) THEN |      THEN
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |                 AND public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(i.seller_id)) THEN |                 AND false) THEN
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |                 AND public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(i.seller_id)) THEN |                 AND false) THEN
  * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |   IF public.is_test_subject(v_uid) IS DISTINCT FROM public.is_test_subject(v_ok.o_seller_id) THEN |   IF false THEN
  * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |         THEN 'A Helpr picks it up from you and brings it to them. Open Selling to see when.' |         THEN NULL
  * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | CASE WHEN v_payouts_on THEN '' ELSE ' Add your bank | CASE WHEN true THEN '' ELSE ' Add your bank

@@ -154,6 +154,14 @@ const FIXTURES: Fixture[] = [
     status: "accepted", helper_id: HELPER, helper_confirmed_at: ago(20),
     date_needed: jobLocalDateISO(6),
   }),
+  // JOB-206: a new date or time asked of me waits on my answer (it was filed under Scheduled, with no badge).
+  fixture("booking still ahead, new time asked of me", "needs_you", "accepted", {
+    status: "accepted", helper_id: HELPER, helper_confirmed_at: ago(20),
+    date_needed: jobLocalDateISO(5), schedule_change_asked_of_me: true,
+  }),
+  fixture("cancelled job with a leftover request", "cancelled", "accepted", {
+    status: "cancelled", helper_id: HELPER, schedule_change_asked_of_me: true,
+  }),
   fixture("confirmed booking", "needs_you", "accepted", {
     status: "accepted", helper_id: HELPER, helper_confirmed_at: ago(20),
   }),

@@ -84,14 +84,19 @@ describe("AdminApprovalEscalations", () => {
     expect(screen.getByRole("button", { name: "Mark reviewed" })).toBeTruthy();
   });
 
+  // @mutate src/components/admin/AdminApprovalEscalations.tsx |           primaryDisabled={!reviewNote.trim()} |
   it("Mark reviewed answers false: says someone got there first, never success", async () => {
     rpcMock.mockImplementation(async (name: string) =>
       name === "admin_approval_escalation_queue" ? { data: [row()], error: null } : { data: false, error: null });
     mount();
     fireEvent.click(await screen.findByRole("button", { name: "Mark reviewed" }));
     // JOB-566: Mark reviewed is confirmed first; the dialog's own button records it.
-    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Mark reviewed" }));
-    await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("resolve_approval_escalation", { p_job_id: "job-1" }));
+    // JOB-290: it needs a note first, and the note is sent.
+    const ask = within(await screen.findByRole("alertdialog"));
+    expect((ask.getByRole("button", { name: "Mark reviewed" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(ask.getByLabelText("What did you do? (required)"), { target: { value: " Called the poster " } });
+    fireEvent.click(ask.getByRole("button", { name: "Mark reviewed" }));
+    await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("resolve_approval_escalation", { p_job_id: "job-1", p_note: "Called the poster" }));
     await waitFor(() => expect(toastMock).toHaveBeenCalledWith("Already cleared — someone got to this one first."));
     expect(toastMock.success).not.toHaveBeenCalled();
   });

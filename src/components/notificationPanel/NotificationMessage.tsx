@@ -18,7 +18,7 @@ import { listNoticeText } from "./notificationPanelHelpers";
  */
 const MESSAGE_FITS_THREE_LINES = 100;
 
-export function NotificationMessage({ text: raw }: { text: string }) {
+export function NotificationMessage({ text: raw, time }: { text: string; time?: string }) {
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
   // V-279: no Stripe id in the list text.
@@ -33,22 +33,33 @@ export function NotificationMessage({ text: raw }: { text: string }) {
       >
         {text}
       </p>
-      {long && (
-        <Button
-          type="button"
-          variant="link"
-          size="sm"
-          aria-expanded={open}
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen((v) => !v);
-          }}
-          onKeyDown={(e) => e.stopPropagation()}
-          className="-my-2 px-0 justify-start font-sans text-ds-14 font-semibold tracking-normal underline decoration-current decoration-auto underline-offset-2"
-          style={{ color: "hsl(var(--bark))" }}
-        >
-          {open ? t("notif.less") : t("notif.more")}
-        </Button>
+      {/* V-283 (visual audit 12-3): the time beside the title took its own column and wrapped every title to two lines at
+          375. It sits under the text now, on the same line as "Read more". */}
+      {(time || long) && (
+        <div data-notif-foot="" className="mt-1 flex items-center gap-3">
+          {time && (
+            <span data-notif-time="" className="shrink-0 font-sans text-ds-12 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+              {time}
+            </span>
+          )}
+          {long && (
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              aria-expanded={open}
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen((v) => !v);
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+              className="-my-3 px-0 justify-start font-sans text-ds-14 font-semibold tracking-normal underline decoration-current decoration-auto underline-offset-2"
+              style={{ color: "hsl(var(--bark))" }}
+            >
+              {open ? t("notif.less") : t("notif.more")}
+            </Button>
+          )}
+        </div>
       )}
     </>
   );

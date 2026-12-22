@@ -27,7 +27,7 @@ function fakeBackend(confirmed: boolean) {
   const row: Record<string, unknown> = {
     id: JOB, title: "[E2E DO NOT ACCEPT] settle", stripe_session_id: "cs_test_abc", status: "accepted",
     payment_status: "escrow", customer_id: POSTER, helper_id: HELPER, is_seed: true,
-    helper_confirmed_at: confirmed ? "2026-10-14T07:00:00Z" : null, helper_arrived_at: null,
+    helper_confirmed_at: confirmed ? "2026-10-14T07:00:00Z" : null, helper_arrived_at: null, helper_on_the_way_at: null,
     poster_confirmed_arrival_at: null, latitude: 30.4, longitude: -91.1, require_photo_proof: true,
   };
   const json = (status: number, body: unknown) =>
@@ -41,9 +41,15 @@ function fakeBackend(confirmed: boolean) {
       row.helper_confirmed_at = "2026-10-14T07:10:00Z";
       return json(200, { state: "accepted" });
     }
+    if (u.pathname === "/rest/v1/rpc/helper_mark_on_the_way") {
+      row.helper_on_the_way_at = "2026-10-14T07:10:30Z";
+      return json(200, { on_the_way: true });
+    }
     if (u.pathname === "/rest/v1/rpc/mark_helper_arrival") {
       // enforce_helper_award_gate, as on prod.
       if (!row.helper_confirmed_at) return json(403, { code: "42501", message: "accept_required" });
+      // JOB-262: Arrived follows On the way, on the server too.
+      if (!row.helper_on_the_way_at) return json(400, { code: "P0001", message: "on_the_way_required" });
       row.helper_arrived_at = "2026-10-14T07:11:00Z";
       row.status = "in_progress";
       return json(200, { arrival_recorded: true });
@@ -66,7 +72,9 @@ describe("settleJobForward on a hired job", () => {
     const accept = calls.indexOf("POST /rest/v1/rpc/accept_job_offer");
     const arrival = calls.indexOf("POST /rest/v1/rpc/mark_helper_arrival");
     expect(accept, `calls: ${calls.join(", ")}`).toBeGreaterThan(-1);
-    expect(arrival).toBeGreaterThan(accept);
+    const onTheWay = calls.indexOf("POST /rest/v1/rpc/helper_mark_on_the_way");
+    expect(onTheWay).toBeGreaterThan(accept);
+    expect(arrival).toBeGreaterThan(onTheWay);
   });
 
   it("does not re-accept an offer the Helpr already accepted", async () => {

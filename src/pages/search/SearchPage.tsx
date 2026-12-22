@@ -181,7 +181,7 @@ function Thumb({ photo, src, icon, seed }: { photo?: string | null; src?: string
 /** SHO-020: a shop row's thumb, by the signed ref shops_browse answers (never a storage path). */
 const shopThumbSrc = (ref?: string | null) => (ref ? shopBrowsePhotoUrl(ref, THUMB_PHOTO_PX, "square") : null);
 
-/** Audit 11-21 (P15): a job's square is the Browse card's category tile (JobCardMedia's tint), not a seeded placeholder
+/** Audit 11-21 (P15): a job's square is the Browse card's category tile (src/lib/jobCategoryTint.mjs), not a seeded placeholder
  *  in another colour, so Cleaning is the same light blue here as on Browse. */
 function JobThumb({ category }: { category: string | null }) {
   const tint = jobCategoryTint(category ?? "other");

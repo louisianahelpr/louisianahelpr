@@ -129,7 +129,7 @@ describe("useHaulAwayPrefill", () => {
     h.empty = 1;
     const s = setters();
     renderHook(() => useHaulAwayPrefill(new URLSearchParams(`haulAway=${A}`), s));
-    await waitFor(() => expect(h.toasts.some((t) => t.startsWith("error:Couldn't load your items"))).toBe(true));
+    await waitFor(() => expect(h.toasts.some((t) => t.startsWith("error:Couldn’t load your items"))).toBe(true));
     expect(s.setTitle).not.toHaveBeenCalled();
   });
 });

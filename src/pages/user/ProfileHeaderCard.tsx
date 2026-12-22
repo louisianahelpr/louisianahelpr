@@ -4,6 +4,7 @@ import { Briefcase, MapPin } from "lucide-react";
 import UserAvatar from "@/components/UserAvatar";
 import { PROFILE_BADGE_PILL_BOX } from "./ProfileBadge";
 import type { Database } from "@/integrations/supabase/types";
+import { skillWords } from "@/lib/jobCategories";
 import type { LastActiveLabel } from "./types";
 
 /**
@@ -409,7 +410,7 @@ export const ProfileHeaderCard = ({
                         color: "hsl(var(--ink-deep) / 0.85)",
                       }}
                     >
-                      {skill}
+                      {skillWords(skill)}
                     </li>
                   ))}
                 </ul>

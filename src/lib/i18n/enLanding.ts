@@ -44,6 +44,7 @@ export const enLanding = {
   "landing.how.work1Desc": "Browse jobs near you, see your take-home, then apply.",
   "landing.how.work2Title": "Get picked",
   "landing.how.work2Desc": "The person who posted the job picks you, and you accept.",
+  "landing.how.work2Id": "The first time you’re hired, you verify your photo ID (once).",
   "landing.how.work3Title": "Get paid when it’s done",
   "landing.how.work3Desc": "The pay is held before you start. You’re paid 3 days after the work is approved. The first time you’re hired, you add your bank for payouts (a few minutes, once).",
   "landing.how.sell1Title": "Find it or list it",
@@ -55,12 +56,13 @@ export const enLanding = {
   // The browse block under the hero (LandingBrowseShell.tsx, LiveJobsSection.tsx, LandingProof.tsx), looked up by
   // the English those files draw.
   "landing.shell.jobsTitle": "Open jobs in Louisiana",
-  "landing.shell.jobsLine": "You pick who helps. Paid only when it’s done.",
-  "landing.shell.jobsLineId": "Photo ID checked before anyone hires or heads out. Paid only when it’s done.",
+  "landing.shell.jobsLine": "Jobs your neighbors posted. Apply, get picked, and get paid when it’s done.",
+  "landing.shell.jobsLineId": "Photo ID checked before anyone hires or heads out. Helprs get paid when it’s done.",
   "landing.shell.declutterTitle": "Finds on Declutter",
   "landing.shell.declutterLine": "Used things from neighbors. Pick it up, meet up, or have a Helpr deliver it.",
   "landing.shell.noJobsTitle": "New on Declutter",
   "landing.shell.noJobsLine": "No open jobs this minute. Here’s what neighbors are selling.",
+  "landing.live.builtHere": "Built and run in Delcambre, Louisiana.",
   "landing.live.getQuotes": "Get quotes",
   "landing.live.namePrice": "Name a price",
   "landing.live.parish": "{parish} Parish",

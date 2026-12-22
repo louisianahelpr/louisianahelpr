@@ -50,7 +50,7 @@ export function ActivityOfferDialogs({
           When it closes, the "You're hired" steps open next. */}
       {actions.hiredPayout?.open && (
         <Suspense fallback={null}>
-          <HiredPayoutSetupDialog open onOpenChange={(o) => { if (!o) { actions.hiredPayout?.close(); actions.setPaymentHeldSide("helpr"); } }} />
+          <HiredPayoutSetupDialog open needs={actions.hiredPayout.needs} onOpenChange={(o) => { if (!o) { actions.hiredPayout?.close(); actions.setPaymentHeldSide("helpr"); } }} />
         </Suspense>
       )}
       {/* Owner-approved 2026-10-27: the one-time "Add your phone" ask at a Helpr's FIRST hire (the server decides),

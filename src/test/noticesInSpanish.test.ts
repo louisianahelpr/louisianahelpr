@@ -6,7 +6,7 @@
  *
  * @mutate src/components/NotificationPanelView.tsx |   const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)); |   const say = (text: string) => (void lang, text);
  * @mutate src/components/NotificationPanelView.tsx |                                 {sayTitle(n)} |                                 {n.title}
- * @mutate src/components/NotificationPanelView.tsx | <NotificationMessage text={say(n.message)} /> | <NotificationMessage text={n.message} />
+ * @mutate src/components/NotificationPanelView.tsx | <NotificationMessage text={say(n.message)} | <NotificationMessage text={n.message}
  * @mutate supabase/functions/_shared/noticeEs.ts |       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1]; |       vals[tok] = m[i + 1];
  * @mutate supabase/functions/_shared/noticeEs.ts |     return { re: new RegExp(`^${body}$`), tokens, spanish }; |     return { re: new RegExp(body), tokens, spanish };
  * @mutate src/lib/nativePush.ts |           toast(say(notification.title) \|\| t("notif.toastNew"), { |           toast(notification.title \|\| t("notif.toastNew"), {
@@ -27,6 +27,10 @@ const SAMPLE: Record<string, string> = {
   cat: "yard_work", amount: "$20.00", amount2: "$45", amount3: "$18.00", amount4: "$17.50", date: "Fri, Nov 6", time: "10:00 PM", n: "2",
   day: "December 10", // SHO-191: a Shops ready date, to_char(d, 'FMMonth FMDD')
   day2: "December 17", // SHO-348: a second such day (when a custom-order price ends)
+  what: '"Pecan pralines" and 2 more', // SHO-489: what a Shops order is of
+  fee: ", including the one-time $2.99 account setup fee (charged once per account)",
+  next: "The shop brings it to you. Open Shops > Orders for the details.",
+  fulltime: "Tuesday, December 10 at 9:00 AM",
   ref: "1a2b3c4d", // Q1-06 review (DEC-160): an order's short id in an admin notice
   wd: "Thu", time2: "8:00 PM", // Q4-08 review: a deadline, to_char(.., 'FMDy FMHH12:MI AM')
   longdate: "Saturday, Dec 12", // Q5-31 review: the listing-rounds sweep day, to_char(d, 'FMDay, Mon FMDD')
@@ -53,7 +57,9 @@ describe("F260q: server-written notices in Spanish", () => {
   it("every shape is reachable (no earlier shape swallows it) and leaves no token behind", () => {
     expect(NOTICE_SHAPES.length).toBeGreaterThan(150);
     for (const [english, spanish] of NOTICE_SHAPES) {
-      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", day2: "17 de diciembre", wd: "jue", longdate: "sábado 12 dic", win: "sáb 12/5, 3–5 PM" });
+      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", day2: "17 de diciembre", wd: "jue", longdate: "sábado 12 dic", win: "sáb 12/5, 3–5 PM",
+        what: '"Pecan pralines" y 2 más', fee: ", incluida la tarifa única de configuración de la cuenta de $2.99 (se cobra una sola vez por cuenta)",
+        next: "La tienda se lo lleva. Abra Tiendas > Pedidos para ver los detalles.", fulltime: "martes 10 de diciembre a las 9:00 AM" });
       expect(noticeInSpanish(fill(english, SAMPLE)), english).toBe(want);
       expect(want, english).not.toMatch(/\{[a-z0-9]+\}/);
     }
@@ -165,7 +171,7 @@ describe("F260q: server-written notices in Spanish", () => {
     // Q3-46 V-282 review: the English title is read with its message ("Checkout closed" means two things).
     expect(view).toContain('const sayTitle = (n: Notification) => (lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message));');
     expect(view).toContain("{sayTitle(n)}");
-    expect(view).toContain("<NotificationMessage text={say(n.message)} />");
+    expect(view).toContain("<NotificationMessage text={say(n.message)} ");
   });
 
   it("the foreground push toast and the web's background notification follow the language too", () => {

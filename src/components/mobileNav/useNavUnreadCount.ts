@@ -208,7 +208,7 @@ export function useNavUnreadCount(user: User | null | undefined) {
       // Roll the badge back so the user sees the unread state honestly.
       setSharedCount(prevCount);
       writeCachedUnread(user.id, prevCount);
-      toast.error("Couldn't mark messages read — give it another try.");
+      toast.error("Couldn’t mark messages read. Try again.");
       return;
     }
     // Keep the bell in sync with the messages badge: each chat message also

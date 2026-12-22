@@ -8,7 +8,7 @@
  * (9 PASS after; 6 FAIL on the 20261108195151 RPC; measured 2026-12-09). Edge half: src/test/fixQueue1203/q4-10.edge.test.ts.
  *
  * @mutate src/lib/declutter/api.ts |   if (first.error?.message !== "checkout_open") { |   if (true) {
- * @mutate supabase/migrations/20261209140000_declutter_remove_after_page_closed.sql |      AND COALESCE(o.checkout_page_open_until, o.created_at + interval '35 minutes') > now() THEN |      AND o.created_at > now() - interval '35 minutes' THEN
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |      AND COALESCE(o.checkout_page_open_until, o.created_at + interval '35 minutes') > now() THEN |      AND o.created_at > now() - interval '35 minutes' THEN
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolve } from "node:path";

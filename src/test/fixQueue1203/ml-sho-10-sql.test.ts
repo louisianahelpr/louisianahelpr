@@ -10,16 +10,16 @@
  *   strike.
  *
  * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |      AND n.link ~ ('[?&]talk=' \|\| p_talk_id::text \|\| '($\|&)'); |      AND false;
- * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |       format('%s sent you a message.', s.name), |       format('%s answered you.', s.name),
- * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 20 THEN | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 2000 THEN
- * @mutate supabase/migrations/20261216121500_shops_review_notice_and_permit_admin_bell.sql |     NEW.reviewee_id, 'info', 'You got a review', |     NULL, 'info', 'You got a review',
+ * @mutate supabase/migrations/20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |       format('%s sent you a message%s.', s.name, v_about_words), |       format('%s answered you.', s.name),
+ * @mutate supabase/migrations/20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages.sql | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 20 THEN | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 2000 THEN
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |     NEW.reviewee_id, 'info', 'You got a review', |     NULL, 'info', 'You got a review',
  * @mutate supabase/migrations/20261216121500_shops_review_notice_and_permit_admin_bell.sql |     PERFORM public.admin_activity_notice(NEW.owner_id, NULL, 'shop_permit', | PERFORM public.admin_activity_notice(NULL, NULL, 'shop_permit',
  * @mutate supabase/migrations/20261216121600_shops_admin_own_case.sql |   IF EXISTS (SELECT 1 FROM public.shop_strikes x WHERE x.id = p_strike_id AND x.user_id = v_uid) THEN | IF false THEN
  */
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { newestTriggerText } from "../helpers/migrationTriggers";
 import { blankSqlComments } from "../helpers/blankNonCode";
 
 const ROOT = resolve(__dirname, "../../..");
@@ -40,7 +40,7 @@ describe("ml-sho-10 shop chat server fixes", () => {
 
   it("SHO-397 the buyer's notice never says 'answered you'", () => {
     const fn = flat("shops_send_talk_message");
-    expect(fn).toContain("format('%s sent you a message.', s.name)");
+    expect(fn).toContain("format('%s sent you a message%s.', s.name, v_about_words)");
     expect(fn).not.toContain("answered you");
   });
 
@@ -57,10 +57,10 @@ describe("ml-sho-10 shop chat server fixes", () => {
     const ring = flat("shop_paperwork_ring_admins");
     expect(ring).toContain("PERFORM public.admin_activity_notice(NEW.owner_id, NULL, 'shop_permit', 'Permit to check',");
     expect(ring).toContain("PERFORM public.admin_activity_notice(NEW.owner_id, NULL, 'shop_sos', 'Registration to check',");
-    const file = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261216121500_shops_review_notice_and_permit_admin_bell.sql"), "utf8")).replace(/\s+/g, " ");
-    expect(file).toContain("CREATE TRIGGER shop_review_tell_reviewee AFTER INSERT ON public.shop_reviews");
-    expect(file).toContain("CREATE TRIGGER shop_permit_ring_admins AFTER INSERT OR UPDATE OF status, document_path ON public.shop_permits");
-    expect(file).toContain("CREATE TRIGGER shop_sos_ring_admins AFTER INSERT OR UPDATE OF sos_number ON public.shops");
+    const trg = (name: string) => newestTriggerText(resolve(ROOT, "supabase/migrations"), name).replace(/\s+/g, " ");
+    expect(trg("shop_review_tell_reviewee")).toContain("AFTER INSERT ON public.shop_reviews");
+    expect(trg("shop_permit_ring_admins")).toContain("AFTER INSERT OR UPDATE OF status, document_path ON public.shop_permits");
+    expect(trg("shop_sos_ring_admins")).toContain("AFTER INSERT OR UPDATE OF sos_number ON public.shops");
   });
 
   it("SHO-421 the four Shops admin decisions refuse the admin's own case", () => {

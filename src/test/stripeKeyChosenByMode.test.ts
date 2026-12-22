@@ -78,6 +78,7 @@ const ROUTED = [
   "create-gift-card-checkout/index.ts",
   "create-payment/index.ts",
   "declutter-card/index.ts",
+  "wallet-cards/index.ts",
   "declutter-checkout/index.ts",
   "shop-checkout/index.ts",
   "declutter-money/index.ts",

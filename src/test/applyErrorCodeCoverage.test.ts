@@ -3,7 +3,7 @@
  *
  * FOUND 2026-09-21. `enforce_application_job_state` raises eight codes and
  * `enforce_ban_gate` a ninth. `applyErrorCopy.ts` mapped TWO. Every other one
- * fell through to "Couldn't send your application through — tap retry", and
+ * fell through to "Couldn’t send your application through — tap retry", and
  * every one of them is DETERMINISTIC — the retry it offers re-fails
  * identically, forever, for a helper who is told nothing about why.
  *

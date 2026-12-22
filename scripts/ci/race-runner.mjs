@@ -162,12 +162,16 @@ async function fixture(admin, race) {
       // by enforce_job_funded_before_award(), which is not the guard under test.
       `INSERT INTO public.jobs (title, description, category, budget, location, parish, status,
                                 customer_id, helper_id, date_needed, created_at, payment_status, start_time,
-                                helper_confirmed_at, accepted_at)
+                                helper_confirmed_at, accepted_at, helper_on_the_way_at)
        VALUES ('[CI race] job', 'race-runner.mjs fixture', 'cleaning', 100, 'Test Address', 'Orleans',
-               $1::job_status, $2, $3, CURRENT_DATE + 7, now() - interval '30 days', 'escrow', '00:00',
-               CASE WHEN $4 THEN now() - interval '1 day' END, CASE WHEN $4 THEN now() - interval '1 day' END)
+               $1::job_status, $2, $3,
+               -- Race 4's arrival has to be a legal one: On the way, on the job's day (JOB-262).
+               CASE WHEN $5 THEN (now() AT TIME ZONE 'America/Chicago')::date ELSE CURRENT_DATE + 7 END,
+               now() - interval '30 days', 'escrow', '00:00',
+               CASE WHEN $4 THEN now() - interval '1 day' END, CASE WHEN $4 THEN now() - interval '1 day' END,
+               CASE WHEN $5 THEN now() - interval '30 minutes' END)
        RETURNING id`,
-      race === 1 ? ["open", poster, null, false] : ["accepted", poster, helper, race >= 3],
+      race === 1 ? ["open", poster, null, false, false] : ["accepted", poster, helper, race >= 3, race === 4],
     );
     return { poster, helper, job: rows[0].id };
   }
@@ -346,15 +350,10 @@ const AUTO_RESOLVE = {
     ),
 };
 const paidOut = (s) => s.payment_status === "payout_pending" || s.status === "completed";
-/** create-payment request_revision, exactly as index.ts writes it (status pinned to in_progress). */
+/** The poster's fix request (JOB-289): the job row lock lets one through and the second reads fix_already_asked. */
 const REQUEST_REVISION = {
-  as: "service",
-  run: (c, f) =>
-    c.query(
-      `UPDATE public.jobs SET status = 'revision_requested', revision_note = 'race-runner Q975', revision_requested_at = now()
-        WHERE id = $1 AND status = 'in_progress'`,
-      [f.job],
-    ),
+  as: "poster",
+  run: (c, f) => c.query("SELECT public.rpc_request_fix($1, 'race-runner Q975')", [f.job]),
 };
 /** create-payment resolve_revision, exactly as index.ts writes it (the double-tap guard is revision_completed_at IS NULL). */
 const RESOLVE_REVISION = {
@@ -485,10 +484,10 @@ const RACES = {
     bad: (s) => s.withdrawn > 0 && (paidOut(s) || s.dispute_status === "auto_resolved"),
   },
   10: {
-    name: "Q975 request_revision double-tap (one request, one notice)",
+    name: "Q975 rpc_request_fix double-tap (one request, one notice)",
     A: REQUEST_REVISION,
     B: REQUEST_REVISION,
-    refusal: /^$/,
+    refusal: /fix_already_asked/,
     bad: (s, f, b) => secondLanded(b),
   },
   11: {

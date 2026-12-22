@@ -21,8 +21,7 @@
  * Then (owner 2026-10-31, LEAD-JOBPAGE-LAYOUT): the JOB PAGE's "Get help now" and its reply line came off; help is
  * the top-right icon every back-arrow screen already carries (PageHeader's HelpEntry). Declutter orders keep the button.
  * @mutate src/components/PageHeader.tsx |               {titleActions}\n              <HelpEntry /> |               {titleActions}
- * @mutate src/pages/info/Support.tsx | answer in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`) | answer in Messages (Louisiana Helpr Team) and by email, usually within one business day.`)
- * @mutate src/components/profile/SupportInline.tsx | "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)} | "Our team will review and get back to you soon.")}
+ * @mutate src/components/support/SupportForm.tsx | answer in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`) | answer in Messages (Louisiana Helpr Team) and by email, usually within one business day.`)
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -110,10 +109,11 @@ describe("Get help now (Q2478 part 3)", () => {
     expect(page, "no Get help now on the job page").not.toMatch(/GetHelpNow|SUPPORT_REPLY_PROMISE|Get help now/);
     expect(page, "the page keeps its back-arrow header").toMatch(/<AppPage\b/);
     expect(read("src/components/PageHeader.tsx"), "the back-arrow header carries the help icon").toContain("{titleActions} <HelpEntry />");
-    const support = read("src/pages/info/Support.tsx");
+    const support = read("src/components/support/SupportForm.tsx");
     // FTU-0929 (12-3): a member's sent card names Messages and email, with the one shared promise.
     expect(support).toContain("Our team will read it and answer in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`");
     expect(support).not.toMatch(/business day/);
-    expect(read("src/components/profile/SupportInline.tsx")).toContain('"Our team will read it and answer in Messages (Louisiana Helpr Team) and by email.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}');
+    // FTU-0926 (12-21): the You tab draws that same form, so its sent card says the same.
+    expect(read("src/components/profile/SupportInline.tsx")).toContain('<SupportForm variant="tab"');
   });
 });

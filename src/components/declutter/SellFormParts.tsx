@@ -1,5 +1,5 @@
 /**
- * The sell form's field groups, shared by the saved draft's step form (DeclutterSellView) and a new listing's one
+ * The sell form's field groups, shared by a saved draft (SellDraftSettings) and a new listing's one
  * screen (SellOneScreen, owner 2026-10-29: "ai should always be doing most of the work for declutter listing").
  * Presentational only: the state and server calls are useSellFlowState's.
  */
@@ -113,16 +113,16 @@ export function SellOffersToggle({ s }: { s: SellFlow }) {
   const { form, offersWanted, setOffersWanted } = s;
   if (form.free) return null;
   return (
-    // Design audit 11-17 #21: a flat row like "Open to trades?", not a card inside the price card. Polish audit 11-27 #62
-    // (11-25 #35): a hairline above it, so it reads as its own row under the price lines (no divider before).
-    <div className="flex min-h-11 items-center gap-3 border-t border-border py-2 pt-3" data-sell-offers={offersWanted ? "on" : "off"}>
+    // Design audit 11-17 #21: a flat row like "Open to trades?". FTU-1696: a row of More options, whose list draws the
+    // line between rows (it sat under the price lines with its own hairline).
+    <li className="flex min-h-11 items-center gap-3 px-4 py-3.5" data-sell-offers={offersWanted ? "on" : "off"}>
       <label htmlFor="sell-offers" className="min-w-0 flex-1">
         {/* FTUD-227: a small grey label like every other row ("Open to trades?"), not a heading. */}
         <span className="block text-ds-13 font-semibold text-muted-foreground" data-sell-offers-label="">{t("sf.offersTitle")}</span>
         <span className="block text-ds-14 text-foreground">{t(offersWanted ? "sf.offersOn" : "sf.offersOff")}</span>
       </label>
       <Switch id="sell-offers" checked={offersWanted} onCheckedChange={(v) => setOffersWanted(v === true)} />
-    </div>
+    </li>
   );
 }
 

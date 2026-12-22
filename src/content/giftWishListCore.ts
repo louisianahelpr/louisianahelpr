@@ -6,7 +6,7 @@
  */
 import { inGuideLang } from "./giftGuidesLang";
 
-const WISH_CORE_EN = {
+export const WISH_CORE_EN = {
   title: "My Wish List",
   loading: "Loading your list…",
   /** Above the list's name on a shared list: the name is the sender's own words, never ours (security review #4). */

@@ -15,6 +15,8 @@
 // sample is short, and always reports the sample alongside it so the UI can
 // say "3 of 5 so far" instead of printing a measurement nobody made.
 
+import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
 import {
   helperPlatformFeeDollars,
   helperShareCount,
@@ -251,7 +253,7 @@ export function earningsByMonth(
     const b = bucket.get(k) ?? { takeHome: 0, fees: 0, jobs: 0 };
     out.push({
       month: k,
-      label: cur.toLocaleDateString(undefined, { month: "short" }),
+      label: cur.toLocaleDateString(getLang() === "es" ? "es-US" : undefined, { month: "short" }),
       takeHome: cents(b.takeHome),
       fees: cents(b.fees),
       jobs: b.jobs,
@@ -358,7 +360,7 @@ export function formatMinutes(minutes: number | null | undefined): string | null
     return rem ? `${h} hr ${rem} min` : `${h} hr`;
   }
   const d = Math.round((m / (60 * 24)) * 10) / 10;
-  return `${d} ${d === 1 ? "day" : "days"}`;
+  return d === 1 ? wordInLang("mny.an.dayOne", "1 day") : wordInLang("mny.an.dayMany", `${d} days`, { n: d });
 }
 
 /* ──────────────────────────────── demand ──────────────────────────────── */
@@ -427,5 +429,5 @@ export function scopeLabel(market: AnalyticsMarket | undefined): string {
   const p = market.parishes;
   if (p.length === 1) return p[0];
   if (p.length === 2) return `${p[0]} & ${p[1]}`;
-  return `${p[0]} + ${p.length - 1} more`;
+  return wordInLang("mny.an.parishMore", `${p[0]} + ${p.length - 1} more`, { first: p[0], n: p.length - 1 });
 }

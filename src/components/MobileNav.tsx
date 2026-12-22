@@ -39,7 +39,6 @@ import { useNotFoundPathname } from "@/lib/notFoundPath";
 import { useDockScrollState } from "@/components/mobileNav/useDockScrollState";
 import { useLanguage } from "@/lib/i18n/language";
 import { navKey } from "@/lib/i18n/navLabels";
-import { hideUnopenedInApp } from "@/lib/hideUnopenedInApp";
 import { formatUnreadBadge } from "@/lib/format";
 import { leaveIsGuarded } from "@/lib/leaveGuardRegistry";
 
@@ -88,8 +87,8 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   const todo = useNeedsYouCounts(user?.id);
   // THE PHONE BOTTOM BAR (owner 11-14): Home, Jobs, Declutter, Shops, Homes, no center "+"; Messages and You are on
   // the top row (AppTopBar). Owner 11-16/11-17: Shops and Homes are not listed at all until they launch, for members
-  // and testers alike (useSectionTabs `listed`), so no dock tab ever shows the "Soon" tag today; the `soon` branch
-  // below is unreachable (FTU-0902; see FTU-0179). The Create sheet still mounts here.
+  // and testers alike (useSectionTabs `listed`), so a dock tab never needs a "Soon" tag (FTU-0902). The Create sheet
+  // still mounts here.
   const sectionTabs = useSectionTabs();
   // FTU-0169: Customize's own words ("Hidden sections leave Home, the bottom bar and Create"): the dock is Home, then
   // the member's shown sections in their order, as the desktop rail already is.
@@ -97,10 +96,9 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   const dockAll = phoneDockItems()
     .map((item) => {
       const t = sectionTabs.find((x) => x.path === item.path);
-      const soon = !!item.comingSoon && !!t && (!t.on || t.preview) && !hideUnopenedInApp();
       // M8/M9 (owner 11-16): a section closed to the viewer is not listed. Owner 2026-11-17: nor is a tester's preview
       // (Shops, Homes) until it launches; the ONE `listed` answer decides, as on the rail.
-      return { ...item, soon, closed: !!t && !t.on, listed: t ? t.listed : true };
+      return { ...item, closed: !!t && !t.on, listed: t ? t.listed : true };
     })
     .filter((item) => item.listed);
   const dock = [dockAll[0], ...shownSections.flatMap((sec) => dockAll.filter((item) => item !== dockAll[0] && item.path === sec.path))];
@@ -222,7 +220,7 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   //
   // Everything below still branches on `isGuest` (tab remapping to
   // /browse and /login, the lock icons, GateSheet). That is unreachable now
-  // rather than removed (FTU-0163; unreachable, see FTU-0179). GateSheet's
+  // rather than removed (FTU-0163, see FTU-0179). GateSheet's
   // only importer is this dock's sheets, so it is unreachable too.
   if (isGuest) return null;
   // Same condition as `dockHidden` above: nowhere to go until the email is
@@ -249,7 +247,7 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
     setGateOpen(true);
   };
 
-  const renderItem = ({ path, icon: Icon, label, badgeKey, soon = false, closed = false }: { path: string; icon: LucideIcon; label: string; badgeKey?: DockItem["badgeKey"]; soon?: boolean; closed?: boolean }) => {
+  const renderItem = ({ path, icon: Icon, label, badgeKey, closed = false }: { path: string; icon: LucideIcon; label: string; badgeKey?: DockItem["badgeKey"]; closed?: boolean }) => {
     // Guest-mode tab remap: Home -> /browse (the read-only home dashboard
     // that mirrors the real /home), Profile -> /login. Other tabs stay
     // visually present but show a lock + open the signup sheet.
@@ -332,9 +330,8 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
         onPrefetch={() => !locked && prefetchRoute(effectivePath)}
         // WCAG 2.5.3 (axe label-content-name-mismatch, Q1816): the name starts with the only visible text, the badge's
         // count ("3 Jobs"); the tabs are icons only since 2026-11-06, so the word lives in the name alone.
-        // A "Soon" tab's name is its visible words in DOM order, the name then the tag ("Shops, Soon").
         // FTU-0182: a to-do count says so ("3 Jobs to do"), so it never reads as 3 new jobs.
-        ariaLabel={locked ? `${shown} — locked until your account is approved` : showBadge ? badgeName : soon ? `${shown}, ${tr("soon.short")}` : shown}
+        ariaLabel={locked ? `${shown} — locked until your account is approved` : showBadge ? badgeName : shown}
         ariaCurrent={isActive ? "page" : undefined}
         className={`relative flex flex-col items-center justify-center gap-0.5 flex-1 min-h-[48px] h-full transition-[color,transform] duration-200 active:scale-[0.95] [-webkit-tap-highlight-color:transparent] select-none ${locked ? "opacity-50" : ""}`}
         style={{ color: isActive ? "hsl(var(--bark))" : "hsl(var(--muted-foreground))" }}
@@ -416,14 +413,6 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
             visible text in DOM order (the badge's count, a space, then the name: WCAG 2.5.3). Guard: centerCreateNav. */}
         {" "}
         <span data-dock-label className={`relative z-10 text-ds-10 leading-none whitespace-nowrap ${isActive ? "font-bold" : "font-medium"}`}>{shown}</span>
-        {/* Owner 11-14: Shops and Homes "listed as coming soon". The count badge's shape (16px pill, 10px bold) in the
-            muted SoonPill colours, at the tab's top-right; after the name in DOM order (WCAG 2.5.3). */}
-        {soon && " "}
-        {soon && (
-          <span data-dock-soon={path} aria-hidden className="absolute z-20 top-0.5 right-0.5 h-4 rounded-full border border-border bg-card px-1 text-ds-10 font-bold leading-none text-muted-foreground flex items-center whitespace-nowrap">
-            {tr("soon.short")}
-          </span>
-        )}
       </TabButton>
       {path === "/posts" && dockMotion && (
         <dockMotion.NavQuickMenu open={quickMenuTab === "posts"} onClose={closeQuickMenu} title="Quick filter">

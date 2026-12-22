@@ -12,6 +12,7 @@
 // that was cancelled before anyone was hired is nobody's loss. Hiding those in
 // the denominator is how a working helper ends up looking like a bad one.
 
+import { wordInLang } from "@/lib/i18n/inLang";
 import { AnalyticsPanel, StatTile } from "@/components/analytics/AnalyticsPanel";
 import { NotEnoughYet } from "@/components/analytics/NotEnoughYet";
 import {
@@ -41,16 +42,16 @@ export function ApplicationsPanel({
 
   if (f.applied === 0) {
     return (
-      <AnalyticsPanel title="Getting picked" caption={`Your applications · last ${windowLabel}`}>
-        <NotEnoughYet what="your application record" have={0} need={1} unit="applications" />
+      <AnalyticsPanel title={wordInLang("mny.an.picked", "Getting picked")} caption={wordInLang("mny.an.appsLast", `Your applications · last ${windowLabel}`, { window: windowLabel })}>
+        <NotEnoughYet what={wordInLang("mny.an.whatApps", "your application record")} have={0} need={1} unit={wordInLang("mny.an.unitApps", "applications")} />
       </AnalyticsPanel>
     );
   }
 
   const steps = [
-    { label: "Applied", value: f.applied },
-    { label: "Decided", value: f.decided },
-    { label: "Won", value: f.won },
+    { label: wordInLang("mny.an.applied", "Applied"), value: f.applied },
+    { label: wordInLang("mny.an.decided", "Decided"), value: f.decided },
+    { label: wordInLang("mny.an.won", "Won"), value: f.won },
   ];
 
   const yours = headToHead?.your_median_minutes ?? null;
@@ -67,8 +68,10 @@ export function ApplicationsPanel({
 
   return (
     <AnalyticsPanel
-      title="Getting picked"
-      caption={`${f.applied} ${f.applied === 1 ? "application" : "applications"} · last ${windowLabel}`}
+      title={wordInLang("mny.an.picked", "Getting picked")}
+      caption={f.applied === 1
+        ? wordInLang("mny.an.appsOne", `1 application · last ${windowLabel}`, { window: windowLabel })
+        : wordInLang("mny.an.appsMany", `${f.applied} applications · last ${windowLabel}`, { n: f.applied, window: windowLabel })}
     >
       <div className="space-y-1.5">
         {steps.map((s, i) => (
@@ -103,29 +106,29 @@ export function ApplicationsPanel({
 
       {f.undecided > 0 && (
         <p className="text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-          {f.undecided} still open or cancelled before anyone was hired — not counted either way.
+          {wordInLang("mny.an.undecided", `${f.undecided} still open or cancelled before anyone was hired, so not counted either way.`, { n: f.undecided })}
         </p>
       )}
 
       <div className="grid grid-cols-2 gap-2">
         <StatTile
-          label="Win rate"
+          label={wordInLang("mny.an.winRate", "Win rate")}
           value={f.winRate !== null ? `${f.winRate}%` : null}
           // The withheld hint says what is MISSING, not "2 of 5", which read
           // as "2 wins out of 5 decided" — the very number being withheld.
           hint={
             f.winRate !== null
-              ? `${f.won} won of ${f.decided} decided`
-              : `needs ${floors.decided_applications} decided · ${f.decided} so far`
+              ? wordInLang("mny.an.wonOf", `${f.won} won of ${f.decided} decided`, { won: f.won, decided: f.decided })
+              : wordInLang("mny.an.needsDecided", `needs ${floors.decided_applications} decided · ${f.decided} so far`, { need: floors.decided_applications, have: f.decided })
           }
         />
         <StatTile
-          label="You apply within"
+          label={wordInLang("mny.an.applyWithin", "You apply within")}
           value={formatMinutes(f.medianMinutesToApply)}
           hint={
             f.medianMinutesToApply !== null
-              ? "median, after the job is posted"
-              : `needs ${floors.applications} applications · ${f.applied} so far`
+              ? wordInLang("mny.an.applyMedian", "median, after the job is posted")
+              : wordInLang("mny.an.needsApps", `needs ${floors.applications} applications · ${f.applied} so far`, { need: floors.applications, have: f.applied })
           }
         />
       </div>
@@ -139,23 +142,24 @@ export function ApplicationsPanel({
             color: "hsl(var(--olivewood))",
           }}
         >
-          On the {sample} {sample === 1 ? "job" : "jobs"} you applied for and someone else won,
-          the winner applied a median of{" "}
-          <span className="font-semibold tabular-nums">{formatMinutes(winner)}</span> after posting;
-          your median was{" "}
+          {sample === 1
+            ? wordInLang("mny.an.h2hOne", "On the 1 job you applied for and someone else won, the winner applied a median of")
+            : wordInLang("mny.an.h2hMany", `On the ${sample} jobs you applied for and someone else won, the winner applied a median of`, { n: sample })}{" "}
+          <span className="font-semibold tabular-nums">{formatMinutes(winner)}</span>{" "}
+          {wordInLang("mny.an.h2hYours", "after posting; your median was")}{" "}
           <span className="font-semibold tabular-nums">{formatMinutes(yours)}</span>.{" "}
-          <span className="font-semibold tabular-nums">{youWereFirst}</span> of {sample} you got in
-          first and still lost.{" "}
+          <span className="font-semibold tabular-nums">{youWereFirst}</span>{" "}
+          {wordInLang("mny.an.h2hFirst", `of ${sample} you got in first and still lost.`, { n: sample })}{" "}
           {youWereFirst >= sample - youWereFirst
-            ? "Speed is not the thing costing you most of these."
-            : "Applying sooner is the lever you control."}
+            ? wordInLang("mny.an.speedNo", "Speed is not the thing costing you most of these.")
+            : wordInLang("mny.an.speedYes", "Applying sooner is the lever you control.")}
         </div>
       ) : (
         <NotEnoughYet
-          what="how your speed compares to the Helpr who won"
+          what={wordInLang("mny.an.whatSpeed", "how your speed compares to the Helpr who won")}
           have={sample}
           need={floors.head_to_head}
-          unit="jobs someone else won"
+          unit={wordInLang("mny.an.unitLost", "jobs someone else won")}
         />
       )}
     </AnalyticsPanel>

@@ -2,6 +2,7 @@ import { dashboardLoading, feedPhase as feedPhaseOf } from "@/lib/feedPhase";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import { useCallback, useMemo } from "react";
 import { dedupeById, formatName } from "@/lib/utils";
+import { afterFeedCursor, feedCursorOf, type FeedCursor } from "@/lib/feedCursor";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { fetchRatingStats, ratingStatsFromRows } from "@/lib/reviewStats";
@@ -38,10 +39,9 @@ const PAGE_SIZE = 25;
  *     const rawAll = rows.filter((j) => !blockedUserIds.has(j.customer_id));
  *     const hasMore = rawAll.length > PAGE_SIZE;   // ← the bug
  *
- * The query asks for PAGE_SIZE + 1 rows (`.range(offset, offset + PAGE_SIZE)`,
- * inclusive both ends) precisely so a full response means "at least one more
+ * The query asks for PAGE_SIZE + 1 rows precisely so a full response means "at least one more
  * row exists". Drop one row from it for any client-side reason and the
- * response is PAGE_SIZE long, `25 > 25` is false, `nextOffset` comes back
+ * response is PAGE_SIZE long, `25 > 25` is false, `nextCursor` comes back
  * null, and React Query's `getNextPageParam` treats the feed as finished —
  * permanently, for the rest of the session, because no later fetch ever runs
  * to correct it. So a SINGLE blocked poster anywhere in the first page capped
@@ -49,8 +49,8 @@ const PAGE_SIZE = 25;
  * looks exactly like the end of the list.
  *
  * The probe row is also dropped BEFORE the block filter rather than after.
- * Page boundaries are server-index based (`offset` advances by PAGE_SIZE
- * regardless of what the client removed), so filtering first and slicing
+ * The next page starts after the last SERVER row of this one (JOB-025,
+ * feedCursor.ts), whatever the client removed, so filtering first and slicing
  * second lets the probe row slide into this page and then render AGAIN as the
  * first row of the next one.
  */
@@ -95,7 +95,8 @@ const NO_IDS: Set<string> = new Set<string>();
 
 interface JobsPage {
   jobs: EnrichedJob[];
-  nextOffset: number | null;
+  /** The last server row of this page; the next page starts after it (JOB-025). */
+  nextCursor: FeedCursor | null;
 }
 
 type DashboardContext = Awaited<ReturnType<typeof fetchDashboardContext>>;
@@ -246,9 +247,10 @@ export function useDashboardData() {
     dataUpdatedAt: jobsUpdatedAt,
   } = useInfiniteQuery({
     queryKey: queryKeys.dashboard.jobs(user?.id),
-    initialPageParam: 0,
+    initialPageParam: null as FeedCursor | null,
     queryFn: async ({ pageParam, signal }): Promise<JobsPage> => {
-      const offset = pageParam as number;
+      // A feed saved on the device by an older build carries a page NUMBER; read that as the first page.
+      const cursor = pageParam && typeof pageParam === "object" ? pageParam : null;
       // The ctx fetch (fee / availability / applied set / blocks) is only
       // needed to FILTER the rows below — never to ISSUE the jobs request. So
       // kick it off here and await it *after* the jobs query is already in
@@ -270,7 +272,7 @@ export function useDashboardData() {
             .catch(() => null)
         : Promise.resolve(null);
 
-      // Phase 1: jobs page. Range is inclusive on both ends, so request
+      // Phase 1: jobs page. Request
       // PAGE_SIZE + 1 rows to know whether another page exists without a count.
       //
       // We query the curated `open_jobs_browse` view (masks precise location).
@@ -364,15 +366,19 @@ export function useDashboardData() {
         // stalled read never reached the server).
         // B43 (Q1158): a cold signed-in /jobs load starts this first page from the entry (src/boot/jobsPrefetch.ts),
         // beside the app's download; take that answer once. Any later page or refetch reads as below.
-        feedPre = offset === 0 && user ? await takeJobsFeedPrefetch(user.id) : null;
-        rawJobsRes = feedPre ? (feedPre.rows as unknown as BrowseJobRow[]) : unwrap(await feedPhase((abort) => readJobsAheadOfDb(browseColumns, (columns) => supabase
-          .from("open_jobs_browse")
-          .select(columns)
-          .neq("payment_status", "abandoned")
-          .order("boosted_at", { ascending: false, nullsFirst: false })
-          .order("created_at", { ascending: false })
-          .range(offset, offset + PAGE_SIZE)
-          .abortSignal(abort), { browseView: true }), signal)) as unknown as BrowseJobRow[];
+        feedPre = cursor === null && user ? await takeJobsFeedPrefetch(user.id) : null;
+        rawJobsRes = feedPre ? (feedPre.rows as unknown as BrowseJobRow[]) : unwrap(await feedPhase((abort) => readJobsAheadOfDb(browseColumns, (columns) => {
+          const read = supabase
+            .from("open_jobs_browse")
+            .select(columns)
+            .neq("payment_status", "abandoned");
+          return (cursor ? read.or(afterFeedCursor(cursor)) : read)
+            .order("boosted_at", { ascending: false, nullsFirst: false })
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: false })
+            .limit(PAGE_SIZE + 1)
+            .abortSignal(abort);
+        }, { browseView: true }), signal)) as unknown as BrowseJobRow[];
       } catch (viewErr) {
         // A timeout is logged once, by QueryCache, as a warning (the query's
         // meta below), and only after the second try also timed out.
@@ -383,7 +389,7 @@ export function useDashboardData() {
           // filters on level=error.
           severity: "error",
           tags: { area: "dashboard.open_jobs_browse_error" },
-          context: { offset, user_id: user?.id ?? null },
+          context: { cursor, user_id: user?.id ?? null },
         });
         throw viewErr;
       }
@@ -400,6 +406,9 @@ export function useDashboardData() {
         rawJobsRes ?? [],
         (j) => blockedUserIds.has(j.customer_id),
       );
+      // The last row the SERVER put on this page, blocked or not (never the probe row).
+      const lastRow = hasMore ? rawJobsRes[PAGE_SIZE - 1] : null;
+      const nextCursor = lastRow ? feedCursorOf(lastRow) : null;
 
       if (rawJobs.length === 0) {
         // An empty page is NOT the end of the feed. Every row on it can be a
@@ -408,7 +417,7 @@ export function useDashboardData() {
         // the scroll sentinel fetches the NEXT page instead of stopping here —
         // returning a hardcoded null was the same "client-side filtering ends
         // pagination" defect as the one splitFeedPage documents.
-        return { jobs: [], nextOffset: hasMore ? offset + PAGE_SIZE : null };
+        return { jobs: [], nextCursor };
       }
 
       // Phase 2: enrich page with poster names + review stats + subscription tier (for Search Priority).
@@ -538,9 +547,9 @@ export function useDashboardData() {
       // cannot outrank a genuinely better-matched job. `posterSubscriptionTier`
       // is set above and is what that term reads. Re-adding a sort here would
       // not reinforce it; it would be silently thrown away again.
-      return { jobs: enriched, nextOffset: hasMore ? offset + PAGE_SIZE : null };
+      return { jobs: enriched, nextCursor };
     },
-    getNextPageParam: (lastPage) => lastPage.nextOffset ?? undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     // NOTE: deliberately NOT gated on `!!ctx` — see the ensureQueryData race
     // in the queryFn above. Gating here made the feed wait a full round-trip
     // for data it only uses to filter the response. Nor on the profile read

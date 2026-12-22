@@ -36,8 +36,8 @@ const OPEN_EVENT = "gg-sbs-open-form";
  * it shares its row with the sort and the heart in smaller words; where the row is too narrow for one line, "Get
  * featured free ›" moves whole to a second line.
  */
-const [CTA_ASK, CTA_GO] = W.ctaTopLink.split("? ");
 export function FeatureCtaLink() {
+  const [ask, goWords] = W.ctaTopLink.split("? ");
   const go = () => {
     const card = document.getElementById(SBS_CTA_ID);
     card?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -45,7 +45,7 @@ export function FeatureCtaLink() {
   };
   return (
     <InlineTextButton className="gg-sbs-toplink" onClick={go} data-gift-sbs-toplink="">
-      <span>{CTA_GO ? <>{CTA_ASK}? <span className="whitespace-nowrap">{CTA_GO}&nbsp;›</span></> : <>{W.ctaTopLink}&nbsp;›</>}</span>
+      <span>{goWords ? <>{ask}? <span className="whitespace-nowrap">{goWords}&nbsp;›</span></> : <>{W.ctaTopLink}&nbsp;›</>}</span>
     </InlineTextButton>
   );
 }

@@ -40,6 +40,7 @@ const hooks = vi.hoisted(() => ({ ready: false, paused: false, declutter: false,
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: hooks.profile, isLoading: false }) }));
 vi.mock("@/lib/payoutAccountReady", () => ({ payoutAccountReady: () => hooks.ready }));
+vi.mock("@/hooks/usePayoutChecking", async (orig) => ({ ...(await orig<object>()), usePayoutChecking: () => false }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => hooks.paused, usePayoutSetupBlock: () => (hooks.paused ? "paused" : null) }));
 vi.mock("@/lib/payoutAfterHireSwitch", () => ({ usePayoutAfterHireOn: () => true, payoutAfterHireOn: () => true }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => (k === "declutter" ? hooks.declutter : false) }));

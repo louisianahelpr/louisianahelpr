@@ -78,6 +78,11 @@ interface UserAvatarProps
    * transformed to a thumbnail at this size (CDN-side resize).
    */
   pixelSize?: number;
+  /**
+   * V-163: load the photo with the page instead of when it scrolls near. For the first screenful of a list of people,
+   * where a photo still on its way reads as "this one has only initials".
+   */
+  eager?: boolean;
   /** Alt text on the image. Defaults to "". */
   alt?: string;
   /** Extra classes for the inner fallback (gradient sits inside this). */
@@ -138,6 +143,7 @@ const UserAvatar = React.forwardRef<
     fallbackClassName,
     onPhotoRejected,
     quietWhileLoading = false,
+    eager = false,
     ...rest
   },
   ref,
@@ -357,7 +363,7 @@ const UserAvatar = React.forwardRef<
           // and ×719 across the a11y-prod-webkit sweep. Guarded by
           // src/test/imgCrossOriginBeforeSrc.test.tsx.
           crossOrigin={corsMode === "anonymous" ? "anonymous" : undefined}
-          loading="lazy"
+          loading={eager ? "eager" : "lazy"}
           decoding="async"
           src={imageSrc}
           alt={alt}

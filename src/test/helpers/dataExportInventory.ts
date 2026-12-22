@@ -285,6 +285,7 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   // SHO-481: the member's own shop's hours and FAQs (through the shop) and item options (through the item).
   shop_hours: { by: [] },
   shop_faqs: { by: [] },
+  shop_specials: { by: [] },
   shop_item_variants: { by: [] },
   // Shops' own strikes (20261018164444, per section), exported by 20261018164443.
   shop_strikes: { by: ["user_id"] },
@@ -664,6 +665,7 @@ export function helperReadableViaJob(tables = publicTables()): Map<string, strin
  */
 // @two-way src/test/dataExportCoversEveryUserTable.test.ts:no stale entry: every EXPORTED/EXEMPT column is a live person column
 export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
+  "job_card_hidden.user_id": { reason: "JOB-211 (20261221202005): which finished cards this member hid from their own Jobs list, a view setting with a job id and a time; the jobs and applications themselves are exported." },
   // Declutter top 5 (owner 11-19, 20261120010630 / 20261120014036 / 20261120015456). Not added to export_my_data in this
   // train: its one-function-per-section rewrite is the open export rebuild (docs/OPEN.md), and each row below is either
   // a ledger of something already exported or a short-lived setting.
@@ -708,6 +710,7 @@ export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
   "shipping_quotes.seller_id": { reason: "Shipping S2 (20261030012052): the seller of a 30-minute postage quote the buyer asked for; no seller data on it beyond the id; deleted with either account (ON DELETE CASCADE)" },
   "refund_requests.answer_by": { reason: "a deadline timestamp (when the Helpr must answer the refund request), not a person; the request is exported by refund_requests.requester_id/responder_id/answered_by (20261021102943)" },
   "shop_orders.accept_by": { reason: "a deadline timestamp (when the shop must answer the order), not a person; the order is exported by shop_orders.buyer_id/seller_id (20261018164443)" },
+  "shop_talk_messages.removed_by": { reason: "admin actor, not the data subject: the staff member who removed a reported Shops chat message (SHO-391, 20261221210820; ON DELETE SET NULL); the message is its writer's (exported by sender_id, columns named one by one, without this id)" },
   "shop_link_removals.removed_by": { reason: "admin actor, not the data subject: the staff member who took a link off a shop (Social pages, 20261203192627; ON DELETE SET NULL); the shop's current links are the member's and leave with the shops section (to_jsonb)" },
   "shops.hidden_by": { reason: "the staff member who hid a shop; the shop is the member's (exported by shops.owner_id, 20261017061157, with this staff id dropped; the hide reason stays)", stripped: true },
   "declutter_seller_fee_debts.waived_by": { reason: "the staff member who waived a seller's Declutter fee debt (Q1928 gap 1, 20261102065446); the debt is the member's (exported by declutter_seller_fee_debts.seller_id, with this staff id dropped by 20261102074248; the waived amount, date and note stay)", stripped: true },

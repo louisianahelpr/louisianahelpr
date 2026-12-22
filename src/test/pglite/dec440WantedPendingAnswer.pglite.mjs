@@ -19,7 +19,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIGDIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW = readFileSync(MIGDIR + "20261213071330_dec440_wanted_pending_answer.sql", "utf8");
+const NEW = readFileSync(MIGDIR + "20261213071330_dec440_wanted_pending_answer.sql", "utf8") + "\n" + readFileSync(MIGDIR + "20261221204004_ftu1309_wanted_offer_notices.sql", "utf8");
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: no pending-answer table, queue RPC or cron (expect FAILs)");
 
@@ -110,8 +110,8 @@ check("a listing that went live sends the held answer, once", offers.length === 
 check("it is sent AS the seller (declutter_wanted_reply's auth.uid())", offers[0]?.as_uid === S);
 check("the cron's own identity is restored afterwards", (await db.query("select auth.uid() as u")).rows[0].u === null);
 const notes = (await db.query("select * from notes where user_id = $1 order by message", [S])).rows;
-const sent = notes.filter((n) => n.title === "Your Wanted answer was sent");
-const notSent = notes.filter((n) => n.title === "Your Wanted answer was not sent");
+const sent = notes.filter((n) => n.title === "Your Wanted offer was sent");
+const notSent = notes.filter((n) => n.title === "Your Wanted offer was not sent");
 check("the seller is told it was sent, with the price", sent.length === 1 && /Crib 1/.test(sent[0].message) && /\$40/.test(sent[0].message), JSON.stringify(sent));
 check("a refused answer (the post closed) is told with the reason", notSent.some((n) => /Crib 3/.test(n.message) && /Wanted post is closed/.test(n.message)), JSON.stringify(notSent));
 check("a listing that will never go live is told", notSent.some((n) => /Crib 4/.test(n.message) && /not for sale now/.test(n.message)));

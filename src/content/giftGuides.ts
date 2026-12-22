@@ -302,7 +302,7 @@ const giftGuidesEnglish = {
     "/gift-guides/planner": { lead: "make it fun", title: "Gift Planner", tint: "oat" },
     reveal: { lead: "shh, it's a secret", title: "Your Secret Santa", tint: "oat" },
     // V-551 (audit 12-3): the h1 says what the page holds (lights and events, not gift guides); the Hub's name stays as the banner's lead.
-    "/holidays": { lead: "Louisiana Holiday Hub", title: "Christmas lights & holiday events", tint: "green" },
+    "/holidays": { lead: "Louisiana", title: "Christmas lights & holiday events", tint: "green" },
     // FTU-0915: the Hub's "hire a Helpr" page wears the guides' top too, like the Hub.
     "/holidays/hire-a-helpr": { lead: "holiday help", title: "Hire a Helpr", tint: "green" },
     myList: { lead: "your saved gifts", title: "My Wish List", tint: "red" },
@@ -394,9 +394,9 @@ const giftGuidesEnglish = {
   ],
   /** The left menu's group headings (owner 11-21: "guides, deals, free, make it fun should all be their own section"). */
   sideHeads: { guides: "Guides", deals: "Deals", free: "Free printables", louisiana: "Louisiana" },
-  sideHolidayHub: "Holiday Hub",
-  /** V-541 (fix queue 12-03 Q3-08): the gray words under Holiday Hub, so a newcomer knows what it is. */
-  sideHolidayHubSub: "Lights and events around Louisiana",
+  sideHolidayHub: "Holiday lights & events",
+  /** V-541 (fix queue 12-03 Q3-08): the gray words under that row. V-029/V-036: the row itself now says what the page is, the footer's words. */
+  sideHolidayHubSub: "Around Louisiana",
   /** FTU-1506 (fix queue 1203 Q4-50): the holiday jobs page's row, under Holiday Hub. */
   sideHolidayHire: "Holiday help (hire a Helpr)",
   /** V-541: a menu number's hover words ("224 gifts"); `gifts` false for printables and deals ("12 items"). */
@@ -479,9 +479,9 @@ const giftGuidesEnglish = {
   /** The 25 Days card on the landing (owner 2026-11-18). No shopper page exists yet, so it points to the Facebook page. */
   // Louisiana Holiday Hub (owner-approved 2026-11-20): the landing's link to /holidays.
   holidayHub: {
-    title: "Louisiana Holiday Hub",
+    title: "Louisiana holiday lights & events",
     body: "Christmas lights, parades and holiday events near you, and a Helpr when you need a hand.",
-    cta: "See the Holiday Hub",
+    cta: "See the lights & events",
   },
   giveaways: {
     title: "25 Days of Louisiana Giveaways",

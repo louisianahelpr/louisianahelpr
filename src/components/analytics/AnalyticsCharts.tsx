@@ -8,6 +8,7 @@
 // and a hand-built grid cannot introduce the horizontal overflow that a
 // fixed-width SVG can at 320px.
 
+import { wordInLang } from "@/lib/i18n/inLang";
 import {
   Bar,
   BarChart,
@@ -85,7 +86,7 @@ export function EarningsFeeChart({ data }: { data: EarningsMonth[] }) {
             person on a slow phone sees. A page whose whole purpose is not
             showing a false zero does not get to show one for a second. */}
         {/* Owner 2026-10-25: members see their take-home only, never the fee. */}
-        <Bar dataKey="takeHome" name="You took home" stackId="m" fill={TAKE_HOME_FILL} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+        <Bar dataKey="takeHome" name={wordInLang("mny.an.tookHome", "You took home")} stackId="m" fill={TAKE_HOME_FILL} radius={[4, 4, 0, 0]} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   );

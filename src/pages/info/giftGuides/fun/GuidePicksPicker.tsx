@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { guideBySlug, guidePicksVersion, loadGuidePicks, subscribeGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
 import { OWNER_LIST_GUIDES, peopleGuideOf } from "@/content/giftGuidePeople.mjs";
+import { giftGuides as G } from "@/content/giftGuides";
 import { FUN_WORDS as W } from "@/content/giftGuideFun1120";
 import { PickPrice } from "@/components/giftGuides/PickPrice";
 import { PickThumb } from "../GiftGuideView";
@@ -79,7 +80,7 @@ export function GuidePicksPicker({ open, onOpenChange, personName, added, onPick
           <div className="gg-plan-picker-chips" role="group" aria-label={W.plannerFromGuides}>
             <ToggleChip pressed={only === null} onClick={() => setOnly(null)} data-plan-picker-chip="all">{W.plannerGuidesAll}</ToggleChip>
             {OWNER_LIST_GUIDES.map((g) => (
-              <ToggleChip key={g} pressed={only === g} onClick={() => setOnly(g)} data-plan-picker-chip={g}>{LABELS[g] ?? g}</ToggleChip>
+              <ToggleChip key={g} pressed={only === g} onClick={() => setOnly(g)} data-plan-picker-chip={g}>{G.guideTitle(LABELS[g] ?? g)}</ToggleChip>
             ))}
           </div>
           {failed ? (

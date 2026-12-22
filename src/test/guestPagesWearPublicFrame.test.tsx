@@ -16,6 +16,7 @@
  * guest public-frame route, a redirect, or one of the exact NOT_YET_FRAMED routes below (empty since 11-15, when
  * /shops/:id and /book/:userId joined the frame; a new unframed guest route fails here).
  *
+ * @mutate src/hooks/useGuestPublicFrame.ts |   if (pathname === "/declutter" && !desktop) return false; |
  * @mutate src/components/AppPage.tsx |   const guestFrame = useGuestPublicFrame(); |   const guestFrame = false;
  * @mutate src/components/sections/SectionScreen.tsx |   const guestFrame = useGuestPublicFrame(); |   const guestFrame = false;
  * @mutate src/components/sections/SectionScreen.tsx |             className="sticky z-30 -mx-5 | className="z-30 -mx-5
@@ -26,7 +27,7 @@
  * @mutate src/lib/guestPublicFrame.ts | const NOT_GUEST_PAGES = ["/jobs/settings", "/shops/mine", "/shops/orders", "/shops/dashboard"]; | const NOT_GUEST_PAGES = ["/jobs/settings"];
  * @mutate src/lib/guestPublicFrame.ts |   !NOT_GUEST_PAGES.includes(pathname) && |
  * @mutate src/hooks/useAppShellViewport.ts | (framedGuest && isGuestPublicFrameRoute(pathname) && !isGuestPhoneAppShellRoute(pathname)) | (framedGuest && isGuestPublicFrameRoute(pathname))
- * @mutate src/hooks/useAppShellViewport.ts |   !isWideDesktopBrowser() && GUEST_PHONE_APP_SHELL_PREFIXES.some | GUEST_PHONE_APP_SHELL_PREFIXES.some
+ * @mutate src/hooks/useAppShellViewport.ts | !isWideDesktopBrowser() && (pathname === "/declutter" \|\|  | (pathname === "/declutter" \|\| 
  * @mutate src/lib/guestPublicFrame.ts | export const isGuestViewer = (user: unknown, isReady: boolean): boolean => (isReady ? !user : definitelyGuest()); | export const isGuestViewer = (user: unknown, isReady: boolean): boolean => !user;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -130,7 +131,16 @@ describe("signed-out pages wear the public frame and scroll the document (Q2784,
     }
   });
 
-  it("guest: SectionScreen (/declutter) draws the public header and footer", async () => {
+  it("guest on a phone: /declutter wears the app frame, the same as Jobs (owner 12-21, quiet list)", () => {
+    const { container } = render(<SectionScreen section="declutter" title="Declutter">list</SectionScreen>, { wrapper: at("/declutter") });
+    expect(frameOf(container)).toBe("app-shell");
+    expect(container.querySelector("footer")).toBeNull();
+  });
+
+  it("guest on a desktop: SectionScreen (/declutter) draws the public header and footer", async () => {
+    const realMatchMedia = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: /min-width:\s*900px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+    try {
     const { container } = render(<SectionScreen section="declutter" title="Declutter">list</SectionScreen>, { wrapper: at("/declutter") });
     // Owner polish 11-20: SectionScreen loads the guest frame on demand (members never download it, /home budget).
     await waitFor(() => expect(frameOf(container)).toBe("public"));
@@ -141,6 +151,9 @@ describe("signed-out pages wear the public frame and scroll the document (Q2784,
     expect(sticky?.className).toMatch(/(^| )sticky( |$)/);
     expect(sticky?.style.top).toContain("var(--public-nav-h)");
     expect(sticky?.querySelector("[data-explore-header]")).not.toBeNull();
+    } finally {
+      window.matchMedia = realMatchMedia;
+    }
   });
 
   it("guest before auth settles (no stored session for certain): already the public frame", () => {
@@ -167,7 +180,7 @@ describe("signed-out pages wear the public frame and scroll the document (Q2784,
   });
 
   it("the html lock comes off for a guest on each page (the window scrolls), and stays for a member", () => {
-    for (const path of ["/declutter", "/declutter/item/abc", "/hire/assembly/baton-rouge", "/helprs", "/search", "/shops/abc", "/book/abc"]) {
+    for (const path of ["/declutter/item/abc", "/hire/assembly/baton-rouge", "/helprs", "/search", "/shops/abc", "/book/abc"]) {
       document.documentElement.classList.add("app-shell");
       const { unmount } = renderHook(() => useAppShellViewport(), { wrapper: at(path) });
       expect(locked(), path).toBe(false);

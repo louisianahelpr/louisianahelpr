@@ -16,12 +16,12 @@
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | {offerBusiness && business && <BusinessChoiceBeforeAccount | {false && business && <BusinessChoiceBeforeAccount
  * @mutate src/components/payouts/PayoutBusinessFields.tsx |   if (!profile \|\| profile.stripe_account_id) return null; |   if (!profile) return null;
  * @mutate src/components/payouts/PayoutSetupJobNotice.tsx | {business && !profile.stripe_account_id && <PayoutBusinessFields | {false && <PayoutBusinessFields
- * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | wordInLang("mny.hp.later", "Later") | "Later"
+ * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | : wordInLang("mny.hp.later", "Later")} | : "Later"}
  * @mutate src/components/payouts/PayoutSetupJobNotice.tsx | text: wordInLang(started ? "mny.hp.finish" : "mny.hp.setUp", step.text), | text: step.text,
  * @mutate src/lib/i18n/enMoneyTiles.ts | "mt.reaches": "In your Stripe balance {day}, then your bank within 2 business days" | "mt.reaches": "Reaches your wallet {day}"
  * @mutate src/lib/i18n/enMoneyTiles.ts | "mt.firstReaches": "First pay in your Stripe balance {day}, then your bank within 2 business days" | "mt.firstReaches": "First reaches your wallet {day}"
  * @mutate src/lib/i18n/esMoneyTiles.ts | "mt.firstReaches": "El primer pago en su saldo de Stripe el {day}, luego en su banco en un plazo de 2 días hábiles" | "mt.firstReaches": "El primero llega a su billetera el {day}"
- * @mutate src/components/EarningsExport.tsx |       t("mny.x.csvDate"), t("mny.x.csvJobTitle"), |       "Date", "Job Title",
+ * @mutate src/components/EarningsExport.tsx |       t("mny.x.csvDate"), t("mny.x.csvJobTitle"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.csvTaxStatus"), |       "Date", "Job Title", "Category", "Parish", "Tax Status",
  * @mutate src/components/EarningsExport.tsx | doc.text(t("mny.x.pdfTitle"), 40, 50); | doc.text("Louisiana Helpr earnings statement", 40, 50);
  * @mutate src/components/EarningsExport.tsx | new Date().toLocaleDateString(locale, { dateStyle: "long" }) | new Date().toLocaleDateString("en-US", { dateStyle: "long" })
  *
@@ -44,6 +44,7 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: h.profile, isLoading: false }) }));
 vi.mock("@/lib/payoutAfterHireSwitch", () => ({ usePayoutAfterHireOn: () => true, payoutAfterHireOn: () => true }));
+vi.mock("@/hooks/usePayoutChecking", async (orig) => ({ ...(await orig<object>()), usePayoutChecking: () => false }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false, usePayoutSetupBlock: () => null }));
 vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireStatus: () => ({ settled: true, allowed: true }) }));
 vi.mock("@/lib/biometricGate", () => ({
@@ -206,7 +207,7 @@ describe("JOB-340 / FTU-0683: the hire prompt and the job card can make a busine
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
     fireEvent.click(screen.getByRole("checkbox", { name: /registered business/ }));
     fireEvent.click(screen.getByRole("button", { name: SET_UP_PAYOUTS_LABEL }));
-    await waitFor(() => expect(h.toast.error).toHaveBeenCalledWith("Enter your business's legal name, as it appears on its tax papers."));
+    await waitFor(() => expect(h.toast.error).toHaveBeenCalledWith("Enter your business’s legal name, as it appears on its tax papers."));
     expect(h.order).toEqual([]);
   });
 
@@ -266,7 +267,7 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
     saved.files.length = 0;
     pdfText.lines.length = 0;
     pdfText.head = [];
-    h.rpc.mockImplementation(async () => ({ data: [row], error: null }));
+    h.rpc.mockImplementation(async (fn: string) => ({ data: fn === "get_other_earnings_export" ? [] : [row], error: null }));
   });
   afterEach(() => { h.rpc.mockImplementation(async () => ({ data: [], error: null })); });
 
@@ -288,10 +289,10 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
     expect(lines[0]).toBe(csvWords.map((k) => esMoneyPages[k]).join(","));
     expect(lines[0]).toBe("Fecha,Título del trabajo,Categoría,Parroquia,Impuesto,Ganancias brutas (USD),Impuesto de la parroquia cobrado (USD),Pago neto (USD)");
     const text = lines.join("\n");
-    expect(text).toContain("Nombre,Pat Helpr");
+    expect(text).toContain("Miembro,Pat Helpr");
     expect(text).toContain("Período,2026");
-    expect(text).toContain(esMoneyPages["mny.x.csvNoTips"]);
-    expect(text).not.toMatch(/Job Title|Gross Earnings|\nName,|\nPeriod,|\nGenerated,|does not include tips/);
+    expect(text).toContain(esMoneyPages["mny.x.tipsListed"]);
+    expect(text).not.toMatch(/Job Title|Gross Earnings|\nMember,|\nPeriod,|\nGenerated,|does not include tips/);
     expect(f.label).toBe("Ganancias de 2026 en CSV");
   });
 
@@ -299,23 +300,23 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
     setLang("es");
     await ensureLangLoaded();
     await exportAs(new RegExp(esMoneyPages["mny.x.exPdf"]));
-    expect(pdfText.lines[0]).toBe("Resumen de ganancias de Louisiana Helpr");
-    expect(pdfText.lines).toContain("Nombre: Pat Helpr");
+    expect(pdfText.lines[0]).toBe("Louisiana Helpr: Resumen de ganancias");
+    expect(pdfText.lines).toContain("Miembro: Pat Helpr");
     expect(pdfText.lines).toContain("Período: 2026");
     expect(pdfText.lines).toContain("Generado: 10 de febrero de 2027");
     expect(pdfText.head[0]).toEqual(["Fecha", "Trabajo", "Categoría", "Parroquia", "Impuesto", "Bruto", "Impuesto de la parroquia", "Pago neto"]);
-    expect(pdfText.lines.slice(-1)[0]).toContain(esMoneyPages["mny.x.pdfKeep"]);
-    expect(pdfText.lines.join("\n")).not.toMatch(/earnings statement|Name:|Period:|Generated:|Keep this statement/);
+    expect(pdfText.lines.slice(-1)[0]).toContain(esMoneyPages["mny.x.pdfKeepAll"]);
+    expect(pdfText.lines.join("\n")).not.toMatch(/earnings statement|Member:|Period:|Generated:|Keep this statement/);
   });
 
-  it("JOB-345: an English member's files keep the same English words as before", async () => {
+  it("JOB-345: an English member's files keep their English words", async () => {
     const f = await exportAs(/Download CSV/);
     const text = await f.blob.text();
     expect(text.split("\n")[0]).toBe("Date,Job Title,Category,Parish,Tax Status,Gross Earnings (USD),Parish Tax Collected (USD),Net Payout (USD)");
     expect(text).toContain("\nTOTAL,,,,,50.00,0.00,45.00");
-    expect(text).toContain("Name,Pat Helpr");
+    expect(text).toContain("Member,Pat Helpr");
     expect(text).toContain("Period,2026");
-    expect(text).toMatch(/Note,.*Net payout does not include tips\./);
+    expect(text).toContain(enMoneyPages["mny.x.tipsListed"]);
     expect(f.label).toBe("2026 earnings CSV");
   });
 

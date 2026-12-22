@@ -42,6 +42,9 @@ import {
   uploadReadyPhoto,
 } from "@/lib/shops/handover";
 import { fetchHandover } from "@/lib/shops/handoverBatch";
+import { fetchOrderHelprTask } from "@/lib/shops/delivery";
+import { fetchTaskView } from "@/lib/helprTasks/api";
+import { heldPastADay } from "@/lib/declutter/stillInHand";
 import { addDays, preorderReadyFrom, shortDate } from "@/lib/shops/preorders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { buyerClockLine, buyerHandoverSafety, handoverIntro, handoverWords, isDeliveryOrder, isServiceOrder, shopWaitLine } from "@/lib/shops/handoverWords";
@@ -222,6 +225,17 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
   // S015 (Shops audit 11-12): a Helpr-delivered order finishes on the Helpr's drop-off, so the shop has no
   // "Handed over" tap (the server refuses it: helpr_delivers_handover), unless it fell back to pickup.
   const byHelpr = order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at;
+  // SHO-261: the buyer of a Helpr delivery can say "I didn't get it" only once the Helpr marked it delivered, or has held it
+  // a day without saying so. Same query keys as ShopHelprDelivery, so the card still sends each read once.
+  const watchTask = side === "buyer" && byHelpr && open;
+  const helprTask = useQuery({ queryKey: ["shops", "order-helpr-task", order.id], queryFn: () => fetchOrderHelprTask(order.id), enabled: watchTask });
+  const helprView = useQuery({
+    queryKey: ["helpr-tasks", "view", helprTask.data ?? null],
+    queryFn: () => fetchTaskView(helprTask.data as string),
+    enabled: watchTask && !!helprTask.data,
+    meta: { persist: false },
+  });
+  const helprCouldHaveIt = helprView.data?.status === "delivered" || (helprView.data?.status === "picked_up" && heldPastADay(helprView.data.picked_up_at));
   const today = louisianaToday();
   const due = today >= order.ready_date;
   // SHO-376 (an early handover for a preorder marked ready) was reverted in the landing train: it starts the payout
@@ -393,14 +407,16 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
           )}
           {/* S002 (Shops audit 11-12): "I got it" pays the shop and ends the order, so it waits for the ready day, the
               shop's ready mark or its handover (the server refuses before: not_ready_yet). */}
-          {(due || !!h?.ready_at || !!h?.shop_confirmed_at) && (
+          {/* SHO-261: a Helpr-delivered order is finished by the delivery's own "I got it" (ShopHelprDelivery), which pays the
+              Helpr too; this one would leave the delivery open. */}
+          {!byHelpr && (due || !!h?.ready_at || !!h?.shop_confirmed_at) && (
             <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}>
               {/* The dictionary keys handoverWords reads, named here so the words' quoted button names resolve. */}
               {service ? tr("sho.ho.service.buyerGotIt") : tr("sho.ho.goods.buyerGotIt")}
             </Button>
           )}
           {/* SHO-277: a left-out order can't be reported missing before the shop has put it out (its photo). */}
-          {(porch ? !!h?.ready_photo_path : (due || !!h?.ready_at || !!h?.shop_confirmed_at)) && (
+          {(byHelpr ? helprCouldHaveIt : porch ? !!h?.ready_photo_path : (due || !!h?.ready_at || !!h?.shop_confirmed_at)) && (
             <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setNote(""); setProblemPhoto(null); setReporting(true); }}>
               {service ? tr("sho.ho.service.buyerProblem") : tr("sho.ho.goods.buyerProblem")}
             </Button>

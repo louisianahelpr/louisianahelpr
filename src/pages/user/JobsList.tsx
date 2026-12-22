@@ -103,7 +103,7 @@ export const JobsList = ({ jobs: allRows, variant, knownCount = 0, viewerId, isO
                       explain("post");
                     }}
                     className="text-ds-11 font-semibold underline underline-offset-2" style={{ color: "hsl(var(--accent-ink))" }}>
-                    Repost
+                    Post again
                   </Link>
                 )}
               </>

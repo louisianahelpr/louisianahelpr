@@ -3514,6 +3514,8 @@ export type Database = {
       }
       gift_price_alerts: {
         Row: {
+          confirm_sent_at: string | null
+          confirmed_at: string | null
           consent_at: string
           created_at: string
           email: string
@@ -3521,12 +3523,15 @@ export type Database = {
           is_seed: boolean
           items: NonNullable<Json>
           last_alert_at: string | null
+          pending_items: Json | null
           reminder_sent_at: string | null
           send_claimed_at: string | null
           unsubscribed_at: string | null
           updated_at: string
         }
         Insert: {
+          confirm_sent_at?: string | null
+          confirmed_at?: string | null
           consent_at: string
           created_at?: string
           email: string
@@ -3534,12 +3539,15 @@ export type Database = {
           is_seed?: boolean
           items: NonNullable<Json>
           last_alert_at?: string | null
+          pending_items?: Json | null
           reminder_sent_at?: string | null
           send_claimed_at?: string | null
           unsubscribed_at?: string | null
           updated_at?: string
         }
         Update: {
+          confirm_sent_at?: string | null
+          confirmed_at?: string | null
           consent_at?: string
           created_at?: string
           email?: string
@@ -3547,6 +3555,7 @@ export type Database = {
           is_seed?: boolean
           items?: NonNullable<Json>
           last_alert_at?: string | null
+          pending_items?: Json | null
           reminder_sent_at?: string | null
           send_claimed_at?: string | null
           unsubscribed_at?: string | null
@@ -5497,6 +5506,7 @@ export type Database = {
           payout_split: Json | null
           poster_answer: string | null
           poster_answered_at: string | null
+          prior_status: string | null
           reason: string
           status: string
         }
@@ -5524,6 +5534,7 @@ export type Database = {
           payout_split?: Json | null
           poster_answer?: string | null
           poster_answered_at?: string | null
+          prior_status?: string | null
           reason: string
           status?: string
         }
@@ -5551,6 +5562,7 @@ export type Database = {
           payout_split?: Json | null
           poster_answer?: string | null
           poster_answered_at?: string | null
+          prior_status?: string | null
           reason?: string
           status?: string
         }
@@ -5940,6 +5952,8 @@ export type Database = {
           declutter_order_id: string | null
           restored_declutter_refund_key: string | null
           restored_from_declutter_order_id: string | null
+          restored_from_shop_order_id: string | null
+          restored_shop_refund_key: string | null
           split_for_declutter_order_id: string | null
           shop_order_id: string | null
           split_for_shop_order_id: string | null
@@ -5972,6 +5986,8 @@ export type Database = {
           declutter_order_id?: string | null
           restored_declutter_refund_key?: string | null
           restored_from_declutter_order_id?: string | null
+          restored_from_shop_order_id?: string | null
+          restored_shop_refund_key?: string | null
           split_for_declutter_order_id?: string | null
           shop_order_id?: string | null
           split_for_shop_order_id?: string | null
@@ -6004,6 +6020,8 @@ export type Database = {
           declutter_order_id?: string | null
           restored_declutter_refund_key?: string | null
           restored_from_declutter_order_id?: string | null
+          restored_from_shop_order_id?: string | null
+          restored_shop_refund_key?: string | null
           split_for_declutter_order_id?: string | null
           shop_order_id?: string | null
           split_for_shop_order_id?: string | null
@@ -7567,6 +7585,35 @@ export type Database = {
             foreignKeyName: "job_cancel_id_waivers_job_id_fkey"
             columns: ["job_id"]
             isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_card_hidden: {
+        Row: {
+          hidden_at: string
+          job_id: string
+          jobs_list: string
+          user_id: string
+        }
+        Insert: {
+          hidden_at?: string
+          job_id: string
+          jobs_list: string
+          user_id: string
+        }
+        Update: {
+          hidden_at?: string
+          job_id?: string
+          jobs_list?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_card_hidden_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
@@ -11731,6 +11778,7 @@ export type Database = {
           stripe_customer_id: string | null
           stripe_identity_verified: boolean
           stripe_identity_verified_at: string | null
+          stripe_payout_checking_at: string | null
           stripe_payouts_enabled: boolean
           stripe_subscription_id: string | null
           subscription_billing_cycle: string | null
@@ -11845,6 +11893,7 @@ export type Database = {
           stripe_customer_id?: string | null
           stripe_identity_verified?: boolean
           stripe_identity_verified_at?: string | null
+          stripe_payout_checking_at?: string | null
           stripe_payouts_enabled?: boolean
           stripe_subscription_id?: string | null
           subscription_billing_cycle?: string | null
@@ -11959,6 +12008,7 @@ export type Database = {
           stripe_customer_id?: string | null
           stripe_identity_verified?: boolean
           stripe_identity_verified_at?: string | null
+          stripe_payout_checking_at?: string | null
           stripe_payouts_enabled?: boolean
           stripe_subscription_id?: string | null
           subscription_billing_cycle?: string | null
@@ -14487,6 +14537,7 @@ export type Database = {
       }
       shop_custom_requests: {
         Row: {
+          at_buyer: boolean
           buyer_id: string
           closed_at: string | null
           closed_reason: string | null
@@ -14501,6 +14552,7 @@ export type Database = {
           quote_note: string | null
           quoted_at: string | null
           ready_from: string | null
+          reopened_at: string | null
           shop_id: string
           statements: string[] | null
           statements_at: string | null
@@ -14510,6 +14562,7 @@ export type Database = {
           wanted_date: string | null
         }
         Insert: {
+          at_buyer?: boolean
           buyer_id: string
           closed_at?: string | null
           closed_reason?: string | null
@@ -14524,6 +14577,7 @@ export type Database = {
           quote_note?: string | null
           quoted_at?: string | null
           ready_from?: string | null
+          reopened_at?: string | null
           shop_id: string
           statements?: string[] | null
           statements_at?: string | null
@@ -14533,6 +14587,7 @@ export type Database = {
           wanted_date?: string | null
         }
         Update: {
+          at_buyer?: boolean
           buyer_id?: string
           closed_at?: string | null
           closed_reason?: string | null
@@ -14547,6 +14602,7 @@ export type Database = {
           quote_note?: string | null
           quoted_at?: string | null
           ready_from?: string | null
+          reopened_at?: string | null
           shop_id?: string
           statements?: string[] | null
           statements_at?: string | null
@@ -14570,6 +14626,7 @@ export type Database = {
           attempts: number
           created_at: string
           executed_at: string | null
+          gift_refund_cents: number
           id: string
           is_seed: boolean
           last_error: string | null
@@ -14585,6 +14642,7 @@ export type Database = {
           attempts?: number
           created_at?: string
           executed_at?: string | null
+          gift_refund_cents?: number
           id?: string
           is_seed?: boolean
           last_error?: string | null
@@ -14600,6 +14658,7 @@ export type Database = {
           attempts?: number
           created_at?: string
           executed_at?: string | null
+          gift_refund_cents?: number
           id?: string
           is_seed?: boolean
           last_error?: string | null
@@ -14645,6 +14704,42 @@ export type Database = {
           position?: number
           question?: string
           shop_id?: string
+        }
+        Relationships: []
+      }
+      shop_specials: {
+        Row: {
+          body: string
+          created_at: string
+          ends_on: string
+          followers_told_at: string | null
+          id: string
+          shop_id: string
+          starts_on: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          ends_on: string
+          followers_told_at?: string | null
+          id?: string
+          shop_id: string
+          starts_on: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          ends_on?: string
+          followers_told_at?: string | null
+          id?: string
+          shop_id?: string
+          starts_on?: string
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -14815,6 +14910,38 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "shop_hours_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_inform_alerts: {
+        Row: {
+          alerted_at: string
+          gross_cents: number
+          sales: number
+          shop_id: string
+          stage: string
+        }
+        Insert: {
+          alerted_at?: string
+          gross_cents: number
+          sales: number
+          shop_id: string
+          stage: string
+        }
+        Update: {
+          alerted_at?: string
+          gross_cents?: number
+          sales?: number
+          shop_id?: string
+          stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_inform_alerts_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
             referencedRelation: "shops"
@@ -15850,25 +15977,37 @@ export type Database = {
       }
       shop_talk_messages: {
         Row: {
+          about_order_id: string | null
+          about_request_id: string | null
           body: string
           created_at: string
           id: string
+          removed_at: string | null
+          removed_by: string | null
           sender_id: string | null
           sender_side: string
           talk_id: string
         }
         Insert: {
+          about_order_id?: string | null
+          about_request_id?: string | null
           body: string
           created_at?: string
           id?: string
+          removed_at?: string | null
+          removed_by?: string | null
           sender_id?: string | null
           sender_side: string
           talk_id: string
         }
         Update: {
+          about_order_id?: string | null
+          about_request_id?: string | null
           body?: string
           created_at?: string
           id?: string
+          removed_at?: string | null
+          removed_by?: string | null
           sender_id?: string | null
           sender_side?: string
           talk_id?: string
@@ -15955,6 +16094,7 @@ export type Database = {
           created_at: string
           executed_at: string | null
           fee_policy: string
+          gift_refund_cents: number
           held_notified_at: string | null
           id: string
           is_seed: boolean
@@ -15986,6 +16126,7 @@ export type Database = {
           created_at?: string
           executed_at?: string | null
           fee_policy: string
+          gift_refund_cents?: number
           held_notified_at?: string | null
           id?: string
           is_seed?: boolean
@@ -16017,6 +16158,7 @@ export type Database = {
           created_at?: string
           executed_at?: string | null
           fee_policy?: string
+          gift_refund_cents?: number
           held_notified_at?: string | null
           id?: string
           is_seed?: boolean
@@ -18313,6 +18455,7 @@ export type Database = {
         Returns: Json
       }
       admin_ban_settlement_reviews: { Args: never; Returns: Json }
+      admin_flagged_job_count: { Args: never; Returns: number }
       admin_set_job_flag_review: {
         Args: { p_job_id: string; p_reviewed: boolean }
         Returns: boolean
@@ -18444,6 +18587,7 @@ export type Database = {
         Args: { p_job_id: string; p_link: string; p_recipient: string }
         Returns: boolean
       }
+      admin_queue_counts: { Args: never; Returns: Json }
       admin_queue_still_pending: {
         Args: { p_ref: Json; p_rule: string; p_since: string }
         Returns: boolean
@@ -18766,6 +18910,10 @@ export type Database = {
           p_refund_ref: string
         }
         Returns: number
+      }
+      block_quote: {
+        Args: { p_blocked: string }
+        Returns: Json
       }
       block_user_and_settle: {
         Args: { p_blocked: string; p_reason?: string }
@@ -19760,6 +19908,8 @@ export type Database = {
       }
       shop_order_is_service: { Args: { p_order_id: string }; Returns: boolean }
       shop_requests_awaiting_me: { Args: never; Returns: Json }
+      shop_steps_awaiting_me: { Args: never; Returns: Json }
+      shop_talks_unread_count: { Args: never; Returns: number }
       shops_held_order_where: { Args: { p_order_id: string }; Returns: Json }
       shop_hold_needs_hand_refund: { Args: { p_order_id: string }; Returns: boolean }
       shop_order_refunds_recorded_cents: {
@@ -19883,6 +20033,10 @@ export type Database = {
         Args: { p_lists: Json; p_test?: boolean }
         Returns: string
       }
+      tracking_position_allowed: {
+        Args: { p_helper_id: string; p_job_id: string }
+        Returns: boolean
+      }
       wish_link_request_add: {
         Args: { p_kind: string; p_words: string; p_url: string; p_list_key: string; p_list_name: string; p_test?: boolean }
         Returns: Json
@@ -19910,6 +20064,14 @@ export type Database = {
       sbs_service_logo_path: { Args: { p_any: boolean; p_id: string }; Returns: string }
       sbs_town_key: { Args: { p_town: string }; Returns: string }
       secret_santa_cancel: { Args: { p_code: string; p_tokens: string[] }; Returns: boolean }
+      get_other_earnings_export: {
+        Args: { _end_date: string; _member_id: string; _start_date: string }
+        Returns: { amount: number; date_paid: string; kind: string; title: string | null }[]
+      }
+      get_older_conversations: {
+        Args: { p_before: string; p_limit?: number }
+        Returns: Database["public"]["Tables"]["messages"]["Row"][]
+      }
       gift_price_alert_subscribe: { Args: { p_consent: boolean; p_email: string; p_items: Json }; Returns: Json }
       gift_price_alerts_expire: { Args: never; Returns: Json }
       secret_santa_create: { Args: { p_avoid?: number[]; p_budget?: number; p_exchange_on?: string; p_gives_to: number[]; p_names: string[] }; Returns: Json }
@@ -19932,6 +20094,7 @@ export type Database = {
         Returns: number
       }
       sweep_shop_talk_reminders: { Args: { p_now?: string }; Returns: number }
+      sweep_jobs_needs_you_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_needs_you_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_unpaid_job_drafts: { Args: { p_now?: string }; Returns: Json }
       sweep_job_offer_expiry: { Args: never; Returns: Json }
@@ -20227,7 +20390,9 @@ export type Database = {
           review_count: number
         }[]
       }
+      declutter_order_move_helpr_booked: { Args: { p_order_id: string }; Returns: boolean }
       declutter_job_origin: { Args: { p_job_id: string }; Returns: Json }
+      job_not_open_yet: { Args: { p_job_id: string }; Returns: boolean }
       declutter_guest_seller_first_name: {
         Args: { p_item_id: string }
         Returns: string
@@ -20580,6 +20745,7 @@ export type Database = {
       declutter_my_cart: {
         Args: never
         Returns: {
+          buyer_state: Json | null
           checkout_by: string
           closed_at: string | null
           delivery_cents: number | null
@@ -22162,6 +22328,7 @@ export type Database = {
         Returns: {
           avatar_url: string
           full_name: string
+          handle: string
           is_id_verified: boolean
           parish: string
           skills: string
@@ -22287,6 +22454,22 @@ export type Database = {
         Returns: {
           job_id: string
           offered_to_helper_id: string
+        }[]
+      }
+      get_crew_roster: {
+        Args: { p_job_id: string }
+        Returns: {
+          avatar_url: string
+          first_name: string
+          is_me: boolean
+        }[]
+      }
+      get_job_pet_summary: {
+        Args: { p_job_id: string }
+        Returns: {
+          breed: string
+          species: string
+          weight_lbs: number
         }[]
       }
       get_job_pets: {
@@ -23181,6 +23364,20 @@ export type Database = {
         Args: { p_date_needed: string; p_start_time: string }
         Returns: string
       }
+      job_category_label: { Args: { p_category: string }; Returns: string }
+      saved_search_job_within: { Args: { p_miles: number; p_from_lat: number; p_from_lng: number; p_member_parish: string; p_job_lat: number; p_job_lng: number; p_job_zip: string; p_job_parish: string }; Returns: boolean }
+      resolve_dispute_and_release: { Args: { p_job_id: string; p_user_id: string; p_payout_at: string }; Returns: string }
+      write_job_offer_notice: { Args: { p_job_id: string; p_helper_id: string; p_deadline: string }; Returns: undefined }
+      refund_request_closed_notice: { Args: { p_request_id: string }; Returns: undefined }
+      declutter_seller_told_of_checkout: { Args: { p_line_id: string; p_seller: string }; Returns: boolean }
+      shop_talk_about: { Args: { p_talk_id: string; p_order_id: string; p_request_id: string }; Returns: Json }
+      shops_item_photo_ref: { Args: { p_photo_id: string }; Returns: string }
+      shops_photo_file_attached: { Args: { p_path: string }; Returns: boolean }
+      shop_order_item_words: { Args: { p_order_id: string }; Returns: string }
+      shop_order_shop_words: { Args: { p_order_id: string }; Returns: string }
+      shop_order_gift_refunded_cents: { Args: { p_order_id: string }; Returns: number }
+      shops_inform_near_line_sweep: { Args: never; Returns: number }
+      shop_specials_start_sweep: { Args: never; Returns: number }
       job_booked_helpr_ids: { Args: { p_job_id: string }; Returns: string[] }
       job_has_crew: { Args: { p_job: string }; Returns: boolean }
       job_hours_until_start: {
@@ -23452,6 +23649,7 @@ export type Database = {
         }
         Returns: string
       }
+      open_job_has_photo: { Args: { p_job_id: string }; Returns: boolean }
       ops_alert_apply: {
         Args: {
           p_sample?: string
@@ -23630,6 +23828,14 @@ export type Database = {
           month: string
           photo_path: string
           shown: boolean
+        }[]
+      }
+      series_offer_candidates: {
+        Args: { p_job_id: string }
+        Returns: {
+          applied: boolean
+          helper_id: string
+          waiting: boolean
         }[]
       }
       set_job_photo_shown: {
@@ -24425,7 +24631,7 @@ export type Database = {
       }
       require_feature: { Args: { p_key: string }; Returns: undefined }
       resolve_approval_escalation: {
-        Args: { p_job_id: string }
+        Args: { p_job_id: string; p_note?: string }
         Returns: boolean
       }
       resolve_auto_tip: {
@@ -24706,6 +24912,10 @@ export type Database = {
         Returns: Json
       }
       rpc_poster_withdraw_offer: { Args: { p_job_id: string }; Returns: Json }
+      rpc_request_fix: {
+        Args: { p_description: string; p_job_id: string; p_photos?: string[] }
+        Returns: string
+      }
       rpc_record_application_attempt: {
         Args: { _applicant_id: string }
         Returns: undefined
@@ -25338,7 +25548,7 @@ export type Database = {
       shops_set_delivery: { Args: { p_delivers: boolean; p_fee_cents: number; p_radius_miles: number }; Returns: Json }
       shops_set_custom_orders: { Args: { p_mode: string }; Returns: string }
       shops_send_custom_request: { Args: { p_shop_id: string; p_description: string; p_wanted_date?: string | null }; Returns: string }
-      shops_quote_custom_request: { Args: { p_request_id: string; p_quote_cents: number; p_note?: string | null; p_subtype: string; p_statements: string[]; p_ready_from?: string | null }; Returns: Json }
+      shops_quote_custom_request: { Args: { p_request_id: string; p_quote_cents: number; p_note?: string | null; p_subtype: string; p_statements: string[]; p_ready_from?: string | null; p_at_buyer?: boolean | null }; Returns: Json }
       shops_order_custom_quote: { Args: { p_request_id: string; p_shop_id: string; p_ready_date: string; p_note?: string | null }; Returns: Json }
       shops_decline_custom_request: { Args: { p_request_id: string }; Returns: string }
       shops_mark_pickup_address_refused: {
@@ -25406,6 +25616,7 @@ export type Database = {
         Args: { p_kind: string; p_document_path: string; p_expires_on: string }
         Returns: string
       }
+      shops_permit_files_due: { Args: { p_limit?: number; p_paths?: string[] }; Returns: { storage_path: string }[] }
       shops_my_permits: {
         Args: never
         Returns: { kind: string; status: string; expires_on: string; review_note: string | null; sent_at: string; expired: boolean }[]
@@ -25467,8 +25678,13 @@ export type Database = {
       shops_open_order_talk: { Args: { p_order_id: string }; Returns: string }
       shops_open_request_talk: { Args: { p_request_id: string }; Returns: string }
       shops_talk_view: { Args: { p_talk_id: string }; Returns: Json }
-      shops_send_talk_message: { Args: { p_talk_id: string; p_body: string }; Returns: string }
-      shops_my_talks: { Args: never; Returns: Json }
+      shops_talk_page: { Args: { p_talk_id: string; p_before?: string; p_after?: string }; Returns: Json }
+      shops_send_talk_message: { Args: { p_talk_id: string; p_body: string; p_about_order_id?: string; p_about_request_id?: string }; Returns: string }
+      shops_talk_context: { Args: { p_talk_id: string; p_order_id?: string; p_request_id?: string }; Returns: Json }
+      shops_my_talks: { Args: { p_before?: string; p_before_id?: string; p_side?: string }; Returns: Json }
+      shops_my_talks_summary: { Args: never; Returns: Json }
+      shops_admin_talk_context: { Args: { p_message_id: string }; Returns: Json }
+      shops_admin_remove_talk_message: { Args: { p_message_id: string; p_report_id: string }; Returns: boolean }
       shops_mark_talk_read: { Args: { p_talk_id: string }; Returns: undefined }
       shops_block_talk_other: { Args: { p_talk_id: string }; Returns: string }
       shops_admin_clear_links: {
@@ -25483,17 +25699,20 @@ export type Database = {
           is_seed: boolean
           kind: string
           label: string
+          open_charged_cents: number
+          open_charged_count: number
           owner_id: string
           reported_id: string
           shop_hidden: boolean
           shop_id: string
           status: string
           tiktok_url: string
+          waiting_count: number
         }[]
       }
       shops_admin_set_hidden: {
         Args: { p_hidden: boolean; p_reason: string; p_shop_id: string }
-        Returns: boolean
+        Returns: Json
       }
       shops_admin_take_down_item: {
         Args: { p_item_id: string; p_note: string; p_report_id: string }
@@ -25644,6 +25863,7 @@ export type Database = {
       }
       shops_my_pickup_address_problem: { Args: never; Returns: string }
       shops_my_shop_id: { Args: never; Returns: string }
+      shops_own_shop_id: { Args: never; Returns: string }
       shops_notify_item_held: { Args: { p_item_id: string }; Returns: undefined }
       shops_publish_item: { Args: { p_item_id: string }; Returns: string }
       shops_public_photo_path: {
@@ -25720,6 +25940,11 @@ export type Database = {
       }
       shops_set_hours: { Args: { p_hours: Json }; Returns: number }
       shops_set_my_faqs: { Args: { p_faqs: Json }; Returns: number }
+      shops_remove_my_special: { Args: never; Returns: boolean }
+      shops_set_my_special: {
+        Args: { p_body: string; p_ends_on: string; p_starts_on: string; p_title: string }
+        Returns: Json
+      }
       shops_set_my_links: {
         Args: { p_facebook: string; p_instagram: string; p_tiktok: string }
         Returns: Json
@@ -25738,6 +25963,7 @@ export type Database = {
         Returns: Json
       }
       shops_shop_faqs: { Args: { p_shop_id: string }; Returns: Json }
+      shops_shop_special: { Args: { p_shop_id: string }; Returns: Json }
       shops_shop_policies: { Args: { p_shop_id: string }; Returns: Json }
       shops_shop_items: { Args: { p_shop_id: string }; Returns: Json }
       shops_stock_after_edit: {
@@ -25758,6 +25984,9 @@ export type Database = {
         }
         Returns: string
       }
+      shops_item_open_orders: { Args: { p_item_id: string }; Returns: number }
+      shops_my_taken_down_items: { Args: never; Returns: Json }
+      shops_relist_item: { Args: { p_item_id: string }; Returns: undefined }
       shops_withdraw_item: { Args: { p_item_id: string }; Returns: string[] }
       sms_category_of: { Args: { p_kind: string }; Returns: string }
       sms_claim_confirmation: {

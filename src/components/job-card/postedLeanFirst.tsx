@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { postedTabChunkReady } from "@/components/job-card/activityTabChunks";
 import { postedActivityBucket } from "@/components/job-card/activityFilters";
-import { usePostedCountsLessHidden } from "@/components/job-card/postedHiddenCounts";
-import type { Job } from "@/components/job-card/activityConstants";
+import { usePostedCountsLessHidden, useWorkingCountsLessHidden } from "@/components/job-card/postedHiddenCounts";
+import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
 import { PostedListBones } from "@/components/ui/skeletons/ApplicationCardSkeleton";
 
 /**
@@ -43,10 +43,11 @@ function leanFirstCounts(counts: Record<string, number>, partial: boolean): Reco
   return partial ? { ...counts, all: 0, done: 0, cancelled: 0 } : counts;
 }
 
-/** JobListPage's status-box counts: Posted's lean-first, less the posts the poster hid (FTU-0247), else Working's. */
-export function useActiveCounts(tab: string, posted: { counts: Record<string, number>; jobs: Job[]; pending?: Record<string, number>; partial: boolean }, appliedCounts: Record<string, number>): Record<string, number> {
+/** JobListPage's status-box counts: Posted's lean-first, less the cards the member hid (FTU-0247), else Working's, the same way (JOB-211). */
+export function useActiveCounts(tab: string, posted: { counts: Record<string, number>; jobs: Job[]; pending?: Record<string, number>; partial: boolean }, appliedCounts: Record<string, number>, appliedApps?: AppliedApp[]): Record<string, number> {
   const shown = usePostedCountsLessHidden(posted.counts, posted.jobs, posted.pending);
-  return tab === "posted" ? leanFirstCounts(shown, posted.partial) : appliedCounts;
+  const working = useWorkingCountsLessHidden(appliedCounts, appliedApps);
+  return tab === "posted" ? leanFirstCounts(shown, posted.partial) : working;
 }
 
 /** True once the Posted tab's chunk is in; until then a lean-first load holds the whole posted read (`holdWhole`). */

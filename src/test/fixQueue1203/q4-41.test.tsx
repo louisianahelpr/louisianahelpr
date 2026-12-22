@@ -16,7 +16,7 @@
  * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx | label: askedByMe ? t("jw.askDifferentTime") : t("jw.askNewTime"), | label: askedByMe ? "Ask for a different date or time" : "Ask for a new date or time",
  * @mutate src/pages/profile/WorkRecord.tsx | <BarkPillButton onClick={() => navigate("/jobs")} className="mt-1"> | <BarkPillButton onClick={() => navigate("/home")} className="mt-1">
  * @mutate src/components/profile/ProfilePageSkeleton.tsx |           {Array.from({ length: tileCount }, (_, i) => ( |           {Array.from({ length: 8 }, (_, i) => (
- * @mutate src/components/profile/SupportInline.tsx |         {selected.key === "report_someone" && ( |         {false && (
+ * @mutate src/components/support/SupportForm.tsx | {draft.topic === "report_someone" && user && <SupportBlockHint />} | {null}
  * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx |         <label className="relative shrink-0 cursor-pointer" data-avatar-picker=""> |         <div className="relative shrink-0" data-avatar-picker="">
  * @mutate src/pages/jobs/JobsSection.tsx |   const tabs = JOBS_TABS.map((t) => ({ ...t, count: todoFor[t.value], hint: tr(JOBS_TAB_CAPTIONS[t.value]) })); |   const tabs = JOBS_TABS;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | go: arrival.ask, disabled: arrival.confirming } | go: () => void arrival.confirm(), disabled: arrival.confirming }
@@ -24,7 +24,7 @@
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx | import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch"; | import { Fragment as RefundsSwitchProvider } from "react";
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter( | ? null : work, ...helprMore.actions, sos.action].filter(
  * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx |   const canCancel = !job.helper_on_the_way_at && !hasJobStarted(job.date_needed, job.start_time); |   const canCancel = !hasJobStarted(job.date_needed, job.start_time);
- * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     canBoost && { key: "boost", label: t("jobPage.boost"), go: flows.boost, disabled: !flows.ready }, |     false,
+ * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     canBoost && { key: "boost", label: boostLabel, go: flows.boost, disabled: !flows.ready }, |     false,
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -43,6 +43,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: () => ({ insert: async () => ({ data: null, error: null }) }),
     storage: { from: () => ({ upload: async () => ({ error: null }) }) },
+    functions: { invoke: async () => ({ data: { success: true }, error: null }) },
   },
 }));
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null }));
@@ -51,6 +52,7 @@ vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_: string, fn
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: null, user: null, isAdmin: false }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u-1" }, isReady: true }) }));
 // A member with Declutter open (Jobs has no switch); Shops and Homes are unlisted until they launch.
+vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ data: { full_name: "Lucy Malveaux", email: "lucy@bayoumail.net" }, isLoading: false }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter" }));
 vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useOpenToEveryoneAnswer: () => null }));
 vi.mock("@/components/sections/AppTopBar", () => ({ AppTopBar: ({ title }: { title?: string }) => <header><h1>{title}</h1></header> }));
@@ -69,6 +71,7 @@ import { ActivityEmptyState } from "@/components/job-card/ActivityEmptyState";
 import { ScheduleTab } from "@/components/profile/ScheduleTab";
 import { ProfilePageSkeleton } from "@/components/profile/ProfilePageSkeleton";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
+import { es } from "@/lib/i18n/es";
 import { SupportInline } from "@/components/profile/SupportInline";
 import { PhotoNameSection, avatarCaption } from "@/components/profile/profileEditForm/PhotoNameSection";
 import type { Profile } from "@/components/profile/profileEditForm/types";
@@ -163,8 +166,8 @@ describe("Q4-69: Jobs lists and the job page", () => {
 
   it("JOB-209: an open job's page offers Boost under OpenStep's rule, through the card's own boost dialog", () => {
     const actions = read("src/pages/jobs/jobPage/posterPageActions.tsx");
-    expect(actions).toMatch(/canBoost && \{ key: "boost", label: t\("jobPage\.boost"\), go: flows\.boost, disabled: !flows\.ready \}/);
-    expect(actions).toMatch(/const canBoost = !draft && status === "open" && flows\.canBoost;/);
+    expect(actions).toMatch(/canBoost && \{ key: "boost", label: boostLabel, go: flows\.boost, disabled: !flows\.ready \}/);
+    expect(actions).toMatch(/const canBoost = !draft && status === "open" && flows\.canBoost && total === 0 && pending === 0;/);
     const flows = read("src/pages/jobs/jobPage/usePosterPageFlows.tsx");
     expect(flows).toMatch(/boost: \(\) => setBoostJobId\(job\.id\)/);
     expect(flows).toMatch(/canBoost: job\.status === "open" && !\(job\.boost_expires_at && new Date\(job\.boost_expires_at\) > new Date\(\)\)/);
@@ -269,7 +272,7 @@ describe("Q4-41: You, profile, settings", () => {
     expect(nav.to).toEqual(["/jobs"]);
     expect(screen.queryByText(/Browse open Jobs/)).toBeNull();
     const record = read("src/pages/profile/WorkRecord.tsx");
-    expect(record).toMatch(/<BarkPillButton onClick=\{\(\) => navigate\("\/jobs"\)\} className="mt-1">\s*Browse jobs/);
+    expect(record).toMatch(/<BarkPillButton onClick=\{\(\) => navigate\("\/jobs"\)\} className="mt-1">\s*\{wordInLang\("[^"]+", "Browse jobs"\)\}/);
     expect(record).not.toMatch(/navigate\("\/home"\)/);
   });
 
@@ -371,8 +374,8 @@ describe("Q4-41: You, profile, settings", () => {
 
   it("FTU-1415: after sending, the tab keeps its header and back, says where the reply comes, and offers Back to You", async () => {
     const back = vi.fn();
-    render(<MemoryRouter initialEntries={["/profile?tab=support"]}><SupportInline userId="u-1" onBack={back} /></MemoryRouter>);
-    fireEvent.change(screen.getByLabelText(/\*/), { target: { value: "My payout is late" } });
+    render(<MemoryRouter initialEntries={["/profile?tab=support"]}><SupportInline onBack={back} /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText(/message/i), { target: { value: "My payout is late" } });
     fireEvent.submit(document.querySelector("form")!);
     expect(await screen.findByText("Message sent")).toBeTruthy();
     expect(screen.getByText(/answer in Messages \(Louisiana Helpr Team\) and by email/)).toBeTruthy();
@@ -385,16 +388,16 @@ describe("Q4-41: You, profile, settings", () => {
   });
 
   it("FTU-1416: 'Report someone' says call 911 first and links to blocking", () => {
-    render(<MemoryRouter initialEntries={["/profile?tab=support&topic=report_someone"]}><SupportInline userId="u-1" onBack={() => {}} /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/profile?tab=support&topic=report_someone"]}><SupportInline onBack={() => {}} /></MemoryRouter>);
     const note = document.querySelector("[data-support-safety]") as HTMLElement;
     expect(note).not.toBeNull();
-    expect(note.textContent).toContain("If you're in danger, call 911 first.");
+    expect(document.querySelector("form")!.textContent).toContain("Call 911 first");
     expect(within(note).getByRole("link").getAttribute("href")).toBe("/profile?tab=blocked");
-    expect(esAccount["acct.help.danger"]).toContain("911");
+    expect(es["safety.call911First"]).toContain("911");
   });
 
   it("FTU-1416: no safety note on other topics", () => {
-    render(<MemoryRouter initialEntries={["/profile?tab=support"]}><SupportInline userId="u-1" onBack={() => {}} /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/profile?tab=support"]}><SupportInline onBack={() => {}} /></MemoryRouter>);
     expect(document.querySelector("[data-support-safety]")).toBeNull();
   });
 

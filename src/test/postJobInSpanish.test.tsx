@@ -13,12 +13,15 @@
  * @mutate src/pages/post-job/FormStep.tsx | question={t("postJob.detailsQ")} helper={t("postJob.detailsH")} | question="Tell us about it" helper="A few words and a photo help Helprs say yes."
  * @mutate src/pages/post-job/EntryChoice.tsx | <nav aria-label={t("postJob.otherWays")} | <nav aria-label="Other ways to start"
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { es } from "@/lib/i18n/es";
 import { enPostJob } from "@/lib/i18n/enPostJob";
+import { enPostJobSubmit } from "@/lib/i18n/enPostJobSubmit";
+import { crewSizeProblem } from "@/lib/groupJobs";
+import { contactLeakFieldError } from "@/lib/contactLeakField";
 import { JobCategoryGroups } from "@/components/postjob/JobCategoryGroups";
 import { PostJobStepHeader } from "@/components/postjob/PostJobStepHeader";
 import { PostJobStepRail } from "@/components/postjob/PostJobStepRail";
@@ -108,5 +111,62 @@ describe("Post a job in Spanish", () => {
     for (const lit of ['"Use a template"', '"Offer a job to a saved Helpr"', '"Describe it in your own words"', '"Other ways to start"']) {
       expect(entry, lit).not.toContain(lit);
     }
+  });
+
+  // Audit 12-21 JOB-059: the lines beyond the page's own form. A new English toast or line in one of these fails here.
+  describe("the submit toasts, picker, group card, tax question and AI builder (JOB-059)", () => {
+    const files = [
+      "src/pages/post-job/useJobSubmit.ts",
+      "src/pages/post-job/useJobFormEffects.tsx",
+      "src/pages/post-job/OfferToSavedHelpr.tsx",
+      "src/pages/post-job/EntryChoice.tsx",
+      "src/pages/post-job/FormStep.tsx",
+      "src/pages/jobs/jobPage/ExpiredRepost.tsx",
+      "src/components/postjob/GroupJobCard.tsx",
+      "src/components/postjob/AiJobBuilder.tsx",
+      "src/components/postjob/LogisticsSection.tsx",
+      "src/components/postjob/detailsSection/TaxKindQuestion.tsx",
+      "src/lib/groupJobs.ts",
+    ].map((path) => ({ path, src: blankComments(readFileSync(existsSync(path) ? path : path.replace(/x$/, ""), "utf8")) }));
+
+    // @mutate src/pages/post-job/useJobSubmit.ts | toast.error(wordInLang("pjs.needTitle", "Give your job a title.")) | toast.error("Give your job a title.")
+    it("no toast, label or screen line is a bare English literal", () => {
+      const bare: string[] = [];
+      for (const { path, src } of files) {
+        for (const re of [
+          /toast\.\w+\(\s*["`][^"`]*["`]/g,
+          /(?:description|label):\s*"[A-Z][^"]* [^"]*"(?!, sub:)/g,
+          /(?:title|body|label|placeholder|aria-label)="[A-Z][^"]*"/g,
+          />\s*[A-Z][a-z]+(?: [a-zA-Z']+){1,}[.?…]?\s*</g,
+        ]) for (const m of src.match(re) ?? []) bare.push(`${path}: ${m.trim()}`);
+      }
+      expect(bare).toEqual([]);
+    });
+
+    // @mutate src/lib/i18n/enPostJobSubmit.ts | "Pick a date for the job." | "Pick a day."
+    it("the dictionary's English is the code's English, and every key has Spanish of its own", () => {
+      let checked = 0;
+      for (const { path, src } of files) {
+        for (const [, key, english] of src.matchAll(/wordInLang\("(pjs\.[^"]+)", "((?:[^"\\]|\\.)*)"/g)) {
+          expect(enPostJobSubmit[key as keyof typeof enPostJobSubmit], `${path} ${key}`).toBe(JSON.parse(`"${english}"`));
+          checked++;
+        }
+      }
+      expect(checked).toBeGreaterThanOrEqual(60);
+      for (const [key, english] of Object.entries(enPostJobSubmit)) {
+        const spanish = es[key as keyof typeof es];
+        expect(spanish, key).toBeTruthy();
+        expect(spanish, key).not.toBe(english);
+        expect(english, key).not.toMatch(/\u2014/);
+        expect(spanish.match(/\{\w+\}/g)?.sort() ?? [], key).toEqual(english.match(/\{\w+\}/g)?.sort() ?? []);
+      }
+    });
+
+    it("a Spanish poster reads the crew and contact lines in Spanish", async () => {
+      setLang("es");
+      await ensureLangLoaded();
+      expect(crewSizeProblem("12", 100)).toBe("Un trabajo en grupo necesita de 2 a 10 Helprs.");
+      expect(contactLeakFieldError("call 504-555-0123", "job title")).toMatch(/^Hay un número de teléfono en el título del trabajo/);
+    });
   });
 });

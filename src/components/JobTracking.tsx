@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { doneFloorStart, useDoneFloorActive } from "@/components/job-card/useDoneFloor";
 import { useContinueDay } from "@/hooks/useContinueDays";
+import { useRefundsOn } from "@/components/refund/RefundsSwitch";
+import { useComeBackNote } from "@/components/refund/useComeBackNote";
 import { continueDayAhead, continueDayDoneNote, jobOnContinueDay, onContinueDay } from "@/lib/continueDayWords";
 import { CONTINUE_DAY_PHOTO_NOTE, continueDayOwesAfterPhoto } from "@/lib/continueDayCardWords";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,12 +13,13 @@ import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import { arrivalEvidenceState, arrivalMapLabel, arrivalState, type ArrivalRefusal } from "@/lib/arrivalGate";
 import { railDisplayIdx } from "@/components/tracker/railDisplayIdx";
 import { report } from "@/lib/errorLogger";
-import { startEnRouteWatch, whenAppReturns, type EnRouteMode } from "@/lib/enRouteLocation";
+import { enRouteWatchState, useEnRouteWatch } from "@/lib/enRouteWatchStore";
 import type { CardFace } from "@/components/tracker/jobStepFromWait";
 import { useInJobStepRow } from "@/components/job-card/jobStepRow";
 import { JobTrackingView } from "./JobTrackingView";
 import { trackingLocation } from "./trackingLocation";
 import { statusUpdate } from "./statusUpdate";
+import { useLastSeen } from "@/components/tracker/useLastSeen";
 import { useEnRouteJobGate } from "@/components/tracker/enRouteJobGate";
 
 import { STATUSES, PRE_STATUSES } from "@/components/job-card/trackerSteps";
@@ -186,12 +189,6 @@ function useJobTrackingModel({
   // then the tracker draws from the job row alone, which can name an earlier step than the row will.
   const [trackingSettled, setTrackingSettled] = useState(initialTracking !== undefined);
   const [updating, setUpdating] = useState(false);
-  /** Which tier of en-route tracking the RUNTIME actually established — never
-   *  what we hoped for. `null` means no watch is running. Drives both the
-   *  helper's honesty banner and the poster's freshness stamp. */
-  const [enRouteMode, setEnRouteMode] = useState<EnRouteMode | null>(null);
-  /** JOB-256: "Try again" after Location was denied bumps this, which re-runs the watch (and its permission ask). */
-  const [enRouteRetry, setEnRouteRetry] = useState(0);
   // The tracker's final step requests the payout, so it asks first — see the
   // BrandConfirmDialog at the bottom of the helper controls.
   const [confirmDoneOpen, setConfirmDoneOpen] = useState(false);
@@ -223,7 +220,11 @@ function useJobTrackingModel({
   // A day set to finish still ahead (Auditor 11, 11-01): the server refuses "done" until then
   // (continue_day_ahead), so the Done step is greyed with the note, as on the job page and the card face.
   const continueDay = useContinueDay(jobId, jobStatus === "in_progress");
-  const continueDayNote = continueDayDoneNote(continueDay);
+  // JOB-486: or an agreed come-back time still ahead (completion_before_come_back).
+  const refundsOn = useRefundsOn();
+  const comeBackNote = useComeBackNote(jobId, { date_needed: jobDateNeeded, start_time: jobStartTime },
+    refundsOn && isHelper && (jobStatus === "in_progress" || jobStatus === "revision_requested"));
+  const continueDayNote = continueDayDoneNote(continueDay) ?? comeBackNote;
   // Owner 11-08 (audit F2/F3): a SET day runs the steps again (On my way, I've arrived, Start working, Mark it done),
   // timed by that day, and its done asks for an after photo from that day first (without one the server marks the done for the poster).
   const newDay = onContinueDay(continueDay);
@@ -274,7 +275,7 @@ function useJobTrackingModel({
     if (error) {
       console.error("[JobTracking] failed to load tracking:", error);
       report(error, { severity: "warning", tags: { source: "JobTracking.load" } });
-      toast.error("Couldn't load job tracking — try again?");
+      toast.error("Couldn’t load job tracking. Try again.");
       return;
     }
     if (data && data.length > 0) {
@@ -364,69 +365,17 @@ function useJobTrackingModel({
   // live when it did not matter, dead when it did. Nothing errored, nothing
   // logged, and the poster's map kept presenting a stale point as current.
   //
-  // `startEnRouteWatch` replaces it with a real position watch and reports
-  // which of three modes the runtime actually got (background / foreground /
-  // denied). That mode drives the UI below — we never claim background
-  // delivery we have not established. See src/lib/enRouteLocation.ts.
-  // The last position the en-route watch delivered. The arrival read falls
-  // back to it when a fresh one-shot fix times out (see getLocationOutcome).
+  // The watch itself lives in enRouteWatchStore (startEnRouteWatch: a real position watch that reports which mode the
+  // runtime actually got, so the UI never claims background delivery we have not established). JOB-259: it belongs to
+  // the tracking row, not to this card, so leaving the card for Messages or another page no longer stops it.
+  const realTrackingId = isHelper && tracking?.id && tracking.id !== "temp" ? tracking.id : null;
+  const sharing = tracking?.status === "on_the_way" && !jobTerminal && !jobLeftHelper;
+  const { mode: enRouteMode, retry: retryEnRoute } = useEnRouteWatch(realTrackingId, jobId, sharing);
+  const seen = useLastSeen(tracking); // JOB-259: "Last seen 12 min ago", and no live pulse, once the points stop
+  // The last position the watch delivered. The arrival read falls back to it when a fresh one-shot fix times out (see
+  // getLocationOutcome). Kept in a ref past the watch's end: Arrived ends the watch before it asks for a position.
   const lastEnRouteFixRef = useRef<{ lat: number; lng: number; at: number } | null>(null);
-
-  useEffect(() => {
-    setEnRouteMode(null);
-    if (!isHelper) return;
-    if (tracking?.status !== "on_the_way" || jobTerminal || jobLeftHelper) return;
-    const trackingId = tracking?.id;
-    if (!trackingId || trackingId === "temp") return;
-
-    let cancelled = false;
-
-    const watch = startEnRouteWatch({
-      onMode: (mode) => {
-        if (!cancelled) setEnRouteMode(mode);
-      },
-      onPosition: (p) => {
-        if (cancelled) return;
-        lastEnRouteFixRef.current = { lat: p.lat, lng: p.lng, at: Date.now() };
-        // No unwrapMutation here on purpose: this is a best-effort position
-        // refresh, and a zero-row result just means the job moved on. The
-        // status writes below remain guarded, which is where correctness
-        // matters. Fire-and-forget deliberately — the callback may run while
-        // the app is suspended-but-executing and must not block the watch.
-        //
-        // The `.then()` is what makes it fire at all: a PostgrestBuilder is a
-        // lazy thenable that issues its fetch inside then(), so `void
-        // supabase.from(…).update(…).eq(…)` sent NOTHING and every en-route
-        // position after the first was dropped on the floor — the poster's map
-        // held the point from whenever the row was last written by another
-        // path. Same class as useMessagesData.ts:440 and
-        // useMessagesRealtime.ts:71. Still non-blocking: nobody awaits this.
-        void supabase
-          .from("job_tracking")
-          .update({
-            latitude: p.lat,
-            longitude: p.lng,
-            updated_at: new Date(p.at).toISOString(),
-          })
-          .eq("id", trackingId)
-          .then(({ error }) => {
-            if (error) report(error, { severity: "warning", tags: { source: "JobTracking.enRoutePosition" } });
-          });
-      },
-    });
-
-    return () => {
-      cancelled = true;
-      watch.stop();
-    };
-  }, [isHelper, tracking?.status, tracking?.id, enRouteRetry, jobTerminal, jobLeftHelper]);
-
-  // JOB-256: while Location is denied, coming back to the app (from the phone's settings, most likely) starts the
-  // watch again, the same as tapping "Try again".
-  useEffect(() => {
-    if (!isHelper || tracking?.status !== "on_the_way" || enRouteMode !== "denied") return;
-    return whenAppReturns(() => setEnRouteRetry((n) => n + 1));
-  }, [isHelper, tracking?.status, enRouteMode]);
+  lastEnRouteFixRef.current = enRouteWatchState(realTrackingId)?.lastFix ?? lastEnRouteFixRef.current;
 
   const { getLocation, getLocationOutcome, applyArrivalVerdict } = trackingLocation({ requestPermission, lastEnRouteFixRef, setJobStamps });
 
@@ -449,7 +398,7 @@ function useJobTrackingModel({
     }
   };
 
-  const runStatusUpdate = statusUpdate({ jobId, helperId, isHelper, onContinueDay: newDay, tracking, setTracking, setUpdating, setArrivalRefusal, setJobStamps, loadTracking, getLocation, getLocationOutcome, applyArrivalVerdict });
+  const runStatusUpdate = statusUpdate({ jobId, helperId, tracking, setTracking, setUpdating, setArrivalRefusal, setJobStamps, loadTracking, getLocation, getLocationOutcome, applyArrivalVerdict });
 
   // Determine current status index from every signal available — see
   // `deriveCurrentStatusIdx` for why the jobs row has to be read too.
@@ -556,7 +505,8 @@ function useJobTrackingModel({
     embedded,
     // JOB-256: the mode the en-route watch actually got, read by the view's sharing note, and its retry.
     enRouteMode,
-    retryEnRoute: () => setEnRouteRetry((n) => n + 1),
+    retryEnRoute,
+    seen,
     helperConfirmedAt,
     helperDayofConfirmedAt,
     helperHasConfirmed,

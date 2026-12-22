@@ -9,7 +9,7 @@
  *    20261206163412 re-added the reason check without it. The newest check must allow every reason any
  *    migration writes (PGlite: src/test/pglite/adminRemovedWaiverKept.pglite.mjs).
  *
- * @mutate src/components/admin/AdminApprovalEscalations.tsx | onClick={() => setConfirmingReview(row)} | onClick={() => void run(row, "review")}
+ * @mutate src/components/admin/AdminApprovalEscalations.tsx | onClick={() => { setReviewNote(""); setConfirmingReview(row); }} | onClick={() => void run(row, "review")}
  * @mutate src/components/admin/AdminApprovalEscalations.tsx |   const shown = includeResolved ? data.rows : open; |   const shown = open;
  * @mutate supabase/migrations/20261207101551_admin_removed_waiver_kept_with_helpr_blocked.sql | 'helpr_blocked', 'admin_removed')); | 'helpr_blocked'));
  * @mutate src/components/admin/adminStalledJobs/stalledQueue.ts | "You can still pay the Helpr from Jobs after that."; | "You can still pay the Helpr from Jobs after that. Release or refund goes through the job's own dispute path.";
@@ -93,8 +93,9 @@ describe("Q1-01 follow-ups: the approval queue keeps a way to pay the Helpr", ()
     const dialog = await screen.findByRole("alertdialog");
     const confirm = Array.from(dialog.querySelectorAll("button")).find((b) => b.textContent === "Mark reviewed");
     expect(confirm).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("What did you do? (required)"), { target: { value: "Called the poster" } });
     fireEvent.click(confirm as HTMLButtonElement);
-    await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("resolve_approval_escalation", { p_job_id: "job-1" }));
+    await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("resolve_approval_escalation", { p_job_id: "job-1", p_note: "Called the poster" }));
   });
 
   it("JOB-566: Including reviewed brings a reviewed job back with Approve for the poster, and no second Mark reviewed", async () => {

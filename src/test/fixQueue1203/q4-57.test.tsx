@@ -204,7 +204,7 @@ describe("Q4-57", () => {
     fireEvent.change(screen.getByLabelText("Neighborhood or town"), { target: { value: "Mid City" } });
     const reads = lfs.fetchHelprJobListings.mock.calls.length;
     fireEvent.click(screen.getByRole("button", { name: "Save listing" }));
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith("We couldn't save that listing. Try again."));
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith("Couldn’t save that listing. Try again."));
     await waitFor(() => expect(lfs.fetchHelprJobListings.mock.calls.length).toBeGreaterThan(reads));
     // The half-made draft shows in the list, but can't be deleted from under the open form.
     expect((await screen.findByRole("button", { name: "Delete Oak chair" })).hasAttribute("disabled")).toBe(true);

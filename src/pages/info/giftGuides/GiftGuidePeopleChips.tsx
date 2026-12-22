@@ -1,10 +1,8 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { PEOPLE_GUIDES } from "@/content/giftGuidePeople.mjs";
+import { GUIDE_BITS } from "@/content/giftGuideDealsWords";
 import { guideBySlug, type CatalogGuide } from "@/content/giftGuideCatalog";
-
-/** The chip row's words (owner pop-up 11-20: For Her + For Him, relationship chips filter the same list). */
-const PEOPLE_CHIP_WORDS = { label: "Shopping for", all: "Everyone" };
 
 /**
  * For Her and For Him (owner pop-up 2026-11-20 ~6:50 PM): one chip per relationship at the top of the guide (Her: Mom,
@@ -19,12 +17,12 @@ export function PeopleChips({ guide }: { guide: CatalogGuide }) {
   if (!people) return null;
   const current = guide.view?.rel ?? null;
   const chips = [
-    { slug: of, label: PEOPLE_CHIP_WORDS.all, on: current === null },
-    ...people.rels.filter((r) => guideBySlug(r.slug)).map((r) => ({ slug: r.slug, label: r.label, on: current === r.slug })),
+    { slug: of, label: GUIDE_BITS.everyone, on: current === null },
+    ...people.rels.filter((r) => guideBySlug(r.slug)).map((r) => ({ slug: r.slug, label: GUIDE_BITS.relation(r.label), on: current === r.slug })),
   ];
   return (
-    <nav aria-label={PEOPLE_CHIP_WORDS.label} className="gg-people" data-gift-people-chips={of}>
-      <p className="gg-people-q">{PEOPLE_CHIP_WORDS.label}</p>
+    <nav aria-label={GUIDE_BITS.shoppingFor} className="gg-people" data-gift-people-chips={of}>
+      <p className="gg-people-q">{GUIDE_BITS.shoppingFor}</p>
       <span className="gg-chips">
         {chips.map((c) => (
           <Button key={c.slug} asChild variant={c.on ? "default" : "outline"} size="sm" className="gg-chip">

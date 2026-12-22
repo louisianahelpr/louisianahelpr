@@ -7,7 +7,7 @@
 // @mutate src/components/job-card/PagedActivityList.tsx | setShown((n) => n + ACTIVITY_PAGE_SIZE) | setShown((n) => n)
 // @mutate src/components/job-card/PagedActivityList.tsx | {items.length > shown && ( | {false && (
 // @mutate src/pages/posts/PostedJobsTab.tsx | <PagedActivityList items={visibleJobs} | <PagedActivityList items={visibleJobs.slice(0)}
-// @mutate src/pages/jobs/AppliedJobsTab.tsx | <PagedActivityList items={apps} | <PagedActivityList items={apps.slice(0)}
+// @mutate src/pages/jobs/AppliedJobsTab.tsx | <PagedActivityList items={visibleApps} | <PagedActivityList items={visibleApps.slice(0)}
 // @mutate src/components/job-card/PagedActivityList.tsx | onHiddenChange?.(hidden); | onHiddenChange?.(0);
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -58,7 +58,7 @@ describe("Activity lists page at 50 with Show older", () => {
   });
 
   it("the flat single-status lists on both tabs page through the same component", () => {
-    for (const [f, v] of [["PostedJobsTab", "visibleJobs"], ["AppliedJobsTab", "apps"]]) {
+    for (const [f, v] of [["PostedJobsTab", "visibleJobs"], ["AppliedJobsTab", "visibleApps"]]) {
       const src = readFileSync(join(__dirname, "..", "..", "pages", f === "PostedJobsTab" ? "posts" : "jobs", `${f}.tsx`), "utf8");
       expect(src, `${f} flat list`).toMatch(new RegExp(`<PagedActivityList items=\\{${v}\\} getKey=\\{\\(\\w+\\) => \\w+\\.id\\} renderItem=\\{\\w+\\}`));
       expect(src, `${f} renders its cards outside the pager`).not.toMatch(new RegExp(`\\{${v}\\.map\\(`));

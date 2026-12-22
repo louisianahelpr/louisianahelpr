@@ -48,7 +48,7 @@ describe("Holiday gift guides banner (owner mockup A)", () => {
     expect(home).toContain('const GiftGuidesPromo = lazy(() => import("@/components/GiftGuidesPromo"));');
     expect(home).not.toMatch(/^import .*from "@\/components\/GiftGuidesPromo"/m);
     const sites = [
-      // Review 12-03: Declutter's banner lives in DeclutterBrowseEnd (with a guest's "How it works", one Suspense).
+      // Review 12-03: Declutter's banner lives in DeclutterBrowseEnd.
       ["src/components/declutter/DeclutterBrowseEnd.tsx", '<GiftGuidesPromo where="declutter" />', ");"],
     ] as const;
     let checked = 0;
@@ -67,7 +67,7 @@ describe("Holiday gift guides banner (owner mockup A)", () => {
     expect(checked).toBeGreaterThan(0);
     // DeclutterBrowseEnd is the last thing in Browse's list column.
     const view = blankComments(readFileSync("src/components/declutter/DeclutterBrowseView.tsx", "utf8"));
-    const end = view.indexOf("{!preview && <DeclutterBrowseEnd ");
+    const end = view.indexOf("{!preview && <DeclutterBrowseEnd />}");
     expect(end).toBeGreaterThan(0);
     expect(view.slice(view.indexOf("/>}", end) + 3, view.indexOf("</div>", end)).trim()).toBe("");
   });

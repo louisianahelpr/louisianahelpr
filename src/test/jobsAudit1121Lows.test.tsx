@@ -19,7 +19,7 @@
  * said "Pull down to refresh, or tap Try again" on desktop web).
  * @mutate src/pages/search/SearchPage.tsx |           <ErrorState\n            variant="inline"\n            title={t("srch.failed")} |           <ErrorState\n            title={t("srch.failed")}
  * @mutate src/pages/helprs/FindHelprs.tsx | <ErrorState variant="inline" title={w("pub.helprs.loadFailed", "We couldn't load Helprs.")} | <ErrorState variant="inline"
- * @mutate src/pages/home/DashboardGuest.tsx |             body={wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")} |             body="Pull down to refresh, or tap Try again."
+ * @mutate src/pages/home/DashboardGuest.tsx |             body={!online ? undefined : wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")} |             body="Pull down to refresh, or tap Try again."
  *
  * P20: one member was "ET" on /user and "EH" on Home: five screens built initials by hand from the first two words.
  * @mutate src/pages/user/UserProfile.tsx |   const initials = avatarInitials(profile.full_name); |   const initials = (profile.full_name \|\| "").split(/\s+/).filter(Boolean).map((w) => w[0]).join("").toUpperCase().slice(0, 2) \|\| "?";
@@ -45,7 +45,7 @@
  * @mutate src/pages/post-job/EntryChoice.tsx | helper={head.h} barAtEveryWidth /> | helper={head.h} />
  *
  * S33: /helprs at 1440: 25 chips in three rows, 30 cards with two buttons each (60) and no "more".
- * @mutate src/pages/helprs/FindHelprs.tsx | {q.data.helprs.slice(0, shownHelprs).map((h) => { | {q.data.helprs.map((h) => {
+ * @mutate src/pages/helprs/FindHelprs.tsx | {q.data.helprs.slice(0, shownHelprs).map((h, i) => { | {q.data.helprs.map((h, i) => {
  * @mutate src/pages/helprs/FindHelprs.tsx | const folded = !allSkills && i > SKILL_CHIPS_FIRST && !on; | const folded = false;
  *
  * G20 (poster): on a screen with no dock the toast sat flush on the bottom edge, over the pay button.
@@ -74,7 +74,7 @@
  * @mutate src/components/auth/AuthShell.tsx |       {/* Polish audit 11-27 #140 (owner 11-17 "white everywhere"): no ambient wash | <div style={{ background: "radial-gradient(60% 55% at 12% 22%, red 0%, transparent 60%)" }} />{/* x
  *
  * L32 (poster): the AI builder's failure toast said "or start from a blank form" with no way to.
- * @mutate src/components/postjob/AiJobBuilder.tsx |       if (onBlankForm && !busy) toast.error(message, { action: { label: "Start from a blank form", onClick: onBlankForm } }); |       if (false) toast.error(message);
+ * @mutate src/components/postjob/AiJobBuilder.tsx |       if (onBlankForm && !busy) toast.error(message, { action: { label: wordInLang("pjs.aiBlank", "Start from a blank form"), onClick: onBlankForm } }); |       if (false) toast.error(message);
  * @mutate src/pages/post-job/EntryChoice.tsx |             onBlankForm={() => form.setEntryPanel(null)}\n |
  *
  * L33 (poster): an empty start time rested on "12 : 00" with neither AM nor PM picked, reading as a time.
@@ -88,7 +88,7 @@
  * @mutate src/pages/jobs/JobsSettings.tsx | <div className="space-y-4 pb-6 max-w-3xl" data-testid="jobs-settings"> | <div className="space-y-4 pb-6" data-testid="jobs-settings">
  *
  * S39: Post a job's first screen stretched 1152px at 1440.
- * @mutate src/pages/post-job/EntryChoice.tsx | const ENTRY_COLUMN = "flex flex-col gap-3 lg:max-w-3xl"; | const ENTRY_COLUMN = "flex flex-col gap-3";
+ * @mutate src/pages/post-job/EntryChoice.tsx | const ENTRY_COLUMN = "flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-3xl"; | const ENTRY_COLUMN = "flex flex-col gap-3";
  *
  * P30: /hire's two calls wrapped unevenly at 375 (the primary alone on row 2).
  * @mutate src/pages/info/HireTownPage.tsx | <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap" data-town-ctas=""> | <div className="flex flex-wrap gap-3" data-town-ctas="">
@@ -187,7 +187,8 @@ describe("P16: one load-error card on every discovery page", () => {
       const cards = [...s.matchAll(/<ErrorState\b[^>]*?(?:\/>|>)/g)].map((m) => m[0]);
       expect(cards.length, f).toBeGreaterThan(0);
       for (const c of cards) {
-        expect(c, f).toMatch(/variant="inline"/);
+        // Owner 12-21 (quiet list): Jobs' own error is the same card without its box and icon.
+        expect(c, f).toMatch(f.endsWith("DashboardGuest.tsx") ? /variant="quiet"/ : /variant="inline"/);
         expect(c, f).toMatch(/\btitle=/);
       }
       expect(s, f).not.toMatch(/Pull down to refresh, or tap/);
@@ -267,7 +268,7 @@ describe("S33: a calmer /helprs on desktop", () => {
   it("the list pages at 12, desktop folds the skills behind More skills, and a card has one button", () => {
     const s = src("src/pages/helprs/FindHelprs.tsx");
     expect(s).toContain("const HELPRS_PAGE = 12;");
-    expect(s).toContain("{q.data.helprs.slice(0, shownHelprs).map((h) => {");
+    expect(s).toContain("{q.data.helprs.slice(0, shownHelprs).map((h, i) => {");
     expect(s).toContain('data-more-helprs=""');
     expect(s).toMatch(/const folded = !allSkills && i > SKILL_CHIPS_FIRST && !on;/);
     expect(s).toContain('data-more-skills=""');
@@ -335,7 +336,7 @@ describe("L30 / polish audit 11-27 #140: every auth screen (incl. /payment-succe
 
 describe("L32: the AI builder's failure toast offers the blank form it names", () => {
   it("the toast carries a Start from a blank form action, wired to Post a job's first screen", () => {
-    expect(src("src/components/postjob/AiJobBuilder.tsx")).toContain('{ action: { label: "Start from a blank form", onClick: onBlankForm } }');
+    expect(src("src/components/postjob/AiJobBuilder.tsx")).toContain('{ action: { label: wordInLang("pjs.aiBlank", "Start from a blank form"), onClick: onBlankForm } }');
     expect(src("src/pages/post-job/EntryChoice.tsx")).toContain("onBlankForm={() => form.setEntryPanel(null)}");
   });
 });
@@ -371,7 +372,8 @@ describe("L35: Jobs settings keeps a reading column on very wide screens", () =>
 describe("S39: Post a job's first screen keeps a reading column on desktop", () => {
   it("the entry and its loading bones share a 768px column", () => {
     const s = src("src/pages/post-job/EntryChoice.tsx");
-    expect(s).toContain('const ENTRY_COLUMN = "flex flex-col gap-3 lg:max-w-3xl";');
+    // FTU-0303: centred, like the steps after it.
+    expect(s).toContain('const ENTRY_COLUMN = "flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-3xl";');
     expect((s.match(/<div className=\{ENTRY_COLUMN\}>/g) ?? []).length).toBe(2);
   });
 });

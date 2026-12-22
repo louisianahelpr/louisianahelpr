@@ -3,6 +3,10 @@
  * way back to the job. It now says who got it and when ("To Hallie H. · Tue, Nov 10, 1:11 AM · Hallie H. got all of
  * it") and offers "See the job". The Helpr's own view is unchanged (Say thanks, its pay card).
  *
+ * FTU-0446 (audit 12-03): the Helpr's rows read "Your pay for the job" / "Tip (all yours)" / "Total from this job", and a
+ * failed tip says it didn't go through and nothing was charged, never "as soon as the payment goes through".
+ *
+ * @mutate src/pages/tips/TipMoment.tsx | tipFailed ? "Nothing was charged." | false ? "Nothing was charged."
  * @mutate src/pages/tips/TipMoment.tsx | `To ${helprName} · ${tipWhen(tip.created_at)}` | `To ${helprName}`
  * @mutate src/pages/tips/TipMoment.tsx | navigate(!isHelpr ? `/jobs/${tip.job_id}` : | navigate(!isHelpr ? "/home" :
  */
@@ -104,6 +108,27 @@ describe("F272a: the tipper sees who got the tip and when", () => {
       expect(document.querySelector("[data-tip-chat-closed]")).toBeNull();
     } finally {
       rows.jobs = job;
+    }
+  });
+
+  it("FTU-0446: the Helpr's rows say what each figure is", async () => {
+    me = HELPR;
+    renderTip();
+    expect(await screen.findByText("Tip (all yours)")).toBeTruthy();
+    expect(screen.queryByText("Tip (100%)")).toBeNull();
+  });
+
+  it("FTU-0446: a failed tip says it didn't go through and nothing was charged", async () => {
+    me = TIPPER;
+    const before = rows.tips;
+    rows.tips = { ...(before as object), payment_status: "failed" };
+    try {
+      renderTip();
+      expect(await screen.findByText("This tip didn't go through")).toBeTruthy();
+      expect(screen.getByText("Nothing was charged.")).toBeTruthy();
+      expect(screen.queryByText(/as soon as the payment goes through/)).toBeNull();
+    } finally {
+      rows.tips = before;
     }
   });
 });

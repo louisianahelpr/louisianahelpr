@@ -1,3 +1,5 @@
+import { wordInLang } from "@/lib/i18n/inLang";
+
 // The one way this page says "we have not measured that".
 //
 // It exists so the phrasing cannot drift panel to panel, and so the reader is
@@ -27,8 +29,8 @@ export function NotEnoughYet({ what, have, need, unit }: NotEnoughYetProps) {
       style={{ color: "hsl(var(--olivewood) / 0.7)" }}
       data-testid="not-enough-yet"
     >
-      Not enough history to show {what} yet — {have} of {need} {unit}.
-      {remaining > 0 && ` ${remaining} more and this fills in.`}
+      {wordInLang("mny.an.notEnough", `Not enough history to show ${what} yet: ${have} of ${need} ${unit}.`, { what, have, need, unit })}
+      {remaining > 0 && ` ${wordInLang("mny.an.moreToGo", `${remaining} more and this fills in.`, { n: remaining })}`}
     </p>
   );
 }

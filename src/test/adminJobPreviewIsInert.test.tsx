@@ -11,7 +11,7 @@
  * @mutate src/pages/admin/preview/previewBackend.ts |         o.onAction?.(name); |         void 0;
  * @mutate src/pages/admin/preview/previewBackend.ts |     if (fn === "create-payment" && bodyJson(init).action === "cancel_quote") { |     if (false) {
  * @mutate src/pages/admin/preview/JobPreviewPage.tsx |   const [open, setOpen] = useState(() => typeof window === "undefined" \|\| window.innerWidth >= DESKTOP_MIN_WIDTH); |   const [open, setOpen] = useState(true);
- * @mutate src/pages/admin/preview/jobPreviewSamples.ts |     draws: stage === "cancel_sheet" && viewer === "helpr" ? "helpr_working_card" : "job_page", |     draws: "job_page",
+ * @mutate src/pages/admin/preview/jobPreviewSamples.ts |     draws: stage === "cancel_sheet" && viewer === "helpr" ? "helpr_working_card" : hire?.draws ?? "job_page", |     draws: "job_page",
  * @mutate src/pages/admin/preview/previewParts.tsx |       else sayWouldHave(`open ${toText(to)}`); |       else outer.navigator[how](to, state);
  * @mutate src/pages/admin/preview/JobPreviewPage.tsx |   if (sheetOpen) return null; |   if (sheetOpen) void 0;
  * @mutate src/pages/admin/preview/JobPreviewPage.tsx |   if (!open) { |   if (open === null) {
@@ -21,6 +21,9 @@
  * @mutate src/pages/admin/preview/jobPreviewSamples.ts |       job_guarantee_claims: [],\n |
  * @mutate src/pages/admin/preview/JobPreviewPage.tsx |     const undoRealtime = installInertRealtime(); |     const undoRealtime = () => undefined;
  * @mutate src/App.tsx | <ProtectedRoute><AdminRoute><AdminJobPreview /></AdminRoute></ProtectedRoute> | <ProtectedRoute><AdminJobPreview /></ProtectedRoute>
+ * @mutate src/pages/admin/preview/previewBackend.ts |         const lay = (row: unknown) => (row && typeof row === "object" ? { ...row, ...over } : row); |         const lay = (row: unknown) => row;
+ * @mutate src/pages/admin/preview/JobPreviewPage.tsx |     return () => setIdentityCheckOn(was); |     return;
+ * @mutate src/pages/admin/preview/jobPreviewHireStages.ts |         tables: { job_accept_pending: [{ job_id: c.jobId }] }, |         tables: {},
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -31,6 +34,7 @@ import path from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
 const toasts = vi.hoisted(() => [] as string[]);
+const me = vi.hoisted(() => ({ profile: null as Record<string, unknown> | null }));
 vi.mock("sonner", async (orig) => {
   const real = await orig<typeof import("sonner")>();
   const t = Object.assign((msg: string) => { toasts.push(String(msg)); return msg; }, real.toast, {
@@ -41,12 +45,13 @@ vi.mock("sonner", async (orig) => {
   return { ...real, toast: t };
 });
 vi.mock("@/hooks/useCurrentUser", () => ({
-  useCurrentUser: () => ({ user: { id: "11111111-1111-4111-8111-111111111111" }, isLoading: false, isAdmin: true, adminStatus: "admin", profile: null, profileQuery: { status: "success", fetchStatus: "idle" }, refresh: async () => undefined }),
+  useCurrentUser: () => ({ user: { id: "11111111-1111-4111-8111-111111111111" }, isLoading: false, isAdmin: true, adminStatus: "admin", profile: me.profile, profileQuery: { status: "success", fetchStatus: "idle" }, refresh: async () => undefined }),
 }));
 
 import JobPreviewPage from "@/pages/admin/preview/JobPreviewPage";
 import { PREVIEW_STAGES, previewSample } from "@/pages/admin/preview/jobPreviewSamples";
 import { jobPreviewChecks } from "@/pages/admin/preview/previewBackend";
+import { identityCheckOn } from "@/lib/identityCheckSwitch";
 import { supabase } from "@/integrations/supabase/client";
 
 const SUPABASE = String(import.meta.env.VITE_SUPABASE_URL);
@@ -58,6 +63,7 @@ beforeEach(() => {
   Element.prototype.scrollTo = function scrollTo() {};
   sent = [];
   toasts.length = 0;
+  me.profile = null;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = input instanceof Request ? input.url : String(input);
     sent.push({ url, method: (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase() });
@@ -332,6 +338,51 @@ describe("admin job-page preview", () => {
       client.channel = realChannel;
     }
   }, 60000);
+
+  // JOB-578 (audit 12-21): the hire and pay stages. Each draws the one thing it is named for.
+  it("Finish accepting: the Helpr's kept offer asks them to finish", async () => {
+    const own = previewSample("helpr_finish_accepting", "helpr").ownProfile;
+    expect(own).toMatchObject({ idv_status: null, stripe_payouts_enabled: false });
+    me.profile = { user_id: "11111111-1111-4111-8111-111111111111", ...own };
+    renderPreview("helpr_finish_accepting", "helpr");
+    expect((await screen.findAllByText(/finish accepting/i, undefined, { timeout: 10000 })).length).toBeGreaterThan(0);
+  }, 30000);
+
+  it("New date asked: the other side can accept it, on the poster's booked card and the Helpr's Working card", async () => {
+    for (const viewer of ["poster", "helpr"] as const) {
+      const r = renderPreview("reschedule_asked", viewer);
+      expect(await screen.findByText(/asked to move this/i, undefined, { timeout: 10000 })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^accept/i })).toBeInTheDocument();
+      r.unmount();
+    }
+  }, 40000);
+
+  it("Paid, money on its way: the Helpr's job says how much left for their bank", async () => {
+    renderPreview("paid_payout_on_way", "helpr");
+    expect((await screen.findAllByText(/\$107\.30/, undefined, { timeout: 10000 })).length).toBeGreaterThan(0);
+  }, 30000);
+
+  it("the viewer's own profile reads as the stage says, over the real row, and as it is on every other stage", async () => {
+    const mine = "11111111-1111-4111-8111-111111111111";
+    const row = { user_id: mine, idv_status: "verified", full_name: "Admin" };
+    const under = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      await under(input, init);
+      const url = input instanceof Request ? input.url : String(input);
+      return new Response(JSON.stringify(url.includes("/profiles") ? [row] : []), { status: 200, headers: { "content-type": "application/json" } });
+    }) as typeof fetch;
+    const read = async () => (await (await globalThis.fetch(`${SUPABASE}/rest/v1/profiles?select=*&user_id=eq.${mine}`)).json()) as Array<Record<string, unknown>>;
+    const r = renderPreview("poster_id_before_offer", "poster");
+    await screen.findAllByText(previewSample("poster_id_before_offer", "poster").job.title, undefined, { timeout: 10000 });
+    expect((await read())[0]).toMatchObject({ full_name: "Admin", idv_status: null, is_seed: false });
+    expect(identityCheckOn()).toBe(true);
+    r.unmount();
+    expect(identityCheckOn()).toBe(false);
+    renderPreview("posted", "poster");
+    await screen.findAllByText(previewSample("posted", "poster").job.title, undefined, { timeout: 10000 });
+    expect((await read())[0]).toEqual(row);
+    expect(identityCheckOn()).toBe(false);
+  }, 40000);
 
   it("is behind the same admin gate as /admin, in its own lazy chunk", () => {
     const app = blankComments(readFileSync(path.join(process.cwd(), "src/App.tsx"), "utf8"));

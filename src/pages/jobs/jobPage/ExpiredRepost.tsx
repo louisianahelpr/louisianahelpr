@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAgeGate } from "@/hooks/useAgeGate";
@@ -26,7 +27,7 @@ export function useExpiredRepost(
     inline: (
       <div data-expired-repost="" className="flex justify-start">
         <Button type="button" variant="primary" size="lg" className="rounded-full px-6" onClick={go} {...gatedProps("post")}>
-          Post this job again
+          {wordInLang("jp.postThisAgain", "Post this job again")}
         </Button>
       </div>
     ),

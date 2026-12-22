@@ -12,26 +12,55 @@ nothing**. A tap that lands is not a feature that works.
 
 ---
 
-## The two accounts
+## The test accounts
 
-Both are seeded and `is_seed = true`. Between them they cover every lifecycle
-state on both sides of a job.
+All are seeded with `is_seed = true`. The ids below are the ones pinned in
+`scripts/test-signin-link.mjs` (`ACCOUNTS`); a test keeps the two equal. The
+accounts have been re-created before, so look a user up by **email** first and
+treat a different id as the doc being stale.
 
-| | Account A | Account B |
-|---|---|---|
-| Name | Audit Weblane | Audit Helper |
-| Email | `helpr-audit-web-0824@mailinator.com` | `eli.test.helper@louisianahelpr.com` |
-| user_id | `e977a30f-7065-4e75-8498-dba435ac2044` | `6bdc1f67-ae1f-46a0-8edf-4035629a6147` |
-| Posts | 7 jobs, every state | is the helper on A's jobs |
-| Works | 6 jobs, every state | posts the jobs A works |
+| Key | Name | Email | user_id | Use it for |
+|---|---|---|---|---|
+| `poster` | Audit Weblane (Account A) | `helpr-audit-web-0824@mailinator.com` | `83e390e0-da42-4324-bae3-fb947ba2b439` | posting; owns no standing jobs, so My Posts starts EMPTY |
+| `helper` | Audit Helper (Account B) | `eli.test.helper@louisianahelpr.com` | `5af6ce6d-68a8-4f98-b9d4-4fab20f1a607` | applying to and working A's jobs |
+| `poster-e2e` | E2E poster 0902 | `helpr-e2e-poster-0902@mailinator.com` | `951264df-1e7c-4b6f-912e-a1be37e0dbfb` | a populated My Posts, lifecycle fixtures |
+| `helper-e2e` | E2E helper 0902 | `helpr-e2e-helper-0902@mailinator.com` | `7b923b19-aba5-44cb-8730-8c33ba2b9321` | the other side of `poster-e2e` |
 
-Seed rows use uuid prefix `5eed0828…`. Account A's posted jobs are
-`5eed0828-0000-…`, the jobs it works are `5eed0828-0002-…`, applications are
-`5eed0828-0001-…` (on A's posts) and `5eed0828-0003-…` (A's own).
+### Lifecycle states
 
-States present: open/unfunded, open/funded with applicants, awarded, day-of
-confirmed, on-the-way, arrived + working, work-done-awaiting-approval,
-completed/released, cancelled.
+Do not expect standing jobs in every state. Lifecycle fixtures live on the
+`poster-e2e` / `helper-e2e` pair and come from one script:
+
+```bash
+node --env-file=.env scripts/e2e/seedStateFixtures.mjs --verify    # what is there now
+node --env-file=.env scripts/e2e/seedStateFixtures.mjs --apply     # create what is missing
+node --env-file=.env scripts/e2e/seedStateFixtures.mjs --teardown  # remove them
+```
+
+`--apply` and `--teardown` write to the live database, so run them only when no
+other lane is on that pair. The script's header lists each fixture and state.
+
+### One job per lane
+
+These accounts are shared with other audit lanes and with CI.
+
+- Post your **own** job and put your lane's name in its title. Add `[E2E HOLD]`
+  to the title if it must outlive the test-data sweeper.
+- Never press a step on a job your lane did not post. A lane that marked
+  another lane's job arrived has already spoiled one audit.
+- CI jobs queue through `scripts/e2e/wait-shared-accounts.mjs`; do not run a
+  production journey by hand while one of them is running.
+
+### What these accounts cannot reach
+
+Report these as **not walked**, never as passed:
+
+- **ID checks at the offer and at the hire.** Every seed account is exempt
+  (`identity_check_exempt()`), so neither prompt appears. Walking them needs a
+  non-exempt pair in Stripe Identity test mode, which does not exist yet.
+- **The confirm reminder and automatic repost.**
+  `sweep_confirm_reminders_and_repost` skips seed posters. Its behaviour is
+  proved on a local Postgres in `src/test/pglite/`, not on these accounts.
 
 ## Signing in — you can do this yourself, without a password
 
@@ -48,7 +77,7 @@ node scripts/test-signin-link.mjs helper   # Account B (Audit Helper)
 
 The script prints a magic-link URL (and the exact `localStorage` blob, with
 `--json`). Open the link in the simulator or a browser and the session
-persists. It refuses any address that is not one of the two seeded test
+persists. It refuses any address that is not one of the seeded test
 accounts above, so it cannot be pointed at a real user.
 
 Under the hood — the same pattern `scripts/audit-capture.mjs` uses, if you need
@@ -139,8 +168,8 @@ drop to 3 rows; it stayed at 8; no console error; no network request fired."
 
 ## Known traps — do not report these as bugs
 
-- `job_checkins` and `job_tracking` are intentionally empty on seed data. A tracker step depending on them will look wrong *because unseeded*, not because broken. Distinguish the two.
-- The app runs on a **test-mode Stripe key** deliberately — real charges are not expected.
+- A tracker step with no `job_checkins` or `job_tracking` row behind it looks wrong *because unseeded*, not because broken. Check for the row before reporting.
+- **Production Stripe is live.** Never complete a payment, boost, tip or purchase: it is a real charge. Stop at the payment sheet and note where you stopped.
 - `.env` missing in a fresh worktree white-screens the app. Copy it.
 - Background checks are disabled by a feature flag (`BGC_PURCHASE_ENABLED = false`).
 - Some CI "cancelled" results are concurrency supersedes from parallel pushes, not failures.
@@ -156,8 +185,6 @@ and the negatives are trustworthy. And list plainly **what you could not reach
 and why** — an honest gap is worth more than a fabricated pass.
 
 Fix only what is unambiguous and mechanical. Anything touching money, auth,
-trust or visual design → report, do not guess (the owner has a standing rule
-against unrequested visual changes). Gate any commit with `npm run typecheck`
-and `npx vitest run` repo-wide, commit direct to main with trailer
-`Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>`, push, and confirm CI
-goes green — the local gate does not cover Playwright.
+trust or visual design: report, do not guess (the owner has a standing rule
+against unrequested visual changes). Commit on a branch, run the related tests,
+and land it the way `CLAUDE.md` says; CI runs the full suite and Playwright.

@@ -38,7 +38,7 @@ import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { replayTablePrivileges, type Priv } from "./helpers/tablePrivilegeReplay";
 
 // @mutate release/app-review-freeze.json | "liveClientCompatFloor": 3, | "liveClientCompatFloor": 0,
-// @mutate supabase/migrations/20261013010621_under_18_cannot_apply_or_post.sql | GRANT EXECUTE ON FUNCTION public.member_under_18(uuid) TO service_role; | GRANT EXECUTE ON FUNCTION public.member_under_18(uuid) TO service_role;\nREVOKE UPDATE (phone) ON public.profiles FROM anon, authenticated;
+// @mutate src/test/appReviewFreeze.test.ts |   if (setsMinSupportedBuild(m.code)) hits.push("writes platform_settings.min_supported_build");\n  hits.push( |   hits.push(
 // @mutate src/test/appReviewFreeze.test.ts |     if (createsTable(m.code, t) \|\| createsNewView(m.code, t, files.slice(0, idx))) continue;\n    const word |     if (createsTable(m.code, t) \|\| createsNewView(m.code, t, files.slice(0, idx)) \|\| t === "profiles") continue;\n    const word
 
 const ROOT = process.cwd();
@@ -248,6 +248,9 @@ describe("while a build is in Apple review, no migration strands it (release/app
     expect(FREEZE.buildSha).toMatch(/^[0-9a-f]{40}$/);
     expect(FREEZE.scanFrom).toMatch(/^\d{14}$/);
     expect(Number.isInteger(FREEZE.liveClientCompatFloor)).toBe(true);
+    // Checked frozen or not, so the file cannot rot between reviews: the floor
+    // it names is one a migration really set.
+    expect(ALL.map((m) => floorSetIn(m.code)).filter((f) => f !== null)).toContain(FREEZE.liveClientCompatFloor);
     // Reads a real migration history and a real client (measured 2026-10-14:
     // 155 migrations from 20261001 on, 114 distinct .rpc() names in src).
     expect(scanned.length).toBeGreaterThan(100);

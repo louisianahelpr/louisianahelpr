@@ -61,7 +61,7 @@ describe("complete-signup's 'already finished' answer is not a signup failure (Q
   });
 
   it("a real failure is still a failure", () => {
-    for (const s of ["We couldn't load your account. Please try again.", "Profile not found", "Finishing your account timed out"]) {
+    for (const s of ["We couldn't load your account. Try again.", "Profile not found", "Finishing your account timed out"]) {
       expect(isSignupAlreadyFinished(new Error(s)), s).toBe(false);
     }
     expect(isSignupAlreadyFinished("Profile already completed. Please log in.")).toBe(false);

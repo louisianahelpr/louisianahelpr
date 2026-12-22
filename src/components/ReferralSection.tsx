@@ -81,7 +81,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
       hapticSuccess();
       setTimeout(() => setCopied(false), 2000);
     } else {
-      toast.error(`Couldn't copy — your code is ${referralCode}.`);
+      toast.error(wordInLang("ref.copyCodeFailed", `Couldn’t copy. Your code is ${referralCode}.`, { code: referralCode }));
     }
   };
 
@@ -94,7 +94,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
       hapticSuccess();
       setTimeout(() => setLinkCopied(false), 2000);
     } else {
-      toast.error(wordInLang("ref.copyLinkFailed", `Couldn't copy. Your link is ${url}`, { url }));
+      toast.error(wordInLang("ref.copyLinkFailed", `Couldn’t copy. Your link is ${url}`, { url }));
     }
   };
 
@@ -123,7 +123,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
       title: "Louisiana Helpr",
       text,
       url,
-      dialogTitle: "Share your referral",
+      dialogTitle: wordInLang("ref.shareDialog", "Share your referral"),
       clipboardText: combined,
     });
   };
@@ -154,7 +154,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
     // prompts whenever the device can authenticate its owner at all — falling back
     // to the passcode when biometry is unavailable or locked out (see
     // requireBiometric).
-    const ok = await requireBiometric("Confirm your referral cash-out");
+    const ok = await requireBiometric(wordInLang("ref.confirmCashOut", "Confirm your referral cash-out"));
     if (!ok) return;
     setCashingOut(true);
     // Reuse the pending attempt id if a prior try didn't confirm success, so the
@@ -179,7 +179,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
         await queryClient.invalidateQueries({ queryKey: queryKeys.referral.byUser(userId) });
       }
     } catch (err: unknown) {
-      toast.error(userFacingError(err, "Couldn't cash out — try again?"));
+      toast.error(userFacingError(err, wordInLang("ref.cashOutFailed", "Couldn’t cash out. Try again.")));
     } finally {
       setCashingOut(false);
     }

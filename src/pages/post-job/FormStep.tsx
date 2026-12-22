@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { DeclutterOrderLine } from "./DeclutterOrderLine";
 import { LogisticsSection } from "@/components/postjob/LogisticsSection";
 import { BudgetSection } from "@/components/postjob/BudgetSection";
@@ -417,7 +418,7 @@ export function FormStep({ form }: FormStepProps) {
 
         {/* PAGE 4: BUDGET, step 3 of 3 (board 3; owner 11-20 moved it after When), or the quote window with "Get quotes" picked */}
         <div data-form-page="4" hidden={page !== 4} className="space-y-section">
-          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? CARD_HOLD_COPY.giftRest : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} saved={form.draftSavedThisVisit} />
+          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? wordInLang("pjs.quoteWindow", "Choose how long Helprs near you can send quotes.") : form.hasGift ? CARD_HOLD_COPY.giftRest : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} saved={form.draftSavedThisVisit} />
           {form.resumeOffersPhotos && form.imagePreviews.length === 0 && (
             <ResumePhotosCard
               onAddPhotos={() => { setPhotosAsked(true); form.dismissResumePhotos(); setPage?.(2); }}

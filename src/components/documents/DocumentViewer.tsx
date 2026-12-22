@@ -20,7 +20,7 @@ const ZOOMS = [1, 1.5, 2, 3] as const;
 /** Shown when the browser refuses the new tab (the old openSignedDocument's copy). */
 export const POPUP_BLOCKED = "Your browser blocked the new tab. Allow pop-ups for this site and try again.";
 /** Shown when the in-app browser sheet (native) fails to open. */
-export const LEAVE_FAILED = "Couldn't open that file. Try again.";
+export const LEAVE_FAILED = "Couldn’t open that file. Try again.";
 
 /**
  * Leave the app on purpose, from the viewer's secondary actions only (Download, Open in new tab). Native: the in-app

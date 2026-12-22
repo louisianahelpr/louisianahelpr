@@ -27,7 +27,7 @@
  * @mutate supabase/functions/declutter-checkout/index.ts |       const staleTerms = await refuseStaleTerms(admin, user, corsHeaders); |       const staleTerms = null;
  * @mutate supabase/migrations/20261108154435_terms_accepted_before_commitments.sql | RETURNS text\nLANGUAGE sql\nSTABLE | RETURNS text\nLANGUAGE sql\nIMMUTABLE
  * @mutate supabase/functions/shop-checkout/index.ts |     if (body.action === "order" \|\| body.action === "accept") { |     if (body.action === "order" \|\| body.action === "accept" \|\| body.action === "pay_balance") {
- * @mutate supabase/functions/create-payment/index.ts | new Set(["escrow", "capture_hold", "tip", "recurring_visit"]) | new Set(["capture_hold", "tip", "recurring_visit"])
+ * @mutate supabase/functions/create-payment/index.ts | new Set(["escrow", "capture_hold", "reconfirm_card_hold", "tip", "recurring_visit"]) | new Set(["capture_hold", "reconfirm_card_hold", "tip", "recurring_visit"])
  * @mutate src/integrations/supabase/client.ts |     fetch: termsGateFetch(guardSignedInRequests({ |     fetch: ((f: typeof fetch) => f)(guardSignedInRequests({
  */
 import { describe, expect, it } from "vitest";
@@ -58,7 +58,7 @@ const GUARDED_INSERTS = [
 
 /** Edge function -> the commitment actions it refuses for stale Terms (null = the whole function). */
 const EDGE_GATES: Record<string, string[] | null> = {
-  "create-payment": ["escrow", "capture_hold", "tip", "recurring_visit"],
+  "create-payment": ["escrow", "capture_hold", "reconfirm_card_hold", "tip", "recurring_visit"],
   "declutter-checkout": ["pay", "raise_pay", "delivery_tip", "bump"], // bump: VD-10, the seller pays $1/$5 to bump
   "shop-checkout": ["order", "accept"],
   "cash-out-credits": null,

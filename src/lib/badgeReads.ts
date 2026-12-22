@@ -13,6 +13,8 @@
  * - The same read carries the "Online for deliveries" pill's row ('delivery_online', migration 20261106053703),
  *   handed to the pill through src/lib/helprTasks/onlineHandoff.ts; anything but an array hands over "could not read",
  *   and the pill makes its own old read.
+ * - SHO-405: 'shop_talks_unread' (20261221210906) is the Messages badge's count of unread shop chats, handed over
+ *   through src/lib/shops/unreadHandoff.ts, never seeded into a query.
  * Proof: src/test/pglite/myBadgeReads.pglite.mjs. Guards: src/test/badgeReadsOneRequest.test.ts,
  * src/test/onlinePillTakesBadgeRow.test.tsx.
  */
@@ -23,6 +25,7 @@ import { backoutNoticesKey } from "@/lib/backoutNotices";
 import { groupFreeAsks } from "@/lib/declutter/freeAsks";
 import { handOnlineFromBadge } from "@/lib/helprTasks/onlineHandoff";
 import type { OnlineStatus } from "@/lib/helprTasks/online";
+import { handShopUnreadFromBadge } from "@/lib/shops/unreadHandoff";
 
 /** DEC-465: the key the badge read seeds the seller's asks into (useNeedsYouTodos reads it). */
 export const sellerAsksKey = (uid: string): readonly unknown[] => ["declutter", "seller-asks", uid];
@@ -30,11 +33,18 @@ export const sellerAsksKey = (uid: string): readonly unknown[] => ["declutter", 
 /** SHO-241: the key the badge read seeds a shop's waiting custom requests into (useNeedsYouTodos reads it). */
 export const shopRequestsKey = (uid: string): readonly unknown[] => ["shops", "requests-awaiting", uid];
 
+/** SHO-482: the key the badge read seeds the member's other Shops steps into (useNeedsYouTodos reads it). */
+export const shopStepsKey = (uid: string): readonly unknown[] => ["shops", "steps-awaiting", uid];
+
 /**
  * DEC-465: "seller_asks" is a seller's questions, trade offers, bundle asks and buyer reports waiting (no old single
  * call). SHO-241: "shop_requests" is a shop's custom requests waiting for its answer (no old single call either).
+ * SHO-482: "shop_steps" is a price to order, the rest of a deposit order to pay, and a ready photo to post.
  */
-export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks" | "shop_requests";
+export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks" | "shop_requests" | "shop_steps" | "schedule_asks";
+
+/** What one badge read can be asked for: the to-do sections, and the count handed to the Messages badge (SHO-405). */
+export type BadgeAsk = BadgeSection | "shop_talks_unread";
 
 /** The React Query key each section is seeded into: the key its screens and the old single call use. */
 export function badgeSectionKey(section: BadgeSection, uid: string): readonly unknown[] {
@@ -53,9 +63,21 @@ export function badgeSectionKey(section: BadgeSection, uid: string): readonly un
       return ["shops", "shop-orders", uid];
     case "seller_asks":
       return sellerAsksKey(uid);
+    case "schedule_asks":
+      // JOB-206: the job ids the Posted / Working lists read (useActivityData).
+      return ["activity", "scheduleAsks", uid];
     case "shop_requests":
       return shopRequestsKey(uid);
+    case "shop_steps":
+      return shopStepsKey(uid);
   }
+}
+
+/** SHO-405: the count in a badge answer, or null when the server did not send it (an older function, or a failed part). */
+function shopUnreadOf(data: unknown): number | null {
+  const rows = (data as { shop_talks_unread?: unknown } | null)?.shop_talks_unread;
+  const n = Array.isArray(rows) ? (rows[0] as { unread?: unknown } | undefined)?.unread : undefined;
+  return typeof n === "number" ? n : null;
 }
 
 /** Which sections the server answered (true) or could not read (false). null = the RPC is not deployed yet. */
@@ -66,18 +88,21 @@ export type BadgeAnswered = Partial<Record<BadgeSection, boolean>>;
  * null when the RPC is not deployed (the caller then falls back to every old call). Any other error throws, so
  * React Query retries it like the old reads, and the sections fall back meanwhile.
  */
-export async function fetchBadgeReads(qc: QueryClient, uid: string, sections: BadgeSection[]): Promise<BadgeAnswered | null> {
-  if (sections.length === 0) return {};
-  const res = await supabase.rpc("my_badge_reads", { p_keys: [...sections, "delivery_online"] });
+export async function fetchBadgeReads(qc: QueryClient, uid: string, asks: BadgeAsk[]): Promise<BadgeAnswered | null> {
+  if (asks.length === 0) return {};
+  const sections = asks.filter((s): s is BadgeSection => s !== "shop_talks_unread");
+  const res = await supabase.rpc("my_badge_reads", { p_keys: [...asks, "delivery_online"] });
   if (res.error) {
     handOnlineFromBadge(uid, false);
+    handShopUnreadFromBadge(uid, null);
     if (isMissingRpcNamed(res.error, "my_badge_reads")) return null;
     throw res.error;
   }
-  const data = (res.data ?? {}) as Partial<Record<BadgeSection | "delivery_online", unknown[] | null>>;
+  const data = (res.data ?? {}) as Partial<Record<BadgeAsk | "delivery_online", unknown[] | null>>;
   // The pill's own row: [row] or [] (never went online). Not an array = the server could not read it.
   const online = data.delivery_online;
   handOnlineFromBadge(uid, Array.isArray(online) ? ((online[0] ?? null) as OnlineStatus | null) : false);
+  handShopUnreadFromBadge(uid, shopUnreadOf(data));
   const answered: BadgeAnswered = {};
   for (const s of sections) {
     const rows = data[s];

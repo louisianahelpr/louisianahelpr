@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 // NIGHT-SAVEDS1-SS-6: no "Rating" sort. get_my_saved_helpers returns no rating (newest definition,
 // 20261021131322), so every row sorted as 0 and the option did nothing. Each sort here reads a field the RPC returns
 // (guard: src/test/savedHelprsSortsReadRealFields.test.ts).
@@ -8,6 +9,10 @@ export const sortOptions: { value: SavedSort; label: string }[] = [
   { value: "rebooked", label: "Jobs together" },
   { value: "alpha", label: "Alphabetical" },
 ];
+
+/** FTU-0630: the order's name in the reader's language. */
+export const savedSortWord = (sort: SavedSort) =>
+  wordInLang(`jt.saved.sort.${sort}`, sortOptions.find((o) => o.value === sort)?.label ?? sortOptions[0].label);
 
 export interface SavedHelper {
   helper_id: string;

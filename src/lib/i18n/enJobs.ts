@@ -16,6 +16,9 @@ export const enJobs = {
   "jobPage.checkConnection": "Check your connection and try again.",
   "jobPage.unavailable": "This job isn't available.",
   "jobPage.unavailableBody": "It may have been filled, expired or taken down.",
+  // FTU-1757: posted, waiting on the poster's payment (job_not_open_yet).
+  "jobPage.notOpenYet": "This job isn't open for applications yet.",
+  "jobPage.notOpenYetBody": "Check back soon, or browse other jobs.",
   "jobPage.browseJobs": "Browse jobs",
   "jobPage.closedBody": "Its details aren't available any more.",
   "jobPage.summary": "Job summary",
@@ -23,7 +26,7 @@ export const enJobs = {
   "jobPage.showMore": "Show more",
   "jobPage.showLess": "Show less",
   "jobPage.where": "Where the job is",
-  "jobPage.seeCase": "See the case",
+  "jobPage.seeCase": "See the dispute",
   // F291a (audit 11-10): the hired Helpr's name for the same button while a case is open: the case sheet takes their photos.
   "jobPage.addYourSide": "Add photos", // Area 04 #16 (11-18): the case sheet takes photos only, no statement
   "jobPage.photos": "Photos from the job",
@@ -112,9 +115,8 @@ export const enJobs = {
   "jobPage.editJob": "Edit job",
   "jobPage.cancelJob": "Cancel job",
   // Fix queue 12-03 Q1-09 (JOB-001): a job alert link (/home?job=<id>) for a job not on the loaded feed page.
-  "jobs.linkJobGone": "That job isn't open anymore.",
-  "jobs.linkJobLoadFailed": "Couldn't open that job. Check your connection and try again.",
-  "jobPage.boost": "Boost",
+  "jobs.linkJobGone": "That job isn’t open anymore.",
+  "jobs.linkJobLoadFailed": "Couldn’t open that job. Check your connection and try again.",
   // JOB-209: the Boost row on the no-applicants card (NoApplicantsYet).
   "jobPage.boostWhy": "Put your job at the top of the feed for a while",
   // The Save toast (useSaveJob.ts, Jobs Browse and the Dashboard's cards). Here, not enHome: Home's first screen never

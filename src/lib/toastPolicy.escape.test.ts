@@ -67,7 +67,7 @@ describe("the bare toast() callable survives applyToastPolicy", () => {
 
   it("toast.error is untouched", () => {
     const before = activeIds().length;
-    toast.error("Couldn't download the file — try again.");
+    toast.error("Couldn’t download the file. Try again.");
     expect(activeIds().length).toBe(before + 1);
   });
 });

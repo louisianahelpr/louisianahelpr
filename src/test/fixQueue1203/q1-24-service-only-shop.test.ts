@@ -49,7 +49,7 @@ describe("SHO-353: a service-only shop needs no pickup address", () => {
 
   it("SHO-353: shop-checkout reads the at-home items before the pickup address and lets an at-home order go on", () => {
     const at = EDGE.indexOf("atHomeAsked = ((atRows");
-    const pickup = EDGE.indexOf("const addr = await pickupTaxAddress(admin, shopId);");
+    const pickup = EDGE.indexOf('if (addr === "missing") {');
     expect(at).toBeGreaterThan(0);
     expect(pickup).toBeGreaterThan(at);
     expect(EDGE).toMatch(/if \(addr === "missing"\) \{\s*if \(!atHomeAsked\) return json\(\{ error: "pickup_address_missing" \}, 409\);/);

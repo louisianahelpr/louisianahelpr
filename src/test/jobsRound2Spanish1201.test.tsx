@@ -45,7 +45,7 @@ afterEach(() => { cleanup(); __resetLangForTests(); });
 const tick = (ms: number) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
 
 describe("audit 11-30 #33: signed-out /browse follows a language switch without a reload", () => {
-  it("the title and the open-jobs count turn Spanish in place", async () => {
+  it("the title, which carries the open-jobs count, turns Spanish in place", async () => {
     __resetLangForTests();
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -55,13 +55,11 @@ describe("audit 11-30 #33: signed-out /browse follows a language switch without 
       </QueryClientProvider>,
     );
     await tick(300);
-    expect(screen.getByRole("heading", { level: 1, name: "Jobs" })).toBeTruthy();
-    expect(screen.getByText("3 open jobs")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Jobs (3)" })).toBeTruthy(); // owner 12-21 (quiet list): the count is in the title
     await act(async () => { setLang("es"); await ensureLangLoaded(); });
     await tick(50);
-    expect(screen.getByRole("heading", { level: 1, name: "Trabajos" })).toBeTruthy();
-    expect(screen.getByText("3 trabajos abiertos")).toBeTruthy();
-    expect(screen.queryByText("3 open jobs")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: "Trabajos (3)" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { level: 1, name: "Jobs (3)" })).toBeNull();
   });
 });
 

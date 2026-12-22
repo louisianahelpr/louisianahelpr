@@ -105,6 +105,11 @@ export function useConversationListState({
     if (onArchivedViewChange && archivedView) onArchivedViewChange(false);
     setInboxFilterRaw(value);
   };
+  // The list is capped to the 200 newest messages, so a thread archived long ago needs a fresh read. The menu's old
+  // Archived item did this on open (FTU-0457 removed it); the chip does it now.
+  useEffect(() => {
+    if (archivedView && userId) void loadConversations(userId);
+  }, [archivedView, userId, loadConversations]);
   /* ── WHERE THE FILTER STRIP SITS ───────────────────────────────────────
      On the desktop website `Active · All` rides inline in the header row. On
      a phone the header row has no room for it (measured on the production

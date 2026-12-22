@@ -10,7 +10,7 @@
  * @mutate src/components/dashboard/JobCardBadges.tsx |     ? { key: "today", text: t("jobCard.today"), | ? { key: "today", text: "Today",
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | className="text-ds-16 font-semibold">{t("jobPage.details")}</h2> | className="text-ds-16 font-semibold">Details</h2>
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {detailsOpen ? t("jobPage.showLess") : t("jobPage.showMore")} | {detailsOpen ? "Show less" : "Show more"}
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | title={t("jobPage.unavailable")} | title="This job isn't available."
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | title={t(waitsOnPayment ? "jobPage.notOpenYet" : "jobPage.unavailable")} | title="This job isn't available."
  */
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -37,8 +37,8 @@ function job(overrides: Partial<EnrichedJob> = {}): EnrichedJob {
     ...overrides,
   } as unknown as EnrichedJob;
 }
-const card = (j: EnrichedJob) =>
-  render(<JobCard job={j} effectiveFee={0.15} onApply={vi.fn()} onReport={vi.fn()} onSelect={vi.fn()} recommended />);
+const card = (j: EnrichedJob, bare = false) =>
+  render(<JobCard bare={bare} job={j} effectiveFee={0.15} onApply={vi.fn()} onReport={vi.fn()} onSelect={vi.fn()} recommended />);
 
 const page = () => blankComments(readFileSync("src/pages/jobs/jobPage/JobPage.tsx", "utf8"));
 
@@ -65,8 +65,9 @@ describe("the job cards and the job page in Spanish", () => {
       expect(screen.queryByText("Recommended")).toBeNull();
     });
 
+    // The feed's row names the day in words, so the Today badge is read on the map's boxed card.
     it("the Today badge is Spanish", () => {
-      card(job({ is_urgent: false, date_needed: jobLocalDateISO(0) }));
+      card(job({ is_urgent: false, date_needed: jobLocalDateISO(0) }), true);
       expect(screen.getByText(es["jobCard.today"])).toBeTruthy();
     });
   });

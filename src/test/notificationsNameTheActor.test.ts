@@ -44,6 +44,8 @@ const SQL_SOMEONE_OK: Record<string, string> = {
     "'Someone asked about <seller>'s ...': the same question told to the seller's manager, who answers in the seller's place; the asker is hidden from them too (Q2278; Q4-49 DEC-533, 20261209235900)",
   declutter_take_item:
     "HINT 'Someone else got this item first.': an error to the member trying to take an item, not a notice; the member who got it first is a stranger the app never names to them",
+  declutter_attach_checkout_session:
+    "COALESCE(v_buyer, 'Someone'): the notice names the buyer; 'Someone' is only the fallback when a block or a ban hides them or they have no name (FTU-1062, 20261221204002; declutterSellerNoticesNameTheBuyer.test.ts)",
   rentals_send_talk_message:
     "'Someone sent a message about <home>': the owner's notice never names the member who wrote in (fair housing, 42 U.S.C. 3604(c); La. R.S. 51:2606: a first name can hint at a protected trait before the owner answers); the thread shows only a first name (src/test/pglite/homesTalk.pglite.mjs 'no notice names the member', 20261106182837)",
   declutter_free_no_times_seen:

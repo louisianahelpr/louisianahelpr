@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { guideBySlug, guidePicksVersion, loadGuidePicks, picksReady, subscribeGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
 import { FUN_WORDS as W, SWIPE_ROUND, SWIPE_WHO, borrowFits, santaRound, swipePool, type SwipeWho } from "@/content/giftGuideFun1120";
 import { swipeBudgets, swipeDeck } from "@/content/giftGuideSwipe";
-import { QUIZ_AGES, type QuizAge, type QuizBudget } from "@/content/giftQuiz";
+import { QUIZ_AGES, QUIZ_TEXT, type QuizAge, type QuizBudget } from "@/content/giftQuiz";
 import { BUDGET_GUIDES } from "@/content/giftPickBand";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { PickPrice, PricesAsOf } from "@/components/giftGuides/PickPrice";
@@ -170,7 +170,7 @@ export default function SwipeGifts() {
   const nextBudget = short ? budgets[budgetIdx + 1] ?? null : null;
   // V-523: why Start swiping can't go yet (null once it can).
   const startWaits = !who ? W.swipePickWho : who === "kids" && !age ? W.swipePickAge : !santa && budget === null ? W.swipePickBudget : null;
-  const fewNote = short ? W.swipeFew(round.length, budgets[budgetIdx].label) : null;
+  const fewNote = short ? W.swipeFew(round.length, QUIZ_TEXT.label(budgets[budgetIdx].label)) : null;
   const tryNextBudget = () => {
     if (!nextBudget) return;
     seen.current.clear();
@@ -298,7 +298,7 @@ export default function SwipeGifts() {
               {/* Owner 11-21: only people whose guide is live (src/content/giftGuideLive.mjs); a retired guide dealt an empty deck. */}
               {SWIPE_WHO.filter((o) => o.guides.every((g) => guideBySlug(g.slug))).map((o) => (
                 <Button key={o.id} type="button" variant={who === o.id ? "default" : "outline"} size="sm" className="gg-chip" aria-pressed={who === o.id}
-                  onClick={() => setWho(o.id)} data-swipe-who={o.id}>{o.label}</Button>
+                  onClick={() => setWho(o.id)} data-swipe-who={o.id}>{QUIZ_TEXT.label(o.label)}</Button>
               ))}
             </span>
           </div>
@@ -311,7 +311,7 @@ export default function SwipeGifts() {
             <span className="gg-chips">
               {QUIZ_AGES.map((o) => (
                 <Button key={o.id} type="button" variant={age === o.id ? "default" : "outline"} size="sm" className="gg-chip" aria-pressed={age === o.id}
-                  onClick={() => { setAge(o.id); setBudget(null); }} data-swipe-age={o.id}>{o.label}</Button>
+                  onClick={() => { setAge(o.id); setBudget(null); }} data-swipe-age={o.id}>{QUIZ_TEXT.label(o.label)}</Button>
               ))}
             </span>
           </div>}
@@ -321,7 +321,7 @@ export default function SwipeGifts() {
             <span className="gg-chips">
               {budgets.map((o) => (
                 <Button key={o.id} type="button" variant={budget === o.id ? "default" : "outline"} size="sm" className="gg-chip" aria-pressed={budget === o.id}
-                  onClick={() => setBudget(o.id)} data-swipe-budget={o.id}>{o.label}</Button>
+                  onClick={() => setBudget(o.id)} data-swipe-budget={o.id}>{QUIZ_TEXT.label(o.label)}</Button>
               ))}
             </span>
           </div>}
@@ -358,7 +358,7 @@ export default function SwipeGifts() {
           {/* #16: one primary button (Another round); every other way on is a plain link. */}
           <div className="gg-fun-actions gg-swipe-done-acts">
             <Button type="button" className="btn-grad-primary" onClick={anotherRound} data-swipe-more="">{W.swipeMore}</Button>
-            {nextBudget && <Button type="button" variant="link" size="inline" className="gg-link" onClick={tryNextBudget} data-swipe-next-budget={nextBudget.id}>{W.swipeNextBudget(nextBudget.label)} ›</Button>}
+            {nextBudget && <Button type="button" variant="link" size="inline" className="gg-link" onClick={tryNextBudget} data-swipe-next-budget={nextBudget.id}>{W.swipeNextBudget(QUIZ_TEXT.label(nextBudget.label))} ›</Button>}
             {savedTo === "planner" && <Button asChild variant="link" size="inline" className="gg-link"><Link to="/gift-guides/planner" {...(santa ? { "data-swipe-santa-planner": "" } : { "data-swipe-planner": "" })}>{W.revealIdeasPlanner} ›</Link></Button>}
             {santa
               ? <Button asChild variant="link" size="inline" className="gg-link"><Link to={santa.back} data-swipe-santa-back="">{W.santaBack} ›</Link></Button>

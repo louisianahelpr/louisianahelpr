@@ -10,7 +10,7 @@
  *
  * @mutate src/lib/workRecordDocument.ts | "Work and earnings record", | "Employment and earnings record",
  * @mutate src/pages/profile/WorkRecord.tsx | "Helpr Work and Earnings Record" | "Helpr Employment & Earnings Record"
- * @mutate src/components/profile/WorkRecordReserve.tsx | >Work and earnings record< | >Employment and earnings record<
+ * @mutate src/components/profile/WorkRecordReserve.tsx | "Work and earnings record") | "Employment and earnings record")
  */
 import { describe, expect, it } from "vitest";
 import { relative, resolve } from "node:path";

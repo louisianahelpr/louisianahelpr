@@ -608,7 +608,7 @@ describe("BrowseMap pin popup — reuses JobCard via mapJobToEnrichedJob", () =>
   const hasText = (container: HTMLElement, text: string) =>
     container.textContent?.includes(text) ?? false;
 
-  it("shows the category, city, date and start time the card shows", async () => {
+  it("shows the city, date and start time the quiet row shows", async () => {
     renderPopup(
       makeJob(1, {
         title: "Haul two loads to the dump",
@@ -620,10 +620,11 @@ describe("BrowseMap pin popup — reuses JobCard via mapJobToEnrichedJob", () =>
     );
 
     expect(await screen.findByText("Haul two loads to the dump")).toBeInTheDocument();
-    expect(screen.getByText("Moving")).toBeInTheDocument();
-    expect(screen.getByText("Lake Charles")).toBeInTheDocument();
-    expect(screen.getByText(/Sep 19/)).toBeInTheDocument();
-    expect(screen.getByText("8:30 AM")).toBeInTheDocument();
+    // Quiet list (owner 2026-12-21): the row's one grey line is town, day and time; no category.
+    const meta = document.querySelector("[data-job-row-meta]")!;
+    expect(meta.textContent).toContain("Lake Charles");
+    expect(meta.textContent).toMatch(/Sep 19/);
+    expect(meta.textContent).toContain("8:30 AM");
     // Tapping the reused card opens the job — no separate Apply button.
     expect(screen.getByRole("button", { name: /Haul two loads to the dump/ })).toBeInTheDocument();
   });

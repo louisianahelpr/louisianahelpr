@@ -16,8 +16,8 @@
  * @mutate supabase/functions/_shared/shopRefunds.ts |     if (mine) { |     if (false) {
  * @mutate supabase/functions/_shared/shopRefunds.ts |           metadata: { kind: "shop_refund", [t.meta]: row.refund_id, order_id: row.order_id }, |           metadata: { kind: "shop_refund", order_id: row.order_id },
  * @mutate supabase/functions/shop-checkout/index.ts |   if (typeof refundId !== "string" \|\| !UUID_RE.test(refundId)) return null; |   if (false) return null;
- * @mutate supabase/functions/shop-checkout/index.ts |     if (ft.cancel_policy !== terms.cancel_policy \|\| ft.ready_tap_cancel !== terms.ready_tap_cancel \|\| handoverChanged) { |     if (false) {
- * @mutate supabase/functions/shop-checkout/index.ts |     const handoverChanged = terms.handover_mode === "in_person" && ft.handover_mode === "porch"; |     const handoverChanged = terms.handover_mode !== undefined && terms.handover_mode !== ft.handover_mode;
+ * @mutate supabase/functions/shop-checkout/index.ts |     if (o.cancel_policy !== terms.cancel_policy \|\| o.ready_tap_cancel !== terms.ready_tap_cancel \|\| handoverChanged) { |     if (false) {
+ * @mutate supabase/functions/shop-checkout/index.ts |     const handoverChanged = terms.handover_mode === "in_person" && o.handover_mode === "porch"; |     const handoverChanged = terms.handover_mode !== undefined && terms.handover_mode !== o.handover_mode;
  * @mutate supabase/functions/shop-checkout/index.ts |     return json({ error: "invalid_terms" }, 400); |
  * @mutate supabase/functions/shop-checkout/index.ts |   if (terms !== null && (typeof terms | if (true \|\| (typeof terms
  * @mutate supabase/functions/declutter-money/index.ts |     const dueRefunds = await admin.rpc("shop_refunds_due", { p_limit: BATCH }); |     const dueRefunds = { error: null, data: [] };
@@ -30,7 +30,7 @@
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefundUpdated.ts |     if (!shErr && (shopHand === "marked_failed" \|\| shopHand === "reopened_held" \|\| shopHand === "already")) { |     if (false) {
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefundUpdated.ts |       if (shopHand === "marked_failed" \|\| shopHand === "reopened_held") { |       if (shopHand === "marked_failed") {
  * @mutate supabase/functions/shop-checkout/index.ts |   if (refundPi !== row.stripe_payment_intent_id) return json({ error: "refund_not_on_this_order" }, 409); |
- * @mutate supabase/functions/shop-checkout/index.ts |   if (Number(refund.amount ?? 0) < Number(row.refund_cents)) return json({ error: "hand_refund_short", amount_cents: refund.amount }, 409); |
+ * @mutate supabase/functions/shop-checkout/index.ts |   if (Number(refund.amount ?? 0) < cardCents) return json({ error: "hand_refund_short", amount_cents: refund.amount }, 409); |
  * @mutate supabase/functions/shop-checkout/index.ts |   if (role == null) return json({ error: "admin_only" }, 403); |
  * @mutate supabase/functions/shop-checkout/index.ts |   if (refund.status !== "succeeded") return json({ error: "refund_pending" }, 409); |
  * @mutate supabase/functions/shop-checkout/index.ts |   if (Number(settled.over_refunded_cents ?? 0) > 0) { |   if (false) {
@@ -39,6 +39,7 @@
  * @mutate supabase/functions/shop-checkout/index.ts |   if (refundPi !== o.stripe_payment_intent_id) return json({ error: "refund_not_on_this_order" }, 409); |
  * @mutate supabase/functions/shop-checkout/index.ts |   if (refund.amount !== cents) return json({ error: "refund_amount_differs", amount_cents: refund.amount }, 409); |
  * @mutate supabase/functions/shop-checkout/index.ts |   if (!role) return json({ error: "admin_only" }, 403); |
+ * @mutate supabase/functions/shop-checkout/index.ts |   const cardCents = Number(row.refund_cents) - Number(row.gift_refund_cents ?? 0); |   const cardCents = Number(row.refund_cents);
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefundUpdated.ts |   if (meta.kind === "shop_refund" && meta.shop_refund_id) { |   if (false) {
  */
 import { describe, it, expect, beforeEach } from "vitest";
@@ -175,6 +176,25 @@ describe("shop-checkout: cancels after the accept (the decision commits first, S
     expect(rpcs("shops_shop_cancel_order")[0]?.args).toEqual({ p_order_id: ORDER, p_reason: "Oven broke" });
     expect(order.seen).toEqual([1]);
     expect(stripeMock.refunds.create.mock.calls[0][0].amount).toBe(2110);
+  });
+
+  it("SHO-307: a mixed gift + card refund sends Stripe the card part the SQL names, once; an all-gift one calls no Stripe", async () => {
+    const fn = await as(MAKER);
+    scenario.rpc.shops_shop_cancel_order = { result: "cancelled", order_id: ORDER, refund_id: REFUND, refund_cents: 2110 };
+    // shop_refund_to_send answers refund_cents less the gift share (shopsGiftRefunds.pglite.mjs proves the sum).
+    scenario.rpc.shop_refund_to_send = [toSend({ refund_cents: 1110 })];
+    scenario.rpc.shop_refund_executed = "succeeded";
+    scenario.reads.shop_orders = { rows: [{ ...charged, gift_cents: 1000 }] };
+    refundAfter("shops_shop_cancel_order");
+    const cancel = () => tap(fn, { action: "shop_cancel", order_id: ORDER, reason: "Oven broke" });
+    expect((await cancel()).status).toBe(200);
+    expect(stripeMock.refunds.create.mock.calls.map((c) => c[0].amount)).toEqual([1110]);
+    // All of it from the gift: the row is already 'succeeded', so nothing is due to Stripe.
+    stripeMock.refunds.create.mockClear();
+    scenario.rpc.shop_refund_to_send = [];
+    scenario.reads.shop_refunds = { rows: [{ id: REFUND, status: "succeeded" }] };
+    expect((await cancel()).status).toBe(200);
+    expect(stripeMock.refunds.create).not.toHaveBeenCalled();
   });
 
   it("a Stripe failure after the commit answers 200 'pending' and records the failure (the money step retries)", async () => {
@@ -543,6 +563,18 @@ describe("shop-checkout admin_settle_held_refund: only a live refund on THIS row
     const page = slackAlerts.find((a: any) => /LARGER Stripe refund/.test(String(a.title))) as any;
     expect(page?.severity).toBe("critical");
     expect(page?.message).toMatch(/gave the buyer \$20\.56; this order's refund owed \$19\.06\. The \$1\.50 difference/);
+  });
+
+  it("SHO-307: a refund with a gift share asks Stripe for the card part only, to the cent", async () => {
+    const fn = await setup();
+    scenario.reads.shop_refunds = { rows: [{ id: ROW, order_id: ORDER, stripe_payment_intent_id: "pi_shop", refund_cents: 1906, gift_refund_cents: 1000, status: "held_for_review" }] };
+    stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_dash", amount: 905, status: "succeeded", payment_intent: "pi_shop" });
+    const short = await ask(fn);
+    expect(short.status).toBe(409);
+    expect((await json(short)).error).toBe("hand_refund_short");
+    stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_dash", amount: 906, status: "succeeded", payment_intent: "pi_shop" });
+    expect((await ask(fn)).status).toBe(200);
+    expect(rpcs("shops_admin_settle_held_refund")).toHaveLength(1);
   });
 
   it("a refund Stripe has not finished is refused until it has (run-3 review L3)", async () => {

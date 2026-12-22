@@ -13,11 +13,19 @@
  */
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter as Router } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { JobPosterCard, POSTER_NAME_FALLBACK } from "./JobPosterCard";
 // The paid-tier badge reads the memberships switch (usePaidTierBadge); not what this test is about.
 vi.mock("@/hooks/usePaidTierBadge", () => ({ usePaidTierBadge: () => () => null }));
+// The member reads (JOB-159) are posterCardsAgree.test.tsx's subject; here they answer nothing.
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: async () => ({ data: [], error: null }) } }));
 import type { EnrichedJob } from "./types";
+
+const MemoryRouter = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider client={new QueryClient()}><Router>{children}</Router></QueryClientProvider>
+);
 
 const job = (posterName: string | undefined) =>
   ({ id: "j-1", customer_id: "p-1", posterName, posterAvgRating: 0, posterReviewCount: 0 }) as unknown as EnrichedJob;

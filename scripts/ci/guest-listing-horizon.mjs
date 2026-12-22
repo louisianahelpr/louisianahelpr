@@ -15,7 +15,7 @@
  * SHA, 12fcd8541. What happened in between was the clock.
  *
  * Every open, funded listing on prod was a hand-seeded fixture carrying a FIXED
- * `date_needed`. `auto-expire-jobs` (cron jobid 16, hourly at :00) cancels an
+ * `date_needed`. `auto-expire-jobs` (cron jobid 16, at :00 and :28) cancels an
  * open job once its scheduled date has passed — correctly; that is the product
  * rule. The fixtures aged out two at a time: 09-14 18:00, 09-15 05:00, and at
  * 2026-09-16 05:00:00.745 the LAST TWO ("Deep clean before showing", "Costco

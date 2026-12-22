@@ -24,6 +24,8 @@ vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonner
 vi.mock("@/lib/userBlocks", () => ({ blockUser: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    // This database has no block_quote (JOB-414), so the sheet uses its own read, which these tests are about.
+    rpc: vi.fn(() => Promise.resolve({ data: null, error: { code: "PGRST202", message: "Could not find the function public.block_quote(p_blocked) in the schema cache" } })),
     auth: { getUser: vi.fn(() => Promise.resolve({ data: { user: { id: "poster-1" } } })) },
     from: vi.fn(() => ({
       select: vi.fn(() => ({
@@ -163,5 +165,12 @@ describe("fee ladder callers never hard-code commitment (Q236 c)", () => {
 
   it(`finds exactly ${EXPECTED_CALL_SITES} ladder call sites`, () => {
     expect(calls.length, JSON.stringify(calls)).toBe(EXPECTED_CALL_SITES);
+  });
+
+  it("a hired Helpr reads that the block takes them off the job, not that it cancels it (JOB-415)", async () => {
+    rows.push(job({ customer_id: "helper-1", helper_id: "poster-1", helper_confirmed_at: "2026-09-20T12:00:00Z" }));
+    open();
+    await liText(/also takes you off 1 job/);
+    expect(screen.getByRole("dialog").textContent ?? "").not.toMatch(/also cancels/);
   });
 });

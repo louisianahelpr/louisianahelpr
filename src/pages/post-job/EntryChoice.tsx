@@ -1,4 +1,5 @@
 import { ListRow } from "@/components/ui/ListRow";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { compressImage } from "@/lib/imageCompression";
 import { report } from "@/lib/errorLogger";
 import { useState, type ReactNode } from "react";
@@ -89,9 +90,10 @@ export function entryCardCount(known: { draftCard: boolean; repostCard: boolean;
 }
 
 /** Audit 11-21 (S39): at 1440 the first screen stretched its search field and group cards across 1152px. It keeps a
- *  768px column (max-w-3xl, the /search and settings reading column), left-aligned under the title, the same in its
- *  loading bones so nothing moves when it lands. */
-const ENTRY_COLUMN = "flex flex-col gap-3 lg:max-w-3xl";
+ *  768px column (max-w-3xl, the /search and settings reading column), the same in its loading bones so nothing moves
+ *  when it lands. FTU-0303: centred like every next step (POST_JOB_DESKTOP_GRID is lg:justify-center), so the content
+ *  no longer jumps sideways after the first tap. */
+const ENTRY_COLUMN = "flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-3xl";
 
 function EntryChoiceSkeleton({ draftCard, links, grid }: { draftCard: boolean; links: number; grid: ReactNode }) {
   return (
@@ -132,9 +134,9 @@ function shortRelativeDate(iso: string): string {
   const then = new Date(iso);
   if (Number.isNaN(then.getTime())) return "";
   const days = Math.floor((Date.now() - then.getTime()) / 86_400_000);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 7) return `${days}d ago`;
+  if (days <= 0) return wordInLang("pjs.today", "today");
+  if (days === 1) return wordInLang("pjs.yesterday", "yesterday");
+  if (days < 7) return wordInLang("pjs.daysAgo", `${days}d ago`, { n: days });
   // Long enough ago — show a month + day.
   return formatShortDate(then);
 }
@@ -157,7 +159,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
      it until /payment-success), never to a server row to pay for. */
   // Q769: the kept draft's last checkout — paid hides "Load Draft", a live
   // session warns that the poster may already have paid.
-  const { state: draftCheckout, settled: draftCheckoutSettled } = useDraftCheckout(form.hasDraft);
+  const { state: draftCheckout, settled: draftCheckoutSettled, job: checkoutJob } = useDraftCheckout(form.hasDraft);
   // Quick-start templates pre-fill the form in one tap. We show the first
   // four by default and reveal the rest on "Show all" — the full set now
   // lives entirely on this entry step (the in-form template picker was
@@ -276,6 +278,9 @@ export function EntryChoice({ form }: EntryChoiceProps) {
     notice?.scrollIntoView?.({ behavior: "smooth", block: "center" });
     notice?.focus({ preventScroll: true });
   };
+  // FTU-0301: at the cap the other ways to start (template, saved Helpr, AI, repost, the kept draft) bring the notice
+  // back too, instead of opening a whole form that stops at the end.
+  const capped = (open: () => void) => () => (atOpenJobLimit ? showLimitNotice() : open());
   const liveTap: EntryTapHandlers = {
     setCategory: form.setCategory,
     setTitle: form.setTitle,
@@ -322,6 +327,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
   }
 
   // The shared first-step card (owner 2026-10-30: Declutter's "What do you want to sell?" uses the same one).
+  const draftName = form.draft?.title?.trim() || checkoutJob?.title || t("postJob.draftUnnamed");
   const startCard = (key: string, icon: ReactNode, title: string, line: string, onClick: () => void, extra?: ReactNode) => (
     <ChoiceCard key={key} icon={icon} title={title} line={line} onClick={onClick} extra={extra} />
   );
@@ -494,23 +500,41 @@ export function EntryChoice({ form }: EntryChoiceProps) {
         startCard(
           "draft",
           <FileText className="h-5 w-5" />,
-          t("postJob.draftTitle"),
-          // JOB-049: back from Stripe's page without paying, the page is closed (expire_checkout): say so plainly.
-          form.checkoutCancelled
+          // FTU-1707: a draft that went to the payment page is named, with whether money moved; a bank payment on its
+          // way is not payable again. "You weren't charged" is said only once Stripe's page is known to be closed.
+          draftCheckout === "bank"
+            ? t("postJob.draftBankTitle", { job: draftName })
+            : form.checkoutCancelled || draftCheckout === "open"
+            ? t("postJob.draftUnpaidTitle", { job: draftName })
+            : t("postJob.draftTitle"),
+          draftCheckout === "bank"
+            ? t("postJob.draftBankBody")
+            // JOB-049: back from Stripe's page without paying, the page is closed (expire_checkout): say so plainly.
+            : form.checkoutCancelled
             ? t("postJob.draftLeftCheckout")
             : draftCheckout === "open"
-            ? "You started paying for this one. If you finished, it will show in Posts shortly, so check there before paying again."
+            ? t("postJob.draftOpenCheckout")
             // Audit 11-21 (P25): a guest cannot add a video, so their draft line asks only for the photos again.
             : draftCardLine(form.draft, t(form.isGuest ? "postJob.draftBodyGuest" : "postJob.draftBody")),
-          () => {
+          capped(() => {
+            if (draftCheckout === "bank") return navigate("/posts");
+            if (form.checkoutCancelled || draftCheckout === "open") return form.openUnpaidPost(checkoutJob?.id ?? null);
             // F25: a draft with its category picked opens at Details, as a template does.
             if (form.loadDraftAndContinue()) form.setFormPage(2);
-          },
+          }),
         )
+      )}
+      {/* FTU-1707: the payment went through after all: say it is posted and where, with nothing to pay. */}
+      {draftCheckout === "paid" && checkoutJob?.posted && startCard(
+        "draft-posted",
+        <FileText className="h-5 w-5" />,
+        t("postJob.draftPostedTitle", { job: checkoutJob.title }),
+        t("postJob.draftPostedBody"),
+        () => navigate(`/posts?job=${encodeURIComponent(checkoutJob.id)}`),
       )}
       {/* JOB-083: a draft the poster doesn't want can be thrown away (else it stays 7 days and the server sends
           "Finish your job post?" about it). Outside the card: the card is itself a button. */}
-      {form.hasDraft && draftCheckout !== "paid" && (
+      {form.hasDraft && draftCheckout !== "paid" && draftCheckout !== "bank" && (
         <Button
           type="button"
           variant="link"
@@ -534,21 +558,21 @@ export function EntryChoice({ form }: EntryChoiceProps) {
             words", came last of the links; it leads them now. */}
         {/* 4 — AI JOB BUILDER */}
         {/* Owner 11-20: a guest starting a post has no saved Helprs and no AI builder (both read the account). */}
-        {!form.isGuest && entryLink("ai", START_ICON.ai, t("postJob.describeAi"), () => form.setEntryPanel("ai"))}
+        {!form.isGuest && entryLink("ai", START_ICON.ai, t("postJob.describeAi"), capped(() => form.setEntryPanel("ai")))}
         {/* 2 — USE A TEMPLATE */}
-        {entryLink("templates", START_ICON.templates, t("postJob.useTemplate"), () => {
+        {entryLink("templates", START_ICON.templates, t("postJob.useTemplate"), capped(() => {
           track("post_job_entry_choice", { choice: "use_template_open" });
           form.setEntryPanel("templates");
-        })}
+        }))}
         {/* 3 — OFFER TO A SAVED HELPR */}
         {/* FTU-1721 (audit 12-16): with no saved Helprs the link led to an empty list, a dead end for a first-time
             poster. It shows once there is someone to offer to (the same read OfferToSavedHelpr paints from). */}
-        {!form.isGuest && hasSavedHelpers && entryLink("offer", START_ICON.offer, t("postJob.hireSaved"), () => form.setEntryPanel("offer"))}
+        {!form.isGuest && hasSavedHelpers && entryLink("offer", START_ICON.offer, t("postJob.hireSaved"), capped(() => form.setEntryPanel("offer")))}
         {/* 6 — REPOST A RECENT TASK */}
-        {hasRecent && entryLink("repost", START_ICON.repost, t("postJob.repost"), () => {
+        {hasRecent && entryLink("repost", START_ICON.repost, t("postJob.repost"), capped(() => {
           track("post_job_entry_choice", { choice: "repost_open" });
           form.setEntryPanel("repost");
-        })}
+        }))}
       </nav>
     </div>
   );

@@ -423,25 +423,6 @@
    paint unstyled and then jump. !important beats the inline visibility:hidden. Guard: browseShellCards.test.tsx. */
 #lh-browse-shell { visibility: visible !important; }
 
-/* Photo-first job cards (Q2043): on a phone the picture tile takes ~84px of the
-   row, so the meta line takes the two-line form the card already uses below
-   360px (place, then date and time), instead of clipping the start time. Every
-   card carries the tile, so every card stays one height.
-   Jobs audit 11-21 (P9): it was a VIEWPORT rule (max-width: 767px), so the 768
-   two-column grid, whose text column is ~284px like a phone's, kept the one-line
-   row and clipped "9:00 AM" and "New Iberia". It follows the text column's own
-   width now (a container query, as .job-steps does): two lines below 460px of
-   column, at any screen width. Every card in a grid has the same column width,
-   so they stay one height. */
-.job-card-media-col { container-type: inline-size; }
-@container (max-width: 459px) {
-  .job-card-media-col .job-meta-row { flex-wrap: wrap; }
-  .job-card-media-col .job-meta-row > [data-meta-break] { display: block; }
-  /* The "·" after the break, by its own marker (owner 2026-11-27: a ROW has no dot there; its when group follows the
-     break, and a "+ span" rule hid the day and time). */
-  .job-card-media-col .job-meta-row > [data-meta-dot] { display: none; }
-}
-
 /* Garden District Stone Color System */
 /* "Trust lives in restraint" — Professional, neutral, high-end palette */
 
@@ -2285,29 +2266,12 @@ html.web-desktop.desktop-rail {
     display: block !important;
   }
 }
-/* Q2784 (11-15): a guest's /declutter wears the public frame (the fixed public header, its 20px gutters, the section
-   header 8px under it, the sign-up line without the H: GuestPublicFrame), so the guest's copy of the AppShell-shaped
-   skeleton sits where that page draws: below the header's height, on the frame's gutters. Before, the page moved down
-   68px at handover (measured 11-15 at 375 on local vite: the search bar at 8px in the shell, 76px on the page; the first card at 244px, 295px). Phone only, like the shell.
+/* Owner 12-21 (quiet list): on a phone a guest's /declutter is the app's own frame, like Jobs: the logo bar and the tab
+   row are drawn inside the guest block above, so the member's bar in the same copy hides.
    scripts/inline-shell-css.mjs inlines the same rule (DECLUTTER_GUEST_FRAME_RULE). Guard:
    src/test/guestDeclutterShellWearsPublicFrame.test.ts. */
 @media (max-width: 899px) {
-  [data-lh-declutter-guest] #lh-declutter-shell .app-shell-frame {
-    top: calc(max(env(safe-area-inset-top, 0px), 0.25rem) + 3.5rem) !important;
-    padding-top: 0.5rem !important;
-  }
-  [data-lh-declutter-guest] #lh-declutter-shell .container {
-    padding-left: 1.25rem !important;
-    padding-right: 1.25rem !important;
-  }
-  [data-lh-declutter-guest] #lh-declutter-shell [data-app-page-scroll] {
-    padding-top: 0.5rem !important;
-  }
-  [data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand] {
-    display: none !important;
-  }
-  /* Review 12-03: phone-web guest Declutter has no tab row (site bar, owner 11-27), so its bones hide too. */
-  [data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones] {
+  [data-lh-declutter-guest] #lh-declutter-shell .app-top-bar {
     display: none !important;
   }
 }
@@ -5112,6 +5076,9 @@ label[for].bg-card,
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000) !important;
 }
 .page-panel { box-shadow: none !important; background-color: transparent !important; }
+/* Signed-out Jobs and Declutter (owner 12-21): the tab row sits in the panel's top corners, and the panel's unseen
+   rounded corner cut into the filter count. The panel has no color or edge of its own, so squaring it changes nothing else. */
+.page-panel:has([data-guest-tabs-end]) { border-radius: 0 !important; }
 [data-feed-card] > div, [data-activity-card] { border-radius: 1rem; }
 /* Design audit A J2 (owner approved 11-08): the Browse feed is hairline ROWS on the page, not white cards. Higher
    specificity than T2 above, so the row keeps its one bottom hairline and no fill or shadow, in both themes.
@@ -5154,18 +5121,14 @@ label[for].bg-card,
   padding: 0 !important;
 }
 .money-chip, .money-chip * { color: hsl(var(--foreground)) !important; }
+/* The Jobs feed's rows wear the rust Declutter's prices do (owner 2026-12-21, "Quiet list"). */
+[data-feed-row] .money-chip, [data-feed-row] .money-chip * { color: hsl(var(--sienna-ink)) !important; }
+/* The price sits on the title's first line of text (owner 12-21, quiet list). */
+[data-feed-row] :is(.job-card-title, .money-chip) { align-self: baseline !important; }
 .money-chip > :first-child { font-size: 1rem !important; font-weight: 700 !important; }
 .job-card-title { font-size: 1rem !important; }
-/* Owner 11-25 (signed-out Jobs: "They take up too much space"; lead: semibold title, ONE meta line; title and price stay
-   16px, the type scale's size, since 17px is off the 11/13/16/20/28 scale, typeAndIconScaleRatchet):
-   the Browse feed's compact rows. From 360px a row's meta is one line (category · place · day · time), whatever its
-   column width; below 360 it keeps the two-line break (Q2222). Guard: src/test/phoneCompactBrowse1125.test.tsx. */
+/* The Jobs feed's title is semibold at 16px, the type scale's size (owner 11-25; typeAndIconScaleRatchet). */
 [data-feed-row] .job-card-title { font-weight: 600 !important; }
-@media (min-width: 360px) {
-  [data-feed-row] .job-card-media-col .job-meta-row { flex-wrap: nowrap; }
-  [data-feed-row] .job-card-media-col .job-meta-row > [data-meta-break] { display: none; }
-  [data-feed-row] .job-card-media-col .job-meta-row > [data-meta-dot] { display: inline; }
-}
 .job-cat-label { padding-left: 1rem; padding-top: 0.75rem; }
 [data-activity-card] div.pt-6 { padding-top: 2.25rem !important; }
 [data-feed-card] .job-cat-label { padding-left: 0.875rem; }
@@ -5474,12 +5437,14 @@ html.page-scrolled .page-title-card:has([data-top-bar-guest-logo]),
 [data-tabs-more-compact] [data-tabs-more-pill] {
   padding-left: 0.375rem;
 }
+/* V-043: at bottom 0, inside the tab. At -1px the strip's overflow-y: hidden cut the lower half off, so the 2px mark
+   showed as 1px on the grey line. */
 .section-tab-selected::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   border-radius: 2px;
   background: hsl(var(--bark));

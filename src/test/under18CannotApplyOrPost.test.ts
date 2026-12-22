@@ -73,7 +73,7 @@ const WORK_RPC = /\.rpc\(\s*["'](apply_to_job|respond_to_direct_offer|claim_seri
 /** Files that name /post-job but are not an entry a member taps, with why. EXACT: each must still name the route. */
 const NOT_AN_ENTRY: Record<string, string> = {
   "src/App.tsx": "the route table; the page's own form is gated (FormStep)",
-    "src/pages/home/GuestBrowseHeaderRow.tsx": "the signed-out desktop board's count row (first launch 12-03 '+ Post a job'; no member, so no age is known); it opens the guest post, whose own form is gated at sign-up and posting (FormStep), as DashboardGuest's",
+  "src/pages/home/DashboardGuest.tsx": "the signed-out Jobs list's last row, 'Post a job' (GuestFootRow, quiet list, owner 12-21; no member, so no age is known); it opens the guest post, whose own form is gated at sign-up and posting (FormStep)",
   "src/boot/routePreload.ts": "chunk preloading, not a control",
   "src/lib/routePrefetch.ts": "chunk prefetching, not a control",
   "src/lib/routePrefetchTable.ts": "chunk prefetching (the route-to-chunk table split out of routePrefetch.ts), not a control",
@@ -175,7 +175,7 @@ describe("Q1586(c) every Apply / Post a job entry reads the under-18 gate", () =
 
   it("the job post's insert error names the age refusal", () => {
     const submit = sources.find((f) => f.rel === "src/pages/post-job/useJobSubmit.ts");
-    expect(submit?.code).toMatch(/isUnder18Refusal\(error\)\s*\?\s*UNDER_18_POST_COPY/);
+    expect(submit?.code).toMatch(/isUnder18Refusal\(error\)\s*\?\s*wordInLang\("pjs\.under18", UNDER_18_POST_COPY\)/);
   });
 });
 

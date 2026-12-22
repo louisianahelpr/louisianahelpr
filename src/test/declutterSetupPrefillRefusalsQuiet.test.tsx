@@ -44,7 +44,7 @@ describe("Add a Helpr pre-fill: designed refusals are not logged (Q1943)", () =>
   it("item_not_found (a code with words): the buyer is told, nothing is reported", async () => {
     h.rpcError = { message: "item_not_found", code: "P0001" };
     renderHook(() => useJobFormEffects(params()));
-    await waitFor(() => expect(h.toasts).toContain("error:Couldn't load that purchase. Fill in the job yourself."));
+    await waitFor(() => expect(h.toasts).toContain("error:Couldn’t load that purchase. Fill in the job yourself."));
     expect(report.mock.calls.filter((c) => (c[1] as { tags?: { source?: string } })?.tags?.source === "useJobFormEffects.declutterSetupPrefill")).toEqual([]);
   });
 

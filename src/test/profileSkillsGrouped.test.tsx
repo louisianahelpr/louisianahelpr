@@ -26,7 +26,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { JOB_CATEGORY_LABELS, JOB_CATEGORY_VALUES, skillChipLabel, type JobCategory } from "@/lib/jobCategories";
+import { JOB_CATEGORY_LABELS, JOB_CATEGORY_VALUES, skillChipLabel, skillWords, type JobCategory } from "@/lib/jobCategories";
 import { JOB_CATEGORY_GROUPS, SKILL_GROUPS, groupTileLabel } from "@/lib/jobCategoryGroups";
 
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null })); // Its top bar's Help needs the app's providers.
@@ -96,7 +96,8 @@ describe("the edit screen draws the groups", () => {
       const g = SKILL_GROUPS[i];
       expect(el.querySelector("[data-skill-group-head]")?.textContent).toBe(g.label);
       const chips = within(el).queryAllByRole("button").map((b) => (b.textContent ?? "").trim());
-      expect(chips, g.id).toEqual(g.skills.map((s) => s.label));
+      // The chip shows the clearer word; the saved word stays (V-171).
+      expect(chips, g.id).toEqual(g.skills.map((s) => skillWords(s.label)));
     });
     const other = screen.getByRole("group", { name: "Something else" });
     // Polish audit 11-27 #74: one visible name ("Something else", the group head); the field is named for screen readers only.

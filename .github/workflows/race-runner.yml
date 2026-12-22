@@ -32,6 +32,7 @@ on:
       - "scripts/check-race-class.mjs"
       - "scripts/race-class-baseline.json"
       - "scripts/ci/race-runner.mjs"
+      - "scripts/ci/declutter-race-runner.mjs"
       - "scripts/ci/replay-migrations.sh"
       - "src/test/raceClassGuard.test.ts"
       - ".github/workflows/race-runner.yml"
@@ -115,6 +116,20 @@ jobs:
           npm init -y > /dev/null
           npm install --silent --no-audit --no-fund pg@8
           node race-runner.mjs
+
+      # DEC-104: one Declutter item, two members (or two tabs) at once. Runs even when a job race above failed, so one
+      # red race never hides the other half.
+      - name: Races — Declutter, one winner per item (2 connections)
+        if: ${{ !cancelled() }}
+        env:
+          ROUNDS: ${{ github.event.inputs.rounds || '20' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/drr"
+          cp scripts/ci/declutter-race-runner.mjs "$RUNNER_TEMP/drr/"
+          cd "$RUNNER_TEMP/drr"
+          npm init -y > /dev/null
+          npm install --silent --no-audit --no-fund pg@8
+          node declutter-race-runner.mjs
 
   notify:
     name: Report nightly result

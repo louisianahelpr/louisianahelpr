@@ -147,7 +147,7 @@ describe("Q5-112 You, profiles, settings", () => {
   });
 
   it("FTU-1385 review: the copy-link failure toast goes through the dictionary", () => {
-    expect(code("src/components/ReferralSection.tsx")).toContain('toast.error(wordInLang("ref.copyLinkFailed", `Couldn\'t copy. Your link is ${url}`, { url }));');
+    expect(code("src/components/ReferralSection.tsx")).toContain('toast.error(wordInLang("ref.copyLinkFailed", `Couldn’t copy. Your link is ${url}`, { url }));');
     expect(esAccount["ref.copyLinkFailed"]).toBe("No se pudo copiar. Su enlace es {url}");
   });
 
@@ -163,9 +163,9 @@ describe("Q5-112 You, profiles, settings", () => {
 
   it("FTU-0226: /u names its Work sections one way, each a plain panel below lg with a visible heading", () => {
     const page = code("src/pages/u/PublicProfilePage.tsx");
-    expect(page).toContain('<HelperWorkPhotos urls={work} title="Work photos" sectionHeading />');
-    expect(page).toMatch(/\$\{PHONE_PLAIN\}`\} aria-label="Work photos" data-testid="pp-work" data-pp-plain="">/);
-    expect(page).toContain('<Section id="pp-helpr" title="Jobs done" icon={Star} headingOnPhone>');
+    expect(page).toContain('<HelperWorkPhotos urls={work} title={wordInLang("yp.pp.workPhotos", "Work photos")} sectionHeading />');
+    expect(page).toMatch(/\$\{PHONE_PLAIN\}`\} aria-label=\{wordInLang\("yp\.pp\.workPhotos", "Work photos"\)\} data-testid="pp-work" data-pp-plain="">/);
+    expect(page).toContain('<Section id="pp-helpr" title={wordInLang("yp.pp.jobsDone", "Jobs done")} icon={Star} headingOnPhone>');
     const jobs = code("src/components/profile/publicProfile/PublicJobPhotos.tsx");
     expect(jobs).toMatch(/max-lg:rounded-none max-lg:border-0 max-lg:p-0" aria-labelledby="pp-job-photos" data-testid="pp-job-photos" data-pp-plain="">/);
     expect(jobs).toContain("/> Photos from jobs");

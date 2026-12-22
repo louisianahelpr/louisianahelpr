@@ -10,7 +10,7 @@
  * @mutate src/components/messages/MessageBubble.tsx | onContextMenu={actionable ? (e) => { e.preventDefault(); openOptions(); } : undefined} | onContextMenu={undefined}
  * @mutate src/components/messages/ConversationRowMenu.tsx |         {onTogglePin && ( |         {false && onTogglePin && (
  * @mutate src/pages/post-job/GiftCardTeaser.tsx | {count === 1 && useHereId && onUseHere ? ( | {false ? (
- * @mutate src/pages/posts/EditJobDialog.tsx |     if (movedTooSoon()) {\n      toast.error(SCHEDULE_TOO_SOON_COPY);\n      return;\n    }\n    setShowConfirm(true); |     setShowConfirm(true);
+ * @mutate src/pages/posts/EditJobDialog.tsx |     if (movedTooSoon()) return scheduleTooSoonCopy(); |     void movedTooSoon;
  * @mutate supabase/migrations/20261203212205_open_job_move_needs_two_hours.sql |   BEFORE UPDATE OF date_needed, start_time, date_window_end ON public.jobs |   BEFORE UPDATE OF title ON public.jobs
  * @mutate src/components/messages/chatView/DealCard.tsx |   if (keyboardOpen && !shownOverKeyboard) { |   if (false) {
  * @mutate src/components/messages/posterJobsWithManyThreads.ts | .filter(([, n]) => n > 1) | .filter(([, n]) => n > 99)
@@ -36,6 +36,7 @@ const desktop = vi.hoisted(() => ({ on: true }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => desktop.on }));
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a), success: vi.fn() }) }));
+vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetchJobAccessNote: async () => null }));
 vi.mock("@/components/DatePickerField", () => ({
   DatePickerField: ({ value, onChange, id }: { value: string; onChange: (v: string) => void; id?: string }) => (

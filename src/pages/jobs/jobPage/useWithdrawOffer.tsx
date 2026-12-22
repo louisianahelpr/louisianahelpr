@@ -66,8 +66,8 @@ export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprF
       if (error) {
         // Before 20261102103429 reaches prod the function is missing: say so plainly (nothing changed).
         toast.error(isMissingRpcNamed(error, "rpc_poster_withdraw_offer")
-          ? wordInLang("jp.wd.notReady", "Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.")
-          : rpcErrorMessage("rpc_poster_withdraw_offer", error) ?? wordInLang("jp.wd.failed", "Your offer wasn't withdrawn. Try again."));
+          ? wordInLang("jp.wd.notReady", "Withdrawing an offer isn’t ready yet. Your offer is still out; you can cancel the job instead.")
+          : rpcErrorMessage("rpc_poster_withdraw_offer", error) ?? wordInLang("jp.wd.failed", "Your offer wasn’t withdrawn. Try again."));
         return;
       }
       setOpen(false);

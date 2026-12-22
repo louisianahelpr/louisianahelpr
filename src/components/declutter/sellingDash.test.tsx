@@ -887,9 +887,9 @@ describe("Selling history: sales that ended without a handover (A2-20)", () => {
       // BUY-46: no cause the status can't prove ('missed' is every no-fault close, no Helpr in time included).
       "No-show": "Cancelled after the buyer paid. They were refunded, and your item is back on sale.",
       "Seller cancelled": "Cancelled on your side after the buyer paid. They were refunded.",
-      "Free no-show": "Cancelled after it was claimed. Your item is back up.",
-      "Free cancelled": "Cancelled on your side after it was claimed.",
-      "Free ran out": "The person who claimed it didn't pick a pickup in 48 hours. It's back up.",
+      "Free no-show": "The pickup was cancelled. Your item is back up.",
+      "Free cancelled": "The pickup was cancelled on your side.",
+      "Free ran out": "The person you picked didn't choose a pickup in 48 hours. It's back up.",
     };
     const { container } = at("/declutter?tab=selling");
     const group = await screen.findByRole("region", { name: "Selling history" });
@@ -956,7 +956,7 @@ describe("Selling tab: a claimed free item is never 'Sold'", () => {
     state.cart = [];
   });
 
-  it("free + reserved reads 'Claimed', free + sold 'Claimed · waiting for pickup', a paid sale 'Sold'", async () => {
+  it("free + reserved reads 'Spoken for', free + sold 'Spoken for · waiting for pickup', a paid sale 'Sold'", async () => {
     state.mine = tagged([
       { ...ITEM, id: "f1", status: "reserved", title: "Free lamp", current_price_cents: 0 },
       { ...ITEM, id: "f2", status: "sold", title: "Free chair", current_price_cents: 0 },
@@ -968,8 +968,8 @@ describe("Selling tab: a claimed free item is never 'Sold'", () => {
       const row = Array.from(container.querySelectorAll("[data-listing-row]")).find((r) => r.textContent?.includes(title))!;
       return row.querySelector("[data-listing-status]")!.textContent;
     };
-    expect(line("Free lamp")).toBe("Claimed");
-    expect(line("Free chair")).toBe("Claimed · waiting for pickup");
+    expect(line("Free lamp")).toBe("Spoken for");
+    expect(line("Free chair")).toBe("Spoken for · waiting for pickup");
     expect(line("Paid desk")).toBe("Sold");
   });
 
@@ -1072,7 +1072,7 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
     expect(statusOf(container, "Oak desk")).toBe("Handed over · Payout once the sale is final");
     expect(statusOf(container, "Floor lamp")).toBe("Sold · Paid 24 hours after the handover");
     expect(statusOf(container, "Rocking chair")).toBe("Handed over");
-    expect(statusOf(container, "Wicker basket")).toBe("Claimed · waiting for pickup");
+    expect(statusOf(container, "Wicker basket")).toBe("Spoken for · waiting for pickup");
     // Never a fee figure on the line.
     for (const t of ["Blue enamel mug", "Oak desk", "Floor lamp"]) expect(statusOf(container, t)).not.toMatch(/\$|fee/i);
   });

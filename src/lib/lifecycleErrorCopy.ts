@@ -193,6 +193,16 @@ export const RPC_ERROR_COPY = {
     confirm_not_open: "You can confirm starting at midnight the day before.",
     not_signed_in: "You're signed out. Sign in and try again.",
   },
+  // JOB-289 (20261221202009): the approve sheet's "Something's not right".
+  rpc_request_fix: {
+    not_authenticated: "You're signed out. Sign in and try again.",
+    job_not_found: "Couldn't send that. The job may already be done or cancelled. Refresh the page.",
+    job_not_in_progress: "Couldn't send that. The job may already be done or cancelled. Refresh the page.",
+    fix_already_asked: "You already asked for a fix. They haven't sent it yet.",
+    fix_needs_description: "Describe what needs fixing so the Helpr knows where to start.",
+    fix_photos_invalid: "Those photos couldn't be used. Take them off, add them again, and send.",
+    crew_job_no_revision: "On a crew job, use Report a problem. It reaches everyone on the crew.",
+  },
   // useOfferHandlers — accepting an applicant (single and group).
   accept_application: {
     ...ACCEPT_REASONS,
@@ -547,6 +557,8 @@ export const RPC_ERROR_COPY = {
   // SeriesDatesPanel — the poster offers the open dates to someone who applied.
   offer_series_dates: {
     not_an_applicant: "You can offer dates only to someone who applied to this series, or who has finished a job for you before.",
+    series_not_hired_yet: "Hire someone from your applicants first. Then you can offer the open dates.",
+    series_one_helpr: "This series has one Helpr for every visit, so you can offer only a date they gave up.",
     nothing_to_offer: "Every upcoming date already has a Helpr, so there is nothing to offer.",
     helper_unavailable: "That person's account is restricted right now, so they can't take dates.",
     series_blocked: "You can't offer dates to someone you've blocked or who has blocked you.",
@@ -616,7 +628,10 @@ export const RPC_ERROR_COPY = {
     // 20260919155016: the RPC no longer refuses ANYTHING about the location —
     // it records the arrival and returns a verdict (`arrivalVerdictFromRpc` in
     // arrivalGate.ts). The three location codes that used to live here went
-    // with the RAISEs; only these three structural refusals remain.
+    // with the RAISEs; the structural refusals remain.
+    // JOB-262 (20261221203110): arrival needs On the way first, inside its 2-hour window.
+    on_the_way_required: "Tap I'm on my way first, then check in when you get there.",
+    arrival_too_early: "You can check in from 2 hours before the job starts.",
   },
   // JobTracking — the Helpr's "I'm Done". The client pre-checks arrival, proof
   // and the 30-minute floor and shows those toasts first; these are the table
@@ -626,6 +641,8 @@ export const RPC_ERROR_COPY = {
     not_the_assigned_helper: "You're no longer the Helpr on this job, so you can't mark it done.",
     job_not_completable: "This job isn't active any more, so it can't be marked done. Refresh the page.",
     completion_requires_confirmed_arrival: LIFECYCLE_REASONS.completion_requires_confirmed_arrival,
+    // JOB-262 (20261221203110): done needs the Working step first.
+    completion_requires_working: "Tap Start working first, then mark the job done when you finish.",
     completion_requires_proof_photos: "Add before and after photos before marking the job done.",
     completion_min_work_time: "You can mark it done 30 minutes after you arrived.",
     // LEAD-LIST-FOR-SELLER (20261101034159): a Have a Helpr list it job is done once its listings are sent.

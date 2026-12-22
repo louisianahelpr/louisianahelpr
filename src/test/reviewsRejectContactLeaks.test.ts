@@ -8,7 +8,7 @@
  * @mutate supabase/migrations/20260924063123_reviews_reject_contact_leaks.sql | v_reason := public.contact_leak_reason(NEW.feedback);  -- TS-010 feedback scan | v_reason := NULL;
  * @mutate supabase/migrations/20260924063123_reviews_reject_contact_leaks.sql | v_reason := public.contact_leak_reason(NEW.response_text);  -- TS-010 reply scan | v_reason := NULL;
  * @mutate supabase/migrations/20260924063123_reviews_reject_contact_leaks.sql | BEFORE INSERT OR UPDATE OF feedback, response_text ON public.reviews | BEFORE UPDATE OF feedback ON public.reviews
- * @mutate src/components/CompletionPrompts.tsx | else if (error.code === "23514" && error.message) { hapticError(); toast.error(userFacingError(error, "We couldn't submit your review — please try again.")); } // server contact-leak refusal (TS-010) | else if (false) {}
+ * @mutate src/components/CompletionPrompts.tsx | else if (error.code === "23514" && error.message) { hapticError(); toast.error(userFacingError(error, "Couldn’t submit your review. Try again.")); } // server contact-leak refusal (TS-010) | else if (false) {}
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -24,6 +24,7 @@ import { setEnv, resetEnv } from "./mocks/deno-runtime";
 import { stripeMock, resetStripeMock } from "./mocks/stripe";
 import { scenario, resetSupabaseMock } from "./mocks/supabase";
 import { resetSharedMocks } from "./mocks/shared";
+import { noticeInSpanish } from "../../../supabase/functions/_shared/noticeEs";
 
 async function load(): Promise<EdgeHarness> {
   setEnv({
@@ -102,7 +103,7 @@ describe("held payout: the Helpr is told (ME-009)", () => {
     expect(helperNotices().map((n) => n.title)).toEqual(["Card dispute decided in our favor"]);
   });
 
-  it("LOST with nothing clawed back tells them the payout stays on hold", async () => {
+  it("LOST with nothing clawed back tells them there is no payment left to pay them from (JOB-477)", async () => {
     const fn = await load();
     event("evt_h5", "charge.dispute.closed", dispute("lost"));
     // Q342: a lost dispute first asks settle_dispute_by_chargeback to close a
@@ -115,7 +116,9 @@ describe("held payout: the Helpr is told (ME-009)", () => {
     expect((await post(fn)).status).toBe(200);
     const told = helperNotices();
     expect(told).toHaveLength(1);
-    expect(told[0].message).toMatch(/stays on hold/);
+    expect(told[0].message).toMatch(/returned the payment, so there's no payment left to pay you from/);
+    expect(told[0].message).toMatch(/Message Helpr support/);
+    expect(noticeInSpanish(String(told[0].message))).toMatch(/ya no queda pago/);
   });
 
   it("created on an inquiry says the bank asked, not that it is disputed", async () => {

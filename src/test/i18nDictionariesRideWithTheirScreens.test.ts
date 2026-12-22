@@ -48,7 +48,6 @@ const RELY_ON_PARENT = [
   "src/components/declutter/DeclutterOfferPanel.tsx enItemPage", // VD2 land 12-12: the offer sheet renders only inside DeclutterItemView (its one importer), which imports enItemPage
   "src/components/declutter/FreeAskSheet.tsx enFree",
   "src/components/declutter/OfferSentWhatNext.tsx enOffer",
-  "src/components/declutter/sellForm.ts enSellForm",
   "src/components/messages/ConversationListBody.tsx enScreens",
   "src/components/messages/chatView/ChatReceiptCard.tsx enChatEvents",
   "src/components/messages/chatView/SystemEventRow.tsx enChatEvents",

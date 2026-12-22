@@ -13,12 +13,20 @@
  * (ScrollToTop restores the offset into a grid that is as long as before). With no IntersectionObserver every card
  * shows, as before. The Free tab's near and farther grids use it too (12-12). Guard:
  * src/test/declutterGridGrowsByPage1212.test.tsx.
+ *
+ * V-200 (visual audit 12-3): the list grows on its own only to AUTO_GROW_TO cards; past that a "Show more" button adds
+ * each page, so what sits under the list (the end card, the footer) can be reached.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBrowse";
 
 /** Cards mounted at first, and added each time the end comes near: about six screens of two-column cards at 375. */
 export const GRID_PAGE = 24;
+/** V-200: past this many cards the member asks for more with a button. */
+export const AUTO_GROW_TO = GRID_PAGE * 2;
 /** How far below what the list shows the grid's end may be before the next page mounts. */
 export const GROW_AHEAD_PX = 2000;
 
@@ -47,39 +55,48 @@ export function DeclutterGrowingGrid<T>({ rows, rowKey, renderRow, className, me
   memoryKey?: string;
   testId?: string;
 }) {
+  const { t } = useLanguage();
   const { pathname, search } = useLocation();
   const address = `${pathname}${search}#${memoryKey}`;
   const [shown, setShown] = useState(() => Math.max(GRID_PAGE, shownByAddress.get(address) ?? 0));
   const end = useRef<HTMLLIElement>(null);
   const more = rows.length > shown;
+  const growsAlone = more && shown < AUTO_GROW_TO;
+  const grow = useCallback(() => {
+    setShown((n) => {
+      const next = n + GRID_PAGE;
+      shownByAddress.set(address, next);
+      return next;
+    });
+  }, [address]);
   useEffect(() => {
     const el = end.current;
-    if (!more || !el) return;
+    if (!growsAlone || !el) return;
     if (typeof IntersectionObserver === "undefined") {
       setShown(rows.length);
       return;
     }
     const io = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        setShown((n) => {
-          const next = n + GRID_PAGE;
-          shownByAddress.set(address, next);
-          return next;
-        });
+        if (entries.some((e) => e.isIntersecting)) grow();
       },
       { root: scrollParent(el), rootMargin: `0px 0px ${GROW_AHEAD_PX}px 0px` },
     );
     io.observe(el);
     return () => io.disconnect();
     // `shown` re-arms the observer after each page, so an end still in reach grows again.
-  }, [more, shown, rows.length, address]);
+  }, [growsAlone, shown, rows.length, grow]);
   return (
     <ul className={className} data-testid={testId} data-growing-grid="" data-grid-shown={Math.min(shown, rows.length)}>
       {rows.slice(0, shown).map((row, index) => (
         <li key={rowKey(row)} className="min-w-0">{renderRow(row, index)}</li>
       ))}
-      {more && <li ref={end} aria-hidden data-grid-end="" className="col-span-full h-px" />}
+      {growsAlone && <li ref={end} aria-hidden data-grid-end="" className="col-span-full h-px" />}
+      {more && !growsAlone && (
+        <li className="col-span-full flex justify-center pt-2">
+          <Button type="button" variant="outline" data-grid-show-more="" onClick={grow}>{t("decl.showMore")}</Button>
+        </li>
+      )}
     </ul>
   );
 }

@@ -12,6 +12,7 @@ export const enNewMember = {
   "home.gs.sub": "One account to hire help, find work, and buy or sell with neighbors. Start with what you came for.",
   "home.gs.apply": "Apply to your first job",
   "home.gs.post": "Post your first job",
+  "home.gs.postFinish": "Finish your job post: {job}",
   "home.gs.list": "List your first item",
   "home.gs.save": "Save an item you like",
   "home.gs.photo": "Add a profile photo",
@@ -77,7 +78,7 @@ export const enNewMember = {
   "home.gs.emails": "Email me jobs and items near me",
   "home.gs.emailsSub": "You can turn these off any time in Settings.",
   "home.gs.emailsOn": "You're on the list. We'll email you what's near you.",
-  "home.gs.emailsFailed": "That didn't save. Try again.",
+  "home.gs.emailsFailed": "That didn’t save. Try again.",
 } as const;
 
 addEnglish(enNewMember);

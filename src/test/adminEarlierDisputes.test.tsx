@@ -42,6 +42,7 @@ describe("admin dispute history (Q1327)", () => {
 
   const page = blankComments(readFileSync("src/components/admin/AdminDisputes.tsx", "utf8"));
   const card = blankComments(readFileSync("src/components/admin/adminDisputes/DisputeCard.tsx", "utf8"));
+  const appRecord = blankComments(readFileSync("src/components/admin/adminDisputes/DisputeAppRecord.tsx", "utf8"));
 
   it("a re-filed job keeps its newest record current and the older ones as history", () => {
     const g = groupDisputeRecords([
@@ -64,6 +65,8 @@ describe("admin dispute history (Q1327)", () => {
 
   it("the card draws the history and the current answer", () => {
     expect(card).toMatch(/<EarlierDisputes records=\{earlierDisputes\} \/>/);
-    expect(card).toMatch(/job\.dispute_helper_response && \(/);
+    // The current answer is drawn by DisputeAppRecord, which the card renders.
+    expect(card).toMatch(/<DisputeAppRecord\b/);
+    expect(appRecord).toMatch(/job\.dispute_helper_response && </);
   });
 });

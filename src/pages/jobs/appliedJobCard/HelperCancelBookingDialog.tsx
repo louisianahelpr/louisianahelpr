@@ -53,7 +53,7 @@ export function HelperCancelBookingDialog({ open, onOpenChange, job, onCancelled
     if (error) {
       hapticError();
       toast.error(
-        rpcErrorMessage("helper_cancel_booking", error) ?? "We couldn't cancel this job — please try again.",
+        rpcErrorMessage("helper_cancel_booking", error) ?? "Couldn’t cancel this job. Try again.",
       );
       return;
     }

@@ -2,7 +2,7 @@
 // "already applied".
 //
 // apply_to_job ran and committed, and its RESPONSE was lost: the helper saw
-// "Couldn't send your application through — tap retry". The retry was refused
+// "Couldn’t send your application through — tap retry". The retry was refused
 // by the RPC ("Already applied to this job") and the helper was then told
 // "You've already applied to this job." — two errors for an apply that worked
 // first time. No duplicate row was ever possible (UNIQUE(job_id, helper_id));
@@ -125,14 +125,14 @@ beforeEach(() => {
 
 // slow-network 41599676917 (2026-11-03): Apply pressed with the connection gone only ever said
 // "Couldn't send"; a wire failure now names the connection, a server answer does not.
-// @mutate src/pages/home/useApplyFlow.ts | description: isNetworkFailure(err) ? "Check your connection, then tap retry." : "Tap retry to try again.", | description: "Tap retry to try again.",
+// @mutate src/pages/home/useApplyFlow.ts | description: isNetworkFailure(err) ? wordInLang("jh.ap.notSentNet", "Check your connection, then tap retry.") : wordInLang("jh.ap.notSentRetry", "Tap retry to try again."), | description: "Tap retry to try again.",
 describe("a failed apply says when the connection is the reason", () => {
   it("a wire failure says to check the connection", async () => {
     const { result } = setup();
     server.dropNextRequest = true;
     act(() => { result.current.handleApplyConfirm("job-6"); });
     await waitFor(() => expect(errorToastMock).toHaveBeenCalledTimes(1));
-    expect(errorToastMock.mock.calls[0][0]).toBe("Couldn't send your application through");
+    expect(errorToastMock.mock.calls[0][0]).toBe("Couldn’t send your application through");
     expect((errorToastMock.mock.calls[0][1] as { description: string }).description).toMatch(/check your connection/i);
   });
 

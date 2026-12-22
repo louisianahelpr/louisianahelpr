@@ -318,7 +318,7 @@ export function arrivalRefusalMessage(
   refusal: ArrivalRefusal | { kind: "denied" },
 ): string {
   // Named once so no branch can drift into implying the check-in landed.
-  const notRecorded = "We couldn't check you in yet.";
+  const notRecorded = "We couldn’t check you in yet.";
   // The "Try my location again" button is GONE (owner, 2026-09-19: "you can
   // remove the try my location again. they can pull the page to refresh"), and
   // the pull-to-refresh gesture now genuinely re-requests a fix and re-calls
@@ -331,15 +331,15 @@ export function arrivalRefusalMessage(
   // because it looks for literal strings beside a label and this was a template
   // constant interpolated into three other templates. Closing that hole is
   // recorded in docs/OPEN.md.
-  const retry = "Pull down to refresh and we'll try again.";
+  const retry = "Pull down to refresh and we’ll try again.";
   switch (refusal.kind) {
     case "too_far":
       return refusal.distanceFt != null
-        ? `${notRecorded} Your location is about ${formatArrivalDistance(refusal.distanceFt)} from the job's map pin. If you're at the job, ${retry}`
-        : `${notRecorded} Your location is a little way from the job's map pin. If you're at the job, ${retry}`;
+        ? `${notRecorded} Your location is about ${formatArrivalDistance(refusal.distanceFt)} from the job’s map pin. If you’re at the job, ${retry}`
+        : `${notRecorded} Your location is a little way from the job’s map pin. If you’re at the job, ${retry}`;
     case "denied":
-      return `${notRecorded} Location is turned off for Louisiana Helpr — allow it in Settings, then ${retry}`;
+      return `${notRecorded} Location is turned off for Louisiana Helpr. Allow it in Settings, then ${retry}`;
     default:
-      return `${notRecorded} We couldn't get your location. Turn Location on, then ${retry}`;
+      return `${notRecorded} We couldn’t get your location. Turn Location on, then ${retry}`;
   }
 }

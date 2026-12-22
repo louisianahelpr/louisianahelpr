@@ -64,7 +64,7 @@ export function useContinueDayOnCard({
       void qc?.invalidateQueries({ queryKey: ["job-continue-day", job.id] });
       void qc?.invalidateQueries({ queryKey: ["job-continue-days"] });
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't save that. Check your connection and try again."));
+      toast.error(userFacingError(err, "Couldn’t save that. Check your connection and try again."));
     } finally {
       setBusy(false);
     }

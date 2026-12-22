@@ -16,6 +16,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
 import AdminJobs from "../AdminJobs";
 import { HelprFaultDisputeDialog } from "./HelprFaultDisputeDialog";
@@ -109,9 +110,11 @@ beforeEach(() => {
 
 async function openRefundWithFault() {
   render(
-    <MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}>
-      <AdminJobs />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}>
+        <AdminJobs />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
   fireEvent.click(await screen.findByRole("button", { name: /Refund Poster/i }));
   fireEvent.click(await screen.findByLabelText("Helpr at fault"));
@@ -199,7 +202,7 @@ describe("dispute tools: Helpr at fault", () => {
     render(<HelprFaultDisputeDialog job={job} profiles={{}} onClose={vi.fn()} onDone={vi.fn()} />);
     fireEvent.change(screen.getByLabelText("Helpr at fault note"), { target: { value: "No-show" } });
     fireEvent.click(screen.getByRole("button", { name: "Refund (Helpr at fault)" }));
-    await waitFor(() => expect(toastWarning).toHaveBeenCalledWith("Helpr's account is gone: the card fee was kept from the refund."));
+    await waitFor(() => expect(toastWarning).toHaveBeenCalledWith("Helpr’s account is gone: the card fee was kept from the refund."));
   });
 
   it("the dispute screen wires the dialog to the card's button", () => {

@@ -1,5 +1,5 @@
 // @mutate supabase/migrations/20261101040158_profile_lookups_by_user_id.sql |                     WHERE p.user_id = v_uid AND nullif | WHERE p.id = v_uid AND nullif
-// @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql | 'A neighbor') FROM public.profiles p WHERE p.user_id = v_uid) | 'A neighbor') FROM public.profiles p WHERE p.id = v_uid)
+// @mutate supabase/migrations/20261221204003_ftu1309_someone_asked_for_your_free_item.sql | 'A neighbor') FROM public.profiles p WHERE p.user_id = v_uid) | 'A neighbor') FROM public.profiles p WHERE p.id = v_uid)
 // @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql | LEFT JOIN public.profiles p ON p.user_id = r.requester_id | LEFT JOIN public.profiles p ON p.id = r.requester_id
 //
 // Lead 10-31: three live lookups read a member's profile by profiles.id = <the member's auth id>. A member's id is

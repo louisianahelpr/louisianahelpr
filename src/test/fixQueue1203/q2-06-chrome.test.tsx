@@ -48,9 +48,9 @@ afterEach(() => { undo?.(); undo = null; cleanup(); });
 
 const WAYS: [string, string, () => Promise<void>][] = [
   ["the Inbox", "/messages", async () => { fireEvent.click(screen.getByTestId("top-bar-inbox")); }],
-  ["Help, Get help now", "/support?topic=message", async () => {
+  ["Help, Contact support", "/support?topic=message", async () => {
     fireEvent.click(screen.getByTestId("help-entry"));
-    fireEvent.click(await screen.findByRole("button", { name: "Get help now" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Contact support" }));
   }],
   ...([["You", "/profile"], ["Settings", "/profile?tab=settings"], ["Holiday gift guides", "/gift-guides"]] as const).map(
     ([name, to]): [string, string, () => Promise<void>] => [`the photo menu's ${name}`, to, async () => {

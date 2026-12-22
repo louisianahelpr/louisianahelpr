@@ -46,6 +46,7 @@ export const queryKeys = {
     all: ["jobs"] as const,
     open: () => ["jobs", "open"] as const,
     publicDetail: (jobId: string) => ["jobs", "publicDetail", jobId] as const,
+    petSummary: (jobId: string) => ["jobs", "petSummary", jobId] as const,
   },
   /**
    * Activity is FOUR keys, not one — see the header comment in
@@ -91,6 +92,9 @@ export const queryKeys = {
     all: ["messages"] as const,
     conversations: (userId: string | undefined | null) =>
       ["messages", "conversations", userId] as const,
+    /** JOB-161: has the poster written to this applicant about this job (usePosterWroteFirst). */
+    posterWroteFirst: (viewerId: string | undefined | null, jobId: string | undefined | null, posterId: string | undefined | null) =>
+      ["messages", "poster-wrote-first", viewerId, jobId, posterId] as const,
   },
   payoutSetup: {
     all: ["payout-setup"] as const,
@@ -121,6 +125,10 @@ export const queryKeys = {
     all: ["stripe-payouts"] as const,
     byUser: (userId: string | undefined | null) => ["stripe-payouts", userId] as const,
   },
+  /** JOB-336: what the member was paid besides jobs (get_other_earnings_export). */
+  otherEarnings: {
+    byHelper: (helperId: string | undefined | null) => ["other-earnings", helperId] as const,
+  },
   /**
    * payout_transfers ledger — the authoritative record of every
    * stripe.transfers.create() to a helper. User-scoped so a shared
@@ -138,6 +146,11 @@ export const queryKeys = {
   credentials: {
     all: ["credentials"] as const,
     byUser: (userId: string) => ["credentials", userId] as const,
+  },
+  /** JOB-108: the member's saved cards (wallet-cards). */
+  walletCards: {
+    all: ["wallet-cards"] as const,
+    byUser: (userId: string | undefined) => ["wallet-cards", userId] as const,
   },
   /** Customer's saved/favorited helpers for one-tap re-booking. */
   savedHelpers: {
@@ -203,6 +216,8 @@ export const queryKeys = {
     lastApplication: (userId: string | undefined | null) => ["lastApplication", userId] as const,
     savedJobs: (userId: string | undefined | null) => ["savedJobs", userId] as const,
     guestJobs: () => ["guestDashboardJobs"] as const,
+    /** The guest list past its first page (useGuestJobFeed). */
+    guestJobsMore: () => ["guestDashboardJobsMore"] as const,
     /** Poster names/avatars/ratings for the guest feed — a SEPARATE key so
      *  the cards can render on the job list alone and let this fill in. */
     guestJobPosters: (posterIds: string[]) =>

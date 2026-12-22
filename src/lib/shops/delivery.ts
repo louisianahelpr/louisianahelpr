@@ -165,10 +165,12 @@ export async function savePickupPoint(): Promise<void> {
 /**
  * SHO-076 (12-15): after the shop saves its pickup address, one Stripe Tax check at it (shop-checkout
  * 'check_pickup_tax'): true when Stripe can tax it (an earlier refusal is cleared), false when it cannot (the address is
- * marked, and My shop's red note shows). Nothing is charged.
+ * marked, and My shop's red note shows), "limit" when the shop used its 5 checks for the day (nothing was checked; the
+ * next order checks it). Nothing is charged.
  */
-export async function checkPickupTax(): Promise<boolean> {
+export async function checkPickupTax(): Promise<boolean | "limit"> {
   const data = await invokeShopCheckoutAction({ action: "check_pickup_tax" });
+  if (data.daily_limit === true) return "limit";
   if (data.accepted !== true && data.accepted !== false) throw new Error("server_trouble");
   return data.accepted === true;
 }

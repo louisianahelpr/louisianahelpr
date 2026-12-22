@@ -21,8 +21,8 @@
  *      jobMatchListUnsubscribe.test.ts covers its writes, this its body.
  */
 // @mutate supabase/functions/email-unsubscribe/index.ts |   if (req.method === 'GET') return toConfirmPage(url) |   if (req.method === 'GET' && url.searchParams.has('never')) return toConfirmPage(url)
-// @mutate supabase/functions/email-unsubscribe/index.ts |     if (sent === 'unsubscribe' \|\| sent === 'resubscribe') { |     if (sent === 'resubscribe') {
-// @mutate supabase/functions/email-unsubscribe/index.ts |   for (const k of ['e', 'sig', 'list']) { |   for (const k of ['e', 'sig']) {
+// @mutate supabase/functions/email-unsubscribe/index.ts |     if (sent === 'unsubscribe' \|\| sent === 'resubscribe' \|\| sent === 'confirm') { |     if (sent === 'resubscribe' \|\| sent === 'confirm') {
+// @mutate supabase/functions/email-unsubscribe/index.ts |   for (const k of ['e', 'sig', 'list', 'confirm']) { |   for (const k of ['e', 'sig']) {
 // @mutate supabase/functions/email-unsubscribe/index.ts |       token = form |       void form
 // @mutate supabase/functions/email-unsubscribe/index.ts |   if (fromPage) return json({ status: action === 'resubscribe' ? 'resubscribed' : 'unsubscribed', list }, 200) |   if (fromPage) return json({ status: 'unsubscribed', list }, 200)
 import { describe, it, expect, beforeEach } from "vitest";

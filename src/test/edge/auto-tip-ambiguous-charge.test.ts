@@ -45,7 +45,7 @@ async function run(...outcomes: Array<Error | { id: string; status: string }>) {
 
 const tipUpdates = () => scenario.writes.filter((w) => w.table === "tips" && w.op === "update").map((w) => w.payload as Record<string, unknown>);
 const failedNotice = () =>
-  scenario.writes.some((w) => w.table === "notifications" && (w.payload as { title?: string }).title === "Your tip didn't go through");
+  scenario.writes.some((w) => w.table === "notifications" && (w.payload as { title?: string }).title === "Your automatic tip didn't go through");
 
 describe("auto-tip: an unknown charge outcome is not a decline (ME-011)", () => {
   beforeEach(() => { resetEnv(); resetStripeMock(); resetSupabaseMock(); resetSharedMocks(); });

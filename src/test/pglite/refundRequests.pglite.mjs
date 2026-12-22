@@ -536,11 +536,28 @@ const q23 = await req(J(23));
 check("CB16: the sweep still clears both earlier done stamps and closes it as coming back", r.ok && j23.h && j23.p && q23.status === "closed" && q23.closed_reason === "coming_back",
   r.err ?? JSON.stringify({ j23, s: q23?.status, c: q23?.closed_reason }));
 
+// ── JOB-485: a request the sweep closes tells both sides ──────────────────
+// 20261221202012 restates the sweep on top of this migration (3x: replay-safe). CLOSE_NOTICES=skip is its RED.
+if (MODE !== "skip" && process.env.CLOSE_NOTICES !== "skip") {
+  for (let i = 0; i < 3; i++) await db.exec(readMigration("20261221202012_refund_request_close_tells_both.sql"));
+}
+const closeNotes = async (job) => (await db.query(`select user_id::text u, message m, link l from public.notifications
+  where job_id = '${job}' and title in ('Your refund request closed', 'A refund request closed') order by title desc`)).rows;
+
 // ── Moved on before an answer ────────────────────────────────────────────
 await server(db, `update public.jobs set status = 'cancelled', payment_status = 'refunded' where id = '${J(11)}'`);
 r = await service(db, `select public.refund_requests_sweep() as v`);
 const q11b = await req(J(11));
 check("C1: the sweep closes a request whose job moved on, with the reason", r.ok && q11b.status === "closed" && q11b.closed_reason === "refund_request_job_not_active", r.err ?? JSON.stringify({ s: q11b?.status, c: q11b?.closed_reason }));
+{
+  const n = await closeNotes(J(11));
+  check("CN1: both sides are told, once each, why it closed",
+    n.length === 2 && n[0].u === P && n[0].l === `/posts?job=${J(11)}` && n[0].m.endsWith("closed because the job was cancelled or ended. Nothing was refunded through it.")
+      && n[1].u === A && n[1].l === `/jobs?job=${J(11)}` && n[1].m.startsWith("You don't need to answer the refund request on"), JSON.stringify(n));
+  await service(db, `select public.refund_requests_sweep() as v`);
+  check("CN2: the next sweep tells nobody again", (await closeNotes(J(11))).length === 2);
+  check("CN3: an accepted come-back closes quietly (the work goes on)", (await closeNotes(J(23))).length === 0);
+}
 
 // ── A limit per job ──────────────────────────────────────────────────────
 for (let i = 0; i < 3; i++) {
@@ -621,6 +638,11 @@ await server(db, `update public.jobs set helper_id = '${B}' where id = '${J(15)}
 r = await service(db, `select public.refund_requests_sweep() as v`);
 const q15 = await req(J(15));
 check("H2: the sweep closes a request whose Helpr changed (never the new Helpr's to answer or pay for)", q15?.status === "closed" && q15?.closed_reason === "refund_request_helpr_changed", JSON.stringify(q15 && { s: q15.status, c: q15.closed_reason }));
+{
+  const n = await closeNotes(J(15));
+  check("CN4: the Helpr changed: the poster and the Helpr who was asked are told, the new Helpr is not",
+    n.length === 2 && n[0].u === P && n[0].m.includes("the Helpr on this job changed") && n[1].u === A && n[1].l === "/jobs" && n[1].m.includes("you are no longer the Helpr on this job"), JSON.stringify(n));
+}
 
 // ── The rush fee comes back in the same share (owner 2026-10-21) ────────────
 r = await open(P, J(26), "part", 2000);

@@ -81,7 +81,7 @@ describe("Q3-15", () => {
   it("DEC-425 / V-221 / FTU-0715 / FTU-1305: the Wanted tab says what a Wanted post is and how both sides work (en + es)", () => {
     render(<WantedIntro />);
     expect(screen.getByText("Can't find it on Declutter? Ask for it.")).toBeInTheDocument();
-    expect(screen.getByText(/Say what you want and the most you'd pay\. Sellers near you answer with their listing, and you choose\. Free to post\. You pay only if you check out\./)).toBeInTheDocument();
+    expect(screen.getByText(/Say what you want and the most you'd pay\. Sellers near you offer their listing, and you choose\. Free to post\. You pay only if you check out\./)).toBeInTheDocument();
     // The hub shows it above its button, and "Wanted near you" says what to do with a post.
     const hub = code("src/components/declutter/DeclutterWantedViews.tsx");
     expect(hub.indexOf("<WantedIntro />")).toBeGreaterThan(-1);
@@ -90,7 +90,7 @@ describe("Q3-15", () => {
     expect(enDeclSell["dsl.wh.nearSub"]).toBe("Neighbors looking for something. Have it? Tap I have this to offer your listing.");
     // FTU-1305: no "a Wanted" / "your Wanted" as a noun in these lines.
     expect(enDeclSell["dsl.wh.nearNone"]).toBe("No Wanted posts near you yet");
-    expect(enDeclSell["dsl.wh.mineNoneBody"]).toBe("Post what you want and the most you'd pay. Sellers near you can answer for 30 days.");
+    expect(enDeclSell["dsl.wh.mineNoneBody"]).toBe("Post what you want and the most you'd pay. Sellers near you can send offers for 30 days.");
     expect(enDeclSell["dsl.w.stays"]).toMatch(/^Your Wanted post stays up 30 days\./);
     for (const key of ["dsl.wh.intro", "dsl.wh.intro2", "dsl.wh.nearSub", "dsl.wh.nearNone", "dsl.wh.mineNoneBody"] as const) {
       expect(esDeclSell[key], key).toBeTruthy();

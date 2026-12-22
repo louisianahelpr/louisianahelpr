@@ -77,7 +77,7 @@ describe("the shop's price form", () => {
     const call = db.rpc.mock.calls.find(([n]) => n === "shops_quote_custom_request");
     const subtype = (screen.queryByLabelText("Type") as HTMLSelectElement | null)?.value;
     expect(call?.[1]).toEqual({ p_request_id: "req-1", p_quote_cents: 4000, p_note: "Two weeks.", p_subtype: subtype,
-      p_statements: requiredStatements("made", subtype as string), p_ready_from: "2026-12-18" });
+      p_statements: requiredStatements("made", subtype as string), p_ready_from: "2026-12-18", p_at_buyer: false });
     expect(toast).toHaveBeenCalledWith("Price sent. The buyer has 7 days to order it; you then accept the order within 24 hours.");
   });
 

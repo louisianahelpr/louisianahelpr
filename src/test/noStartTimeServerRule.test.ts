@@ -55,6 +55,8 @@ const MIDNIGHT_READS_CLASSIFIED: Record<string, string> = {
   sweep_backout_notice_reminders: "back-out notice reminders while the job's day is within 24 h",
   sweep_confirm_reminders_and_repost: "the day-before confirm (CONFIRM_DEADLINE_HOURS_BEFORE_START), the same instant the app's confirmDeadlineMs uses for a NULL start",
   jobs_schedule_move_clears_confirms: "a schedule move clears the day-of confirm when the new start is over 2h15m ahead",
+  // JOB lane 12-21 (20261221203110): "I've arrived" is refused before the job day begins, 2 h earlier only when a start time is set.
+  mark_helper_arrival: "an arrival is refused only before the job day's 00:00 when no start time is set; not a late / no-show reading",
   refund_come_back_pending: "a refund come-back is pending while the job's day is ahead",
   // Q4-08 (20261203192005, JOB-612 / JOB-616): the confirm deadline as a clock time is start minus 2 h, a NULL start read
   // as 00:00 (10 PM the night before), the same instant the repost sweep and confirmDeadlineMs use; not late / no-show.

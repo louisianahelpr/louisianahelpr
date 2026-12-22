@@ -68,9 +68,12 @@ const state = {
   applicantsError: false,
   owed: 0,
   myApplication: null as { status: string; closed_reason: string | null } | null,
+  /** FTU-1757: useJobPage's notOpenYet (posted, waiting on its payment). */
+  notOpenYet: false,
   /** #33: useJobPage's closedForMe (the Helpr's application on a job they can no longer read). */
   closedForMe: null as { label: { title: string | null; date_needed: string | null; date_window_end: string | null } | null; status: string } | null,
   cardHold: false,
+  comeBack: null as string | null,
   /** The job's latest job_tracking.status (useJobPage's tracking read). */
   tracking: null as string | null,
   onCrew: false,
@@ -99,6 +102,9 @@ const state = {
   paidOut: null as { cents: number; at: string } | null,
 };
 
+// JOB-159: the person cards read the member's reply speed (its own test: posterCardsAgree.test.tsx).
+vi.mock("@/lib/trustLine", async (orig) => ({ ...(await orig<typeof import("@/lib/trustLine")>()), useReplySpeed: () => new Map() }));
+vi.mock("@/lib/cardHoldRead", async (orig) => ({ ...(await orig<typeof import("@/lib/cardHoldRead")>()), readCardReconfirmDue: async () => false }));
 vi.mock("@/hooks/useCrewSlot", () => ({ useCrewSlot: () => ({ data: state.crewSlot }) }));
 vi.mock("./useJobPage", () => ({
   useOfferedToMe: () => state.offeredToMe,
@@ -113,6 +119,7 @@ vi.mock("./useJobPage", () => ({
     isPoster: !!state.job && state.job.customer_id === userId,
     myApplication: { data: state.myApplication },
     closedForMe: { isPending: false, data: state.closedForMe },
+    notOpenYet: { isPending: false, data: state.notOpenYet },
     tracking: { data: state.tracking },
     onCrew: state.onCrew,
     crewConfirmed: state.crewConfirmed,
@@ -181,6 +188,7 @@ vi.mock("@/hooks/useJobRef", () => ({ useJobRef: () => undefined }));
 // Board 184: the reach read is a hidden-switch RPC; the tests set it through state.reach.
 vi.mock("./useJobReach", () => ({ useJobReach: () => state.reach }));
 // FTU-0359: the page's Save bookmark reads the viewer's saved list (savedJobIds.ts); none saved here.
+vi.mock("@/hooks/usePosterWroteFirst", async (orig) => ({ ...(await orig<typeof import("@/hooks/usePosterWroteFirst")>()), usePosterWroteFirst: () => false })); // JOB-161
 vi.mock("./savedJobIds", () => ({ fetchSavedJobIds: async () => [] }));
 // Continue another day (owner 2026-11-01): the job's active continue day, and the calls the page makes.
 const continueCalls = vi.hoisted(() => [] as string[]);
@@ -207,6 +215,7 @@ vi.mock("@/components/jobs/InstantBookPanel", () => ({ InstantBookPanel: () => n
 vi.mock("@/hooks/useJobRescheduled", () => ({ useJobRescheduled: () => false }));
 // Q2399 card_hold_at_post: the poster's money line follows it (F4).
 // instant_book is on here: these cases pin the page with the switch on; switched off is instantBookSwitchOff.test.tsx.
+vi.mock("@/components/refund/useComeBackNote", () => ({ useComeBackNote: () => state.comeBack }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (key: string) => key === "instant_book" || (key === "card_hold_at_post" && state.cardHold) }));
 // The Posted card's own flows on the page (usePosterPageFlows; its wiring is posterPageFlows.test.tsx): record each call.
 const flowCalls = vi.hoisted(() => [] as string[]);
@@ -381,12 +390,14 @@ beforeEach(() => {
   state.applicants = { total: 0, pending: 0 };
   state.myApplication = null;
   state.closedForMe = null;
+  state.notOpenYet = false;
   state.tracking = null;
   faceRequests.length = 0;
   flowCalls.length = 0;
   applyRequests.length = 0;
   state.owed = 0;
   state.cardHold = false;
+  state.comeBack = null;
   state.crewNobodyLeft = false;
   state.crewRoster = undefined;
   state.crewNames = undefined;
@@ -418,6 +429,22 @@ describe("a job closed to a Helpr who applied (#33)", () => {
   it("a stranger (no application) still gets the plain 'isn't available' page", () => {
     renderPage();
     expect(screen.getByText("This job isn't available.")).toBeTruthy();
+  });
+});
+
+/**
+ * FTU-1757: a shared link to a posted job whose poster has not paid yet said it "may have been filled, expired or taken
+ * down". It opens once it is paid, so the page says that.
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | const waitsOnPayment = notOpenYet?.data === true; | const waitsOnPayment = false;
+ */
+describe("a posted job still waiting on its payment (FTU-1757)", () => {
+  it("says it isn't open yet, never filled or taken down", () => {
+    state.notOpenYet = true;
+    renderPage();
+    expect(screen.getByText("This job isn't open for applications yet.")).toBeTruthy();
+    expect(screen.getByText("Check back soon, or browse other jobs.")).toBeTruthy();
+    expect(document.body.textContent ?? "").not.toMatch(/taken down/i);
+    expect(screen.getByRole("button", { name: "Browse jobs" })).toBeTruthy();
   });
 });
 
@@ -478,7 +505,7 @@ describe("job page, Helpr side (boards 42, 169)", () => {
 
   // Jobs audit 1102b row 9 (Q2595): an applicant of a listing that expired read "Not paid · This job was cancelled,
   // so there's nothing to pay out." and "You'll get the street address after you accept the job.", with no way on.
-  // @mutate src/pages/jobs/jobPage/viewerState.ts |   if (isExpiredListing(o.job)) return { action: { kind: "none" }, status: EXPIRED_BEFORE_HIRE }; |
+  // @mutate src/pages/jobs/jobPage/viewerState.ts |   if (isExpiredListing(o.job)) return { action: { kind: "none" }, status: expiredBeforeHire() }; |
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |   const helprPrice = isPoster \|\| closedToMe ? null : |   const helprPrice = isPoster ? null :
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |     : closedToMe ? null : <HelprMoneyNotes |     : <HelprMoneyNotes
   // @mutate src/pages/jobs/jobPage/JobPage.tsx | {!isPoster && !isHired && !closedToMe && !instantUntil | {!isPoster && !isHired && !instantUntil
@@ -1866,8 +1893,8 @@ describe("one row of buttons at every stage (B93)", () => {
     state.job = row(disputed);
     state.party = true;
     const r = renderPage();
-    // "See the case" leads (on the right), Message beside it (owner pick 11-08, JP2: the case is what happens next).
-    await waitFor(() => expect(rowLabels().slice(-1)[0]).toBe("See the case"));
+    // "See the dispute" leads (on the right), Message beside it (owner pick 11-08, JP2: the case is what happens next).
+    await waitFor(() => expect(rowLabels().slice(-1)[0]).toBe("See the dispute"));
     // Message beside it (the Helpr's name, once their profile has loaded).
     expect(rowLabels()[rowLabels().length - 2]).toMatch(/^Message /);
     expect(rowLabels()).not.toContain("Approve and release");
@@ -1875,7 +1902,7 @@ describe("one row of buttons at every stage (B93)", () => {
     // The complaint is already made: no second "Something's not right", no continue day.
     expect(pageActions()).not.toContain("Something's not right");
     expect(pageActions()).not.toContain("Not finished? Set a day");
-    pressAction("See the case");
+    pressAction("See the dispute");
     expect(await screen.findByTestId("dispute-case")).toBeTruthy();
     r.unmount();
     // The Helpr's side of the same job.
@@ -2127,13 +2154,13 @@ describe("job page: the booked job's clock, as its card shows it (JA-34)", () =>
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | label: t(isHired && job.has_active_dispute ? "jobPage.addYourSide" : "jobPage.seeCase") | label: t("jobPage.seeCase")
  */
 describe("job page, a disputed job (JA-30)", () => {
-  it("both parties get the case button (the Helpr's 'Add photos', the poster's 'See the case'), which opens the dispute's own case view", async () => {
+  it("both parties get the case button (the Helpr's 'Add photos', the poster's 'See the dispute'), which opens the dispute's own case view", async () => {
     for (const viewer of [ME, POSTER]) {
       state.job = row({ customer_id: POSTER, helper_id: ME, status: "disputed", payment_status: "escrow", has_active_dispute: true });
       state.party = true;
       renderPage(viewer);
       // Owner pick 11-08 (JP2): one of the bar's actions (the secondary, or in its "..." menu).
-      await pressWhenOffered(viewer === ME ? "Add photos" : "See the case");
+      await pressWhenOffered(viewer === ME ? "Add photos" : "See the dispute");
       expect((await screen.findByTestId("dispute-case")).getAttribute("data-job")).toBe(state.job.id);
       cleanup();
     }
@@ -2143,12 +2170,12 @@ describe("job page, a disputed job (JA-30)", () => {
     state.job = row({ customer_id: POSTER, helper_id: ME, status: "in_progress", payment_status: "escrow" });
     state.party = true;
     renderPage();
-    expect(pageActions()).not.toContain("See the case");
+    expect(pageActions()).not.toContain("See the dispute");
     cleanup();
     state.job = row({ customer_id: POSTER, helper_id: "someone-else", status: "disputed", has_active_dispute: true });
     state.party = false;
     renderPage();
-    expect(screen.queryByRole("button", { name: "See the case" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "See the dispute" })).toBeNull();
   });
 });
 
@@ -2489,11 +2516,11 @@ describe("JA-17: Accept and Decline on the job page", () => {
  * Auditor 11 (11-01, the owner's job 7b1da54b): with a day set to finish, (2) the Helpr's row led with "Mark job
  * complete" days before the server allows it (continue_day_ahead); (4) the poster's pair was "SOS | Message" with
  * nobody at the job; (5) the header still read day 1.
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |     const doneLocked = continueDay.doneAhead && hiredFace.label === DONE_FACE_LABEL; |     const doneLocked = false;
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx |     const doneLocked = (continueDay.doneAhead \|\| !!comeBackNote) && hiredFace.label === DONE_FACE_LABEL; |     const doneLocked = false;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | ], { noCardSteps: continueDay.doneAhead, menuHost })} | ], { menuHost })}
  * @mutate src/pages/jobs/jobPage/useContinueDayActions.tsx |       posterExtras.push({ key: "continue-change", label: "Change day", go: open }); |       posterExtras.push();
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const continuingOn = continueDayHeader(continueDay.row); |   const continuingOn = null as string \| null;
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | <MineFaceNote note={continueDay.doneAheadNote ?? hiredFace?.note} /> | <MineFaceNote note={hiredFace?.note} />
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | <MineFaceNote note={continueDay.doneAheadNote ?? comeBackNote ?? hiredFace?.note} /> | <MineFaceNote note={hiredFace?.note} />
  * Q2680 (audit 1102e row 17): the header and the line under it in one format.
  * @mutate src/lib/continueDayCardWords.ts |   return when ? `Continuing ${when}` : "Continuing " + formatJobDate(row.new_date); |   return "Continuing " + formatJobDate(row.new_date);
  */
@@ -2527,6 +2554,20 @@ describe("job page: a day set to finish, still ahead (Auditor 11, 11-01)", () =>
     expect(names).not.toContain("Mark it done");
     expect(names[names.length - 1]).toBe("Message Rhonda");
     expect(screen.getByText(/You can mark it done on \w{3}, \w{3} \d+, the day you set to finish\./)).toBeTruthy();
+  });
+
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | (continueDay.doneAhead \|\| !!comeBackNote) | continueDay.doneAhead
+  it("JOB-486, the Helpr: an agreed come-back time still ahead holds 'Mark it done' the same way", async () => {
+    state.job = underWay({ customer_id: POSTER, helper_id: ME, proof_before_urls: ["b.jpg"], proof_after_urls: ["a.jpg"] });
+    state.tracking = "working";
+    state.party = true;
+    state.comeBack = "You can mark it done on Fri, Dec 4 at 2:00 PM, when you agreed to come back.";
+    renderPage();
+    await screen.findByText(state.comeBack);
+    await screen.findByRole("button", { name: "Message Rhonda" });
+    const names = barNames(document.querySelector('[data-job-row="helpr"]') as HTMLElement);
+    expect(names).not.toContain("Mark it done");
+    expect(names[names.length - 1]).toBe("Message Rhonda");
   });
 
   it("the poster: [Change day | Message], no SOS, and the header reads the continue day", async () => {

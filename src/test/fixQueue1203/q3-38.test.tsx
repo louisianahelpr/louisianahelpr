@@ -40,8 +40,8 @@
  * @mutate src/components/declutter/SellerSetupWays.tsx | w.way !== "seller_delivery" \|\| sellerDeliveryOpen | true
  * @mutate src/components/declutter/SellerSetup.tsx | !delivery.data?.enabled \|\| delivery.data.rate_cents == null \|\| delivery.data.windows.length === 0 | false
  * @mutate src/components/declutter/DeclutterBunchListStep.tsx | {sellerDeliveryOpen && savedWays.includes("seller_delivery") && <SellDeliveryOffNotice ticked />} | {null}
- * @mutate src/components/sections/GuestIntroLines.tsx |   const second = at === "jobs"; |   const second = true;
- * @mutate src/components/sections/GuestIntroLines.tsx | jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.", | jobsDesk: "Each price is what the job pays.",
+ * @mutate src/components/sections/GuestHowItWorks.tsx | ["pub.guest.intro.jobs", "pub.how.helpr", "pub.how.held"] | ["pub.how.held", "pub.how.helpr"]
+ * @mutate src/lib/i18n/enPublic.ts | "pub.guest.intro.jobs": "Neighbors post these jobs. Each price | "pub.guest.intro.jobs": "Each price
  * @mutate src/components/declutter/SellerSetup.tsx | tr(way === "porch" ? "dsu.address" : "dsu.addressYours")}</label> | tr("dsu.address")}</label>
  * @mutate src/components/declutter/SellerSetup.tsx | ariaLabel={tr(way === "porch" ? "dsu.address" : "dsu.addressYours")} | ariaLabel={tr("dsu.address")}
  * @mutate src/lib/declutter/sellerSetupSave.ts | drops: drops ?? SELLER_DEFAULTS.drops, | drops: SELLER_DEFAULTS.drops,
@@ -76,6 +76,8 @@ const state = vi.hoisted(() => ({
 }));
 const savePickup = vi.hoisted(() => vi.fn(async (_w: unknown) => undefined));
 const saveDefaults = vi.hoisted(() => vi.fn(async (_u: string, _d: unknown) => undefined));
+// "How it works" asks which sections are open; every one is here, and nothing reaches the backend.
+vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useSectionsOpen: () => ({ open: new Set(["declutter"]), settled: true, failed: false }) }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 const flags = vi.hoisted(() => ({ sellerDelivery: true, delivery: { enabled: false, rate_cents: null as number | null, free_over_cents: null, radius_miles: 10, windows: [], days_off: [], items_off: [] } as Record<string, unknown> }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => (k === "declutter_seller_delivery" ? flags.sellerDelivery : true), useFeatureStatus: () => ({ on: true, settled: true }) }));
@@ -93,7 +95,7 @@ import { enSellForm } from "@/lib/i18n/enSellForm";
 import { esSellForm } from "@/lib/i18n/esSellForm";
 import { PickupTimesEditor } from "@/components/declutter/DeclutterPickupTimes";
 import { BunchListStep } from "@/components/declutter/DeclutterBunchListStep";
-import { GuestIntroLines, GUEST_INTRO_EN } from "@/components/sections/GuestIntroLines";
+import { GuestHowItWorks } from "@/components/sections/GuestHowItWorks";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { esPublic } from "@/lib/i18n/esPublic";
 import { blankItem } from "@/lib/declutter/bunch";
@@ -467,29 +469,15 @@ describe("Q3-38 Sell a bunch tells the seller buyers can't pick \"I'll deliver\"
   });
 });
 
-describe("Q3-38 guests are told who posts and how pay works in the intro they already see", () => {
+describe("Q3-38 guests are told who posts and how pay works in How it works (owner 12-21; the intro lines before)", () => {
   afterEach(cleanup);
-  it("FTU-1688: phone and desktop intro lines, both pages, no \"Sign up\", Spanish too", () => {
-    for (const [at, desktop, line] of [["jobs", false, GUEST_INTRO_EN.jobs], ["jobs", true, GUEST_INTRO_EN.jobsDesk]] as const) {
-      const { container, unmount } = render(<GuestIntroLines at={at} desktop={desktop} />);
-      expect(container.textContent).toContain(line);
-      unmount();
-    }
-    // Owner 12-12: Declutter is the one line "Louisiana’s local marketplace.", no second (pay and pickup live on the item page).
-    for (const desktop of [false, true]) {
-      const { container, unmount } = render(<GuestIntroLines at="declutter" desktop={desktop} />);
-      expect(container.textContent).toBe(GUEST_INTRO_EN.lead);
-      unmount();
-    }
-    expect(GUEST_INTRO_EN.jobs).toMatch(/Neighbors post these jobs/);
-    expect(GUEST_INTRO_EN.jobs).toMatch(/through Louisiana Helpr/);
-    for (const l of [GUEST_INTRO_EN.jobs, GUEST_INTRO_EN.jobsDesk, GUEST_INTRO_EN.lead]) expect(l).not.toMatch(/sign up|—/i);
-    expect(enPublic["pub.guest.intro.jobs"]).toBe(GUEST_INTRO_EN.jobs);
-    expect(enPublic["pub.guest.intro.jobsDesk"]).toBe(GUEST_INTRO_EN.jobsDesk);
-    for (const k of ["pub.guest.intro.jobs", "pub.guest.intro.jobsDesk"] as const) {
-      expect(esPublic[k]).toMatch(/Vecinos/);
-      expect(esPublic[k]).not.toMatch(/reg[ií]strese/i);
-    }
+  it("FTU-1688: Jobs' How it works says who posts and what the price is, no \"Sign up\", Spanish too", () => {
+    const { container } = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><GuestHowItWorks at="jobs" /></MemoryRouter></QueryClientProvider>);
+    expect(container.textContent).toContain(enPublic["pub.guest.intro.jobs"]);
+    expect(enPublic["pub.guest.intro.jobs"]).toBe("Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.");
+    for (const l of [enPublic["pub.guest.intro.jobs"], enPublic["pub.guest.intro.lead"]]) expect(l).not.toMatch(/sign up|—/i);
+    expect(esPublic["pub.guest.intro.jobs"]).toMatch(/Vecinos/);
+    expect(esPublic["pub.guest.intro.jobs"]).not.toMatch(/reg[ií]strese/i);
   });
   it("FTU-1688: no second line is added (the guest branch of SectionNewcomerLine and its cz.guest words are gone)", () => {
     const root = resolve(__dirname, "../../..");

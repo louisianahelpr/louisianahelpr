@@ -129,7 +129,7 @@ export function NpsPrompt({ userId, onClose }: NpsPromptProps) {
       onClose?.();
     } catch (err) {
       hapticError();
-      const message = userFacingError(err, "Couldn't send your feedback — try again?");
+      const message = userFacingError(err, "Couldn’t send your feedback. Try again.");
       toast.error(message);
     } finally {
       setSubmitting(false);

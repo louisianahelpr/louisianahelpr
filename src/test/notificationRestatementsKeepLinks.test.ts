@@ -57,6 +57,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-415 (audit 12-21): a hired Helpr's block puts the job back up, and the poster's new "is off your job" notice
+  // opens that job ('/posts?job=<id>'). The other links are unchanged.
+  "20261221202008_helpr_block_reopens_the_job.sql::block_user_and_settle",
   // Shops train audit-ml-1216 (12-16): the "your pickup address could not be used for tax" notice lands on the pickup
   // section of My shop (/shops/mine#pickup) instead of the top of the page, where the shop fixes it.
   "20261216121200_shops_refused_address_notice_lands_on_pickup.sql::shops_mark_pickup_address_refused",
@@ -125,6 +128,9 @@ const INTENDED_LINK_CHANGES = new Set([
   // Jobs audit 11-08 #1 (lead money review): a poster's block on a started single job no longer settles it; the admins get
   // a new "Block on a started job" alert linking '/admin?view=jobs&job=<id>' (the crew branch already wrote that link).
   "20261108200000_poster_cancel_refused_once_work_started.sql::block_user_and_settle",
+  // JOB-414 (12-21): a block before the Helpr accepted closes the offer and reopens the job. The Helpr's notice links
+  // '/jobs?job=<id>' and the poster's '/posts?job=<id>', each their own list. Proof: blockQuoteMatchesSettle.pglite.mjs.
+  "20261221203030_block_quote_and_unaccepted_offer_reopens.sql::block_user_and_settle",
   // Q2076: the poster's failed-bank-payment cancel notice links to the Repost prefill of the cancelled job,
   // '/post-job?rebook=<id>', instead of a blank '/post-job' (a 'failed' job is hidden from My Posts).
   "20261103010231_failed_bank_cancel_reposts_the_job.sql::cancel_job_after_failed_bank_payment",
@@ -274,6 +280,9 @@ const INTENDED_LINK_CHANGES = new Set([
 const NOT_LINK_REWRITES = new Set([
   "20260819070000_strengthen_server_phone_scan.sql", // scan_message_content
   "20260907194734_remove_helper_preferred_parishes.sql", // purge_user_data
+  // shops_admin_set_hidden: 20261221210830 already writes both links with ?order=, so this patch finds nothing to change.
+  "20261221210904_shops_notices_name_and_open_the_order.sql",
+  "20261221210906_shops_unread_chats_in_the_badge_read.sql", // my_badge_reads: adds a count, no link
 ]);
 
 const INSERTS_NOTIFICATION = /\binsert\s+into\s+(?:public\.)?notifications\b/i;
@@ -421,6 +430,8 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261030220537_notices_say_no_escrow.sql",
       // Copy, not links: JOB-458 (audit 12-03), the refund-request and Guarantee notices say "our team".
       "20261217110440_refund_guarantee_notices_our_team.sql",
+      // Not links: a shop's special joins the shop columns read by the member export.
+      "20261221210909_shop_specials.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

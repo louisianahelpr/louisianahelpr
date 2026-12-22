@@ -54,6 +54,7 @@ type Kind = "money-gate" | "hides" | "tags" | "alerts" | "safety-skip" | "locks"
 const SQL_CARVE_OUTS: Record<string, Kind> = {
   // 20261121035500 (referral bonus counts Declutter): a test Declutter order never counts as the finished sale or
   // purchase that earns the $5; is_seed only keeps a bonus from paying (fails safe), it never lets one pay.
+  admin_flagged_job_count: "hides", // JOB-582 (20261221201001): the Active Jobs badge leaves test jobs out; a read-only count
   admin_job_payout_holds: "tags", // JOB-577 (20261217110810): returns is_seed so the admin card hides test jobs; read-only
   check_referral_bonus_declutter: "hides",
   referral_member_has_completed_job: "hides",
@@ -84,6 +85,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   admin_activity_on_declutter_wanted: "alerts", // admin bell (20261112061000): a seed row never rings the admins
   admin_activity_on_job: "alerts", // admin bell (20261112061000): a seed row never rings the admins
   admin_activity_on_shop_order: "alerts", // admin bell (20261112061000): a seed row never rings the admins
+  shop_specials_tell_followers: "alerts", // 20261221210909 (shop specials): a test shop's special never tells a follower; a notice only, no money
+  shops_inform_near_line_sweep: "alerts", // 20261221210908: test orders and test shops never count toward or send the admins' near-the-line alert; no money moves
   shop_items_tell_followers: "alerts", // L92 follow alerts (20261112070000): a seed item or seed shop never tells a follower
   shop_paperwork_ring_admins: "alerts", // SHO-423 (20261216121500): a seed permit or shop never rings the admin bell
   shop_review_tell_reviewee: "alerts", // SHO-419 (20261216121500): a seed review never tells the one it is about
@@ -105,6 +108,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   claim_welcome_emails: "hides",
   // saved-gift price alerts (owner 11-21): a sign-up by a test account or for a seed profile's address is marked is_seed
   gift_price_alert_subscribe: "tags",
+  admin_queue_counts: "hides", // JOB-583 (20261221203050): the admin queue numbers leave out test rows, as the lists they count do; read only, no money
   // confirm-your-email reminders (20261025190000): a seed account gets no reminder email
   claim_confirm_reminders: "hides",
   // payout setup after the hire (20261025162003): an enrolled seed Helpr with no payout account gets no reminder
@@ -208,6 +212,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_move_reminder_sweep: "alerts", // 20261030221156: a test listing or seller never gets the reminder
   // Owner 11-07 (20261107174801): a seed item or a seed account on either side never gets the Buy now hold reminder.
   declutter_buy_now_last_call_sweep: "alerts",
+  sweep_jobs_needs_you_reminders: "alerts", // JOB-462 (20261221203040): a test job never gets a deadline reminder
   sweep_needs_you_reminders: "alerts", // A3-85 (20261102002011): a test offer or refund request never gets a deadline reminder
   sweep_shop_talk_reminders: "alerts", // SHO-386 (20261206172129): a seed shop's chat never gets the unread reminder
   declutter_answer_reminders: "hides", // Q5-08 (20261211200100): a seed offer or bundle ask gets no "about 12 hours left" reminder; service_role cron only, moves no money and changes no deadline (fails safe)
@@ -307,6 +312,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   identity_check_exempt: "money-gate",
   is_seed_email: "alerts",
   job_announceable_to: "hides",
+  job_not_open_yet: "hides", // 20261221205005 (FTU-1757): a seed job is never described as "not open yet" while seed jobs are hidden
   job_posted_by_seed: "safety-skip",
   jobs_address_in_louisiana: "safety-skip",
   jobs_seed_from_poster: "tags",
@@ -369,7 +375,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shop_helpr_answer_no_show: "alerts", // 20261106211136 (Shops Helpr delivery): a test order's answer reaches no admin; the problem row copies the order's is_seed
   shops_order_custom_quote: "tags", // 20261106205852 (Shops custom orders): the line is seed data with its order
   shop_custom_requests_seed_from_parties: "tags", // 20261106202917 (Shops custom orders): a request with a test account or test shop is seed data
-  shop_permit_expiry_reminders: "hides", // SHO-426 (20261204072233): a test shop's permit gets no expiry reminder (NOT p.is_seed); a notice only, no money
+  shop_permit_expiry_reminders: "hides", // SHO-426 (20261221210903): a test shop's permit gets no expiry reminder (NOT p.is_seed); a notice only, no money
   shop_refund_sweep: "alerts",
   shop_permit_sent_tell_admins: "alerts", // SHO-449 (20261208005306): a test shop's permit never tells the admins (NEW.is_seed / shops.is_seed); a notice only, no money
   shop_sos_number_sent_tell_admins: "alerts", // SHO-449 (20261208005306): a test shop's Secretary of State number never tells the admins (NEW.is_seed); a notice only, no money
@@ -415,6 +421,8 @@ const EDGE_READERS: Record<string, Kind> = {
   "_shared/stripeTestIdScan.ts": "alerts",
   // Q1918 tax ledger: is_seed is copied onto the adjustment row and routes the not-recorded alert to the seed digest; it gates no money.
   "_shared/salesTaxAdjustment.ts": "alerts",
+  // SHO-518: Shops money against Stripe for money-reconciliation (read only, moves nothing).
+  "_shared/shopReconcile.ts": "alerts",
   "_shared/testRecipient.ts": "hides",
   "arrival-confirm-reminder/index.ts": "hides",
   "auto-release-payment/index.ts": "alerts",

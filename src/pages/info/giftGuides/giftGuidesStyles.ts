@@ -499,6 +499,11 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-sheet-menu-body a{display:flex;align-items:center;min-height:44px;padding:4px 10px;border-radius:8px;color:var(--gg-ink);text-decoration:none;font-size:15px}
 .gg-sheet-menu-body a[aria-current="page"]{background:var(--gg-soft);color:var(--gg-olive);font-weight:700}
 .gg-sheet-menu-body .gg-side-h{scroll-margin-top:8px}
+/* FTU-1510: the search row on top of the menu. Its results are in the sheet's own scroller, pushing the menu down (a
+   dropdown would be cut off by the sheet's edge), so there is one thing to scroll. */
+.gg-sheet-search{margin:0 0 12px}
+.gg-sheet-search .gg-tools,.gg-sheet-search .gg-tools-search,.gg-sheet-search .gg-tools-search.is-open{display:block;position:static;width:100%;margin:0}
+.gg-sheet-search .gg-search-results{position:static;max-height:none;margin:6px 0 0;box-shadow:none}
 .gg-sheet-menu-body>.gg-side-h:first-child{margin-top:0;padding-top:0;border-top:0}
 /* The landing's Top 10 (owner 11-21 ~5:05 PM): the guides' card standing up (photo on top, name, price, heart over the
    photo's corner), a sideways row on a phone and a grid of five from 768px. After the .gg-list rules so it wins. */

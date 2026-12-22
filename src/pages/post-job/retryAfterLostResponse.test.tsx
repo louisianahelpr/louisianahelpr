@@ -28,7 +28,7 @@
 // @mutate src/pages/post-job/useJobSubmit.ts | if (attempt.jobId) { | if (false) {
 // @mutate src/pages/post-job/useJobSubmit.ts | let sheetClosed = false;\n      await openExternalUrl(paymentUrl, () => { | let sheetClosed = false;\n      attemptRef.current = null;\n      await openExternalUrl(paymentUrl, () => {
 // @mutate src/pages/post-job/useJobSubmit.ts | const sig = JSON.stringify({ ...sigFields, accessNotes }); | const sig = JSON.stringify(buildPayload());
-// @mutate src/pages/post-job/useJobSubmit.ts | ? CONNECTION_TROUBLE_COPY\n              // JOB-052 | ? String(error?.message)\n              // JOB-052
+// @mutate src/pages/post-job/useJobSubmit.ts | ? connectionTroubleCopy()\n              // JOB-052 | ? String(error?.message)\n              // JOB-052
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 
@@ -270,7 +270,7 @@ describe("Q267 (b): the job landed, create-payment's response was lost, the post
     server.refuseNextPayment = true;
     await press(result.current.handleSubmit);
     expect(server.jobs).toHaveLength(0);
-    expect(errorToasts().slice(-1)[0]).toMatch(/^Couldn't start payment: Job budgets run/);
+    expect(errorToasts().slice(-1)[0]).toMatch(/^Couldn’t start payment: Job budgets run/);
   });
 
   it("an edit between presses is a new post: the stale job is removed, the new one paid for", async () => {

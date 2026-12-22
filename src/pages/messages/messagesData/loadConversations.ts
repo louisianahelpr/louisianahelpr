@@ -1,3 +1,4 @@
+import { readOlderConversations } from "@/lib/olderConversations";
 import { jobIsExpiredListing } from "@/lib/expiredListingInThread";
 import type { MutableRefObject } from "react";
 import { formatName } from "@/lib/utils";
@@ -94,7 +95,7 @@ export async function buildTeamThreadPlaceholder(
     .maybeSingle();
   if (res.error) {
     report(res.error, { severity: "warning", tags: { source: "buildTeamThreadPlaceholder" } });
-    return { problem: wordInLang("dl.threadFailed", "Couldn't open that conversation — please try again.") };
+    return { problem: wordInLang("dl.threadFailed", "Couldn’t open that conversation. Try again.") };
   }
   if (!res.data) return { problem: wordInLang("dl.threadGone", "This conversation isn't available.") };
   const profile = indexProfiles([res.data]).get(teamUser);
@@ -173,6 +174,9 @@ function indexProfiles(
   return byId;
 }
 
+/** The newest messages the inbox reads at once; older threads come through readOlderConversations. */
+const INBOX_WINDOW = 200;
+
 /**
  * The inbox loader for the Messages page. It owns the 200-row `messages`
  * fetch, the batched profile / job / mute / last-active / signed-URL RPCs, and
@@ -224,7 +228,7 @@ export async function fetchConversations(
       .select("*")
       .or(`sender_id.eq.${uid},receiver_id.eq.${uid}`)
       .order("created_at", { ascending: false })
-      .limit(200),
+      .limit(INBOX_WINDOW),
     unreadRowsQuery(uid, "*"),
   ]);
 
@@ -234,7 +238,12 @@ export async function fetchConversations(
   const windowRows = unwrap(msgsRes) ?? [];
   const seen = new Set(windowRows.map((m) => m.id));
   const olderUnread = (unwrap(unreadRes) as unknown as typeof windowRows | null ?? []).filter((m) => !seen.has(m.id));
-  const msgs = [...windowRows, ...olderUnread]
+  // FTU-0475: a full window means older threads may exist; the pages the member asked for join it here.
+  const olderThreads = windowRows.length < INBOX_WINDOW
+    ? []
+    : ((await readOlderConversations(uid, windowRows[windowRows.length - 1].created_at)) as typeof windowRows);
+  const held = new Set([...seen, ...olderUnread.map((m) => m.id)]);
+  const msgs = [...windowRows, ...olderUnread, ...olderThreads.filter((m) => !held.has(m.id))]
     .sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0))
     .map(normalizeMessageRow);
 
@@ -329,7 +338,7 @@ export async function fetchConversations(
     if (!anyResolved) {
       thumbWarningShown.current = true;
       // Audit 12-1 #47: in the member's language (esChatParts "cp.thumbsFailed").
-      toast.warning(wordInLang("cp.thumbsFailed", "Couldn't load image previews — your messages are intact."));
+      toast.warning(wordInLang("cp.thumbsFailed", "Couldn’t load image previews. Your messages are intact."));
     }
   }
 
@@ -508,7 +517,7 @@ export async function buildDeepLinkPlaceholder(
       severity: "warning",
       tags: { source: "buildDeepLinkPlaceholder" },
     });
-    return { problem: wordInLang("dl.threadFailed", "Couldn't open that conversation — please try again.") };
+    return { problem: wordInLang("dl.threadFailed", "Couldn’t open that conversation. Try again.") };
   }
 
   // Guard: if neither the user profile nor the job record resolved,

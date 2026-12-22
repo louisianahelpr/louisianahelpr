@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { serviceDate } from "./homeHistoryDates";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useQuery } from "@tanstack/react-query";
 import { Gift, Loader2, Share2 } from "lucide-react";
@@ -67,6 +68,9 @@ interface WrappedPostedJob extends PosterChargedJob {
   helper_id: string | null;
   status: string;
   payment_status: string | null;
+  created_at: string;
+  poster_completed_at: string | null;
+  helper_completed_at: string | null;
 }
 
 async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<WrappedStats> {
@@ -88,6 +92,17 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
     (ids) => ({ ids, error: null as unknown }),
     (error: unknown) => ({ ids: new Set<string>(), error }),
   );
+  // FTU-0647: finished work belongs to the year it was DONE (serviceDate, the date Home history files it under), so a
+  // job posted in December and finished in January is this year's. Both job reads take any row posted or finished in
+  // the window; the exact day is decided below.
+  const touchedThisYear = ["created_at", "poster_completed_at", "helper_completed_at"]
+    .map((col) => `and(${col}.gte.${yearStart},${col}.lte.${yearEnd})`)
+    .join(",");
+  const inYear = (iso: string | null | undefined) => {
+    const ms = Date.parse(iso ?? "");
+    return ms >= Date.parse(yearStart) && ms <= Date.parse(yearEnd);
+  };
+
   const [postedRes, completedRes, reviewsGivenRes, reviewsReceivedRaw, profileRes] = await Promise.all([
     // `status` is selected so the MONEY figure below can be scoped to jobs
     // that actually happened. The row count stays every posted job.
@@ -95,22 +110,20 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
     // charged (posterPaidDollars), the same figure Home history shows per job.
     // onboarding_fee_amount is ahead of the db on some deploys, hence readJobsAheadOfDb.
     readJobsAheadOfDb(
-      "id, budget, category, helper_id, status, payment_status, customer_fee_amount, urgent_fee, sales_tax_amount, onboarding_fee_amount",
+      "id, budget, category, helper_id, status, payment_status, customer_fee_amount, urgent_fee, sales_tax_amount, onboarding_fee_amount, created_at, poster_completed_at, helper_completed_at",
       (columns) =>
         supabase
           .from("jobs")
           .select(columns)
           .eq("customer_id", userId)
-          .gte("created_at", yearStart)
-          .lte("created_at", yearEnd),
+          .or(touchedThisYear),
     ),
     supabase
       .from("jobs")
-      .select("id, budget, category, customer_id, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, urgent_fee, helpers_needed, is_group_job, payment_status, status")
+      .select("id, budget, category, customer_id, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, urgent_fee, helpers_needed, is_group_job, payment_status, status, created_at, poster_completed_at, helper_completed_at")
       .eq("helper_id", userId)
       .eq("status", "completed")
-      .gte("created_at", yearStart)
-      .lte("created_at", yearEnd),
+      .or(touchedThisYear),
     supabase
       .from("reviews")
       .select("id, rating")
@@ -187,8 +200,11 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
   // of that). A never-paid job is a draft, not a posted job: it leaves the
   // Posted list, its tab counts and Next up through `jobIsUnfundedDraft`, so
   // it leaves this year too.
-  const posted = ((postedRes.data ?? []) as unknown as WrappedPostedJob[]).filter((j) => !jobIsUnfundedDraft(j));
-  const completed = completedRes.data ?? [];
+  const postedRows = ((postedRes.data ?? []) as unknown as WrappedPostedJob[]).filter((j) => !jobIsUnfundedDraft(j));
+  // Posted this year (an activity count) and finished this year (money and people) are two different sets (FTU-0647).
+  const posted = postedRows.filter((j) => inYear(j.created_at));
+  const finished = postedRows.filter((j) => j.status === "completed" && inYear(serviceDate(j)));
+  const completed = (completedRes.data ?? []).filter((j) => inYear(serviceDate(j)));
   const reviewsGiven = reviewsGivenRes.data ?? [];
   const reviewsReceived = reviewsReceivedRes.data ?? [];
 
@@ -201,8 +217,7 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
   // analytics, money-reconciliation all `.eq("status","completed")`).
   // `jobsPosted` below intentionally still counts every posted job — that one
   // is an activity count, not a money claim.
-  const totalSpent = posted
-    .filter((j) => j.status === "completed")
+  const totalSpent = finished
     .reduce((acc, j) => acc + posterPaidDollars(j), 0);
   // Total earned = take-home as on /work-record and Earnings: a job already paid out counts its transfer
   // (payout_transfers; Q1273: the one that bore the setup fee reads it lower), the rest resolve per job in
@@ -221,28 +236,20 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
   // Unique people worked with — union of helper_ids from posted jobs (who accepted)
   // and customer_ids from completed helper jobs. FTU-0647: finished posted jobs only (a cancelled one kept its helper_id).
   const peopleWorkedWith = new Set<string>([
-    ...posted.filter((j) => j.status === "completed").map((j) => j.helper_id).filter(Boolean) as string[],
+    ...finished.map((j) => j.helper_id).filter(Boolean) as string[],
     ...completed.map((j) => j.customer_id).filter(Boolean) as string[],
   ]);
 
   // Top category by count across both sides
   const categoryCount: Record<string, number> = {};
-  for (const j of [...posted, ...completed]) {
+  for (const j of [...new Set([...posted, ...finished]), ...completed]) {
     if (j.category) categoryCount[j.category] = (categoryCount[j.category] ?? 0) + 1;
   }
   const topCategory =
     Object.keys(categoryCount).sort((a, b) => (categoryCount[b] ?? 0) - (categoryCount[a] ?? 0))[0] ?? null;
 
-  // AVERAGE rating received, not the best one.
-  //
-  // This was `Math.max(...receivedRatings)`, labelled "best rating". A helper
-  // with 5, 3 and 4 read "5.0" — the same 5.0 their /profile prints only when
-  // every review is a five. A max over a rating set is not a fact about the
-  // year, it is a fact about the single kindest reviewer, and on a card built
-  // to be shared it is the number a stranger reads as the person's standing.
-  // The mean is what /profile, the applicant list and every other rating
-  // surface show (`get_public_profile_stats` / `reviewStats.ts`), so this now
-  // agrees with them instead of quietly out-ranking them.
+  // AVERAGE rating received, the figure every other rating surface shows (reviewStats.ts), never the best single one:
+  // a max is about the kindest reviewer, and on a shared card a stranger reads it as the person's standing.
   const receivedRatings = reviewsReceived.map((r) => r.rating).filter((r): r is number => typeof r === "number");
   const avgRating =
     receivedRatings.length > 0
@@ -279,14 +286,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
   // to drop the suffix AND reorder the words ("Helpr Wrapped 2026"), so the
   // one month the feature is at its most shareable was the one month its tab
   // stopped looking like the rest of the app.
-  // `isReady` is still read below to tell "auth is resolving" apart from
-  // "resolved, no user" in the query gate — but the redirect that used to live
-  // here is gone. It bounced to /login once auth resolved with no user, which
-  // was correct for a standalone /wrapped route and is now BOTH dead and wrong:
-  // this renders inside Profile, which is already behind <ProtectedRoute>, so
-  // the branch can never fire — and if it somehow did, it would yank a signed-in
-  // person off the Profile screen they are standing on. Route-shaped logic does
-  // not belong in a tab body.
+  // `isReady` tells "auth is resolving" from "no user" in the query gate; ProtectedRoute owns the redirect.
   const { user, isReady } = useAuthReady();
   const [isSharing, setIsSharing] = useState(false);
 
@@ -322,20 +322,20 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     const earned = stats?.totalEarned ?? 0;
     const parts: string[] = [];
     // Audit 12-1 #75: jobsCompleted counts JOBS, not people (180 jobs for one poster read "180 neighbors").
-    if (helped > 0) parts.push(`finished ${helped} job${helped !== 1 ? "s" : ""}`);
-    if (posted > 0) parts.push(`posted ${posted} job${posted !== 1 ? "s" : ""}`);
+    if (helped > 0) parts.push(helped === 1 ? wordInLang("jt.wrapped.finishedOne", "finished 1 job") : wordInLang("jt.wrapped.finishedMany", `finished ${helped} jobs`, { n: helped }));
+    if (posted > 0) parts.push(posted === 1 ? wordInLang("jt.wrapped.postedOne", "posted 1 job") : wordInLang("jt.wrapped.postedMany", `posted ${posted} jobs`, { n: posted }));
     // `formatPriceFloor`, the SAME formatter the "earned" tile uses. This was
     // `earned.toLocaleString()`, which prints the raw take-home: a $382.50 year
     // read "$382" in the tile and "$382.5" in the message sent about the tile.
     // Two numbers for one figure, on the screen whose entire output is a
     // sentence about that figure.
-    if (earned > 0) parts.push(`earned $${formatPriceFloor(earned)}`);
+    if (earned > 0) parts.push(wordInLang("jt.wrapped.earned", `earned $${formatPriceFloor(earned)}`, { amount: formatPriceFloor(earned) }));
     const summary =
       parts.length === 0
-        ? "was part of the community"
+        ? wordInLang("jt.wrapped.wasPartOfTheCommunity", "was part of the community")
         : parts.length === 1
           ? parts[0]
-          : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+          : wordInLang("jt.wrapped.andLast", `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`, { list: parts.slice(0, -1).join(", "), last: parts[parts.length - 1] });
     // NO `url`. This passed `https://www.louisianahelpr.com` — the marketing
     // homepage — which is the identical defect to the Work Record bug: iOS
     // prefers a URL over text and renders ITS link preview, so the recipient
@@ -351,10 +351,10 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     // stack on the one it just showed. What this must NOT do is report success
     // it did not get, which is what ignoring the return value amounts to.
     const outcome = await shareNative({
-      title: `My ${YEAR} on Helpr`,
+      title: wordInLang("jt.wrapped.myOnHelpr", `My ${YEAR} on Helpr`, { year: YEAR }),
       // FTU-0647: the site is in the words (no `url`, see above), so a friend who sees it can find us.
-      text: `I ${summary} on Louisiana Helpr this year! 🎉 louisianahelpr.com`,
-      dialogTitle: SEASON.isYearEnd ? "Share your Helpr year in review" : "Share your Helpr year",
+      text: wordInLang("jt.wrapped.iOnLouisianaHelprThis", `I ${summary} on Louisiana Helpr this year! 🎉 louisianahelpr.com`, { summary }),
+      dialogTitle: SEASON.isYearEnd ? wordInLang("jt.wrapped.shareYourHelprYearIn", "Share your Helpr year in review") : wordInLang("jt.wrapped.shareYourHelprYear", "Share your Helpr year"),
     });
     if (outcome === "failed") {
       report(new Error("wrapped share failed on every tier"), {
@@ -375,14 +375,14 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     if (helpersHired > 0) {
       statCards.push({
         value: String(helpersHired),
-        label: helpersHired === 1 ? "job posted" : "jobs posted",
+        label: helpersHired === 1 ? wordInLang("jt.wrapped.jobPosted", "job posted") : wordInLang("jt.wrapped.jobsPosted", "jobs posted"),
       });
     }
     if (jobsDone > 0) {
       statCards.push({
         value: String(jobsDone),
         // Audit 12-1 #75: a count of jobs, not of people ("people worked with" is the people count).
-        label: jobsDone === 1 ? "job done" : "jobs done",
+        label: jobsDone === 1 ? wordInLang("jt.wrapped.jobDone", "job done") : wordInLang("jt.wrapped.jobsDone", "jobs done"),
       });
     }
     if (stats.totalEarned > 0) {
@@ -391,7 +391,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
         // stays on formatPrice: that is what a poster PAID, not a payout owed
         // to anyone, so ordinary rounding is right for it.
         value: `$${formatPriceFloor(stats.totalEarned)}`,
-        label: "earned",
+        label: wordInLang("acct.wrapped.earned", "earned"),
         money: true,
       });
     }
@@ -412,26 +412,26 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     if (stats.uniquePeople > 0) {
       statCards.push({
         value: String(stats.uniquePeople),
-        label: stats.uniquePeople === 1 ? "person worked with" : "people worked with",
+        label: stats.uniquePeople === 1 ? wordInLang("jt.wrapped.personWorkedWith", "person worked with") : wordInLang("jt.wrapped.peopleWorkedWith", "people worked with"),
       });
     }
     if (stats.topCategory) {
       statCards.push({
-        value: formatCategory(stats.topCategory),
-        label: "top category",
+        value: wordInLang(`jc.${stats.topCategory}`, formatCategory(stats.topCategory)),
+        label: wordInLang("jt.wrapped.topCategory", "top category"),
       });
     }
     if (stats.avgRating !== null && stats.avgRating > 0) {
       statCards.push({
         // One decimal, the same shape /profile prints ("5.0 · 1 review").
         value: stats.avgRating.toFixed(1),
-        label: "average rating",
+        label: wordInLang("jt.wrapped.averageRating", "average rating"),
       });
     }
     if (stats.reviewsReceived > 0) {
       statCards.push({
         value: String(stats.reviewsReceived),
-        label: stats.reviewsReceived === 1 ? "review received" : "reviews received",
+        label: stats.reviewsReceived === 1 ? wordInLang("jt.wrapped.reviewReceived", "review received") : wordInLang("jt.wrapped.reviewsReceived", "reviews received"),
       });
     }
     // Reviews WRITTEN. `reviewsGiven` was queried on every load of this page
@@ -444,7 +444,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     if (stats.reviewsGiven > 0) {
       statCards.push({
         value: String(stats.reviewsGiven),
-        label: stats.reviewsGiven === 1 ? "review written" : "reviews written",
+        label: stats.reviewsGiven === 1 ? wordInLang("jt.wrapped.reviewWritten", "review written") : wordInLang("jt.wrapped.reviewsWritten", "reviews written"),
       });
     }
   }
@@ -491,7 +491,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
               style={{ color: "hsl(var(--ink-deep))" }}
             >
               {/* Fix queue 1203 V-432: the celebration line only over real numbers. */}
-              {emptyYear ? wordInLang("acct.wrapped.emptyHead", "Your year in review will show up here") : "Here's how it added up."}
+              {emptyYear ? wordInLang("acct.wrapped.emptyHead", "Your year in review will show up here") : wordInLang("jt.wrapped.heresHowItAddedUp", "Here's how it added up.")}
             </h2>
           </div>
 
@@ -509,8 +509,8 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
               <div className="flex py-2">
                 <ErrorState
                   variant="inline"
-                  title={`Couldn't load your ${YEAR}.`}
-                  body="Your jobs, earnings and reviews are all still there — we just couldn't add them up right now. Tap Try again."
+                  title={wordInLang("jt.wrapped.couldntLoadYour", `Couldn't load your ${YEAR}.`, { year: YEAR })}
+                  body={wordInLang("jt.wrapped.yourJobsEarningsAndReviews", "Your jobs, earnings and reviews are all still there — we just couldn't add them up right now. Tap Try again.")}
                   onRetry={() => void refetch()}
                   retryDisabled={isFetching}
                 />
@@ -548,13 +548,13 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
                     className="text-center text-ds-11 font-sans"
                     style={{ color: "hsl(var(--accent-ink))" }}
                   >
-                    Some of your {YEAR} didn't load, so these numbers may be low.{" "}
+                    {wordInLang("jt.wrapped.someDidntLoad", `Some of your ${YEAR} didn't load, so these numbers may be low.`, { year: YEAR })}{" "}
                     <InlineTextButton
                       onClick={() => void refetch()}
                       disabled={isFetching}
                       className="underline underline-offset-2 disabled:opacity-60"
                     >
-                      Try again
+                      {wordInLang("jt.wrapped.tryAgain", "Try again")}
                     </InlineTextButton>
                   </p>
                 )}
@@ -579,10 +579,10 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
                   <Share2 className="w-4 h-4 mr-2" />
                 )}
                 {isSharing
-                  ? "Opening\u2026"
+                  ? wordInLang("jt.wrapped.opening", "Opening\u2026")
                   : SEASON.isYearEnd
-                    ? "Share your year in review"
-                    : "Share your year"}
+                    ? wordInLang("jt.wrapped.shareYourYearInReview", "Share your year in review")
+                    : wordInLang("jt.wrapped.shareYourYear", "Share your year")}
               </Button>
               {/* Polish audit 11-27 #134: no caption under the button ("Share it with the community" repeated "Share your
                   year" in other words; before that a dead "See yours" anchor sat here). */}

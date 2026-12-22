@@ -24,8 +24,9 @@
  *     Support and Reports from their screen's own Pending cache key and fetcher.
  * Measured live (rects, numbers equal on screen): e2e/prod-audit/admin-chrome.spec.ts.
  *
- * @mutate src/components/admin/adminRailBadges.ts |   if ((ADMIN_QUEUE_IDS as readonly string[]).includes(id)) return undefined;\n  const uc | \n  const uc
- * @mutate src/components/admin/adminRailBadges.ts |   return ADMIN_QUEUE_IDS.reduce((sum, id) => sum + (openQueues[id] ?? 0), 0); |   return 0;
+ * @mutate src/components/admin/adminRailBadges.ts |   if (id === "jobs") return (openQueues.jobs ?? 0) > 0 ? openQueues.jobs : undefined; |
+ * @mutate src/components/admin/adminRailBadges.ts |   if ((ADMIN_QUEUE_IDS as readonly string[]).includes(id)) return undefined; |
+ * @mutate src/components/admin/adminRailBadges.ts |   return ADMIN_QUEUE_IDS.reduce((sum, id) => sum + (openQueues[id] ?? 0), 0) + (openQueues.jobs ?? 0); |   return 0;
  * @mutate src/components/DesktopSidebarNav.tsx | useState(() => safeStorage.getItem(ADMIN_NAV_OPEN_KEY) !== "0") | useState(() => safeStorage.getItem(ADMIN_NAV_OPEN_KEY) === "1")
  * @mutate src/components/DesktopSidebarNav.tsx |                 {adminTotal > 0 && ( |                 {!adminOpen && adminTotal > 0 && (
  * @mutate src/pages/admin/Admin.tsx |             supportTickets: openQueues.support ?? 0, |             supportTickets: 0,
@@ -45,7 +46,9 @@ const rail = read("src/components/admin/adminRailBadges.ts");
 
 const queueRows = adminNavGroups
   .filter((g) => g.title === "Queues" || g.title === "Trust & Safety")
-  .flatMap((g) => g.items.map((i) => i.id));
+  .flatMap((g) => g.items.map((i) => i.id))
+  // JOB-583: a Revenue row, and a queue too: money held for a person to look at waits there.
+  .concat("payouts");
 
 describe("admin queues are visible from the left nav on every page (owner 2026-10-27)", () => {
   it("reads the real nav groups and sources (floor)", () => {
@@ -59,12 +62,15 @@ describe("admin queues are visible from the left nav on every page (owner 2026-1
   });
 
   it("a queue row shows its open count, never an unread number; other rows keep theirs", () => {
-    const unread = Object.fromEntries([...queueRows, "jobs"].map((id) => [id, 7]));
+    const unread = Object.fromEntries([...queueRows, "jobs", "referrals"].map((id) => [id, 7]));
     for (const id of queueRows) {
       expect(adminBadgeFor(id, unread, { [id]: 2 }), id).toBe(2);
       expect(adminBadgeFor(id, unread, {}), `${id} with no open count`).toBeUndefined();
     }
-    expect(adminBadgeFor("jobs", unread, {})).toBe(7);
+    expect(adminBadgeFor("referrals", unread, {})).toBe(7);
+    // JOB-582: Jobs shows its flagged count, never "new since you looked".
+    expect(adminBadgeFor("jobs", unread, {})).toBeUndefined();
+    expect(adminBadgeFor("jobs", unread, { jobs: 3 })).toBe(3);
   });
 
   it("the Admin row's number is the total of every queue's open count", () => {

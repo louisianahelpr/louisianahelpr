@@ -16,7 +16,7 @@
  * @mutate src/components/shops/ShopCustomRequestSheet.tsx | <ShopCard id="shop-custom-request" title={t("shb.sp.cr.title")}> | <ShopCard id="shop-custom-request" title="Ask for a custom order">
  * @mutate src/components/shops/ShopCustomRequestSheet.tsx |             {t("shb.sp.cr.intro")}\n |             Describe what you&apos;d like. If you order the shop&apos;s price, it&apos;s paid like any other order.\n
  * @mutate src/components/shops/ShopDigitalBuy.tsx | <Label htmlFor="dl-city">{t("shb.sp.dl.city")}</Label> | <Label htmlFor="dl-city">City</Label>
- * @mutate src/components/shops/ShopDigitalBuy.tsx |     return t(setupFeeKnown ? "shb.sp.dl.pay" : "shb.sp.dl.payMaybe", vars); |     return `You pay ${vars.total} plus sales tax where you live`;
+ * @mutate src/components/shops/ShopDigitalBuy.tsx |     return t("shb.sp.dl.pay", vars); |     return `You pay ${vars.total} plus sales tax where you live`;
  * @mutate src/lib/shops/digitalFiles.ts | return wordInLang("shb.sp.dl.errCity", "Type your city."); | return "Type your city.";
  * @mutate src/components/shops/ShopReadyTapCancelPicker.tsx | label: shopWords(READY_TAP_CANCEL_TEXT[c].label), | label: READY_TAP_CANCEL_TEXT[c].label,
  * @mutate src/components/shops/ShopCancelPolicyPicker.tsx | label: shopWords(CANCEL_POLICY_TEXT[p].shop.label), | label: CANCEL_POLICY_TEXT[p].shop.label,
@@ -244,7 +244,8 @@ describe("SHO-511: English is unchanged, and every new key has its Spanish", () 
     fee.known = false;
     wrap(<ShopDigitalBuy shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "Buy · $5" }));
-    expect(screen.getByTestId("shop-digital-billing").textContent).toMatch(/You pay \$5\.\d\d plus sales tax where you live and any one-time account setup fee\. /);
+    expect(screen.getByTestId("shop-digital-billing").textContent).toMatch(/You pay \$5\.\d\d plus sales tax where you live\. /);
+    expect(document.body.textContent).not.toMatch(/setup fee/i);
   });
 
   it("SHO-511: every new shb.sp / shb.set.tap key and every shop-side rule sentence has its Spanish", () => {

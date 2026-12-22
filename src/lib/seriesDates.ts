@@ -2,6 +2,7 @@ import { identityCheckOn } from "@/lib/identityCheckSwitch";
 import { supabase } from "@/integrations/supabase/client";
 import { isUnder18Refusal, UNDER_18_APPLY_COPY } from "@/lib/ageGate";
 import { unwrap } from "@/lib/supabaseResult";
+import { formatName } from "@/lib/utils";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { todayYmd } from "@/lib/jobDate";
 import { loadModule } from "@/lib/loadModule";
@@ -39,6 +40,8 @@ export interface SeriesDate {
   holder: string | null;
   /** A3-43: the viewer's own visit is already booked (its own job row); it is cancelled from its card, not given up here. */
   booked?: true;
+  /** Its booked visit lost its Helpr and is open again (JOB-520: offerable even on a one-Helpr series). */
+  vacated?: true;
 }
 
 export interface SeriesDatesView {
@@ -59,10 +62,13 @@ export function foldSeriesDates(input: {
   releases: Array<{ visit_date: string; helper_id: string }>;
   /** A booked visit's date, or its date and Helpr (A3-43: the viewer's own booked visit is "mine", not "taken"). */
   bookedDates: Array<string | { date: string; helper_id: string | null }>;
+  /** Visits that were booked and are open again with no Helpr. */
+  vacatedDates?: string[];
 }): SeriesDate[] {
   const holdBy = new Map(input.holds.map((h) => [h.visit_date, h.helper_id]));
   const releaseBy = new Map(input.releases.map((r) => [r.visit_date, r.helper_id]));
   const booked = new Map(input.bookedDates.map((b) => (typeof b === "string" ? [b, null] : [b.date, b.helper_id])));
+  const vacated = new Set(input.vacatedDates ?? []);
   return input.schedule
     .filter((d) => d > input.firstVisit && d > input.today)
     .map((date) => {
@@ -74,7 +80,7 @@ export function foldSeriesDates(input: {
       }
       if (holder || booked.has(date)) return { date, state: "taken" as const, releasedBy: null, holder };
       const releasedBy = releaseBy.get(date) ?? null;
-      return { date, state: releasedBy ? ("released" as const) : ("open" as const), releasedBy, holder: null };
+      return { date, state: releasedBy ? ("released" as const) : ("open" as const), releasedBy, holder: null, ...(vacated.has(date) ? { vacated: true as const } : {}) };
     });
 }
 
@@ -114,6 +120,9 @@ export async function fetchSeriesDates(args: {
     holds: (holds.data ?? []) as Array<{ visit_date: string; helper_id: string }>,
     releases: (releases.data ?? []) as Array<{ visit_date: string; helper_id: string }>,
     bookedDates,
+    vacatedDates: (visits.error ? [] : (visits.data ?? []))
+      .filter((v) => v.status === "open" && v.helper_id === null)
+      .map((v) => v.date_needed as string),
   });
   const offered = !!args.viewer && (offeredTo.includes(args.viewer) || args.firstHelpr === args.viewer);
   return { dates, offered, offeredTo };
@@ -193,7 +202,35 @@ export async function giveUpSeriesDates(jobId: string, dates: string[]): Promise
   return { released: r.released ?? [], strike: r.strike === true };
 }
 
-/** The poster offers the open dates to someone who applied. */
+export interface SeriesOfferCandidate {
+  id: string;
+  name: string;
+  /** Still waiting on this series: the only ones the poster can message from here. */
+  waiting: boolean;
+  /** Applied to this series; otherwise a Helpr who finished a job for this poster. */
+  applied: boolean;
+}
+
+/**
+ * Everyone the poster can offer this series' open dates to (JOB-500): applicants who did not withdraw, and Helprs who
+ * finished a job for them. Until the RPC is deployed, the waiting applicants only, as before.
+ */
+export async function fetchSeriesOfferCandidates(jobId: string): Promise<SeriesOfferCandidate[]> {
+  const res = await supabase.rpc("series_offer_candidates", { p_job_id: jobId });
+  let rows: Array<{ id: string; waiting: boolean; applied: boolean }>;
+  if (res.error && isMissingRpcNamed(res.error, "series_offer_candidates")) {
+    const waiting = unwrap(await supabase.from("applications").select("helper_id").eq("job_id", jobId).eq("status", "pending"));
+    rows = [...new Set((waiting ?? []).map((a) => a.helper_id as string))].map((id) => ({ id, waiting: true, applied: true }));
+  } else {
+    rows = (unwrap(res) ?? []).map((r) => ({ id: r.helper_id, waiting: r.waiting, applied: r.applied }));
+  }
+  if (rows.length === 0) return [];
+  const people = unwrap(await supabase.rpc("get_safe_profiles", { user_ids: rows.map((r) => r.id) }));
+  const names = new Map((people ?? []).map((p: { user_id: string; full_name: string | null }) => [p.user_id, formatName(p.full_name, "Helpr")]));
+  return rows.map((r) => ({ ...r, name: names.get(r.id) ?? "Helpr" }));
+}
+
+/** The poster offers the open dates to someone from the list above. */
 export async function offerSeriesDates(jobId: string, helperId: string): Promise<{ openDates: number }> {
   const { data, error } = await supabase.rpc("offer_series_dates", { p_job_id: jobId, p_helper_id: helperId });
   if (error) {

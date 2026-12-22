@@ -52,6 +52,10 @@
  * @mutate src/components/shops/ShopItemEditor.tsx |       {id && item?.kind === "service" && d.kind === "service" && ( |       {id && item?.kind === "service" && (
  * @mutate src/components/shops/ShopProfile.tsx |       {anyHomeKitchen && ( |       {false && (
  * @mutate src/components/shops/ShopProfile.tsx |                     <span className="sr-only">{HOME_KITCHEN_NOTICE}</span>\n |
+ * SHO-120: taking an item down keeps it, says how many open orders stay, and List again opens it as a draft.
+ * @mutate src/components/shops/ShopItemsSection.tsx |       if (onEdit) onEdit(itemId);\n      else setEditing(itemId); |       void itemId;
+ * @mutate src/components/shops/ShopItemsSection.tsx | openOrders.data > 1 ? t("sed.it.takeDownOrdersN", { n: openOrders.data }) : "" | ""
+ * @mutate src/components/shops/ShopItemsSection.tsx |             busy={relist.isPending \|\| !!lockedNote} |             busy={relist.isPending}
  */
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -85,6 +89,9 @@ const api = vi.hoisted(() => ({
   createShopItem: vi.fn(),
   updateShopItem: vi.fn(),
   withdrawShopItem: vi.fn(),
+  fetchTakenDownItems: vi.fn(),
+  relistShopItem: vi.fn(),
+  fetchItemOpenOrders: vi.fn(),
   requestShopItemAiDraft: vi.fn(),
   setShopItemAtBuyer: vi.fn(),
 }));
@@ -125,6 +132,8 @@ beforeEach(() => {
   api.fetchDailyOrderCap.mockResolvedValue(null);
   api.fetchCottageStatus.mockResolvedValue(cottage);
   api.fetchMyItemReview.mockResolvedValue(null);
+  api.fetchTakenDownItems.mockResolvedValue([]);
+  api.fetchItemOpenOrders.mockResolvedValue(0);
 });
 afterEach(() => vi.useRealTimers());
 
@@ -137,6 +146,31 @@ describe("ShopItemsSection (/shops/mine items)", () => {
     fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Fig candle")).toBeTruthy();
     expect(api.fetchShopItems).toHaveBeenCalledTimes(2);
+  });
+
+  it("SHO-120: a taken-down item is listed with List again, which opens it as a draft", async () => {
+    api.fetchShopItems.mockResolvedValueOnce([]).mockResolvedValue([item({ status: "draft" })]);
+    api.fetchTakenDownItems.mockResolvedValue([{ id: "it1", title: "Fig candle", cover_path: "a.jpg" }]);
+    api.relistShopItem.mockResolvedValue(undefined);
+    renderWith(<ShopItemsSection shopId="s1" ownerId="u1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "List Fig candle again" }));
+    expect(((await screen.findByLabelText("Title")) as HTMLInputElement).value).toBe("Fig candle");
+    expect(api.relistShopItem).toHaveBeenCalledWith("it1");
+  });
+
+  it("SHO-120: a locked shop can't list an item again", async () => {
+    api.fetchShopItems.mockResolvedValue([]);
+    api.fetchTakenDownItems.mockResolvedValue([{ id: "it1", title: "Fig candle", cover_path: null }]);
+    renderWith(<ShopItemsSection shopId="s1" ownerId="u1" lockedNote="Your shop is hidden." />);
+    expect(((await screen.findByRole("button", { name: "List Fig candle again" })) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("SHO-120: Take down says the item can come back and how many open orders stay", async () => {
+    api.fetchShopItems.mockResolvedValue([item()]);
+    api.fetchItemOpenOrders.mockResolvedValue(3);
+    renderWith(<ShopItemsSection shopId="s1" ownerId="u1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Take down" }));
+    expect(await screen.findByText("It comes off your shop. You can list it again later. 3 open orders for it stay; you still need to fill them.")).toBeTruthy();
   });
 
   it("S2-003: a download item has no Options section (its checkout sells one price)", async () => {

@@ -9,6 +9,7 @@ import { confirmSessionLost } from "@/lib/sessionLoss";
 import { authDiagnostics } from "@/lib/authDiagnostics";
 import { PERMISSION_DENIED_EVENT, markSessionLost, releaseHeldDenials } from "@/lib/permissionDenied";
 import { signedOutOnPurposeRecently } from "@/lib/unexpectedSignOut";
+import { signupChoiceWaiting } from "@/lib/oauthRedirectError";
 import { hadSessionOnThisBrowser } from "@/lib/hadSession";
 import { track, AhaEvent } from "@/lib/analytics";
 import { rememberJobIntent } from "@/lib/jobIntent";
@@ -421,10 +422,12 @@ const ProtectedRoute = ({
     // a session lost mid-use, and every /jobs link with a query (?job=, ?tab= from emails and pushes: the member's own
     // job, which the public list cannot show) still go to Log in and come back to it (auth review 11-27).
     if (!lostMidUse && location.pathname === "/jobs" && !location.search && !hadSessionOnThisBrowser()) return <Navigate to="/browse" replace />;
+    // FTU-0004: a Create account tap on Apple/Google that needs the one-account question goes back to Create account.
+    const page = !lostMidUse && signupChoiceWaiting() ? "/signup" : "/login";
     const to =
       (intended && intended !== "/"
-        ? `/login?redirect=${encodeURIComponent(intended)}`
-        : "/login") + (lostMidUse ? `${intended && intended !== "/" ? "&" : "?"}signed_out=session-lost` : "");
+        ? `${page}?redirect=${encodeURIComponent(intended)}`
+        : page) + (lostMidUse ? `${intended && intended !== "/" ? "&" : "?"}signed_out=session-lost` : "");
     if (DEBUG_AUTH) console.log("[auth] ProtectedRoute redirect", { path: location.pathname, to, reason: "no-user-after-ready" });
     return <Navigate to={to} replace />;
   }

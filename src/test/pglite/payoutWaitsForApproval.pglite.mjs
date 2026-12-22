@@ -24,6 +24,8 @@ import os from "node:os";
 import { readFileSync } from "node:fs";
 
 const NEW_FILE = "20261023143240_payout_waits_for_the_posters_approval.sql";
+// JOB-290: resolve_approval_escalation also keeps the admin's note (applied over it, 3x).
+const NOTE_FILE = "20261221201002_approval_review_keeps_a_note.sql";
 const MIG = (f) => readFileSync(new URL(`../../../supabase/migrations/${f}`, import.meta.url), "utf8");
 const fnFrom = (sql, name) => {
   const i = sql.indexOf(`FUNCTION public.${name}(`);
@@ -99,6 +101,7 @@ await db.exec(`CREATE TRIGGER on_job_update AFTER UPDATE ON public.jobs FOR EACH
 if (!skip) {
   const sql = process.env.MIGRATION_PATH ? readFileSync(process.env.MIGRATION_PATH, "utf8") : MIG(NEW_FILE);
   for (let i = 0; i < 3; i++) await db.exec(sql);
+  for (let i = 0; i < 3; i++) await db.exec(MIG(NOTE_FILE));
 }
 const notes = async (uid, title) => q(`SELECT message FROM public.notifications WHERE user_id = '${uid}'${title ? ` AND title = '${title}'` : ""} ORDER BY id`);
 const clearNotes = () => q(`DELETE FROM public.notifications`);
@@ -177,10 +180,11 @@ ok(refused(await as("authenticated", POSTER, `SELECT public.resolve_approval_esc
   "a member cannot close a queue item");
 ok(refused(await as("anon", null, `SELECT public.resolve_approval_escalation('${J(5)}')`), /permission denied/),
   "anon cannot call resolve");
-const r1 = await as("authenticated", ADMIN, `SELECT public.resolve_approval_escalation('${J(5)}') AS r`);
+const r1 = await as("authenticated", ADMIN, `SELECT public.resolve_approval_escalation('${J(5)}', '  Called the poster  ') AS r`);
 const audit = await q(`SELECT * FROM public.admin_audit_log WHERE target_id = '${J(5)}' AND action = 'resolve_approval_escalation'`);
 ok(Array.isArray(r1) && r1[0]?.r === true && Array.isArray(audit) && audit.length === 1 && audit[0].admin_id === ADMIN,
   "an admin closes it, and the audit row names them");
+ok(audit[0]?.details?.note === "Called the poster" && audit[0]?.details?.resolution === "reviewed", "  the audit row keeps their note (JOB-290)");
 const r2 = await as("authenticated", ADMIN, `SELECT public.resolve_approval_escalation('${J(5)}') AS r`);
 ok(Array.isArray(r2) && r2[0]?.r === false, "  a second close answers false (nothing open), never a fake success");
 const row = (await q(`SELECT * FROM public.job_approval_escalations WHERE job_id = '${J(5)}'`))[0];

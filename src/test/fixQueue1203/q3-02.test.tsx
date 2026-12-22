@@ -120,7 +120,7 @@ describe("Q3-02: gift guides, 25 Days and Holiday", () => {
   });
 
   it("V-586: the calendar says to tap days, tiles read '8 brands', and a phone shows 4 tiles a row", () => {
-    expect(C.claim.intro.startsWith("Tap the day or days you want.")).toBe(true);
+    expect(C.claim.intro.startsWith("Tap any day still to come")).toBe(true);
     expect(dayTileLabel(8, null).label).toBe("8 brands");
     expect(dayTileLabel(1, null).label).toBe("1 brand");
     const css = read("src/pages/sponsor/sponsor.css");

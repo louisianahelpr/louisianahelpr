@@ -6,7 +6,6 @@
  *
  * @mutate supabase/migrations/20260924061853_reports_per_reporter_rate_limit.sql | IF v_hour >= 10 OR v_day >= 30 THEN  -- TS-012 cap | IF false THEN  -- TS-012 cap
  * @mutate src/components/ReportDialog.tsx | toast.error(reportSubmitError(error, t("rep.failed"))); | toast.error(t("rep.failed"));
- * @mutate src/components/profile/SupportInline.tsx | toast.error(reportSubmitError(error, wordInLang("acct.help.sendFailed", "We couldn’t send that. Please try again."))); | toast.error(wordInLang("acct.help.sendFailed", "We couldn’t send that. Please try again."));
  * @mutate src/lib/reportErrors.ts | if (error?.message?.includes("report_rate_limited")) { | if (false) {
  */
 import { readFileSync, statSync } from "node:fs";
@@ -38,7 +37,8 @@ describe("report intake is rate limited (TS-012)", () => {
 
   it("every client insert into reports maps the refusal to copy", () => {
     const inserters = walk("src").filter((f) => /from\("reports"\)\s*\.insert\(/.test(readFileSync(f, "utf8")));
-    expect(inserters.length).toBeGreaterThanOrEqual(2);
+    // FTU-0926 (12-21): the support form sends through contact-support now, so ReportDialog is the one client insert.
+    expect(inserters).toContain("src/components/ReportDialog.tsx");
     expect(inserters.filter((f) => !readFileSync(f, "utf8").includes("reportSubmitError(error"))).toEqual([]);
   });
 

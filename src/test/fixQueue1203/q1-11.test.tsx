@@ -13,7 +13,7 @@
  * mounted (JOB-286 with payout_pending and no payout account; FTU-0384 as the side that did not file).
  *
  * @mutate supabase/migrations/20261203200338_review_notice_pairs_the_reciprocal.sql |       AND reviewer_id = NEW.reviewee_id -- JOB-365 |       -- JOB-365
- * @mutate supabase/migrations/20261203200339_second_fix_request_resets_the_round.sql |   IF NEW.status = 'revision_requested'\n     AND (OLD.status IS DISTINCT FROM 'revision_requested'\n          OR NEW.revision_requested_at IS DISTINCT FROM OLD.revision_requested_at) THEN\n    NEW.revision_deadline | IF NEW.status = 'revision_requested'\n     AND (OLD.status IS DISTINCT FROM 'revision_requested') THEN\n    NEW.revision_deadline
+ * @mutate supabase/migrations/20261221202011_withdrawn_dispute_returns_to_its_fix.sql |   IF NEW.status = 'revision_requested'\n     AND (OLD.status IS DISTINCT FROM 'revision_requested'\n          OR NEW.revision_requested_at IS DISTINCT FROM OLD.revision_requested_at) THEN\n    NEW.revision_deadline | IF NEW.status = 'revision_requested'\n     AND (OLD.status IS DISTINCT FROM 'revision_requested') THEN\n    NEW.revision_deadline
  * @mutate supabase/migrations/20261203200340_auto_tip_skips_manual_tip.sql |         AND mt.source <> 'auto' AND mt.payment_status = 'paid'\n    )\n  UNION ALL |         AND false\n    )\n  UNION ALL
  * @mutate supabase/functions/auto-tip-charge/index.ts |         if ((manualTips ?? []).length > 0) { |         if (false) {
  * @mutate supabase/functions/create-payment/index.ts |       if ((autoTips ?? []).length > 0) { |       if (false) {
@@ -27,7 +27,7 @@
  * @mutate src/components/DisputeTimelineDialog.tsx |       if (dispute) {\n        // JOB-456 |       if (dispute && dispute.opener_id === null) {\n        // JOB-456
  * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx |         {!isDisputer && disputeStatus !== "resolved" && ( |         {false && (
  * @mutate src/pages/jobs/appliedJobCard/DisputedSection.tsx | onClick={() => onViewDispute(job)}>\n                <Camera | onClick={() => {}}>\n                <Camera
- * @mutate src/components/admin/adminDisputes/DisputeCard.tsx |         {record?.poster_answer && ( |         {false && (
+ * @mutate src/components/admin/adminDisputes/DisputeAppRecord.tsx |       {record?.poster_answer && <Side |       {false && <Side
  * @mutate src/pages/jobs/appliedJobCard/helperDisputeCopy.ts |           t("jw.dispute.openedOtherCanAnswer") |           "You opened this. The person who posted this job can answer it."
  * @mutate src/components/DisputeTimelineDialog.tsx | <Link to={supportLink} onClick={onClose} | <Link to="/support?topic=message" onClick={onClose}
  * @mutate src/components/refund/RefundAskChip.tsx |  \|\| helprCanReceive !== true) return null; | ) return null;
@@ -168,13 +168,14 @@ describe("fix queue 12-03 Q1-11", () => {
   it("JOB-285 a second fix request (same status, a new revision_requested_at) resets the round and is counted", () => {
     const round = /IF NEW\.status = 'revision_requested' AND \(OLD\.status IS DISTINCT FROM 'revision_requested' OR NEW\.revision_requested_at IS DISTINCT FROM OLD\.revision_requested_at\) THEN/;
     for (const fn of ["set_revision_deadline", "track_revision_scope_creep"]) {
-      expect(DEFS.get(fn)?.file, fn).toBe("20261203200339_second_fix_request_resets_the_round.sql");
+      expect(DEFS.get(fn)?.file, fn).toBe("20261221202011_withdrawn_dispute_returns_to_its_fix.sql");
       expect(flat(fn), fn).toMatch(round);
     }
     expect(flat("set_revision_deadline")).toMatch(/NEW\.revision_deadline := now\(\) \+ interval '72 hours'; NEW\.revision_completed_at := NULL; NEW\.revision_acceptance_deadline := NULL;/);
     expect(flat("track_revision_scope_creep")).toMatch(/NEW\.revision_count := COALESCE\(OLD\.revision_count, 0\) \+ 1;/);
     // The client's second "Something's not right" stamps a new revision_requested_at, which is what makes it a round.
-    expect(src("src/pages/posts/CompletionChoiceSheet.tsx")).toMatch(/status: "revision_requested",\s*revision_note: description\.trim\(\),\s*revision_requested_at: now,/);
+    // JOB-289: the stamp is the server's now (rpc_request_fix), not the browser's clock.
+    expect(flat("rpc_request_fix")).toMatch(/SET status = 'revision_requested', revision_note = v_text, revision_requested_at = clock_timestamp\(\)/);
   });
 
   it("JOB-363 a paid manual tip ends the automatic tip (SQL both arms, the edge's pre-charge read), an auto tip ends the manual one, and the tip surfaces read both", () => {
@@ -363,7 +364,8 @@ describe("fix queue 12-03 Q1-11", () => {
   });
   it("JOB-456 the admin reads the poster's side on the dispute card", () => {
     expect(src("src/components/admin/AdminDisputes.tsx")).toMatch(/execution_error, helper_response, poster_answer";/);
-    expect(src("src/components/admin/adminDisputes/DisputeCard.tsx")).toMatch(/\{record\?\.poster_answer && \([\s\S]{0,200}Poster's side[\s\S]{0,200}\{record\.poster_answer\}/);
+    expect(src("src/components/admin/adminDisputes/DisputeAppRecord.tsx")).toMatch(/\{record\?\.poster_answer && <Side label="Poster's side" words=\{record\.poster_answer\}/);
+    expect(src("src/components/admin/adminDisputes/DisputeCard.tsx")).toContain("<DisputeSides job={job} record={record}");
   });
   it("JOB-454 'Ask for a refund' shows only when the job's Helpr can receive a request, so the form is never filled in and then refused", async () => {
     // The server's read: the poster's own job, the switch read for the caller AND for the hired Helpr, NULL is false.

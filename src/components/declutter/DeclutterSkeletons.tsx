@@ -28,8 +28,6 @@ import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { DeclutterNotice } from "./declutterUi";
 import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { useScreenfulBelow } from "@/hooks/useScreenfulBelow";
-import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
-import { GuestIntroLines } from "@/components/sections/GuestIntroLines";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
@@ -42,10 +40,8 @@ import { wordInLang } from "@/lib/i18n/inLang";
  */
 export function DeclutterHomeSkeleton({ guestJoin, tab = "browse" }: { guestJoin?: ReactNode; tab?: string } = {}) {
   const desktop = useIsWebDesktop();
-  // Review 12-03: on the web a guest's Declutter wears the site bar and has no tab row (DeclutterGuestHome, owner
-  // 11-27), so no row bones there either, or the first photos jump up when Browse arrives. index.html's copy hides
-  // them with the guest-frame rule (DECLUTTER_GUEST_FRAME_RULE).
-  const guestFrame = useGuestPublicFrame();
+  // A signed-out visitor (index.html's copy is drawn for members and guests at once: guestJoin).
+  const guest = !guestJoin && !hasPersistedAuthToken();
   const map = desktop && safeStorage.getItem("helpr.declutterMapVisible") !== "0";
   return (
     // The Browse silhouette, so no "Search all sections" field: Browse draws its own search at the end of the tabs
@@ -57,40 +53,34 @@ export function DeclutterHomeSkeleton({ guestJoin, tab = "browse" }: { guestJoin
       // Phone (owner 11-08, the Vinted header; just the icon, owner 11-21): the bar shows the real "Declutter" title, then
       // SectionSearchBar's closed row as bones (the magnifier and Filters, 44px each, gap-1). No chips' bones: owner
       // 11-25 moved the category chips into Filters.
-      search={desktop ? undefined : (
+      homeBack={guest}
+      search={desktop || guest ? undefined : (
         <div className="flex shrink-0 items-center justify-end gap-1" aria-hidden data-skeleton-part="search-icons">
           <span className="h-11 w-11 shrink-0 flex items-center justify-center"><Skeleton className="h-5 w-5 rounded-full" /></span>
           <span className="h-11 w-11 shrink-0 flex items-center justify-center"><Skeleton className="h-5 w-5 rounded-full" /></span>
         </div>
       )}
-      // Visual check 12-03: a guest's desktop intro sits above the count row (DeclutterGuestHome), so its bones do too.
       tabs={desktop ? (
-        <div>
-          {!hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop />}
-          <Skeleton className="h-11 w-full rounded-ds-md" aria-hidden />
-        </div>
+        <Skeleton className="h-11 w-full rounded-ds-md" aria-hidden />
       ) : (
         <>
           {/* F153: a member's phone has the section tabs under the search; a guest's has none. index.html's copy
               (guestJoin) always draws the row, and its guest rule hides it (index.css, data-lh-declutter-guest). */}
           {(guestJoin || hasPersistedAuthToken()) && <DeclutterPhoneTabBones />}
-          {/* A guest's phone has the "Jobs | Declutter ... + Sell" row there instead (DeclutterGuestHome); index.html's
-              copy draws it hidden, shown by the same guest rule as the sign-up line. */}
-          {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><DeclutterGuestSwitchBones /></div> : !hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones />}
+          {/* A guest's phone has the "Jobs | Declutter" row there instead, with search and Filters at its end
+              (DeclutterGuestHome). index.html's copy draws it hidden, with the logo bar a guest has above it: its guest
+              rule shows both and hides the member's bar (DECLUTTER_GUEST_FRAME_RULE). */}
+          {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><DeclutterGuestTopBones /><DeclutterGuestSwitchBones /></div> : guest && <DeclutterGuestSwitchBones />}
         </>
       )}
     >
       {/* Q2705 (11-09) drew a guest's sign-up line here in index.html's copy, above the cards. Owner 2026-11-27: a plain
           guest visit has no sign-up line any more (the top bar's "Join / Log in" is the one way in), so the copy draws
           none either and a guest's photos still sit where Browse's land. */}
-      {/* First launch 12-03: a guest's Browse opens with the two intro lines (GuestIntro in its `top` slot, every width).
-          Static text, so drawn for real here, and the photos start where Browse puts them. index.html's copy draws them
-          hidden, shown by the same phone-only guest rule as the row above. */}
-      {guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><GuestIntroLines at="declutter" inGapColumn /></div> : !hasPersistedAuthToken() && !desktop && <GuestIntroLines at="declutter" inGapColumn />}
       {/* Desktop guest: Browse's zero-height results anchor (data-browse-results-top) sits in this gap-4 column before the
           photos, and with the intro gone from Browse's top slot nothing above it takes that gap back, so the bones keep
           the same 16px under it (no jump when Browse arrives). */}
-      {!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />}
+      {desktop && guest && <div aria-hidden data-skeleton-part="results-top" />}
       {/* DEC-039: a link to ?tab=selling or ?tab=buying never paints Browse's photo grid first. */}
       {tab === "selling" ? <ListingsSkeleton /> : tab === "buying" ? <DeclutterTabBones /> : tab === "browse" ? <DeclutterBrowseBones map={map} full={desktop && !map} /> : <TabSkeleton />}
     </SectionScreen>
@@ -115,21 +105,33 @@ function DeclutterPhoneTabBones() {
   );
 }
 
+/** A guest's phone bar (AppTopBar's signed-out row, 56px): the logo with its name, and "Join / Log in". */
+function DeclutterGuestTopBones() {
+  return (
+    <div className="mb-1 flex h-14 items-center gap-2" aria-hidden data-declutter-guest-top-bones="">
+      <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+      <Skeleton className="h-4 w-28 shrink-0 rounded-ds-md" />
+      <Skeleton className="ml-auto h-4 w-20 shrink-0 rounded-ds-md" />
+    </div>
+  );
+}
+
 /**
- * A guest's phone row while Browse loads: the "Jobs | Declutter" tabs and "+ Sell" (DeclutterGuestHome's row: since
- * first launch 12-03 underline tabs over a hairline at y58 like Jobs', "+ Sell" 44px at the end), so the first cards start where
- * Browse puts them and nothing moves when the row arrives. It replaced the
- * category chips' bones (Q2705, 11-09) when owner 11-25 moved the chips into Filters. index.html draws this frame with
- * the first photos in it, and they must not jump either.
+ * A guest's phone row while Browse loads (GuestSectionSwitch): the two tabs over a hairline, then search and Filters, 44px
+ * each, at the right end, so the first photos start where Browse puts them. index.html draws this frame with the first
+ * photos in it, and they must not jump either.
  */
 function DeclutterGuestSwitchBones() {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-border/60" aria-hidden data-declutter-switch-bones="">
-      <div className="flex h-11 items-center gap-5 [.senior-mode_&]:h-12">
-        <Skeleton className="h-4 w-8 shrink-0 rounded-ds-md" />
-        <Skeleton className="h-4 w-16 shrink-0 rounded-ds-md" />
+    <div className="flex min-h-11 items-center justify-between border-b border-border/60" aria-hidden data-declutter-switch-bones="">
+      <div className="flex h-11 items-center gap-7 [.senior-mode_&]:h-12">
+        <Skeleton className="h-4 w-10 shrink-0 rounded-ds-md" />
+        <Skeleton className="h-4 w-20 shrink-0 rounded-ds-md" />
       </div>
-      <Skeleton className="h-11 w-20 shrink-0 rounded-full" />
+      <div className="flex shrink-0">
+        <span className="flex h-11 w-11 items-center justify-end"><Skeleton className="h-5 w-5 rounded-full" /></span>
+        <span className="flex h-11 w-11 items-center justify-end"><Skeleton className="h-5 w-5 rounded-full" /></span>
+      </div>
     </div>
   );
 }

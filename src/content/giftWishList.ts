@@ -3,10 +3,11 @@
  * can add to their list and send their list to someone"; "add hints or things so they know how to use everything").
  * Short, friendly and human (owner's copy rules). Kept out of src/content/giftGuides.ts (the guide data file).
  */
-import { WISH_CORE } from "./giftWishListCore";
+import { inGuideLang } from "./giftGuidesLang";
+import { WISH_CORE_EN } from "./giftWishListCore";
 
-export const WISH = {
-  ...WISH_CORE,
+const WISH_EN = {
+  ...WISH_CORE_EN,
   nameLabel: "List name",
   namePlaceholder: "My Wish List",
   nameHelp: "Give it a name people will recognize, like “Sarah's Christmas wish list.”",
@@ -150,6 +151,9 @@ export const WISH = {
   sharedListTotal: (gifts: number, amount: string | null, unpriced = 0) =>
     `${gifts === 1 ? "1 gift" : `${gifts} gifts`}${amount ? ` · about ${amount}${unpriced > 0 ? ` + ${unpriced} with no price` : ""}` : ""}`,
 } as const;
+/** FTU-1507: in the reader's language (Spanish twin: giftGuidesEs.ts "wishFull"). */
+export const WISH: typeof WISH_EN = inGuideLang(WISH_EN, "wishFull");
+export type WishWords = typeof WISH_EN;
 
 export { HINTS } from "./giftWishListCore";
 

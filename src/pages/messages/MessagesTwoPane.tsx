@@ -3,6 +3,7 @@ import { PageScaffold } from "@/components/ui/PageScaffold";
 import { SectionBoundary } from "@/components/SectionBoundary";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { MESSAGES_LIST_PANE_CLASS } from "./useTwoPane";
+import { INBOX_COLUMN_CLASS, INBOX_GUTTER_CLASS } from "@/components/inbox/InboxTabs";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MessagesSquare } from "lucide-react";
 import { t } from "@/lib/i18n/language";
@@ -36,7 +37,7 @@ export function MessagesTwoPane({ list, chat, hasConversations, empty = false }:
         >
           {/* V-261 (visual audit 12-3): the readable column starts at the page's left edge, under the "Inbox" title, not
               centred ~260px to its right. */}
-          <div data-list-column="" className={`flex-1 min-h-0 flex flex-col px-4 pt-2${spanAll ? " w-full max-w-2xl" : ""}`}>
+          <div data-list-column="" className={`flex-1 min-h-0 flex flex-col ${spanAll ? INBOX_COLUMN_CLASS : INBOX_GUTTER_CLASS}`}>
             <SectionBoundary label={wordInLang("sys.sect.conversations", "conversations")}>{list}</SectionBoundary>
           </div>
         </div>

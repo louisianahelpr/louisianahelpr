@@ -140,6 +140,14 @@ const ALLOWED: Record<string, string> = {
   declutter_mark_order_paid: MONEY,
   declutter_notice_names_item: "logic: names the first item of one order in its notice (\"and N more\")",
   declutter_order_refunds_recorded_cents: MONEY,
+  // SHO-307 (20261221210907): one order's gift share its refunds already gave back; refund arithmetic.
+  shop_order_gift_refunded_cents: MONEY,
+  // SHO-120 (20261221210902): the shop owner's own orders still open on one item (seller_id = auth.uid()).
+  shops_item_open_orders: "counts only the calling shop's own open orders for one item, for the words of its own take-down step, not a stat over members",
+  // SHO-488 (20261221210904): the item named in one order's own notice.
+  shop_order_item_words: "logic: names the first item of one order in its notice (\"and N more\")",
+  // SHO-405 (20261221210906): the caller's own shop chats waiting on them, for their own Messages badge.
+  shop_talks_unread_count: "counts only the caller's own unread shop chats for their own badge, never a cross-member stat",
   shop_order_refunds_recorded_cents: MONEY, // Helpr delivery (20261106194913): one order's own recorded refunds
   // Q2106 S3b (20261105030604): one order's gift paid less what was already restored to the gift balance; refund arithmetic.
   declutter_order_gift_net_cents: MONEY,
@@ -166,6 +174,7 @@ const ALLOWED: Record<string, string> = {
   expire_pending_direct_offers: PURGE,
   export_my_data: "logic: the review-visibility rule inside the caller's own data export",
   get_helper_earnings_export: REVIEW,
+  get_other_earnings_export: "logic: counts the items on one of the member's own orders, to name it on their own statement",
   get_my_quote_requests: REVIEW,
   get_my_reply_latency: REVIEW,
   get_my_saved_helpers: REVIEW,
@@ -239,6 +248,8 @@ const ALLOWED: Record<string, string> = {
   shops_order_terms: LIMIT,
   shops_publish_item: VALID,
   shops_send_talk_message: LIMIT,
+  shop_talk_about: "the caller's own order or request: its item titles and count (SHO-390)",
+  shops_my_talks_summary: "the caller's own chats and unread count, as shops_my_talks lists them (SHO-400)",
   sms_dispatch_due: OPS,
   sms_inbound_keyword: LIMIT,
   sms_phone_prompt_due: "logic: asks for a phone only after the caller's own first job",

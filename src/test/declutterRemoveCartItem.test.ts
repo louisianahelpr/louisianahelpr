@@ -12,10 +12,10 @@
  * defects: anyone's line, no live-page refusal, order not superseded, item not released, no switch gate, anon
  * granted, a paid line removable).
  */
-// @mutate supabase/migrations/20261209140000_declutter_remove_after_page_closed.sql |   SELECT c.item_id, c.swap_id INTO v_item, v_swap FROM public.declutter_cart_items c WHERE c.id = p_line_id AND c.buyer_id = v_uid; |   SELECT c.item_id, c.swap_id INTO v_item, v_swap FROM public.declutter_cart_items c WHERE c.id = p_line_id;
-// @mutate supabase/migrations/20261209140000_declutter_remove_after_page_closed.sql |      AND COALESCE(o.checkout_page_open_until, o.created_at + interval '35 minutes') > now() THEN |      AND false THEN
+// @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |   SELECT c.item_id, c.swap_id INTO v_item, v_swap FROM public.declutter_cart_items c WHERE c.id = p_line_id AND c.buyer_id = v_uid; |   SELECT c.item_id, c.swap_id INTO v_item, v_swap FROM public.declutter_cart_items c WHERE c.id = p_line_id;
+// @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |      AND COALESCE(o.checkout_page_open_until, o.created_at + interval '35 minutes') > now() THEN |      AND false THEN
 // @mutate supabase/migrations/20261028221904_declutter_remove_cart_item.sql |   'removed'              -- the buyer took it out |   'gone'              -- the buyer took it out
-// @mutate supabase/migrations/20261209140000_declutter_remove_after_page_closed.sql |   v_status text;\nBEGIN\n  PERFORM public.require_feature('declutter');\n  IF v_uid IS NULL THEN |   v_status text;\nBEGIN\n  IF v_uid IS NULL THEN
+// @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |   v_status text;\nBEGIN\n  PERFORM public.require_feature('declutter');\n  IF v_uid IS NULL THEN |   v_status text;\nBEGIN\n  IF v_uid IS NULL THEN
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";

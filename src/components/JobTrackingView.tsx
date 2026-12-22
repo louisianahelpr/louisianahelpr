@@ -23,13 +23,10 @@ import type { JobTrackingModel } from "./JobTracking";
 import { TrackingStatusLine } from "./TrackingStatusLine";
 import { EnRouteSharingNote } from "@/components/tracker/EnRouteSharingNote";
 import { ArrivalWayOutNote } from "@/components/tracker/ArrivalWayOutNote";
+import { stepAction } from "@/components/tracker/stepAction";
 import "@/lib/i18n/enTracker";
-import type { MsgKey } from "@/lib/i18n/en";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow"; // FTU-1729: the face reads the same 2 hours
 import { t } from "@/lib/i18n/language";
-
-/** The next step's button words in the member's language (F260q); STATUSES keeps the English. */
-const stepAction = (key: string): string => t(`trk.act.${key}` as MsgKey);
 
 // Lazy-load the Leaflet tracking map so the ~45KB Leaflet bundle is only
 // pulled in when a tracking card between On the way and Done is visible.
@@ -57,8 +54,7 @@ export function JobTrackingView(m: JobTrackingModel) {
     displaySteps,
     doneFloorActive,
     embedded,
-    enRouteMode,
-    retryEnRoute,
+    enRouteMode, retryEnRoute, seen,
     helperConfirmedAt,
     helperDayofConfirmedAt,
     helperHasConfirmed,
@@ -133,6 +129,7 @@ export function JobTrackingView(m: JobTrackingModel) {
         displaySteps={displaySteps}
         displayIdx={displayIdx}
         viewer={_isOwner ? "poster" : "helpr"}
+        seen={seen}
       />
 
       {/* THE OTHER PARTY IS NO LONGER DRAWN HERE. It sat between the rail and
@@ -158,7 +155,7 @@ export function JobTrackingView(m: JobTrackingModel) {
               destLat={jobLatitude}
               destLng={jobLongitude}
               destinationLabel={arrivalOnMap ? settledArrivalLabel : null}
-              helperLive={tracking.status === "on_the_way"}
+              helperLive={tracking.status === "on_the_way" && !seen}
               viewer={_isOwner ? "poster" : "helpr"}
             />
           </Suspense>
@@ -432,7 +429,10 @@ export function JobTrackingView(m: JobTrackingModel) {
 
         const disabledReason = updating
           ? "Saving your update — one moment…"
-          : isLocked
+          // JOB-486: a come-back moved the job's start, so its lock would name 2 hours before it, too early for done.
+          : doneBeforeContinueDay
+            ? continueDayNote
+            : isLocked
             ? lockMessage
             : arrivalBlockReason
               ?? arrivalRefusalReason
@@ -442,7 +442,6 @@ export function JobTrackingView(m: JobTrackingModel) {
               // photograph "as it was when you got there" anyway.
               ?? (needsBeforePhoto ? BEFORE_PHOTO_GATE_REASON : null)
               ?? (needsProof ? requiredProof({ require_photo_proof: requirePhotoProof ?? true }).reason : null)
-              ?? (doneBeforeContinueDay ? continueDayNote : null)
               ?? (doneNeedsNewDayPhoto ? continueDayPhotoNote : null);
         // Amber, like the arrival gate: both are the helper being told what
         // blocks the next step, not a neutral status. The before-photo gate is

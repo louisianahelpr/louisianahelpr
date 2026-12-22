@@ -180,13 +180,13 @@ describe("Q4-67 JOB-050: a ZIP Louisiana doesn't have is told on When and where"
     expect(zipBlocks("short")).toBe(true);
     expect(zipBlocks("unknown")).toBe(true);
     expect(zipBlocks(null)).toBe(false);
-    expect(zipProblemWords("unknown", "70999")).toBe("We don't know ZIP 70999 in Louisiana. Check it, or pick your address from the list.");
+    expect(zipProblemWords("unknown", "70999")).toBe("We don’t know ZIP 70999 in Louisiana. Check it, or pick your address from the list.");
   });
 
   it("JOB-050: an unknown ZIP: the warning under the ZIP, the step is not complete, and Continue says to check it", () => {
     const { logisticsComplete } = renderStep({ zipCode: "70999", zipIssue: "unknown" }, 3);
     expect(logisticsComplete).toBe(false);
-    expect(screen.getByText("We don't know ZIP 70999 in Louisiana. Check it, or pick your address from the list.")).toBeTruthy();
+    expect(screen.getByText("We don’t know ZIP 70999 in Louisiana. Check it, or pick your address from the list.")).toBeTruthy();
     const next = screen.getByRole("button", { name: /Check the ZIP to continue/ });
     expect(next).toBeDisabled();
   });

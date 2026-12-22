@@ -5,10 +5,14 @@ import { NativeRadio } from "@/components/ui/NativeRadio";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { saveOrShareFile } from "@/lib/fileExport";
 import { PRINTABLES_WORDS as W } from "@/content/printablesMaker";
-import { PRINTABLE_PAGES, booksOf, printablesOnPage, printablesRedirect, type DownloadProduct, type OverlayProduct, type PrintablePageKey } from "@/content/printables";
+import { giftGuides as G } from "@/content/giftGuides";
+import { PRINTABLE_PAGES, PRINTABLE_TEXT, booksOf, printablesOnPage, printablesRedirect, type DownloadProduct, type OverlayProduct, type PrintablePageKey } from "@/content/printables";
 import { FunBody, funHeader } from "../fun/FunPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
+
+/** FTU-1026: a printable's own words in the reader's language. */
+const T = (words: string) => PRINTABLE_TEXT.text(words);
 
 /**
  * The free printables (owner 2026-11-20): free holiday printables the owner designs in Canva. Each kind is its own page
@@ -58,10 +62,10 @@ function DownloadCard({ p }: { p: DownloadProduct }) {
           <article key={b.href} className="pr-card pr-book" data-printable-book={b.href}>
             <img loading="lazy" decoding="async" src={b.preview} alt="" className="pr-card-img pr-book-img" width={478} height={640} />
             <div className="pr-card-body">
-              <h2 className="pr-card-title">{b.title}</h2>
+              <h2 className="pr-card-title">{T(b.title)}</h2>
               <div className="pr-card-btns" data-printable-links={b.href}>
-                <Button type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(b.href)} aria-label={`${b.label}, ${b.title.toLowerCase()}`} data-printable-download={b.href}>
-                  {b.label}{"\u00a0›"}
+                <Button type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(b.href)} aria-label={`${T(b.label)}, ${T(b.title).toLowerCase()}`} data-printable-download={b.href}>
+                  {T(b.label)}{"\u00a0›"}
                 </Button>
               </div>
             </div>
@@ -77,39 +81,35 @@ function DownloadCard({ p }: { p: DownloadProduct }) {
     <li id={p.id} className={`pr-card${p.section === "banners" ? " pr-card-wide" : ""}`} data-printable-card={p.id}>
       <img loading="lazy" decoding="async" src={p.preview} alt="" className="pr-card-img" width={160} height={207} />
       <div className="pr-card-body">
-        <h2 className="pr-card-title">{p.title}</h2>
-        <p>{p.blurb}</p>
+        <h2 className="pr-card-title">{T(p.title)}</h2>
+        <p>{T(p.blurb)}</p>
         {/* Owner 2026-11-22 #15 ("remove the circles around the print buttons. put print it as below the buttons next to
             the print at walgreens button"): the downloads are plain text links like "Order a print at Walgreens ›", all on one
             row (12x18 print ›  Wide banner ›  Order a print at Walgreens ›), each 44px tall: the shared link Button. */}
         <div className="pr-card-btns" data-printable-links={p.id}>
           {p.files.map((f) => (
             <Button key={f.href} type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(f.href)} data-printable-download={f.href}>
-              {busy === f.href ? W.downloading : <>{f.label}{"\u00a0›"}</>}
+              {busy === f.href ? W.downloading : <>{T(f.label)}{"\u00a0›"}</>}
             </Button>
           ))}
           {/* Owner 2026-11-21: the banner says where to print it cheaply (a plain link for now; no affiliate program yet). */}
           {p.printAt && (
             <Button asChild variant="link" size="inlineTap" className="pr-link">
               <a href={p.printAt.href} target="_blank" rel="noopener noreferrer" data-printable-print-at={p.id}>
-                {p.printAt.label}{"\u00a0›"}<span className="sr-only"> (opens in a new tab)</span>
+                {T(p.printAt.label)}{"\u00a0›"}<span className="sr-only"> ({G.newTab})</span>
               </a>
             </Button>
           )}
         </div>
         {err && <p className="pr-err" role="alert">{DOWNLOAD_FAILED}</p>}
-        {p.cta && <Link to={p.cta.to} className="gg-link">{p.cta.label} ›</Link>}
+        {p.cta && <Link to={p.cta.to} className="gg-link">{T(p.cta.label)} ›</Link>}
       </div>
     </li>
   );
 }
 
-/** Each page's title (its h1). */
-const PAGE_WORDS: Record<PrintablePageKey, { title: string }> = {
-  tags: { title: W.tagsTitle },
-  coloring: { title: W.coloringTitle },
-  banners: { title: W.bannersTitle },
-};
+/** Each page's title (its h1), read as the page draws so it follows the language. */
+const PAGE_TITLE = { tags: "tagsTitle", coloring: "coloringTitle", banners: "bannersTitle" } as const satisfies Record<PrintablePageKey, keyof typeof W>;
 
 /**
  * The old one-page address (/gift-guides/printables) forwards to the page its #anchor names, else Gift tags (old links,
@@ -131,7 +131,7 @@ export default function Printables() {
 
 function PrintablesPage({ page, path }: { page: PrintablePageKey; path: (typeof PRINTABLE_PAGES)[number]["path"] }) {
   const shown = printablesOnPage(page);
-  const words = PAGE_WORDS[page];
+  const words = { title: W[PAGE_TITLE[page]] };
   const makers = shown.filter((p): p is OverlayProduct => p.kind === "overlay");
   const downloads = shown.filter((p): p is DownloadProduct => p.kind === "download");
   const { hash } = useLocation();
@@ -161,16 +161,16 @@ function PrintablesPage({ page, path }: { page: PrintablePageKey; path: (typeof 
                 <NativeRadio name="printable-maker" value={m.id} checked={m.id === active} onChange={() => setActive(m.id)} className="sr-only" />
                 <img src={m.designs[0].thumb ?? m.designs[0].image} alt="" width={56} height={Math.round((56 * m.size.h) / m.size.w)} />
                 <span>
-                  <b>{m.title}</b>
-                  <small>{m.blurb}</small>
+                  <b>{T(m.title)}</b>
+                  <small>{T(m.blurb)}</small>
                 </span>
               </label>
             ))}
           </div>
         )}
         {product && (
-          <section id={makers.length > 1 ? undefined : product.id} className="gg-fun-card" aria-label={`${W.making}: ${product.title}`}>
-            {makers.length > 1 && <h2>{product.title}</h2>}
+          <section id={makers.length > 1 ? undefined : product.id} className="gg-fun-card" aria-label={`${W.making}: ${T(product.title)}`}>
+            {makers.length > 1 && <h2>{T(product.title)}</h2>}
             <Suspense fallback={<p className="gg-fun-note" role="status">{W.loading}</p>}>
               <NameMaker key={product.id} product={product} />
             </Suspense>

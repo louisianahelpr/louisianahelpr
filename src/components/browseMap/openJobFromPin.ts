@@ -55,5 +55,5 @@ export function openJobFromPin({ jobId, lists, open, onError, fetchJob = fetchJo
       if (fetched) open(fetched);
       else onError("That job is no longer available.");
     })
-    .catch(() => onError("Couldn't open that job. Try again."));
+    .catch(() => onError("Couldn’t open that job. Try again."));
 }

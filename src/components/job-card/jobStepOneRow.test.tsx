@@ -517,7 +517,7 @@ const CASES: Array<{
   // ── /posts, poster ──
   {
     name: "Posts · Open (Share · Boost · Edit · Cancel)",
-    render: () => wrap(<OpenStep {...posterCtx(makeJob({ status: "open", helper_id: null, date_needed: "2099-01-01" }))} />),
+    render: () => wrap(<OpenStep {...posterCtx(makeJob({ status: "open", helper_id: null, date_needed: "2099-01-01", created_at: "2026-01-01T00:00:00Z" }))} />),
     minControls: 4,
     primary: [],
   },

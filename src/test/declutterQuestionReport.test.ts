@@ -6,7 +6,7 @@
  * flagged).
  *
  * @mutate supabase/migrations/20261106191100_homes_talk_report_and_export.sql | 'declutter_question'::text, 'declutter_answer'::text, 'declutter_review'::text, | 'declutter_question'::text, 'declutter_review'::text,
- * @mutate supabase/migrations/20261112094500_shops_review_report.sql | it.seller_id)) THEN\n      RAISE EXCEPTION 'report_own_content' USING ERRCODE = '42501'; | it.seller_id)) THEN\n      NULL;
+ * @mutate supabase/migrations/20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql | it.seller_id)) THEN\n      RAISE EXCEPTION 'report_own_content' USING ERRCODE = '42501'; | it.seller_id)) THEN\n      NULL;
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |   IF v_uid IS NULL OR NOT public.has_role(v_uid, 'admin'::public.app_role) THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  IF p_part IS NULL | IF false THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  IF p_part IS NULL
  * @mutate supabase/migrations/20261101021934_declutter_question_report.sql | REVOKE ALL ON FUNCTION public.declutter_admin_reported_questions(uuid[]) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_admin_reported_questions(uuid[]) FROM PUBLIC;
  */
@@ -32,12 +32,12 @@ describe("Declutter questions and answers can be reported (B48)", () => {
     // Shops H2 (20261105182210) restated both again with the shop types and branch; the question rules are unchanged.
     // Q1947 (20261105225245) restated both once more with shop_talk_message, and the Homes report (20261106165850)
     // with home_listing, and Homes messages (20261106191100) with home_talk_message; the question rules are unchanged.
-    // Q1948 L46 (20261112094500) restated the type CHECK with shop_review; the question rules are unchanged.
-    expect(typeFile).toBe("20261112094500_shops_review_report.sql");
+    // Q1948 L46 (20261112094500) restated the type CHECK with shop_review, and SHO-336 (20261221210830) with shop_custom_request; the question rules are unchanged.
+    expect(typeFile).toBe("20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql");
     // Q2390 p37 (20261103222939) restated the trigger function verbatim with its not-found as PT404 only; Shops H2
     // (20261105182210) restated it again with the shop branch added.
-    // Q1948 L46 (20261112094500) restated it with the shop_review branch.
-    expect(DEFS.get("report_message_party_and_copy")?.file ?? "").toContain("20261112094500_shops_review_report.sql");
+    // Q1948 L46 (20261112094500) restated it with the shop_review branch, and SHO-336 (20261221210830) with shop_custom_request.
+    expect(DEFS.get("report_message_party_and_copy")?.file ?? "").toContain("20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql");
     expect(flat("report_message_party_and_copy").length).toBeGreaterThan(1500);
   });
 

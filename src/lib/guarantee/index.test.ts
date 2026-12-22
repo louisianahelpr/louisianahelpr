@@ -67,7 +67,7 @@ import {
 } from "./index";
 import { GUARANTEE_RPC_ERROR_COPY as COPY } from "./errorCopy";
 
-const GENERIC = "We couldn't save that. Check your connection and try again.";
+const GENERIC = "We couldn’t save that. Check your connection and try again.";
 
 beforeEach(() => {
   h.queue.length = 0;

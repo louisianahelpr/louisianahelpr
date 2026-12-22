@@ -58,6 +58,7 @@ describe("group jobs — withdrawal gate", () => {
     // (useJobEntry:96) — and the coercion being absent is not enough either,
     // because then the control offers something the submit silently discards.
     const logistics = read("src/components/postjob/LogisticsSection.tsx");
+    const jobTypes = read("src/components/postjob/jobTypeOptions.ts");
     const submit = read("src/pages/post-job/jobSubmitHelpers.ts");
 
     // STRUCTURE, NOT A SOURCE STRING. This read
@@ -83,7 +84,7 @@ describe("group jobs — withdrawal gate", () => {
     // a gate from its inverse. So pin both arms: the consequent is the array
     // that CONTAINS the group option, and the alternate is empty.
     expect(
-      logistics,
+      jobTypes,
       'the "group" segment must be the TRUE arm of GROUP_JOBS_ENABLED, with an empty false arm',
     ).toMatch(
       /GROUP_JOBS_ENABLED\s*\?\s*\(?\[[\s\S]{0,80}?["']group["'][\s\S]{0,80}?\]\s*(?:as const\s*)?\)?\s*:\s*\[\s*\]/,
@@ -139,4 +140,4 @@ describe("group jobs — withdrawal gate", () => {
 
 // Un-gate the Group segment: the withdrawn feature comes straight back into
 // the post-a-job form while the flag still reads false.
-// @mutate src/components/postjob/LogisticsSection.tsx | ...(GROUP_JOBS_ENABLED ? ([{ value: "group", label: "Group" }] as const) : []), | ...([{ value: "group", label: "Group" }] as const),
+// @mutate src/components/postjob/jobTypeOptions.ts | ...(GROUP_JOBS_ENABLED ? ([{ value: "group", label: "Group" }] as const) : []), | ...([{ value: "group", label: "Group" }] as const),

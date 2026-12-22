@@ -8,6 +8,9 @@ import { DATE, SEED_JOBS } from "./seedData";
 //   RUN_APPSTORE_SHOTS=1 PLAYWRIGHT_WEB_SERVER=1 \
 //     npx playwright test --project=happy-path appstore-screenshots
 //
+// These are the RAW frames. The store set is made from them, each with a caption and in newcomer order (FTU-1567):
+//   node scripts/caption-appstore-screenshots.mjs e2e-artifacts/appstore
+//
 // It drives the ACTUAL signed-in app with every Supabase call answered by the happy-path mocks (fixtures.ts), so
 // the sample content below is all there is: no real member, listing or message is ever read, and no request
 // reaches the live backend. The "nothing reaches the backend" half is not assumed, it is checked on every shot

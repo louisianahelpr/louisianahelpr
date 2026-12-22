@@ -94,7 +94,8 @@ export default function ShopPickupAddressSection({ lockedNote = null }: { locked
       // checks it, as before).
       try {
         const ok = await checkPickupTax();
-        if (ok) showSaved(t("sed.pk.taxOk"));
+        if (ok === "limit") showSaved(t("sed.pk.taxLater"));
+        else if (ok) showSaved(t("sed.pk.taxOk"));
       } catch {
         /* the order still checks it */
       }

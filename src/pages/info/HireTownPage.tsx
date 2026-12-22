@@ -145,6 +145,11 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
             </Link>
           </Button>
           </div>
+          {/* V-017 (visual audit 12-03): someone who does this work lands here too, and every button was for hiring. */}
+          <p className="text-ds-15 text-muted-foreground" data-town-find-jobs="">
+            {wordInLang("pub.town.doThisWork", "Do this kind of work yourself?")}{" "}
+            <Link to="/jobs" className="font-semibold underline underline-offset-2" style={ink}>{wordInLang("pub.town.findJobs", "Find jobs")}</Link>
+          </p>
         </section>
         <Suspense fallback={null}>
           <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} />

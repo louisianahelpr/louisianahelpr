@@ -3,7 +3,7 @@
  * told about. A crew has no jobs.helper_id, so the fix form told nobody and no member could mark the fix done.
  *
  * Layers: the card routes a crew's "Something's not right" to the problem report (PostedJobActions, both openers);
- * the sheet never shows the fix form on a crew (CompletionChoiceSheet); create-payment's request_revision refuses a
+ * the sheet never shows the fix form on a crew (CompletionChoiceSheet); rpc_request_fix refuses a
  * crew; the newest trigger refuses a crew job entering revision_requested from any writer.
  * Behaviour (real Postgres): src/test/pglite/crewNeverRevisionRequested.pglite.mjs (old state moves, new refuses).
  *
@@ -11,7 +11,7 @@
  * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |       if (job.is_group_job) { onDispute(job); return; } // JOB-496 |       // JOB-496
  * @mutate src/pages/posts/CompletionChoiceSheet.tsx |     if (open) setMode(groupJob ? "choice" : startMode); |     if (open) setMode(startMode);
  * @mutate src/pages/posts/CompletionChoiceSheet.tsx |                   if (groupJob) { |                   if (false) {
- * @mutate supabase/functions/create-payment/index.ts |       if (job.is_group_job) throw new PublicError("On a crew job, use Report a problem. | if (false) throw new PublicError("On a crew job, use Report a problem.
+ * @mutate supabase/migrations/20261221202009_request_fix_in_one_call.sql |   IF COALESCE(v_job.is_group_job, false) THEN |   IF false THEN
  * @mutate supabase/migrations/20261215232119_crew_jobs_never_revision_requested.sql |      AND COALESCE(NEW.is_group_job, false) |      AND false
  */
 import { describe, expect, it } from "vitest";
@@ -39,12 +39,11 @@ describe("a crew's 'Something's not right' reaches every member (JOB-496)", () =
     expect(code("src/pages/posts/postedJobCard/steps/InProgressStep.tsx")).toContain("onReportProblem={() => onDispute(job)}");
   });
 
-  it("create-payment's request_revision refuses a crew", () => {
-    const src = code("supabase/functions/create-payment/index.ts");
-    const at = src.indexOf('action === "request_revision"');
-    expect(at).toBeGreaterThan(0);
-    const branch = src.slice(at, src.indexOf(".update(", at));
-    expect(branch).toMatch(/if \(job\.is_group_job\) throw new PublicError/);
+  it("rpc_request_fix refuses a crew before it writes anything", () => {
+    const src = blankSqlComments(readFileSync(resolve(root, "supabase/migrations/20261221202009_request_fix_in_one_call.sql"), "utf8"));
+    const refusal = src.search(/IF COALESCE\(v_job\.is_group_job, false\) THEN\s*RAISE EXCEPTION 'crew_job_no_revision'/);
+    expect(refusal).toBeGreaterThan(0);
+    expect(src.indexOf("INSERT INTO public.job_revisions")).toBeGreaterThan(refusal);
   });
 
   it("the newest trigger refuses a crew job entering revision_requested", () => {

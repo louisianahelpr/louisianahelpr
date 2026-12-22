@@ -50,7 +50,7 @@
  * @mutate src/components/shops/ShopDashboardView.tsx |   return name ? tr("shb.dash.title", { name, item }) : item; |   return item;
  * @mutate src/components/shops/ShopDashboardView.tsx |   const item = rest.length > 0 ? tr("shb.dash.more", { item: one, n: rest.length }) : one; |   const item = one;
  * @mutate src/components/shops/ShopDashboardView.tsx |   const from = (o: ShopOrder) => orderTitle(o, buyerNames.data?.[o.id]); |   const from = (_o: ShopOrder) => "New order";
- * @mutate src/pages/shops/ShopDashboardPage.tsx |           <ShopDashboardView embedded header={(id) => <MyShopActions shopId={id} />} footer={<ShopSettings />} />\n | \n
+ * @mutate src/components/shops/ShopsHomeView.tsx | <ShopDashboardView embedded header={(id) => <MyShopActions shopId={id} />} footer={<ShopSettings />} /> | null
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -185,7 +185,7 @@ vi.mock("@/components/declutter/useDeclutterOrigin", () => ({ useDeclutterOrigin
 import ShopPage from "@/pages/shops/ShopPage";
 import "@/components/shops/ShopView"; // ShopPage loads it on demand (SHO-156): warm, so the first case is not timing its import
 import ShopOrdersPage from "@/pages/shops/ShopOrdersPage";
-import ShopDashboardPage from "@/pages/shops/ShopDashboardPage";
+import ShopDashboardPage from "@/test/helpers/ShopDashboardHarness";
 import ShopsPage from "@/pages/shops/ShopsPage";
 import { readyDateProblem } from "@/lib/shops/orders";
 import { __resetLangForTests, setLang } from "@/lib/i18n/language";
@@ -563,7 +563,6 @@ describe("/shops/dashboard", () => {
     expect(screen.queryByTestId("shop-handover-settings-toggle")).toBeNull();
   });
   // One name (F12), V-462: the page is "My shop" (as "My orders"); never "Shop dashboard".
-  // @mutate src/pages/shops/ShopDashboardPage.tsx |       <AppPage title={t("shb.dash.pageTitle")} backTo="/shops"> |       <AppPage title="Shop dashboard" backTo="/shops">
   it("the page is titled My shop", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
     orders.fetchCancelPolicy.mockResolvedValue("until_accept");
@@ -697,7 +696,7 @@ describe("the dashboard entries", () => {
  * dashboard and the handover, each through the route page.
  * @mutate src/components/shops/ShopOrderSheet.tsx |       {itemsCents > 0 ? ( |       {true ? (
  * @mutate src/components/shops/ShopReviewOrderBar.tsx | <span>{t("sho.bar.plusTax", { price: formatCents(cents) })}</span> | <span>{formatCents(cents)}</span>
- * @mutate src/components/shops/ShopOrderSheet.tsx |                 {tr("sho.sheet.helprBtn", shopHelprDeliveryWords())} |                 {tr("sho.sheet.helpr")}
+ * @mutate src/components/shops/ShopFulfillmentFields.tsx | choiceButton("helpr", tr("sho.sheet.helprBtn", shopHelprDeliveryWords())) | choiceButton("helpr", tr("sho.sheet.helpr"))
  * @mutate src/components/shops/ShopOrderOptions.tsx | <Button type="button" size="iconMd" variant="outline" aria-label={t("sho.opt.more" | <Button type="button" size="icon" variant="outline" aria-label={t("sho.opt.more"
  * @mutate src/components/shops/ShopDashboardView.tsx |   const waiting = all.filter((o) => o.status === "held").sort(byAnswerDeadline); |   const waiting = all.filter((o) => o.status === "held");
  * @mutate src/components/shops/ShopDashboardView.tsx |   const accepted = all.filter(toMake).sort(byReadyDate); |   const accepted = all.filter(toMake);
@@ -707,7 +706,7 @@ describe("the dashboard entries", () => {
  * @mutate src/components/shops/ShopDashboardView.tsx |             emptyLine={false} |             emptyLine
  * @mutate src/components/shops/ShopDashboardView.tsx |       if (orderMovedOn(err)) { |       if (false) {
  * @mutate src/components/shops/ShopDashboardView.tsx |       if (status === "answer" && !othersWaiting) toggleStatus("answer"); |       void othersWaiting;
- * @mutate src/components/shops/ShopDashboardView.tsx | (orders.isLoading \|\| !payoutSettled \|\| strikesFirstRead \|\| (orderIds.length > 0 && buyerNames.isLoading)) | (orders.isLoading \|\| !payoutSettled \|\| strikesFirstRead)
+ * @mutate src/components/shops/ShopDashboardView.tsx | \|\| (orderIds.length > 0 && buyerNames.isLoading) | \|\| false
  * @mutate src/components/shops/ShopHandoverActions.tsx |           {porch && restNotYet && !h?.ready_at ? ( |           {false ? (
  * @mutate src/components/shops/ShopMyOrdersView.tsx |       if (orderMovedOn(err)) setWithdrawing(null); |       void orderMovedOn;
  */
@@ -736,8 +735,11 @@ describe("Shops deep audit 12-03 lane 06: the order sheet and the review bar", (
     expect(words["sho.sheet.shopDeliversFree"]).toBe("Shop delivers · free");
     expect(words["sho.sheet.helprBtn"]).toBe("Helpr delivery · {base} + {perMile}/mile");
     const sheet = readFileSync(join(process.cwd(), "src/components/shops/ShopOrderSheet.tsx"), "utf8");
-    expect(sheet).toContain('tr("sho.sheet.pickupBtn")');
-    expect(sheet).toContain('tr("sho.sheet.helprBtn", shopHelprDeliveryWords())');
+    // SHO-329: the choice is one component, shared with a custom order.
+    expect(sheet).toContain("<ShopDeliveryChoice");
+    const choice = readFileSync(join(process.cwd(), "src/components/shops/ShopFulfillmentFields.tsx"), "utf8");
+    expect(choice).toContain('tr("sho.sheet.pickupBtn")');
+    expect(choice).toContain('tr("sho.sheet.helprBtn", shopHelprDeliveryWords())');
     expect(sheet).toContain('<dt>{tr("sho.sheet.shopDelivery")}</dt>');
     expect(sheet).toContain('<dt>{tr("sho.sheet.helpr")}</dt>');
   });

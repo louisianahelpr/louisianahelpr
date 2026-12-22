@@ -14,14 +14,16 @@
  * threads, null above threads.
  */
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { getNotificationServerSnapshot, getNotificationSnapshot, subscribeNotifications } from "@/components/notificationPanel/notificationStore";
 import { useSearchParams } from "react-router-dom";
 import { Store } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ListRow } from "@/components/ui/ListRow";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { fetchMyShopTalks, MY_SHOP_TALKS_KEY, type ShopTalkRow } from "@/lib/shops/talk";
+import { MY_SHOP_TALKS_KEY, type ShopTalkRow } from "@/lib/shops/talk";
+import { useMyShopTalks } from "@/lib/shops/useMyShopTalks";
+import { OlderShopTalks } from "@/components/shops/OlderShopTalks";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CONVERSATION_ROW_AVATAR, CONVERSATION_ROW_FRAME, UNREAD_MARK } from "./ConversationRow";
 import { rowAge } from "./rowAge";
@@ -56,7 +58,7 @@ function useShopTalksFollowBell() {
 }
 
 export function ShopTalkRows({ empty, onlyUnread = false, query = "" }: { empty: ReactNode; onlyUnread?: boolean; query?: string }) {
-  const talks = useQuery({ queryKey: MY_SHOP_TALKS_KEY, queryFn: fetchMyShopTalks, staleTime: 30_000 });
+  const talks = useMyShopTalks();
   useShopTalksFollowBell();
   const [params, setParams] = useSearchParams();
   const openTalk = (talkId: string) => {
@@ -65,7 +67,7 @@ export function ShopTalkRows({ empty, onlyUnread = false, query = "" }: { empty:
     // SHO-410: closing the sheet goes back over this push instead of adding a second copy of the page.
     setParams(next, { state: { talkPushed: true } });
   };
-  if (talks.isError) {
+  if (talks.isError && !talks.data) {
     return (
       <div className={empty ? "px-3 py-3" : undefined}>
         <ErrorState variant="inline" title={t("msg.shop.inboxFailed")} body={shopsErrorMessage(talks.error)} onRetry={() => void talks.refetch()} />
@@ -95,7 +97,8 @@ export function ShopTalkRows({ empty, onlyUnread = false, query = "" }: { empty:
   // SHO-395: Messages' search finds a shop chat by its name (the shop's, or the shopper's first name).
   const q = query.trim().toLocaleLowerCase();
   const rows = q ? unreadRows.filter((r) => r.other_label.toLocaleLowerCase().includes(q)) : unreadRows;
-  if (rows.length === 0) return <>{empty}</>;
+  // SHO-400: Unread and search look through the chats already loaded, so the older ones stay one tap away.
+  if (rows.length === 0) return <>{empty}{talks.hasNextPage && <div className="px-3 pb-3"><OlderShopTalks talks={talks} /></div>}</>;
   return (
     // In the empty-threads branch the pane has no padding of its own (ConversationList), so the list brings it.
     <section className={empty ? "px-3 py-3" : undefined} aria-label={t("msg.shop.inboxLabel")} data-shop-talk-list="">
@@ -126,6 +129,7 @@ export function ShopTalkRows({ empty, onlyUnread = false, query = "" }: { empty:
           );
         })}
       </ul>
+      <OlderShopTalks talks={talks} />
       {/* The chat sheet for a tapped row (?talk=) is mounted on the Messages page (useMessageSections.talkSheet). */}
     </section>
   );

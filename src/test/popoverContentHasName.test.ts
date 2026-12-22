@@ -16,7 +16,7 @@ import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readdirSync } from "./helpers/trackedFiles";
 
-// @mutate src/components/profile/HelperStreakBadge.tsx | aria-label="5-star streak" | data-x="5-star streak"
+// @mutate src/components/profile/HelperStreakBadge.tsx | aria-label={wordInLang("jt.streak.5StarStreak2", "5-star streak")} | data-x={wordInLang("jt.streak.5StarStreak2", "5-star streak")}
 
 const ROOT = resolve(__dirname, "..");
 

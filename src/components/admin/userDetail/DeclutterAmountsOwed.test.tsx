@@ -54,7 +54,7 @@ describe("DeclutterAmountsOwed", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Clear what's left" }));
     fireEvent.click(screen.getByRole("button", { name: /Clear \$1\.63/ }));
-    expect(toastError).toHaveBeenCalledWith("Say why you're clearing it.");
+    expect(toastError).toHaveBeenCalledWith("Say why you’re clearing it.");
     expect(rpcMock).not.toHaveBeenCalledWith("declutter_admin_waive_fee_debt", expect.anything());
 
     fireEvent.change(screen.getByLabelText("Why you're clearing it"), { target: { value: "Ban overturned on appeal" } });

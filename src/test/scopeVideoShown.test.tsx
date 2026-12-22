@@ -12,8 +12,7 @@
  *   (D) the Review step plays the picked clip; the browse sheet and the job page draw the shared player
  *       (the job page's render test is in src/pages/jobs/jobPage/JobPage.test.tsx).
  *
- * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql |     helper_fee_percent,\n    scope_video_url,\n    date_window_end\n   FROM jobs |     helper_fee_percent,\n    date_window_end\n   FROM jobs
- * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql |     helper_fee_percent,\n    scope_video_url,\n    date_window_end\n   FROM jobs |     helper_fee_percent,\n    date_window_end\n   FROM jobs
+ * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql | THEN NULL::text ELSE scope_video_url END AS scope_video_url, | THEN NULL::text ELSE scope_video_url END AS walkthrough_url,
  * @mutate src/lib/jobColumns.ts | ["helper_fee_percent", "scope_video_url", "date_window_end"] as const; | ["helper_fee_percent", "date_window_end"] as const;
  * @mutate src/hooks/useDashboardData.ts | "id, title, description, scope_video_url, | "id, title, description,
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | const BASE_COLUMNS =\n  "id, title, description, scope_video_url, | const BASE_COLUMNS =\n  "id, title, description,
@@ -55,7 +54,8 @@ describe("A2-B6: a job's scope video travels with its photos", () => {
       }
     }
     expect(newest, "a migration defines the view").not.toBe("");
-    expect(body, newest).toMatch(/\bscope_video_url\b/);
+    // The OUTPUT column (JOB-014 wraps the value: a guest reads NULL there).
+    expect(body, newest).toMatch(/(?:\bAS |\n\s*)scope_video_url\s*(?:,|$)/);
   });
 
   const files = trackedFiles("src")
@@ -69,9 +69,10 @@ describe("A2-B6: a job's scope video travels with its photos", () => {
         if (/\bphotos\b/.test(m[2]) && /\bhelper_fee_percent\b/.test(m[2])) lists.push({ file, text: m[2] });
       }
     }
-    // useDashboardData, fetchJobForPin, QuickApplyHandler, guestJobsQuery, guestJobsPrefetch, useJobPage x2.
+    // useDashboardData, fetchJobForPin, QuickApplyHandler, useJobPage x2. The two guest lists (guestJobsQuery,
+    // guestJobsPrefetch) carry neither photos nor the video since JOB-014 (12-21): guestsReadNoJobPhotos.test.ts.
     // (JobDetail left 10-31, JOBS-29: a guest's shared-link read is title, category, budget and town only.)
-    expect(lists.length, "photo-carrying job lists").toBeGreaterThan(6);
+    expect(lists.length, "photo-carrying job lists").toBeGreaterThan(4);
     expect(lists.filter((l) => !/\bscope_video_url\b/.test(l.text)).map((l) => `${l.file}: ${l.text.slice(0, 50)}`)).toEqual([]);
   });
 

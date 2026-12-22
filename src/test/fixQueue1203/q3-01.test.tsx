@@ -7,10 +7,10 @@
  * @mutate src/pages/auth/ResetPassword.tsx | if (noLink && !ready | if (false && !ready
  * @mutate src/components/auth/PasswordRuleList.tsx | <ul className="flex flex-col gap-y-1" | <ul className="flex flex-wrap gap-x-3 gap-y-1"
  * Guest Jobs (/browse signed out; built on the train by first launch 12-03, confirmed and tagged here):
- * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} />\n |
- * @mutate src/pages/home/DashboardGuest.tsx | <SectionCreateFab section="jobs" | <SectionCreateFab section="homes"
- * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
- * @mutate src/components/sections/GuestListEnd.tsx |   return listed > 0 && readCount < GUEST_JOBS_LIMIT; |   return false;
+ * @mutate src/components/sections/GuestHowItWorks.tsx | ["pub.guest.intro.jobs", "pub.how.helpr", "pub.how.held"] | ["pub.how.helpr"]
+ * @mutate src/pages/home/DashboardGuest.tsx | <GuestFootRow at="jobs" to="/post-job" label={wordInLang("cs.postJob", "Post a job")} pinned /> | <GuestFootRow at="jobs" to="/signup" label={wordInLang("cs.postJob", "Post a job")} pinned />
+ * @mutate src/pages/home/DashboardGuest.tsx | <GuestFootRow at="jobs" to="/post-job" label={wordInLang("cs.postJob", "Post a job")} pinned={false} /> | <GuestFootRow at="jobs" to="/signup" label={wordInLang("cs.postJob", "Post a job")} pinned={false} />
+ * @mutate src/components/sections/GuestListEnd.tsx | <GuestAlertsButton | <GuestAlertsButtonOff
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -41,7 +41,7 @@ import { enFrontDoor } from "@/lib/i18n/enFrontDoor";
 import { es } from "@/lib/i18n/es";
 import { HAD_SESSION_KEY } from "@/lib/hadSession";
 import { setLang } from "@/lib/i18n/language";
-import { GuestIntroLines } from "@/components/sections/GuestIntroLines";
+import { GuestHowItWorks } from "@/components/sections/GuestHowItWorks";
 import { GuestListEnd } from "@/components/sections/GuestListEnd";
 
 const at = (ui: ReactNode, path: string) =>
@@ -151,27 +151,23 @@ describe("Q3-01 guest Jobs (/browse signed out)", () => {
       setLocationFilter: () => {},
     }) as unknown as Parameters<typeof GuestListEnd>[0]["filters"];
 
-  it("FTU-0139 FTU-1733 V-092: the list opens on what the site is and what a job's price means (phone and desktop)", () => {
-    const guest = code("src/pages/home/DashboardGuest.tsx");
-    expect(guest).toContain('<GuestIntro at="jobs" hidePriceLine={hidePriceLine} />');
-    expect(guest).toContain('{!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />}');
-    render(<GuestIntroLines at="jobs" />);
+  // Owner 12-21 (quiet list): these facts moved word for word from the top of the list into the How it works sheet.
+  it("FTU-0139 FTU-1733 V-092 FTU-0151: How it works says what the site is, what a job's price means, and that pay is held", () => {
+    at(<GuestHowItWorks at="jobs" />, "/browse");
     expect(screen.getByText("Louisiana’s local marketplace.")).toBeTruthy();
     expect(screen.getByText("Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.")).toBeTruthy();
-  });
-
-  // Owner 12-12: on a phone the way in is the round floating "+" (SectionCreateFab section="jobs": "Post a job", /post-job).
-  it("FTU-0138 V-096: a guest who came to hire has + Post a job to /post-job, phone round + and desktop count row", () => {
-    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('<SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round />');
-    expect(code("src/pages/home/GuestBrowseHeaderRow.tsx")).toMatch(/<SectionAddLink to="\/post-job" label=\{wordInLang\("cs\.postJob", "Post a job"\)\}/);
-  });
-
-  it("FTU-1686 FTU-1733 FTU-0151 V-096 FTU-0139: a 2-job list ends on 'every open job', job alerts, and How it works (hire side, pay held)", () => {
-    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/filters\.filteredJobs\.map\(\(job, idx\) => \([\s\S]*?\)\)\}[\s\S]{0,200}<GuestListEnd filters=\{filters\}/);
-    at(<GuestListEnd filters={guestFilters(2)} readCount={2} links />, "/browse");
-    expect(screen.getByText("That's every open job for now.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Get job alerts/ })).toBeTruthy();
+    expect(screen.getByText("Payment is held safely until the work is approved.")).toBeTruthy();
     expect(document.querySelector('[data-guest-how-side="hire"]')).not.toBeNull();
-    expect(screen.getByText(/Payment is held safely until the work is approved\./)).toBeTruthy();
+  });
+
+  it("FTU-0138 V-096: a guest who came to hire has Post a job to /post-job on the bottom row, phone and desktop", () => {
+    const rows = code("src/pages/home/DashboardGuest.tsx").match(/<GuestFootRow at="jobs" to="\/post-job" label=\{wordInLang\("cs\.postJob", "Post a job"\)\} pinned/g) ?? [];
+    expect(rows).toHaveLength(2);
+  });
+
+  it("FTU-1686 FTU-1733 V-096: the list ends on one Get job alerts button", () => {
+    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/filters\.filteredJobs\.map\(\(job, idx\) => \([\s\S]*?\)\)\}[\s\S]{0,300}<GuestListEnd filters=\{filters\}/);
+    at(<GuestListEnd filters={guestFilters(2)} onNotify={() => {}} />, "/browse");
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Get job alerts"]);
   });
 });

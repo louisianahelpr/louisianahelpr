@@ -9,7 +9,7 @@
  *   SHO-439/SHO-467  shops_admin_remove_review tells the reviewer, with the admin's reason, and a test review tells nobody.
  *
  * @mutate supabase/migrations/20261217022307_shops_admin_queue_test_subjects.sql |              (k.is_seed OR public.is_test_subject(k.user_id)) AS is_seed, |              k.is_seed,
- * @mutate supabase/migrations/20261217022409_shops_reports_test_subjects_shop_name_review_notice.sql | emails too.\n            OR public.is_test_subject(s.owner_id)), | emails too.\n            ),
+ * @mutate supabase/migrations/20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql | emails too.\n            OR public.is_test_subject(s.owner_id)), | emails too.\n            ),
  * @mutate supabase/migrations/20261217022409_shops_reports_test_subjects_shop_name_review_notice.sql |    PERFORM public.declutter_notify(r.reviewer_id, 'info', 'Your review was removed', |    PERFORM public.declutter_notify(r.reviewee_id, 'info', 'Your review was removed',
  */
 import { describe, expect, it } from "vitest";
@@ -58,7 +58,7 @@ describe("SHO-439/SHO-467: removing a Shops review tells the reviewer why", () =
   });
 });
 
-// @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |   v_reported := p_how = 'admin' AND EXISTS | v_reported := false AND EXISTS
+// @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |   v_reported := p_how = 'admin' AND EXISTS | v_reported := false AND EXISTS
 describe("SHO-450/SHO-452: Pay the shop on an open report tells the buyer it was looked into", () => {
   it("the buyer's notice names the report, the order's day and shop, and support; other paths are unchanged", () => {
     const b = body("shop_complete_handover");

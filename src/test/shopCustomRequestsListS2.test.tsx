@@ -3,7 +3,7 @@
  *   S2-024: a failed read says so with Try again (it showed nothing); closed requests fold under "Earlier".
  *   S2-021: an unanswered request shows its 7-day deadline to both sides.
  *   S2-020 (part): the shop's "Price sent" toast says it still accepts the order within 24 hours.
- * @mutate src/components/shops/ShopCustomRequestsList.tsx | >Earlier requests ({earlier.length})</summary> | >Older ({earlier.length})</summary>
+ * @mutate src/components/shops/ShopCustomRequestsList.tsx | {t("shb.cr.earlier", { n: earlier.length })}</summary> | {"Older"}</summary>
  * @mutate src/components/shops/ShopCustomRequestsList.tsx |   const day = wanted && wanted < sevenDays ? dayText(wanted) : | const day = false ? dayText(wanted ?? "") :
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -42,7 +42,9 @@ describe("S2-024 / S2-021 custom request list", () => {
     ]);
     mount();
     expect(await screen.findByText("New ask")).toBeTruthy();
-    expect(screen.getByText(/New request, answer by November 17/)).toBeTruthy();
+    // SHO-346 (fix queue 12-03): the status is a pill and the deadline is its own line.
+    expect(screen.getAllByTestId("shop-order-status").map((p) => p.textContent)).toContain("New request");
+    expect(screen.getByText("Answer by November 17")).toBeTruthy();
     const earlier = screen.getByTestId("shop-custom-requests-earlier");
     expect(earlier.textContent).toContain("Earlier requests (1)");
     expect(earlier.textContent).toContain("Old ask");
@@ -81,7 +83,7 @@ describe("S2-024 / S2-021 custom request list", () => {
     expect(await screen.findByRole("button", { name: "Change price" })).toBeTruthy();
   });
   it("S2-020: the Price sent toast names the 24-hour accept", () => {
-    const src = readFileSync(resolve(__dirname, "../components/shops/ShopCustomQuoteForm.tsx"), "utf8");
+    const src = readFileSync(resolve(__dirname, "../lib/i18n/enShopsBrowse.ts"), "utf8");
     expect(src).toContain("you then accept the order within 24 hours");
   });
 });

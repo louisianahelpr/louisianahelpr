@@ -22,7 +22,7 @@
  * @mutate src/lib/guideQa.mjs |   return p.priceFrom ? `from $${d}` : `~$${d}`; |   return p.priceFrom ? `from $${p.price}` : `~$${p.price}`;
  * @mutate src/lib/guideQa.mjs |   const to50 = band("25-to-50"); |   const to50 = priced;
  * @mutate src/lib/guideQa.mjs |   other: "We put this list together.", |   other: "Put together by our founder, a Louisiana nurse.",
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | (QA_CATALOG_GUIDES.includes(guide.slug) \|\| isThemeGuide(guide.slug)) && ( | false && (
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | (QA_CATALOG_GUIDES.includes(guide.slug) \|\| isThemeGuide(guide.slug) \|\| guide.view?.rel === "search") && ( | false && (
  * @mutate scripts/generate-llms-txt.mjs |     ...guides.map(line), |     ...guides.slice(1).map(line),
  * @mutate scripts/guide-updated.mjs |     "cyber-monday": day("cyber-monday"), |     "cyber-monday": day("black-friday"),
  */

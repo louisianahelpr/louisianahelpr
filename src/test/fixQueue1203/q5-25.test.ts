@@ -76,7 +76,7 @@ describe("Q5-25", () => {
 
   it("FTU-0860: 'suggest one below' shows only when the Suggest link does", () => {
     const src = code("src/components/declutter/CategoryDrillDown.tsx");
-    for (const f of ["DeclutterEditListing", "DeclutterSellView", "SellSummaryCard"]) expect(code(`src/components/declutter/${f}.tsx`)).toContain("suggestBelow={suggestOn}");
+    for (const f of ["DeclutterEditListing", "SellSummaryCard"]) expect(code(`src/components/declutter/${f}.tsx`)).toContain("suggestBelow={suggestOn}");
     expect(src).toContain('suggestBelow ? "sf.catNoMatch" : "sf.catNoMatchPlain"');
     expect(enSellForm["sf.catNoMatchPlain"]).not.toContain("suggest");
     expect(esSellForm["sf.catNoMatchPlain"]).not.toContain("sugiera");

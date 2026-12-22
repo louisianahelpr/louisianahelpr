@@ -15,7 +15,7 @@
  * @mutate src/pages/jobs/appliedJobCard/steps/PayoutPrimary.tsx | : "Mark it done"} | : "Mark job complete"}
  * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts | key: "done", label: "Mark it done" | key: "done", label: "Mark job complete"
  * @mutate src/components/job-card/trackerSteps.ts | action: "Mark it done", icon: PartyPopper | action: "Mark job complete", icon: PartyPopper
- * @mutate supabase/functions/_shared/stalledCompletion.ts | ask your Helpr to tap Mark it done. | ask your Helpr to tap Mark job complete.
+ * @mutate supabase/functions/_shared/stalledCompletion.ts | ask your Helpr to tap Mark it done, | ask your Helpr to tap Mark job complete,
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

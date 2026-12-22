@@ -51,8 +51,8 @@ describe("userFacingError", () => {
   // return deliberate copy, and replacing it would be a downgrade.
   it.each([
     "Too many requests — try again in a minute.",
-    "This job isn't accepting applications anymore.",
-    "You can't apply to your own post.",
+    "This job isn’t accepting applications anymore.",
+    "You can’t apply to your own post.",
     "That code didn't match. Check your app and try again.",
   ])("passes our own written copy through: %s", (raw) => {
     expect(userFacingError(new Error(raw), FALLBACK)).toBe(raw);
@@ -116,8 +116,8 @@ describe("userFacingError", () => {
   );
 
   it("still shows deliberate edge-function copy, which is what the filter is FOR", () => {
-    expect(userFacingError(new Error("This job isn't accepting applications anymore."), FALLBACK))
-      .toBe("This job isn't accepting applications anymore.");
+    expect(userFacingError(new Error("This job isn’t accepting applications anymore."), FALLBACK))
+      .toBe("This job isn’t accepting applications anymore.");
     expect(userFacingError(new Error("Too many requests — try again in a minute."), FALLBACK))
       .toBe("Too many requests — try again in a minute.");
   });

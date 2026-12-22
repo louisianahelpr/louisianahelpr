@@ -105,7 +105,7 @@ describe("gift cards never expire (MON-1123-01)", () => {
     expect(blankComments(read("src/pages/profile/GiftCard.tsx"))).toMatch(/per gift card\. Never expires\./);
     expect(blankComments(read("supabase/functions/_shared/email-templates/gift-card.tsx"))).toMatch(/: "Your gift card never expires\."/);
     // The row stays in TermsSection (PolicySection's search reads its title); its words are in termsGiftCards.tsx.
-    expect(blankComments(read("src/pages/info/legal/TermsSection.tsx"))).toMatch(/title="Gift cards"\s+body=\{GIFT_CARDS_TERMS_BODY\}/);
+    expect(blankComments(read("src/pages/info/legal/TermsSection.tsx"))).toMatch(/title="Gift cards"(?: anchorId=\{GIFT_CARDS_ROW_ANCHOR\})?\s+body=\{GIFT_CARDS_TERMS_BODY\}/);
     const terms = blankComments(read("src/pages/info/legal/termsGiftCards.tsx"));
     expect(terms).toMatch(/Gift cards never expire\.<\/strong>/);
     // Only what the code does: chargeRefunded revokes / gives back on a FULL refund only.

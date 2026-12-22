@@ -19,6 +19,7 @@ import { TWENTY_FIVE_DAYS } from "./seoBodies.mjs";
 import { DEAL_EVENTS, RETITLE_AFTER, dealEnds, dealsIn, isSteal, liveDeals } from "../content/giftGuideDeals.mjs";
 import { filterEvents, filterLights } from "../content/holidayHub/holidayHub.mjs";
 import { THEME_GUIDE_NAMES_1124 } from "../content/giftGuideLive.mjs";
+import { searchPageBySlug } from "../content/guideSearchPages.mjs";
 
 /** The pages that carry a Q&A (each one's key in guideUpdated.json). */
 export const QA_PAGES = ["her", "him", "kids", "25-days-sponsors", "black-friday", "small-business-saturday", "cyber-monday", "holidays"];
@@ -152,11 +153,11 @@ export function linkKind(href) {
   return "";
 }
 
-/** Whether a guide page carries a Q&A: the QA_PAGES, and every themed kids guide (owner 11-25, search). */
+/** Whether a catalog guide carries a Q&A: the QA_PAGES, and every themed kids guide (owner 11-25, search). Search pages have one too (searchPageQa). */
 export const hasGuideQa = (slug) => QA_PAGES.includes(slug) || Object.prototype.hasOwnProperty.call(THEME_GUIDE_NAMES_1124, slug);
 
 /**
- * A page's "Updated" day for its Q&A when it has no row in guideUpdated.mjs (the themed kids guides): the newest price
+ * A page's "Updated" day for its Q&A when it has no row in guideUpdated.mjs (the themed kids guides and the search pages): the newest price
  * check among its picks (as the sitemap's lastmod reads it), or undefined with none.
  */
 export function newestPriceDay(picks) {
@@ -172,6 +173,39 @@ export function newestPriceDay(picks) {
 function pricesCheckedAnswer(priced) {
   const days = priced.map((p) => p.priceAt).sort();
   return `Prices were checked ${checkedDays(days[0], days[days.length - 1], "en-US")}, rounded to the dollar. Prices change, so the store's page has today's price.`;
+}
+
+/** "Where can I buy ...?": where each gift's link goes, by the store its card names, the most gifts first. Empty with no store named. */
+function whereToBuy(rows, what) {
+  const stores = [...rows.reduce((m, p) => (p.store && !/^a /i.test(p.store) ? m.set(p.store, (m.get(p.store) ?? 0) + 1) : m), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  if (!stores.length) return [];
+  const more = stores.length - 4;
+  const named4 = stores.slice(0, 4).map(([s, c]) => `${s} (${c})`);
+  return [{
+    q: `Where can I buy ${what}?`,
+    a: `Each gift links straight to the store that sells it. The ${plural(rows.length, "gift", "gifts")} here link to ${more > 0 ? `${named4.join(", ")} and ${plural(more, "more store", "more stores")}` : list(named4)}.`,
+  }];
+}
+
+/**
+ * V-514 / V-518 (audit final 1221): a search page ("Gifts for her under $25") answers its own search, which of its gifts
+ * are under $25 (unless the page is a price page that low already), where they are sold and how current the prices are.
+ */
+function searchPageQa(page, rows, priced, today) {
+  if (!rows.length) return [];
+  const few = (xs) => `${xs.length > NAMED ? "A few: " : ""}${list(giftsFirst(xs).slice(0, NAMED).map((p) => named(p, today)))}.`;
+  const search = /^(?:Louisiana|Secret Santa)\b/.test(page.h1) ? page.h1 : page.h1[0].toLowerCase() + page.h1.slice(1);
+  const qa = [{ q: `What are good ${search}?`, a: `This page has ${plural(rows.length, "gift", "gifts")}. ${few(rows)}` }];
+  const under25 = page.match.under !== undefined && page.match.under <= 25 ? [] : priced.filter((p) => shownDollars(p.price) < 25);
+  if (under25.length) qa.push({ q: "Which of these gifts are under $25?", a: `${under25.length === rows.length ? "All of them" : under25.length} ${under25.length === 1 ? "is" : "are"} under $25. ${few(under25)}` });
+  qa.push(...whereToBuy(rows, "these gifts"));
+  if (priced.length) qa.push({ q: "How current are the prices?", a: pricesCheckedAnswer(priced) });
+  return qa;
+}
+
+/** A search page's build rows (src/prerender/seoData.ts seoPick: [name, store, link, { price, priceAt, priceFrom }]) as the Q&A reads them. */
+export function seoRowsToQaPicks(rows) {
+  return (Array.isArray(rows) ? rows : []).map(([name, where, href, x]) => toStoreQaPick({ name, href, price: x?.price, priceAt: x?.priceAt, priceFrom: x?.priceFrom }, where));
 }
 
 /**
@@ -192,16 +226,7 @@ function themeGuideQa(theme, rows, priced, today) {
   // The big gifts, the priciest first (the page lists low to high, so these sit at its end).
   const big = priced.filter((p) => shownDollars(p.price) >= 50).sort((a, b) => b.price - a.price);
   if (big.length) qa.push({ q: `What ${theme} gifts cost more than $50?`, a: `This guide has ${plural(big.length, "gift", "gifts")} at $50 or more. ${big.length > NAMED ? "The priciest: " : ""}${list(big.slice(0, NAMED).map((p) => named(p, today)))}.` });
-  // Where each gift's link goes, by the store its card names, the most gifts first.
-  const stores = [...rows.reduce((m, p) => (p.store && !/^a /i.test(p.store) ? m.set(p.store, (m.get(p.store) ?? 0) + 1) : m), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  if (stores.length) {
-    const more = stores.length - 4;
-    const named4 = stores.slice(0, 4).map(([s, c]) => `${s} (${c})`);
-    qa.push({
-      q: `Where can I buy these ${theme} gifts?`,
-      a: `Each gift links straight to the store that sells it. The ${plural(rows.length, "gift", "gifts")} here link to ${more > 0 ? `${named4.join(", ")} and ${plural(more, "more store", "more stores")}` : list(named4)}.`,
-    });
-  }
+  qa.push(...whereToBuy(rows, `these ${theme} gifts`));
   if (priced.length) {
     qa.push({ q: "How current are the prices?", a: pricesCheckedAnswer(priced) });
   }
@@ -248,6 +273,8 @@ export function catalogGuideQa(slug, picks, today) {
     return qa;
   }
   if (Object.prototype.hasOwnProperty.call(THEME_GUIDE_NAMES_1124, slug)) return themeGuideQa(THEME_GUIDE_NAMES_1124[slug], rows, priced, today);
+  const search = searchPageBySlug(slug);
+  if (search) return searchPageQa(search, rows, priced, today);
   const who = WHO[slug];
   if (!who) return [];
   // The page's own price sections (priceSectionId, shared with GiftGuideView.tsx), so each count equals its section head.

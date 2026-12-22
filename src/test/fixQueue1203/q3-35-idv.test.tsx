@@ -10,7 +10,7 @@
  * @mutate supabase/functions/stripe-idv-webhook/index.ts |         updateData.idv_failure_code = session.last_error?.code ?? null; |
  * @mutate supabase/functions/stripe-idv-webhook/index.ts |           idv_failure_code: null,\n          legacy_manual_review: false, |           legacy_manual_review: false,
  * @mutate supabase/functions/stripe-idv-start/index.ts |                 idv_failure_code: null,\n | \n
- * @mutate supabase/migrations/20261209120000_idv_failure_code.sql |     'idv_failure_code'\n  ]::text[]; |     'idv_failure_code_unused'\n  ]::text[];
+ * @mutate supabase/migrations/20261221210701_payout_reminders_wait_while_stripe_checks.sql |     'idv_failure_code',\n |     'idv_failure_code_unused',\n
  *
  * Review fixes (12-09): the grant-sync cron gives `authenticated` UPDATE on every profiles column NOT in
  * profiles_locked_update_columns(), so the column is in the newest locked list (PGlite runs the real sync); and an

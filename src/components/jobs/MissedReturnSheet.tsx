@@ -71,11 +71,11 @@ export function MissedReturnSheet({
         }
       }
       await reportContinueDayMissed(jobId, note, paths);
-      toast("Sent to Louisiana Helpr. We'll review the job and decide the payment.");
+      toast("Sent. Our team will review the job and decide the payment.");
       onOpenChange(false);
       onSent();
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't send that. Check your connection and try again."));
+      toast.error(userFacingError(err, "Couldn’t send that. Check your connection and try again."));
     } finally {
       setBusy(false);
     }
@@ -86,7 +86,7 @@ export function MissedReturnSheet({
       <SheetContent side="bottom" data-missed-return-sheet={side}>
         <SheetHero title={poster ? MISSED_LABEL_POSTER : MISSED_LABEL_HELPR} />
         <p className="text-ds-13 text-muted-foreground">
-          {`We'll tell ${other} and review the job. Nothing is paid or refunded until Louisiana Helpr decides.`}
+          {`We'll tell ${other} and review the job. Nothing is paid or refunded until our team decides.`}
         </p>
         <div className="mt-4 space-y-3">
           {poster && (
@@ -127,7 +127,7 @@ export function MissedReturnSheet({
           </label>
           <SheetFooter>
             <SheetPrimaryAction disabled={busy || (!poster && !note.trim())} onClick={() => void send()}>
-              {busy ? "Sending…" : "Send to Louisiana Helpr"}
+              {busy ? "Sending…" : "Send to our team"}
             </SheetPrimaryAction>
           </SheetFooter>
         </div>

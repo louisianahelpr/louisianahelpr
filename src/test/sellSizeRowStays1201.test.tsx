@@ -4,7 +4,7 @@
  * own pick, showing the size. Since Q4-56 (DEC-321 / FTU-1769) it also stays when the photo tool answered the size,
  * marked as our guess, since the size sets the delivery price.
  *
- * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && ( | {!busy && ai.state.status !== "done" && (
+ * @mutate src/components/declutter/SellSummaryCard.tsx | const sizeRow = busy ? null : ( | const sizeRow = busy \|\| ai.state.status === "done" ? null : (
  */
 import { cleanup, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

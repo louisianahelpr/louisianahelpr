@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Camera, Coins, Handshake, MapPin, PackageCheck, PenLine, ShieldCheck, UserCheck, Wallet, type LucideIcon } from "lucide-react";
 import { HIRE_STEPS } from "./hireSteps";
 import { useLandingMode, type LandingMode } from "./landingMode";
@@ -7,6 +7,10 @@ import {
   SegmentedControl,
   type SegmentedOption,
 } from "@/components/ui/SegmentedControl";
+import { optionalLazy } from "@/lib/optionalLazy";
+
+/** FTU-0034: the ID sentence of the work side's step 2, asked for only when that side is open. */
+const HowWorkIdLine = optionalLazy(() => import("./HowWorkIdLine"), "HowWorkIdLine");
 
 /**
  * How a job works (owner-approved landing redesign, 2026-10-20): heading and
@@ -45,7 +49,7 @@ const SIDE_OPTIONS: SegmentedOption<Side>[] = [
 //   1. Browse is radius-filtered in miles (JobFilters.tsx `radiusOptions`)
 //      and applying never triggers the ID gate (useApplyFlow.ts), with the
 //      take-home breakdown shown in the apply dialog before you commit.
-//   2. The poster picks; the Helpr accepts (no ID claim, see above).
+//   2. The poster picks; the Helpr accepts. FTU-0034: HowWorkIdLine adds the Helpr's own ID check, while it is on.
 //   3. The poster funds escrow up front; release-payout transfers to the
 //      helpr's Stripe Connect account once the job is completed and clear
 //      of disputes. No fee % is claimed here; the payout day is the app's own rule (FTU-1758).
@@ -55,7 +59,7 @@ const STEPS: Record<Side, { title: string; desc: string }[]> = {
     { title: "Find work nearby", desc: "Browse jobs near you, see your take-home, then apply." },
     { title: "Get picked", desc: "The person who posted the job picks you, and you accept." },
     // FTU-1758 (audit 12-16): when you're paid and the one-time payout setup were the two things asked about most.
-    // The 3 days is STANDARD_PAYOUT_DAYS_AFTER_APPROVAL (escrowTiming.ts); the setup names no ID rule (step 2's note).
+    // The 3 days is STANDARD_PAYOUT_DAYS_AFTER_APPROVAL (escrowTiming.ts); the ID check is step 2's (HowWorkIdLine).
     { title: "Get paid when it’s done", desc: "The pay is held before you start. You’re paid 3 days after the work is approved. The first time you’re hired, you add your bank for payouts (a few minutes, once)." },
   ],
   // Declutter, true today (OWNER-DECISIONS.md "Posting" and "Declutter handover money", 10-30/11-01): a listing is photos,
@@ -215,6 +219,7 @@ const HowItWorksSection = () => {
                 </h3>
                 <p className="mt-2 font-sans text-ds-15 leading-relaxed" style={{ color: "var(--lp-body)" }}>
                   {w(`landing.how.${side}${i + 1}Desc`, step.desc)}
+                  {side === "work" && i === 1 ? <Suspense fallback={null}><HowWorkIdLine /></Suspense> : null}
                 </p>
               </div>
             </div>

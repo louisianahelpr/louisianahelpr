@@ -228,7 +228,7 @@ describe("Help, support, legal, auth", () => {
     const message = SUPPORT_TOPICS.find((t) => t.key === "message")!;
     expect(message.description).not.toMatch(/reads every message/);
     expect(message.messagePlaceholder).toBe("Type your question, or tell us what happened.");
-    expect(src("src/pages/info/support/SupportFormParts.tsx")).toContain('className="focus:bg-[hsl(var(--bark)/0.1)] focus:text-foreground"');
+    expect(src("src/pages/info/support/SupportFormParts.tsx")).toContain('"focus:bg-[hsl(var(--bark)/0.1)] focus:text-foreground"');
   });
   it("#23 legal tab labels are 13px at every width", () => {
     const bar = src("src/pages/info/legal/LegalTabBar.tsx");

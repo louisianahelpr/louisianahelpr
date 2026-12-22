@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1438,
+    "calls": 1437,
     "files": 430,
-    "rendering": 1368,
+    "rendering": 1367,
     "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 63,
       "errorToast": 14,
       "successToast": 9,
       "toast": 323,
-      "toast.error": 918,
+      "toast.error": 917,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 79,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 347,
       "template": 86,
-      "dynamic": 1067,
+      "dynamic": 1066,
       "jsx": 0
     }
   },
@@ -15793,109 +15793,6 @@
       "renders": true
     },
     {
-      "file": "src/components/profile/SupportInline.tsx",
-      "line": 179,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"acct.help.shotType\", unsupportedUploadCopy(file, \"a JPG, PNG, WebP or HEIC image\"), { name: file.name })",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/profile/SupportInline.tsx",
-      "line": 183,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"acct.help.shotTooBig\", \"Screenshot must be under 5 MB.\")",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/profile/SupportInline.tsx",
-      "line": 216,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"acct.help.shotFailed\", \"Couldn't upload screenshot — sending without it.\")",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/profile/SupportInline.tsx",
-      "line": 256,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "reportSubmitError(error, wordInLang(\"acct.help.sendFailed\", \"We couldn’t send that. Please try again.\"))"
-      },
-      "renders": true
-    },
-    {
       "file": "src/components/profile/TwoFactorCard.tsx",
       "line": 184,
       "kind": "toast",
@@ -20340,6 +20237,109 @@
       "renders": true
     },
     {
+      "file": "src/components/support/SupportForm.tsx",
+      "line": 200,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "data?.error || (error ? await functionErrorMessage( error, wl(\"fd.sup.err.send\", \"We couldn’t send that. Please try again.\"), ) : wl(\"fd.sup.err.send\", \"We couldn’t send that. Please try again.\"))"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/support/SupportScreenshot.tsx",
+      "line": 40,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"acct.help.shotType\", unsupportedUploadCopy(next, \"a JPG, PNG, WebP or HEIC image\"), { name: next.name })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/support/SupportScreenshot.tsx",
+      "line": 44,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"acct.help.shotTooBig\", \"Screenshot must be under 5 MB.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/support/SupportScreenshot.tsx",
+      "line": 67,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"acct.help.shotFailed\", \"Couldn’t upload the screenshot. We’re sending your message without it.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/whatNext/HelperDoneWhatNext.tsx",
       "line": 28,
       "kind": "toast.success",
@@ -21945,16 +21945,6 @@
             ]
           }
         ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/info/Support.tsx",
-      "line": 300,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "data?.error || (error ? await functionErrorMessage( error, wl(\"fd.sup.err.send\", \"We couldn’t send that. Please try again.\"), ) : wl(\"fd.sup.err.send\", \"We couldn’t send that. Please try again.\"))"
       },
       "renders": true
     },

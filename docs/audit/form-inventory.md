@@ -29,7 +29,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/components/job/JobMetaLine.tsx` | date/calendar×1 |  |  |  |
 
-## /account-banned, /support
+## /account-banned
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
@@ -438,7 +438,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/pages/auth/Login.tsx` | input×3 | text, email | 6 | login-card-head · mfa-login-code · email · login-email-error · login-password-field · password · login-password-error |
 
-## /login, /signup, /signup-pending, /forgot-password, /jobs, /payment-success, /admin, /admin/sponsors, /messages, /declutter/sell, /quotes, /book/:userId, /u/:handle, /support, /legal, /terms, /privacy, /search, /rules, /help, /sms-opt-in, /gift-guides, /gift-guides/draw-names, /gift-guides/secret-santa/:code/:token, /gift-guides/swipe, /gift-guides/planner, /gift-guides/:slug, /gift-guides/list/:code, *
+## /login, /signup, /signup-pending, /forgot-password, /jobs, /payment-success, /admin, /admin/sponsors, /messages, /declutter/sell, /quotes, /book/:userId, /u/:handle, /legal, /terms, /privacy, /search, /rules, /help, /sms-opt-in, /gift-guides, /gift-guides/draw-names, /gift-guides/secret-santa/:code/:token, /gift-guides/swipe, /gift-guides/planner, /gift-guides/:slug, /gift-guides/list/:code, *
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
@@ -519,7 +519,6 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/profile/SettingsTab.tsx` | checkbox/switch/radio×2 |  |  |  |
 | `src/components/profile/ShakeToReportCard.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/profile/ShowInSearchSwitch.tsx` | checkbox/switch/radio×1 |  |  | show-in-search |
-| `src/components/profile/SupportInline.tsx` | input×2, textarea×1, select×7 | text, file | 120 | support-reason · support-subject · support-message · support-message-error · take-the-tour-again |
 | `src/components/profile/TwoFactorCard.tsx` | input×2 | text | 6 | mfa-code-input · mfa-code-error · mfa-disable-input · mfa-disable-error |
 | `src/components/referral/EnterReferralCodeCard.tsx` | input×1 | text |  | referral-claim-answer · enter-referral-code-card · claimReferralCode |
 | `src/components/TimeRangeField.tsx` | input×1, date/calendar×1 | time |  | Choose start and end time |
@@ -671,7 +670,8 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/pages/info/Support.tsx` | input×3, textarea×1 | text, email |  | support-name · name · support-name-error · support-email · email · support-email-error · support-subject · subject |
+| `src/components/support/SupportForm.tsx` | input×3, textarea×1 | text, email |  | support-name · name · support-name-error · support-email · email · support-email-error · support-subject · subject |
+| `src/components/support/SupportScreenshot.tsx` | input×1 | file |  |  |
 | `src/pages/info/support/SupportFormParts.tsx` | select×1 |  |  | support-topic · support-topic-error |
 
 ## /unsubscribe

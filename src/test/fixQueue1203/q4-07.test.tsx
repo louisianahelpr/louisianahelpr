@@ -38,7 +38,8 @@ import { SettingsTab } from "@/components/profile/SettingsTab";
 import BlockedPeopleTab from "@/pages/profile/BlockedPeopleTab";
 import { MembershipsUnavailable } from "@/components/profile/subscriptionTab/MembershipFootnotes";
 import { sessionSeenWords } from "@/components/profile/sessionSeenWords";
-import { SUPPORT_LABEL_CLASS } from "@/components/profile/SupportInline";
+import { SUPPORT_LABEL_CLASS } from "@/pages/info/support/SupportFormParts";
+import { esFrontDoor } from "@/lib/i18n/esFrontDoor";
 import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
 import { enSettings } from "@/lib/i18n/enSettings";
@@ -242,23 +243,26 @@ describe("Fix queue 1203 Q4-07: other You pages", () => {
     expect(document.body.textContent).not.toContain("aren't available right now");
   });
 
-  it("V-415: Help says the reply comes to the Inbox and by email, and shows the email address under the form", () => {
-    const src = read("src/components/profile/SupportInline.tsx");
-    expect(src).toContain('wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")');
-    expect(src).toContain('href="mailto:admin@louisianahelpr.com"');
-    expect(src.indexOf("data-support-email-line")).toBeGreaterThan(src.indexOf("</form>"));
-    // Spanish names the Inbox tab "Buzón" (inbox.title), so the reply line points there, not to a "Bandeja".
+  it("V-415: the form says the reply comes in Messages and by email, and shows the email address", () => {
+    // FTU-0926 (12-21): the You tab draws the shared SupportForm.
+    const src = read("src/components/support/SupportForm.tsx");
+    expect(src).toContain("We reply in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}");
+    expect(src.indexOf('data-support-email=""')).toBeGreaterThan(src.indexOf('type="submit"'));
+    // Spanish names the Inbox tab "Buzón" (inbox.title), never a "Bandeja".
     expect((es as Record<string, string>)["inbox.title"]).toBe("Buzón");
-    expect((esAccount as Record<string, string>)["acct.help.replyWhere"]).toBe("Una persona de verdad le responde aquí en su Buzón y por correo, por lo general en unas pocas horas.");
+    expect((esFrontDoor as Record<string, string>)["fd.sup.replyInApp"]).toBeTruthy();
+    expect((esFrontDoor as Record<string, string>)["fd.sup.replyInApp"]).not.toMatch(/Bandeja/);
   });
 
-  it("V-416: Help's field labels are 15px semibold dark text, helper lines 14px gray, the dropdown value 16px regular", () => {
+  it("V-416: the form's field labels are 15px semibold dark text, helper lines 14px gray, the dropdown value 16px regular", () => {
     expect(SUPPORT_LABEL_CLASS).toBe("text-ds-15 font-semibold text-foreground");
-    const src = read("src/components/profile/SupportInline.tsx");
-    expect(src.match(/className=\{SUPPORT_LABEL_CLASS\}/g)?.length).toBe(4);
-    expect(src).not.toMatch(/<Label[^>]*className="text-ds-11"/);
-    expect(src).toContain('<SelectTrigger id="support-reason" className="mt-2 text-ds-16 [&>span_.font-semibold]:font-normal">');
-    expect(src).toContain('className="mt-2 font-sans text-ds-14 font-medium leading-snug text-muted-foreground"');
+    const parts = read("src/pages/info/support/SupportFormParts.tsx");
+    const all = [read("src/components/support/SupportForm.tsx"), parts, read("src/components/support/SupportScreenshot.tsx")].join("\n");
+    const labels = all.match(/<Label\b[^>]*>/g) ?? [];
+    expect(labels.length).toBeGreaterThanOrEqual(6);
+    for (const l of labels) expect(l).toContain("className={SUPPORT_LABEL_CLASS}");
+    expect(parts).toContain('className="mt-1.5 text-ds-16 [&>span_.font-semibold]:font-normal"');
+    expect(parts).toContain('className="mt-1.5 font-sans text-ds-14 font-medium leading-snug text-muted-foreground"');
   });
 
   it("V-426: total earnings is dark text at $0, brand olive only above $0, never the rust money colour", () => {
@@ -278,7 +282,7 @@ describe("Fix queue 1203 Q4-07: other You pages", () => {
   });
 
   it("V-341/V-404/V-411/V-412/V-415/V-434: every new account word has its Spanish", () => {
-    const keys = Object.keys(enAccount).filter((k) => /^(acct\.(help\.(replyWhere|orEmail)|blockedEmptyTitle|blockedReport|str\.|mb\.(noneNeeded|backToAccount)|wrapped\.)|sec\.whereLoggedIn)/.test(k));
+    const keys = Object.keys(enAccount).filter((k) => /^(acct\.(help\.(reportTitle|upload)|blockedEmptyTitle|blockedReport|str\.|mb\.(noneNeeded|backToAccount)|wrapped\.)|sec\.whereLoggedIn)/.test(k));
     expect(keys.length).toBeGreaterThan(14);
     const esA = esAccount as Record<string, string>;
     for (const k of keys) expect(esA[k], k).toBeTruthy();

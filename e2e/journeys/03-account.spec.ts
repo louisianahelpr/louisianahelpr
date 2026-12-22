@@ -493,7 +493,7 @@ test(j8, async ({ browser, request, journey }) => {
   const page = journey.track("helper", await ctx.newPage());
 
   // Board 18 (2026-10-20): the You tab lists Money · Notifications · Settings ·
-  // Talk to a real person (YouMenu.tsx; renamed from "Alerts" in a97beb6631, 2026-10-21); the
+  // Contact support (YouMenu.tsx; renamed from "Alerts" in a97beb6631, 2026-10-21); the
   // account rows live one level down in You › Settings (board 52). Each row is
   // opened from the screen it now sits on. On /profile the row is found inside
   // the You menu (section "You"): the top bar's bell is ALSO a button named
@@ -501,7 +501,7 @@ test(j8, async ({ browser, request, journey }) => {
   for (const [from, button, heading] of [
     ["/profile", /^Money/, "Money"],
     ["/profile", /^Notifications/, "Notifications"],
-    ["/profile", /^Talk to a real person/, "Help"],
+    ["/profile", /^Contact support/, "Contact support"],
     ["/profile", /^Settings/, "Settings"],
     ["/profile?tab=settings", /^Account and security/, "Account Security"],
     ["/profile?tab=settings", /^Color and text/, "Color and text"],

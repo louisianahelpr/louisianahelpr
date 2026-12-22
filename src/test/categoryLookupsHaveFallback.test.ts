@@ -54,7 +54,7 @@ const GUARDED_LOCALLY: Record<string, string> = {
   // the admin builder passes a typed JobCategory from its own option list.
   "src/lib/matchmakerLink.ts:JOB_CATEGORY_LABELS": "if (!isCategory(category)) return null;",
   // A different table that shares the name: support-message topics, typed keys.
-  "src/components/profile/SupportInline.tsx:CATEGORY_ICONS": "const CATEGORY_ICONS: Record<SupportCategory, React.ReactNode> = {",
+  "src/pages/info/support/SupportFormParts.tsx:CATEGORY_ICONS": "const CATEGORY_ICONS: Record<SupportTopicKey, ReactNode> = {",
 };
 
 type Site = { file: string; table: string; line: number; guarded: boolean };

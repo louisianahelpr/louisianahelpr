@@ -310,12 +310,10 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.help.uploading": "Subiendo…",
   "acct.help.removeShot": "Quitar captura de pantalla",
   "acct.help.shotPreview": "Vista previa de la captura",
-  "acct.help.willReply": "Nuestro equipo lo leerá y le responderá.",
   "acct.help.replyPromise": "Por lo general respondemos en unas pocas horas.",
   "acct.help.shotType": "\"{name}\" no es un tipo de archivo compatible. Use una imagen JPG, PNG, WebP o HEIC.",
   "acct.help.shotTooBig": "La captura de pantalla debe pesar menos de 5 MB.",
-  "acct.help.shotFailed": "No pudimos subir la captura de pantalla; se enviará sin ella.",
-  "acct.help.sendFailed": "No pudimos enviarlo. Inténtelo de nuevo.",
+  "acct.help.shotFailed": "No pudimos subir la captura de pantalla. Enviaremos su mensaje sin ella.",
   "acct.help.reportTitle": "Reportar un error",
   "acct.help.title": "Ayuda",
   "ref.ruleA": "Cuando un amigo se une con su código, ",
@@ -340,8 +338,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.shopDeclutter": "Comprar en Declutter",
   "gc.atCheckout": "Al pagar en Declutter, elija Usar mi tarjeta de regalo.",
   // Fix queue 1203 Q4-07 / Q4-115.
-  "acct.help.replyWhere": "Una persona de verdad le responde aquí en su Buzón y por correo, por lo general en unas pocas horas.",
-  "acct.help.orEmail": "O escríbanos a:",
   "acct.blockedEmptyTitle": "No ha bloqueado a nadie",
   "acct.blockedReport": "Reportar un problema de seguridad",
   "acct.str.emptyBody": "Conecte su calendario de Airbnb o VRBO. Cuando un huésped se va, Helpr llena un trabajo de limpieza para que usted lo publique, así puede conseguir a alguien antes de que llegue el próximo huésped.",
@@ -398,7 +394,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ss.meetup": "en un lugar seguro",
   "ss.sellerDelivery": "el vendedor lo entrega",
   "ss.helprDelivery": "entrega con Helpr",
-  "acct.help.willReplyInApp": "Nuestro equipo lo leerá y le contestará en Mensajes (Louisiana Helpr Team) y por correo.",
   // Fix queue 12-3 Q4-09.
   "pef.phonePrivate": "Nunca se muestra a los vecinos. Lo usamos para llenar por usted las alertas por texto y la configuración de pagos.",
   "pef.bioHint": "Con una o dos oraciones basta",
@@ -426,7 +421,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   // Fix queue 12-3 Q4-09 V-385: the heading over the Referrals steps.
   "ref.howItWorks": "Cómo funciona",
   "acct.help.backToYou": "Volver a Perfil",
-  "acct.help.danger": "Si está en peligro, llame primero al 911.",
   "acct.help.blockHint": "También puede bloquear a esta persona desde el menú de su perfil.",
   "acct.help.blockedLink": "Ver a quién ha bloqueado",
   "profile.photo.addCaption": "Agregue una foto para que los vecinos sepan con quién tratan.",

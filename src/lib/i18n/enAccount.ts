@@ -333,12 +333,10 @@ export const enAccount = {
   "acct.help.uploading": "Uploading…",
   "acct.help.removeShot": "Remove screenshot",
   "acct.help.shotPreview": "Screenshot preview",
-  "acct.help.willReply": "Our team will read it and reply.",
   "acct.help.replyPromise": "We usually answer within a few hours.",
   "acct.help.shotType": "\"{name}\" isn't a supported file type. Use a JPG, PNG, WebP or HEIC image.",
   "acct.help.shotTooBig": "Screenshot must be under 5 MB.",
-  "acct.help.shotFailed": "Couldn't upload screenshot — sending without it.",
-  "acct.help.sendFailed": "We couldn’t send that. Please try again.",
+  "acct.help.shotFailed": "Couldn’t upload the screenshot. We’re sending your message without it.",
   "acct.help.reportTitle": "Report a bug",
   "acct.help.title": "Help",
   // Audit 12-1 #46 (rest): Referrals (wording only; the $5 rule, the cap and cash-out are unchanged).
@@ -366,8 +364,6 @@ export const enAccount = {
   "gc.shopDeclutter": "Shop Declutter",
   "gc.atCheckout": "At Declutter checkout, pick Use my gift card.",
   // Fix queue 1203 Q4-07 / Q4-115.
-  "acct.help.replyWhere": "A real person will reply in your Inbox here and by email, usually within a few hours.",
-  "acct.help.orEmail": "Or email us:",
   "acct.blockedEmptyTitle": "No one blocked",
   "acct.blockedReport": "Report a safety problem",
   "acct.str.emptyBody": "Connect your Airbnb or VRBO calendar. When a guest checks out, Helpr fills in a cleaning job for you to post, so you can line someone up before the next guest arrives.",
@@ -436,7 +432,6 @@ export const enAccount = {
   "ss.meetup": "meet at a safe spot",
   "ss.sellerDelivery": "seller delivers",
   "ss.helprDelivery": "Helpr delivery",
-  "acct.help.willReplyInApp": "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email.",
   // Fix queue 12-3 Q4-09: Edit profile, Licenses, Password for social-only members.
   "pef.phonePrivate": "Never shown to neighbors. We use it to fill in text alerts and payout setup for you.",
   "pef.bioHint": "A sentence or two works best",
@@ -464,7 +459,6 @@ export const enAccount = {
   // Fix queue 12-3 Q4-09 V-385: the heading over the Referrals steps.
   "ref.howItWorks": "How it works",
   "acct.help.backToYou": "Back to You",
-  "acct.help.danger": "If you're in danger, call 911 first.",
   "acct.help.blockHint": "You can also block this person from the menu on their profile.",
   "acct.help.blockedLink": "See who you've blocked",
   "profile.photo.addCaption": "Add a photo so neighbors know who they're dealing with.",

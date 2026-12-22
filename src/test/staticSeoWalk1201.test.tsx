@@ -14,7 +14,7 @@
  * @mutate src/components/marketing/PublicLayout.tsx |       e.preventDefault();\n      content.focus(); |       return;
  * @mutate src/components/marketing/PublicLayout.tsx | <div ref={contentRef} tabIndex={-1} | <div ref={contentRef}
  *   #173 the /support send-failure toast read "We couldn't send that — please try again." (an em dash).
- * @mutate src/pages/info/Support.tsx |             : wl("fd.sup.err.send", "We couldn’t send that. Please try again.")), |             : wl("fd.sup.err.send", "We couldn't send that — please try again.")),
+ * @mutate src/components/support/SupportForm.tsx |             : wl("fd.sup.err.send", "We couldn’t send that. Please try again.")), |             : wl("fd.sup.err.send", "We couldn't send that — please try again.")),
  *   #165 /about, /privacy-policy, /terms-of-service, /faq, /deals, /holiday-deals answered 404; each is a permanent
  *       redirect now (#164's /helpdesk stays an App route: a doorway redirect may not shadow one).
  * @mutate vercel.json |       "source": "/privacy-policy", |       "source": "/privacy-policy-old",
@@ -152,7 +152,7 @@ describe("walk 12-1 static pages in Spanish", () => {
   });
 
   it("#173 the support send-failure toast has no em dash, and its English matches the dictionary", () => {
-    for (const f of ["src/pages/info/Support.tsx", "src/components/profile/SupportInline.tsx"]) {
+    for (const f of ["src/components/support/SupportForm.tsx"]) {
       const src = blankComments(readFileSync(f, "utf8"));
       expect(src, f).toContain(enFrontDoor["fd.sup.err.send"]);
       expect(src, f).not.toMatch(/send that —/);

@@ -4,8 +4,8 @@
  * @mutate src/pages/auth/AccountBanned.tsx | const banReason = ban?.reason?.trim() \|\| (violations?.[0] ? violationNote(violations[0]) : null); | const banReason = ban?.reason?.trim() \|\| null;
  * @mutate src/pages/auth/AccountBanned.tsx | const subline = !isPermanent && (reviewOpen \|\| isPendingBanReview(violations)) | const subline = false
  * @mutate src/pages/auth/AccountBanned.tsx | {violations && <BanHistoryList rows={violations} lang={lang} />} | {null}
- * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Help" }, |   { key: "support", label: "Talk to a real person" },
- * @mutate src/lib/i18n/enYourPage.ts | "yp.you.cap.support": "Questions, the tour, a real person", | "yp.you.cap.support": "Help",
+ * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Contact support" }, |   { key: "support", label: "Talk to a real person" },
+ * @mutate src/lib/i18n/enYourPage.ts | "yp.you.cap.support": "Messages to our team", | "yp.you.cap.support": "Help",
  * @mutate src/components/profile/SettingsTab.tsx | <Link to={REMOVE_CARD_HELP} className="link-standard" data-remove-card-help="">{t("acct.paymentMethodsRemoveLink")}</Link> | {t("acct.paymentMethodsRemoveLink")}
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | onClick={() => navigate(openShop ? "/shops/mine" : next ? next.to : t.to)} | onClick={() => navigate(openShop ? "/shops/mine" : t.to)}
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) | tr("yp.you.count.none")
@@ -109,17 +109,17 @@ describe("Q3-39", () => {
     expect(es["fd.banHist.reviewBy"]).toContain("{date}");
   });
 
-  it("FTU-0603 FTU-1414: the You row carries the screen's title, Help, with a line naming what is there; Spanish too", async () => {
+  it("FTU-0603 FTU-1414: the You row carries the screen's title, Contact support, with a line naming what is there; Spanish too", async () => {
     const { YouMenuList, youStaticCaptions, YOU_ROWS } = await import("@/components/profile/profileLanding/YouMenu");
     const { TAB_TITLES } = await import("@/pages/profile/types");
     expect(YOU_ROWS.find((r) => r.key === "support")?.label).toBe(TAB_TITLES.support);
     render(<YouMenuList captions={youStaticCaptions()} onSelect={() => {}} />);
     const row = document.querySelector('[data-you-row="support"]') as HTMLElement;
-    expect(row.querySelector("[data-you-label]")?.textContent).toBe("Help");
-    expect(row.querySelector("[data-you-caption]")?.textContent).toBe("Questions, the tour, a real person");
+    expect(row.querySelector("[data-you-label]")?.textContent).toBe("Contact support");
+    expect(row.querySelector("[data-you-caption]")?.textContent).toBe("Messages to our team");
     const { esYourPage } = await import("@/lib/i18n/esYourPage");
-    expect(esYourPage["yp.you.row.support"]).toBe("Ayuda");
-    expect(esYourPage["yp.you.cap.support"]).toBe("Preguntas, recorrido, una persona");
+    expect(esYourPage["yp.you.row.support"]).toBe("Contactar a soporte");
+    expect(esYourPage["yp.you.cap.support"]).toBe("Mensajes a nuestro equipo");
     expect(read("src/components/profile/SupportInline.tsx")).not.toContain('the title already says "Talk to a real person"');
   });
 

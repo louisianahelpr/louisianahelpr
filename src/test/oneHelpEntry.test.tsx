@@ -10,9 +10,9 @@
  * @mutate src/components/help/HelpEntry.tsx | const SUPPORT_PATH = "/support?topic=message"; | const SUPPORT_PATH = "/support";
  * @mutate src/components/help/HelpEntryPanel.tsx | <p className="text-ds-13 text-muted-foreground">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p> | <p className="text-ds-13 text-muted-foreground">We'll get back to you.</p>
  * @mutate src/components/DesktopTopNav.tsx | <HelpEntry showLabel /> | {null}
- * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Help" },\n |
+ * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Contact support" },\n |
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : onSelectTab(key))} | onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : key === "support" ? undefined : onSelectTab(key))}
- * @mutate src/components/profile/profileLanding/YouMenu.tsx |   support: "Questions, the tour, a real person",\n}; |   support: "",\n};
+ * @mutate src/components/profile/profileLanding/YouMenu.tsx |   support: "Messages to our team",\n}; |   support: "",\n};
  * @mutate src/components/PageHeader.tsx | <HelpEntry /> | {null}
  * @mutate src/components/help/HelpEntry.tsx | if (!user \|\| pathname.startsWith("/admin")) return null; | if (pathname.startsWith("/admin")) return null;
  * @mutate src/components/help/HelpEntry.tsx | if (!user \|\| pathname.startsWith("/admin")) return null; | if (!user) return null;
@@ -93,11 +93,11 @@ describe("the one Help entry", () => {
     );
     const row = document.querySelector('[data-you-row="support"]') as HTMLElement;
     expect(row, "no Help row in the You menu").toBeTruthy();
-    expect(row.querySelector('[data-you-label="support"]')?.textContent).toBe("Help");
-    expect(row.querySelector('[data-you-caption="support"]')?.textContent).toBe("Questions, the tour, a real person");
+    expect(row.querySelector('[data-you-label="support"]')?.textContent).toBe("Contact support");
+    expect(row.querySelector('[data-you-caption="support"]')?.textContent).toBe("Messages to our team");
     fireEvent.click(row);
     expect(opened).toEqual(["support"]);
-    expect(TAB_TITLES.support).toBe("Help");
+    expect(TAB_TITLES.support).toBe("Contact support");
   });
 
   it("#238 (12-2): in Español the Help button is named Ayuda, and neither file hard-codes an English Help label", async () => {

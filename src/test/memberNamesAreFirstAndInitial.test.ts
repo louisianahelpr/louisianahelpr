@@ -19,7 +19,6 @@ const FIELDS = "full_name|quoter_name|sender_name|poster_name|helper_name|seller
 /** A member's OWN name, shown to themselves: allowed in full. file -> reason. */
 const OWN_NAME: Record<string, string> = {
   "src/components/sections/MySectionSheet.tsx": "the signed-in member's own name (useCurrentUser) on their own You row in the My Declutter sheet (FTU-0170)",
-  "src/pages/info/Support.tsx": "the signed-in member's own account name on their support form",
   "src/pages/profile/WorkRecord.tsx": "the member's own work record",
 };
 

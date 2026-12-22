@@ -164,4 +164,11 @@ describe("fee ladder callers never hard-code commitment (Q236 c)", () => {
   it(`finds exactly ${EXPECTED_CALL_SITES} ladder call sites`, () => {
     expect(calls.length, JSON.stringify(calls)).toBe(EXPECTED_CALL_SITES);
   });
+
+  it("a hired Helpr reads that the block takes them off the job, not that it cancels it (JOB-415)", async () => {
+    rows.push(job({ customer_id: "helper-1", helper_id: "poster-1", helper_confirmed_at: "2026-09-20T12:00:00Z" }));
+    open();
+    await liText(/also takes you off 1 job/);
+    expect(screen.getByRole("dialog").textContent ?? "").not.toMatch(/also cancels/);
+  });
 });

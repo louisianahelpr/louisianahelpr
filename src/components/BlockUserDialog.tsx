@@ -219,7 +219,10 @@ export function BlockUserDialog({
                   // 13px body text above the bullets). Display only: the words and the numbers are unchanged.
                   <div role="alert" data-block-cost-notice="" className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/40">
                   <p className="not-italic font-sans font-semibold text-ds-15 leading-snug text-foreground">
-                    {activeJobCount === 1 ? t("msg.blk.cancels1", { name: blockedUserName }) : t("msg.blk.cancelsN", { name: blockedUserName, n: activeJobCount ?? 0 })}
+                    {/* JOB-415: a hired Helpr's block takes them off the job and it goes back to the poster; nothing is cancelled. */}
+                    {isHelprOnAny && !isPosterOnAny
+                      ? (activeJobCount === 1 ? t("msg.blk.takesOff1", { name: blockedUserName }) : t("msg.blk.takesOffN", { name: blockedUserName, n: activeJobCount ?? 0 }))
+                      : (activeJobCount === 1 ? t("msg.blk.cancels1", { name: blockedUserName }) : t("msg.blk.cancelsN", { name: blockedUserName, n: activeJobCount ?? 0 }))}
                     {isPosterOnAny && (estimatedFee > 0 ? (
                       <>
                         {" "}{t("msg.blk.pay1")}{" "}

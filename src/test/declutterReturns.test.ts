@@ -21,7 +21,7 @@
  * @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql |   IF r.status <> 'returning' OR r.return_way IS DISTINCT FROM 'collect' THEN | IF r.status <> 'returning' THEN
  * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |   v_show_address := COALESCE(r.status = 'returning' AND r.return_way = 'collect', false); |   v_show_address := true;
  * @mutate supabase/migrations/20261030071818_declutter_returns.sql |   SELECT greatest(r.return_by, |   SELECT least(r.return_by,
- * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql | CREATE OR REPLACE FUNCTION public.declutter_refund_item_returned(p_request_id uuid, p_photo_path text DEFAULT NULL) | CREATE OR REPLACE FUNCTION public.declutter_refund_item_returned(p_request_id uuid, p_photo_path text)
+ * @mutate supabase/migrations/20261222200400_v622_not_as_described_full_refund.sql | CREATE OR REPLACE FUNCTION public.declutter_refund_item_returned(p_request_id uuid, p_photo_path text DEFAULT NULL) | CREATE OR REPLACE FUNCTION public.declutter_refund_item_returned(p_request_id uuid, p_photo_path text)
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | acceptRefundWithReturn(r.id, | answerRefund(r.id,
  */
 import { describe, expect, it } from "vitest";
@@ -86,7 +86,7 @@ describe("Declutter returns: the two free ways, one atomic answer, one money pat
   it("I got it back stays the only money path; its photo is optional", () => {
     expect(DEFS.get("declutter_refund_item_returned")?.stmt).toMatch(/declutter_refund_item_returned\(p_request_id uuid, p_photo_path text DEFAULT NULL\)/);
     // DEC-238: a return our team decided refunds under that decision's reason (admin_refund_reason).
-    expect(body("declutter_refund_item_returned")).toMatch(/v_out := public\.declutter_refund_after_handover\(o\.id, COALESCE\(r\.admin_refund_reason, 'refund_request_full'\), NULL\);/);
+    expect(body("declutter_refund_item_returned")).toMatch(/v_out := public\.declutter_refund_after_handover\(o\.id, COALESCE\(r\.admin_refund_reason,\s+CASE WHEN r\.reason = 'not_as_described' THEN 'not_as_described' ELSE 'refund_request_full' END\), NULL\);/);
     expect(MIG).toContain("DROP FUNCTION IF EXISTS public.declutter_refund_item_returned(uuid);");
     expect(MIG).toContain("REVOKE ALL ON FUNCTION public.declutter_refund_item_returned(uuid, text) FROM PUBLIC, anon;");
     for (const fn of RETURN_RPCS) expect(body(fn), fn).not.toMatch(/declutter_refund_after_handover/);

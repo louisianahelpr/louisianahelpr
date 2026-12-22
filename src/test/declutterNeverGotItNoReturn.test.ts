@@ -30,7 +30,7 @@ describe("BUY-25 and BUY-23", () => {
     expect(a).toMatch(/IF r\.reason = 'not_received' THEN v_out := public\.declutter_refund_after_handover\(o\.id, 'seller_no_show', NULL\)/);
     expect(flat("declutter_record_refund")).toContain("WHEN p_reason IN ('seller_backed_out', 'seller_out', 'seller_no_show', 'not_as_described', 'helpr_fault', 'ship_lost') THEN 'full_seller_pays_fee'");
     // DEC-238: a return our team decided refunds under that decision's reason; the seller's own is still refund_request_full.
-    expect(flat("declutter_refund_item_returned")).toContain("public.declutter_refund_after_handover(o.id, COALESCE(r.admin_refund_reason, 'refund_request_full'), NULL)");
+    expect(flat("declutter_refund_item_returned")).toContain("public.declutter_refund_after_handover(o.id, COALESCE(r.admin_refund_reason, CASE WHEN r.reason = 'not_as_described' THEN 'not_as_described' ELSE 'refund_request_full' END), NULL)");
     expect(flat("declutter_accept_refund_with_return")).toContain("IF r.reason = 'not_received' THEN RAISE EXCEPTION 'no_return_needed'");
   });
 

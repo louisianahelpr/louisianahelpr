@@ -5,7 +5,7 @@
  *
  * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |       v_return := p.reason IN ('not_as_described', 'damaged') |       v_return := false AND p.reason IN ('not_as_described', 'damaged')
  * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |         AND v_rq.reason IS DISTINCT FROM 'not_received' |         AND true
- * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |   v_out := public.declutter_refund_after_handover(o.id, COALESCE(r.admin_refund_reason, 'refund_request_full'), NULL); |   v_out := public.declutter_refund_after_handover(o.id, 'refund_request_full', NULL);
+ * @mutate supabase/migrations/20261222200400_v622_not_as_described_full_refund.sql | COALESCE(r.admin_refund_reason,\n | COALESCE(NULL,\n
  * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |       IF r.status = 'returning' AND r.admin_refund_reason IS NOT NULL AND public.declutter_return_backstop_at(r) <= now() THEN |       IF false THEN
  * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |                           WHERE r.order_id = o.id AND r.status = 'returning') THEN false |                           WHERE false) THEN false
  */
@@ -47,7 +47,7 @@ describe("DEC-238 an admin refund after the handover", () => {
   });
 
   it("the refund goes out on I got it back or at the deadline, under the team's reason", () => {
-    expect(returned).toContain("public.declutter_refund_after_handover(o.id, COALESCE(r.admin_refund_reason, 'refund_request_full'), NULL)");
+    expect(returned).toContain("public.declutter_refund_after_handover(o.id, COALESCE(r.admin_refund_reason, CASE WHEN r.reason = 'not_as_described' THEN 'not_as_described' ELSE 'refund_request_full' END), NULL)");
     expect(sweep).toContain("IF r.status = 'returning' AND r.admin_refund_reason IS NOT NULL AND public.declutter_return_backstop_at(r) <= now() THEN v_out := public.declutter_refund_after_handover(d.order_id, r.admin_refund_reason, NULL);");
   });
 });

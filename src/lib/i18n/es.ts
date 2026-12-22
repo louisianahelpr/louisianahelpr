@@ -84,6 +84,8 @@ import { esCheckoutLang } from "./esCheckoutLang";
 // The server-written notices' Spanish shapes ride this chunk, so they arrive with the words (language.ts, no flash)
 // and never sit on an English boot path.
 export { noticeInSpanish } from "./noticeEs";
+// The Jobs list row's phrases (12-22), on this chunk for the same reason.
+export { jobRowPhraseEs } from "./jobRowEs";
 
 export const es: Record<MsgKey, string> = {
   ...esPublic,

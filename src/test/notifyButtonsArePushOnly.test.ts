@@ -62,7 +62,6 @@ describe("Notify me when work lands is push only (Q1313)", () => {
     expect(files).toEqual([
       "src/components/dashboard/EmptyFeedActions.tsx",
       "src/components/dashboard/GuestEmptyStateActions.tsx",
-      "src/components/sections/BrowseEndCard.tsx",
       "src/pages/home/DashboardGuest.tsx",
       "src/pages/jobs/EmptyJobsWaysOut.tsx",
     ]);
@@ -103,6 +102,12 @@ describe("Notify me when work lands is push only (Q1313)", () => {
     for (const f of sourceFiles()) {
       for (const m of blankComments(read(f)).matchAll(/onNotify=\{([^\n]*)\}\s*$/gm)) {
         seen++;
+        // The member end card wraps the shared hook to refresh its "alerts already on" read (12-22).
+        if (f.endsWith("src/components/dashboard/JobsEndCard.tsx")) {
+          expect(m[1]).toMatch(/^alerts\}/);
+          expect(blankComments(read("src/components/dashboard/JobsEndCard.tsx"))).toMatch(/const alerts = \(\) => void onAlerts\(\)/);
+          continue;
+        }
         expect(m[1], `${f}: onNotify handler`).toMatch(SHARED_HANDLER);
       }
     }

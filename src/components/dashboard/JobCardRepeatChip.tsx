@@ -1,4 +1,5 @@
 import { Repeat } from "lucide-react";
+import { rowPhrase } from "@/lib/i18n/language";
 import { formatRecurrenceInterval, seriesSummary } from "@/lib/format";
 import type { EnrichedJob } from "./types";
 
@@ -10,7 +11,7 @@ import type { EnrichedJob } from "./types";
  */
 export function JobCardRepeatChip({ job, iconClassName }: { job: EnrichedJob; iconClassName?: string }) {
   const words = (
-    <><span className="sr-only">Repeats: </span>{seriesSummary(job) ?? formatRecurrenceInterval(job.recurrence_interval)}</>
+    <><span className="sr-only">{rowPhrase("Repeats: ")}</span>{rowPhrase(seriesSummary(job) ?? formatRecurrenceInterval(job.recurrence_interval))}</>
   );
   if (!iconClassName) return <span data-repeat-chip="">{words}</span>;
   return (

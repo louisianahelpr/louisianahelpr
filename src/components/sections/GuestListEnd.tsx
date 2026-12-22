@@ -6,7 +6,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 /**
  * The end of the signed-out Jobs list. Owner 12-21 (quiet list, D-053): one filled "Get job alerts", the same button the
  * empty screen shows, and nothing else. While a distance narrows the list, "Widen to 25 mi" stays above it as a plain
- * link, because it is the way to see more. Members keep their own end card (JobsEndCard).
+ * link, because it is the way to see more. Members get the same end (JobsEndCard, D-053 12-22).
  * Guard: src/test/quietJobRows1221.test.tsx.
  */
 export function GuestListEnd({ filters, onNotify }: { filters: ReturnType<typeof useDashboardFilters>; onNotify: () => void }) {

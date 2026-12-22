@@ -1,6 +1,6 @@
 import "@/lib/i18n/enJobCard";
 import { Fragment, type ReactNode } from "react";
-import { useLanguage } from "@/lib/i18n/language";
+import { rowPhrase, useLanguage } from "@/lib/i18n/language";
 import { FLEXIBLE_TIME_LABEL } from "@/lib/jobDate";
 import { jobDayLabel } from "@/lib/jobDateWindow";
 import { formatPrice } from "@/lib/format";
@@ -37,18 +37,18 @@ export function JobQuietRow({ job, recommended, town, distance, timeLabel, expir
   const open = openCrewSpots(crew, job.crew_spots_open);
 
   const parts: { key: string; node: ReactNode }[] = [{ key: "town", node: <span className="break-words" data-meta-town="">{town}</span> }];
-  if (job.date_needed) parts.push({ key: "day", node: jobDayLabel(job) });
-  if (timeLabel) parts.push({ key: "time", node: <span data-meta-time="">{timeLabel}</span> });
-  else if (!job.date_needed) parts.push({ key: "time", node: FLEXIBLE_TIME_LABEL });
+  if (job.date_needed) parts.push({ key: "day", node: rowPhrase(jobDayLabel(job)) });
+  if (timeLabel) parts.push({ key: "time", node: <span data-meta-time="">{rowPhrase(timeLabel)}</span> });
+  else if (!job.date_needed) parts.push({ key: "time", node: rowPhrase(FLEXIBLE_TIME_LABEL) });
   if (distance) {
-    parts.push({ key: "distance", node: <span role="img" aria-label={distance.spoken}>{distance.text}</span> });
+    parts.push({ key: "distance", node: <span role="img" aria-label={rowPhrase(distance.spoken)}>{distance.text}</span> });
   }
   if (job.is_group_job) {
     parts.push({
       key: "crew",
       node: open != null
-        ? <>{`${open} spot${open === 1 ? "" : "s"} open`}<span className="sr-only">{` on a crew of ${crew}`}</span></>
-        : <>{`${crew} Helprs`}<span className="sr-only"> needed</span></>,
+        ? <>{rowPhrase(`${open} spot${open === 1 ? "" : "s"} open`)}<span className="sr-only">{rowPhrase(` on a crew of ${crew}`)}</span></>
+        : <>{`${crew} Helprs`}<span className="sr-only">{rowPhrase(" needed")}</span></>,
     });
   }
   if (job.is_recurring) parts.push({ key: "repeat", node: <JobCardRepeatChip job={job} /> });
@@ -62,7 +62,7 @@ export function JobQuietRow({ job, recommended, town, distance, timeLabel, expir
       node: (
         // The bonus is in the spoken name only (owner 2026-08-30: "+$10 Urgent" read as on top of the budget).
         <span data-job-badge="urgent" className="font-semibold text-foreground" role={bonus > 0 ? "img" : undefined}
-          aria-label={bonus > 0 ? `Urgent, $${formatPrice(bonus)} bonus` : undefined}>
+          aria-label={bonus > 0 ? rowPhrase(`Urgent, $${formatPrice(bonus)} bonus`) : undefined}>
           {t("jobCard.urgent")}
         </span>
       ),
@@ -76,7 +76,7 @@ export function JobQuietRow({ job, recommended, town, distance, timeLabel, expir
   if (expiry) {
     parts.push({
       key: "expiry",
-      node: <span data-testid="job-card-countdown-slot" className={expiry.soon ? "font-medium text-destructive-ink" : undefined}>{expiry.text}</span>,
+      node: <span data-testid="job-card-countdown-slot" className={expiry.soon ? "font-medium text-destructive-ink" : undefined}>{rowPhrase(expiry.text)}</span>,
     });
   }
 

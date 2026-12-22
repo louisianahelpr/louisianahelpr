@@ -2481,7 +2481,7 @@ describe("create-payment edge function", () => {
     // Q1326: "mark complete" never read payment_status, so it scheduled a payout
     // over a refund in flight ('cancelling'), a refund, a chargeback or an
     // unpaid job, and the payout cron paid the Helpr ~3 days later.
-    // @mutate supabase/functions/create-payment/index.ts |           if (job.payment_status !== "escrow") { |           if (false) {
+    // @mutate supabase/functions/create-payment/index.ts |           if (job.payment_status !== "escrow" && !alreadyScheduled) { |           if (false) {
     it.each(["cancelling", "refunded", "chargeback", "unpaid"])(
       "Q1326: both confirmed on a '%s' job schedules NO payout",
       async (paymentStatus) => {

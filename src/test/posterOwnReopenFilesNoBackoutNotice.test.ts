@@ -13,9 +13,9 @@
  *
  * The body is read as the migrations leave it (effectiveDefs: the newest CREATE, any dollar-quote tag).
  *
- * @mutate supabase/migrations/20261217110520_backout_notices_accept_rehire_ack_all.sql |       WHEN auth.uid() IS NOT NULL AND auth.uid() = OLD.customer_id THEN NULL\n |
- * @mutate supabase/migrations/20261217110520_backout_notices_accept_rehire_ack_all.sql |     IF v_kind IS NULL THEN\n      RETURN NULL;\n    END IF;\n |
- * @mutate supabase/migrations/20261217110520_backout_notices_accept_rehire_ack_all.sql | auth.uid() = OLD.customer_id THEN NULL | auth.uid() = OLD.helper_id THEN NULL
+ * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |       WHEN auth.uid() IS NOT NULL AND auth.uid() = OLD.customer_id THEN NULL\n |
+ * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |     IF v_kind IS NULL THEN\n      RETURN NULL;\n    END IF;\n |
+ * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql | auth.uid() = OLD.customer_id THEN NULL | auth.uid() = OLD.helper_id THEN NULL
  */
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -23,7 +23,9 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "./helpers/blankNonCode";
 
 const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
-const sql = blankSqlComments(defs.get("record_backout_notice")?.stmt ?? "").replace(/\s+/g, " ");
+const whole = blankSqlComments(defs.get("record_backout_notice")?.stmt ?? "").replace(/\s+/g, " ");
+// The one-Helpr path. The crew-cancel block above it (JOB-419) files its own rows and returns before the kind is read.
+const sql = whole.slice(whole.indexOf("IF OLD.helper_id IS NOT NULL AND NEW.helper_id IS NULL"));
 
 describe("the poster's own reopen files no backout notice for the poster (A2-B15)", () => {
   it("the inventory is real: the trigger function is defined and the parser found its body", () => {
@@ -41,6 +43,10 @@ describe("the poster's own reopen files no backout notice for the poster (A2-B15
     expect(kase.indexOf("'helper_unconfirmed'")).toBeGreaterThan(-1);
     expect(kase.indexOf("'helper_unconfirmed'")).toBeLessThan(own);
     expect(own).toBeLessThan(kase.indexOf("'helper_cancelled'"));
+  });
+
+  it("the crew block runs only on a cancel, never on a reopen", () => {
+    expect(whole).toMatch(/IF OLD\.is_group_job IS TRUE THEN IF NEW\.status::text IS DISTINCT FROM 'cancelled'[^;]*THEN RETURN NULL; END IF;/);
   });
 
   it("a NULL kind returns before anything is written or emailed", () => {

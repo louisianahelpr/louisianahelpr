@@ -12,9 +12,9 @@
  *
  * The body is read as the migrations leave it (effectiveDefs: the newest CREATE, any dollar-quote tag).
  *
- * @mutate supabase/migrations/20261217110520_backout_notices_accept_rehire_ack_all.sql |     v_support := NEW.cancelled_by IS NOT NULL AND NEW.cancelled_by IS DISTINCT FROM OLD.customer_id;\n |
- * @mutate supabase/migrations/20261217110520_backout_notices_accept_rehire_ack_all.sql |     v_actor_name := 'Helpr support'; |     v_actor_name := NULL;
- * @mutate supabase/migrations/20261217110520_backout_notices_accept_rehire_ack_all.sql |   IF v_support THEN\n    v_actor_name |   IF NOT v_support THEN\n    v_actor_name
+ * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |     v_support := NEW.cancelled_by IS NOT NULL AND NEW.cancelled_by IS DISTINCT FROM OLD.customer_id;\n |
+ * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |     v_actor_name := 'Helpr support';\n  ELSE |     v_actor_name := NULL;\n  ELSE
+ * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |   IF v_support THEN\n    v_actor_name |   IF NOT v_support THEN\n    v_actor_name
  * @mutate src/lib/backoutBannerText.ts | "{name} cancelled this job. Don't go.", "The person | "The person who posted it cancelled this job. Don't go.", "The person
  */
 import { resolve } from "node:path";
@@ -24,7 +24,9 @@ import { blankSqlComments } from "./helpers/blankNonCode";
 import { backoutBannerText } from "@/lib/backoutBannerText";
 
 const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
-const sql = blankSqlComments(defs.get("record_backout_notice")?.stmt ?? "").replace(/\s+/g, " ");
+const whole = blankSqlComments(defs.get("record_backout_notice")?.stmt ?? "").replace(/\s+/g, " ");
+// The one-Helpr path; the crew-cancel block above it (JOB-419) is checked on its own below.
+const sql = whole.slice(whole.indexOf("IF OLD.helper_id IS NOT NULL AND NEW.helper_id IS NULL"));
 
 describe("a support cancel names Helpr support, never a staff member (walk 3)", () => {
   it("the inventory is real: the trigger function is defined and the parser found its body", () => {
@@ -49,7 +51,11 @@ describe("a support cancel names Helpr support, never a staff member (walk 3)", 
     expect(m![2]).toContain("FROM public.profiles p WHERE p.user_id = v_actor");
     expect(sql.indexOf("IF v_support THEN")).toBeLessThan(sql.indexOf("INSERT INTO public.backout_notices"));
     expect(sql.indexOf("IF v_support THEN")).toBeLessThan(sql.indexOf("send_backout_email"));
-    expect(sql).toMatch(/v_support boolean := false;/);
+    expect(whole).toMatch(/v_support boolean := false;/);
+  });
+
+  it("a support cancel of a crew names Helpr support to every member too (JOB-419)", () => {
+    expect(whole).toMatch(/IF NEW\.cancelled_by IS NOT NULL AND NEW\.cancelled_by IS DISTINCT FROM OLD\.customer_id THEN v_actor_name := 'Helpr support'; ELSE/);
   });
 
   it("the Helpr's card prints the stored words", () => {

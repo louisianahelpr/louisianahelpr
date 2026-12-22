@@ -122,3 +122,13 @@ describe("V-514 / V-518: the search pages answer their search", () => {
     expect(readFileSync("src/pages/info/giftGuides/GiftGuideView.tsx", "utf8")).toContain('|| guide.view?.rel === "search") && (');
   });
 });
+
+describe("V-503: the UNO Artiste gift shows the whole front of the box", () => {
+  it("uses the box picture, not the cutout that lost the O and the bottom half", async () => {
+    const kids = (await import("@/content/giftGuidePicks/kids.json")).default as { picks: { name: string; image?: string }[] };
+    const uno = kids.picks.find((p) => p.name === "UNO Artiste Vexx Card Game");
+    expect(uno?.image).toMatch(/\/uno-artiste-vexx-box-[0-9a-f]{6}\.webp$/);
+    const { existsSync } = await import("node:fs");
+    expect(existsSync(`public${new URL(uno!.image!).pathname}`)).toBe(true);
+  });
+});

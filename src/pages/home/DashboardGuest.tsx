@@ -369,9 +369,10 @@ const DashboardGuest = () => {
           // Audit 11-21 (P16): "Pull down to refresh, or tap Try again" on desktop web, which has neither. The inline card
           // and one retry line, as on /helprs and /search.
           <ErrorState
-            variant="inline"
+            variant="quiet"
             title={wordInLang("pub.jobsLoadFailed", "We couldn't load jobs.")}
-            body={wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")}
+            // Offline, ErrorState's own words say so (and it retries by itself): the blame is not "our end".
+            body={!online ? undefined : wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")}
             onRetry={() => refetch()}
           />
           ) : (

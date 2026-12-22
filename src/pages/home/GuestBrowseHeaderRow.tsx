@@ -16,7 +16,7 @@ export function GuestBrowseHeaderRow({ filters, filtersButtonRef, autoFocusSearc
   autoFocusSearch: boolean;
 }) {
   return (
-    <div data-guest-browse-header="" className="flex min-h-11 items-center gap-1">
+    <div data-guest-browse-header="" className="-mr-3 flex min-h-11 items-center gap-1">
       {filters.searchOpen && <BrowseSearchBar filters={filters} autoFocus={autoFocusSearch} className="!w-[24rem] min-w-0" />}
       <BrowseTasksActions filters={filters} filtersButtonRef={filtersButtonRef} />
     </div>

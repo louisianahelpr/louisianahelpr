@@ -5095,6 +5095,9 @@ label[for].bg-card,
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000) !important;
 }
 .page-panel { box-shadow: none !important; background-color: transparent !important; }
+/* Signed-out Jobs and Declutter (owner 12-21): the tab row sits in the panel's top corners, and the panel's unseen
+   rounded corner cut into the filter count. The panel has no color or edge of its own, so squaring it changes nothing else. */
+.page-panel:has([data-guest-tabs-end]) { border-radius: 0 !important; }
 [data-feed-card] > div, [data-activity-card] { border-radius: 1rem; }
 /* Design audit A J2 (owner approved 11-08): the Browse feed is hairline ROWS on the page, not white cards. Higher
    specificity than T2 above, so the row keeps its one bottom hairline and no fill or shadow, in both themes.
@@ -5139,6 +5142,8 @@ label[for].bg-card,
 .money-chip, .money-chip * { color: hsl(var(--foreground)) !important; }
 /* The Jobs feed's rows wear the rust Declutter's prices do (owner 2026-12-21, "Quiet list"). */
 [data-feed-row] .money-chip, [data-feed-row] .money-chip * { color: hsl(var(--sienna-ink)) !important; }
+/* The price sits on the title's first line of text (owner 12-21, quiet list). */
+[data-feed-row] :is(.job-card-title, .money-chip) { align-self: baseline !important; }
 .money-chip > :first-child { font-size: 1rem !important; font-weight: 700 !important; }
 .job-card-title { font-size: 1rem !important; }
 /* The Jobs feed's title is semibold at 16px, the type scale's size (owner 11-25; typeAndIconScaleRatchet). */

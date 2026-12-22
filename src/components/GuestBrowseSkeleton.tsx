@@ -80,8 +80,8 @@ const GuestBrowseSkeleton = () => {
           <Skeleton className="h-4 w-12 rounded-ds-sm" />
           <Skeleton className="h-4 w-20 rounded-ds-sm" />
         </div>
-        <div className="-mr-3 flex shrink-0">
-          {[0, 1].map((i) => <div key={i} className="flex h-11 w-11 items-center justify-center"><Skeleton className="h-5 w-5 rounded-full" /></div>)}
+        <div className="flex shrink-0">
+          {[0, 1].map((i) => <div key={i} className="flex h-11 w-11 items-center justify-end"><Skeleton className="h-5 w-5 rounded-full" /></div>)}
         </div>
       </div>
       <div>

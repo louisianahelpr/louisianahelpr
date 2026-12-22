@@ -8,7 +8,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 const loadSheet = () => loadModule(() => import("./GuestHowItWorksSheet"));
 const GuestHowItWorksSheet = optionalLazy(() => loadSheet().then((m) => (m ? { default: m.GuestHowItWorksSheet } : untilReload())), "GuestHowItWorksSheet");
 
-const LINK = "inline-flex min-h-11 items-center rounded-sm font-sans text-ds-15 font-semibold text-[hsl(var(--bark))] link-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const LINK = "inline-flex min-h-11 items-center rounded-sm font-sans whitespace-nowrap text-ds-15 max-[359px]:text-ds-13 font-semibold text-[hsl(var(--bark))] link-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Owner 12-21 (quiet list): the one quiet row at the foot of a signed-out list. Left, the way to add ("Post a job",

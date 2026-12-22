@@ -128,9 +128,9 @@ function DeclutterGuestSwitchBones() {
         <Skeleton className="h-4 w-10 shrink-0 rounded-ds-md" />
         <Skeleton className="h-4 w-20 shrink-0 rounded-ds-md" />
       </div>
-      <div className="-mr-3 flex shrink-0">
-        <span className="flex h-11 w-11 items-center justify-center"><Skeleton className="h-5 w-5 rounded-full" /></span>
-        <span className="flex h-11 w-11 items-center justify-center"><Skeleton className="h-5 w-5 rounded-full" /></span>
+      <div className="flex shrink-0">
+        <span className="flex h-11 w-11 items-center justify-end"><Skeleton className="h-5 w-5 rounded-full" /></span>
+        <span className="flex h-11 w-11 items-center justify-end"><Skeleton className="h-5 w-5 rounded-full" /></span>
       </div>
     </div>
   );

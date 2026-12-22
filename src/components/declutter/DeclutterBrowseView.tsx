@@ -440,7 +440,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot, after }: { use
 
   let body: ReactNode;
   if (items.isError) {
-    body = <ErrorState variant="inline" title={t("decl.loadFailed")} body={declutterErrorMessage(items.error)} onRetry={() => void items.refetch()} />;
+    body = <ErrorState variant={member ? "inline" : "quiet"} title={t("decl.loadFailed")} body={declutterErrorMessage(items.error)} onRetry={() => void items.refetch()} />;
   } else if (listLoading) {
     // ONE PAINT: the origin line and the cards arrive together (Q?declutter-settle: CLS 0.0322 at 375 on prod).
     body = <DeclutterBrowseBones map={desktop && mapVisible} full={desktop && !mapVisible} />;

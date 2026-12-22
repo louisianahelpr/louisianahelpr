@@ -380,14 +380,14 @@ const jobsWord = (count) => (count ? `Jobs (${count})` : "Jobs");
 // effect on an inert picture (focus rings, group names) are left off. Guard: src/test/quietJobRows1221.test.tsx.
 const SHELL_TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-15 min-[375px]:text-ds-17";
 const shellTabIcon = (inner) =>
-  `<span class="flex h-11 w-11 items-center justify-center text-muted-foreground"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg></span>`;
+  `<span class="flex h-11 w-11 items-center justify-end text-muted-foreground"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg></span>`;
 const SHELL_SEARCH_ICON = shellTabIcon('<path vector-effect="non-scaling-stroke" d="m21 21-4.34-4.34"></path><circle vector-effect="non-scaling-stroke" cx="11" cy="11" r="8"></circle>');
 const SHELL_FILTER_ICON = shellTabIcon('<path vector-effect="non-scaling-stroke" d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3"></path>');
 export function shellGuestTabsHtml(count = null) {
   return (
     `<div data-shell-guest-tabs="" class="flex min-h-11 items-center justify-between border-b border-border/60 mt-1">` +
     `<div class="flex gap-5 min-[375px]:gap-7"><span class="${SHELL_TAB} font-semibold text-foreground section-tab-selected">${jobsWord(count)}</span><span class="${SHELL_TAB} font-medium text-muted-foreground">Declutter</span></div>` +
-    `<div class="flex -mr-3">${SHELL_SEARCH_ICON}${SHELL_FILTER_ICON}</div></div>`
+    `<div class="flex">${SHELL_SEARCH_ICON}${SHELL_FILTER_ICON}</div></div>`
   );
 }
 

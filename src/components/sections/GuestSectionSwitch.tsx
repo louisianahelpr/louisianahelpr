@@ -9,7 +9,7 @@ type GuestSection = "jobs" | "declutter";
 const PATH: Record<GuestSection, string> = { jobs: "/browse", declutter: "/declutter" };
 const ORDER: GuestSection[] = ["jobs", "declutter"];
 
-const ROW = "group/tabs flex min-h-11 items-center justify-between border-b border-border/60";
+const ROW = "group/tabs flex min-h-11 items-center justify-between border-b border-border/60 has-[[data-search-open]]:border-transparent";
 const NAV = "flex min-w-0 items-end gap-5 min-[375px]:gap-7 group-has-[[data-search-open]]/tabs:hidden";
 const TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-15 min-[375px]:text-ds-17 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--bark))]";
 const tabTone = (sel: boolean) => (sel ? "font-semibold text-foreground section-tab-selected" : "font-medium text-muted-foreground");
@@ -60,8 +60,8 @@ export function GuestSectionSwitch({ at, end, className = "" }: { at: GuestSecti
           );
         })}
       </nav>
-      {/* -mr-3: the last icon's glyph, not its 44px tap box, lines up with the prices below it. */}
-      {end && <div data-guest-tabs-end="" className="-mr-3 flex shrink-0 justify-end has-[[data-search-open]]:mr-0 has-[[data-search-open]]:min-w-0 has-[[data-search-open]]:flex-1">{end}</div>}
+      {/* The last icon's picture lines up with the prices below it: SectionSearchBar's QUIET_ICONS. */}
+      {end && <div data-guest-tabs-end="" className="flex shrink-0 justify-end has-[[data-search-open]]:min-w-0 has-[[data-search-open]]:flex-1 [&_form]:!shadow-[inset_0_0_0_1px_hsl(var(--border))] [&_form]:!ring-0 [&_form:focus-within]:!shadow-[inset_0_0_0_2px_hsl(var(--ring))]">{end}</div>}
     </div>
   );
 }

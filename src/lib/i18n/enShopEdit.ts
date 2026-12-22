@@ -542,6 +542,25 @@ export const enShopEdit = {
   "sed.it.optionsUnsaved": "Item options",
   "sed.it.preorderUnsaved": "Preorder",
   "sed.it.optionsAfterSave": "Options: tap Save draft first, then you can change them.",
+  // SHO-502 (ShopSpecialEditor).
+  "sed.sp.title": "Special",
+  "sed.sp.help": "Put one special on your shop page for up to 30 days. It's free. People who follow your shop get a notice when it starts.",
+  "sed.sp.loadFailed": "We couldn't load your special.",
+  "sed.sp.loading": "Loading your special",
+  "sed.sp.running": "Showing on your shop page through {day}.",
+  "sed.sp.waiting": "Saved. It starts {day}.",
+  "sed.sp.name": "What's the special?",
+  "sed.sp.placeholder": "10% off king cakes this week",
+  "sed.sp.details": "Details (optional)",
+  "sed.sp.starts": "First day",
+  "sed.sp.ends": "Last day",
+  "sed.sp.save": "Save special",
+  "sed.sp.saved": "Special saved.",
+  "sed.sp.remove": "Take the special down",
+  "sed.sp.removing": "Taking it down...",
+  "sed.sp.removed": "Special taken down.",
+  "she.invalid_special": "A special needs a title of 3 to 80 characters and details of up to 300.",
+  "she.invalid_special_dates": "A special can start today or later and run up to 30 days.",
 } as const;
 
 addEnglish(enShopEdit);

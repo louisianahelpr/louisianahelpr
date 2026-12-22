@@ -707,4 +707,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.end.title": "Las tiendas son nuevas. Cada semana se unen más artesanos de la zona.",
   "shb.end.open": "Abra su propia tienda (gratis)",
   "shb.end.declutter": "Vea Declutter para cosas de segunda mano",
+  // SHO-502 (ShopSpecial, on the shop page).
+  "shb.special.title": "Oferta especial",
+  "shb.special.through": "Hasta el {day}",
 };

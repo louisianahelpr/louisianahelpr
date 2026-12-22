@@ -756,6 +756,9 @@ export const enShopsBrowse = {
   "shb.end.title": "Shops are new. More local makers are joining every week.",
   "shb.end.open": "Open your own shop (free)",
   "shb.end.declutter": "Browse Declutter for secondhand finds",
+  // SHO-502 (ShopSpecial, on the shop page).
+  "shb.special.title": "Special",
+  "shb.special.through": "Through {day}",
 } as const;
 
 addEnglish(enShopsBrowse);

@@ -183,7 +183,7 @@ export const EXPORT_SECTIONS = [
   "rental_listings", "rental_listing_photos",
   "shop_orders", "shop_order_lines", "shop_strikes", "shop_pickup_addresses",
   // SHO-481 (20261217024427): the Shops money on those orders, and the shop's hours, FAQs and item options.
-  "shop_payouts", "shop_refunds", "shop_hand_refunds", "shop_delivery_refunds", "shop_hours", "shop_faqs", "shop_item_variants",
+  "shop_payouts", "shop_refunds", "shop_hand_refunds", "shop_delivery_refunds", "shop_hours", "shop_faqs", "shop_specials", "shop_item_variants",
   // Q2082 (b): the Helpr's own Helpr-fault rulings (20261019015302).
   "helpr_fault_rulings",
   // Landlord ID (owner 2026-10-19): the member's own ID review (status, dates, note).

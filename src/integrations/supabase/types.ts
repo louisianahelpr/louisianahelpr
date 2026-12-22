@@ -14663,6 +14663,42 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_specials: {
+        Row: {
+          body: string
+          created_at: string
+          ends_on: string
+          followers_told_at: string | null
+          id: string
+          shop_id: string
+          starts_on: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          ends_on: string
+          followers_told_at?: string | null
+          id?: string
+          shop_id: string
+          starts_on: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          ends_on?: string
+          followers_told_at?: string | null
+          id?: string
+          shop_id?: string
+          starts_on?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       shop_follows: {
         Row: {
           created_at: string
@@ -25741,6 +25777,11 @@ export type Database = {
       }
       shops_set_hours: { Args: { p_hours: Json }; Returns: number }
       shops_set_my_faqs: { Args: { p_faqs: Json }; Returns: number }
+      shops_remove_my_special: { Args: never; Returns: boolean }
+      shops_set_my_special: {
+        Args: { p_body: string; p_ends_on: string; p_starts_on: string; p_title: string }
+        Returns: Json
+      }
       shops_set_my_links: {
         Args: { p_facebook: string; p_instagram: string; p_tiktok: string }
         Returns: Json
@@ -25759,6 +25800,7 @@ export type Database = {
         Returns: Json
       }
       shops_shop_faqs: { Args: { p_shop_id: string }; Returns: Json }
+      shops_shop_special: { Args: { p_shop_id: string }; Returns: Json }
       shops_shop_policies: { Args: { p_shop_id: string }; Returns: Json }
       shops_shop_items: { Args: { p_shop_id: string }; Returns: Json }
       shops_stock_after_edit: {

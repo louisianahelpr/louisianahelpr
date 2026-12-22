@@ -35,6 +35,7 @@ import { isShopNotFound, shopsErrorMessage } from "@/lib/shops/errors";
 import { categoryLabel, shopCategoryWord, ShopsNotice, ShopUnavailable, useShopCategories } from "./shopsUi";
 import { ShopAboutCard, ShopCard, ShopGallery, ShopHero, ShopHoursCard } from "./ShopProfile";
 import ShopFaqs from "./ShopFaqs";
+import ShopSpecial from "./ShopSpecial";
 import ShopPolicies from "./ShopPolicies";
 import ShopItemsList from "./ShopItemsList";
 import { ShopMessageButton, ShopTalkFromLink, ShopTalksCard } from "./ShopTalk";
@@ -303,6 +304,7 @@ export default function ShopView() {
           <div className="min-w-0 space-y-4">
             {s.mine && <ShopTalksCard />}
             <ShopTalkFromLink />
+            <ShopSpecial shopId={s.id} />
             <ShopAboutCard title={t("shv.about")} about={s.about} links={s.links} />
             {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />}
             {s.offers_selling && canOrder && <ShopDigitalBuy shopId={s.id} />}

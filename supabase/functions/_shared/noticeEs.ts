@@ -418,6 +418,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["The shop says you did not pick up your order for {day}. A missed pickup counts as a late cancel: nothing is refunded and the shop is paid. If you did pick it up, contact Louisiana Helpr support.", "La tienda dice que usted no recogió su pedido para el {day}. No recogerlo cuenta como una cancelación tardía: no se reembolsa nada y a la tienda se le paga. Si sí lo recogió, contacte a soporte de Louisiana Helpr."],
   ["The shop says you weren't there for the delivery of your order for {day}. A missed delivery counts as a late cancel: nothing is refunded and the shop is paid. If you were there, contact Louisiana Helpr support.", "La tienda dice que usted no estuvo para la entrega de su pedido para el {day}. No estar para la entrega cuenta como una cancelación tardía: no se reembolsa nada y a la tienda se le paga. Si sí estuvo, contacte a soporte de Louisiana Helpr."],
   ["{name} added new items.", "{name} agregó artículos nuevos."],
+  // SHO-502: a followed shop's special (shop_specials_tell_followers, 20261221209009); {q} is the shop's own words.
+  ["Special at {name}: {q}", "Oferta especial en {name}: {q}"],
   ['"{q}" was just posted in {place}.', 'Se acaba de publicar "{q}" en {place}.'],
   // SHO-112: shops_notify_item_held (20261206185508), one per word-check sentence, then the photo and 30-day reasons.
   ['"{q}" is waiting for a check. Mentions alcohol (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona alcohol (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],

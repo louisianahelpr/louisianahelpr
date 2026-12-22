@@ -1279,7 +1279,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       payout_held_check: "20261101234732_declutter_manager_payout_admin_held.sql 0b96f15b3cffcc74",
       // SHO-481 (20261217024427, lane sho-07 12-16): Download my data now READS shop_refunds / shop_hand_refunds for the
       // member's own orders (Stripe ids and staff notes dropped); it records, changes and decides no refund or fee.
-      export_my_data: "20261217024427_export_my_data_shops_money_and_details.sql 2949e1179fdc324d",
+      // SHO-502 (20261221209009): + a read-only shop_specials section (the shop's own special); no refund or fee.
+      export_my_data: "20261217024427_export_my_data_shops_money_and_details.sql 4a1676e632080558",
       shop_hand_refund_failed: "20261019071055_shops_refunds_cancels_strikes.sql ba27ff33a9f0c110",
       shop_hold_order_for_hand_refund: "20261019071055_shops_refunds_cancels_strikes.sql 1e75907ab8fb3269",
       shop_money_rows_seed: "20261018211820_shops_handover_payout.sql 55e7c11ee19013d2",

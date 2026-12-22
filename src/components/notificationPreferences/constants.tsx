@@ -183,5 +183,5 @@ export const shopsRows: Row[] = [
   { key: "shops_orders", emailKey: "email_shops_orders", label: "Orders", description: "New orders, accepted and ready orders, handovers, payments, refunds and custom orders. Emails: new orders, accepted, ready, refunds and payouts.", icon: <Store className="w-3.5 h-3.5" /> },
   { key: "shops_messages", emailKey: "email_shops_messages", label: "Shop messages", description: "New messages in a shop chat.", icon: <MessageSquare className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
   { key: "shops_updates", emailKey: "email_shops_updates", label: "Shop updates", description: "Item and permit checks, items taken down, and Shops strikes (warnings for breaking the rules).", icon: <Info className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
-  { key: "shops_following", emailKey: "email_shops_following", label: "Shops you follow", description: "New items from shops you follow, at most one notice per shop a day.", icon: <Heart className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
+  { key: "shops_following", emailKey: "email_shops_following", label: "Shops you follow", description: "New items and specials from shops you follow, at most one notice per shop a day.", icon: <Heart className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
 ];

@@ -23277,6 +23277,33 @@
     "nargs": 0
    }
   ],
+  "shop_special_clean_and_check": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "shop_specials_start_sweep": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "shop_specials_tell_followers": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shop_state_ok": [
    {
     "anon": false,
@@ -24389,6 +24416,15 @@
     "nargs": 1
    }
   ],
+  "shops_remove_my_special": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shops_remove_photo": [
    {
     "anon": false,
@@ -24737,6 +24773,20 @@
     "nargs": 3
    }
   ],
+  "shops_set_my_special": [
+   {
+    "anon": false,
+    "args": [
+     "p_title",
+     "p_body",
+     "p_starts_on",
+     "p_ends_on"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 4
+   }
+  ],
   "shops_set_paused": [
    {
     "anon": false,
@@ -24807,6 +24857,17 @@
   "shops_shop_reviews": [
    {
     "anon": false,
+    "args": [
+     "p_shop_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shops_shop_special": [
+   {
+    "anon": true,
     "args": [
      "p_shop_id"
     ],
@@ -62205,6 +62266,88 @@
    "policies": [],
    "rls": true,
    "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
+  "shop_specials": {
+   "checks": [
+    "CHECK ((char_length(body) <= 300))",
+    "CHECK (((char_length(title) >= 3) AND (char_length(title) <= 80)))",
+    "CHECK (((ends_on >= starts_on) AND (ends_on <= (starts_on + 30))))"
+   ],
+   "columnGrants": {},
+   "columns": {
+    "body": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "text"
+    },
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "ends_on": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "date"
+    },
+    "followers_told_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "shop_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "starts_on": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "date"
+    },
+    "title": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "updated_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update",
+    "before:insert|update",
     "before:insert|update|delete"
    ]
   },

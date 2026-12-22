@@ -182,13 +182,13 @@ describe("a REFUSED password says why", () => {
   }
 
   it("names the missing rule instead of sending a request the server will refuse", async () => {
-    await typeAndSubmit("CoworkQA2026x");
+    await typeAndSubmit("Ab1!efghijk");
     // Caught in the client — no round-trip, so no 422 to mistranslate.
     expect(updateUserMock).not.toHaveBeenCalled();
     // And the reason is IN THE FORM, not only in a toast that expires in 4s.
     const inline = document.getElementById("reset-password-error");
     expect(inline).toBeTruthy();
-    expect(inline!.textContent).toMatch(/symbol/i);
+    expect(inline!.textContent).toMatch(/12 characters/i);
     expect(inline!.getAttribute("role")).toBe("alert");
   });
 
@@ -207,7 +207,7 @@ describe("a REFUSED password says why", () => {
   });
 
   it("replaces the message on a repeat tap rather than stacking copies", async () => {
-    await typeAndSubmit("CoworkQA2026x");
+    await typeAndSubmit("Ab1!efghijk");
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Update password/i }));
       fireEvent.click(screen.getByRole("button", { name: /Update password/i }));

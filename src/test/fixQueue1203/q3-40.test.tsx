@@ -296,11 +296,10 @@ describe("Q3-40 Setting up your account", () => {
   });
 });
 
-describe("Q3-40 password fields (interim until the owner shortens the rule)", () => {
-  // Stopgap only. FTU-0018 / FTU-1695 (one problem) stay OPEN: shortening the rule is a Supabase Auth setting and an
-  // owner HOLD. Once she decides, PASSWORD_MIN_LENGTH / PASSWORD_RULES change to match the server and this test with them.
-  it("FTU-0018 FTU-1695 (stopgap, owner HOLD) new-password fields carry passwordrules matching the server rule", () => {
-    expect(NEW_PASSWORD_RULES).toBe(`minlength: ${PASSWORD_MIN_LENGTH}; required: lower; required: upper; required: digit; required: [-!@#$%^&*()_+=?];`);
+describe("Q3-40 password fields", () => {
+  // FTU-0018 / FTU-1695: the owner shortened the rule 2026-12-22 to length only, 12 or more.
+  it("FTU-0018 FTU-1695 new-password fields carry passwordrules matching the one rule", () => {
+    expect(NEW_PASSWORD_RULES).toBe(`minlength: ${PASSWORD_MIN_LENGTH};`);
     expect(readFileSync("src/pages/auth/signup/SignupStep1.tsx", "utf8")).toContain('autoComplete="new-password" {...{ passwordrules: NEW_PASSWORD_RULES }}');
     expect(readFileSync("src/pages/auth/ResetPassword.tsx", "utf8").match(/\{\.\.\.\{ passwordrules: NEW_PASSWORD_RULES \}\}/g)).toHaveLength(2);
   });

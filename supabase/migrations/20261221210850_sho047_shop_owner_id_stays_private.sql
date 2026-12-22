@@ -299,3 +299,15 @@ REVOKE SELECT ON TABLE public.shop_photos FROM authenticated;
 GRANT SELECT (id, shop_id, photo_kind, position, created_at) ON TABLE public.shop_photos TO authenticated;
 REVOKE SELECT ON TABLE public.shop_item_photos FROM authenticated;
 GRANT SELECT (id, item_id, position, created_at) ON TABLE public.shop_item_photos TO authenticated;
+
+-- An app built before this still filters shops by owner_id and selects storage_path, so it is told it is old. Restated
+-- from 20261102082018; CLIENT_COMPAT_EPOCH (src/lib/clientCompat.ts) moves with it.
+CREATE OR REPLACE FUNCTION public.client_compat_floor()
+RETURNS integer
+LANGUAGE sql
+STABLE
+PARALLEL SAFE
+SET search_path = public
+AS $$ SELECT 4 $$;
+REVOKE ALL ON FUNCTION public.client_compat_floor() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.client_compat_floor() TO anon, authenticated, service_role;

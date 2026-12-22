@@ -27,6 +27,10 @@ const SAMPLE: Record<string, string> = {
   cat: "yard_work", amount: "$20.00", amount2: "$45", amount3: "$18.00", amount4: "$17.50", date: "Fri, Nov 6", time: "10:00 PM", n: "2",
   day: "December 10", // SHO-191: a Shops ready date, to_char(d, 'FMMonth FMDD')
   day2: "December 17", // SHO-348: a second such day (when a custom-order price ends)
+  what: '"Pecan pralines" and 2 more', // SHO-489: what a Shops order is of
+  fee: ", including the one-time $2.99 account setup fee (charged once per account)",
+  next: "The shop brings it to you. Open Shops > Orders for the details.",
+  fulltime: "Tuesday, December 10 at 9:00 AM",
   ref: "1a2b3c4d", // Q1-06 review (DEC-160): an order's short id in an admin notice
   wd: "Thu", time2: "8:00 PM", // Q4-08 review: a deadline, to_char(.., 'FMDy FMHH12:MI AM')
   longdate: "Saturday, Dec 12", // Q5-31 review: the listing-rounds sweep day, to_char(d, 'FMDay, Mon FMDD')
@@ -53,7 +57,9 @@ describe("F260q: server-written notices in Spanish", () => {
   it("every shape is reachable (no earlier shape swallows it) and leaves no token behind", () => {
     expect(NOTICE_SHAPES.length).toBeGreaterThan(150);
     for (const [english, spanish] of NOTICE_SHAPES) {
-      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", day2: "17 de diciembre", wd: "jue", longdate: "sábado 12 dic", win: "sáb 12/5, 3–5 PM" });
+      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", day2: "17 de diciembre", wd: "jue", longdate: "sábado 12 dic", win: "sáb 12/5, 3–5 PM",
+        what: '"Pecan pralines" y 2 más', fee: ", incluida la tarifa única de configuración de la cuenta de $2.99 (se cobra una sola vez por cuenta)",
+        next: "La tienda se lo lleva. Abra Tiendas > Pedidos para ver los detalles.", fulltime: "martes 10 de diciembre a las 9:00 AM" });
       expect(noticeInSpanish(fill(english, SAMPLE)), english).toBe(want);
       expect(want, english).not.toMatch(/\{[a-z0-9]+\}/);
     }

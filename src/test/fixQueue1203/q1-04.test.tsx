@@ -15,10 +15,10 @@
  * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |                            OR COALESCE(t.shop_read_at, '-infinity'::timestamptz) >= t.shop_notified_at) THEN |                            ) THEN
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NEW.type IS NOT DISTINCT FROM 'message' OR NEW.type IS NOT DISTINCT FROM 'shops_messages' THEN |   IF NEW.type IS NOT DISTINCT FROM 'message' THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     RETURN public.helpr_task_customer_confirm(v_task); |     RETURN public.shop_complete_handover(o.id, 'buyer');
- * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
- * @mutate supabase/migrations/20261216120100_sho264_handover_nudge_words.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
- * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
- * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
  * @mutate supabase/migrations/20261203155011_shops_held_item_rings_admin_bell.sql |   AFTER INSERT OR UPDATE OF status ON public.shop_items |   AFTER INSERT ON public.shop_items
  * @mutate src/components/admin/AdminShopsOrders.tsx |            <ShopHandoverPhoto path={p.ready_photo_path} alt="The shop's photo of the order" | <ShopHandoverPhoto path={p.problem_at} alt="The shop's photo of the order"
  * @mutate src/components/admin/AdminShopsOrders.tsx |       <ShopItemsReviewCard />\n |

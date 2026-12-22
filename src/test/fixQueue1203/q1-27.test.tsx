@@ -115,7 +115,7 @@ describe("SHO-475 a paid download's receipt is emailed", () => {
     expect(liveTrigger("trg_email_shop_download_ready")).toBeNull();
     // The sender still writes that exact title and link (newest shop_order_captured).
     const captured = body("shop_order_captured");
-    expect(captured).toMatch(/declutter_notify\(o\.buyer_id, 'payment', 'Your download is ready',[\s\S]*?'\/shops\/orders', o\.seller_id\)/);
+    expect(captured).toMatch(/declutter_notify\(o\.buyer_id, 'payment', 'Your download is ready',[\s\S]*?'\/shops\/orders\?order=' \|\| o\.id::text, o\.seller_id\)/);
   });
 });
 

@@ -22,6 +22,7 @@ import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
 import { ShopOrderCard } from "./ShopOrderCard";
 import { ShopTalkFromLink } from "./ShopTalk";
 import { ShopHandoverActions } from "./ShopHandoverActions";
+import { useOrderFromLink } from "./useOrderFromLink";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import { OrderGroup } from "./shopsUi";
 import { BuyerCancelOrder, BuyerCancelPreorder } from "./ShopOrderCancel";
@@ -157,6 +158,13 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
   }, [params, setParams, t]);
 
   const [status, toggleStatus] = useStatusFilter(BUYER_GROUPS);
+  // SHO-488: a notice's link opens its own order.
+  useOrderFromLink({
+    rows: orders.data,
+    ready: !orders.isError && !orders.isLoading && !requestsFirstRead && !!user,
+    settled: !orders.isFetching,
+    groupOf: embedded ? buyerGroup : null,
+  });
   const withdraw = useMutation({
     mutationFn: (id: string) => cancelOrderRequest(id),
     onSuccess: () => {

@@ -358,7 +358,7 @@ export function ShopOrderCard({
   const { t } = useLanguage();
   if (order.is_digital) return <DigitalOrderCard order={order} heading={heading} side={side} />;
   return (
-    <li className="space-y-2 rounded-2xl border border-border bg-card p-4" data-testid="shop-order-card">
+    <li className="space-y-2 rounded-2xl border border-border bg-card p-4" data-testid="shop-order-card" data-order-id={order.id}>
       {/* Area 07 M3 (design audit 11-18): the status is a pill beside the price, not a grey 11px line under the title. */}
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{heading}</p>
@@ -463,7 +463,7 @@ export function ShopOrderCard({
 function DigitalOrderCard({ order, heading, side }: { order: ShopOrder; heading: string; side: "buyer" | "shop" }) {
   const { t } = useLanguage();
   return (
-    <li className="space-y-2 rounded-2xl border border-border bg-card p-4" data-testid="shop-order-card">
+    <li className="space-y-2 rounded-2xl border border-border bg-card p-4" data-testid="shop-order-card" data-order-id={order.id}>
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{heading}</p>
         <p className="shrink-0 text-ds-13 font-semibold">{formatCents(side === "buyer" ? buyerPaidCents(order) : order.items_cents)}</p>

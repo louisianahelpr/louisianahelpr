@@ -53,6 +53,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.ord.loadFailed": "No pudimos cargar sus pedidos.",
   "shb.ord.loading": "Cargando sus pedidos",
   "shb.ord.nothingHere": "No hay nada aquí por ahora.",
+  "shb.ord.notHere": "Ese pedido ya no está aquí.",
   "shb.ord.withdrawQ": "¿Retirar este pedido?",
   "shb.ord.withdrawBody": "La tienda todavía no ha respondido. La retención en su tarjeta se libera y no se cobra nada.",
   "shb.ord.withdrawing": "Retirando…",

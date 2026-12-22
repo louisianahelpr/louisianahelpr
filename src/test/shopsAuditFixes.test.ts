@@ -116,7 +116,7 @@ describe("shops audit 11-08 #7: Shops emails its key events", () => {
     expect(body("email_shop_order_notice")).toContain("PERFORM public.send_notice_email(NEW.user_id, NEW.title, NEW.message, NEW.type, NEW.link, NULL)");
   });
   it("those titles are still what the newest Shops functions send", () => {
-    expect(body("shop_mark_order_held")).toMatch(/declutter_notify\(o\.seller_id, 'new_offers', 'New order',[^;]*'\/shops\/dashboard'/);
+    expect(body("shop_mark_order_held")).toMatch(/declutter_notify\(o\.seller_id, 'new_offers', 'New order',[^;]*'\/shops\/dashboard\?order='/);
     expect(body("shop_order_captured")).toContain("'Order accepted'");
     expect(body("shops_mark_ready")).toContain("'Your order is ready'");
     expect(body("shops_shop_cancel_order")).toContain("'Order cancelled by the shop'");

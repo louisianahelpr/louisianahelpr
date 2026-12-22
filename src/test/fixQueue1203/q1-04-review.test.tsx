@@ -15,9 +15,9 @@
  *
  * @mutate src/components/shops/ShopsHomeView.tsx |   const known = !paused && (myShop.isSuccess \|\| myShop.isError); |   const known = myShop.isSuccess \|\| myShop.isError;
  * @mutate src/components/shops/ShopsHomeView.tsx | queryFn: fetchMyShopId, enabled: !paused }); | queryFn: fetchMyShopId });
- * @mutate supabase/migrations/20261207103300_shops_paused_order_actions.sql |         WHERE so.id = p_order_id AND so.seller_id = v_uid\n          AND so.status IN ('held', 'accepted')) THEN | WHERE false) THEN
- * @mutate supabase/migrations/20261209091011_shops_no_report_after_withdraw.sql |           AND so.captured_at + interval '72 hours' > now()) THEN | ) OR true THEN
- * @mutate supabase/migrations/20261209050000_shops_paused_helpr_no_show_answer.sql |           AND so.status = 'accepted') THEN | AND false) THEN
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |         WHERE so.id = p_order_id AND so.seller_id = v_uid\n          AND so.status IN ('held', 'accepted')) THEN | WHERE false) THEN
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |           AND so.captured_at + interval '72 hours' > now()) THEN | ) OR true THEN
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |           AND so.status = 'accepted') THEN | AND false) THEN
  * @mutate src/lib/lifecycleErrorCopy.ts |     feature_disabled: "Shops is paused for now. Orders you already have still finish.",\n    no_show_answer_late | feature_disabled: "Shops isn't open for your account yet.",\n    no_show_answer_late
  * @mutate supabase/migrations/20261217013356_shops_service_address_ends_at_handover.sql |           AND so.status IN ('held', 'accepted', 'handed_over')) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL | ) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL
  */
@@ -174,7 +174,8 @@ describe("fix queue 12-03 Q1-04 SHO-004 review: paused Shops", () => {
       // shops_report_digital_problem: 20261208005306 (train) restated it for its admin link, so the union lives in the
       // reconcile file 20261209040121, restated with its carve-out kept by 20261209091011 (SHO-255 review: no report after
       // a take-back).
-      const home = fn === "shops_report_digital_problem" ? "20261209091011_shops_no_report_after_withdraw.sql" : "20261207103300_shops_paused_order_actions.sql";
+      // SHO-488 (12-21) restated both report functions so their notice opens the order; the carve-out below is unchanged.
+      const home = fn === "shops_my_order_buyer_names" ? "20261207103300_shops_paused_order_actions.sql" : "20261221209004_shops_notices_name_and_open_the_order.sql";
       expect(DEFS.get(fn)?.file ?? "", fn).toContain(home);
       const f = flat(fn);
       expect(f, fn).toContain(carve);
@@ -188,7 +189,7 @@ describe("fix queue 12-03 Q1-04 SHO-004 review: paused Shops", () => {
   });
   it("SHO-004 review 3: the booked Helpr answers an open \"didn't come\" report while Shops is paused (newest definition)", () => {
     // Behaviour: src/test/pglite/shopsPausedOrderActions.pglite.mjs (35 checks on 2026-12-09; NEW_MIGRATION=skip is red).
-    expect(DEFS.get("shop_helpr_answer_no_show")?.file ?? "").toContain("20261209050000_shops_paused_helpr_no_show_answer.sql");
+    expect(DEFS.get("shop_helpr_answer_no_show")?.file ?? "").toContain("20261221209004_shops_notices_name_and_open_the_order.sql");
     const f = flat("shop_helpr_answer_no_show");
     expect(f).toContain(
       "IF NOT public.feature_enabled_for('shops') AND NOT EXISTS ( SELECT 1 FROM public.helpr_tasks x JOIN public.shop_orders so ON so.id = x.source_id WHERE x.id = p_task_id AND x.source_kind = 'shop_delivery' AND x.helpr_id = v_uid AND x.seller_no_show_reported_at IS NOT NULL AND x.seller_no_show_settled_at IS NULL AND so.status = 'accepted') THEN PERFORM public.require_feature('shops'); END IF;",

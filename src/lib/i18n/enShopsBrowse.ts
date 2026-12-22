@@ -58,6 +58,7 @@ export const enShopsBrowse = {
   "shb.ord.loadFailed": "We couldn't load your orders.",
   "shb.ord.loading": "Loading your orders",
   "shb.ord.nothingHere": "Nothing here right now.",
+  "shb.ord.notHere": "That order isn't here anymore.",
   "shb.ord.withdrawQ": "Withdraw this order?",
   "shb.ord.withdrawBody": "The shop hasn't answered yet. The hold on your card drops and nothing is charged.",
   "shb.ord.withdrawing": "Withdrawing…",

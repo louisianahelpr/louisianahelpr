@@ -8,7 +8,7 @@ import { report } from "@/lib/errorLogger";
  * search. get_older_conversations returns the newest message of each such thread; "Load older conversations" asks for
  * one more page of them, and every later refetch of the inbox asks for the same pages again.
  */
-export const OLDER_PAGE = 50;
+const OLDER_PAGE = 50;
 /** get_older_conversations' own ceiling. */
 const OLDER_MAX = 1000;
 

@@ -682,4 +682,8 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "refHistory.earned": "Ganó ${amount}",
   "refHistory.cashedOut": "Ganó ${amount}, ya cobrado",
   "refHistory.removed": "Se quitaron ${amount} después de un reembolso",
+  "ref.copyCodeFailed": "No se pudo copiar. Su código es {code}.",
+  "ref.shareDialog": "Comparta su invitación",
+  "ref.confirmCashOut": "Confirme el cobro de sus referidos",
+  "ref.cashOutFailed": "No se pudo cobrar. ¿Intentar de nuevo?",
 };

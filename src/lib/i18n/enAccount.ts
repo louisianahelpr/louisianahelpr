@@ -730,6 +730,10 @@ export const enAccount = {
   "refHistory.earned": "Earned ${amount}",
   "refHistory.cashedOut": "Earned ${amount}, cashed out",
   "refHistory.removed": "${amount} removed after a refund",
+  "ref.copyCodeFailed": "Couldn't copy. Your code is {code}.",
+  "ref.shareDialog": "Share your referral",
+  "ref.confirmCashOut": "Confirm your referral cash-out",
+  "ref.cashOutFailed": "Couldn't cash out. Try again?",
 } as const;
 
 addEnglish(enAccount);

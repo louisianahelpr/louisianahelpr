@@ -167,4 +167,4 @@ describe("ReferralSection — the gate on cashing out referral credit", () => {
 // or locked-out) Face ID prompt still invokes `cash-out-credits` and pays the
 // balance out. The real module returns true on web, so only the mocked refusal
 // above can see this line disappear.
-// @mutate src/components/ReferralSection.tsx | const ok = await requireBiometric("Confirm your referral cash-out");\n    if (!ok) return; | const ok = await requireBiometric("Confirm your referral cash-out");
+// @mutate src/components/ReferralSection.tsx | const ok = await requireBiometric(wordInLang("ref.confirmCashOut", "Confirm your referral cash-out"));\n    if (!ok) return; | const ok = await requireBiometric(wordInLang("ref.confirmCashOut", "Confirm your referral cash-out"));

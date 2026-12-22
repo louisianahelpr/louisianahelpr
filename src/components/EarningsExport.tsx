@@ -20,6 +20,7 @@ import { formatCategory } from "@/lib/format";
 import { saveOrShareFile } from "@/lib/fileExport";
 // jsPDF + jspdf-autotable are ~450KB combined; load only when user clicks PDF export.
 import type jsPDFType from "jspdf";
+import type { UserOptions } from "jspdf-autotable";
 import { userFacingError } from "@/lib/userFacingError";
 import { SALES_TAX_NOTE } from "@/lib/taxWords";
 import { fetchOtherEarnings, groupOtherEarnings, sumDollars, type OtherEarning } from "@/lib/otherEarnings";
@@ -275,6 +276,12 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     doc.text(t("mny.x.pdfPeriod", { period: shown }), 40, 85);
     doc.text(t("mny.x.pdfGenerated", { date: new Date().toLocaleDateString(locale, { dateStyle: "long" }) }), 40, 100);
 
+    const tableLook: Pick<UserOptions, "styles" | "headStyles" | "footStyles"> = {
+      styles: { fontSize: 8, cellPadding: 4 },
+      headStyles: { fillColor: [40, 40, 40] },
+      footStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: "bold" },
+    };
+
     if (rows.length) autoTable(doc, {
       startY: 120,
       head: [[t("mny.x.csvDate"), t("mny.x.pdfColJob"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.pdfColTax"), t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet")]],
@@ -294,9 +301,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         `$${totals.tax.toFixed(2)}`,
         `$${totals.net.toFixed(2)}`,
       ]],
-      styles: { fontSize: 8, cellPadding: 4 },
-      headStyles: { fillColor: [40, 40, 40] },
-      footStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: "bold" },
+      ...tableLook,
       columnStyles: {
         5: { halign: "right" }, 6: { halign: "right" }, 7: { halign: "right" },
       },
@@ -316,9 +321,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         foot: summary.map(([label2, sum]) => ["", "", label2, `$${sum.toFixed(2)}`]),
         // The totals once, at the end: a repeated foot on every page would read as page totals.
         showFoot: "lastPage",
-        styles: { fontSize: 8, cellPadding: 4 },
-        headStyles: { fillColor: [40, 40, 40] },
-        footStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: "bold" },
+        ...tableLook,
         columnStyles: { 3: { halign: "right" } },
       });
     }

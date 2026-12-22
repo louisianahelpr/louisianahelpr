@@ -5,8 +5,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
-export const OTHER_KINDS = ["sale", "delivery", "tip", "referral"] as const;
-export type OtherKind = (typeof OTHER_KINDS)[number];
+const OTHER_KINDS = ["sale", "delivery", "tip", "referral"] as const;
+type OtherKind = (typeof OTHER_KINDS)[number];
 export interface OtherEarning { kind: OtherKind; date_paid: string; title: string | null; amount: number }
 
 /** null = the database does not have the read yet; the statement is then jobs only, and says so. Any other error throws. */

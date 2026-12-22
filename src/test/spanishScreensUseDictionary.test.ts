@@ -36,6 +36,8 @@
  * @mutate src/components/declutter/ManagerActForSeller.tsx | font-semibold">{t("dsl.mgr.draftsHead")}</h3> | font-semibold">Drafts</h3>
  * @mutate src/components/declutter/MeetupTimesCard.tsx | {save.isPending ? t("dsl.mt.saving") : t("dsl.mt.save")} | {save.isPending ? "Saving…" : "Save times"}
  * @mutate src/components/messages/ConversationListBody.tsx |                 {t("msg.noneMatch")}\n |                 No conversations match\n
+ * @mutate src/components/wallet/PayoutCelebration.tsx | {wordInLang("mny.pc.details", "View details")} | View details
+ * @mutate src/components/ReferralSection.tsx | dialogTitle: wordInLang("ref.shareDialog", "Share your referral") | dialogTitle: "Share your referral"
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -320,6 +322,22 @@ const CONVERTED = [
   "src/components/payouts/HiredPayoutSetupDialog.tsx",
   "src/components/identity/IdentityPromptCard.tsx",
   "src/components/job-card/PaymentHeldDialog.tsx",
+  // FTU-0689: the last English on the money screens (analytics, referrals, gift cards, the old plan's billing card,
+  // the payout celebration and the payouts CSV toasts).
+  "src/pages/profile/HelperAnalytics.tsx",
+  "src/components/analytics/NotEnoughYet.tsx",
+  "src/components/analytics/ApplicationsPanel.tsx",
+  "src/components/analytics/CategoryPanel.tsx",
+  "src/components/analytics/DemandPanel.tsx",
+  "src/components/analytics/EarningsFeePanel.tsx",
+  "src/components/profile/subscriptionTab/MembershipStillBilled.tsx",
+  "src/components/wallet/PayoutCelebration.tsx",
+  "src/components/profile/earningsTab/usePayoutsCsvExport.ts",
+  "src/components/ReferralSection.tsx",
+  "src/lib/fileExport.ts",
+  "src/pages/profile/giftCards/GiftCardPreview.tsx",
+  "src/pages/profile/giftCards/useGiftClaimAndReturn.ts",
+  "src/pages/profile/giftCards/useResendGiftEmail.ts",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
@@ -413,6 +431,14 @@ const ALLOWED: Record<string, string[]> = {
   // the tests compare (the screen shows t("shb.soonBody")).
   // Q4-71 review: the error reports' source tags, never shown.
   "src/components/PayoutSetupForm.tsx": ["PayoutSetupForm.onboard", "PayoutSetupForm.completedTrack"],
+  // FTU-0689: the brand name, a font stack and the error reports' source tags, never translated.
+  "src/components/wallet/PayoutCelebration.tsx": ["Montserrat, system-ui, sans-serif"],
+  "src/components/ReferralSection.tsx": ["Louisiana Helpr"],
+  // An Error's own text for the report; the screen shows mny.fx.failed.
+  "src/lib/fileExport.ts": ["Could not read the generated file."],
+  "src/pages/profile/giftCards/GiftCardPreview.tsx": ["Louisiana Helpr"],
+  "src/pages/profile/giftCards/useGiftClaimAndReturn.ts": ["GiftCard.claim"],
+  "src/pages/profile/giftCards/useResendGiftEmail.ts": ["GiftCard.resend"],
   "src/components/shops/shopsUi.tsx": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
     "Local shops open here soon. Until then, hire help in Jobs or buy and sell in Declutter."],
 };

@@ -103,6 +103,9 @@ export const OWNER_APPROVED_GO_LIVE: Readonly<Record<string, string>> = {
   // quotes: owner 2026-12-09 ~2:45 PM (through the lead, offers workflow): "once Q2116 is fixed, Quotes go ON for
   // everyone". Q2116's fix is 20261209203135, which runs first. Proof: src/test/pglite/quotesOnForEveryone.pglite.mjs.
   "20261209204414_quotes_on_for_everyone.sql": "quotes",
+  // refund_requests (JOB-454): owner 2026-12-22, docs/OWNER-DECISIONS.md "Audit money and rules calls". Its Activity
+  // words, deadline reminders and agreement walk landed first. Proof: src/test/pglite/refundRequestsOnForEveryone.pglite.mjs.
+  "20261222200100_refund_requests_on_for_everyone.sql": "refund_requests",
 };
 
 export function readRegistryFromMigrations(

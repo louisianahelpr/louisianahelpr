@@ -25,7 +25,7 @@
  *
  * BILLING minus PINNED must be exactly KNOWN_UNPINNED (empty), two-way.
  *
- * @mutate supabase/migrations/20261015005850_pin_subscription_source_self_write.sql |   NEW.subscription_source := OLD.subscription_source; |   NULL;
+ * @mutate supabase/migrations/20261221212006_pin_payout_checking_self_write.sql |   NEW.subscription_source := OLD.subscription_source; |   NULL;
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

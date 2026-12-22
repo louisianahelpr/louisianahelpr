@@ -84,6 +84,9 @@ export interface Prefs {
   /** Admin bell activity (20261112061000): admins only; push and email default false (the bell always has it). */
   admin_activity: boolean;
   email_admin_activity: boolean;
+  /** JOB-575 (20261222070102): a new member report, admins only; push defaults on, email off. */
+  admin_report: boolean;
+  email_admin_report: boolean;
   declutter_sales: boolean;
   email_declutter_sales: boolean;
   declutter_pickups: boolean;

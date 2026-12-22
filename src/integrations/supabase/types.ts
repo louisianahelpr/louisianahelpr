@@ -10360,6 +10360,8 @@ export type Database = {
         Row: {
           admin_activity: boolean
           email_admin_activity: boolean
+          admin_report: boolean
+          email_admin_report: boolean
           created_at: string
           declutter_listings: boolean
           declutter_offers: boolean
@@ -10437,6 +10439,8 @@ export type Database = {
         Insert: {
           admin_activity?: boolean
           email_admin_activity?: boolean
+          admin_report?: boolean
+          email_admin_report?: boolean
           created_at?: string
           declutter_listings?: boolean
           declutter_offers?: boolean
@@ -10514,6 +10518,8 @@ export type Database = {
         Update: {
           admin_activity?: boolean
           email_admin_activity?: boolean
+          admin_report?: boolean
+          email_admin_report?: boolean
           created_at?: string
           declutter_listings?: boolean
           declutter_offers?: boolean

@@ -32,8 +32,8 @@ import { useSellBack } from "./useSellBack";
 import { SellAiDraftPanel } from "./SellAiDraft";
 import { DeclutterNotice, TaxByPosting } from "./declutterUi";
 import { formProblemCode, formProblemWords, problemRow, titleIsSellers } from "./sellForm";
-import { dropsValue, makeFreeValue, SellingSettingsRows, usePickupLines } from "./SellingSettingsRows";
-import { SellDropsCard, SellFreeNote, SellFreeToggle, SellOffersToggle, SellTaxBox } from "./SellFormParts";
+import { dropsValue, makeFreeValue, SellDropsLine, SellingSettingsRows, usePickupLines } from "./SellingSettingsRows";
+import { SellDropsCard, SellFreeNote, SellFreeToggle, SellTaxBox } from "./SellFormParts";
 import { SellBundleLine } from "./SellBundleLine";
 import { KidsSafetyLine } from "./KidsSafetyLine";
 import { SellProgress } from "./SellProgress";
@@ -177,6 +177,7 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
   const pickup = usePickupLines(savedWays, form.areaLabel, first.needs?.times ? [] : windows, !!user);
   // FTU-1778: a seller with no saved selling settings yet: the rows are starting choices (SELLER_DEFAULTS), not theirs.
   const starting = !!first.needs?.defaults;
+  const firstSale = !!(first.needs && anyNeeded(first.needs));
   // Owner 11-21: a guest's Post opens the sign-up step (SellGuestSignup) instead of posting.
   const [askSignup, setAskSignup] = useState(false);
   // Back from sign-up (?resume=draft): the kept listing is on screen, so it opens at what Post still needs.
@@ -333,7 +334,15 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
   const priceExtras = (): ReactNode => {
     if (itemId) return <div className="space-y-3 pt-1"><SellFreeToggle s={s} />{!form.free && <SellDropsCard s={s} />}</div>;
     if (form.free) return <div className="pt-1"><SellFreeNote /></div>;
-    return <div className="space-y-2 pt-1"><SellBundleLine /><SellOffersToggle s={s} /></div>;
+    return (
+      <div className="space-y-2 pt-1">
+        {/* FTU-1696: what happens to the price each evening is said with the price, not in the settings rows below. */}
+        {!s.isGuest && <SellDropsLine value={dropsValue(form, starting)} firstSale={firstSale} changeTo="/declutter/settings?from=sell" control={starting ? (
+          <Switch aria-label={tr("lp.dropsSwitch")} checked={form.drops} onCheckedChange={(v) => s.set("drops", v === true)} data-sell-row-drops={form.drops ? "on" : "off"} />
+        ) : undefined} />}
+        <SellBundleLine />
+      </div>
+    );
   };
 
   return (
@@ -417,22 +426,20 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
           priceExtras={priceExtras()}
           // What will happen, before Post (owner 2026-11-01): the seller's settings as rows of this card, one Change to
           // Settings. The choices themselves are made ahead (owner 2026-10-30).
+          moreProblem={!!problemAt("settings")}
           settingsRows={s.isGuest || itemId ? null : (
             <SellingSettingsRows
               pickup={pickup}
-              drops={form.free ? null : dropsValue(form, starting)}
+              drops={null}
               makeFree={form.free ? null : makeFreeValue(autoFreeWanted)}
               problem={problemAt("settings")}
-              // FTU-1778: no saved settings yet, so these are starting choices, with the drops switch right here.
+              // FTU-1778: no saved settings yet, so these are starting choices (the drops switch is in the Price row).
               starting={starting}
-              dropsControl={starting && !form.free ? (
-                <Switch aria-label={tr("lp.dropsSwitch")} checked={form.drops} onCheckedChange={(v) => s.set("drops", v === true)} data-sell-row-drops={form.drops ? "on" : "off"} />
-              ) : undefined}
               // FTU-1229: on a first listing (no address, no times saved) the Pickup box owns the times until the first
               // post, so the row doesn't say them a second time. Change comes back here.
               // DEC-312: either one missing is enough, since the Pickup box then shows that part.
               hidePickup={!!(first.needs?.pickup || first.needs?.times)}
-              hideHead={!!(first.needs && anyNeeded(first.needs))}
+              hideHead={firstSale}
               changeTo="/declutter/settings?from=sell"
               stays={tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")}
             />

@@ -19,8 +19,9 @@ import RecentSold from "./DeclutterRecentSold";
 import { AiPriceLine } from "./SellAiDraft";
 import { CATEGORY_GROUPS, CATEGORY_LABEL, CONDITION_LABEL, SIZE_LABEL } from "./declutterUi";
 import { CategoryDrillDown } from "./CategoryDrillDown";
-import { SELL_INPUT, SellHowPaid, SellPriceInput, SellYouGet } from "./SellFormParts";
-import { SellTradesRow } from "./SellTradesRow";
+import { SELL_INPUT, SellHowPaid, SellOffersToggle, SellPriceInput, SellYouGet } from "./SellFormParts";
+import { SellMoreOptions } from "./SellMoreOptions";
+import { SellTradesRow, tradesNeedPickup } from "./SellTradesRow";
 import { SellGuestAiOffer } from "./SellGuestSignup";
 import { priceCanPost } from "./sellForm";
 import "@/lib/i18n/enDeclPanels";
@@ -93,7 +94,7 @@ function Row({ field, title, value, empty, open, onToggle, busy, children, extra
   );
 }
 
-export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, settingsRows, fold, selfFill: selfFillProp, onSelfFill }: {
+export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, settingsRows, moreProblem, fold, selfFill: selfFillProp, onSelfFill }: {
   s: SellFlow;
   /** FTUD-88: the guest's "Fill it in myself" choice, held by the screen so its Post button says "Sign up to post". */
   selfFill?: boolean;
@@ -102,6 +103,8 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   fold?: { onOpen: () => void } | null;
   /** The seller's settings as rows below Details (owner 2026-11-01: "included with the posting info"): SellingSettingsRows. */
   settingsRows?: ReactNode;
+  /** One of those rows blocks Post: More options opens so the words are seen. */
+  moreProblem?: boolean;
   open: SummaryField | null;
   setOpen: (u: (o: SummaryField | null) => SummaryField | null) => void;
   priceExtras: ReactNode;
@@ -126,6 +129,22 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   const setSelfFill = () => { setSelfFillOwn(true); onSelfFill?.(); };
   const suggestOn = useFeature("suggest_category");
   const offerWriter = s.isGuest && s.photoTotal > 0 && !form.title.trim() && !selfFill;
+  // Not one of the owner's six, so it never blocks Post (DEC-313). Hidden while the photo tool is writing.
+  // DEC-321 / FTU-1769: the size is always in sight, since it sets the delivery price. Until the seller picks one it is
+  // our guess (the photo tool's answer, or the category's) and says so.
+  // FTUD-223: nothing is guessed until a photo was read or a category is in, so until then the row says "Add a size".
+  const sizeValue = SIZE_LABEL[form.deliverySize] ? `${t(`decl.size.${form.deliverySize}`)}${sizePicked ? "" : t("sf.sizeGuess")}` : "";
+  const sizeRow = busy ? null : (
+      <Row {...row("size")} title={t("sell.size")} value={sizeValue} empty={!sizeGuessed}>
+        <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={sizeGuessed ? form.deliverySize : ""} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
+        {/* FTUD-87: the seller learns buyers can pick Helpr delivery and why the size matters. */}
+        {!form.free && <p className="text-ds-13 text-muted-foreground" data-size-explainer="">{t("sf.sizeExplain")}</p>}
+      </Row>
+  );
+  const moreSummary = [
+    ...(form.free ? [] : [t(s.offersWanted ? "sf.moreOffersOn" : "sf.moreOffersOff"), t(s.tradesWanted && !tradesNeedPickup(s.ways) ? "sf.moreTradesOn" : "sf.moreTradesOff")]),
+    ...(!busy && sizeGuessed && sizeValue ? [sizeValue] : []),
+  ];
   // One heading for both the folded card and the open one (only one renders), so the id is written once.
   const heading = <h2 id="sell-summary-head" className="font-display font-moment text-ds-20 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>;
   if (fold) {
@@ -203,26 +222,21 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
           <ConditionMeanings />{/* VD2 item 1 (owner 12-12): what each condition means. */}
         </Row>
         {conditionKnown && form.conditionStars === 5 && titleSaysWorn(form.title) && <p className="text-ds-13 text-muted-foreground" data-sell-cond-clash="">{t("sell.condClash")}</p>}
-        {/* Owner 11-08: "Open to trades?", one compact row below Condition (priced listings only). */}
-        {/* Saved only with a new listing's Post; a saved draft sets trades in Manage once it is up. */}
-        {s.newListing && <SellTradesRow s={s} />}
-        {/* Not one of the owner's six, so it never blocks Post (DEC-313). Hidden while the photo tool is writing.
-            DEC-321 / FTU-1769: the size is always in sight, since it sets the delivery price. Until the seller picks
-            one it is our guess (the photo tool's answer, or the category's) and says so. */}
-        {/* FTUD-223: nothing is guessed until a photo was read or a category is in, so until then the row says "Add a size". */}
-        {!busy && (
-          <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL[form.deliverySize] ? `${t(`decl.size.${form.deliverySize}`)}${sizePicked ? "" : t("sf.sizeGuess")}` : ""} empty={!sizeGuessed}>
-            <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={sizeGuessed ? form.deliverySize : ""} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
-            {/* FTUD-87: the seller learns buyers can pick Helpr delivery and why the size matters. */}
-            {!form.free && <p className="text-ds-13 text-muted-foreground" data-size-explainer="">{t("sf.sizeExplain")}</p>}
-          </Row>
-        )}
         <Row {...row("description")} title={t("sell.detailsOptional")} value={form.description.trim()} empty={!form.description.trim()}>
           {/* Polish audit 11-27 #121: no inner label under the row heading ("Details" then "Anything else? (optional)");
               the box is named by the row heading and says what goes in it. */}
           <Textarea id="sell-desc" aria-labelledby="sell-row-description-title" className={`${SELL_INPUT} h-auto py-3`} rows={4} maxLength={2000} value={form.description} onChange={(e) => set("description", e.target.value)} placeholder={t("sell.detailsPlaceholder")} />
         </Row>
-        {settingsRows}
+        {/* FTU-1696: the owner's six are the form; the rest is one closed row. Offers and trades (owner 11-08) are saved
+            only with a new listing's Post; a saved draft sets them in Manage once it is up, so it has just its size row. */}
+        {s.newListing ? (
+          <SellMoreOptions summary={moreSummary} forceOpen={open === "size" || !!problems?.size || !!moreProblem}>
+            <SellOffersToggle s={s} />
+            <SellTradesRow s={s} />
+            {sizeRow}
+            {settingsRows}
+          </SellMoreOptions>
+        ) : <>{sizeRow}{settingsRows}</>}
       </ul>
     </section>
   );

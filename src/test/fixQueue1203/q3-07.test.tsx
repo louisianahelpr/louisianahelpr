@@ -57,7 +57,7 @@ vi.mock("@/components/declutter/SellItForMe", () => ({ SellItForMeEntry: () => n
 vi.mock("@/components/declutter/SellAiDraft", () => ({ SellAiDraftPanel: () => null, AiPriceLine: () => null }));
 vi.mock("@/components/declutter/SellTradesRow", () => ({ SellTradesRow: () => null }));
 vi.mock("@/components/declutter/SellGuestSignup", () => ({ SellGuestSignup: () => null }));
-vi.mock("@/components/declutter/SellingSettingsRows", () => ({ SellingSettingsRows: () => null, dropsValue: () => null, makeFreeValue: () => null, usePickupLines: () => [] }));
+vi.mock("@/components/declutter/SellingSettingsRows", () => ({ SellingSettingsRows: () => null, SellDropsLine: () => null, dropsValue: () => null, makeFreeValue: () => null, usePickupLines: () => [] }));
 vi.mock("@/components/declutter/SellFormParts", async (orig) => ({ ...(await orig<object>()), SellTaxBox: () => null, SellOffersToggle: () => null, SellFreeNote: () => null }));
 vi.mock("@/lib/declutter/bunchSaved", async (orig) => ({ ...(await orig<object>()), savedSellWork: async () => null }));
 

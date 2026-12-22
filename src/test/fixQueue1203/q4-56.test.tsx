@@ -2,7 +2,7 @@
  * Fix queue 1203 Q4-56 (Declutter: listing an item). One test per finding, named with its id. The sell screen is the
  * real one (DeclutterSellPage -> SellOneScreen -> useSellFlowState), with the same harness as q4-33.test.tsx.
  *
- * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && ( | {!busy && sizePicked && (
+ * @mutate src/components/declutter/SellSummaryCard.tsx | const sizeRow = busy ? null : ( | const sizeRow = busy \|\| !sizePicked ? null : (
  * @mutate src/components/declutter/SellSummaryCard.tsx | ${sizePicked ? "" : t("sf.sizeGuess")} | ${""}
  * @mutate src/components/declutter/useSellFlowState.ts |     if (urlItemId \|\| sizeKnown) return; |     return;
  * @mutate src/components/declutter/useSellFlowState.ts | setSizePicked(back.sizePicked ?? back.sizeKnown === true); | setSizePicked(back.sizeKnown === true);
@@ -206,6 +206,9 @@ describe("Q4-56: listing an item", () => {
     await waitFor(() => expect(rowValue("title")).toBe("Dining chair"));
     expect(rowValue("size")).toMatch(/^Large/);
     expect(rowValue("size")).toContain(", our guess");
+    // FTU-1696: said in the closed More options row too, so it is in sight before anything is opened.
+    expect(document.querySelector("[data-sell-more-summary]")?.textContent).toMatch(/Large.*, our guess$/);
+    fireEvent.click(screen.getByRole("button", { name: /More options/ }));
     fireEvent.click(screen.getByRole("button", { name: "Edit size" }));
     const radios = await screen.findAllByRole("radio");
     const small = radios.find((r) => /^Small/.test(r.textContent ?? ""))!;

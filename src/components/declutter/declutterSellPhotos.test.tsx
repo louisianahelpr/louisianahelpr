@@ -222,7 +222,7 @@ describe("photo-first selling, one screen", () => {
 
   // Owner 2026-10-29: a new listing is ONE screen. No step walk ("Continue", "1 of 5"); the summary rows and one Post.
   // @mutate src/components/declutter/SellOneScreen.tsx |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : tr("sf.postIt")} |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : "Continue"}
-  // @mutate src/components/declutter/SellSummaryCard.tsx | <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL | <Row {...row("size")} field="title" title={t("sell.size")} value={SIZE_LABEL
+  // @mutate src/components/declutter/SellSummaryCard.tsx | <Row {...row("size")} title={t("sell.size")} value={sizeValue} | <Row {...row("size")} field="title" title={t("sell.size")} value={sizeValue}
   it("a NEW listing is one screen: photos, the summary rows, the tax box and Post it; no step walk, and no settings on it (owner 2026-10-30)", async () => {
     open();
     expect(await screen.findByRole("heading", { name: "Photos" })).toBeInTheDocument();
@@ -232,14 +232,16 @@ describe("photo-first selling, one screen", () => {
     expect(screen.queryByText(/\b\d of 5\b/)).toBeNull();
     expect(screen.getByRole("button", { name: "Post it" })).toBeInTheDocument();
     const rows = [...document.querySelectorAll("[data-summary-row]")].map((r) => r.getAttribute("data-summary-row"));
-    expect(rows).toEqual(["title", "price", "category", "condition", "size", "description"]);
+    expect(rows).toEqual(["title", "price", "category", "condition", "description", "size"]);
     // DEC-313 (Q4-56): size is not one of the owner's six. FTUD-223: with no photo and no category nothing was guessed,
     // so the row asks for it; once a photo or category is in it follows the category as our guess (tests below).
     expect(rowValue("size")).toBe("Add a size");
     expect(screen.queryByRole("heading", { name: "How buyers get it" })).toBeNull();
     expect(screen.queryByLabelText("Pickup address")).toBeNull();
-    // The switches are the Price row's Accept offers (LEAD-OFFERS-CHOICE part (2), owner 2026-10-31) and "Open to trades?"
-    // below Condition (owner 11-08, a deliberate exception); no other setting is here.
+    // FTU-1696: offers and trades wait in the closed "More options" row, so no switch is in sight; opened, those two are
+    // the only ones on the screen.
+    expect(screen.queryAllByRole("switch")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: /^More options/ }));
     expect(screen.queryAllByRole("switch").map((s) => s.id)).toEqual(["sell-offers", "sell-trades"]);
     expect(document.querySelector("[data-auto-free]")).toBeNull();
     expect(document.querySelector("[data-selling-settings]")).not.toBeNull();
@@ -248,7 +250,7 @@ describe("photo-first selling, one screen", () => {
     // and a chair posted as "needs a truck"), since it sets the delivery price.
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
-    expect([...document.querySelectorAll("[data-summary-row]")].map((r) => r.getAttribute("data-summary-row"))).toEqual(["title", "price", "category", "condition", "size", "description"]);
+    expect([...document.querySelectorAll("[data-summary-row]")].map((r) => r.getAttribute("data-summary-row"))).toEqual(["title", "price", "category", "condition", "description", "size"]);
     expect(rowValue("size")).toMatch(/, our guess$/);
   });
 
@@ -277,6 +279,7 @@ describe("photo-first selling, one screen", () => {
     expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
+    fireEvent.click(screen.getByRole("button", { name: /More options/ })); // FTU-1696
     const offers = await screen.findByRole("switch", { name: /Accept offers/ });
     await waitFor(() => expect(offers).toHaveAttribute("aria-checked", "false"));
     fillWaysAndTax();
@@ -296,6 +299,7 @@ describe("photo-first selling, one screen", () => {
     expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
+    fireEvent.click(screen.getByRole("button", { name: /More options/ })); // FTU-1696
     const offers = await screen.findByRole("switch", { name: /Accept offers/ });
     await waitFor(() => expect(offers).toHaveAttribute("aria-checked", "false"));
     fireEvent.click(offers);
@@ -695,7 +699,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} onBack={goBack} narrow> | : "sf.sellAnItem")} onBack={goBack} phoneHidesTitle narrow>
   // @mutate src/components/declutter/SellSummaryCard.tsx | : field === "description" ? "text-foreground" : "font-semibold text-foreground"} | : "font-semibold text-foreground"}
   // @mutate src/components/declutter/SellSummaryCard.tsx | instead={form.free ? { label: t("sell.chargeForIt"), onClick: () => { set("free", false); setOpen(() => "price"); } } : undefined} | instead={undefined}
-  // @mutate src/components/declutter/SellOneScreen.tsx | {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />} | {<SellItForMeEntry />}
+  // @mutate src/components/declutter/SellOneScreen.tsx | {!itemId && !form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />} | {<SellItForMeEntry />}
   // Design audit r2 #12: a phone showed only back + help over "Show it off"; the app bar names the page.
   // Train 11-18: on the one screen area 06b L12 hid the title; deep audit 11-22 #12 (owner rule: the back arrow sits
   // beside the title, never alone) paints it again at every width, as a giveaway always did (F341).
@@ -911,7 +915,10 @@ describe("photo-first selling, one screen", () => {
     expect(calls).toEqual([]);
     const row = document.querySelector('[data-summary-row="size"]') as HTMLElement;
     expect(rowValue("size")).toBe("Small (fits in a car), our guess");
-    if (!within(row).queryAllByRole("radio").length) fireEvent.click(screen.getByRole("button", { name: "Edit size" }));
+    if (!within(row).queryAllByRole("radio").length) {
+      fireEvent.click(screen.getByRole("button", { name: /More options/ })); // FTU-1696
+      fireEvent.click(screen.getByRole("button", { name: "Edit size" }));
+    }
     fireEvent.click(within(row).getByRole("radio", { name: /Large/ }));
     expect(rowValue("size")).toBe("Large (needs a truck)");
     // FTU-0839 (Q3-07): with no AI answer the condition is asked too (the category "Other" is kept by picking it).
@@ -1067,7 +1074,7 @@ describe("photo-first selling, one screen", () => {
   // Owner 2026-10-28: "pick up at my door. remove that. they need the option to click which they will do, porch pick up,
   // they deliver, safe meeting spot. whatever other options we have".
   // @mutate src/components/declutter/useSellFlowState.ts | Promise.allSettled([setHandovers(id, savedWays), | Promise.allSettled([null,
-  // @mutate src/components/declutter/SellOneScreen.tsx |   if (member && s.savedWays.length === 0 && !out.some((p) => p.at === "settings")) out.push( |   if (false) out.push(
+  // @mutate src/components/declutter/SellOneScreen.tsx |   if (member && s.savedWays.length === 0 && !out.some((p) => p.at === waysAt)) out.push( |   if (false) out.push(
   // DC-4 (owner 2026-10-29): buyers can always choose Helpr delivery, so it is said plainly, never offered as a tick.
   // @mutate src/components/declutter/SellHandoverChoices.tsx | (Object.keys(HANDOVER_CHOICE) as SellerHandover[]).filter((w) => w !== "delivery"); | (Object.keys(HANDOVER_CHOICE) as SellerHandover[]);
   // @mutate src/components/declutter/SellHandoverChoices.tsx |       {!free && <p className="text-ds-13 text-muted-foreground" data-helpr-delivery-always="">{t("lp.helprAlways")}</p>} |

@@ -150,6 +150,7 @@ export const enListingParts = {
   "lp.sr.from": "From your settings",
   "lp.sr.changeAria": "Change your selling settings",
   "lp.sr.change": "Change",
+  "lp.dropsChange": "Change your price drops",
   "lp.sr.pickup": "Pickup",
   "lp.sr.notSet": "Not set yet",
   "lp.sr.drops": "Price drops",

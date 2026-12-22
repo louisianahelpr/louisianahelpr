@@ -5,9 +5,9 @@
  * stayed green. This renders the card and finds the row in it, and that a free
  * listing's card and a saved draft's (which has no trades answer to save) leave it out.
  *
- * @mutate src/components/declutter/SellSummaryCard.tsx |         {s.newListing && <SellTradesRow s={s} />} |         {null}
+ * @mutate src/components/declutter/SellSummaryCard.tsx |             <SellTradesRow s={s} />\n |
  */
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -60,6 +60,7 @@ describe("SellSummaryCard mounts the trades row", () => {
     const { container } = mount(false);
     const row = container.querySelector("[data-sell-trades]");
     expect(row).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /More options/ })); // FTU-1696
     expect(screen.getByRole("switch", { name: /Open to trades\?/ })).toBeTruthy();
     const rows = [...container.querySelectorAll("[data-sell-summary] > *")];
     expect(rows.length).toBeGreaterThan(4);

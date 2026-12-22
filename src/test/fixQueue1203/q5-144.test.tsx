@@ -101,7 +101,7 @@ describe("Q5-144", () => {
     // Q4-71 review (JOB-345) moved the file's words into enMoneyPages too: the same English, word for word.
     expect(exp).toContain('doc.text(t("mny.x.pdfTitle"), 40, 50);');
     expect([enMoneyPages["mny.x.pdfTitle"], enMoneyPages["mny.x.csvName"], enMoneyPages["mny.x.pdfName"], enMoneyPages["mny.x.csvHasTips"]])
-      .toEqual(["Louisiana Helpr earnings statement", "Name", "Name: {name}", "Net payout includes tips, cancellation fees and delivery pay, each on its own row."]);
+      .toEqual(["Louisiana Helpr earnings statement", "Name", "Name: {name}", "Net payout includes tips, cancellation pay and delivery pay, each on its own row."]);
     expect(exp).not.toContain("Earnings Statement");
     expect(Object.values(enMoneyPages).join("\n")).not.toMatch(/Earnings Statement|^Helper$|Helper: /m);
     expect(WISH.clearMissing(1)).toBe("Remove it");

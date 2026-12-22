@@ -24,7 +24,7 @@ describe("JOB-336: the paid extras in Earned", () => {
   it("names them under the figure, and stays quiet with none", () => {
     const card = (otherCents: number) => <EarningsSummaryCard loading={false} range="lifetime" onRangeChange={() => {}} earnedDollars={63.8} otherCents={otherCents} jobCount={0} tipsDollars={0} tipCount={0} inProgressCount={0} />;
     const { rerender } = render(card(6380));
-    expect(screen.getByText("Includes $63.80 in cancellation fees and delivery pay")).toBeTruthy();
+    expect(screen.getByText("Includes $63.80 in cancellation and delivery pay")).toBeTruthy();
     rerender(card(0));
     expect(screen.queryByText(/Includes/)).toBeNull();
   });

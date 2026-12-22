@@ -57,6 +57,7 @@ describe("JOB-468: an open refund request on the lists, the card and Home", () =
     expect(appliedActivityBucket(app(booked(ask(), sent)))).toBe("needs_you");
     const late = ask({ answer_by: at(-1) });
     expect(appliedActivityBucket(app(booked(late)))).toBe(appliedActivityBucket(app(booked(null))));
+    expect(appliedActivityBucket(app(booked(late, sent)))).toBe("waiting");
     expect(postedActivityBucket(booked(late))).toBe(postedActivityBucket(booked(null)));
     // Work marked done is still the poster's to approve.
     expect(postedActivityBucket(booked(ask(), { helper_completed_at: at(-1) }))).toBe("needs_you");

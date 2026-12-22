@@ -19,7 +19,7 @@
  * @mutate supabase/migrations/20260927012806_recurring_split_days.sql |   WHERE public.is_late_cancellation(\n           true, |   WHERE (true OR public.is_late_cancellation(\n           true,
  * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | ELSE 0 END) > 0)) AND parent_job_id IS NULL AND (date_needed IS NULL | ELSE 0 END) > 0)) AND (date_needed IS NULL
  * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | ELSE 0 END) > 0)) AND parent_job_id IS NULL AND (date_needed IS NULL | ELSE 0 END) > 0)) AND (date_needed IS NULL
- * @mutate supabase/migrations/20260927012806_recurring_split_days.sql | REVOKE ALL ON FUNCTION public.series_release_dates(uuid, uuid, date[], text, text, uuid) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.series_release_dates(uuid, uuid, date[], text, text, uuid) FROM PUBLIC, anon;
+ * @mutate supabase/migrations/20261108202000_no_show_notice_server_side.sql | REVOKE ALL ON FUNCTION public.series_release_dates(uuid, uuid, date[], text, text, uuid) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.series_release_dates(uuid, uuid, date[], text, text, uuid) FROM PUBLIC, anon;
  * @mutate supabase/migrations/20261018024950_poster_fee_job_schedule_locked.sql |   IF NEW.series_split_ok IS DISTINCT FROM OLD.series_split_ok | IF false
  * @mutate supabase/migrations/20260927012806_recurring_split_days.sql |   WHEN (OLD.recurring_helper_id IS DISTINCT FROM NEW.recurring_helper_id) |   WHEN (false)
  * @mutate supabase/migrations/20260927012806_recurring_split_days.sql |    AND c.helper_id IS NOT NULL\n   AND c.status::text <> 'cancelled'\n   AND c.date_needed >= | AND false\n   AND c.status::text <> 'cancelled'\n   AND c.date_needed >=
@@ -94,7 +94,9 @@ describe("recurring split days (Q407 4-6)", () => {
       expect(allSql, fn).toMatch(sig);
     }
     for (const fn of INTERNAL) {
-      expect(allSql, fn).toMatch(new RegExp(`REVOKE ALL ON FUNCTION public\\.${fn}\\([^)]*\\) FROM PUBLIC, anon, authenticated;`));
+      // The file that defines it last, so a restatement that drops the revoke fails here.
+      const newest = blankSqlComments(readFileSync(`${dir}/${newestFunction(fn).file}`, "utf8"));
+      expect(newest, fn).toMatch(new RegExp(`REVOKE ALL ON FUNCTION public\\.${fn}\\([^)]*\\) FROM PUBLIC, anon, authenticated;`));
     }
   });
 

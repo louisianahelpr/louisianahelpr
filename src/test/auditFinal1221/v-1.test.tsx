@@ -7,7 +7,7 @@
  * V-269: the Inbox's Messages and Notifications tabs share one left-aligned desktop column.
  * V-514 / V-518: every search page answers its own questions, the same on the page and in the raw HTML.
  *
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |  || guide.view?.rel === "search") && ( | ) && (
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |  \|\| guide.view?.rel === "search") && ( | ) && (
  * @mutate src/lib/guideQa.mjs |   if (search) return searchPageQa(search, rows, priced, today); |   if (search) return [];
  * @mutate src/components/inbox/InboxTabs.tsx | ${INBOX_GUTTER_CLASS} w-full max-w-2xl`; | ${INBOX_GUTTER_CLASS} w-full max-w-2xl mx-auto`;
  * @mutate src/components/UserAvatar.tsx | loading={eager ? "eager" : "lazy"} | loading="lazy"

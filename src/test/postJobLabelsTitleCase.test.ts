@@ -31,7 +31,8 @@ function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) return walk(p);
-    return /\.tsx$/.test(name) && !/\.test\.tsx$/.test(name) ? [p] : [];
+    // jobTypeOptions.ts holds the option labels that sat in LogisticsSection.tsx.
+    return (/\.tsx$/.test(name) && !/\.test\.tsx$/.test(name)) || name === "jobTypeOptions.ts" ? [p] : [];
   });
 }
 
@@ -77,6 +78,7 @@ function collectLabels(): { file: string; text: string }[] {
       /\blabel="([^"]{1,60})"/g,
       /\blabel:\s*"([^"]{1,60})"/g,
       /\blabel=\{<>([\s\S]*?)<\/>\}/g,
+      /\blabel=\{(<span\b[\s\S]*?<\/span>)\}/g,
       /<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/g,
     ];
     for (const rx of patterns) {

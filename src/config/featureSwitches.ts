@@ -58,6 +58,9 @@ export const FEATURE_SWITCH_KEYS = [
   // whole Shops section): free shop / business profiles. Created OFF by
   // 20261017061155; every shops_* RPC refuses without it (require_feature).
   "shops",
+  // Shops digital downloads (SHO-359): selling one waits behind its own switch until SHO-363 and SHO-477 are settled.
+  // Created 'testers' by 20261222070302; trg_shop_items_downloads_wait refuses a new download without it.
+  "shop_downloads",
   // Declutter haul-away (docs/specs/declutter-haul-away.md): book a Helpr job to
   // take unsold items to donation or the dump. Created 'testers' by
   // 20261017070827; its three RPCs refuse without it AND 'declutter'.

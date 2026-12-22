@@ -4,8 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { isJobPoster } from "@/lib/checkoutReturnOwner";
-import "@/lib/i18n/enHome";
-import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { BOOST_DURATION_HOURS } from "@/lib/productPrices";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -64,14 +63,14 @@ export function useBoostReturn({
       let goToJob = false;
       if (error) {
         report(error, { tags: { source: "Dashboard.boostReturn" } });
-        toast.error(t("home.boost.unconfirmed"));
+        toast.error(wordInLang("home.boost.unconfirmed", "Couldn’t confirm this boost. Check the job in Jobs › Posted."));
       } else if (!isJobPoster(data?.customer_id, userId)) {
-        toast.error(t("home.boost.otherAccount"));
+        toast.error(wordInLang("home.boost.otherAccount", "That boost belongs to a different account."));
       } else if (boosted && !boostIsLive((data as { boost_expires_at?: string | null } | null)?.boost_expires_at)) {
         // Paid, but the webhook has not switched the boost on yet.
         goToJob = true;
-        toast.success(t("home.boost.switchingOn"), {
-          action: { label: t("home.boost.view"), onClick: () => navigate(`/posts?job=${boosted}`) },
+        toast.success(wordInLang("home.boost.switchingOn", "Payment went through. Your boost will show on the job in a minute."), {
+          action: { label: wordInLang("home.boost.view", "View"), onClick: () => navigate(`/posts?job=${boosted}`) },
         });
       } else if (boosted) {
         // `?boosted` IS the job id, so send the tap to that job rather than to
@@ -79,13 +78,13 @@ export function useBoostReturn({
         // with nobody on it yet buckets to `waiting`, so a bare /posts landed
         // on an empty list.
         goToJob = true;
-        toast.success(t("home.boost.live", { hours: BOOST_DURATION_HOURS }), {
-          action: { label: t("home.boost.view"), onClick: () => navigate(`/posts?job=${boosted}`) },
+        toast.success(wordInLang("home.boost.live", `Your job is boosted. It's at the top of the feed for the next ${BOOST_DURATION_HOURS} hours.`, { hours: BOOST_DURATION_HOURS }), {
+          action: { label: wordInLang("home.boost.view", "View"), onClick: () => navigate(`/posts?job=${boosted}`) },
         });
       } else {
         // A deliberate cancel at Stripe is not an error: neutral toast.
         goToJob = true;
-        toast(t("home.boost.cancelled"));
+        toast(wordInLang("home.boost.cancelled", "Boost cancelled. Your job is still posted, just not boosted."));
       }
       const next = new URLSearchParams(searchParams);
       next.delete("boosted");

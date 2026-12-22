@@ -38,7 +38,7 @@ import { NoSellerOffers, SectionHeading } from "./DeclutterTabParts";
 import { ChevronDown } from "lucide-react";
 import { GOOD_NEWS_NOTE } from "./goodNews";
 import { deadlineWords, orderWhen, timeLeft } from "@/lib/declutter/timeLeft";
-import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { ConfirmSheet } from "./ConfirmSheetOnDemand";
 import { invalidateTrades } from "./declutterLightActions";
 import { useLinkedOffer, useScrollToLinkedOrder } from "./useLinkedOrder";
 import { Input } from "@/components/ui/input";

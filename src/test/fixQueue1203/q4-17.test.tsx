@@ -98,7 +98,8 @@ vi.mock("@/components/declutter/ItemViewsCount", () => ({ ItemViewsCount: () => 
 vi.mock("@/components/declutter/useMyTrades", () => ({ useTradedFor: () => new Map(), useMyTrades: () => ({ data: [] }) }));
 vi.mock("@/components/declutter/DeclutterOfferTrade", () => ({ OfferTradeButton: () => null }));
 vi.mock("@/components/declutter/DeclutterTradeOffers", () => ({ ItemTradeOffers: () => null }));
-vi.mock("@/components/declutter/DeclutterReopenListing", () => ({ PutBackOnSaleButton: () => null, ReopenListingButton: () => null, useEndedPutBack: () => ({ data: undefined }) }));
+vi.mock("@/components/declutter/DeclutterReopenListing", () => ({ PutBackOnSaleButton: () => null, ReopenListingButton: () => null }));
+vi.mock("@/components/declutter/useEndedPutBack", () => ({ useEndedPutBack: () => ({ data: undefined }) }));
 vi.mock("@/components/declutter/DeclutterManageListing", () => ({ SellerListingPanel: () => <div data-manage="" /> }));
 // The item page's member seller card is stubbed; V-214 renders the real one through the import below.
 vi.mock("@/components/declutter/DeclutterSellerCard", () => ({ DeclutterSellerCard: () => <div data-seller-card-stub="" /> }));

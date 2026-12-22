@@ -5,7 +5,7 @@
  * goes ABOVE the rows under "Before anything goes on sale"; `need` shows the line that says to tick it, and
  * `focusApprovalStatements` brings it into view.
  */
-import { TaxStatementsCheck } from "./declutterUi";
+import { TaxStatementsCheck } from "./TaxStatements";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enListForSeller";
 

@@ -20,7 +20,7 @@ import {
 } from "@/lib/declutter/sellerTools";
 import { Button } from "@/components/ui/button";
 import { ToggleChip } from "@/components/ui/ToggleChip";
-import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { ConfirmSheet } from "./ConfirmSheetOnDemand";
 import "@/lib/i18n/enDeclTop5";
 import { t } from "@/lib/i18n/language";
 

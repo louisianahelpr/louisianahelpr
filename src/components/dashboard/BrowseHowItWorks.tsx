@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { safeStorage } from "@/lib/safeStorage";
-import { helpTopicSlug } from "@/lib/helpSuggestions";
+import { helpTopicSlug } from "@/lib/helpTopicSlug";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../supabase/functions/_shared/escrowTiming";
 

@@ -22,7 +22,7 @@ import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclOffers";
 import { deadlineWords } from "@/lib/declutter/timeLeft";
 import { oneItemTotalDollars } from "./BuyerPrice";
-import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { ConfirmSheet } from "./ConfirmSheetOnDemand";
 import { fetchMyCard, type DeclutterItem } from "@/lib/declutter/api";
 import { fetchBundleRule } from "@/lib/declutter/bundle";
 import { bundleIdsFromState, bundleReturnFromState } from "@/lib/declutter/afterCard";

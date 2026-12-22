@@ -2,7 +2,9 @@
  * The Declutter item page's lazily loaded parts (the rows under the item, the seller's panel, questions, trades, the
  * free-item panels, the admin take-down), moved out of DeclutterItemView.tsx unchanged (component size ratchet, Q184).
  */
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ComponentProps } from "react";
+import { Button } from "@/components/ui/button";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DeclutterItem } from "@/lib/declutter/api";
 
@@ -46,3 +48,20 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
 }
 // FTU-1763: after the pick, who is coming and when (DeclutterFreeClaim's chunk, loaded only on the giver's own page).
 export const FreeGiverPicked = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeGiverPicked })));
+
+// Q178 (12-22): Relist, Fix, Put back on sale and Take down show only to the seller of a listing that is off sale, so no
+// buyer's item page downloads them. An unseen button of the same height holds the row while they load.
+type Reopen = typeof import("./DeclutterReopenListing");
+const reopenBone = <Button type="button" size="sm" disabled aria-hidden="true" className="invisible" />;
+const ReopenListingButtonLazy = lazy(() => loadModule(() => import("./DeclutterReopenListing")).then((m) => (m ? { default: m.ReopenListingButton } : untilReload())));
+const PutBackOnSaleButtonLazy = lazy(() => loadModule(() => import("./DeclutterReopenListing")).then((m) => (m ? { default: m.PutBackOnSaleButton } : untilReload())));
+const HeldTakeDownButtonLazy = lazy(() => loadModule(() => import("./DeclutterReopenListing")).then((m) => (m ? { default: m.HeldTakeDownButton } : untilReload())));
+export function ReopenListingButton(props: ComponentProps<Reopen["ReopenListingButton"]>) {
+  return <Suspense fallback={reopenBone}><ReopenListingButtonLazy {...props} /></Suspense>;
+}
+export function PutBackOnSaleButton(props: ComponentProps<Reopen["PutBackOnSaleButton"]>) {
+  return <Suspense fallback={reopenBone}><PutBackOnSaleButtonLazy {...props} /></Suspense>;
+}
+export function HeldTakeDownButton(props: ComponentProps<Reopen["HeldTakeDownButton"]>) {
+  return <Suspense fallback={reopenBone}><HeldTakeDownButtonLazy {...props} /></Suspense>;
+}

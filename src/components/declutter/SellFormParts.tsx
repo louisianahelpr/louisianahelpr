@@ -18,7 +18,7 @@ import { SellHandoverChoices } from "./SellHandoverChoices";
 import { SellerAddressField } from "./SellerAddressField";
 import { useShipOnlyOutsideLouisiana } from "./SellForLouisiana";
 import { SavedPlacesComeFirst, useHasPorchPlaces } from "./SellPorchPlaces";
-import { TaxStatementsCheck } from "./declutterUi";
+import { TaxStatementsCheck } from "./TaxStatements";
 import { priceTooLowForDrops } from "./sellForm";
 import "@/lib/i18n/enListingParts";
 import type { SellFlow } from "./useSellFlowState";

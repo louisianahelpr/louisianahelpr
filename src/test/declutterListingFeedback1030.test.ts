@@ -24,7 +24,7 @@ import { blankComments } from "./helpers/blankNonCode";
 import { DROPS_SWITCH_LABEL, priceChoiceToSave } from "@/components/declutter/sellForm";
 import { dropsValue, makeFreeValue } from "@/components/declutter/SellingSettingsRows";
 import { pickupFromPlaces } from "@/components/declutter/useSavedPickup";
-import { TAX_STATEMENTS, TAX_TICK_LABEL } from "@/components/declutter/declutterUi";
+import { TAX_STATEMENTS, TAX_TICK_LABEL } from "@/components/declutter/TaxStatements";
 import { sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
 import { AUTO_FREE_OPTIONS, autoFreeExplainer, autoFreeSaved } from "@/lib/declutter/autoFree";
 import { groundPrice, sanitizeDraft } from "../../supabase/functions/declutter-ai-draft/sanitize";
@@ -76,7 +76,7 @@ describe("the four statements, one box, on every sell form", () => {
 
   it("no form lists them with a box each: only the shared component reads the statements", () => {
     const readers = files.filter((f) => /\bTAX_STATEMENTS\b/.test(code(`${dir}/${f}`)));
-    expect(readers).toEqual(["declutterUi.tsx"]);
+    expect(readers).toEqual(["TaxStatements.tsx"]);
   });
 
   it("every sell form uses the shared box", () => {

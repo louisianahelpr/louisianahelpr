@@ -23,7 +23,7 @@ import { readdirSync } from "./helpers/trackedFiles";
 
 const ROOT = resolve(__dirname, "..", "..");
 const SRC = join(ROOT, "src");
-const LIST_TAG = /<(VirtualList|VirtualizedJobList)\b/g;
+const LIST_TAG = /<(VirtualList|VirtualizedJobList|ProgressiveJobList)\b/g;
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {

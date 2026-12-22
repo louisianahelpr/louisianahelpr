@@ -4,7 +4,8 @@
  *
  *   NoWayWorks      the buyer's checkout, when no way the seller offers is open to them: says so, and
  *                   "Message the seller" opens the chat.
- *   SellerTalks     the seller's Selling tab: each open chat a buyer started, with "Open chat".
+ *   SellerTalks     the seller's Selling tab: each open chat a buyer started, with "Open chat" (SellerTalks.tsx, so
+ *                   the tab does not download the chat itself; Q178).
  *   HandoverTalkSheet  the chat itself, opened on /declutter?talk=<id> (the notices link there too). The whole
  *                   history, a message box, and for the seller "Add porch pickup" on the items it is about.
  *
@@ -30,7 +31,6 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import {
   addHandover,
   fetchHandoverTalk,
-  fetchMyOpenHandoverTalks,
   fetchTalkItemPhoto,
   fetchTalkItems,
   openHandoverTalk,
@@ -40,6 +40,7 @@ import { talkTime } from "@/lib/declutter/talkTime";
 import { focusSheetItself } from "./focusSheetItself";
 import { Textarea } from "@/components/ui/textarea";
 import { FallbackImg } from "./FallbackImg";
+import { useOpenTalk } from "./useOpenTalk";
 import { getLang, t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
 
@@ -48,16 +49,6 @@ const when = (iso: string) => talkTime(iso);
 // FTU-0821: the lines sit under the order chat's day dividers and carry the clock time only (as DeclutterOrderTalk).
 const clock = (iso: string) => new Date(iso).toLocaleTimeString(getLang() === "es" ? "es-US" : [], { hour: "numeric", minute: "2-digit" });
 const dayKey = (iso: string) => new Date(iso).toDateString();
-
-/** Puts ?talk=<id> on the current address (the Declutter page opens the chat from it). */
-function useOpenTalk() {
-  const [params, setParams] = useSearchParams();
-  return (id: string) => {
-    const next = new URLSearchParams(params);
-    next.set("talk", id);
-    setParams(next);
-  };
-}
 
 /** The buyer's checkout when none of the seller's ways is open to them: no Pay, a way to talk it through. */
 export function NoWayWorks({ sellerId, who = "seller" }: { sellerId: string; who?: "seller" | "giver" }) {
@@ -75,37 +66,6 @@ export function NoWayWorks({ sellerId, who = "seller" }: { sellerId: string; who
         {start.isPending ? tr("cp.ht.opening") : tr(who === "giver" ? "cp.ht.msgGiver" : "cp.ot.msgSeller")}
       </Button>
     </div>
-  );
-}
-
-/** The seller's open chats (a buyer could not check out with any way they offer). Nothing when there are none. */
-export function SellerTalks() {
-  const { user } = useCurrentUser();
-  const open = useOpenTalk();
-  const talks = useQuery({
-    queryKey: ["declutter", "handover-talks", user?.id],
-    queryFn: () => fetchMyOpenHandoverTalks(user!.id),
-    enabled: !!user,
-  });
-  if (talks.isError) {
-    return <ErrorState variant="inline" title={tr("cp.ht.listFailed")} body={declutterErrorMessage(talks.error)} onRetry={() => void talks.refetch()} />;
-  }
-  const mine = (talks.data ?? []).filter((t) => t.seller_id === user?.id);
-  if (mine.length === 0) return null;
-  return (
-    <section className="space-y-2" aria-label={tr("cp.ht.sellerHeading")}>
-      <h2 className="text-base font-semibold">{tr("cp.ht.sellerHeading")}</h2>
-      <ul className="space-y-3">
-        {mine.map((t) => (
-          <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
-            <p className="min-w-0 flex-1 text-ds-13">{tr("cp.ht.sellerRow", { when: when(t.expires_at) })}</p>
-            <Button type="button" variant="outline" size="sm" className="shrink-0 text-ds-13 font-semibold" onClick={() => open(t.id)}>
-              {tr("cp.ht.openChat")}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

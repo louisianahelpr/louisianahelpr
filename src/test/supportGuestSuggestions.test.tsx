@@ -25,7 +25,8 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invo
 import Support from "@/pages/info/Support";
 import HelpCenter from "@/pages/info/HelpCenter";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
-import { helpTopicSlug, suggestHelp } from "@/lib/helpSuggestions";
+import { suggestHelp } from "@/lib/helpSuggestions";
+import { helpTopicSlug } from "@/lib/helpTopicSlug";
 
 const mount = () => render(<MemoryRouter initialEntries={["/support"]}><Support /></MemoryRouter>);
 

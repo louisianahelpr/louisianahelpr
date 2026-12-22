@@ -209,6 +209,9 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "rv.sentHeld": "Reseña enviada. La verán cuando le dejen la suya, o en 14 días.",
   "rv.sentLive": "Sus reseñas ya están publicadas.",
   // Q3-30 (fix queue 12-03): JOB-504 crew spot clock, V-124 quotes explainer, V-125 / V-136 empty tabs.
+  "jw.crewRoster": "Tu equipo",
+  "jw.crewRosterYou": "Tú",
+  "jw.crewRosterNoName": "Un Helpr",
   "jw.crewSpotLeft": "para aceptar",
   "jw.crewSpotExpired": "El lugar venció",
   "jw.crewSpotStart": "para que empiece el trabajo",

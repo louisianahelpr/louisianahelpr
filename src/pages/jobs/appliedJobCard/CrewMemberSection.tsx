@@ -37,6 +37,7 @@ import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { JobCountdown } from "@/components/job-card/JobCountdown";
 import { CountdownRows, jobStartTarget } from "@/components/job-card/CountdownRows";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { CrewRoster } from "./CrewRoster";
 import { crewLeaveDescription } from "./crewLeaveCopy";
 import { CREW_ACCEPT_COPY } from "./crewAcceptCopy";
 import { AwardGateDialog } from "@/components/AwardGateDialog";
@@ -418,6 +419,7 @@ export function CrewMemberSection({
             <p className="text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-crew-step={step}>
               {STATUS[step]}
             </p>
+            {step !== "confirm" && userId && <CrewRoster jobId={app.job_id} userId={userId} />}
           </div>
         }
         notice={

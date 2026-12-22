@@ -16,7 +16,7 @@
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {isHired && <HelprPayoutHeldNotice job={job} hired />}{ | {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {primary && viewer.action.kind === "apply" && canApply && <ApplyNextLine posterFirst={posterFirst} />} | {null}
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | "line-clamp-[8] lg:line-clamp-none" | "line-clamp-2 lg:line-clamp-none"
- * @mutate src/components/dashboard/GuestJobPage.tsx |         {facts.filter((f) => f !== pay).map((f) => ( |         {facts.map((f) => (
+ * @mutate src/components/dashboard/GuestJobPage.tsx |           {when && <FactRow |           {pay && <FactRow label={pay.label}>{pay.value}</FactRow>}{when && <FactRow
  *
  * Review round (12-07):
  * FTU-0514: Directions opens Maps through a real anchor click (openMapsLink), never window.open, which the native

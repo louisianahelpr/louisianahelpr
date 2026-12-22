@@ -19,6 +19,8 @@ import { guestFactLabel, guestJobFacts, type GuestJob } from "@/components/dashb
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ShareJobButton } from "@/components/jobs/ShareJobButton";
 import { getCity } from "@/lib/locationUtils";
+import { FactRow } from "@/pages/jobs/jobPage/jobFacts";
+import { jobEyebrow } from "@/pages/jobs/jobPage/jobEyebrow";
 import { GuestSaveJobButton } from "@/components/dashboard/GuestSaveJobButton";
 
 export function GuestJobPage({ job, onSignUp, onBrowse }: {
@@ -31,8 +33,13 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
   // FTU-1691: a guest loses the platform setup fee from the take-home, the same figure they see after joining (useJobTakeHomeFeeDollars).
   const facts = guestJobFacts(job, useJobTakeHomeFeeDollars());
   const details = job.description?.trim() ?? "";
-  // V-110 (fix queue 1203): the pay is the first thing, big, with how it is paid; the table keeps the other facts.
+  // V-110 (fix queue 1203): the pay is the first thing, big, with how it is paid; the rows keep the other facts.
   const pay = facts.find((f) => f.label === "Pay") ?? null;
+  const factValue = (...labels: string[]) => facts.find((f) => labels.includes(f.label))?.value ?? "";
+  // One When and one Where row, as the signed-in page prints them (whenLine). The Browse sheet keeps its own rows.
+  const when = [factValue("Day"), factValue("Time")].filter(Boolean).join(" · ");
+  const town = factValue("Town");
+  const area = factValue("Parish", "Area");
   return (
     <article data-guest-job-page="" className="space-y-5">
       {/* V-109 (fix queue 1203): a first-timer is told what this site is and how its jobs work. */}
@@ -40,24 +47,31 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
         {wordInLang("pub.job.guestIntro", "Louisiana Helpr is a local job board. People in Louisiana post paid jobs, people nearby apply, and the pay goes through the app.")}{" "}
         <Link to="/#how-it-works" className="font-semibold underline underline-offset-2">{wordInLang("pub.pp.howItWorks", "How it works")}</Link>
       </p>
-      {pay && (
-        <div data-guest-job-pay="" className="space-y-1">
-          <p className="text-ds-14 text-muted-foreground">{guestFactLabel(pay.label)}</p>
-          <p className="text-ds-24 font-bold tabular-nums leading-none text-foreground">{pay.value}</p>
-          <p data-guest-job-pay-explainer="" className="text-ds-13 text-muted-foreground">
-            {/* V-110 review: not payNote, which repeats how1/how3 below; this only says what the number is. */}
-            {wordInLang("pub.job.payTakeHome", "What you take home for this job.")}
-          </p>
+      {/* V-116: the signed-in job page's own head (JobPage data-job-head): the category eyebrow with the pay across from
+          it, then the When and Where rows, so the job looks the same after sign-up. Same facts as before, no more. */}
+      <section data-guest-job-head="" className="space-y-2">
+        <div className="flex items-start justify-between gap-3">
+          <p data-job-category="" className="min-w-0 text-ds-14 font-semibold text-primary">{job.category ? jobEyebrow(job.category) : null}</p>
+          {pay && (
+            <div data-guest-job-pay="" className="shrink-0 text-right">
+              <p className="text-ds-14 text-muted-foreground">{guestFactLabel(pay.label)}</p>
+              <p className="mt-1 text-ds-24 font-bold tabular-nums leading-none text-foreground">{pay.value}</p>
+              <p data-guest-job-pay-explainer="" className="ml-auto mt-1 max-w-[10rem] text-ds-13 text-muted-foreground">
+                {/* V-110 review: not payNote, which repeats how1/how3 below; this only says what the number is. */}
+                {wordInLang("pub.job.payTakeHome", "What you take home for this job.")}
+              </p>
+            </div>
+          )}
         </div>
-      )}
-      <dl className="border-y border-border">
-        {facts.filter((f) => f !== pay).map((f) => (
-          <div key={f.label} className="flex items-baseline justify-between gap-4 border-b border-border py-2 last:border-b-0">
-            <dt className="shrink-0 text-ds-14 text-muted-foreground">{guestFactLabel(f.label)}</dt>
-            <dd className="min-w-0 text-right text-ds-14 font-semibold text-foreground [overflow-wrap:anywhere]">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
+        <dl data-job-facts="" className="border-y border-border">
+          {when && <FactRow label={wordInLang("jobPage.whenRow", "When")} data-job-meta="">{when}</FactRow>}
+          {area && (
+            <FactRow label={wordInLang("jobPage.whereRow", "Where")} data-job-town="">
+              {town && <>{town}, </>}<span>{area}</span>
+            </FactRow>
+          )}
+        </dl>
+      </section>
       {details && (
         <section aria-labelledby="guest-job-details" className="rounded-2xl border border-border bg-card p-4">
           <h2 id="guest-job-details" className="text-ds-16 font-semibold">{wordInLang("pub.job.details", "Details")}</h2>

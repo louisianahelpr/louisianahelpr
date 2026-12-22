@@ -10,7 +10,7 @@ import { guestPostSignupUrl, wantsDraftResume } from "@/lib/guestPostDraft";
 import { taxKindFor } from "@/lib/salesTax";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useDeclutterIntent } from "./useDeclutterIntent";
-import { useDraftJob } from "@/hooks/useDraftJob";
+import { DRAFT_CHECKOUT_JOB_KEY, useDraftJob } from "@/hooks/useDraftJob";
 import { safeStorage } from "@/lib/safeStorage";
 import { defaultRequirePhotoProof } from "@/lib/photoProofDefaults";
 import { DEFAULT_OFFER_RESPONSE_HOURS } from "@/lib/offerResponseWindow";
@@ -550,6 +550,7 @@ export function usePostJobForm() {
       if (hasDraft) {
         if (loadDraftAndContinue()) setStep("checkout");
         else setFormPage(1);
+        setConfirmed(true); // FTU-1707: ticked before they went to pay; the same post comes back ticked.
       }
       const next = new URLSearchParams(searchParams);
       next.delete("checkout");
@@ -557,6 +558,30 @@ export function usePostJobForm() {
       setSearchParams(next, { replace: true, state: location.state });
     })();
   }, [user, draftLoaded, hasDraft, searchParams, loadDraftAndContinue]);
+
+  // FTU-1707: "X isn't posted yet" on the first screen goes straight back to Review, ready to pay, not to screen 1.
+  // The old payment page is closed first, so the two can't both be paid; if it went through, that is what is shown.
+  const finishingPay = useRef(false);
+  const openUnpaidPost = useCallback(async (jobId: string | null) => {
+    if (finishingPay.current) return;
+    finishingPay.current = true;
+    try {
+      const left = jobId ?? safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY);
+      const closed = left ? await expireCancelledCheckout(left) : "unknown";
+      if (closed === "paid" && left) {
+        navigate(`/payment-success?job_id=${encodeURIComponent(left)}`);
+        return;
+      }
+      if (closed === "expired") setCheckoutCancelled(true);
+      safeStorage.removeItem(POST_JOB_COOLDOWN_KEY); // JOB-074
+      if (loadDraftAndContinue()) {
+        setConfirmed(true);
+        setStep("checkout");
+      } else setFormPage(1);
+    } finally {
+      finishingPay.current = false;
+    }
+  }, [navigate, loadDraftAndContinue]);
 
   // JOB-063: a reload of a prefilled link opens the kept draft (what the poster changed), once.
   const reloadDraftDone = useRef(false);
@@ -854,6 +879,7 @@ export function usePostJobForm() {
     draft, // F305: the draft card names the draft (title · price)
     draftSavedThisVisit,
     hasDraft,
+    openUnpaidPost: (jobId: string | null) => void openUnpaidPost(jobId),
     draftLoaded,
     draftConsumed,
     loadDraft,

@@ -172,7 +172,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const posterActions = usePosterPageActions({
     job: q.data?.job, userId, enabled: isPoster, flows: posterFlows, refundOpen,
     posterWait: isPoster && q.data ? posterStatusLine(q.data.job as unknown as Job, applicants.data?.pending ?? 0).id : null,
-    open: q.data?.job.status === "open", pending: applicants.data?.pending ?? 0, onChanged: () => void q.refetch(),
+    open: q.data?.job.status === "open", pending: applicants.data?.pending ?? 0, total: applicants.data?.total ?? 0, onChanged: () => void q.refetch(),
   });
 
   // Couldn't finish: continue another day (owner 2026-11-01, Yusef's job): the poster's and the hired Helpr's controls.

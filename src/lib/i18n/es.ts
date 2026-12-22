@@ -1032,9 +1032,15 @@ export const es: Record<MsgKey, string> = {
   "signup.helperSubtitle": "Regístrese para encontrar trabajo pagado cerca de usted.",
   // Fix queue 12-03 Q1-14 (JOB-049, FTU-0141).
   "postJob.leftCheckout": "Salió de la página de pago. No se le cobró nada y su trabajo todavía no está publicado.",
-  "postJob.draftLeftCheckout": "Salió del pago antes de pagar. No se le cobró nada.",
+  "postJob.draftLeftCheckout": "No se le cobró nada. Toque para revisarlo y pagar.",
+  "postJob.draftUnpaidTitle": "“{job}” todavía no está publicado",
+  "postJob.draftOpenCheckout": "No hemos recibido ningún pago por él. Toque para revisarlo y pagar.",
+  "postJob.draftUnnamed": "Su trabajo",
+  "postJob.draftBankTitle": "“{job}” está casi publicado",
+  "postJob.draftBankBody": "Su pago bancario está en camino, así que no pague otra vez. Véalo en Publicaciones.",
+  "postJob.draftPostedTitle": "“{job}” está publicado",
+  "postJob.draftPostedBody": "Su pago se recibió. Véalo en Publicaciones.",
   "postJob.resumeNotHere": "No encontramos su publicación guardada en este navegador. Está guardada donde la empezó (por ejemplo, dentro de Facebook). Ábrala allí o empiece de nuevo aquí.",
-  "jobPage.boost": "Destacar",
   "jobPage.boostWhy": "Ponga su trabajo arriba en la lista por un tiempo",
   // Moved with their English for bundle size (land #5144): home.saved* to enJobs, homes.gate.* to enRentalsGate.
   // Spanish for those files lives here (srch.fieldJI's Spanish is in esDeclutter, with the rest of enSections).

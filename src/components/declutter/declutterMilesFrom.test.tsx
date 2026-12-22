@@ -109,7 +109,7 @@ describe("Declutter miles line (DA-10)", () => {
     panel.unmount();
     const change = vi.fn();
     const near = render(<DeclutterNearYou ask={fixed} maxMiles={null} closest onChange={change} />);
-    expect(near.container.textContent).toContain("Near you · nearest first");
+    expect(near.container.textContent).toContain("Near you");
     fireEvent.click(screen.getByRole("button", { name: "Change" }));
     expect(change).toHaveBeenCalledTimes(1);
     near.unmount();

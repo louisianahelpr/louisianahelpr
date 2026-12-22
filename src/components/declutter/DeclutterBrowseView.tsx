@@ -27,7 +27,6 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { safeStorage } from "@/lib/safeStorage";
 import { fetchDropStates, fetchDroppedIntoBudget, fetchItemShips, fetchItemWays, fetchLiveItems, fetchMapPins, fetchPhotos, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
 import { useWatchToggle } from "./useWatchToggle";
-import { SectionNewcomerSubtitle } from "@/components/sections/sectionNewcomerLazy";
 import { shownSaves } from "@/lib/declutter/saveCounts";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { nearestFirst } from "@/lib/declutter/distance";
@@ -76,7 +75,7 @@ import { DeclutterNewThisWeek } from "./declutterNewThisWeekLazy";
 import { DeclutterLookedRow, DeclutterSearchSuggest } from "./declutterBrowseExtrasLazy";
 import { becauseYouLooked, readLookedCategories } from "@/lib/declutter/lookedCategories";
 import { DeclutterBrowseEnd } from "./DeclutterBrowseEnd";
-import { AllItemsHeading, OwnItemsNote } from "./DeclutterBrowseNotes";
+import { AllItemsHeading } from "./DeclutterBrowseNotes";
 import { useBrowseUrlSync } from "./useBrowseUrlSync";
 
 // The map (and the MapKit script it asks for) loads only when a map is shown.
@@ -210,7 +209,6 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot }: { userId: st
   // Owner 2026-11-25 (phone audit #40, reverses 11-16): Browse is for other people's items. The viewer's own
   // listings are left out here; they show under Selling. Guard: src/test/declutterBrowseShowsOwn.test.tsx.
   const others = useMemo(() => (listed ?? []).filter((i) => !userId || i.seller_id !== userId), [listed, userId]);
-  const ownCount = member ? (listed ?? []).length - others.length : 0; // FTU-0736: how many of the viewer's own are left out
   // keepPreviousData: when the full list replaces the preview the ids change, and the cards on screen keep their photos
   // and tags instead of going back to the bones. Below them, a card's photo comes with the next read.
   const photos = useQuery({
@@ -487,13 +485,12 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot }: { userId: st
         ) : <>{chips}{saveSearch(false)}</>}
         {/* Owner 11-21: "Use my location" is in Filters at every width; here, what it did ("Near you") or, on a computer,
             why it could not (the device's note: denied, timed out). */}
-        {itemsPhase !== "offline-empty" && <>{!phoneResults && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => openFilters("distance")} />}<DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => openFilters("distance")} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} onPlace={goToPlace} /></>}
+        {itemsPhase !== "offline-empty" && <>{!phoneResults && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => openFilters("distance")} />}<DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => openFilters("distance")} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} onOpen={() => openFilters("distance")} /></>}
         {desktop && itemsPhase !== "offline-empty" && <DeclutterDeviceNote ask={ask} />}
         {/* Audit 1110 F311: an emoji alone is no search, so every item shows; say why instead of looking like a match. */}
         {wordlessSearch && rows.length > 0 && (
           <p className="text-ds-13 text-muted-foreground" role="status" data-search-wordless="">{t("decl.wordless")}</p>
         )}
-        {member && !searched && !preview && <OwnItemsNote count={ownCount} />}
         {itemsPhase === "offline-empty" ? (
           <OfflineEmptyState body={t("decl.offline")} onRetry={() => void items.refetch()} />
         ) : rows.length === 0 ? (
@@ -582,10 +579,9 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot }: { userId: st
   }
 
   const head = chrome(header);
-  // FTU-0167: Browse says what Declutter is until this member has listed or bought (lazy chunk, off first paint).
+  // D-050 (design audit 12-21): a member's first visit has one line, DeclutterMemberIntro's; no second one up here.
   // FTUD-158: "Declutter" is an English word, so a Spanish guest gets a plain line under it saying what it is.
-  const newcomer = member ? <SectionNewcomerSubtitle section="declutter" />
-    : lang === "es" ? <p className="text-ds-13 text-muted-foreground" data-guest-subtitle="declutter">{t("decl.guestSub")}</p> : undefined;
+  const newcomer = !member && lang === "es" ? <p className="text-ds-13 text-muted-foreground" data-guest-subtitle="declutter">{t("decl.guestSub")}</p> : undefined;
   return (
     <SectionScreen section="declutter" title="Declutter" subtitle={newcomer} globalSearch={false} search={head.search} mine={head.mine} fab={fab} foot={foot} tabs={head.tabs} homeBack={!member}>
       <div ref={fill.ref} className="contents" />

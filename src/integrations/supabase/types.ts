@@ -19766,6 +19766,7 @@ export type Database = {
       }
       shop_order_is_service: { Args: { p_order_id: string }; Returns: boolean }
       shop_requests_awaiting_me: { Args: never; Returns: Json }
+      shop_talks_unread_count: { Args: never; Returns: number }
       shops_held_order_where: { Args: { p_order_id: string }; Returns: Json }
       shop_hold_needs_hand_refund: { Args: { p_order_id: string }; Returns: boolean }
       shop_order_refunds_recorded_cents: {

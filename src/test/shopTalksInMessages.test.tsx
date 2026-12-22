@@ -29,6 +29,7 @@ vi.mock("@/lib/shops/talkUnread", async (io) => ({
   ...(await io<typeof import("@/lib/shops/talkUnread")>()),
   SHOP_TALKS_SUMMARY_KEY: ["shops", "my-talks", "summary"],
   fetchShopTalkSummary: async () => { summary.calls++; return { total: summary.total, unread: summary.unread }; },
+  fetchShopTalksUnread: async () => summary.unread, // SHO-405: the badge reads the one number
 }));
 const featureOn: Record<string, boolean> = { declutter: false, shops: true, rentals: false };
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => featureOn[k] ?? false }));

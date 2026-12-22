@@ -181,7 +181,7 @@ export const enPublic = {
   "pub.hol.findWork": "Find work",
   "pub.hol.whatHelpr": "What a Helpr can do",
   "pub.hol.postThis": "Post this job",
-  "pub.hol.moreNav": "More from the Holiday Hub",
+  "pub.hol.moreNav": "More holiday pages",
   "pub.hol.hubLink": "Christmas lights and holiday events",
   "pub.hol.help0Title": "Hang Christmas lights",
   "pub.hol.help0Body": "Roofline, trees and porch lights up, and taken down after New Year’s.",

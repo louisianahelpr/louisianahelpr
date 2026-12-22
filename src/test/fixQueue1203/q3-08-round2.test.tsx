@@ -101,7 +101,9 @@ describe("Q3-08 round 2", () => {
   it("V-541: the guides menu says what Holiday Hub is, names its numbers on hover, keeps the counts in one column, and has no '25 Days sponsors' row", () => {
     const box = render(<MemoryRouter><GiftGuidesMenu active={null} wishList /></MemoryRouter>).container;
     const hub = box.querySelector("[data-gift-side-holiday-hub]")!.closest("li")!;
-    expect(hub.querySelector("[data-gift-side-holiday-hub-sub]")?.textContent).toBe("Lights and events around Louisiana");
+    expect(hub.querySelector("[data-gift-side-holiday-hub-sub]")?.textContent).toBe("Around Louisiana");
+    // V-029/V-036: the row carries the footer's own words, so one page has one name.
+    expect(hub.textContent).toContain("Holiday lights & events");
     const her = box.querySelector("a[href='/gift-guides/her'] .gg-side-n");
     expect(her?.getAttribute("title")).toMatch(/^\d+ gifts$/);
     expect(box.textContent).not.toContain("25 Days sponsors");

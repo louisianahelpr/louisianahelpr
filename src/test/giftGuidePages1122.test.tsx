@@ -109,7 +109,7 @@ const ROUTES: Record<string, [url: string, title: RegExp][]> = {
     ["/gift-guides/my-list", /^your saved gifts My Wish List$/],
   ],
   "/gift-guides/list/:code": [["/gift-guides/list/abc123def456", /^shared with you Wish List$/]],
-  "/holidays": [["/holidays", /^Louisiana Holiday Hub Christmas lights & holiday events$/]],
+  "/holidays": [["/holidays", /^Louisiana Christmas lights & holiday events$/]],
 };
 /** Find a gift is the landing's finder view (/gift-guides#gift-finder), not a route of its own. */
 const FINDER: [url: string, title: RegExp] = ["/gift-guides#gift-finder", /^make it fun Find a Gift$/];

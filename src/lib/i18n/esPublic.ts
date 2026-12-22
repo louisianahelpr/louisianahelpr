@@ -155,7 +155,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.hol.findWork": "Buscar trabajo",
   "pub.hol.whatHelpr": "Lo que un Helpr puede hacer",
   "pub.hol.postThis": "Publicar este trabajo",
-  "pub.hol.moreNav": "Más del Holiday Hub",
+  "pub.hol.moreNav": "Más páginas navideñas",
   "pub.hol.hubLink": "Luces de Navidad y eventos de las fiestas",
   "pub.hol.help0Title": "Colgar las luces de Navidad",
   "pub.hol.help0Body": "Luces en el techo, los árboles y el porche, y quitarlas después de Año Nuevo.",

@@ -194,7 +194,7 @@ describe("Q3-14: Holiday Hub and holiday help", () => {
     const { container } = render(<MemoryRouter initialEntries={["/holidays"]}><HolidayHub /></MemoryRouter>);
     const h1 = container.querySelector("[data-gift-words] h1#gift-guide-title");
     expect(h1?.querySelector(".gg-banner-fit")?.textContent).toBe("Christmas lights & holiday events");
-    expect(container.querySelector("[data-gift-words] .gg-lead")?.textContent).toBe("Louisiana Holiday Hub");
+    expect(container.querySelector("[data-gift-words] .gg-lead")?.textContent).toBe("Louisiana");
   });
 
   it("V-553: a visible region row (All regions first) sits on the page, outside the Filter panel, and a chip narrows the list", () => {

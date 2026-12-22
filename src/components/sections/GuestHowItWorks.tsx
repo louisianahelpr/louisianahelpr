@@ -21,7 +21,7 @@ const STEPS: Record<Side, [MsgKey, MsgKey, MsgKey]> = {
 // FTU-0143: in the app look a guest has no footer and no dock, so this row carries the web footer's other doors too
 // (Find a Helpr, Terms, Privacy), the same targets as Footer.tsx.
 const LINKS: { to: string; key: MsgKey }[] = [
-  { to: "/helprs", key: "footer.findHelpr" },
+  { to: "/helprs", key: "footer.hireLocal" },
   { to: "/safety", key: "footer.safety" },
   { to: "/fees", key: "footer.fees" },
   { to: "/help", key: "footer.help" },

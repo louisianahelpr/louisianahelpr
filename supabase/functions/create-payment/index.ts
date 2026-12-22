@@ -43,10 +43,12 @@ import {
   markCapturedNotHired,
   notifyHelprWaiting,
   readHold,
+  readJob,
+  LIVE_JOB_STATUSES,
   refundInstantBookingWith,
   releaseCardHold,
 } from "../_shared/cardHold.ts";
-import { holdPlanFor, offSessionAllowed } from "../_shared/cardHoldPlan.ts";
+import { holdPlanFor, offSessionAllowed, reconfirmDue } from "../_shared/cardHoldPlan.ts";
 import { endCapturedNotHired } from "../_shared/instantBookSweep.ts";
 
 /**
@@ -129,6 +131,8 @@ const ACTION_MONEY_KIND: Record<string, MoneyKind> = {
   // Q2399: the hire captures a hold already placed, where it sits (the stored
   // checkout's mode), and pays a Helpr later, so every payee shares that mode.
   capture_hold: "payout",
+  // JOB-110: opens a Checkout page that replaces the job's own card hold, so where that hold sits.
+  reconfirm_card_hold: "refund",
 };
 const STRIPE_MODE_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -286,7 +290,7 @@ const FUNDING_CLOSED_JOB_STATUSES = new Set(["completed", "cancelled"]);
  * every literal is a route App.tsx serves).
  */
 /** The actions that make a new commitment; each needs the current Terms (see the check after `const { action } = body`). */
-const TERMS_GATED_ACTIONS: ReadonlySet<unknown> = new Set(["escrow", "capture_hold", "tip", "recurring_visit"]);
+const TERMS_GATED_ACTIONS: ReadonlySet<unknown> = new Set(["escrow", "capture_hold", "reconfirm_card_hold", "tip", "recurring_visit"]);
 
 const QUOTE_REQUEST_RETURN_PATH = /^\/quotes\/request\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
@@ -1708,6 +1712,60 @@ serve(async (req) => {
     // Not behind the switch: it acts only on a job ALREADY held (the poster's
     // switch decided that at posting), and turning the switch off must never
     // strand a card hold with nobody able to hire.
+    // ─── CONFIRM YOUR CARD AGAIN (JOB-110 / Q2444, owner answer 1 on #3658) ───
+    // A hold of $300 or more, or on a taxed kind, cannot be renewed off-session.
+    // In its last two days the poster confirms the SAME amount on a Checkout page
+    // while the job stays listed; stripe-webhook swaps the holds and releases the
+    // old one. Nothing is written here, and nothing is charged.
+    if (action === "reconfirm_card_hold") {
+      const { jobId } = body;
+      if (typeof jobId !== "string" || !STRIPE_MODE_UUID_RE.test(jobId)) throw new PublicError("Missing jobId");
+      const job = await readJob(supabaseAdmin, jobId);
+      if (!job) throw new PublicError("Job not found");
+      if (job.customer_id !== user.id) throw new PublicError("Not authorized");
+      const hold = await readHold(supabaseAdmin, jobId);
+      const oldPi = hold?.payment_intent_id;
+      if (!hold || !oldPi || job.payment_status !== "held" || !LIVE_JOB_STATUSES.includes(String(job.status)) || !reconfirmDue(hold, job)) {
+        throw new PublicError("Your card doesn't need confirming right now. Refresh the job to see where it stands.");
+      }
+      const current = await stripe.paymentIntents.retrieve(oldPi);
+      if (current.status !== "requires_capture") throw new PublicError("This hold on your card has already ended. Refresh the job to see where it stands.");
+      const cents = hold.amount_cents;
+      const carried = current.metadata ?? {};
+      const bucketSec = Math.floor(Date.now() / 1000 / 600) * 600;
+      const session = await payerWallet((walletCustomer, walletRetry) => stripe.checkout.sessions.create({
+        customer: walletCustomer,
+        mode: "payment",
+        submit_type: "book",
+        line_items: [{
+          price_data: { currency: "usd", unit_amount: cents, product_data: { name: CARD_HOLD_COPY.reconfirmLine((job.title ?? "your job").slice(0, 120)) } },
+          quantity: 1,
+        }],
+        custom_text: { submit: { message: CARD_HOLD_COPY.reconfirmCheckout(cents) } },
+        // Methods that can be HELD only: a bank payment cannot replace a card hold.
+        payment_method_types: ["card", "link"],
+        adaptive_pricing: { enabled: false },
+        payment_method_options: holdCheckoutPaymentMethodOptions(threeDSecureOptions(cents)),
+        payment_intent_data: { metadata: { ...carried, card_hold_reconfirm: oldPi } },
+        success_url: buildRedirectUrl(`/payment-success?job_id=${jobId}`, isNative),
+        cancel_url: buildRedirectUrl(`/jobs/${jobId}`, isNative),
+        expires_at: bucketSec + 60 * 60,
+        metadata: {
+          job_id: jobId, customer_id: user.id, card_hold: "1", card_hold_reconfirm: oldPi,
+          onboarding_fee_charged: hold.onboarding_fee_cents > 0 ? "true" : "false", onboarding_fee_cents: String(hold.onboarding_fee_cents),
+          [JOB_TAX_CALC_KEY]: carried[JOB_TAX_CALC_KEY] ?? "",
+          [JOB_TAX_CENTS_KEY]: carried[JOB_TAX_CENTS_KEY] ?? "",
+          wallet_save: "",
+        },
+      }, {
+        idempotencyKey: `reconfirm-${jobId}-${oldPi}-b${bucketSec}${walletRetry ? ":new-wallet" : ""}`,
+        apiVersion: CARD_HOLD_CHECKOUT_API_VERSION,
+      } as Stripe.RequestOptions));
+      return new Response(JSON.stringify({ url: session.url, cardHold: "hold" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+      });
+    }
+
     if (action === "capture_hold") {
       const { jobId } = body;
       if (typeof jobId !== "string" || !STRIPE_MODE_UUID_RE.test(jobId)) throw new PublicError("Missing jobId");

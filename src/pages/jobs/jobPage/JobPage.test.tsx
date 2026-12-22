@@ -99,6 +99,7 @@ const state = {
   paidOut: null as { cents: number; at: string } | null,
 };
 
+vi.mock("@/lib/cardHoldRead", async (orig) => ({ ...(await orig<typeof import("@/lib/cardHoldRead")>()), readCardReconfirmDue: async () => false }));
 vi.mock("@/hooks/useCrewSlot", () => ({ useCrewSlot: () => ({ data: state.crewSlot }) }));
 vi.mock("./useJobPage", () => ({
   useOfferedToMe: () => state.offeredToMe,

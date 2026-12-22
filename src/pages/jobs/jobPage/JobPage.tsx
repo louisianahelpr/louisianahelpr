@@ -63,6 +63,7 @@ import { HAS_HELPR, usePosterPageActions } from "./posterPageActions";
 import { usePosterPageFlows } from "./usePosterPageFlows";
 import { useContinueDayActions } from "./useContinueDayActions";
 import { continueDayHeader, jobOnContinueDay } from "@/lib/continueDay";
+import { useCardReconfirm } from "./useCardReconfirm";
 import { usePosterFinish } from "./usePosterFinish";
 import { useHelprPageExits } from "./useHelprPageExits";
 import { MineFaceNote } from "@/components/job-card/MineJobFace";
@@ -112,6 +113,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const offeredToMe = useOfferedToMe(id, !isPoster && q.data?.job.direct_offer_status === "pending");
   // A3-33 (audit 11-01): a crew member's own roster row (the Working card's read, shared by its query key).
   const crewSlot = useCrewSlot(id, userId, !isPoster && onCrew);
+  const cardReconfirm = useCardReconfirm(q.data?.job, isPoster); // JOB-110: a hold only the poster can place again
   // CMP-4: the booked Helpr's instant booking (Confirm / Decline, the 2-hour countdown), the Working offer card's own.
   // Instant book is off for everyone (owner 11-01, switch 'instant_book'): no Book now list, no booking card.
   const instantBookOn = useFeature("instant_book");
@@ -277,7 +279,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     ? { label: t("jp.payToPost"), go: () => navigate(finishPostHref(job.id)) } // JOB-078: the finish link, not the repost one
     // LEAD-JOBPAGE-LAYOUT (owner 2026-10-31): the step due now, or the next useful thing; never "Manage job"
     // (posterPageActions.tsx: confirm, approve, cancel and the card's steps all on this page).
-    : undefined;
+    : cardReconfirm.step;
   // The hired Helpr's row (owner 2026-11-01, the poster's rules, JobPageActionRow.tsx): the Working card's step leads on
   // the right, Message and "Open in working" beside it (one, or More options); when the face's button IS Message or Open
   // in working, it leads and the other sits beside it. JA-30: while a dispute is open "See the case" opens the case itself
@@ -472,6 +474,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           {repost.inline}{isHired && <HelprIdNeededLine job={job} />}{/* FTU-0322 */}{isHired && <HelprPayoutHeldNotice job={job} hired />}{/* FTU-1738 */}
         </section>
         )}
+        {cardReconfirm.note}
         {noApplicantsCard && <NoApplicantsYet job={job} onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} />}
 
         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1">

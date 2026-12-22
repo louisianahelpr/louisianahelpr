@@ -49,10 +49,10 @@ describe("Area 03: Jobs > Posted and the poster's job page in Spanish", () => {
     }
   });
 
-  it("English: the Posted chips read All · Needs you · Waiting · Upcoming · Done · Cancelled", () => {
+  it("English: the Posted chips read All · Needs you · Waiting · Upcoming · Done · Cancelled or expired", () => {
     render(<EmbeddedActivityHeader header={<div />} tab="posted" statusFilter="all" counts={counts} onFilter={() => {}} search="" onSearch={() => {}} />);
     const chips = screen.getAllByRole("button").map((b) => b.textContent ?? "");
-    for (const w of ["All", "Needs you", "Waiting", "Upcoming", "Done", "Cancelled"]) expect(chips.some((c) => c.startsWith(w)), w).toBe(true);
+    for (const w of ["All", "Needs you", "Waiting", "Upcoming", "Done", "Cancelled or expired"]) expect(chips.some((c) => c.startsWith(w)), w).toBe(true);
   });
 
   it("Español: the Posted chips, the All chip and the group headings are Spanish", async () => {
@@ -60,7 +60,7 @@ describe("Area 03: Jobs > Posted and the poster's job page in Spanish", () => {
     render(<EmbeddedActivityHeader header={<div />} tab="posted" statusFilter="all" counts={counts} onFilter={() => {}} search="" onSearch={() => {}} />);
     const chips = screen.getAllByRole("button").map((b) => b.textContent ?? "");
     expect(chips.length).toBeGreaterThan(4);
-    for (const w of ["Todos", "Te toca", "En espera", "Próximos", "Hechos"]) expect(chips.some((c) => c.startsWith(w)), w).toBe(true);
+    for (const w of ["Todos", "Te toca", "En espera", "Próximos", "Hechos", "Cancelados o vencidos"]) expect(chips.some((c) => c.startsWith(w)), w).toBe(true);
     for (const w of ["All", "Needs you", "Waiting", "Upcoming"]) expect(chips.some((c) => c.startsWith(w)), w).toBe(false);
     expect(postedGroupWords(t).needs_you).toBe("Te toca");
   });

@@ -24,6 +24,7 @@
  *   declutter_questions, email_declutter_questions  migration 20261030170443 (Q2488)
  *   shops_* and email_shops_*  migration 20261108201153 (shops audit 11-08 #6, 6 columns)
  *   giveaway_reminders, email_giveaway_reminders  migration 20261119200128 (25 Days reminders; the row hides until both exist)
+ *   admin_activity, admin_report and their email_ twins  migrations 20261112061000, 20261222070102 (the admin group hides until all exist)
  *   saved_search_daily_max, price_drop_daily_max  migration 20261212055843 (Vinted vs Declutter #16; the choices hide until both exist)
  */
 const DECLUTTER_KINDS = [
@@ -33,7 +34,7 @@ const DECLUTTER_KINDS = [
 
 const SHOPS_KINDS = ["shops_orders", "shops_messages", "shops_updates", "shops_following"] as const;
 
-const ADMIN_ACTIVITY_KINDS = ["admin_activity"] as const;
+const ADMIN_ACTIVITY_KINDS = ["admin_activity", "admin_report"] as const;
 
 const GIVEAWAY_KINDS = ["giveaway_reminders"] as const;
 

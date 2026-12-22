@@ -33,6 +33,7 @@ export const enNotifPrefs = {
   "np.l.declutter_refunds": "Refunds",
   "np.l.declutter_price_drops": "Price drops",
   "np.l.declutter_wanted": "Wanted and saved searches", // DEC-035: was "Wanted matches"; the save-search sheet names this row
+  "np.l.admin_report": "Member reports",
   "np.l.admin_activity": "Member activity",
   "np.l.shops_orders": "Orders",
   "np.l.shops_messages": "Shop messages",
@@ -56,6 +57,7 @@ export const enNotifPrefs = {
   "np.max.priceDrop": "Most price-drop alerts a day",
   "np.max.all": "All",
   "np.max.note": "Past your number, we skip the push for the day. You still see every one in your Inbox.",
+  "np.d.admin_report": "A member reported a job, a person, a message, a review or a listing. Always in your Inbox; push is on and email is off unless you change them.",
   "np.d.admin_activity": "Listings, offers, sales, jobs and Shops orders by members. Always in your Inbox; push and email are off unless you turn them on.",
   "np.d.shops_orders": "New orders, accepted and ready orders, handovers, payments, refunds and custom orders. Emails: new orders, accepted, ready, refunds and payouts.",
   "np.d.shops_messages": "New messages in a shop chat.",

@@ -67,6 +67,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   shops_following: "Shops Following",
   giveaway_reminders: "Giveaway Reminders",
   admin_activity: "Admin Activity",
+  admin_report: "Member Reports",
   system: "System",
 };
 

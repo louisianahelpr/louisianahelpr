@@ -42,6 +42,8 @@ const ALLOWED_TYPES = new Set([
   "admin_alert",
   // Admin bell activity (20261112061000): written by DB triggers; listed because this allowlist mirrors the CHECK.
   "admin_activity",
+  // A new member report, for admins (JOB-575, 20261222070102): written by the reports trigger.
+  "admin_report",
   "new_offers",
   "expired",
   "financial_alerts",

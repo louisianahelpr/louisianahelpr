@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState, useRef, lazy, Suspense } from "react"
 import { browseFilteredEmptyCopy, nextRadiusRung } from "@/lib/browseEmptyCopy";
 import { usePersistedBrowseView } from "@/hooks/usePersistedBrowseView";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -19,7 +18,6 @@ import { JobActiveFilters } from "@/components/dashboard/JobActiveFilters";
 import { GuestBrowseHeaderRow } from "./GuestBrowseHeaderRow";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { sheetResultCount } from "@/pages/home/headerJobCount";
-import { GUEST_JOBS_LIMIT } from "@/lib/guestJobsQuery";
 // Lazy-load the map so the map chunk (and Apple's MapKit JS script) only
 // loads when guests actually toggle to map view. List view stays cheap.
 const BrowseMap = lazy(() =>
@@ -42,7 +40,6 @@ const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => (m ? { de
 const MapShowListPill = lazy(() => import("@/components/dashboard/MapShowListPill").then((m) => ({ default: m.MapShowListPill })));
 // Owner 12-12: the round "+" (Post a job) loads after the list, outside /browse's critical path (measured: in the page
 // chunk it cost /browse +2,236 B gz); a failed load draws nothing rather than the error screen.
-import { queryKeys } from "@/lib/queryKeys";
 import { whenPageSettled } from "@/lib/pageSettled";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { optionalLazy } from "@/lib/optionalLazy";
@@ -62,7 +59,9 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { guestHasLandingPage } from "@/lib/guestHasLandingPage";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import { feedPhase } from "@/lib/feedPhase";
-import { fetchGuestJobs, useBrowseShellHandoff } from "./fetchGuestJobs";
+import { useBrowseShellHandoff } from "./fetchGuestJobs";
+import { useGuestFeedKeepsLooking, useGuestJobFeed } from "./useGuestJobFeed";
+import { useLoadMoreSentinel } from "./useLoadMoreSentinel";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import { useGuestPosterEnrichment } from "./useGuestPosterEnrichment";
@@ -128,18 +127,8 @@ const DashboardGuest = () => {
   // skeleton up for the whole chain (prod: paint 244ms, list ~1.3s, cards ~2.3s), for nothing a guest card renders but
   // the rating badge (reviewCount > 0). Split, the enrichment starts when the list lands, and the list waits for it at
   // most ARRIVAL_CAP_MS (`feedReady`, Q169); every enrichment field is optional and the card hides absent signals.
-  const {
-    data: baseJobs = [],
-    status: jobsStatus,
-    fetchStatus: jobsFetchStatus,
-    isError,
-    refetch,
-  } = useQuery({
-    queryKey: queryKeys.dashboard.guestJobs(),
-    // The read, the prefetch hand-over and each crew's open-spot count (Q1409).
-    queryFn: fetchGuestJobs,
-    staleTime: 60 * 1000,
-  });
+  const feed = useGuestJobFeed();
+  const { baseJobs, status: jobsStatus, fetchStatus: jobsFetchStatus, refetch } = feed;
 
   // Social-proof enrichment (poster names, avatars, tiers, ratings); the feed waits at most for it to settle.
   const { jobs, enrichmentSettled } = useGuestPosterEnrichment(baseJobs);
@@ -148,7 +137,7 @@ const DashboardGuest = () => {
   // paused offline is not loading and has no data (see feedPhase).
   const { online } = useOnlineStatus();
   const phase = feedPhase({ status: jobsStatus, fetchStatus: jobsFetchStatus }, online);
-  const feedReady = useArrivalGate(phase === "ready" || phase === "error", enrichmentSettled);
+  const arrived = useArrivalGate(phase === "ready" || phase === "error", enrichmentSettled);
 
   // Same filter engine the authenticated dashboard uses (search, category, budget, radius, expiry, sort); guests pass no
   // user, profile or availability. Guests WAIT THE FULL 20 MINUTES like any free viewer (owner 2026-09-01: guest 20,
@@ -164,6 +153,11 @@ const DashboardGuest = () => {
     // pay sorts must use the same one or the order won't match the numbers.
     effectiveFee: TIER_PERKS.free.platformFeePercent,
   });
+  // JOB-013: a filter keeps reading pages until it has matches; a page that fails with nothing listed is an error.
+  const stillLooking = useGuestFeedKeepsLooking(feed, filters.filteredJobs.length);
+  const feedReady = arrived && !stillLooking;
+  const isError = feed.isError || (feed.moreFailed && filters.filteredJobs.length === 0);
+  const loadMoreRef = useLoadMoreSentinel({ hasNextPage: feed.hasMore, isFetchingNextPage: feed.loadingMore, fetchNextPage: feed.loadMore, itemCount: filters.filteredJobs.length });
   // F070: a visit that came with ?q= opens with the field holding the word (useDashboardFilters opens search for a
   // ?q=), unfocused, and it stays even emptied (its X closes it). G1 (app audit 1123, repeat of 1122 #1 High): on the
   // web the field also opens from the header row's search icon, as on member Browse, and then takes focus.
@@ -212,7 +206,7 @@ const DashboardGuest = () => {
   // Latched (review 12-03): once shown, a filter change that waits on the end's chunk does not take the footer away.
   useEffect(() => { if (footerNow) setFooterShown(true); }, [footerNow]);
   // Owner 12-21 (quiet list): the number in "Jobs (4)", on this page's tab (or desktop title) and on Declutter's.
-  const countLabel = guestJobsCountLabel({ listedCount: filters.filteredJobs.length, capped: baseJobs.length >= GUEST_JOBS_LIMIT, ready: feedReady && !isError && phase === "ready" });
+  const countLabel = guestJobsCountLabel({ listedCount: filters.filteredJobs.length, capped: feed.hasMore, ready: feedReady && !isError && phase === "ready" });
   useEffect(() => setGuestJobsCount(countLabel), [countLabel]);
 
   // Pull-to-refresh: re-runs the guestDashboardJobs query so swiping down on
@@ -277,8 +271,8 @@ const DashboardGuest = () => {
       // without the List / Map row.
       hideViewToggle={appLook}
       // Polish audit 11-27 #115: the sheet's button reads "Show 4 jobs" as it does signed in (board 24's truth rule:
-      // a number only when it is exact, so not on a full guest read of GUEST_JOBS_LIMIT rows, the map or an error).
-      resultCount={sheetResultCount({ listedCount: filters.filteredJobs.length, listComplete: baseJobs.length < GUEST_JOBS_LIMIT, listOnScreen: view === "list" && feedReady && !isError && phase === "ready" })}
+      // a number only when it is exact, so not while more pages remain, the map or an error).
+      resultCount={sheetResultCount({ listedCount: filters.filteredJobs.length, listComplete: !feed.hasMore, listOnScreen: view === "list" && feedReady && !isError && phase === "ready" })}
     />
     </>
   );
@@ -427,6 +421,7 @@ const DashboardGuest = () => {
               index={idx}
             />
           ))}
+          {feed.hasMore && <div ref={loadMoreRef} className="col-span-full h-px" aria-hidden="true" />}
         </div>
         <Suspense fallback={null}>
           <GuestListEnd filters={filters} onNotify={() => navigate(NOTIFY_SIGNUP_URL)} />

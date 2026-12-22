@@ -16,8 +16,8 @@
  * guarded UPDATE), so a new take path must come through here.
  *
  * What this is not: a two-connection run. Under READ COMMITTED a guarded UPDATE that waits on the winner's row lock
- * re-checks its WHERE after the commit (PostgreSQL's EvalPlanQual), which is what the four races rely on; the
- * nightly two-connection runner (scripts/ci/race-runner.mjs) has no Declutter race yet (left open, DEC-104 note).
+ * re-checks its WHERE after the commit (PostgreSQL's EvalPlanQual), which is what the four races rely on. The run
+ * itself is scripts/ci/declutter-race-runner.mjs, nightly in race-runner.yml; the last test here keeps it wired.
  *
  * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |    WHERE id = p_item_id AND status = 'live'\n  RETURNING seller_id, title INTO v_seller, v_title; |    WHERE id = p_item_id\n  RETURNING seller_id, title INTO v_seller, v_title;
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |    FOR UPDATE; |    ;
@@ -75,5 +75,14 @@ describe("DEC-104 every take path leaves one winner per item", () => {
       .sort();
     expect(reservers).toEqual(["declutter_pick_free_request", "declutter_take_item"]);
     expect(flat("declutter_pick_free_request")).toMatch(RESERVES);
+  });
+
+  it("the nightly race runner runs every one of these races with two connections", () => {
+    const root = resolve(__dirname, "../..");
+    const workflow = readFileSync(resolve(root, ".github/workflows/race-runner.yml"), "utf8");
+    expect(workflow).toMatch(/^\s+node declutter-race-runner\.mjs$/m);
+    expect(workflow).toContain('- "scripts/ci/declutter-race-runner.mjs"');
+    const runner = readFileSync(resolve(root, "scripts/ci/declutter-race-runner.mjs"), "utf8");
+    for (const race of ["A", "B", "C", "I", "J", "K", "L"]) expect(runner, `race ${race}`).toMatch(new RegExp(`^  ${race}: \\{\\n    name:`, "m"));
   });
 });

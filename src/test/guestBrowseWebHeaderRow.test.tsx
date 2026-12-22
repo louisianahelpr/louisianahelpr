@@ -64,7 +64,11 @@ const row = () => document.querySelector("[data-guest-browse-header]") as HTMLEl
 const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 
 describe("guest /browse on the web has member Browse's header row (G1)", () => {
-  beforeEach(() => { feed.jobs = [job(1), job(2), job(3)]; });
+  beforeEach(() => {
+    feed.jobs = [job(1), job(2), job(3)];
+    // jsdom has none; the list end's sentinel (JOB-013) never scrolls into view here.
+    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} unobserve() {} });
+  });
 
   it("the title says the count; a search icon and Filters beside it, before any search", async () => {
     await mount();

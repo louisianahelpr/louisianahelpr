@@ -115,7 +115,7 @@ function SettingRow({ id, title, children, extra, sellRow }: { id: string; title
  * `hidePickup` (FTU-1229): a first sale's Pickup box (FirstSalePickup) shows and edits the times, so they aren't said
  * twice with two different Change buttons. `changeTo`: where Change goes (Sell one adds ?from=sell so Back returns).
  */
-export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, problem, starting = false, hidePickup = false, hideHead = false, changeTo = "/declutter/settings", stays = null }: {
+export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, problem, starting = false, hidePickup = false, hideHead = false, changeTo = "/declutter/settings", onChange, draft = false, stays = null }: {
   pickup: string[];
   drops: string | null;
   makeFree: string | null;
@@ -129,16 +129,21 @@ export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, pro
    */
   hideHead?: boolean;
   changeTo?: string;
+  /** DEC-313: a saved draft saves what is on screen before Change leaves for Settings, so the tap is the caller's. */
+  onChange?: () => void;
+  /** DEC-313: a saved draft's rows are what it was saved with, not the seller's settings. */
+  draft?: boolean;
   /** DEC-315: how long the listing stays up (lp.lifeKeepUp / lp.life), after Pickup. Null: the row is left out. */
   stays?: string | null;
 }) {
   return (
     <>
       {!hideHead && (
-      <li className="flex items-center gap-3 bg-muted/40 px-4 py-1" data-selling-settings={starting ? "starting" : ""}>
-        <p className="min-w-0 flex-1 text-ds-14 font-semibold text-foreground">{t(starting ? "lp.sr.starting" : "lp.sr.from")}</p>
+      <li className="flex items-center gap-3 bg-muted/40 px-4 py-1" data-selling-settings={draft ? "draft" : starting ? "starting" : ""}>
+        <p className="min-w-0 flex-1 text-ds-14 font-semibold text-foreground">{t(draft ? "lp.sr.draft" : starting ? "lp.sr.starting" : "lp.sr.from")}</p>
         <Button asChild variant="link" size="sm" className="shrink-0 px-2 text-ds-14 font-bold text-[hsl(var(--sage-ink))]">
-          <Link to={changeTo} aria-label={t("lp.sr.changeAria")} data-settings-change="">{t("lp.sr.change")}</Link>
+          <Link to={changeTo} aria-label={t("lp.sr.changeAria")} data-settings-change=""
+            onClick={onChange ? (e) => { e.preventDefault(); onChange(); } : undefined}>{t("lp.sr.change")}</Link>
         </Button>
       </li>
       )}

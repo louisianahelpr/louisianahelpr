@@ -91,6 +91,9 @@ export const queryKeys = {
     all: ["messages"] as const,
     conversations: (userId: string | undefined | null) =>
       ["messages", "conversations", userId] as const,
+    /** JOB-161: has the poster written to this applicant about this job (usePosterWroteFirst). */
+    posterWroteFirst: (viewerId: string | undefined | null, jobId: string | undefined | null, posterId: string | undefined | null) =>
+      ["messages", "poster-wrote-first", viewerId, jobId, posterId] as const,
   },
   payoutSetup: {
     all: ["payout-setup"] as const,
@@ -203,6 +206,8 @@ export const queryKeys = {
     lastApplication: (userId: string | undefined | null) => ["lastApplication", userId] as const,
     savedJobs: (userId: string | undefined | null) => ["savedJobs", userId] as const,
     guestJobs: () => ["guestDashboardJobs"] as const,
+    /** The guest list past its first page (useGuestJobFeed). */
+    guestJobsMore: () => ["guestDashboardJobsMore"] as const,
     /** Poster names/avatars/ratings for the guest feed — a SEPARATE key so
      *  the cards can render on the job list alone and let this fill in. */
     guestJobPosters: (posterIds: string[]) =>

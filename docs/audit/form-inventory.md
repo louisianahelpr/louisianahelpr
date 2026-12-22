@@ -39,6 +39,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
+| `src/components/admin/AdminApprovalEscalations.tsx` | textarea×1 |  | 500 |  |
 | `src/components/admin/AdminAuditLog.tsx` | checkbox/switch/radio×1 |  |  | audit-show-test |
 | `src/components/admin/AdminBanReview.tsx` | textarea×2 |  |  | ban-review-member-reason · Dismissal note |
 | `src/components/admin/AdminCredentialQueue.tsx` | input×2, textarea×1 | checkbox |  | Credential rejection reason · e.g. The photo is blurry · Open credential document |
@@ -265,7 +266,6 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/DeclutterBunchPile.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/declutter/DeclutterBunchRow.tsx` | input×1 | text |  |  |
 | `src/components/declutter/DeclutterMovingSaleDetails.tsx` | input×1 | text | 60 | move-sale-name · move-sale-start |
-| `src/components/declutter/DeclutterSellView.tsx` | input×1, textarea×1 | text | 80, 2000 | sell-title · sell-desc · sell-form-problem |
 | `src/components/declutter/SellFormParts.tsx` | input×2, checkbox/switch/radio×3 | text |  | sell-price · sell-offers · sell-drops · sell-floor · sell-address · sell-pickup · sell-tax-head · sell-tax |
 | `src/components/declutter/SellOneScreen.tsx` | checkbox/switch/radio×1 |  |  | sell-form-problem · sell-form-pointer |
 | `src/components/declutter/SellShipAsk.tsx` | checkbox/switch/radio×1 |  |  | sell-ship-restricted |
@@ -273,28 +273,17 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/SellTradesRow.tsx` | checkbox/switch/radio×1 |  |  | sell-trades |
 | `src/components/declutter/SellWantedAnswer.tsx` | input×1 | text |  | sell-wanted-answer-price |
 
-## /declutter/sell, /declutter/settings
-
-| File | Controls | input types | maxLength | hints |
-|---|---|---|---|---|
-| `src/components/declutter/KeepUpRow.tsx` | checkbox/switch/radio×1 |  |  |  |
-| `src/components/declutter/SellHandoverChoices.tsx` | checkbox/switch/radio×1 |  |  | sell-ways |
-| `src/components/declutter/SellPorchDays.tsx` | checkbox/switch/radio×1 |  |  | sell-porch-only |
-
-## /declutter/sell, /shops/mine
-
-| File | Controls | input types | maxLength | hints |
-|---|---|---|---|---|
-| `src/components/SuggestCategory.tsx` | input×1 | text |  | suggest-category-input · suggest-category-help |
-
 ## /declutter/settings
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/declutter/AwayMode.tsx` | input×1, date/calendar×1 | date |  | away |
 | `src/components/declutter/DeclutterListingDefaults.tsx` | checkbox/switch/radio×4 |  |  | defaults-ways · deliver-off-q · defaults-all-listings |
+| `src/components/declutter/KeepUpRow.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/declutter/SellerDeliverySettings.tsx` | input×3, checkbox/switch/radio×3, date/calendar×1 | text, date |  | sd-enabled · sd-price-label · sd-rate · sd-rate-help · sd-free-over-on · sd-free-over · sd-free-over-help · sd-radius-label |
+| `src/components/declutter/SellHandoverChoices.tsx` | checkbox/switch/radio×1 |  |  | sell-ways |
 | `src/components/declutter/SellMeetupSpots.tsx` | input×1 | text | 80 | sell-meetup-spots · meet-spots-title |
+| `src/components/declutter/SellPorchDays.tsx` | checkbox/switch/radio×1 |  |  | sell-porch-only |
 | `src/components/declutter/SellPorchPlaces.tsx` | input×1 | text | 40 |  |
 
 ## /forgot-password
@@ -479,7 +468,6 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/postjob/JobCategoryGroups.tsx` | input×1 | search |  | category-picker |
 | `src/components/postjob/MaterialsToggle.tsx` | textarea×1, checkbox/switch/radio×1 |  | 500 | include-materials · materials-note · e.g. 1 gallon of Sherwin-Williams  · materials-note-contact-leak |
 | `src/components/postjob/SellForMeBlanks.tsx` | input×2 | text | 40, 120 |  |
-| `src/components/TimePickerWheel.tsx` | input×4, date/calendar×4 | time |  | time-pick-period · time-pick-empty |
 | `src/lib/offerResponseWindow.ts` | select×1 |  |  |  |
 | `src/pages/post-job/DirectOfferBanner.tsx` | select×1 |  |  | direct-offer-window |
 

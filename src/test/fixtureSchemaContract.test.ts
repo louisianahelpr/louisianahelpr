@@ -455,6 +455,10 @@ describe("every fixture literal could be inserted", () => {
     // the request's own status sits inside open_guarantee. Not a job_guarantee_claims row, though `helpr_answer_by`
     // is distinctive there.
     { file: "src/test/collapsedStatusSentence.test.tsx", keys: ["status", "open_guarantee", "helpr_answer_by"] },
+    // JOB-468: the same for an open refund request laid on its job (`open_refund_request`), and the cores payload that
+    // carries the requests beside the jobs.
+    { file: "src/test/collapsedStatusSentence.test.tsx", keys: ["status", "open_refund_request", "refund_scope"] },
+    { file: "src/test/jobRefundWaitsInNeedsYou1221.test.tsx", keys: ["status", "open_refund_request"] },
     // The same, as the cores payload carries them: the posted jobs (or the Helpr's applications and their jobs) beside
     // poster_/helpr_guarantee_claims, each request a row of its own with a request status.
     { file: "src/test/fixQueue1203/q3-27.test.tsx", keys: ["posted_jobs", "poster_guarantee_claims"] },

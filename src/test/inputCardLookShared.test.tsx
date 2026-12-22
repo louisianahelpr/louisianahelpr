@@ -22,7 +22,6 @@ const set = (cls: string) => [...new Set(cls.split(/\s+/).filter(Boolean))].sort
 const HAND_MADE =
   "w-full h-[52px] rounded-[14px] border border-border bg-card px-4 text-ds-15 text-foreground focus:border-primary focus:outline-none placeholder:text-muted-foreground";
 const FILES: Record<string, string> = {
-  "src/components/declutter/DeclutterSellView.tsx": "sell-title",
   "src/components/declutter/SellSummaryCard.tsx": "sell-title",
   "src/components/declutter/DeclutterEditListing.tsx": "edit-title",
 };
@@ -40,7 +39,7 @@ describe("the Sell / Edit title boxes are the shared Input look=card, class for 
   });
 
   it("every Sell / Edit title box uses it; none keeps the hand-made input", () => {
-    expect(Object.keys(FILES).length).toBeGreaterThan(2);
+    expect(Object.keys(FILES).length).toBeGreaterThan(1);
     for (const [f, id] of Object.entries(FILES)) {
       const s = readFileSync(f, "utf8");
       expect(s, f).not.toContain(`<input id="${id}"`);

@@ -349,7 +349,7 @@ describe("a new listing is kept on this device", () => {
   // LEAD-BUNCH-DROPS-IGNORED (owner 2026-10-31, prod c87b7de4): the owner turned price drops off in Settings at
   // 14:38:20Z while a listing was kept on the phone with drops on; the kept listing was posted at 14:38:41Z with
   // drop_pct 5 and a lowest price under the price, and the live sheet promised drops. Settings win over what was kept.
-  // @mutate src/components/declutter/useSellFlowState.ts | keptFor: !urlItemId && broughtBack !== "no" ? user?.id : undefined | keptFor: undefined
+  // @mutate src/components/declutter/useSellFlowState.ts | keptFor: draftFromSettings \|\| (!urlItemId && broughtBack !== "no") ? user?.id : undefined | keptFor: undefined
   it("LEAD-BUNCH-DROPS-IGNORED: a kept listing posts with the drops choice in Settings now, not the one it was kept with", async () => {
     h.defaults = { keepUp: true, drops: true, dropPct: 5, floorPct: 78, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };
     await startAndEdit();

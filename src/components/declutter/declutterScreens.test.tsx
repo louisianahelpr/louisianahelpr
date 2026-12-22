@@ -43,6 +43,11 @@ const state = {
 };
 
 // TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
+// DEC-313: a seller whose pickup and times are saved, so no first-sale questions (their own guard: declutterSellResume).
+vi.mock("@/components/declutter/FirstSalePickup", async (orig) => ({
+  ...(await orig<object>()),
+  useFirstSale: () => ({ settled: true, failed: false, needs: null, reload: () => {}, timesProblem: null, save: async () => true }),
+}));
 vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
 vi.mock("@/lib/declutter/sellerTools", async (orig) => ({ ...(await orig<object>()), fetchSaverFloors: async () => new Map() })); // FTUD-15 (H3): saver floors per item
 vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
@@ -184,7 +189,7 @@ vi.mock("@/lib/declutter/api", () => ({
   fetchItem: async () => state.item,
   fetchMyItemReview: async () => ({ review_note: "Used car seats cannot be sold.", ai_flagged: true }),
   fetchMyItemPrivate: async () => ({ floor_price_cents: 3000, pickup_address: "100 Main Street, Baton Rouge, LA 70802", pickup_lat: 30.45, pickup_lng: -91.15 }),
-  updateDraft: async () => "i1",
+  updateDraft: vi.fn(async () => "i1"),
   setPorchOk: async () => true,
   setHandovers: vi.fn(async (_id: string, ways: string[]) => ways),
   fetchItemHandovers: async () => state.itemHandovers,
@@ -256,15 +261,6 @@ const ITEM = {
   category: "furniture", condition_stars: 4, delivery_size: "large", price_cents: 4000, current_price_cents: 4000,
   area_label: "Mid-City, Baton Rouge", area_lat: 30.45, area_lng: -91.15, created_at: "2026-10-14", live_at: null, porch_ok: true,
 };
-
-/** Walk the sell flow (board 31a-158) from step 1 to step 5 on a loaded draft. */
-async function toStep5() {
-  await screen.findByRole("heading", { name: "Photos" });
-  await screen.findByText(/^\d+ of 12/);
-  for (let i = 0; i < 3; i++) fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Save and continue" }));
-  await screen.findByRole("heading", { name: "Ready to post?" });
-}
 
 // The tabs and the agreed-sales view are lazy since train 13 (B74/B77): load their code once up front, so a cold CI
 // shard's first findBy never times out on a chunk import instead of the screen (#3938, Vitest shards 2 and 6).
@@ -580,11 +576,10 @@ describe("Declutter controls are the shared ones", () => {
     await screen.findByRole("button", { name: /^Finish listing/ });
     check();
     home.unmount();
-    // Sell: walk the 5 steps, and List it once there is a photo.
+    // Sell: a saved draft opens on the one screen (DEC-313), Post it once there is a photo.
     state.item = { ...ITEM, status: "draft" };
     state.photos = [1, 2, 3].map((n) => ({ id: `p${n}`, item_id: "i1", storage_path: `u1/declutter/i1/${n}.jpg`, position: n }));
     const sell = at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    await toStep5();
     await screen.findByRole("button", { name: "Post it" });
     check();
     sell.unmount();
@@ -604,21 +599,11 @@ describe("Declutter controls are the shared ones", () => {
     expect(seen).toBeGreaterThan(4);
   });
 
-  it("the tax confirmation is ONE shared Checkbox stating all four facts, and the ways buyers get it are shared Checkboxes, never native inputs", async () => {
+  it("the tax confirmation is ONE shared Checkbox stating all four facts, never a native input", async () => {
     state.item = { ...ITEM, status: "draft" };
     state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    await screen.findByRole("heading", { name: "Photos" });
-    for (let i = 0; i < 3; i++) fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
-    // Owner 2026-10-28: the seller ticks the ways; an older draft with porch on shows porch ticked. DC-4 (owner
-    // 2026-10-29): Helpr delivery is never a tick (buyers can always choose it).
-    const porch = await screen.findByRole("checkbox", { name: "Porch pickup" });
-    expect(porch.tagName).toBe("BUTTON");
-    expect(porch).toHaveAttribute("aria-checked", "true");
-    expect(screen.queryByRole("checkbox", { name: "Helpr delivery" })).toBeNull();
-    expect(screen.queryByText(/Pickup at your door/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
-    await screen.findByRole("heading", { name: "Ready to post?" });
+    await waitFor(() => expect(document.querySelector("[data-tax-statements] ul")).not.toBeNull());
     // Owner 2026-10-28 "make these checks 1": exactly one box.
     const boxes = screen.getAllByRole("checkbox");
     expect(boxes.length).toBe(1);
@@ -629,9 +614,9 @@ describe("Declutter controls are the shared ones", () => {
     for (const fact of [/own personal or household use/, /not in the business of selling items like this/, /occasional sale/, /keep the item until I hand it over/]) {
       expect(name).toMatch(fact);
     }
-    // Untick: List it refuses and lists nothing; one tick lists, attesting all four.
+    // Unticked: Post it refuses and lists nothing; one tick lists, attesting all four.
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
-    await screen.findByRole("heading", { name: "Ready to post?" });
+    await screen.findByTestId("sell-form-pointer");
     expect(api.attestItem).not.toHaveBeenCalled();
     fireEvent.click(boxes[0]);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -639,80 +624,48 @@ describe("Declutter controls are the shared ones", () => {
     await waitFor(() => expect(api.publishItem).toHaveBeenCalledWith("i1"));
   });
 
-  // Owner 2026-10-28: "it also never said how long it will stay open"; decided the same day (Q2461 / #3728):
-  // "30 days per round". The review step says the rule the server runs (the copy is bound to the migration
-  // by src/test/declutterListingRounds.test.ts).
-  // @mutate src/components/declutter/DeclutterSellView.tsx |             <ReviewRow title={tr("sf.ds.howLong")} body={keepUp.on ? tr("lp.lifeKeepUp") : tr("lp.life")} /> |
-  it("the review step says how long the listing stays up, as the server runs it", async () => {
+  // DEC-313: a saved draft opens on the one screen, filled in: no steps, the draft's own words, "Save draft" under Post
+  // it, and its keep-up switch saved on the draft (owner 2026-10-29) with the line that says how long it stays up
+  // (owner 2026-10-28: "it also never said how long it will stay open").
+  // @mutate src/components/declutter/SellOneScreen.tsx | {draftId && <KeepUpSwitch keep={s.keepUp} | {draftId && <KeepUpSwitch keep={{ ...s.keepUp, itemId: null }}
+  // @mutate src/components/declutter/SellOneScreen.tsx | data-save-draft="" onClick={() => void s.saveDetails()} | data-save-draft=""
+  it("a saved draft opens filled in on the one screen, with Save draft and its keep-up switch", async () => {
     state.item = { ...ITEM, status: "draft" };
     state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    await toStep5();
-    const row = document.querySelector('[data-review-row="How long it stays up"]');
-    expect(row).not.toBeNull();
-    expect(row!.textContent).toMatch(/30 days\. If it hasn't sold, it stays up by itself up to 3 more times/);
-    // Not editable: the seller has no length to choose.
-    expect(row!.querySelector("button")).toBeNull();
-  });
-
-  // F260q (owner 11-11 "Spanish EVERYTHING now"): the saved draft's step form in Spanish: the progress, each step's
-  // head, the buttons, the review rows, the free box, the drops card and the ways step's address and times words, the condition/size chips, the ways buyers get it and
-  // how long it stays up (enListingParts).
-  // @mutate src/components/declutter/DeclutterSellView.tsx | text-muted-foreground">{tr("sf.ds.stepOf", { step: shownStep, total: totalSteps })}</span> | text-muted-foreground">{shownStep} of {totalSteps}</span>
-  // @mutate src/components/declutter/DeclutterSellView.tsx | : tr("sf.ds.saveContinue")) : tr("sf.ds.continue")} | : tr("sf.ds.saveContinue")) : "Continue"}
-  // @mutate src/components/declutter/DeclutterSellView.tsx | <StepHead title={tr("sf.ds.readyQ")} sub={tr("sf.ds.readySub")} /> | <StepHead title="Ready to post?" sub={tr("sf.ds.readySub")} />
-  // @mutate src/components/declutter/DeclutterSellView.tsx | <ReviewRow title={tr("sf.ds.photos")} | <ReviewRow title="Photos"
-  // @mutate src/components/declutter/SellFormParts.tsx |       {t("sf.ds.giveFree")}\n |       Give it away free\n
-  // @mutate src/components/declutter/SellFormParts.tsx | text-foreground">{t("sf.wy.timesHead")}</h3> | text-foreground">Your usual pickup times</h3>
-  // @mutate src/components/declutter/SellFormParts.tsx |           : (form.free ? t("sf.wy.privFree") : t("sf.wy.priv"))} |           : (form.free ? t("sf.wy.privFree") : "Private. Only the buyer who pays sees it.")}
-  // @mutate src/components/declutter/DeclutterSellView.tsx | label: tr(`decl.cond.${n}` as MsgKey) })) | label: CONDITION_LABEL[n] }))
-  // @mutate src/components/declutter/DeclutterSellView.tsx | ({ value: k, label: tr(`decl.size.${k}`) })) | ({ value: k, label: SIZE_LABEL[k] }))
-  it("F260q: a Spanish member's saved draft reads its steps in Spanish", async () => {
-    setLang("es");
-    await ensureLangLoaded();
-    try {
-      state.item = { ...ITEM, status: "draft" };
-      state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
-      at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-      await screen.findByRole("heading", { name: "Fotos" });
-      expect(screen.getByText("1 de 5")).toBeInTheDocument();
-      fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
-      expect(await screen.findByRole("radio", { name: "Como nuevo" })).toBeInTheDocument();
-      expect(screen.getByRole("radio", { name: "Pequeño (cabe en un carro)" })).toBeInTheDocument();
-      fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
-      await screen.findByRole("heading", { name: "¿Cuál es su precio?" });
-      expect(screen.getByText("Regalarlo gratis")).toBeInTheDocument();
-      expect(document.querySelector("[data-sell-drops]")!.textContent).toMatch(/Bajar el precio cada noche si no se vende|Encendido\. Baja|Apagado\. Se queda|A este precio no hay/);
-      fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
-      await screen.findByRole("heading", { name: "¿Cómo pueden recibirlo los compradores?" });
-      expect(screen.getByRole("heading", { name: "Sus horas habituales de recogida" })).toBeInTheDocument();
-      expect(document.querySelector("[data-sell-address-note]")!.textContent).toMatch(/^Privada\./);
-      fireEvent.click(await screen.findByRole("button", { name: "Guardar y continuar" }));
-      await screen.findByRole("heading", { name: "¿Listo para publicar?" });
-      expect(document.querySelector('[data-review-row="Fotos"]')!.textContent).toMatch(/1 foto · la primera es la portada/);
-      expect(document.querySelector('[data-review-row="Cuánto tiempo sigue anunciado"]')!.textContent).toMatch(/30 días\. Si no se ha vendido/);
-      expect(screen.getByRole("button", { name: "Publicarlo" })).toBeInTheDocument();
-      expect(document.body.textContent).not.toMatch(/Ready to post|of 5|Save and continue|the first is the cover/);
-    } finally {
-      __resetLangForTests();
-    }
-  });
-
-  // Owner 2026-10-29: "Keep it up until it sells" on the last step, saved on the draft; the "how long" row follows it.
-  // @mutate src/components/declutter/DeclutterSellView.tsx |           <KeepUpSwitch keep={keepUp} as="div" | <KeepUpSwitch keep={{ ...keepUp, itemId: null }} as="div"
-  // @mutate src/components/declutter/DeclutterSellView.tsx | body={keepUp.on ? tr("lp.lifeKeepUp") : tr("lp.life")} | body={tr("lp.life")}
-  it("the last step offers Keep it up until it sells, and the stays-up row says what it means", async () => {
-    state.item = { ...ITEM, status: "draft" };
-    state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
-    at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    await toStep5();
+    const save = await screen.findByRole("button", { name: "Save draft" });
+    expect(document.querySelector("[data-sell-one-screen]")).not.toBeNull();
+    expect(screen.queryByText(/^\d of \d$/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /^(Continue|Save and continue)$/ })).toBeNull();
+    expect(screen.getAllByText(ITEM.title).length).toBeGreaterThan(0);
+    expect(document.querySelector('[data-selling-settings="draft"]')!.textContent).toMatch(/Saved with this draft/);
     const sw = await screen.findByRole("switch", { name: "Keep it up until it sells" });
     // FTUD-129: the off switch's line says what off does, never "renews every 30 days".
     expect(screen.getByText(/It comes down after about 4 months if it hasn't sold\./)).toBeInTheDocument();
     await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     await waitFor(() => expect(api.setKeepUp).toHaveBeenCalledWith("i1", true));
-    await waitFor(() => expect(document.querySelector('[data-review-row="How long it stays up"]')!.textContent).toMatch(/Until it sells\. We put it back up every 30 days, so you don't have to\./));
+    fireEvent.click(save);
+    await waitFor(() => expect(api.updateDraft).toHaveBeenCalled());
+    expect(api.publishItem).not.toHaveBeenCalled();
+  });
+
+  // F260q (owner 11-11 "Spanish EVERYTHING now"): the saved draft in Spanish.
+  // @mutate src/components/declutter/SellOneScreen.tsx | {tr("sf.saveDraft")} | Save draft
+  it("F260q: a Spanish member's saved draft reads in Spanish", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      state.item = { ...ITEM, status: "draft" };
+      state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
+      at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
+      expect(await screen.findByRole("button", { name: "Guardar borrador" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Publicarlo" })).toBeInTheDocument();
+      expect(document.querySelector('[data-selling-settings="draft"]')!.textContent).toMatch(/Guardado con este borrador/);
+      expect(document.body.textContent).not.toMatch(/Save draft|Post it|Saved with this draft/);
+    } finally {
+      __resetLangForTests();
+    }
   });
 
   it("a long unbroken question, answer or description can wrap inside its card", async () => {

@@ -554,7 +554,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {isPoster && posterActions.panel}
             {hiredRow}
             {/* The one button (Apply, View application, Open in Jobs, Browse jobs) in the same sticky bar (JP2). */}
-            {primary && <ViewerPrimaryBar primary={primary} />}
+            {primary && <ViewerPrimaryBar primary={primary} waitingOn={viewer.action.kind === "view_application" && userId && job.customer_id ? { jobId: job.id, posterId: job.customer_id, viewerId: userId, posterFirst } : null} />}
             {!isPoster && !hiredFace && !instantUntil && viewer.action.kind === "see_offer" && (
               <Suspense fallback={seeOffer}>
                 <PageOfferPanel jobId={job.id} onChanged={refetchPage} fallback={seeOffer} />

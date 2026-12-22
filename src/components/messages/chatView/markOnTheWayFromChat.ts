@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enMessages";
 import { isExpectedLifecycleRefusal, lifecycleErrorMessage, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { identityRefusal } from "@/lib/identityCheck";
+import { askForEnRouteCheck } from "@/lib/enRouteCheckEvent";
 import { report } from "@/lib/errorLogger";
 
 /**
@@ -15,7 +16,10 @@ import { report } from "@/lib/errorLogger";
  */
 export async function markOnTheWayFromChat(jobId: string): Promise<boolean> {
   const { error } = await supabase.rpc("helper_mark_on_the_way", { p_job_id: jobId });
-  if (!error) return true;
+  if (!error) {
+    askForEnRouteCheck(); // JOB-259: no job card is open here to start sharing the location
+    return true;
+  }
   if (identityRefusal(error)) {
     toast.error(t("msg.qr.onWayFailed"));
     return false;

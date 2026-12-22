@@ -27,7 +27,7 @@
  * @mutate src/components/DisputeTimelineDialog.tsx |       if (dispute) {\n        // JOB-456 |       if (dispute && dispute.opener_id === null) {\n        // JOB-456
  * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx |         {!isDisputer && disputeStatus !== "resolved" && ( |         {false && (
  * @mutate src/pages/jobs/appliedJobCard/DisputedSection.tsx | onClick={() => onViewDispute(job)}>\n                <Camera | onClick={() => {}}>\n                <Camera
- * @mutate src/components/admin/adminDisputes/DisputeCard.tsx |         {record?.poster_answer && ( |         {false && (
+ * @mutate src/components/admin/adminDisputes/DisputeAppRecord.tsx |       {record?.poster_answer && <Side |       {false && <Side
  * @mutate src/pages/jobs/appliedJobCard/helperDisputeCopy.ts |           t("jw.dispute.openedOtherCanAnswer") |           "You opened this. The person who posted this job can answer it."
  * @mutate src/components/DisputeTimelineDialog.tsx | <Link to={supportLink} onClick={onClose} | <Link to="/support?topic=message" onClick={onClose}
  * @mutate src/components/refund/RefundAskChip.tsx |  \|\| helprCanReceive !== true) return null; | ) return null;
@@ -363,7 +363,8 @@ describe("fix queue 12-03 Q1-11", () => {
   });
   it("JOB-456 the admin reads the poster's side on the dispute card", () => {
     expect(src("src/components/admin/AdminDisputes.tsx")).toMatch(/execution_error, helper_response, poster_answer";/);
-    expect(src("src/components/admin/adminDisputes/DisputeCard.tsx")).toMatch(/\{record\?\.poster_answer && \([\s\S]{0,200}Poster's side[\s\S]{0,200}\{record\.poster_answer\}/);
+    expect(src("src/components/admin/adminDisputes/DisputeAppRecord.tsx")).toMatch(/\{record\?\.poster_answer && <Side label="Poster's side" words=\{record\.poster_answer\}/);
+    expect(src("src/components/admin/adminDisputes/DisputeCard.tsx")).toContain("<DisputeSides job={job} record={record}");
   });
   it("JOB-454 'Ask for a refund' shows only when the job's Helpr can receive a request, so the form is never filled in and then refused", async () => {
     // The server's read: the poster's own job, the switch read for the caller AND for the hired Helpr, NULL is false.

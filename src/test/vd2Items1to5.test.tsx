@@ -81,7 +81,6 @@ describe("item 1: what each condition means", () => {
     for (const f of [
       "src/components/declutter/DeclutterFilterPanel.tsx",
       "src/components/declutter/SellSummaryCard.tsx",
-      "src/components/declutter/DeclutterSellView.tsx",
       "src/components/declutter/DeclutterEditListing.tsx",
     ]) {
       const src = read(f);

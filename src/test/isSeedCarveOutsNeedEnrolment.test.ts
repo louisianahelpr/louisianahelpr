@@ -54,6 +54,7 @@ type Kind = "money-gate" | "hides" | "tags" | "alerts" | "safety-skip" | "locks"
 const SQL_CARVE_OUTS: Record<string, Kind> = {
   // 20261121035500 (referral bonus counts Declutter): a test Declutter order never counts as the finished sale or
   // purchase that earns the $5; is_seed only keeps a bonus from paying (fails safe), it never lets one pay.
+  admin_flagged_job_count: "hides", // JOB-582 (20261221201001): the Active Jobs badge leaves test jobs out; a read-only count
   admin_job_payout_holds: "tags", // JOB-577 (20261217110810): returns is_seed so the admin card hides test jobs; read-only
   check_referral_bonus_declutter: "hides",
   referral_member_has_completed_job: "hides",
@@ -84,6 +85,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   admin_activity_on_declutter_wanted: "alerts", // admin bell (20261112061000): a seed row never rings the admins
   admin_activity_on_job: "alerts", // admin bell (20261112061000): a seed row never rings the admins
   admin_activity_on_shop_order: "alerts", // admin bell (20261112061000): a seed row never rings the admins
+  shop_specials_tell_followers: "alerts", // 20261221210909 (shop specials): a test shop's special never tells a follower; a notice only, no money
+  shops_inform_near_line_sweep: "alerts", // 20261221210908: test orders and test shops never count toward or send the admins' near-the-line alert; no money moves
   shop_items_tell_followers: "alerts", // L92 follow alerts (20261112070000): a seed item or seed shop never tells a follower
   shop_paperwork_ring_admins: "alerts", // SHO-423 (20261216121500): a seed permit or shop never rings the admin bell
   shop_review_tell_reviewee: "alerts", // SHO-419 (20261216121500): a seed review never tells the one it is about

@@ -75,6 +75,9 @@ function booked(job: StampJob, nowMs: number): WaitStep {
  *  step, not the current one, so Confirmed stays the poster's (olive). */
 const FACE_STEP_STAGES: Record<string, readonly number[]> = { confirm: [3], on_the_way: [4], arrived: [4, 5], working: [5, 6], done: [6], before_photo: [5], after_photo: [6] };
 
+/** JOB-468: a refund request on a job under way: the job stays at the step its stamps say. */
+const UNDER_WAY: Entry = (job, now) => (job.helper_completed_at ? at(7) : job.helper_arrived_at ? at(6) : job.helper_on_the_way_at ? at(4) : booked(job, now));
+
 export const POSTER_STEP: Record<PosterWait, Entry> = {
   in_review: at(0),
   applicants: at(0),
@@ -105,6 +108,7 @@ export const POSTER_STEP: Record<PosterWait, Entry> = {
   crew_confirm: at(6),
   // JOB-457: a Helpr Guarantee fix on a done job: the job is at its last step.
   guarantee_check: at(8),
+  refund_waiting: UNDER_WAY,
   dispute: DISPUTE,
   dispute_escalated: DISPUTE,
   dispute_settling: DISPUTE,
@@ -164,6 +168,7 @@ export const HELPER_STEP: Record<HelperWait, Entry> = {
   // JOB-457: a Helpr Guarantee request on a done job: the job is at its last step.
   guarantee_answer: at(8),
   guarantee_fix: at(8),
+  refund_answer: UNDER_WAY,
 };
 
 function stepForWait(entry: Entry, job: StampJob, nowMs: number): WaitStep {

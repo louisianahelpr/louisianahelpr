@@ -43,7 +43,7 @@ describe("#47: a one-column form is one centered column of the shared shell", ()
     const leftHugging = (src: string) => [...src.matchAll(/className="([^"]*)"/g)].some((m) => /\bw-full max-w-(?:[2-7]?xl)\b/.test(m[1]) && !/\bmx-auto\b/.test(m[1]));
     const own = pages.filter((f) => leftHugging(blankComments(readFileSync(resolve(ROOT, f), "utf8"))));
     expect(own).toEqual([]);
-    for (const f of ["src/components/declutter/SellOneScreen.tsx", "src/components/declutter/DeclutterSellView.tsx", "src/components/declutter/DeclutterSellChooser.tsx", "src/components/declutter/SellerSetup.tsx"]) {
+    for (const f of ["src/components/declutter/SellOneScreen.tsx", "src/components/declutter/DeclutterSellChooser.tsx", "src/components/declutter/SellerSetup.tsx"]) {
       // Screenshot check of #47 (11-22, 1440): the "couldn't load your selling settings" state still spread full width.
       // EVERY state of a Sell screen (error, under-age, already listed) sits in the same column, not only the form.
       const tags = [...blankComments(readFileSync(resolve(ROOT, f), "utf8")).matchAll(/<AppPage\b[^>]*>/g)].map((m) => m[0]);

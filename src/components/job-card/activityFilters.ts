@@ -15,6 +15,7 @@ import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { isExpiredListing } from "@/lib/expiredListing";
 import { seriesHasFutureVisit } from "@/lib/recurringSchedule";
 import { guaranteeHelprMove, guaranteePosterMove } from "@/lib/guarantee/cardClaim";
+import { refundAnswerDue } from "@/lib/refundRequests/cardRequest";
 import { continueDayNextStep, type ContinueDay } from "@/lib/continueDayWords";
 import {
   BUCKET_ORDER,
@@ -391,6 +392,9 @@ export function postedActivityBucket(
   // JOB-457 (fix queue 12-03 Q3-27): the Helpr says the Guarantee fix is done and my answer-by is still ahead.
   if (j.status === "completed" && guaranteePosterMove(j, now.getTime())) return "needs_you";
   if (j.status === "completed") return seriesHasFutureVisit(j, now) ? "scheduled" : "done";
+  // JOB-468: my refund request is with the Helpr until they answer or answer_by passes. Work already marked done is
+  // still mine to approve, so that stays under Needs You.
+  if (!submissionAwaitingPoster(j) && refundAnswerDue(j, now.getTime())) return "waiting";
   // JOB-205: a job under way on a continue day follows that day's next step (Home's rule).
   const onDay = continueDayBucket(j as { status?: string | null; active_continue_day?: ContinueDay | null }, "poster", now);
   if (onDay) return onDay;
@@ -516,6 +520,8 @@ export function appliedActivityBucket(app: AppliedApp): ActivityBucket {
   // JOB-457 (fix queue 12-03 Q3-27): a Helpr Guarantee request waits on my answer, or on the fix I said I'd make.
   if (jobStatus === "completed" && guaranteeHelprMove(app.job)) return "needs_you";
   if (jobStatus === "completed") return "done";
+  // JOB-468: a refund request waits on my answer (after answer_by our team decides).
+  if (refundAnswerDue(app.job)) return "needs_you";
   // JOB-205: a job under way on a continue day follows that day's next step (Home's rule).
   const onDay = continueDayBucket(app.job as { status?: string | null; active_continue_day?: ContinueDay | null }, "helpr");
   if (onDay) return onDay;

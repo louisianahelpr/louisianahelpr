@@ -5,7 +5,7 @@
  * trades switch come from enSellForm.ts / esSellForm.ts. An English member reads the old words, word for word.
  * formProblem's messages come from codes (sellForm.ts formProblemCode, "sf.fp.*"); the row Post marks and the price
  * step's check key off the code, never the words (a Spanish message used to land every problem on Settings).
- * Not yet: the tax statements (TaxStatementsCheck), the saved draft's step form (DeclutterSellView) and the post steps.
+ * Not yet: the tax statements (TaxStatementsCheck) and the post steps.
  *
  * @mutate src/components/declutter/SellTradesRow.tsx | >{t("sf.tradesTitle")}< | >Open to trades?<
  * @mutate src/components/declutter/SellFormParts.tsx | >{t(offersWanted ? "sf.offersOn" : "sf.offersOff")}</span> | >{offersWanted ? "Buyers can offer a lower price, and you say yes or no." : "Buyers pay your price with Buy now; no offers."}</span>

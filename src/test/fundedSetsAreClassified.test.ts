@@ -53,6 +53,8 @@ function admitsHeld(code: string): boolean {
 
 /** Posted and payable: must admit a held card. */
 const LISTED = [
+  // JOB-582 (20261221201001): the admin tab's flagged count skips a job that is not listed (read only), held included.
+  "admin_flagged_job_count",
   "open_jobs_browse", "get_ranked_open_jobs", "get_open_jobs_for_map", "get_public_open_jobs", "job_announceable_to",
   "apply_to_job", "job_is_funded", /* deliver_saved_search_alert: JOB-027 (20261217110300) reads the set through job_announceable_to */ "notify_helpers_on_job_post", "notify_saved_searches_on_new_job",
   "notify_helper_on_direct_offer", "restart_direct_offer_clock_on_funding", "expire_pending_direct_offers",

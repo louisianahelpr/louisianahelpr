@@ -41,6 +41,7 @@ export const enSellForm = {
   "sf.keepOpen": "Keep this page open.",
   "sf.postingShort": "Posting…",
   "sf.postIt": "Post it",
+  "sf.saveDraft": "Save draft",
   "sf.tradesTitle": "Open to trades?",
   // FTUD-167: the switch says what you agree to (pickup only, no money, your item is held once you accept).
   "sf.tradesLine": "Buyers can offer one of their listings instead of cash. Pickup only, no money changes hands, and if you accept, your item is held for them.",
@@ -79,6 +80,7 @@ export const enSellForm = {
   "sf.ds.alreadyListed": "This item is already listed.",
   "sf.ds.takenDown": "This listing was taken down.",
   "sf.ds.draftGone": "This draft isn't here any more.",
+  "sf.ds.draftLoadFailed": "We couldn't load this draft.",
   "sf.ds.draftGoneLink": "Back to what you're selling",
   "sf.ds.seeListing": "See the listing",
   "sf.ds.tickWay": "Tick at least one way buyers can get it.",

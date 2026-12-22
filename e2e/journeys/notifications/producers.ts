@@ -31,7 +31,7 @@ export type ProducerCoverage =
 const NOTIF = "e2e/journeys/notifications/notifications.spec.ts";
 const MONEY = "e2e/journeys/04-money-outcomes.spec.ts";
 const MARKET = "e2e/journeys/02-marketplace.spec.ts";
-const SHOPS_MONEY = "e2e/journeys/06-shops-money.spec.ts";
+const DECLUTTER = "e2e/journeys/06-declutter-notices.spec.ts";
 const ADMIN_SAFETY = "e2e/journeys/04-admin-safety.spec.ts";
 
 /* Reasons shared by several producers. Each names the concrete obstacle. */
@@ -290,15 +290,17 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:sweep_release_last_chance": { uncovered: CRON("sweep-release-last-chance") },
   "sql:sweep_helpr_start_reminders": { uncovered: CRON("sweep-helpr-start-reminders") },
   // Declutter (20261014210518 / 20261014224914): on for everyone since 2026-10-30 (feature_switches.declutter and
-  // declutter_wanted audience 'everyone'); no journey leg drives a Declutter notice yet (DEC-481, open: needs a Playwright run).
+  // declutter_wanted audience 'everyone'); offers and Wanted are driven between the two
+  // shared accounts (DEC-481, DEC-424). The paid notices are not: Declutter money is live Stripe, and journeys never pay it.
   "sql:bill_helpr_fault_card_fee": { uncovered: "the Helpr's 'Card fee added' notice after an admin rules the Helpr at fault (J4, 20261019015301): called only by create-payment's full-refund path (EXECUTE service_role only), which needs a real paid job refunded, and journeys never pay on live Stripe. Proven in src/test/edge/create-payment.test.ts (the bill call and its cents) and src/test/helprFaultFullRefund.test.ts." },
-  // The one writer behind both Declutter and Shops notices (since 20261028162048; declutter_notify wraps it). The Shops
-  // order journeys drive it (Order sent, Order accepted; SHO-484). The Declutter kinds have no journey leg yet:
-  // src/test/pglite/declutterNoticeKinds.pglite.mjs.
-  "sql:declutter_notify_strict": { driven: { spec: SHOPS_MONEY, evidence: '"Order accepted"' } },
+  // The one writer behind both Declutter and Shops notices (since 20261028162048; declutter_notify wraps it). The
+  // Declutter notices journey drives it, and so do the Shops order journeys (06-shops-money.spec.ts, "Order accepted";
+  // SHO-484). Its other kinds are pinned by src/test/pglite/declutterNoticeKinds.pglite.mjs.
+  "sql:declutter_notify_strict": { driven: { spec: DECLUTTER, evidence: "type=eq.declutter_offers&link=eq." } },
   "sql:guarantee_tell": { uncovered: "GAP: the one notification writer of the Helpr Guarantee (Q2450, 20261027200455): a request opened, the Helpr answering, marked fixed, the poster answering, the sweep escalating or closing. No journey leg completes a job and opens a request yet. Its rows are proven in src/test/pglite/helprGuarantee.pglite.mjs (the Helpr is told on opening; each answer and the sweep tell the other side)." },
   "sql:declutter_decline_listed_for_me": { uncovered: "GAP — LEAD-LIST-FOR-SELLER (20261101034159): when the seller taps Not this one on a listing a hired Helpr wrote, that Helpr gets 'A listing wasn't used' (job_update, on their job; a seed seller never notifies a real Helpr). Declutter is on for everyone since 2026-10-30, but no journey leg hires a Helpr for Have a Helpr list it yet. Proven in src/test/pglite/declutterListForSeller.pglite.mjs (the row, its words, its link and job)." },
-  "sql:declutter_wanted_notify": { uncovered: "GAP — the one notification writer of Declutter wanted posts (20261016053541): the seller's 'Someone near you wants one' and the poster's 'A match for what you want'. Both switches are 'everyone' on prod (read-only SQL 2026-12-13, DEC-424), but no journey leg posts a wanted item yet (prod 2026-12-13: 1 declutter_wanted row ever, 0 Wanted offers, 0 notifications of this type); called only from declutter_create_wanted and the 'declutter-wanted' cron (EXECUTE service_role only). Proven in src/test/pglite/declutterWantedPriceHint.pglite.mjs (wording, caps, blocks, mutes, seed isolation, stamps only on a written row)." },
+  // Wanted posts: both switches are 'everyone' on prod (read-only SQL 2026-12-13, DEC-424). Wording, caps and seed isolation: declutterWantedPriceHint.pglite.mjs.
+  "sql:declutter_wanted_notify": { driven: { spec: DECLUTTER, evidence: "type=eq.declutter_wanted&link=eq." } },
   "sql:declutter_record_ai_check": { uncovered: "GAP — the photo check's verdict on a live listing (LEAD-POST-SLOW, 20261031152545): a flag takes the listing down and tells the seller 'Your listing is waiting for a check' and each offer or cart buyer 'Listing changed'; a flag on a reserved or sold listing holds the payout and sends every admin an admin_alert (test accounts skipped). service_role only, called by the declutter-ai-check edge function; Declutter is on for everyone since 2026-10-30, but no journey leg posts a listing the check flags. Proven in src/test/pglite/declutterCheckAfterPost.pglite.mjs." },
   "sql:declutter_hold_unchecked_listings": { uncovered: "GAP — the 15-minute sweep for listings whose photo check never came back (LEAD-POST-SLOW, 20261031152545): it holds the listing and tells the seller 'Your listing is waiting for a check' (or 'Your sale is waiting for a check' with an admin_alert to every admin, test accounts skipped, when it was reserved or sold) and each offer or cart buyer 'Listing changed'. service_role only, run by cron; a journey cannot wait 15 minutes on an unchecked live listing. Proven in src/test/pglite/declutterCheckAfterPost.pglite.mjs." },
   "sql:instant_book_captured_not_hired": { uncovered: INSTANT_BOOK },

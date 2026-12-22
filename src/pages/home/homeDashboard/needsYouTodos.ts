@@ -115,7 +115,7 @@ const guaranteeTo = (jobId: string) => `/jobs/${jobId}#guarantee`;
 
 /** Spec v2 §5.2 tier 2: someone is waiting on the member (applicants, an offer, an order, a finished job). */
 const POSTER_SOMEONE_WAITING = new Set(["applicants", "approve", "revision_fixed", "confirm_arrival"]);
-const HELPER_SOMEONE_WAITING = new Set(["offer", "confirm_booking", "confirm_spot", "revision"]);
+const HELPER_SOMEONE_WAITING = new Set(["offer", "confirm_booking", "confirm_spot", "revision", "refund_answer"]);
 
 /**
  * When a to-do's clock runs out, if it has one STILL AHEAD: the status line's
@@ -157,6 +157,8 @@ export function todoTask(job: Job, viewer: "poster" | "helpr", line: JobStatusLi
   // V-077: the poster's arrival and approve steps name the Helpr and the job (namedPosterTask below).
   // JOB-457: a Guarantee request is no tracker step; the card's sentence already says what and by when.
   if (GUARANTEE_LINES.has(line.id)) return line.detail;
+  // JOB-468: nor is a refund request.
+  if (line.id === "refund_answer") return line.detail;
   const named = viewer === "poster" ? namedPosterTask(job, line.id, helperNames, line.deadline, now) : null;
   if (named) return named;
   const progress = jobProgress(job, { viewer, now: new Date(now), pendingApplicants: o.pendingApplicants, application: o.application });
@@ -329,7 +331,7 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         section: "jobs",
         // JA-39 (Jobs audit 11-01): on the way is not working yet. The task is the arrival tap, and the side word
         // says where they are ("You're on the way · Haul off..."), never "You're working" before they arrive.
-        title: continueDayWords(cd[a.job!.id], { side: "helpr", otherFirst: helprOther(a) }) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })),
+        title: (line.id === "refund_answer" ? null : continueDayWords(cd[a.job!.id], { side: "helpr", otherFirst: helprOther(a) })) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })),
         meta: `${helprSide(a.job!, line.id)} · ${a.job!.title}`,
         // JA-39: the button IS the arrival step ("I've arrived"), run by the Working card's tracker (not a crew: a
         // member's steps are on the roster), instead of "Open job" and a second tap on the page.
@@ -337,7 +339,7 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
           ? { to: `/jobs?tab=working&job=${encodeURIComponent(a.job!.id)}&open=1`, action: tr("todo.arrived"), helperStep: { jobId: a.job!.id, key: "arrived" as const } }
           : GUARANTEE_LINES.has(line.id)
             ? { to: guaranteeTo(a.job!.id), action: line.id === "guarantee_answer" ? tr("todo.guaranteeAnswer") : tr("todo.openJob") }
-            : { to: `/jobs/${a.job!.id}`, action: tr("todo.openJob") }),
+            : { to: `/jobs/${a.job!.id}`, action: line.id === "refund_answer" ? tr("todo.guaranteeAnswer") : tr("todo.openJob") }),
       },
     });
   }

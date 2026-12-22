@@ -6,7 +6,7 @@
  * helper_id that is not this Helpr.
  *
  * @mutate src/components/JobTracking.tsx |           onJobRow(updated);\n |
- * @mutate src/components/JobTracking.tsx |     if (tracking?.status !== "on_the_way" \|\| jobTerminal \|\| jobLeftHelper) return; |     if (tracking?.status !== "on_the_way") return;
+ * @mutate src/components/JobTracking.tsx | && !jobTerminal && !jobLeftHelper; | ;
  * @mutate src/components/tracker/enRouteJobGate.ts |   if ("helper_id" in row && row.helper_id !== undefined && row.helper_id !== helperId) return true; |
  * @mutate src/components/tracker/enRouteJobGate.ts | const EN_ROUTE_LIVE_STATUSES: readonly string[] = ["accepted", "in_progress", "revision_requested"]; | const EN_ROUTE_LIVE_STATUSES: readonly string[] = ["accepted", "in_progress", "revision_requested", "cancelled"];
  */

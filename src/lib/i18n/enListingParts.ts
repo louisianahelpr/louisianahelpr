@@ -148,6 +148,7 @@ export const enListingParts = {
   "lp.ms.add": "Add a safe meeting spot",
   "lp.ms.police": "Or start from a police safe exchange spot",
   "lp.sr.from": "From your settings",
+  "lp.sr.draft": "Saved with this draft",
   "lp.sr.changeAria": "Change your selling settings",
   "lp.sr.change": "Change",
   "lp.sr.pickup": "Pickup",

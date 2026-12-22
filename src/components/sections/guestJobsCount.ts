@@ -20,12 +20,12 @@ function subscribe(l: () => void): () => void {
   return () => { listeners.delete(l); };
 }
 
-/** "4", "200+", or null when there is nothing to say yet. */
+/** "4", "40+", or null when there is nothing to say yet. */
 export function useGuestJobsCount(): string | null {
   return useSyncExternalStore(subscribe, () => label, () => null);
 }
 
-/** The words in the brackets: null at zero and until the list is on screen; "200+" when the read was capped. */
+/** The words in the brackets: null at zero and until the list is on screen; "40+" while more pages are still unread. */
 export function guestJobsCountLabel({ listedCount, capped, ready }: { listedCount: number; capped: boolean; ready: boolean }): string | null {
   if (!ready || listedCount === 0) return null;
   return capped ? `${listedCount}+` : String(listedCount);

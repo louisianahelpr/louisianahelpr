@@ -6,7 +6,7 @@
  * @mutate src/components/declutter/DeclutterRecentSold.tsx | if (!on \|\| sold.isError \|\| !sold.data?.length) return null; | if (!on) return null;
  * @mutate src/lib/declutter/recentSold.ts |     .slice(0, 3) |     .slice(0, 9)
  * @mutate src/components/declutter/SellSummaryCard.tsx | {!form.free && <RecentSold category={form.category} conditionStars={form.conditionStars} at={hintAt} />} | {null}
- * @mutate src/components/declutter/DeclutterSellView.tsx | {!form.free && <RecentSold category={form.category} conditionStars={form.conditionStars} at={hintAt} />} | {null}
+ * @mutate src/components/declutter/SellSummaryCard.tsx | {!form.free && <RecentSold category={form.category} conditionStars={form.conditionStars} at={hintAt} />} | {null}
  * @mutate supabase/migrations/20261212044559_declutter_recent_sold.sql | RETURNS TABLE(title text, price_cents integer) | RETURNS TABLE(title text, price_cents integer, seller_id uuid)
  * @mutate supabase/migrations/20261212044559_declutter_recent_sold.sql | WHERE (SELECT count(DISTINCT y.seller_id) FROM one_per_pair y) >= 3 | WHERE (SELECT count(DISTINCT y.seller_id) FROM one_per_pair y) >= 1
  */
@@ -98,7 +98,7 @@ describe("VD-3: recent sold items under the price", () => {
     // Sell forms only: the item page never loads it (bundle budget).
     const itemView = blankComments(readFileSync("src/components/declutter/DeclutterItemView.tsx", "utf8"));
     expect(itemView).not.toContain("DeclutterRecentSold");
-    for (const f of ["src/components/declutter/SellSummaryCard.tsx", "src/components/declutter/DeclutterSellView.tsx"]) {
+    for (const f of ["src/components/declutter/SellSummaryCard.tsx"]) {
       expect(blankComments(readFileSync(f, "utf8")), f).toMatch(/<RecentSold category=\{form\.category\} conditionStars=\{form\.conditionStars\} at=\{hintAt\} \/>/);
     }
   });

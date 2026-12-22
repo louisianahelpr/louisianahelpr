@@ -7,7 +7,7 @@
  * NB-016: en-route tracking must use the native watch, not a WebView timer
  * iOS suspends in the background.
  *
- * @mutate src/components/JobTracking.tsx |     const watch = startEnRouteWatch({ |     setInterval(() => {}, 45_000); const watch = startEnRouteWatch({
+ * @mutate src/lib/enRouteWatchStore.ts |   entry.handle = startEnRouteWatch({ |   setInterval(() => {}, 45_000); entry.handle = startEnRouteWatch({
  * @mutate ios/App/App/Info.plist | \t\t\t<string>location</string>\n | \t\t\t<string>remote-notification</string>\n\t\t\t<string>location</string>\n
  */
 import { describe, it, expect } from "vitest";
@@ -47,8 +47,9 @@ describe("every iOS background mode has native code behind it (NB-003)", () => {
 });
 
 describe("en-route tracking is the native watch, not a WebView timer (NB-016)", () => {
-  it("JobTracking starts startEnRouteWatch and runs no setInterval", () => {
-    const code = readFileSync(resolve(ROOT, "src/components/JobTracking.tsx"), "utf8")
+  it("the shared watch store (JOB-259) starts startEnRouteWatch and runs no setInterval; JobTracking uses it", () => {
+    expect(readFileSync(resolve(ROOT, "src/components/JobTracking.tsx"), "utf8")).toMatch(/useEnRouteWatch\(realTrackingId/);
+    const code = readFileSync(resolve(ROOT, "src/lib/enRouteWatchStore.ts"), "utf8")
       .split("\n")
       .filter((l) => !/^\s*(\/\/|\*)/.test(l))
       .join("\n");

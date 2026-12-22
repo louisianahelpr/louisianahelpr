@@ -7,6 +7,7 @@
  * never reads or writes a real job.
  */
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";
+import { hireStage, type HireStagePart } from "./jobPreviewHireStages";
 import { JOB_PROGRESS_STEPS } from "@/components/tracker/jobProgressState";
 
 /** The sample-table key for a series' visits (the jobs the page reads by parent_job_id). A key, not a request path. */
@@ -51,6 +52,12 @@ export const PREVIEW_STAGES = [
   { key: "continue_day_evening", label: "Another day: evening, not done" },
   { key: "continue_day_lapsed", label: "Another day: day passed" },
   { key: "continue_day_declined", label: "Another day declined" },
+  // JOB-578 (audit 12-21): the hire and pay stages (jobPreviewHireStages.ts).
+  { key: "poster_id_before_offer", label: "Poster ID before an offer" },
+  { key: "helpr_finish_accepting", label: "Finish accepting" },
+  { key: "confirm_window_open", label: "Day-before confirm open" },
+  { key: "reschedule_asked", label: "New date asked" },
+  { key: "paid_payout_on_way", label: "Paid, money on its way" },
 ] as const;
 
 export type PreviewStage = (typeof PREVIEW_STAGES)[number]["key"];
@@ -98,9 +105,10 @@ export interface PreviewSample {
   opens: string | null;
   /**
    * What is drawn: the job page, or (the Cancel sheet stage seen by the Helpr) the Helpr's own Working card, where
-   * their cancel sheet lives (ConfirmedSection, helper_cancel_booking).
+   * their cancel sheet lives (ConfirmedSection, helper_cancel_booking). A new date is asked on the cards, so that stage
+   * draws the Helpr's Working card or the poster's booked card (ScheduledStep).
    */
-  draws: "job_page" | "helpr_working_card";
+  draws: "job_page" | "helpr_working_card" | "poster_booked_card";
   /** The poster's cancel quote (create-payment cancel_quote), answered silently: it is a read. */
   cancelQuote: { can_cancel: boolean; fee_cents: number; fee_percent: number; back_to_you_cents: number; charge_state: "hold" };
   /**
@@ -114,6 +122,10 @@ export interface PreviewSample {
    * feature_switches_for_me answer; every write is still blocked.
    */
   switchesOn: string[];
+  /** What the viewer's own profile reads as in this stage, over the admin's real row (JOB-578). null: as it is. */
+  ownProfile: Record<string, unknown> | null;
+  /** App-wide switch stores the stage needs on while it is drawn (put back after). */
+  stores: Array<"identity_check">;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -201,6 +213,7 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
   /** This stage's own rows, over the empty defaults below. */
   let extraTables: Record<string, unknown[]> = {};
   const accepted = { status: "accepted", closed_reason: null, helper_id: PREVIEW_HELPR_ID };
+  let hire: HireStagePart | null = null;
 
   switch (stage) {
     case "posted":
@@ -426,6 +439,23 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
       offeredTo = PREVIEW_HELPR_ID;
       break;
     }
+    case "poster_id_before_offer":
+    case "helpr_finish_accepting":
+    case "confirm_window_open":
+    case "reschedule_asked":
+    case "paid_payout_on_way":
+      hire = hireStage({
+        stage, viewer, jobId, posterId: PREVIEW_POSTER_ID, helprId: PREVIEW_HELPR_ID, crewmateId: PREVIEW_CREWMATE_ID,
+        hired, today, bothIn, ago, dayFromNow: (days) => isoDate(now + days * DAY),
+      });
+      job = { ...base, ...hire.job };
+      applications = hire.applications;
+      candidates = hire.candidates ?? [];
+      trackingStatus = hire.trackingStatus ?? null;
+      pendingOffer = hire.pendingOffer ?? null;
+      offeredTo = hire.offeredTo ?? null;
+      extraTables = hire.tables ?? {};
+      break;
   }
 
   // Q2691 (audit 1102e row 17): both day-of confirmations come before the Helpr sets off. bothIn's fixed times fell
@@ -479,15 +509,21 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
       payment_refunds: [],
       // FTU-0359: an open job's page shows the sheet's Save bookmark, which reads the viewer's saved list; none saved.
       saved_jobs: [],
+      // JOB-161: "Message <name>" for a waiting applicant shows only once the poster wrote; nobody has here.
+      messages: [],
+      // JOB-578: what was sent to the Helpr's bank (useHelprPaidOut); nothing has left until a stage says so.
+      payout_transfers: [],
       ...extraTables,
     },
     // Both sides' cancel sheets: the poster's on the job page, the Helpr's on their Working card.
     opens: stage === "cancel_sheet" ? "Cancel job" : null,
-    draws: stage === "cancel_sheet" && viewer === "helpr" ? "helpr_working_card" : "job_page",
+    draws: stage === "cancel_sheet" && viewer === "helpr" ? "helpr_working_card" : hire?.draws ?? "job_page",
     // Inside 24 hours of the start (the Cancel sheet stage) a quarter of the job pays the Helpr for the time held, as
     // the Late cancel by poster stage records (cancellation_fee 30); otherwise nothing is kept.
     cancelQuote: { can_cancel: true, fee_cents: lateFeeCents, fee_percent: lateFeeCents ? 25 : 0, back_to_you_cents: job.budget * 100 - lateFeeCents, charge_state: "hold" },
-    switchesOn: stage === "refund" ? ["refund_requests"] : [],
+    switchesOn: stage === "refund" ? ["refund_requests"] : hire?.switchesOn ?? [],
+    ownProfile: hire?.ownProfile ?? null,
+    stores: hire?.stores ?? [],
     actions: {
       poster_cancel_job: { action: lateFeeCents ? "warning" : "none", cancellation_fee: lateFeeCents / 100, had_helper: !!job.helper_id },
       // No action word: "Job cancelled. This counts as a reliability strike." (inside 24 hours); "none" outside them.

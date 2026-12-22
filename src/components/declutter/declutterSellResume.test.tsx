@@ -4,8 +4,8 @@
  * /declutter/sell?item=<id>) only showed a "Write my listing" button. Now a
  * resumed draft with photos and an empty title or details is drafted by
  * itself too, filling ONLY the empty fields (never what the seller typed).
- * Also A1-B1: the tax sentence's label ticks the box (one id, not two), and
- * A1-B3: ticking "I'll deliver" with "I can deliver" off says so on step 4.
+ * Also A1-B1: the tax sentence's label ticks the box (one id, not two).
+ * DEC-313: a draft opens on the one screen, so these read its rows, not steps.
  * The API is stubbed: this checks what the screen does with the answers.
  *
  * @mutate src/components/declutter/useSellFlowState.ts | autoFillEmpty: resumedEmpty | autoFillEmpty: false
@@ -15,7 +15,6 @@
  * @mutate src/components/declutter/useSellFlowState.ts | photoCount > 0 && (!form.title.trim() \|\| !form.description.trim()) | photoCount > 0
  * @mutate src/components/declutter/SellAiDraft.tsx |     price: !current.price.trim() && typeof d.priceDollars | price: typeof d.priceDollars
  * @mutate src/components/declutter/SellFormParts.tsx | <h3 id="sell-tax-head" | <h3 id="sell-tax"
- * @mutate src/components/declutter/SellDeliveryOffNotice.tsx |   if (!on \|\| !ticked \|\| !mine.data \|\| mine.data.enabled) return null; |   return null;
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 // TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
@@ -32,8 +31,8 @@ const DRAFT = {
   category: "furniture", deliverySize: "large", conditionStars: 4, flagged: false,
   priceDollars: 45, priceReason: "Solid walnut.",
 };
+const setup: { needs: null | { pickup: boolean; times: boolean; defaults: boolean } } = { needs: null };
 const saved = { title: "Oak rocking chair", description: "", category: "other" };
-const delivery = { enabled: false };
 
 // The porch places reads (D-NEW14; proved in porchPlacesUi.test.tsx): none saved.
 // Owner 11-11 ~3:25 PM: declutter_my_setup_fee not deployed in these specs (PGRST202): the client's own fee reading.
@@ -54,16 +53,14 @@ vi.mock("@/components/AppPage", () => ({
   default: ({ title, children }: { title: string; children: React.ReactNode }) => (<main><h1>{title}</h1>{children}</main>),
 }));
 vi.mock("./DeclutterPriceHint", () => ({ default: () => null }));
-// S-F2: SellSteps now reads the seller's saved pickup setup (useFirstSale) to skip step 4 for a seller who has one.
-// These cases are a seller with nothing saved yet, so step 4 is still asked; the skip has its own guard
-// (src/test/draftSkipsSavedPickupSetup.test.tsx). Mocked so the read never reaches Supabase.
+// DEC-313: a seller whose pickup and times are saved. Mocked so the read never reaches Supabase.
 vi.mock("./FirstSalePickup", async (orig) => ({
   ...(await orig<object>()),
-  useFirstSale: () => ({ settled: true, failed: false, needs: { pickup: true, times: true, defaults: true }, reload: () => {}, timesProblem: null, save: async () => true }),
+  useFirstSale: () => ({ settled: true, failed: false, needs: setup.needs, reload: () => {}, timesProblem: null, save: async () => true }),
 }));
-// The Selling tab's own card has its own test (sellerDeliverySettings); here only that it is offered.
-vi.mock("./SellerDeliverySettings", () => ({ SellerDeliveryCard: () => <div data-testid="seller-delivery-card" /> }));
-vi.mock("@/lib/declutter/sellerDelivery", () => ({ fetchMySellerDelivery: async () => ({ ...delivery }) }));
+vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<object>()), fetchSellerDefaults: async () => null, saveSellerDefaults: async () => true }));
+vi.mock("@/lib/declutter/lastSetup", async (orig) => ({ ...(await orig<object>()), fetchLastSetup: async () => null }));
+vi.mock("@/lib/declutter/sellerDelivery", () => ({ fetchMySellerDelivery: async () => ({ enabled: false }) }));
 // Porch weekday chips (20261029161347) read the seller's picked days; none picked here.
 vi.mock("@/lib/declutter/porchDays", () => ({ fetchMyPorchDays: async () => null, saveMyPorchDays: async () => [], PORCH_DAYS_NOT_DEPLOYED: "not_deployed" }));
 vi.mock("@/lib/declutter/api", () => ({
@@ -116,80 +113,65 @@ function open() {
 describe("a resumed draft", () => {
   beforeEach(() => {
     vi.mocked(api.requestAiDraft).mockClear();
+    setup.needs = null;
     Object.assign(saved, { title: "Oak rocking chair", description: "", category: "other" });
-    delivery.enabled = false;
   });
+
+  /** The row's words, then its editor. */
+  const row = (field: string) => document.querySelector(`[data-sell-row="${field}"]`)?.textContent ?? "";
 
   it("with photos and empty details: Claude drafts it by itself and fills ONLY the empty fields", async () => {
     open();
     // The auto-draft fires only after the draft, its private row and its photos have all loaded and the form has
-    // re-rendered (four renders, then the effect). On a loaded CI runner that chain outran findBy's 1 s default
-    // (measured: 2 of 2 red under load, 6 of 6 green idle), so wait on the trigger itself, with room.
+    // re-rendered (four renders, then the effect), so wait on the trigger itself, with room for a loaded CI runner.
     await waitFor(() => expect(api.requestAiDraft).toHaveBeenCalledTimes(1), { timeout: 5_000 });
-    expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
+    // The empty details and the "Other" category are Claude's; the seller's own title and price stay.
+    await waitFor(() => expect(row("description")).toContain(DRAFT.description));
+    expect(row("title")).toContain("Oak rocking chair");
+    expect(row("category")).toContain("Furniture");
+    expect(row("price")).toContain("$40");
     expect(api.requestAiDraft).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    // The seller's own title stays; the empty details and the "Other" category are Claude's.
-    expect(await screen.findByLabelText("Title")).toHaveValue("Oak rocking chair");
-    expect(screen.getByLabelText(/Details/)).toHaveValue(DRAFT.description);
-    // The category picker is a drill-down (b2 vinted-category-drilldown): its top level names the chosen leaf on its heading.
-    expect(screen.getByText("Chosen: Furniture")).toBeInTheDocument();
-    // The saved price is the seller's: Claude's suggestion never replaces it.
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByLabelText("Price")).toHaveValue("40");
+    expect(document.body.textContent).not.toContain(DRAFT.title);
   });
 
   it("a category the seller picked stays theirs while Claude fills the empty details", async () => {
     saved.category = "kitchen";
     open();
-    // Same trigger wait as above (CI load).
     await waitFor(() => expect(api.requestAiDraft).toHaveBeenCalledTimes(1), { timeout: 5_000 });
-    await screen.findByText("We wrote your listing. Check it before you post.");
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByLabelText(/Details/)).toHaveValue(DRAFT.description);
-    // The category picker is a drill-down (b2 vinted-category-drilldown): its top level names the chosen leaf on its heading.
-    expect(screen.getByText("Chosen: Kitchen")).toBeInTheDocument();
+    await waitFor(() => expect(row("description")).toContain(DRAFT.description));
+    expect(row("category")).toContain("Kitchen");
   });
 
-  it("already filled in: nothing runs by itself, the button still offers it", async () => {
+  it("already filled in: nothing runs by itself", async () => {
     Object.assign(saved, { description: "My grandmother's chair.", category: "furniture" });
     open();
-    expect(await screen.findByRole("button", { name: /Write my listing/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Save draft" })).toBeInTheDocument();
+    await waitFor(() => expect(row("description")).toContain("My grandmother's chair."));
+    await new Promise((r) => setTimeout(r, 30));
     expect(api.requestAiDraft).not.toHaveBeenCalled();
   });
 
-  it("step 4: ticking \"I'll deliver\" while \"I can deliver\" is off says so and offers the setting there", async () => {
+  // S-F2 (owner 2026-10-30, saved-settings rule: setup is "not asked every time they post"): a draft never asks again how
+  // buyers get it once the seller's pickup is saved; a seller with nothing saved is still asked.
+  it("S-F2: pickup saved: the draft opens with no pickup question", async () => {
     Object.assign(saved, { description: "My grandmother's chair.", category: "furniture" });
     open();
-    await screen.findByRole("button", { name: /Write my listing/ });
-    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    await screen.findByRole("heading", { name: "How can buyers get it?" });
-    expect(document.querySelector("[data-seller-delivery-off]")).toBeNull();
-    fireEvent.click(screen.getByRole("checkbox", { name: "I'll deliver" }));
-    expect(await screen.findByText(/Buyers won't see "I'll deliver" until you turn on "I can deliver"/)).toBeInTheDocument();
-    expect(screen.getByTestId("seller-delivery-card")).toBeInTheDocument();
+    await screen.findByRole("button", { name: "Save draft" });
+    await waitFor(() => expect(document.querySelector('[data-selling-settings="draft"]')).not.toBeNull());
+    expect(document.querySelector("[data-first-sale]")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "How can buyers get it?" })).toBeNull();
   });
 
-  it("step 4: with \"I can deliver\" on, no warning", async () => {
+  it("S-F2: nothing saved yet: the draft asks for pickup on the same screen", async () => {
     Object.assign(saved, { description: "My grandmother's chair.", category: "furniture" });
-    delivery.enabled = true;
+    setup.needs = { pickup: true, times: true, defaults: true };
     open();
-    await screen.findByRole("button", { name: /Write my listing/ });
-    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    await screen.findByRole("heading", { name: "How can buyers get it?" });
-    fireEvent.click(screen.getByRole("checkbox", { name: "I'll deliver" }));
-    await waitFor(() => expect(screen.getByRole("checkbox", { name: "I'll deliver" })).toHaveAttribute("aria-checked", "true"));
-    await new Promise((r) => setTimeout(r, 20));
-    expect(document.querySelector("[data-seller-delivery-off]")).toBeNull();
+    await waitFor(() => expect(document.querySelector("[data-first-sale]")).not.toBeNull());
   });
 
-  it("step 5: the tax sentence names the box and tapping it ticks the box (one id, not two)", async () => {
+  it("the tax sentence names the box and tapping it ticks the box (one id, not two)", async () => {
     Object.assign(saved, { description: "My grandmother's chair.", category: "furniture" });
     open();
-    await screen.findByRole("button", { name: /Write my listing/ });
-    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    await screen.findByRole("heading", { name: "How can buyers get it?" });
-    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     const box = await screen.findByRole("checkbox", { name: TAX_TICK_LABEL });
     expect(box).toHaveAttribute("aria-checked", "false");
     fireEvent.click(screen.getByText(TAX_TICK_LABEL));

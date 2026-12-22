@@ -1,5 +1,6 @@
 import { useEffect, useCallback, useMemo } from "react";
 import { guaranteeClaimMap, withGuaranteeClaim } from "@/lib/guarantee/cardClaim";
+import { refundRequestMap, withRefundRequest } from "@/lib/refundRequests/cardRequest";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { subscribeWithRecovery } from "@/lib/realtimeRecovery";
@@ -317,10 +318,12 @@ export async function fetchPostedActivity(userId: string, opts: { lean?: boolean
   // JOB-502: crews where a member waits on my Confirm arrived / Confirm work (the cores payload; absent = none known).
   const crewMoveDue = new Set(cores?.crew_poster_move_due ?? []);
   const posterClaims = guaranteeClaimMap(cores?.poster_guarantee_claims);
+  const posterRefunds = refundRequestMap(cores?.poster_refund_requests);
   const postedActiveDays = activeContinueDayByJob(cores?.active_continue_days);
   const postedJobs: Job[] = rows.map((j) => {
+    // JOB-468: an open refund request rides on its job the same way.
     const row: Job = {
-      ...onContinueDay(j, continueDays, postedActiveDays),
+      ...onContinueDay(withRefundRequest(j, posterRefunds), continueDays, postedActiveDays),
       series_ended_on: null,
       series_split_ok: false,
       ...seriesState.get(j.id),
@@ -641,10 +644,13 @@ export async function fetchAppliedActivity(userId: string): Promise<AppliedActiv
     );
     // JOBS-12: a job closed to this Helpr has no row above; its title and date come from their own applications.
     const helprClaims = guaranteeClaimMap(cores?.helpr_guarantee_claims);
+    const helprRefunds = refundRequestMap(cores?.helpr_refund_requests);
     const closedLabels = await fetchClosedJobLabels(apps.some((a) => !jobMap.has(a.job_id)));
     const activeDays = activeContinueDayByJob(cores?.active_continue_days);
     appliedApps = apps.map((a) => {
-      const job = jobMap.get(a.job_id);
+      const row = jobMap.get(a.job_id);
+      // JOB-468: an open refund request waiting on my answer rides on its job.
+      const job = row && withRefundRequest(row, helprRefunds);
       // JOB-457: an open Helpr Guarantee request on the job rides on it (the buckets and the card's line read it).
       return { ...a, job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays, activeDays), ...appliedSeries.get(job.id) }, helprClaims) : null, closed_job_label: job ? null : closedLabels.get(a.job_id) ?? null };
     });
@@ -932,14 +938,16 @@ export function cancelActivityInvalidate(queryClient: QueryClient): void {
   }
 }
 
-/** Warm BOTH tabs' core caches (the Dashboard idle prefetch). The detail
+/** Warm BOTH tabs' core caches (the Dashboard idle prefetch). Posted warms its LEAN core (JOB-226): Posted paints its
+    first cards from it (`leanFirst` below) and reads the whole list, every job ever posted, only when it is opened.
+    Browse used to download that whole list in the background on every visit past CORE_STALE. The detail
     queries are deliberately NOT prefetched — they are keyed on the core data,
     so they cannot even be issued until the core has landed, and nothing on a
     first-paint path waits for them. */
 export function prefetchActivityCores(queryClient: QueryClient, userId: string) {
   queryClient.prefetchQuery({
-    queryKey: queryKeys.activity.posted(userId),
-    queryFn: () => fetchPostedActivity(userId),
+    queryKey: queryKeys.activity.postedLean(userId),
+    queryFn: () => fetchPostedActivity(userId, { lean: true }),
     staleTime: CORE_STALE,
   });
   queryClient.prefetchQuery({

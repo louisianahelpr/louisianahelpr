@@ -4,8 +4,9 @@
  * its photo tip shows in the panel), Claude's listing as a summary card with an "Edit <field>" per row, the price
  * Free tick under Price, a few words on what the seller's settings will do (owner 2026-10-30: chosen ahead, in
  * SellerSetup and Settings; one listing's are changed in Manage after it's posted), the tax box, and ONE
- * "Post it" that runs the same list path as a draft's "List it" (useSellFlowState.onPublish). A saved draft
- * (?item=) keeps the step form (DeclutterSellView).
+ * "Post it" (useSellFlowState.onPublish). A saved draft (?item=) opens here too (DEC-313): the same photos, summary
+ * card and settings rows, filled from the draft, with "Save draft" under Post it. Its keep-up and make-it-free rows
+ * save on the draft at once. The way of getting it and the pickup place come from Settings, as a new listing's do.
  *
  * What still blocks Post is said only once it is tapped (audit #45): IN the row that needs it (audit DC-2: with
  * drops on and no lowest price it scrolled to Price but printed the words only by the button, off screen), and the
@@ -23,6 +24,9 @@ import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { SellItForMeEntry } from "./SellItForMe";
 import { useSellBack } from "./useSellBack";
+import { KeepUpSwitch } from "./KeepUpRow";
+import { AutoFreeRow } from "./AutoFreeRow";
+import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
 import { SellAiDraftPanel } from "./SellAiDraft";
 import { DeclutterNotice, TaxByPosting } from "./declutterUi";
 import { formProblemCode, formProblemWords, problemRow, titleIsSellers } from "./sellForm";
@@ -38,7 +42,7 @@ import { BuyerPreviewCard } from "./BuyerPreviewCard";
 import { DEFAULT_DROP_PCT } from "@/lib/declutter/priceDrop";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronRight, Layers } from "lucide-react";
 import { ListRowLink } from "@/components/ui/ListRow";
 import { wantsDraftResume } from "@/lib/guestPostDraft";
@@ -118,14 +122,35 @@ function BuyerPreview({ s }: { s: SellFlow }) {
   return <BuyerPreviewCard src={src && (cover || src.startsWith("blob:")) ? src : null} title={title} cents={s.form.free ? 0 : (s.priceCents || null)} />;
 }
 
-/** Start over (a listing brought back from this device): a fresh form, with the seller's saved settings read again. */
-export function SellOneScreen() {
-  const [run, setRun] = useState(0);
-  return <SellOneForm key={run} onStartOver={() => setRun((r) => r + 1)} />;
+/** A saved draft that can't be finished here: gone or someone else's, already listed, or taken down (DEC-325). */
+function DraftNotEditable({ s, draftId }: { s: SellFlow; draftId: string }) {
+  const status = s.priv.data === null ? undefined : s.item.data?.status;
+  const takenDown = status === "withdrawn" || status === "rejected";
+  return (
+    <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?view=selling" narrow>
+      {!status ? (
+        <DeclutterNotice title={tr("sf.ds.draftGone")}>
+          <Link to="/declutter?tab=selling" className="underline">{tr("sf.ds.draftGoneLink")}</Link>
+        </DeclutterNotice>
+      ) : (
+        // "Already listed" only for a listing that is up or was sold; a withdrawn or rejected one was taken down.
+        <DeclutterNotice title={tr(takenDown ? "sf.ds.takenDown" : "sf.ds.alreadyListed")}>
+          {!takenDown && <Link to={`/declutter/item/${draftId}`} className="underline">{tr("sf.ds.seeListing")}</Link>}
+        </DeclutterNotice>
+      )}
+    </AppPage>
+  );
 }
 
-function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
-  const s = useSellFlowState(null);
+/** Start over (a listing brought back from this device): a fresh form, with the seller's saved settings read again. */
+export function SellOneScreen({ itemId = null }: { itemId?: string | null }) {
+  const [run, setRun] = useState(0);
+  return <SellOneForm key={`${itemId ?? "new"}-${run}`} draftId={itemId} onStartOver={() => setRun((r) => r + 1)} />;
+}
+
+function SellOneForm({ draftId, onStartOver }: { draftId: string | null; onStartOver: () => void }) {
+  const s = useSellFlowState(draftId);
+  const navigate = useNavigate();
   // Ease batch (owner-approved 11-20): a first sale's address and times are asked here, not on a screen before this one.
   const first = useFirstSale(s);
   const [settingUp, setSettingUp] = useState(false);
@@ -133,14 +158,15 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   // Sell buttons open this screen straight away now; kept Sell a bunch work is offered from here (LEAD-BUNCH-DRAFT-KEEP).
   const kept = useQuery({ queryKey: ["declutter", "saved-sell-work", s.user?.id], queryFn: () => savedSellWork(s.user!.id), enabled: !!s.user?.id, staleTime: 0 });
   useLanguage(); // re-render in the member's language when it changes or loads (F260q)
-  const goBack = useSellBack();
+  const sellBack = useSellBack();
+  const goBack = draftId ? () => navigate("/declutter?tab=selling") : sellBack;
   const { user, underAge, form, held, setHeld, photos, uploading, aiAsk, ai, savedWays, windows, autoFreeWanted } = s;
   // LEAD-POST-PLACES (owner 2026-10-31): with saved places, each shows with its own days and hours, not one area.
   // FTU-1229: with no times saved yet, the Pickup box (FirstSalePickup) shows the starting times and owns their Change,
   // so the row keeps the saved place but leaves the times out (they were said twice).
   const pickup = usePickupLines(savedWays, form.areaLabel, first.needs?.times ? [] : windows, !!user);
   // FTU-1778: a seller with no saved selling settings yet: the rows are starting choices (SELLER_DEFAULTS), not theirs.
-  const starting = !!first.needs?.defaults;
+  const starting = !draftId && !!first.needs?.defaults;
   // Owner 11-21: a guest's Post opens the sign-up step (SellGuestSignup) instead of posting.
   const [askSignup, setAskSignup] = useState(false);
   // Back from sign-up (?resume=draft): the kept listing is on screen, so it opens at what Post still needs.
@@ -189,9 +215,9 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   useEffect(() => {
     if (opened.current || (!user && !s.isGuest)) return;
     opened.current = true;
-    track("declutter_sell_opened", { entry: form.free ? "free" : "one", guest: s.isGuest, resumed: resuming });
+    track("declutter_sell_opened", { entry: draftId ? "draft" : form.free ? "free" : "one", guest: s.isGuest, resumed: resuming });
     if (resuming) track("declutter_sell_guest_resumed", {});
-  }, [user, s.isGuest, form.free, resuming]);
+  }, [user, s.isGuest, form.free, resuming, draftId]);
   const aiStatus = ai.state.status;
   useEffect(() => {
     if (aiStatus === "done") track("declutter_sell_ai_done", {});
@@ -215,6 +241,22 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     );
   }
 
+  if (draftId) {
+    const gone = <DraftNotEditable s={s} draftId={draftId} />;
+    // DEC-325: no empty form while the draft loads, and no form at all for a draft that is gone or isn't this seller's.
+    if (s.item.isLoading || s.priv.isLoading) return <DeclutterSellSkeleton />;
+    if ((s.item.isSuccess && !s.item.data) || (s.priv.isSuccess && !s.priv.data)) return gone;
+    // Not while Post runs: the listing turns live just before the screen leaves for Selling.
+    if (!s.publishing && s.item.data && s.item.data.status !== "draft") return gone;
+    if (s.item.isError || s.priv.isError) {
+      return (
+        <AppPage title={tr("sf.sellAnItem")} onBack={goBack} narrow>
+          <ErrorState variant="inline" title={tr("sf.ds.draftLoadFailed")} body={tr("sf.fs.loadFailedBody")} onRetry={() => { void s.item.refetch(); void s.priv.refetch(); }} />
+        </AppPage>
+      );
+    }
+  }
+
   if (first.failed) {
     return (
       <AppPage title={tr("sf.sellAnItem")} onBack={goBack} narrow>
@@ -225,7 +267,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
 
   const problems = postProblems(s, first);
   // DEC-320: a signed-in member with no photo and nothing brought back sees the card folded (a guest has no AI, so theirs stays open).
-  const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored;
+  const folded = !draftId && !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored;
   const bad = problems[0] ?? null;
   // DEC-322: photos in and nothing typed yet, so sign-up is where the writing happens.
   // FTUD-88: a guest who chose "Fill it in myself" signs up to post, not to have it written.
@@ -285,6 +327,10 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     void s.onPublish();
   };
   postNow.current = () => void post();
+  /** A draft's Change: what is on screen is saved first (saveDetails says why when it can't), then Settings opens. */
+  const changeSettings = async () => {
+    if (await s.saveDetails()) navigate(`/declutter/settings?from=sell&item=${draftId}`);
+  };
 
   return (
     // Audit 11-10 F341: a giveaway keeps its title on a phone too, so the first heading there is not just "Show it off".
@@ -345,7 +391,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             onReorderHeld={s.reorderHeld}
             coverUndo={s.coverUndo ? s.undoCover : null}
             free={form.free}
-            tipDone={ai.state.status === "done" || s.keptWork.restored}
+            tipDone={ai.state.status === "done" || s.keptWork.restored || !!draftId}
             aiPanel={aiAsk || ai.state.status !== "idle" ? <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} onSkip={ai.skip} /> : null}
           />
           {/* FTU-1790: the photo problem sits right under the photos, never under the Sell it for me card. */}
@@ -367,14 +413,16 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           // What will happen, before Post (owner 2026-11-01): the seller's settings as rows of this card, one Change to
           // Settings. The choices themselves are made ahead (owner 2026-10-30).
           settingsRows={s.isGuest ? null : (
+            <>
             <SellingSettingsRows
+              draft={!!draftId}
               pickup={pickup}
               drops={form.free ? null : dropsValue(form, starting)}
-              makeFree={form.free ? null : makeFreeValue(autoFreeWanted)}
+              makeFree={form.free || draftId ? null : makeFreeValue(autoFreeWanted)}
               problem={problemAt("settings")}
               // FTU-1778: no saved settings yet, so these are starting choices, with the drops switch right here.
               starting={starting}
-              dropsControl={starting && !form.free ? (
+              dropsControl={(starting || draftId) && !form.free ? (
                 <Switch aria-label={tr("lp.dropsSwitch")} checked={form.drops} onCheckedChange={(v) => s.set("drops", v === true)} data-sell-row-drops={form.drops ? "on" : "off"} />
               ) : undefined}
               // FTU-1229: on a first listing (no address, no times saved) the Pickup box owns the times until the first
@@ -383,8 +431,13 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
               hidePickup={!!(first.needs?.pickup || first.needs?.times)}
               hideHead={!!(first.needs && anyNeeded(first.needs))}
               changeTo="/declutter/settings?from=sell"
-              stays={tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")}
+              onChange={draftId ? () => void changeSettings() : undefined}
+              stays={draftId ? null : tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")}
             />
+            {/* DEC-313: a saved draft's own keep-up and make-it-free, saved on it at once. */}
+            {draftId && <KeepUpSwitch keep={s.keepUp} rowClassName="flex items-center gap-3 px-4 py-3.5" />}
+            {draftId && !form.free && <AutoFreeRow itemId={draftId} rowClassName="flex px-4 py-3.5" />}
+            </>
           )}
         />
 
@@ -442,11 +495,16 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : tr("sf.postIt")}
         </Button>
         )}
+        {draftId && (
+          <Button type="button" variant="outline" className="w-full rounded-full" disabled={s.publishing || s.saving || settingUp || ai.state.status === "busy"} data-save-draft="" onClick={() => void s.saveDetails()}>
+            {tr("sf.saveDraft")}
+          </Button>
+        )}
         <p role="status" className="sr-only" data-post-step="">{s.publishing ? s.postStep : ""}</p>
         {/* FTU-1253 / V-233: the other ways out sit under Post (the payouts prompt stays last), not above the form: "Sell it for me" (owner 2026-10-19:
             a new listing only) and More ways as the same card row, so neither is a small link floating between cards.
             FTUD-90: guests see the other ways too, and saved Sell-several work adds its Continue link. */}
-        {s.photoTotal === 0 && !s.keptWork.restored && (
+        {!draftId && s.photoTotal === 0 && !s.keptWork.restored && (
           <div className="space-y-2" data-sell-other-ways="">
             {!s.isGuest && kept.data?.bunch && (
               <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
@@ -463,7 +521,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             </ListRowLink>
           </div>
         )}
-        {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
+        {!draftId && !form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
         {/* Payouts: only once money is owed (owner 2026-10-27, list first, set up at first sale); never on a give-away,
             which earns nothing (audit 1110 F340). Audit 11-10 F327: under Post it, not over the form: it arrives after
             its reads and pushed the whole form down (layout shift 0.169). */}

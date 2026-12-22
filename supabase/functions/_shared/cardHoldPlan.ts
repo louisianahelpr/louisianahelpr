@@ -28,7 +28,7 @@ export const RENEW_WITHIN_MS = 12 * HOUR_MS;
  * a Checkout page ($300 or more, or a taxed category) asks the poster this long
  * before it lapses, while the job stays listed.
  */
-export const RECONFIRM_WITHIN_MS = 2 * DAY_MS;
+const RECONFIRM_WITHIN_MS = 2 * DAY_MS;
 /**
  * Checkout takes payment_method_options[card|link].capture_method from this
  * API version (Stripe changelog 2025-09-30.clover, "capture method for

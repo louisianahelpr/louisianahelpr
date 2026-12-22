@@ -4,6 +4,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { unwrap } from "@/lib/supabaseResult";
 
 const OTHER_KINDS = ["sale", "delivery", "cancellation_fee", "crew_block_fee", "tip", "referral"] as const;
 type OtherKind = (typeof OTHER_KINDS)[number];
@@ -11,12 +12,9 @@ export interface OtherEarning { kind: OtherKind; date_paid: string; title: strin
 
 /** null = the database does not have the read yet; the statement is then jobs only, and says so. Any other error throws. */
 export async function fetchOtherEarnings(memberId: string, start: string, end: string): Promise<OtherEarning[] | null> {
-  const { data, error } = await supabase.rpc("get_other_earnings_export", { _member_id: memberId, _start_date: start, _end_date: end });
-  if (error) {
-    if (isMissingRpcNamed(error, "get_other_earnings_export")) return null;
-    throw error;
-  }
-  return (data ?? [])
+  const result = await supabase.rpc("get_other_earnings_export", { _member_id: memberId, _start_date: start, _end_date: end });
+  if (isMissingRpcNamed(result.error, "get_other_earnings_export")) return null;
+  return (unwrap(result) ?? [])
     .filter((r) => (OTHER_KINDS as readonly string[]).includes(r.kind))
     .map((r) => ({ kind: r.kind as OtherKind, date_paid: r.date_paid, title: r.title, amount: Number(r.amount) }));
 }

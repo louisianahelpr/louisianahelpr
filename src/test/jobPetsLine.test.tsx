@@ -32,7 +32,7 @@ describe("FTU-0361: the pets on a pet care job", () => {
 
   it("says how many of each, with breed and weight where known", () => {
     expect(petsSummaryText(PETS)).toBe(WORDS);
-    expect(petsSummaryText([{ species: "ferret", breed: "", weight_lbs: null }])).toBe("1 other pet");
+    expect(petsSummaryText([{ species: "other", breed: "", weight_lbs: null }])).toBe("1 other pet");
   });
 
   it("is a row of the open job page", async () => {

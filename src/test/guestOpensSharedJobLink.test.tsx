@@ -40,6 +40,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { blankComments } from "./helpers/blankNonCode";
+import { jobLocalDateISO } from "./helpers/jobLocalDate";
 import { postAuthDestination, rememberSignupRedirect, signupUrlFor } from "@/lib/jobIntent";
 import { guestTakeHome } from "@/components/dashboard/GuestJobPreview";
 import { JOB_LINK_NOTICE, loginNotice } from "@/pages/auth/loginNotice";
@@ -151,14 +152,16 @@ describe("a guest opening a shared link", () => {
   });
 
   it("V-116: the page is laid out like the signed-in one: category eyebrow and pay, then one When and one Where row", async () => {
-    state.row = { ...state.row!, start_time: "14:30:00", date_needed: "2027-03-10" };
+    const day = jobLocalDateISO(80);
+    const shortDay = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    state.row = { ...state.row!, start_time: "14:30:00", date_needed: day };
     openLink();
     await screen.findByText("Sign up to apply");
     const head = document.querySelector("[data-guest-job-head]")!;
     expect(head.querySelector("[data-job-category]")?.textContent).toMatch(/Moving/);
     expect(head.querySelector("[data-guest-job-pay]")?.textContent).toMatch(/\$\d+/);
     expect([...head.querySelectorAll("dl[data-job-facts] dt")].map((d) => d.textContent)).toEqual(["When", "Where"]);
-    expect(head.querySelector("[data-job-meta]")?.textContent).toMatch(/Mar 10.* · 2:30 PM$/);
+    expect(head.querySelector("[data-job-meta]")?.textContent).toMatch(new RegExp(`${shortDay}\\b.* · 2:30 PM$`));
     expect(head.querySelector("[data-job-town]")?.textContent).toBe("Lafayette, Lafayette Parish");
   });
 

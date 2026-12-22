@@ -229,7 +229,9 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // (2026-12-17, ftu train on the merged jobs train: 13.) FTU-0334 (20261217120000, audit 12-16 lane ftu-03) re-created
     // notify_helper_application_viewed as a plain CREATE that names the poster, so 20260925143327's in-place rewrite
     // (#30) of it is superseded.
-    expect(rewritten.length).toBe(13);
+    // (2026-12-22: 14.) SHO-502 (20261221210909, shop specials) rewrites export_my_data in place: it only adds the
+    // shop_specials section (the caller's own shop) before shop_item_variants, over 20261217024427's body.
+    expect(rewritten.length).toBe(14);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

@@ -14,6 +14,7 @@ import { report } from "@/lib/errorLogger";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { queryKeys } from "@/lib/queryKeys";
+import { shouldRetryQuery } from "@/lib/queryRetry";
 import { enAccount } from "@/lib/i18n/enAccount";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -23,7 +24,7 @@ const REMOVE_CARD_HELP = "/profile?tab=support&topic=payments";
 /** After Stripe's card page the webhook sets the new card up; ask again until it has had time to. */
 const REFRESH_AFTER_ADD_MS = [2_000, 6_000];
 
-export type WalletCard = {
+type WalletCard = {
   id: string;
   brand: string | null;
   last4: string | null;
@@ -94,7 +95,7 @@ function PaymentMethodsDialog({ open, onOpenChange, justAdded }: { open: boolean
     queryKey: key,
     enabled: open && !!user?.id,
     staleTime: 0,
-    retry: 1,
+    retry: (count, err) => shouldRetryQuery(count, err),
     queryFn: async () => (await walletCards<{ cards: WalletCard[] }>({ action: "list" })).cards,
   });
   const [busy, setBusy] = useState<string | null>(null);

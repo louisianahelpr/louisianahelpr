@@ -15,7 +15,7 @@
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | ...helprExits.actions, ...helprMore.actions, sos.action] | ...helprExits.actions, sos.action]
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {isHired && <HelprPayoutHeldNotice job={job} hired />}{ | {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {primary && viewer.action.kind === "apply" && canApply && <ApplyNextLine posterFirst={posterFirst} />} | {null}
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | "line-clamp-[8] lg:line-clamp-none" | "line-clamp-2 lg:line-clamp-none"
+ * @mutate src/pages/jobs/jobPage/JobDetailsText.tsx | "line-clamp-[8] lg:line-clamp-none" | "line-clamp-2 lg:line-clamp-none"
  * @mutate src/components/dashboard/GuestJobPage.tsx |           {when && <FactRow |           {pay && <FactRow label={pay.label}>{pay.value}</FactRow>}{when && <FactRow
  *
  * Review round (12-07):

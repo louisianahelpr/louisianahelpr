@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobs";
 import { CARD } from "./blankCard";
 
 /** The poster's own words. V-114: on a phone up to eight lines, then "Show more"; a short one shows in full. */

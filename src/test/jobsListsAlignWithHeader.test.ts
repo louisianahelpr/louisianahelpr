@@ -10,12 +10,12 @@
  * each"; Jobs sat ~5px further in). The Jobs header has NO phone inset of its
  * own, and every Jobs list (the Browse feed, its loading bones, Posted /
  * Working and their bones) has none either (px-0; the desktop strip keeps
- * lg:px-4): the page's 20px gutter is the inset, as in SectionScreen. The
+ * lg:px-4; the two that are the scroller itself keep the shared 2px, px-0.5, so card edges draw, D-052): the page's 20px gutter is the inset, as in SectionScreen. The
  * pixels are measured across all four sections by
  * e2e/prod-audit/section-shell-alignment.spec.ts; this pins the classes.
  *
  * @mutate src/components/dashboard/MainFeedSection.tsx |       className="px-0 lg:px-4 pt-1 lg:pt-3" |       className="px-1 lg:px-4 pt-1 lg:pt-3"
- * @mutate src/components/job-card/JobListPage.tsx | "flex-1 min-h-0 px-0 lg:px-4 pt-1 lg:pt-3 pb-0" | "flex-1 min-h-0 px-4 pt-1 lg:pt-3 pb-0"
+ * @mutate src/components/job-card/JobListPage.tsx | "flex-1 min-h-0 px-0.5 lg:px-4 pt-1 lg:pt-3 pb-0" | "flex-1 min-h-0 px-4 pt-1 lg:pt-3 pb-0"
  * @mutate src/pages/jobs/JobsSection.tsx | className="explore-header flex flex-col gap-1"> | className="explore-header flex flex-col gap-1 px-1">
  */
 import { readFileSync } from "node:fs";
@@ -35,8 +35,8 @@ describe("Jobs lists line up with the section header, on the shared section gutt
     const sites: Array<[string, RegExp]> = [
       ["src/components/dashboard/MainFeedSection.tsx", /className="px-0 lg:px-4 pt-1 lg:pt-3"/],
       ["src/components/dashboard/BrowseTasksFeed.tsx", /className="px-0 lg:px-4 pt-1 lg:pt-3 pb-1 space-y-list"/],
-      ["src/components/job-card/JobListPage.tsx", /"flex-1 min-h-0 px-0 lg:px-4 pt-1 lg:pt-3 pb-0"/],
-      ["src/components/JobsSectionSkeleton.tsx", /className="flex-1 min-h-0 px-0 lg:px-4 pt-1 lg:pt-3 pb-0 space-y-list"/],
+      ["src/components/job-card/JobListPage.tsx", /"flex-1 min-h-0 px-0\.5 lg:px-4 pt-1 lg:pt-3 pb-0"/],
+      ["src/components/JobsSectionSkeleton.tsx", /className="flex-1 min-h-0 px-0\.5 lg:px-4 pt-1 lg:pt-3 pb-0 space-y-list"/],
     ];
     expect(sites.length).toBeGreaterThan(3);
     for (const [f, re] of sites) expect(code(f), f).toMatch(re);

@@ -119,7 +119,7 @@ function JobsListBodyBones({ tab }: { tab: "posted" | "applied" }) {
     );
   }
   return (
-    <div className="flex-1 min-h-0 px-0 lg:px-4 pt-1 lg:pt-3 pb-0 space-y-list" aria-hidden>
+    <div className="flex-1 min-h-0 px-0.5 lg:px-4 pt-1 lg:pt-3 pb-0 space-y-list" aria-hidden>
       {tab === "applied"
         ? <WorkingListBones filter={filterFromUrl()} />
         : <PostedListBones filter={filterFromUrl()} />}

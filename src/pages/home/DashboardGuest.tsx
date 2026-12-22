@@ -489,7 +489,7 @@ const DashboardGuest = () => {
             refreshing={refreshing}
             isPulling={isPulling}
             canTrigger={canTrigger}
-            className="flex-1 min-h-0 px-0 pt-0 pb-0"
+            className="flex-1 min-h-0 pt-0 pb-0"
           >
             {feedList}
           </PullToRefreshWrapper>

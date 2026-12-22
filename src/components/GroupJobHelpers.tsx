@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatName } from "@/lib/utils";
 import { CheckCircle2, MessageCircle, UserMinus, XCircle } from "lucide-react";
@@ -26,6 +26,9 @@ import { CrewHowItWorks } from "@/components/job-card/CrewHowItWorks";
 import { crewNoShowShareBack, crewShareBack } from "@/lib/crewMoneyCopy";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ArriveConfirm } from "@/pages/posts/postedJobCard/ArriveConfirm";
+import { useCrewClosedSpots } from "@/pages/posts/postedJobCard/useCrewClosedSpots";
+
+const CrewRemoveDialog = lazy(() => import("@/components/CrewRemoveDialog").then((m) => ({ default: m.CrewRemoveDialog })));
 
 /** Label for a roster slot whose helper has deleted their account.
  *
@@ -333,7 +336,7 @@ export function GroupJobHelpers({
     }
   };
 
-  const removeHelper = async (id: string) => {
+  const removeHelper = async (id: string, feeCents: number | null) => {
     if (removingIds.has(id)) return;
     const removed = helpers.find((h) => h.id === id);
     setRemovingIds((prev) => new Set(prev).add(id));
@@ -347,7 +350,7 @@ export function GroupJobHelpers({
     // policy is gone. The wrapper throws unless the body names the slot it removed (a null error is not a write).
     let failure: unknown = null;
     try {
-      await posterRemoveCrewMember(jobId, id);
+      await posterRemoveCrewMember(jobId, id, feeCents);
     } catch (err) {
       failure = err;
     }
@@ -376,6 +379,11 @@ export function GroupJobHelpers({
       }
       return;
     }
+    if (feeCents) {
+      const amount = (feeCents / 100).toFixed(2);
+      confirmConsequential(wordInLang("jw.crewRemovedPaid", `They're off the crew. $${amount} of their share is theirs for their time.`, { amount }));
+    }
+    void queryClient.invalidateQueries({ queryKey: ["crew-closed-spots", jobId] });
     void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
   };
 
@@ -385,7 +393,13 @@ export function GroupJobHelpers({
   // width becomes `Infinity%`/`NaN%` and the caption reads "-1 more Helprs".
   const slotTotal = Math.max(1, Math.floor(helpersNeeded) || 1);
   const filledSlots = helpers.filter((h) => h.status === "accepted").length;
-  const remaining = Math.max(0, slotTotal - filledSlots);
+  // A spot closed close to the start (JOB-503, or a block) can't be filled again, so it isn't an open spot.
+  const closedSpots = useCrewClosedSpots(
+    { id: jobId, is_group_job: true, status: jobStatus, helpers_needed: slotTotal },
+    isOwner && rosterKnown ? helpers : undefined,
+  ) ?? 0;
+  const remaining = Math.max(0, slotTotal - filledSlots - closedSpots);
+  const everySpotClosed = isOwner && jobStatus === "open" && rosterKnown && helpers.length === 0 && closedSpots >= slotTotal;
   // JOB-510: a hire is an offer until the member taps Accept my spot (helper_confirmed_at), so the header counts accepts.
   const acceptedSlots = helpers.filter((h) => h.status === "accepted" && !!h.helper_confirmed_at).length;
   const offersOut = filledSlots - acceptedSlots;
@@ -538,27 +552,35 @@ export function GroupJobHelpers({
         </div>
       )}
 
-      <BrandConfirmDialog
-        open={pendingRemoval !== null}
-        onOpenChange={(next) => { if (!next) setPendingRemoval(null); }}
-        title="Remove this Helpr?"
-        description={
-          <>
-            {pendingRemoval?.helperName || "This Helpr"} accepted this job and is
-            holding the date. Removing them frees the slot for someone else and
-            lets them know straight away.
-          </>
-        }
-        primaryLabel="Remove Helpr"
-        primaryTone="sienna"
-        primaryHaptic="warning"
-        onPrimary={() => {
-          const target = pendingRemoval;
-          setPendingRemoval(null);
-          if (target) void removeHelper(target.id);
-        }}
-        secondaryLabel="Cancel"
-      />
+      {everySpotClosed && (
+        <div data-crew-every-spot-closed="" className="space-y-2">
+          <p className="text-ds-13 text-muted-foreground">
+            {wordInLang("jw.crewAllClosed", "Every spot is closed, so nobody can take this job now. Cancel it to get the rest of your money back.")}
+          </p>
+          {onCancelJob && (
+            <Button variant="outline" size="lg" className="w-full rounded-full text-ds-15 text-destructive-ink" onClick={onCancelJob}>
+              {wordInLang("jw.crewAllClosedCancel", "Cancel this job")}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {pendingRemoval && (
+        <Suspense fallback={null}>
+          <CrewRemoveDialog
+            jobId={jobId}
+            slotId={pendingRemoval.id}
+            name={pendingRemoval.helperName}
+            accepted={!!pendingRemoval.helper_confirmed_at}
+            onClose={() => setPendingRemoval(null)}
+            onConfirm={(feeCents) => {
+              const target = pendingRemoval;
+              setPendingRemoval(null);
+              void removeHelper(target.id, feeCents);
+            }}
+          />
+        </Suspense>
+      )}
 
       <BrandConfirmDialog
         open={pendingApproval !== null}

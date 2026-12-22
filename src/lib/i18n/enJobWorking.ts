@@ -478,6 +478,22 @@ export const enJobWorking = {
   "jw.page.st.applied": "You applied · Waiting on {who}",
   "jw.page.st.cancelledAt": "You cancelled {when}",
   "jw.page.st.cancelledLate": "You cancelled {when}, under 24 hours before the start, so it counts as a strike",
+  "jw.crewRemoveWho": "This Helpr",
+  "jw.crewRemoveTitle": "Remove this Helpr?",
+  "jw.crewRemoveAccepted": "{who} accepted this job and is holding the date. We tell them right away.",
+  "jw.crewRemoveOffered": "{who} has your offer and hasn't accepted it yet. We tell them right away.",
+  "jw.crewRemoveChecking": "Checking if this costs anything...",
+  "jw.crewRemoveFree": "It costs you nothing, and the spot opens for someone else.",
+  "jw.crewRemoveFee": "The job starts soon, so ${amount} of their share is theirs for their time. The spot stays closed, and the rest of that share comes back to you when the job is done.",
+  "jw.crewRemoveStrike": "It also counts as a late cancel on your account.",
+  "jw.crewRemovePay": "Remove and pay ${amount}",
+  "jw.crewRemoveGo": "Remove Helpr",
+  "jw.crewRemoveKeep": "Keep them",
+  "jw.crewRemoveFailed": "We couldn't check if this costs anything, so nothing has changed.",
+  "jw.crewRemoveRetry": "Try again",
+  "jw.crewRemovedPaid": "They're off the crew. ${amount} of their share is theirs for their time.",
+  "jw.crewAllClosed": "Every spot is closed, so nobody can take this job now. Cancel it to get the rest of your money back.",
+  "jw.crewAllClosedCancel": "Cancel this job",
 } as const;
 
 addEnglish(enJobWorking);

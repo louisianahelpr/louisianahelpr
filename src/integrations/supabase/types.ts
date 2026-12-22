@@ -23860,6 +23860,10 @@ export type Database = {
           job_id: string
         }[]
       }
+      poster_remove_crew_member_quote: {
+        Args: { _job_id: string; _slot_id: string }
+        Returns: Json
+      }
       pre_verification_wipe_objects: {
         Args: { p_wipe_id: string }
         Returns: {
@@ -24981,7 +24985,7 @@ export type Database = {
         Returns: Json
       }
       rpc_poster_remove_crew_member: {
-        Args: { _job_id: string; _slot_id: string }
+        Args: { _expected_fee_cents?: number; _job_id: string; _slot_id: string }
         Returns: Json
       }
       rpc_poster_report_member_no_show: {

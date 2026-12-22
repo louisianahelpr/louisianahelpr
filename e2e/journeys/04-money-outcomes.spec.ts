@@ -111,7 +111,7 @@ async function postJob(api: APIRequestContext, poster: Session, label: string, d
         title: fitJobTitle(`${E2E_TITLE_MARKER} ${label}`),
         description: `Money-outcome journey ${label}: hang two floating shelves, studs marked, anchors and level on site.`,
         category: "handyman",
-        location: "4412 Highland Rd, Baton Rouge, LA 70808",
+        location: "4412 Highland Rd, Baton Rouge, LA",
         parish: null,
         latitude: 30.4028,
         longitude: -91.1714,

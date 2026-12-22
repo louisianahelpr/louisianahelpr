@@ -19919,6 +19919,10 @@ export type Database = {
       sbs_service_logo_path: { Args: { p_any: boolean; p_id: string }; Returns: string }
       sbs_town_key: { Args: { p_town: string }; Returns: string }
       secret_santa_cancel: { Args: { p_code: string; p_tokens: string[] }; Returns: boolean }
+      get_other_earnings_export: {
+        Args: { _end_date: string; _member_id: string; _start_date: string }
+        Returns: { amount: number; date_paid: string; kind: string; title: string | null }[]
+      }
       get_older_conversations: {
         Args: { p_before: string; p_limit?: number }
         Returns: Database["public"]["Tables"]["messages"]["Row"][]

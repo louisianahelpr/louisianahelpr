@@ -58,7 +58,8 @@ describe("memberships are never shown or sold in the store app", () => {
     // 2026-11-03 (Q1158, B41): eight. useDashboardData dropped its redundant early-access pre-filter (the feed waited
     // on the profile for it); useDashboardFilters still drops the wait on what is shown, and the view gates the rows.
     // 2026-11-04 (memberships retired, B114): seven. usePaidTierBadge no longer reads it (always null).
-    expect(readers.length).toBe(7);
+    // 2026-12-21 (FTU-1713): eight. useBoostQuote reads it so the job card quotes the same boost price the dialog charges.
+    expect(readers.length).toBe(8);
   });
 
   it("the Profile row for a plan holder and the deep-linked plans are closed in the native app", () => {

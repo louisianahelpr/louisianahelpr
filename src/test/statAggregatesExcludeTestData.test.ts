@@ -166,6 +166,7 @@ const ALLOWED: Record<string, string> = {
   expire_pending_direct_offers: PURGE,
   export_my_data: "logic: the review-visibility rule inside the caller's own data export",
   get_helper_earnings_export: REVIEW,
+  get_other_earnings_export: "logic: counts the items on one of the member's own orders, to name it on their own statement",
   get_my_quote_requests: REVIEW,
   get_my_reply_latency: REVIEW,
   get_my_saved_helpers: REVIEW,

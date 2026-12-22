@@ -22,6 +22,7 @@ import { saveOrShareFile } from "@/lib/fileExport";
 import type jsPDFType from "jspdf";
 import { userFacingError } from "@/lib/userFacingError";
 import { SALES_TAX_NOTE } from "@/lib/taxWords";
+import { fetchOtherEarnings, groupOtherEarnings, sumDollars, type OtherEarning } from "@/lib/otherEarnings";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enMoneyPages";
@@ -165,15 +166,18 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     if (!range) return;
     setBusy(true);
     try {
-      const rows = await fetchRows(range.start, range.end);
-      if (!rows.length) {
+      const [rows, other] = await Promise.all([
+        fetchRows(range.start, range.end),
+        fetchOtherEarnings(helperId, range.start, range.end),
+      ]);
+      if (!rows.length && !other?.length) {
         // Say why nothing downloaded — a silent return here read as a
         // broken export button.
         toast(t("mny.x.exNone", { range: range.shown }));
         return;
       }
-      if (formatType === "csv") await downloadCSV(rows, range.label, range.shown);
-      else await downloadPDF(rows, range.label, range.shown);
+      if (formatType === "csv") await downloadCSV(rows, other, range.label, range.shown);
+      else await downloadPDF(rows, other, range.label, range.shown);
       setOpen(false);
     } catch (err: unknown) {
       toast.error(getErrorMessage(err));
@@ -183,7 +187,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
   };
 
   /** `label` names the file; `shown` is the period in the member's words, inside the file. */
-  const downloadCSV = async (rows: ExportRow[], label: string, shown: string) => {
+  const downloadCSV = async (rows: ExportRow[], other: OtherEarning[] | null, label: string, shown: string) => {
     const escape = (v: CSVValue) => {
       const s = v == null ? "" : String(v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -192,7 +196,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
       t("mny.x.csvDate"), t("mny.x.csvJobTitle"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.csvTaxStatus"),
       t("mny.x.csvGross"), t("mny.x.csvTax"), t("mny.x.csvNet"),
     ].map(escape);
-    const lines = [headers.join(",")];
+    const lines = rows.length ? [headers.join(",")] : [];
     let totGross = 0, totTax = 0, totNet = 0;
     for (const r of rows) {
       totGross += Number(r.gross_budget);
@@ -209,15 +213,30 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         Number(r.net_payout).toFixed(2),
       ].join(","));
     }
-    lines.push("");
-    lines.push(`${escape(t("mny.x.csvTotal"))},,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)}`);
-    lines.push("");
+    if (rows.length) {
+      lines.push("");
+      lines.push(`${escape(t("mny.x.csvTotal"))},,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)}`);
+      lines.push("");
+    }
+    // FTU-1356 / FTU-0674: sales, deliveries, tips and referral cash-outs, then one total of everything paid.
+    if (other?.length) {
+      lines.push([t("mny.x.typeCol"), t("mny.x.csvDate"), t("mny.x.whatCol"), t("mny.x.amountCol")].map(escape).join(","));
+      const groups = groupOtherEarnings(other);
+      for (const g of groups) {
+        for (const r of g.rows) lines.push([escape(t(`mny.x.type.${r.kind}`)), r.date_paid, escape(r.title), r.amount.toFixed(2)].join(","));
+      }
+      lines.push("");
+      if (rows.length) lines.push(`${escape(t("mny.x.subtotal.job"))},,,${sumDollars([totNet]).toFixed(2)}`);
+      for (const g of groups) lines.push(`${escape(t(`mny.x.subtotal.${g.kind}`))},,,${g.total.toFixed(2)}`);
+      lines.push(`${escape(t("mny.x.allPaid"))},,,${sumDollars([totNet, ...groups.map((g) => g.total)]).toFixed(2)}`);
+      lines.push("");
+    }
     lines.push(`${escape(t("mny.x.csvName"))},${escape(helperName)}`);
     lines.push(`${escape(t("mny.x.csvPeriod"))},${escape(shown)}`);
     lines.push(`${escape(t("mny.x.csvGenerated"))},${new Date().toISOString()}`);
     // FTU-1340: one set of sales tax words for every export and Legal (src/lib/taxWords.ts). It stays the Legal
     // page's English in both languages (legal wording is the owner's); the tips line is the member's language.
-    lines.push(`${escape(t("mny.x.csvNote"))},${escape(`${SALES_TAX_NOTE} ${t("mny.x.csvNoTips")}`)}`);
+    lines.push(`${escape(t("mny.x.csvNote"))},${escape(`${SALES_TAX_NOTE} ${other ? t("mny.x.tipsListed") : t("mny.x.csvNoTips")}`)}`);
 
     // WAS `triggerDownload` (createObjectURL + <a download> + click), which is
     // a silent no-op in WKWebView — this button did nothing in the shipped app
@@ -231,7 +250,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     });
   };
 
-  const downloadPDF = async (rows: ExportRow[], label: string, shown: string) => {
+  const downloadPDF = async (rows: ExportRow[], other: OtherEarning[] | null, label: string, shown: string) => {
     const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
       import("jspdf"),
       import("jspdf-autotable"),
@@ -256,7 +275,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     doc.text(t("mny.x.pdfPeriod", { period: shown }), 40, 85);
     doc.text(t("mny.x.pdfGenerated", { date: new Date().toLocaleDateString(locale, { dateStyle: "long" }) }), 40, 100);
 
-    autoTable(doc, {
+    if (rows.length) autoTable(doc, {
       startY: 120,
       head: [[t("mny.x.csvDate"), t("mny.x.pdfColJob"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.pdfColTax"), t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet")]],
       body: rows.map((r) => [
@@ -283,11 +302,37 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
       },
     });
 
-    const finalY = (doc as JsPDFWithAutoTable).lastAutoTable?.finalY || 200;
+    if (other?.length) {
+      const groups = groupOtherEarnings(other);
+      const summary: [string, number][] = [
+        ...(rows.length ? [[t("mny.x.subtotal.job"), sumDollars([totals.net])] as [string, number]] : []),
+        ...groups.map((g) => [t(`mny.x.subtotal.${g.kind}`), g.total] as [string, number]),
+        [t("mny.x.allPaid"), sumDollars([totals.net, ...groups.map((g) => g.total)])],
+      ];
+      autoTable(doc, {
+        startY: rows.length ? ((doc as JsPDFWithAutoTable).lastAutoTable?.finalY || 200) + 20 : 120,
+        head: [[t("mny.x.typeCol"), t("mny.x.csvDate"), t("mny.x.whatCol"), t("mny.x.amountCol")]],
+        body: groups.flatMap((g) => g.rows.map((r) => [t(`mny.x.type.${r.kind}`), r.date_paid, r.title ?? "", `$${r.amount.toFixed(2)}`])),
+        foot: summary.map(([label2, sum]) => ["", "", label2, `$${sum.toFixed(2)}`]),
+        // The totals once, at the end: a repeated foot on every page would read as page totals.
+        showFoot: "lastPage",
+        styles: { fontSize: 8, cellPadding: 4 },
+        headStyles: { fillColor: [40, 40, 40] },
+        footStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: "bold" },
+        columnStyles: { 3: { halign: "right" } },
+      });
+    }
+
+    // With no room left under the last table the note goes on a page of its own, never off the sheet.
+    let finalY = (doc as JsPDFWithAutoTable).lastAutoTable?.finalY || 200;
+    if (finalY + 60 > 612) {
+      doc.addPage();
+      finalY = 20;
+    }
     doc.setFontSize(8);
     doc.setTextColor(100);
     doc.text(
-      `${SALES_TAX_NOTE} ${t("mny.x.pdfKeep")}`,
+      `${SALES_TAX_NOTE} ${other ? t("mny.x.pdfKeepAll") : t("mny.x.pdfKeep")}`,
       40,
       finalY + 24,
       { maxWidth: 720 }

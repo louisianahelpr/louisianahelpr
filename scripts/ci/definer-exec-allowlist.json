@@ -255,6 +255,7 @@
     "get_helper_completed_counts(uuid[])": "client",
     "get_helper_distances_from_job(uuid, uuid[])": "client",
     "get_helper_earnings_export(uuid, date, date)": "client",
+    "get_other_earnings_export(uuid, date, date)": "reviewed 2026-12-21 (Q14): FTU-1356 (20261221205004), STABLE; the member's own paid sales, deliveries, tips and referral cash-outs for the earnings statement; raises unless auth.uid() is the member or an admin (a NULL caller raises), the rule get_helper_earnings_export has",
     "get_helper_on_time_percents(uuid[])": "client",
     "get_helper_repeat_hire_percents(uuid[])": "client",
     "get_helper_tiers(integer)": "client",

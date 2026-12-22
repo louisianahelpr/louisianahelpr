@@ -176,8 +176,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // the payment_status half: money committed (`payout_pending`) or moved
   // (`released`). See the state table in earningsTabHelpers.ts.
   const completedJobs = earningsJobs.filter(isEarnedJob);
-  // FTU-1377: anything to download (earned job, sale payout, Stripe payout); with none the download items stay hidden.
-  const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;
+  // FTU-1377: anything to download (earned job, tip, sale payout, Stripe payout); with none the download items stay hidden.
+  const hasExportable = completedJobs.length > 0 || tips.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;
   const feeDue = firstPayoutFeeDueFrom(completedJobs, firstPayoutFee);
   // Q3-24: no job rows, tips, sales or Stripe account at all (data, never role). "No sales" only once both sales reads
   // answered (salesKnown): a failed or unfinished read is not "no sales".

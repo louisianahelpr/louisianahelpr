@@ -1,0 +1,34 @@
+/**
+ * FTU-1356 / FTU-0674: what the earnings statement lists besides jobs (sales, deliveries, tips, referral cash-outs),
+ * read by get_other_earnings_export (20261221205004). Pure math plus one read, so the CSV and the PDF add up the same way.
+ */
+import { supabase } from "@/integrations/supabase/client";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
+
+export const OTHER_KINDS = ["sale", "delivery", "tip", "referral"] as const;
+export type OtherKind = (typeof OTHER_KINDS)[number];
+export interface OtherEarning { kind: OtherKind; date_paid: string; title: string | null; amount: number }
+
+/** null = the database does not have the read yet; the statement is then jobs only, and says so. Any other error throws. */
+export async function fetchOtherEarnings(memberId: string, start: string, end: string): Promise<OtherEarning[] | null> {
+  const { data, error } = await supabase.rpc("get_other_earnings_export", { _member_id: memberId, _start_date: start, _end_date: end });
+  if (error) {
+    if (isMissingRpcNamed(error, "get_other_earnings_export")) return null;
+    throw error;
+  }
+  return (data ?? [])
+    .filter((r) => (OTHER_KINDS as readonly string[]).includes(r.kind))
+    .map((r) => ({ kind: r.kind as OtherKind, date_paid: r.date_paid, title: r.title, amount: Number(r.amount) }));
+}
+
+/** Summed in cents: no float drift in a tax file. */
+export function sumDollars(amounts: number[]): number {
+  return amounts.reduce((s, a) => s + Math.round(a * 100), 0) / 100;
+}
+
+/** The kinds that have rows, in statement order, each with its rows and subtotal. */
+export function groupOtherEarnings(rows: OtherEarning[]) {
+  return OTHER_KINDS.map((kind) => ({ kind, rows: rows.filter((r) => r.kind === kind) }))
+    .filter((g) => g.rows.length > 0)
+    .map((g) => ({ ...g, total: sumDollars(g.rows.map((r) => r.amount)) }));
+}

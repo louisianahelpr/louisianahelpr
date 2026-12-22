@@ -13786,6 +13786,19 @@
     "nargs": 0
    }
   ],
+  "get_other_earnings_export": [
+   {
+    "anon": false,
+    "args": [
+     "_member_id",
+     "_start_date",
+     "_end_date"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
   "get_parish_activity": [
    {
     "anon": false,

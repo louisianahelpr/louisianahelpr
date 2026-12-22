@@ -850,7 +850,7 @@ asked and are the lane's default, owner to confirm.
 | O8 | The balance of a custom order | Charged in the app at pickup | decided 2026-10-17 |
 | O9 | Messages | Each SECTION has its own Messages button at its top, opening only that section's conversations (Jobs, Declutter, Shops, Rentals never mixed); one shared inbox component filtered by section is fine; no global Messages tab, no mixed tabs | decided (owner, via lead) |
 | O10 | Follower alerts | New items and specials | default |
-| O11 | "Verified shop" | ID checked + payouts on + 5 completed orders + no active strike | decided 2026-10-17 |
+| O11 | "Verified shop" | Payouts on + 5 handed-over orders from 5 different buyers + no active strike (the ID part dropped out with the 2026-11-20 no-ID ruling for Shops) | decided 2026-10-17; built SHO-424 |
 | O12 | Specials / seasonal posts | Free, at most 30 days, separate from boosts | default |
 | O13 | Who can bid on a posted job | Anyone, as quotes already allow; shops in the job's category are alerted | decided 2026-10-17 |
 | O14 | Which shops are alerted | The nearest 10 shops in the category within 25 miles | decided 2026-10-17 |

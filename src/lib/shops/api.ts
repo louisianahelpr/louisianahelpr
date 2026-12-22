@@ -34,6 +34,8 @@ function rpcData<T>(result: { data: T; error: { message: string } | null }, word
 }
 
 export interface ShopBadges {
+  /** SHO-424: "Verified shop" (payouts on, 5 buyers served, no active strike). Absent from an older server's answer. */
+  verified?: boolean;
   id_checked: boolean;
   licensed: boolean;
   insured: boolean;

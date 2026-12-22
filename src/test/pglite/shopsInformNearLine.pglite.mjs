@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221209008_shops_inform_near_line_alert.sql (SHO-521).
+ * PGlite proof for 20261221210908_shops_inform_near_line_alert.sql (SHO-521).
  *
  * Admins are told once when a shop reaches 150 sales or $4,000 in 12 months, once more when it reaches both legal
  * numbers (200 sales and $5,000), never for seed orders, test members, uncaptured holds or sales over 12 months old.
@@ -18,7 +18,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261221209008_shops_inform_near_line_alert.sql`, "utf8");
+const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261221210908_shops_inform_near_line_alert.sql`, "utf8");
 const bellSql = readFileSync(`${DIR}20261112061000_admin_activity_bell.sql`, "utf8");
 const at = bellSql.indexOf("CREATE OR REPLACE FUNCTION public.admin_activity_notice(");
 const NOTICE = bellSql.slice(at, bellSql.indexOf("$fn$;", at) + 5);

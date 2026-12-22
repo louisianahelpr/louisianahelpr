@@ -7,7 +7,7 @@ import type { ReportedShop } from "@/lib/shops/reports";
 import { report } from "@/lib/errorLogger";
 
 // Q1947 (20261105225245): shop_talk_message, a message in a shop chat.
-// SHO-336 (20261221208030): shop_custom_request, what a buyer asked for or the shop's price note on it.
+// SHO-336 (20261221210830): shop_custom_request, what a buyer asked for or the shop's price note on it.
 const SHOP_REPORTS: readonly string[] = ["shop", "shop_item", "shop_talk_message", "shop_custom_request"];
 /** A report about a shop, one of its items, a message in a shop chat, or a custom request. */
 export const isShopReport = (t: string) => SHOP_REPORTS.includes(t);

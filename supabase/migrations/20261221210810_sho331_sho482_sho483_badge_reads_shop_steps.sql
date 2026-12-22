@@ -10,7 +10,7 @@
 --      shop_refund_sweep 20261112200351 ready_date + 1, plus 3 days). STABLE sql, SECURITY DEFINER
 --      (shop_custom_requests is not granted to members), the caller read as (SELECT auth.uid()).
 --   2. my_badge_reads (RESTATED from 20261216120300, its newest definition; only the lines marked CHANGED
---      20261221208010 differ): a 'shop_steps' section; is_digital, helpr_unfilled_at and each line's at_buyer.
+--      20261221210810 differ): a 'shop_steps' section; is_digital, helpr_unfilled_at and each line's at_buyer.
 -- MONEY: none moves; no amount is returned. AUTHZ: one new definer helper, granted to authenticated, returning only the
 -- caller's own rows (needs lh-authz-rls review); allowlisted in scripts/ci/definer-exec-allowlist.json.
 -- REPLAY-SAFE: CREATE OR REPLACE only.
@@ -145,7 +145,7 @@ BEGIN
                    'accepted_at', so.accepted_at, 'captured_at', so.captured_at, 'closed_at', so.closed_at,
                    'handover_mode', so.handover_mode, 'handed_over_at', so.handed_over_at,
                    'fulfillment', so.fulfillment, 'delivery_cents', so.delivery_cents,
-                   -- CHANGED 20261221208010 (SHO-483): Coming up says "Deliver", "Appointment" or nothing (a download).
+                   -- CHANGED 20261221210810 (SHO-483): Coming up says "Deliver", "Appointment" or nothing (a download).
                    'is_digital', so.is_digital, 'helpr_unfilled_at', so.helpr_unfilled_at,
                    'shop_order_lines', COALESCE((
                      SELECT jsonb_agg(jsonb_build_object(
@@ -236,7 +236,7 @@ BEGIN
     v_out := v_out || jsonb_build_object('shop_requests', v_part);
   END IF;
 
-  -- CHANGED 20261221208010 (SHO-331, SHO-482): the Shops steps with a deadline beyond an order or a request to answer:
+  -- CHANGED 20261221210810 (SHO-331, SHO-482): the Shops steps with a deadline beyond an order or a request to answer:
   -- a price a shop sent the caller, the rest of a deposit order whose charge failed, and a ready photo not posted yet.
   IF 'shop_steps' = ANY (p_keys) THEN
     BEGIN

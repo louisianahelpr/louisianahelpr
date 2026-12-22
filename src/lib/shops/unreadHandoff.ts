@@ -2,7 +2,7 @@
  * SHO-405: THE MESSAGES BADGE TAKES ITS SHOP CHAT COUNT FROM THE BADGE READ. The Messages badge
  * (useShopTalksInBadge, both navs) read the whole shop chat list on every signed-in page just to count the unread
  * ones. The one badge read every page makes (my_badge_reads, src/lib/badgeReads.ts) now carries that count as its
- * 'shop_talks_unread' section (migration 20261221209006). The two live in separate chunks, so they meet here, as the
+ * 'shop_talks_unread' section (migration 20261221210906). The two live in separate chunks, so they meet here, as the
  * online pill and the badge read do (src/lib/helprTasks/onlineHandoff.ts):
  *
  * - the badge read hands over the count, or null when it could not read it;

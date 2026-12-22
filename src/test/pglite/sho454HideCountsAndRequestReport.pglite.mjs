@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221208030 (SHO-454, SHO-336, SHO-334): the hide dialog's counts come from the server and match
+ * PGlite proof for 20261221210830 (SHO-454, SHO-336, SHO-334): the hide dialog's counts come from the server and match
  * what the hide then does; a custom request can be reported by either side, about the other side's words only; the
  * shop's side of a request carries the buyer's first name.
  *
@@ -18,7 +18,7 @@ import { readdirSync, readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = "20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql";
+const THIS = "20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 
 const MUTANTS = {

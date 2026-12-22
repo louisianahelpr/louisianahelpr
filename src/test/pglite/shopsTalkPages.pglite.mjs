@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for SHO-414 (20261221209005_shops_talk_in_pages): an open shop chat is read in parts. The newest 100
+ * PGlite proof for SHO-414 (20261221210905_shops_talk_in_pages): an open shop chat is read in parts. The newest 100
  * first, the 100 before a message on asking, and only what came after the newest one held on each check. Who may read
  * is still shops_talk_view's answer: a stranger, a signed-out caller and a member without Shops are refused as before.
  *
@@ -18,7 +18,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const FILES = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort();
-const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261221209005_shops_talk_in_pages.sql`, "utf8");
+const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261221210905_shops_talk_in_pages.sql`, "utf8");
 
 /** The newest CREATE of a function, as its file writes it. */
 function newestFn(name) {
@@ -84,7 +84,7 @@ const first = await page(BUYER, `'${TALK}'`);
 check(span(first).startsWith("151-250 (100) earlier=true"), "the first read is the newest 100, and says there are more", span(first));
 check(first.other_label === "Ruth's Bakery" && first.side === "buyer" && first.open === true, "the rest of the chat comes with it", JSON.stringify({ ...first, messages: 0 }));
 check(first.messages[99]?.mine === false && first.messages[98]?.mine === true, "whose message is whose is kept");
-// SHO-390/SHO-391 (20261221208020): what a message is about, and that one was taken down, reach each part.
+// SHO-390/SHO-391 (20261221210820): what a message is about, and that one was taken down, reach each part.
 await db.exec(`UPDATE public.shop_talk_messages SET about_order_id = '${M(1)}', removed_at = now() WHERE id = '${M(250)}'`);
 const about = (await page(BUYER, `'${TALK}'`)).messages[99];
 check(about?.about === "Pecan pie" && about?.removed === true, "about and removed come with the part", JSON.stringify(about));

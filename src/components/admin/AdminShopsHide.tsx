@@ -1,6 +1,6 @@
 /**
  * SHO-444 (deep audit Shops 14#10 + 14#36): hide a shop, or show a hidden one again, from Admin > Shops orders, not
- * only from a member's report. Both go through shops_admin_set_hidden (newest 20261221208030), which tells the owner
+ * only from a member's report. Both go through shops_admin_set_hidden (newest 20261221210830), which tells the owner
  * either way, closes the shop's open orders on a hide, and writes admin_audit_log. Offered on Find a shop or order's
  * rows, on Problems rows and on the paperwork rows.
  */

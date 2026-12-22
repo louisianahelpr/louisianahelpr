@@ -231,13 +231,13 @@ describe("fix queue 12-03 Q4-31", () => {
   it("DEC-471: a shop delivery's chat notice goes to the buyer and the shop as shops_messages", () => {
     const f = flat("helpr_task_send_message");
     // Q4-99 (20261211190100) restates it after Q4-31 (chat alerts name the item); the shop-delivery routing stays.
-    expect(DEFS.get("helpr_task_send_message")?.file).toBe("20261221209004_shops_notices_name_and_open_the_order.sql"); // FTUD M8, then SHO-488 (the link opens the order), restated it
+    expect(DEFS.get("helpr_task_send_message")?.file).toBe("20261221210904_shops_notices_name_and_open_the_order.sql"); // FTUD M8, then SHO-488 (the link opens the order), restated it
     expect(f).toContain("CASE WHEN t.source_kind = 'shop_delivery' AND v_to IS DISTINCT FROM t.helpr_id THEN 'shops_messages' ELSE 'declutter_sales' END");
   });
 
   it("DEC-294: a payout settled by hand tells its payee it was sent", () => {
     const f = flat("admin_payout_settle_by_hand");
-    expect(DEFS.get("admin_payout_settle_by_hand")?.file).toBe("20261221209007_shops_refund_gift_share.sql");
+    expect(DEFS.get("admin_payout_settle_by_hand")?.file).toBe("20261221210907_shops_refund_gift_share.sql");
     expect(f).toContain("PERFORM public.declutter_notify(v_payee, 'payment', 'Your payout was sent',");
     expect(f).toContain("public.declutter_order_items_named(v_paid_order)");
   });

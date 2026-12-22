@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221209009_shop_specials.sql (SHO-502): one special per shop, up to 30 days; its followers are
+ * PGlite proof for 20261221210909_shop_specials.sql (SHO-502): one special per shop, up to 30 days; its followers are
  * told once when it starts, through the same shops_following kind and 24-hour collapse as a new item.
  *
  *   node src/test/pglite/shopSpecials.pglite.mjs                       # ALL PASS (migration 3x)

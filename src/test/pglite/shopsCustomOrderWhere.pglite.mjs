@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for SHO-328 + SHO-350: 20261221209001_shops_custom_order_where_and_reopened.sql, applied 3x.
+ * PGlite proof for SHO-328 + SHO-350: 20261221210901_shops_custom_order_where_and_reopened.sql, applied 3x.
  *   A custom service priced "at the buyer's place" freezes at_buyer on its order line, so the pickup address is refused;
  *   an order that falls through stamps reopened_at on its request while the price is good, and a new order clears it.
  *
@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const FIX = "20261221209001_shops_custom_order_where_and_reopened.sql";
+const FIX = "20261221210901_shops_custom_order_where_and_reopened.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 
 let failures = 0;

@@ -13,7 +13,7 @@
  * - The same read carries the "Online for deliveries" pill's row ('delivery_online', migration 20261106053703),
  *   handed to the pill through src/lib/helprTasks/onlineHandoff.ts; anything but an array hands over "could not read",
  *   and the pill makes its own old read.
- * - SHO-405: 'shop_talks_unread' (20261221209006) is the Messages badge's count of unread shop chats, handed over
+ * - SHO-405: 'shop_talks_unread' (20261221210906) is the Messages badge's count of unread shop chats, handed over
  *   through src/lib/shops/unreadHandoff.ts, never seeded into a query.
  * Proof: src/test/pglite/myBadgeReads.pglite.mjs. Guards: src/test/badgeReadsOneRequest.test.ts,
  * src/test/onlinePillTakesBadgeRow.test.tsx.

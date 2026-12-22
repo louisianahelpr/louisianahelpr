@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for SHO-422 (20261221209003_shops_permit_renewal_keeps_the_badge.sql): a renewal waiting for a check
+ * PGlite proof for SHO-422 (20261221210903_shops_permit_renewal_keeps_the_badge.sql): a renewal waiting for a check
  * leaves "Permit on file" up; turning it down leaves it up; approving it replaces the old copy; the owner sees both
  * rows; no expiry reminder while a newer copy waits; files no permit names are listed for removal, never a named one.
  *
@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261221209003_shops_permit_renewal_keeps_the_badge.sql";
+const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261221210903_shops_permit_renewal_keeps_the_badge.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };

@@ -478,7 +478,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     if (nothingToHandBack && delivery) return json({ error: "service_no_delivery" }, 409);
   }
   // SHO-328, SHO-329: the same early answers for a custom order, read from the shop's price on the request (the line
-  // snapshot copies at_buyer from there, 20261221209001). Only the buyer's own request: for anyone else the SQL refuses.
+  // snapshot copies at_buyer from there, 20261221210901). Only the buyer's own request: for anyone else the SQL refuses.
   if (customRequestId) {
     const { data: askedRow, error: askedErr } = await admin.from("shop_custom_requests").select("at_buyer, subtype")
       .eq("id", customRequestId).eq("buyer_id", user.id).maybeSingle();

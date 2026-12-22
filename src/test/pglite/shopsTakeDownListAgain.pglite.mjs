@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for SHO-120: 20261221209002_shops_take_down_and_list_again.sql, applied 3x.
+ * PGlite proof for SHO-120: 20261221210902_shops_take_down_and_list_again.sql, applied 3x.
  *   Taking a listed item down keeps its photos; the owner sees it and lists it again as a draft whose statements and
  *   approval start over; a draft is still deleted; nobody else sees, counts or relists it.
  *
@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const FIX = "20261221209002_shops_take_down_and_list_again.sql";
+const FIX = "20261221210902_shops_take_down_and_list_again.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 
 let failures = 0;

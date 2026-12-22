@@ -52,7 +52,7 @@ export type ShopPhotoKind = "logo" | "cover" | "gallery";
 interface ShopPhoto {
   id: string;
   kind: ShopPhotoKind;
-  /** SHO-047 (20261221208050): answered to the shop's own owner only (it starts with their user id). */
+  /** SHO-047 (20261221210850): answered to the shop's own owner only (it starts with their user id). */
   storage_path?: string;
   /** SHO-047: everyone else's way to the photo: the signed ref shop-photo serves. */
   photo_ref?: string;
@@ -191,7 +191,7 @@ export async function fetchMyShopId(): Promise<string | null> {
 
 /**
  * SHO-004 (L91): the member's own shop id while Shops is switched off for them. shops_my_shop_id refuses then
- * (require_feature); shops_own_shop_id (20261221208050) does not, so the dashboard can still finish its open orders
+ * (require_feature); shops_own_shop_id (20261221210850) does not, so the dashboard can still finish its open orders
  * (ShopsGate allowOpenOrders, ShopDashboardView). A closed shop (SHO-036) is no shop.
  * SHO-047: it was a read of the shops table by owner_id, which no member may read any more.
  */

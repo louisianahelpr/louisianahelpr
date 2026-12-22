@@ -105,7 +105,7 @@ describe("declutter-photo-purge", () => {
     expect(handoverCalls()).toHaveLength(0);
   });
 
-  // SHO-422 (20261221209003): the same run removes shop permit copies no permit row names, re-checked per batch.
+  // SHO-422 (20261221210903): the same run removes shop permit copies no permit row names, re-checked per batch.
   it("the cron's run removes the shop permit copies a renewal left behind, a member's own call never does", async () => {
     const OLD = "22222222-2222-2222-2222-222222222222/shop-permits/food_permit-1762800000000.pdf";
     const NAMED = "22222222-2222-2222-2222-222222222222/shop-permits/food_permit-1762800000001.pdf";

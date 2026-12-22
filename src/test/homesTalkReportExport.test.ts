@@ -5,8 +5,8 @@
  * side sees only the other's first name). Reads the EFFECTIVE (newest) definitions; behaviour on a real database is
  * src/test/pglite/homesTalkReportExport.pglite.mjs (3x, both worlds, 12 planted defects red).
  *
- * @mutate supabase/migrations/20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql |       IF v_htm_side = htm.sender_side THEN |       IF false THEN
- * @mutate supabase/migrations/20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql | IF v_htm_side IS NULL OR NOT public.feature_enabled_for('rentals') THEN | IF v_htm_side IS NULL THEN
+ * @mutate supabase/migrations/20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql |       IF v_htm_side = htm.sender_side THEN |       IF false THEN
+ * @mutate supabase/migrations/20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql | IF v_htm_side IS NULL OR NOT public.feature_enabled_for('rentals') THEN | IF v_htm_side IS NULL THEN
  * @mutate supabase/migrations/20261217024427_export_my_data_shops_money_and_details.sql | ELSE to_jsonb(t) - 'member_id' - 'member_notified_at' | ELSE to_jsonb(t) - 'member_notified_at'
  * @mutate supabase/migrations/20261217024427_export_my_data_shops_money_and_details.sql | jsonb_build_object('home_talk_messages', (SELECT coalesce(jsonb_agg(jsonb_build_object( | jsonb_build_object('home_talk_messages', (SELECT coalesce(jsonb_agg(jsonb_build_object('sender_id', t.sender_id,
  */

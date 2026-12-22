@@ -11,8 +11,8 @@
  * @mutate src/components/shops/ShopView.tsx | <ShopSpecial shopId={s.id} /> | {null}
  * @mutate src/components/shops/PublicShopView.tsx | <ShopSpecial shopId={shop.id} /> | {null}
  * @mutate src/components/shops/ShopEditView.tsx | <ShopSpecialEditor shopId={myId.data} lockedNote={lockedNote} /> | {null}
- * @mutate supabase/migrations/20261221209009_shop_specials.sql | AND NOT public.are_users_blocked(f.user_id, v_shop.owner_id)\n       AND public.feature_enabled_for_user('shops', f.user_id)\n       AND NOT EXISTS | AND NOT EXISTS
- * @mutate supabase/migrations/20261221209009_shop_specials.sql | BETWEEN starts_on AND starts_on + 30) | BETWEEN starts_on AND starts_on + 300)
+ * @mutate supabase/migrations/20261221210909_shop_specials.sql | AND NOT public.are_users_blocked(f.user_id, v_shop.owner_id)\n       AND public.feature_enabled_for_user('shops', f.user_id)\n       AND NOT EXISTS | AND NOT EXISTS
+ * @mutate supabase/migrations/20261221210909_shop_specials.sql | BETWEEN starts_on AND starts_on + 30) | BETWEEN starts_on AND starts_on + 300)
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

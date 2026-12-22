@@ -11,7 +11,7 @@
  *    setup fee is named on its own, charged once per account.
  */
 // @mutate supabase/migrations/20261216120900_shops_request_one_unpaid_order_per_pair.sql | It is in Shops > Orders.'; | It is in Shops > My orders.';
-// @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |         format('You paid $%s%s. Open Shops > Orders and tap Download. | format('You paid $%s%s. Open Shops > My orders and tap Download.
+// @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |         format('You paid $%s%s. Open Shops > Orders and tap Download. | format('You paid $%s%s. Open Shops > My orders and tap Download.
 // @mutate src/lib/i18n/enShopsBrowse.ts | "shb.sp.dl.payWithSetup": "You pay {total} ({items} and a {setup} account setup fee, charged once per account) | "shb.sp.dl.payWithSetup": "You pay {total} ({items} and a {setup} account setup fee)
 // @mutate supabase/functions/_shared/digitalFileCheck.ts | const leaf = (entryName.split(/[/\\]/).pop() ?? "") | const leaf = (entryName)
 // @mutate supabase/functions/_shared/digitalFileCheck.ts | \u202a-\u202e |

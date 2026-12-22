@@ -169,8 +169,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
     // Digital downloads: files and the download rule (20261108182917), buying one (20261108185110).
     const DIGITAL = ["20261108182917_shops_digital_downloads.sql", "20261108185110_shops_digital_checkout.sql"]
       .map((f) => blankSqlComments(readFileSync(join(MIG_DIR, f), "utf8"))).join("\n");
-    // Shop specials (20261221209009).
-    const SPECIALS = blankSqlComments(readFileSync(join(MIG_DIR, "20261221209009_shop_specials.sql"), "utf8"));
+    // Shop specials (20261221210909).
+    const SPECIALS = blankSqlComments(readFileSync(join(MIG_DIR, "20261221210909_shop_specials.sql"), "utf8"));
     const raised = new Set([...(MIG + ITEMS + ORDERS + PICKUP + HANDOVER + READY_TAP + FAQS + REFUNDS + HANDOVER_RULE + TALK + REVIEWS + VARIANTS + AT_BUYER + PICKUP_ZIP + DELIVERY + CUSTOM + PREORDERS + DIGITAL + SPECIALS).matchAll(/RAISE EXCEPTION '([a-z0-9_]+)'/g)].map((m) => m[1]));
     raised.add("feature_disabled"); // require_feature's code
     // A buyer's under_18 (shops_send_custom_request, shops_request_order) has its own words: SHOPS_RPC_ERROR_COPY maps

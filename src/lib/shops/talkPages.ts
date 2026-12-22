@@ -1,5 +1,5 @@
 /**
- * SHO-414: an open shop chat is read in parts (shops_talk_page, 20261221209005): the newest 100 messages first, "Show
+ * SHO-414: an open shop chat is read in parts (shops_talk_page, 20261221210905): the newest 100 messages first, "Show
  * earlier" for the 100 before those, and every 15 seconds only what came after the newest one held. The parts are
  * joined here by message id, so an overlap never shows a message twice.
  */

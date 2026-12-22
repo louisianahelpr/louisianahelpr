@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221208010_sho331_sho482_sho483_badge_reads_shop_steps.sql.
+ * PGlite proof for 20261221210810_sho331_sho482_sho483_badge_reads_shop_steps.sql.
  *   SHO-331 / SHO-482: my_badge_reads 'shop_steps' returns the caller's own steps only: a standing price sent to them
  *     (not expired, not across a block), the rest of a deposit order whose charge failed (not once paid), and their
  *     shop's paid porch order on or past its ready day with no ready photo; each with when it runs out. No amounts.
@@ -86,7 +86,7 @@ INSERT INTO public.shop_handovers VALUES ('f0000000-0000-4000-8000-000000000004'
 INSERT INTO public.shop_order_lines (order_id, title, kind, at_buyer) SELECT id, 'Cake', 'item', true FROM public.shop_orders;
 `);
 
-for (let i = 0; i < 3; i++) await db.exec(file(skip ? "20261216120300_sho241_sho230_badge_reads_shop_parts" : "20261221208010_sho331_sho482_sho483_badge_reads_shop_steps"));
+for (let i = 0; i < 3; i++) await db.exec(file(skip ? "20261216120300_sho241_sho230_badge_reads_shop_parts" : "20261221210810_sho331_sho482_sho483_badge_reads_shop_steps"));
 ok(true, "migration applied 3x without error (replay-safe)");
 
 async function as(uid, sql) {

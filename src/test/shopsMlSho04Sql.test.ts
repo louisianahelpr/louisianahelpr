@@ -4,7 +4,7 @@
  * that drops a fix turns this red.
  *
  * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql | 'Order cancelled late', 'No-show recorded', | 'No-show recorded',
- * @mutate supabase/migrations/20261221209007_shops_refund_gift_share.sql |   IF v_outcome IN ('closed_refunded', 'closed_partially_refunded') THEN | IF false THEN
+ * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql |   IF v_outcome IN ('closed_refunded', 'closed_partially_refunded') THEN | IF false THEN
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";

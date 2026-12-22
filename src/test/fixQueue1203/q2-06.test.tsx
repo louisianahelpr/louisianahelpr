@@ -243,7 +243,7 @@ describe("SHO-041: Shops strikes and a hidden shop", () => {
   it("SHO-041 hiding always tells the owner (newest shops_admin_set_hidden), and the admin toast says so", () => {
     const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
     const def = defs.get("shops_admin_set_hidden");
-    expect(def?.file).toBe("20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql");
+    expect(def?.file).toBe("20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql");
     const body = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
     expect(body).toContain("IF p_hidden AND NOT v_was_hidden THEN PERFORM public.declutter_notify(v_owner, 'warning', 'Your shop is hidden',");
     expect(body).toContain("ELSIF NOT p_hidden AND v_was_hidden THEN PERFORM public.declutter_notify(v_owner, 'info', 'Your shop is showing again',");

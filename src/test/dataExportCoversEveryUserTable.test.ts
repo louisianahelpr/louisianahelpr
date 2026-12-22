@@ -128,7 +128,7 @@ const tables = publicTables();
 const userCols = userKeyedColumns(tables);
 const defs = latestFunctionDefs(MIGRATIONS);
 // SHO-502: the body prod runs, with in-place rewrites (pg_get_functiondef + regexp_replace) replayed, so a section added
-// that way (20261221209009 shop_specials) is read, and one removed that way is missed here too.
+// that way (20261221210909 shop_specials) is read, and one removed that way is missed here too.
 const body = effectiveDefs(MIGRATIONS).get("export_my_data")?.stmt ?? "";
 const sections = exportSections(body);
 const sectionOf = (table: string) => EXPORTED[table]?.section ?? table;

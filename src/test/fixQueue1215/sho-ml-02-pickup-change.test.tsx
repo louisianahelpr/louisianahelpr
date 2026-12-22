@@ -4,7 +4,7 @@
  * failed; planted "no 7-day window" 2 failed). This pins the trigger, the Spanish notice and the owner's line.
  *
  * @mutate supabase/migrations/20261216191900_shops_pickup_address_change_tells_buyers.sql |   AFTER UPDATE OF line1, line2, city, postal_code ON public.shop_pickup_addresses | AFTER UPDATE OF line1 ON public.shop_pickup_addresses
- * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |        AND NOT EXISTS (SELECT 1 FROM public.shop_order_lines l WHERE l.order_id = so.id AND l.at_buyer) |        AND true
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |        AND NOT EXISTS (SELECT 1 FROM public.shop_order_lines l WHERE l.order_id = so.id AND l.at_buyer) |        AND true
  * @mutate src/components/shops/ShopPickupAddressSection.tsx | {current.data && <p className="text-ds-11 text-muted-foreground" data-testid="shop-pickup-buyers-told">{t("sed.pk.buyersTold")}</p>} | {null}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

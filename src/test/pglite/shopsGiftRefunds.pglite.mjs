@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * SHO-307 / Q2105 (PGlite proof for 20261221209007_shops_refund_gift_share): a refund of an order paid partly with a
+ * SHO-307 / Q2105 (PGlite proof for 20261221210907_shops_refund_gift_share): a refund of an order paid partly with a
  * gift card gives the gift share back to the buyer's gift balance and asks Stripe only for what the card paid.
  *   (1) a full refund of a mixed order: gift back whole, the card part never more than the charge;
  *   (2) the buyer's own cancel: the card fee is figured on the card charge and kept out of the card part;
@@ -24,7 +24,7 @@ import { readFileSync, readdirSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const FILE = "20261221209007_shops_refund_gift_share.sql";
+const FILE = "20261221210907_shops_refund_gift_share.sql";
 const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + FILE;
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;

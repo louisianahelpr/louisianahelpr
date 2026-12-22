@@ -11,17 +11,17 @@
  * @mutate supabase/functions/shop-digital/index.ts |   const off = await requireFeature(admin, "shops", user, corsHeaders);\n  if (off) return off;\n |
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql | VALUES ('shop-digital', 'shop-digital', false, 104857600, | VALUES ('shop-digital', 'shop-digital', true, 104857600,
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   IF o.is_digital AND NOT COALESCE(p_allow_problem, false) THEN |   IF false THEN
- * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |   IF o.is_digital AND p_how = 'auto' AND o.captured_at + interval '72 hours' > now() THEN |   IF false THEN
- * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |          OR (o.is_digital AND o.captured_at + interval '72 hours' <= now())) |          OR (o.is_digital AND o.captured_at + interval '24 hours' <= now()))
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |   IF o.is_digital AND p_how = 'auto' AND o.captured_at + interval '72 hours' > now() THEN |   IF false THEN
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |          OR (o.is_digital AND o.captured_at + interval '72 hours' <= now())) |          OR (o.is_digital AND o.captured_at + interval '24 hours' <= now()))
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND o.status IN ('accepted', 'handed_over')\n       AND o.captured_at IS NOT NULL | AND o.status IN ('accepted', 'handed_over', 'refunded')\n       AND o.captured_at IS NOT NULL
  * Review 11-08 (money BLOCK): the snapshot trigger is restated from its NEWEST body; a paid-not-captured order counts
  * as bought; the card that pays is the address taxed; a hand refund or a chargeback ends the download.
- * @mutate supabase/migrations/20261221209001_shops_custom_order_where_and_reopened.sql |       (SELECT st.tax_kind FROM public.shop_custom_requests cr | (SELECT NULL::text FROM public.shop_custom_requests cr
- * @mutate supabase/migrations/20261221209001_shops_custom_order_where_and_reopened.sql |   NEW.at_buyer := COALESCE(NEW.kind = 'service' AND | NEW.at_buyer := COALESCE(false AND
+ * @mutate supabase/migrations/20261221210901_shops_custom_order_where_and_reopened.sql |       (SELECT st.tax_kind FROM public.shop_custom_requests cr | (SELECT NULL::text FROM public.shop_custom_requests cr
+ * @mutate supabase/migrations/20261221210901_shops_custom_order_where_and_reopened.sql |   NEW.at_buyer := COALESCE(NEW.kind = 'service' AND | NEW.at_buyer := COALESCE(false AND
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND NOT EXISTS (SELECT 1 FROM public.shop_hand_refunds hr WHERE hr.order_id = o.id AND hr.failed_at IS NULL)); |        );
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND o.digital_access_revoked_at IS NULL\n |
  * @mutate supabase/migrations/20261216120900_shops_request_one_unpaid_order_per_pair.sql |                 AND o.status IN ('accepted', 'handed_over')) THEN |                 AND o.captured_at IS NOT NULL AND o.status IN ('accepted', 'handed_over')) THEN
- * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |   IF p_billing_matches IS NOT TRUE THEN |   IF false THEN
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |   IF p_billing_matches IS NOT TRUE THEN |   IF false THEN
  * @mutate supabase/migrations/20261204085809_shops_chargeback_on_every_order.sql |   UPDATE public.shop_orders SET digital_access_revoked_at = COALESCE(digital_access_revoked_at, now()) WHERE id = o.id; |   NULL;
  *
  * Slice 2 (checkout) behaviour: src/test/pglite/shopsDigitalCheckout.pglite.mjs (3x; NEW_MIGRATION=skip RED; planted

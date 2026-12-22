@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221208050 (SHO-047): a member who views a shop never gets its owner's user id, not from the
+ * PGlite proof for 20261221210850 (SHO-047): a member who views a shop never gets its owner's user id, not from the
  * page's two reads, not from a photo path, not from the REST tables. The owner still reads their own.
  *   node src/test/pglite/sho047ShopOwnerIdPrivate.pglite.mjs                    # ALL OK (migration applied 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/sho047ShopOwnerIdPrivate.pglite.mjs # red
@@ -78,7 +78,7 @@ await db.exec(fnFrom("20261216121000_shops_blocked_reads_as_not_found.sql", "sho
 await db.exec(policyFrom("20261017061155_shops_profiles.sql", "Owners delete own unattached shop photos"));
 await db.exec(policyFrom("20261017061157_shops_items.sql", "Owners delete own unattached shop item photos"));
 if (process.env.NEW_MIGRATION !== "skip") {
-  const sql = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261221208050_sho047_shop_owner_id_stays_private.sql`, "utf8");
+  const sql = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261221210850_sho047_shop_owner_id_stays_private.sql`, "utf8");
   for (let i = 0; i < 3; i++) await db.exec(sql);
 }
 const OWNER = U(1), BUYER = U(2), SHOP = U(10), ITEM = U(20), COVER = U(30), PHOTO = U(31);

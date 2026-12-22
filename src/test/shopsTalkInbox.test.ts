@@ -4,8 +4,8 @@
  * the whole shop-state rule. Reads the EFFECTIVE (newest) definitions and the screens that mount it; behaviour on a
  * real database is src/test/pglite/shopsTalkInbox.pglite.mjs (3x, 10 planted defects each RED).
  *
- * @mutate supabase/migrations/20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql |       IF v_stm_side = stm.sender_side THEN | IF false THEN
- * @mutate supabase/migrations/20261221208020_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |   IF NOT public.shop_state_ok_for(s.id, v_uid) THEN\n    RAISE EXCEPTION 'talk_closed' |   IF s.hidden_at IS NOT NULL THEN\n    RAISE EXCEPTION 'talk_closed'
+ * @mutate supabase/migrations/20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql |       IF v_stm_side = stm.sender_side THEN | IF false THEN
+ * @mutate supabase/migrations/20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |   IF NOT public.shop_state_ok_for(s.id, v_uid) THEN\n    RAISE EXCEPTION 'talk_closed' |   IF s.hidden_at IS NOT NULL THEN\n    RAISE EXCEPTION 'talk_closed'
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |      OR (v_uid IS DISTINCT FROM o.buyer_id AND v_uid IS DISTINCT FROM v_owner) THEN |      THEN
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql | REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC;
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NOT public.shop_state_ok_for(o.shop_id, v_uid) THEN | IF false THEN

@@ -37,7 +37,7 @@ export interface CustomRequest {
   id: string;
   shop_id: string;
   shop_name: string | null;
-  /** SHO-334 (20261221208030): who is asking, on the shop's side only; null on the buyer's own and on an older read. */
+  /** SHO-334 (20261221210830): who is asking, on the shop's side only; null on the buyer's own and on an older read. */
   buyer_first_name?: string | null;
   role: "buyer" | "shop";
   description: string;
@@ -52,7 +52,7 @@ export interface CustomRequest {
   closed_reason?: string | null;
   /** SHO-343 (20261217021244): the priced kind (made, home_food, farm, service); null before a price or on an older read. */
   kind?: string | null;
-  /** SHO-328 (20261221209001): the priced type, and whether the work is done at the buyer's place. */
+  /** SHO-328 (20261221210901): the priced type, and whether the work is done at the buyer's place. */
   subtype?: string | null;
   at_buyer?: boolean | null;
   quoted_at: string | null;

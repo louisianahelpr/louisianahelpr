@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221209006_shops_unread_chats_in_the_badge_read.sql (Shops deep audit 12-03, SHO-405).
+ * PGlite proof for 20261221210906_shops_unread_chats_in_the_badge_read.sql (Shops deep audit 12-03, SHO-405).
  *
  *   my_badge_reads 'shop_talks_unread' is [{"unread": n}], and n is exactly what the real shops_my_talks marks unread,
  *   for the shopper's side and the shop's side; read, own-last and other people's chats never count; with Shops off it
@@ -14,7 +14,7 @@ import { readdirSync, readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const MIG = process.env.MIGRATION_PATH ?? `${DIR}20261221209006_shops_unread_chats_in_the_badge_read.sql`;
+const MIG = process.env.MIGRATION_PATH ?? `${DIR}20261221210906_shops_unread_chats_in_the_badge_read.sql`;
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 
@@ -26,7 +26,7 @@ const check = (ok, name, detail = "") => {
 /** The newest CREATE FUNCTION of `name` in the migrations before this one. */
 function newestFn(name) {
   let found = null;
-  for (const f of readdirSync(DIR).filter((x) => x.endsWith(".sql") && x < "20261221209006").sort()) {
+  for (const f of readdirSync(DIR).filter((x) => x.endsWith(".sql") && x < "20261221210906").sort()) {
     const t = readFileSync(DIR + f, "utf8");
     const m = [...t.matchAll(new RegExp(`CREATE OR REPLACE FUNCTION public\\.${name}\\(`, "g"))].pop();
     if (!m) continue;

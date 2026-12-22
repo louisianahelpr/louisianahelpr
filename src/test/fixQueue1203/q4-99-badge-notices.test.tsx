@@ -11,7 +11,7 @@
  * @mutate src/components/MobileNav.tsx | useOrderTalksInBadge(user); | void user;
  * @mutate src/components/declutter/useMarkTalkRead.ts | if (kind === "order") window.dispatchEvent | if (false) window.dispatchEvent
  * @mutate supabase/functions/_shared/noticeEs.ts | ["Check out within 24 hours", "Pague en 24 horas"], | 
- * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind IS NULL AND t.source_kind
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind IS NULL AND t.source_kind
  * @mutate supabase/migrations/20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql | \|\| '. Reply when you get a chance.', | \|\| '. Next: open the message and reply.',
  */
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
@@ -157,7 +157,7 @@ describe("Q4-99 DEC-467 / DEC-473: Declutter notices in Spanish", () => {
     const dir = "supabase/migrations/";
     const f = readdirSync(dir).filter((x) => x.endsWith(".sql") && readFileSync(dir + x, "utf8").includes("FUNCTION public.helpr_task_send_message(")).sort().pop()!;
     // FTUD-150 (20261212015807) restated it to add &delivery_talk=<task> after the order.
-    expect(f).toBe("20261221209004_shops_notices_name_and_open_the_order.sql"); // SHO-488 restated it: only the shop delivery links changed
+    expect(f).toBe("20261221210904_shops_notices_name_and_open_the_order.sql"); // SHO-488 restated it: only the shop delivery links changed
     const t = blankSqlComments(readFileSync(dir + f, "utf8"));
     const body = t.slice(t.lastIndexOf("CREATE OR REPLACE FUNCTION public.helpr_task_send_message("));
     expect(body).toContain("'/declutter?tab=buying' || CASE WHEN t.source_kind = 'declutter_delivery' THEN '&order=' || t.source_id::text || ");

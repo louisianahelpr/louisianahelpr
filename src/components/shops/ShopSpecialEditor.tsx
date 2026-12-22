@@ -1,5 +1,5 @@
 /**
- * SHO-502: the owner's special on /shops/mine (migration 20261221209009): a title, optional details and two dates, up to
+ * SHO-502: the owner's special on /shops/mine (migration 20261221210909): a title, optional details and two dates, up to
  * 30 days. Saves on its own, like the questions above it. The server tells the shop's followers once when it starts.
  * `lockedNote` (a hidden shop, or Shops paused for the owner) disables "Save special" and says why; the server refuses
  * the save then (shop_hidden / shop_strikes_blocked).

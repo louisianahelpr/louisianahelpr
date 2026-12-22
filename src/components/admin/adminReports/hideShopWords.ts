@@ -1,7 +1,7 @@
 /**
  * SHO-454: what "Hide shop" says before and after, shared by the reports queue (ShopReportPanel) and Admin > Shops
  * orders (AdminShopsHide). The numbers come from shops_admin_reported (open_charged_count, open_charged_cents,
- * waiting_count) and from what shops_admin_set_hidden answers (20261221208030). An older server sends neither; the
+ * waiting_count) and from what shops_admin_set_hidden answers (20261221210830). An older server sends neither; the
  * words then stay general.
  */
 import { formatCents } from "@/lib/shops/formatCents";

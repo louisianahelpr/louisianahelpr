@@ -29,7 +29,7 @@
 // @mutate supabase/migrations/20261212065642_declutter_notice_type_late_pay_and_answer_reminder_titles.sql | 'Bundle request', 'Bundle request declined', 'Bundle request closed', 'Bundle request expired', | 'Bundle request declined', 'Bundle request closed', 'Bundle request expired',
 // @mutate supabase/migrations/20261212065642_declutter_notice_type_late_pay_and_answer_reminder_titles.sql | 'Bundle accepted: pay within 24 hours', 'Save a card to get your bundle', | 'Save a card to get your bundle',
 // DEC-471: helpr_task_send_message's CASE type (Shops branch 'shops_messages', Declutter branch 'declutter_sales').
-// @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql | THEN 'shops_messages' ELSE 'declutter_sales' END, | THEN 'shops_messages' ELSE 'payment' END,
+// @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | THEN 'shops_messages' ELSE 'declutter_sales' END, | THEN 'shops_messages' ELSE 'payment' END,
 // DEC-294 (20261206124327): the hand-settled payout notice's title is listed under declutter_sales.
 // @mutate supabase/migrations/20261212065642_declutter_notice_type_late_pay_and_answer_reminder_titles.sql |                      'Your payout was sent', |                      'Your payout was not sent',
 import { describe, it, expect } from "vitest";

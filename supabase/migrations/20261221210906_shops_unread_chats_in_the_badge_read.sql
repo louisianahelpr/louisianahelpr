@@ -41,7 +41,7 @@ GRANT EXECUTE ON FUNCTION public.shop_talks_unread_count() TO authenticated, ser
 DO $patch$
 DECLARE
   v_def text;
-  v_section text := $section$  -- CHANGED 20261221209006 (SHO-405): how many of the caller's shop chats are unread, for the Messages badge.
+  v_section text := $section$  -- CHANGED 20261221210906 (SHO-405): how many of the caller's shop chats are unread, for the Messages badge.
   IF 'shop_talks_unread' = ANY (p_keys) THEN
     BEGIN
       v_part := jsonb_build_array(jsonb_build_object('unread', public.shop_talks_unread_count()));

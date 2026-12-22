@@ -384,7 +384,7 @@ BEGIN
 END;
 $fn$;
 
--- shop_refund_reopen_or_hold: restated from 20261221209004_shops_notices_name_and_open_the_order.sql; changes are marked SHO-307.
+-- shop_refund_reopen_or_hold: restated from 20261221210904_shops_notices_name_and_open_the_order.sql; changes are marked SHO-307.
 CREATE OR REPLACE FUNCTION public.shop_refund_reopen_or_hold(p_refund_id uuid, p_stripe_refund_id text, p_why text)
 RETURNS text
 LANGUAGE plpgsql
@@ -432,7 +432,7 @@ BEGIN
 END;
 $fn$;
 
--- shop_record_hand_refund: restated from 20261221209004_shops_notices_name_and_open_the_order.sql; changes are marked SHO-307.
+-- shop_record_hand_refund: restated from 20261221210904_shops_notices_name_and_open_the_order.sql; changes are marked SHO-307.
 CREATE OR REPLACE FUNCTION public.shop_record_hand_refund(p_payment_intent_id text, p_stripe_refund_id text,
   p_amount_cents integer, p_livemode boolean, p_how text, p_admin uuid, p_note text)
 RETURNS text

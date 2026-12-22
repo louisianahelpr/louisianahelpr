@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221208040 (SHO-427): a shop's Licensed / Insured badges count only a credential that can speak
+ * PGlite proof for 20261221210840 (SHO-427): a shop's Licensed / Insured badges count only a credential that can speak
  * for what the shop sells.
  *   node src/test/pglite/sho427ShopBadges.pglite.mjs                    # ALL OK (new migration applied 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/sho427ShopBadges.pglite.mjs # red
@@ -26,7 +26,7 @@ await db.exec(`
 `);
 await db.exec(oldFn.slice(0, oldFn.indexOf("$fn$;") + 5));
 if (process.env.NEW_MIGRATION !== "skip") {
-  const sql = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261221208040_sho427_shop_badges_match_the_shop.sql`, "utf8");
+  const sql = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261221210840_sho427_shop_badges_match_the_shop.sql`, "utf8");
   for (let i = 0; i < 3; i++) await db.exec(sql);
 }
 const O = "00000000-0000-4000-8000-000000000001", S = "00000000-0000-4000-8000-000000000002";

@@ -26,7 +26,7 @@ export async function purgeDeclutterHandoverPhotos(admin: HandoverPurgeClient, l
 }
 
 /**
- * SHO-422 (20261221209003_shops_permit_renewal_keeps_the_badge): permit copies a renewal left behind, that no permit
+ * SHO-422 (20261221210903_shops_permit_renewal_keeps_the_badge): permit copies a renewal left behind, that no permit
  * row names any more. They are a shop owner's personal papers in the private user-documents bucket.
  */
 export async function purgeShopPermitFiles(admin: HandoverPurgeClient, limit = 500): Promise<PurgeResult> {

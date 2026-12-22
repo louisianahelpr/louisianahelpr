@@ -9,7 +9,7 @@
  * `SELECT '<kind>' AS kind, `) inside the held-rows sub-select.
  *
  * @mutate src/components/admin/adminPayoutBatches/HeldForReview.tsx |   raise_refund: "Delivery pay-raise refund",\n |
- * @mutate supabase/migrations/20261221209007_shops_refund_gift_share.sql |       SELECT 'raise_refund', g.id, | SELECT 'raise_refnd', g.id,
+ * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql |       SELECT 'raise_refund', g.id, | SELECT 'raise_refnd', g.id,
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

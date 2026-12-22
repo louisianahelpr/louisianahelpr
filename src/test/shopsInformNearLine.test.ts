@@ -3,9 +3,9 @@
  * after which the law gives us ten days to check the seller. A daily sweep tells admins at 150 sales or $4,000, and again at the line.
  * The database proof is src/test/pglite/shopsInformNearLine.pglite.mjs (18 PASS; RED with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261221209008_shops_inform_near_line_alert.sql | HAVING count(*) >= 150 OR sum(o.items_cents) >= 400000 | HAVING count(*) >= 200 AND sum(o.items_cents) >= 500000
- * @mutate supabase/migrations/20261221209008_shops_inform_near_line_alert.sql | AND NOT public.is_test_subject(s.owner_id) | AND true
- * @mutate supabase/migrations/20261221209008_shops_inform_near_line_alert.sql | PERFORM cron.schedule('shops-inform-near-line', '20 14 * * *', | PERFORM set_config('x.y',
+ * @mutate supabase/migrations/20261221210908_shops_inform_near_line_alert.sql | HAVING count(*) >= 150 OR sum(o.items_cents) >= 400000 | HAVING count(*) >= 200 AND sum(o.items_cents) >= 500000
+ * @mutate supabase/migrations/20261221210908_shops_inform_near_line_alert.sql | AND NOT public.is_test_subject(s.owner_id) | AND true
+ * @mutate supabase/migrations/20261221210908_shops_inform_near_line_alert.sql | PERFORM cron.schedule('shops-inform-near-line', '20 14 * * *', | PERFORM set_config('x.y',
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

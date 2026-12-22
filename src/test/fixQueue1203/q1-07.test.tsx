@@ -17,7 +17,7 @@
  * @mutate src/lib/i18n/enDeclSell.ts | and the third puts your whole account under review. Strikes don't go away | Strikes don't go away
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late ? tr("ddv.strikeLadder") : tr("ddv.backOutWeekly"), |           late ? null : tr("ddv.backOutWeekly"),
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |                 picked.value === "cant_finish" ? t("ddv.strikeLadder") : null, |                 null,
- * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql | format('Your Helpr says %s. This is about %s. | format('%sAbout %s.
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | format('Your Helpr says %s. This is about %s. | format('%sAbout %s.
  * @mutate supabase/migrations/20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql |            WHERE v.user_id = v_uid\n |            WHERE true\n
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |   if (next === 2) return t("ddv.strikeNext2"); |
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |   if (n === 1) return t("ddv.strikes1"); |
@@ -96,7 +96,7 @@ describe("fix queue 12-03 Q1-07", () => {
     expect(defs.get("helpr_task_view")?.file).toBe("20261209210500_task_view_end_reason.sql");
     expect(defs.get("helpr_my_delivery_strikes")?.file).toBe("20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql");
     // helpr_task_cant_finish was restated after this packet by Q1-24 (SHO-252, the Shops branch), every Q1-07 line kept.
-    expect(defs.get("helpr_task_cant_finish")?.file).toBe("20261221209004_shops_notices_name_and_open_the_order.sql"); // Q5-16, then SHO-488 (shop delivery links), restated it
+    expect(defs.get("helpr_task_cant_finish")?.file).toBe("20261221210904_shops_notices_name_and_open_the_order.sql"); // Q5-16, then SHO-488 (shop delivery links), restated it
   });
 
   it("DEC-195: a Helpr-delivery buyer is never 'paid_buyer', so declutter_item_address never gives them the seller's address", () => {

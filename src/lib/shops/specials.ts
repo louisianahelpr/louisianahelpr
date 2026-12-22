@@ -1,5 +1,5 @@
 /**
- * SHO-502: a shop's special (migration 20261221209009_shop_specials.sql; docs/specs/local-shops-prep.md O10 / O12: free,
+ * SHO-502: a shop's special (migration 20261221210909_shop_specials.sql; docs/specs/local-shops-prep.md O10 / O12: free,
  * up to 30 days, apart from boosts). One per shop. The server checks every rule (own shop only, lengths, dates, no
  * contact details) and tells the shop's followers once when the special starts; the limits here only shape the form.
  */

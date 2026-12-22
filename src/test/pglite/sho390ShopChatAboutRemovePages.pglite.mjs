@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221208020_sho390_sho391_sho400_shop_chat_about_remove_pages.sql.
+ * PGlite proof for 20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages.sql.
  *
  * SHO-390: a message carries the order or request it is about, only when that belongs to the chat; the notice names it.
  * SHO-391: an admin reads the messages around a reported one and takes it down; the words are gone for both sides.
@@ -15,7 +15,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261221208020_sho390_sho391_sho400_shop_chat_about_remove_pages.sql`, "utf8");
+const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261221210820_sho390_sho391_sho400_shop_chat_about_remove_pages.sql`, "utf8");
 function cutFn(file, name) {
   const s = readFileSync(`${DIR}${file}`, "utf8");
   const at = s.lastIndexOf(`CREATE OR REPLACE FUNCTION public.${name}(`);

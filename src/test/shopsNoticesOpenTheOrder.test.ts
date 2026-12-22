@@ -7,7 +7,7 @@
  * param) is src/components/shops/shopOrderFromLink.test.tsx; the SQL runs in
  * src/test/pglite/shopsNoticesNameTheOrder.pglite.mjs.
  *
- * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |     '/shops/dashboard?order=' \|\| NEW.order_id::text, NULL); |     '/shops/dashboard', NULL);
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |     '/shops/dashboard?order=' \|\| NEW.order_id::text, NULL); |     '/shops/dashboard', NULL);
  * @mutate supabase/functions/_shared/shopBalance.ts | `/shops/orders?order=${orderId}` | "/shops/orders"
  * @mutate supabase/functions/_shared/noticeEs.ts |   if (tok === "what") return v.replace(/ and (\d+) more$/, " y $1 más") |   if (tok === "what") return v.replace(/ and (\d+) more$/, " and $1 more")
  */
@@ -24,7 +24,7 @@ const NOT_ABOUT_ONE_ORDER: Record<string, string> = {
   shop_preorder_sweep: "a preorder goal, about the item and all its orders",
   shops_admin_remove_review: "a review",
   shops_admin_remove_strike: "the whole shop",
-  shops_admin_set_hidden: "patched in place by 20261221209004 (the PGlite proof covers it)",
+  shops_admin_set_hidden: "patched in place by 20261221210904 (the PGlite proof covers it)",
   shops_close_my_shop: "custom requests closed with the shop",
   shops_decline_custom_request: "a custom request, before any order",
   shops_quote_custom_request: "a custom request, before any order",

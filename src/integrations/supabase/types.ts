@@ -19936,6 +19936,7 @@ export type Database = {
         Returns: number
       }
       sweep_shop_talk_reminders: { Args: { p_now?: string }; Returns: number }
+      sweep_jobs_needs_you_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_needs_you_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_unpaid_job_drafts: { Args: { p_now?: string }; Returns: Json }
       sweep_job_offer_expiry: { Args: never; Returns: Json }

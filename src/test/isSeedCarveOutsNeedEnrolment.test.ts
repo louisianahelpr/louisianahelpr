@@ -208,6 +208,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_move_reminder_sweep: "alerts", // 20261030221156: a test listing or seller never gets the reminder
   // Owner 11-07 (20261107174801): a seed item or a seed account on either side never gets the Buy now hold reminder.
   declutter_buy_now_last_call_sweep: "alerts",
+  sweep_jobs_needs_you_reminders: "alerts", // JOB-462 (20261221203040): a test job never gets a deadline reminder
   sweep_needs_you_reminders: "alerts", // A3-85 (20261102002011): a test offer or refund request never gets a deadline reminder
   sweep_shop_talk_reminders: "alerts", // SHO-386 (20261206172129): a seed shop's chat never gets the unread reminder
   declutter_answer_reminders: "hides", // Q5-08 (20261211200100): a seed offer or bundle ask gets no "about 12 hours left" reminder; service_role cron only, moves no money and changes no deadline (fails safe)

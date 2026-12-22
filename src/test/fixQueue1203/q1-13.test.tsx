@@ -13,7 +13,7 @@
  * the Working chip mapping, and the poster's "not sharing" line.
  *
  * @mutate supabase/migrations/20261217110340_near_miss_notice_names_the_button.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
- * @mutate supabase/migrations/20261217110430_review_notices_emailed.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
+ * @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | {job.category === "pet_care" && <JobPetCareSheet jobId={app.job_id} />} | {null}
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx | notice={job.category === "pet_care" ? <JobPetCareSheet jobId={app.job_id} /> : undefined} | notice={undefined}
  * @mutate src/lib/i18n/enJobLines.ts |   "jl.petBehavior": "Behavior", |   "jl.petBehavior": "Behaviour",

@@ -1,6 +1,6 @@
 /**
  * Q2683 (Jobs stages audit 1102e row 10): the admin job preview's "Refund asked" stage drew the same page as
- * "Approve before payment", because the page reads the refund_requests switch and that switch is testers-only (off
+ * "Approve before payment", because the page reads the refund_requests switch and that switch was testers-only then (off
  * for the owner). The stage now asks the preview backend to answer that switch on (PreviewSample.switchesOn), and the
  * job page draws the open request (Q2694, PageRefundRequest). Every write stays blocked (adminJobPreviewIsInert).
  * @mutate src/pages/admin/preview/jobPreviewSamples.ts | switchesOn: stage === "refund" ? ["refund_requests"] : hire?.switchesOn ?? [], | switchesOn: [],
@@ -23,7 +23,7 @@ import JobPreviewPage from "@/pages/admin/preview/JobPreviewPage";
 const realFetch = globalThis.fetch;
 beforeEach(() => {
   Element.prototype.scrollTo = function scrollTo() {};
-  // The admin's own switches, as the live app answers them for the owner: refund_requests is off (testers only).
+  // The admin's own switches, as the live app answers them for the owner: refund_requests answers off here.
   globalThis.fetch = (async (input: RequestInfo | URL) => {
     const url = input instanceof Request ? input.url : String(input);
     const body = url.includes("/rpc/feature_switches_for_me") ? { refund_requests: false } : [];

@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { UNSAFE_LocationContext } from "react-router-dom";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { isGuestPublicFrameRoute, isGuestViewer } from "@/lib/guestPublicFrame";
 
@@ -14,5 +15,9 @@ export function useGuestPublicFrame(): boolean {
   // throws. Outside a router the location is null, and the frame stays AppShell.
   const pathname = useContext(UNSAFE_LocationContext)?.location?.pathname ?? null;
   const { user, isReady } = useAuthReady();
+  const desktop = useIsWebDesktop();
+  // Owner 12-21 (quiet list): a phone's guest Declutter is Jobs' twin, the app's own frame with the shared tab row, so
+  // moving between the two tabs keeps one header. Desktop, and every other page here, keeps the public frame.
+  if (pathname === "/declutter" && !desktop) return false;
   return pathname !== null && isGuestViewer(user, isReady) && isGuestPublicFrameRoute(pathname);
 }

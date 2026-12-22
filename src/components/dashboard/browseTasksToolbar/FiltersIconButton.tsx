@@ -21,6 +21,7 @@ export function FiltersIconButton({
   buttonRef,
   plain = false,
   word,
+  short = false,
 }: {
   open: boolean;
   count: number;
@@ -30,6 +31,8 @@ export function FiltersIconButton({
   /** V-201 (fix queue 12-03 Q3-19): a visible word beside the sliders ("Filters"), so the icon says what it does. The
    *  spoken name is in the reader's language too (section.filters / section.filtersActive), so it holds the word. */
   word?: string;
+  /** Owner 12-21: the signed-out tab row names it "Filter", beside "Search" (as Jobs' BrowseFiltersButton does). */
+  short?: boolean;
 }) {
   const on = open || count > 0;
   const look = plain
@@ -37,13 +40,15 @@ export function FiltersIconButton({
     : on
       ? "bg-[hsl(var(--bark)/0.12)] hover:!bg-[hsl(var(--bark)/0.16)] text-[hsl(var(--bark))] ring-1 ring-inset ring-[hsl(var(--bark)/0.40)]"
       : "text-muted-foreground hover:text-foreground hover:!bg-[hsl(var(--bark)/0.06)]";
-  const name = count > 0 ? wordInLang("section.filtersActive", `Filters (${count} active)`, { n: count }) : wordInLang("section.filters", "Filters");
+  const name = short
+    ? (count > 0 ? wordInLang("section.filterActive", `Filter (${count} active)`, { n: count }) : wordInLang("section.filter", "Filter"))
+    : count > 0 ? wordInLang("section.filtersActive", `Filters (${count} active)`, { n: count }) : wordInLang("section.filters", "Filters");
   return (
     <Button
       ref={buttonRef}
       type="button"
       variant="ghost"
-      size={word ? "sm" : "iconCompact"}
+      size={word ? "sm" : short ? "icon" : "iconCompact"}
       onClick={onClick}
       aria-label={name}
       // V-100 (visual audit 12-03): the bare sliders icon says what it is on hover, as the search and map icons beside it do.

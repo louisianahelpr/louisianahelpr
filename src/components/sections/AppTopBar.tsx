@@ -222,7 +222,7 @@ export function AppTopBar({
           start never flashes them. */}
       {guestBar && (
         <div className="flex items-center" data-testid="top-bar-guest">
-          <GuestAuthActions onSignup={() => navigate(signupUrlFor(routeAt.pathname + routeAt.search))} />
+          <GuestAuthActions to={signupUrlFor(routeAt.pathname + routeAt.search)} />
         </div>
       )}
       {user && !isWebDesktop && showProfile && (
@@ -289,6 +289,17 @@ export function AppTopBar({
             <div className="flex items-center shrink-0">
               {personal}
             </div>
+            {mineSheet}
+          </header>
+        ) : title && guestBar ? (
+          /* Owner 12-21 (quiet list, D-002): a signed-out list's header is the logo with its name and "Join / Log in",
+             nothing else. Search and filter are on the tab row under it (GuestSectionSwitch `end`), and a top-level list
+             has no back arrow: the logo leads to the landing page. The name stays at 320, where nothing crowds it now.
+             Guard: src/test/quietJobRows1221.test.tsx. */
+          <header className={TITLE_TOP_ROW} data-testid="app-top-bar" data-guest-quiet-top="">
+            <h1 data-top-bar-title="" className="sr-only">{title}</h1>
+            <HelprMark size="sm" emblemOnly lockup to={backHome ? "/" : guestHomePath()} className="[&_img]:shrink-0 [&_img]:object-contain [&_.helpr-lockup-sm]:!flex" />
+            {personal}
             {mineSheet}
           </header>
         ) : (

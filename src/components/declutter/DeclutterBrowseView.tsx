@@ -91,7 +91,7 @@ export type { DeclutterBrowseHeader, DeclutterChrome } from "./declutterBrowsePa
  * searches, bundle chips and the map read member-only data (declutter_watchlist, saved searches, and the
  * declutter_bundle_sellers / declutter_map_pins RPCs granted to authenticated only), so a guest gets none of them.
  */
-export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: string | null; chrome: (browse: DeclutterBrowseHeader) => DeclutterChrome; top?: ReactNode; fab?: ReactNode; after?: ReactNode }) {
+export function DeclutterBrowse({ userId, chrome, top, fab, foot, after }: { userId: string | null; chrome: (browse: DeclutterBrowseHeader) => DeclutterChrome; top?: ReactNode; fab?: ReactNode; foot?: ReactNode; after?: ReactNode }) {
   const desktop = useIsWebDesktop();
   // F260q (owner 11-11): Browse's words come from the dictionary (enDeclutter.ts / esDeclutter.ts).
   const { t, lang } = useLanguage();
@@ -390,7 +390,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
                 and stays open while it holds words) and Filters, which now holds the categories and "Use my location". */}
             <InlineListSearch value={query} onChange={setQuery} label={t("decl.searchItems")} />
             {/* V-201: on desktop the sliders carry the word "Filters" (search stays an icon, owner 11-21). */}
-            <FiltersIconButton plain word={t("decl.filters")} open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
+            <FiltersIconButton plain word={member ? t("decl.filters") : undefined} short={!member} open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
             {member && <MapToggleButton visible={mapVisible} onToggle={toggleMap} disabled={items.isError} />}
           </div>
         ),
@@ -399,8 +399,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         // Phone (owner 11-08, the Vinted header): "Search Declutter" is its own full-width bar with Filters inside its
         // right end; the tabs row under it carries only the tabs.
         search: (
-          <SectionSearchBar noun="Declutter" home="/declutter" value={query} onChange={setQuery}
-            filter={<FiltersIconButton plain open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen(true)} />} />
+          <SectionSearchBar noun="Declutter" home="/declutter" value={query} onChange={setQuery} shortLabel={!member}
+            filter={<FiltersIconButton plain short={!member} open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen(true)} />} />
         ),
       };
 
@@ -588,7 +588,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const newcomer = member ? <SectionNewcomerSubtitle section="declutter" />
     : lang === "es" ? <p className="text-ds-13 text-muted-foreground" data-guest-subtitle="declutter">{t("decl.guestSub")}</p> : undefined;
   return (
-    <SectionScreen section="declutter" title="Declutter" subtitle={newcomer} globalSearch={false} search={head.search} mine={head.mine} fab={fab} tabs={head.tabs} homeBack={!member}>
+    <SectionScreen section="declutter" title="Declutter" subtitle={newcomer} globalSearch={false} search={head.search} mine={head.mine} fab={fab} foot={foot} tabs={head.tabs} homeBack={!member}>
       <div ref={fill.ref} className="contents" />
       {top}
       <div ref={resultsTopRef} data-browse-results-top="" className="scroll-mt-28" aria-hidden />

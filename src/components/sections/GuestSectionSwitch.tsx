@@ -1,57 +1,51 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
 import { useLanguage } from "@/lib/i18n/language";
+import { useGuestJobsCount } from "./guestJobsCount";
 import { writeLastSection } from "./lastSection";
 
 type GuestSection = "jobs" | "declutter";
 const PATH: Record<GuestSection, string> = { jobs: "/browse", declutter: "/declutter" };
 const ORDER: GuestSection[] = ["jobs", "declutter"];
 
-const ROW = "flex items-center justify-between gap-3 border-b border-border/60";
-// The members' Browse | Posted | Working tab look (SectionTabs, Q2027): 44px, 13px semibold -> 16px from 420px, no fill.
-const TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-13 min-[420px]:text-ds-15 font-semibold rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--bark))]";
+const ROW = "group/tabs flex min-h-11 items-center justify-between border-b border-border/60";
+const NAV = "flex min-w-0 items-end gap-5 min-[375px]:gap-7 group-has-[[data-search-open]]/tabs:hidden";
+const TAB = "section-tab relative inline-flex h-11 min-h-11 shrink-0 items-center whitespace-nowrap font-sans text-ds-15 min-[375px]:text-ds-17 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--bark))]";
+const tabTone = (sel: boolean) => (sel ? "font-semibold text-foreground section-tab-selected" : "font-medium text-muted-foreground");
 
 /**
- * M13 (iOS design audit 11-16): a guest's first screen (/browse) was four jobs with no visible label and no way to
- * Declutter, though Declutter is open to everyone. Both guest screens start with the same labelled switch,
- * "Jobs | Declutter", so a guest sees which section this is and reaches the other in one tap. Declutter is offered
- * only while it is open to everyone (the same features_open_to_everyone answer DeclutterGate reads).
+ * The signed-out tab row, the same on Jobs and Declutter: "Jobs (4)" and "Declutter" at the left, and at the right end
+ * (`end`) the page's own search and filter icons.
  *
- * First launch 12-03 (owner: "the chips for jobs and declutter take up too much space"): the two filled pills are now
- * plain underline tabs, the members' SectionTabs look. They are page links (aria-current), not pressed toggles.
- * Owner 12-12: the row is the two tabs only. "+ Post a job" / "+ Sell" left its right end for ONE round floating "+"
- * at the bottom right (SectionCreateFab, as Marketplace and Vinted do), and a tapped tab is this device's choice
- * (writeLastSection), so the next open lands on it (guestHomePath: Declutter unless Jobs was picked).
- * Guards: src/test/guestFirstScreenSwitch.test.tsx, src/test/firstLaunchPolish1203.test.tsx,
+ * Owner 12-21 (quiet list, DECISIONS.md): the count is said here and nowhere else; search and filter came down from the
+ * header. An opened search takes the whole row (the tabs step back while it is open), so the field never squeezes them.
+ * The tabs are page links (aria-current), not pressed toggles, and a tapped tab is this device's choice
+ * (writeLastSection), so the next open lands on it (guestHomePath).
+ *
+ * Declutter is offered only while it is open to everyone (the answer DeclutterGate reads). While that answer is out its
+ * tab is held invisible, so nothing moves when it lands; closed, it is left out and Jobs and the icons stay.
+ * Guards: src/test/quietJobRows1221.test.tsx, src/test/guestFirstScreenSwitch.test.tsx,
  * src/test/homeOpensOnDeclutter1212.test.tsx.
  */
-export function GuestSectionSwitch({ at, className = "" }: { at: GuestSection; className?: string }) {
+export function GuestSectionSwitch({ at, end, className = "" }: { at: GuestSection; end?: ReactNode; className?: string }) {
   const { t } = useLanguage();
   // Guest Declutter is only drawn while Declutter is open to everyone (DeclutterGate), so it asks nothing.
   const { open, settled } = useSectionsOpen(at !== "declutter");
-  const label = (v: GuestSection) => t(v === "jobs" ? "nav.jobs" : "nav.declutter");
-  // Jobs audit 11-21 (P10): while the answer is out the row is held (the same row and words, the tabs and hairline
-  // invisible), so a guest's /browse does not drop by a row when it comes back open.
-  if (at !== "declutter" && !settled) {
-    return (
-      <div className={`${ROW} ${className} border-transparent`} data-guest-section-switch-pending="">
-        <div className="invisible flex items-end gap-5" aria-hidden>
-          {ORDER.map((v) => (
-            <span key={v} data-guest-section-pending={v} className={`${TAB} ${v === at ? "text-foreground section-tab-selected" : "text-muted-foreground"}`}>{label(v)}</span>
-          ))}
-        </div>
-      </div>
-    );
-  }
-  // Declutter closed: no tabs (the floating "+" is the page's way to post).
-  if (at !== "declutter" && !open?.has("declutter")) return null;
+  const count = useGuestJobsCount();
+  const pending = at !== "declutter" && !settled;
+  const closed = at !== "declutter" && settled && !open?.has("declutter");
+  const label = (v: GuestSection) => (v === "declutter" ? t("nav.declutter") : count ? `${t("nav.jobs")} (${count})` : t("nav.jobs"));
   return (
     <div data-guest-section-switch="" className={`${ROW} ${className}`}>
-      <nav aria-label={t("nav.sections")} className="flex items-end gap-5">
+      <nav aria-label={t("nav.sections")} className={NAV}>
         {ORDER.map((v) => {
           const sel = v === at;
-          // A plain push, as the old navigate(PATH[next]) was (no replace). The selected tab does nothing when tapped,
-          // as the old chip did: a push to the bare path would drop the page's query (a search in ?q=).
+          if (v === "declutter" && closed) return null;
+          if (v === "declutter" && pending) {
+            return <span key={v} data-guest-section-pending={v} aria-hidden className={`${TAB} invisible ${tabTone(sel)}`}>{label(v)}</span>;
+          }
+          // The selected tab does nothing when tapped: a push to the bare path would drop the page's query (?q=).
           return (
             <Link
               key={v}
@@ -59,13 +53,15 @@ export function GuestSectionSwitch({ at, className = "" }: { at: GuestSection; c
               onClick={sel ? (e) => e.preventDefault() : () => writeLastSection(undefined, v)}
               data-guest-section={v}
               aria-current={sel ? "page" : undefined}
-              className={`${TAB} ${sel ? "text-foreground section-tab-selected" : "text-muted-foreground"}`}
+              className={`${TAB} ${tabTone(sel)}`}
             >
               {label(v)}
             </Link>
           );
         })}
       </nav>
+      {/* -mr-3: the last icon's glyph, not its 44px tap box, lines up with the prices below it. */}
+      {end && <div data-guest-tabs-end="" className="-mr-3 flex shrink-0 justify-end has-[[data-search-open]]:mr-0 has-[[data-search-open]]:min-w-0 has-[[data-search-open]]:flex-1">{end}</div>}
     </div>
   );
 }

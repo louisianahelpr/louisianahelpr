@@ -45,8 +45,10 @@ function Words({ noun }: { noun: string }) {
 
 const BAR = "flex h-11 w-full min-w-0 items-center gap-2 rounded-full border border-border bg-card pl-4 pr-1";
 
-type FieldProps = { value: string; onChange: (v: string) => void; filter?: ReactNode };
-type LinkProps = { value?: undefined; onChange?: undefined; filter?: undefined };
+type FieldProps = { value: string; onChange: (v: string) => void; filter?: ReactNode;
+  /** Owner 12-21: the signed-out tab row names its icon "Search" (the tab beside it already says what) and gives it 44px. */
+  shortLabel?: boolean };
+type LinkProps = { value?: undefined; onChange?: undefined; filter?: undefined; shortLabel?: undefined };
 
 /**
  * THE SECTION SEARCH BAR (owner 11-08, the Vinted header): the phone top bar's search for a section, "Search <noun>",
@@ -102,7 +104,7 @@ export function SectionSearchBar(props: { noun: string; home: string } & (FieldP
   if (!open) {
     return (
       <div data-section-search-bar="" className="flex shrink-0 items-center justify-end gap-1">
-        <SearchIconButton ref={iconRef} label={label} onClick={() => { focusOnOpen.current = true; setOpened(true); }} />
+        <SearchIconButton ref={iconRef} label={props.shortLabel ? words.search : label} className={props.shortLabel ? "!h-11 !w-11" : undefined} onClick={() => { focusOnOpen.current = true; setOpened(true); }} />
         {filterSlot}
       </div>
     );

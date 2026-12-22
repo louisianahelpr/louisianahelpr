@@ -372,12 +372,12 @@ describe("ml-sho-04: cancel screens", () => {
     rpc.mockResolvedValue({ data: { can_cancel: true, free: false, paid_cents: 3010, refund_cents: 800, kept_cents: 2210 }, error: null });
     const view = renderAt("/shops/orders", <ShopOrdersPage />);
     fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
-    await screen.findByText(/you get the shop's \$8\.00 delivery fee back, since it hasn't driven yet/);
+    await screen.findByText(/you get back the \$8\.00 you paid for delivery, since the shop hasn't driven yet/);
     view.unmount();
     rpc.mockResolvedValue({ data: { can_cancel: true, free: false, paid_cents: 3010, refund_cents: 0, kept_cents: 3010 }, error: null });
     renderAt("/shops/orders", <ShopOrdersPage />);
     fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
-    await screen.findByText(/nothing is refunded, and the shop is paid for the order and its \$8\.00 delivery fee/);
+    await screen.findByText(/nothing is refunded, and the shop is paid for the order and the \$8\.00 delivery/);
   });
 
   it("SHO-309: a late cancel whose Helpr delivery comes back says so in the toast", async () => {

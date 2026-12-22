@@ -186,7 +186,7 @@ export function buildMapJobFilter(f: MapJobFilterInput): (job: MapJob) => boolea
     // Same predicate as the list (useDashboardFilters); the map RPC has always returned `date_needed`.
     if (!jobMatchesWhen(job.date_needed, f.whenRange, job.date_window_end)) return false;
 
-    if (f.matchAvailability && f.daysOff?.includes(job.date_needed)) return false;
+    if (f.matchAvailability && job.date_needed && f.daysOff?.includes(job.date_needed)) return false;
     if (f.matchAvailability && (f.helperAvailability?.length ?? 0) > 0) {
       // Noon avoids the DST edge where a midnight-parsed date lands on the
       // previous day — same reason the list parses `${date}T12:00:00`.

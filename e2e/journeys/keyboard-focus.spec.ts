@@ -369,7 +369,7 @@ test(authedTitle, async ({ browser, request, journey }) => {
     );
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await expect(page.getByRole("heading", { name: "When and where?" }), "Post a job never reached When and where?").toBeVisible({ timeout: 30_000 });
-    const calendar = page.getByRole("group", { name: /^Day\b|Start date/i });
+    const calendar = page.getByRole("group", { name: /(?:^Day\b)|(?:Start date)/i });
     // Board 45: the calendar opens inline from "More dates" under the day strip.
     const more = page.getByRole("button", { name: "More dates" });
     if (await more.isVisible().catch(() => false)) await more.click();

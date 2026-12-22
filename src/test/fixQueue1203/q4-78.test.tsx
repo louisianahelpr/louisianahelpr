@@ -27,7 +27,7 @@
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |           OR (reported_type = 'declutter_review' AND reported_id = p_review_id AND status IN ('pending', 'new', 'investigating'))) |           OR false)
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql | AND reported_type IN ('declutter_answer', CASE WHEN p_part = 'question' THEN 'declutter_question' END))) | AND reported_type IN ('declutter_answer')))
  * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | THEN format('"%s" is delivered. Add your bank in You › Money to get your | THEN format('"%s" is delivered. Add your bank in Settings to get your
- * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |          THEN '/profile?tab=payment' ELSE | THEN '/declutter?tab=deliver' ELSE
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |          THEN '/profile?tab=payment' ELSE '/declutter?tab=deliver' END |          THEN '/declutter?tab=deliver' ELSE '/declutter?tab=deliver' END
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |     IF (now() AT TIME ZONE 'America/Chicago')::date > v_day THEN |     IF false THEN
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_distance_m = v_m |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_at = now(), set_out_distance_m = v_m
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |       RETURN jsonb_build_object('result', 'set_out', 'distance_m', v_m, 'retake', true);\n |

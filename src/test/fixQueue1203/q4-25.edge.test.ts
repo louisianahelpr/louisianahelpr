@@ -16,7 +16,7 @@
  * @mutate supabase/functions/send-notification-email/index.ts |       reply_to: SUPPORT_EMAIL, |
  * @mutate supabase/functions/send-notification-email/index.ts |       ...(jobMatchStopUrl ? { jobMatchStopUrl } : {}), |
  * @mutate supabase/functions/send-notification-email/index.ts |     const jobMatchStopUrl = isJobMatch |     const jobMatchStopUrl = true
- * @mutate supabase/functions/cash-out-credits/index.ts | "Set up your payout account in You › Money first." | "You need to connect a Stripe account before cashing out. Go to your Profile to set this up."
+ * @mutate supabase/functions/cash-out-credits/index.ts | "Add your bank in You › Money first." | "You need to connect a Stripe account before cashing out. Go to your Profile to set this up."
  * @mutate supabase/functions/cash-out-credits/index.ts | Open You › Money to set it up again. | Open Payment settings to set it up again.
  * @mutate supabase/functions/engagement-automations/index.ts |       if (gotLastNote.has(user.user_id)) continue |
  * @mutate supabase/functions/engagement-automations/index.ts |     const winBackRows = lastNoteDefect ? [] : inactiveScan.rows |     const winBackRows = inactiveScan.rows
@@ -129,7 +129,7 @@ describe("FTU-1362: the cash-out errors name the real screen", () => {
     const res = await post();
     expect(res.status).toBe(400);
     const { error } = await res.json();
-    expect(error).toBe("Set up your payout account in You › Money first.");
+    expect(error).toBe("Add your bank in You › Money first.");
     expect(error).not.toMatch(/Profile|Payment settings/);
   }, 15_000);
 

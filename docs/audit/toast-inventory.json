@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1454,
-    "files": 439,
-    "rendering": 1384,
+    "calls": 1456,
+    "files": 440,
+    "rendering": 1386,
     "suppressedByPolicy": 70,
     "byKind": {
-      "confirmConsequential": 63,
+      "confirmConsequential": 64,
       "errorToast": 14,
       "successToast": 9,
       "toast": 331,
-      "toast.error": 927,
+      "toast.error": 928,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 79,
@@ -18,7 +18,7 @@
     },
     "copyPiecesByForm": {
       "literal": 285,
-      "template": 67,
+      "template": 69,
       "dynamic": 1164,
       "jsx": 1
     }
@@ -162,6 +162,38 @@
         "from": "src/lib/cancelRefundCopy.ts",
         "branches": [
           {
+            "form": "dynamic",
+            "text": "heldGiftBackInLang()",
+            "from": "src/lib/postPromiseInLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(\"jw.cx.heldGiftBack\", \"Job cancelled. Your card was not charged, and the hold on it is let go within about 10 minutes. The gift you set aside goes back to your gift balance within the hour.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "form": "literal",
             "text": "Job cancelled. Your card was not charged, and the hold on it is let go within about 10 minutes."
           },
@@ -285,7 +317,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 110,
+      "line": 111,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -305,7 +337,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 210,
+      "line": 211,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -315,7 +347,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 234,
+      "line": 235,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -346,7 +378,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 269,
+      "line": 270,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -356,7 +388,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 270,
+      "line": 271,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -366,7 +398,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 271,
+      "line": 272,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -376,7 +408,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 330,
+      "line": 331,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -386,7 +418,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 349,
+      "line": 350,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -417,7 +449,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 359,
+      "line": 360,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1743,7 +1775,7 @@
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 63,
+      "line": 64,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1774,7 +1806,7 @@
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 87,
+      "line": 88,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -1784,7 +1816,7 @@
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 109,
+      "line": 110,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -1815,7 +1847,7 @@
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 117,
+      "line": 118,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2704,7 +2736,7 @@
     },
     {
       "file": "src/components/admin/AdminPayoutBatches.tsx",
-      "line": 163,
+      "line": 162,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -2714,7 +2746,7 @@
     },
     {
       "file": "src/components/admin/AdminPayoutBatches.tsx",
-      "line": 198,
+      "line": 197,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2724,7 +2756,7 @@
     },
     {
       "file": "src/components/admin/AdminPayoutBatches.tsx",
-      "line": 275,
+      "line": 274,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4185,6 +4217,26 @@
       "title": {
         "form": "dynamic",
         "text": "rpcErrorMessage(\"admin_set_job_flag_review\", error) ?? (reviewed ? \"Couldn’t mark that flag reviewed. Try again.\" : \"Couldn’t re-open that flag. Try again.\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx",
+      "line": 52,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "template",
+        "text": "Refunded ${countJobs(refunded)} to the customer."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx",
+      "line": 54,
+      "kind": "toast.error",
+      "title": {
+        "form": "template",
+        "text": "${failures.join(\" \")} ${countJobs(failures.length)} not refunded. Press Deny again to retry."
       },
       "renders": true
     },
@@ -26646,7 +26698,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 148,
+      "line": 149,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26656,7 +26708,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 152,
+      "line": 153,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26666,7 +26718,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 177,
+      "line": 178,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26676,7 +26728,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 186,
+      "line": 187,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26690,7 +26742,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 304,
+      "line": 312,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26700,7 +26752,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 314,
+      "line": 322,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26710,7 +26762,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 340,
+      "line": 348,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

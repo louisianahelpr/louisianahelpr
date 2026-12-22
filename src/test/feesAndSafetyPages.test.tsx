@@ -53,6 +53,7 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     const bodyEl = container.querySelector("[data-fees-body]")!.cloneNode(true) as HTMLElement;
     bodyEl.querySelector("[data-fees-declutter]")?.remove();
     bodyEl.querySelector("[data-fees-terms]")?.remove();
+    bodyEl.querySelectorAll("[data-fees-extra]").forEach((n) => n.remove());
     const body = bodyEl.textContent!;
     // Owner 2026-12-15 (audit V-006, "It's gone, fix the words"): the setup-fee sentence is gone with the fee.
     expect(body).toBe("Posting a job is free.Any service fee is shown before you pay.Helprs see their pay before they apply.");
@@ -62,9 +63,9 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     expect(list.tagName).toBe("UL");
     expect(list.className).toMatch(/\bmax-w-2xl\b/);
     expect(list.className).toMatch(/\brounded-\[20px\] border border-border bg-card\b/);
-    // Three Jobs rows and the Terms line (owner 12-7; the setup-fee row went 12-15); Declutter's fee row is its own group.
-    expect(list.querySelectorAll("li").length).toBe(4);
-    expect(list.querySelectorAll("li:not([data-fees-declutter]):not([data-fees-terms])").length).toBe(3);
+    // Three Jobs rows and the Terms line (owner 12-7; the setup-fee row went 12-15), then sales tax and boost (FTU-0682); Declutter's fee row is its own group.
+    expect(list.querySelectorAll("li").length).toBe(6);
+    expect(list.querySelectorAll("li:not([data-fees-declutter]):not([data-fees-terms]):not([data-fees-extra])").length).toBe(3);
   });
 
   // FTUD-236: Jobs and Declutter are split under their own headings; from Declutter (?for=declutter) Declutter is first.
@@ -102,6 +103,22 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     expect(terms.textContent).not.toMatch(/\d|%|¢|\$/);
     expect(`${esPublic["fees.termsLead"]} ${esPublic["fees.termsLink"]}.`).toBe("Todos los detalles están en nuestros Términos.");
     for (const v of [enPublic["fees.termsLead"], esPublic["fees.termsLead"]]) expect(v).not.toMatch(/[\u2014\u2013]/);
+  });
+
+  // FTU-0682 (owner 12-22): one short line each for sales tax and boost, words only, in both languages.
+  // @mutate src/pages/info/Fees.tsx |         <li className={INFO_CARD_ROW} data-fees-extra="tax">{t("fees.salesTax")}</li>\n |
+  // @mutate src/pages/info/Fees.tsx |         <li className={INFO_CARD_ROW} data-fees-extra="boost">{t("fees.boost")}</li>\n |
+  it("FTU-0682: /fees says sales tax and boost in one short line each", () => {
+    const { container } = render(<MemoryRouter><Fees /></MemoryRouter>);
+    const extra = [...container.querySelectorAll<HTMLElement>("[data-fees-group=jobs] [data-fees-extra]")].map((n) => n.textContent);
+    expect(extra).toEqual([
+      "Most jobs have no sales tax. If yours does, you see it before you pay.",
+      "Boosting a job is optional. You see the price before you pay.",
+    ]);
+    for (const k of ["fees.salesTax", "fees.boost"] as const) {
+      for (const v of [enPublic[k], esPublic[k]]) expect(v).not.toMatch(/\d|%|¢|\$|[\u2014\u2013]/);
+      expect(esPublic[k]).not.toBe(enPublic[k]);
+    }
   });
 
   it("/safety: ID check (switch on), Stripe holds the money until you approve, where to report a problem", () => {

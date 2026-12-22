@@ -33,6 +33,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "fees.helprsSeePay": "Los Helprs ven su pago antes de postularse.",
   "fees.termsLead": "Todos los detalles están en nuestros",
   "fees.termsLink": "Términos",
+  "fees.salesTax": "La mayoría de los trabajos no llevan impuesto sobre las ventas. Si el suyo lo lleva, lo verá antes de pagar.",
+  "fees.boost": "Destacar un trabajo es opcional. Verá el precio antes de pagar.",
   "fees.declutter": "En Declutter, el comprador paga el precio del artículo más un cargo por servicio del {pct}% del precio del artículo y de cualquier envío o cargo de entrega del vendedor, más {cents} centavos, una vez por compra. Si se envía, el comprador también paga el envío. El vendedor recibe el precio completo del artículo.",
   "fees.declutterExample": "Por ejemplo, un artículo de {price} le cuesta {total} al comprador, y el vendedor recibe {price}.",
 

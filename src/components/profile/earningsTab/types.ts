@@ -21,9 +21,12 @@ export interface PayoutLedgerRow {
   metadata?: unknown;
 }
 
+/** A paid tip to this member. `id` and `tipper_id` feed the "Tips by job" lines (JOB-394). */
+export interface EarnedTip { id?: string; amount: number; job_id: string; created_at: string; tipper_id?: string | null }
+
 export interface EarningsTabProps {
   earningsJobs: Job[];
-  tips: { amount: number; job_id: string; created_at: string }[];
+  tips: EarnedTip[];
   loading: boolean;
   onBack: () => void;
   helperId: string;

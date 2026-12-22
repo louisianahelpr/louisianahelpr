@@ -23,7 +23,7 @@ import type jsPDFType from "jspdf";
 import type { UserOptions } from "jspdf-autotable";
 import { userFacingError } from "@/lib/userFacingError";
 import { SALES_TAX_NOTE } from "@/lib/taxWords";
-import { fetchOtherEarnings, groupOtherEarnings, sumDollars, type OtherEarning } from "@/lib/otherEarnings";
+import { fetchOtherEarnings, fetchTipsByJob, groupOtherEarnings, sumDollars, type OtherEarning } from "@/lib/otherEarnings";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enMoneyPages";
@@ -66,6 +66,9 @@ function defaultRangeMode(now: Date = new Date()): RangeMode {
   const m = now.getMonth();
   return m < 3 || (m === 3 && now.getDate() <= 15) ? "lastYear" : "ytd";
 }
+
+/** JOB-394: the Tip column's total. Never added to "All paid", which already counts each tip on its own line. */
+const tipTotal = (rows: ExportRow[], tips: Map<string, number>) => sumDollars(rows.map((x) => tips.get(x.job_id) ?? 0));
 
 type CSVValue = string | number | null | undefined;
 type JsPDFWithAutoTable = jsPDFType & { lastAutoTable?: { finalY?: number } };
@@ -177,8 +180,9 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         toast(t("mny.x.exNone", { range: range.shown }));
         return;
       }
-      if (formatType === "csv") await downloadCSV(rows, other, range.label, range.shown);
-      else await downloadPDF(rows, other, range.label, range.shown);
+      const tips = rows.length ? await fetchTipsByJob(helperId) : new Map<string, number>();
+      if (formatType === "csv") await downloadCSV(rows, other, tips, range.label, range.shown);
+      else await downloadPDF(rows, other, tips, range.label, range.shown);
       setOpen(false);
     } catch (err: unknown) {
       toast.error(getErrorMessage(err));
@@ -188,14 +192,14 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
   };
 
   /** `label` names the file; `shown` is the period in the member's words, inside the file. */
-  const downloadCSV = async (rows: ExportRow[], other: OtherEarning[] | null, label: string, shown: string) => {
+  const downloadCSV = async (rows: ExportRow[], other: OtherEarning[] | null, tips: Map<string, number>, label: string, shown: string) => {
     const escape = (v: CSVValue) => {
       const s = v == null ? "" : String(v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     const headers = [
       t("mny.x.csvDate"), t("mny.x.csvJobTitle"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.csvTaxStatus"),
-      t("mny.x.csvGross"), t("mny.x.csvTax"), t("mny.x.csvNet"),
+      t("mny.x.csvGross"), t("mny.x.csvTax"), t("mny.x.csvNet"), t("mny.x.csvTip"),
     ].map(escape);
     const lines = rows.length ? [headers.join(",")] : [];
     let totGross = 0, totTax = 0, totNet = 0;
@@ -212,11 +216,12 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         Number(r.gross_budget).toFixed(2),
         Number(r.parish_tax_collected).toFixed(2),
         Number(r.net_payout).toFixed(2),
+        (tips.get(r.job_id) ?? 0).toFixed(2),
       ].join(","));
     }
     if (rows.length) {
       lines.push("");
-      lines.push(`${escape(t("mny.x.csvTotal"))},,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)}`);
+      lines.push(`${escape(t("mny.x.csvTotal"))},,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)},${tipTotal(rows, tips).toFixed(2)}`);
       lines.push("");
     }
     // FTU-1356 / FTU-0674: sales, deliveries, tips and referral cash-outs, then one total of everything paid.
@@ -251,7 +256,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     });
   };
 
-  const downloadPDF = async (rows: ExportRow[], other: OtherEarning[] | null, label: string, shown: string) => {
+  const downloadPDF = async (rows: ExportRow[], other: OtherEarning[] | null, tips: Map<string, number>, label: string, shown: string) => {
     const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
       import("jspdf"),
       import("jspdf-autotable"),
@@ -284,7 +289,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
 
     if (rows.length) autoTable(doc, {
       startY: 120,
-      head: [[t("mny.x.csvDate"), t("mny.x.pdfColJob"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.pdfColTax"), t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet")]],
+      head: [[t("mny.x.csvDate"), t("mny.x.pdfColJob"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.pdfColTax"), t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet"), t("mny.x.pdfColTip")]],
       body: rows.map((r) => [
         r.date_completed,
         r.job_title.length > 28 ? r.job_title.slice(0, 26) + "…" : r.job_title,
@@ -294,16 +299,18 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         `$${Number(r.gross_budget).toFixed(2)}`,
         `$${Number(r.parish_tax_collected).toFixed(2)}`,
         `$${Number(r.net_payout).toFixed(2)}`,
+        `$${(tips.get(r.job_id) ?? 0).toFixed(2)}`,
       ]),
       foot: [[
         "", "", "", "", t("mny.x.csvTotal"),
         `$${totals.gross.toFixed(2)}`,
         `$${totals.tax.toFixed(2)}`,
         `$${totals.net.toFixed(2)}`,
+        `$${tipTotal(rows, tips).toFixed(2)}`,
       ]],
       ...tableLook,
       columnStyles: {
-        5: { halign: "right" }, 6: { halign: "right" }, 7: { halign: "right" },
+        5: { halign: "right" }, 6: { halign: "right" }, 7: { halign: "right" }, 8: { halign: "right" },
       },
     });
 

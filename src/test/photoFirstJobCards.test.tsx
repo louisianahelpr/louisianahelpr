@@ -1,19 +1,12 @@
 /**
- * Photo-first job cards (owner 2026-10-17, Q2043 "Photo-first job cards,
- * Marketplace style" + Q2036 "one clean card: photo/category image, title,
- * price, one meta line, poster face"). Every Browse card leads with a picture
- * tile: the job's own first photo, else the category image. The poster's face
- * (photo or initials), first name and rating sit under the meta line. The row
- * keeps its height with no name, so every card is the same height.
+ * Q2043 / Q2036 (owner 2026-10-17) made every Browse card photo-first with the poster's face under it. Replaced by the
+ * owner 2026-12-21 (Quiet list): a feed row is words only, so no picture, category image, face or rating is drawn; the
+ * job's own page shows them. The map pin card a member taps still carries the poster's face, first name and rating.
  *
- * @mutate src/components/dashboard/JobCard.tsx |   const showMedia = !bare && !(hero && job.photos?.[0]); |   const showMedia = false;
- * @mutate src/components/dashboard/JobCardMedia.tsx |       {photo ? ( |       {false ? (
- * @mutate src/components/dashboard/JobCardMedia.tsx |   const rated = (reviewCount ?? 0) > 0 && (avgRating ?? 0) > 0; |   const rated = false;
- * @mutate src/components/dashboard/JobCardMedia.tsx | : <div data-testid="job-card-poster" aria-hidden className={JOB_CARD_FACE_ROW} />; | : null;
- * @mutate src/index.css |   .job-card-media-col .job-meta-row { flex-wrap: wrap; } |   .job-card-media-col .job-meta-row { flex-wrap: nowrap; }
+ * @mutate src/components/dashboard/JobCard.tsx |   const row = !bare; |   const row = false;
+ * @mutate src/components/dashboard/JobCardPosterFace.tsx |   const rated = (reviewCount ?? 0) > 0 && (avgRating ?? 0) > 0; |   const rated = false;
+ * @mutate src/components/dashboard/JobCardPosterFace.tsx | return <div data-testid="job-card-poster" aria-hidden className={JOB_CARD_FACE_ROW} />; | return null;
  */
-import fs from "node:fs";
-import { blankCssComments } from "./helpers/blankNonCode";
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -41,24 +34,23 @@ const draw = (j: EnrichedJob, extra: Record<string, unknown> = {}) =>
     </MemoryRouter>,
   ).container;
 
-describe("photo-first Browse job cards", () => {
-  it("a job with a photo leads with that photo", () => {
-    const c = draw(job({ photos: ["https://example.test/p.jpg"] }));
-    const tile = c.querySelector("[data-testid=job-card-media]");
-    expect(tile?.getAttribute("data-media")).toBe("photo");
-    expect(tile?.querySelector("img")?.getAttribute("src")).toBe("https://example.test/p.jpg");
+describe("a Browse feed row is words only", () => {
+  it("draws no photo, category image, poster face or rating, with or without photos", () => {
+    for (const photos of [[], ["https://example.test/p.jpg"]]) {
+      const c = draw(job({ photos }));
+      expect(c.querySelector("[data-feed-row]")).not.toBeNull();
+      expect(c.querySelector("img, svg, [role=img], [data-testid=job-card-poster]")).toBeNull();
+      expect(c.textContent).not.toMatch(/Bea|4\.8|Yard work/);
+      expect(c.textContent).toContain("Mow the front yard");
+    }
   });
+});
 
-  it("a job without a photo shows the category image, named for screen readers", () => {
-    const c = draw(job());
-    const tile = c.querySelector("[data-testid=job-card-media]");
-    expect(tile?.getAttribute("data-media")).toBe("category");
-    expect(tile?.querySelector("img")).toBeNull();
-    expect(tile?.querySelector("[role=img]")?.getAttribute("aria-label")).toBe("Yard work");
-  });
+describe("the map pin card carries the poster", () => {
+  const pin = (o: Record<string, unknown> = {}) => draw(job(o), { bare: true });
 
   it("the poster's face, first name and rating are on the card", () => {
-    const face = draw(job()).querySelector("[data-testid=job-card-poster]");
+    const face = pin().querySelector("[data-testid=job-card-poster]");
     expect(face?.textContent).toContain("Bea");
     expect(face?.textContent).not.toContain("Thibodeaux");
     expect(face?.textContent).toContain("4.8");
@@ -66,37 +58,18 @@ describe("photo-first Browse job cards", () => {
 
   // V-105/V-106 (visual audit 12-03): one review and fifty looked the same.
   it("the rating shows how many reviews it is from", () => {
-    const face = draw(job({ posterReviewCount: 12 })).querySelector("[data-testid=job-card-poster]");
+    const face = pin({ posterReviewCount: 12 }).querySelector("[data-testid=job-card-poster]");
     expect(face?.querySelector("[data-poster-review-count]")?.textContent).toBe("(12)");
     expect(face?.querySelector("[role=img]")?.getAttribute("aria-label")).toBe("rated 4.8 from 12 reviews");
-    const one = draw(job({ posterReviewCount: 1 })).querySelector("[data-testid=job-card-poster] [role=img]");
+    const one = pin({ posterReviewCount: 1 }).querySelector("[data-testid=job-card-poster] [role=img]");
     expect(one?.getAttribute("aria-label")).toBe("rated 4.8 from 1 review");
   });
 
   it("no rating without reviews; the row keeps its place with no name", () => {
-    expect(draw(job({ posterReviewCount: 0 })).querySelector("[data-testid=job-card-poster]")?.textContent).not.toContain("4.8");
-    const empty = draw(job({ posterName: "a neighbor" })).querySelector("[data-testid=job-card-poster]");
+    expect(pin({ posterReviewCount: 0 }).querySelector("[data-testid=job-card-poster]")?.textContent).not.toContain("4.8");
+    const empty = pin({ posterName: "a neighbor" }).querySelector("[data-testid=job-card-poster]");
     expect(empty).not.toBeNull();
     expect(empty?.textContent).toBe("");
     expect(empty?.className).toContain("h-5");
-  });
-
-  it("the hero card with its own photo band does not repeat the photo as a tile", () => {
-    const c = draw(job({ photos: ["https://example.test/p.jpg"] }), { hero: true });
-    expect(c.querySelector("[data-testid=job-card-hero]")).not.toBeNull();
-    expect(c.querySelector("[data-testid=job-card-media]")).toBeNull();
-    const count = c.querySelectorAll("[data-testid=job-card-media]").length + c.querySelectorAll("[data-feed-card]").length;
-    expect(count).toBeGreaterThan(0);
-  });
-
-  it("on a phone the meta line takes two lines beside the tile instead of clipping the time", () => {
-    const css = blankCssComments(fs.readFileSync("src/index.css", "utf8"));
-    // Jobs audit 11-21 (P9): the column's own width decides (a container query), not the screen's.
-    const at = css.indexOf("@container (max-width: 459px) {\n  .job-card-media-col");
-    expect(at).toBeGreaterThan(-1);
-    const block = css.slice(at);
-    expect(block).toContain(".job-card-media-col .job-meta-row { flex-wrap: wrap; }");
-    expect(block).toContain(".job-card-media-col .job-meta-row > [data-meta-break] { display: block; }");
-    expect(draw(job()).querySelector(".job-card-media-col .job-meta-row [data-meta-break]")).not.toBeNull();
   });
 });

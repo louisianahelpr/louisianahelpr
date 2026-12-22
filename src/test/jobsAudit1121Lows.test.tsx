@@ -19,7 +19,7 @@
  * said "Pull down to refresh, or tap Try again" on desktop web).
  * @mutate src/pages/search/SearchPage.tsx |           <ErrorState\n            variant="inline"\n            title={t("srch.failed")} |           <ErrorState\n            title={t("srch.failed")}
  * @mutate src/pages/helprs/FindHelprs.tsx | <ErrorState variant="inline" title={w("pub.helprs.loadFailed", "We couldn't load Helprs.")} | <ErrorState variant="inline"
- * @mutate src/pages/home/DashboardGuest.tsx |             body={wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")} |             body="Pull down to refresh, or tap Try again."
+ * @mutate src/pages/home/DashboardGuest.tsx |             body={!online ? undefined : wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")} |             body="Pull down to refresh, or tap Try again."
  *
  * P20: one member was "ET" on /user and "EH" on Home: five screens built initials by hand from the first two words.
  * @mutate src/pages/user/UserProfile.tsx |   const initials = avatarInitials(profile.full_name); |   const initials = (profile.full_name \|\| "").split(/\s+/).filter(Boolean).map((w) => w[0]).join("").toUpperCase().slice(0, 2) \|\| "?";
@@ -187,7 +187,8 @@ describe("P16: one load-error card on every discovery page", () => {
       const cards = [...s.matchAll(/<ErrorState\b[^>]*?(?:\/>|>)/g)].map((m) => m[0]);
       expect(cards.length, f).toBeGreaterThan(0);
       for (const c of cards) {
-        expect(c, f).toMatch(/variant="inline"/);
+        // Owner 12-21 (quiet list): Jobs' own error is the same card without its box and icon.
+        expect(c, f).toMatch(f.endsWith("DashboardGuest.tsx") ? /variant="quiet"/ : /variant="inline"/);
         expect(c, f).toMatch(/\btitle=/);
       }
       expect(s, f).not.toMatch(/Pull down to refresh, or tap/);

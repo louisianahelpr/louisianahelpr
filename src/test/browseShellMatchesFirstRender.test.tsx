@@ -8,13 +8,13 @@
  *
  *   1. ORDER: the shell's order is the app's default "smart" order for a guest (useDashboardFilters: a live boost
  *      first, then sortJobsSmart's score; ties in the read's order), checked against src/lib/smartSort.ts itself.
- *   2. WHEN: for each kind of day (one day, a window, day + time, flexible time, nothing set), the shell's meta row from
- *      the line break on is the real guest JobCard's: the same text and the same element classes.
+ *   2. WHEN: for each kind of day (one day, a window, day + time, flexible time, nothing set), the shell row's one grey
+ *      line is the real guest JobCard's, element for element (owner 2026-12-21, Quiet list: town · day · time).
  *
  * @mutate src/lib/browseShellCards.mjs |       b.score - a.score \|\| |       0 \|\|
  * @mutate src/lib/browseShellCards.mjs |       Number(boosted(b.j)) - Number(boosted(a.j)) \|\| |       Number(!!b.j.is_urgent) - Number(!!a.j.is_urgent) \|\|
  * @mutate src/lib/browseShellCards.mjs | const RECENCY_HALFLIFE_MS = 4 * 24 * 60 * 60 * 1000; | const RECENCY_HALFLIFE_MS = 1 * 24 * 60 * 60 * 1000;
- * @mutate src/lib/browseShellCards.mjs | </span></span>${shellWhenHtml(job)}</div> | </span></span></div>
+ * @mutate src/lib/browseShellCards.mjs | data-job-row-meta="">${shellMetaHtml(job)}</p> | data-job-row-meta=""></p>
  * @mutate src/lib/browseShellCards.mjs |   return isFlexible ? `${clock} · Flexible` : clock; |   return clock;
  * @mutate src/lib/browseShellCards.mjs |   return `Any day ${a}-${a.split(" ")[0] === b.split(" ")[0] ? b.split(" ")[1] : b}`; |   return `Any day ${a}-${b}`;
  */
@@ -61,18 +61,6 @@ describe("the shell's cards are in the app's first-render order", () => {
   });
 });
 
-/** The meta row's elements from the line break on: [tag, class] each, and their text. */
-function whenPart(meta: Element | null) {
-  if (!meta) return null;
-  const start = meta.querySelector("[data-meta-break]");
-  const kids = [...meta.children];
-  const from = start ? kids.indexOf(start) : -1;
-  const part = from < 0 ? [] : kids.slice(from);
-  const shape = part.flatMap((el) => [el, ...el.querySelectorAll("*")]).filter((el) => !el.closest("svg") || el.tagName.toLowerCase() === "svg")
-    .map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute("class") ?? ""}`);
-  return { shape, text: part.map((el) => el.textContent).join("|") };
-}
-
 describe("each shell card carries the real card's date and time group", () => {
   const cases: Record<string, Record<string, unknown>> = {
     "one day": { date_needed: "2032-11-29" },
@@ -92,11 +80,11 @@ describe("each shell card carries the real card's date and time group", () => {
           <JobCard job={job} variant="guest" effectiveFee={GUEST_FEE_PERCENT} currentUserId={undefined} showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} index={0} />
         </MemoryRouter>,
       );
-      const real = whenPart(container.querySelector(".job-meta-row"));
-      const shellDoc = new DOMParser().parseFromString(browseShellHtml([r], NOW), "text/html");
-      const shell = whenPart(shellDoc.querySelector(".job-meta-row"));
-      expect(real?.shape.length).toBeGreaterThan(3);
-      expect(shell).toEqual(real);
+      const real = container.querySelector("[data-job-row-meta]")!;
+      const shell = new DOMParser().parseFromString(browseShellHtml([r], NOW), "text/html").querySelector("[data-job-row-meta]")!;
+      expect(real.textContent!.length).toBeGreaterThan(3);
+      expect(shell.className).toBe(real.className);
+      expect(shell.innerHTML).toBe(real.innerHTML);
     });
   }
 

@@ -8,7 +8,7 @@
  *
  * @mutate src/components/dashboard/browseTasksToolbar/BrowseTasksActions.tsx | const HEADER_ICON_ON = "ctl-tint text-[hsl(var(--bark))]"; | const HEADER_ICON_ON = "bg-[hsl(var(--bark)/0.12)] text-[hsl(var(--bark))] ring-1 ring-inset";
  * @mutate src/components/dashboard/browseTasksToolbar/MapToggleButton.tsx |           ? "ctl-tint text-[hsl(var(--bark))]" |           ? "text-[hsl(var(--bark))] bg-[hsl(var(--bark)/0.10)]"
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | filter={<FiltersIconButton plain open={filtersOpen} | filter={<FiltersIconButton open={filtersOpen}
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | filter={<FiltersIconButton plain short | filter={<FiltersIconButton short
  * Audit 11-30 #95: the Inbox filter icon wore a filled disc while a non-default view (Archived) was on.
  * @mutate src/components/messages/InboxMenus.tsx | "text-muted-foreground" : "text-[hsl(var(--bark))]"}`} | "text-muted-foreground" : "bg-[hsl(var(--bark)/0.12)] text-[hsl(var(--bark))]"}`}
  */

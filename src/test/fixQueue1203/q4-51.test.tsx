@@ -18,7 +18,7 @@
  * @mutate src/components/ReportDialog.tsx |             {DANGER_REASONS.includes(reason) && <DangerCallLine />} | {null}
  * @mutate src/pages/info/Support.tsx | draft.topic === "report_someone" && <DangerCallLine />} | null}
  * @mutate src/lib/jobIntent.ts |     /^\/declutter\/item\/[^/]+/.test(pathname) \|\| | false \|\|
- * @mutate src/components/sections/AppTopBar.tsx | navigate(signupUrlFor(routeAt.pathname + routeAt.search)) | navigate("/signup")
+ * @mutate src/components/sections/AppTopBar.tsx | <GuestAuthActions to={signupUrlFor(routeAt.pathname + routeAt.search)} /> | <GuestAuthActions to="/signup" />
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -276,7 +276,7 @@ describe("FTU-0146: the header's Log in and Join come back to the page", () => {
     expect(guestReturnPath("/login", "")).toBeNull();
   });
   it("FTU-0146: the app bar's Join carries the page, and the dead onLogIn props are gone", () => {
-    expect(code("src/components/sections/AppTopBar.tsx")).toContain("navigate(signupUrlFor(routeAt.pathname + routeAt.search))");
+    expect(code("src/components/sections/AppTopBar.tsx")).toContain("<GuestAuthActions to={signupUrlFor(routeAt.pathname + routeAt.search)} />");
     for (const f of ["src/components/dashboard/GuestJobPage.tsx", "src/components/dashboard/GuestJobPreview.tsx", "src/pages/jobs/JobDetail.tsx", "src/pages/home/DashboardGuest.tsx"]) {
       expect(code(f), f).not.toContain("onLogIn");
     }

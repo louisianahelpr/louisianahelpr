@@ -22,8 +22,6 @@ interface SwipeableJobCardProps {
   userLng?: number | null;
   /** Marks this as a top recommended pick — forwarded to JobCard's pill. */
   recommended?: boolean;
-  /** Board 6: the feed's first card, with the picture band (JobCard). */
-  hero?: boolean;
 }
 
 /**
@@ -68,7 +66,6 @@ const SwipeableJobCard = ({
   userLat = null,
   userLng = null,
   recommended = false,
-  hero = false,
 }: SwipeableJobCardProps) => {
   const Layer = swipeLayer.use();
   const [swiping, setSwiping] = useState(false);
@@ -98,7 +95,7 @@ const SwipeableJobCard = ({
     <div
       ref={containerRef}
       // A hairline row (design audit A J2, 11-08) runs edge to edge: a 16 px clip radius would cut its hairline short.
-      className={`relative overflow-hidden ${hero && job.photos?.[0] ? "rounded-2xl" : ""}`}
+      className="relative overflow-hidden"
       onPointerDownCapture={swipeLayer.start}
     >
       {Layer ? (
@@ -132,7 +129,6 @@ const SwipeableJobCard = ({
             userLat={userLat}
             userLng={userLng}
             recommended={recommended}
-            hero={hero}
           />
         </div>,
         slot,

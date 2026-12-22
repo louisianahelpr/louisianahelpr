@@ -43,10 +43,18 @@ function Words({ noun }: { noun: string }) {
   return <>{w.search}<span className={nounHideClass(`${w.search} ${w.noun}`)}> {w.noun}</span></>;
 }
 
+/**
+ * The signed-out tab row's two icons (owner 12-21): each picture sits at the right end of its own 44px box, so the last
+ * one lines up with the list's edge. A negative margin did that before and let the panel scroll 12px sideways when the
+ * filter button took focus, cutting the first letter off every row. The count sits inside the box, never clipped.
+ */
+const QUIET_ICONS = "[&_button]:!justify-end [&_button]:!overflow-visible [&_button]:!rounded-ds-sm [&_button]:!px-0 [&_button:focus-visible]:![box-shadow:none] [&_button:focus-visible]:![outline:2px_solid_hsl(var(--ring))] [&_button:focus-visible]:![outline-offset:-2px] [&_button>span]:!top-0 [&_button>span]:!right-0";
 const BAR = "flex h-11 w-full min-w-0 items-center gap-2 rounded-full border border-border bg-card pl-4 pr-1";
 
-type FieldProps = { value: string; onChange: (v: string) => void; filter?: ReactNode };
-type LinkProps = { value?: undefined; onChange?: undefined; filter?: undefined };
+type FieldProps = { value: string; onChange: (v: string) => void; filter?: ReactNode;
+  /** Owner 12-21: the signed-out tab row names its icon "Search" (the tab beside it already says what) and gives it 44px. */
+  shortLabel?: boolean };
+type LinkProps = { value?: undefined; onChange?: undefined; filter?: undefined; shortLabel?: undefined };
 
 /**
  * THE SECTION SEARCH BAR (owner 11-08, the Vinted header): the phone top bar's search for a section, "Search <noun>",
@@ -101,8 +109,8 @@ export function SectionSearchBar(props: { noun: string; home: string } & (FieldP
   const filterSlot = filter && <span data-search-bar-filter="" className="flex shrink-0 items-center">{filter}</span>;
   if (!open) {
     return (
-      <div data-section-search-bar="" className="flex shrink-0 items-center justify-end gap-1">
-        <SearchIconButton ref={iconRef} label={label} onClick={() => { focusOnOpen.current = true; setOpened(true); }} />
+      <div data-section-search-bar="" className={`flex shrink-0 items-center justify-end ${props.shortLabel ? QUIET_ICONS : "gap-1"}`}>
+        <SearchIconButton ref={iconRef} label={props.shortLabel ? words.search : label} className={props.shortLabel ? "!h-11 !w-11" : undefined} onClick={() => { focusOnOpen.current = true; setOpened(true); }} />
         {filterSlot}
       </div>
     );

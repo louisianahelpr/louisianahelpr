@@ -20,7 +20,7 @@
  * The runtime half of this guard is e2e/happy-path/page-settle.spec.ts (CLS
  * and content waves per route, on the preview build).
  */
-// @mutate src/components/dashboard/JobCard.tsx | : "group relative h-full rounded-2xl | : "motion-safe:animate-fade-in group relative h-full rounded-2xl
+// @mutate src/components/dashboard/JobCard.tsx | : "group relative h-full cursor-pointer | : "motion-safe:animate-fade-in group relative h-full cursor-pointer
 // @mutate src/hooks/useArrivalGate.ts | const ready = latched \|\| (primaryReady && (secondaryReady \|\| capped)); | const ready = latched \|\| primaryReady;
 // @mutate src/pages/home/DashboardGuest.tsx | ) : !feedReady ? ( | ) : false ? (
 // The guest feed waits for its enrichment only up to the default cap (moved here 2026-11-04 from the retired mocked
@@ -39,7 +39,7 @@
 // @mutate src/components/profile/EarningsTab.tsx | streakState.settled && !ledgerPending && salesSettled) | streakState.settled && salesSettled)
 // @mutate src/components/profile/ReviewsTab.tsx | {!loading && reviewCount > 0 && avgRating != null && ( | {reviewCount > 0 && avgRating != null && (
 // @mutate src/pages/home/Dashboard.tsx |         titleCard={embeddedTitle}\n        // Phone: the loaded page's title card |         titleCard={undefined}\n        // Phone: the loaded page's title card
-// @mutate src/components/ui/skeletons/JobCardSkeleton.tsx | invisible font-sans leading-none tabular-nums text-ds-17 | invisible h-9 w-16
+// @mutate src/components/ui/skeletons/JobCardSkeleton.tsx | invisible font-sans leading-none tabular-nums text-ds-16 | invisible h-9 w-16
 // @mutate src/pages/home/DashboardGuest.tsx | const FEED_GRID_CLASS = GUEST_FEED_GRID_CLASS; | const FEED_GRID_CLASS = "grid grid-cols-1 gap-3";
 // @mutate src/pages/home/DashboardGuest.tsx |   const footerNow = feedSettled && (!endExpected \|\| endDrawn); |   const footerNow = true;
 // @mutate src/components/marketing/PublicLayout.tsx | {footer && <Footer landing={landing} />} | <Footer landing={landing} />
@@ -115,7 +115,7 @@ describe("lists arrive in one wave (Q169)", () => {
 
   it("JobCard has no entry animation of its own", () => {
     const card = read("components/dashboard/JobCard.tsx");
-    expect(card).toMatch(/group relative h-full rounded-2xl/);
+    expect(card).toMatch(/group relative h-full cursor-pointer/);
     expect(card).not.toMatch(/animate-fade-in|animate-in\b|animationDelay/);
   });
 
@@ -289,15 +289,16 @@ describe("each measured page waits in ONE placeholder and lands once (Q169)", ()
 
   it("the job card skeleton reserves the price chip's own box, not a fixed 36px bone", () => {
     const src = read("components/ui/skeletons/JobCardSkeleton.tsx");
-    expect(src).toMatch(/invisible font-sans leading-none tabular-nums text-ds-17/);
+    expect(src).toMatch(/invisible font-sans leading-none tabular-nums text-ds-16/);
     expect(src).not.toMatch(/h-9 w-16 shrink-0/);
   });
 
   it("/browse's chunk skeleton lays its bones on the page's own grid, under the page's own header", () => {
     const skel = read("components/GuestBrowseSkeleton.tsx");
-    // Owner 11-21: titled "Jobs", the page with a back arrow and the skeleton holding its box (reserveBackSlot).
-    expect(skel).toMatch(/<PageHeader title=\{t\("nav\.jobs"\)\} hideBack reserveBackSlot/);
-    expect(read("pages/home/DashboardGuest.tsx")).toMatch(/title=\{tr\("nav\.jobs"\)\}/);
+    // Owner 12-21 (quiet list): "Jobs" with no back arrow on either, so no box is held for one.
+    expect(skel).toMatch(/<PageHeader title=\{t\("nav\.jobs"\)\} hideBack width="public"/);
+    expect(read("pages/home/DashboardGuest.tsx")).toContain('title={countLabel ? `${tr("nav.jobs")} (${countLabel})` : tr("nav.jobs")}');
+    expect(read("pages/home/DashboardGuest.tsx")).toMatch(/<PublicHeaderPage\s[\s\S]{0,200}?\bhideBack\b/);
     expect(skel).toMatch(/\$\{GUEST_FEED_GRID_CLASS\} \$\{GUEST_FEED_RESERVE_CLASS\}/);
     expect(read("pages/home/DashboardGuest.tsx")).toMatch(/const FEED_GRID_CLASS = GUEST_FEED_GRID_CLASS;/);
   });
@@ -312,10 +313,10 @@ describe("each measured page waits in ONE placeholder and lands once (Q169)", ()
     const dg = read("pages/home/DashboardGuest.tsx");
     // First launch 12-03: and, once the list is in, until its lazy end (end card + "How it works") is drawn.
     // Review 12-03: latched once shown (footerShown), so a later filter change does not take it away.
-    expect(dg).toMatch(/<PublicHeaderPage[^>]*footer=\{footerNow \|\| footerShown\}/);
+    expect(dg).toMatch(/<PublicHeaderPage\s(?:(?!<\/PublicHeaderPage>)[\s\S])*?footer=\{footerNow \|\| footerShown\}/);
     expect(dg).toContain("const footerNow = feedSettled && (!endExpected || endDrawn);");
     expect(dg).toMatch(/const feedSettled = feedReady \|\| phase === "offline-empty";/);
-    const grids = dg.match(/className=\{`\$\{FEED_GRID_CLASS\}[^`]*`\}/g) ?? [];
+    const grids = dg.match(/className=\{(?:`\$\{FEED_GRID_CLASS\}[^`]*`|FEED_GRID_CLASS)\}/g) ?? [];
     expect(grids.length).toBeGreaterThanOrEqual(2);
     expect(grids.filter((g) => g.includes("${GUEST_FEED_RESERVE_CLASS}"))).toHaveLength(1);
     expect(read("components/marketing/PublicLayout.tsx")).toMatch(/\{footer && <Footer landing=\{landing\} \/>\}/);

@@ -5,7 +5,7 @@
  * "Clear search". Plain /browse opens with no field; G1 (audit 1123) gives it the search icon that opens one (guestBrowseWebHeaderRow.test.tsx). The field does not take focus on arrival.
  *
  * @mutate src/pages/home/DashboardGuest.tsx |   const [arrivedWithSearch, setArrivedWithSearch] = useState(() => !!filters.searchQuery); |   const [arrivedWithSearch, setArrivedWithSearch] = useState(() => false);
- * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |       {filters.searchOpen ? ( |       {false ? (
+ * @mutate src/pages/home/GuestBrowseHeaderRow.tsx | {filters.searchOpen && <BrowseSearchBar | {false && <BrowseSearchBar
  * @mutate src/components/dashboard/browseTasksToolbar/BrowseSearchBar.tsx |     if (!el \|\| !autoFocus) return; |     if (!el) return;
  *
  * Walk 12-1 (FINDINGS.md:228): a guest who taps a /search category chip lands on /browse?cat=moving; on the phone the

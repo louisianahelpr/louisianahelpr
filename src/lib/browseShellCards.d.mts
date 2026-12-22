@@ -23,13 +23,12 @@ export const SHELL_CARD_COUNT: number;
 export const SHELL_CATEGORY_LABELS: Readonly<Record<string, string>>;
 export const SHELL_JOB_COLUMNS: string;
 export const SHELL_CARD_CLASSES: Readonly<Record<
-  "root" | "inner" | "badgeLine" | "catLabel" | "body" | "titleRow" | "title" | "chip" | "amount" | "metaWrap" | "metaRow" | "mediaRow" | "mediaPad" | "media" | "textCol" | "chevron" | "face",
+  "root" | "inner" | "body" | "titleRow" | "title" | "chip" | "amount" | "meta" | "town" | "part",
   string
 >>;
 export const BROWSE_SHELL_ID: string;
-export const SHELL_GUEST_TABS_HTML: string;
-export const SHELL_GUEST_TABS_EMPTY_HTML: string;
-export const SHELL_GUEST_DESK_ROWS_HTML: string;
+export function shellGuestTabsHtml(count?: number | null): string;
+export function shellJobsCount(rows: unknown, now?: number): number | null;
 export const SHELL_PUBLIC_CONTAINER: string;
 export function browseShellRowsUrl(supabaseUrl: string): string;
 export function shellIsGiveaway(job: ShellJobRow): boolean;
@@ -52,4 +51,4 @@ export function shellFooterHtml(emblem: { src: string; srcset: string }, now?: n
 export function shellSmartScore(job: Record<string, unknown>, now?: number): number;
 export function shellDayLabel(job: Record<string, unknown>): string;
 export function shellTimeLabel(startTime: unknown, isFlexible: unknown): string | null;
-export function shellWhenHtml(job: Record<string, unknown>): string;
+export function shellMetaHtml(job: Record<string, unknown>): string;

@@ -17,8 +17,8 @@
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |         primary={{ label: t("decl.sellSomething"), to: SELL_START_PATH }} |         primary={guest ? { label: t("decl.sellSomething"), to: "/signup" } : { label: t("decl.sellSomething"), to: SELL_START_PATH }}
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |         secondary={guest ? { label | secondary={false ? { label
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |   return <SectionAddLink to={SELL_START_PATH} label= |   return <SectionAddLink to="/signup" label=
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | fab={desktop ? undefined : <GuestSellFab />} | fab={undefined}
- * @mutate src/components/declutter/DeclutterGuestHome.tsx |           {guestSell()}\n          {browse.end} |           {browse.end}
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | foot={<GuestFootRow at="declutter" to={SELL_START_PATH} | foot={<GuestFootRow at="declutter" to="/signup"
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSell />\n        {browse.end} | {browse.end}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | queryFn: () => fetchBundleSellers(sellerIds), enabled: member && sellerIds.length > 0, | queryFn: () => fetchBundleSellers(sellerIds), enabled: sellerIds.length > 0,
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -65,7 +65,7 @@ vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => state.desktop
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, isLoading: false }) }));
 vi.mock("@/components/sections/SectionScreen", () => ({
-  SectionScreen: ({ children, tabs, fab, search }: { children: React.ReactNode; tabs?: React.ReactNode; fab?: React.ReactNode; search?: React.ReactNode }) => <main>{search}{tabs}{children}{fab}</main>,
+  SectionScreen: ({ children, tabs, fab, foot, search }: { children: React.ReactNode; tabs?: React.ReactNode; fab?: React.ReactNode; foot?: React.ReactNode; search?: React.ReactNode }) => <main>{search}{tabs}{children}{fab}{foot}</main>,
 }));
 vi.mock("@/components/sections/BrowseEndCard", () => ({ BrowseEndCard: () => <p>end of the list</p> }));
 vi.mock("./DeclutterMap", () => ({ default: () => <p>THE MAP</p> }));
@@ -134,7 +134,7 @@ describe("BUY-16: guests browse Declutter", () => {
     expect(screen.getByTestId("browse-count-only").textContent).toBe("2 items");
     expect(screen.queryByRole("button", { name: "Use my location" })).toBeNull();
     expect(screen.getByRole("button", { name: "Search items" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Filters" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Filter" })).toBeInTheDocument();
     // Desktop draws the map beside the list for a member; a guest still gets no map and no pins read.
     expect(screen.queryByRole("button", { name: /the map/ })).toBeNull();
     expect(screen.queryByText("THE MAP")).toBeNull();
@@ -157,10 +157,8 @@ describe("BUY-16: guests browse Declutter", () => {
     expect(screen.getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
   });
 
-  // Owner 12-12: on a phone the way to sell is the round floating "+" (SectionCreateFab, named "Sell an item"), not a pill
-  // at the end of the tab row; the desktop count row keeps its "+ Sell an item".
-  // Owner 12-12 (no Post/Sell pill near the top): phone web (site bar, no tab row) gets the same round "+", not the
-  // title-row "+ Sell" pill it had.
+  // Owner 12-21 (quiet list): the way to sell is the left half of the bottom row (GuestFootRow) on phone and desktop; no
+  // floating "+". The desktop count row keeps its "+ Sell an item".
   it("#11: a guest's Declutter has a Sell something button to the sell form at desktop and phone width", async () => {
     for (const [desktop, siteBar] of [[true, false], [false, false], [false, true]] as const) {
       state.desktop = desktop;
@@ -168,19 +166,15 @@ describe("BUY-16: guests browse Declutter", () => {
       const r = show(<DeclutterHome />);
       expect(await screen.findByText("Thing 1")).toBeInTheDocument();
       const sell = document.querySelectorAll("[data-guest-sell]");
-      const fab = document.querySelectorAll("[data-testid='section-create-fab']");
+      const foot = document.querySelectorAll("[data-guest-foot-add]");
+      expect(document.querySelector("[data-testid='section-create-fab']"), "no floating +").toBeNull();
+      expect(foot.length, "one bottom row").toBe(1);
+      expect(foot[0]).toHaveAttribute("href", "/declutter/sell");
+      expect(foot[0]).toHaveTextContent(/^Sell an item$/);
+      expect(sell.length, desktop ? "desktop" : "phone: no pill in the tab row").toBe(desktop ? 1 : 0);
       if (desktop) {
-        expect(sell.length, "desktop").toBe(1);
         expect(sell[0]).toHaveAttribute("href", "/declutter/sell");
         expect(sell[0]).toHaveTextContent("Sell an item");
-        expect(fab.length, "desktop: no floating +").toBe(0);
-      } else {
-        expect(sell.length, "phone: no pill").toBe(0);
-        expect(fab.length, "phone: one round +").toBe(1);
-        expect(fab[0]).toHaveAttribute("aria-label", "Sell an item");
-        expect(fab[0]).toHaveAttribute("data-create-section", "declutter");
-        expect(fab[0]).toHaveTextContent(/^Sell$/);
-        expect(document.querySelector("[data-guest-sell-pill], [data-guest-title-row-sell]"), "no title-row pill").toBeNull();
       }
       r.unmount();
     }

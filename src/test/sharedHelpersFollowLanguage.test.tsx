@@ -66,7 +66,6 @@ describe("shared helpers on converted screens speak Spanish", () => {
   });
 
   it("passwordProblem names what is missing in Spanish", () => {
-    expect(passwordProblem("PASSWORD12345")).toBe("Su contraseña todavía necesita una letra minúscula y un símbolo como ! ? # o $.");
     expect(passwordProblem("Ab1!")).toBe("Su contraseña todavía necesita 12 caracteres o más.");
     expect(passwordProblem("Abcdefghijk1!")).toBeNull();
   });

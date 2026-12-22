@@ -159,80 +159,26 @@ export function pendingEmailTypo(email: string, keptEmail: string | null): strin
 }
 
 /**
- * The exact symbol set the Supabase project accepts.
+ * The one password rule: 12 characters or more (owner 2026-12-22, FTU-1695 "passwords need length only").
  *
- * NOT `/[^A-Za-z0-9]/`. GoTrue does not ask "is this non-alphanumeric?" — it
- * asks "is this character in the configured required-characters string?", and
- * the configured string is this one. So a space and an accented letter both
- * satisfy the old regex and are both refused by the server; verified against
- * prod on 2026-09-06 (see PASSWORD_RULES below for the probe).
+ * The Supabase project's own policy must say the same: Auth settings, minimum length 12, required characters NONE. It
+ * cannot be read from this repo; it can be measured, because GoTrue refuses a short password with its rules in plain
+ * text and creates nothing: POST /auth/v1/signup {"password":"a"} answers 422 weak_password and lists every rule. While
+ * the project still asks for more, its refusal is restated under the password field (weakPasswordWords, authErrors.ts).
+ *
+ * Only a NEW password is held to this. Log in never checks it, so a member with an older password signs in as before.
  */
-const PASSWORD_SYMBOLS = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
-
-/** Minimum length the Supabase project enforces. Not 8 — see PASSWORD_RULES. */
 export const PASSWORD_MIN_LENGTH = 12;
 
-/**
- * FTU-0018 (audit 12-3): the rule in the form iOS and Chrome read (`passwordrules` on a new-password field), so a
- * suggested strong password always passes. Shortening the rule itself is the owner's call (a Supabase Auth setting);
- * until then this mirrors it. Symbols: a subset of PASSWORD_SYMBOLS.
- */
-export const NEW_PASSWORD_RULES = `minlength: ${PASSWORD_MIN_LENGTH}; required: lower; required: upper; required: digit; required: [-!@#$%^&*()_+=?];`;
+/** FTU-0018 (audit 12-3): the rule in the form iOS and Chrome read (`passwordrules` on a new-password field). */
+export const NEW_PASSWORD_RULES = `minlength: ${PASSWORD_MIN_LENGTH};`;
 
 /**
- * The password rules, in ONE place, because they were in three and the three
- * disagreed.
+ * The rule list, in ONE place: the sign-up gate, the reset gate, the list under the field, the strength meter and the
+ * error line all read this array, so they cannot disagree with each other.
  *
- * ── The policy, and how it was established ─────────────────────────────────
- * There is no management-API token in this repo, so the project's auth config
- * cannot be READ. It can be MEASURED: GoTrue answers a rejected password with
- * the requirements in plain text, and a rejected password creates nothing, so
- * the probe is read-only in effect.
- *
- *   POST https://<ref>.supabase.co/auth/v1/signup  {"password":"a"}
- *   → 422 {"code":422,"error_code":"weak_password",
- *          "msg":"Password should be at least 12 characters. Password should
- *                 contain at least one character of each: abcdefghijklmnopqrstuvwxyz,
- *                 ABCDEFGHIJKLMNOPQRSTUVWXYZ, 0123456789,
- *                 !@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~.",
- *          "weak_password":{"reasons":["length","characters"]}}
- *
- * Run against PROD (fncmgoasalhdgfwzhsqa) on 2026-09-06, with three follow-up
- * probes pinning the boundaries: `Ab1!cdef` → reasons ["length"] alone (so 12,
- * not 8, is the floor and 8 was simply wrong); `Ab1 cdefghijk` and
- * `Ab1écdefghijk` → reasons ["characters"] (so neither a space nor a non-ASCII
- * letter counts as the symbol, which is why PASSWORD_SYMBOLS is a literal set
- * rather than a `[^A-Za-z0-9]` regex).
- *
- * This list previously said EIGHT characters, and it was the client's only
- * definition of the rule, so the whole funnel understated the real minimum by
- * four characters — the signup form, the reset form, the chips and the
- * strength meter all agreed with each other and all disagreed with the server.
- * External QA hit the other half of the same disagreement on /reset-password:
- * `CoworkQA2026x` satisfied every stated rule, the meter graded it "Strong",
- * and the server answered 422 weak_password.
- *
- * If the project policy is ever loosened or tightened, re-run the probe above
- * — that response, not this comment, is the source of truth.
- *
- * ── Why the list exists at all ─────────────────────────────────────────────
- * Before it:
- *
- *   • `Signup.tsx`'s `validateAccountStep` checked all five (correct), but only
- *     as a toast fired from the parent.
- *   • `SignupStep1`'s inline `passwordValid` checked THREE — length, uppercase,
- *     digit. So "PASSWORD1" passed the inline gate, reached the parent, and got
- *     a toast about a lowercase rule the form had never displayed.
- *   • The requirement chips under the field listed the same three, so the two
- *     rules the server actually enforces were invisible until rejection.
- *
- * And the inline error message was rendered only for an EMPTY password
- * (`attempted && !password`), so a WEAK one got a red border, a focus jump, and
- * not one word of explanation — external QA reported exactly that. Both halves
- * are fixed by deriving the gate, the chips and the message from this array.
- *
- * `label` is the chip. `need` is the fragment that composes the sentence, e.g.
- * "Your password still needs a lowercase letter and a symbol."
+ * `label` is the chip. `need` is the fragment that composes the sentence "Your password still needs 12 characters or
+ * more."
  */
 export interface PasswordRule {
   label: string;
@@ -248,16 +194,6 @@ export const PASSWORD_RULES: readonly PasswordRule[] = [
     need: `${PASSWORD_MIN_LENGTH} characters or more`,
     needKey: "pw.needLength",
     test: (p) => p.length >= PASSWORD_MIN_LENGTH,
-  },
-  { label: "Lowercase", need: "a lowercase letter", needKey: "pw.needLower", test: (p) => /[a-z]/.test(p) },
-  { label: "Uppercase", need: "an uppercase letter", needKey: "pw.needUpper", test: (p) => /[A-Z]/.test(p) },
-  { label: "Number", need: "a number", needKey: "pw.needNumber", test: (p) => /\d/.test(p) },
-  {
-    label: "Symbol",
-    need: "a symbol like ! ? # or $",
-    needKey: "pw.needSymbol",
-    // Membership in the server's own set — see PASSWORD_SYMBOLS.
-    test: (p) => Array.from(p).some((c) => PASSWORD_SYMBOLS.includes(c)),
   },
 ];
 
@@ -283,35 +219,15 @@ export function passwordProblem(password: string): string | null {
 }
 
 /**
- * Password strength score (0–4) + label for the strength meter.
- *
- * Distinct from the hard requirement chips: this rewards length and character
- * variety to nudge toward a *better* password, not just a passing one.
- *
- * ── "Strong" is a promise, and it may only be made about a password the
- *    server will accept ────────────────────────────────────────────────────
- * The meter used to score purely on variety, so `CoworkQA2026x` — 13
- * characters, upper, lower and digits, no symbol — scored the full 4 and
- * rendered a green bar reading "Strong" beside a field the server then
- * refused with 422 weak_password. External QA reported exactly that, and the
- * top of a four-segment meter is the strongest reassurance this form gives.
- * So the top rung is gated on every hard rule passing: a password with a rule
- * still unmet cannot climb past "Good", no matter how varied it is, and the
- * checklist beneath says which rule.
+ * Password strength score (0–4) + label for the strength meter. Length is the only rule, so the meter fills with length:
+ * the top rung means "long enough" and is reached exactly when every rule passes, never before (the server would refuse
+ * it) and never later (a passing password must not read "Weak" beside "Your password is long enough").
  */
 export function passwordStrength(password: string): { score: number; label: string } {
   if (!password) return { score: 0, label: "" };
-  let score = 0;
-  if (password.length >= PASSWORD_MIN_LENGTH) score++;
-  if (password.length >= PASSWORD_MIN_LENGTH + 4) score++;
-  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
-  if (/\d/.test(password)) score++;
-  if (Array.from(password).some((c) => PASSWORD_SYMBOLS.includes(c))) score++;
-  score = Math.min(score, 4);
-  // Cap below the top rung while any hard requirement is outstanding.
-  if (unmetPasswordRules(password).length > 0) score = Math.min(score, 3);
-  // Audit 11-30 High #2: rung 3 is "Almost". With every rule met the score is always 4 (length, mixed case, a digit
-  // and a symbol), so rung 3 only ever shows beside a rule still unmet, where "Good" said the opposite of the red line.
+  const third = PASSWORD_MIN_LENGTH / 3;
+  let score = Math.min(3, 1 + Math.floor(password.length / third));
+  if (unmetPasswordRules(password).length === 0) score = 4;
   return { score, label: ["", "Weak", "Fair", "Almost", "Strong"][score] };
 }
 

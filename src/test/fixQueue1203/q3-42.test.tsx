@@ -18,8 +18,8 @@
  * @mutate src/components/declutter/ReturnLabelPanel.tsx | <p className="text-ds-14 font-semibold">{t("drt.label.sendBack")}</p> | <p className="text-ds-14 font-semibold">Send the item back</p>
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | label: t("drf.full"), | label: "Refund in full",
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : t("srch.ss.on")} | {"On"}
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterAddZip ask={ask} maxMiles={maxMiles} onPlace={goToPlace} /> |
- * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "none" \|\| origin.zipOnFile \|\| (ask.guest && !onPlace) \|\| maxMiles !== null) return null; |   return null;
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterAddZip ask={ask} maxMiles={maxMiles} onOpen={() => openFilters("distance")} /> |
+ * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "none" \|\| origin.zipOnFile \|\| maxMiles !== null) return null; |   return null;
  * @mutate src/lib/declutter/refundReturns.ts | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleDateString([], {
  * @mutate src/lib/declutter/refundRequests.ts |   get buyer(): string { return t("drf.inFull.buyer"); }, |   get buyer(): string { return "Refunded in full to your card."; },
  */
@@ -133,31 +133,32 @@ describe("DEC-003 / FTU-0704 / FTU-1063: a card says where the item is with no m
 
 describe("DEC-003 follow-up: no position and no ZIP on file says how to get miles", () => {
   const none = (o: Partial<OriginAsk> = {}): OriginAsk => ({ origin: { status: "none", zipOnFile: false }, askDevice: () => {}, asked: false, asking: false, canAskAgain: true, deviceNote: null, zip: null, ...o });
-  const show = (a: OriginAsk, maxMiles: number | null = null) => render(<MemoryRouter><DeclutterAddZip ask={a} maxMiles={maxMiles} /></MemoryRouter>).container;
+  const open = vi.fn();
+  const show = (a: OriginAsk, maxMiles: number | null = null) => render(<MemoryRouter><DeclutterAddZip ask={a} maxMiles={maxMiles} onOpen={open} /></MemoryRouter>).container;
 
-  it("DEC-003: a member with no ZIP sees the use-location line and an Add your ZIP link to Profile", () => {
-    const c = show(none());
-    expect(c.textContent).toContain("Use your location to see how far items are");
-    const link = c.querySelector<HTMLAnchorElement>("[data-add-zip-link]");
-    expect(link?.textContent).toBe("Add your ZIP");
-    expect(link?.getAttribute("href")).toBe("/profile?tab=profile");
-    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toContain("<DeclutterAddZip ask={ask} maxMiles={maxMiles} onPlace={goToPlace} />"); // FTUD-32: Browse passes the ZIP or town box (src/test/declutterTownSearch.test.tsx)
+  it("DEC-003 / D-019: no ZIP and no position is one line for everyone, and it opens Filters at Distance", () => {
+    for (const a of [none(), none({ guest: true }), none({ asked: true })]) {
+      open.mockClear();
+      const c = show(a);
+      expect(c.textContent).toBe("Add your ZIP to see what's close");
+      expect(c.querySelector("input")).toBeNull();
+      expect(c.querySelectorAll("button").length).toBe(1);
+      c.querySelector("button")?.click();
+      expect(open).toHaveBeenCalledTimes(1);
+    }
+    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toContain('<DeclutterAddZip ask={ask} maxMiles={maxMiles} onOpen={() => openFilters("distance")} />');
   });
 
-  it("DEC-003: not for a guest, a ZIP on file, a distance in the link, or a known place", () => {
-    expect(show(none({ guest: true })).innerHTML).toBe("");
+  it("DEC-003: not for a ZIP on file, a distance in the link, or a known place", () => {
     expect(show(none({ origin: { status: "none", zipOnFile: true } })).innerHTML).toBe("");
     expect(show(none(), 10).innerHTML).toBe("");
-    const refused = show(none({ asked: true, canAskAgain: true }));
-    expect(refused.textContent).not.toMatch(/Use your location/);
-    expect(refused.querySelector("[data-add-zip-link]")?.textContent).toBe("Add your ZIP");
     expect(show(none({ origin: { status: "ready", lat: 30.2, lng: -92.0, source: "parish", approximate: true } })).innerHTML).toBe("");
   });
 
   it("DEC-003: the link has a Spanish twin", async () => {
     setLang("es");
     await ensureLangLoaded();
-    expect(t("decl.mf.addZip")).toBe("Agregue su código postal");
+    expect(t("decl.mf.addZipSee")).toBe("Agregue su código postal para ver lo que está cerca");
   });
 });
 

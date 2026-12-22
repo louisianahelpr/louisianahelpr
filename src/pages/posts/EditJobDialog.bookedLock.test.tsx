@@ -8,7 +8,7 @@
  *
  * @mutate src/pages/posts/EditJobDialog.tsx | const payload: TablesUpdate<"jobs"> = job.helper_id ? { require_photo_proof: requirePhotoProof } : updateData; | const payload: TablesUpdate<"jobs"> = updateData;
  * @mutate src/pages/posts/EditJobDialog.tsx | The place and details are locked once a Helpr is booked. | These fields can change.
- * @mutate src/pages/posts/EditJobDialog.tsx | <Input aria-label="Location" className="text-ellipsis" value={location} onChange={(e) => setLocation(e.target.value)} disabled={hasHelper} | <Input aria-label="Location" className="text-ellipsis" value={location} onChange={(e) => setLocation(e.target.value)} disabled={false}
+ * @mutate src/pages/posts/EditJobDialog.tsx | value={location} readOnly disabled={hasHelper} | value={location} disabled={false}
  * @mutate src/pages/posts/EditJobDialog.tsx | disabled={hasHelper && !savedPhotoProof} | disabled={false}
  * @mutate src/pages/posts/EditJobDialog.tsx | maxLength={500} disabled={jobEnded} | maxLength={500} disabled={hasHelper}
  */
@@ -20,6 +20,7 @@ import type { Job } from "../../components/job-card/activityConstants";
 
 const update = vi.fn();
 // Q1461: the Access & Parking note is a network read once a card opens; none here.
+vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetchJobAccessNote: async () => null }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/components/ui/select", () => ({
@@ -49,8 +50,6 @@ const job = (over: Partial<Job>) =>
 
 const saveAndConfirm = async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-  const both = await screen.findAllByRole("button", { name: "Save changes" });
-  fireEvent.click(both[both.length - 1]);
 };
 
 Element.prototype.scrollTo = () => {};
@@ -75,7 +74,8 @@ describe("a booked job's place and details are not offered for editing (Q1204)",
   it("open: nothing is locked and no line is shown", () => {
     render(<EditJobDialog job={job({})} onClose={() => {}} onSaved={() => {}} />);
     expect(screen.queryByText(LOCK_LINE)).toBeNull();
-    expect((screen.getByLabelText("Location") as HTMLInputElement).disabled).toBe(false);
+    // JOB-069: an open job's address is Post a job's own fields, all open to edit.
+    expect((document.getElementById("streetAddress") as HTMLInputElement).disabled).toBe(false);
     expect((screen.getByRole("switch", { name: "Flexible schedule" }) as HTMLButtonElement).disabled).toBe(false);
   });
 

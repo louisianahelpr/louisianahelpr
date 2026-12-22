@@ -156,7 +156,7 @@ describe("Q3-12", () => {
     expect(states).toContain("When a post gets opened and skipped, it usually needs more detail so Helprs can tell what the work is.");
     expect(states).not.toMatch(/(price|budget) is (usually )?(the|too)/i);
     const dialog = src("src/pages/posts/EditJobDialog.tsx");
-    expect(dialog).toContain(`job.payment_status === "held" ? "Set when you posted. Your card isn't charged until a Helpr accepts."`);
+    expect(dialog).toContain(`job.payment_status === "held" ? wordInLang("ej.priceHeld", "Set when you posted. Your card isn't charged until a Helpr accepts."`);
     expect(dialog).toContain("Set when you paid. To change it, cancel and post again. The cancel screen shows what comes back to you before you confirm.");
   });
 

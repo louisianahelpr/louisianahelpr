@@ -8,7 +8,7 @@
  * that list is exact in both directions.
  *
  * @mutate src/pages/posts/EditJobDialog.tsx | is_flexible_schedule: isFlexible, | is_flexible_schedule: job.is_flexible_schedule ?? false,
- * @mutate src/pages/posts/EditJobDialog.tsx | if (!isFlexible && !startTime) { | if (false) {
+ * @mutate src/pages/posts/EditJobDialog.tsx | if (!isFlexible && !startTime) return | if (false) return
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -21,6 +21,7 @@ import type { Job } from "../../components/job-card/activityConstants";
 const update = vi.fn();
 const toastError = vi.fn();
 // Q1461: the Access & Parking note is a network read once a card opens; none here.
+vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetchJobAccessNote: async () => null }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a), success: vi.fn() }) }));
 vi.mock("@/components/ui/select", () => ({
@@ -50,8 +51,6 @@ const job = (over: Partial<Job>) =>
 
 const saveAndConfirm = async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-  const both = await screen.findAllByRole("button", { name: "Save changes" });
-  fireEvent.click(both[both.length - 1]);
 };
 
 // jsdom has no Element.scrollTo; TimePickerWheel scrolls to the set time.

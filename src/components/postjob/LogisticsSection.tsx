@@ -25,7 +25,7 @@ import { AccessNotesField } from "@/components/postjob/AccessNotesField";
 import { useWeekWindowFollowsDay } from "@/components/postjob/useWeekWindowFollowsDay";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { GROUP_JOBS_ENABLED } from "@/lib/groupJobs";
-import { SCHEDULE_TOO_SOON_COPY, TODAY_CLOSED_COPY } from "@/lib/jobScheduleCopy";
+import { scheduleTooSoonCopy, todayClosedCopy } from "@/lib/jobScheduleCopy";
 import { useSameDayPick } from "@/components/postjob/useSameDayPick";
 import { jobTypeCols } from "@/components/postjob/jobTypeCols";
 import { MaterialsToggle } from "@/components/postjob/MaterialsToggle";
@@ -360,7 +360,7 @@ export function LogisticsSection({
               </button>
             </div>
             {!sameDayStart ? (
-              <p className="text-ds-12 text-muted-foreground leading-snug">{TODAY_CLOSED_COPY}</p>
+              <p className="text-ds-12 text-muted-foreground leading-snug">{todayClosedCopy()}</p>
             ) : isToday ? (
               <p className="text-ds-12 text-muted-foreground leading-snug" data-testid="need-it-today-note">
                 {startTime.trim() ? tr("postJob.w.todayAt", { time: jobStartTimeLabel(startTime) ?? startTime.trim() }) : tr("postJob.w.today")}
@@ -410,7 +410,7 @@ export function LogisticsSection({
           })}
         </div>
         {/* A held-over today: the error sits on the date, the field to change. */}
-        <FieldError id="date-closed-error">{holdsClosedToday ? TODAY_CLOSED_COPY : undefined}</FieldError>
+        <FieldError id="date-closed-error">{holdsClosedToday ? todayClosedCopy() : undefined}</FieldError>
         {!showCalendar && (
           <Button type="button" variant="link" size="sm" onClick={() => setMoreDates(true)} className="self-start px-0 font-sans text-ds-13 font-semibold text-[hsl(var(--bark))]">
             {tr("postJob.f.moreDates")}
@@ -467,7 +467,7 @@ export function LogisticsSection({
         {/* Live, not submit-only: this clears the moment the poster moves the
             date or the time, so fixing it visibly changes the screen. */}
         <FieldError id="start-time-error">
-          {scheduleInPast && !holdsClosedToday ? SCHEDULE_TOO_SOON_COPY : undefined}
+          {scheduleInPast && !holdsClosedToday ? scheduleTooSoonCopy() : undefined}
         </FieldError>
       </div>
       </div>

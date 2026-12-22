@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Blocking full-screen overlay shown from the moment the Stripe
@@ -25,15 +26,15 @@ export function RedirectingOverlay() {
       style={{ background: "hsl(var(--surface-band) / 0.94)", backdropFilter: "blur(6px)" }}
       role="alert"
       aria-live="assertive"
-      aria-label="Redirecting to secure checkout"
+      aria-label={wordInLang("postJob.co.opening", "Opening secure checkout…")}
     >
       {/* delay=0 — Stripe redirect always takes well over a second, so
           we want the branded mark visible the instant we mount. */}
       <HelprSpinner size={44} delay={0} />
       <p className="font-display font-bold text-ds-15" style={{ color: "hsl(var(--ink-deep))" }}>
-        Taking you to secure checkout…
+        {wordInLang("postJob.co.opening", "Opening secure checkout…")}
       </p>
-      <p className="text-ds-11 text-muted-foreground">Please don't close this page</p>
+      <p className="text-ds-11 text-muted-foreground">{wordInLang("postJob.co.keepOpen", "Please don't close this page")}</p>
     </div>
     ),
     document.body,

@@ -511,7 +511,7 @@ export function CheckoutStep({
             : uploading
               ? tr("postJob.co.uploading")
               : saving
-                ? tr("postJob.co.processing")
+                ? giftCoversEverything ? tr("postJob.co.processing") : tr("postJob.co.opening")
                 : giftLoading
                   ? tr("postJob.co.checkingGift")
                   // A3-96: the checkbox above is the one ask; the button never repeats it ("Confirm details to continue").

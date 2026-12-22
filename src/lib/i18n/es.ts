@@ -1224,6 +1224,8 @@ export const es: Record<MsgKey, string> = {
   "postJob.co.uploadingN": "Subiendo foto {n} de {total}…",
   "postJob.co.uploading": "Subiendo fotos…",
   "postJob.co.processing": "Procesando…",
+  "postJob.co.opening": "Abriendo el pago seguro…",
+  "postJob.co.keepOpen": "No cierre esta página, por favor",
   "postJob.co.checkingGift": "Revisando su regalo…",
   "postJob.co.giftPost": "Publicar trabajo, pagado con su regalo",
   "postJob.co.giftUnavailable": "No pudimos usar su tarjeta de regalo en este trabajo. Puede que ya esté usada, vencida o enviada a otra cuenta. El total de abajo es el precio completo.",

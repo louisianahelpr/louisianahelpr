@@ -418,6 +418,8 @@ export const enPostJob = {
   "postJob.co.uploadingN": "Uploading photo {n} of {total}…",
   "postJob.co.uploading": "Uploading photos…",
   "postJob.co.processing": "Processing…",
+  "postJob.co.opening": "Opening secure checkout…",
+  "postJob.co.keepOpen": "Please don't close this page",
   "postJob.co.checkingGift": "Checking your gift…",
   "postJob.co.giftPost": "Post job, covered by your gift",
   "postJob.co.giftUnavailable": "We couldn't apply your gift card to this job. It may already be used, expired, or sent to a different account. The total below is the full price.",

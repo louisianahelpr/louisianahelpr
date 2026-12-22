@@ -1141,9 +1141,11 @@ async function pickupPoint(user: { id: string }, asOwner: Db, admin: Db) {
  * SHO-076 (12-15): after the owner saves the pickup address, one Stripe Tax calculation at it ($1 of goods) says at
  * once whether Stripe can tax it, instead of the next buyer finding out (409 pickup_address_unusable). A refusal stamps
  * that copy (shops_mark_pickup_address_refused, as an order's does); a success clears an earlier stamp. Keyed on the
- * address copy, so one saved address is checked once. No money moves and nothing is charged.
+ * address copy, so one saved address is checked once, and at most 5 checks in 24 hours per shop (one shop cannot run up
+ * the platform's Stripe Tax bill by saving again and again): past that Stripe is not asked and any note stays as it is.
+ * No money moves and nothing is charged.
  */
-async function checkPickupTax(user: { id: string }, asOwner: Db, admin: Db) {
+async function checkPickupTax(req: Request, user: { id: string }, asOwner: Db, admin: Db) {
   const shopsOff = await requireFeature(admin, "shops", user, corsHeaders);
   if (shopsOff) return shopsOff;
   // As the owner: the SQL's own gates (signed in, an owner of a shop) before anything is read with the service key.
@@ -1165,6 +1167,8 @@ async function checkPickupTax(user: { id: string }, asOwner: Db, admin: Db) {
     return json({ error: SERVER_TROUBLE }, 503);
   }
   if (addr === "missing" || !addr.version.updatedAt) return json({ error: "pickup_address_missing" }, 409);
+  const day = await checkRateLimit(req, { windowMs: 24 * 60 * 60_000, maxRequests: 5, keyPrefix: "shop-pickup-tax-check", subject: `shop:${shopId}` });
+  if (!day.allowed) return json({ accepted: null, daily_limit: true });
   const mode = await stripeModeForParties(admin, [user.id], { kind: "read", caller: user.id });
   try {
     await stripeFor(mode).tax.calculations.create({
@@ -1699,7 +1703,7 @@ serve(async (req) => {
     if (body.action === "buy_digital") return await buyDigital(body, user, asMember, admin);
     if (body.action === "helpr_quote") return await helprQuote(body, asMember, admin);
     if (body.action === "pickup_point") return await pickupPoint(user, asMember, admin);
-    if (body.action === "check_pickup_tax") return await checkPickupTax(user, asMember, admin);
+    if (body.action === "check_pickup_tax") return await checkPickupTax(req, user, asMember, admin);
     if (body.action === "accept") return await accept(body, asMember, admin);
     if (body.action === "decline") return await decline(body, asMember, admin);
     if (body.action === "cancel") return await cancel(body, asMember, admin);

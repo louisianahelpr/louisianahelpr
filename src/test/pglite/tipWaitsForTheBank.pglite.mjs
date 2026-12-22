@@ -67,6 +67,7 @@ if (!skip) {
   for (let i = 1; i <= 3; i++) { await db.exec(sql); console.log("apply", i, "ok"); }
 }
 
+const SW = "88888888-8888-4888-8888-888888888888";
 const q = async (s, p = []) => (await db.query(s, p)).rows;
 const results = [];
 const check = (name, ok, detail) => { results.push(ok); console.log(ok ? "PASS" : "FAIL", name, ok ? "" : (detail ?? "")); };
@@ -86,6 +87,9 @@ for (const [name, u] of [["no payout account", NB], ["payouts turned off", PO]])
   n = await notes(u);
   check(`${name}: told it is saved, with a way to add the bank`, n.length === 1 && n[0].message === 'It is saved for you, for "Mow two lawns". Add your bank and we send it.' && n[0].link === "/profile?tab=payment", JSON.stringify(n));
 }
+await db.exec(`INSERT INTO profiles VALUES ('${SW}','Sam Switch','acct_4',true); INSERT INTO notification_preferences VALUES ('${SW}', false)`);
+await pay(SW, 7);
+check("a Helpr with money alerts off still gets the notice in the app (the switch gates only the push)", (await toHelpr(SW)) === 1, String(await toHelpr(SW)));
 await pay(HH, 9);
 check("a Helpr on a payout hold still hears nothing yet", (await toHelpr(HH)) === 0);
 check("a tip can be marked disputed", !(await refused(`UPDATE tips SET payment_status='disputed' WHERE helper_id='${H}'`)));

@@ -46,6 +46,7 @@ export const queryKeys = {
     all: ["jobs"] as const,
     open: () => ["jobs", "open"] as const,
     publicDetail: (jobId: string) => ["jobs", "publicDetail", jobId] as const,
+    petSummary: (jobId: string) => ["jobs", "petSummary", jobId] as const,
   },
   /**
    * Activity is FOUR keys, not one — see the header comment in

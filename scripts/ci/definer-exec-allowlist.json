@@ -266,6 +266,8 @@
     "get_helper_tiers(integer)": "client",
     "get_job_customer_id(uuid)": "policy",
     "get_job_offer_targets(uuid[])": "client",
+    "get_crew_roster(uuid)": "client",
+    "get_job_pet_summary(uuid)": "client",
     "get_job_pets(uuid)": "client",
     "get_job_view_counts(uuid[])": "client",
     "get_closed_application_job_labels()": "client",

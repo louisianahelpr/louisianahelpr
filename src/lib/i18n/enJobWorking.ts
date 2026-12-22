@@ -228,6 +228,10 @@ export const enJobWorking = {
   "rv.sentHeld": "Review sent. They'll see it once they review you too, or in 14 days.",
   "rv.sentLive": "Your reviews are both live now.",
   // Q3-30 (fix queue 12-03): JOB-504 crew spot clock, V-124 quotes explainer, V-125 / V-136 empty tabs.
+  // FTU-0540: who else is on the crew (CrewRoster.tsx).
+  "jw.crewRoster": "Your crew",
+  "jw.crewRosterYou": "You",
+  "jw.crewRosterNoName": "A Helpr",
   "jw.crewSpotLeft": "left to accept",
   "jw.crewSpotExpired": "Spot expired",
   "jw.crewSpotStart": "until the job starts",

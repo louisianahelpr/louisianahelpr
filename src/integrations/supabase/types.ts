@@ -22453,6 +22453,22 @@ export type Database = {
           offered_to_helper_id: string
         }[]
       }
+      get_crew_roster: {
+        Args: { p_job_id: string }
+        Returns: {
+          avatar_url: string
+          first_name: string
+          is_me: boolean
+        }[]
+      }
+      get_job_pet_summary: {
+        Args: { p_job_id: string }
+        Returns: {
+          breed: string
+          species: string
+          weight_lbs: number
+        }[]
+      }
       get_job_pets: {
         Args: { p_job_id: string }
         Returns: {

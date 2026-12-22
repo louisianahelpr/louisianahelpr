@@ -35,11 +35,11 @@ import { TIP_MIN_CENTS, tipChargeBreakdown } from "../_shared/tipFees.ts";
 import { cronError, cronResult, defectTracker } from "../_shared/cron-result.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { checkIdentityHold, checkPayoutHold } from "../_shared/payoutHold.ts";
-import { featureEnabledForUser } from "../_shared/featureSwitch.ts";
 import { frozenByBanReview, loadBanReviewUsers } from "../_shared/banReview.ts";
 import { createStripeModeResolver, StripeModeRefused, type StripeMode } from "../_shared/stripeMode.ts";
 import { storedStripeCustomer, StripeCustomerUnavailable } from "../_shared/stripeCustomer.ts";
 import { DESTINATION_REFUSED_HELPR_SENTENCE, noteDestinationChargeRefused } from "../_shared/livePayoutHold.ts";
+import { recordTipForNoBank } from "../_shared/heldTipRepay.ts";
 import { memberDisplayName } from "../_shared/memberDisplayName.ts";
 
 /**
@@ -85,9 +85,6 @@ function isDefiniteRefusal(err: unknown): boolean {
  * out of the window silently. One day of margin covers missed hourly ticks.
  */
 const AUTO_TIP_HELD_RECORD_AFTER_MS = 13 * 24 * 60 * 60 * 1000;
-/** JOB-368: the Helpr's one notice that an automatic tip waits on their payout setup. */
-const TIP_WAITING_TITLE = "A tip is waiting for you";
-const TIP_WAITING_MESSAGE = "The person who posted this job has an automatic tip for you. Add your bank so it can be sent to you.";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -264,35 +261,6 @@ serve(async (req) => {
       const completedMs = heldJob?.completed_at ? Date.parse(heldJob.completed_at as string) : NaN;
       if (!Number.isFinite(completedMs) || Date.now() - completedMs < AUTO_TIP_HELD_RECORD_AFTER_MS) return;
       await recordUnsentTip(c, tipDollars, failureReason, posterMessage, "heldAgedOut");
-    };
-
-    /**
-     * JOB-368: a Helpr with no payout account yet (payout_after_hire) holds the tip back. They are told once per job
-     * that a tip is waiting, so they can finish setup inside the window. Notifications only; nothing is charged.
-     * A read error skips the notice this tick (the next tick asks again); it never blocks the tip.
-     */
-    const tellHelprTipWaiting = async (c: Record<string, unknown>): Promise<void> => {
-      const { data: told, error: toldErr } = await supabase
-        .from("notifications")
-        .select("id")
-        .eq("user_id", c.helper_id)
-        .eq("job_id", c.job_id)
-        .eq("title", TIP_WAITING_TITLE)
-        .limit(1);
-      if (toldErr) {
-        log("could not read whether the Helpr was told a tip is waiting — skipping the notice this tick", { jobId: c.job_id, error: toldErr.message });
-        return;
-      }
-      if ((told ?? []).length > 0) return;
-      const { error: waitErr } = await supabase.from("notifications").insert({
-        user_id: c.helper_id,
-        job_id: c.job_id,
-        type: "financial_alerts",
-        title: TIP_WAITING_TITLE,
-        message: TIP_WAITING_MESSAGE,
-        link: "/profile?tab=payment",
-      });
-      if (waitErr) log("ERROR writing the tip-waiting notice", { jobId: c.job_id, error: waitErr.message });
     };
 
     for (const c of candidates ?? []) {
@@ -651,7 +619,7 @@ serve(async (req) => {
       try {
         const { data: helperProfile, error: helperProfileErr } = await supabase
           .from("profiles")
-          .select("stripe_account_id")
+          .select("stripe_account_id, stripe_payouts_enabled")
           .eq("user_id", c.helper_id)
           .maybeSingle();
 
@@ -667,27 +635,15 @@ serve(async (req) => {
           continue;
         }
 
-        // No connected account means the helper cannot receive money at all.
-        // Charging the poster and holding it on the platform would be taking
-        // money for a transfer that can't happen.
-        if (!helperProfile?.stripe_account_id) {
-          // Owner 2026-10-25 (payout_after_hire): a hired Helpr sets up payouts
-          // AFTER the hire, so "no account yet" is the normal state for a while.
-          // Nothing is charged; the claim is released and a later tick retries
-          // (within auto_tip_candidates' window) instead of dropping the tip
-          // (lh-money-escrow review #3). Off for them: as before.
-          if (await featureEnabledForUser(supabase, "payout_after_hire", { id: c.helper_id as string })) {
-            log("helper has no payout account yet (payout_after_hire) — deleting claim for retry", { jobId });
-            await releaseClaimForRetry("helper payout account not set up yet");
-            // JOB-368: the Helpr hears a tip is waiting, so they can finish setup inside the window. (Ending the tip
-            // early on day 13 was left out of the train: it would change when an automatic tip can still be charged.)
-            await tellHelprTipWaiting(c);
-            continue;
-          }
+        // A Helpr always has a profile row; without one there is nobody to hold the tip for.
+        if (!helperProfile) {
           await giveUp("helper_not_connected", false);
           results.failed++;
           continue;
         }
+        // JOB-389 (owner 2026-12-22): "a tip is held until the Helpr adds a bank". No working bank: the card is charged
+        // to the platform, the tip is recorded as waiting, and process-scheduled-payouts sends it once they have one.
+        const tipWaitsForBank = !helperProfile.stripe_account_id || helperProfile.stripe_payouts_enabled === false;
 
         const { data: authUser, error: authUserErr } = await supabase.auth.admin.getUserById(c.customer_id as string);
         if (authUserErr) {
@@ -874,8 +830,10 @@ serve(async (req) => {
             // confirmation channel available for a charge with no client
             // present to show a success toast to.
             receipt_email: email,
-            transfer_data: { destination: helperProfile.stripe_account_id as string },
-            application_fee_amount: tipQuote.feeCents,
+            ...(tipWaitsForBank ? {} : {
+              transfer_data: { destination: helperProfile.stripe_account_id as string },
+              application_fee_amount: tipQuote.feeCents,
+            }),
             metadata: {
               type: "tip",
               source: "auto",
@@ -885,6 +843,7 @@ serve(async (req) => {
               job_id: jobId,
               tipper_id: String(c.customer_id),
               helper_id: String(c.helper_id),
+              ...(tipWaitsForBank ? { held: "1" } : {}),
             },
           },
           {
@@ -892,7 +851,7 @@ serve(async (req) => {
             // the amount charged, so a Stripe-level retry of this exact call
             // can never mint a second charge, and a retry with a different
             // charge total is a new request rather than a parameter mismatch.
-            idempotencyKey: `auto-tip:${tipRow.id}:c${tipQuote.chargeCents}`,
+            idempotencyKey: `auto-tip:${tipRow.id}:c${tipQuote.chargeCents}${tipWaitsForBank ? ":held" : ""}`,
           },
         );
 
@@ -941,6 +900,17 @@ serve(async (req) => {
             "tip paid-settlement write",
             `the poster WAS charged (payment_intent ${intent.id}, ${tipQuote.chargeCents}c for a ${tipQuote.tipCents}c tip) but the tips row still reads 'pending' with no stripe_payment_intent_id, leaving the charge unreconcilable`,
           );
+          // The money sits with the platform: without this row nothing would ever send it, so a failure is a loud defect.
+          if (tipWaitsForBank) {
+            const waiting = { tipId: String(tipRow.id), helperId: String(c.helper_id), amountCents: tipQuote.tipCents, mode };
+            try {
+              await recordTipForNoBank(supabase, waiting).catch(() => recordTipForNoBank(supabase, waiting));
+            } catch (heldErr) {
+              defects.record(
+                `auto-tip ${jobId}: charged (payment_intent ${intent.id}) with no bank to send it to, and the waiting row was not written (${caughtMessage(heldErr)}); add tip_hold_redrives for tips.id=${tipRow.id}`,
+              );
+            }
+          }
           results.charged++;
           log("charged", { jobId, tipCents, feeCents: tipQuote.feeCents, chargeCents: tipQuote.chargeCents });
 
@@ -954,8 +924,12 @@ serve(async (req) => {
           const { error: successNotifyErr } = await supabase.from("notifications").insert({
             user_id: c.customer_id,
             type: "payment",
-            title: first ? `Your automatic tip to ${first} was sent` : "Your automatic tip was sent",
-            message: `We sent ${first ?? "your Helpr"} a $${(tipQuote.tipCents / 100).toFixed(2)} tip for ${title ? `"${title}"` : "this job"}. They get all of it. Your card was charged $${(tipQuote.chargeCents / 100).toFixed(2)} in total. No action needed.`,
+            title: tipWaitsForBank
+              ? `Your automatic tip is saved for ${first ?? "your Helpr"}`
+              : first ? `Your automatic tip to ${first} was sent` : "Your automatic tip was sent",
+            message: `${tipWaitsForBank
+              ? `Your $${(tipQuote.tipCents / 100).toFixed(2)} tip for ${title ? `"${title}"` : "this job"} goes to ${first ?? "your Helpr"} once they add their bank`
+              : `We sent ${first ?? "your Helpr"} a $${(tipQuote.tipCents / 100).toFixed(2)} tip for ${title ? `"${title}"` : "this job"}`}. They get all of it. Your card was charged $${(tipQuote.chargeCents / 100).toFixed(2)} in total. No action needed.`,
             link: `/posts?job=${c.job_id}`,
           });
           if (successNotifyErr) {

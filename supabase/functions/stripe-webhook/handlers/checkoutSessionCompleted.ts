@@ -22,7 +22,8 @@ import {
   subscriptionLinkage,
 } from "../../_shared/subscriptionLinkage.ts";
 import { insertNotifications } from "../../_shared/insertNotifications.ts";
-import { holdBackPaidTip } from "../../_shared/heldTipRepay.ts";
+import { holdBackPaidTip, recordTipForNoBank } from "../../_shared/heldTipRepay.ts";
+import { modeFromLivemode } from "../../_shared/stripeMode.ts";
 import { effectiveSalesTaxRate, jobEscrowTaxableBaseCents, taxedZeroOnTaxableLouisianaLabor } from "../../_shared/salesTax.ts";
 import { sessionJobTaxCents, JOB_TAX_CALC_KEY } from "../../_shared/jobTaxAddress.ts";
 import { checkCheckoutCardFingerprint } from "./_checkoutCardFingerprint.ts";
@@ -378,12 +379,23 @@ async function settleCheckoutSession(
         const tipPi = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
         const { data: tipRows, error: tipReadErr } = await supabase
           .from("tips")
-          .select("id")
+          .select("id, amount")
           .eq("stripe_session_id", session.id)
           .limit(1);
         if (tipReadErr) throw new Error(`Tip read failed for session ${session.id}: ${tipReadErr.message}`);
         const tipId = (tipRows ?? [])[0]?.id as string | undefined;
-        if (tipId && tipPi) {
+        // JOB-389: charged to the platform because the Helpr had no working bank. There is no transfer to pull back;
+        // the tip is recorded as waiting and sent once they add one.
+        if ((session.metadata as { held?: string } | null)?.held === "1") {
+          if (!tipId) throw new Error(`Waiting tip for session ${session.id} has no tips row`);
+          await recordTipForNoBank(supabase, {
+            tipId,
+            helperId: String(tipHelperId),
+            amountCents: Math.round(Number((tipRows ?? [])[0]?.amount ?? 0) * 100),
+            mode: modeFromLivemode(session.livemode),
+          });
+          logStep("Tip waits for the Helpr's bank", { tipId });
+        } else if (tipId && tipPi) {
           const back = await holdBackPaidTip(stripe, supabase, {
             tipId, helperId: String(tipHelperId), paymentIntentId: tipPi, jobId: String(tipJobId), tipperId: String(tipperId),
           });

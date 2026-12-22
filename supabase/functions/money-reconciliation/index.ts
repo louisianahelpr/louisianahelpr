@@ -1845,6 +1845,12 @@ serve(async (req) => {
             // they still have not verified. Verified, or an unreadable answer, reports as any other stuck tip.
             if (stuck && r.failure_reason === "identity_not_verified" && r.status === "reversed" &&
               (await checkIdentityHold(admin, r.helper_id)).kind === "waits") continue;
+            // JOB-389: a tip saved for a Helpr with no working bank waits on purpose, only while that is still true.
+            if (stuck && r.failure_reason === "no_payout_account" && r.status === "reversed") {
+              const { data: bank, error: bankErr } = await admin
+                .from("profiles").select("stripe_account_id, stripe_payouts_enabled").eq("user_id", r.helper_id).maybeSingle();
+              if (!bankErr && (!bank?.stripe_account_id || bank.stripe_payouts_enabled === false)) continue;
+            }
             if (refused || stuck) {
               checks.heldMoneyNotRedriven.add({ tip_id: r.tip_id, status: r.status, amount: money(r.amount_cents / 100), reason: r.failure_reason });
             }

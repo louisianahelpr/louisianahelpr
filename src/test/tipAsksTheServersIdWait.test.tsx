@@ -11,10 +11,10 @@
  * THE FIX. get_safe_profiles returns tip_waits_on_id = payout_waits_on_identity(user_id) (NULL for an anon caller),
  * and useHelprTakesTips / useTipWaitsOnId read it; an RPC without the field (or NULL) keeps the old rule.
  *
- * @mutate src/hooks/useHelprTakesTips.ts |   if (a.tipWaitsOnId !== null) return a.payoutReady && !a.tipWaitsOnId; |   if (a.tipWaitsOnId === false) return a.payoutReady;
+ * @mutate src/hooks/useHelprTakesTips.ts |   if (a.tipWaitsOnId !== null) return !a.tipWaitsOnId; |   if (a.tipWaitsOnId === false) return true;
  * @mutate src/hooks/useHelprTakesTips.ts |   return a.tipWaitsOnId !== null ? a.tipWaitsOnId : !a.idVerified; |   return !a.idVerified;
  * @mutate src/hooks/useHelprTakesTips.ts |           tipWaitsOnId: typeof row.tip_waits_on_id === "boolean" ? row.tip_waits_on_id : null, |           tipWaitsOnId: row.tip_waits_on_id === true ? true : null,
- * @mutate src/hooks/useHelprTakesTips.ts |   return a.payoutReady && (!idCheckOn \|\| a.idVerified); |   return a.payoutReady;
+ * @mutate src/hooks/useHelprTakesTips.ts |   return !idCheckOn \|\| a.idVerified; |   return true;
  * @mutate supabase/migrations/20261103154905_tip_waits_on_id_in_safe_profiles.sql |     CASE WHEN auth.uid() IS NULL THEN NULL ELSE public.payout_waits_on_identity(p.user_id) END AS tip_waits_on_id |     CASE WHEN auth.uid() IS NULL THEN NULL ELSE NOT (p.idv_status IS NOT DISTINCT FROM 'verified') END AS tip_waits_on_id
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -80,9 +80,12 @@ describe("the tip surfaces ask the server whether the tip waits on the Helpr's I
     expect(a.waits).toBe(true);
   });
 
-  it("payout not ready: no tip, whatever the ID answer", async () => {
+  it("no bank yet: the tip is still taken (held for them, JOB-389), unless it waits on their ID", async () => {
     row.tip_waits_on_id = false;
     row.is_payout_ready = false;
+    expect((await answers()).takes).toBe(true);
+    __resetHelprTakesTipsCache();
+    row.tip_waits_on_id = true;
     expect((await answers()).takes).toBe(false);
   });
 

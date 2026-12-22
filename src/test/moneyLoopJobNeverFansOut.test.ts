@@ -21,7 +21,7 @@
  * @mutate e2e/prod-lifecycle.spec.ts | location: "4412 Highland Rd, Baton Rouge, LA", | location: "4412 Highland Rd, Baton Rouge, LA 70808",
  * @mutate e2e/prod-lifecycle.spec.ts | parish: null, | parish: "East Baton Rouge",
  * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |     IF NEW.parish IS NOT NULL THEN | NEW.parish := public.get_parish_for_city(NEW.location); IF NEW.parish IS NOT NULL THEN
- * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |   IF COALESCE(NEW.is_seed, false) AND public.seed_jobs_hidden_publicly() THEN | IF false THEN
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |   IF COALESCE(NEW.is_seed, false) AND public.seed_jobs_hidden_publicly() THEN | IF false THEN
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

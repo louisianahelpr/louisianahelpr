@@ -1001,6 +1001,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["A new job matches {any} in Jobs: {q}", "Un trabajo nuevo coincide con {any} en Trabajos: {q}"],
   ["A new job matches {any}: {q} · Urgent", "Un trabajo nuevo coincide con {any}: {q} · Urgente"],
   ["A new job matches {any}: {q}", "Un trabajo nuevo coincide con {any}: {q}"],
+  // JOB-035 (20261222070101): the jobs held through a saved search's hour, sent as one notice.
+  ["New jobs match your saved search", "Hay trabajos nuevos que coinciden con su búsqueda guardada"],
+  ["New jobs match your saved searches", "Hay trabajos nuevos que coinciden con sus búsquedas guardadas"],
+  ["{n} new jobs match your saved searches", "{n} trabajos nuevos coinciden con sus búsquedas guardadas"],
+  ["{n} new jobs match {any} in Jobs", "{n} trabajos nuevos coinciden con {any} en Trabajos"],
+  ["{n} new jobs match {any}", "{n} trabajos nuevos coinciden con {any}"],
   // Fix queue 1203 Q4-08 review (JOB-612, JOB-613, JOB-614, JOB-616, JOB-239): the confirm, repost and start
   // notices as 20261203192005 now writes them. The shapes above for their old words stay,
   // for the rows already sent. {wd} {time} is the deadline as the server writes it, to_char(.., 'FMDy FMHH12:MI AM').

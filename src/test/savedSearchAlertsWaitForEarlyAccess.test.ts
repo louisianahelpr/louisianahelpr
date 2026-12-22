@@ -28,18 +28,19 @@
  *   - the early-access tier ladder has ONE definition, early_access_delay_minutes,
  *     which both the feed cutoff and the alert delay read.
  *
- * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |     INSERT INTO public.saved_search_alert_queue (user_id, job_id, notify_at, search_name, matched_search_ids) |       PERFORM public.deliver_saved_search_alert(match_record.user_id, NEW.id, match_record.search_name, match_record.matched_search_ids);\n    INSERT INTO public.saved_search_alert_queue (user_id, job_id, notify_at, search_name, matched_search_ids)
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   IF public.early_access_visible_at(p_user_id, v_job.created_at) > now() THEN |   IF false THEN
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   IF public.early_access_visible_at(p_user_id, v_job.created_at) > now() THEN |   IF false THEN
- * @mutate supabase/migrations/20261021042132_saved_searches_every_section.sql |      DELETE FROM public.saved_search_alert_queue WHERE id = r.id;\n      IF public.deliver |      IF public.deliver
- * @mutate supabase/migrations/20261021042132_saved_searches_every_section.sql | FROM public.saved_search_alert_queue q\n      JOIN public.jobs j ON j.id = q.job_id\n     WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now()\n     ORDER BY q.user_id, q.id\n     LIMIT 1000\n       FOR UPDATE OF q SKIP LOCKED | FROM public.saved_search_alert_queue q\n      JOIN public.jobs j ON j.id = q.job_id\n     WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now()\n     ORDER BY q.user_id, q.id\n     LIMIT 1000\n       FOR UPDATE OF q
- * @mutate supabase/migrations/20261021042132_saved_searches_every_section.sql | FROM public.saved_search_alert_queue q\n      JOIN public.jobs j ON j.id = q.job_id\n     WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now()\n     ORDER BY q.user_id, q.id | FROM public.saved_search_alert_queue q\n      JOIN public.jobs j ON j.id = q.job_id\n     WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now()\n     ORDER BY q.id
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql | WHERE id = p_job_id FOR SHARE NOWAIT; | WHERE id = p_job_id FOR SHARE;
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql | WHERE id = p_job_id FOR SHARE NOWAIT; | WHERE id = p_job_id FOR SHARE;
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |     INSERT INTO public.saved_search_alert_queue (user_id, job_id, notify_at, search_name, matched_search_ids) |       PERFORM public.deliver_saved_search_alert(match_record.user_id, NEW.id, match_record.search_name, match_record.matched_search_ids);\n    INSERT INTO public.saved_search_alert_queue (user_id, job_id, notify_at, search_name, matched_search_ids)
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |        AND public.early_access_visible_at(p_user_id, j.created_at) <= now()\n | 
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |   IF public.early_access_visible_at(p_user_id, v_job.created_at) > now() THEN |   IF false THEN
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |   IF public.early_access_visible_at(p_user_id, v_job.created_at) > now() THEN |   IF false THEN
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |      DELETE FROM public.saved_search_alert_queue WHERE id = r.id;\n      IF public.deliver |      IF public.deliver
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql | FROM public.saved_search_alert_queue q\n      JOIN public.jobs j ON j.id = q.job_id\n     WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now()\n       -- JOB-035: held until its searches' hour ends (out of the LIMIT, so held rows never crowd out due ones).\n       AND NOT public.saved_search_alert_on_hold(q.user_id, q.matched_search_ids)\n     ORDER BY q.user_id, q.id\n     LIMIT 1000\n       FOR UPDATE OF q SKIP LOCKED | FROM public.saved_search_alert_queue q\n      JOIN public.jobs j ON j.id = q.job_id\n     WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now()\n       -- JOB-035: held until its searches' hour ends (out of the LIMIT, so held rows never crowd out due ones).\n       AND NOT public.saved_search_alert_on_hold(q.user_id, q.matched_search_ids)\n     ORDER BY q.user_id, q.id\n     LIMIT 1000\n       FOR UPDATE OF q
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql | FROM public.saved_search_alert_queue q\n      JOIN public.jobs j ON j.id = q.job_id\n     WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now()\n       -- JOB-035: held until its searches' hour ends (out of the LIMIT, so held rows never crowd out due ones).\n       AND NOT public.saved_search_alert_on_hold(q.user_id, q.matched_search_ids)\n     ORDER BY q.user_id, q.id | FROM public.saved_search_alert_queue q\n      JOIN public.jobs j ON j.id = q.job_id\n     WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now()\n       -- JOB-035: held until its searches' hour ends (out of the LIMIT, so held rows never crowd out due ones).\n       AND NOT public.saved_search_alert_on_hold(q.user_id, q.matched_search_ids)\n     ORDER BY q.id
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql | WHERE id = p_job_id FOR SHARE NOWAIT; | WHERE id = p_job_id FOR SHARE;
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql | WHERE id = p_job_id FOR SHARE NOWAIT; | WHERE id = p_job_id FOR SHARE;
  * @mutate supabase/migrations/20260925053412_saved_search_alerts_wait_for_early_access.sql |   SELECT now() - make_interval(mins => public.early_access_delay_minutes((SELECT auth.uid()))); |   SELECT now() - make_interval(mins => 20 - COALESCE((SELECT CASE WHEN p.subscription_tier = 'elite' THEN 20 WHEN p.subscription_tier = 'plus' THEN 15 WHEN p.subscription_tier = 'pro' THEN 10 WHEN p.subscription_tier = 'basic' THEN 5 ELSE 0 END FROM public.profiles p WHERE p.user_id = (SELECT auth.uid())), 0));
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |          FOR UPDATE\n    ) x; |     ) x;
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |          FOR UPDATE\n    ) x; |     ) x;
- * @mutate supabase/migrations/20261021042132_saved_searches_every_section.sql |       WHEN OTHERS THEN\n        -- One row |       WHEN division_by_zero THEN\n        -- One row
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |          FOR UPDATE\n    ) x; |     ) x;
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |          FOR UPDATE\n    ) x; |     ) x;
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |       WHEN OTHERS THEN\n        -- One row |       WHEN division_by_zero THEN\n        -- One row
  * @mutate supabase/migrations/20260925053412_saved_search_alerts_wait_for_early_access.sql | REVOKE ALL ON TABLE public.saved_search_alert_queue FROM PUBLIC, anon, authenticated; | GRANT SELECT ON TABLE public.saved_search_alert_queue TO authenticated;
  */
 import { describe, it, expect } from "vitest";
@@ -106,6 +107,11 @@ describe("saved-search alerts wait for early access (V-008)", () => {
       expect(b.indexOf(write), `${file}: ${write} missing`).toBeGreaterThan(0);
       expect(b.indexOf(write), `${file}: ${write} before the visibility refusal`).toBeGreaterThan(refuse);
     }
+    // JOB-035: a held job joins the hourly notice only on the same clock, gate and blocks as the lead job.
+    const take = b.slice(b.indexOf("WITH take AS ("), b.indexOf("), gone AS ("));
+    expect(take, file).toContain("AND public.early_access_visible_at(p_user_id, j.created_at) <= now()");
+    expect(take, file).toContain("AND public.job_announceable_to(j, p_user_id)");
+    expect(take, file).toContain("FROM public.user_blocks b");
     // The job must still be open and funded when a deferred alert goes out.
     // ...and not a series visit, which is re-offered only inside its series (Q407, 20260927015010).
     // JOB-027 (20261217110300): on the shared gate (job_announceable_to: open, funded, not a series visit, ... and the
@@ -147,7 +153,7 @@ describe("saved-search alerts wait for early access (V-008)", () => {
     // parish_match_alert_queue with the same clause, which would satisfy a
     // bare match on its own (a mutation of this loop survived that way).
     expect(b, file).toContain(
-      "FROM public.saved_search_alert_queue q JOIN public.jobs j ON j.id = q.job_id WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now() ORDER BY q.user_id, q.id LIMIT 1000 FOR UPDATE OF q SKIP LOCKED",
+      "FROM public.saved_search_alert_queue q JOIN public.jobs j ON j.id = q.job_id WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now() AND NOT public.saved_search_alert_on_hold(q.user_id, q.matched_search_ids) ORDER BY q.user_id, q.id LIMIT 1000 FOR UPDATE OF q SKIP LOCKED",
     );
     const del = b.indexOf("DELETE FROM public.saved_search_alert_queue WHERE id = r.id; IF public.deliver_saved_search_alert(");
     expect(del, `${file}: row not deleted before the send`).toBeGreaterThan(0);
@@ -218,7 +224,7 @@ describe("saved-search alerts wait for early access (V-008)", () => {
 describe("JOB-027: the saved-search alert is gated on the shared job_announceable_to", () => {
   it("so a listing whose start passed while queued is never announced", () => {
     const { file, body } = get("deliver_saved_search_alert");
-    expect(file).toBe("20261217110300_saved_search_alert_uses_shared_gate.sql");
+    expect(file).toBe("20261222070101_saved_search_hourly_rollup.sql");
     expect(ws(body)).toContain("IF NOT public.job_announceable_to(v_job, p_user_id)");
   });
 });

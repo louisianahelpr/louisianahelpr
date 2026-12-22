@@ -19,7 +19,7 @@
  * @mutate src/index.css |   --lp-band: #2E2F22; |   --lp-band: #262420;
  * @mutate src/components/landing/LandingProof.tsx |         <span className="text-ds-13 font-semibold" style={{ color: "var(--lp-action-strong)" }}> |         <span className="text-ds-13 font-semibold uppercase" style={{ color: "var(--lp-action-strong)" }}>
  * @mutate src/components/landing/LandingBrowseShell.tsx |         {children}\n | {children}<p>Serving New Iberia, Lafayette, Abbeville and nearby.</p>\n
- * @mutate src/components/Navbar.tsx | ${NAV_CURRENT_MARK} ${NAV_ICON_LINK}`}\n            >\n              <Link\n                to="/browse" | ${NAV_CURRENT_MARK} ${NAV_ICON_LINK}${landing ? " max-[639px]:hidden" : ""}`}\n            >\n              <Link\n                to="/browse"
+ * @mutate src/components/Navbar.tsx | ${NAV_CURRENT_MARK} ${NAV_LINK_FROM_480}`}\n            >\n              <Link\n                to="/browse" | ${NAV_CURRENT_MARK} ${NAV_LINK_FROM_480}${landing ? " max-[639px]:hidden" : ""}`}\n            >\n              <Link\n                to="/browse"
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

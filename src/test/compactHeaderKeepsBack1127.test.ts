@@ -6,7 +6,7 @@
  * Inventory: every AppPage call on the list below; the job page is not on it (its 2-3 line title would pin a tall
  * row; that waits on #35's header).
  *
- * @mutate src/pages/post-job/PostJob.tsx | onBack={form.handlePostJobBack} focusedFlow stickyHeader> | onBack={form.handlePostJobBack} focusedFlow>
+ * @mutate src/pages/post-job/PostJob.tsx | onBack={form.handlePostJobBack} focusedFlow stickyHeader topLevel | onBack={form.handlePostJobBack} focusedFlow topLevel
  * @mutate src/pages/posts/postedJobs/ApplicantsPanel.tsx |           stickyHeader\n          onBack={() => setSelectedJob(null)} |           onBack={() => setSelectedJob(null)}
  */
 import { readFileSync } from "node:fs";

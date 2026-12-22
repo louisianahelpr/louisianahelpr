@@ -161,6 +161,7 @@ describe("landing redesign: the honesty fixes hold", () => {
     // Owner 11-04: ONE Declutter link, to its guest Browse (never a sign-up detour), on every public page alike.
     expect(nav.match(/to="\/declutter[^"]*"/g)).toEqual(['to="/declutter"']);
     // FTU-0146: Join carries the page the guest was reading; signupUrlFor only ever returns a /signup URL.
-    expect(nav).toContain('to={guestBack ? signupUrlFor(guestBack) : "/signup"}');
+    expect(nav).toContain('const joinTo = guestBack ? signupUrlFor(guestBack) : "/signup";');
+    expect(nav.match(/to=\{joinTo\}/g)).toHaveLength(2); // the phone's words and the button
   });
 });

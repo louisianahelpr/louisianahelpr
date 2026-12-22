@@ -92,7 +92,7 @@ export function StopAllEmailsForm() {
       <Button type="submit" variant="primary" size="lg" className="w-full" disabled={sending} data-unsub-stop-all="">
         {sending ? wl("fd.confirm.sending", "Sending…") : wl("fd.unsub.stopAll", "Stop all emails")}
       </Button>
-      <Button asChild variant="outline" size="lg" className="w-full">
+      <Button asChild variant="outline" size="lg" className="w-full whitespace-normal text-center leading-tight">
         <Link to={`/login?redirect=${encodeURIComponent("/profile?tab=notifications")}`} data-unsub-log-in="">
           {wl("fd.unsub.logInChoose", "Log in to choose which emails you get")}
         </Link>

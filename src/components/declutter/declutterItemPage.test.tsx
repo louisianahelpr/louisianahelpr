@@ -30,7 +30,7 @@
  * DA-9 (Declutter audit 2026-10-30): back, share and heart stay pinned on the item page while it scrolls.
  * @mutate src/components/declutter/DeclutterItemView.tsx |       stickyHeader\n      // Owner 11-14 |       // Owner 11-14
  * @mutate src/components/AppPage.tsx | data-own-title-row={stickyHeader ? "" : undefined} | data-own-title-row={undefined}
- * @mutate src/components/AppPage.tsx | hidesTitle={hidesTitle} sticky={stickyHeader} wrapTitle={wrapTitle} desktopHidden={desktopHidesHeader} /> | hidesTitle={hidesTitle} wrapTitle={wrapTitle} desktopHidden={desktopHidesHeader} />
+ * @mutate src/components/AppPage.tsx | hidesTitle={hidesTitle} sticky={stickyHeader} wrapTitle={wrapTitle} desktopHidden={desktopHidesHeader} hideBack={guestFrame && topLevelForGuests} /> | hidesTitle={hidesTitle} wrapTitle={wrapTitle} desktopHidden={desktopHidesHeader} hideBack={guestFrame && topLevelForGuests} />
  * @mutate src/components/profile/ProfileTabHeader.tsx | "sticky-title-row sticky top-[calc(-1*var(--shell-gap))] z-40 -mx-3 px-3 -mb-[var(--section-gap)]" | "sticky-title-row -mx-3 px-3 -mb-[var(--section-gap)]"
  * @mutate src/components/PageHeader.tsx |             {stickyTitle && phoneHidesTitle && ( |             {false && (
  * @mutate src/components/profile/ProfileTabHeader.tsx |         phoneHidesTitle={phoneHidesTitle}\n |

@@ -28,6 +28,8 @@ interface ProfileTabHeaderProps {
   wrapTitle?: boolean;
   /** AppPage's `desktopHidesHeader` (owner 11-20): from lg the whole row (back + title) is not drawn; the page has its own. */
   desktopHidden?: boolean;
+  /** See PageHeader's `hideBack`: a top-level page has nowhere to go back to (AppPage's `topLevelForGuests`). */
+  hideBack?: boolean;
 }
 
 /**
@@ -73,7 +75,7 @@ interface ProfileTabHeaderProps {
  * itself, because the alternative is loosening the shell test's exact-match
  * guard for every tab.
  */
-export function ProfileTabHeader({ title, onBack, backTo, rightSlot, phoneHidesTitle, hidesTitle, sticky, wrapTitle = true, desktopHidden }: ProfileTabHeaderProps) {
+export function ProfileTabHeader({ title, onBack, backTo, rightSlot, phoneHidesTitle, hidesTitle, sticky, wrapTitle = true, desktopHidden, hideBack }: ProfileTabHeaderProps) {
   // `sticky` pins this wrapper (its parent is the whole page body, so it can stick): the row's top padding slides
   // under the scroller's top edge and the 44px buttons sit at the top. -mx-3/px-3 reach the scroller's own padding,
   // so content scrolling under the row is covered edge to edge once index.css paints it (`.sticky-title-row`).
@@ -87,6 +89,7 @@ export function ProfileTabHeader({ title, onBack, backTo, rightSlot, phoneHidesT
         phoneHidesTitle={phoneHidesTitle}
         hidesTitle={hidesTitle}
         stickyTitle={sticky}
+        hideBack={hideBack}
         // NIGHT-SET-Declutterse-7 (audit 10-31): a long tab title wraps, never "Declutter setti..." or "Account and
         // secur..." at 375 and 360. One place for every Profile tab and AppPage sub-screen: wrapTitle is on unless a
         // caller turns it off.

@@ -40,6 +40,9 @@ export const enPublic = {
   // linked to /terms (Fees.tsx draws termsLead + the linked termsLink + "."). No fee numbers.
   "fees.termsLead": "Full details in our",
   "fees.termsLink": "Terms",
+  // FTU-0682 (owner 12-22): one short line each for sales tax and boost. Words only, no amounts.
+  "fees.salesTax": "Most jobs have no sales tax. If yours does, you see it before you pay.",
+  "fees.boost": "Boosting a job is optional. You see the price before you pay.",
   // Design audit areas 11-18 #9: /fees said nothing about Declutter. {pct} and {cents} are DECLUTTER_BUYER_FEE_PERCENT
   // and DECLUTTER_BUYER_FEE_FIXED_CENTS (money.ts), the numbers checkout charges, never retyped (owner 11-07: Declutter
   // shows its fee).

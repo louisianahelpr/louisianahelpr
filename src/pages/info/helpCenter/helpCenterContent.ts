@@ -474,7 +474,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // page. Since card_hold_at_post (Q2399) a card is held or saved at posting and charged
         // at the Helpr's accept (src/lib/cardHoldCapture.ts); a bank payment or gift is paid at
         // posting (JOBS-15). Either way nobody starts work on an unfunded job.
-        a: `A card is held or saved when the job is posted and charged when a Helpr accepts the offer; a bank payment or gift is paid when the job is posted. Louisiana Helpr holds that money (via Stripe) until you approve the work. The Helpr is paid ${STANDARD_PAYOUT_PHRASE}. Neither side can touch it mid-job.`, // FTU-0960: the payer's question, the payer's view
+        a: `A card is held or saved when the job is posted and charged when a Helpr accepts the offer; a bank payment or gift is paid when the job is posted. You can pay by bank when the job is 7 or more days away, and if a bank payment is refunded, the processing cost comes out of the refund. Louisiana Helpr holds that money (via Stripe) until you approve the work. The Helpr is paid ${STANDARD_PAYOUT_PHRASE}. Neither side can touch it mid-job.`, // FTU-0960: the payer's question, the payer's view
       },
       {
         q: "What does Louisiana Helpr charge?", // FTU-1547

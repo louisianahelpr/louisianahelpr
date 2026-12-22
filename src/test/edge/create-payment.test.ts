@@ -1921,7 +1921,7 @@ describe("create-payment edge function", () => {
 
       // Review of 91927c016 #1: the retry after a refused stamp is at a new
       // price and must not reuse the old session's idempotency key.
-      // @mutate supabase/functions/create-payment/index.ts | idempotencyKey: `escrow-${jobId}${priceKey}-m${feeModel}${payInFour ? "4" : ""}${holdPlan ? "-h" : ""}${checkoutKeySuffix} | idempotencyKey: `escrow-${jobId}-m${feeModel}${payInFour ? "4" : ""}${holdPlan ? "-h" : ""}${checkoutKeySuffix}
+      // @mutate supabase/functions/create-payment/index.ts | idempotencyKey: `escrow-${jobId}${priceKey}-m${feeModel}${payInFour ? "4" : ""}${bankOffered ? "-ach" : ""}${holdPlan ? "-h" : ""}${checkoutKeySuffix} | idempotencyKey: `escrow-${jobId}-m${feeModel}${payInFour ? "4" : ""}${bankOffered ? "-ach" : ""}${holdPlan ? "-h" : ""}${checkoutKeySuffix}
       it("the checkout's idempotency key carries the price, so a new price never replays an old session (Q1846)", async () => {
         const keys: string[] = [];
         for (const budget of [100, 150]) {

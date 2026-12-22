@@ -2,6 +2,7 @@
  * Words for Admin > Shops orders (AdminShopsOrders.tsx), kept here so the screen stays under the component size line.
  * SHO-464: every reason, status and wait reads as words, never the database key or an id fragment.
  */
+import { REFUND_MAX_TRIES } from "./shopsQueueNeeds";
 import type { AdminRefundReason } from "@/lib/shops/orders";
 
 export const REFUND_REASONS: { value: AdminRefundReason; label: string; detail: string }[] = [
@@ -177,7 +178,6 @@ export function waitingWords(since: string, now: number = Date.now()): string {
 }
 
 /** SHO-447: what an unfinished refund is doing and what to do about it. The money job stops after 12 tries. */
-const REFUND_MAX_TRIES = 12;
 export function refundStateWords(r: { status: string; attempts: number; next_attempt_at?: string | null }): string {
   if (r.status === "held_for_review") return "Held: decide it in";
   if (r.attempts >= REFUND_MAX_TRIES) return "Stopped: refund it in Stripe, then use Record a refund made in Stripe below.";

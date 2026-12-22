@@ -165,7 +165,7 @@ export function isWriteRejected(err: unknown): err is WriteRejectedError {
  */
 export function mutationErrorMessage(
   err: unknown,
-  fallback = "Couldn't save that change — please try again.",
+  fallback = "Couldn’t save that change. Try again.",
 ): string {
   if (isWriteRejected(err)) return err.userMessage;
   if (err instanceof MissingRowCountError) return fallback;

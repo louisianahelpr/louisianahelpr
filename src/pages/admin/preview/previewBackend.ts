@@ -186,7 +186,14 @@ function createPreviewFetch(o: PreviewBackendOptions): { fetch: typeof fetch; lo
       const own = o.ownUserId();
       if (OWN_ROW_TABLES.has(table) && own && Object.values(Object.fromEntries(u.searchParams)).some((v) => v === `eq.${own}`)) {
         note("passed");
-        return o.realFetch(input, init);
+        const real = await o.realFetch(input, init);
+        // JOB-578: the ID and payout stages are drawn from the viewer's own profile. The admin's real row, with this
+        // stage's columns laid over it, in this answer only; a failed or empty read stays as it came.
+        if (table !== "profiles" || !s.ownProfile || !real.ok) return real;
+        const over = s.ownProfile;
+        const answer: unknown = await real.json().catch(() => null);
+        const lay = (row: unknown) => (row && typeof row === "object" ? { ...row, ...over } : row);
+        return json(Array.isArray(answer) ? answer.map(lay) : lay(answer), 200, Array.isArray(answer) ? answer.length : undefined);
       }
       note("sample");
       const listed = tableRows(table, u, s);

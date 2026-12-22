@@ -11,12 +11,11 @@ import { toast } from "sonner";
 import { warnIfGiftNotReturned } from "./giftRestoreWarning";
 import { report } from "@/lib/errorLogger";
 import { functionErrorMessage, functionInvokeError } from "@/lib/supabaseResult";
-import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { QuickSettleDialog } from "./adminDisputes/QuickSettleDialog";
 import { logAdminAction } from "@/lib/adminAudit";
 import { disputeFilterCounts } from "./adminDisputes/disputeFilterCounts";
 import { DisputeListEmpty } from "./adminDisputes/DisputeListEmpty";
 import { AdminLoadFailed } from "./AdminLoadFailed";
-import { quickReleaseDescription } from "./adminDisputes/quickReleaseCopy";
 import { DisputeFilters } from "./adminDisputes/DisputeFilters";
 import { DisputeTabs } from "./adminDisputes/DisputeTabs";
 import { DisputeCard } from "./adminDisputes/DisputeCard";
@@ -90,9 +89,9 @@ const AdminDisputes = () => {
     // sibling here, not a successor.
     const [openRes, decidedRes, unsettledRes] = await Promise.all([
       // onboarding_fee_amount (Q1346) is ahead of db-deploy: retried without it.
-      readJobsAheadOfDb("id, title, budget, status, customer_id, helper_id, stripe_payment_intent_id, stripe_session_id, dispute_reason, dispute_evidence_urls, disputed_at, disputed_by, urgent_fee, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, is_group_job, helpers_needed, payment_status, customer_fee_amount, platform_fee_percent, sales_tax_amount, onboarding_fee_amount, is_seed, dispute_helper_response", (columns) =>
+      readJobsAheadOfDb("id, title, budget, status, customer_id, helper_id, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, helper_completed_at, proof_after_urls, stripe_payment_intent_id, stripe_session_id, dispute_reason, dispute_evidence_urls, disputed_at, disputed_by, urgent_fee, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, is_group_job, helpers_needed, payment_status, customer_fee_amount, platform_fee_percent, sales_tax_amount, onboarding_fee_amount, is_seed, dispute_helper_response", (columns) =>
         supabase.from("jobs").select(columns).eq("status", "disputed").order("disputed_at", { ascending: false })),
-      readJobsAheadOfDb("id, title, budget, status, customer_id, helper_id, stripe_payment_intent_id, stripe_session_id, dispute_reason, dispute_evidence_urls, disputed_at, disputed_by, dispute_resolved_at, urgent_fee, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, is_group_job, helpers_needed, payment_status, customer_fee_amount, platform_fee_percent, sales_tax_amount, onboarding_fee_amount, is_seed, dispute_helper_response", (columns) =>
+      readJobsAheadOfDb("id, title, budget, status, customer_id, helper_id, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, helper_completed_at, proof_after_urls, stripe_payment_intent_id, stripe_session_id, dispute_reason, dispute_evidence_urls, disputed_at, disputed_by, dispute_resolved_at, urgent_fee, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, is_group_job, helpers_needed, payment_status, customer_fee_amount, platform_fee_percent, sales_tax_amount, onboarding_fee_amount, is_seed, dispute_helper_response", (columns) =>
         supabase.from("jobs").select(columns).not("dispute_resolved_at", "is", null).order("dispute_resolved_at", { ascending: false }).limit(50)),
       // Decided disputes whose settlement has NOT executed. `.or` admits NULL
       // as well as 'pending' — see the comment on `unsettledJobIds` below.
@@ -140,7 +139,7 @@ const AdminDisputes = () => {
         // swallowed on a surface whose whole job is finding stuck money.
         if (!["42703", "PGRST205", "42P01"].includes(unsettledErr.code)) {
           report(unsettledErr, { tags: { source: "AdminDisputes.loadUnsettled" } });
-          toast.error("Couldn't check for unsettled settlements — some decided disputes may be missing from this queue.");
+          toast.error("Couldn’t check for unsettled settlements. Some decided disputes may be missing from this queue.");
         }
       } else {
         for (const r of (unsettledRows as { job_id: string }[] | null) ?? []) {
@@ -152,12 +151,12 @@ const AdminDisputes = () => {
     const strandedIds = [...unsettledJobIds].filter((id) => !alreadyOpen.has(id));
     if (strandedIds.length > 0) {
       const { data: strandedJobs, error: strandedErr } = await readJobsAheadOfDb(
-        "id, title, budget, status, customer_id, helper_id, stripe_payment_intent_id, stripe_session_id, dispute_reason, dispute_evidence_urls, disputed_at, disputed_by, urgent_fee, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, is_group_job, helpers_needed, payment_status, customer_fee_amount, platform_fee_percent, sales_tax_amount, onboarding_fee_amount, is_seed, dispute_helper_response",
+        "id, title, budget, status, customer_id, helper_id, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, helper_completed_at, proof_after_urls, stripe_payment_intent_id, stripe_session_id, dispute_reason, dispute_evidence_urls, disputed_at, disputed_by, urgent_fee, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, is_group_job, helpers_needed, payment_status, customer_fee_amount, platform_fee_percent, sales_tax_amount, onboarding_fee_amount, is_seed, dispute_helper_response",
         (columns) => supabase.from("jobs").select(columns).in("id", strandedIds),
       );
       if (strandedErr) {
         report(strandedErr, { tags: { source: "AdminDisputes.loadStranded" } });
-        toast.error("Couldn't load the unsettled disputes — money may be stuck without appearing here.");
+        toast.error("Couldn’t load the unsettled disputes. Money may be stuck without appearing here.");
       } else {
         openJobs.push(...((strandedJobs || []) as unknown as DisputedJob[]));
       }
@@ -248,7 +247,7 @@ const AdminDisputes = () => {
     loadDisputes();
   }, [loadDisputes]);
 
-  const resolveDispute = async (job: DisputedJob, action: "release" | "refund") => {
+  const resolveDispute = async (job: DisputedJob, action: "release" | "refund", why: string) => {
     // Face ID / Touch ID gate: Quick Release / Quick Refund move real escrow out of
     // Stripe in one tap, with no undo. No-op on web. On device it prompts whenever
     // the device can authenticate its owner at all — falling back to the passcode
@@ -268,13 +267,13 @@ const AdminDisputes = () => {
     try {
       if (action === "release") {
         const { data, error } = await supabase.functions.invoke("create-payment", {
-          body: { action: "admin_release_dispute", jobId: job.id },
+          body: { action: "admin_release_dispute", jobId: job.id, decisionNote: why },
         });
         if (error) throw await functionInvokeError(error);
         if (data?.error) throw new Error(data.error);
       } else {
         const { data, error } = await supabase.functions.invoke("create-payment", {
-          body: { action: "admin_refund_dispute", jobId: job.id },
+          body: { action: "admin_refund_dispute", jobId: job.id, decisionNote: why },
         });
         if (error) throw await functionInvokeError(error);
         if (data?.error) throw new Error(data.error);
@@ -282,7 +281,7 @@ const AdminDisputes = () => {
       }
       loadDisputes();
     } catch (err: unknown) {
-      toast.error(userFacingError(err, "Couldn't resolve that dispute — try again."));
+      toast.error(userFacingError(err, "Couldn’t resolve that dispute. Try again."));
     } finally {
       resolveInFlight.current = false;
       setResolving(null);
@@ -306,7 +305,7 @@ const AdminDisputes = () => {
       // the RPC/table isn't deployed yet. There's nothing for the executor to
       // key off, so say exactly that rather than implying money moved.
       toast.warning(
-        "Decision recorded. This dispute has no formal record to settle against — move the escrow with Quick Release or Quick Refund.",
+        "Decision recorded. This dispute has no formal record to settle against. Move the escrow with Quick Release or Quick Refund.",
       );
     } else {
       const { data, error } = await supabase.functions.invoke(
@@ -343,7 +342,7 @@ const AdminDisputes = () => {
           // The function landed on main but hasn't finished deploying. The
           // decision IS recorded; only the settlement is late.
           toast.warning(
-            "Decision recorded. The settlement service is still deploying — reopen this dispute in a minute to move the money.",
+            "Decision recorded. The settlement service is still deploying. Reopen this dispute in a minute to move the money.",
           );
         } else {
           const message = await functionErrorMessage(
@@ -351,7 +350,7 @@ const AdminDisputes = () => {
             "Decision recorded, but the settlement failed — retry from this dispute.",
           );
           report(invokeError, { tags: { source: "AdminDisputes.executeSplit" } });
-          toast.error(`Decision recorded, but the money didn't move: ${message}`);
+          toast.error(`Decision recorded, but the money didn’t move: ${message}`);
         }
       } else {
         const moved = data as {
@@ -373,7 +372,7 @@ const AdminDisputes = () => {
   const retrySettlement = async (job: DisputedJob) => {
     const disputeId = disputeRecords[job.id]?.id ?? null;
     if (!disputeId) {
-      toast.error("This dispute has no formal record to settle against — move the escrow with Quick Release or Quick Refund.");
+      toast.error("This dispute has no formal record to settle against. Move the escrow with Quick Release or Quick Refund.");
       return;
     }
     // Same irreversible-money gate as the original decision.
@@ -383,7 +382,7 @@ const AdminDisputes = () => {
     try {
       await settle(job, disputeId);
     } catch (err: unknown) {
-      toast.error(userFacingError(err, "Couldn't retry that settlement — try again."));
+      toast.error(userFacingError(err, "Couldn’t retry that settlement. Try again."));
     } finally {
       setRetrying(null);
       loadDisputes();
@@ -488,7 +487,7 @@ const AdminDisputes = () => {
     } catch (err: unknown) {
       // lifecycleErrorMessage first: a designed refusal (e.g. Q342's
       // dispute_job_charged_back) says why, instead of "try again".
-      toast.error(lifecycleErrorMessage(err) ?? userFacingError(err, "Couldn't record that decision — try again."));
+      toast.error(lifecycleErrorMessage(err) ?? userFacingError(err, "Couldn’t record that decision. Try again."));
     } finally {
       setSubmittingDecision(false);
     }
@@ -559,32 +558,12 @@ const AdminDisputes = () => {
         )}
       </AdminCard>
 
-      <BrandConfirmDialog
-        open={!!confirm}
-        onOpenChange={(open) => { if (!open) setConfirm(null); }}
-        title={confirm?.action === "release" ? "Release payment to Helpr?" : "Refund the poster?"}
-        description={
-          confirm?.action === "release"
-            // formatPriceExact, not raw interpolation: this dialog states the
-            // amount of real escrow about to move, so it has to reconcile to
-            // the cent. Raw `${budget}` rendered a $1,200.40 job as "$1200.4"
-            // — no thousands separator, a truncated cent — on the one screen
-            // where an admin is asked to confirm moving that exact sum.
-            ? quickReleaseDescription(confirm?.job, profiles[confirm?.job.helper_id || ""] || "the Helpr") // JOB-591: states the take-home
-            : `This refunds what ${profiles[confirm?.job.customer_id || ""] || "the poster"} paid for this $${formatPriceExact(confirm?.job.budget ?? 0)} job, less the card processing fee (and a first job's one-time $2 setup fee), and closes the dispute. This moves real money and can't be undone here.`
-        }
-        primaryLabel={confirm && resolving === confirm.job.id ? "Working…" : (confirm?.action === "release" ? "Release Payment" : "Refund Poster")}
-        primaryTone="sienna"
-        primaryHaptic="warning"
-        primaryDisabled={!!resolving}
-        onPrimary={(e) => {
-          e.preventDefault();
-          if (!confirm) return;
-          const { job, action } = confirm;
-          setConfirm(null);
-          resolveDispute(job, action);
-        }}
-        secondaryLabel="Cancel"
+      <QuickSettleDialog
+        confirm={confirm}
+        profiles={profiles}
+        resolving={resolving}
+        onClose={() => setConfirm(null)}
+        onConfirm={resolveDispute}
       />
 
       <HelprFaultDisputeDialog

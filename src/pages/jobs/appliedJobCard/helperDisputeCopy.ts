@@ -103,7 +103,7 @@ export function helperDisputeCopy(
     headline: awaitingAdmin
       ? "Our team is deciding this one."
       : iOpenedIt
-        ? // JOB-456: the poster can add their side and photos from the dispute's "What's been sent".
+        ? // JOB-456: the poster can add their side and photos from the dispute's "See the dispute".
           t("jw.dispute.openedOtherCanAnswer")
         : platformFiled
           ? t("jw.dispute.platformOpened")

@@ -13,7 +13,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,10 @@ import { ChoicePill } from "@/components/ui/ChoicePill";
 import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
+import type { PosterStepCtx } from "@/pages/posts/postedJobCard/steps/posterStepContract";
+import { ScheduleChangeForJob } from "@/components/series/JobSeriesCardControls";
+import { identityCheckOn, setIdentityCheckOn } from "@/lib/identityCheckSwitch";
+import { queryKeys } from "@/lib/queryKeys";
 import { PREVIEW_STAGES, isPreviewStage, previewSample, type PreviewSample, type PreviewStage, type PreviewViewer } from "./jobPreviewSamples";
 import { installPreviewFetch, jobPreviewChecks } from "./previewBackend";
 import { DESKTOP_MIN_WIDTH, EYE_GLYPH, InertNavigation, PreviewErrorBoundary, PreviewGlyph, forgetSharedReads, installInertRealtime, sayWouldHave, usePageSheetOpen } from "./previewParts";
@@ -32,6 +36,37 @@ const JobPage = lazy(() => import("@/pages/jobs/jobPage/JobPage"));
 // The Helpr's own Working card (Jobs > Working), whose "Cancel job" opens the Helpr's cancel sheet (helper_cancel_booking).
 // That sheet lives on the card, not on the job page (b177 handoff), so the Cancel sheet stage draws the card for the Helpr.
 const ConfirmedSection = lazy(() => import("@/pages/jobs/appliedJobCard/ConfirmedSection").then((m) => ({ default: m.ConfirmedSection })));
+// The poster's booked card step (Posts > Booked): where a Helpr's ask for a new date is answered (JOB-578).
+const ScheduledStep = lazy(() => import("@/pages/posts/postedJobCard/steps/ScheduledStep").then((m) => ({ default: m.ScheduledStep })));
+
+/** The poster's booked card for the sample's job. Its actions that open a page's own sheet say what they would do. */
+function PosterBookedCard({ sample }: { sample: PreviewSample }) {
+  const navigate = useNavigate();
+  const helpr = sample.profiles.find((p) => p.id === sample.job.helper_id)?.full_name ?? "";
+  const would = (what: string) => () => sayWouldHave(what);
+  const ctx: PosterStepCtx = {
+    job: sample.job as unknown as Job, userId: sample.userId, helperNames: sample.job.helper_id ? { [sample.job.helper_id]: helpr } : {},
+    completedJobMeta: {}, completingJobId: null, confirmingArrivalJobId: null, confirmingWorkingJobId: null, instantReleaseOn: false,
+    navigate: (to) => navigate(to), onBoost: would("open Boost"), onEdit: would("open Edit"), crewBooked: false,
+    onCancel: would("open the cancel sheet"), onComplete: would("approve the job"), onNoShow: would("report a no-show"),
+    onTip: would("open the tip sheet"), onReview: would("open the review sheet"), onDispute: would("open the dispute form"),
+    onReport: would("open the report form"), onViewDispute: would("open the dispute"), onConfirmArrival: would("confirm they arrived"),
+    onConfirmWorking: would("confirm they are working"), onActionComplete: () => undefined, completionSheetOpen: false,
+    setCompletionSheetOpen: () => undefined, disputeActing: false, resolveConfirmOpen: false, setResolveConfirmOpen: () => undefined,
+    escalateConfirmOpen: false, setEscalateConfirmOpen: () => undefined, escalateDispute: would("ask Helpr to step in"),
+    resolveDisputeAndRelease: would("release the pay"),
+  };
+  return (
+    <AppPage title={sample.job.title} backTo="/admin?view=previews">
+      <div className="space-y-3 pb-56" data-preview-booked-card="">
+        <p className="text-ds-13 text-muted-foreground">Posts › Booked: the poster's card for this job</p>
+        <ScheduledStep {...ctx} />
+        {/* As the card draws it below the step (PostedJobCard.tsx, Q1551). */}
+        <ScheduleChangeForJob job={ctx.job} userId={sample.userId} viewer="poster" expanded={false} otherFirst={helpr.split(" ")[0] || null} hideAsk />
+      </div>
+    </AppPage>
+  );
+}
 
 /** The Helpr's Working card for the sample's job, as Jobs > Working draws it for a hired Helpr. */
 function HelprWorkingCard({ sample }: { sample: PreviewSample }) {
@@ -47,6 +82,8 @@ function HelprWorkingCard({ sample }: { sample: PreviewSample }) {
       <div className="space-y-3 pb-56" data-preview-working-card="">
         <p className="text-ds-13 text-muted-foreground">Jobs › Working: the Helpr's card for this job</p>
         <ConfirmedSection app={app} job={job} userId={sample.userId} initialTracking={null} navigate={(to) => navigate(to)} />
+        {/* AppliedJobCard draws a new date asked of the Helpr below this section (JobRequestRows). */}
+        <ScheduleChangeForJob job={job} userId={sample.userId} viewer="helper" expanded={false} otherFirst={poster?.split(" ")[0] ?? null} hideAsk />
       </div>
     </AppPage>
   );
@@ -105,6 +142,21 @@ function PreviewBackend({ sample, onAction, children }: { sample: PreviewSample;
   useLayoutEffect(() => {
     forgetSharedReads();
   }, [sample]);
+  // JOB-578: the ID stages need the app-wide ID switch on; it goes back to its real answer when the stage is left. The
+  // app's own cached profile is read again then too, in case it was read while the stage's columns were laid over it.
+  const appClient = useQueryClient();
+  const idStage = sample.stores.includes("identity_check");
+  const laidOver = !!sample.ownProfile;
+  useLayoutEffect(() => {
+    if (!idStage) return;
+    const was = identityCheckOn();
+    setIdentityCheckOn(true);
+    return () => setIdentityCheckOn(was);
+  }, [idStage]);
+  useEffect(() => {
+    if (!laidOver) return;
+    return () => { void appClient.invalidateQueries({ queryKey: queryKeys.currentUser.all }); };
+  }, [laidOver, appClient]);
   return ready ? <>{children}</> : null;
 }
 
@@ -240,6 +292,8 @@ export default function JobPreviewPage() {
             <Suspense fallback={<div role="status" aria-busy="true" aria-label="Loading job"><JobCardSkeleton /></div>}>
               {sample.draws === "helpr_working_card"
                 ? <HelprWorkingCard key={`${stage}-${viewer}`} sample={sample} />
+                : sample.draws === "poster_booked_card"
+                ? <PosterBookedCard key={`${stage}-${viewer}`} sample={sample} />
                 : <JobPage key={`${stage}-${viewer}`} id={sample.jobId} userId={sample.userId} />}
             </Suspense>
           </PreviewErrorBoundary>

@@ -67,7 +67,17 @@ export class EscrowCheckoutError extends Error {
 }
 
 export async function openEscrowCheckout(jobId: string, opts: EscrowCheckoutOptions = {}): Promise<void> {
-  const { data, error } = await requestEscrowCheckout(jobId, opts);
+  await openAnswer(await requestEscrowCheckout(jobId, opts));
+}
+
+/** JOB-110: the Checkout page that holds the poster's card again before the first hold ends (nothing is charged). */
+export async function openCardReconfirm(jobId: string): Promise<void> {
+  await openAnswer(await supabase.functions.invoke<{ url?: string; error?: string }>("create-payment", {
+    body: { action: "reconfirm_card_hold", jobId, native: isNativePlatform },
+  }));
+}
+
+async function openAnswer({ data, error }: EscrowCheckoutResponse): Promise<void> {
   const url = data?.url;
   const refusal = data?.error;
   if (error || typeof refusal === "string" || typeof url !== "string" || !url) {

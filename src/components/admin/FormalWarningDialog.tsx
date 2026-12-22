@@ -117,7 +117,7 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
       onSuccess?.();
       onClose();
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't send that warning — try again."));
+      toast.error(userFacingError(err, "Couldn’t send that warning. Try again."));
     } finally {
       inFlight.current = false;
       setBusy(false);

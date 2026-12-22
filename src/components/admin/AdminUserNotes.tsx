@@ -113,7 +113,7 @@ const AdminUserNotes = ({ userId }: AdminUserNotesProps) => {
       return;
     }
     if (!currentAdminId) {
-      toast.error("Couldn't identify admin user.");
+      toast.error("Couldn’t identify admin user.");
       return;
     }
     setSaving(true);
@@ -125,7 +125,7 @@ const AdminUserNotes = ({ userId }: AdminUserNotesProps) => {
     }).select("id");
     setSaving(false);
     if (error) {
-      toast.error(userFacingError(error, "Couldn't save that note — try again."));
+      toast.error(userFacingError(error, "Couldn’t save that note. Try again."));
       return;
     }
     await logAdminAction("admin_note_add", "user", userId, { note_id: created?.[0]?.id, category: newCategory });
@@ -149,7 +149,7 @@ const AdminUserNotes = ({ userId }: AdminUserNotesProps) => {
   const saveEdit = async (id: string) => {
     const trimmed = editingText.trim();
     if (!trimmed) {
-      toast.error("Note can't be empty.");
+      toast.error("Note can’t be empty.");
       return;
     }
     // A moderation record. Zero rows is NOT a legitimate outcome — the note is
@@ -177,7 +177,7 @@ const AdminUserNotes = ({ userId }: AdminUserNotesProps) => {
       }
       // Deliberately does NOT call cancelEdit(): the editor stays open with the
       // text the admin wrote, so a refused save can be retried rather than lost.
-      toast.error(mutationErrorMessage(err, "Couldn't update that note — try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t update that note. Try again."));
       return;
     }
     await logAdminAction("admin_note_edit", "user", userId, { note_id: id, category: editingCategory });
@@ -207,7 +207,7 @@ const AdminUserNotes = ({ userId }: AdminUserNotesProps) => {
           tags: { source: "AdminUserNotes.removeNote" },
         });
       }
-      toast.error(mutationErrorMessage(err, "Couldn't delete that note — try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t delete that note. Try again."));
       return;
     }
     setDeleting(false);

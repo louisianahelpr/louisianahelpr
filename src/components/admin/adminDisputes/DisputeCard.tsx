@@ -15,6 +15,7 @@ import { AdminGuaranteeNote } from "@/components/guarantee/AdminGuaranteeNote";
 import { useProofPhotoUrls, PENDING_PHOTO_SRC } from "@/hooks/useProofPhotoUrls";
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { EarlierDisputes } from "./EarlierDisputes";
+import { DisputeAppRecord, DisputeSides } from "./DisputeAppRecord";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useViewerIsJobParty } from "../useViewerIsJobParty";
@@ -214,19 +215,8 @@ export const DisputeCard = ({
 
         <AdminGuaranteeNote jobId={job.id} />
 
-        {record?.poster_answer && (
-          <div className="p-3 rounded-ds-sm bg-muted/40 border border-border">
-            <p className="text-ds-13 text-foreground font-medium">Poster's side</p>
-            <p className="text-ds-11 text-muted-foreground mt-1 break-words">"{record.poster_answer}"</p>
-          </div>
-        )}
-
-        {job.dispute_helper_response && (
-          <div className="p-3 rounded-ds-sm bg-muted/40 border border-border">
-            <p className="text-ds-13 text-foreground font-medium">Helpr's answer</p>
-            <p className="text-ds-11 text-muted-foreground mt-1 break-words">"{job.dispute_helper_response}"</p>
-          </div>
-        )}
+        <DisputeSides job={job} record={record} posterName={posterName} helperName={helperName} />
+        <DisputeAppRecord job={job} />
 
         {evidence.trusted.length + evidence.withheld > 0 && (
           <div className="space-y-1">

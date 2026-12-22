@@ -97,13 +97,15 @@ export default function TipMoment() {
     return <AppPage title={pageTitle()} backTo="/home"><ErrorState title="We couldn't load this tip." onRetry={() => void q.refetch()} /></AppPage>;
   }
   if (!q.data || q.data.tip.payment_status !== "paid") {
+    const tipFailed = q.data?.tip.payment_status === "failed";
     return (
       <AppPage title={pageTitle()} backTo="/home">
         <EmptyState
           icon={HandCoins}
-          title={q.data ? "This tip isn't paid yet" : wordInLang("mny.tip.notFound", "We can't find this tip payment")}
+          // FTU-0446: a failed tip (an automatic tip that wasn't charged) never promises money that won't come.
+          title={q.data ? (tipFailed ? "This tip didn't go through" : "This tip isn't paid yet") : wordInLang("mny.tip.notFound", "We can't find this tip payment")}
           // V-299 (visual audit 12-3): the explainer is 16px in the full olive, as on the 404 page, not 13px light grey.
-          body={<span data-tip-missing-body="" className="text-ds-16" style={{ color: "hsl(var(--olivewood))" }}>{q.data ? "It shows here as soon as the payment goes through." : wordInLang("mny.tip.notFoundBody", "This link may be old, or it belongs to a different account. If you're signed in with another email, switch accounts and try again.")}</span>}
+          body={<span data-tip-missing-body="" className="text-ds-16" style={{ color: "hsl(var(--olivewood))" }}>{q.data ? (tipFailed ? "Nothing was charged." : "It shows here as soon as the payment goes through.") : wordInLang("mny.tip.notFoundBody", "This link may be old, or it belongs to a different account. If you're signed in with another email, switch accounts and try again.")}</span>}
           // V-297: never a dead end. Tips live in You › Money, and Go home is the way out, as on the profile-gone page.
           action={
             <div className="flex flex-col items-center gap-3" data-tip-missing-actions="">
@@ -164,12 +166,12 @@ export default function TipMoment() {
       {isHelpr && (
         <section aria-label="This job's pay" className="liquid-glass p-card flex flex-col gap-1.5 mt-2">
           {jobCents != null && (
-            <div className="flex justify-between text-ds-14"><span>{paidCents != null ? "Job, paid to you" : isGiveawayFixedPayJob(job) ? "Job" : "Job, you take home"}</span><span className="font-semibold" style={MONEY}>{dollars(jobCents)}</span></div>
+            <div className="flex justify-between text-ds-14"><span>{isGiveawayFixedPayJob(job) ? "Job" : "Your pay for the job"}</span><span className="font-semibold" style={MONEY}>{dollars(jobCents)}</span></div>
           )}
-          <div className="flex justify-between text-ds-14"><span>Tip (100%)</span><span className="font-semibold" style={MONEY}>{dollars(tipCents)}</span></div>
+          <div className="flex justify-between text-ds-14"><span>Tip (all yours)</span><span className="font-semibold" style={MONEY}>{dollars(tipCents)}</span></div>
           {jobCents != null && (
             <div className="flex justify-between border-t border-border/60 pt-2 mt-1">
-              <span className="text-ds-15 font-bold">From this job</span>
+              <span className="text-ds-15 font-bold">Total from this job</span>
               <span className="text-ds-18 font-bold" style={MONEY}>{dollars(jobCents + tipCents)}</span>
             </div>
           )}

@@ -80,7 +80,7 @@ export function AccountChoiceDialog({
         hapticError();
         setBusy(false);
         onDone();
-        toast.error(userFacingError(result.message, wl("fd.choice.error", "We couldn't finish that sign-in. Tap Apple or Google again to retry.")), { id: "account-choice" });
+        toast.error(userFacingError(result.message, wl("fd.choice.error", "Couldn’t finish that sign-in. Tap Apple or Google again to retry.")), { id: "account-choice" });
         return;
     }
   };

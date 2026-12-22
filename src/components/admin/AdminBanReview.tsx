@@ -219,7 +219,7 @@ const BanReviewInner = () => {
       setDismissTarget(null);
       setNote("");
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't record that decision — try again."));
+      toast.error(userFacingError(err, "Couldn’t record that decision. Try again."));
     } finally {
       setBusy(null);
     }

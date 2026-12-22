@@ -51,7 +51,7 @@ export function settlementEscapes({
         { _dispute_id: disputeId, _note: note.trim() },
       );
       if (error) {
-        toast.error(rpcErrorMessage("rpc_settle_dispute_without_payment", error) ?? userFacingError(error, "Couldn't close that settlement — try again."));
+        toast.error(rpcErrorMessage("rpc_settle_dispute_without_payment", error) ?? userFacingError(error, "Couldn’t close that settlement. Try again."));
         return;
       }
       confirmConsequential("Settlement closed. No payment was on file, so nothing moved.");
@@ -59,7 +59,7 @@ export function settlementEscapes({
       // A thrown call (network drop, client fault) never reached the RPC's
       // refusals above: say so, and report it, instead of an unhandled rejection.
       report(err, { tags: { source: "AdminDisputes.closeWithoutPayment" } });
-      toast.error(userFacingError(err, "Couldn't close that settlement — try again."));
+      toast.error(userFacingError(err, "Couldn’t close that settlement. Try again."));
     } finally {
       setRetrying(null);
       loadDisputes();
@@ -95,7 +95,7 @@ export function settlementEscapes({
         // with an error envelope carries them in data.error.
         toast.error(
           error
-            ? await functionErrorMessage(error, "Couldn't clear the test-mode records — nothing was changed; try again.")
+            ? await functionErrorMessage(error, "Couldn’t clear the test-mode records. Nothing was changed. Try again.")
             : String(data.error),
         );
         return;
@@ -107,7 +107,7 @@ export function settlementEscapes({
       );
     } catch (err: unknown) {
       report(err, { tags: { source: "AdminDisputes.clearTestModeRecords" } });
-      toast.error(userFacingError(err, "Couldn't clear the test-mode records — try again."));
+      toast.error(userFacingError(err, "Couldn’t clear the test-mode records. Try again."));
     } finally {
       setRetrying(null);
       loadDisputes();
@@ -138,14 +138,14 @@ export function settlementEscapes({
         { _dispute_id: disputeId, _note: note.trim() },
       );
       if (error) {
-        toast.error(rpcErrorMessage("rpc_close_test_mode_dispute", error) ?? userFacingError(error, "Couldn't close that dispute — try again."));
+        toast.error(rpcErrorMessage("rpc_close_test_mode_dispute", error) ?? userFacingError(error, "Couldn’t close that dispute. Try again."));
         return;
       }
       confirmConsequential("Closed as a test. No real money moved.");
     } catch (err: unknown) {
       // A thrown call never reached the RPC's refusals: say so, and report it.
       report(err, { tags: { source: "AdminDisputes.closeAsTest" } });
-      toast.error(userFacingError(err, "Couldn't close that dispute — try again."));
+      toast.error(userFacingError(err, "Couldn’t close that dispute. Try again."));
     } finally {
       setRetrying(null);
       loadDisputes();

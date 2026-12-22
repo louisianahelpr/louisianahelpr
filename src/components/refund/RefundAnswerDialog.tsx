@@ -118,7 +118,7 @@ export function RefundAnswerDialog({
       onOpenChange(false);
     } catch (err) {
       hapticError();
-      toast.error(userFacingError(err, "We couldn't send your answer. Check your connection and try again."));
+      toast.error(userFacingError(err, "Couldn’t send your answer. Check your connection and try again."));
     } finally {
       sendingRef.current = false;
       setSending(false);

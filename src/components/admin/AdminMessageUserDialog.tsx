@@ -48,7 +48,7 @@ function sendErrorCopy(error: unknown): string {
   const copy = rpcErrorMessage("admin_send_team_message", error);
   if (copy) return copy;
   const refusal = classifySendRefusal(error as { code?: string; message?: string } | null);
-  return refusal?.toast ?? "Couldn't send that message. Try again.";
+  return refusal?.toast ?? "Couldn’t send that message. Try again.";
 }
 
 export function AdminMessageUserDialog({ profile, onClose, initialText }: AdminMessageUserDialogProps) {

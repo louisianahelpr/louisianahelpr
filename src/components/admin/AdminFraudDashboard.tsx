@@ -150,7 +150,7 @@ const AdminFraudDashboard = () => {
       );
     } catch (err) {
       resolved = false;
-      toast.error(mutationErrorMessage(err, "Couldn't resolve that flag — try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t resolve that flag. Try again."));
     }
     if (resolved) {
       await logAdminAction("resolve_fraud_flag", "fraud_flag", flag.id, { flag_type: flag.flag_type, user_id: flag.user_id });

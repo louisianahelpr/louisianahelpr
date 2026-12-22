@@ -177,7 +177,7 @@ const AdminNotifications = () => {
       setPrefs(data as NotifPrefs);
     } else if (error) {
       console.error("[AdminNotifications] loadPrefs:", error);
-      toast.error("Couldn't load notification preferences — refresh to retry.");
+      toast.error("Couldn’t load notification preferences. Refresh to retry.");
     } else {
       // Create default preferences
       const { data: newPrefs, error: insertError } = await supabase
@@ -187,7 +187,7 @@ const AdminNotifications = () => {
         .single();
       if (insertError) {
         console.error("[AdminNotifications] createPrefs:", insertError);
-        toast.error("Couldn't set up notification preferences — try again.");
+        toast.error("Couldn’t set up notification preferences. Try again.");
       } else if (newPrefs) {
         setPrefs(newPrefs as NotifPrefs);
       }
@@ -214,7 +214,7 @@ const AdminNotifications = () => {
       );
     } catch {
       setPrefs(prev);
-      toast.error("Couldn't update that preference — try again.");
+      toast.error("Couldn’t update that preference. Try again.");
     }
   };
 
@@ -252,7 +252,7 @@ const AdminNotifications = () => {
       );
     } catch {
       setPrefs(prev);
-      toast.error("Couldn't update preferences — try again.");
+      toast.error("Couldn’t update preferences. Try again.");
     }
   };
 

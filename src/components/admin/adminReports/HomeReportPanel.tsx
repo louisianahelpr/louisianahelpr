@@ -30,7 +30,7 @@ const HOME_TAKEDOWN_MIN_REASON = 5;
 // carries unwrapMutation's userMessage.
 const errorWords = (err: unknown) => {
   const e = err as { words?: string | null; userMessage?: string } | null;
-  return e?.words ?? e?.userMessage ?? "That didn't work. Refresh the reports list and try again.";
+  return e?.words ?? e?.userMessage ?? "That didn’t work. Refresh the reports list and try again.";
 };
 
 export function HomeReportPanel({ home, reportId, content, open: reportOpen, onDone }: {

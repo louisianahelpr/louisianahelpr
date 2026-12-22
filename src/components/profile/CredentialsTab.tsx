@@ -18,6 +18,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { queryKeys } from "@/lib/queryKeys";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { CredentialsLoadFailed, CredentialsLoading, credentialsTitle } from "@/components/profile/credentialsTab/CredentialsLoadFailed";
 import { userFacingError } from "@/lib/userFacingError";
@@ -25,7 +26,7 @@ import { CredentialCard } from "@/components/profile/credentialsTab/CredentialCa
 import { CredentialsSummaryCard, ReverifyBanner, SendForReviewBar } from "@/components/profile/credentialsTab/CredentialsNotices";
 import { CREDENTIAL_REVIEW_WINDOW } from "@/lib/reviewSla";
 import { ExpiringSoonNotice } from "@/components/profile/credentialsTab/ExpiringSoonNotice";
-import { KIND_NOUN, type CredState, type Draft, type Kind } from "@/components/profile/credentialsTab/credentialKinds";
+import { kindNoun, type CredState, type Draft, type Kind } from "@/components/profile/credentialsTab/credentialKinds";
 
 interface CredentialFields {
   is_licensed: boolean;
@@ -149,18 +150,18 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
   // ── Attach (local only) ────────────────────────────────────────────────
   const validate = (file: File, label: string): boolean => {
     if (!ALLOWED_TYPES.includes(file.type)) {
-      toast.error(`${label}: must be JPG, PNG, WEBP, or PDF.`);
+      toast.error(wordInLang("jt.cred.mustBeJpgPngWebp", `${label}: must be JPG, PNG, WEBP, or PDF.`, { doc: label }));
       return false;
     }
     if (file.size > MAX_SIZE) {
-      toast.error(`${label}: must be under 5 MB.`);
+      toast.error(wordInLang("jt.cred.mustBeUnder5Mb", `${label}: must be under 5 MB.`, { doc: label }));
       return false;
     }
     return true;
   };
 
   const attachDoc = (file: File, kind: Kind): boolean => {
-    if (!validate(file, kind === "license" ? "License" : "Insurance")) return false;
+    if (!validate(file, kind === "license" ? wordInLang("jt.cred.license", "License") : wordInLang("jt.cred.insurance", "Insurance"))) return false;
     setDrafts((prev) => {
       const existing = prev[kind];
       if (existing?.previewUrl) URL.revokeObjectURL(existing.previewUrl);
@@ -250,8 +251,8 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
       const saved = unwrapMutationRow<CredentialFields>(
         await supabase.from("profiles").update(update).eq("user_id", userId).select(SELECT_COLS),
         {
-          action: "submit your credentials",
-          rejectedMessage: "Your documents uploaded, but they couldn't be submitted for review — please try again.",
+          action: wordInLang("jt.cred.submitYourCredentials", "submit your credentials"),
+          rejectedMessage: wordInLang("jt.cred.yourDocumentsUploadedButThey", "Your documents uploaded, but they couldn't be submitted for review — please try again."),
           context: { userId },
         },
       );
@@ -262,7 +263,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
       hapticSuccess();
     } catch (err) {
       hapticError();
-      toast.error(userFacingError(err, "Couldn't send your documents — try again?"));
+      toast.error(userFacingError(err, wordInLang("jt.cred.couldntSendYourDocumentsTry", "Couldn’t send your documents. Try again.")));
       // Objects we uploaded but couldn't attach to the profile are
       // unreferenced. Clear them so a failed send doesn't litter the private
       // bucket; the drafts stay put so the retry works.
@@ -283,14 +284,14 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
     if (isBrowserImagePath(path)) {
       if (!isStorageObjectPath(path)) {
         const safe = safeDocumentUrl(path);
-        if (safe) photoViewer.show(safe, "Your document");
-        else toast.error("This document link isn't one we can open.");
+        if (safe) photoViewer.show(safe, wordInLang("jt.cred.yourDocument", "Your document"));
+        else toast.error(wordInLang("jt.cred.thisDocumentLinkIsntOne", "This document link isn’t one we can open."));
         return;
       }
       await photoViewer.showSigned(async () => {
         const { data, error } = await supabase.storage.from("user-documents").createSignedUrl(path, 300);
         return error || !data ? null : data.signedUrl;
-      }, "Your document", () => toast.error("Couldn't generate a view link."));
+      }, wordInLang("jt.cred.yourDocument", "Your document"), () => toast.error(wordInLang("jt.cred.couldntGenerateAViewLink", "Couldn’t generate a view link.")));
       return;
     }
     // A PDF, Word file or HEIC opens in the app's own document viewer (owner 2026-11-15). Only a storage path is
@@ -299,14 +300,14 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
     if (!isStorageObjectPath(path)) {
       const safe = openableDocumentUrl(path);
       if (safe) docs.show(safe, label);
-      else toast.error("This document link isn't one we can open.");
+      else toast.error(wordInLang("jt.cred.thisDocumentLinkIsntOne", "This document link isn’t one we can open."));
       return;
     }
     const { data: signed, error } = await supabase.storage
       .from("user-documents")
       .createSignedUrl(path, 300);
     if (error || !signed) {
-      toast.error("Couldn't generate a view link.");
+      toast.error(wordInLang("jt.cred.couldntGenerateAViewLink", "Couldn’t generate a view link."));
       return;
     }
     docs.show(signed.signedUrl, label);
@@ -335,15 +336,15 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
       saved = unwrapMutationRow<CredentialFields>(
         await supabase.from("profiles").update(update).eq("user_id", userId).select(SELECT_COLS),
         {
-          action: "withdraw this document",
-          rejectedMessage: "We couldn't withdraw that document — please refresh and try again.",
+          action: wordInLang("jt.cred.withdrawThisDocument", "withdraw this document"),
+          rejectedMessage: wordInLang("jt.cred.weCouldntWithdrawThatDocument", "We couldn't withdraw that document — please refresh and try again."),
           context: { userId, kind },
         },
       );
     } catch (err) {
       setRemoving(false);
       hapticError();
-      toast.error(mutationErrorMessage(err, "We couldn't update your credentials — please try again."));
+      toast.error(mutationErrorMessage(err, wordInLang("jt.cred.weCouldntUpdateYourCredentials", "Couldn’t update your credentials. Try again.")));
       return;
     }
     setRemoving(false);
@@ -363,7 +364,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
   // Confirm copy is state-specific: withdrawing something nobody has looked at
   // yet is not the same act as pulling a live badge off your profile.
   const pullBackState = pullBack ? stateOf(pullBack) : null;
-  const pullBackNoun = pullBack ? KIND_NOUN[pullBack] : "";
+  const pullBackNoun = pullBack ? kindNoun(pullBack) : "";
 
   const licVerified = data.is_licensed && data.license_status === "verified";
   const insVerified = data.is_insured && data.insurance_status === "verified";
@@ -395,15 +396,15 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
       saved = unwrapMutationRow<CredentialFields>(
         await supabase.from("profiles").update({ business_name: next }).eq("user_id", userId).select(SELECT_COLS),
         {
-          action: "save your business name",
-          rejectedMessage: "We couldn't save your business name — please try again.",
+          action: wordInLang("jt.cred.saveYourBusinessName", "save your business name"),
+          rejectedMessage: wordInLang("jt.cred.weCouldntSaveYourBusiness", "Couldn’t save your business name. Try again."),
           context: { userId },
         },
       );
     } catch (err) {
       setSavingName(false);
       hapticError();
-      toast.error(mutationErrorMessage(err, "We couldn't save your business name — please try again."));
+      toast.error(mutationErrorMessage(err, wordInLang("jt.cred.weCouldntSaveYourBusiness", "Couldn’t save your business name. Try again.")));
       return;
     }
     setSavingName(false);
@@ -424,8 +425,8 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
 
   return (
     <ProfileTabBody>
-      {/* Header lives HERE, like every other Profile tab (ProfileTabPanels used to draw it on this tab's behalf). */}
       <ProfileTabHeader title={credentialsTitle()} onBack={onBack} />
+      <WhoItsFor tab="credentials" />
       {photoViewer.viewer}
       {docs.viewer}
 
@@ -434,19 +435,19 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
         onOpenChange={(open) => { if (!open) setPullBack(null); }}
         title={
           pullBackState === "verified"
-            ? `Remove your verified ${pullBackNoun}?`
+            ? wordInLang("jt.cred.removeYourVerified", `Remove your verified ${pullBackNoun}?`, { noun: pullBackNoun })
             : pullBackState === "review"
-              ? "Take this out of review?"
-              : "Remove this document?"
+              ? wordInLang("jt.cred.takeThisOutOfReview", "Take this out of review?")
+              : wordInLang("jt.cred.removeThisDocument", "Remove this document?")
         }
         description={
           pullBackState === "verified"
-            ? `Your badge comes off your profile straight away. A new ${pullBackNoun} would have to be reviewed again before it comes back.`
+            ? wordInLang("jt.cred.yourBadgeComesOff", `Your badge comes off your profile straight away. A new ${pullBackNoun} would have to be reviewed again before it comes back.`, { noun: pullBackNoun })
             : pullBackState === "review"
-              ? `We'll pull your ${pullBackNoun} out of the review queue. Nothing has been verified yet, so nothing you've earned is lost — you can attach a new copy any time.`
-              : `We'll clear the ${pullBackNoun} we couldn't verify so you can attach a new one.`
+              ? wordInLang("jt.cred.wellPullYour", `We'll pull your ${pullBackNoun} out of the review queue. Nothing has been verified yet, so nothing you've earned is lost — you can attach a new copy any time.`, { noun: pullBackNoun })
+              : wordInLang("jt.cred.wellClearThe", `We'll clear the ${pullBackNoun} we couldn't verify so you can attach a new one.`, { noun: pullBackNoun })
         }
-        primaryLabel={pullBackState === "review" ? "Take it back" : "Remove"}
+        primaryLabel={pullBackState === "review" ? wordInLang("jt.cred.takeItBack", "Take it back") : wordInLang("jt.cred.remove", "Remove")}
         primaryTone={pullBackState === "verified" ? "sienna" : "bark"}
         primaryHaptic={pullBackState === "verified" ? "warning" : "medium"}
         primaryDisabled={removing}
@@ -455,7 +456,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
           setPullBack(null);
           if (kind) void removeSentDoc(kind);
         }}
-        secondaryLabel="Cancel"
+        secondaryLabel={wordInLang("jt.cred.cancel", "Cancel")}
       />
 
       {showReverifyBanner && <ReverifyBanner kind={reverifyKind} hasReason={reverifyHasReason} />}
@@ -517,12 +518,12 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
               className="font-sans font-bold leading-tight cursor-pointer text-headline-card"
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
             >
-              Business name
+              {wordInLang("jt.cred.businessName", "Business name")}
             </Label>
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {anyVerified
-                ? "Shown beside your verified badge, so people hiring see who's licensed — not just that someone is."
-                : "If your license or insurance is issued to a company, add the name exactly as it appears on the document."}
+                ? wordInLang("jt.cred.shownBesideYourVerifiedBadge", "Shown beside your verified badge, so people hiring see who's licensed — not just that someone is.")
+                : wordInLang("jt.cred.ifYourLicenseOrInsurance", "If your license or insurance is issued to a company, add the name exactly as it appears on the document.")}
             </p>
           </div>
 
@@ -531,7 +532,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
             type="text"
             inputMode="text"
             autoComplete="organization"
-            placeholder="e.g. Bayou Plumbing LLC"
+            placeholder={wordInLang("jt.cred.eGBayouPlumbingLlc", "e.g. Bayou Plumbing LLC")}
             maxLength={MAX_BUSINESS_NAME}
             value={nameValue}
             onChange={(e) => setNameDraft(e.target.value)}
@@ -544,10 +545,10 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
             style={{ color: nameTooLong ? "hsl(var(--destructive-ink))" : "hsl(var(--olivewood) / 0.8)" }}
           >
             {nameTooLong
-              ? `That's a bit long — please keep it under ${MAX_BUSINESS_NAME} characters.`
+              ? wordInLang("jt.cred.thatsABitLongPlease", `That's a bit long — please keep it under ${MAX_BUSINESS_NAME} characters.`, { n: MAX_BUSINESS_NAME })
               : renameCostsBadge
-                ? "Changing this sends your badge back to review — we check the new name against your document, same as we would a new copy."
-                : "It has to match the name on the document you send us."}
+                ? wordInLang("jt.cred.changingThisSendsYourBadge", "Changing this sends your badge back to review — we check the new name against your document, same as we would a new copy.")
+                : wordInLang("jt.cred.itHasToMatchThe", "It has to match the name on the document you send us.")}
           </p>
 
           {nameDirty && (
@@ -564,7 +565,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
                 void saveBusinessName();
               }}
             >
-              {savingName ? "Saving…" : trimmedName === "" ? "Remove business name" : "Save business name"}
+              {savingName ? wordInLang("jt.cred.saving", "Saving…") : trimmedName === "" ? wordInLang("jt.cred.removeBusinessName", "Remove business name") : wordInLang("jt.cred.saveBusinessName", "Save business name")}
             </Button>
           )}
         </div>
@@ -573,13 +574,13 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
       <BrandConfirmDialog
         open={renameConfirm}
         onOpenChange={(open) => { if (!open) setRenameConfirm(false); }}
-        title="Send your badge back to review?"
+        title={wordInLang("jt.cred.sendYourBadgeBackTo", "Send your badge back to review?")}
         description={
           trimmedName === ""
             ? `Your badge comes off your profile while we re-check your documents without a business name. It comes back once we've looked, usually ${CREDENTIAL_REVIEW_WINDOW}.`
             : `Your badge comes off your profile while we check “${trimmedName}” against the documents you sent. It comes back once we've looked, usually ${CREDENTIAL_REVIEW_WINDOW}.`
         }
-        primaryLabel="Save it"
+        primaryLabel={wordInLang("jt.cred.saveIt", "Save it")}
         primaryTone="sienna"
         primaryHaptic="warning"
         primaryDisabled={savingName}
@@ -587,7 +588,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
           setRenameConfirm(false);
           void saveBusinessName();
         }}
-        secondaryLabel="Cancel"
+        secondaryLabel={wordInLang("jt.cred.cancel", "Cancel")}
       />
 
       {draftKinds.length > 0 && <SendForReviewBar draftKinds={draftKinds} submitting={submitting} onSend={submitForReview} />}

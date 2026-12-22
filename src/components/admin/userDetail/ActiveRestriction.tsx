@@ -42,7 +42,7 @@ export function ActiveRestriction({ userId, name }: { userId: string; name: stri
   const lift = useMutation({
     mutationFn: async () => unwrap(await supabase.rpc("admin_lift_helper_restriction", { p_helper_id: userId })),
     onSuccess: () => confirmConsequential(`Restriction lifted. ${name} can apply to jobs again.`),
-    onError: (e) => toast.error(rpcErrorMessage("admin_lift_helper_restriction", e) ?? userFacingError(e, "Couldn't lift the restriction. Try again.")),
+    onError: (e) => toast.error(rpcErrorMessage("admin_lift_helper_restriction", e) ?? userFacingError(e, "Couldn’t lift the restriction. Try again.")),
     onSettled: () => { setConfirming(false); void qc.invalidateQueries({ queryKey: activeRestrictionKey(userId) }); },
   });
 

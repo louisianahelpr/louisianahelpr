@@ -45,7 +45,7 @@ export function useStartPayoutSetup(source: string, onOpened?: () => void) {
     if (setupPaused || loading) return;
     const name = businessName.trim();
     if (isBusiness && name.length < 2) {
-      toast.error(wordInLang("mny.ps.bizNameNeeded", "Enter your business's legal name, as it appears on its tax papers."));
+      toast.error(wordInLang("mny.ps.bizNameNeeded", "Enter your business’s legal name, as it appears on its tax papers."));
       return;
     }
     // Before track(): a member who fails the prompt never started setup.
@@ -69,7 +69,7 @@ export function useStartPayoutSetup(source: string, onOpened?: () => void) {
       }
     } catch (e: unknown) {
       hapticError();
-      toast.error(userFacingError(e, wordInLang("mny.ps.cantOpenStripeRetry", "Couldn't open Stripe. Try again in a moment.")));
+      toast.error(userFacingError(e, wordInLang("mny.ps.cantOpenStripeRetry", "Couldn’t open Stripe. Try again in a moment.")));
       setLoading(false);
     }
   };

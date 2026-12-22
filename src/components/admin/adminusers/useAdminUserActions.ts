@@ -46,7 +46,7 @@ export const makeAdminUserActions = ({
       toast.success(`Confirm email sent to ${profile.email ?? "this member"}.`);
       loadProfiles();
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't resend the verification email — try again."));
+      toast.error(userFacingError(err, "Couldn’t resend the verification email. Try again."));
       report(err, { tags: { source: "AdminUsers.resendVerificationEmail" } });
     } finally {
       setResending(null);
@@ -69,7 +69,7 @@ export const makeAdminUserActions = ({
       .select("id");
     if (banErr) {
       report(banErr, { tags: { source: "AdminUsers.unbanUser.userBans" } });
-      toast.error(userFacingError(banErr, "Couldn't lift the ban — try again."));
+      toast.error(userFacingError(banErr, "Couldn’t lift the ban. Try again."));
       return;
     }
     // Zero rows here is genuinely ambiguous, which is why this write could not
@@ -98,7 +98,7 @@ export const makeAdminUserActions = ({
           tags: { source: "AdminUsers.unbanUser.userBansRejected" },
           context: { targetUserId: profile.user_id },
         });
-        toast.error("The ban wasn't lifted — the update was refused. Check your admin permissions and try again.");
+        toast.error("The ban wasn’t lifted. The update was refused. Check your admin permissions and try again.");
         return;
       }
     }
@@ -119,7 +119,7 @@ export const makeAdminUserActions = ({
         report(profileErr, { tags: { source: "AdminUsers.unbanUser.profile" } });
       }
       toast.error(
-        mutationErrorMessage(profileErr, "Ban row cleared, but the account status didn't update — re-check this user."),
+        mutationErrorMessage(profileErr, "Ban row cleared, but the account status didn’t update. Re-check this user."),
       );
       loadProfiles();
       return;

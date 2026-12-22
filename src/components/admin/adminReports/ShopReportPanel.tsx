@@ -6,7 +6,9 @@
  * Social pages (20261203192627, 12-03 L2): a reported shop's Instagram, Facebook and TikTok links show as plain text
  * (never clickable here), each with "Remove", plus "Remove all links" (shops_admin_clear_links, with a reason the
  * owner reads). Removing a link leaves the report open.
+ * SHO-391: a chat message can be read with the lines around it and removed for both sides, which resolves the report.
  */
+import { loadModule } from "@/lib/loadModule";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -21,8 +23,9 @@ import {
   DialogHero,
   DialogSecondaryAction,
 } from "@/components/ui/dialog";
-import type { ReportedShop } from "@/lib/shops/reports";
+import type { ReportedShop, ReportedTalkLine } from "@/lib/shops/reports";
 import { shopCanComeDown } from "./reportedShops";
+import { hideShopSentence, shopHiddenToast } from "@/lib/shops/hideShopWords";
 
 type LinkKind = "instagram" | "facebook" | "tiktok";
 const LINK_NAME: Record<LinkKind, string> = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" };
@@ -38,7 +41,7 @@ function shopLinks(shop: ReportedShop | undefined): { kind: LinkKind; url: strin
 }
 
 const errorWords = (err: unknown) =>
-  (err as { userMessage?: string } | null)?.userMessage ?? "That didn't work. Refresh the reports list and try again.";
+  (err as { userMessage?: string } | null)?.userMessage ?? "That didn’t work. Refresh the reports list and try again.";
 
 export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onDone }: {
   shop: ReportedShop | undefined;
@@ -56,7 +59,25 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
   const [removed, setRemoved] = useState<Set<LinkKind>>(new Set());
   const isItem = shop?.kind === "shop_item";
   const isMessage = shop?.kind === "shop_talk_message";
+  // SHO-336: a custom request or its price note. Nothing to take down here: the admin acts on its writer.
+  const isRequest = shop?.kind === "shop_custom_request";
   const links = shopLinks(shop).filter((l) => !removed.has(l.kind));
+  // SHO-391: the lines around a reported chat message; null until the admin asks for them.
+  const [chat, setChat] = useState<ReportedTalkLine[] | null>(null);
+  const [chatBusy, setChatBusy] = useState(false);
+  const showChat = async () => {
+    if (!shop) return;
+    setChatBusy(true);
+    try {
+      const api = await loadModule(() => import("@/lib/shops/reports"));
+      if (!api) return;
+      setChat(await api.fetchReportedTalk(shop.reported_id));
+    } catch (err) {
+      toast.error(errorWords(err));
+    } finally {
+      setChatBusy(false);
+    }
+  };
   const askLink = (target: LinkKind | "all") => { setNote(""); setLinkTarget(target); setDialog(true); };
   const submit = async () => {
     if (!shop) return;
@@ -70,9 +91,19 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
         setDialog(false);
         return;
       }
-      if (isItem) await api.takeDownShopItem(shop.reported_id, note.trim(), reportId);
-      else await api.hideReportedShop(shop.shop_id, note.trim(), reportId);
-      toast(isItem ? "Item taken down. Its owner was told why." : "Shop hidden. The owner was told why.");
+      if (isMessage) {
+        await api.removeReportedTalkMessage(shop.reported_id, reportId);
+        toast("Message removed from the chat.");
+        setDialog(false);
+        onDone();
+        return;
+      }
+      if (isItem) {
+        await api.takeDownShopItem(shop.reported_id, note.trim(), reportId);
+        toast("Item taken down. Its owner was told why.");
+      } else {
+        toast(shopHiddenToast(await api.hideReportedShop(shop.shop_id, note.trim(), reportId)));
+      }
       setDialog(false);
       onDone();
     } catch (err) {
@@ -83,8 +114,8 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
   };
   return (
     <div className="space-y-2 rounded-ds-sm bg-muted/50 p-3 text-ds-11" data-shop-report={shop?.kind ?? "gone"}>
-      {content && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><span className="font-semibold">Reported {isMessage ? "message" : isItem ? "item" : "shop"}: </span>{content}</p>}
-      {shop && !isMessage && !shopCanComeDown(shop) && (
+      {content && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><span className="font-semibold">Reported {isMessage ? "message" : isRequest ? "request" : isItem ? "item" : "shop"}: </span>{content}</p>}
+      {shop && !isMessage && !isRequest && !shopCanComeDown(shop) && (
         <p className="font-semibold">{isItem ? "This item is already off the shop." : "This shop is already hidden."}</p>
       )}
       <div className="flex flex-wrap gap-2">
@@ -99,7 +130,24 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
             {isItem ? "Take It Down" : "Hide Shop"}
           </Button>
         )}
+        {isMessage && !chat && (
+          <Button size="sm" variant="outline" disabled={chatBusy} onClick={showChat}>{chatBusy ? "Loading…" : "Show the chat"}</Button>
+        )}
+        {isMessage && reportOpen && (
+          <Button size="sm" variant="outline" className="text-destructive-ink hover:text-destructive-ink" onClick={() => { setNote(""); setLinkTarget(null); setDialog(true); }}>
+            Remove message
+          </Button>
+        )}
       </div>
+      {chat && (
+        <ol className="space-y-1" aria-label="The chat around this message" data-testid="shop-report-chat">
+          {chat.map((l) => (
+            <li key={l.id} className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${l.reported ? "font-semibold" : ""} ${l.removed ? "italic" : ""}`}>
+              {l.side === "shop" ? "Shop" : "Shopper"}{l.reported ? " (reported)" : ""}: {l.body}
+            </li>
+          ))}
+        </ol>
+      )}
       {links.length > 0 && (
         <div className="space-y-1" data-testid="shop-report-links">
           <p className="font-semibold">Shop links</p>
@@ -125,19 +173,21 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
       )}
       <Dialog open={dialog} onOpenChange={(o) => { if (!busy) setDialog(o); }}>
         <DialogContent role="alertdialog">
-          <DialogHero title={linkTarget === "all" ? "Remove all links?" : linkTarget ? "Remove this link?" : isItem ? "Take this item down?" : "Hide this shop?"} />
+          <DialogHero title={linkTarget === "all" ? "Remove all links?" : linkTarget ? "Remove this link?" : isMessage ? "Remove this message?" : isItem ? "Take this item down?" : "Hide this shop?"} />
           <DialogDescription>
             {linkTarget
               ? `${linkTarget === "all" ? "Every link" : `The ${LINK_NAME[linkTarget]} link`} comes off "${shop?.label ?? "this shop"}" now. The owner reads your reason and can add a different one in Edit shop.`
+              : isMessage
+              ? "Both sides will see \"Removed by Louisiana Helpr\" in its place. The report keeps the words and closes."
               : isItem
               ? `"${shop?.label ?? "This item"}" comes off the shop now, and the owner's next items are checked for 30 days. Orders already placed carry on. The owner reads your reason.`
-              : `"${shop?.label ?? "This shop"}" leaves Shops now: members can no longer find it or open its page. Open orders are refunded in full, and orders still waiting are cancelled with no charge. The owner reads your reason.`}
+              : hideShopSentence(shop?.label ? `"${shop.label}"` : "This shop", shop)}
           </DialogDescription>
-          <Textarea aria-label="Reason the owner reads" value={note} maxLength={500} rows={3} onChange={(e) => setNote(e.target.value)} />
+          {!isMessage && <Textarea aria-label="Reason the owner reads" value={note} maxLength={500} rows={3} onChange={(e) => setNote(e.target.value)} />}
           <DialogFooter>
             <DialogSecondaryAction disabled={busy}>Cancel</DialogSecondaryAction>
-            <DialogDestructiveAction onClick={submit} disabled={busy || note.trim().length < 3}>
-              {busy ? "Working…" : linkTarget === "all" ? "Remove all links" : linkTarget ? "Remove" : isItem ? "Take It Down" : "Hide Shop"}
+            <DialogDestructiveAction onClick={submit} disabled={busy || (!isMessage && note.trim().length < 3)}>
+              {busy ? "Working…" : linkTarget === "all" ? "Remove all links" : linkTarget ? "Remove" : isMessage ? "Remove message" : isItem ? "Take It Down" : "Hide Shop"}
             </DialogDestructiveAction>
           </DialogFooter>
         </DialogContent>

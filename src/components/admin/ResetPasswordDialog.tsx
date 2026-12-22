@@ -59,7 +59,7 @@ export function ResetPasswordDialog({ profile, onClose, onSuccess }: ResetPasswo
       onSuccess?.();
       onClose();
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't send the password reset — try again."));
+      toast.error(userFacingError(err, "Couldn’t send the password reset. Try again."));
     } finally {
       inFlight.current = false;
       setBusy(false);

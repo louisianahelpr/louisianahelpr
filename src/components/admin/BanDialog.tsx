@@ -130,7 +130,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
     // we still require an explicit category pick — if the admin chose
     // "other" we require the freeform note so audit isn't ambiguous.
     if (reasonCategory === "other" && !reasonNote.trim()) {
-      toast.error("Add a freeform note for 'Other' reason.");
+      toast.error("Add a freeform note for “Other” reason.");
       return;
     }
     // Face ID / Touch ID gate: a permanent ban ends someone's ability to earn on
@@ -158,7 +158,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
     // raw 22023 reach a toast (or, for a warning, nothing stop it at all).
     if (profile.user_id === user.id) {
       setBanning(false);
-      toast.error("You can't take an account action against your own account. Ask another admin.");
+      toast.error("You can’t take an account action against your own account. Ask another admin.");
       return;
     }
 
@@ -175,7 +175,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
       .limit(1);
     if (reviewErr) {
       setBanning(false);
-      toast.error("Couldn't check whether this account is under a ban review. Nothing was changed — try again.");
+      toast.error("Couldn’t check whether this account is under a ban review. Nothing was changed. Try again.");
       return;
     }
     if ((openReviews ?? []).length > 0) {
@@ -248,7 +248,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
       onSuccess?.();
       handleClose();
     } catch (err) {
-      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn't apply that action — try again.")));
+      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn’t apply that action. Try again.")));
     } finally {
       setBanning(false);
     }

@@ -7,6 +7,6 @@ import { toast } from "sonner";
  */
 export function warnIfGiftNotReturned(data: unknown): void {
   if ((data as { giftRestoreFailed?: boolean } | null)?.giftRestoreFailed) {
-    toast.warning("Refunded, but the poster's gift card was not returned. Ops has been paged to return it by hand.");
+    toast.warning("Refunded, but the poster’s gift card was not returned. Ops has been paged to return it by hand.");
   }
 }

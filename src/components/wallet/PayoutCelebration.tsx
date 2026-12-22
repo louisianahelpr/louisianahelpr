@@ -22,6 +22,7 @@
  * form, never bare class names like `bg-bark`. This screen deliberately
  * carries NO gold: a payout is not a prestige signal (P1).
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Sparkles } from "lucide-react";
@@ -78,7 +79,7 @@ export function PayoutCelebration({ payouts, userId, onViewDetails }: PayoutCele
 
   const headlineJobTitle =
     newPayouts[0]?.jobs?.title?.trim() ||
-    (newPayouts.length > 1 ? `${newPayouts.length} jobs` : "your latest job");
+    (newPayouts.length > 1 ? wordInLang("mny.an.jobMany", `${newPayouts.length} jobs`, { n: newPayouts.length }) : wordInLang("mny.pc.latestJob", "your latest job"));
 
   const [open, setOpen] = useState<boolean>(false);
   const advancedRef = useRef(false);
@@ -143,7 +144,7 @@ export function PayoutCelebration({ payouts, userId, onViewDetails }: PayoutCele
           key="payout-celebration"
           role="status"
           aria-live="polite"
-          aria-label={`You earned ${formatUsdCents(totalCents)}`}
+          aria-label={wordInLang("mny.pc.earned", `You earned ${formatUsdCents(totalCents)}`, { amount: formatUsdCents(totalCents) })}
           initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
           animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
           exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
@@ -207,7 +208,7 @@ export function PayoutCelebration({ payouts, userId, onViewDetails }: PayoutCele
             }}
             className="absolute top-2 right-2 p-1 ctl-exit ctl-tint transition-colors active:opacity-70"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-            aria-label="Dismiss"
+            aria-label={wordInLang("mny.x.thDismiss", "Dismiss")}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -239,7 +240,7 @@ export function PayoutCelebration({ payouts, userId, onViewDetails }: PayoutCele
                   letterSpacing: "-0.02em",
                 }}
               >
-                You earned {formatUsdCents(totalCents)}
+                {wordInLang("mny.pc.earned", `You earned ${formatUsdCents(totalCents)}`, { amount: formatUsdCents(totalCents) })}
               </p>
               <p
                 className="font-sans truncate text-ds-12"
@@ -248,8 +249,8 @@ export function PayoutCelebration({ payouts, userId, onViewDetails }: PayoutCele
                 }}
               >
                 {newPayouts.length > 1
-                  ? `Across ${newPayouts.length} jobs · latest: ${headlineJobTitle}`
-                  : `From ${headlineJobTitle}`}
+                  ? wordInLang("mny.pc.across", `Across ${newPayouts.length} jobs · latest: ${headlineJobTitle}`, { n: newPayouts.length, title: headlineJobTitle })
+                  : wordInLang("mny.pc.from", `From ${headlineJobTitle}`, { title: headlineJobTitle })}
               </p>
             </div>
 
@@ -275,7 +276,7 @@ export function PayoutCelebration({ payouts, userId, onViewDetails }: PayoutCele
                     "0 6px 14px -6px hsl(var(--bark) / 0.45)",
                 }}
               >
-                View details
+                {wordInLang("mny.pc.details", "View details")}
               </button>
             )}
           </div>

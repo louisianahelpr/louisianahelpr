@@ -19,6 +19,7 @@ import { rankByPrice } from "./giftGuidePriceRank1121.mjs";
 import { walmartRow1129 } from "./giftGuideWalmart1129.mjs";
 import { swapRow1201, withPrice1201 } from "./giftGuidePrices1201.mjs";
 import { onSale1201 } from "./giftGuideSoldOut1201.mjs";
+import { dropUnconfirmedPrice } from "./giftGuidePriceUnconfirmed1222.mjs";
 
 const num = "(\\d+(?:\\.\\d+)?)";
 /** "18m" -> 1.5, "5T" / "5" -> 5 (T is a toddler clothing size: years). */
@@ -47,7 +48,9 @@ export function themeAge(age) {
 }
 
 /** One theme's chunk picks, cheapest first (the ResearchedPick shape the other guides use). */
-export function themeChunkPicks(slug, rows) {
+export function themeChunkPicks(slug, allRows) {
+  // V-494 (12-22): a price nobody could confirm is dropped first, so the pick sits last, under "See price at store".
+  const rows = allRows.map(dropUnconfirmedPrice);
   // Owner 11-29: an exact-match Amazon pick moves to its Walmart link and price first (scripts/giftGuideWalmart1129.mjs).
   // 12-01 sweep: a price that changed replaces the row's (scripts/giftGuidePrices1201.mjs), and a sold-out pick is hidden
   // until it is back (owner 12-01 "Hide until back", scripts/giftGuideSoldOut1201.mjs; the row stays in the rows file).

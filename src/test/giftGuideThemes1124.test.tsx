@@ -49,6 +49,7 @@ vi.mock("@/content/giftGuideDupes.json", async () => {
 });
 
 import { THEME_ROWS_FILES_1124, isAmazonRow, themePicks1124, themeRows1124 } from "../../scripts/giftGuideThemes1124.mjs";
+import { PRICE_UNCONFIRMED_1222 } from "../../scripts/giftGuidePriceUnconfirmed1222.mjs";
 import { onSale1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
 import GiftGuides from "@/pages/info/GiftGuides";
 import { LIVE_GUIDES_1121, THEME_GUIDES_1124, THEME_GUIDE_NAMES_1124, isEndedPage, isThemeGuide, themeTitle } from "@/content/giftGuideLive.mjs";
@@ -133,8 +134,12 @@ describe.each([...LIVE_THEMES])("the %s guide", (slug) => {
 
   it("every row shows a photo and a price, links an https page on a store we know, and carries no category section", () => {
     for (const p of chunk) {
-      expect(p.price, p.name).toBeGreaterThan(0);
-      expect(p.priceAt, p.name).toMatch(/^2026-\d\d-\d\d$/);
+      // V-494: only a listed price nobody could confirm is missing (the pick sits under "See price at store").
+      if (PRICE_UNCONFIRMED_1222.has(p.href)) expect([p.price, p.priceAt], p.name).toEqual([undefined, undefined]);
+      else {
+        expect(p.price, p.name).toBeGreaterThan(0);
+        expect(p.priceAt, p.name).toMatch(/^2026-\d\d-\d\d$/);
+      }
       expect(p.image, p.name).toMatch(/^https:\/\//);
       expect(p.href, p.name).toMatch(/^https:\/\//);
       const store = RESEARCHED_STORES[p.store];
@@ -157,8 +162,11 @@ describe.each([...LIVE_THEMES])("the %s guide", (slug) => {
   // Owner 11-24 ~9:30 PM: "No leave the sold out stuff on": no theme skips a row for being out of stock.
   it("sold-out items stay on the page, and the chunk runs cheapest first, priceRank 1..n", () => {
     for (const s of THEME_ROWS_FILES_1124[slug].skipped) expect(s.why, s.id).not.toContain("out of stock");
-    expect(chunk.map((p) => p.priceRank)).toEqual(chunk.map((_, i) => i + 1));
-    for (let i = 1; i < chunk.length; i++) expect(chunk[i].price, chunk[i].name).toBeGreaterThanOrEqual(chunk[i - 1].price);
+    // V-494: the picks whose price nobody could confirm carry none and come last, unranked.
+    const priced = chunk.filter((p) => !PRICE_UNCONFIRMED_1222.has(p.href));
+    expect(chunk.slice(0, priced.length)).toEqual(priced);
+    expect(chunk.map((p) => p.priceRank)).toEqual(chunk.map((_, i) => (i < priced.length ? i + 1 : undefined)));
+    for (let i = 1; i < priced.length; i++) expect(priced[i].price, priced[i].name).toBeGreaterThanOrEqual(priced[i - 1].price);
   });
 
   it("renders its title, one row per pick, every section open, and no shop similar", async () => {
@@ -168,7 +176,7 @@ describe.each([...LIVE_THEMES])("the %s guide", (slug) => {
     expect(c.querySelectorAll("li[data-gift-pick]").length).toBe(chunk.length);
     const toggles = [...c.querySelectorAll<HTMLButtonElement>("[data-gift-section-toggle]")];
     // The main guides' price sections, Stocking stuffers under $10 first (the chunk is cheapest first).
-    expect(toggles.map((t) => t.getAttribute("data-gift-section-toggle"))).toEqual([...new Set(chunk.map((p) => priceSectionId(p.price)))]);
+    expect(toggles.map((t) => t.getAttribute("data-gift-section-toggle"))).toEqual([...new Set(chunk.map((p) => (PRICE_UNCONFIRMED_1222.has(p.href) ? "price-soon" : priceSectionId(p.price))))]);
     expect(c.querySelector("[data-gift-section-nav]")).toBeNull();
     for (const t of toggles) expect(t.getAttribute("aria-expanded"), t.textContent ?? "").toBe("true");
     expect([...c.querySelectorAll("li[data-gift-pick]")].some((li) => li.textContent?.includes(onSale1201(rows)[0].name))).toBe(true); // a sold-out first row is hidden (12-01)

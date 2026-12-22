@@ -39,6 +39,7 @@ import { NO_KIDS_SELECTION, filterKids, type KidsSelection } from "@/content/gif
 import { tagsFromPicks } from "@/content/giftGuideThemeTags";
 import { breaksStyleRule } from "../../scripts/theme-guide-import.mjs";
 import { PRICE_SECTIONS, priceSectionId } from "@/lib/pickPriceShown.mjs";
+import { PRICE_UNCONFIRMED_1222 } from "../../scripts/giftGuidePriceUnconfirmed1222.mjs";
 import { themeAge, themeChunkPicks } from "../../scripts/giftGuideThemePicks.mjs";
 import { themePicks1124, themeRows1124 } from "../../scripts/giftGuideThemes1124.mjs";
 import { soldOut1201 } from "../../scripts/giftGuideSoldOut1201.mjs";
@@ -115,7 +116,8 @@ describe("the data: one chunk rule for the generator and the import", () => {
     expect(chunk).toEqual(JSON.parse(JSON.stringify(themePicks1124(slug))));
     expect(chunk.length).toBeGreaterThan(5);
     for (const p of chunk) expect([p.section, p.sectionId], p.name).toEqual([undefined, undefined]);
-    expect(chunk.map((p) => p.priceRank)).toEqual(chunk.map((_, i) => i + 1));
+    const priced = chunk.filter((p) => !PRICE_UNCONFIRMED_1222.has(p.href)).length; // V-494: an unconfirmed price is dropped, last and unranked
+    expect(chunk.map((p) => p.priceRank)).toEqual(chunk.map((_, i) => (i < priced ? i + 1 : undefined)));
     // The Filter shows Age on every theme (as on Kids), so every theme must have aged picks to show under it.
     expect(chunk.filter((p) => typeof p.ageMin === "number").length, slug).toBeGreaterThan(2);
     // A row moved to Walmart 11-29 sits on the page under its Walmart link (scripts/giftGuideWalmart1129.mjs).
@@ -139,7 +141,8 @@ describe.each([...KIDS_THEME_GUIDES_1124])("the %s page is set up as For Kids", 
       return t.getAttribute("data-gift-section-toggle");
     });
     const allIds = PRICE_SECTIONS.map((s) => s.id);
-    expect(toggles).toEqual(allIds.filter((id) => picks.some((p) => priceSectionId(p.price) === id)));
+    const shown = picks.filter((p) => !PRICE_UNCONFIRMED_1222.has(p.href)); // V-494: the rest sit last, under "See price at store"
+    expect(toggles).toEqual([...allIds.filter((id) => shown.some((p) => priceSectionId(p.price) === id)), ...(shown.length < picks.length ? ["price-soon"] : [])]);
     if (picks.some((p) => priceSectionId(p.price) === "stocking-stuffers")) expect(toggles[0]).toBe("stocking-stuffers");
     const quick = c.querySelector("[data-gift-quick]")!;
     const order = [...quick.querySelectorAll("[data-gift-search-button], [data-gift-filter-button], .gg-mylist-icon, [aria-haspopup='menu']")]

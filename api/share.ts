@@ -94,7 +94,7 @@ import {
 import { SEARCH_GUIDE_NAMES, searchPageBySlug, searchPageMeta, searchPageParent } from "../src/content/guideSearchPages.mjs";
 import { holidayHubBody, holidayHubLd } from "../src/lib/holidayHubSeo.mjs";
 import { HUB_SHELL_KEY, withGuideShell } from "../src/lib/guideShell.mjs";
-import { QA_BYLINE, catalogGuideQa, dealPartsOn, dealsDayQa, faqPageLd, holidayHubQa, newestPriceDay, qaSectionHtml, smallBizQa, withQaSection, type QaItem } from "../src/lib/guideQa.mjs";
+import { QA_BYLINE, catalogGuideQa, dealPartsOn, dealsDayQa, faqPageLd, holidayHubQa, newestPriceDay, qaSectionHtml, seoRowsToQaPicks, smallBizQa, withQaSection, type QaItem } from "../src/lib/guideQa.mjs";
 import { GUIDE_UPDATED } from "../src/content/guideUpdated.mjs";
 import { SMALL_BIZ_CATEGORIES } from "../src/content/giftGuideSmallBiz.mjs";
 import { HOLIDAY_LIGHTS } from "../src/content/holidayHub/lights.mjs";
@@ -1081,7 +1081,7 @@ function profileCardImage(handle: string, card: ProfileCard, name: string): Meta
 
 /** "Yard work, Handyman": the first three comma-separated skills, as the page's chips read them. */
 function profileSkillsLine(skills: string | null | undefined): string {
-  const parts = [...new Set(clean(skills, 200).split(/[,\n]/).map((x) => x.trim()).filter(Boolean))].slice(0, 3);
+  const parts = [...new Set(clean(skills, 200).split(/[,\n]/).map((x) => x.trim().replace(/^declutter help$/i, "Clearing out stuff")).filter(Boolean))].slice(0, 3);
   return parts.join(", ");
 }
 
@@ -1422,10 +1422,14 @@ function seoFor(url: URL): SeoOutcome {
     const sp = slug ? searchPageBySlug(slug) : null;
     const spPicks = sp && d.searchPages && hasOwn(d.searchPages, sp.slug) ? d.searchPages[sp.slug] : null;
     if (sp && spPicks) {
+      const today = louisianaDay(new Date());
       const parent = searchPageParent(sp);
       const crumbs = breadcrumbLd([HOME_CRUMB, GUIDES_CRUMB, ...(parent ? [{ name: SEARCH_GUIDE_NAMES[parent], path: `/gift-guides/${parent}` }] : []), { name: sp.h1, path: `/gift-guides/${sp.slug}` }]);
-      const list = giftGuideItemListLd(sp.slug, { name: sp.h1, indexed: true, picks: spPicks, count: spPicks.length }, louisianaDay(new Date()));
-      return { kind: "page", body: searchPageBody(sp, spPicks), jsonLd: [crumbs, list] };
+      const list = giftGuideItemListLd(sp.slug, { name: sp.h1, indexed: true, picks: spPicks, count: spPicks.length }, today);
+      // V-514 / V-518: the page's own questions, from the same rows the page draws (guideQa.mjs searchPageQa).
+      const rows = seoRowsToQaPicks(spPicks);
+      const qa = withQa(sp.slug, catalogGuideQa(sp.slug, rows, today), QA_BYLINE.gifts, newestPriceDay(rows));
+      return { kind: "page", body: withQaSection(searchPageBody(sp, spPicks), qa.section), jsonLd: [crumbs, list, ...qa.ld, ...pageLd(sp.h1, `/gift-guides/${sp.slug}`, qa.shownDay)] };
     }
     // 1120: a merged guide's old slug 301s to its section ("healthcare#rns"); a folded store page to the landing page ("").
     if (slug && hasOwn(d.moved, slug) && /^([a-z0-9-]+(#[a-z0-9-]+)?)?$/.test(d.moved[slug])) return { kind: "moved", location: d.moved[slug] ? `${SITE_ORIGIN}/gift-guides/${d.moved[slug]}` : `${SITE_ORIGIN}/gift-guides` };

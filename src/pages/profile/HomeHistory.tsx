@@ -434,7 +434,8 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
                 {jobs.map((job) => {
                   const Icon = getCategoryIcon(job.category);
                   const cat = job.category ?? "other";
-                  const label = categoryLabels[cat] ? wordInLang(`jc.${cat}`, categoryLabels[cat]) : wordInLang("jt.home.other", "Other");
+                  const known = categoryLabels[cat] ?? "";
+                  const label = known ? wordInLang(`jc.${cat}`, known) : wordInLang("jt.home.other", "Other");
 
                   return (
                     <div key={job.id} data-home-history-row="" className="relative">

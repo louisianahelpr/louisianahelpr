@@ -499,7 +499,7 @@ export const es: Record<MsgKey, string> = {
   "jobs.postAJob": "Publicar un trabajo",
 
   // Jobs browse header (Explore chips, Soon, settings gear)
-  "jobs.settings": "Ajustes de trabajos",
+  "jobs.settings": "Sus herramientas de trabajo",
   "nav.sections": "Secciones",
   "soon.short": "Pronto",
   "soon.full": "Muy pronto",
@@ -967,7 +967,7 @@ export const es: Record<MsgKey, string> = {
   "settings.standingSub": "Vea las advertencias que tenga en su cuenta",
   "settings.sharePhotosWhere": "Podemos mostrarlas en nuestro sitio web, redes sociales y anuncios para lucir el buen trabajo. Siempre ocultamos caras, números de casa y nombres de calles.",
   "settings.sectionsNote": "Apagar una sección la quita de sus pestañas y del Inicio. No se borra nada. Vuelva a encenderla aquí.",
-  "settings.jobsSettings": "Ajustes de Trabajos",
+  "settings.jobsSettings": "Sus Herramientas de Trabajo",
   "settings.jobsSettingsSub": "Horario, licencias, Helprs guardados, mascotas",
   "postJob.gift.taxRow": "Impuesto de venta",
   "postJob.gift.taxChecking": "Revisando…",

@@ -9,8 +9,8 @@ export const GUIDE_UPDATED = {
     "hash": "538f1fb468609a5b"
   },
   "kids": {
-    "day": "2026-12-01",
-    "hash": "5e5accc8e13ee5a3"
+    "day": "2026-12-22",
+    "hash": "1d59b045160380d7"
   },
   "25-days-sponsors": {
     "day": "2026-12-14",

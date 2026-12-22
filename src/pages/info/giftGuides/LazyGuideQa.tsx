@@ -10,7 +10,7 @@ import type { GuideQaProps } from "./GuideQa";
  */
 /**
  * The catalog guides with a Q&A (guideQa.mjs QA_PAGES' catalog ones; kept here so the guide chunk never imports it).
- * The themed kids guides have one too (guideQa.mjs hasGuideQa; GiftGuideView asks isThemeGuide).
+ * The themed kids guides have one too (guideQa.mjs hasGuideQa; GiftGuideView asks isThemeGuide), and so do the search pages.
  */
 export const QA_CATALOG_GUIDES: readonly string[] = ["her", "him", "kids", "25-days-sponsors"];
 

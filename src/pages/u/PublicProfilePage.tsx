@@ -38,7 +38,7 @@ import "@/lib/i18n/enYourPage";
 import { t } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { signupUrlFor } from "@/lib/jobIntent";
-import { jobCategoryLabel } from "@/lib/jobCategories";
+import { jobCategoryLabel, skillWords } from "@/lib/jobCategories";
 import { itemPriceLabel } from "@/lib/declutter/distance";
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import {
@@ -263,7 +263,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
             <span className="text-ds-14 font-medium text-muted-foreground">{wordInLang("pub.pp.canHelpWith", "Can help with:")}</span>
             <ul className="flex flex-wrap justify-center gap-1.5 max-lg:hidden" aria-label="Skills" data-testid="pp-skills">
               {skills.map((s) => (
-                <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-14 text-foreground">{s}</li>
+                <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-14 text-foreground">{skillWords(s)}</li>
               ))}
             </ul>
           </div>
@@ -294,7 +294,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           <p className="mb-1.5 text-ds-13 font-medium text-muted-foreground lg:hidden" aria-hidden="true">{wordInLang("yp.pp.skills", "Skills")}</p>
           <ul className="flex flex-wrap gap-1.5 lg:hidden" aria-label={wordInLang("yp.pp.skills", "Skills")} data-testid="pp-skills-phone">
             {skills.map((s) => (
-              <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs">{s}</li>
+              <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs">{skillWords(s)}</li>
             ))}
           </ul>
         </Pane>

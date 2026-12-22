@@ -28,6 +28,7 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { TAB_TITLES } from "@/pages/profile/types";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { skillWords } from "@/lib/jobCategories";
 import { useInAppLinkGuard } from "@/hooks/useInAppLinkGuard";
 
 export type { ProfileEditFormProps } from "@/components/profile/profileEditForm/types";
@@ -477,7 +478,7 @@ export function ProfileEditForm({
                           ) : (
                             <CategoryIcon category={value} aria-hidden className="w-3 h-3 shrink-0" />
                           )}
-                          <span className="font-sans whitespace-nowrap">{wordInLang(`jc.${value}`, label)}</span>
+                          <span className="font-sans whitespace-nowrap">{wordInLang(`jc.${value}`, skillWords(label))}</span>
                         </ToggleChip>
                       );
                     })}

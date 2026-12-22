@@ -53,7 +53,7 @@ describe("audit 12-1 #9: /jobs/settings reads Spanish in Spanish", () => {
       expect(enLabel(r.key), r.key).toBe(r.label);
       expect((enJobsSettings as Record<string, string>)[`jset.${r.key}.desc`], r.key).toBe(r.desc);
     }
-    expect(text).toContain("Jobs settings");
+    expect(text).toContain("Your job tools");
   });
 
   it("Spanish: no English head, row or line; the Spanish title", async () => {
@@ -61,10 +61,10 @@ describe("audit 12-1 #9: /jobs/settings reads Spanish in Spanish", () => {
     const text = draw();
     const left = [...JOBS_SETTINGS_GROUPS.map((g) => g.title), ...ROWS.flatMap((r) => [r.label, r.desc])].filter((w) => text.includes(w));
     expect(left).toEqual([]);
-    expect(text).toContain("Ajustes de trabajos");
+    expect(text).toContain("Sus herramientas de trabajo");
     expect(text).toContain("Cuando contrata ayuda");
     expect(text).toContain("Helprs guardados");
-    expect(document.title).toBe("Ajustes de trabajos — Helpr");
+    expect(document.title).toBe("Sus herramientas de trabajo — Helpr");
   });
 
   it("#124: When you work links to Job reminders (Profile > Notifications), in English and Spanish", async () => {

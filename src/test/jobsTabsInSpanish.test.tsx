@@ -45,7 +45,7 @@ describe("the Jobs browse header in Spanish", () => {
     render(
       <MemoryRouter>
         <SoonPill variant="caption" data-testid="soon" />
-        <SectionSettingsButton settings={{ label: "Jobs settings", labelKey: "jobs.settings", path: "/jobs/settings" }} />
+        <SectionSettingsButton settings={{ label: "Your job tools", labelKey: "jobs.settings", path: "/jobs/settings" }} />
       </MemoryRouter>,
     );
     expect(screen.getByTestId("soon").textContent).toBe(es["soon.short"]);

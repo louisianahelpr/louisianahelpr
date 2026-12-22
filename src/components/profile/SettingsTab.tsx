@@ -256,7 +256,7 @@ export function SettingsTab({
         })}
         {/* FTU-1398 (fix queue 1203): a way to Jobs settings from here, last in Your sections so it sits just above
             Alerts (board 52's group order stays). It was only behind the gear in Jobs. A link only: the rows stay in Jobs. */}
-        <Row testId="jobs-settings" label="Jobs settings" sub="Hours, licenses, saved Helprs, pets" onClick={() => navigate("/jobs/settings")} />
+        <Row testId="jobs-settings" label="Your job tools" sub="Hours, licenses, saved Helprs, pets" onClick={() => navigate("/jobs/settings")} />
       </Group>
 
       <Group title="Alerts">

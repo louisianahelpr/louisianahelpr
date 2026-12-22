@@ -1,6 +1,6 @@
 /**
  * JOB-518 (audit 1216): a series job's pay is per visit, and on a phone the feed hid that the job repeats at all.
- * - The feed row keeps the Repeat icon at every width (the chip was `hidden` below 400px); the words show from 400px.
+ * - The feed row says it repeats at every width (the chip was `hidden` below 400px).
  * - The money chip tells a screen reader " a visit" (the figure stays alone on screen, owner 2026-11-27).
  * - The job sheet says "for each visit · N visits" under the Helpr's pay.
  */
@@ -34,11 +34,12 @@ const card = (job: EnrichedJob) => render(
 ).container;
 
 describe("JOB-518: series jobs say they repeat and pay per visit", () => {
-  it("the feed row's repeat chip is never hidden below 400px; only its words are", () => {
+  it("the feed row's repeat words show at every width", () => {
     const chip = card(series).querySelector("[data-repeat-chip]")!;
     expect(chip).not.toBeNull();
     expect(chip.className.split(" ")).not.toContain("hidden");
-    expect(chip.querySelector("svg")).not.toBeNull();
+    // Quiet list (owner 2026-12-21): the row is words alone, shown at every width, so no icon and no width rule on them.
+    expect(chip.innerHTML).not.toMatch(/not-sr-only|hidden/);
     expect(chip.textContent).toMatch(/Repeats:/);
     expect(chip.textContent).toMatch(/visits/);
   });

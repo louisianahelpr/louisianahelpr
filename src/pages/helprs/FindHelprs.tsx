@@ -22,7 +22,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { useAgeGate } from "@/hooks/useAgeGate";
-import { JOB_CATEGORY_VALUES, skillChipLabel } from "@/lib/jobCategories";
+import { JOB_CATEGORY_VALUES, skillChipLabel, skillWords } from "@/lib/jobCategories";
 import { directoryCardFacts, directoryProfilePath, type DirectoryHelpr, type DirectoryStats } from "./findHelprsModel";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { wordInLang as w } from "@/lib/i18n/inLang";
@@ -48,7 +48,7 @@ const SKILL_CHIPS = SKILL_VALUES.map((v) => skillChipLabel(v));
 /** Walk 12-1 #163: a chip's words in the reader's language. The URL keeps the saved English label (?skill=Cleaning). */
 const chipText = (label: string) => {
   const v = SKILL_VALUES.find((c) => skillChipLabel(c) === label);
-  return v ? w(`jc.${v}`, label) : label;
+  return v ? w(`jc.${v}`, skillWords(label)) : label;
 };
 /** Audit 11-21 (S33): at 1440 all 25 skill chips wrapped to three rows. Desktop shows these first, then "More skills". */
 const SKILL_CHIPS_FIRST = 9;
@@ -257,14 +257,14 @@ export default function FindHelprs() {
         )}
         {q.data && q.data.helprs.length > 0 && (
           <ul className="grid gap-3 lg:grid-cols-2" data-testid="find-helprs-list">
-            {q.data.helprs.slice(0, shownHelprs).map((h) => {
+            {q.data.helprs.slice(0, shownHelprs).map((h, i) => {
               const f = directoryCardFacts(h, q.data.stats.get(h.user_id));
               const skillsOpen = openSkills.has(h.user_id);
               return (
                 <li key={h.user_id} className="rounded-2xl border border-border/60 bg-card p-4 shadow-[var(--card-shadow)]" data-testid="find-helprs-card">
                   <div className="flex items-start gap-3">
                     <Link to={directoryProfilePath(h, memberProfilePath)} className="shrink-0" aria-label={`${f.name}'s profile`}>
-                      <UserAvatar userId={h.user_id} src={h.avatar_url} name={f.name} pixelSize={56} aria-hidden className="h-14 w-14" />
+                      <UserAvatar userId={h.user_id} src={h.avatar_url} name={f.name} pixelSize={56} eager={i < HELPRS_PAGE} aria-hidden className="h-14 w-14" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       {/* Polish 12-02 #188: the name is the profile link; tap-44 gives it a 44px hit area (it was about
@@ -299,7 +299,7 @@ export default function FindHelprs() {
                       {f.skills.length > 0 && (
                         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={w("pub.helprs.skills", "Skills")}>
                           {(skillsOpen ? f.allSkills : f.skills).map((s) => (
-                            <li key={s} className="rounded-full border border-foreground/30 px-2.5 py-0.5 text-ds-13 text-foreground">{s}</li>
+                            <li key={s} className="rounded-full border border-foreground/30 px-2.5 py-0.5 text-ds-13 text-foreground">{skillWords(s)}</li>
                           ))}
                           {/* Exec review 12-07 E8: "+8 more" was plain text with nothing to tap; it opens the rest. */}
                           {f.moreSkills > 0 && (

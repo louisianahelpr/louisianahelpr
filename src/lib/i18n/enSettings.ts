@@ -91,7 +91,7 @@ export const enSettings = {
   "settings.sharePhotosWhere": "We may show them on our website, social media and ads to show off good work. We always hide faces, house numbers and street names.",
   // Fix queue 1203 Q3-45 (FTU-0605, FTU-1398).
   "settings.sectionsNote": "Off hides a section from your tabs and Home. Nothing is deleted. Turn it back on here.",
-  "settings.jobsSettings": "Jobs settings",
+  "settings.jobsSettings": "Your job tools",
   "settings.jobsSettingsSub": "Hours, licenses, saved Helprs, pets",
 } as const;
 

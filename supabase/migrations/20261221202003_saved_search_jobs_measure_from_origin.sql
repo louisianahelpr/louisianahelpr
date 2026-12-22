@@ -25,7 +25,7 @@ AS $function$
     WHEN 'handyman' THEN 'Handyman'
     WHEN 'moving' THEN 'Moving'
     WHEN 'errands' THEN 'Errands'
-    WHEN 'declutter_help' THEN 'Declutter help'
+    WHEN 'declutter_help' THEN 'Clearing out stuff'
     WHEN 'delivery' THEN 'Delivery'
     WHEN 'pet_care' THEN 'Pet care'
     WHEN 'assembly' THEN 'Assembly'

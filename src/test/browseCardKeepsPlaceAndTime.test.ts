@@ -26,13 +26,14 @@ describe("the browse card keeps place, date and time; the countdown only fills s
   });
 
   it("the start time is never hidden by a width rule", () => {
-    // Owner 11-25: a row says "9 AM" for 9:00 AM (rowTime), so the label ends `{rowTime ?? timeLabel}</span>`; visual check
-    // 2 (12-03): only a " · Flexible" tail may end in "…" (truncate), the clock never.
-    const end = SRC.indexOf("{rowTime ?? timeLabel}</span>");
+    const end = SRC.indexOf("{timeLabel}</span>");
     expect(end).toBeGreaterThan(0);
     const time = SRC.slice(SRC.indexOf("{timeLabel && ("), end);
     expect(time.length).toBeGreaterThan(0);
     expect(time).not.toMatch(/\bhidden\b/);
+    // Quiet list (owner 2026-12-21): the feed's row says it as plain words, in a line that wraps instead of cutting.
+    const row = blankComments(readFileSync(join(process.cwd(), "src/components/dashboard/JobQuietRow.tsx"), "utf8"));
+    expect(row).toContain('node: <span data-meta-time="">{timeLabel}</span>');
   });
 
   it("no materials on the browse card", () => {

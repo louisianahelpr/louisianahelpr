@@ -7,7 +7,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { removeShellOncePainted } from "@/components/landing/landingShell";
 import { MESSAGES_SHELL_ID } from "@/components/landing/homeShell";
-import { INBOX_PANEL_ID, InboxTabs } from "./InboxTabs";
+import { INBOX_COLUMN_CLASS, INBOX_PANEL_ID, InboxTabs } from "./InboxTabs";
 
 /**
  * THE INBOX ON ITS NOTIFICATIONS TAB (owner 11-15). The same shell as the Messages tab (PageScaffold: the title card
@@ -33,11 +33,11 @@ export default function InboxNotifications() {
       titleCardClassName={isWebDesktop ? undefined : "!py-1.5"}
     >
       {isWebDesktop && (
-        <>
+        // V-269: the Messages tab's own column (INBOX_COLUMN_CLASS), so the tabs stay put when you switch.
+        <div data-inbox-column="" className={`shrink-0 flex flex-col ${INBOX_COLUMN_CLASS}`}>
           <div className="shrink-0"><AppTopBar title={t("inbox.title")} desktopGap={false} /></div>
-          {/* The same measure as the list under it (NotificationPanelView inline: max-w-2xl), never the full 1440 row. */}
-          <div className="w-full max-w-2xl mx-auto">{tabs}</div>
-        </>
+          {tabs}
+        </div>
       )}
       {/* Polish audit 11-27 #13: the panel runs to the bottom of the screen and the list is its one scroll; the room for
           the floating dock is the END of that scroll (NotificationPanelView inline), so the last row and the page note

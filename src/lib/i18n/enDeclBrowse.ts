@@ -172,6 +172,7 @@ export const enDeclBrowse = {
   "decl.place.go": "Show near",
   "decl.place.notFound": "We couldn't find that place. Try a 5-digit ZIP code.",
   "decl.allItems": "All items",
+  "decl.showMore": "Show more",
   "decl.own.one": "Your listing isn't shown here.",
   "decl.own.many": "Your {n} listings aren't shown here.",
   "decl.own.linkOne": "See it in Selling.",

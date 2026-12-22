@@ -10,6 +10,7 @@ import { STORES, type CatalogPick } from "@/content/giftGuideCatalog";
 import { THEME_GUIDE_NAMES_1124, isDealTheme } from "@/content/giftGuideLive.mjs";
 import { QA_WORDS } from "@/content/giftGuideQaWords";
 import { useGuideWords } from "./useGuideWords";
+import { searchPageBySlug } from "@/content/guideSearchPages.mjs";
 import { themeGuideSearch } from "@/content/themeGuideSearch.mjs";
 
 /**
@@ -62,8 +63,8 @@ export function GuideQa(props: GuideQaProps) {
   const today = louisianaDay(new Date());
   const qa = questions(props, today).map((x) => QA_WORDS.item(x));
   if (qa.length === 0) return null;
-  // A themed kids guide has no row in guideUpdated.mjs: its Updated day is its newest price check (as api/share.ts says).
-  const updatedDay = Object.prototype.hasOwnProperty.call(GUIDE_UPDATED, props.page) ? GUIDE_UPDATED[props.page].day : props.kind === "catalog" && themeName(props.page) ? newestPriceDay([...props.picks]) : undefined;
+  // A themed kids guide or a search page has no row in guideUpdated.mjs: its Updated day is its newest price check (as api/share.ts says).
+  const updatedDay = Object.prototype.hasOwnProperty.call(GUIDE_UPDATED, props.page) ? GUIDE_UPDATED[props.page].day : props.kind === "catalog" && (themeName(props.page) || searchPageBySlug(props.page)) ? newestPriceDay([...props.picks]) : undefined;
   const updated = updatedDay ? QA_WORDS.updated(updatedLine(updatedDay)) : "";
   const byline = props.kind === "catalog" && props.page !== "25-days-sponsors" ? QA_WORDS.bylineGifts : QA_WORDS.bylineOther;
   // Google search setup (owner 11-23): Her, Him and Kids open this section with their short intro (guideSearch.mjs), the

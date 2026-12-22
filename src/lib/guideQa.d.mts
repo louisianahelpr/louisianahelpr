@@ -13,6 +13,7 @@ export function shortDate(day: string | undefined): string;
 export function updatedLine(day: string | undefined): string;
 export function toQaPick(p: { name: string; price?: number; priceAt?: string; priceFrom?: boolean; badges?: readonly string[]; brand?: string; href?: string }): QaPick;
 export function toStoreQaPick(p: Parameters<typeof toQaPick>[0], store: string | undefined): QaPick;
+export function seoRowsToQaPicks(rows: readonly (readonly [string, string, string, { price?: number; priceAt?: string; priceFrom?: boolean }?])[] | undefined): QaPick[];
 export function hasGuideQa(slug: string): boolean;
 export function newestPriceDay(picks: readonly { priceAt?: string }[] | undefined): string | undefined;
 export function linkKind(href: string | undefined): "" | "social" | "ours";

@@ -290,6 +290,8 @@ export const RPC_ERROR_COPY = {
     not_the_poster: "Only the person who posted this job can change its crew.",
     crew_already_booked: "Your crew is booked now, so nobody can be taken off it here. Message them instead.",
     not_on_this_crew: "That Helpr isn't on this crew any more. Refresh the page.",
+    quote_changed: "The amount for your Helpr's time changed while this was open, so nobody was taken off. Check the new amount and confirm again.",
+    crew_spot_already_settled: "This spot was already settled, so nobody can be taken off it here. Message us and we'll help.",
   },
   // GroupJobHelpers — the poster's per-member "Confirm work" (JOBS-3, 20261101044659).
   rpc_poster_approve_member: {

@@ -422,10 +422,17 @@ export function crewBackoutNote(job: { date_needed?: string | null; start_time?:
  * JOB-495: the poster takes a member off a crew that is still staffing. rpc_poster_remove_crew_member
  * (20261206175919) deletes the slot and tells the member in one transaction; the poster's browser could never write
  * that notice (notifications INSERT is admin-only), so the member used to be dropped in silence.
+ * JOB-503 (20261222200207): within 24 hours of the start it is a late cancel. `expectedFeeCents` is the amount the
+ * confirm step showed; the server refuses with quote_changed when it moved since.
  */
 const CREW_REMOVE_NOT_READY = "Taking a Helpr off a crew isn't available yet. Please try again in a few minutes.";
-export async function posterRemoveCrewMember(jobId: string, slotId: string): Promise<void> {
-  const { data, error } = await supabase.rpc("rpc_poster_remove_crew_member", { _job_id: jobId, _slot_id: slotId });
+export async function posterRemoveCrewMember(jobId: string, slotId: string, expectedFeeCents?: number | null): Promise<void> {
+  const { data, error } = await supabase.rpc("rpc_poster_remove_crew_member", {
+    _job_id: jobId,
+    _slot_id: slotId,
+    // Sent only when an amount was shown, so a database without the third argument still answers.
+    ...(typeof expectedFeeCents === "number" ? { _expected_fee_cents: expectedFeeCents } : {}),
+  });
   if (error) {
     if (isMissingRpcNamed(error, "rpc_poster_remove_crew_member")) {
       throw new CrewActionError(CREW_REMOVE_NOT_READY, error, error.message);

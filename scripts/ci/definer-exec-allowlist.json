@@ -335,6 +335,7 @@
     "series_offer_candidates(uuid)": "client",
     "poster_cancel_job(uuid, text, bigint)": "client",
     "poster_crew_block_fee_cents()": "client",
+    "poster_remove_crew_member_quote(uuid, uuid)": "client",
     "process_referral(text, uuid)": "reviewed 2026-10-05 (Q14): refuses unless auth.uid() = p_new_user_id (enrols only the caller); no caller at all today (complete-signup records referrals itself).",
     "record_job_view(uuid)": "client",
     "record_profile_view(uuid)": "client",
@@ -391,7 +392,7 @@
     "rpc_answer_refund_request(uuid, text, date, time without time zone)": "client",
     "rpc_poster_confirm_member_arrival(uuid, uuid)": "client",
     "rpc_poster_approve_member(uuid, uuid)": "client",
-    "rpc_poster_remove_crew_member(uuid, uuid)": "client",
+    "rpc_poster_remove_crew_member(uuid, uuid, bigint)": "client",
     "rpc_poster_report_member_no_show(uuid, uuid)": "client",
     "rpc_record_application_attempt(uuid)": "reviewed 2026-12-07 (Q406): packet Q4-06 JOB-145, no client caller; apply_to_job enforces the same platform_settings caps under its advisory lock, counting applications rows, not application_rate_log.",
     "rpc_set_my_handle(text)": "client",
@@ -928,6 +929,7 @@
     "declutter_wanted_point_free(uuid, uuid)": "reviewed 2026-12-15 (Q14): Declutter DEC-430 RPC (20261215211502); both switches, banned refusal, declutter_assert_member(true); only the caller's own free listing (seller_id = caller), only a public open post the caller may see (not own, not blocked, poster not out or under 18); one notice to the poster, no offer and no price"
   },
   "unscoped": {
+    "poster_remove_crew_member_quote(uuid, uuid)": "reviewed 2026-12-22 (Q1284): lead read, 20261222200207; reads the caller through rpc_poster_remove_crew_member, which refuses a null auth.uid() and anyone but the job's own poster. Everything it does is rolled back by the LHQ01 exception; only the amount for that poster is returned.",
     "block_quote(uuid)": "reviewed 2026-12-22 (Q1284): lead read, 20261221203030; reads the caller through block_user_and_settle, which refuses a null auth.uid() and touches only the caller's own block and jobs shared with p_blocked. Everything it does is rolled back by the LHQ01 exception; only the quote for the caller is returned.",
     "shops_relist_item(uuid)": "reviewed 2026-12-22 (Q1284): lead read, 20261221210902; refuses a banned caller, reads the caller through shops_assert_owner_eligible() (auth.uid(), v_uid) after require_feature('shops'), and edits only an item shops_lock_own_item found WHERE owner_id = v_uid.",
     "shops_helpr_delivery_ready(uuid)": "reviewed 2026-12-17 (Q1284): audit-ml-1216 shops train lander read (SHO-093, 20261216191530); reads no caller on purpose: answers only whether a shop offers Helpr delivery (helpr_delivery on and a pickup point on file), a yes/no every buyer of that shop is shown on its page; returns no address, coordinates or owner data.",

@@ -47,6 +47,8 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 
 // @two-way src/test/statAggregatesExcludeTestData.test.ts:Object.keys(ALLOWED).filter((n) => !inventory.has(n)
 const ALLOWED: Record<string, string> = {
+  // JOB-503 (20261222200207): taking a crew member off late.
+  rpc_poster_remove_crew_member: "JOB-503: the roster, spots and shares of the ONE crew job the caller posted, for that removal's fee, never a cross-member stat",
   // JOB-035 (20261222070101): the hourly saved-search alert.
   deliver_saved_search_alert: "JOB-035: counts the queued matches rolled into ONE member's own alert (p_user_id), for that alert's wording, never a cross-member stat",
   // SHO-327 (20261222070303): photos on a custom order request.

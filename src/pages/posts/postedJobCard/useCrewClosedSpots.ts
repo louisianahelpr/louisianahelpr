@@ -8,8 +8,9 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 /**
  * Q1498: how many of a booked crew's spots a block closed (crew_block_fees),
  * read through crew_closed_spot_count, which answers the job's own poster
- * and 0 to anyone else. Asked only when it can change the answer: a booked
- * crew whose roster is short of its spots. Everything else is 0 without a
+ * and 0 to anyone else. Asked only when it can change the answer: a crew,
+ * booked or still being put together (JOB-503: a late removal closes the spot),
+ * whose roster is short of its spots. Everything else is 0 without a
  * request. `undefined` while loading, so the card offers no refill it may
  * have to take back.
  */
@@ -17,7 +18,7 @@ export function useCrewClosedSpots(
   job: { id: string; is_group_job?: boolean | null; status?: string | null; helpers_needed?: number | null },
   roster: readonly unknown[] | undefined,
 ): number | undefined {
-  const asks = job.is_group_job === true && job.status === "accepted" && !!roster && roster.length < crewSpotsNeeded(job);
+  const asks = job.is_group_job === true && (job.status === "accepted" || job.status === "open") && !!roster && roster.length < crewSpotsNeeded(job);
   const { data } = useQuery({
     queryKey: ["crew-closed-spots", job.id],
     enabled: asks,

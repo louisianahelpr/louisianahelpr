@@ -19,6 +19,15 @@ export async function fetchOtherEarnings(memberId: string, start: string, end: s
     .map((r) => ({ kind: r.kind as OtherKind, date_paid: r.date_paid, title: r.title, amount: Number(r.amount) }));
 }
 
+/** JOB-394: this member's paid tips by job, in dollars, for the statement's Tip column (the same tips as its tip lines). */
+export async function fetchTipsByJob(memberId: string): Promise<Map<string, number>> {
+  const { data, error } = await supabase.from("tips").select("job_id, amount").eq("helper_id", memberId).eq("payment_status", "paid");
+  if (error) throw error;
+  const byJob = new Map<string, number>();
+  for (const r of data ?? []) byJob.set(r.job_id, sumDollars([byJob.get(r.job_id) ?? 0, Number(r.amount)]));
+  return byJob;
+}
+
 /** Summed in cents: no float drift in a tax file. */
 export function sumDollars(amounts: number[]): number {
   return amounts.reduce((s, a) => s + Math.round(a * 100), 0) / 100;

@@ -27,7 +27,7 @@ describe("the earnings export shows no fee", () => {
   });
   it("still has gross, parish tax and net payout", () => {
     expect(src).toContain('t("mny.x.csvGross"), t("mny.x.csvTax"), t("mny.x.csvNet"),');
-    expect(src).toContain('t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet")]]');
+    expect(src).toContain('t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet"), t("mny.x.pdfColTip")]]');
     expect([enMoneyPages["mny.x.csvGross"], enMoneyPages["mny.x.csvTax"], enMoneyPages["mny.x.csvNet"]])
       .toEqual(["Gross Earnings (USD)", "Parish Tax Collected (USD)", "Net Payout (USD)"]);
     expect([enMoneyPages["mny.x.pdfColGross"], enMoneyPages["mny.x.pdfColParishTax"], enMoneyPages["mny.x.pdfColNet"]])

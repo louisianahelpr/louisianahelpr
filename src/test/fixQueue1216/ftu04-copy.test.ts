@@ -151,10 +151,10 @@ describe("FTU-0442: review reminders name the person and the job, never 'Last re
   it("builds the titles and the until line, and they read in Spanish", async () => {
     const { reviewNagCopy, reviewUntilLabel } = await import("../../../supabase/functions/_shared/reviewNagCopy");
     const until = reviewUntilLabel("2026-12-01T18:00:00Z");
-    expect(until).toBe("Thu, Dec 31");
+    expect(until).toBe("Tue, Dec 15");
     const poster = reviewNagCopy({ side: "poster", jobTitle: "Mow lawn", revieweeFirst: "Andre", crew: false, until });
     expect(poster.title).toBe('How did Andre do on "Mow lawn"?');
-    expect(poster.message).toBe('Take 30 seconds to rate Andre for "Mow lawn". Reviews help the next person feel safe choosing. You can review until Thu, Dec 31.');
+    expect(poster.message).toBe('Take 30 seconds to rate Andre for "Mow lawn". Reviews help the next person feel safe choosing. You can review until Tue, Dec 15.');
     const helpr = reviewNagCopy({ side: "helpr", jobTitle: "Mow lawn", revieweeFirst: "Lexi", crew: false, until });
     expect(helpr.title).toBe("How was working for Lexi?");
     expect(reviewNagCopy({ side: "poster", jobTitle: "Move", revieweeFirst: null, crew: true, until: null }).title).toBe('How did your crew do on "Move"?');

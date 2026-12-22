@@ -458,7 +458,7 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
   done_refunded: { detail: "Done · payment refunded" },
   done_paid: { detail: "Done · paid and closed" },
   done_tip_open: { detail: "Reviewed · add a tip if you like", tone: "them" },
-  /* Not reviewed, but the review window has closed (30 days, DH-003): only the tip is left to offer. */
+  /* Not reviewed, but the review window has closed (14 days, DH-003): only the tip is left to offer. */
   done_tip_open_review_closed: { detail: "Add a tip if you like", tone: "them" },
   done_review_open: { detail: "Review still open", tone: "them" },
   done_both_open: { detail: "Leave a review · tip optional", tone: "them" },
@@ -535,7 +535,7 @@ type PosterCompletion = { tipped: boolean; reviewed: boolean; crewToReview?: Rea
 /**
  * Can the poster still leave a review? CompletedStep's canReview, minus the counterpart (hasCounterpart): the
  * reviews INSERT policy takes one only once the payout is approved (payout_pending or released) and only inside
- * the 30-day window (DH-003, reviewWindowOpen). Past either, a "Leave a review" button would be refused.
+ * the 14-day window (DH-003, reviewWindowOpen). Past either, a "Leave a review" button would be refused.
  */
 function reviewCanBeLeft(job: Job): boolean {
   return (job.payment_status === "released" || job.payment_status === "payout_pending") && reviewWindowOpen(job);

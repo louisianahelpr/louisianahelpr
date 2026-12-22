@@ -43,22 +43,22 @@
  * reader back to a finished job's thread, which is two live server rules laid
  * end to end:
  *
- *   1. REVIEW_WINDOW_DAYS = 30. `public.can_review_job` (verified live on
- *      prod, 2026-09-19) requires
+ *   1. REVIEW_WINDOW_DAYS = 14. `public.can_review_job` (20261222070103,
+ *      JOB-372) requires
  *      `COALESCE(poster_completed_at, helper_completed_at, updated_at) >
- *       now() - interval '30 days'`. Day 31, no review can be left at all.
+ *       now() - interval '14 days'`. Day 15, no review can be left at all.
  *   2. REVIEW_BLIND_HOLD_DAYS = 14. `public.set_review_visibility` holds the
  *      FIRST side's review invisible for 14 days when there is no reciprocal
- *      one. So a review left on the last legal day (30) does not become
+ *      one. So a review left on the last legal day (14) does not become
  *      visible — and cannot be responded to via `respond_to_review`, which
- *      has no deadline of its own — until day 44.
+ *      has no deadline of its own — until day 28.
  *
- * 30 + 14 = 44. After that, nothing in the app invites either party back to a
+ * 14 + 14 = 28. After that, nothing in the app invites either party back to a
  * finished job's conversation. Shorten this only by shortening one of those
  * two server rules first; lengthening it is always safe.
  *
  * The formal dispute deadline (72h) and the revision acceptance window (72h)
- * both close long before day 44, so the review legs are the binding pair.
+ * both close long before day 28, so the review legs are the binding pair.
  *
  * ── THE ANCHOR ───────────────────────────────────────────────────────────
  * `messagingClosesAt`, not `lastAt`. Two reasons:
@@ -96,7 +96,7 @@
 import type { Conversation } from "./types";
 
 /** `public.can_review_job` — no review may be left after this many days. */
-export const REVIEW_WINDOW_DAYS = 30;
+export const REVIEW_WINDOW_DAYS = 14;
 
 /**
  * `public.set_review_visibility` — a first-and-only review stays invisible

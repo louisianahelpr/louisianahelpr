@@ -1,10 +1,10 @@
 /**
  * DH-003: the Review chip mirrors the reviews INSERT policy's window, so it is
- * never offered for a review the server refuses (30 days after completion,
+ * never offered for a review the server refuses (14 days after completion,
  * or during an unresolved dispute). Both chip gates must use the predicate.
  *
  * @mutate src/lib/reviewWindow.ts | if (job.has_active_dispute && !job.dispute_resolved_at) return false; | if (false) return false;
- * @mutate src/lib/reviewWindow.ts | export const REVIEW_WINDOW_DAYS = 30; | export const REVIEW_WINDOW_DAYS = 3000;
+ * @mutate src/lib/reviewWindow.ts | export const REVIEW_WINDOW_DAYS = 14; | export const REVIEW_WINDOW_DAYS = 3000;
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx | (!!hasReviewed \|\| reviewWindowOpen(job)) | true
  * @mutate src/pages/jobs/AppliedJobCard.tsx | (helperReviewedJobIds.has(app.job_id) \|\| reviewWindowOpen(job)) | true
  */
@@ -18,9 +18,9 @@ const now = Date.parse("2026-09-24T12:00:00Z");
 const ago = (d: number) => new Date(now - d * DAY).toISOString();
 
 describe("reviewWindowOpen mirrors the reviews INSERT policy (DH-003)", () => {
-  it("open inside 30 days, closed after", () => {
-    expect(reviewWindowOpen({ poster_completed_at: ago(29) }, now)).toBe(true);
-    expect(reviewWindowOpen({ poster_completed_at: ago(31) }, now)).toBe(false);
+  it("open inside 14 days, closed after", () => {
+    expect(reviewWindowOpen({ poster_completed_at: ago(13) }, now)).toBe(true);
+    expect(reviewWindowOpen({ poster_completed_at: ago(15) }, now)).toBe(false);
   });
 
   it("uses the policy's COALESCE order", () => {

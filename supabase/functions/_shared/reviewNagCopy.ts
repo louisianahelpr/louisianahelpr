@@ -1,12 +1,12 @@
 /**
  * FTU-0442 (audit 12-03): the review reminders' words. The title names the person and the job ("How did Andre do on
  * "Mow lawn"?", "How was working for Lexi?"), never a generic "How was your experience?", and the second reminder is
- * not "Last reminder" (reviews stay open 30 days): the message says until when instead.
+ * not "Last reminder" (reviews stay open 14 days): the message says until when instead.
  * Pure, so review-nag-cron and its guard share it. jobs_notice_email_type (20261221212002) emails these titles.
  */
-const REVIEW_WINDOW_DAYS = 30;
+const REVIEW_WINDOW_DAYS = 14;
 
-/** "Thu, Dec 31": the last day a review can be written, in Louisiana time (the reviews policy's 30 days). */
+/** "Thu, Dec 31": the last day a review can be written, in Louisiana time (the reviews policy's 14 days). */
 export function reviewUntilLabel(finishedAtIso: string | null | undefined): string | null {
   if (!finishedAtIso) return null;
   const t = new Date(finishedAtIso).getTime();

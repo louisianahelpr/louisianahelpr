@@ -603,6 +603,8 @@ serve(async (req) => {
       // destination transfer = the tip, to the cent. Computed before the try so
       // the ambiguous-outcome branch below can name the idempotency key too.
       const tipQuote = tipChargeBreakdown(tipCents);
+      // Set below for a tip held until the Helpr adds a bank; the unknown-outcome page names the same key.
+      let chargeKeySuffix = "";
 
       // A percent auto-tip on a small job can come to less than the $3 tip
       // minimum. Nothing is charged; the poster is asked to tip by hand.
@@ -644,6 +646,7 @@ serve(async (req) => {
         // JOB-389 (owner 2026-12-22): "a tip is held until the Helpr adds a bank". No working bank: the card is charged
         // to the platform, the tip is recorded as waiting, and process-scheduled-payouts sends it once they have one.
         const tipWaitsForBank = !helperProfile.stripe_account_id || helperProfile.stripe_payouts_enabled === false;
+        if (tipWaitsForBank) chargeKeySuffix = ":held";
 
         const { data: authUser, error: authUserErr } = await supabase.auth.admin.getUserById(c.customer_id as string);
         if (authUserErr) {
@@ -851,7 +854,7 @@ serve(async (req) => {
             // the amount charged, so a Stripe-level retry of this exact call
             // can never mint a second charge, and a retry with a different
             // charge total is a new request rather than a parameter mismatch.
-            idempotencyKey: `auto-tip:${tipRow.id}:c${tipQuote.chargeCents}${tipWaitsForBank ? ":held" : ""}`,
+            idempotencyKey: `auto-tip:${tipRow.id}:c${tipQuote.chargeCents}${chargeKeySuffix}`,
           },
         );
 
@@ -954,7 +957,7 @@ serve(async (req) => {
             "the charge outcome is unknown and the row carries no reason",
           );
           defects.record(
-            `auto-tip ${jobId}: charge outcome UNKNOWN after retry (${message.slice(0, 120)}) — check Stripe for idempotency key auto-tip:${tipRow.id}:c${tipQuote.chargeCents} before telling the poster anything`,
+            `auto-tip ${jobId}: charge outcome UNKNOWN after retry (${message.slice(0, 120)}) — check Stripe for idempotency key auto-tip:${tipRow.id}:c${tipQuote.chargeCents}${chargeKeySuffix}${chargeKeySuffix ? " (a held tip: if it was charged, it also needs its tip_hold_redrives row)" : ""} before telling the poster anything`,
           );
           results.failed++;
           log("charge outcome unknown", { jobId, error: message });

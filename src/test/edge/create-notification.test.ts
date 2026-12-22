@@ -220,6 +220,22 @@ describe("create-notification — server-built copy only (Q223)", () => {
     });
   });
 
+  // JOB-276: the database writes this one now; an older app build still asks for it here.
+  // @mutate supabase/functions/create-notification/index.ts |         if (already && already.length > 0) { |         if (false) {
+  it("a notice the database already wrote is not sent a second time", async () => {
+    scenario.authUser = { id: TARGET };
+    scenario.reads.jobs = { rows: [job({ customer_id: POSTER, helper_id: TARGET, status: "in_progress" })] };
+    scenario.reads.job_tracking = { rows: [{ status: "working" }] };
+    scenario.reads.notifications = { rows: [{ id: "n-already" }] };
+    const fn = await load();
+    const res = await fn.fetch(
+      fn.request({ headers: { Authorization: "Bearer good" }, body: { user_id: POSTER, template: "work_started", job_id: JOB } }),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ success: true, skipped: true, reason: "already_sent" });
+    expect(notificationInserts()).toHaveLength(0);
+  });
+
   it("the Helpr cannot send a poster-only template (dispute_resolved is type payment)", async () => {
     scenario.authUser = { id: TARGET };
     scenario.reads.jobs = { rows: [job({ customer_id: POSTER, helper_id: TARGET })] };

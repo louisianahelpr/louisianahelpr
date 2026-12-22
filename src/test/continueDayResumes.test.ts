@@ -22,7 +22,7 @@
  * @mutate src/lib/continueDayCardWords.ts |   return row?.status === "set" && requirePhotoProof !== false && row.new_after_photo_at === null; |   return false;
  * @mutate src/components/JobTracking.tsx |     onContinueDay: newDay,\n  }); |   });
  * @mutate src/components/JobTrackingView.tsx | \|\| doneTooEarly \|\| doneBeforeContinueDay \|\| doneNeedsNewDayPhoto; | \|\| doneTooEarly \|\| doneBeforeContinueDay;
- * @mutate src/components/statusUpdate.ts |     if (isHelper && newStatus === "working" && !statusTransitioned && !onContinueDay) { |     if (isHelper && newStatus === "working" && !statusTransitioned) {
+ * @mutate supabase/migrations/20261221203090_arrival_and_work_started_notices_from_the_database.sql |   IF EXISTS (SELECT 1 FROM public.job_continue_days c WHERE c.job_id = NEW.job_id AND c.status = 'set') THEN |   IF false THEN
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -133,7 +133,7 @@ describe("F2/F3: the new day runs its own steps", () => {
     expect(flat(body("continue_day_on_agreed"))).toContain("SET status = 'job_confirmed', updated_at = now() WHERE job_id = NEW.job_id AND status IN ('on_the_way', 'arrived', 'working', 'done');");
     expect(flat(body("continue_day_check_in"))).toContain("VALUES (v_job.customer_id, NEW.job_id, v_title, v_msg, 'job_updates', '/posts?job=' || NEW.job_id::text);");
   });
-  it("the client's own 'work started' notice stands down on the new day (the server sends it)", () => {
-    expect(src("src/components/statusUpdate.ts")).toContain('if (isHelper && newStatus === "working" && !statusTransitioned && !onContinueDay) {');
+  it("the plain 'started work' notice stands down on the new day (continue_day_check_in sends its own)", () => {
+    expect(flat(body("notify_poster_work_started"))).toContain("IF EXISTS (SELECT 1 FROM public.job_continue_days c WHERE c.job_id = NEW.job_id AND c.status = 'set') THEN RETURN NULL;");
   });
 });

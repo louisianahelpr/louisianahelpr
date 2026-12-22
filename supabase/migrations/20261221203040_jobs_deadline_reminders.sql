@@ -328,6 +328,9 @@ AS $fn$
     WHEN p_type = 'expired' AND p_title IN ('You lost a job offer') THEN 'job_updates'
     -- CHANGED (JOB-172): a job refund request and its answers (Declutter's own refund notices are other types).
     WHEN p_type IN ('payment', 'job_updates') AND p_title IN ('Refund request', 'Refund agreed', 'Your refund request goes to our team', 'Offer to come back and finish', 'Refund request withdrawn') THEN 'job_updates'
+    -- CHANGED (JOB-276): these two are written by the database now (20261221203090); create-notification emailed them.
+    WHEN p_type = 'success' AND p_title = 'Arrival confirmed' THEN p_type
+    WHEN p_type = 'info' AND p_title LIKE '% started work' THEN p_type
     -- CHANGED (JOB-296): every step of a Helpr Guarantee request.
     WHEN p_type IN ('job_update', 'job_updates') AND p_title IN ('The person who posted the job says it wasn''t done right', 'Your Helpr says they can''t fix it', 'Your Helpr will come back to fix it', 'Your Helpr says it''s fixed', 'They say it''s fixed', 'They say it''s still not right', 'Your Helpr Guarantee request is now a dispute', 'The Helpr Guarantee request is now a dispute', 'The Helpr Guarantee request is closed', 'Your Helpr Guarantee request is closed') THEN 'job_updates'
     -- CHANGED (JOB-462, JOB-172, JOB-296): the deadline reminders sweep_jobs_needs_you_reminders sends.

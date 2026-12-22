@@ -10,6 +10,7 @@
 //
 // @mutate supabase/functions/auto-tip-charge/index.ts |           if (isDefiniteRefusal(firstErr)) throw firstErr; |           throw firstErr;
 // @mutate supabase/functions/auto-tip-charge/index.ts |         if (err instanceof AmbiguousCharge) { |         if (false) {
+// @mutate supabase/functions/auto-tip-charge/index.ts | ${chargeKeySuffix}${chargeKeySuffix ? | ${chargeKeySuffix ?
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction } from "./harness";
 import { setEnv, resetEnv } from "./mocks/deno-runtime";
@@ -19,6 +20,7 @@ import { resetSharedMocks } from "./mocks/shared";
 
 const stripeErr = (type: string, message: string) => Object.assign(new Error(message), { type });
 
+let helperAccount: string | null = "acct_helper";
 async function run(...outcomes: Array<Error | { id: string; status: string }>) {
   setEnv({
     SUPABASE_URL: "https://x.supabase.co",
@@ -30,7 +32,7 @@ async function run(...outcomes: Array<Error | { id: string; status: string }>) {
   scenario.rpc.auto_tip_candidates = [
     { job_id: "job-1", customer_id: "poster-1", helper_id: "helper-1", budget: 100, tip_amount: 10, tip_state: "chargeable" },
   ];
-  scenario.reads.profiles = { rows: [{ stripe_account_id: "acct_helper" }] };
+  scenario.reads.profiles = { rows: [{ stripe_account_id: helperAccount }] };
   scenario.adminUsers = { "poster-1": { email: "poster@test.com" } };
   scenario.reads.stripe_customers = { rows: [{ stripe_customer_id: "cus_1" }] };
   stripeMock.customers.retrieve.mockResolvedValue({ id: "cus_1", invoice_settings: { default_payment_method: { id: "pm_1", type: "card", customer: "cus_1" } } });
@@ -48,7 +50,7 @@ const failedNotice = () =>
   scenario.writes.some((w) => w.table === "notifications" && (w.payload as { title?: string }).title === "Your automatic tip didn't go through");
 
 describe("auto-tip: an unknown charge outcome is not a decline (ME-011)", () => {
-  beforeEach(() => { resetEnv(); resetStripeMock(); resetSupabaseMock(); resetSharedMocks(); });
+  beforeEach(() => { resetEnv(); resetStripeMock(); resetSupabaseMock(); resetSharedMocks(); helperAccount = "acct_helper"; });
 
   it("a card decline still marks failed and tells the poster", async () => {
     await run(stripeErr("StripeCardError", "Your card was declined."));
@@ -72,5 +74,13 @@ describe("auto-tip: an unknown charge outcome is not a decline (ME-011)", () => 
     expect(tipUpdates().some((p) => String(p.failure_reason).startsWith("ambiguous:"))).toBe(true);
     expect(failedNotice()).toBe(false);
     expect((b.defectReasons ?? []).join(" ")).toMatch(/outcome UNKNOWN/);
+  });
+
+  it("the page names the key a tip held for a bank was really sent with", async () => {
+    helperAccount = null;
+    const b = await run(stripeErr("StripeAPIError", "internal error"), new Error("network timeout"));
+    const key = (stripeMock.paymentIntents.create.mock.calls[0][1] as { idempotencyKey: string }).idempotencyKey;
+    expect(key).toMatch(/:held$/);
+    expect((b.defectReasons ?? []).join(" ")).toContain(key);
   });
 });

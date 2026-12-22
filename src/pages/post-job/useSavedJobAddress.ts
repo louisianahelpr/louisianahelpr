@@ -104,6 +104,8 @@ export function useSavedJobAddress(): { savedAddress: SavedAddress | null; other
     // Both reads first: Post a job fills in the first place it is given, so a job's place must not win a race.
     if (isPending || keptPending) return NO_PLACES;
     const places = placesToOffer(kept ?? [], savedAddressesFrom((data ?? []).map((r) => r.location)));
+    // The saved list did not load: offer what is known, but never fill one in as if it were the member's first choice.
+    if (keptError) return { savedAddress: null, otherSavedAddresses: places };
     return { savedAddress: places[0] ?? null, otherSavedAddresses: places.slice(1) };
-  }, [data, kept, isPending, keptPending]);
+  }, [data, kept, keptError, isPending, keptPending]);
 }

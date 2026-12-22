@@ -47,6 +47,11 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 
 // @two-way src/test/statAggregatesExcludeTestData.test.ts:Object.keys(ALLOWED).filter((n) => !inventory.has(n)
 const ALLOWED: Record<string, string> = {
+  // JOB-035 (20261222070101): the hourly saved-search alert.
+  deliver_saved_search_alert: "JOB-035: counts the queued matches rolled into ONE member's own alert (p_user_id), for that alert's wording, never a cross-member stat",
+  // SHO-327 (20261222070303): photos on a custom order request.
+  shops_my_custom_requests: "SHO-327: counts the photos on each custom request the caller sent or their own shop received, shown on that request, never a cross-member stat",
+  shops_custom_request_photo_slot: "SHO-327: counts the photos on ONE request the caller sent (r.buyer_id = auth.uid()) against its 3-photo cap, never a cross-member stat",
   // JOB-156 (20261217110400): the applicant roundup email recounts the pending applicants on ONE poster's own open jobs.
   send_application_roundups: "JOB-156: recounts the pending applications on one poster's own open jobs (j.customer_id = r.user_id), the same applicants that poster sees on their job, emailed only to that poster; never a cross-member stat",
   // Rough pickup spots (20261211171158): a seller's own remembered map points, capped at 200 per seller.

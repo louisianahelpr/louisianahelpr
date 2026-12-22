@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const h = vi.hoisted(() => ({ files: [] as { blob: Blob }[] }));
 vi.mock("@/lib/fileExport", () => ({ saveOrShareFile: async (f: { blob: Blob }) => { h.files.push(f); } }));
 vi.mock("@/integrations/supabase/client", () => {
-  const paid = { data: [{ job_id: "j1", amount: 5 }, { job_id: "j1", amount: 2.5 }], error: null };
+  const paid = { data: [{ job_id: "j1", amount: 5, created_at: "2026-03-05T10:00:00Z" }, { job_id: "j1", amount: 2.5, created_at: "2026-03-05T10:00:00Z" }, { job_id: "j1", amount: 9, created_at: "2024-03-05T10:00:00Z" }], error: null };
   const read: Record<string, unknown> = { select: () => read, eq: () => read, then: (ok: (v: unknown) => unknown) => Promise.resolve(paid).then(ok) };
   const job = (id: string, title: string) => ({ job_id: id, date_completed: "2026-03-04", job_title: title, category: "yard_work", parish: "Lafayette", tax_status: "exempt", gross_budget: 50, platform_fee: 0, parish_tax_collected: 0, net_payout: 45 });
   return { supabase: {
@@ -41,7 +41,9 @@ describe("JOB-394: tips by job", () => {
     ]} />);
     expect(await screen.findByText("Tip from Dana R. · $7.50")).toBeInTheDocument();
     const links = screen.getAllByRole("link");
-    expect(links).toHaveLength(1);
+    // A tip on a job that is not in the list still shows: the section must add up to the tips total above it.
+    expect(links).toHaveLength(2);
+    expect(links[1]).toHaveTextContent("Another job");
     expect(links[0]).toHaveAttribute("href", "/tips/t1");
     expect(links[0]).toHaveTextContent("Mow the yard");
   });

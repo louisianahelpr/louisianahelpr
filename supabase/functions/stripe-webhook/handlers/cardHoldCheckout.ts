@@ -35,6 +35,14 @@ function intOf(v: unknown): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
+/** Lets a hold go; one Stripe already shows as canceled counts as done. */
+async function releaseHold(stripe: Stripe, id: string, reason: "duplicate" | "abandoned", key: string): Promise<void> {
+  await stripe.paymentIntents.cancel(id, { cancellation_reason: reason }, { idempotencyKey: key }).catch(async (e: unknown) => {
+    const now = await stripe.paymentIntents.retrieve(id);
+    if (now.status !== "canceled") throw e;
+  });
+}
+
 /**
  * JOB-110 / Q2444: the poster confirmed their card again before the hold lapsed
  * (create-payment reconfirm_card_hold). The new authorization replaces the old
@@ -46,12 +54,7 @@ async function swapReconfirmedHold(a: {
   session: Stripe.Checkout.Session; pi: Stripe.PaymentIntent; jobId: string; oldPi: string;
 } & Pick<WebhookContext, "stripe" | "supabase" | "logStep">): Promise<boolean> {
   const { session, pi, jobId, oldPi, stripe, supabase, logStep } = a;
-  const release = async (id: string, reason: "duplicate" | "abandoned", key: string) => {
-    await stripe.paymentIntents.cancel(id, { cancellation_reason: reason }, { idempotencyKey: key }).catch(async (e: unknown) => {
-      const now = await stripe.paymentIntents.retrieve(id);
-      if (now.status !== "canceled") throw e;
-    });
-  };
+  const release = (id: string, reason: "duplicate" | "abandoned", key: string) => releaseHold(stripe, id, reason, key);
   const pm = typeof pi.payment_method === "string" ? pi.payment_method : pi.payment_method?.id ?? null;
   // Pinned to the old authorization: a hire capturing it right now wins, and this new hold is dropped.
   const { data: swapped, error: swapErr } = await supabase.from("job_card_holds").update({
@@ -176,6 +179,17 @@ export async function settleCardHoldCheckout(
   const piId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
   if (!piId) throw new Error(`card-hold checkout ${session.id} has no PaymentIntent`);
   const pi = await stripe.paymentIntents.retrieve(piId, { expand: ["latest_charge"] });
+  // A redelivered "confirm your card again" whose new hold was already captured or released: finish what the first
+  // delivery may not have (the job's pointer, then the old hold, which would otherwise sit on the poster's card).
+  const replacedPi = meta.card_hold_reconfirm;
+  if (replacedPi && (pi.status === "succeeded" || pi.status === "canceled") && (await readHold(supabase, jobId))?.payment_intent_id === pi.id) {
+    const { error: pointErr } = await supabase.from("jobs").update({ stripe_payment_intent_id: pi.id, stripe_session_id: session.id })
+      .eq("id", jobId).eq("stripe_payment_intent_id", replacedPi);
+    if (pointErr) throw new Error(`card-hold: job ${jobId} not pointed at its moved hold ${pi.id}: ${pointErr.message}`);
+    await releaseHold(stripe, replacedPi, "abandoned", `card-hold-renewed-${replacedPi}`);
+    logStep("Renewed hold had already moved; the replaced one is released", { jobId, pi: pi.id, replaced: replacedPi });
+    return true;
+  }
   if (pi.status !== "requires_capture") {
     // Only a BANK payment (which cannot be held) takes today's path. A card
     // or Link payment in any other state (a redelivery after the capture or

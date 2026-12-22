@@ -18,7 +18,7 @@ import type { MapJobFilterInput } from "@/components/browseMap/mapFilter";
 import { useDashboardJobsCount } from "@/hooks/useDashboardJobsCount";
 import { jobMatchesWhen, jobWhenRange } from "@/lib/jobWhenFilter";
 import { useDaysOff } from "@/hooks/useDaysOff";
-import { jobLastDay } from "@/lib/jobDateWindow";
+import { everyDayOff, jobLastDay } from "@/lib/jobDateWindow";
 import { isJobExcludedForViewer, type ViewerFeedExclusions } from "@/pages/home/viewerFeedExclusions";
 
 /**
@@ -457,7 +457,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       const jobAge = Date.now() - new Date(job.created_at).getTime();
       if (jobAge < earlyAccessDelayMs(earlyAccessTier, membershipsOn)) return false;
       // JOB-251: a day marked off on Schedule beats the weekly hours.
-      if (matchAvailability && daysOff.includes(job.date_needed)) return false;
+      if (matchAvailability && everyDayOff(job, daysOff)) return false;
       if (matchAvailability && helperAvailability.length > 0) {
         const jobDate = new Date(job.date_needed + "T12:00:00");
         const jobDow = jobDate.getDay();

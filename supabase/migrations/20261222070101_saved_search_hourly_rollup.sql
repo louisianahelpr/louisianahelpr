@@ -326,7 +326,9 @@ BEGIN
 
   -- Due = the job is in the user's feed by their CURRENT tier (an upgrade
   -- since queueing makes a row due early; notify_at is the estimate made at
-  -- queue time). (user_id, id) order: see deliver's saved_searches lock.
+  -- queue time). One fixed order within a member (see deliver's saved_searches
+  -- lock), the job most searches matched first: its notice can take in the
+  -- others, where a narrower job going first would leave two single notices.
   FOR r IN
     SELECT q.id, q.user_id, q.job_id, q.search_name, q.matched_search_ids,
            COALESCE(j.is_seed, false) AS job_is_seed
@@ -335,7 +337,7 @@ BEGIN
      WHERE public.early_access_visible_at(q.user_id, j.created_at) <= now()
        -- JOB-035: held until its searches' hour ends (out of the LIMIT, so held rows never crowd out due ones).
        AND NOT public.saved_search_alert_on_hold(q.user_id, q.matched_search_ids)
-     ORDER BY q.user_id, q.id
+     ORDER BY q.user_id, cardinality(q.matched_search_ids) DESC, q.id
      LIMIT 1000
        FOR UPDATE OF q SKIP LOCKED
   LOOP

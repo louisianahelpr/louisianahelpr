@@ -58,7 +58,7 @@ describe("saved-search throttle (ST-011), with the digest retired (Q1657)", () =
   it("JOB-035: the match query drops nothing inside the hour; the sweep holds it instead, before its LIMIT and again per row", () => {
     expect(body, file).not.toMatch(/last_notified_at/);
     const sweep = newestBody("sweep_saved_search_alert_queue");
-    expect(sweep.body, sweep.file).toMatch(/AND NOT public\.saved_search_alert_on_hold\(q\.user_id, q\.matched_search_ids\)\s+ORDER BY q\.user_id, q\.id\s+LIMIT 1000/);
+    expect(sweep.body, sweep.file).toMatch(/AND NOT public\.saved_search_alert_on_hold\(q\.user_id, q\.matched_search_ids\)\s+ORDER BY q\.user_id, cardinality\(q\.matched_search_ids\) DESC, q\.id\s+LIMIT 1000/);
     expect(sweep.body, sweep.file).toMatch(/CONTINUE WHEN public\.saved_search_alert_on_hold\(r\.user_id, r\.matched_search_ids\)/);
     const hold = newestBody("saved_search_alert_on_hold");
     expect(hold.body, hold.file).toContain("s.last_notified_at >= now() - interval '1 hour'");

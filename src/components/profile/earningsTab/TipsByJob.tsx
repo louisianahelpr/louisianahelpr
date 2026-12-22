@@ -31,8 +31,7 @@ export function TipsByJob({ tips, jobs }: { tips: readonly EarnedTip[]; jobs: re
     },
   });
   const titles = new Map(jobs.map((j) => [j.id, j.title]));
-  const rows = tips
-    .filter((r) => titles.has(r.job_id))
+  const rows = [...tips]
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   if (rows.length === 0) return null;
   const line = "flex min-h-11 flex-col justify-center py-2";
@@ -47,7 +46,7 @@ export function TipsByJob({ tips, jobs }: { tips: readonly EarnedTip[]; jobs: re
           const amount = formatCents(Math.round(r.amount * 100));
           const body = (
             <>
-              <span className="font-sans font-semibold text-ds-14 truncate" style={{ color: "hsl(var(--ink-deep))" }}>{titles.get(r.job_id)}</span>
+              <span className="font-sans font-semibold text-ds-14 truncate" style={{ color: "hsl(var(--ink-deep))" }}>{titles.get(r.job_id) ?? t("mny.tipOtherJob")}</span>
               <span className="font-sans text-ds-13 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
                 {name ? t("mny.tipFrom", { name, amount }) : t("mny.tipLine", { amount })}
               </span>

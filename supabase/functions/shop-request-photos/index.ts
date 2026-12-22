@@ -44,9 +44,17 @@ function ownPath(path: string, userId: string): boolean {
 
 async function readHead(admin: SupabaseClient, path: string): Promise<Uint8Array | null> {
   const link = await admin.storage.from(BUCKET).createSignedUrl(path, 60);
-  if (link.error || !link.data?.signedUrl) return null;
+  if (link.error || !link.data?.signedUrl) {
+    console.error("[shop-request-photos] upload check link failed:", link.error?.message ?? "no url");
+    return null;
+  }
   const res = await fetch(link.data.signedUrl, { headers: { Range: `bytes=0-${SNIFF_BYTES - 1}` } });
-  if ((res.status !== 206 && res.status !== 200) || !res.body) return null;
+  // Storage being down is not "you did not upload it": a 5xx is this function's failure, not the member's.
+  if (res.status >= 500) throw new Error(`upload check failed: storage answered ${res.status}`);
+  if ((res.status !== 206 && res.status !== 200) || !res.body) {
+    console.error("[shop-request-photos] upload check answered", res.status);
+    return null;
+  }
   // Only the first bytes, even when the server ignores Range and sends the whole object.
   const reader = res.body.getReader();
   const head = new Uint8Array(SNIFF_BYTES);

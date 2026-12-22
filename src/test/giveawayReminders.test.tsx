@@ -148,7 +148,7 @@ describe("25 Days giveaway reminders (owner 11-19)", () => {
 
   it("giveaway_reminders is a type with its own switch, on by default, in every registry", () => {
     const check = [...all].reverse().find((m) => m.sql.includes("ADD CONSTRAINT notifications_type_check"));
-    // A later migration may rebuild the CHECK (20261222070102 added a type); the newest one must still carry this type.
+    // A later migration may rebuild the CHECK (one did on 2026-12-22); the newest one must still carry this type.
     expect((check?.f ?? "") >= (MIG?.f ?? "~")).toBe(true);
     expect(check?.sql).toContain("'giveaway_reminders'");
     expect(MIG?.sql).toContain("ADD COLUMN IF NOT EXISTS giveaway_reminders boolean NOT NULL DEFAULT true;");

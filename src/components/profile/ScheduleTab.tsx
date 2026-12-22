@@ -121,7 +121,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
 
   // JOB-251: the days the member marked off from the day view below (set_day_off). Undefined until read, and the
   // toggle waits for it: before that it could not say which way it goes.
-  const { data: daysOff } = useDaysOff(userId);
+  const { data: daysOff, isError: daysOffFailed } = useDaysOff(userId);
   const { lang } = useLanguage();
   const locale = lang === "es" ? "es-US" : "en-US";
 
@@ -393,6 +393,11 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                   {new Date(selectedDate + "T12:00:00").toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}
                 </h3>
               </div>
+              {daysOffFailed && !daysOff && selectedDate >= today && (
+                <p role="status" className="font-sans text-ds-14 text-muted-foreground">
+                  {wordInLang("sch.daysOffLoadFailed", "We couldn't load your days off. Check your connection and open this page again.")}
+                </p>
+              )}
               {daysOff && selectedDate >= today && (
                 <DayOffToggle key={selectedDate} userId={userId} date={selectedDate} isOff={daysOff.includes(selectedDate)} />
               )}

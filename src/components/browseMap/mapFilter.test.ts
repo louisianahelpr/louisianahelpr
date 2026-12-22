@@ -238,7 +238,7 @@ describe("the map applies the filters it used to only name (owner 2026-09-21)", 
     expect(f(job({ start_time: "19:00:00" })), "a job past the helper's end time survived").toBe(false);
   });
 
-  // @mutate src/components/browseMap/mapFilter.ts |     if (f.matchAvailability && job.date_needed && f.daysOff?.includes(job.date_needed)) return false; |
+  // @mutate src/components/browseMap/mapFilter.ts |     if (f.matchAvailability && f.daysOff && everyDayOff(job, f.daysOff)) return false; |
   it("JOB-251: a day marked off beats the weekly hours, only while the filter is on", () => {
     const avail = [{ day_of_week: 5, is_available: true, start_time: "08:00:00", end_time: "17:00:00" }];
     const on = { ...base, matchAvailability: true, helperAvailability: avail };

@@ -55,3 +55,11 @@ export function jobLastDay(job: JobDays): string | null {
   if (!job?.date_needed) return null;
   return hasDateWindow(job) ? job.date_window_end! : job.date_needed;
 }
+
+/** JOB-251: true when every day the job can be done is one the member marked off (a window with a free day still shows). */
+export function everyDayOff(job: JobDays, daysOff: readonly string[]): boolean {
+  const last = jobLastDay(job);
+  if (!last || !job?.date_needed || daysOff.length === 0) return false;
+  for (let d = job.date_needed; d <= last; d = addDaysYmd(d, 1)) if (!daysOff.includes(d)) return false;
+  return true;
+}

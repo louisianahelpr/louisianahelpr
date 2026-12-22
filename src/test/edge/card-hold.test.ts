@@ -859,11 +859,11 @@ describe("card hold at posting (Q2399)", () => {
       expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
     });
 
-    async function confirmed(hold: Record<string, unknown>, swapped: unknown[]) {
+    async function confirmed(hold: Record<string, unknown>, swapped: unknown[], status = "requires_capture") {
       scenario.reads.jobs = { rows: [heldJob({ status: "open", helper_id: null })] };
       scenario.reads.job_card_holds = { rows: [hold] };
       scenario.writeSelectRows = { job_card_holds: swapped as Record<string, unknown>[], jobs: [{ id: JOB }] };
-      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_new", status: "requires_capture", amount: 35_000, payment_method: "pm_2", metadata: { job_id: JOB },
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_new", status, amount: 35_000, payment_method: "pm_2", metadata: { job_id: JOB },
         latest_charge: { payment_method_details: { card: { capture_before: Math.floor(Date.now() / 1000) + 6 * 86_400 } } } });
       stripeMock.paymentIntents.cancel.mockResolvedValue({ status: "canceled" });
       const fn = await loadEdgeFunction("stripe-webhook");
@@ -891,6 +891,15 @@ describe("card hold at posting (Q2399)", () => {
       await confirmed(due({ state: "captured", payment_intent_id: "pi_new" }), []);
       expect(stripeMock.paymentIntents.cancel.mock.calls.map((c: unknown[]) => c[0])).toEqual(["pi_hold"]);
       expect(updates("jobs")).toHaveLength(0);
+    });
+    // Stripe reports a captured hold as "succeeded", so this is the shape the redelivery really has.
+    // @mutate supabase/functions/stripe-webhook/handlers/cardHoldCheckout.ts | await releaseHold(stripe, replacedPi, "abandoned", `card-hold-renewed-${replacedPi}`); | void 0;
+    it.each(["succeeded", "canceled"])("a redelivery whose new hold is already %s points the job at it and releases the old one", async (status) => {
+      await confirmed(due({ state: status === "succeeded" ? "captured" : "released", payment_intent_id: "pi_new" }), [], status);
+      expect(stripeMock.paymentIntents.cancel.mock.calls.map((c: unknown[]) => c[0])).toEqual(["pi_hold"]);
+      expect(updates("jobs")).toHaveLength(1);
+      expect(updates("jobs")[0].payload).toMatchObject({ stripe_payment_intent_id: "pi_new" });
+      expect(updates("jobs")[0].filters).toContainEqual({ op: "eq", column: "stripe_payment_intent_id", value: "pi_hold" });
     });
   });
 

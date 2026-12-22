@@ -180,7 +180,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         toast(t("mny.x.exNone", { range: range.shown }));
         return;
       }
-      const tips = rows.length ? await fetchTipsByJob(helperId) : new Map<string, number>();
+      const tips = rows.length ? await fetchTipsByJob(helperId, range.start, range.end) : new Map<string, number>();
       if (formatType === "csv") await downloadCSV(rows, other, tips, range.label, range.shown);
       else await downloadPDF(rows, other, tips, range.label, range.shown);
       setOpen(false);

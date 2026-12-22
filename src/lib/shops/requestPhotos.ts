@@ -6,6 +6,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { report } from "@/lib/errorLogger";
+import { functionInvokeError } from "@/lib/supabaseResult";
 
 const BUCKET = "shop-request-photos";
 /** The most photos on one request (shops_custom_request_photo_slot checks it too). */
@@ -13,16 +14,8 @@ export const REQUEST_PHOTOS_MAX = 3;
 
 async function invokeRequestPhotos(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const { data, error } = await supabase.functions.invoke("shop-request-photos", { body });
-  if (error) {
-    const ctx = (error as { context?: Response }).context;
-    const parsed: { error?: unknown } | null = ctx && typeof ctx.json === "function"
-      ? await ctx.clone().json().catch((parseErr: unknown) => {
-          console.warn("[shops] shop-request-photos error body was not JSON", parseErr);
-          return null;
-        })
-      : null;
-    throw new Error(typeof parsed?.error === "string" && parsed.error ? parsed.error : "request_photos_unavailable");
-  }
+  // Throws the function's own code (shopErrorText reads it) and keeps the response, so a refused read is not sent twice.
+  if (error) throw await functionInvokeError(error);
   return (data ?? {}) as Record<string, unknown>;
 }
 

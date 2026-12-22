@@ -249,6 +249,7 @@ export const enPostJob = {
   "postJob.w.todayAt": "Today, starting {time}. Free: Helprs nearby who are free now see it first. It closes when it starts.",
   "postJob.w.soonest": "Today, from {time} at the earliest. Jobs need 2 hours' notice.",
   "postJob.w.where": "Where",
+  "postJob.w.fromSettings": "{city} · from your Settings",
   "postJob.w.fromLast": "{city} · from your last job",
   "postJob.w.fromEarlier": "{city} · from an earlier job",
   "postJob.w.elsewhere": "Somewhere else",

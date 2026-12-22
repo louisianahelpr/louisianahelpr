@@ -94,7 +94,7 @@ export const EXPORT_SECTIONS = [
   "notification_dedupe_suppressions", "push_tokens",
   // Web push (20261030022344): browser subscriptions, without endpoint / p256dh / auth.
   "push_subscriptions",
-  "saved_jobs", "saved_searches",
+  "saved_jobs", "saved_searches", "saved_addresses",
   "saved_search_alert_queue", "match_digest_queue", "parish_match_alert_queue",
   "favorite_helpers", "helper_availability",
   "helper_credentials", "helper_verifications", "verification_checks",

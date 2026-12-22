@@ -4,14 +4,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
+import { readSavedAddresses, savedAddressesKey, type SettingsAddress } from "@/lib/savedAddresses";
 import { parseLocationIntoFields } from "./postJobFormHelpers";
 
-/** A full Louisiana street address the poster has posted a job at before. */
+/** A full Louisiana street address the poster keeps in Settings, or has posted a job at before. */
 export interface SavedAddress {
   streetAddress: string;
   city: string;
   addrState: string;
   zipCode: string;
+  /** V-324: kept by the member in Settings, not read from a job. */
+  fromSettings?: true;
 }
 
 /**
@@ -53,17 +56,25 @@ export function savedAddressesFrom(locations: readonly (string | null | undefine
   return out;
 }
 
+const NO_PLACES: { savedAddress: SavedAddress | null; otherSavedAddresses: SavedAddress[] } = { savedAddress: null, otherSavedAddresses: [] };
+
+/** V-324: the member's own Settings addresses first (first saved first), then the places of their jobs, no place twice. */
+export function placesToOffer(kept: readonly SettingsAddress[], fromJobs: readonly SavedAddress[]): SavedAddress[] {
+  const own = kept.map((a): SavedAddress => ({ streetAddress: a.street, city: a.city, addrState: "LA", zipCode: a.zip, fromSettings: true }));
+  return [...own, ...fromJobs.filter((p) => !own.some((o) => samePlace(o, p)))].slice(0, SAVED_PLACES_MAX);
+}
+
 /**
  * Board 45's "saved address": the profile holds only a town (profiles.location),
  * never a street, so the street addresses the app already has for a poster are
  * the ones on their own jobs (jobs.location, readable by its poster; the
- * rebook flow reads the same column). Nothing new is stored.
- * GROW-4: `savedAddress` is the newest; `otherSavedAddresses` the poster's other places, newest first.
+ * rebook flow reads the same column). V-324: the addresses the member keeps in Settings come before them.
+ * GROW-4: `savedAddress` is the first to offer; `otherSavedAddresses` the poster's other places.
  */
 export function useSavedJobAddress(): { savedAddress: SavedAddress | null; otherSavedAddresses: SavedAddress[] } {
   const { user } = useCurrentUser();
   const uid = user?.id ?? null;
-  const { data, error } = useQuery({
+  const { data, error, isPending } = useQuery({
     queryKey: ["post-job-saved-address", uid],
     enabled: !!uid,
     staleTime: 5 * 60_000,
@@ -78,12 +89,21 @@ export function useSavedJobAddress(): { savedAddress: SavedAddress | null; other
           .limit(40),
       ),
   });
+  const { data: kept, error: keptError, isPending: keptPending } = useQuery({
+    queryKey: savedAddressesKey(uid),
+    enabled: !!uid,
+    staleTime: 5 * 60_000,
+    queryFn: () => readSavedAddresses(uid as string),
+  });
   useEffect(() => {
     // Not fatal: without it the screen shows the address entry, as before.
     if (error) report(error, { severity: "warning", tags: { source: "useSavedJobAddress" } });
-  }, [error]);
+    if (keptError) report(keptError, { severity: "warning", tags: { source: "useSavedJobAddress" } });
+  }, [error, keptError]);
   return useMemo(() => {
-    const places = savedAddressesFrom((data ?? []).map((r) => r.location));
+    // Both reads first: Post a job fills in the first place it is given, so a job's place must not win a race.
+    if (isPending || keptPending) return NO_PLACES;
+    const places = placesToOffer(kept ?? [], savedAddressesFrom((data ?? []).map((r) => r.location)));
     return { savedAddress: places[0] ?? null, otherSavedAddresses: places.slice(1) };
-  }, [data]);
+  }, [data, kept, isPending, keptPending]);
 }

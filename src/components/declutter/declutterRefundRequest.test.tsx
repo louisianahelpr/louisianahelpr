@@ -6,11 +6,11 @@
  *
  * Deep audit 2026-10-28 B-5 (#5): the full refund is less than the payment (the card network keeps its part); the buyer
  * is told why in words wherever that amount is shown, with no fee name or figure (membersSeeNoFeeWords scans the copy).
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "} | {" "}
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "} | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{t("drf.fullWhy")}</span></>}{" "}
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{notAsDescribed ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "} | {" "}
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{notAsDescribed ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "} | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{t("drf.fullWhy")}</span></>}{" "}
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "drf.fullWhyItem" : "drf.fullWhy"); | const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "drf.fullWhy" : "drf.fullWhy");
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span> | amount: refundDollars(v.full_refund_cents) })}
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span> | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{t("drf.fullWhy")}</span>
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{everythingBack(v) ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span> | amount: refundDollars(v.full_refund_cents) })}
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{everythingBack(v) ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span> | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{t("drf.fullWhy")}</span>
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const [amount, setAmount] = useState(""); |   const [amount, setAmount] = useState("10");
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       return answerRefund(r?.id ?? "", choice ?? "decline", choice === "part" ? offerCents : null, choice === "full" ? "" : sideNote, paths); |       return answerRefund(r?.id ?? "", choice ?? "decline", offerCents, choice === "full" ? "" : sideNote, paths);
  * A3-74 (audit 11-01; lead 11-01 48 h): the seller's optional words on a part offer or a no; the buyer reads them; both
@@ -245,6 +245,43 @@ describe("DeclutterRefundPanel", () => {
     fireEvent.change(screen.getByLabelText("Tell Nikki what's wrong (needed)"), { target: { value: "  The leg is cracked.  " } });
     fireEvent.click(screen.getByRole("button", { name: "Send to the seller" }));
     await waitFor(() => expect(state.asked).toEqual([["o1", "damaged", "The leg is cracked.", []]]));
+  });
+
+  // V-622 (owner 2026-12-22): not as described = the buyer gets everything back and the seller covers it. The amounts are
+  // proven in SQL by src/test/pglite/v622NotAsDescribedFullRefund.pglite.mjs.
+  // @mutate src/components/declutter/DeclutterRefundRequest.tsx | const notAsDescribed = reason === "not_as_described" && | const notAsDescribed = false &&
+  // @mutate src/components/declutter/DeclutterRefundRequest.tsx | v.full_refund_cents >= v.never_got_it_refund_cents; | false;
+  // @mutate src/components/declutter/DeclutterRefundRequest.tsx | const sellerCovers = v.request?.reason === "not_as_described" && everythingBack(v); | const sellerCovers = false;
+  // @mutate supabase/migrations/20261222200400_v622_not_as_described_full_refund.sql | CASE WHEN r.reason = 'not_as_described' THEN 'not_as_described' ELSE | CASE WHEN r.reason = 'not_as_described' THEN 'refund_request_full' ELSE
+  const NAD = { ...REQ, reason: "not_as_described" as const };
+  it("V-622: the buyer asking about an item not as described sees everything back; damaged still says why it is less", async () => {
+    show({ ...BASE, never_got_it_refund_cents: 4270 });
+    fireEvent.click(await screen.findByRole("button", { name: "Ask for a refund" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Not as described" }));
+    expect(screen.getByText(/A full refund is \$42\.70/)).toBeTruthy();
+    expect(document.querySelector("[data-full-refund-why]")?.textContent).toBe("That's everything you paid.");
+    fireEvent.click(screen.getByRole("radio", { name: "Damaged" }));
+    expect(screen.getByText(/A full refund is \$41\.20/)).toBeTruthy();
+    expect(document.querySelector("[data-full-refund-why]")?.textContent).toMatch(/less the small part/);
+  });
+  it("V-622: while it goes back the buyer reads everything they paid", async () => {
+    show({ ...BASE, can_ask: false, full_refund_cents: 4270, never_got_it_refund_cents: 4270, request: { ...NAD, status: "returning", return_by: "2026-10-26T18:00:00Z" } });
+    await screen.findByText(/agreed to refund you \$42\.70/);
+    expect(document.querySelector("[data-full-refund-why]")?.textContent).toBe("That's everything you paid.");
+  });
+  it("V-622: the seller reads that they cover the card network's part, before answering and before confirming", async () => {
+    const seller = { ...BASE, side: "seller" as const, can_ask: false, can_report: false, full_refund_cents: 4270, never_got_it_refund_cents: 4270 };
+    const first = show({ ...seller, request: NAD });
+    expect((await screen.findByText(/returns it and gets \$42\.70 back/)).textContent).toMatch(/everything they paid.*comes out of your next sale's payout/);
+    first.unmount();
+    show({ ...seller, request: { ...NAD, status: "returning", return_by: "2026-10-26T18:00:00Z" } });
+    fireEvent.click(await screen.findByRole("button", { name: "I got it back" }));
+    expect(document.querySelector('[data-confirm-sheet="refund-item-back"]')?.textContent).toMatch(/\$42\.70.*comes out of your next sale's payout/);
+  });
+  it("V-622: the server sends the whole refund for not_as_described and nothing else changes reason", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sql = readFileSync("supabase/migrations/20261222200400_v622_not_as_described_full_refund.sql", "utf8").replace(/\s+/g, " ");
+    expect(sql).toContain("COALESCE(r.admin_refund_reason, CASE WHEN r.reason = 'not_as_described' THEN 'not_as_described' ELSE 'refund_request_full' END)");
   });
 
   // Audit 1b D2-7: up to 3 photos on the refund form, uploaded on Send and sent with the request; hidden until

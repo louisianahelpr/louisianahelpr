@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1451,
-    "files": 437,
-    "rendering": 1381,
+    "calls": 1454,
+    "files": 439,
+    "rendering": 1384,
     "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 63,
       "errorToast": 14,
       "successToast": 9,
-      "toast": 329,
-      "toast.error": 926,
+      "toast": 331,
+      "toast.error": 927,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 79,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 285,
       "template": 67,
-      "dynamic": 1161,
+      "dynamic": 1164,
       "jsx": 1
     }
   },
@@ -547,7 +547,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 132,
+      "line": 135,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -557,7 +557,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 136,
+      "line": 139,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -567,7 +567,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 177,
+      "line": 180,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -577,7 +577,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 184,
+      "line": 188,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15793,6 +15793,26 @@
       "renders": true
     },
     {
+      "file": "src/components/profile/SavedAddresses.tsx",
+      "line": 78,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "done"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/profile/SavedAddresses.tsx",
+      "line": 80,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"acct.addr.tryAgain\")"
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/profile/SecurityTab.tsx",
       "line": 82,
       "kind": "toast.error",
@@ -15858,7 +15878,7 @@
     },
     {
       "file": "src/components/profile/SettingsTab.tsx",
-      "line": 157,
+      "line": 156,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15868,7 +15888,7 @@
     },
     {
       "file": "src/components/profile/SettingsTab.tsx",
-      "line": 247,
+      "line": 246,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -18254,7 +18274,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomRequestsList.tsx",
-      "line": 88,
+      "line": 89,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -18264,7 +18284,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomRequestsList.tsx",
-      "line": 89,
+      "line": 90,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19651,7 +19671,7 @@
     },
     {
       "file": "src/components/shops/ShopItemStartPhotos.tsx",
-      "line": 60,
+      "line": 44,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20210,6 +20230,16 @@
       "title": {
         "form": "dynamic",
         "text": "shopsErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopRequestPhotos.tsx",
+      "line": 37,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"shb.sp.cr.photosOver\")"
       },
       "renders": true
     },
@@ -25529,7 +25559,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "wordInLang(\"pjs.needStart\", \"Start time is required (or mark the schedule as flexible).\")",
+        "text": "wordInLang(\"pjs.needStart\", \"Pick a start time, or choose Any time that day.\")",
         "from": "src/lib/i18n/inLang.ts",
         "branches": [
           {

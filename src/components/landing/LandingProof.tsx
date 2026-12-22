@@ -1,6 +1,6 @@
 /**
  * The landing's proof (owner, 2026-10-23, landing option B): one real finished job, plus the money rule and either
- * the pick rule or the ID rule.
+ * how a job works for the Helpr or the ID rule.
  *
  * Owner 11-09 (10:31 PM, screenshot at 375): the "Just finished / You pick who helps · Paid when it's done" block took
  * up space as a block of its own above "Open jobs near you". It is no longer a block: the finished job is the FIRST
@@ -20,9 +20,9 @@
  *     be false.
  *   - Money: held until the poster approves (or the auto-release window), the
  *     same rule the money band below states with the cron's own hours.
- *   - You pick who helps (lead 2026-10-27): a job's poster sees everyone who applied, can write to any of them before
- *     hiring (MessageApplicantButton, poster-first, server rule can_send_message_to_in_job) and hires the one they
- *     choose. It takes the ID line's place while the ID check is off.
+ *   - "Apply, get picked, and get paid" (V-055, visual audit 12-21): the section lists open jobs, so its line speaks to
+ *     the person looking for work, not the one hiring ("You pick who helps"). A poster picks among everyone who applied.
+ *     It takes the ID line's place while the ID check is off.
  */
 import { useEffect, useState } from "react";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -40,8 +40,8 @@ export const PROOF_RECORDED_AT = "2026-10-23";
 /** The Jobs section's one line under its heading: the two facts, ID first while the ID check is on. */
 export function proofLine(idOn: boolean): string {
   return idOn
-    ? "Photo ID checked before anyone hires or heads out. Paid only when it’s done."
-    : "You pick who helps. Paid only when it’s done.";
+    ? "Photo ID checked before anyone hires or heads out. Helprs get paid when it’s done."
+    : "Jobs your neighbors posted. Apply, get picked, and get paid when it’s done.";
 }
 
 // Loaded alone, read outside Vite's import wrapper (src/test/dynamicImportThenDoesNoWork.test.ts).

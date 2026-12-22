@@ -24,6 +24,15 @@ ALTER TABLE public.shop_custom_request_photos ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.shop_custom_request_photos FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.shop_custom_request_photos TO service_role;
 
+-- Every member table carries the same write gate.
+DO $do$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$do$;
+
 -- When a request ended: an accepted one ends when its order closes, so the shop keeps the photos while it works.
 CREATE OR REPLACE FUNCTION public.shop_custom_request_ended_at(p_request_id uuid)
 RETURNS timestamptz

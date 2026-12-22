@@ -22257,6 +22257,21 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_helper_other_earnings: {
+        Args: { _end_date: string; _helper_id: string; _start_date: string }
+        Returns: {
+          category: string
+          date_completed: string
+          gross_budget: number
+          job_id: string
+          job_title: string
+          kind: string
+          net_payout: number
+          parish: string
+          platform_fee: number
+          source_id: string
+        }[]
+      }
       get_helper_repeat_hire_percents: {
         Args: { p_user_ids: string[] }
         Returns: {

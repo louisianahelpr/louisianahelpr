@@ -21,7 +21,7 @@
  * @mutate src/lib/i18n/enMoneyTiles.ts | "mt.reaches": "In your Stripe balance {day}, then your bank within 2 business days" | "mt.reaches": "Reaches your wallet {day}"
  * @mutate src/lib/i18n/enMoneyTiles.ts | "mt.firstReaches": "First pay in your Stripe balance {day}, then your bank within 2 business days" | "mt.firstReaches": "First reaches your wallet {day}"
  * @mutate src/lib/i18n/esMoneyTiles.ts | "mt.firstReaches": "El primer pago en su saldo de Stripe el {day}, luego en su banco en un plazo de 2 días hábiles" | "mt.firstReaches": "El primero llega a su billetera el {day}"
- * @mutate src/components/EarningsExport.tsx |       t("mny.x.csvDate"), t("mny.x.csvJobTitle"), |       "Date", "Job Title",
+ * @mutate src/components/EarningsExport.tsx |       t("mny.x.csvDate"), t("mny.x.csvType"), t("mny.x.csvJobTitle"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.csvTaxStatus"), |       "Date", "Type", "Job Title", "Category", "Parish", "Tax Status",
  * @mutate src/components/EarningsExport.tsx | doc.text(t("mny.x.pdfTitle"), 40, 50); | doc.text("Louisiana Helpr earnings statement", 40, 50);
  * @mutate src/components/EarningsExport.tsx | new Date().toLocaleDateString(locale, { dateStyle: "long" }) | new Date().toLocaleDateString("en-US", { dateStyle: "long" })
  *
@@ -262,11 +262,13 @@ describe("JOB-345: the hire prompt, the job card step and the payout errors in S
 
 describe("JOB-345 (Q4-71 review): the tax export's files read in the member's language", () => {
   const row = { job_id: "j1", date_completed: "2026-03-04", job_title: "Mow the yard", category: "yard_work", parish: "Lafayette", tax_status: "exempt", gross_budget: 50, platform_fee: 0, parish_tax_collected: 0, net_payout: 45 };
+  const tip = { kind: "tip", source_id: "t1", job_id: "j1", date_completed: "2026-03-05", job_title: "Mow the yard", category: "yard_work", parish: "Lafayette", gross_budget: 10, platform_fee: 0, net_payout: 10 };
   beforeEach(() => {
     saved.files.length = 0;
     pdfText.lines.length = 0;
     pdfText.head = [];
-    h.rpc.mockImplementation(async () => ({ data: [row], error: null }));
+    // JOB-336: the statement reads the job payouts and the paid extras.
+    h.rpc.mockImplementation(async (fn: string) => ({ data: fn === "get_helper_other_earnings" ? [tip] : [row], error: null }));
   });
   afterEach(() => { h.rpc.mockImplementation(async () => ({ data: [], error: null })); });
 
@@ -278,7 +280,7 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
     await waitFor(() => expect(saved.files).toHaveLength(1));
     return saved.files[0];
   };
-  const csvWords = ["mny.x.csvDate", "mny.x.csvJobTitle", "mny.x.csvCategory", "mny.x.csvParish", "mny.x.csvTaxStatus", "mny.x.csvGross", "mny.x.csvTax", "mny.x.csvNet"] as const;
+  const csvWords = ["mny.x.csvDate", "mny.x.csvType", "mny.x.csvJobTitle", "mny.x.csvCategory", "mny.x.csvParish", "mny.x.csvTaxStatus", "mny.x.csvGross", "mny.x.csvTax", "mny.x.csvNet"] as const;
 
   it("JOB-345: a Spanish member's CSV has a Spanish header row and Spanish name, period and note labels", async () => {
     setLang("es");
@@ -286,12 +288,13 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
     const f = await exportAs(new RegExp(esMoneyPages["mny.x.exCsv"]));
     const lines = (await f.blob.text()).split("\n");
     expect(lines[0]).toBe(csvWords.map((k) => esMoneyPages[k]).join(","));
-    expect(lines[0]).toBe("Fecha,Título del trabajo,Categoría,Parroquia,Impuesto,Ganancias brutas (USD),Impuesto de la parroquia cobrado (USD),Pago neto (USD)");
+    expect(lines[0]).toBe("Fecha,Tipo,Título del trabajo,Categoría,Parroquia,Impuesto,Ganancias brutas (USD),Impuesto de la parroquia cobrado (USD),Pago neto (USD)");
     const text = lines.join("\n");
     expect(text).toContain("Nombre,Pat Helpr");
     expect(text).toContain("Período,2026");
-    expect(text).toContain(esMoneyPages["mny.x.csvNoTips"]);
-    expect(text).not.toMatch(/Job Title|Gross Earnings|\nName,|\nPeriod,|\nGenerated,|does not include tips/);
+    expect(text).toContain(esMoneyPages["mny.x.csvHasTips"]);
+    expect(text).toContain("2026-03-05,Propina,Mow the yard");
+    expect(text).not.toMatch(/Job Title|Gross Earnings|\nName,|\nPeriod,|\nGenerated,|Net payout/);
     expect(f.label).toBe("Ganancias de 2026 en CSV");
   });
 
@@ -303,7 +306,7 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
     expect(pdfText.lines).toContain("Nombre: Pat Helpr");
     expect(pdfText.lines).toContain("Período: 2026");
     expect(pdfText.lines).toContain("Generado: 10 de febrero de 2027");
-    expect(pdfText.head[0]).toEqual(["Fecha", "Trabajo", "Categoría", "Parroquia", "Impuesto", "Bruto", "Impuesto de la parroquia", "Pago neto"]);
+    expect(pdfText.head[0]).toEqual(["Fecha", "Tipo", "Trabajo", "Categoría", "Parroquia", "Impuesto", "Bruto", "Impuesto de la parroquia", "Pago neto"]);
     expect(pdfText.lines.slice(-1)[0]).toContain(esMoneyPages["mny.x.pdfKeep"]);
     expect(pdfText.lines.join("\n")).not.toMatch(/earnings statement|Name:|Period:|Generated:|Keep this statement/);
   });
@@ -311,11 +314,11 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
   it("JOB-345: an English member's files keep the same English words as before", async () => {
     const f = await exportAs(/Download CSV/);
     const text = await f.blob.text();
-    expect(text.split("\n")[0]).toBe("Date,Job Title,Category,Parish,Tax Status,Gross Earnings (USD),Parish Tax Collected (USD),Net Payout (USD)");
-    expect(text).toContain("\nTOTAL,,,,,50.00,0.00,45.00");
+    expect(text.split("\n")[0]).toBe("Date,Type,Job Title,Category,Parish,Tax Status,Gross Earnings (USD),Parish Tax Collected (USD),Net Payout (USD)");
+    expect(text).toContain("\nTOTAL,,,,,,60.00,0.00,55.00");
     expect(text).toContain("Name,Pat Helpr");
     expect(text).toContain("Period,2026");
-    expect(text).toMatch(/Note,.*Net payout does not include tips\./);
+    expect(text).toMatch(/Note,.*Net payout includes tips, cancellation pay and delivery pay/);
     expect(f.label).toBe("2026 earnings CSV");
   });
 

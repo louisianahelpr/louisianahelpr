@@ -143,7 +143,7 @@ describe("Q3-24 FTU-1369: the money pages in Spanish", () => {
     expect(text()).toContain("Este año hasta hoy");
     expect(screen.getByRole("button", { name: /Descargar CSV/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Descargar PDF/ })).toBeTruthy();
-    expect(text()).toContain("Las propinas se llevan aparte.");
+    expect(text()).toContain("cada trabajo, propina, cargo por cancelación y entrega que le pagaron");
     for (const w of ["Earnings export", "Date range", "This year so far", "Download CSV", "Download PDF", "Includes date"]) {
       expect(text(), w).not.toContain(w);
     }

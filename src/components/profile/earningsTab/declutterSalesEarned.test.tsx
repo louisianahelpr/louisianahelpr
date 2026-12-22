@@ -3,7 +3,7 @@
  * now adds the range's sent sale payouts, the caption says "N jobs · M sales", and a "Declutter sales" card lists every
  * sale payout. The read and the range rule: src/lib/declutter/salePayouts.test.ts.
  *
- * @mutate src/components/profile/EarningsTab.tsx |             earnedDollars={rangeEarnings + rangeSales.cents / 100} |             earnedDollars={rangeEarnings}
+ * @mutate src/components/profile/EarningsTab.tsx |             earnedDollars={rangeEarnings + (rangeSales.cents + rangeOtherCents) / 100} |             earnedDollars={rangeEarnings}
  * @mutate src/components/profile/EarningsTab.tsx |           <DeclutterSalesEarned rows={salePayouts ?? []} | <DeclutterSalesEarned rows={[]}
  * @mutate src/components/profile/earningsTab/DeclutterSalesEarned.tsx |   if (failed) return <ErrorState | if (false) return <ErrorState
  * @mutate src/components/profile/earningsTab/DeclutterSalesEarned.tsx | {(r.status === "failed" \|\| (r.status === "pending" && !payoutReady)) && ( | {(r.status === "failed") && (
@@ -81,7 +81,7 @@ describe("Declutter sales in Money > Earned (A3-56)", () => {
   it("EarningsTab adds the range's sales to Earned and mounts the sales card", () => {
     const src = blankComments(readFileSync("src/components/profile/EarningsTab.tsx", "utf8")).replace(/\s+/g, " ");
     expect(src).toContain("const rangeSales = salesEarnedIn(salePayouts ?? [], rangeSince);");
-    expect(src).toContain("earnedDollars={rangeEarnings + rangeSales.cents / 100}");
+    expect(src).toContain("earnedDollars={rangeEarnings + (rangeSales.cents + rangeOtherCents) / 100}");
     expect(src).toContain("saleCount={rangeSales.count}");
     expect(src).toContain("<DeclutterSalesEarned rows={salePayouts ?? []}");
     expect(src).toContain("onSetUp={scrollToPayoutAccount}");

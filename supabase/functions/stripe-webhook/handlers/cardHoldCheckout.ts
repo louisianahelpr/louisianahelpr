@@ -21,7 +21,8 @@ import { insertNotifications } from "../../_shared/insertNotifications.ts";
 import { effectiveSalesTaxRate, jobEscrowTaxableBaseCents } from "../../_shared/salesTax.ts";
 import { CARD_HOLD_COPY, LIVE_JOB_STATUSES, captureBeforeIso, notifyPosterOnce, readHold } from "../../_shared/cardHold.ts";
 import { caughtMessage } from "../../_shared/caughtMessage.ts";
-import { sessionJobTaxCents } from "../../_shared/jobTaxAddress.ts";
+import { JOB_TAX_CALC_KEY, sessionJobTaxCents } from "../../_shared/jobTaxAddress.ts";
+import { keepGiftForHold } from "../../_shared/heldGift.ts";
 
 export function isCardHoldSession(session: Stripe.Checkout.Session): boolean {
   return (session.metadata as Record<string, string> | null)?.card_hold === "1";
@@ -248,7 +249,9 @@ export async function settleCardHoldCheckout(
 
   // Q2083 (b): a job taxed at the job address carries its tax as its own line
   // (automatic_tax off); sessionJobTaxCents reads that figure, else Stripe's.
-  const taxCents = sessionJobTaxCents(session as any);
+  // JOB-099: a gift shortfall is only part of the price, so tax Stripe figured on that part is never the job's rate.
+  const jobTaxed = String(meta[JOB_TAX_CALC_KEY] ?? "").startsWith("taxcalc_");
+  const taxCents = meta.gift_card_id && !jobTaxed ? null : sessionJobTaxCents(session as any);
   const { data: jobRow, error: jobErr } = await supabase
     .from("jobs")
     .select("id, budget, category, tax_kind, customer_fee_amount, poster_fee_flat_cents, is_urgent, urgent_fee, helper_id, helper_confirmed_at, title, customer_id, offered_to_helper_id, direct_offer_status, stripe_payment_intent_id, payment_status")
@@ -296,6 +299,10 @@ export async function settleCardHoldCheckout(
       fields: { session_id: session.id, job_id: jobId, payment_intent: pi.id },
     });
     return true;
+  }
+  // JOB-099: the gift paying the other part stays set aside for this job until the hire.
+  if (meta.gift_card_id && !(await keepGiftForHold(supabase, jobId, meta.gift_card_id))) {
+    logStep("WARNING: gift card is not set aside for its held job; the hire will ask the poster to pay again", { jobId, giftCardId: meta.gift_card_id });
   }
   // A re-pay of a hold that had failed (not a redelivery of this same hold):
   // the Helprs the offer names are told they can accept now, once.

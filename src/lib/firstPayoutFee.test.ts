@@ -39,11 +39,11 @@ describe("sumAfterFirstPayoutFee", () => {
 });
 
 describe("the surfaces' shared arithmetic", () => {
-  it("helperTakeHomeDollars takes the fee off before flooring", () => {
+  it("helperTakeHomeDollars takes the fee off and keeps the cents", () => {
     expect(helperTakeHomeDollars(job, 12)).toBe(90);
     expect(helperTakeHomeDollars(job, 12, 2)).toBe(88);
-    // $83.60 − $2.50 = $81.10 → $81, not floor($83.60) − 2.50
-    expect(helperTakeHomeDollars({ budget: 92.89, helper_fee_percent: 10 }, 12, 2.5)).toBe(81);
+    // $83.60 − $2.50 = $81.10, to the cent
+    expect(helperTakeHomeDollars({ budget: 92.89, helper_fee_percent: 10 }, 12, 2.5)).toBe(81.1);
   });
 
   it("sumHelperTakeHomeDollars takes it off the list once", () => {

@@ -1,4 +1,5 @@
 import { formatPriceExact } from "@/lib/format";
+import { heldGiftBackInLang } from "@/lib/postPromiseInLang";
 import { stripeProcessingCostCents } from "@/lib/stripeFees";
 import { isFlatFeeJob, type FlatFeeStamp } from "@/lib/helprFlatFee";
 import { isPosterFeeJob } from "@/lib/posterJobFee";
@@ -152,7 +153,10 @@ export function cancelRefundToast(args: {
   backToYouCents?: number | null;
 }): string {
   const { wasFunded, appliedFee, keptFeeSentence } = args;
-  // A held job never carries a gift (redeem_gift_card refuses 'held'), and its card was never charged.
+  // JOB-099: a held job can carry a gift set aside for part of its price; nothing was spent or charged.
+  if (args.cardHeld && args.gift === "reserved") {
+    return heldGiftBackInLang();
+  }
   if (args.cardHeld) return "Job cancelled. Your card was not charged, and the hold on it is let go within about 10 minutes.";
   const gift = args.gift ?? "none";
   const neutral = `Job cancelled. Anything that comes back to you is returned within the hour, to the card or gift balance it came from.${keptFeeSentence}`;

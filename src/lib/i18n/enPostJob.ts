@@ -438,6 +438,9 @@ export const enPostJob = {
   // FTU-0286 / JOB-114: Review's header says when you're charged; the hold is said once, lower down.
   "postJob.m.postPromiseCharge": "You're only charged when you hire a Helpr.",
   "postJob.m.postPromiseChargeBank": "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post, and a refund is less the processing cost.",
+  "postJob.m.giftRest": "Your gift card pays first. Anything left is charged when you post, and held until you approve the work.",
+  "postJob.m.giftRestHeld": "Your gift card pays first. You're only charged for the rest when you hire a Helpr. The money is held until you approve the work.",
+  "postJob.m.giftRestHeldBank": "Your gift card pays first. Pay the rest by card and you're only charged when you hire a Helpr. Pay it by bank and it's charged when you post, and a refund is less the processing cost.",
   "postJob.m.checkChargedAtPostReview": "Check your job. You're charged when you post.",
   // FTU-0275: a direct offer, on Review.
   "postJob.f.row.offer": "Offered to",

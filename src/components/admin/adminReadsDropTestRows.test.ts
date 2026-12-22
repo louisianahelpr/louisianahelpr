@@ -58,6 +58,7 @@ const NO_TEST_ROWS: Record<string, string> = {
   [`${A}adminJobs/useResolvedFlags.ts`]: "reads only job ids admins marked reviewed (JOB-572), matched against AdminJobs' list, which already drops test jobs",
   [`${A}adminJobs/useApplicantCounts.ts`]: "head-only counts of applications for the job ids AdminJobs already filtered",
   [`${A}userDetail/ActiveRestriction.tsx`]: "the restriction of the one person the admin opened (JOB-579)",
+  [`${A}adminPayoutBatches/refundDeniedJobs.ts`]: "the held jobs of the one Helpr whose payout is being denied (JOB-576), from a batch AdminPayoutBatches already filtered",
   [`${A}adminPayoutBatches/releaseBatchJobs.ts`]: "writes only (releases a batch already on screen)",
   [`${A}adminPayoutBatches/usePayoutHolds.ts`]: "a lookup keyed by helper_id for the batches AdminPayoutBatches already filtered, plus hold writes; never rendered as its own list",
   [`${A}AdminReports.tsx`]: "status writes only; its list comes from adminReports/fetchReports.ts (drops test reporters)",

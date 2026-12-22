@@ -52,6 +52,11 @@ describe("cancelRefundToast", () => {
   it("a card only held: released, not charged, never a refund or a fee", () => {
     const t = cancelRefundToast({ wasFunded: false, cardHeld: true, appliedFee: 12, flatModel: true, keptFeeSentence: kept });
     expect(t).toBe("Job cancelled. Your card was not charged, and the hold on it is let go within about 10 minutes.");
+    // JOB-099: part paid by a gift that was only set aside: it goes back too.
+    // @mutate src/lib/cancelRefundCopy.ts |   if (args.cardHeld && args.gift === "reserved") { |   if (false) {
+    const g = cancelRefundToast({ wasFunded: false, cardHeld: true, appliedFee: 0, flatModel: true, keptFeeSentence: "", gift: "reserved" });
+    expect(g).toMatch(/card was not charged/);
+    expect(g).toMatch(/gift you set aside goes back to your gift balance/);
     const dialogs = blankComments(readFileSync("src/components/job-card/ActivityDialogs.tsx", "utf8"));
     expect(dialogs).toMatch(/cardHeld=\{props\.cancelDialogJob\.payment_status === "held"\}/);
     expect(dialogs).toMatch(/payment_status !== "held"\s*\}/);

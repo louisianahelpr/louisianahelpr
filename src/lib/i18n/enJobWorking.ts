@@ -337,6 +337,7 @@ export const enJobWorking = {
   "jw.ns.reporting": "Reporting…",
   "jw.ns.confirm": "Confirm no-show",
   "jw.cx.notCharged": "Not charged",
+  "jw.cx.heldGiftBack": "Job cancelled. Your card was not charged, and the hold on it is let go within about 10 minutes. The gift you set aside goes back to your gift balance within the hour.",
   "jw.cx.holdLetGo": "The hold on it is let go within about 10 minutes.",
   "jw.cx.nobodyLeftMoney": "Cancel now and most of your money comes back to your card.",
   "jw.cx.feeSent": "You received {amount} for the cancelled job",

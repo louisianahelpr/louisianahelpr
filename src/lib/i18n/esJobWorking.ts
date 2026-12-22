@@ -310,6 +310,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.ns.reporting": "Reportando…",
   "jw.ns.confirm": "Confirmar que no se presentó",
   "jw.cx.notCharged": "Sin cobro",
+  "jw.cx.heldGiftBack": "Trabajo cancelado. No se le cobró a su tarjeta y la retención se libera en unos 10 minutos. El regalo que apartó vuelve a su saldo de regalos en menos de una hora.",
   "jw.cx.holdLetGo": "La retención se libera en unos 10 minutos.",
   "jw.cx.nobodyLeftMoney": "Cancele ahora y la mayor parte de su dinero vuelve a su tarjeta.",
   "jw.cx.feeSent": "Recibió {amount} por el trabajo cancelado",

@@ -121,7 +121,7 @@ describe("/wrapped tells the truth about a year", () => {
     expect(screen.getByText("$650")).toBeTruthy();
     // …alongside, not instead of, the earnings tile.
     expect(screen.getByText("earned")).toBeTruthy();
-    expect(screen.getByText("$382")).toBeTruthy();
+    expect(screen.getByText("$382.50")).toBeTruthy();
   });
 
   it("reports the AVERAGE rating received, not the single kindest review", async () => {
@@ -162,9 +162,9 @@ describe("/wrapped tells the truth about a year", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Share Your/i }));
     await waitFor(() => expect(shareNativeMock).toHaveBeenCalled());
     const text = (shareNativeMock.mock.calls[0][0] as { text: string }).text;
-    // The tile floors to $382; `toLocaleString()` used to send "$382.5".
-    expect(text).toContain("earned $382");
-    expect(text).not.toContain("382.5");
+    // The tile shows $382.50; `toLocaleString()` used to send "$382.5".
+    expect(text).toContain("earned $382.50");
+    expect(text).not.toMatch(/382\.5(?!0)/);
   });
 
   it("cannot open two share sheets from a double tap", async () => {

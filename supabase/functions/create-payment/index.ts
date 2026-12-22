@@ -1135,6 +1135,27 @@ serve(async (req) => {
         quantity: 1,
       });
 
+      // ─── Card hold at posting (Q2399, owner 2026-10-25, switch card_hold_at_post) ───
+      // The poster's card is HELD, not charged, and is captured only when a
+      // Helpr is hired (create-payment capture_hold); nobody hired, the hold
+      // is cancelled (card-hold-sweep). Card and Link only: a bank payment
+      // cannot be held, so it is charged as before; Pay in 4 keeps its own
+      // checkout (Afterpay charges an instalment at authorization); a job
+      // booked from a quote is hired the moment it is paid
+      // (quote_job_funded_hires_quoter), so it is charged at once. A switch
+      // read error is OFF (featureEnabledForUser fails closed); an unreadable
+      // quote link is treated as a quote job (charged as today).
+      const quoteBooked = async (): Promise<boolean> => {
+        const { data: links, error: linkErr } = await supabaseAdmin
+          .from("job_quote_requests").select("id").eq("job_id", jobId).limit(1);
+        if (linkErr) {
+          console.error(`[create-payment] quote link read failed for job ${jobId}; no card hold: ${linkErr.message}`);
+          return true;
+        }
+        return (links ?? []).length > 0;
+      };
+      const cardHoldOn = async (): Promise<boolean> => !payInFour && await featureEnabledForUser(supabaseAdmin, CARD_HOLD_SWITCH, user) && !(await quoteBooked());
+
       // ─── Gift card redemption ───
       // A recipient redeeming a directed gift funds the job from the
       // prepaid donation (already captured into the platform balance at
@@ -1234,6 +1255,11 @@ serve(async (req) => {
         const giftTaxMetadata: Record<string, string> = giftJobTax
           ? { [JOB_TAX_CALC_KEY]: giftJobTax.calculationId, [JOB_TAX_CENTS_KEY]: String(giftJobTax.cents), [JOB_TAXABLE_CENTS_KEY]: String(giftJobTax.taxableCents) }
           : {};
+        // JOB-099 (owner 2026-12-22): the rest is HELD on the card like any other card job, and charged only at the
+        // hire; the gift stays reserved until then (heldGift.ts). A bank payment cannot be held and settles as before.
+        const giftHold = await cardHoldOn();
+        const giftCardPartCents = differenceCents + (giftJobTax?.cents ?? 0);
+        const giftBankOffered = bankPayAllowed(job.date_needed, job.start_time);
         // Q1816: at Stripe's payment-method limit, retry once without saving (never for a series, Q734).
         const diffSession = await withSavedCardLimit(saveCardForFuture === true, job.recurrence_days == null, (saveDiff) => payerWallet((walletCustomer, walletRetry) => stripe.checkout.sessions.create({
           customer: walletCustomer,
@@ -1241,6 +1267,7 @@ serve(async (req) => {
           ...(giftJobTax ? {} : { customer_update: { address: "auto" as const } }),
           line_items: diffLineItems,
           mode: "payment",
+          ...(giftHold ? { custom_text: { submit: { message: CARD_HOLD_COPY.checkout(giftCardPartCents, 0, giftBankOffered) } }, submit_type: "book" as const } : {}),
           // Every job checkout names its methods (owner 2026-10-18) and
           // presents dollars only (no Adaptive Pricing conversion).
           // JOB-112: bank only when the job is 7 or more days out.
@@ -1248,9 +1275,9 @@ serve(async (req) => {
           adaptive_pricing: { enabled: false },
           automatic_tax: { enabled: !giftJobTax },
           // 3D Secure from $300 (Q202): the hosted page runs the challenge.
-          payment_method_options: threeDSecureOptions(differenceCents + (giftJobTax?.cents ?? 0)),
+          payment_method_options: giftHold ? holdCheckoutPaymentMethodOptions(threeDSecureOptions(giftCardPartCents)) : threeDSecureOptions(giftCardPartCents),
           payment_intent_data: {
-            metadata: { job_id: jobId, customer_id: user.id, gift_card_id: giftCardId, ...giftTaxMetadata },
+            metadata: { job_id: jobId, customer_id: user.id, gift_card_id: giftCardId, card_hold: giftHold ? "1" : "", ...giftTaxMetadata },
             // Q734: honour "save my card" here too. A recurring series charges
             // each later visit to the card on the series' PaymentIntent
             // (charge-recurring-visits seriesCard), which for a gift-funded
@@ -1269,13 +1296,14 @@ serve(async (req) => {
           // JOB-049: plus the cancelled-checkout return, as the plain escrow page has.
           cancel_url: buildRedirectUrl(`/post-job?gift_card=${encodeURIComponent(giftCardId)}&checkout=cancelled&left_job=${encodeURIComponent(jobId)}`, isNative),
           expires_at: checkoutExpiresAt,
-          metadata: { job_id: jobId, customer_id: user.id, gift_card_id: giftCardId, ...giftTaxMetadata,
+          metadata: { job_id: jobId, customer_id: user.id, gift_card_id: giftCardId, card_hold: giftHold ? "1" : "", ...giftTaxMetadata,
             // wallet_save "1": stripe-webhook makes the saved card the wallet's
             // default card (Q2139) only on a session marked so ("" = unset).
             wallet_save: saveDiff ? "1" : "" },
         }, {
-          idempotencyKey: `gift-card-diff-${jobId}${priceKey}${bankPayAllowed(job.date_needed, job.start_time) ? "-ach" : ""}${checkoutKeySuffix}${walletRetry ? ":new-wallet" : ""}${saveDiff === (saveCardForFuture === true) ? "" : ":nosave"}`,
-        })), `gift shortfall ${jobId}`);
+          idempotencyKey: `gift-card-diff-${jobId}${priceKey}${giftBankOffered ? "-ach" : ""}${giftHold ? "-h" : ""}${checkoutKeySuffix}${walletRetry ? ":new-wallet" : ""}${saveDiff === (saveCardForFuture === true) ? "" : ":nosave"}`,
+          ...(giftHold ? { apiVersion: CARD_HOLD_CHECKOUT_API_VERSION } : {}),
+        } as Stripe.RequestOptions)), `gift shortfall ${jobId}`);
 
         // Record the session on the job, exactly as the full-escrow path below
         // does. Two things depend on it and BOTH were blind on this branch:
@@ -1301,7 +1329,7 @@ serve(async (req) => {
           throw new PublicError("Could not record the payment session — please try again");
         }
 
-        return new Response(JSON.stringify({ url: diffSession.url }), {
+        return new Response(JSON.stringify({ url: diffSession.url, ...(giftHold ? { cardHold: "hold" } : {}) }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
         });
       }
@@ -1506,26 +1534,7 @@ serve(async (req) => {
         paymentIntentExtras.setup_future_usage = "off_session";
       }
 
-      // ─── Card hold at posting (Q2399, owner 2026-10-25, switch card_hold_at_post) ───
-      // The poster's card is HELD, not charged, and is captured only when a
-      // Helpr is hired (create-payment capture_hold); nobody hired, the hold
-      // is cancelled (card-hold-sweep). Card and Link only: a bank payment
-      // cannot be held, so it is charged as before; Pay in 4 keeps its own
-      // checkout (Afterpay charges an instalment at authorization); a job
-      // booked from a quote is hired the moment it is paid
-      // (quote_job_funded_hires_quoter), so it is charged at once. A switch
-      // read error is OFF (featureEnabledForUser fails closed); an unreadable
-      // quote link is treated as a quote job (charged as today).
-      const quoteBooked = async (): Promise<boolean> => {
-        const { data: links, error: linkErr } = await supabaseAdmin
-          .from("job_quote_requests").select("id").eq("job_id", jobId).limit(1);
-        if (linkErr) {
-          console.error(`[create-payment] quote link read failed for job ${jobId}; no card hold: ${linkErr.message}`);
-          return true;
-        }
-        return (links ?? []).length > 0;
-      };
-      const cardHold = !payInFour && await featureEnabledForUser(supabaseAdmin, CARD_HOLD_SWITCH, user) && !(await quoteBooked());
+      const cardHold = await cardHoldOn();
       const lineItemsCents = lineItems.reduce((sum: number, li: any) => sum + Number(li?.price_data?.unit_amount ?? 0) * Number(li?.quantity ?? 1), 0);
       // A job far out SAVES the card for an off-session hold later, but only
       // when that hold could go through without the poster (under $300, an
@@ -1772,6 +1781,8 @@ serve(async (req) => {
             onboarding_fee_charged: carried.onboarding_fee_charged ?? "",
             [JOB_TAX_CALC_KEY]: carried[JOB_TAX_CALC_KEY] ?? "",
             [JOB_TAX_CENTS_KEY]: carried[JOB_TAX_CENTS_KEY] ?? "",
+            [JOB_TAXABLE_CENTS_KEY]: carried[JOB_TAXABLE_CENTS_KEY] ?? "",
+            gift_card_id: carried.gift_card_id ?? "", // JOB-099: the gift paying the other part
             card_hold: "1",
             card_hold_off_session: carried.card_hold_off_session ?? "",
             card_hold_reconfirm: oldPi,
@@ -1781,7 +1792,7 @@ serve(async (req) => {
         cancel_url: buildRedirectUrl(`/jobs/${jobId}`, isNative),
         expires_at: bucketSec + 60 * 60,
         metadata: {
-          job_id: jobId, customer_id: user.id, card_hold: "1", card_hold_reconfirm: oldPi,
+          job_id: jobId, customer_id: user.id, card_hold: "1", card_hold_reconfirm: oldPi, gift_card_id: carried.gift_card_id ?? "",
           onboarding_fee_charged: hold.onboarding_fee_cents > 0 ? "true" : "false", onboarding_fee_cents: String(hold.onboarding_fee_cents),
           [JOB_TAX_CALC_KEY]: carried[JOB_TAX_CALC_KEY] ?? "",
           [JOB_TAX_CENTS_KEY]: carried[JOB_TAX_CENTS_KEY] ?? "",

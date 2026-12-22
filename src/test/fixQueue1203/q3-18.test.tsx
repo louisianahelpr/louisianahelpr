@@ -6,6 +6,7 @@
  * @mutate src/components/sections/MySectionSheet.tsx | {i.caption && <span | {false && <span
  * @mutate src/components/declutter/DeclutterHomeView.tsx | tr(DECLUTTER_MINE_LABELS[l.value] ?? l.labelKey) | tr(l.labelKey)
  * @mutate src/components/sections/SectionCreateFab.tsx | {round ? <span aria-hidden | {false ? <span aria-hidden
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx | <SellingHowSteps folded /> | <SellingHowSteps />
  * @mutate src/components/declutter/DeclutterMyListingsView.tsx |         {!returning && <SellingHowSteps />}\n |
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | const deliverLink = params.get("tab") === "deliver" \|\| params.get("view") === "deliver"; | const deliverLink = false;
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | loadModule(() => import("./guestDeliverIntroLoad")).then((m) => (m ? m.loadGuestDeliverIntro() : untilReload())) | import("./GuestDeliverIntro").then((m) => ({ default: m.GuestDeliverIntro }))
@@ -195,7 +196,14 @@ describe("Q3-18 Selling and the guest Deliver link", () => {
     expect(esDeclutter["decl.sl.how3"]).toBe("Entréguelo. Su dinero se envía 24 horas después. Agrega su banco en su primera venta.");
     const src = [code(HOME), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n"); // MyListingsView moved out of HomeView (12-12)
     expect(src).toContain("{!returning && <SellingHowSteps />}");
-    expect(src).toContain("{!searching && !anySold && <SellingHowSteps />}");
+    // D-004: with a listing on the page the steps are one line that opens on tap.
+    expect(src).toContain("{!searching && !anySold && <SellingHowSteps folded />}");
+    cleanup();
+    render(<SellingHowSteps folded />);
+    const line = document.querySelector<HTMLDetailsElement>("details[data-selling-how]")!;
+    expect(line.open).toBe(false);
+    expect(line.querySelector("summary")?.textContent).toBe("How selling works");
+    expect(line.querySelectorAll("li")).toHaveLength(3);
   });
 
   it("FTU-1266: a signed-out Deliver for pay link shows the Deliver explainer with Sign up to deliver and Log in", () => {

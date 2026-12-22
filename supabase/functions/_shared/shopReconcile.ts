@@ -46,7 +46,7 @@ type Payout = {
   id: string; order_id: string; is_seed: boolean | null; status: string; amount_cents: number;
   stripe_transfer_id: string | null; rest_transfer_id: string | null;
 };
-type Refund = { id: string; order_id: string; is_seed: boolean | null; refund_cents: number; stripe_refund_id: string | null };
+type Refund = { id: string; order_id: string; is_seed: boolean | null; refund_cents: number; gift_refund_cents?: number | null; stripe_refund_id: string | null };
 
 const ORDER_COLS = "id, is_seed, payment_livemode, payment_plan, stripe_payment_intent_id, balance_payment_intent_id, total_cents, gift_cents, setup_fee_cents, setup_fee_state, deposit_cents, balance_cents, captured_at, balance_captured_at, status, handed_over_at";
 
@@ -92,7 +92,7 @@ export async function reconcileShops(
     return { rows: res.rows, ok: !cap };
   };
   const payouts = await readMoney<Payout>("shop_payouts", "id, order_id, is_seed, status, amount_cents, stripe_transfer_id, rest_transfer_id");
-  const refundCols = "id, order_id, is_seed, status, refund_cents, stripe_refund_id";
+  const refundCols = "id, order_id, is_seed, status, refund_cents, gift_refund_cents, stripe_refund_id";
   const refunds = await readMoney<Refund & { status: string }>("shop_refunds", refundCols);
   const deliveryRefunds = await readMoney<Refund & { status: string }>("shop_delivery_refunds", refundCols);
   out.scanned.payouts = payouts.rows.length;
@@ -188,7 +188,10 @@ export async function reconcileShops(
       const o = byId.get(r.order_id);
       if (!o || r.status !== "succeeded") continue;
       const id = r.stripe_refund_id;
+      // SHO-307: the gift share went back to the buyer's gift balance; Stripe was only ever asked for the rest.
+      const onCard = Number(r.refund_cents) - Number(r.gift_refund_cents ?? 0);
       if (!id) {
+        if (onCard === 0) continue;
         out.refundMismatch.push(hit(o, r.id, { table, recorded_cents: r.refund_cents, problem: "no Stripe refund recorded" }));
         continue;
       }
@@ -198,7 +201,7 @@ export async function reconcileShops(
           if (re === undefined) return;
           // 'pending' is a refund on its way (bank payments take days); failed and canceled never arrive.
           const moving = re?.status === "succeeded" || re?.status === "pending";
-          if (moving && Number(re?.amount) === Number(r.refund_cents)) return;
+          if (moving && Number(re?.amount) === onCard) return;
           out.refundMismatch.push(hit(o, r.id, {
             table, refund: id, recorded_cents: r.refund_cents,
             stripe_status: re?.status ?? "missing", stripe_refund_cents: re?.amount ?? null,

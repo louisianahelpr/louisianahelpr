@@ -237,7 +237,7 @@ describe("fix queue 12-03 Q4-31", () => {
 
   it("DEC-294: a payout settled by hand tells its payee it was sent", () => {
     const f = flat("admin_payout_settle_by_hand");
-    expect(DEFS.get("admin_payout_settle_by_hand")?.file).toBe("20261203231748_payout_notices_say_what_happened.sql");
+    expect(DEFS.get("admin_payout_settle_by_hand")?.file).toBe("20261221209007_shops_refund_gift_share.sql");
     expect(f).toContain("PERFORM public.declutter_notify(v_payee, 'payment', 'Your payout was sent',");
     expect(f).toContain("public.declutter_order_items_named(v_paid_order)");
   });

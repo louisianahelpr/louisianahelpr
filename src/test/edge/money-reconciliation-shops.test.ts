@@ -15,7 +15,9 @@
  * @mutate supabase/functions/_shared/shopReconcile.ts | const card = Number(o.total_cents) - Number(o.gift_cents ?? 0); | const card = Number(o.total_cents);
  * @mutate supabase/functions/_shared/shopReconcile.ts | !missing.length && sent === Number(p.amount_cents) | !missing.length
  * @mutate supabase/functions/_shared/shopReconcile.ts | [p.stripe_transfer_id, p.rest_transfer_id] | [p.stripe_transfer_id]
- * @mutate supabase/functions/_shared/shopReconcile.ts | if (moving && Number(re?.amount) === Number(r.refund_cents)) return; | if (moving) return;
+ * @mutate supabase/functions/_shared/shopReconcile.ts | if (onCard === 0) continue; |
+ * @mutate supabase/functions/_shared/shopReconcile.ts | - Number(r.gift_refund_cents ?? 0) | - 0
+ * @mutate supabase/functions/_shared/shopReconcile.ts | if (moving && Number(re?.amount) === onCard) return; | if (moving) return;
  * @mutate supabase/functions/_shared/shopReconcile.ts | o.status === "handed_over" && at < due && !paidOut.has(o.id) | false
  * @mutate supabase/functions/_shared/shopReconcile.ts | at < due && | true &&
  * @mutate supabase/functions/_shared/shopReconcile.ts | o.payment_livemode !== false && | true &&
@@ -130,6 +132,19 @@ describe("money-reconciliation: Shops against Stripe (SHO-518)", () => {
     // The same fee order with only the goods charged is short.
     charges({ pi_g: { status: "succeeded", amount_received: 1190 }, pi_f: { status: "succeeded", amount_received: 2190 }, pi_b: { status: "succeeded", amount_received: 2190 } });
     expect(shopFindings((await run()).b).flatMap((f) => f.sample.map((s) => s.row_id))).toEqual(["fee"]);
+  });
+
+  it("SHO-307: a refund with a gift share is compared on its card part, and an all-gift refund needs no Stripe refund", async () => {
+    seed({
+      payouts: [payout()],
+      refunds: [refund({ refund_cents: 2097, gift_refund_cents: 1000 })],
+      deliveryRefunds: [refund({ id: "dref-g", refund_cents: 500, gift_refund_cents: 500, stripe_refund_id: null })],
+    });
+    stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_1", amount: 2000 });
+    stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_1", status: "succeeded", amount: 1097 });
+    expect(shopFindings((await run()).b)).toEqual([]);
+    stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_1", status: "succeeded", amount: 2097 });
+    expect(shopFindings((await run()).b).flatMap((f) => f.sample.map((x) => x.row_id))).toEqual(["ref-1"]);
   });
 
   it("checks both charges of a half-now order", async () => {

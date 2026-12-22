@@ -5940,6 +5940,8 @@ export type Database = {
           declutter_order_id: string | null
           restored_declutter_refund_key: string | null
           restored_from_declutter_order_id: string | null
+          restored_from_shop_order_id: string | null
+          restored_shop_refund_key: string | null
           split_for_declutter_order_id: string | null
           shop_order_id: string | null
           split_for_shop_order_id: string | null
@@ -5972,6 +5974,8 @@ export type Database = {
           declutter_order_id?: string | null
           restored_declutter_refund_key?: string | null
           restored_from_declutter_order_id?: string | null
+          restored_from_shop_order_id?: string | null
+          restored_shop_refund_key?: string | null
           split_for_declutter_order_id?: string | null
           shop_order_id?: string | null
           split_for_shop_order_id?: string | null
@@ -6004,6 +6008,8 @@ export type Database = {
           declutter_order_id?: string | null
           restored_declutter_refund_key?: string | null
           restored_from_declutter_order_id?: string | null
+          restored_from_shop_order_id?: string | null
+          restored_shop_refund_key?: string | null
           split_for_declutter_order_id?: string | null
           shop_order_id?: string | null
           split_for_shop_order_id?: string | null
@@ -14576,6 +14582,7 @@ export type Database = {
           attempts: number
           created_at: string
           executed_at: string | null
+          gift_refund_cents: number
           id: string
           is_seed: boolean
           last_error: string | null
@@ -14591,6 +14598,7 @@ export type Database = {
           attempts?: number
           created_at?: string
           executed_at?: string | null
+          gift_refund_cents?: number
           id?: string
           is_seed?: boolean
           last_error?: string | null
@@ -14606,6 +14614,7 @@ export type Database = {
           attempts?: number
           created_at?: string
           executed_at?: string | null
+          gift_refund_cents?: number
           id?: string
           is_seed?: boolean
           last_error?: string | null
@@ -15961,6 +15970,7 @@ export type Database = {
           created_at: string
           executed_at: string | null
           fee_policy: string
+          gift_refund_cents: number
           held_notified_at: string | null
           id: string
           is_seed: boolean
@@ -15992,6 +16002,7 @@ export type Database = {
           created_at?: string
           executed_at?: string | null
           fee_policy: string
+          gift_refund_cents?: number
           held_notified_at?: string | null
           id?: string
           is_seed?: boolean
@@ -16023,6 +16034,7 @@ export type Database = {
           created_at?: string
           executed_at?: string | null
           fee_policy?: string
+          gift_refund_cents?: number
           held_notified_at?: string | null
           id?: string
           is_seed?: boolean

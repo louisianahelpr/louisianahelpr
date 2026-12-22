@@ -213,7 +213,6 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   }
 
   const policy = cancelPolicyText(t.cancel_policy, t.ready_tap_cancel);
-  const feeCents = itemsCents > 0 ? buyerFeeCents(itemsCents) : 0;
   const setupFeeCents = itemsCents > 0 ? setupFeeOwed : 0;
   const atHome = chosen.some((l) => l.item.at_buyer === true);
   // One address per calculation: an at-home cleaning is ordered on its own (the server refuses a mix too).
@@ -228,6 +227,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   const delivering = delivers && wantsDelivery;
   const helpring = helprOffered && wantsHelpr;
   const deliveryCents = delivering ? offer.data?.fee_cents ?? 0 : 0;
+  // SHO-201 (owner 12-22): the buyer's fee is on the items plus the shop's own delivery fee; never a Helpr's.
+  const feeCents = itemsCents > 0 ? buyerFeeCents(itemsCents + deliveryCents) : 0;
   const addrProblem = delivering || helpring ? deliveryAddressProblem(addr) : null;
   const dropoff = { line1: addr.line1.trim(), ...(addr.line2.trim() ? { line2: addr.line2.trim() } : {}), city: addr.city.trim(), postal_code: addr.postal_code.trim() };
   const addrKey = JSON.stringify(dropoff);

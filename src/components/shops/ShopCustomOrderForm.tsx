@@ -101,6 +101,8 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   // The price shown is the price sent: only a quote for the address as typed now counts.
   const helprCents = how === "helpr" && quote?.for === addrKey ? quote.q.delivery_cents : null;
   const deliveryCents = how === "shop" ? offer.data?.fee_cents ?? 0 : helprCents ?? 0;
+  // SHO-201 (owner 12-22): the buyer's fee is on the price plus the shop's own delivery fee; never a Helpr's.
+  const feeCents = buyerFeeCents(price + (how === "shop" ? deliveryCents : 0));
   const canSend = !!readyDate && dateProblem === null && !opening && price > 0 && addrProblem === null
     && (!atHome || workAddressOk(svc)) && (how !== "helpr" || helprCents !== null);
 
@@ -191,7 +193,7 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
           </div>
         ) : null}
         {setupFeeCents > 0 ? <div className="flex justify-between gap-2"><dt>{words("shb.co.setupFee")}</dt><dd data-testid="shop-custom-order-setup-fee">{formatCents(setupFeeCents)}</dd></div> : null}
-        <div className="flex justify-between gap-2 font-semibold"><dt>{words("shb.co.total")}</dt><dd data-testid="shop-custom-order-total">{formatCents(price + buyerFeeCents(price) + setupFeeCents + deliveryCents)}</dd></div>
+        <div className="flex justify-between gap-2 font-semibold"><dt>{words("shb.co.total")}</dt><dd data-testid="shop-custom-order-total">{formatCents(price + feeCents + setupFeeCents + deliveryCents)}</dd></div>
         <p className="text-ds-11 text-muted-foreground">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${words("shb.co.tax")}`}</p>
       </dl>
       <div className="space-y-1">

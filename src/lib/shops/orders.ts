@@ -692,9 +692,10 @@ export async function adminSettleHeldShopRefund(refundRowId: string, refundId: s
   return typeof data.result === "string" ? data.result : "";
 }
 
-/** F1 (owner 2026-10-18): 5% of the items, rounded, + 70 cents; the same rule as the order's table CHECK. */
-export function buyerFeeCents(itemsCents: number): number {
-  return Math.round(itemsCents * 0.05) + 70;
+/** F1 (owner 2026-10-18): 5% of the items, rounded, + 70 cents; the same rule as the order's table CHECK. When the
+ * shop itself delivers, the base is the items plus its delivery fee (SHO-201, owner 2026-12-22). */
+export function buyerFeeCents(baseCents: number): number {
+  return Math.round(baseCents * 0.05) + 70;
 }
 
 export { formatCents } from "./formatCents";

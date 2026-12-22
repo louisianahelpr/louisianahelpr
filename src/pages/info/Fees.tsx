@@ -32,6 +32,9 @@ export default function Fees() {
         <li className={INFO_CARD_ROW} data-fees-terms="">
           {t("fees.termsLead")} <Link to="/terms" className="link-standard">{t("fees.termsLink")}</Link>.
         </li>
+        {/* FTU-0682 (owner 12-22): sales tax and boost, one short line each, after the Jobs sentences. */}
+        <li className={INFO_CARD_ROW} data-fees-extra="tax">{t("fees.salesTax")}</li>
+        <li className={INFO_CARD_ROW} data-fees-extra="boost">{t("fees.boost")}</li>
       </ul>
     </section>
   );

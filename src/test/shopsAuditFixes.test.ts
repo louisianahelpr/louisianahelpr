@@ -28,7 +28,7 @@
  * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql |         (NEW.title IN ('New order', 'New preorder', 'Payment sent') AND NEW.link LIKE '/shops/dashboard%') |         (NEW.title IN ('New preorder', 'Payment sent') AND NEW.link LIKE '/shops/dashboard%')
  * @mutate supabase/migrations/20261108201655_shops_order_emails.sql |   WHEN (NEW.status = 'succeeded' AND OLD.status IS DISTINCT FROM 'succeeded') |   WHEN (NEW.status = 'failed')
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { blankSqlComments } from "./helpers/blankNonCode";
@@ -110,9 +110,13 @@ describe("shops audit 11-08 #6: Shops notices have their own switches", () => {
 describe("shops audit 11-08 #7: Shops emails its key events", () => {
   const mig = flat(blankSqlComments(readFileSync(join(MIG_DIR, "20261108201655_shops_order_emails.sql"), "utf8")));
   it("the email trigger covers the shop's new order and payout and the buyer's accepted / ready / refunded / cancelled", () => {
-    expect(mig).toContain("CREATE TRIGGER trg_email_shop_order_notice AFTER INSERT ON public.notifications");
-    expect(mig).toContain("WHEN (NEW.type = 'shops_orders' AND ( (NEW.title IN ('New order', 'Payment sent') AND NEW.link LIKE '/shops/dashboard%')");
-    expect(mig).toContain("OR (NEW.title IN ('Order accepted', 'Your order is ready', 'Order refunded', 'Order cancelled by the shop') AND NEW.link LIKE '/shops/orders%')))");
+    // The newest migration that creates the trigger, not the first one (SHO-284 added titles).
+    const trig = readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort()
+      .map((f) => flat(blankSqlComments(readFileSync(join(MIG_DIR, f), "utf8"))))
+      .filter((sql) => sql.includes("CREATE TRIGGER trg_email_shop_order_notice")).at(-1) ?? "";
+    expect(trig).toContain("CREATE TRIGGER trg_email_shop_order_notice AFTER INSERT ON public.notifications");
+    expect(trig).toContain("WHEN (NEW.type = 'shops_orders' AND ( (NEW.title IN ('New order', 'New preorder', 'Payment sent') AND NEW.link LIKE '/shops/dashboard%')");
+    expect(trig).toMatch(/OR \(NEW\.title IN \('Order accepted', 'Your order is ready', 'Order refunded', 'Order cancelled by the shop',[^)]*\) AND NEW\.link LIKE '\/shops\/orders%'\)/);
     expect(body("email_shop_order_notice")).toContain("PERFORM public.send_notice_email(NEW.user_id, NEW.title, NEW.message, NEW.type, NEW.link, NULL)");
   });
   it("those titles are still what the newest Shops functions send", () => {

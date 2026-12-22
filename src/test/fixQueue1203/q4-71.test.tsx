@@ -16,7 +16,7 @@
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | {offerBusiness && business && <BusinessChoiceBeforeAccount | {false && business && <BusinessChoiceBeforeAccount
  * @mutate src/components/payouts/PayoutBusinessFields.tsx |   if (!profile \|\| profile.stripe_account_id) return null; |   if (!profile) return null;
  * @mutate src/components/payouts/PayoutSetupJobNotice.tsx | {business && !profile.stripe_account_id && <PayoutBusinessFields | {false && <PayoutBusinessFields
- * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | wordInLang("mny.hp.later", "Later") | "Later"
+ * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | : wordInLang("mny.hp.later", "Later")} | : "Later"}
  * @mutate src/components/payouts/PayoutSetupJobNotice.tsx | text: wordInLang(started ? "mny.hp.finish" : "mny.hp.setUp", step.text), | text: step.text,
  * @mutate src/lib/i18n/enMoneyTiles.ts | "mt.reaches": "In your Stripe balance {day}, then your bank within 2 business days" | "mt.reaches": "Reaches your wallet {day}"
  * @mutate src/lib/i18n/enMoneyTiles.ts | "mt.firstReaches": "First pay in your Stripe balance {day}, then your bank within 2 business days" | "mt.firstReaches": "First reaches your wallet {day}"

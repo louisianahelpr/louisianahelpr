@@ -15,7 +15,7 @@ type Offer = (userId: string) => Promise<boolean>;
 const DeliverPayoutOfferContext = createContext<Offer | null>(null);
 
 export function DeliverPayoutPromptHost({ children }: { children: ReactNode }) {
-  const prompt = useHiredPayoutPrompt();
+  const prompt = useHiredPayoutPrompt("delivery");
   return (
     <DeliverPayoutOfferContext.Provider value={prompt.offer}>
       {children}
@@ -30,7 +30,7 @@ export function DeliverPayoutPromptHost({ children }: { children: ReactNode }) {
  */
 export function useDeliverPayoutOffer(): { offer: Offer; dialog: ReactNode } {
   const hosted = useContext(DeliverPayoutOfferContext);
-  const own = useHiredPayoutPrompt();
+  const own = useHiredPayoutPrompt("delivery");
   if (hosted) return { offer: hosted, dialog: null };
   return {
     offer: own.offer,

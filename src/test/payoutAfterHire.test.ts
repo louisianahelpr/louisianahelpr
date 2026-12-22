@@ -114,7 +114,7 @@ describe("payout setup after the hire", () => {
     const { esMoneyPages } = await import("@/lib/i18n/esMoneyPages");
     expect(enMoneyPages["mny.hp.body"]).toBe(appCopy.HIRED_PAYOUT_BODY);
     expect(esMoneyPages["mny.hp.body"]).not.toMatch(/identificaci|identidad/i);
-    expect(code("src/components/payouts/HiredPayoutSetupDialog.tsx")).toMatch(/<HiredIdStepLine \/>/);
+    expect(code("src/components/payouts/HiredPayoutSetupDialog.tsx")).toMatch(/<HiredStep\s+name="id"/);
   });
 
   it("(u1) both accept-complete paths offer the 'You're hired' prompt", () => {

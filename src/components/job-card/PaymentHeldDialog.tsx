@@ -3,6 +3,7 @@ import { formatJobDate } from "@/lib/dateUtils";
 import { confirmOpensMs } from "@/lib/jobDate";
 import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../supabase/functions/_shared/escrowTiming";
 import { STANDARD_PAYOUT_WINDOW, STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
+import { needsIdentityCheck, useMyIdentityProfile } from "@/lib/identityCheck";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
@@ -109,13 +110,14 @@ function HelprWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: 
   useLanguage(); // JOB-178 (Q4-58): the sheet's own lines in the Helpr's language (jh.hired.*; the steps are jw.hired.*)
   const name = who?.name?.trim().split(/\s+/)[0] || null;
   const idCheckOn = useIdentityCheckOnStore();
+  const needsId = needsIdentityCheck(useMyIdentityProfile()); // JOB-176: its own step, only while it is still to do
   return (
     <WhatNextSheet
       open
       onClose={onClose}
       title={wordInLang("jh.hired.title", "You're hired")}
       lead={<>{name ? <>{wordInLang("jh.hired.picked", `${name} picked you.`, { name })}{" "}</> : null}<span data-payment-held="">{heldSentence()}</span></>}
-      steps={helprDaySteps(who, name, idCheckOn)}
+      steps={helprDaySteps(who, name, idCheckOn, needsId)}
       primary={{ label: wordInLang("jp.wn.gotIt", "Got it"), acknowledge: true }}
     />
   );
@@ -140,12 +142,20 @@ export function helprConfirmDetail(who: PaymentHeldWho | null, now: Date = new D
  * Q3-23 review: the ID clause shows only while the identity_check switch is on (HelperTrackerPanel gates On my way
  * through needsIdentityCheck, false while off), and every line reads Spanish in Spanish (jw.hired.*).
  */
-function helprDaySteps(who: PaymentHeldWho | null, name: string | null, idCheckOn: boolean) {
+function helprDaySteps(who: PaymentHeldWho | null, name: string | null, idCheckOn: boolean, needsId: boolean) {
   const hours = Math.round(ON_MY_WAY_LEAD_MS / 3_600_000);
   const poster = name ?? wordInLang("jw.hired.poster", "The person who posted it");
   const vars = { hours, name: poster };
   return [
     { key: "accepted", label: wordInLang("jw.hired.accepted", "You accepted"), detail: wordInLang("jw.hired.today", "Today"), state: "done" as const },
+    ...(needsId
+      ? [{
+          key: "id",
+          label: wordInLang("jw.hired.id", "Verify your ID"),
+          detail: wordInLang("jw.hired.idDetail", "Before you head out, about 2 minutes. You can't tap I'm on my way until it's done. The button is on the job card."),
+          state: "now" as const,
+        }]
+      : []),
     {
       key: "confirm",
       label: who?.dateNeeded

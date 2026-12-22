@@ -186,6 +186,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "rv.rules": "No verán su reseña hasta que dejen la suya, o después de 14 días. No puede cambiarla una vez enviada.",
   "jw.hired.accepted": "Usted aceptó",
   "jw.hired.today": "Hoy",
+  "jw.hired.id": "Verifique su identidad",
+  "jw.hired.idDetail": "Antes de salir, unos 2 minutos. No puede tocar Voy en camino hasta terminarla. El botón está en la tarjeta del trabajo.",
   "jw.hired.confirmOn": "Confirme el día antes, {date}",
   "jw.hired.confirm": "Confirme el día antes",
   "jw.hired.confirmDetail": "Se abre en la tarjeta del trabajo el día antes. Si no confirma, el trabajo se les ofrece a otros Helprs.",

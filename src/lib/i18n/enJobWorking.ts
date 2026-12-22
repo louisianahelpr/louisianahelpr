@@ -204,6 +204,8 @@ export const enJobWorking = {
   // jw.hired.otwDetailId is drawn only while identityCheckOn() is true.
   "jw.hired.accepted": "You accepted",
   "jw.hired.today": "Today",
+  "jw.hired.id": "Verify your ID",
+  "jw.hired.idDetail": "Before you head out, about 2 minutes. You can't tap I'm on my way until it's done. The button is on the job card.",
   "jw.hired.confirmOn": "Confirm the day before {date}",
   "jw.hired.confirm": "Confirm the day before",
   "jw.hired.confirmDetail": "It opens on the job card the day before. If you don't confirm, the job is offered to other Helprs.",

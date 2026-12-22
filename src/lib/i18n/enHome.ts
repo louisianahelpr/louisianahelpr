@@ -112,7 +112,7 @@ export const enHome = {
   "home.seeMore": "See {n} more",
   "home.fj.howPays": "How paying works",
   "home.fj.paysShort": "The money for a job is held safely and paid out only after the work is approved.",
-  "home.fj.hireBody": "If you hire: pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until you approve the work.",
+  "home.fj.hireBody": "If you hire: you're only charged when you hire a Helpr. The money is held until you approve the work.",
   "home.boost.unconfirmed": "Couldn’t confirm this boost. Check the job in Jobs › Posted.",
   "home.boost.otherAccount": "That boost belongs to a different account.",
   "home.boost.switchingOn": "Payment went through. Your boost will show on the job in a minute.",

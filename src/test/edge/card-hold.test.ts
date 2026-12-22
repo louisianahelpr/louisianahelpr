@@ -193,7 +193,8 @@ describe("card hold at posting (Q2399)", () => {
       expect(args?.payment_method_options?.card?.capture_method).toBe("manual");
       expect(args?.payment_method_options?.link?.capture_method).toBe("manual");
       expect(args?.payment_method_options?.us_bank_account).toBeUndefined();
-      expect(args?.payment_method_types).toContain("us_bank_account");
+      // JOB-112 (owner 12-22): bank only when the job is 7 or more days out.
+      expect(args?.payment_method_types).toEqual(["card", "link"]);
       expect(args?.metadata?.card_hold).toBe("1");
       expect(args?.payment_intent_data?.metadata?.card_hold).toBe("1");
       expect(opts?.apiVersion).toBe("2025-09-30.clover");

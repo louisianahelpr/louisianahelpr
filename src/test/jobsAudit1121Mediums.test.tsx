@@ -42,7 +42,7 @@
  * @mutate src/components/postjob/PostJobStepRail.tsx | {done \|\| n > POST_JOB_SCREEN_COUNT ? <Check | {done ? <Check
  *
  * G3: the card hold was explained three different ways (held until accepted / not charged until accepted / saved).
- * @mutate supabase/functions/_shared/cardHoldCopy.ts | postPromise: "Pay by card and you're only charged when you hire a Helpr. | postPromise: "Your card is held, not charged, until a Helpr accepts your offer.
+ * @mutate supabase/functions/_shared/cardHoldCopy.ts | postPromise: "You're only charged when you hire a Helpr. | postPromise: "Your card is held, not charged, until a Helpr accepts your offer.
  * @mutate src/lib/i18n/enJobPoster.ts | "Your card isn't charged until you hire a Helpr." | "Your card isn't charged until a Helpr accepts your offer."
  *
  * G19: Post a job's search found nothing for "gutter".

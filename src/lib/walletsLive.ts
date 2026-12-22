@@ -14,9 +14,13 @@ import { wordInLang } from "@/lib/i18n/inLang";
  */
 export const LIVE_WALLETS: readonly string[] = ["Apple Pay", "Google Pay"];
 
-/** "Next: pay by card, Apple Pay, Google Pay or bank on a secure page." (job checkouts allow card, Link and US bank). */
-export function payNextLine(wallets: readonly string[] = LIVE_WALLETS): string {
+/**
+ * "Next: pay by card, Apple Pay, Google Pay or bank on a secure page." JOB-112 (owner 12-22): bank is offered only when
+ * the job is 7 or more days out, so every other job's line names no bank (`bank` false).
+ */
+export function payNextLine(wallets: readonly string[] = LIVE_WALLETS, bank = false): string {
   const ways = ["card", ...wallets];
+  if (!bank) return `Next: pay by ${ways.length > 1 ? `${ways.slice(0, -1).join(", ")} or ` : ""}${ways[ways.length - 1]} on a secure page.`;
   return `Next: pay by ${ways.join(", ")} or bank on a secure page.`;
 }
 
@@ -37,7 +41,9 @@ export function payNextSavedInLang(wallets: readonly string[] = LIVE_WALLETS): s
 }
 
 /** payNextLine in the reader's language (audit 12-1 High #4): English word for word; Spanish names "tarjeta". */
-export function payNextInLang(wallets: readonly string[] = LIVE_WALLETS): string {
+export function payNextInLang(bank = false, wallets: readonly string[] = LIVE_WALLETS): string {
   const card = wordInLang("postJob.m.card", "card");
-  return wordInLang("postJob.m.payNext", payNextLine(wallets), { ways: [card, ...wallets].join(", ") });
+  const ways = [card, ...wallets];
+  if (!bank) return wordInLang("postJob.m.payNextNoBank", payNextLine(wallets), { ways: ways.slice(0, -1).join(", "), last: ways[ways.length - 1] });
+  return wordInLang("postJob.m.payNext", payNextLine(wallets, true), { ways: ways.join(", ") });
 }

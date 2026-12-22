@@ -44,16 +44,23 @@ export const CARD_HOLD_COPY = {
   // every screen: you're only charged when you hire (held now, or saved and held later for a job far out).
   // FTU-0286 / JOB-114 (audit 12-03): every hold line ends the same way, "until you approve the work" (escrowTiming.ts).
   // Review shows `postPromiseCharge` alone, since its card or pay button says the hold once.
-  postPromise: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until you approve the work.",
-  postPromiseCharge: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post.",
+  // JOB-112 (owner 12-22): bank is offered only 7 or more days out and its refund is less the processing cost, so the
+  // plain lines name no bank, and the `Bank` pair is said only where the payment page shows it (bankPayShown).
+  postPromise: "You're only charged when you hire a Helpr. The money is held until you approve the work.",
+  postPromiseCharge: "You're only charged when you hire a Helpr.",
+  postPromiseBank: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post, and a refund is less the processing cost. Either way the money is held until you approve the work.",
+  postPromiseChargeBank: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post, and a refund is less the processing cost.",
   /**
    * JOB-099 (audit 12-03): a gift card that covers part of the job. create-payment's gift-shortfall session charges the
    * rest at once (no hold), so the hire-only promise above is not said then.
    */
   giftRest: "Your gift card pays first. Anything left is charged when you post, and held until you approve the work.",
-  checkout: (amountCents: number, feeCents = 0) => {
+  checkout: (amountCents: number, feeCents = 0, bankShown = false) => {
     const note = setupFeeNote(feeCents);
-    return `Your card is held for ${holdDollars(amountCents)}${note.including}, not charged. You're only charged when you hire a Helpr.${note.once} Paying by bank? It's charged now. Either way, the money is held until you approve the work.`;
+    const rest = bankShown
+      ? "Paying by bank? It's charged now, your job goes live when it arrives, and a refund is less the processing cost. Either way, the money is held until you approve the work."
+      : "The money is held until you approve the work.";
+    return `Your card is held for ${holdDollars(amountCents)}${note.including}, not charged. You're only charged when you hire a Helpr.${note.once} ${rest}`;
   },
   heldTitle: "Your card is on hold",
   held: (amountCents: number, feeCents = 0) => {

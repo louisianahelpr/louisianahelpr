@@ -11,6 +11,7 @@
  *   (7) the card fee not known yet: the debt is booked from the estimate and says so.
  *   (8) only the seller can confirm the item is back.
  *   (9) a request settled under the old rule still reads as refunded in full.
+ *   (10) one our team settled at once as nobody's fault (the reason is only on the refund) still reads as refunded in full.
  *
  *   node src/test/pglite/v622NotAsDescribedFullRefund.pglite.mjs                     # all PASS
  *   NEW_MIGRATION=skip node src/test/pglite/v622NotAsDescribedFullRefund.pglite.mjs  # RED: the previous definitions
@@ -182,6 +183,14 @@ const old = await returning("not_as_described");
 await q(`INSERT INTO public.declutter_refunds (id, order_id, stripe_payment_intent_id, reason, fee_policy, paid_cents, refund_cents) VALUES ($1, $2, 'pi_old', 'refund_request_full', 'keep_card_fee', 2500, 2397)`, [U(600), old.o]);
 await q(`UPDATE public.declutter_refund_requests SET status = 'agreed', refund_id = $1, settled_at = now() WHERE id = $2`, [U(600), old.r]);
 check((await shown(old)) === 2397, "(9) one settled under the old rule still reads as refunded in full", String(await shown(old)));
+
+// Our team decides after the item is already back: the refund carries admin_no_fault, the request does not.
+const team = await returning("not_as_described");
+await q(`UPDATE public.declutter_refund_requests SET status = 'to_admin' WHERE id = $1`, [team.r]);
+const teamOut = (await q(`SELECT public.declutter_refund_after_handover($1, 'admin_no_fault', NULL) AS r`, [team.o]))[0].r;
+await q(`UPDATE public.declutter_refund_requests SET status = 'agreed', refund_id = $1, settled_at = now() WHERE id = $2`, [teamOut.refund_id, team.r]);
+const teamSent = (await refunds(team))[0]?.refund_cents;
+check(teamSent === 2397 && teamSent >= (await shown(team)), "(10) our team's no-fault refund still reads as refunded in full", JSON.stringify({ teamSent, shown: await shown(team) }));
 
 const w = await returning("not_as_described");
 const byBuyer = await gotItBack(w, w.b);

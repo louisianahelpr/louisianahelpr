@@ -5,7 +5,7 @@
  * reachable through two calendar pickers. It now opens on "Last year (YYYY)" in tax season.
  * JOB-341: payout timing said "the regular payout schedule", "run automatically" and "Reaches your wallet". Each now
  * says the real two steps: 3 days after approval to the Stripe balance, then the bank within 2 business days.
- * JOB-340 / FTU-0683: the hire prompt and the job card's "Set up payouts" created every account as an individual, with
+ * JOB-340 / FTU-0683: the hire prompt and the job card's "Add your bank" created every account as an individual, with
  * no Face ID check. Both now offer the LLC choice (while no account exists) and ask Face ID first, as the Money page does.
  * JOB-345: the hire prompt, the job card step and the payout errors were English for Spanish members.
  *
@@ -213,7 +213,7 @@ describe("JOB-340 / FTU-0683: the hire prompt and the job card can make a busine
     expect(h.order).toEqual([]);
   });
 
-  it("FTU-0683: the job card's Set up payouts offers the same choice; an account already on file hides it", async () => {
+  it("FTU-0683: the job card's Add your bank offers the same choice; an account already on file hides it", async () => {
     render(<PayoutSetupJobNotice amountLabel="$40" />);
     fireEvent.click(screen.getByRole("checkbox", { name: /registered business/ }));
     fireEvent.change(screen.getByLabelText("Business legal name"), { target: { value: "Acadiana Movers Inc" } });
@@ -259,7 +259,7 @@ describe("JOB-345: the hire prompt, the job card step and the payout errors in S
     render(<PayoutSetupJobNotice amountLabel="$40" />);
     expect(document.body.textContent).toContain("$40 se paga después del trabajo, una vez que agregue su banco");
     expect(screen.getByRole("button", { name: esMoneyPages["mny.hp.setUp"] })).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/You're hired|Finish payout setup|Set up payouts|is held until then|paid after the job/);
+    expect(document.body.textContent).not.toMatch(/You're hired|Finish with Stripe|Add your bank|is held until then|paid after the job/);
   });
 });
 

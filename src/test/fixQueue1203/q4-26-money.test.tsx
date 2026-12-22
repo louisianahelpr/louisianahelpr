@@ -103,7 +103,7 @@ beforeEach(() => {
 const settle = async () => { await screen.findByText("bank account section", undefined, { timeout: 3000 }); await act(async () => { await new Promise((r) => setTimeout(r, 30)); }); };
 
 describe("Q4-26 Money tab", () => {
-  it("FTU-1347: ?tab=payment (Payout settings, Check your bank details, Set up payouts) scrolls to the payout account", async () => {
+  it("FTU-1347: ?tab=payment (Payout settings, Check your bank details, Add your bank) scrolls to the payout account", async () => {
     renderTab("/profile?tab=payment");
     await settle();
     expect(scrolled).toContain("earnings-bank-account");

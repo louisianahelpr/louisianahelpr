@@ -134,7 +134,7 @@ describe("Owner 2026-10-30: tips wait until the Helpr has verified their ID", ()
 
 describe("F29: a Helpr whose payout setup is not finished is never offered a tip", () => {
   it("the line names the Helpr and says why, in plain words", () => {
-    expect(LINE).toBe("Hallie hasn't finished payout setup yet, so a tip can't reach them. You can tip once they do.");
+    expect(LINE).toBe("Hallie hasn't added their bank yet, so a tip can't reach them. You can tip once they do.");
   });
 
   it("tip sheet: no amounts and no Tip button, just the line; create-payment is never called", async () => {

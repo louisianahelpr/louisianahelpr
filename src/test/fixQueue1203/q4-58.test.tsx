@@ -382,12 +382,12 @@ describe("JOB-178 (review): the rest of the offer flow in Spanish", () => {
     expect(screen.getByRole("button", { name: "Más tarde" })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Thanks for accepting|Payout account connected|not booked yet|Later\b|Needed/);
     expect(awardBlockCopy("helper_identity_unverified").title).toBe("Verifique su identificación con Stripe");
-    expect(acceptPendingCopy(["payout_setup", "stripe_id"]).body).toMatch(/^Todavía no tiene el trabajo\. Para aceptarlo del todo, configure sus pagos y verifique/);
+    expect(acceptPendingCopy(["payout_setup", "stripe_id"]).body).toMatch(/^Todavía no tiene el trabajo\. Para aceptarlo del todo, agregue su banco y verifique/);
     expect(pendingAcceptStatus(["stripe_id"]).headline).toBe("Todavía no lo aceptó: falta verificar su identificación con Stripe.");
   });
 
   it("JOB-178: the accept gate's English is unchanged (and has no em dash)", () => {
-    expect(acceptPendingCopy(["payout_setup"]).body).toBe("You're not booked yet. To fully accept, set up payouts. As soon as that's done, your accept goes through and we let the person who posted the job know.");
+    expect(acceptPendingCopy(["payout_setup"]).body).toBe("You're not booked yet. To fully accept, add your bank. As soon as that's done, your accept goes through and we let the person who posted the job know.");
     expect(enJobsHelpr["jh.gate.pendBoth"]).toBe(acceptPendingCopy(["payout_setup", "stripe_id"]).body);
     expect(enJobsHelpr["jh.gate.pendId"]).toBe(acceptPendingCopy(["stripe_id"]).body);
     expect(enJobsHelpr["jh.gate.pendOther"]).toBe(acceptPendingCopy([]).body);

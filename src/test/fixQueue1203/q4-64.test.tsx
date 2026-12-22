@@ -6,8 +6,8 @@
  *
  * @mutate src/components/declutter/FreeAskSheet.tsx |     : usual.data && bookable.isSuccess ? usual.data.filter((w) => !okDays \|\| okDays.includes(w.weekday)) : null; |     : usual.data ?? null;
  * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |           = ANY (public.declutter_free_ask_weekdays(p_item_id))) IS NOT TRUE THEN |           = ANY (ARRAY[0,1,2,3,4,5,6]::smallint[])) IS NOT TRUE THEN
- * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | THEN 'Set up payouts in You › Money to get your $%s. We send it as soon as you do.' | THEN 'Set up payouts in Settings to get your $%s. We send it as soon as you do.'
- * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | THEN '/profile?tab=earnings' ELSE '/declutter?tab=selling' END | THEN '/declutter?tab=selling' ELSE '/declutter?tab=selling' END
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | THEN 'Add your bank in You › Money to get your $%s. We send it as soon as you do.' | THEN 'Add your bank in Settings to get your $%s. We send it as soon as you do.'
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | THEN '/profile?tab=earnings' ELSE '/declutter?tab=selling' END | THEN '/declutter?tab=selling' ELSE '/declutter?tab=selling' END
  *
  * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql |         PERFORM public.declutter_notify_rollup(r.seller_id, 'info', 'Your listing came down', |         PERFORM public.declutter_notify(r.seller_id, 'info', 'Your listing came down',
  * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |        AND n.read = false | AND true
@@ -102,9 +102,9 @@ describe("Q4-64: free items", () => {
     const flat = handover.replace(/\s+/g, " ");
     expect(handover).not.toMatch(/payouts in Settings/);
     // Seller "Handover done", code and admin, and the manager's "You earned a share".
-    expect(flat).toContain("THEN 'Set up payouts in You › Money to get your $%s. We send it as soon as you do.'");
-    expect(flat).toContain("ELSE 'Set up payouts in You › Money to get your $%s. We send it once the sale is final");
-    expect(flat).toContain("'Next: set up payouts in You › Money to get it. We send it as soon as you do and the sale is final.'");
+    expect(flat).toContain("THEN 'Add your bank in You › Money to get your $%s. We send it as soon as you do.'");
+    expect(flat).toContain("ELSE 'Add your bank in You › Money to get your $%s. We send it once the sale is final");
+    expect(flat).toContain("'Next: add your bank in You › Money to get it. We send it as soon as you do and the sale is final.'");
     // The manager with no payout account is linked to You › Money, where the setup is.
     expect(flat).toContain(
       "CASE WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = v_ms.manager_id AND pr.stripe_account_id IS NOT NULL) THEN '/profile?tab=earnings' ELSE '/declutter?tab=selling' END, o.seller_id);");
@@ -114,7 +114,7 @@ describe("Q4-64: free items", () => {
       const dict = read(`src/lib/i18n/${f}.ts`);
       expect(dict, f).not.toMatch(/payouts in Settings|pagos en Ajustes/);
     }
-    expect(read("src/lib/i18n/enDeclPayout.ts")).toContain('"dpo.onceSetup": "{gets} once you set up payouts."');
+    expect(read("src/lib/i18n/enDeclPayout.ts")).toContain('"dpo.onceSetup": "{gets} once you add your bank."');
   });
 
   it("DEC-347: the listing-rounds, price-nudge and auto-free sweeps roll a run's notices into one summary per seller", () => {

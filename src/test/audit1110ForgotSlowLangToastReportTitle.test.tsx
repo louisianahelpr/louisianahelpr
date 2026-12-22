@@ -7,7 +7,7 @@
  *        carries a check mark and the switch confirms with a toast in the new language.
  *  F260h Report user sheet: the title said only "Report user"; now it names the person ("Report Hallie H.") and the
  *        Cancel / Send report row sticks to the sheet's bottom instead of sitting below the fold.
- *  F412a Money: the payout button says what it does in the member's words, "Set up payouts", matching the
+ *  F412a Money: the payout button says what it does in the member's words, "Add your bank", matching the
  *        "Add a bank once" line beside it. "Stripe" stays in the label so the live press gate (PAYMENT_RX) still skips it.
  *
  * @mutate src/pages/auth/ForgotPassword.tsx | const SLOW_SEND_MS = 3000; | const SLOW_SEND_MS = 300000;
@@ -17,7 +17,7 @@
  * @mutate src/components/ReportDialog.tsx | <div className={REPORT_FOOTER_PINNED} data-report-footer=""> | <div data-report-footer="">
  * Audit 11-21 (P22): the "we never tell" line rides in the pinned block, so the footer never covers it.
  * @mutate src/components/ReportDialog.tsx |             <div className={REPORT_FOOTER_PINNED} data-report-footer="">\n            <p | <p
- * @mutate src/components/PayoutSetupForm.tsx | {wordInLang("mny.ps.addBank", "Set up payouts")} | {wordInLang("mny.ps.addBank", "Set up payouts with Stripe")}
+ * @mutate src/components/PayoutSetupForm.tsx | {wordInLang("mny.ps.addBank", "Add your bank")} | {wordInLang("mny.ps.addBank", "Add your bank with Stripe")}
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
@@ -124,10 +124,10 @@ describe("F260h: the report-user sheet names the person and keeps its buttons in
   });
 });
 
-describe("F412a: the payout button says Set up payouts", () => {
+describe("F412a: the payout button says Add your bank", () => {
   it("PayoutSetupForm renders the new label and the old one is gone", () => {
     const form = src("src/components/PayoutSetupForm.tsx");
-    expect(form).toContain("Set up payouts");
-    expect(form).not.toContain("Set up payouts with Stripe");
+    expect(form).toContain("Add your bank");
+    expect(form).not.toContain("Add your bank with Stripe");
   });
 });

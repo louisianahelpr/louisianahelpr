@@ -32,7 +32,7 @@
  * F196 (SQL) + F199: "Stripe ID" -> "ID check" in the accept-on-setup and offer-lapsed notices, "off-platform contact"
  * -> what it looked like in "Message hidden", and the seller-fault setup notice's title/fee words
  * (20261109211412; behaviour proof src/test/pglite/noticesPlainBackOfficeWords.pglite.mjs: wording only, --before red).
- * @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql | 'Your payout setup and ID check are done, so you''ve accepted "' | 'Your payout setup and Stripe ID are done, so you''ve accepted "'
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | 'Your bank and ID check are done, so you''ve accepted "' | 'Your bank and Stripe ID are done, so you''ve accepted "'
  * @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql | PERFORM public.declutter_notify(j.customer_id, 'info', 'Setup job cancelled', | PERFORM public.declutter_notify(j.customer_id, 'info', 'Setup job cancelled, no fee',
  *
  * F197 + F198 + F193 (rest): one name for the card cost ("the card cost", never a fee name) and for who decides ("our team") across 32
@@ -153,7 +153,7 @@ describe("F196/F199: the SQL notices name no back-office word (Part 3)", () => {
     const all = FNS.flatMap((fn) => strings(fn).map((t) => `${fn}: ${t}`));
     expect(all.length).toBeGreaterThan(100);
     expect(all.filter((t) => /Stripe ID|off-platform contact or payment/.test(t))).toEqual([]);
-    expect(body("complete_pending_accepts_on_setup")).toContain("payout setup and ID check are done");
+    expect(body("complete_pending_accepts_on_setup")).toContain("bank and ID check are done");
     expect(body("apply_message_scan_consequence")).toContain("a phone number, email or outside payment");
   });
   it("F199: the seller-fault setup notice says what it keeps, under a title that does not say 'no fee'", () => {

@@ -24,7 +24,7 @@
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx |         {photo}\n |
  * @mutate src/components/declutter/GotItPickupPhoto.tsx |       onDone();\n |
  * @mutate src/components/declutter/GotItPickupPhoto.tsx | {t(payWords ? "dho.hint.buyerPay" : "dho.hint.buyer")} | {t("dho.hint.buyerPay")}
- * @mutate src/lib/i18n/esDeclutter.ts | Configure sus pagos | Configura los pagos
+ * @mutate src/lib/i18n/esDeclutter.ts | Agregue su banco | Configura los pagos
  * @mutate src/lib/i18n/enDeclBuy.ts |   "dhs.wrongWithIt": "Something's wrong with it", |   "dnh.title": "No Helpr took your delivery.", "dhs.wrongWithIt": "Something's wrong with it",
  * @mutate src/components/declutter/ItemPickupBlock.tsx | {wayWords(r.way)}</p>} | {wayWords(r.way)}</p>}<p data-item-porch-how="">{wayWords(r.way)}</p>
  * @mutate src/components/declutter/BuyingOrders.tsx | && place && <div data-order-head-place=""> | && false && <div data-order-head-place="">
@@ -192,7 +192,7 @@ describe("Q3-18 Selling and the guest Deliver link", () => {
       expect(esDeclutter[k]).toBeTruthy();
     }
     // Q3-18 review: the strip speaks to usted with commands, this last sentence too.
-    expect(esDeclutter["decl.sl.how3"]).toBe("Entréguelo. Su dinero se envía 24 horas después. Configure sus pagos en su primera venta.");
+    expect(esDeclutter["decl.sl.how3"]).toBe("Entréguelo. Su dinero se envía 24 horas después. Agrega su banco en su primera venta.");
     const src = [code(HOME), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n"); // MyListingsView moved out of HomeView (12-12)
     expect(src).toContain("{!returning && <SellingHowSteps />}");
     expect(src).toContain("{!searching && !anySold && <SellingHowSteps />}");

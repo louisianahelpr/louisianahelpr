@@ -74,9 +74,9 @@ describe("Q3-46 messages and notifications", () => {
     );
     expect(src("src/components/NotificationPanelView.tsx")).toContain('action.label === CHOOSE_PICKUP_LABEL ? t("notif.choosePickup") : action.label === SET_UP_PAYOUTS_LABEL ? t("notif.setUpPayouts")');
     expect(pickup).toEqual({ label: "Choose pickup time", href: "/declutter?tab=buying" });
-    for (const title of ["Finish payout setup to get paid", "Set up payouts again to get paid", "Add your bank to get your $30"]) {
+    for (const title of ["Finish payout setup to get paid", "Set up payouts again to get paid", "Finish with Stripe to get paid", "Add your bank again to get paid", "Add your bank to get your $30"]) {
       const a = quickActionFor({ type: "payment", title, message: "$30 is waiting for you.", job_id: null }, () => "/profile?tab=earnings");
-      expect(a).toEqual({ label: "Set up payouts", href: "/profile?tab=earnings" });
+      expect(a).toEqual({ label: "Add your bank", href: "/profile?tab=earnings" });
     }
     // A plain row still gets none.
     expect(quickActionFor({ type: "message", title: "New message", message: "Hi", job_id: null }, () => "/messages")).toBeNull();

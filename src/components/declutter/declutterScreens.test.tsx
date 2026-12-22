@@ -353,9 +353,9 @@ describe("Declutter screens", () => {
     state.payoutBlock = "payouts_not_ready";
     setupAllowed.value = false;
     at("/declutter/sell", <DeclutterSellPage />);
-    expect(screen.queryByText("Set up payouts before you list.")).toBeNull();
+    expect(screen.queryByText("Add your bank before you list.")).toBeNull();
     // List first, set up at first sale: the prompt waits for the server to say money is owed.
-    expect(screen.queryByText(/^Set up payouts to get/)).toBeNull();
+    expect(screen.queryByText(/^Add your bank to get/)).toBeNull();
     // The form is usable: step 1's photo picker is there.
     expect(document.querySelector("[data-add-photos]")).not.toBeNull();
   });

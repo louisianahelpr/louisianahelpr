@@ -12,7 +12,7 @@ import { fetchPayoutSetupHireAllowed } from "@/lib/payoutSetupHireFetch";
 /**
  * Owner decision 2026-10-25 (switch payout_after_hire): right after an accept
  * goes through for a Helpr whose payout account is not ready, "You're hired.
- * Set up payouts to get paid." opens (HiredPayoutSetupDialog) in place of the
+ * Add your bank to get paid." opens (HiredPayoutSetupDialog) in place of the
  * payment-held notice (its words already say the pay is held).
  *
  * `offer(userId)` reads the switch answer IdentityCheckMount published
@@ -22,7 +22,7 @@ import { fetchPayoutSetupHireAllowed } from "@/lib/payoutSetupHireFetch";
  * are not ready; a fixture test seat (is_seed with no account, accept-ready
  * on the server) is never prompted. Anything else, a failed read included,
  * answers false and the caller shows the payment-held notice as before: the
- * job card's "Finish payout setup" line and the reminders still say what is
+ * job card's "Finish with Stripe" line and the reminders still say what is
  * left.
  *
  * JOB-176: a Helpr hired for a JOB who still needs the ID check gets the same sheet, payouts ready or not, with the ID
@@ -56,7 +56,7 @@ export function useHiredPayoutPrompt(kind: "job" | "delivery" = "job") {
       }
       if (!payouts && !identity) return false;
       // FTU-0324: the hire answer may be cached false from before this accept (60 s stale time). Re-ask the server
-      // before the prompt opens, so it opens with "Finish payout setup", never the not-hired-yet state. A failed
+      // before the prompt opens, so it opens with "Finish with Stripe", never the not-hired-yet state. A failed
       // re-ask still opens it: the hire answer has then settled (failed), so the dialog's button works and stripe-connect
       // decides; the not-hired note never shows.
       if (payouts) await queryClient

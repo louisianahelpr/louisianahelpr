@@ -112,7 +112,7 @@ serve(async (req) => {
 
     if (!profile?.stripe_account_id) {
       return new Response(
-        JSON.stringify({ error: "Set up your payout account in You › Money first." }),
+        JSON.stringify({ error: "Add your bank in You › Money first." }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
       );
     }

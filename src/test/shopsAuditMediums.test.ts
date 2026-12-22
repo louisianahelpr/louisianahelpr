@@ -25,7 +25,7 @@
  * @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN false THEN 'needs_you'
  * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders', 'declutter_pickups') THEN | n.type IN ('declutter_offers', 'declutter_refunds', 'declutter_pickups') THEN
  * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | WHERE so.id = s.ref_id AND so.status = 'held' AND so.accept_by = s.deadline | WHERE so.id = s.ref_id AND so.accept_by = s.deadline
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |     v_setup_fee := COALESCE(public.declutter_setup_fee_from_payout_cents(o.seller_id), 0); |     v_setup_fee := 0;
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |     v_setup_fee := COALESCE(public.declutter_setup_fee_from_payout_cents(o.seller_id), 0); |     v_setup_fee := 0;
  * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql | (l.kind = 'service' OR COALESCE(l.at_buyer, false)) | (l.kind = 'service')
  * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql | CASE WHEN o.policy IN ('full_shop_pays_fee', 'full_platform_absorbs') THEN o.setup_fee ELSE 0 END | o.setup_fee
  * @mutate supabase/migrations/20261221210907_shops_refund_gift_share.sql | CASE WHEN so.setup_fee_state = 'claimed' THEN so.setup_fee_cents ELSE 0 END | so.setup_fee_cents

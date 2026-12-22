@@ -30,7 +30,7 @@ import "@/lib/i18n/enMoneyPages";
 import { ID_VERIFIED_LABEL } from "@/components/profile/IdVerifiedPill";
 
 /**
- * "You're hired. Set up payouts to get paid." (owner decision 2026-10-25,
+ * "You're hired. Add your bank to get paid." (owner decision 2026-10-25,
  * switch payout_after_hire). Opens right after an accept goes through for a
  * Helpr whose payout account is not ready: the job is theirs already, their
  * pay waits, and one button opens Stripe's payout setup (their details and bank).
@@ -113,7 +113,7 @@ export function HiredPayoutSetupDialog({
           {!setupPaused && (
             <DialogPrimaryAction onClick={() => void start()} disabled={loading || hireCatchingUp} aria-busy={hireCatchingUp || undefined}>
               {loading || hireCatchingUp ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <BadgeDollarSign className="w-4 h-4 mr-2" />}
-              {/* FTU-0339: the button matches the title ("Set up payouts to get paid") and the card's button; "Finish" read
+              {/* FTU-0339: the button matches the title ("Add your bank to get paid") and the card's button; "Finish" read
                   as if they had started. */}
               {wordInLang("mny.hp.setUp", SET_UP_PAYOUTS_LABEL)}
             </DialogPrimaryAction>
@@ -168,7 +168,7 @@ function HiredSteps({ open, onOpenChange, idNeeded, idStatus, payoutsNeeded, pay
             <HiredStep
               name="payouts"
               done={!payoutsNeeded}
-              label={payoutsNeeded ? wordInLang("mny.hp.setUp", SET_UP_PAYOUTS_LABEL) : wordInLang("mny.hp.payoutsDone", "Payouts are set up")}
+              label={payoutsNeeded ? wordInLang("mny.hp.setUp", SET_UP_PAYOUTS_LABEL) : wordInLang("mny.hp.payoutsDone", "Your bank is added")}
               detail={!payoutsNeeded ? null : payoutsPaused
                 ? wordInLang("mny.hp.payoutsHeld", "Your pay for this job is held safely until your payout account is ready.")
                 : wordInLang("mny.hp.payoutsDetail", "Your details and your bank, a few minutes, once. Your pay for this job is held safely until then.")}

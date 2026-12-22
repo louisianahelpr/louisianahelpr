@@ -69,6 +69,6 @@ describe("Helpr: a series claim with setup unfinished names the step", () => {
   });
   it("both missing: both named", () => {
     expect(claimSetupStep({ missing: ["payout_setup", "stripe_id"], needsSetup: [] }))
-      .toMatch(/^Verify your ID and set up payouts to finish accepting/);
+      .toMatch(/^Verify your ID and add your bank to finish accepting/);
   });
 });

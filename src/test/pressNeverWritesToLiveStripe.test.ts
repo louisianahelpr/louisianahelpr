@@ -1,4 +1,4 @@
-// @mutate scripts/audit/pressProdSafety.mjs | set up payouts\|stripe\| |
+// @mutate scripts/audit/pressProdSafety.mjs | add your bank\|stripe\| |
 // @mutate scripts/audit/press-every-control.mjs |         if (isStripeWriteRequest(req.url(), req.postData()) && (await stripeMode()).mode !== "test") { |         if (false) {
 // @mutate scripts/audit/pressProdSafety.mjs |   "stripe-connect", |   "stripe-connectX",
 // @mutate scripts/audit/pressProdSafety.mjs |reset & start fresh\| |
@@ -45,13 +45,13 @@ const live = async () => ({ mode: "live", detail: "cs_live_ probe" });
 
 /** Every visible label of a control that makes the app write to Stripe, and the file that renders it. */
 const STRIPE_WRITE_LABELS: Array<[label: string, source: string]> = [
-  ["Set up payouts", "src/components/PayoutSetupForm.tsx"], // stripe-connect onboard → accounts.create (run 36784893957)
-  ["Finish payout setup", "src/components/PayoutSetupForm.tsx"], // update_onboarding → accountLinks.create
+  ["Add your bank", "src/components/PayoutSetupForm.tsx"], // stripe-connect onboard → accounts.create (run 36784893957)
+  ["Finish with Stripe", "src/components/PayoutSetupForm.tsx"], // update_onboarding → accountLinks.create
   ["Manage payouts on Stripe", "src/components/PayoutSetupForm.tsx"], // dashboard → accounts.update + login link
   ["Fix your bank on Stripe", "src/components/PayoutSetupForm.tsx"], // FTU-0671 / JOB-326: the same dashboard button while a payout failure is open
   ["Set up a new payout account with Stripe", "src/components/PayoutSetupForm.tsx"], // JOB-324: onboard → freshIfRejected → accounts.create
   ["Finish with Stripe", "src/components/PayoutSetupForm.tsx"], // JOB-328: update_onboarding → accountLinks.create
-  ["Set up payouts", "src/lib/awardGate.ts"], // AwardGateDialog → onboard
+  ["Add your bank", "src/lib/awardGate.ts"], // AwardGateDialog → onboard
   // Q896: these two had no label the gate knew. The trash icon had NO
   // accessible name (the harness saw "<button>", which no RX matches) and
   // "Reset & start fresh" matched DESTRUCTIVE_RX but not PAYMENT_RX, so on

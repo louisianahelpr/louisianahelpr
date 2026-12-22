@@ -362,7 +362,7 @@ export const enScreens = {
   // DEC-508: each Declutter block on deleting an account says its own thing, not the jobs sentence.
   "deleteRefusal.declutterCartBuyer": "You have a Declutter item waiting for checkout. Pay for it or take it out of your cart in Declutter > Buying, then try again.",
   "deleteRefusal.declutterCartSeller": "Someone has your Declutter item in their cart. Once they pay or it goes back up (within 24 hours), you can delete your account.",
-  "deleteRefusal.declutterPayout": "We still owe you money from a Declutter sale. Once it's paid out (set up payouts in Settings if you haven't), you can delete your account.",
+  "deleteRefusal.declutterPayout": "We still owe you money from a Declutter sale. Once it's paid out (add your bank in Settings if you haven't), you can delete your account.",
   // While payout setup is paused (switch payout_setup) nobody can set up payouts, so the line doesn't send anyone there.
   "deleteRefusal.declutterPayoutPaused": "We still owe you money from a Declutter sale. Once it's paid out, you can delete your account.",
   "deleteRefusal.declutterProblem": "A problem on one of your Declutter sales is still being decided. You can delete your account once Louisiana Helpr decides.",

@@ -58,7 +58,7 @@ describe("SHO-439/SHO-467: removing a Shops review tells the reviewer why", () =
   });
 });
 
-// @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |   v_reported := p_how = 'admin' AND EXISTS | v_reported := false AND EXISTS
+// @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   v_reported := p_how = 'admin' AND EXISTS | v_reported := false AND EXISTS
 describe("SHO-450/SHO-452: Pay the shop on an open report tells the buyer it was looked into", () => {
   it("the buyer's notice names the report, the order's day and shop, and support; other paths are unchanged", () => {
     const b = body("shop_complete_handover");

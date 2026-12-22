@@ -52,7 +52,7 @@ export function PayoutSetupForm({ onSettled }: {
   const bankTransfers = useFeature("bank_transfer_fee"); // OWN-8: on, Stripe no longer pays out daily; the line says what happens.
   const userId = user?.id;
   const [onboarding, setOnboarding] = useState(false);
-  // Why the last "Set up payouts" press did not start, in the server's own words, shown under the
+  // Why the last "Add your bank" press did not start, in the server's own words, shown under the
   // button until the next press. Audit 2026-10-28 P4-5: a refused start (stripe-connect 403) left
   // nothing on screen after the toast faded; the words now stay where the member is looking.
   const [startError, setStartError] = useState<string | null>(null);
@@ -141,7 +141,7 @@ export function PayoutSetupForm({ onSettled }: {
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.startFailed", "We couldn't start payout setup. Try again in a moment.")));
+      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.startFailed", "We couldn't open Stripe to add your bank. Try again in a moment.")));
       if (data?.error) throw new Error(data.error);
       if (!data?.url) throw new Error(wordInLang("mny.ps.noSetupLink", "Stripe didn't return a setup link. Try again in a moment."));
       // Native returns here when the sheet is dismissed; re-read status so a
@@ -153,7 +153,7 @@ export function PayoutSetupForm({ onSettled }: {
     } catch (err: unknown) {
       hapticError();
       report(err, { severity: "warning", tags: { source: "PayoutSetupForm.onboard" } });
-      setStartError(userFacingError(err, wordInLang("mny.ps.startFailed", "We couldn't start payout setup. Try again in a moment.")));
+      setStartError(userFacingError(err, wordInLang("mny.ps.startFailed", "We couldn't open Stripe to add your bank. Try again in a moment.")));
       setOnboarding(false);
       // JOB-330: the server may have just cleared a dead account (409). Re-read so the next tap sends the right action.
       loadData();
@@ -394,7 +394,7 @@ export function PayoutSetupForm({ onSettled }: {
               {wordInLang("mny.ps.whereTitle", "Where should we send your money?")}
             </p>
             {/* DEC-285: a cleared account says why setup is back, instead of reading like a new member's card. */}
-            {status?.cleared && <p data-payout-cleared="" className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("mny.ps.cleared", "Set up payouts again to get paid. Your earlier payout account can no longer be used.")}</p>}
+            {status?.cleared && <p data-payout-cleared="" className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("mny.ps.cleared", "Add your bank again to get paid. Your earlier payout account can no longer be used.")}</p>}
             <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {payoutSources}
             </p>
@@ -490,9 +490,9 @@ export function PayoutSetupForm({ onSettled }: {
             ) : acct.stripeWantsMore ? (
               <><RefreshCw className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.finishStripe", "Finish with Stripe")}</>
             ) : needsMoreInfo ? (
-              <><RefreshCw className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.completeVerify", "Finish payout setup")}</>
+              <><RefreshCw className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.completeVerify", "Finish with Stripe")}</>
             ) : (
-              <><ExternalLink className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.addBank", "Set up payouts")}</>
+              <><ExternalLink className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.addBank", "Add your bank")}</>
             )}
           </Button>
           {startError && (

@@ -16,12 +16,12 @@ export const PAYOUT_SETUP_REMINDER_LINK = "/profile?tab=payment";
 /** User-facing and about money they are owed: the category the prefs screen calls "Payments & Tips". */
 export const PAYOUT_SETUP_REMINDER_TYPE = "financial_alerts";
 
-const HIRED_TITLE = "You're hired. Set up payouts to get paid.";
+const HIRED_TITLE = "You're hired. Add your bank to get paid.";
 const HIRED_BODY =
-  "The job is yours. Set up payouts with Stripe (your details and your bank, a few minutes, once) so your pay can reach you. Your pay for this job is held safely until then.";
-const NUDGE_TITLE = "Finish payout setup to get paid";
+  "The job is yours. Add your bank with Stripe (a few details about you, a few minutes, once) so your pay can reach you. Your pay for this job is held safely until then.";
+const NUDGE_TITLE = "Add your bank to get paid";
 const NUDGE_BODY =
-  "You have a job on Helpr. Finish your payout setup with Stripe (your details and your bank, a few minutes) so your pay can reach you.";
+  "You have a job on Helpr. Add your bank with Stripe (a few details about you, a few minutes) so your pay can reach you.";
 
 /** Owner 2026-10-30: payout account ready, ID outstanding: this notice asks for the ID alone. */
 // FTU-0760: the reason rides along, so the sheet opens in the hired Helpr's words ("Before you head out on a job").
@@ -55,7 +55,7 @@ export function payoutSetupReminderCopy(stage: PayoutSetupReminderStage, jobTitl
     const job = jobTitle?.trim() ? `"${jobTitle.trim()}"` : "your job";
     return {
       title: NUDGE_TITLE,
-      message: `Your pay from ${job} is held until your payout account is ready. Finish your payout setup with Stripe (your details and your bank, a few minutes) so it can reach you.`,
+      message: `Your pay from ${job} is held safely. Add your bank with Stripe (a few details about you, a few minutes) so it can reach you.`,
     };
   }
   return { title: NUDGE_TITLE, message: NUDGE_BODY };

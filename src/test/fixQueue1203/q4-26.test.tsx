@@ -74,15 +74,15 @@ describe("Q4-26", () => {
     expect(WISH.nameHelp).not.toMatch(/Mom's/);
   });
 
-  it("FTU-0534: Set up payouts on the job card is an outlined button, never a second glossy primary", () => {
+  it("FTU-0534: Add your bank on the job card is an outlined button, never a second glossy primary", () => {
     const { container } = render(<PayoutSetupJobNotice amountLabel="$40" />);
-    const button = screen.getByRole("button", { name: /Set up payouts/ });
+    const button = screen.getByRole("button", { name: /Add your bank/ });
     expect(button.className).not.toMatch(/btn-grad-primary/);
     expect(button.className).toMatch(/border/);
     expect(container.querySelectorAll(".btn-grad-primary")).toHaveLength(0);
   });
 
-  it("FTU-0672: the Wallet's not-enabled line says the payout card's words and has a Finish payout setup button", () => {
+  it("FTU-0672: the Wallet's not-enabled line says the payout card's words and has a Finish with Stripe button", () => {
     const stripeData: StripePayoutData = { connected: true, payouts_enabled: false, available: [], pending: [], payouts: [] };
     const onFinishSetup = vi.fn();
     render(
@@ -97,7 +97,7 @@ describe("Q4-26", () => {
     );
     expect(screen.getByText(/One more step before payouts can run\./)).toBeTruthy();
     expect(screen.queryByText(/receiving funds/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Finish payout setup/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Finish with Stripe/ }));
     expect(onFinishSetup).toHaveBeenCalledTimes(1);
   });
 

@@ -26,7 +26,7 @@ export function notificationActionLabel(link: string | null | undefined, title?:
   // FTU-0574: Home opening one job (a match's ?job=, a quick apply's ?quickApply=) is about that job.
   if (path.startsWith("/home") && /[?&](job|quickApply)=/.test(link ?? "")) return "See the job";
   if (path.startsWith("/profile") && /[?&]tab=earnings\b/.test(link ?? "")) return "See your earnings";
-  if (path.startsWith("/profile") && /[?&]tab=payment\b/.test(link ?? "")) return "Set up payouts";
+  if (path.startsWith("/profile") && /[?&]tab=payment\b/.test(link ?? "")) return "Add your bank";
   return "Open Louisiana Helpr";
 }
 
@@ -84,7 +84,7 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "See your earnings": "Ver mis ganancias",
   "See new jobs": "Ver trabajos nuevos",
   "See who applied": "Ver quién aplicó",
-  "Set up payouts": "Configurar mis pagos",
+  "Add your bank": "Agregar mi banco",
   "Open Louisiana Helpr": "Abrir Louisiana Helpr",
   "Verify my ID": "Verificar mi identidad",
   "Retake my ID photos": "Volver a tomar las fotos de mi identificación",

@@ -57,7 +57,7 @@ function StackedCopy({ shown, setupWords }: { shown: Shown | null; setupWords?: 
         {/* Accept-first (owner, 2026-10-07, Q1399): payouts are how you get
             PAID; they never stand between a Helpr and accepting a job. */}
         <span className={cell("setup")} data-payout-copy="setup">
-          <span className="font-semibold">{setupWords?.lead ?? wordInLang("yp.payout.setupLead", "Set up payouts.")}</span> {setupWords?.rest ?? wordInLang("yp.payout.setupRest", "Add your bank so you can get paid.")}
+          <span className="font-semibold">{setupWords?.lead ?? wordInLang("yp.payout.setupLead", "Add your bank.")}</span> {setupWords?.rest ?? wordInLang("yp.payout.setupRest", "It's how you get paid.")}
         </span>
         {/* FTU-1437: everything is in and Stripe is checking the bank. No action, so no action word beside it. */}
         <span className={cell("checking")} data-payout-copy="checking">
@@ -75,7 +75,7 @@ function StackedCopy({ shown, setupWords }: { shown: Shown | null; setupWords?: 
         style={{ color: "hsl(var(--burnt-sienna))" }}
       >
         <span className={`${cell("setup")} inline-flex items-center gap-0.5 justify-end`} data-payout-action="setup">
-          {setupWords?.action ?? wordInLang("yp.payout.setUp", "Set up")} <ChevronRightIcon className="w-3.5 h-3.5" />
+          {setupWords?.action ?? wordInLang("yp.payout.setUp", "Add bank")} <ChevronRightIcon className="w-3.5 h-3.5" />
         </span>
         <span className={`${cell("error")} inline-flex items-center gap-0.5 justify-end`} data-payout-action="error">
           {wordInLang("yp.payout.retry", "Retry")} <RefreshCw className="w-3.5 h-3.5" />

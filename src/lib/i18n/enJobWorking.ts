@@ -63,7 +63,7 @@ export const enJobWorking = {
   "jw.messagePoster": "Message the person who posted it",
   // Fix queue 12-03 Q1-11. JOB-286: an approved job's pay waits on the Helpr's bank.
   "jw.payout.addBank": "Approved. Add your bank to get your {amount}. It goes out on the next payout after that.",
-  "jw.payout.setUpBtn": "Set up payouts",
+  "jw.payout.setUpBtn": "Add your bank",
   "jw.payout.posterWaitsOnBank": "{name}'s pay goes out once they add their bank.",
   // JOB-363: the poster's automatic tip covers this job, so no tip is asked by hand.
   "jw.autoTip.amount": "Your automatic tip of {amount} goes to {name} within the hour.",
@@ -255,8 +255,8 @@ export const enJobWorking = {
   "jw.page.applyNext": "Free to apply. The person who posted it picks who to hire, and we'll let you know if it's you.",
   "jw.page.applyNextName": "Free to apply. {name} picks who to hire, and we'll let you know if it's you.",
   // Fix queue 12-03 Q3-33 (FTU-1738): the "Nice work" sheet's step while payout setup is not done.
-  "jw.done.payoutSetup": "Finish payout setup",
-  "jw.done.payoutSetupDetail": "Your pay waits until your bank is added",
+  "jw.done.payoutSetup": "Add your bank",
+  "jw.done.payoutSetupDetail": "Your pay waits safely until you do",
   // Fix queue 1203 Q3-27 JOB-522 / FTU-0397: the series strip's second line, in the card's word "charge".
   "jw.seriesEnded": "Ended. No new visits",
   "jw.seriesNeedsOkLine": "Next visit needs your OK {date}",
@@ -341,11 +341,11 @@ export const enJobWorking = {
   "jw.cx.nobodyLeftMoney": "Cancel now and most of your money comes back to your card.",
   "jw.cx.feeSent": "You received {amount} for the cancelled job",
   "jw.cx.feePending": "About {amount} for the cancelled job is on its way, usually within the hour.",
-  "jw.cx.feeWaitingSetup": "About {amount} for the cancelled job is waiting on your payout setup.",
+  "jw.cx.feeWaitingSetup": "About {amount} for the cancelled job is waiting until you add your bank.",
   "jw.cx.feeDelayed": "About {amount} for the cancelled job is delayed. We'll try again and tell you when it's sent.",
   "jw.cx.noFeeOwed": "No payment for the cancelled job",
   "jw.cx.feeUnknown": "About {amount} for the cancelled job. We'll tell you when it's sent.",
-  "jw.cx.finishPayoutSetup": "Finish payout setup",
+  "jw.cx.finishPayoutSetup": "Add your bank",
   // Q4-70 (fix queue 12-03): the card's Mark it done, a failed release, and the no-show toast (JOB-297, JOB-287, JOB-428).
   "jw.markedDoneWaitOn": "Marked done. Waiting on {name} to approve.",
   "jw.markedDoneWait": "Marked done. Waiting on the person who posted it to approve.",

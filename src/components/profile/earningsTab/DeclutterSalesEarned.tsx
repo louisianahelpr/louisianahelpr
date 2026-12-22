@@ -28,7 +28,7 @@ export function DeclutterSalesEarned({ rows, failed, onRetry, onSetUp, payoutChe
   const { profile } = useCurrentUser();
   const payoutReady = payoutAccountReady(profile);
   const setupPaused = usePayoutSetupBlock() === "paused";
-  // DEC-287: Stripe is checking the bank the seller just added: say so, with no "Set up payouts" link.
+  // DEC-287: Stripe is checking the bank the seller just added: say so, with no "Add your bank" link.
   const checking = !payoutReady && payoutChecking;
   const { t } = useLanguage();
   if (failed) return <ErrorState variant="inline" title={t("mny.salesFailed")} onRetry={onRetry} />;

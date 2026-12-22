@@ -6,6 +6,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobWorking";
 import { queryKeys } from "@/lib/queryKeys";
 import { fetchPayoutStatus, payoutStatusQueryOptions } from "@/lib/payoutSetupQueries";
+import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { formatPriceFloor } from "@/lib/format";
 import { helperDisplayFeePercent } from "@/lib/helperEarnings";
 import { helprFlatTakeHomeCents, isFlatFeeJob } from "@/lib/helprFlatFee";
@@ -39,7 +40,7 @@ export function cancellationFeeLine(
   // JOB-430: a failed transfer is never "on its way". No payout account: say what is needed and link it.
   if (row?.status === "failed") {
     return payoutReady === false
-      ? { label: wordInLang("jw.cx.feeWaitingSetup", `About ${amount} for the cancelled job is waiting on your payout setup.`, { amount }), sent: false, finishSetup: true }
+      ? { label: wordInLang("jw.cx.feeWaitingSetup", `About ${amount} for the cancelled job is waiting until you add your bank.`, { amount }), sent: false, finishSetup: true }
       : { label: wordInLang("jw.cx.feeDelayed", `About ${amount} for the cancelled job is delayed. We'll try again and tell you when it's sent.`, { amount }), sent: false };
   }
   if (row?.status === "pending") {
@@ -61,6 +62,8 @@ export function CancellationFeePill({
   job: Job;
   fallbackFeePercent: number | null;
 }) {
+  // While payout setup is paused the link would only open a paused screen, so the line stands alone.
+  const setupPaused = usePayoutSetupPaused();
   const hasFee = job.cancellation_fee != null && job.cancellation_fee > 0 && !!job.cancellation_fee_status;
   const helperId = job.helper_id ?? null;
   const { data: feeRow = null } = useQuery({
@@ -149,11 +152,11 @@ export function CancellationFeePill({
       }}
     >
       {label}
-      {finishSetup && (
+      {finishSetup && !setupPaused && (
         <>
           {" "}
           <Link to="/profile?tab=earnings" className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>
-            {wordInLang("jw.cx.finishPayoutSetup", "Finish payout setup")}
+            {wordInLang("jw.cx.finishPayoutSetup", "Add your bank")}
           </Link>
         </>
       )}

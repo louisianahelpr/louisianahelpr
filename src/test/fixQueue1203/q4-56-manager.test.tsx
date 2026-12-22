@@ -132,7 +132,7 @@ describe("Q4-56 FTU-0849: the manager cards and Meetup times read in Spanish", (
     expect(screen.getByRole("button", { name: es("dsl.mgr.sendAnswer") })).toBeTruthy();
     expect(screen.getByRole("button", { name: es("dsl.mgr.sendForOk", { seller: "Kaci" }) })).toBeTruthy();
     for (const w of ["asked you to help sell", "Accept or decline", "You get", "approves each listing", "You handle", "Your share of", "on its way",
-      "Set up payouts", "Managing", "My share", "Kaci's", "offered $30 for", "Offers", "Questions", "Drafts", "Answer for", "Send answer", "for OK",
+      "Add your bank", "Managing", "My share", "Kaci's", "offered $30 for", "Offers", "Questions", "Drafts", "Answer for", "Send answer", "for OK",
       "Answer 1 offer", "No listings yet", "Free"]) {
       expect(container.textContent, w).not.toContain(w);
     }

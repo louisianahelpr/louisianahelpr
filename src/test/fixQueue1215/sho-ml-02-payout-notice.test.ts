@@ -5,8 +5,8 @@
  * Behaviour on a database: src/test/pglite/shopsPayoutNoticeNeedsPayoutsOn.pglite.mjs (ALL PASS; NEW_MIGRATION=skip 3
  * failed; planted stripe_account_id check 1 failed). This pins the newest shop_complete_handover.
  *
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |       WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_payouts_enabled IS TRUE) THEN |       WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_account_id IS NOT NULL) THEN
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |          THEN '/profile?tab=payment' ELSE '/shops/dashboard?order=' \|\| o.id::text END, o.buyer_id); |          THEN '/shops/dashboard' ELSE '/shops/dashboard?order=' \|\| o.id::text END, o.buyer_id);
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |       WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_payouts_enabled IS TRUE) THEN |       WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = o.seller_id AND pr.stripe_account_id IS NOT NULL) THEN
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |          THEN '/profile?tab=payment' ELSE '/shops/dashboard?order=' \|\| o.id::text END, o.buyer_id); |          THEN '/shops/dashboard' ELSE '/shops/dashboard?order=' \|\| o.id::text END, o.buyer_id);
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -27,13 +27,13 @@ describe("SHO-071: the shop's 'on its way' notice needs payouts turned on", () =
   it("'on its way' only when stripe_payouts_enabled; an id alone is not enough", () => {
     expect(body).toContain("pr.stripe_payouts_enabled IS TRUE) THEN");
     expect(body).not.toContain("pr.stripe_account_id IS NOT NULL");
-    expect(body).toContain("'Set up payouts in You › Money to get your $%s. We send it as soon as you do.'");
+    expect(body).toContain("'Add your bank in You › Money to get your $%s. We send it as soon as you do.'");
   });
   it("the set-up words open the payout screen, not the Shop tab", () => {
     expect(body).toMatch(/THEN '\/profile\?tab=payment' ELSE '\/shops\/dashboard\?order=' \|\| o\.id::text END, o\.buyer_id\);/);
   });
   it("the Spanish notice dictionary carries the new sentence", () => {
     const es = readFileSync("supabase/functions/_shared/noticeEs.ts", "utf8");
-    expect(es).toContain('"Set up payouts in You › Money to get your {amount}. We send it as soon as you do."');
+    expect(es).toContain('"Add your bank in You › Money to get your {amount}. We send it as soon as you do."');
   });
 });

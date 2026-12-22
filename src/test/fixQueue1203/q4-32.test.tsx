@@ -112,7 +112,7 @@ describe("FTU-0670 / DEC-291 / FTU-1346 / FTU-1447: back from Stripe", () => {
     render(<MemoryRouter initialEntries={["/profile?tab=earnings&connect=refresh"]}><ConnectReturnBanner /></MemoryRouter>);
     const line = document.querySelector("[data-connect-return='refresh']")?.textContent ?? "";
     expect(line).toContain(enMoneyPages["mny.ps.completeVerify"]);
-    expect(line).not.toMatch(/Set up payouts/);
+    expect(line).not.toMatch(/Add your bank/);
   });
 
   it("FTU-0670: no param, no line; the line is in both languages and reads plain", () => {
@@ -135,17 +135,17 @@ describe("FTU-0670 / DEC-291 / FTU-1346 / FTU-1447: back from Stripe", () => {
 
   it("FTU-1447: the job card and 'You're hired' send Stripe's return to Money, not the /jobs page they were opened on", async () => {
     render(<PayoutSetupJobNotice amountLabel="$40" />);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Set up payouts/ })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Add your bank/ })); });
     cleanup();
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Set up payouts/i })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Add your bank/i })); });
     const urls = onboardBodies().map((b) => b.return_url);
     expect(urls).toEqual(["https://www.louisianahelpr.com/profile?tab=earnings", "https://www.louisianahelpr.com/profile?tab=earnings"]);
   });
 
   it("FTU-1447: the Helpr's accept-needs-setup dialog (AwardGateDialog) also sends Stripe's return to Money", async () => {
     render(<AwardGateDialog open onOpenChange={() => {}} reason="helper_payout_setup_incomplete" pendingMissing={["payout_setup"]} />);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Set up payouts/ })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Add your bank/ })); });
     const bodies = onboardBodies();
     expect(bodies).toHaveLength(1);
     expect(bodies[0]).toEqual(expect.objectContaining({ action: "onboard", return_url: "https://www.louisianahelpr.com/profile?tab=earnings" }));
@@ -287,7 +287,7 @@ describe("DEC-285: the payout card says why setup is back after a clear", () => 
     const q = code("src/lib/payoutSetupQueries.ts");
     expect(q).toMatch(/if \(await payoutAccountWasCleared\(err\)\) \{\s*clearedFor\.add\(viewerOf\(ctx\)\);\s*return \{ \.\.\.NO_PAYOUT_ACCOUNT, cleared: true \};/);
     expect(code("src/components/PayoutSetupForm.tsx")).toMatch(/\{status\?\.cleared && <p data-payout-cleared=""[^]*?wordInLang\("mny\.ps\.cleared"/);
-    expect(enMoneyPages["mny.ps.cleared"]).toBe("Set up payouts again to get paid. Your earlier payout account can no longer be used.");
+    expect(enMoneyPages["mny.ps.cleared"]).toBe("Add your bank again to get paid. Your earlier payout account can no longer be used.");
     expect(esMoneyPages["mny.ps.cleared"]).not.toBe(enMoneyPages["mny.ps.cleared"]);
   });
 

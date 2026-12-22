@@ -385,7 +385,7 @@ describe("Home", () => {
     homeMoney.coming = { cents: 800, hasPayoutAccount: false };
     try {
       wrap(<HomeDashboard />);
-      const title = await screen.findByText("Add your payout account to get $8.00");
+      const title = await screen.findByText("Add your bank to get $8.00");
       expect(screen.getByTestId("next-up").contains(title)).toBe(true);
       expect(screen.queryByText("You're all caught up")).toBeNull();
       fireEvent.click(screen.getByTestId("next-up-payout"));

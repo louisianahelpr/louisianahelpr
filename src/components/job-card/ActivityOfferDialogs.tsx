@@ -45,7 +45,7 @@ export function ActivityOfferDialogs({
       )}
       {/* Q997: "the payment is held" after an offer is sent or an accept completes. */}
       <PaymentHeldDialog side={actions.paymentHeldSide} who={actions.paymentHeldWho} onClose={() => actions.setPaymentHeldSide(null)} />
-      {/* Owner 2026-10-25 (payout_after_hire): "You're hired. Set up payouts to get paid." FTU-0323 / FTU-0510 (fix
+      {/* Owner 2026-10-25 (payout_after_hire): "You're hired. Add your bank to get paid." FTU-0323 / FTU-0510 (fix
           queue 12-03 Q3-23): it used to be the only thing a first-time Helpr saw, so they never learned the job day.
           When it closes, the "You're hired" steps open next. */}
       {actions.hiredPayout?.open && (

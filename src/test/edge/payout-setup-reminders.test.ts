@@ -94,11 +94,11 @@ describe("payout-setup-reminders", () => {
     const res = await run();
     expect(res.status).toBe(200);
     const [day, money] = notices();
-    expect(day.title).toBe("Finish payout setup to get paid");
+    expect(day.title).toBe("Add your bank to get paid");
     expect(String(day.message)).toMatch(/a few minutes/);
     expect(String(day.message)).not.toMatch(/about 2 minutes|two minutes/);
     expect(String(money.message)).toContain('"Mow the lawn"');
-    expect(String(money.message)).toMatch(/held until your payout account is ready/);
+    expect(String(money.message)).toMatch(/held safely\. Add your bank with Stripe/);
   });
 
   // FTU-1453 / FTU-0536: the ID reminder opens the sheet on the job it is about (its Working card, open), so Stripe's

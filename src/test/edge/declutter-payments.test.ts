@@ -345,7 +345,7 @@ describe("stripe-webhook: Declutter order paid", () => {
     const sold = queuedEmails.find((e) => e.templateName === "declutter_sold") as Record<string, string>;
     expect(sold.subject).toBe('Vendió "Lamp"');
     const r = renderedEmail('Vendió "Lamp"');
-    expect(r?.props.message).toBe('Vendió "Lamp" por $45.00, más $10.00 por entregarlo. El comprador ya pagó. Usted lo entrega. Abra la venta para ver el día y la hora. Le pagamos 24 horas después de la entrega si el comprador no reporta ningún problema. Configure sus pagos ahora para que podamos enviárselo.');
+    expect(r?.props.message).toBe('Vendió "Lamp" por $45.00, más $10.00 por entregarlo. El comprador ya pagó. Usted lo entrega. Abra la venta para ver el día y la hora. Le pagamos 24 horas después de la entrega si el comprador no reporta ningún problema. Agregue su banco ahora para que podamos enviárselo.');
     expect(r?.props.actionLabel).toBe("Ver la venta");
     expect(r?.props.lang).toBe("es");
     resetEmailMocks();

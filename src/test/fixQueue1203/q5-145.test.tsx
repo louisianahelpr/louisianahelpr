@@ -127,13 +127,13 @@ describe("Q5-145", () => {
   it("FTU-0089: the balance is the wallet and where it goes is the payout account, in English and Spanish", () => {
     expect(enW["mt.pf.back"]).toContain("back in your wallet");
     expect(enW["mt.pf.update"]).toBe("Update payout account");
-    expect(enW["mt.addPayout"]).toContain("payout account");
-    expect(enW["home.fj.payouts"]).toBe("Add your payout account");
+    expect(enW["mt.addPayout"]).toContain("until you add your bank");
+    expect(enW["home.fj.payouts"]).toBe("Add your bank");
     expect(enW["home.fj.paidBody"]).toContain("it reaches your wallet {days} days");
     expect(enW["home.fj.paidBody"]).not.toContain("Helpr account");
     expect(esW["mt.pf.back"]).toContain("billetera");
     expect(esW["home.fj.paidBody"]).toContain("su billetera");
-    expect(esW["home.fj.payouts"]).toContain("cuenta de pagos");
+    expect(esW["home.fj.payouts"]).toBe("Agregue su banco");
     expect(esW["mt.pf.update"]).toContain("cuenta de pagos");
   });
 

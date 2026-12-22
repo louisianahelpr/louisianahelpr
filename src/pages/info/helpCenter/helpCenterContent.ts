@@ -164,7 +164,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     id: "wheres-my-pay",
     title: "Where's my pay?",
     steps: [
-      "Open the job under Jobs › Working. If it shows Set up payouts, tap it. Your pay waits until Stripe has your bank details.",
+      "Open the job under Jobs › Working. If it shows Add your bank, tap it. Your pay waits until Stripe has your bank details.",
       `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it, and your bank shows it ${STANDARD_PAYOUT_WINDOW}. On Declutter, you're paid once the sale is final: 24 hours after the buyer taps I got it, or about 48 hours after the handoff if they don't.`,
       `Not approved ${APPROVAL_WINDOW_HOURS} hours after you marked the job done? Our team steps in. Still stuck? Contact support below.`,
     ],
@@ -300,7 +300,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "How do I sell?",
-        a: `List your own used household things with 1 to 12 photos you took and a price from $1 to $1,000. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start off. Turn them on and an unsold item's price drops each evening by 5%, and never goes below a private lowest price, which starts at half your asking price. You can pick a bigger step (up to 20%) or turn drops off again in Declutter settings. You set up payouts with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
+        a: `List your own used household things with 1 to 12 photos you took and a price from $1 to $1,000. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start off. Turn them on and an unsold item's price drops each evening by 5%, and never goes below a private lowest price, which starts at half your asking price. You can pick a bigger step (up to 20%) or turn drops off again in Declutter settings. You add your bank with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
       },
       {
         // FTU-0862: the not-allowed list, findable before a listing is flagged (the Terms row's list, notAllowed.ts).
@@ -319,7 +319,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "Can I deliver Declutter items?",
         // FTU-1440: a delivery Helpr verifies a photo ID once, at the first delivery (owner rule), said while the check is on.
         get a() {
-          return `Yes, if you aren't banned, have fewer than 3 Declutter strikes and aren't the buyer or seller. You see your take-home pay before you take a delivery, pick the pickup time, take a photo at pickup and at the door. Large items need a truck; extra-large items a truck and a second person.${helpIdOn() ? " You verify a photo ID and a selfie with Stripe once, when you take your first delivery." : ""} You set up payouts after you take your first delivery.`;
+          return `Yes, if you aren't banned, have fewer than 3 Declutter strikes and aren't the buyer or seller. You see your take-home pay before you take a delivery, pick the pickup time, take a photo at pickup and at the door. Large items need a truck; extra-large items a truck and a second person.${helpIdOn() ? " You verify a photo ID and a selfie with Stripe once, when you take your first delivery." : ""} You add your bank after you take your first delivery.`;
         },
       },
       {
@@ -419,7 +419,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // hire, before On my way; payout_after_hire: accept first, pay held until payouts are set up; arrivalGate.ts).
         q: "What happens after I'm hired?",
         get a() {
-          return `Once you accept, the job shows its street address. The first time you're hired, ${helpIdOn() ? "we ask for a photo ID with Stripe (needed before you can tap I'm on my way) and " : ""}you set up payouts with Stripe, where your pay goes. You can accept right away; your pay is held until payouts are set up. When you arrive, tap I've arrived. If your location doesn't confirm it, the person who posted the job taps Confirm they've arrived before you can start.`;
+          return `Once you accept, the job shows its street address. The first time you're hired, ${helpIdOn() ? "we ask for a photo ID with Stripe (needed before you can tap I'm on my way) and " : ""}you add your bank with Stripe, where your pay goes. You can accept right away; your pay is held until you do. When you arrive, tap I've arrived. If your location doesn't confirm it, the person who posted the job taps Confirm they've arrived before you can start.`;
         },
       },
       {
@@ -442,8 +442,8 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // that can silently go stale, which is the whole defect class this
         // file's guards exist to stop. "The standard schedule" is now named:
         // STANDARD_PAYOUT_WINDOW (src/lib/payoutTiming.ts).
-        // FTU-1534: the first payout's payout-setup gate, which the job card's "Finish payout setup to get paid" names.
-        a: `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it. Your bank shows it ${STANDARD_PAYOUT_WINDOW}. Your first payout also waits for your payout setup with Stripe.`,
+        // FTU-1534: the first payout's payout-setup gate, which the job card's "Add your bank" line names.
+        a: `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it. Your bank shows it ${STANDARD_PAYOUT_WINDOW}. Your first payout also waits until you add your bank with Stripe.`,
       },
       {
         q: "What if the person who posted the job doesn't confirm completion?",

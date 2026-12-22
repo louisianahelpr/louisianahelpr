@@ -63,20 +63,20 @@ describe("payout history with no payout account while setup is not offered (#349
     block.value = "paused";
     renderTab();
     expect(await screen.findByText("No payouts yet")).toBeInTheDocument();
-    expect(screen.queryByText(/Set up payouts on the Money page/)).toBeNull();
+    expect(screen.queryByText(/Add your bank on the Money page/)).toBeNull();
   });
 
   it("not hired yet: the notice explains it, and the tab still says there are no payouts yet", async () => {
     block.value = "needs_hire";
     renderTab();
-    expect(await screen.findByText("You'll set up payouts once you're hired or make your first sale. If you only hire, you can skip this.")).toBeInTheDocument();
+    expect(await screen.findByText("You'll add your bank once you're hired or make your first sale. If you only hire, you can skip this.")).toBeInTheDocument();
     expect(screen.getByText("No payouts yet")).toBeInTheDocument();
-    expect(screen.queryByText(/Set up payouts on the Money page/)).toBeNull();
+    expect(screen.queryByText(/Add your bank on the Money page/)).toBeNull();
   });
 
   it("setup offered: points to the Money page (control)", async () => {
     block.value = null;
     renderTab();
-    expect(await screen.findByText(/Set up payouts on the Money page/)).toBeInTheDocument();
+    expect(await screen.findByText(/Add your bank on the Money page/)).toBeInTheDocument();
   });
 });

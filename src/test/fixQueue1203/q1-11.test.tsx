@@ -229,7 +229,7 @@ describe("fix queue 12-03 Q1-11", () => {
     expect(esJobWorking["jw.autoTip.amount"]).toMatch(/\{amount\}.*\{name\}/);
   });
 
-  it("JOB-286 payout_pending with no payout account: the Helpr is told to add their bank, with Set up payouts, and the poster never reads a pay day", async () => {
+  it("JOB-286 payout_pending with no payout account: the Helpr is told to add their bank, with Add your bank, and the poster never reads a pay day", async () => {
     const row = {
       id: "j", title: "Mow a front lawn", description: null, category: "lawn_care", budget: 40, date_needed: null, start_time: null,
       is_flexible_schedule: false, location: null, customer_id: "p", helper_id: "h", status: "completed", payment_status: "payout_pending",
@@ -242,13 +242,13 @@ describe("fix queue 12-03 Q1-11", () => {
     const paid = document.querySelector("[data-helpr-paid]")?.textContent ?? "";
     expect(paid).toMatch(/^Approved\. Add your bank to get your \$\d+\. It goes out on the next payout after that\.$/);
     expect(paid).not.toMatch(/goes out (Sun|Mon|Tue|Wed|Thu|Fri|Sat)/);
-    expect(screen.getByRole("button", { name: /Set up payouts/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Add your bank/ })).toBeTruthy();
     cleanup();
     // Control: a ready payout account keeps the pay day and no button.
     mocks.profile = { stripe_account_id: "acct_1", stripe_payouts_enabled: true };
     wrap(<HelprMoneyNotes job={row} hired />);
     expect(document.querySelector("[data-helpr-paid]")?.textContent ?? "").toMatch(/^Approved\. Your pay goes out (Sun|Mon|Tue|Wed|Thu|Fri|Sat), /);
-    expect(screen.queryByRole("button", { name: /Set up payouts/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add your bank/ })).toBeNull();
     cleanup();
 
     // The poster's Job done sheet on payout_pending: the waits-on-bank read runs, and no scheduled day is named.

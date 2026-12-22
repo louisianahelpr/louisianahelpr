@@ -37,11 +37,11 @@ describe("SHO-266: the payout line says where this shop stands", () => {
     expect(line(payout()).textContent).toBe("$24.00 is being sent to your payout account. Most banks show it in 2 to 5 business days.");
   });
 
-  it("no payout account: waiting, with a Set up payouts link to You > Money", () => {
+  it("no payout account: waiting, with a Add your bank link to You > Money", () => {
     state.prompt = "setup";
     const el = line(payout());
-    expect(el.textContent).toBe("$24.00 is waiting for you. Set up payouts to get it. Set up payouts");
-    expect(screen.getByRole("link", { name: "Set up payouts" }).getAttribute("href")).toBe("/profile?tab=payment");
+    expect(el.textContent).toBe("$24.00 is waiting for you. Add your bank to get it. Add your bank");
+    expect(screen.getByRole("link", { name: "Add your bank" }).getAttribute("href")).toBe("/profile?tab=payment");
   });
 
   it("setup not offered right now: waits safely, no link", () => {

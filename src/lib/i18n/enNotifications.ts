@@ -52,7 +52,7 @@ export const enNotifications = {
   "notif.jobsPostedBody": "Tap to browse jobs near you.",
   "notif.fold.showAllJobs": "Show all {n}",
   "notif.choosePickup": "Choose pickup time",
-  "notif.setUpPayouts": "Set up payouts",
+  "notif.setUpPayouts": "Add your bank",
   // Fix queue Q3-16 FTU-0502: the bell's toasts and name in the member's language.
   "notif.refreshFailed": "Couldn’t load notifications. Try again.",
   "notif.pushOffDevice": "Notifications are off. Turn them on in your device settings.",

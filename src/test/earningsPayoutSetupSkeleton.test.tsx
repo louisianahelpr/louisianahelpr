@@ -128,7 +128,7 @@ describe("the ghost copy is the real copy, so it wraps like the real lines", () 
 });
 
 describe("the connect slot's bones are the shape that is coming (Q2708)", () => {
-  it("a member not cleared to set up payouts (or not known yet) gets the not-hired-yet note's shape, not the connect card", () => {
+  it("a member not cleared to add your bank (or not known yet) gets the not-hired-yet note's shape, not the connect card", () => {
     mockProfile = { stripe_account_id: null };
     renderSkeleton();
     const block = screen.getByTestId("earnings-payout-setup-skeleton");

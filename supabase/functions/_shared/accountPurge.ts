@@ -446,7 +446,7 @@ export const DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE =
 export const DECLUTTER_WHY_MESSAGES: Readonly<Record<DeclutterWhy, string>> = {
   cart_buyer: "You have a Declutter item waiting for checkout. Pay for it or take it out of your cart in Declutter > Buying, then try again.",
   cart_seller: "Someone has your Declutter item in their cart. Once they pay or it goes back up (within 24 hours), you can delete your account.",
-  payout: "We still owe you money from a Declutter sale. Once it's paid out (set up payouts in Settings if you haven't), you can delete your account.",
+  payout: "We still owe you money from a Declutter sale. Once it's paid out (add your bank in Settings if you haven't), you can delete your account.",
   payout_failed: "Your payout for a Declutter sale didn't go through. Fix your bank details in Earnings so we can send it. Then you can delete your account.",
   delivery: "You have a Declutter delivery you took that isn't finished, or your pay for one is still on its way. Finish the delivery and let the pay arrive. Then you can delete your account.",
   raise: "A delivery pay raise on one of your Declutter orders isn't settled yet. It's paid to the Helpr or refunded when the delivery ends. Then you can delete your account.",

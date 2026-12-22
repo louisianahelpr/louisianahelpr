@@ -4,7 +4,7 @@
  *   - the seller with an offer out or a manager: "Managed by Dana" with Change parts and End;
  *   - the manager with an offer: Accept / Decline;
  *   - the manager with an active grant: the "Managing" switcher (Mine | Kaci's) and Kaci's listings, offers and sales,
- *     plus "Set up payouts to get your share" until their own payout account is ready.
+ *     plus "Add your bank to get your share" until their own payout account is ready.
  * Green primary on the right; one-line labels; a NextStep line on each card with a step. The server has no offer
  * deadline, so the NextStep lines carry no "by" (none is invented). Loaded only while declutter_manager is on
  * (ManagerPanelGate).
@@ -302,7 +302,7 @@ function OfferCard({ g }: { g: ManagerGrant }) {
   );
 }
 
-/** "Set up payouts to get your share", shown to an active manager until their own payout account is ready. */
+/** "Add your bank to get your share", shown to an active manager until their own payout account is ready. */
 function ManagerPayoutPrompt() {
   const block = usePayoutSetupBlock();
   const { payoutPrompt } = useStripeConnectStatus();

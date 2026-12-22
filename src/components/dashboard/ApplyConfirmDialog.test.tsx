@@ -248,7 +248,7 @@ describe("ApplyConfirmDialog", () => {
     it("says nothing when the helper can be hired", () => {
       mockAwardBlockReason.mockReturnValue(null);
       render(<ApplyConfirmDialog {...makeProps()} />);
-      expect(screen.queryByText(/Set up payouts to get paid/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Add your bank to get paid/i)).not.toBeInTheDocument();
     });
 
     it("explains an unfinished payout account without blocking the apply", () => {
@@ -258,10 +258,10 @@ describe("ApplyConfirmDialog", () => {
           <ApplyConfirmDialog {...makeProps()} />
         </MemoryRouter>,
       );
-      expect(screen.getByText(/Set up payouts to get paid/i)).toBeInTheDocument();
+      expect(screen.getByText(/Add your bank to get paid/i)).toBeInTheDocument();
       expect(screen.getByText(/the job becomes yours as soon as your payout account is set up/i)).toBeInTheDocument();
       // The fix is one tap away and points at the tab that actually holds it.
-      expect(screen.getByRole("link", { name: /set up payouts/i })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: /add your bank/i })).toHaveAttribute(
         "href",
         "/profile?tab=payment",
       );
@@ -276,7 +276,7 @@ describe("ApplyConfirmDialog", () => {
       // the accept-step dialog still covers it if it persists.
       mockAwardBlockReason.mockReturnValue("helper_unknown");
       render(<ApplyConfirmDialog {...makeProps()} />);
-      expect(screen.queryByText(/Set up payouts to get paid/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Add your bank to get paid/i)).not.toBeInTheDocument();
     });
   });
 });

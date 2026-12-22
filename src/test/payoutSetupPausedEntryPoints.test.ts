@@ -108,7 +108,7 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   // Train 11-18: two dictionaries the design-audit areas made (their English moved out of components that hold the hook).
   "src/lib/i18n/enDeclPayout.ts": "Declutter payout words (audit 11-20 night Low 6); dpo.setUp / dpo.promptTitle / dpo.onceSetup are drawn only by SellerPayoutPrompt.tsx and FailedPayoutLink.tsx (both read usePayoutSetupBlock()) and by payoutLine, whose caller DeclutterHandoverViews reads usePayoutSetupPaused()",
   "src/lib/i18n/enDeclSell.ts": "Declutter selling words (area 06b); dsl.setUpPayouts / dsl.getOnceSetup are drawn only by DeclutterPorchHandover.tsx, which reads usePayoutSetupPaused()",
-  "src/lib/i18n/enNotifPrefs.ts": "notification-preference labels (area 08): np.jr.l.payout_hired names the \"You're hired: set up payouts\" reminder's on/off switch; it sends nobody to setup",
+  "src/lib/i18n/enNotifPrefs.ts": "notification-preference labels (area 08): np.jr.l.payout_hired names the \"You're hired: add your bank\" reminder's on/off switch; it sends nobody to setup",
   // Audit 11-30 High #8: two dictionaries whose payout words moved out of components that already read the switch.
   "src/lib/i18n/enMoneyPages.ts": "Money pages' words; mny.setUpPayouts / mny.saleWaits / mny.ph.notSetUp are drawn only by DeclutterSalesEarned.tsx (reads usePayoutSetupBlock()) and PayoutHistory.tsx (reads usePayoutSetupPaused(); its Set up payouts button is in the not-paused branch)",
   "src/lib/i18n/enYourPage.ts": "You page words; yp.payout.* are drawn only by PayoutStatusRow.tsx, which takes setupPaused from its caller and draws nothing for setup while paused",
@@ -125,9 +125,14 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   "src/lib/i18n/enShopsBrowse.ts": "Shops words; shb.dash.welcomePaid (\"You set up payouts once in Settings\") is drawn only by ShopDashboardView's NoShopYet welcome, which reads usePayoutSetupBlock() and says shb.dash.welcomePaidPaused instead while setup is paused; it links nowhere",
   // Fix queue 12-03 Q4-11 (FTU-1269): the Deliver screen's English moved out of DeclutterDeliveryViews into its dictionary.
   "src/lib/i18n/enDeclDeliver.ts": "Declutter delivery words; ddw.v.payTitle / ddw.v.payLink are drawn only by DeclutterDeliveryViews' DeliveryPayoutHeld, which reads usePayoutSetupPaused() and shows PayoutSetupPausedNotice instead while setup is paused",
-  // Fix queue 12-03 V-281: the bell's payout reminders got a "Set up payouts" pill.
+  // Fix queue 12-03 V-281: the bell's payout reminders got a "Add your bank" pill.
   "src/components/notificationPanel/quickActions.ts": "picks the bell row's pill; SET_UP_PAYOUTS_LABEL is drawn only by NotificationPanelView, which wraps that pill in PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
   "src/lib/i18n/enNotifications.ts": "the bell's words; notif.setUpPayouts is drawn only by NotificationPanelView's payout pill, which sits inside PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
+  // FTU-1456: the step is called "Add your bank" everywhere, so these files' words now match (m3).
+  "src/components/landing/HowItWorksSection.tsx": "the signed-out landing page's three steps say WHEN a Helpr adds a bank; plain text, nothing there sends anyone to setup",
+  "src/lib/i18n/enLanding.ts": "landing words; landing.how.work3Desc is drawn only by HowItWorksSection.tsx's static steps and says when the bank is added",
+  "src/lib/i18n/enShopEdit.ts": "Shop setup words; sed.introPayouts / introPayoutsFee say the bank is added at the first sale, drawn only by ShopOpenIntro.tsx's plain text",
+  "src/pages/jobs/appliedJobCard/heldFaceNote.ts": "the collapsed job card's status line (pay is held until the bank is added): no link or button; the open card's setup notice reads usePayoutSetupPaused()",
   // Fix queue 12-03 Q3-18 (FTU-1184): the "How selling works" strip says WHEN payout setup happens, like Help's answers.
   // FTUD (delete account): the delete refusal's Declutter payout line ("set up payouts in Settings if you haven't").
   "src/lib/i18n/enScreens.ts": "screen words; deleteRefusal.declutterPayout is drawn only by DeleteAccountRefusal.tsx, which reads usePayoutSetupPaused() and says deleteRefusal.declutterPayoutPaused (no setup words) instead while setup is paused",
@@ -136,7 +141,7 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
 
 const M1 = /functions\.invoke\(\s*["']stripe-connect["'][\s\S]{0,400}?["'](?:onboard|update_onboarding|reset)["']|["'](?:onboard|update_onboarding)["'][\s\S]{0,300}?functions\.invoke\(\s*["']stripe-connect["']/;
 const M2 = /\/profile\?tab=payment\b|onSelectTab\(\s*["']payment["']\s*\)/;
-const M3 = /\bset ?up (?:your )?payouts?\b|\badd (?:a |your )?payout (?:account|bank)\b|\bpayout bank\b|\bconnect a payout account\b/i;
+const M3 = /\bset ?up (?:your )?payouts?\b|\badd (?:a |your )?payout (?:account|bank)\b|\bpayout bank\b|\bconnect a payout account\b|\badd (?:your )?bank\b|\bfinish with stripe\b/i;
 // Evidence a file reads the switch: it calls the hook, or it TAKES the answer from a caller (a typed
 // `setupPaused?: boolean` prop or a `setupPaused = false` parameter). A bare `setupPaused` identifier
 // is not enough: deleting the hook call leaves the identifier behind (vacuity, 2026-10-23).
@@ -296,7 +301,7 @@ describe("payout setup paused: every entry point honours the switch", () => {
   it("the scanner sees a planted ungated entry point (self-test)", () => {
     const planted = new Map<string, string>([
       ["src/x/Nudge.tsx", 'export const N = () => <Link to="/profile?tab=payment">Go</Link>;'],
-      ["src/x/Copy.tsx", 'export const C = () => <p>Add your payout account to get paid.</p>;'],
+      ["src/x/Copy.tsx", 'export const C = () => <p>Add your bank to get paid.</p>;'],
       ["src/x/Call.tsx", 'await supabase.functions.invoke("stripe-connect", { body: { action: "onboard" } });'],
       ["src/x/Ok.tsx", 'const setupPaused = usePayoutSetupPaused(); <Link to="/profile?tab=payment" />'],
     ]);

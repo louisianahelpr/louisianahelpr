@@ -86,7 +86,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
     // The tile names the sale and the plain state.
     render(<HomeMoneyTiles money={result.current} placement="main" />, { wrapper });
     expect(screen.getByText("$40.00")).toBeTruthy();
-    expect(screen.getByText("From Oak chair. Kept for you until you add a payout account.")).toBeTruthy();
+    expect(screen.getByText("From Oak chair. Kept for you until you add your bank.")).toBeTruthy();
     // Home's Needs you ask is built from money.coming without an account, so Home must ask for the sales.
     const home = blankComments(readFileSync(resolve(ROOT, "src/pages/home/HomeDashboard.tsx"), "utf8"));
     expect(home).toContain("useHomeMoney(user, { withSales: true })");
@@ -145,7 +145,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       await waitFor(() => expect(result.current.coming?.cents).toBe(5000));
       expect(result.current.coming?.sales).toMatchObject({ count: 2, titles: ["Desk", "Lamp", "Rug"] });
       render(<HomeMoneyTiles money={result.current} placement="main" />, { wrapper });
-      expect(screen.getByText("From 2 Declutter sales. Kept for you until you add a payout account.")).toBeTruthy();
+      expect(screen.getByText("From 2 Declutter sales. Kept for you until you add your bank.")).toBeTruthy();
     } finally {
       st.payouts = before;
     }
@@ -166,7 +166,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       expect(money.coming?.cents).toBe(6000);
       const r = render(<HomeMoneyTiles money={a.result.current} placement="main" />, { wrapper });
       expect(screen.getByText("$60.00")).toBeTruthy();
-      expect(screen.getByText("From Pine dresser. Kept for you until you add a payout account.")).toBeTruthy();
+      expect(screen.getByText("From Pine dresser. Kept for you until you add your bank.")).toBeTruthy();
       r.unmount();
       a.unmount();
       // Less an open $5 card-fee debt and a manager's 10% share, as the handover pays it.

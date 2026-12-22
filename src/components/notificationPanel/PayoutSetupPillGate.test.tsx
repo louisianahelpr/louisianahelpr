@@ -1,5 +1,5 @@
 /**
- * The bell's "Set up payouts" pill (V-281) shows only while payout setup is offered to the member
+ * The bell's "Add your bank" pill (V-281) shows only while payout setup is offered to the member
  * (payoutSetupPausedEntryPoints.test.ts classifies quickActions.ts / enNotifications.ts by this gate).
  *
  * @mutate src/components/notificationPanel/PayoutSetupPillGate.tsx |   return usePayoutSetupPaused() ? null : <>{children}</>; |   return <>{children}</>;
@@ -18,14 +18,14 @@ import { PayoutSetupPillGate } from "./PayoutSetupPillGate";
 describe("PayoutSetupPillGate", () => {
   it("draws no payout pill while setup is not offered", () => {
     paused.value = true;
-    render(<PayoutSetupPillGate><button type="button">Set up payouts</button></PayoutSetupPillGate>);
-    expect(screen.queryByRole("button", { name: "Set up payouts" })).toBeNull();
+    render(<PayoutSetupPillGate><button type="button">Add your bank</button></PayoutSetupPillGate>);
+    expect(screen.queryByRole("button", { name: "Add your bank" })).toBeNull();
   });
 
   it("draws the pill once setup is offered", () => {
     paused.value = false;
-    render(<PayoutSetupPillGate><button type="button">Set up payouts</button></PayoutSetupPillGate>);
-    expect(screen.getByRole("button", { name: "Set up payouts" })).toBeTruthy();
+    render(<PayoutSetupPillGate><button type="button">Add your bank</button></PayoutSetupPillGate>);
+    expect(screen.getByRole("button", { name: "Add your bank" })).toBeTruthy();
   });
 
   it("the bell wraps only its payout pill in the gate", () => {

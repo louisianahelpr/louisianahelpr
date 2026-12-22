@@ -5,7 +5,7 @@
  *   "Mark done and release"; it is in More options until the job is really stuck (the stalled sweep's rule).
  * FTU-1737: beside a step (which opens the Working card), no "Open in Jobs": Message is the one secondary.
  * FTU-0514: the hired Helpr's More options carry Directions, Running late and Report a problem.
- * FTU-1738: the hired Helpr's page says "Finish payout setup · your $X is held until then" with Set up payouts.
+ * FTU-1738: the hired Helpr's page says "Finish payout setup · your $X is held until then" with Add your bank.
  * V-111: the poster's person card is headed "Posted by". V-112: a line under Apply says it is free and what's next.
  * V-114: a phone shows up to eight lines of details before "Show more", which is regular weight.
  * V-109 / V-110: the guest page says what the site is (How it works) and puts the pay first, big, with how it's paid.
@@ -22,7 +22,7 @@
  * FTU-0514: Directions opens Maps through a real anchor click (openMapsLink), never window.open, which the native
  *   WebView swallows for maps:// and geo:.
  * FTU-1738: after Mark done the hired Helpr's page says who approves and by when (approveDeadlineMs); the "Nice work"
- *   sheet has "Finish payout setup" before "You're paid" while payouts are not ready.
+ *   sheet has "Add your bank" before "You're paid" while payouts are not ready.
  * FTU-0381: the stuck rule reads the job's estimated_hours (a job past midnight is not stuck before its hours are up).
  * @mutate src/pages/jobs/jobPage/hiredPageMore.tsx | go: () => openMapsLink(where) | go: () => { window.open(mapsSearchUrl(where), "_blank", "noopener"); }
  * @mutate src/lib/mapsLink.ts |   a.click(); |   window.open(href, "_blank", "noopener");
@@ -217,14 +217,14 @@ describe("Q3-33 hired Helpr", () => {
     expect(await screen.findByRole("dialog", {}, { timeout: 4000 })).toBeTruthy();
   });
 
-  it("FTU-1738: the hired Helpr's page says the pay is held until payout setup, with an outlined Set up payouts", async () => {
+  it("FTU-1738: the hired Helpr's page says the pay is held until payout setup, with an outlined Add your bank", async () => {
     S.profile = { id: HELPR, stripe_account_id: null, stripe_payouts_enabled: false };
     renderPage("helpr");
     const notice = await waitFor(() => { const n = document.querySelector("[data-job-payout-held] [data-payout-setup-job]"); expect(n).toBeTruthy(); return n as HTMLElement; });
-    // FTU-0339: no Stripe account yet, so "Set up payouts", and the pay is paid after the job, not on setup.
-    expect(notice.textContent).toMatch(/set up payouts/i);
+    // FTU-0339: no Stripe account yet, so "Add your bank", and the pay is paid after the job, not on setup.
+    expect(notice.textContent).toMatch(/add your bank/i);
     expect(notice.textContent).toMatch(/your \$\d+ is paid after the job, once your bank is added/);
-    expect(within(notice).getByRole("button", { name: "Set up payouts" }).className).not.toMatch(/btn-grad-primary/);
+    expect(within(notice).getByRole("button", { name: "Add your bank" }).className).not.toMatch(/btn-grad-primary/);
     cleanup();
     S.profile = { id: HELPR, stripe_account_id: "acct_1", stripe_payouts_enabled: true };
     renderPage("helpr");
@@ -294,7 +294,7 @@ describe("Q3-33 hired Helpr, review round", () => {
     expect(late.textContent).not.toMatch(/Waiting on Rhonda to approve/);
   });
 
-  it("FTU-1738: the Nice work sheet puts Finish payout setup before You're paid while payouts are not ready, and not once they are", () => {
+  it("FTU-1738: the Nice work sheet puts Add your bank before You're paid while payouts are not ready, and not once they are", () => {
     S.profile = { id: HELPR, stripe_account_id: null, stripe_payouts_enabled: false };
     const qc = new QueryClient();
     const view = (
@@ -303,16 +303,16 @@ describe("Q3-33 hired Helpr, review round", () => {
     render(view);
     act(() => announceTransition("done", "Payout requested.", { jobId: "j1", at: "2026-12-07T15:00:00Z" }));
     let steps = within(screen.getByTestId("what-next-sheet")).getAllByRole("listitem").map((li) => li.textContent ?? "");
-    const setup = steps.findIndex((x) => x.startsWith("Finish payout setup"));
+    const setup = steps.findIndex((x) => x.startsWith("Add your bank"));
     expect(setup).toBeGreaterThan(-1);
-    expect(steps[setup]).toContain("Your pay waits until your bank is added");
+    expect(steps[setup]).toContain("Your pay waits safely until you do");
     expect(steps[setup + 1]).toMatch(/^You're paid/);
     cleanup();
     S.profile = { id: HELPR, stripe_account_id: "acct_1", stripe_payouts_enabled: true };
     render(view);
     act(() => announceTransition("done", "Payout requested.", { jobId: "j1", at: "2026-12-07T15:00:00Z" }));
     steps = within(screen.getByTestId("what-next-sheet")).getAllByRole("listitem").map((li) => li.textContent ?? "");
-    expect(steps.some((x) => x.includes("Finish payout setup"))).toBe(false);
+    expect(steps.some((x) => x.includes("Add your bank"))).toBe(false);
     expect(steps.some((x) => x.startsWith("You're paid"))).toBe(true);
   });
 

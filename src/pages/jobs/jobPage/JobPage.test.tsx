@@ -99,6 +99,8 @@ const state = {
   paidOut: null as { cents: number; at: string } | null,
 };
 
+// JOB-159: the person cards read the member's reply speed (its own test: posterCardsAgree.test.tsx).
+vi.mock("@/lib/trustLine", async (orig) => ({ ...(await orig<typeof import("@/lib/trustLine")>()), useReplySpeed: () => new Map() }));
 vi.mock("@/lib/cardHoldRead", async (orig) => ({ ...(await orig<typeof import("@/lib/cardHoldRead")>()), readCardReconfirmDue: async () => false }));
 vi.mock("@/hooks/useCrewSlot", () => ({ useCrewSlot: () => ({ data: state.crewSlot }) }));
 vi.mock("./useJobPage", () => ({

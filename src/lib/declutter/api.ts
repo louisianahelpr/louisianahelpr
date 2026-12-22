@@ -24,7 +24,6 @@ import { isNativePlatform } from "@/lib/nativeInit";
 import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 import { trackFunnel } from "@/lib/declutter/funnel";
 import { track, AhaEvent } from "@/lib/analytics";
-import { pickRequestedProfile, type SafeProfileIdRow } from "@/lib/safeProfiles";
 import { takeMinePrefetch, takeMineQuestions } from "@/lib/declutter/minePrefetchTake";
 import { readItems, type ItemRead } from "@/lib/declutter/myReads";
 import { spendItemPrefetch, takeItemPhotosPrefetch, takeItemPrefetch, type BootRead } from "@/lib/declutter/itemPrefetchTake";
@@ -695,12 +694,9 @@ export function photoLandingCardUrl(path: string): string {
     .getPublicUrl(path, { transform: { ...LANDING_CARD_PHOTO, resize: "cover", quality: 55 } }).data.publicUrl;
 }
 
-/** The seller's shared star rating (the jobs' public aggregate, row 45). */
-export async function fetchSellerRating(sellerId: string): Promise<{ avg: number; count: number } | null> {
-  const rows = unwrap(await supabase.rpc("get_public_profile_stats", { p_user_ids: [sellerId] })) ?? [];
-  const row = (rows as { user_id: string; avg_rating: number | null; review_count: number | null }[]).find((r) => r.user_id === sellerId);
-  return row ? { avg: Number(row.avg_rating ?? 0), count: row.review_count ?? 0 } : null;
-}
+// JOB-159: the person card's two reads live in their own small file, so the job sheet's "Posted by" card can use the same
+// ones without pulling in the whole Declutter API.
+export { fetchSellerCard, fetchSellerRating, type SellerCard } from "@/lib/personCard";
 
 /**
  * Q2265: the quick tags buyers gave this seller, from their VISIBLE reviews only (declutter_visible_reviews: the
@@ -710,24 +706,6 @@ export async function fetchSellerRating(sellerId: string): Promise<{ avg: number
 export async function fetchSellerReviewTags(sellerId: string): Promise<string[][]> {
   const rows = (unwrap(await supabase.rpc("declutter_visible_reviews", { p_user_id: sellerId })) ?? []) as { reviewer_side: string; tags?: string[] | null }[];
   return rows.filter((r) => r.reviewer_side === "buyer").map((r) => r.tags ?? []);
-}
-
-/** What the item page's seller card shows: public fields only (get_safe_profiles, granted to every member). */
-export interface SellerCard {
-  name: string | null;
-  avatarUrl: string | null;
-  joinedAt: string | null;
-}
-
-/**
- * The seller card's name, photo and join date. Re-matched by user_id
- * (pickRequestedProfile): get_safe_profiles also answers profile ids, so a
- * row for a different person is never shown as this seller.
- */
-export async function fetchSellerCard(sellerId: string): Promise<SellerCard | null> {
-  const rows = (unwrap(await supabase.rpc("get_safe_profiles", { user_ids: [sellerId] })) ?? []) as SafeProfileIdRow[];
-  const row = pickRequestedProfile(rows, sellerId) as (SafeProfileIdRow & { full_name?: string | null; avatar_url?: string | null; created_at?: string | null }) | null;
-  return row ? { name: row.full_name ?? null, avatarUrl: row.avatar_url ?? null, joinedAt: row.created_at ?? null } : null;
 }
 
 /**

@@ -12,6 +12,8 @@
  *    from its own chunk (YouAdminCount.tsx), for an admin only.
  *
  * @mutate vite.config.ts | \|components[\\/]sections[\\/]GuestSectionSwitch\.tsx)$/; | )$/;
+ * @mutate vite.config.ts | (GuestFootRow\.tsx\|guestJobsCount\.ts) | (guestJobsCount\.ts)
+ * @mutate vite.config.ts | (GuestFootRow\.tsx\|guestJobsCount\.ts) | (GuestFootRow\.tsx)
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | import { optionalLazy } from "@/lib/optionalLazy"; | import { optionalLazy } from "@/lib/optionalLazy";\nimport "@/components/admin/adminRailBadges";
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | const YouAdminCountLazy = optionalLazy(() => import("./YouAdminCount"), "YouAdminCount"); | import YouAdminCountLazy from "./YouAdminCount";
  */
@@ -28,6 +30,9 @@ describe("a member's Declutter tabs skip the guest-browse chunks (Q178)", () => 
     expect(skips).toBeTruthy();
     const skip = new Function(`return ${skips}`)() as RegExp;
     expect(skip.test("/r/src/components/sections/GuestSectionSwitch.tsx")).toBe(true);
+    // Land train 12-22: the foot row DeclutterGuestHome draws, and the count the switch reads, had the same cost (506 -> 536 KB).
+    expect(skip.test("/r/src/components/sections/GuestFootRow.tsx")).toBe(true);
+    expect(skip.test("/r/src/components/sections/guestJobsCount.ts")).toBe(true);
     expect(skip.test("/r/src/components/sections/GuestSectionSwitches.tsx")).toBe(false);
     // Both groups read the skips: browse-guest-screen (where the switch sat) and browse-first-screen.
     const config = blankComments(vite);
@@ -38,6 +43,7 @@ describe("a member's Declutter tabs skip the guest-browse chunks (Q178)", () => 
 
   it("DeclutterGuestHome still draws the switch (the reason it is pinned here)", () => {
     expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toMatch(/import \{ GuestSectionSwitch \} from "@\/components\/sections\/GuestSectionSwitch";/);
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toMatch(/import \{ GuestFootRow \} from "@\/components\/sections\/GuestFootRow";/);
   });
 });
 

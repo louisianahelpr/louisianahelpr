@@ -1,5 +1,5 @@
 import { useMemo, type Dispatch, type ReactNode, type SetStateAction } from "react";
-import { VirtualizedJobList } from "@/components/dashboard/VirtualizedJobList";
+import { ProgressiveJobList } from "@/components/dashboard/ProgressiveJobList";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { JobFeedCard, type JobCardCommonProps } from "@/components/dashboard/feedCards";
@@ -71,7 +71,7 @@ export function MainFeedSection({
       // + the floating "+ Post a job" pill's room while it shows (F150, SectionCreateFab).
       style={{ paddingBottom: "calc(6rem + var(--safe-area-bottom, 0px) + var(--section-fab-clearance, 0px))" }}
     >
-      <VirtualizedJobList
+      <ProgressiveJobList
         items={split.ordered}
         scrollElementRef={containerRef}
         getKey={(job) => job.id}

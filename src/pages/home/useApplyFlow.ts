@@ -17,7 +17,9 @@ import { requireOnline } from "@/lib/requireOnline";
 // daily-application-limit entry can no longer be an exact string (the cap is
 // an admin setting now and the trigger interpolates it), and a lookup with a
 // prefix rule in it needs a unit test. See applyErrorCopy.ts.
-import { applySentenceInLang, resolveApplyErrorCopy, isAlreadyAppliedRefusal } from "./applyErrorCopy";
+// It and the server's refusal sentences load with the apply sheet, not with /jobs (Q178, 12-22): they are read only after
+// Apply is pressed. Guard: src/test/applyRefusalCopyOnDemand.test.ts.
+import { isAlreadyAppliedRefusal } from "./alreadyApplied";
 import { wordInLang } from "@/lib/i18n/inLang";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { ApplyVars, ApplySnapshot, DashboardContextSlice } from "./dashboardTypes";
@@ -25,7 +27,8 @@ import type { ApplyTimeSuggestion } from "@/components/dashboard/applyConfirmDia
 import { userFacingError } from "@/lib/userFacingError";
 import { safeStorage } from "@/lib/safeStorage";
 import { pitchDraftKey } from "@/components/dashboard/applyConfirmDialog/applyConfirmDialogHelpers";
-import { rpcErrorMessage } from "@/lib/lifecycleErrors";
+import { loadModule, untilReload } from "@/lib/loadModule";
+import { report } from "@/lib/errorLogger";
 import { isNetworkFailure } from "@/lib/networkFailure";
 
 
@@ -35,6 +38,14 @@ type UseApplyFlowArgs = {
 };
 
 const APPLY_PENDING_TOAST_ID = "apply-pending";
+
+/** Refusal words that could not load: the refusal still shows, in the plain "could not send" sentence. */
+const noWords = (err: unknown): null => {
+  report(err, { severity: "warning", tags: { source: "useApplyFlow.refusalCopy" } });
+  return null;
+};
+const applyErrorCopy = () => loadModule(() => import("./applyErrorCopy")).catch(noWords);
+const lifecycleErrors = () => loadModule(() => import("@/lib/lifecycleErrors")).catch(noWords);
 
 export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
   const navigate = useNavigate();
@@ -71,6 +82,13 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
   const feedJob = allJobs.find((j) => j.id === confirmApplyJobId) || null;
   const confirmApplyJob =
     feedJob || (fetchedJob?.id === confirmApplyJobId ? fetchedJob : null);
+
+  // The apply sheet is open: have the refusal words here before Send is pressed.
+  useEffect(() => {
+    if (!confirmApplyJobId) return;
+    void applyErrorCopy();
+    void lifecycleErrors().then((m) => m ?? untilReload()).then((m) => m.loadLifecycleErrorCopy());
+  }, [confirmApplyJobId]);
 
   useEffect(() => {
     // No pending confirm, or the feed already has the job → nothing to fetch.
@@ -125,7 +143,7 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
     hapticMedium(); // confirm tap on Apply
     if (!user) { navigate("/login"); return false; }
     const job = allJobs.find((j) => j.id === jobId);
-    if (job && job.customer_id === user.id) { toast.error(applySentenceInLang("You can’t apply to your own post.")); return false; }
+    if (job && job.customer_id === user.id) { toast.error(wordInLang("jh.ap.err.ownPost", "You can’t apply to your own post.")); return false; }
 
     // Applying to a job never prompts identity verification — that gate belongs
     // to posting a job and to a helper's first accepted job, not to browsing +
@@ -211,8 +229,10 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
         // Rate limit errors from apply_to_job come back as PostgrestError with
         // .message = "rate_limit_minute" / "rate_limit_hour" / "rate_limit_day".
         // Convert them to a RATE_LIMITED throw so onError can toast the right copy.
+        const lifecycle = isNetworkFailure(rpcError) ? null : await lifecycleErrors();
+        await lifecycle?.loadLifecycleErrorCopy();
         const rateLimited =
-          (suggestion ? rpcErrorMessage("apply_to_job_with_time", rpcError) : null) ?? rpcErrorMessage("apply_to_job", rpcError);
+          (suggestion ? lifecycle?.rpcErrorMessage("apply_to_job_with_time", rpcError) : null) ?? lifecycle?.rpcErrorMessage("apply_to_job", rpcError);
         if (rateLimited) {
           throw Object.assign(new Error(rateLimited), { code: "RATE_LIMITED" });
         }
@@ -240,27 +260,30 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
       });
       return { previousContext, userId: helperId };
     },
-    onError: (err, vars, context) => {
+    onError: async (err, vars, context) => {
       hapticError();
       // Roll the appliedJobIds set back so the card re-appears in the feed.
       if (context) {
         queryClient.setQueryData(queryKeys.dashboard.context(context.userId), context.previousContext);
       }
       const code = (err as { code?: string } | null)?.code;
+      // A dropped connection has no refusal to name, and could not fetch the words either.
+      const words = isNetworkFailure(err) ? null : await applyErrorCopy();
       if (code === "23505") {
-        toast.error(applySentenceInLang("You’ve already applied to this job."));
+        toast.error(wordInLang("jh.ap.err.already", "You’ve already applied to this job."));
       } else if (code === "RATE_LIMITED") {
         // The window-specific message from apply_to_job's refusal (lifecycleErrorCopy).
         // No retry — by definition the user has to wait the window out.
-        toast.error(applySentenceInLang(userFacingError(err, wordInLang("jh.ap.notSentTry", "Couldn’t send your application. Try again."))));
-      } else if (resolveApplyErrorCopy((err as { message?: string } | null)?.message, (err as { details?: string } | null)?.details)) {
+        const sentence = userFacingError(err, wordInLang("jh.ap.notSentTry", "Couldn’t send your application. Try again."));
+        toast.error(words?.applySentenceInLang(sentence) ?? sentence);
+      } else if (words?.resolveApplyErrorCopy((err as { message?: string } | null)?.message, (err as { details?: string } | null)?.details)) {
         // The apply_to_job RPC RAISEs a specific human reason (empty bid price,
         // already applied, own job, job closed, not found). Surface THAT reason
         // instead of burying it under the generic "something went wrong" toast —
         // these are actionable states the helper can fix, not transient blips,
         // so no Retry button (re-running the same invalid submit just re-fails).
         // FTU-1658: `details` carries applications_paused's end date.
-        toast.error(resolveApplyErrorCopy((err as { message?: string }).message, (err as { details?: string }).details)!);
+        toast.error(words.resolveApplyErrorCopy((err as { message?: string }).message, (err as { details?: string }).details)!);
       } else {
         // Only a failure on the WIRE may have landed (a lost response looks
         // exactly like this); a 500 or any other server answer did not.

@@ -289,12 +289,14 @@ const PULL_TO_REFRESH = /[\\/]src[\\/](hooks[\\/]usePullToRefresh\.ts|components
 // (DeclutterSkeletons) draws them too, and in browse-first-screen they put that whole chunk and its closure on
 // /declutter/item/:id (393 -> 421 KB gz, measured on this build). They ride outside it.
 // Guard: src/test/firstLaunchPolish1203.test.tsx.
+// Land train 12-22: and GuestFootRow (took the intro's place in DeclutterGuestHome) and guestJobsCount (GuestSectionSwitch reads it):
+// the same route as GuestSectionSwitch below, /declutter?tab=selling 506 -> 536 KB gz. Guard: src/test/declutterMemberSkipsGuestBrowse.test.ts.
 // Land #5223 (12-09): and GuestSectionSwitch (the guest's Jobs / Declutter switch). DeclutterGuestHome draws it, and
 // DeclutterPage reaches DeclutterGuestHome statically for members too (DeclutterHomeEntry), so in browse-guest-screen it
 // put that chunk, and through GuestBrowseSkeleton's JobCardSkeleton the whole browse-first-screen chunk and the parish
 // tables, on every member's Selling and Buying first screen (Q178: /declutter?tab=selling 514 KB gz of 487 + 5%).
 // It rides outside both. Guard: src/test/declutterMemberSkipsGuestBrowse.test.ts.
-const BROWSE_GROUP_SKIPS = /[\\/]src[\\/](components[\\/]ui[\\/]skeleton\.tsx|hooks[\\/](useMembershipsOn|useArrivalGate|usePullToRefresh)\.ts|components[\\/]dashboard[\\/]browseTasksToolbar[\\/]BrowseViewToggle\.tsx|components[\\/]PullToRefreshWrapper\.tsx|components[\\/]ui[\\/]ScreenHeaderRow\.tsx|components[\\/]sections[\\/]GuestSectionSwitch\.tsx)$/;
+const BROWSE_GROUP_SKIPS = /[\\/]src[\\/](components[\\/]ui[\\/]skeleton\.tsx|hooks[\\/](useMembershipsOn|useArrivalGate|usePullToRefresh)\.ts|components[\\/]dashboard[\\/]browseTasksToolbar[\\/]BrowseViewToggle\.tsx|components[\\/]PullToRefreshWrapper\.tsx|components[\\/]ui[\\/]ScreenHeaderRow\.tsx|components[\\/]sections[\\/](GuestFootRow\.tsx|guestJobsCount\.ts)|components[\\/]sections[\\/]GuestSectionSwitch\.tsx)$/;
 // Builder 3, 11-04: the dialog primitives guest /browse shares with Money (EarningsTab) and other signed-in screens. In
 // browse-first-screen, Money's static import of them put that whole 28.9 KB gz guest-browse chunk on its critical path.
 const DECLUTTER_CATEGORY_ICONS = /[\\/]src[\\/]lib[\\/]declutter[\\/]categoryIcons\.ts$/;
@@ -1272,6 +1274,34 @@ export default defineConfig(({ mode, command }) => ({
             {
               name: "address-search",
               test: /[\\/]src[\\/](?:components[\\/]postjob[\\/](AddressAutocomplete|CurrentLocationPill)\.tsx|lib[\\/]louisianaSuggestion\.ts)$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
+            },
+            // The close-on-Back hook every sheet shares, on its own. Since the confirm sheet loads on demand
+            // (ConfirmSheetOnDemand.tsx, Q178 12-22) bootReach left it to signed-in-pages, which put that 21 KB gz chunk and
+            // its closure on /declutter?tab=buying (541 -> 593 KB gz) and behind the first sheet a member opens.
+            {
+              name: "close-on-back",
+              test: /[\\/]src[\\/]hooks[\\/]useCloseOnBack\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
+            },
+            // Turns a refused job step into plain words, on its own. Since applying loads it on demand (useApplyFlow.ts, Q178
+            // 12-22) bootReach left it to leaves, which put that whole chunk on /declutter (457 -> 460 KB gz).
+            {
+              name: "lifecycle-errors",
+              test: /[\\/]src[\\/]lib[\\/](lifecycleErrors|beforePhotoGate)\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
+            },
+            // The Manager mode reads (list for a seller), on their own. Profile shares them, so bootReach had them in leaves,
+            // which /declutter/item/:id and Selling load for NextStep and the profile link: 2.2 KB gz neither uses (Q178, 12-22).
+            {
+              name: "manager-mode",
+              test: /[\\/]src[\\/]lib[\\/]declutter[\\/]managerMode\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,

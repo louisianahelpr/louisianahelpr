@@ -21,7 +21,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchMyItems: async () => [{ id: "d1", title: "Lamp", status: "draft", current_price_cents: 500 }, { id: "d2", title: "Rug", status: "draft", current_price_cents: 900 }],
   fetchPhotos: async (ids: string[]) => ids.map((id) => ({ item_id: id })),
 }));
-vi.mock("@/components/declutter/declutterUi", async (orig) => ({ ...(await orig<object>()), TaxStatementsCheck: () => null }));
+vi.mock("@/components/declutter/TaxStatements", async (orig) => ({ ...(await orig<object>()), TaxStatementsCheck: () => null }));
 
 const { BunchDraftsSection } = await import("@/components/declutter/BunchDraftsSection");
 

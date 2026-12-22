@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
-import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { ConfirmSheet } from "./ConfirmSheetOnDemand";
 import { SectionHeading } from "./DeclutterTabHeads";
 import "@/lib/i18n/enDeclTop5";
 import { t } from "@/lib/i18n/language";

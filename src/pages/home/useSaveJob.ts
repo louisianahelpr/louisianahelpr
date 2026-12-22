@@ -4,8 +4,7 @@ import { useNavigate } from "react-router-dom";
 import type { User as SupaUser } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { errorToast, successToast } from "@/lib/toast";
-import "@/lib/i18n/enJobs";
-import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { queryKeys } from "@/lib/queryKeys";
 import { hapticLight } from "@/lib/haptics";
 import { optimisticSavedIds } from "./optimisticSavedIds";
@@ -81,10 +80,10 @@ export function useSaveJob({ user, savedJobIds, setSavedJobIds, onShowSaved }: U
     // unsave) confirms it and says where the saved list is, with a one-tap way there.
     onSuccess: (_data, vars) => {
       if (!vars.saved) return;
-      successToast(t("home.saved"), {
+      successToast(wordInLang("home.saved", "Saved"), {
         id: "job-saved",
-        description: t("home.savedWhere"),
-        action: onShowSaved ? { label: t("home.seeSaved"), onClick: onShowSaved } : undefined,
+        description: wordInLang("home.savedWhere", "Find it in Filters › Saved jobs only."),
+        action: onShowSaved ? { label: wordInLang("home.seeSaved", "See saved"), onClick: onShowSaved } : undefined,
       });
     },
   });

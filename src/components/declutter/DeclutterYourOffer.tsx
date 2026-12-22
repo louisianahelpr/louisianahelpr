@@ -20,7 +20,7 @@ import { checkoutLinkFor, holdHasNoStrike } from "@/lib/declutter/buyNowHold";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { oneItemTotalDollars } from "./BuyerPrice";
 import { timeLeft } from "@/lib/declutter/timeLeft";
-import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { ConfirmSheet } from "./ConfirmSheetOnDemand";
 import { isTradeLine } from "@/lib/declutter/tradeLine";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclOffers";

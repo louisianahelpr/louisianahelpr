@@ -100,7 +100,7 @@ vi.mock("@/lib/declutter/api", () => ({
 
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import * as api from "@/lib/declutter/api";
-import { TAX_TICK_LABEL } from "./declutterUi";
+import { TAX_TICK_LABEL } from "./TaxStatements";
 import { featureSwitchBatchKey } from "@/lib/featureSwitchQuery";
 
 function open() {

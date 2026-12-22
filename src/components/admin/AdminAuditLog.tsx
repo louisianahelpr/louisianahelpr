@@ -137,6 +137,7 @@ const AdminAuditLog = () => {
     job_status_override: "warning",
     job_admin_refund: "danger",
     job_admin_refund_partial: "warning",
+    shops_admin_refund_part: "warning",
   };
 
   // Pull the most useful fields from details for inline display so admins

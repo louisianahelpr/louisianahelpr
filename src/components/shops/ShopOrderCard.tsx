@@ -32,6 +32,7 @@ import { ShopOrderMessageButton } from "./ShopTalk";
 import { ShopOrderReview } from "./ShopReviews";
 import ShopDigitalOrder from "./ShopDigitalOrder";
 import ShopOrderRefundLine from "./ShopOrderRefundLine";
+import ShopOrderPartRefundLine from "./ShopOrderPartRefundLine";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 import { ShopsNotice } from "./shopsUi";
@@ -440,6 +441,7 @@ export function ShopOrderCard({
       )}
       {/* SHO-295: what came back and whether it went through (nothing for an order with no refund). */}
       <ShopOrderRefundLine order={order} side={side} />
+      <ShopOrderPartRefundLine order={order} side={side} />
       {actions}
       {side === "shop" && byHelpr && order.status === "accepted" && !order.handed_over_at && <HelprPickup orderId={order.id} />}
       <DepositRest order={order} side={side} />
@@ -475,6 +477,7 @@ function DigitalOrderCard({ order, heading, side }: { order: ShopOrder; heading:
         ))}
       </ul>
       <ShopDigitalOrder order={order} side={side} />
+      <ShopOrderPartRefundLine order={order} side={side} />
       <div className="flex flex-wrap items-start gap-2 empty:hidden">
         {order.buyer_id ? <ShopOrderMessageButton orderId={order.id} side={side} /> : null}
         <ShopOrderReview handedOver={!!order.handed_over_at} orderId={order.id} />

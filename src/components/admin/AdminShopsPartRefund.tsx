@@ -1,0 +1,121 @@
+/**
+ * SHO-301 (owner 2026-12-22): "Refund part…" on an order an admin is looking at (Admin > Shops orders and Find a shop
+ * or order). The admin types the part of the item price to give back; shops_admin_refund_part_preview (20261222200304)
+ * answers what the buyer gets with its share of the fee and the tax, and shop-checkout admin_partial_refund sends it.
+ * The shop keeps the rest of its pay. Mounted only once the button is pressed, so a list of orders reads nothing extra.
+ */
+import { useId, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { adminRefundPart, type AdminPartReason } from "@/lib/shops/orders";
+import { shopsErrorMessage } from "@/lib/shops/errors";
+import { rpcErrorMessage } from "./adminRpcErrorCopy";
+import { parseDollarsToCents } from "./adminShopsOrdersWords";
+
+const REASONS: ReadonlyArray<{ value: AdminPartReason; label: string }> = [
+  { value: "damaged", label: "Something came damaged" },
+  { value: "missing", label: "Something was missing" },
+  { value: "not_as_described", label: "Not as described" },
+  { value: "late", label: "It was late" },
+  { value: "other", label: "Something else" },
+];
+
+interface PartPreview {
+  /** Why no part can go back on this order now, or null. */
+  blocked: string | null;
+  refund_cents: number;
+  premium_cents: number;
+  tax_cents: number;
+  items_left_cents: number;
+}
+
+const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
+/** null while the RPC is not deployed yet (PGRST202): the form then says so instead of sending blind. */
+async function fetchPreview(orderId: string, itemsCents: number): Promise<PartPreview | null> {
+  const { data, error } = await supabase.rpc("shops_admin_refund_part_preview", { p_order_id: orderId, p_items_cents: itemsCents });
+  if (error && isMissingRpcNamed(error, "shops_admin_refund_part_preview")) return null;
+  if (error) throw Object.assign(new Error(error.message), error, { userMessage: rpcErrorMessage("shops_admin_refund_part_preview", error) ?? undefined });
+  return data as unknown as PartPreview;
+}
+
+export function PartRefund({ orderId, onDone }: { orderId: string; onDone?: () => void }) {
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>Refund part…</Button>;
+  }
+  return <PartRefundForm orderId={orderId} onClose={() => setOpen(false)} onDone={onDone} />;
+}
+
+function PartRefundForm({ orderId, onClose, onDone }: { orderId: string; onClose: () => void; onDone?: () => void }) {
+  const ids = useId();
+  const [amount, setAmount] = useState("");
+  const [reason, setReason] = useState<AdminPartReason>("damaged");
+  const [note, setNote] = useState("");
+  // One id per refund: a second press, or a retry after a dropped connection, is the SAME refund on the server.
+  const [requestId] = useState(() => crypto.randomUUID());
+  const cents = parseDollarsToCents(amount);
+  const preview = useQuery({
+    queryKey: ["admin-shops-part-refund-preview", orderId, cents],
+    queryFn: () => fetchPreview(orderId, cents as number),
+    enabled: cents !== null,
+    retry: false,
+    meta: { persist: false },
+  });
+  const send = useMutation({
+    mutationFn: () => adminRefundPart(orderId, cents ?? 0, reason, note.trim(), requestId),
+    onSuccess: (r) => {
+      const from = r.shopShareFrom === "next_pay" ? " The shop’s share comes out of its next pay." : " The shop’s pay for this order is lower by its share.";
+      toast.success(`${r.pending ? "Saved. The card refund goes out in a few minutes" : "Refund sent"}: ${money(r.refundCents)} to the buyer.${from}`);
+      onDone?.();
+      onClose();
+    },
+    onError: (err) => toast.error(shopsErrorMessage(err)),
+  });
+  const p = preview.data;
+  const ready = cents !== null && !!p && p.blocked === null && note.trim().length > 0;
+  return (
+    <form
+      className="grid w-full gap-3 rounded-lg border border-border p-3 text-sm text-foreground sm:grid-cols-2"
+      data-testid="admin-shops-part-refund"
+      onSubmit={(e) => { e.preventDefault(); if (ready && !send.isPending) send.mutate(); }}
+    >
+      <div className="space-y-1">
+        <Label htmlFor={`${ids}-amount`}>Item price to give back ($)</Label>
+        <Input id={`${ids}-amount`} value={amount} inputMode="decimal" autoComplete="off" onChange={(e) => setAmount(e.target.value)} />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor={`${ids}-reason`}>Why</Label>
+        <Select value={reason} onValueChange={(v) => setReason(v as AdminPartReason)}>
+          <SelectTrigger id={`${ids}-reason`}><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {REASONS.map((r) => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-1 sm:col-span-2">
+        <Label htmlFor={`${ids}-note`}>Note for our records (required)</Label>
+        <Textarea id={`${ids}-note`} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
+      </div>
+      <p className="sm:col-span-2 text-muted-foreground" role="status" data-testid="admin-shops-part-refund-preview">
+        {cents === null ? "Type an amount to see what the buyer gets back."
+          : preview.isPending ? "Working it out…"
+            : preview.isError ? shopsErrorMessage(preview.error)
+              : p == null ? "This isn’t ready yet. Try again in a few minutes."
+                : p.blocked !== null ? shopsErrorMessage(new Error(p.blocked))
+                  : `Buyer gets ${money(p.refund_cents)} back: ${money(cents)} of the price, ${money(p.premium_cents)} of the fee and ${money(p.tax_cents)} of the tax. The shop is paid ${money(cents)} less.`}
+      </p>
+      <div className="flex flex-wrap gap-2 sm:col-span-2">
+        <Button type="submit" size="sm" disabled={!ready || send.isPending}>{send.isPending ? "Sending…" : "Refund this part"}</Button>
+        <Button type="button" size="sm" variant="outline" disabled={send.isPending} onClick={onClose}>Close</Button>
+      </div>
+    </form>
+  );
+}

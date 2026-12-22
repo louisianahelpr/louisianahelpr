@@ -1024,6 +1024,26 @@ serve(async (req) => {
         defects.record(`shop delivery refund ${r.refund_id}: ${caughtMessage(e, "refund failed")}`.slice(0, 200));
       }
     }
+    // SHO-301 (20261222200304): part of the price an admin gave back (shop_refund_parts), not sent when it was decided.
+    const dueParts = await admin.rpc("shop_refund_parts_due", { p_limit: BATCH });
+    if (dueParts.error && (dueParts.error as { code?: string }).code !== "PGRST202") {
+      defects.record(`shop_refund_parts_due failed: ${dueParts.error.message}`);
+    }
+    for (const r of (dueParts.error ? [] : (dueParts.data ?? [])) as ShopRefundRow[]) {
+      try {
+        const mode = shopOrderMode({ livemode: r.livemode, checkout_session_id: r.checkout_session_id });
+        const stripe = mode ? modes.clientFor(mode) : (await modes.clientForParties([r.buyer_id, r.seller_id], "refund")).stripe;
+        const done = await sendShopRefund(stripe, admin, r, "part");
+        if (done === "sent") out.shop_refunds_sent++;
+        else if (done === "reconciled") out.shop_refunds_reconciled++;
+        else {
+          out.shop_refunds_failed++;
+          defects.record(`shop part refund ${r.refund_id}: Stripe refused it (try ${Number(r.attempts ?? 0) + 1})`);
+        }
+      } catch (e) {
+        defects.record(`shop part refund ${r.refund_id}: ${caughtMessage(e, "refund failed")}`.slice(0, 200));
+      }
+    }
   } catch (e) {
     defects.record(`shop refunds step: ${caughtMessage(e, "failed")}`.slice(0, 200));
   }

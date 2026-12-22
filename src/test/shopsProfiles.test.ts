@@ -244,6 +244,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261222070302_sho359_downloads_wait_for_their_switch.sql": ["downloads_not_open"],
       // SHO-263 / SHO-300 / SHO-364: the 24 h problem window and the 48 h no-show answer.
       "20261222200302_sho263_300_364_problem_windows.sql": ["no_show_reported", "no_show_answer_closed", "problem_window_closed"],
+      // SHO-301: part of the price back.
+      "20261222200304_sho301_part_refunds.sql": ["part_already_refunded", "part_refund_too_big"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));
@@ -251,6 +253,13 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
         expect(sql).toContain(`RAISE EXCEPTION '${code}'`);
         raised.add(code);
       }
+    }
+    // SHO-301: shop_refund_part_block names the refusal and shops_admin_refund_part raises whatever it named.
+    const PART = blankSqlComments(readFileSync(join(MIG_DIR, "20261222200304_sho301_part_refunds.sql"), "utf8"));
+    expect(PART).toContain("RAISE EXCEPTION USING MESSAGE = v_block");
+    for (const code of ["part_refund_two_payments", "order_already_refunded", "part_refund_decide_by_hand", "part_refund_wait_for_handover"]) {
+      expect(PART).toContain(`THEN '${code}'`);
+      raised.add(code);
     }
     // Q1956: shop-photo-check's own answer when a photo's bytes are not a picture, not a SQL code.
     const PHOTO_CHECK = readFileSync(join(process.cwd(), "supabase/functions/shop-photo-check/index.ts"), "utf8");

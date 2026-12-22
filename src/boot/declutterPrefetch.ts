@@ -28,6 +28,7 @@ export const FIRST_SCREEN_SWITCH_KEYS = [
   "declutter_wanted",
   "declutter_price_hint",
   "shops",
+  "shop_downloads",
   "declutter_haul_away",
   "declutter_add_helpr",
   "declutter_manager",

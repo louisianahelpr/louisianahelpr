@@ -3,6 +3,7 @@ import { NativeSelect } from "@/components/ui/select";
 import { SHOP_ITEM_KIND_LABEL, SHOP_ITEM_TYPE_LABEL, SHOP_ITEM_TYPES, serviceTypeHint, type ShopItemKind } from "@/lib/shops/items";
 import { shopWords } from "@/lib/shops/shopWords";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useFeature } from "@/hooks/useFeature";
 import "@/lib/i18n/enShopEdit";
 import type { Dispatch, SetStateAction } from "react";
 import type { Draft } from "./shopItemEditorInputs";
@@ -17,6 +18,9 @@ export function ShopItemKindType({ d, setD, set, onPicked }: {
   set: <K extends keyof Draft>(k: K, v: Draft[K]) => void;
   onPicked: () => void;
 }) {
+  // SHO-359: a download can be picked only once its own switch is on; an item that already is one keeps its kind.
+  const downloads = useFeature("shop_downloads");
+  const kinds = (Object.keys(SHOP_ITEM_TYPES) as ShopItemKind[]).filter((k) => k !== "digital" || downloads || d.kind === "digital");
   return (
     <>
       <div className="space-y-1.5">
@@ -32,7 +36,7 @@ export function ShopItemKindType({ d, setD, set, onPicked }: {
             onPicked();
           }}
         >
-          {(Object.keys(SHOP_ITEM_TYPES) as ShopItemKind[]).map((k) => (
+          {kinds.map((k) => (
             <option key={k} value={k}>{wordInLang(`sed.kind.${k}`, SHOP_ITEM_KIND_LABEL[k])}</option>
           ))}
         </NativeSelect>

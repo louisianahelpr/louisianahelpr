@@ -36,11 +36,9 @@ export function useApplyTakeHome(confirmApplyJob: EnrichedJob, platformFee: numb
   const owedFirstPayoutFee = useFirstPayoutFeeCents() / 100;
   const firstPayoutFee = isGiveawayFixedPayJob(confirmApplyJob) ? 0 : owedFirstPayoutFee;
   const payout = netAfterFirstPayoutFee(beforeFirstPayoutFee, firstPayoutFee);
-  // Q236: the transfer pays WHOLE dollars, rounded DOWN (the platform keeps
-  // the cents). The receipt shows the dropped cents as their own line so the
-  // exact-cent rows above still add up to the take-home below.
+  // The transfer pays the exact cents (FTU-0805), so the take-home is the rows
+  // above added up and nothing is dropped.
   const takeHome = floorPayoutDollars(payout);
-  const droppedCents = payout > 0 ? Math.round((payout - takeHome) * 100) / 100 : 0;
   const hasUrgent = (confirmApplyJob.urgent_fee ?? 0) > 0;
-  return { helpers, perHelper, netUrgent, flat, commission, noFee, firstPayoutFee, payout, takeHome, droppedCents, hasUrgent };
+  return { helpers, perHelper, netUrgent, flat, commission, noFee, firstPayoutFee, payout, takeHome, hasUrgent };
 }

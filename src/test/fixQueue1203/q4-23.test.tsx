@@ -19,7 +19,7 @@
  * @mutate src/lib/i18n/enDeclSell.ts | The buyer who pays gets the address and this spot for directions. A delivery Helpr gets them when they take the job. | It only marks our map. Only your buyer sees the address you typed.
  * @mutate src/components/declutter/AddressNeedsExactSpot.tsx | <p>{t("dsl.exactSpot.noDelivery")}</p> | <p>Buyers can't get Helpr delivery until you confirm the spot.</p>
  * @mutate supabase/migrations/20261215090000_dec197_delivery_reopen_offers_and_unfilled_alert.sql | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF raised_cents | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF status
- * @mutate supabase/migrations/20261217120020_delivery_offer_links_its_card.sql |                                        AND n.created_at > now() - interval '1 hour')) |                                        AND false))
+ * @mutate supabase/migrations/20261222200103_helprs_are_paid_the_exact_cents.sql |                                        AND n.created_at > now() - interval '1 hour')) |                                        AND false))
  * @mutate src/components/TipCostBreakdown.tsx |   return wordInLang("jdn.tipPay", `Pay ${amount}`, { amount }); |   return `Pay ${amount}`;
  * Behaviour of the raise ping in real Postgres: src/test/pglite/deliveryRaisePingsOnline.pglite.mjs (NEW_MIGRATION=skip
  * and five planted defects red). The app's location refusal: src/components/declutter/deliveryRouteMapNative.test.tsx.
@@ -210,7 +210,7 @@ describe("Q4-23 / Q4-53", () => {
     expect(fn).toContain("WHERE h.online_until > now() AND h.near_lat IS NOT NULL");
     expect(fn).toContain("AND NOT (v_raise AND EXISTS (SELECT 1 FROM public.notifications n WHERE n.user_id = h.user_id AND n.declutter_ref = NEW.id AND n.created_at > now() - interval '1 hour'))");
     // Each offer names the delivery, and the raise has its own title (DEC-197 20261215090000: so does a reopen) (not the buyer's 'Delivery pay raised' receipt).
-    expect(fn).toContain("PERFORM public.declutter_notice_ref(NEW.id); PERFORM public.declutter_notify(o.user_id, 'job_match', CASE WHEN v_raise THEN 'Delivery near you pays more' WHEN v_reopen THEN 'Delivery near you is open again' ELSE 'New delivery near you' END, format('$%s for a %s-mile trip · pickup in %s', (v_pay / 100)::text, NEW.trip_miles, NEW.pickup_area)");
+    expect(fn).toContain("PERFORM public.declutter_notice_ref(NEW.id); PERFORM public.declutter_notify(o.user_id, 'job_match', CASE WHEN v_raise THEN 'Delivery near you pays more' WHEN v_reopen THEN 'Delivery near you is open again' ELSE 'New delivery near you' END, format('$%s for a %s-mile trip · pickup in %s', CASE WHEN v_pay % 100 = 0 THEN (v_pay / 100)::text ELSE to_char(v_pay / 100.0, 'FM999990.00') END, NEW.trip_miles, NEW.pickup_area)");
     // The newest statement about the raise trigger creates it, on raised_cents going up, running that function.
     const stmts = migrationFiles(dir).flatMap((f) => blankSqlComments(readFileSync(resolve(dir, f), "utf8")).replace(/\s+/g, " ")
       .split(";").map((x) => x.trim())

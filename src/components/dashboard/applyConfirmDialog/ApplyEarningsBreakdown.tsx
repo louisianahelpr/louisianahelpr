@@ -3,7 +3,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { useApplyTakeHome } from "./applyTakeHome";
 // formatPriceExact: this component IS the arithmetic — budget, fee, urgent
-// bonus, take-home. Whole-dollar rounding is right for a headline price and
+// bonus, take-home. Whole-dollar rounding is right for a posted price and
 // wrong for the lines that justify it, where the column has to add up.
 import { formatPriceExact, formatPriceFloor } from "@/lib/format";
 import { setupFeeWords } from "@/lib/takeHomeFeeWords";

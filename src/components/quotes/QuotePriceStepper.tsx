@@ -13,8 +13,8 @@ const STEP = 5;
  * under it, what the Helpr takes home if the quote is booked at that price.
  *
  * The take-home is useApplyTakeHome's (the apply sheet's own figure: the
- * job's Helpr fee, the one-time setup fee on a first payout, floored to the
- * dollar the transfer pays), on the fee model a quote job is booked on today:
+ * job's Helpr fee, the one-time setup fee on a first payout, to the exact
+ * cent the transfer pays), on the fee model a quote job is booked on today:
  * the flat 5% + 70c (create-payment stamps it while 'jobs_poster_fee' is off).
  * When that switch is on for this member the model can differ, so the
  * take-home is hidden rather than guessed (truth rule).

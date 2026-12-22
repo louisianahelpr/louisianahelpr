@@ -22,6 +22,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { testModeUnderLiveKey, captureTestModeSkips } from "../helpers/testModeUnderLiveKey";
 import { loadEdgeFunction, type EdgeHarness } from "./harness";
+import { payoutWithheldMetadata } from "../../../supabase/functions/_shared/money";
 import { setEnv, resetEnv } from "./mocks/deno-runtime";
 import { stripeMock, resetStripeMock } from "./mocks/stripe";
 import {
@@ -700,16 +701,17 @@ describe("release-payout edge function", () => {
           body: { job_id: "job-1" },
         }),
       );
-      // $107.50 owed − $2.30 fee = $105.20 → paid $105. Flooring first
-      // ($107 − $2.30 = $104.70 → $104) would cost the Helpr a second dollar.
-      expect((await json(res)).amount_cents).toBe(10500);
+      // $107.50 owed − $2.30 fee = $105.20 paid to the cent
+      // (FTU-0805).
+      expect((await json(res)).amount_cents).toBe(10520);
       // Q1520: the ledger row records what was withheld and never sent (the
-      // $2.30 fee and the cents rounded off), on the claim AND on the settle,
-      // so the earnings export's gross is what was earned, not only what was
-      // paid: $105.20 after the fee, paid $105, so 20c is the remainder.
+      // $2.30 fee; nothing is rounded off any more), on the claim AND on the
+      // settle, so the earnings export's gross is what was earned, not only
+      // what was paid. A row that did drop cents still says how many.
       // @mutate supabase/functions/_shared/money.ts |     rounding_remainder_cents: Math.max(0, Math.round(unroundedPayoutCents) - onboarding - fault - Math.round(paidCents)), |     rounding_remainder_cents: 0,
       // @mutate supabase/functions/release-payout/index.ts |       ...payoutWithheldMetadata(unroundedPayoutCents, onboardingFeeDeductedCents, payoutCents, helprFaultFeeCents),\n    }, |     },
-      const withheld = { onboarding_fee_cents: 230, rounding_remainder_cents: 20 };
+      expect(payoutWithheldMetadata(5280, 0, 5200)).toEqual({ onboarding_fee_cents: 0, rounding_remainder_cents: 80 });
+      const withheld = { onboarding_fee_cents: 230, rounding_remainder_cents: 0 };
       const claim = scenario.writes.find((w) => w.table === "payout_transfers" && w.op === "insert");
       const settle = scenario.writes.find((w) => w.table === "payout_transfers" && w.op === "update");
       expect((claim?.payload as { metadata?: unknown } | undefined)?.metadata).toEqual(expect.objectContaining(withheld));

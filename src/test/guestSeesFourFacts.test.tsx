@@ -1,7 +1,7 @@
 /**
  * A GUEST SEES A JOB'S TITLE, CATEGORY, PARISH AND TAKE-HOME, THEN "SIGN UP TO APPLY" (JOBS-29, lead decision
  * 2026-10-31, under the owner's 9-2 rule "Guests see shared jobs: no poster, address, coordinates").
- * The figure is the guest Browse card's own ("Pay $74"), never "Budget $85" beside a card that said $74
+ * The figure is the guest Browse card's own ("Pay $74.80"), never "Budget $85" beside a card that said $74.80
  * (lead 10-31, b49's finding); the sheet has its X and no drag bar (owner 10-31 14:22).
  * The 10-30 jobs audit: on guest Browse, tapping a card went straight to the sign-up form with no job shown first.
  * RE-POINTED 2026-11-12 (F268a, owner decision in OWNER-DECISIONS): a shared /jobs/:id link opened signed out is now the
@@ -72,7 +72,7 @@ describe("the guest job preview", () => {
     expect(facts.find((f) => f.label === "Town")?.value).toBe("Lafayette");
     expect(facts.find((f) => f.label === "Time")?.value).toBe("Flexible");
     expect(facts.find((f) => f.label === "Parish")?.value).toBe("Lafayette Parish");
-    expect(facts.find((f) => f.label === "Pay")?.value).toBe(`$${Math.floor(guestTakeHome(JOB)!)}`);
+    expect(facts.find((f) => f.label === "Pay")?.value).toBe(`$${guestTakeHome(JOB)!.toFixed(2)}`);
     expect(sheet.textContent).not.toContain("$85");
     for (const f of facts) expect(sheet.textContent).toContain(f.value);
     for (const secret of ["Oak St", "4411", "337-555", "Ann", "Guidry", "30.22", "-92.02", JOB.customer_id]) {
@@ -117,7 +117,7 @@ describe("the guest job preview", () => {
         <JobPrice budget={row.budget} effectiveFee={TIER_PERKS.free.platformFeePercent} urgentFee={row.urgent_fee ?? 0}
           helpersNeeded={row.is_group_job && row.helpers_needed ? row.helpers_needed : 1} feeStamp={row} variant="chip" />,
       );
-      const chip = (container.textContent ?? "").replace(/[^0-9]/g, "");
+      const chip = (container.textContent ?? "").replace(/[^0-9.]/g, "");
       unmount();
       const value = guestJobFacts(row).find((f) => f.label === "Pay")?.value;
       expect(value, JSON.stringify(row)).toBe(`$${chip}`);

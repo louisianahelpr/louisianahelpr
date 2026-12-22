@@ -117,15 +117,15 @@ describe("an agreed refund, from the cron's hand-out to the money and the notice
     // $20 asked and $5, the same half of the $10 rush fee.
     expect(refunds()).toHaveLength(1);
     expect(refunds()[0][0].amount).toBe(2500);
-    // $20 + $5 of the rush fee, less the job's stamped 10% + 70c ($3.20): $21.80, paid as $21 (whole dollars, Q236).
+    // $20 + $5 of the rush fee, less the job's stamped 10% + 70c ($3.20): $21.80, paid to the cent (FTU-0805).
     expect(transfers()).toHaveLength(1);
-    expect(transfers()[0][0].amount).toBe(2100);
+    expect(transfers()[0][0].amount).toBe(2180);
 
     expect(written("payment_refunds")).toEqual([expect.objectContaining({ job_id: JOB, stripe_refund_id: "re_1", amount_cents: 2500 })]);
     expect(written("payout_transfers")).toEqual([
-      expect.objectContaining({ job_id: JOB, helper_id: HELPR, stripe_transfer_id: "tr_1", amount_cents: 2100, initiated_by: "system" }),
+      expect.objectContaining({ job_id: JOB, helper_id: HELPR, stripe_transfer_id: "tr_1", amount_cents: 2180, initiated_by: "system" }),
     ]);
-    expect(noticesTo(HELPR)).toEqual([expect.objectContaining({ title: "Settled as you agreed — your share was sent", message: expect.stringContaining("$21") })]);
+    expect(noticesTo(HELPR)).toEqual([expect.objectContaining({ title: "Settled as you agreed — your share was sent", message: expect.stringContaining("$21.80") })]);
     expect(JSON.stringify(noticesTo(POSTER))).toContain("$25");
   });
 

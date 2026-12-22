@@ -918,11 +918,8 @@ serve(async (req) => {
   // stamped (F3), the tier commission otherwise.
   const platformFeeDollars = jobHelprCommissionDollars(job, perHelperBudget, helperFeePercent, netUrgentFeeDollars(job.urgent_fee) / helpersCount);
   const payoutDollars = grossDollars - platformFeeDollars;
-  // Whole dollars, rounded DOWN; the platform keeps the cents (Q236). The
-  // onboarding-fee branch below re-floors from the UNROUNDED cents, so the
-  // fee is taken before the one floor, never between two (a $2.50 fee must
-  // not cost a second dollar). Either way the figure reaching Stripe is a
-  // whole dollar.
+  // Exact cents (FTU-0805). The onboarding-fee branch below takes its fee
+  // from the same cents.
   let unroundedPayoutCents = Math.round(payoutDollars * 100);
   let payoutCents = roundPayoutDownCents(unroundedPayoutCents);
   let platformFeeCents = Math.round(platformFeeDollars * 100);
@@ -1230,7 +1227,7 @@ serve(async (req) => {
     }
     if (take.cents > 0) {
       helprFaultFeeCents = take.cents;
-      // Q2165 (owner 2026-10-19): whole dollars first, then the debt off in
+      // Q2165 (owner 2026-10-19): the pay first, then the debt off in
       // exact cents, so what is withheld is exactly what is booked.
       payoutCents = roundPayoutDownCents(unroundedPayoutCents - onboardingFeeDeductedCents) - helprFaultFeeCents;
     }

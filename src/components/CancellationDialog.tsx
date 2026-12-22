@@ -227,8 +227,8 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
   // number shown to a helper may never exceed what they are paid; the same
   // discipline applies to a number shown ABOUT a helper.
   // A flat-model job (Q1839) is priced from its own stamp, 5% + 70c, the cut
-  // void-cancelled-payments takes. Floored to the whole dollar the transfer
-  // really pays (Q236), in cancellationHelperShare.
+  // void-cancelled-payments takes. The exact cents the transfer
+  // pays (FTU-0805), in cancellationHelperShare.
   // Q1842: a flat-model job (F3, stamped at funding) was charged the job
   // price only, so there is no service fee to keep: its refund is what was
   // paid less the card-processing fee Stripe keeps (refundToPayerCents in

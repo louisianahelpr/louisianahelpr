@@ -1292,11 +1292,8 @@ serve(async (req) => {
       // After urgentShare: on a flat-model job (F3) the bonus is part of the
       // job price the 5% + 70c is priced on (owner 2026-10-15).
       const helperCommission = jobHelprCommissionDollars(job, perHelperBudget, jobHelperFeePercent, urgentShare);
-      // Whole dollars, rounded DOWN; the platform keeps the cents (Q236). Held
-      // in dollars here but always a whole number of them. The onboarding-fee
-      // branch below re-floors from the UNROUNDED cents, so the fee is taken
-      // before the one floor, never between two (a $2.50 fee must not cost a
-      // second dollar).
+      // Exact cents (FTU-0805), held in dollars here. The onboarding-fee
+      // branch below takes its fee from the same cents.
       let unroundedPayoutCents = Math.round((perHelperBudget - helperCommission + urgentShare) * 100);
       // What the ledger books as commission; the giveaway's claim below moves its setup fee out of it.
       let ledgerCommissionCents = Math.round(helperCommission * 100);
@@ -1862,7 +1859,7 @@ serve(async (req) => {
       // platform, denominated in credit rather than dollars.
       // Q1728: less the sales tax the capture holds: tax is never payout headroom.
       const escrowValueCents = capturedCents - capturedTaxCents + giftAppliedCents;
-      // The transfer: whole dollars after the onboarding fee, less the exact
+      // The transfer: the exact cents after the onboarding fee, less the exact
       // Helpr-fault debt (Q2165), the same figure helperPayout holds.
       // Q2172 (c): the Helpr-fault debt comes off after the claim (below).
       let payoutCents = roundPayoutDownCents(unroundedPayoutCents - (owesOnboardingFee ? onboardingFeeCents : 0));
@@ -2050,7 +2047,7 @@ serve(async (req) => {
         }
         if (take.cents > 0) {
           helprFaultFeeCents = take.cents;
-          // Q2165 (owner 2026-10-19): whole dollars first, then the debt off
+          // Q2165 (owner 2026-10-19): the pay first, then the debt off
           // in exact cents, so what is withheld is exactly what is booked.
           helperPayout = (roundPayoutDownCents(unroundedPayoutCents - (owesOnboardingFee ? onboardingFeeCents : 0)) - helprFaultFeeCents) / 100;
           payoutCents = roundPayoutDownCents(unroundedPayoutCents - (owesOnboardingFee ? onboardingFeeCents : 0)) - helprFaultFeeCents;

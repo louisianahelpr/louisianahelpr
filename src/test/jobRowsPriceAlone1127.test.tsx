@@ -56,7 +56,7 @@ describe("1. the Jobs list row and the job's detail show the price alone (owner 
       const chip = c.querySelector(".money-chip")!;
       expect(chip).not.toBeNull();
       expect(chip.querySelector("[data-after-fees]")).toBeNull();
-      expect((chip.textContent ?? "").trim()).toMatch(/^\$\d+$/);
+      expect((chip.textContent ?? "").trim()).toMatch(/^\$\d+(\.\d\d)?$/);
     }
   });
 

@@ -171,8 +171,8 @@ describe("FTUD L4: delivery and shipping polish", () => {
     expect(enDeclDeliver["ddw.v.buyerDelivered"]).not.toMatch(/confirms itself/);
     expect(enDeclSell["ddv.v.second"]).toBe("I can bring a second person for extra large items. That delivery pays {pay}, and you share it with them.");
     expect(esDeclSell["ddv.v.second"]).toContain("Esa entrega paga {pay}");
-    // $50 less the Helpr fee (5% + 70c), rounded down: $46 (OWN-5's flat price).
-    expect(helprTakeHomeCents(DELIVERY_PRICE_CENTS.xl)).toBe(4600);
+    // $50 less the Helpr fee (5% + 70c): $46.80 (OWN-5's flat price).
+    expect(helprTakeHomeCents(DELIVERY_PRICE_CENTS.xl)).toBe(4680);
     expect(code("src/components/declutter/DeliverVehicleForm.tsx")).toContain('{t("ddv.v.second", { pay: formatPrice(helprTakeHomeCents(DELIVERY_PRICE_CENTS.xl)) })}');
   });
 });

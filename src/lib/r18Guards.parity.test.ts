@@ -48,7 +48,7 @@ describe("R18 — money duplications that had no guard", () => {
   it("the edge and client payout formatters agree, floor and all", () => {
     const edgeSrc = readFn("_shared/money.ts");
 
-    // The edge copy must still floor rather than round — assert on its source,
+    // The edge copy must go through the payout's own cents (FTU-0805) — assert on its source,
     // since the client can't import Deno TS.
     //
     // WAS A PROXIMITY ASSERTION, and that is why it is now a body extraction.
@@ -72,19 +72,19 @@ describe("R18 — money duplications that had no guard", () => {
       }
       return edgeSrc.slice(open, i + 1);
     })();
-    expect(body, "the edge payout formatter must FLOOR").toContain("Math.floor");
+    expect(body, "the edge payout formatter must use the payout's own cents").toContain("formatExactDollars(roundPayoutDownCents(amount * 100) / 100)");
     expect(body, "the edge payout formatter must never round UP a payout").not.toMatch(
-      /Math\.(round|ceil)|toFixed/,
+      /Math\.(round|ceil|floor)|toFixed/,
     );
 
-    // And the client's behaviour is pinned on the cases that distinguish
-    // flooring from rounding: anything with cents must truncate, never lift.
+    // And the client's behaviour is pinned on the cases that carry cents:
+    // they are shown, never dropped and never lifted.
     // (formatPriceFloor returns a bare grouped number; callers supply the $.)
-    expect(formatPriceFloor(83.6)).toBe("83");
-    expect(formatPriceFloor(83.99)).toBe("83");
+    expect(formatPriceFloor(83.6)).toBe("83.60");
+    expect(formatPriceFloor(83.99)).toBe("83.99");
     expect(formatPriceFloor(84)).toBe("84");
-    expect(formatPriceFloor(0.99)).toBe("0");
-    expect(formatPriceFloor(1234.99)).toBe("1,234");
+    expect(formatPriceFloor(0.99)).toBe("0.99");
+    expect(formatPriceFloor(1234.99)).toBe("1,234.99");
   });
 
   // ── 2. escrow timing: the cron, not a comment ──────────────────────────
@@ -218,7 +218,7 @@ describe("R18 — money duplications that had no guard", () => {
     const unsettled = { budget: 120, platform_fee_amount: 12, helper_fee_percent: 10, payment_status: "payout_pending" };
     const settled = { ...unsettled, payment_status: "released" };
     // Elite helper (8%): unsettled follows the live tier, settled honours the stamp.
-    expect(edge.helperTakeHomeDollars(unsettled, 8)).toBeCloseTo(110, 10); // 110.40 floored (Q236)
+    expect(edge.helperTakeHomeDollars(unsettled, 8)).toBeCloseTo(110.4, 10);
     expect(edge.helperTakeHomeDollars(settled, 8)).toBeCloseTo(108, 10);
     // An omitted payment_status still means "already paid out" on BOTH sides.
     expect(edge.isSettledForDisplay({ budget: 120 })).toBe(true);

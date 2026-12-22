@@ -95,7 +95,7 @@ describe("process-scheduled-payouts — a crew is paid from its frozen shares", 
   });
 
   // The registration that guarded the frozen share used to sit on the even
-  // $100/3 case below, where budget / 3 rounds to the same whole dollars as
+  // $100/3 case below, where budget / 3 comes to within a cent of
   // every frozen share: it SURVIVED its own mutation (measured 2026-10-04 on
   // origin/main). Uneven shares tell the two apart.
   // @mutate supabase/functions/process-scheduled-payouts/index.ts | const perHelperBudget = crewSlot?.shareCents != null ? crewSlot.shareCents / 100 : job.budget / helpersCount; | const perHelperBudget = job.budget / helpersCount;
@@ -106,29 +106,24 @@ describe("process-scheduled-payouts — a crew is paid from its frozen shares", 
     const shares = [2000, 3000, 5000];
     expect(gross).toHaveLength(3);
     gross.forEach((g, i) => {
-      expect(shares[i] - g).toBeGreaterThanOrEqual(0);
-      expect(shares[i] - g).toBeLessThan(100);
+      expect(g).toBe(shares[i]);
     });
   });
 
-  it("$100 across 3: each member is paid from their frozen share, in whole dollars rounded down (Q236)", async () => {
+  it("$100 across 3: each member is paid from their frozen share, to the cent (FTU-0805)", async () => {
     seedCrew([["m1", 0, 3334], ["m2", 1, 3333], ["m3", 2, 3333]]);
     await run();
     const rows = settledLedger();
     expect(rows).toHaveLength(3);
-    // Q236 (owner, 2026-09-27): the transfer is a whole dollar, rounded DOWN;
-    // the platform keeps the cents. So payout + commission sits within a
-    // dollar BELOW the member's frozen share, never above it.
-    for (const r of rows) expect(Number(r.amount_cents) % 100).toBe(0);
+    // FTU-0805 (owner, 2026-12-22): every cent of the share is accounted for,
+    // so payout + commission is exactly the member's frozen share.
     const gross = rows.map((r) => Number(r.amount_cents) + Number(r.platform_fee_cents)).sort();
     const shares = [3333, 3333, 3334];
     gross.forEach((g, i) => {
-      expect(shares[i] - g).toBeGreaterThanOrEqual(0);
-      expect(shares[i] - g).toBeLessThan(100);
+      expect(g).toBe(shares[i]);
     });
     const total = gross.reduce((a, b) => a + b, 0);
-    expect(total).toBeLessThanOrEqual(10000);
-    expect(total).toBeGreaterThan(10000 - 300);
+    expect(total).toBe(10000);
   });
 
   // @mutate supabase/functions/process-scheduled-payouts/index.ts | return { ready: refund.ok, paidCents, | return { ready: true, paidCents,
@@ -833,8 +828,8 @@ describe("process-scheduled-payouts — a crew block fee is paid from the escrow
     expect(opts.idempotencyKey).toBe("crew-block-fee-bf-1");
     expect(params).toEqual(expect.objectContaining({ destination: "acct_member", source_transaction: "ch_1", transfer_group: "job_job-crew" }));
     expect(params.metadata).toEqual(expect.objectContaining({ block_fee_id: "bf-1", helper_id: "m3", type: "crew_block_fee" }));
-    // Whole dollars rounded down, never more than the fee.
-    expect(Number(params.amount) % 100).toBe(0);
+    // The exact cents (FTU-0805), never more than the fee.
+    expect(Number(params.amount)).toBeGreaterThan(700);
     expect(Number(params.amount)).toBeLessThanOrEqual(833);
     expect(scenario.writes.some((w) => w.table === "crew_block_fees" && (w.payload as Record<string, unknown>).status === "paid")).toBe(true);
     // 3333 - 833: the fee is spent, not owed back.

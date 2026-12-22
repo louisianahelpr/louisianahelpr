@@ -61,6 +61,6 @@ function areaLabel(parish, location) {
 export function jobShareDescription(job) {
   const parts = [categoryLabel(job.category), areaLabel(job.parish, job.location), jobShareDay(job.date_needed, job.date_window_end)];
   const net = shellTakeHomeDollars(job);
-  if (net != null) parts.push(`$${net.toLocaleString("en-US")}`);
+  if (net != null) parts.push(`$${net.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(net) ? 0 : 2 })}`);
   return parts.filter(Boolean).join(" · ");
 }

@@ -73,15 +73,15 @@ describe("the Helpr's take-home preview is what the agreed split pays", () => {
 
   it("the owner's example (Q2298 + rush ruling 2026-10-21): $20 asked of a $40 job with a $10 rush fee refunds $25; the Helpr keeps $20 of the price and $5 of the rush fee, less their fee", () => {
     // Tier model at 12%: the commission is on the price only (helperCommissionDollars), so
-    // $20 + $5 - $2.40 = $22.60, paid as $22 (whole dollars, rounded down; Q236).
+    // $20 + $5 - $2.40 = $22.60, paid to the cent (FTU-0805).
     const job = { id: "j", status: "in_progress", budget: 40, urgent_fee: 10, helper_fee_flat_cents: null };
     const r = { amount_cents: 2000, budget_cents: 4000 };
     expect(refundRushBackCents(job, r)).toBe(500);
     expect(refundPartTotalCents(job, r)).toBe(2500);
-    expect(refundTakeHomeDollars(job, r, 12)).toBe(22);
-    expect(splitHelperCents(job, 4000, 2000, 12)).toBe(2200);
-    // Not the old whole-rush-fee rule ($20 + $10 - $2.40 = $27.60, paid $27).
-    expect(refundTakeHomeDollars(job, r, 12)).not.toBe(27);
+    expect(refundTakeHomeDollars(job, r, 12)).toBe(22.6);
+    expect(splitHelperCents(job, 4000, 2000, 12)).toBe(2260);
+    // Not the old whole-rush-fee rule ($20 + $10 - $2.40 = $27.60).
+    expect(refundTakeHomeDollars(job, r, 12)).not.toBe(27.6);
   });
 
   it("the rush share is rush x asked / price, half up to the cent, in integers (no cliff, never more than the rush fee)", () => {

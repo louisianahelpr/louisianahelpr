@@ -22,13 +22,18 @@
  */
 import os from "node:os";
 import { readFileSync } from "node:fs";
-import { roundPayoutDownCents } from "../../../supabase/functions/_shared/money.ts";
 import { setupStatements, liveItemSql, CARDS_SQL, USERS, FEE_F1_FILE, SLICE4_FILE } from "../../../scripts/declutter/slice3Harness.mjs";
 
 const NEW_FILE = "20261017055505_declutter_helpr_delivery.sql";
 // No drop-off code, porch auto-pay needs the set-out photo (owner 2026-10-18): applied after NEW_FILE,
 // 3x each. NO_CODE=skip runs the state before them, to show the checks below red on it.
 const NO_CODE_FILES = ["20261018183715_declutter_handover_no_qr_no_code.sql", "20261018184535_declutter_delivery_no_dropoff_code.sql"];
+// The rule these migrations were written for: whole dollars, rounded down. Since 20261222200103 (FTU-0805) a payout is
+// the exact cents, in the edge rule and in SQL alike: src/test/pglite/helprPaidExactCents.pglite.mjs proves that one.
+const roundPayoutDownCents = (cents) => {
+  const whole = Math.round(Number(cents) || 0);
+  return whole <= 0 ? whole : Math.floor(whole / 100) * 100;
+};
 // Whole-dollar delivery payouts (owner 2026-10-21), applied 3x after NO_CODE_FILES. ROUND=skip runs the state before it.
 const ROUND_FILE = "20261021181118_helpr_delivery_payout_round_down.sql";
 const round = process.env.ROUND !== "skip";

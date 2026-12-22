@@ -207,3 +207,18 @@ describe("FTU-0520: the Helpr's pay timing is one sentence with real numbers", (
     expect(enJobWorking["jw.done.payNext"]).toBe(`Approved. Your pay is sent ${STANDARD_PAYOUT_PHRASE} and reaches your bank ${STANDARD_PAYOUT_WINDOW}.`);
   });
 });
+
+describe("FTU-0413: the other person is named on a schedule change in every card", () => {
+  it("the series card's request rows pass the first name on", () => {
+    const src = code("src/components/series/JobSeriesCardControls.tsx");
+    const rows = src.slice(src.indexOf("function JobRequestRows"));
+    expect(rows).toMatch(/<ScheduleChangeForJob [^>]*otherFirst=\{\(otherName \?\? ""\)\.trim\(\)\.split\(\/\\s\+\/\)\[0\] \|\| null\} hideAsk \/>/);
+  });
+});
+
+describe("FTU-0457: opening Archived reads the list again", () => {
+  it("the state hook reloads when the Archived chip turns on", () => {
+    const src = code("src/components/messages/useConversationListState.ts");
+    expect(src).toMatch(/if \(archivedView && userId\) void loadConversations\(userId\);\s*\}, \[archivedView, userId, loadConversations\]\)/);
+  });
+});

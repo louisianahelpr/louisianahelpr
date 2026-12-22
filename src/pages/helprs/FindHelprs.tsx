@@ -156,7 +156,7 @@ export default function FindHelprs() {
     // L005 (landing audit 11-09): a cold-opened link had no in-app entry behind it, so back went to about:blank.
     // Audit 11-21 (P23): mid-scroll the page collapsed to the title-only compact bar with no back arrow. The title row
     // (back + title) stays pinned instead, as on the Declutter item page (AppPage stickyHeader).
-    <AppPage title={w("pub.helprs.title", "Find a Helpr")} stickyHeader onBack={() => (hasInAppHistory() ? navigate(-1) : navigate("/", { replace: true }))}
+    <AppPage title={w("pub.helprs.title", "Find a Helpr")} stickyHeader topLevelForGuests onBack={() => (hasInAppHistory() ? navigate(-1) : navigate("/", { replace: true }))}
       titleActions={townShown ? undefined : <SearchIconButton ref={townIconRef} label={w("pub.helprs.byTown", "Find a Helpr by town")} data-helprs-search-icon="" onClick={() => { townFocus.current = "field"; setTownOpen(true); }} />}>
       <div className="space-y-4 pb-6" data-testid="find-helprs">
         <p className="text-ds-14 text-muted-foreground">

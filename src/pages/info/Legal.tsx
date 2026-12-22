@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useSearchParams, useLocation } from "react-router-dom";
 import { KEEP_PAGE } from "@/lib/keepPage";
 import { Search, X } from "lucide-react";
+import { GuestJoinCard } from "@/components/marketing/GuestJoinCard";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import PageHeader from "@/components/PageHeader";
 import AppShell from "@/components/AppShell";
@@ -522,6 +523,7 @@ const Legal = () => {
                 {controlRow}
               </div>
               {body}
+              <GuestJoinCard />
             </div>
           </div>
         </AppShell>

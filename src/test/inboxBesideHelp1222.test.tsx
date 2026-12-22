@@ -12,6 +12,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
 
 const auth = vi.hoisted(() => ({ user: { id: "u1" } as { id: string } | null }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: auth.user, isReady: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: auth.user, profile: null, isAdmin: false }) }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 

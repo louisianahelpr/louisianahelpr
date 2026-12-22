@@ -75,7 +75,7 @@ describe("the public top bar: Jobs | Declutter | Log in · Join free on every pa
     // V-052 (fix queue 12-3 Q3-04): Dec 1 to 25 a "25 Days" link follows the gift guides, from lg up
     // (src/test/fixQueue1203/q3-04-hidden-giveaway.test.tsx); the rest of the year the bar is as it was.
     const giveaway: [string, string][] = giveawayLinkShows(false) ? [["25 Days", "/25days"]] : [];
-    expect(links).toEqual([["Jobs", "/browse"], ["Declutter", "/declutter"], ["Hire local help", "/helprs"], ["Holiday gift guides", "/gift-guides"], ...giveaway, ["Gift guides", "/gift-guides"], ["Log in", "/login"], ["Join free", "/signup"], ["Join / Log in", "/signup"]]);
+    expect(links).toEqual([["Jobs", "/browse"], ["Declutter", "/declutter"], ["Hire local help", "/helprs"], ["Holiday gift guides", "/gift-guides"], ...giveaway, ["Gift guides", "/gift-guides"], ["Log in", "/login"], ["Join / Log in", "/signup"], ["Join free", "/signup"], ["Join / Log in", "/signup"]]);
   });
   it("no page's bar says Get started or How it works, and the landing's bar is the same bar", () => {
     expect(PAGES.length).toBeGreaterThan(3);
@@ -93,6 +93,6 @@ describe("the public top bar: Jobs | Declutter | Log in · Join free on every pa
 // Holiday gift guides is in the bar on every page (owner 2026-11-18).
 // @mutate src/components/Navbar.tsx |                 to="/gift-guides"\n                aria-current={navSection(location.pathname) === "guides" ? "page" : undefined}\n                data-testid="nav-gift-guides"\n |                 to="/gift-guide"\n                aria-current={navSection(location.pathname) === "guides" ? "page" : undefined}\n                data-testid="nav-gift-guides"\n
 // Join free is the sign-up on every page.
-// @mutate src/components/Navbar.tsx |                 to={guestBack ? signupUrlFor(guestBack) : "/signup"} |                 to={landing ? "/signup" : "/browse"}
+// @mutate src/components/Navbar.tsx | const joinTo = guestBack ? signupUrlFor(guestBack) : "/signup"; | const joinTo = "/login";
 // The landing gets no bar of its own.
 // @mutate src/components/Navbar.tsx |         {!user && ( |         {landing && <a href="#how-it-works">How it works</a>}\n        {!user && (

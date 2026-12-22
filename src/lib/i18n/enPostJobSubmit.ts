@@ -20,7 +20,7 @@ export const enPostJobSubmit = {
   "pjs.needState": "Add a state.",
   "pjs.needZip": "Add a zip code.",
   "pjs.needDate": "Pick a date for the job.",
-  "pjs.needStart": "Start time is required (or mark the schedule as flexible).",
+  "pjs.needStart": "Pick a start time, or choose Any time that day.",
   "pjs.needRepeatDay": "Pick at least one day this job repeats on.",
   "pjs.cooldown": "Wait before posting another job. You recently submitted one.",
   "pjs.signIn": "Sign in to post a job.",

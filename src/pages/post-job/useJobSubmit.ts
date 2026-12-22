@@ -537,7 +537,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     today.setHours(0, 0, 0, 0);
     const selectedDate = new Date(dateNeeded + "T00:00:00");
     if (selectedDate < today) { toast.error(wordInLang("pjs.datePassed", "That date has already passed. Pick a future date.")); scrollToField("date"); return; }
-    if (!isFlexibleSchedule && !startTime) { toast.error(wordInLang("pjs.needStart", "Start time is required (or mark the schedule as flexible).")); scrollToField("flexible"); return; }
+    if (!isFlexibleSchedule && !startTime) { toast.error(wordInLang("pjs.needStart", "Pick a start time, or choose Any time that day.")); scrollToField("start-time"); return; }
     // The date check above is midnight-to-midnight, so TODAY at a time that
     // has already gone by used to sail through — and the listing expiry is
     // derived from exactly that instant, so the job was created already

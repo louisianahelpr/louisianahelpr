@@ -18,11 +18,11 @@ import { __resetLangForTests } from "@/lib/i18n/language";
 afterEach(() => __resetLangForTests());
 // The access notes moved to AccessNotesField.tsx (component size limit); the step is both files.
 const src = ["src/components/postjob/LogisticsSection.tsx", "src/components/postjob/AccessNotesField.tsx"].map((f) => blankComments(readFileSync(join(process.cwd(), f), "utf8"))).join("\n");
-const KEYS = ["when", "flexible", "weekNote", "today", "todayAt", "soonest", "where", "fromLast", "fromEarlier", "elsewhere", "addrBelow", "addAddr", "access", "accessPh"] as const;
+const KEYS = ["day", "time", "flexible", "weekNote", "today", "todayAt", "soonest", "where", "fromLast", "fromEarlier", "elsewhere", "addrBelow", "addAddr", "access", "accessPh"] as const;
 
 describe("audit 12-1 #4 (2): When and where reads the member's language", () => {
   it("none of the step's English sentences is a literal in the section any more", () => {
-    for (const english of ["Jobs need 2 hours' notice", ">When<", ">Where<", "· from your last job", '"Somewhere else"', "Access &amp; parking notes", "Gate codes, where to park", "Helprs say which day suits them", ">Flexible<"]) {
+    for (const english of ["Jobs need 2 hours' notice", ">Day<", ">Time<", ">Where<", "· from your last job", '"Somewhere else"', "Access &amp; parking notes", "Gate codes, where to park", "Helprs say which day suits them", ">Any time that day<"]) {
       expect(src, english).not.toContain(english);
     }
     for (const k of KEYS) expect(src).toContain(`tr("postJob.w.${k}"`);
@@ -33,7 +33,7 @@ describe("audit 12-1 #4 (2): When and where reads the member's language", () => 
     expect(en["postJob.w.fromLast"]).toBe("{city} · from your last job");
     for (const k of KEYS) {
       expect(es[`postJob.w.${k}`]).toBeTruthy();
-      if (k !== "flexible") expect(es[`postJob.w.${k}`]).not.toBe(en[`postJob.w.${k}`]);
+      expect(es[`postJob.w.${k}`]).not.toBe(en[`postJob.w.${k}`]);
     }
   });
 });

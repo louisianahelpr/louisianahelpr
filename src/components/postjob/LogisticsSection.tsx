@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { PetPicker } from "@/components/postjob/PetPicker";
 import { MapPin, Shield, SlidersHorizontal, Zap } from "lucide-react";
 import { OptionalExtras } from "@/components/postjob/OptionalExtras";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AddressBlock } from "@/components/postjob/AddressBlock";
 import { RecurringSchedulePicker } from "@/components/postjob/RecurringSchedulePicker";
 import { SectionCard } from "@/components/postjob/SectionCard";
@@ -170,30 +170,36 @@ export function LogisticsSection({
   const [moreDates, setMoreDates] = useState(false);
   const showCalendar = moreDates || !dateOnStrip;
   const [otherTime, setOtherTime] = useState(false);
+  // FTU-0284: the time question has one answer: a start, "Any time that day" (no start), or "Other time" (the wheel).
+  // is_flexible_schedule follows it, except in a week window, which always rides on the flexible start.
+  const anyTimePicked = useRef(isFlexibleSchedule);
+  const answerTime = (anyTime: boolean) => {
+    anyTimePicked.current = anyTime;
+    if (!weekWindow) setIsFlexibleSchedule(anyTime);
+  };
   const pickTime = (v: string) => {
     setOtherTime(false);
     setStartTime(v);
+    answerTime(false);
+  };
+  const pickAnyTime = () => {
+    setOtherTime(false);
+    setStartTime("");
+    answerTime(true);
   };
   // Q2438 "Need it today": today, at the soonest start the server takes (2 hours' notice).
   const today = strip[0]?.iso ?? todayYmd();
   const { sameDayStart, markTodayStart, pickDay } = useSameDayPick({ today, startTime, setDateNeeded, setStartTime });
   // F19: no start left today → today is closed everywhere here (button, strip card, calendar day).
   const todayClosed = !sameDayStart;
-  const isToday = !isRecurring && dateNeeded === today && !todayClosed;
   const holdsClosedToday = todayClosed && dateNeeded === today;
   // JA-44: today offers only the starts it allows (the earliest first); any other day, the board's chips.
   const timeChips = timeChipsFor(dateNeeded, today, sameDayStart);
   const chip = timeChipOf(startTime, timeChips);
   // A stored time no chip names (a draft, a rebook, the wheel) IS "Other time".
   const showWheel = otherTime || (!!startTime.trim() && !chip);
-  // Q2615: "A set time" / "Flexible" and Need it today are one choice. Picking either while today is on moves the
-  // day to tomorrow (the next card on the strip), which also clears the start Need it today set (useSameDayPick).
-  const chooseWhen = (flexible: boolean) => {
-    setIsFlexibleSchedule(flexible);
-    setDateWindowEnd?.(null);
-    if (isToday && strip[1]) pickDay(strip[1].iso);
-  };
-  // Q2408 (owner: BUILD) "Any time this week": the picked day starts a 7-day window (date_window_end = day + 6).
+  const anyTime = isFlexibleSchedule && !startTime.trim() && !showWheel;
+  // Q2408 (owner: BUILD) "Any day this week works": the picked day starts a 7-day window (date_window_end = day + 6).
   // Any time of day, so it rides on the flexible start (the time stays optional). Not for a repeating job.
   // Lead review 11-04: a single job only. A crew shares one day and a quote keeps its agreed day
   // (jobs_date_window_single_job_only refuses the window on either).
@@ -203,13 +209,22 @@ export function LogisticsSection({
   const jobTypeOptions = (crewAllowed ? JOB_TYPE_OPTIONS : JOB_TYPE_OPTIONS_NO_CREW).map((o) => ({ ...o, label: tr(JOB_TYPE_KEY[o.value]) }));
   const windowOk = !isRecurring && windowAllowed && !(GROUP_JOBS_ENABLED && isGroupJob);
   const weekWindow = windowOk && !!dateWindowEnd;
+  // Q2615: Need it today and the week window are one choice, so only one of them ever reads pressed.
+  const isToday = !isRecurring && dateNeeded === today && !todayClosed && !weekWindow;
   // JP3-2: in a week window the strip picks the window's first day, so it reads "Start date" as a series does.
-  const dateLabel = isRecurring || weekWindow ? tr("postJob.f.startDate") : tr("postJob.f.dateNeeded");
+  const dateLabel = isRecurring || weekWindow ? tr("postJob.f.startDate") : tr("postJob.w.day");
   const chooseWeek = () => {
-    // Walk 12-1 JP3-2: the chips sit above the day strip, so this is often the first tap. With no day picked yet the
-    // week starts tomorrow (the day Need it today also hands over to), instead of the tap doing nothing.
+    if (weekWindow) {
+      // Off again: back to one day, with the time answer the poster gave (or none yet).
+      setDateWindowEnd?.(null);
+      setIsFlexibleSchedule(anyTimePicked.current);
+      return;
+    }
+    // Walk 12-1 JP3-2: this can be the first tap. With no day picked yet the week starts tomorrow
+    // (the day Need it today also hands over to), instead of the tap doing nothing.
     const firstDay = dateNeeded || strip[1]?.iso;
     if (!setDateWindowEnd || !firstDay) return;
+    anyTimePicked.current = isFlexibleSchedule && !startTime.trim();
     setIsFlexibleSchedule(true);
     setDateWindowEnd(weekWindowEnd(firstDay));
     if (!dateNeeded) pickDay(firstDay);
@@ -219,6 +234,7 @@ export function LogisticsSection({
   useWeekWindowFollowsDay(dateNeeded, dateWindowEnd, windowOk, setDateWindowEnd);
   const needItToday = () => {
     if (!sameDayStart) return;
+    anyTimePicked.current = false;
     setIsFlexibleSchedule(false);
     setDateWindowEnd?.(null);
     setOtherTime(false);
@@ -275,37 +291,22 @@ export function LogisticsSection({
       icon={MapPin}
       complete={logisticsComplete}
     >
-      {/* WHEN (board 45): "A set time" / "Flexible" write jobs.is_flexible_schedule.
-          Flexible is a SUBSTITUTE for a start time (owner 2026-09-19: "they also
-          need times unless they were checked off as flexible"): with no time the
-          card reads "Flexible", with one it reads "9:00 AM · Flexible"
-          (jobStartTimeLabel), so under Flexible the time stays optional.
-
-          The board's "Any time this week" is LEFT OUT on purpose: jobs.date_needed
-          is one NOT NULL day (verified on prod 2026-10-25, information_schema) and
-          no column can say "any day this week", so storing it would print one
-          specific day on every card, reminder and day-of check. */}
-      <div className="space-y-3">
-        <Label id="when-label">{tr("postJob.w.when")}</Label>
-        <div id="flexible" role="radiogroup" aria-labelledby="when-label" className="flex flex-wrap gap-2">
-          {/* Q2615 (Jobs audit 1102b row 29): one filled chip for "when". While Need it today is on, neither of
-              these reads selected (both used to be filled with it); tapping one leaves today for tomorrow. */}
-          <ChoicePill selected={!isToday && !isFlexibleSchedule && !weekWindow} onClick={() => chooseWhen(false)}>{tr("postJob.f.setTime")}</ChoicePill>
-          {windowOk && setDateWindowEnd && (
-            <ChoicePill selected={!isToday && weekWindow} onClick={chooseWeek}>{tr("postJob.f.anyWeek")}</ChoicePill>
-          )}
-          <ChoicePill selected={!isToday && isFlexibleSchedule && !weekWindow} onClick={() => chooseWhen(true)}>{tr("postJob.w.flexible")}</ChoicePill>
-        </div>
-        {weekWindow && dateNeeded && (
-          <p className="text-ds-12 text-muted-foreground leading-snug" data-testid="week-window-note">
-            {tr("postJob.w.weekNote", { from: formatJobDate(dateNeeded), to: formatJobDate(dateWindowEnd!) })}
-          </p>
-        )}
-        {isFlexibleSchedule && !weekWindow && (
-          <p className="text-ds-12 text-muted-foreground leading-snug">
-            {tr("postJob.w.flexibleNote")}
-          </p>
-        )}
+      {/* WHEN (board 45; FTU-0284): two questions, Day then Time, then the address. Day: Need it today, the strip,
+          More dates, and "Any day this week works". Time: a start, "Any time that day" or "Other time".
+          "Any time that day" writes jobs.is_flexible_schedule and is a SUBSTITUTE for a start time (owner 2026-09-19:
+          "they also need times unless they were checked off as flexible"). */}
+      {/* Day and time sit side by side once THIS GRID is 560px wide (owner,
+          2026-10-05: side by side on a wide screen); stacked below that. Keyed
+          to the column, not the screen (lead, 2026-10-25): at 1180 the desktop
+          rail, step list and preview card leave the form about 370px.
+          index.css .pj-when-grid; guard postJobFitsItsColumn.test.ts. */}
+      <div className="pj-cq">
+      <div className="pj-when-grid grid gap-5">
+      <div className="flex flex-col gap-3 min-w-0">
+        {/* A repeating job's date is when the series STARTS (owner,
+            2026-09-14, VN-51); the same field feeds RecurringSchedulePicker's
+            `startDate` above. */}
+        <Label id="date-label">{dateLabel}<span aria-hidden className="text-[hsl(var(--destructive-ink))]">{" *"}</span></Label>
         {/* Q2438: same-day jobs. Not for a repeating job (a series starts on a day the cron bills ahead). */}
         {!isRecurring && (
           <div className="flex flex-col gap-2" data-testid="need-it-today">
@@ -338,20 +339,6 @@ export function LogisticsSection({
             )}
           </div>
         )}
-      </div>
-
-      {/* Day and time sit side by side once THIS GRID is 560px wide (owner,
-          2026-10-05: side by side on a wide screen); stacked below that. Keyed
-          to the column, not the screen (lead, 2026-10-25): at 1180 the desktop
-          rail, step list and preview card leave the form about 370px.
-          index.css .pj-when-grid; guard postJobFitsItsColumn.test.ts. */}
-      <div className="pj-cq">
-      <div className="pj-when-grid grid gap-5">
-      <div className="flex flex-col gap-3 min-w-0">
-        {/* A repeating job's date is when the series STARTS (owner,
-            2026-09-14, VN-51); the same field feeds RecurringSchedulePicker's
-            `startDate` above. */}
-        <Label id="date-label">{dateLabel}<span aria-hidden className="text-[hsl(var(--destructive-ink))]">{" *"}</span></Label>
         <div id={showCalendar ? undefined : "date"} role="radiogroup" aria-labelledby="date-label" aria-describedby={holdsClosedToday ? "date-closed-error" : undefined} aria-required className="grid grid-cols-5 gap-1.5">
           {strip.map((d) => {
             const on = d.iso === dateNeeded;
@@ -399,15 +386,32 @@ export function LogisticsSection({
           isDateDisabled={todayClosed ? (iso) => iso === today : undefined}
         />
         )}
+        {windowOk && setDateWindowEnd && (
+          <button
+            type="button"
+            aria-pressed={weekWindow}
+            onClick={chooseWeek}
+            className={`inline-flex min-h-11 items-center self-start rounded-full px-4 font-sans text-ds-13 font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background ${
+              weekWindow ? "btn-grad-primary !text-[hsl(var(--parchment))]" : "border border-border bg-card text-foreground"
+            }`}
+          >
+            {tr("postJob.f.anyWeek")}
+          </button>
+        )}
+        {weekWindow && dateNeeded && (
+          <p className="text-ds-12 text-muted-foreground leading-snug" data-testid="week-window-note">
+            {tr("postJob.w.weekNote", { from: formatJobDate(dateNeeded), to: formatJobDate(dateWindowEnd!) })}
+          </p>
+        )}
       </div>
 
       {/* `id="start-time"` is the scroll anchor `scrollToField` targets when
           the submit handler refuses a schedule that has already passed. */}
       <div id="start-time" className="flex flex-col gap-3 min-w-0">
-        {/* The `*` is conditional because the requirement is: under Flexible
-            the time is optional, and a required marker would contradict it. */}
+        {/* The `*` is conditional because the requirement is: under "Any time
+            that day" the time is optional, and a required marker would contradict it. */}
         <Label id="start-time-label">
-          {tr("postJob.f.startTime")}
+          {tr("postJob.w.time")}
           {!isFlexibleSchedule && <span aria-hidden className="text-[hsl(var(--destructive-ink))]">{" *"}</span>}
         </Label>
         <div
@@ -417,14 +421,15 @@ export function LogisticsSection({
           aria-describedby={scheduleInPast && !holdsClosedToday ? "start-time-error" : undefined}
           className="flex flex-wrap gap-2"
         >
-          {isFlexibleSchedule && (
-            <ChoicePill selected={!startTime.trim() && !showWheel} onClick={() => pickTime("")}>{tr("postJob.f.noSetTime")}</ChoicePill>
-          )}
           {timeChips.map((t) => (
             <ChoicePill key={t.value} selected={!showWheel && chip === t.value} onClick={() => pickTime(t.value)}>{t.label}</ChoicePill>
           ))}
-          <ChoicePill selected={showWheel} onClick={() => setOtherTime(true)}>{tr("postJob.f.otherTime")}</ChoicePill>
+          <ChoicePill selected={anyTime} onClick={pickAnyTime}>{tr("postJob.w.flexible")}</ChoicePill>
+          <ChoicePill selected={showWheel} onClick={() => { setOtherTime(true); answerTime(false); }}>{tr("postJob.f.otherTime")}</ChoicePill>
         </div>
+        {anyTime && !weekWindow && (
+          <p className="text-ds-12 text-muted-foreground leading-snug">{tr("postJob.w.flexibleNote")}</p>
+        )}
         {/* "Other time" opens the existing wheel; it never picks on its own
             (timeWheelNeverPicksOnItsOwn.test.tsx). */}
         {showWheel && (

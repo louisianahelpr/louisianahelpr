@@ -3,6 +3,7 @@
  * instead of saying "No jobs match".
  *
  * @mutate src/pages/home/useGuestJobFeed.ts | useEffect(() => { if (go) loadMore(); }, [go, loadMore, pagesRead]); | useEffect(() => {}, [go, loadMore, pagesRead]);
+ * @mutate src/pages/home/useGuestJobFeed.ts | Math.max(moreAt, moreFailedAt) | moreAt
  * @mutate src/pages/home/useGuestJobFeed.ts | return listed === 0 && feed.hasMore && !feed.moreFailed; | return false;
  */
 import { describe, expect, it, vi } from "vitest";
@@ -70,5 +71,17 @@ describe("JOB-013: the guest feed has every page", () => {
     expect(hook.result.current.looking).toBe(false);
     expect(state.froms).toEqual([0, 40]);
     expect(guestFeedNeedsMore({ listed: 0, hasMore: true, loading: false, failed: true })).toBe(false);
+  });
+
+  it("Try again after a failed page reads that page again and finds the match", async () => {
+    state.rows = Array.from({ length: 95 }, (_, i) => row(i, i === 90 ? "Hang a door" : undefined));
+    state.failFrom = 40;
+    const { hook } = run((t) => t.includes("door"));
+    await waitFor(() => expect(hook.result.current.feed.moreFailed).toBe(true));
+    state.failFrom = -1;
+    await new Promise((r) => setTimeout(r, 5));
+    await act(() => hook.result.current.feed.refetch());
+    await waitFor(() => expect(hook.result.current.listed.map((j) => j.id)).toEqual(["j90"]));
+    expect(hook.result.current.feed.moreFailed).toBe(false);
   });
 });

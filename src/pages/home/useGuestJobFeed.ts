@@ -54,9 +54,11 @@ export function useGuestJobFeed() {
   }, [firstRows, firstFull, morePages]);
 
   const { refetch: refetchFirst, dataUpdatedAt: firstAt } = first;
-  const { refetch: refetchMore, fetchNextPage, dataUpdatedAt: moreAt } = more;
-  // A fresh first page shifts every offset after it, so the pages already read follow it.
-  const pagesBehind = firstFull && moreAt > 0 && firstAt > moreAt;
+  const { refetch: refetchMore, fetchNextPage, dataUpdatedAt: moreAt, errorUpdatedAt: moreFailedAt } = more;
+  // A fresh first page shifts every offset after it, so the pages already read follow it. A page that failed counts as
+  // tried, so "Try again" and pull-to-refresh read it again too (the error would otherwise stay).
+  const moreTriedAt = Math.max(moreAt, moreFailedAt);
+  const pagesBehind = firstFull && moreTriedAt > 0 && firstAt > moreTriedAt;
   useEffect(() => { if (pagesBehind) void refetchMore(); }, [pagesBehind, refetchMore]);
 
   const loadMore = useCallback(() => void fetchNextPage(), [fetchNextPage]);

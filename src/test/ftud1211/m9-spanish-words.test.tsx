@@ -16,7 +16,7 @@
  * @mutate src/lib/i18n/esOffer.ts | Quítelo de su carrito, sin penalización. | Quítelo de su carrito, sin falta.
  * @mutate src/lib/i18n/esDeclTop5.ts |   "dt5.sale.title": "Rebaja en todos sus anuncios", |   "dt5.sale.title": "Oferta en todos sus anuncios",
  * @mutate src/components/declutter/DeclutterItemCard.tsx | {t("decl.card.wasPrice", { price: buyerPriceLabel(item.price_cents) })} | {t("decl.card.wasPrice", { price: "" })}
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |     : lang === "es" ? | : lang === "xx" ?
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | !member && lang === "es" ? | !member && lang === "xx" ?
  * @mutate src/components/sections/AppTopBar.tsx |   return w && w !== add.labelKey ? w : add.label; |   return add.label;
  * @mutate src/components/declutter/DeclutterMyListingsView.tsx | <SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}>{t("decl.hv.sellOne")}</SectionActionPill> | <SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}>{sectionByKey("declutter").add.label}</SectionActionPill>
  */
@@ -147,7 +147,7 @@ describe("FTUD-157: VoiceOver hears the old price", () => {
 describe("FTUD-158 / 192: Spanish guests and sellers", () => {
   it("158: a Spanish guest gets a plain line under Declutter", () => {
     expect(es["decl.guestSub"]).toBe("Comprar y vender cosas usadas");
-    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/: lang === "es" \? <p[^>]*>\{t\("decl\.guestSub"\)\}/);
+    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/!member && lang === "es" \? <p[^>]*>\{t\("decl\.guestSub"\)\}/);
   });
 
   it("192: Sell an item is Vender un artículo", async () => {

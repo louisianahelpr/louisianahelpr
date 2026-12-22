@@ -524,7 +524,7 @@ describe("Declutter location ask", () => {
       // F153 (owner UI audit 11-09): the section tabs are back on a phone, one sideways row under the search bar,
       // above the chips (they were only in My Declutter since 11-08). The gear is at the tab line's end (FTUD-188/190).
       const tabs = screen.getByTestId("section-tabs");
-      expect(within(tabs).getAllByRole("tab").map((t) => t.getAttribute("data-section-tab"))).toEqual(expect.arrayContaining(["browse", "buying", "selling", "deliver", "free"]));
+      expect(within(tabs).getAllByRole("tab").map((t) => t.getAttribute("data-section-tab"))).toEqual(["browse", "buying", "selling"]); // D-071: three on a phone
       fireEvent.click(screen.getByRole("button", { name: "Search Declutter" }));
       const bar = screen.getByRole("search", { name: "Search Declutter" });
       expect(bar.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

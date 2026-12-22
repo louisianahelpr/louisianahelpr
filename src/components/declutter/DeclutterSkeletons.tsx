@@ -99,7 +99,6 @@ function DeclutterPhoneTabBones() {
         <Skeleton className="h-4 w-14" />
         <Skeleton className="h-4 w-12" />
         <Skeleton className="h-4 w-14" />
-        <Skeleton className="h-4 w-14" />
       </div>
     </div>
   );

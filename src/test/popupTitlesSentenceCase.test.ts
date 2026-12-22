@@ -299,7 +299,9 @@ describe("every pop-up title is sentence case", () => {
     // (GuestHowItWorksSheet) and the second form of HiredPayoutSetupDialog's "You're hired" title (one step or two).
     // +4 (audit train 2026-12-22, FTU saved addresses): "Edit address", "Add an address", "Saved address" (the address popup's
     // three titles) and "Remove this address?" (its confirm).
-    expect(all.length).toBe(302);
+    // 304 (JOB-576, 12-22): +2 the second step of an admin's Deny (DenyPayoutDialog): "Refund the customer?" and "Deny with
+    // no refund?" beside "Deny this payout".
+    expect(all.length).toBe(304);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

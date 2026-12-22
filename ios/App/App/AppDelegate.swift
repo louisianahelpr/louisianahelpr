@@ -101,7 +101,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         cover.image = UIImage(named: "Splash")
         cover.contentMode = .scaleAspectFill
         cover.clipsToBounds = true
-        cover.backgroundColor = UIColor(red: 1, green: 1, blue: 1, alpha: 1)
+        // White, or warm charcoal when the phone is dark, like the launch screen (FTU-1576).
+        cover.backgroundColor = UIColor(named: "LaunchBackground")
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         cover.isUserInteractionEnabled = false
         cover.accessibilityElementsHidden = true

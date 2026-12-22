@@ -31,12 +31,16 @@
     <!-- === CANVAS === Must equal --parchment in src/index.css so the native
          status-bar / browser chrome band blends into the top of the page with
          no seam (LH-18). Currently hsl(0 0% 100%) = #FFFFFF (white, owner 2026-11-17; was the warm near-white).
-         The SAME value must appear in capacitor.config.ts (splash +
-         StatusBar), manifest.webmanifest (theme_color + background_color),
-         the #root/#boot-loader inline styles BELOW, and — the one that keeps
-         getting missed — ios/App/App/Base.lproj/LaunchScreen.storyboard, which
-         holds it as sRGB floats (now 1/1/1) and so never matches a
-         hex grep. FIVE places, one colour; if the palette flips, change all five.
+         The SAME value must appear in capacitor.config.ts (StatusBar),
+         manifest.webmanifest (theme_color + background_color), the
+         #root/#boot-loader inline styles BELOW, and the two launch files a hex
+         grep never matches: ios/App/App/Assets.xcassets/LaunchBackground.colorset
+         (hex bytes; LaunchScreen.storyboard and AppDelegate's privacy cover both
+         read it) and the Splash.imageset PNGs' own ground. FIVE places, one
+         colour; if the palette flips, change all five. Dark has its own pair:
+         the colour set's Dark entry and the splash-dark PNGs are #191715, the
+         same hsl(36 10% 9%) as the dark #boot-loader below (FTU-1576), so a
+         dark phone never flashes white on launch.
          (This previously claimed to match "#FAF9F5" while the manifest was
          teal and Capacitor was warm #ECE9E4; three comments each asserted
          agreement that did not exist.) -->

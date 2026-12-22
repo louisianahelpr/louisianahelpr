@@ -245,7 +245,10 @@ describe("Money: wallet, then Earned | Spent, no payouts list (owner, 2026-10-08
     expect(screen.queryByRole("heading", { name: "Payouts" })).toBeNull();
     expect(screen.queryByText("Sent to your bank")).toBeNull();
     expect(screen.queryByText("No earnings yet.")).toBeNull();
-    const text = await pageText();
+    // JOB-394: "Tips by job" names the job behind each TIP. It is not a payouts list, so it is read apart.
+    const tips = document.querySelector("[data-tips-by-job]")?.textContent ?? "";
+    expect(tips).toContain("Tip · $5.00");
+    const text = (await pageText()).replace(tips, "");
     for (const gone of ["Fence repair", "AAAA1111", "Not paid out yet", "Paid jobs", "$120.00"]) {
       expect(text, gone).not.toContain(gone);
     }

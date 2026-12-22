@@ -22,11 +22,11 @@
  *   node src/test/pglite/sweepNotifyQueueClock.pglite.mjs  (57 PASS; FAIL on: digest
  *   24 h made inclusive 3 / 23 h re-send 3, early-access hold `<` in all three 9,
  *   retry_after `<` 6, backoff 5 -> 6 min 9, dropped settled_at moved 3)
- *   node src/test/pglite/sweepCentralStartClock.pglite.mjs  (108 PASS; FAIL on each
+ *   node src/test/pglite/sweepCentralStartClock.pglite.mjs  (114 PASS; FAIL on each
  *   edge moved 1 ms or made strict/inclusive: day-of 24 h start 3 / end 3 / accept
  *   grace 3 / 12 h poster alert 3, no-show 6 h 3 / 30 min 3, backout notice
  *   30 min 3 / re-push 2 h 3 / 24 h window 6, last chance 22 h 3 / 24 h 3,
- *   repost 2 h 3 / reminder 3 h 3; Central read as UTC 51)
+ *   repost 2 h 3 / confirm ask's 3 daytime h and 7 AM; Central read as UTC 51)
  *   node src/test/pglite/idvReviewWaitingClock.pglite.mjs  (11 PASS; FAIL on: 24 h wait
  *   made inclusive 3 / once-a-day repeat made inclusive 3 / 24 h -> 23 h 4)
  *

@@ -107,11 +107,15 @@ AS $fn$
                    CASE WHEN so.setup_fee_state = 'claimed' THEN so.setup_fee_cents ELSE 0 END AS setup_fee,
                    CASE WHEN public.shop_order_balance_open(so) THEN COALESCE(so.delivery_cents, 0) - COALESCE(so.delivery_cents, 0) / 2
                         ELSE COALESCE(so.delivery_cents, 0) END AS delivery,
-                   -- SHO-201: the buyer fee's share on the shop's own delivery is not taxed, as the delivery is not.
-                   CASE WHEN so.fulfillment = 'shop_delivers'
-                        THEN greatest(so.premium_cents - (round(so.items_cents * 0.05)::integer + 70), 0) ELSE 0 END AS delivery_fee,
+                   -- SHO-201: the buyer fee's share on the shop's own delivery is not taxed, as the delivery is not. A
+                   -- deposit alone holds the rounded-up half of it, like every other part.
+                   CASE WHEN so.fulfillment <> 'shop_delivers' THEN 0
+                        WHEN public.shop_order_balance_open(so) THEN x.fee_on_delivery - x.fee_on_delivery / 2
+                        ELSE x.fee_on_delivery END AS delivery_fee,
                    COALESCE(so.gift_cents, 0) AS gift
-              FROM public.shop_orders so WHERE so.id = p_order_id) z) p
+              FROM public.shop_orders so
+              CROSS JOIN LATERAL (SELECT greatest(so.premium_cents - (round(so.items_cents * 0.05)::integer + 70), 0) AS fee_on_delivery) x
+             WHERE so.id = p_order_id) z) p
   ), k AS (
     SELECT o.*, CASE WHEN o.policy = 'keep_card_fee' THEN o.fee ELSE 0 END AS kept,
            -- S035 (lead 11-12): a refund that is not the buyer's doing (the shop's fault, a missed preorder goal, our

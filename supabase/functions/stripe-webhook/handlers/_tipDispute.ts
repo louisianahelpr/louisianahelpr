@@ -67,6 +67,8 @@ async function stopTip(ctx: WebhookContext, tip: Tip, cents: number, piId: strin
       : { ...row, status: "cancelled" };
     await moveRow(supabase, row, {
       status: "cancelled", transfer_id: next.transfer_id, reversal_id: next.reversal_id, repay_transfer_id: next.repay_transfer_id,
+      // A won dispute sends back what this one takes, never more.
+      ...(row.status === "repaid" ? { amount_cents: cents } : {}),
     });
     return next;
   }

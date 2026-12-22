@@ -60,7 +60,7 @@ export const enNotifPrefs = {
   "np.d.shops_orders": "New orders, accepted and ready orders, handovers, payments, refunds and custom orders. Emails: new orders, accepted, ready, refunds and payouts.",
   "np.d.shops_messages": "New messages in a shop chat.",
   "np.d.shops_updates": "Item and permit checks, items taken down, and Shops strikes (warnings for breaking the rules).",
-  "np.d.shops_following": "New items from shops you follow, at most one notice per shop a day.",
+  "np.d.shops_following": "New items and specials from shops you follow, at most one notice per shop a day.",
   "np.d.giveaway_reminders": "A few reminders about our 25 Days of Louisiana Giveaways in December.",
   "np.h.app": "Push",
   "np.h.email": "Email",

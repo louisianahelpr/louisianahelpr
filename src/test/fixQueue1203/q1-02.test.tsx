@@ -20,7 +20,7 @@
  * @mutate supabase/functions/shop-checkout/index.ts |   return json({ error: error.message ?? "refused", code: error.code ?? null, hint: error.hint ?? null }, status); |   return json({ error: error.message ?? "refused", hint: error.hint ?? null }, status);
  * @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT o.is_digital\n |
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |   IF public.shop_local_today() > o.ready_date THEN | IF false THEN
- * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql |   IF o.accepted_at >= ((o.ready_date + 1)::timestamp AT TIME ZONE 'America/Chicago') THEN | IF false THEN
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |   IF o.accepted_at >= ((o.ready_date + 1)::timestamp AT TIME ZONE 'America/Chicago') THEN | IF false THEN
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -306,9 +306,9 @@ describe("SHO-191: no order is accepted, charged or called a no-show for a day t
     const fill = (tpl: string, ...v: string[]) => v.reduce((s, x) => s.replace("%s", x), tpl);
     const cases: Array<[string, RegExp]> = [
       [lit(held, "Your ready date passed before the shop could answer"), /^Su fecha de entrega pasó/],
-      // SHO-244 (20261216120200): the New order notice names the item, the shop's amount and the answer-by time.
-      [fill(lit(held, "New order: %s × "), "2", "Pralines", "", "December 10", "24.00", "Thu", "3:12 PM") + "'s cancelled and the buyer isn't charged.",
-        /^Pedido nuevo: 2 × "Pralines" para el 10 de diciembre, \$24\.00 para usted\. Acéptelo o rechácelo antes del jue a las 3:12 PM, o se cancela/],
+      // SHO-244, then SHO-489: the New order notice names the buyer, the items, the shop's amount and the answer-by time.
+      [fill(lit(held, "%s ordered %s for %s"), "Ana P.", '2 × "Pralines"', "Thu, Dec 10", "24.00", "Thu", "3:12 PM") + "'s cancelled and the buyer isn't charged.",
+        /^Ana P\. pidió 2 × "Pralines" para el jue 10 dic \(\$24\.00 para usted\)\. Acéptelo o rechácelo antes del jue a las 3:12 PM, o se cancela/],
       [fill(lit(held, "Your card is held, not charged. %s has until the end"), "Fig Tree Bakery", "December 10"), /^Su tarjeta queda retenida, no cobrada\. Fig Tree Bakery tiene hasta que termine el 10 de diciembre/],
       [fill(lit(held, "Your card is held, not charged. %s has until the end"), "The shop", "December 10"), /\. La tienda tiene hasta/],
       [fill(lit(held, "Your card is held, not charged. %s has 24 hours"), "The shop"), /\. La tienda tiene 24 horas/],

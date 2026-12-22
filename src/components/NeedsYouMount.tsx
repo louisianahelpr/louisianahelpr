@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePageReadsSettled } from "@/hooks/usePageReadsSettled";
 import { expectOnlineFromBadge } from "@/lib/helprTasks/onlineHandoff";
+import { expectShopUnreadFromBadge } from "@/lib/shops/unreadHandoff";
 
 import { optionalLazy } from "@/lib/optionalLazy";
 
@@ -26,6 +27,8 @@ export default function NeedsYouMount() {
   // The badge read below also carries the online pill's row (my_badge_reads 'delivery_online'): the pill's first
   // read waits for it (src/lib/helprTasks/onlineHandoff.ts). Idempotent, so calling it during render is safe.
   expectOnlineFromBadge(user.id);
+  // SHO-405: and the Messages badge's unread shop chats ('shop_talks_unread'; src/lib/shops/unreadHandoff.ts).
+  expectShopUnreadFromBadge(user.id);
   return (
     <WhenPageReadsSettle>
       <Suspense fallback={null}>

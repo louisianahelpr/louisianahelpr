@@ -7,6 +7,7 @@
  * reading a chat) refreshes the badge too.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { unwrap } from "@/lib/supabaseResult";
 
 /** Messages' query (its chips and "Unread · n"); under MY_SHOP_TALKS_KEY, so reading or sending a chat refreshes it. */
@@ -38,6 +39,18 @@ export async function fetchShopTalkSummary(): Promise<ShopTalkSummary> {
   return shopTalkSummary(unwrap(res) as unknown);
 }
 
+/**
+ * SHO-405: only the unread count, for the badge on every page: one number from the badge RPC, never the chat list.
+ * The per-chat count is read only while the badge section is not deployed yet.
+ */
+export async function fetchShopTalksUnread(): Promise<number> {
+  const res = await supabase.rpc("my_badge_reads", { p_keys: ["shop_talks_unread"] });
+  if (res.error && !isMissingRpcNamed(res.error, "my_badge_reads")) throw res.error;
+  const rows = res.error ? null : (res.data as { shop_talks_unread?: { unread?: unknown }[] | null } | null)?.shop_talks_unread;
+  const n = Array.isArray(rows) ? rows[0]?.unread : undefined;
+  return typeof n === "number" ? n : (await fetchShopTalkSummary()).unread;
+}
+
 export function shopTalkSummary(row: unknown): ShopTalkSummary {
   const r = (row ?? {}) as Record<string, unknown>;
   const n = (k: string) => (typeof r[k] === "number" ? (r[k] as number) : 0);
@@ -51,6 +64,6 @@ export function shopTalkSummary(row: unknown): ShopTalkSummary {
  */
 export async function refreshShopTalksBadge(messagesSummaryMounted: boolean): Promise<void> {
   if (messagesSummaryMounted) return;
-  const { unread } = await fetchShopTalkSummary();
+  const unread = await fetchShopTalksUnread();
   window.dispatchEvent(new CustomEvent(SHOP_TALKS_UNREAD_EVENT, { detail: { unread } }));
 }

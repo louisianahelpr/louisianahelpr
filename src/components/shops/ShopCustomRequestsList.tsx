@@ -20,8 +20,8 @@ import { closeCustomRequest, formatCents } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import ShopCustomQuoteForm from "./ShopCustomQuoteForm";
 import ShopCustomOrderForm from "./ShopCustomOrderForm";
-import { ShopOrderMessageButton } from "./ShopTalk";
 import { OrderStatusPill } from "./ShopOrderCard";
+import { ShopOrderMessageButton } from "./ShopTalk";
 import { ShopReportRequest } from "./ShopReport";
 
 const dateLang = () => (getLang() === "es" ? "es-US" : undefined);

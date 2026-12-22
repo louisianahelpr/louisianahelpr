@@ -12,6 +12,7 @@
  * per-section strikes, the newest bodies, H8), then variants + option words as main has them.
  */
 import { readFileSync, readdirSync } from "node:fs";
+import { realNotifyStrictSql } from "./realNotifyStrict.mjs";
 import os from "node:os";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
@@ -165,14 +166,11 @@ const ok = (cond, label) => {
 // --- what M1 builds on, once (as prod will have it)
 await db.exec(`CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL,
   type text NOT NULL, title text NOT NULL, message text NOT NULL, link text, created_at timestamptz NOT NULL DEFAULT now());`);
-// Stubbed, and said so, exactly as shopsRefunds.pglite.mjs and shopsPickupAddress.pglite.mjs: declutter_notify_strict
-// (the newest declutter_notify wraps it, 20261028162048) writes the bell row only, and log_cron_defect records a
-// swallowed notice. Without them every shop_mark_order_held call failed on a missing log_cron_defect.
+// The notices are the real writer's (realNotifyStrict.mjs, SHO-484). Stubbed, and said so: log_cron_defect only records a
+// swallowed notice (without it every shop_mark_order_held call failed).
 await db.exec(`CREATE TABLE public.cron_defects (fn text, ref text, msg text);
-CREATE FUNCTION public.log_cron_defect(f text, r text, m text, c jsonb DEFAULT NULL) RETURNS void LANGUAGE sql AS $f$ INSERT INTO public.cron_defects VALUES (f, r, m) $f$;
-CREATE FUNCTION public.declutter_notify_strict(p_user uuid, p_type text, p_title text, p_message text, p_link text,
-  p_other uuid DEFAULT NULL) RETURNS void LANGUAGE sql AS $f$
-  INSERT INTO public.notifications (user_id, type, title, message, link) VALUES (p_user, p_type, p_title, p_message, p_link) $f$;`);
+CREATE FUNCTION public.log_cron_defect(f text, r text, m text, c jsonb DEFAULT NULL) RETURNS void LANGUAGE sql AS $f$ INSERT INTO public.cron_defects VALUES (f, r, m) $f$;`);
+await db.exec(realNotifyStrictSql());
 for (const name of ["declutter_buyer_fee_cents", "declutter_card_fee_estimate", "declutter_notify"]) {
   await db.exec(newestDefinition(name).stmt);
 }

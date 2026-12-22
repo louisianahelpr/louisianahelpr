@@ -17,12 +17,12 @@ export function defaultAtBuyer(subtype: string): boolean {
   return AT_BUYER_BY_DEFAULT.includes(subtype);
 }
 
-export function ShopItemWhere({ value, disabled, onChange }: { value: boolean; disabled?: boolean; onChange: (atBuyer: boolean) => void }) {
+export function ShopItemWhere({ id = "item-where", value, disabled, onChange }: { /** One per form on the page. */ id?: string; value: boolean; disabled?: boolean; onChange: (atBuyer: boolean) => void }) {
   const { t } = useLanguage();
   return (
     <div className="space-y-1.5">
-      <Label htmlFor="item-where">{t("shb.edit.whereLabel")}</Label>
-      <NativeSelect id="item-where" value={value ? "buyer" : "shop"} disabled={disabled} onChange={(e) => onChange(e.target.value === "buyer")}>
+      <Label htmlFor={id}>{t("shb.edit.whereLabel")}</Label>
+      <NativeSelect id={id} value={value ? "buyer" : "shop"} disabled={disabled} onChange={(e) => onChange(e.target.value === "buyer")}>
         <option value="shop">{t("shb.edit.whereShop")}</option>
         <option value="buyer">{t("shb.edit.whereBuyer")}</option>
       </NativeSelect>

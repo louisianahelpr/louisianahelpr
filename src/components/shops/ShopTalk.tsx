@@ -6,7 +6,7 @@
  * and the contact-leak filter and the block check run there.
  */
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, ChevronRight, MessageCircle, MoreHorizontal, SendHorizontal } from "lucide-react";
@@ -28,6 +28,7 @@ import "@/lib/i18n/enMessages";
 import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { blockShopTalkOther, fetchShopTalk, fetchShopTalkContext, markShopTalkRead, MY_SHOP_TALKS_KEY, openShopOrderTalk, openShopRequestTalk, openShopTalk, sendShopTalkMessage, type ShopTalkAbout, type ShopTalkContext, type ShopTalkView } from "@/lib/shops/talk";
+import { joinShopTalk } from "@/lib/shops/talkPages";
 import { useMyShopTalks } from "@/lib/shops/useMyShopTalks";
 import { customDayText } from "@/lib/shops/customRequests";
 import { fetchShopTalkSummary, refreshShopTalksBadge, SHOP_TALKS_SUMMARY_KEY } from "@/lib/shops/talkUnread";
@@ -217,9 +218,16 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false, abou
   const key = ["shops", "talk", talkId] as const;
   // The newest message this open sheet has marked read: undefined until the first mark ("" for a chat with none).
   const markedNewest = useRef<string | undefined>(undefined);
+  const firstRead = useRef(true);
   // A light poll while the thread is open (the other side's new message shows within 15 seconds).
   const talk = useQuery({ queryKey: key, queryFn: async () => {
-    const view = await fetchShopTalk(talkId);
+    // SHO-414: the first read of an open sheet takes the newest 100; each check after it only what came since. The part
+    // is joined to what is held when it arrives, so a "Show earlier" that landed meanwhile is kept.
+    const held = firstRead.current ? undefined : qc.getQueryData<ShopTalkView>(key);
+    const last = held?.messages[held.messages.length - 1];
+    const part = await fetchShopTalk(talkId, last ? { after: last.created_at } : {});
+    const view = firstRead.current ? part : joinShopTalk(qc.getQueryData<ShopTalkView>(key), part);
+    firstRead.current = false;
     // Seen = read, marked once per newest message (lead 11-05: the 15 s poll wrote every 15 s while a thread sat
     // open). A failed read mark only leaves the thread bold in the owner's list; the next poll tries again.
     const newest = view.messages[view.messages.length - 1]?.id ?? "";
@@ -287,6 +295,26 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false, abou
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [newestId]);
+  // SHO-414: "Show earlier" adds messages above, so what was on screen is kept where it was (the browser would
+  // otherwise leave the list at the top, on messages the person has not reached yet).
+  const heightBefore = useRef<number | null>(null);
+  const oldestId = t?.messages[0]?.id;
+  const earlier = useMutation({
+    mutationFn: () => fetchShopTalk(talkId, { before: oldestId }),
+    onSuccess: (part) => {
+      const el = listRef.current;
+      heightBefore.current = el ? el.scrollHeight - el.scrollTop : null;
+      // The button goes away with the last part: focus stays in the list instead of falling out of the sheet.
+      if (!part.has_earlier) el?.focus({ preventScroll: true });
+      qc.setQueryData<ShopTalkView>(key, (now) => joinShopTalk(now, part));
+    },
+  });
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el || heightBefore.current === null) return;
+    el.scrollTop = el.scrollHeight - heightBefore.current;
+    heightBefore.current = null;
+  }, [oldestId]);
   // S2-025 (Shops audit 2): a message from the other side that arrives while the chat is open is read out (a polite
   // live region); the ones already there when it opens are not.
   const seenNewest = useRef<string | null | undefined>(undefined);
@@ -316,7 +344,7 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false, abou
           <p className="mt-2 text-ds-14 text-muted-foreground">{tr("msg.shop.loading")}</p>
         ) : (
           <>
-          <div ref={listRef} className="mt-2 min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain" data-shop-talk-scroll="">
+          <div ref={listRef} tabIndex={-1} className="outline-none mt-2 min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain" data-shop-talk-scroll="">
             <div className="flex items-start gap-1">
               <p className="min-w-0 flex-1 rounded-xl px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }}>
                 {t.side === "buyer" ? tr("msg.shop.privacyBuyer") : tr("msg.shop.privacyShop")}
@@ -329,6 +357,14 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false, abou
               </p>
             )}
             <p className="sr-only" aria-live="polite" data-shop-talk-live="">{announce}</p>
+            {t.has_earlier && (
+              <div className="space-y-1 text-center" data-shop-talk-earlier="">
+                <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={earlier.isPending} onClick={() => earlier.mutate()}>
+                  {earlier.isPending ? tr("msg.shop.loading") : tr("msg.shop.showEarlier")}
+                </Button>
+                {earlier.isError && <p role="alert" className="text-ds-13 text-destructive-ink">{shopsErrorMessage(earlier.error)}</p>}
+              </div>
+            )}
             <ol className="space-y-2" aria-label={tr("msg.shop.listLabel")}>
               {t.messages.length === 0 && (
                 <li className="text-ds-13 text-muted-foreground" data-shop-talk-empty="">

@@ -53,6 +53,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.ord.loadFailed": "No pudimos cargar sus pedidos.",
   "shb.ord.loading": "Cargando sus pedidos",
   "shb.ord.nothingHere": "No hay nada aquí por ahora.",
+  "shb.ord.notHere": "Ese pedido ya no está aquí.",
   "shb.ord.withdrawQ": "¿Retirar este pedido?",
   "shb.ord.withdrawBody": "La tienda todavía no ha respondido. La retención en su tarjeta se libera y no se cobra nada.",
   "shb.ord.withdrawing": "Retirando…",
@@ -466,6 +467,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.co.taxSetup": "El impuesto sobre las ventas y el cargo único por abrir la cuenta, si corresponden, se suman en la página de pago.",
   "shb.co.rule": "Regla de cancelación: {rule}",
   "shb.co.pickup": "Solo recogida: usted lo recoge en la tienda. Verá la dirección cuando la tienda confirme.",
+  "shb.co.pickupHere": "Usted lo recoge en la tienda. Verá la dirección cuando la tienda confirme.",
   "shb.co.opening": "Abriendo la página de pago…",
   "shb.co.go": "Ir al pago",
   "shb.custom.reportAria": "Reportar esta solicitud",
@@ -784,4 +786,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.req.takeBack": "Retirar precio",
   "shb.req.takeBackTitle": "¿Retirar su precio?",
   "shb.req.takeBackBody": "Se le avisa al comprador que ya no lo puede pedir. Esto no se puede deshacer.",
+  // SHO-502 (ShopSpecial, on the shop page).
+  "shb.special.title": "Oferta especial",
+  "shb.special.through": "Hasta el {day}",
 };

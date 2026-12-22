@@ -58,6 +58,7 @@ export const enShopsBrowse = {
   "shb.ord.loadFailed": "We couldn't load your orders.",
   "shb.ord.loading": "Loading your orders",
   "shb.ord.nothingHere": "Nothing here right now.",
+  "shb.ord.notHere": "That order isn't here anymore.",
   "shb.ord.withdrawQ": "Withdraw this order?",
   "shb.ord.withdrawBody": "The shop hasn't answered yet. The hold on your card drops and nothing is charged.",
   "shb.ord.withdrawing": "Withdrawing…",
@@ -452,6 +453,7 @@ export const enShopsBrowse = {
   "shb.custom.tryAgain": "Try again",
   "shb.custom.readyFromDay": "Ready from {date}",
   "shb.custom.shopReadyFrom": "The shop can have it ready from {date}. Greyed-out days are closed or full.",
+  // SHO-338 / SHO-350: withdrawing a request that already has a price, and a price open again after an unpaid order.
   "shb.custom.tooSoon": "Pick {date} or later.",
   // Fix queue 12-03 Q2-06 (SHO-044, SHO-045): Edit my shop's storefront box and what buyers can do.
   "shb.edit.storefront": "I have a storefront people can walk into",
@@ -496,6 +498,7 @@ export const enShopsBrowse = {
   "shb.co.taxSetup": "Any sales tax and one-time setup fee are added on the payment page.",
   "shb.co.rule": "Cancel rule: {rule}",
   "shb.co.pickup": "Pickup only: you collect it from the shop. You see the pickup address once the shop confirms.",
+  "shb.co.pickupHere": "You pick it up from the shop. You see the pickup address once the shop confirms.",
   "shb.co.opening": "Opening the payment page…",
   "shb.co.go": "Go to payment",
   "shb.custom.reportAria": "Report this request",
@@ -832,6 +835,9 @@ export const enShopsBrowse = {
   "shb.req.takeBack": "Take back price",
   "shb.req.takeBackTitle": "Take back your price?",
   "shb.req.takeBackBody": "The buyer is told they can't order it. This can't be undone.",
+  // SHO-502 (ShopSpecial, on the shop page).
+  "shb.special.title": "Special",
+  "shb.special.through": "Through {day}",
 } as const;
 
 addEnglish(enShopsBrowse);

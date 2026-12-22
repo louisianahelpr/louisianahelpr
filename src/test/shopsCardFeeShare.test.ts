@@ -4,10 +4,10 @@
  * Stripe's fee on Helpr's setup fee. Reads the EFFECTIVE (newest) shop_order_captured; behaviour on a real database is
  * src/test/pglite/shopsCardFeeShare.pglite.mjs (3x; skip red; 5 planted defects each RED).
  *
- * @mutate supabase/migrations/20261217025000_shops_captured_words_name_the_gift.sql |            * v_paid / NULLIF(v_paid + v_fee, 0))::integer) |            * 1)::integer)
- * @mutate supabase/migrations/20261217025000_shops_captured_words_name_the_gift.sql | NULLIF(v_paid + v_fee, 0) | NULLIF(v_paid, 0)
- * @mutate supabase/migrations/20261217025000_shops_captured_words_name_the_gift.sql | card_fee_cents = least(v_paid, round( | card_fee_cents = least(v_paid, trunc(
- * @mutate supabase/migrations/20261217025000_shops_captured_words_name_the_gift.sql | THEN o.total_cents - COALESCE(o.balance_cents, 0) ELSE | THEN o.total_cents ELSE
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |            * v_paid / NULLIF(v_paid + v_fee, 0))::integer) |            * 1)::integer)
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql | NULLIF(v_paid + v_fee, 0) | NULLIF(v_paid, 0)
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql | card_fee_cents = least(v_paid, round( | card_fee_cents = least(v_paid, trunc(
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql | THEN o.total_cents - COALESCE(o.balance_cents, 0) ELSE | THEN o.total_cents ELSE
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";

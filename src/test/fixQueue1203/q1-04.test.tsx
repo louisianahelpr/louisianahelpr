@@ -15,18 +15,18 @@
  * @mutate supabase/migrations/20261221208020_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |                            OR COALESCE(t.shop_read_at, '-infinity'::timestamptz) >= t.shop_notified_at) THEN |                            ) THEN
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NEW.type IS NOT DISTINCT FROM 'message' OR NEW.type IS NOT DISTINCT FROM 'shops_messages' THEN |   IF NEW.type IS NOT DISTINCT FROM 'message' THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     RETURN public.helpr_task_customer_confirm(v_task); |     RETURN public.shop_complete_handover(o.id, 'buyer');
- * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
- * @mutate supabase/migrations/20261216120100_sho264_handover_nudge_words.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
- * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
- * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
  * @mutate supabase/migrations/20261203155011_shops_held_item_rings_admin_bell.sql |   AFTER INSERT OR UPDATE OF status ON public.shop_items |   AFTER INSERT ON public.shop_items
  * @mutate src/components/admin/AdminShopsOrders.tsx |            <ShopHandoverPhoto path={p.ready_photo_path} alt="The shop's photo of the order" | <ShopHandoverPhoto path={p.problem_at} alt="The shop's photo of the order"
  * @mutate src/components/admin/AdminShopsOrders.tsx |       <ShopItemsReviewCard />\n |
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && allowOpenOrders && uid && openOrder.data === true) { |   if (false) {
  * @mutate src/pages/shops/ShopOrdersPage.tsx |  backTo="/shops" allowOpenOrders> |  backTo="/shops">
- * @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12) |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund') AND v_status = 'failed' AND v_attempts >= 12)
- * @mutate supabase/migrations/20261211220200_q5_24_held_payouts_name_the_sale.sql |        WHERE p.status = 'failed' AND p.attempts >= 12\n      UNION ALL\n      -- SHO-441: a Shops refund | WHERE false\n      UNION ALL\n      -- SHO-441: a Shops refund
- * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |   IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN |   IF r.status IS DISTINCT FROM 'held_for_review' THEN
+ * @mutate supabase/migrations/20261221209007_shops_refund_gift_share.sql |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12) |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund') AND v_status = 'failed' AND v_attempts >= 12)
+ * @mutate supabase/migrations/20261221209007_shops_refund_gift_share.sql |        WHERE p.status = 'failed' AND p.attempts >= 12\n      UNION ALL\n      -- SHO-441: a Shops refund | WHERE false\n      UNION ALL\n      -- SHO-441: a Shops refund
+ * @mutate supabase/migrations/20261221209007_shops_refund_gift_share.sql |   IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN |   IF r.status IS DISTINCT FROM 'held_for_review' THEN
  * @mutate src/lib/shops/handover.ts |     case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return | case "failed": if (false) return
  * @mutate src/components/admin/AdminShopsOrders.tsx |                 {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && ( |                 {false && (
  * @mutate src/lib/shops/rpcErrorCopy.ts |     delivery_on_the_way: SHOPS_PICKUP_DELIVERY_COPY.delivery_on_the_way,\n |
@@ -293,10 +293,10 @@ describe("fix queue 12-03 Q1-04", () => {
   it("SHO-441 a shop payout or Shops refund past its 12 tries is listed in Payouts held for review and can be settled by hand", async () => {
     const held = flat("admin_payouts_held_for_review");
     expect(held).toContain("SELECT 'shop', p.id, o.seller_id, p.amount_cents, 'gave_up: ' || COALESCE(p.last_error, 'no error recorded'), p.created_at, 'shop_order_' || p.order_id::text, true FROM public.shop_payouts p JOIN public.shop_orders o ON o.id = p.order_id WHERE p.status = 'failed' AND p.attempts >= 12");
-    expect(held).toContain("SELECT 'shop_refund', r.id, o.buyer_id, r.refund_cents, 'gave_up: ' || COALESCE(r.last_error, 'no error recorded'), r.created_at, r.stripe_payment_intent_id, true FROM public.shop_refunds r JOIN public.shop_orders o ON o.id = r.order_id WHERE r.status = 'failed' AND r.attempts >= 12");
+    expect(held).toContain("SELECT 'shop_refund', r.id, o.buyer_id, r.refund_cents - r.gift_refund_cents, 'gave_up: ' || COALESCE(r.last_error, 'no error recorded'), r.created_at, r.stripe_payment_intent_id, true FROM public.shop_refunds r JOIN public.shop_orders o ON o.id = r.order_id WHERE r.status = 'failed' AND r.attempts >= 12");
     const settle = flat("admin_payout_settle_by_hand");
     expect(settle).toContain("SELECT status, attempts INTO v_status, v_attempts FROM public.shop_payouts WHERE id = p_id FOR UPDATE;");
-    expect(settle).toContain("SELECT status, refund_cents, attempts INTO v_status, v_refund_cents, v_attempts FROM public.shop_refunds WHERE id = p_id FOR UPDATE;");
+    expect(settle).toContain("SELECT status, refund_cents - gift_refund_cents, attempts INTO v_status, v_refund_cents, v_attempts FROM public.shop_refunds WHERE id = p_id FOR UPDATE;");
     expect(settle).toContain("AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12)");
     expect(flat("shops_admin_settle_held_refund")).toContain("IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN");
     // The column grant: found in whichever migration states it (Q4-31's file restated admin_payout_settle_by_hand, so the

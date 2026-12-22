@@ -74,7 +74,9 @@ afterEach(() => cleanup());
 describe("SHO-353: any service can be done at the buyer's place, and the address follows the order", () => {
   it("SHO-353: the newest SQL lets any service (and only a service) be at the buyer's place", () => {
     expect(body("shops_set_item_at_buyer")).toContain("IF p_at_buyer IS NULL OR (p_at_buyer AND v_item.kind IS DISTINCT FROM 'service') THEN RAISE EXCEPTION 'at_buyer_not_allowed'");
-    expect(body("shop_order_line_snapshot_tax_kind")).toContain("NEW.at_buyer := COALESCE(NEW.kind = 'service' AND (SELECT i.at_buyer FROM public.shop_items i WHERE i.id = NEW.item_id), false)");
+    // SHO-328: a custom line has no item, so its place comes from the shop's price; an item line still reads the item.
+    expect(body("shop_order_line_snapshot_tax_kind")).toContain("NEW.at_buyer := COALESCE(NEW.kind = 'service' AND CASE WHEN NEW.item_id IS NULL");
+    expect(body("shop_order_line_snapshot_tax_kind")).toContain("ELSE (SELECT i.at_buyer FROM public.shop_items i WHERE i.id = NEW.item_id) END, false)");
     expect(body("shops_shop_items")).toContain("'at_buyer', i.at_buyer AND i.kind = 'service'");
     for (const fn of ["shops_set_item_at_buyer", "shop_order_line_snapshot_tax_kind", "shops_shop_items"]) {
       expect(body(fn), fn).not.toContain("fabric_cleaning'");

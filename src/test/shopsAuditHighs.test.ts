@@ -12,15 +12,15 @@
  *        and closes every waiting one, on every hide; the admin's dialog says so (migration 20261112074135, proof
  *        src/test/pglite/shopsHideRefunds.pglite.mjs).
  *
- * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql |   IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN | IF false THEN
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql | -- pay the shop). Only an order that fell back to pickup (no Helpr took it: helpr_unfilled_at) can be one.\n  IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN | -- pay the shop). Only an order that fell back to pickup (no Helpr took it: helpr_unfilled_at) can be one.\n  IF false THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |      AND public.shop_local_today() < o.ready_date\n |      AND false\n
- * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |        OR public.shop_owner_sell_block_reason(o.seller_id) IS NOT NULL\n |
- * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 >= (SELECT c.cap_cents
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |        OR public.shop_owner_sell_block_reason(o.seller_id) IS NOT NULL\n |
+ * @mutate supabase/migrations/20261221209004_shops_notices_name_and_open_the_order.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 >= (SELECT c.cap_cents
  * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql |          AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%')))) |          AND false))
  * @mutate supabase/migrations/20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql |       r := public.shop_write_refund(o.id, 'shop_removed', left(btrim(p_reason), 500)); |       r := NULL;
  * @mutate supabase/migrations/20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql |               WHERE so.shop_id = p_shop_id AND so.status IN ('held', 'awaiting_hold') ORDER BY so.id FOR UPDATE |               WHERE false
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const inPerson = order.handover_mode === "in_person" && !helprDelivers; |   const inPerson = order.handover_mode === "in_person";
- * @mutate src/components/shops/ShopHandoverActions.tsx |           {(due \|\| !!h?.ready_at \|\| !!h?.shop_confirmed_at) && (\n            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}> |           {true && (\n            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}>
+ * @mutate src/components/shops/ShopHandoverActions.tsx |           {!byHelpr && (due \|\| !!h?.ready_at \|\| !!h?.shop_confirmed_at) && (\n            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}> |           {true && (\n            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}>
  */
 
 import { describe, expect, it } from "vitest";
@@ -48,7 +48,7 @@ describe("Shops audit 11-12 Highs", () => {
     const b = body("shops_confirm_pickup");
     expect(b).toContain("AND public.shop_local_today() < o.ready_date AND NOT EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND (h.ready_at IS NOT NULL OR h.shop_confirmed_at IS NOT NULL)) THEN RAISE EXCEPTION 'not_ready_yet'");
     expect(b.indexOf("not_ready_yet")).toBeLessThan(b.indexOf("shop_complete_handover"));
-    expect(blankComments(read("src/components/shops/ShopHandoverActions.tsx"))).toMatch(/\{\(due \|\| !!h\?\.ready_at \|\| !!h\?\.shop_confirmed_at\) && \(\s+<Button type="button" size="sm" className="btn-grad-primary" disabled=\{busy\} onClick=\{\(\) => setConfirming\(true\)\}>\s+(?:\{\s*\}\s+)?\{service \? tr\("sho\.ho\.service\.buyerGotIt"\) : tr\("sho\.ho\.goods\.buyerGotIt"\)\}/); // (train) SHO-1216 sho-03 names the keys
+    expect(blankComments(read("src/components/shops/ShopHandoverActions.tsx"))).toMatch(/\{!byHelpr && \(due \|\| !!h\?\.ready_at \|\| !!h\?\.shop_confirmed_at\) && \(\s+<Button type="button" size="sm" className="btn-grad-primary" disabled=\{busy\} onClick=\{\(\) => setConfirming\(true\)\}>\s+(?:\{\s*\}\s+)?\{service \? tr\("sho\.ho\.service\.buyerGotIt"\) : tr\("sho\.ho\.goods\.buyerGotIt"\)\}/); // (train) SHO-1216 sho-03 names the keys
     expect(read("src/lib/shops/errors.ts")).toContain('not_ready_yet: "You can confirm once it\'s ready."');
   });
 

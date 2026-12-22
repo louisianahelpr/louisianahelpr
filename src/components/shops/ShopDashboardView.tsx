@@ -66,6 +66,7 @@ import { fetchHandoverMode, shopPayoutLineShows, type HandoverMode } from "@/lib
 import { fetchDeliveryOffer, type DeliveryOffer } from "@/lib/shops/delivery";
 import { prefetchShopSettings } from "@/lib/shops/shopSettings";
 import { useShopPayoutsByOrder } from "./useShopPayouts";
+import { useOrderFromLink } from "./useOrderFromLink";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import ShopDashboardProducts from "./ShopDashboardProducts";
 import { ShopSectionHead } from "./shopSettingsUi";
@@ -74,6 +75,11 @@ import { useLanguage } from "@/lib/i18n/language";
 /** The shop's order groups under Shops > Shop (owner, 2026-10-19). */
 const SHOP_GROUPS = ["answer", "make", "earlier"] as const;
 type ShopGroup = (typeof SHOP_GROUPS)[number];
+/** The group one order sits in. SHO-368: a download has nothing to make, so once sold it is with the done ones. */
+function shopGroup(o: Pick<ShopOrder, "status" | "is_digital">): ShopGroup {
+  if (o.status === "held") return "answer";
+  return o.status === "accepted" && !o.is_digital ? "make" : "earlier";
+}
 const SHOP_GROUP_KEY = { answer: "shb.dash.needsYou", make: "shb.dash.toMake", earlier: "shb.dash.done" } as const satisfies Record<ShopGroup, string>;
 import { ShopCancelOrder } from "./ShopOrderCancel";
 import { t as tr } from "@/lib/i18n/language";
@@ -234,10 +240,17 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   // down). Only the first: a failed read refetches on ShopMyStrikes' mount and goes back to pending (no data), which
   // must not put the gate back up (it would loop).
   const strikesFirstRead = strikes.isLoading && strikes.errorUpdateCount === 0;
-  // SHO-347: the custom requests sit above the orders too, so their first answer joins the gate the same way (they
-  // could pop in after the orders and push the list down); a failed read shows its own error in the list.
+  // SHO-347: the custom requests too, so a new one never pushes the orders down after they are drawn.
   const requestsFirstRead = requests.isLoading && requests.errorUpdateCount === 0;
-  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || requestsFirstRead || strikesFirstRead || (orderIds.length > 0 && buyerNames.isLoading)))) {
+  const firstLoad = myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || strikesFirstRead || (orderIds.length > 0 && buyerNames.isLoading) || requestsFirstRead));
+  // SHO-488: a notice's link opens its own order.
+  useOrderFromLink({
+    rows: orders.data,
+    ready: !firstLoad && !!myId.data && !orders.isError,
+    settled: !orders.isFetching,
+    groupOf: embedded ? shopGroup : null,
+  });
+  if (firstLoad) {
     return (
       <Frame title={t("shb.dash.pageTitle")} backTo="/shops">
         {/* Q2558: the placeholder IS the "You don't have a shop yet." card (the shorter case), invisible under one
@@ -271,7 +284,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   // SHO-237: the order with the least time left first, and the soonest ready date first (Home's to-do order).
   const waiting = all.filter((o) => o.status === "held").sort(byAnswerDeadline);
   // SHO-368: a download has nothing to make or hand over; once sold it sits with the done orders, not "To make".
-  const toMake = (o: (typeof all)[number]) => o.status === "accepted" && !o.is_digital;
+  const toMake = (o: (typeof all)[number]) => shopGroup(o) === "make";
   const accepted = all.filter(toMake).sort(byReadyDate);
   const earlier = all.filter((o) => o.status !== "held" && !toMake(o));
 

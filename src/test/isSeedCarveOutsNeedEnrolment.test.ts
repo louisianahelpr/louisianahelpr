@@ -369,7 +369,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shop_helpr_answer_no_show: "alerts", // 20261106211136 (Shops Helpr delivery): a test order's answer reaches no admin; the problem row copies the order's is_seed
   shops_order_custom_quote: "tags", // 20261106205852 (Shops custom orders): the line is seed data with its order
   shop_custom_requests_seed_from_parties: "tags", // 20261106202917 (Shops custom orders): a request with a test account or test shop is seed data
-  shop_permit_expiry_reminders: "hides", // SHO-426 (20261204072233): a test shop's permit gets no expiry reminder (NOT p.is_seed); a notice only, no money
+  shop_permit_expiry_reminders: "hides", // SHO-426 (20261221209003): a test shop's permit gets no expiry reminder (NOT p.is_seed); a notice only, no money
   shop_refund_sweep: "alerts",
   shop_permit_sent_tell_admins: "alerts", // SHO-449 (20261208005306): a test shop's permit never tells the admins (NEW.is_seed / shops.is_seed); a notice only, no money
   shop_sos_number_sent_tell_admins: "alerts", // SHO-449 (20261208005306): a test shop's Secretary of State number never tells the admins (NEW.is_seed); a notice only, no money
@@ -415,6 +415,8 @@ const EDGE_READERS: Record<string, Kind> = {
   "_shared/stripeTestIdScan.ts": "alerts",
   // Q1918 tax ledger: is_seed is copied onto the adjustment row and routes the not-recorded alert to the seed digest; it gates no money.
   "_shared/salesTaxAdjustment.ts": "alerts",
+  // SHO-518: Shops money against Stripe for money-reconciliation (read only, moves nothing).
+  "_shared/shopReconcile.ts": "alerts",
   "_shared/testRecipient.ts": "hides",
   "arrival-confirm-reminder/index.ts": "hides",
   "auto-release-payment/index.ts": "alerts",

@@ -27,7 +27,7 @@
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql | WHERE owner_id = v_uid AND closed_at IS NULL); | WHERE owner_id = v_uid);
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |               WHERE o.shop_id = v_shop.id AND h.problem_at IS NOT NULL AND h.confirmed_at IS NULL | WHERE false
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | SET status = 'withdrawn', closed_reason = 'shop_closed', closed_at = now() | SET status = 'withdrawn', closed_at = now()
- * @mutate supabase/migrations/20261221208030_sho334_sho336_sho454_hide_counts_request_report.sql |                  'closed_reason', r.closed_reason, |                  'closed_at', r.closed_at,
+ * @mutate supabase/migrations/20261221212003_shops_custom_request_name_and_reopened.sql |                  'closed_reason', r.closed_reason, |                  'closed_at', r.closed_at,
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | SET status = 'withdrawn', live_at = NULL, updated_at = now() | SET status = 'withdrawn', updated_at = now()
  * @mutate src/components/shops/ShopCustomRequestsList.tsx | r.status === "withdrawn" && r.closed_reason === "shop_closed"; | false;
  * @mutate supabase/functions/declutter-ai-draft/index.ts |     .is("closed_at", null).maybeSingle(); |     .maybeSingle();

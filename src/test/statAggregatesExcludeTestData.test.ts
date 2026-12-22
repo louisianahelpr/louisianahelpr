@@ -140,6 +140,14 @@ const ALLOWED: Record<string, string> = {
   declutter_mark_order_paid: MONEY,
   declutter_notice_names_item: "logic: names the first item of one order in its notice (\"and N more\")",
   declutter_order_refunds_recorded_cents: MONEY,
+  // SHO-307 (20261221209007): one order's gift share its refunds already gave back; refund arithmetic.
+  shop_order_gift_refunded_cents: MONEY,
+  // SHO-120 (20261221209002): the shop owner's own orders still open on one item (seller_id = auth.uid()).
+  shops_item_open_orders: "counts only the calling shop's own open orders for one item, for the words of its own take-down step, not a stat over members",
+  // SHO-488 (20261221209004): the item named in one order's own notice.
+  shop_order_item_words: "logic: names the first item of one order in its notice (\"and N more\")",
+  // SHO-405 (20261221209006): the caller's own shop chats waiting on them, for their own Messages badge.
+  shop_talks_unread_count: "counts only the caller's own unread shop chats for their own badge, never a cross-member stat",
   shop_order_refunds_recorded_cents: MONEY, // Helpr delivery (20261106194913): one order's own recorded refunds
   // Q2106 S3b (20261105030604): one order's gift paid less what was already restored to the gift balance; refund arithmetic.
   declutter_order_gift_net_cents: MONEY,

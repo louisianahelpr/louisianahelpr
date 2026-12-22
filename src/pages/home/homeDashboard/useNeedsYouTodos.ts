@@ -10,7 +10,7 @@ import type { MyRefundTodo } from "@/lib/declutter/refundRequests";
 import { queryKeys } from "@/lib/queryKeys";
 import { subscribeUserRealtime } from "@/lib/userRealtimeBus";
 import { useFeatureStatus } from "@/hooks/useFeature";
-import type { BadgeSection } from "@/lib/badgeReads";
+import type { BadgeAsk, BadgeSection } from "@/lib/badgeReads";
 import type { SellerAsk } from "@/lib/declutter/declutterTodos";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { inProgressJobIds, useContinueDays } from "@/hooks/useContinueDays";
@@ -129,9 +129,11 @@ export function useNeedsYouTodos(
   // SHO-482: the other Shops steps with a deadline (a price to order, the rest of an order to pay, a ready photo). Read
   // with Shops off too, like shop_orders: open orders still finish.
   sections.push("shop_steps");
+  // SHO-405: the Messages badge's unread shop chats come in the same one read (no list read per page).
+  const asks: BadgeAsk[] = shopsSwitch.on ? [...sections, "shop_talks_unread"] : sections;
   const badge = useQuery({
-    queryKey: ["needs-you", "badge-reads", uid, sections.join(",")],
-    queryFn: () => badgeReadsApi().then((m) => (m ? m.fetchBadgeReads(queryClient, uid, sections) : untilReload())),
+    queryKey: ["needs-you", "badge-reads", uid, asks.join(",")],
+    queryFn: () => badgeReadsApi().then((m) => (m ? m.fetchBadgeReads(queryClient, uid, asks) : untilReload())),
     enabled: !!uid && switchesSettled,
     staleTime: CORE_STALE,
     // No retry: a failed read falls straight back to the old single calls (which keep their own retries), so the

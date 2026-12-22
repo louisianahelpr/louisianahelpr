@@ -477,6 +477,30 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       .some((r) => r.kind === "service" && !HAND_BACK_SERVICE_TYPES.includes(r.subtype));
     if (nothingToHandBack && delivery) return json({ error: "service_no_delivery" }, 409);
   }
+  // SHO-328, SHO-329: the same early answers for a custom order, read from the shop's price on the request (the line
+  // snapshot copies at_buyer from there, 20261221209001). Only the buyer's own request: for anyone else the SQL refuses.
+  if (customRequestId) {
+    const { data: askedRow, error: askedErr } = await admin.from("shop_custom_requests").select("at_buyer, subtype")
+      .eq("id", customRequestId).eq("buyer_id", user.id).maybeSingle();
+    // 42703: this function went live before the column did; the frozen line below still decides.
+    if (askedErr && askedErr.code !== "42703") {
+      console.error(`[shop-checkout] custom request read failed: ${askedErr.message}`);
+      return json({ error: TRY_AGAIN }, 503);
+    }
+    const asked = askedRow as { at_buyer?: boolean; subtype?: string | null } | null;
+    const customAtHome = asked?.at_buyer === true;
+    atHomeAsked = customAtHome;
+    if (customAtHome && !serviceAddress) return json({ error: "service_address_needed" }, 400);
+    if (customAtHome && delivery) return json({ error: "at_buyer_no_delivery" }, 409);
+    if (delivery && asked?.subtype && !HAND_BACK_SERVICE_TYPES.includes(asked.subtype)) {
+      const { data: typeRow, error: typeErr } = await admin.from("shop_item_subtypes").select("kind").eq("slug", asked.subtype).maybeSingle();
+      if (typeErr) {
+        console.error(`[shop-checkout] item type read failed: ${typeErr.message}`);
+        return json({ error: TRY_AGAIN }, 503);
+      }
+      if ((typeRow as { kind?: string } | null)?.kind === "service") return json({ error: "service_no_delivery" }, 409);
+    }
+  }
   // The shop's pickup address as a Stripe Tax location FIRST: shops_request_order
   // retires the buyer's previous page, so nothing that can fail on the address
   // may run after it (review 2026-10-18, finding 3). No shop row: the SQL below
@@ -1599,7 +1623,7 @@ async function adminSettleHeldRefund(body: Record<string, unknown>, userId: stri
   if (roleErr) throw new Error(`admin role read failed: ${roleErr.message}`);
   if (role == null) return json({ error: "admin_only" }, 403);
   const { data: row, error: rowErr } = await admin.from("shop_refunds")
-    .select("id, order_id, stripe_payment_intent_id, refund_cents, status").eq("id", rowId).maybeSingle();
+    .select("id, order_id, stripe_payment_intent_id, refund_cents, gift_refund_cents, status").eq("id", rowId).maybeSingle();
   if (rowErr) throw new Error(`shop refund read failed: ${rowErr.message}`);
   if (!row) return json({ error: "refund_not_found" }, 404);
   const o = await readOrder(admin, row.order_id as string);
@@ -1614,7 +1638,9 @@ async function adminSettleHeldRefund(body: Record<string, unknown>, userId: stri
   if (refund.status === "failed" || refund.status === "canceled") return json({ error: "refund_not_live" }, 409);
   // Only a refund Stripe has FINISHED settles a row (run-3 review L3): a pending one can still fail.
   if (refund.status !== "succeeded") return json({ error: "refund_pending" }, 409);
-  if (Number(refund.amount ?? 0) < Number(row.refund_cents)) return json({ error: "hand_refund_short", amount_cents: refund.amount }, 409);
+  // SHO-307: the gift share is already back on the buyer's gift balance; Stripe owes only the card part.
+  const cardCents = Number(row.refund_cents) - Number(row.gift_refund_cents ?? 0);
+  if (Number(refund.amount ?? 0) < cardCents) return json({ error: "hand_refund_short", amount_cents: refund.amount }, 409);
   const { data, error } = await admin.rpc("shops_admin_settle_held_refund", {
     p_admin: userId, p_refund_id: rowId, p_stripe_refund_id: refundId, p_amount_cents: Number(refund.amount), p_note: note,
   });

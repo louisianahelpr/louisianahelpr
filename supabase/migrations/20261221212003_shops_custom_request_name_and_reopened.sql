@@ -36,8 +36,9 @@ BEGIN
          SET status = CASE WHEN cr.expires_at > now() THEN 'quoted' ELSE 'expired' END,
              order_id = NULL,
              closed_at = CASE WHEN cr.expires_at > now() THEN NULL ELSE cr.expires_at END,
-             -- NEW (SHO-350): stamped so the card can say the last order didn't go through.
-             reopened_at = now(),
+             -- NEW (SHO-350): stamped so the card can say the last order didn't go through; a price that ran out has no
+             -- order left to place, so it carries no stamp.
+             reopened_at = CASE WHEN cr.expires_at > now() THEN now() END,
              updated_at = now()
        WHERE cr.order_id = NEW.id
          AND cr.status = 'accepted'
@@ -100,6 +101,8 @@ BEGIN
                  -- SHO-343: the priced kind, so the order form says "Pickup only" for goods and not a service.
                  'subtype', r.subtype,
                  'kind', (SELECT st.kind FROM public.shop_item_subtypes st WHERE st.slug = r.subtype),
+                 -- SHO-328, SHO-350 (20261221210901): where the work is done, and when a price came back.
+                 'at_buyer', r.at_buyer, 'reopened_at', r.reopened_at,
                  -- NEW (SHO-334): the buyer's first name, for the shop's side only, under the shop chat's rule
                  -- (shops_talk_view: none across a block or a ban, declutter_names_hidden) and none for a deleted buyer.
                  'buyer_first_name', CASE WHEN r.buyer_id = v_uid OR public.declutter_names_hidden(s.owner_id, r.buyer_id) THEN NULL

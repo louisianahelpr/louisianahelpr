@@ -44,7 +44,7 @@ CREATE TABLE public.shops (id uuid PRIMARY KEY, owner_id uuid, name text, paused
 CREATE TABLE public.shop_orders (id uuid PRIMARY KEY, status text);
 CREATE TABLE public.shop_custom_requests (id uuid PRIMARY KEY, shop_id uuid, buyer_id uuid, description text, wanted_date date,
   payment_plan text DEFAULT 'full_hold', status text, quote_cents int, quote_note text, quoted_at timestamptz, expires_at timestamptz,
-  closed_at timestamptz, order_id uuid, ready_from date, subtype text, closed_reason text, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
+  closed_at timestamptz, order_id uuid, ready_from date, subtype text, at_buyer boolean, closed_reason text, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
 CREATE TABLE public.shop_item_subtypes (slug text PRIMARY KEY, kind text);
 CREATE FUNCTION public.require_feature(text) RETURNS void LANGUAGE sql AS 'SELECT';
 CREATE FUNCTION public.are_users_blocked(x uuid, y uuid) RETURNS boolean LANGUAGE sql AS

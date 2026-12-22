@@ -54,6 +54,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   shop_hidden: "This shop is hidden by Louisiana Helpr right now, so it can't be changed. Contact support.",
   invalid_hours: "Each time needs a day, and an opening time before its closing time.",
   invalid_faqs: "Each question needs 3 to 140 characters and an answer of up to 600, with at most 10 questions.",
+  invalid_special: "A special needs a title of 3 to 80 characters and details of up to 300.",
+  invalid_special_dates: "A special can start today or later and run up to 30 days.",
   invalid_paused: "Choose whether the shop is open or paused.",
   invalid_photo_kind: "Choose where the photo goes: logo, cover, or gallery.",
   photo_not_uploaded: "That photo didn't finish uploading. Try adding it again.",

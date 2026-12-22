@@ -560,10 +560,19 @@ export const CUSTOM_ORDER_LEAD_DAYS = 1;
 export async function requestCustomOrder(args: {
   requestId: string; shopId: string; readyDate: string; note: string;
   terms: TermsRead;
+  /** SHO-328: where the work is done, when the shop's price is for work at the buyer's place. */
+  serviceAddress?: ServiceAddressInput;
+  /** SHO-329: the drop-off, with the Helpr price or the shop's own fee the buyer saw (as requestOrder sends them). */
+  delivery?: { line1: string; line2?: string; city: string; postal_code: string } | null; helprCents?: number; shopDeliveryCents?: number;
 }): Promise<string> {
   const data = await invokeShopCheckout({
     action: "order", shop_id: args.shopId, custom_request_id: args.requestId, ready_date: args.readyDate, note: args.note,
     terms: termsSent(args.terms),
+    ...(args.serviceAddress ? { service_address: args.serviceAddress } : {}),
+    ...(args.delivery ? { delivery: args.delivery } : {}),
+    ...(args.delivery && args.helprCents
+      ? { delivery_by: "helpr", delivery_cents: args.helprCents }
+      : args.delivery && Number.isInteger(args.shopDeliveryCents) ? { delivery_cents: args.shopDeliveryCents } : {}),
   });
   if (typeof data.url !== "string" || !data.url) throw new Error("payment_unavailable");
   return data.url;

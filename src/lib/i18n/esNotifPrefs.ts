@@ -55,7 +55,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.d.shops_orders": "Pedidos nuevos, aceptados y listos, entregas, pagos, reembolsos y pedidos a la medida. Correos: pedidos nuevos, aceptados, listos, reembolsos y pagos a usted.",
   "np.d.shops_messages": "Mensajes nuevos en el chat de una tienda.",
   "np.d.shops_updates": "Revisiones de artículos y permisos, artículos retirados y faltas en Tiendas (avisos por no seguir las reglas).",
-  "np.d.shops_following": "Artículos nuevos de las tiendas que sigue, como máximo un aviso por tienda al día.",
+  "np.d.shops_following": "Artículos nuevos y ofertas de las tiendas que sigue, como máximo un aviso por tienda al día.",
   "np.d.giveaway_reminders": "Algunos recordatorios de nuestros 25 Días de Sorteos de Luisiana en diciembre.",
   "np.h.app": "Push",
   "np.h.email": "Correo",

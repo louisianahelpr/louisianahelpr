@@ -462,6 +462,24 @@ export const enShopOrders = {
   "sho.hoursOpen": "Open {day}: {hours}.",
   "sho.hoursSpan": "{opens} to {closes}",
   "sho.hoursNone": "No hours listed. Message the shop to pick a time.",
+  // SHO-261: the buyer's view of a Helpr bringing a shop order (ShopHelprDelivery.tsx).
+  "sho.hd.finding": "Finding a Helpr to bring your order. If nobody takes it by {when}, you get the delivery price back and pick it up at the shop.",
+  "sho.hd.accepted": "{who} picks it up at the shop {when}, then brings it to your door.",
+  "sho.hd.acceptedNoTime": "{who} picks it up at the shop, then brings it to your door.",
+  "sho.hd.onTheWay": "{who} has your order and is on the way.",
+  "sho.hd.delivered": "{who} left your order at your door {when}. Tap \"I got it\", or tell us if something is wrong, by {by}. After that the order finishes on its own.",
+  "sho.hd.deliveredNoTime": "{who} left your order at your door. Tap \"I got it\", or tell us if something is wrong.",
+  "sho.hd.done": "Delivered. Thanks for letting us know.",
+  "sho.hd.unfilled": "No Helpr could take this delivery. You get the delivery price back, and you pick your order up at the shop.",
+  "sho.hd.backAtShop": "The delivery couldn't be finished and your order went back to the shop. What happens to your money shows on this order.",
+  "sho.hd.damaged": "This delivery was closed because the order was damaged on the way. What happens to your money shows on this order.",
+  "sho.hd.closed": "This delivery was closed. What happens to your money shows on this order.",
+  "sho.hd.onHold": "This delivery is on hold. Louisiana Helpr is looking at it, and the money stays held until we decide.",
+  "sho.hd.evPicked": "{who} picked it up at the shop",
+  "sho.hd.talk": "Message the Helpr and the shop",
+  "sho.hd.gotItBody": "Tapping I got it finishes the order: the Helpr and the shop are paid.",
+  "sho.hd.thanks": "Thanks! Your order is finished.",
+  "sho.hd.loadErr": "We couldn't load your delivery",
 } as const;
 
 addEnglish(enShopOrders);

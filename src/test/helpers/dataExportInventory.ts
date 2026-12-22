@@ -285,6 +285,7 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   // SHO-481: the member's own shop's hours and FAQs (through the shop) and item options (through the item).
   shop_hours: { by: [] },
   shop_faqs: { by: [] },
+  shop_specials: { by: [] },
   shop_item_variants: { by: [] },
   // Shops' own strikes (20261018164444, per section), exported by 20261018164443.
   shop_strikes: { by: ["user_id"] },

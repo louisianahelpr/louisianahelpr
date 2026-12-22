@@ -97,7 +97,7 @@ export async function recordShopBalance(
       keptCents: 0,
       recipientId: buyerId,
       jobByPayment: false,
-      link: "/shops/orders",
+      link: `/shops/orders?order=${orderId}`,
       extra: "This payment for the rest of your custom order was not needed, so all of it comes back.",
     });
     if (told.status !== "sent") {

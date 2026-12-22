@@ -5,6 +5,7 @@
  * and shops_send_talk_message runs the contact-leak filter, the block check, the rate limit and the notice.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 
@@ -57,6 +58,8 @@ export interface ShopTalkView {
   open: boolean;
   /** S2-026: the chat is closed because of the shop's own state (never set for a block). Absent on an older server. */
   shop_off?: boolean;
+  /** SHO-414: older messages are left to ask for ("Show earlier"). Null on a check for new ones; absent on an older server. */
+  has_earlier?: boolean | null;
   messages: ShopTalkMessage[];
 }
 
@@ -94,7 +97,19 @@ export async function openShopTalk(shopId: string): Promise<string> {
   return rpcData(await supabase.rpc("shops_open_talk", { p_shop_id: shopId }), (e) => rpcErrorMessage("shops_open_talk", e)) as string;
 }
 
-export async function fetchShopTalk(talkId: string): Promise<ShopTalkView> {
+/**
+ * One part of a chat (SHO-414): the newest 100 messages, the 100 before a message ("Show earlier"), or only what came
+ * after a time (the 15 second check). A server without shops_talk_page yet still answers with the whole chat.
+ */
+export async function fetchShopTalk(talkId: string, part: { before?: string; after?: string } = {}): Promise<ShopTalkView> {
+  const page = await supabase.rpc("shops_talk_page", {
+    p_talk_id: talkId,
+    ...(part.before ? { p_before: part.before } : {}),
+    ...(part.after ? { p_after: part.after } : {}),
+  });
+  if (!isMissingRpcNamed(page.error, "shops_talk_page")) {
+    return rpcData(page, (e) => rpcErrorMessage("shops_talk_page", e)) as unknown as ShopTalkView;
+  }
   return rpcData(await supabase.rpc("shops_talk_view", { p_talk_id: talkId }),
     (e) => rpcErrorMessage("shops_talk_view", e)) as unknown as ShopTalkView;
 }

@@ -16,21 +16,14 @@
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";
+import { realNotifyStrictSql } from "./realNotifyStrict.mjs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const SMS = new URL("../../../supabase/migrations/20261021193738_sms_alerts.sql", import.meta.url).pathname;
 const BASE = new URL("../../../supabase/migrations/20261102002011_needs_you_deadline_reminders.sql", import.meta.url).pathname;
 const STEP_DONE = new URL("../../../supabase/migrations/20261102034632_sms_needs_you_step_done.sql", import.meta.url).pathname;
 const S016 = new URL("../../../supabase/migrations/20261112075428_shops_accept_reminders.sql", import.meta.url).pathname;
-const ROUTER = new URL("../../../supabase/migrations/20261206124327_declutter_payout_sent_notice_kind.sql", import.meta.url).pathname;
 const NEW = process.env.MIGRATION_PATH ?? new URL("../../../supabase/migrations/20261206172242_shops_accept_reminder_texts.sql", import.meta.url).pathname;
-function cutFn(path, name) {
-  const s = readFileSync(path, "utf8");
-  const at = s.lastIndexOf(`CREATE OR REPLACE FUNCTION public.${name}(`);
-  const tag = /AS\s+(\$[a-zA-Z_]*\$)/.exec(s.slice(at));
-  const bodyStart = at + tag.index + tag[0].length;
-  return `${s.slice(at, s.indexOf(tag[1], bodyStart) + tag[1].length)};`;
-}
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 const A = "11111111-1111-1111-1111-111111111111"; // seller, admin, opted in to texts
@@ -91,24 +84,15 @@ CREATE TABLE public.declutter_orders (id uuid primary key default gen_random_uui
 CREATE TABLE public.declutter_cart_items (id uuid primary key default gen_random_uuid(), order_id uuid, item_id uuid, created_at timestamptz default now());
 CREATE TABLE public.declutter_refund_requests (id uuid primary key default gen_random_uuid(), order_id uuid, status text,
   answer_by timestamptz, offer_answer_by timestamptz, is_seed boolean default false);
-CREATE TABLE public.notify_fail (on_title text);
-CREATE FUNCTION public.declutter_notify_strict(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
-RETURNS void LANGUAGE plpgsql AS $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM public.notify_fail WHERE on_title = p_title) THEN RAISE EXCEPTION 'planted notice failure'; END IF;
-  -- As the REAL declutter_notify_strict stores it (20261102113853:89): the type is declutter_notice_type's answer.
-  INSERT INTO public.notifications (user_id, type, title, message, link)
-  VALUES (p_user, public.declutter_notice_type(p_type, p_title, p_link), p_title, p_message, p_link);
-END $$;
 CREATE TABLE public.shops (id uuid primary key default gen_random_uuid(), name text);
 CREATE TABLE public.shop_orders (id uuid primary key default gen_random_uuid(), shop_id uuid, buyer_id uuid, seller_id uuid,
   status text, accept_by timestamptz, is_seed boolean default false);
 CREATE FUNCTION public.declutter_book_by_reminder_sweep(p_now timestamptz DEFAULT now()) RETURNS integer LANGUAGE sql AS $$ SELECT 7 $$;
 `);
 
+await db.exec(realNotifyStrictSql());
 await db.exec(readFileSync(BASE, "utf8"));
 await db.exec(readFileSync(STEP_DONE, "utf8"));
-await db.exec(cutFn(ROUTER, "declutter_notice_type"));
 await db.exec(readFileSync(S016, "utf8"));
 if (!skip) {
   const sql = readFileSync(NEW, "utf8");

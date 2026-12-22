@@ -44,7 +44,7 @@ describe("SHO-106: one settings read seeds every picker", () => {
     const src = blankComments(readFileSync("src/components/shops/ShopDashboardView.tsx", "utf8"));
     const at = src.indexOf("void prefetchShopSettings(qc, myId.data)");
     expect(at).toBeGreaterThan(0);
-    expect(at).toBeLessThan(src.indexOf("if (myId.isLoading || (!!myId.data && (orders.isLoading"));
+    expect(at).toBeLessThan(src.indexOf("const firstLoad = myId.isLoading || (!!myId.data && (orders.isLoading"));
     for (const [file, fn] of [["src/lib/shops/orders.ts", "cancelPolicyOf"], ["src/lib/shops/orders.ts", "readyTapCancelOf"], ["src/lib/shops/orders.ts", "customOrdersOf"], ["src/lib/shops/handover.ts", "handoverModeOf"]]) {
       expect(blankComments(readFileSync(file, "utf8")), fn).toMatch(new RegExp(`return ${fn}\\(unwrap\\(`));
     }

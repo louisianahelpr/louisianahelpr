@@ -247,7 +247,7 @@ describe("Q4-20: admin screens that touch Shops", () => {
     expect(a).toContain("OR p_amount_cents > o.total_cents + (CASE WHEN o.setup_fee_state IN ('claimed', 'put_back') THEN COALESCE(o.setup_fee_cents, 0) ELSE 0 END) THEN");
     expect(a).not.toContain("p_amount_cents > o.total_cents THEN");
     const r = flat("shop_record_hand_refund");
-    expect(r).toContain("v_full := v_covered >= o.total_cents + (CASE WHEN o.setup_fee_state IN ('claimed', 'put_back') THEN COALESCE(o.setup_fee_cents, 0) ELSE 0 END);");
+    expect(r).toContain("v_full := v_covered >= o.total_cents + (CASE WHEN o.setup_fee_state IN ('claimed', 'put_back') THEN COALESCE(o.setup_fee_cents, 0) ELSE 0 END) - COALESCE(o.gift_cents, 0);");
   });
 
   it("SHO-447: Refunds not finished lists only open refunds, with names and a next step in words", async () => {

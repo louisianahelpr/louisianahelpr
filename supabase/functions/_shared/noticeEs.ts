@@ -428,6 +428,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["The shop says you did not pick up your order for {day}. A missed pickup counts as a late cancel: nothing is refunded and the shop is paid. If you did pick it up, contact Louisiana Helpr support.", "La tienda dice que usted no recogió su pedido para el {day}. No recogerlo cuenta como una cancelación tardía: no se reembolsa nada y a la tienda se le paga. Si sí lo recogió, contacte a soporte de Louisiana Helpr."],
   ["The shop says you weren't there for the delivery of your order for {day}. A missed delivery counts as a late cancel: nothing is refunded and the shop is paid. If you were there, contact Louisiana Helpr support.", "La tienda dice que usted no estuvo para la entrega de su pedido para el {day}. No estar para la entrega cuenta como una cancelación tardía: no se reembolsa nada y a la tienda se le paga. Si sí estuvo, contacte a soporte de Louisiana Helpr."],
   ["{name} added new items.", "{name} agregó artículos nuevos."],
+  // SHO-502: a followed shop's special (shop_specials_tell_followers, 20261221209009); {q} is the shop's own words.
+  ["Special at {name}: {q}", "Oferta especial en {name}: {q}"],
   ['"{q}" was just posted in {place}.', 'Se acaba de publicar "{q}" en {place}.'],
   // SHO-112: shops_notify_item_held (20261206185508), one per word-check sentence, then the photo and 30-day reasons.
   ['"{q}" is waiting for a check. Mentions alcohol (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona alcohol (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
@@ -841,6 +843,27 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Order not answered", "Pedido sin respuesta"],
   ["Order dropped", "El pedido venció"],
   ["Your ready date passed before the shop could answer, so nothing was charged and the hold on your card is released.", "Su fecha de entrega pasó antes de que la tienda pudiera responder, así que no se le cobró nada y se liberó la retención de su tarjeta."],
+  // SHO-489 (20261221209004): these name the shop or the buyer and quote the item, {what} = '"Pralines"' or
+  // '"Pralines" and 2 more'. {fee} is the optional setup-fee words and {next} the closing what-to-do-now sentence.
+  ["{name} ordered {what} for {date} ({amount} for you). Accept or decline by {wd} {time}, or it's cancelled and the buyer isn't charged.", "{name} pidió {what} para el {date} ({amount} para usted). Acéptelo o rechácelo antes del {wd} a las {time}, o se cancela y no se le cobra al comprador."],
+  ["{name} accepted your order of {what} for {day}. Your card was charged {amount}{fee}. {next}", "{name} aceptó su pedido de {what} para el {day}. Se cobró {amount} a su tarjeta{fee}. {next}"],
+  ["{name} accepted your order of {what} for {day}. Your gift balance paid all {amount}. {next}", "{name} aceptó su pedido de {what} para el {day}. Su saldo de regalo pagó el total de {amount}. {next}"],
+  ["{name} accepted your order of {what} for {day}. {amount} came from your gift balance and {amount2} was charged to your card{fee}. {next}", "{name} aceptó su pedido de {what} para el {day}. {amount} salieron de su saldo de regalo y se cobró {amount2} a su tarjeta{fee}. {next}"],
+  ['{name}: Your order of {what} for {day} is left out for you. Tap "I got it" when you have it. If it isn\'t there, tap "I didn\'t get it" by {fulltime}; after that the shop is paid.', '{name}: su pedido de {what} para el {day} ya está afuera, listo para usted. Toque "Lo recibí" cuando lo tenga. Si no está ahí, toque "No lo recibí" antes del {fulltime}; después se le paga a la tienda.'],
+  ['{name}: The shop is ready for your order of {what} for {day}. Once the work is done, tap "It\'s done". Once the shop marks it done, you have 48 hours to tap "Something\'s wrong" if it isn\'t; after that the shop is paid.', '{name}: la tienda está lista para su pedido de {what} para el {day}. Cuando el trabajo esté hecho, toque "Ya está hecho". Desde que la tienda lo marque como hecho, tiene 48 horas para tocar "Algo está mal" si no lo está; después se le paga a la tienda.'],
+  ['{name}: Your order of {what} for {day} is ready, and the shop will deliver it. Tap "I got it" when you have it. Once the shop marks it delivered, you have 48 hours to tap "I didn\'t get it" if you don\'t have it; after that the shop is paid.', '{name}: su pedido de {what} para el {day} está listo y la tienda se lo lleva. Toque "Lo recibí" cuando lo tenga. Desde que la tienda lo marque como entregado, tiene 48 horas para tocar "No lo recibí" si no lo tiene; después se le paga a la tienda.'],
+  ["{name}: Your order of {what} for {day} is ready, and a Helpr will deliver it.", "{name}: su pedido de {what} para el {day} está listo y un Helpr se lo lleva."],
+  ['{name}: Your order of {what} for {day} is ready to pick up at the shop. Tap "I got it" when you have it. Once the shop marks it handed over, you have 48 hours to tap "I didn\'t get it" if you don\'t have it; after that the shop is paid.', '{name}: su pedido de {what} para el {day} está listo para recogerlo en la tienda. Toque "Lo recibí" cuando lo tenga. Desde que la tienda lo marque como entregado, tiene 48 horas para tocar "No lo recibí" si no lo tiene; después se le paga a la tienda.'],
+  ["{name}: your order of {what} for {day} was never marked ready, so all {amount} is on its way back to your card.", "{name}: su pedido de {what} para el {day} nunca se marcó como listo, así que los {amount} completos van de regreso a su tarjeta."],
+  ["{name}: your order of {what} for {day} was cancelled by the shop. All {amount} is on its way back to your card; card refunds usually show up in 5 to 10 business days. Their note: {any}", "{name}: la tienda canceló su pedido de {what} para el {day}. Los {amount} completos van de regreso a su tarjeta; los reembolsos a la tarjeta suelen verse en 5 a 10 días hábiles. Su nota: {any}"],
+  ["{name}: your order of {what} for {day} was cancelled by the shop. All {amount} is on its way back to your card; card refunds usually show up in 5 to 10 business days.", "{name}: la tienda canceló su pedido de {what} para el {day}. Los {amount} completos van de regreso a su tarjeta; los reembolsos a la tarjeta suelen verse en 5 a 10 días hábiles."],
+  ["{name}: Louisiana Helpr refunded your order of {what} for {day}. {amount} is on its way back to your card. Card refunds usually show up in 5 to 10 business days.", "{name}: Louisiana Helpr reembolsó su pedido de {what} para el {day}. {amount} van de regreso a su tarjeta. Los reembolsos a la tarjeta suelen verse en 5 a 10 días hábiles."],
+  ["{name}: Louisiana Helpr refunded your order of {what} for {day}. {amount} is on its way back to your card, less the card cost. Card refunds usually show up in 5 to 10 business days.", "{name}: Louisiana Helpr reembolsó su pedido de {what} para el {day}. {amount} van de regreso a su tarjeta, menos el costo de la tarjeta. Los reembolsos a la tarjeta suelen verse en 5 a 10 días hábiles."],
+  ["{name}: Louisiana Helpr refunded your order of {what} for {day}. {amount} is on its way back to your card, less the card cost and the sales tax on it. Card refunds usually show up in 5 to 10 business days.", "{name}: Louisiana Helpr reembolsó su pedido de {what} para el {day}. {amount} van de regreso a su tarjeta, menos el costo de la tarjeta y el impuesto sobre las ventas de ese costo. Los reembolsos a la tarjeta suelen verse en 5 a 10 días hábiles."],
+  ["{name}: Louisiana Helpr refunded {amount} of your order of {what}. Card refunds usually show up in 5 to 10 business days.", "{name}: Louisiana Helpr reembolsó {amount} de su pedido de {what}. Los reembolsos a la tarjeta suelen verse en 5 a 10 días hábiles."],
+  ["{name}: the preorder of {what} did not reach its goal, so all {amount} is on its way back to your card. Card refunds usually show up in 5 to 10 business days.", "{name}: la preventa de {what} no llegó a su meta, así que los {amount} completos van de regreso a su tarjeta. Los reembolsos a la tarjeta suelen verse en 5 a 10 días hábiles."],
+  ["{name}: your preorder of {what} was not ready within 7 days of {day}, so all {amount} is on its way back to your card.", "{name}: su preventa de {what} no estuvo lista en los 7 días después del {day}, así que los {amount} completos van de regreso a su tarjeta."],
+  ["{amount} for your order of {what} ({day}) is on its way to your bank. Most banks show it in 2 to 5 business days.", "Los {amount} de su pedido de {what} ({day}) van en camino a su banco. La mayoría de los bancos los muestran en 2 a 5 días hábiles."],
   // SHO-244 (20261216120200): the shop's New order names the item, the shop's amount and the answer-by time; the buyer's
   // Order accepted says where to look next. "and more" first, so the one-line shape's {q} never swallows it.
   ['New order: {n} × "{q}" and more for {day}, {amount} for you. Accept or decline by {wd} {time}, or it\'s cancelled and the buyer isn\'t charged.', 'Pedido nuevo: {n} × "{q}" y más para el {day}, {amount} para usted. Acéptelo o rechácelo antes del {wd} a las {time}, o se cancela y no se le cobra al comprador.'],
@@ -1415,6 +1438,11 @@ const TOKEN_RE: Record<string, string> = {
   amount3: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount4: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   date: `(${DATE_RE})`, day: `(${DAY_RE})`, day2: `(${DAY_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
   ref: "([0-9a-f]{8})",
+  // SHO-489: what a Shops order is of, the optional one-time setup fee words, and the sentence that says what happens next.
+  what: "((?:\\d+ × )?\"[^…]+?\"(?: and \\d+ more)?)",
+  fee: "(|, including the one-time \\$[\\d,.]+ account setup fee \\(charged once per account\\))",
+  next: "((?:The shop brings it to you\\. |A Helpr brings it to you\\. )?Open Shops > Orders (?:to see where to pick it up|for the details|to follow it)\\.)",
+  fulltime: "((?:Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day, [A-Z][a-z]+ \\d{1,2} at \\d{1,2}:\\d{2} [AP]M)",
   // Q5-31 review: the listing-rounds sweep's day, to_char(d, 'FMDay, Mon FMDD'): "Saturday, Dec 12" -> "sábado 12 dic".
   longdate: "((?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{1,2})",
 
@@ -1436,6 +1464,24 @@ function dayInSpanish(d: string): string {
   return m && FULL_MONTHS[m[1]] ? `${m[2]} de ${FULL_MONTHS[m[1]]}` : d;
 }
 
+/** SHO-489: the shared pieces of the Shops order notices ({what}, {fee}, {next}, {fulltime}). */
+function shopPieceInSpanish(tok: string, v: string): string {
+  if (tok === "what") return v.replace(/ and (\d+) more$/, " y $1 más").replace(/^"Shops order"$/, "Tiendas");
+  if (tok === "fee") {
+    return v.replace(/^, including the one-time (\S+) .*$/, ", incluida la tarifa única de configuración de la cuenta de $1 (se cobra una sola vez por cuenta)");
+  }
+  if (tok === "fulltime") {
+    const m = v.match(/^(\w+), (\w+ \d{1,2}) at (.+)$/);
+    return m ? `${FULL_DAYS[m[1]] ?? m[1]} ${dayInSpanish(m[2])} a las ${m[3]}` : v;
+  }
+  return v
+    .replace("The shop brings it to you.", "La tienda se lo lleva.")
+    .replace("A Helpr brings it to you.", "Un Helpr se lo lleva.")
+    .replace("Open Shops > Orders to see where to pick it up.", "Abra Tiendas > Pedidos para ver dónde recogerlo.")
+    .replace("Open Shops > Orders for the details.", "Abra Tiendas > Pedidos para ver los detalles.")
+    .replace("Open Shops > Orders to follow it.", "Abra Tiendas > Pedidos para seguirlo.");
+}
+
 /** The words the server writes in a person's place when it has no name to show (b1d's seller notices, scrubbed members). */
 const NAME_WORDS: Record<string, string> = {
   "the buyer": "el comprador",
@@ -1443,6 +1489,7 @@ const NAME_WORDS: Record<string, string> = {
   "someone": "alguien",
   "a former member": "un exmiembro",
   "the seller": "el vendedor",
+  "the shop": "la tienda", // SHO-489: a Shops notice whose shop has no name to show
   "your helpr": "su Helpr", // Q4-08 review: the confirm notices' fallback when the Helpr has no name to show
 };
 
@@ -1482,6 +1529,7 @@ export function noticeInSpanish(text: string): string {
         const ld = m[i + 1].match(/^(\w+), (\w{3}) (\d{1,2})$/);
         vals[tok] = ld ? `${FULL_DAYS[ld[1]] ?? ld[1]} ${ld[3]} ${MONTHS[ld[2]] ?? ld[2]}` : m[i + 1];
       }
+      if (tok === "what" || tok === "fee" || tok === "next" || tok === "fulltime") vals[tok] = shopPieceInSpanish(tok, m[i + 1]);
       if (tok === "wd") vals[tok] = DAYS[m[i + 1]] ?? m[i + 1];
       if (tok === "win") vals[tok] = m[i + 1].replace(/^\w{3}/, (d) => DAYS[d] ?? d);
     });

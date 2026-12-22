@@ -27,6 +27,7 @@
 // @mutate scripts/e2e/prod-lifecycle-sweeper.mjs | const OWN_RUN_JOB_IDS = PHASE === "teardown" ? readOwnRunJobIds() : new Set(); | const OWN_RUN_JOB_IDS = new Set();
 // @mutate e2e/journeys/02-marketplace.spec.ts |       recordOwnRunJob(S.jobId); |       void S.jobId;
 // @mutate .github/workflows/e2e-journeys.yml | (scripts/e2e/ownRunJobs.mjs).\n      SWEEP_OWN_JOB_IDS_FILE: journey-own-jobs.txt | (scripts/e2e/ownRunJobs.mjs).
+// @mutate e2e/journeys/05-shops-notices.spec.ts | journey.cleanup("close the order", | void (async (_: string, f: () => Promise<void>) => f)("close the order",
 import { describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { readdirSync } from "./helpers/trackedFiles";
@@ -88,14 +89,28 @@ describe("every payment-driving journey records its jobs", () => {
     .filter((f) => f.endsWith(".spec.ts"))
     .map((f) => join("e2e/journeys", f));
   const PAYS = /\b(settleJobForward|payOnStripeCheckout|payCheckoutSession|payCheckoutUrlInChromium|payInChromium|payInPageAnsweringReturn)\b/;
-  // Shops orders live in shop_orders; the sweeper's ids are jobs.id, so there is no job to record.
-  const NO_JOBS = ["e2e/journeys/06-shops-money.spec.ts"];
-  const paying = files.filter((f) => PAYS.test(blankComments(read(f))) && !NO_JOBS.includes(f));
+  /**
+   * Specs that pay for something that is not a job, and why the job sweep has nothing to walk. Each must close what it
+   * paid for itself, and may not create a job (either change fails below).
+   */
+  const PAYS_BUT_MAKES_NO_JOB: Record<string, { why: string; closes: RegExp }> = {
+    "e2e/journeys/05-shops-notices.spec.ts": {
+      why: "SHO-484: one Stripe TEST Shops order, never a job; the server ends an order nobody finishes",
+      closes: /journey\.cleanup\("close the order"/,
+    },
+    "e2e/journeys/06-shops-money.spec.ts": {
+      why: "Shops orders live in shop_orders; the sweeper's ids are jobs.id, so there is no job to record",
+      closes: /await undo\(request, orderId\)/,
+    },
+  };
+  const allPaying = files.filter((f) => PAYS.test(blankComments(read(f))));
+  const paying = allPaying.filter((f) => !(f in PAYS_BUT_MAKES_NO_JOB));
 
-  it.each(NO_JOBS)("%s pays, and never touches a job", (f) => {
+  it.each(Object.entries(PAYS_BUT_MAKES_NO_JOB))("%s really makes no job and closes what it paid for", (f, { closes }) => {
+    expect(allPaying, "stale entry: it no longer pays").toContain(f);
     const code = blankComments(read(f));
-    expect(code).toMatch(PAYS);
-    expect(code).not.toMatch(/settleJobForward|create-payment|job_?id\b|\/jobs\b|["'`]jobs["'`]|(?:seed|post|create|fund)\w*Job\b/i);
+    expect(code, "it touches jobs, so it must record them").not.toMatch(/\/rest\/v1\/jobs\b|\bcreate_job|\bensureFunded|\bensureAccepted|\bfund\(|\bsettleJobForward\b/);
+    expect(code).toMatch(closes);
   });
 
   it("inventories the payment-driving specs (floor)", () => {

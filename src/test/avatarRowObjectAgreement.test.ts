@@ -471,6 +471,10 @@ const DYNAMIC_REMOVERS: Record<string, { why: string; check?: (src: Source) => s
     why: "Shops shop and item photos only: its callers (src/lib/shops/api.ts, items.ts) pass job-photos; never the avatars bucket",
     check: (src) => (/["']avatars["']/.test(src.text) ? "shops storageCleanup now names the avatars bucket" : null),
   },
+  "supabase/functions/_shared/declutterHandoverPhotoPurge.ts": {
+    why: "DEC-176 + SHO-422: Declutter handover photos (declutter-handover) and permit copies no row names (user-documents), each path listed as due by its own RPC and re-asked before the delete; never the avatars bucket",
+    check: (src) => (/["']avatars["']/.test(src.text) ? "declutterHandoverPhotoPurge now names the avatars bucket" : null),
+  },
   "scripts/lib/jobMediaRest.mjs": {
     why: "user folders only for accounts the caller is deleting in the same run (prod-seed teardown), plus job media — no live row is left to point at them",
   },

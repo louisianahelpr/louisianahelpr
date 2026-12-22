@@ -169,6 +169,10 @@ const PATHS: Record<string, Protection> = {
     kind: "not-job-escrow",
     why: "reverses and re-pays only a TIP (its own destination charge, Q1222), never a job's escrow",
   },
+  "supabase/functions/stripe-webhook/handlers/_tipDispute.ts": {
+    kind: "not-job-escrow",
+    why: "JOB-379: reverses only a TIP's own transfer (the tip is its own charge, found by its own PaymentIntent) when the bank takes the tip back, never a job's escrow",
+  },
   // Q2399 card hold at post (20261027185146). A held job is never hired (CHECK jobs_held_is_never_hired), so it can
   // carry no dispute; every move below runs before the money is escrow, or on a hold that is not the job's money.
   "supabase/functions/_shared/cardHold.ts": {

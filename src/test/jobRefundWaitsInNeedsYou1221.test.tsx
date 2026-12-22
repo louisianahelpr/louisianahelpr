@@ -107,7 +107,7 @@ describe("JOB-468: an open refund request on the lists, the card and Home", () =
     const show = (userId: string, job: Job) => render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <RefundsOnContext.Provider value={true}>
-          <RefundRequestPanel job={job as never} userId={userId} otherName="Pierre B." expanded={false} />
+          <RefundRequestPanel job={job as never} userId={userId} otherName="Pierre B." feeFallbackPercent={10} expanded={false} />
         </RefundsOnContext.Provider>
       </QueryClientProvider>,
     );

@@ -41,6 +41,8 @@ interface DashboardHomeProps {
   /** FTU-1677: open Stuck jobs (held escrow) and Ban review cases, shown as Priority Alerts beside disputes. */
   stuckJobs?: number;
   banReviews?: number;
+  payoutsOnHold?: number;
+  idReviews?: number;
   /** Cards that read their own data, shown last (Admin.tsx passes the App sign-ins card, owner 2026-11-20). */
   children?: ReactNode;
 }

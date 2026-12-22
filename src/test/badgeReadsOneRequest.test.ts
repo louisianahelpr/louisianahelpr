@@ -232,7 +232,7 @@ describe("SHO-405: the Messages badge's shop chat count comes with the badge rea
   // SHO-400: the counts come from the server over every chat, so they are their own light read, not the newest 50.
   it("Messages: the list is read once and its counts are the server's one number read", async () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    await Promise.all([fetchShopTalkSummary(), qc.fetchQuery({ queryKey: MY_SHOP_TALKS_KEY, queryFn: fetchMyShopTalks, staleTime: 30_000 })]);
+    await Promise.all([fetchShopTalkSummary(), qc.fetchQuery({ queryKey: MY_SHOP_TALKS_KEY, queryFn: () => fetchMyShopTalks(), staleTime: 30_000 })]);
     expect(talks()).toBe(1);
     expect(rig.calls.filter((c) => c === "rpc:shops_my_talks_summary")).toHaveLength(1);
     // Inventory floor: Messages' section counts are this read.

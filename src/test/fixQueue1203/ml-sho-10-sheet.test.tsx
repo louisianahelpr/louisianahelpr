@@ -24,7 +24,7 @@ import type { ItemPreorder } from "@/lib/shops/preorders";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true }));
-const fx = vi.hoisted(() => ({ items: [] as unknown[], preorders: new Map<string, unknown>(), strikes: [] as unknown[], talks: [] as unknown[] }));
+const fx = vi.hoisted(() => ({ items: [] as unknown[], preorders: new Map<string, unknown>(), strikes: [] as unknown[], talks: [] as { unread: boolean; side?: string }[] }));
 vi.mock("@/lib/shops/items", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/items")>()), fetchShopItems: async () => fx.items }));
 vi.mock("@/lib/shops/orders", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/orders")>()),

@@ -204,7 +204,7 @@ describe("dispute release — same-frame double click sends one request", () => 
     await settle();
     expect(rpcMock, "the dispute must not be closed on its own first").not.toHaveBeenCalled();
     expect(invokeMock.mock.calls).toEqual([["create-payment", { body: { action: "resolve_dispute_release", jobId: "job-1" } }]]);
-    expect(vi.mocked(toast.error).mock.calls.at(-1)?.[0]).toMatch(/still open and nothing was paid/);
+    expect(vi.mocked(toast.error).mock.calls.slice(-1)[0]?.[0]).toMatch(/still open and nothing was paid/);
   });
 
   it("AdminDisputes: Quick Release → Release Payment", async () => {

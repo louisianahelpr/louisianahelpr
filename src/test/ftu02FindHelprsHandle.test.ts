@@ -13,7 +13,7 @@ describe("Find a Helpr profile links", () => {
     expect(directoryProfilePath({ user_id: "u1", handle: null }, memberProfilePath)).toBe(memberProfilePath("u1"));
   });
   it("every card link on /helprs goes through it", () => {
-    const page = readSource("src/pages/helprs/FindHelprs.tsx");
+    const page = readSource("src/pages/helprs/FindHelprs.tsx") ?? "";
     expect(page).not.toContain("memberProfilePath(h.user_id)");
     expect(page.match(/directoryProfilePath\(h, memberProfilePath\)/g)?.length).toBe(3);
   });

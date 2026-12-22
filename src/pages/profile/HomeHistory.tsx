@@ -193,7 +193,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
   });
 
   // FTU-0644: home work first; other finished jobs behind one toggle; a place filter once records span places.
-  const locale = useLanguage() === "es" ? "es-US" : "en-US"; // FTU-0630
+  const locale = useLanguage().lang === "es" ? "es-US" : "en-US"; // FTU-0630
   const [showAll, setShowAll] = useState(false);
   const [place, setPlace] = useState<string | null>(null);
   const homeJobs = useMemo(() => (data ?? []).filter((j) => !NON_HOME_CATEGORIES.has(j.category ?? "other")), [data]);

@@ -118,7 +118,7 @@ export interface PreviewSample {
   actions: Record<string, unknown>;
   /**
    * Feature switches the stage needs ON whatever the admin's own answer (Q2683: Refund asked is drawn by the
-   * refund_requests switch, which is testers-only and so off for the owner). The backend sets them on in its
+   * refund_requests switch). The backend sets them on in its
    * feature_switches_for_me answer; every write is still blocked.
    */
   switchesOn: string[];

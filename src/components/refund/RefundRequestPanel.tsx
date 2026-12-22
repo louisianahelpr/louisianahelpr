@@ -30,7 +30,7 @@ const RefundAnswerDialog = lazy(() => import("./RefundAnswerDialog").then((m) =>
  * job's own row, like the date-change request (ScheduleChangeControl), and
  * only while there is something to say. The Helpr answers from here; the
  * poster asks from the job's action row (InProgressStep). Behind the
- * refund_requests switch (testers until the owner opens it).
+ * refund_requests switch (on for everyone since JOB-454).
  */
 export function RefundRequestPanel({
   job,

@@ -1,11 +1,11 @@
 /**
- * Q2615 (Jobs audit 1102b row 29): pressing "Need it today" left BOTH "A set time" and "Need it today" filled, two
- * selected chips for what reads as one choice. Now one filled chip: while Need it today is on, neither "A set time" nor
- * "Flexible" reads selected, and tapping one of them leaves today for tomorrow (clearing the start Need it today set).
+ * Q2615 (Jobs audit 1102b row 29): pressing "Need it today" left a second When chip filled, two selected chips for what
+ * reads as one choice. FTU-0284 asks two questions, Day and Time: Need it today and "Any day this week works" are the
+ * one Day choice (never both pressed), and "Any time that day" is a Time answer that keeps the day.
  * Renders the real LogisticsSection with the clock's start stubbed (as needItTodayStartIsForToday.test.tsx).
  *
- * @mutate src/components/postjob/LogisticsSection.tsx | <ChoicePill selected={!isToday && !isFlexibleSchedule && !weekWindow} | <ChoicePill selected={!isFlexibleSchedule && !weekWindow}
- * @mutate src/components/postjob/LogisticsSection.tsx |     setDateWindowEnd?.(null);\n    if (isToday && strip[1]) pickDay(strip[1].iso); |     setDateWindowEnd?.(null);\n    void 0;
+ * @mutate src/components/postjob/LogisticsSection.tsx | !todayClosed && !weekWindow; | !todayClosed;
+ * @mutate src/components/postjob/LogisticsSection.tsx |     if (isToday && strip[1]) pickDay(strip[1].iso); |     void 0;
  * @mutate src/components/postjob/GroupJobCard.tsx | onClick={() => setHelpersNeeded(String(Math.min(10, Math.max(2, crewCount + 1))))} | onClick={() => setHelpersNeeded(String(crewCount))}
  * @mutate src/components/postjob/GroupJobCard.tsx |           disabled={crewCount <= 2} |           disabled={false}
  *
@@ -49,6 +49,7 @@ function Host() {
   const [dateNeeded, setDateNeeded] = useState("");
   const [startTime, setStartTime] = useState("");
   const [isFlexibleSchedule, setIsFlexibleSchedule] = useState(false);
+  const [dateWindowEnd, setDateWindowEnd] = useState<string | null>(null);
   flex = isFlexibleSchedule;
   const [isRecurring, setIsRecurring] = useState(false);
   const [isGroupJob, setIsGroupJob] = useState(groupStart);
@@ -67,6 +68,7 @@ function Host() {
       dateNeeded={dateNeeded} setDateNeeded={setDateNeeded}
       startTime={startTime} setStartTime={setStartTime}
       isFlexibleSchedule={isFlexibleSchedule} setIsFlexibleSchedule={setIsFlexibleSchedule}
+      dateWindowEnd={dateWindowEnd} setDateWindowEnd={setDateWindowEnd}
       specialRequirements={notes} setSpecialRequirements={setNotes}
       isRecurring={isRecurring} setIsRecurring={setIsRecurring}
       recurrenceDays={[]} setRecurrenceDays={noop}
@@ -95,40 +97,40 @@ afterEach(() => {
   groupStart = false;
 });
 
-const whenPill = (name: string) => within(screen.getByRole("radiogroup", { name: "When" })).getByRole("radio", { name });
+const week = () => screen.getByRole("button", { name: "Any day this week works" });
+const timePill = (name: string) => within(screen.getByRole("radiogroup", { name: "Time" })).getByRole("radio", { name });
 
-describe("Q2615: one filled chip for when", () => {
-  it("Need it today on: only it reads selected; A set time and Flexible do not", () => {
+describe("Q2615: one Day choice", () => {
+  it("Need it today and the week toggle never both read pressed, whichever is tapped last", () => {
     clock.start = "14:30";
     render(<Host />);
-    expect(whenPill("A set time").getAttribute("aria-checked")).toBe("true");
     fireEvent.click(needItToday());
     expect(needItToday().getAttribute("aria-pressed")).toBe("true");
-    expect(whenPill("A set time").getAttribute("aria-checked")).toBe("false");
-    expect(whenPill("Flexible").getAttribute("aria-checked")).toBe("false");
+    expect(week().getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(week());
+    expect(needItToday().getAttribute("aria-pressed")).toBe("false");
+    expect(week().getAttribute("aria-pressed")).toBe("true");
+    // The week starts tomorrow, and the start Need it today set is gone.
+    expect(seen.dateNeeded! > todayYmd()).toBe(true);
+    expect(seen.startTime).toBe("");
+    // Today picked inside the week: still only the week reads pressed.
+    fireEvent.click(within(screen.getByRole("radiogroup", { name: "Start date" })).getAllByRole("radio")[0]);
+    expect(seen.dateNeeded).toBe(todayYmd());
+    expect(needItToday().getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(needItToday());
+    expect(needItToday().getAttribute("aria-pressed")).toBe("true");
+    expect(week().getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("tapping A set time while today is on moves the job to tomorrow and clears today's start", () => {
+  it("FTU-0284: Any time that day answers Time only, so today stays today", () => {
     clock.start = "14:30";
     render(<Host />);
     fireEvent.click(needItToday());
     expect(seen).toEqual({ dateNeeded: todayYmd(), startTime: "14:30" });
-    fireEvent.click(whenPill("A set time"));
-    expect(seen.dateNeeded).not.toBe(todayYmd());
-    expect(seen.dateNeeded! > todayYmd()).toBe(true);
-    expect(seen.startTime).toBe("");
-    expect(needItToday().getAttribute("aria-pressed")).toBe("false");
-    expect(whenPill("A set time").getAttribute("aria-checked")).toBe("true");
-  });
-
-  it("tapping Flexible while today is on: Flexible, tomorrow", () => {
-    clock.start = "14:30";
-    render(<Host />);
-    fireEvent.click(needItToday());
-    fireEvent.click(whenPill("Flexible"));
+    fireEvent.click(timePill("Any time that day"));
     expect(flex).toBe(true);
-    expect(seen.dateNeeded! > todayYmd()).toBe(true);
-    expect(whenPill("Flexible").getAttribute("aria-checked")).toBe("true");
+    expect(seen).toEqual({ dateNeeded: todayYmd(), startTime: "" });
+    expect(timePill("Any time that day").getAttribute("aria-checked")).toBe("true");
   });
 });
 

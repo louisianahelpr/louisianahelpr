@@ -246,11 +246,11 @@ describe("Flexible Schedule is a SUBSTITUTE for a start time, end to end", () =>
 
   it("drops the required * from the Start Time label while Flexible is ticked", () => {
     renderFormWith({ startTime: "", isFlexibleSchedule: true });
-    expect(screen.getByText("Start time").textContent).toBe("Start time");
+    expect(screen.getByText("Time").textContent).toBe("Time");
 
     cleanup();
     renderFormWith({ startTime: "", isFlexibleSchedule: false });
-    expect(screen.getByText(/^Start time/).textContent).toContain("*");
+    expect(screen.getByText(/^Time\b/).textContent).toContain("*");
   });
 
   it("writes is_flexible_schedule = true and start_time = null for that job", () => {

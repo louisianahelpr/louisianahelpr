@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-20T07:45:21.574Z",
-  "guards": 5647,
-  "registered": 5482,
+  "generated": "2026-12-22T22:34:21.187Z",
+  "guards": 5743,
+  "registered": 5575,
   "unregistered": [
     "src/components/CancellationDialog.audit1216.test.tsx",
     "src/components/disputeDialogFairUseLine.test.tsx",
@@ -74,6 +74,7 @@
     "src/test/backoutNoticesAcceptRehireAckAll.test.ts",
     "src/test/blockSheetWaitsForJobLookup.test.tsx",
     "src/test/browseLeftoversInSpanish1216.test.tsx",
+    "src/test/cardReconfirmStep.test.tsx",
     "src/test/continueDayRefreshesLive.test.tsx",
     "src/test/continueDaySheetLouisianaDay.test.tsx",
     "src/test/crewNoShowAlertNamesRealButton.test.ts",
@@ -109,6 +110,9 @@
     "src/test/fixQueue1203/q5-40.test.tsx",
     "src/test/fixRoundCopyTellsTheTruth.test.tsx",
     "src/test/fixSentLeadsWithApprove.test.tsx",
+    "src/test/ftu02FindHelprsHandle.test.ts",
+    "src/test/ftu02OpenJobLimit.test.tsx",
+    "src/test/ftu02SpanishProfileAndHelprs.test.ts",
     "src/test/ftu06IdMoments.test.tsx",
     "src/test/ftu06IdOneName.test.ts",
     "src/test/ftu06MoneyWords.test.tsx",
@@ -150,7 +154,6 @@
     "src/test/onTheWayTitleInstantReleaseNotice.test.ts",
     "src/test/proofPathsMustBeUploaded263.test.ts",
     "src/test/refundGuaranteeNoticesOurTeam.test.ts",
-    "src/test/releaseNoticesCarryJobId.test.ts",
     "src/test/reviewReplyEditorShared.test.tsx",
     "src/test/revisionTipsPointAtTheJob.test.ts",
     "src/test/searchEnterKeepsFiltersShut.test.tsx",
@@ -180,15 +183,20 @@
     "src/pages/profile/receiptRefundLines.test.ts",
     "src/test/adminAuditLogInsertStampsSelf.test.ts",
     "src/test/adminStuckRowsPlainWords.test.ts",
+    "src/test/appStoreShotsAreCaptioned.test.ts",
     "src/test/appliedNoteAndWithdraw1203.test.tsx",
+    "src/test/applyRefusalCopyOnDemand.test.ts",
+    "src/test/applySheetMoneySpanish1201.test.tsx",
     "src/test/audit1215/shoMl03Copy.test.ts",
     "src/test/audit1216Vis04.test.tsx",
+    "src/test/auditFinal1221/v-1.test.tsx",
     "src/test/auditMl1216/ftu01WelcomeItemsHeading.test.ts",
     "src/test/auditMl1216/vis06Sponsor.test.ts",
     "src/test/authCardBackArrow1121.test.tsx",
     "src/test/autoResolveDisputesHourly.test.ts",
     "src/test/browseLeftoversInSpanish1216.test.tsx",
     "src/test/confirmLinePointsAtAButton1122.test.tsx",
+    "src/test/confirmSheetOnDemand.test.tsx",
     "src/test/decOrders1213/dec267SiblingFormsOneLayout.test.ts",
     "src/test/decOrders1213/problemRefundFieldsAre16px.test.ts",
     "src/test/declutterGiftOnlyClose.test.ts",
@@ -208,7 +216,6 @@
     "src/test/fixQueue1203/q1-25-messages.test.tsx",
     "src/test/fixQueue1203/q1-26.test.tsx",
     "src/test/fixQueue1203/q2-06.test.tsx",
-    "src/test/fixQueue1203/q3-01.test.tsx",
     "src/test/fixQueue1203/q3-15.test.tsx",
     "src/test/fixQueue1203/q3-21.test.tsx",
     "src/test/fixQueue1203/q3-24-spanish.test.tsx",
@@ -232,6 +239,7 @@
     "src/test/fixQueue1203/q4-98.test.ts",
     "src/test/fixQueue1203/q5-04.test.tsx",
     "src/test/fixQueue1203/q5-07.test.tsx",
+    "src/test/fixQueue1203/q5-103.test.tsx",
     "src/test/fixQueue1203/q5-12.test.tsx",
     "src/test/fixQueue1203/q5-128.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
@@ -241,6 +249,7 @@
     "src/test/fixQueue1203/q5-43.test.tsx",
     "src/test/ftu03Lane1216.test.ts",
     "src/test/ftu06IdMoments.test.tsx",
+    "src/test/ftu1456AddYourBank.test.ts",
     "src/test/ftudL3BuyCheckoutCart.test.tsx",
     "src/test/ftudL6SellerToolsMoney.test.tsx",
     "src/test/ftudM12ReferralAccountLifecycle.test.tsx",
@@ -249,6 +258,7 @@
     "src/test/giftGuideCoversMatchGuide.test.ts",
     "src/test/giftGuideTapSizes1120.test.ts",
     "src/test/groupJobsHeaderCurrent528.test.ts",
+    "src/test/guestsReadNoJobPhotos.test.ts",
     "src/test/guideShell1130.test.ts",
     "src/test/jobCardPartsInSpanish1201.test.tsx",
     "src/test/jobPageHeadKeepsLeftColumn.test.ts",
@@ -261,8 +271,15 @@
     "src/test/quoteInsertJobMirrorsJobsInsertPolicy.test.ts",
     "src/test/referralCopyOneRule.test.ts",
     "src/test/releaseNoticesCarryJobId.test.ts",
+    "src/test/reportIntakeIsRateLimited.test.ts",
+    "src/test/reviewWindowIs14Days.test.ts",
+    "src/test/sellerMoveHelpr.test.tsx",
+    "src/test/sellingToolsOnDemand.test.ts",
+    "src/test/shopCustomOrderWhere.test.tsx",
     "src/test/shopPoliciesByItemKind.test.ts",
-    "src/test/stalledReminderCadence.test.ts"
+    "src/test/stalledReminderCadence.test.ts",
+    "src/test/v017WhoItsFor.test.tsx",
+    "src/test/v043OneLineUnderJobsTabs.test.ts"
   ],
   "classD_selfReferential": [
     {
@@ -382,6 +399,15 @@
       ]
     },
     {
+      "module": "src/components/tracker/EnRouteWatcher.tsx",
+      "tests": [
+        "src/test/enRouteWatchEveryPage1221.test.tsx"
+      ],
+      "parents": [
+        "src/components/EnRouteWatchMount.tsx"
+      ]
+    },
+    {
       "module": "src/pages/info/giftGuides/GiftGuideThemeRow.tsx",
       "tests": [
         "src/test/fixQueue1203/q4-39.test.tsx"
@@ -419,6 +445,7 @@
         "src/pages/post-job/draftPickupPostsFresh.test.tsx",
         "src/pages/post-job/entrySkeletonFollowsJobHistory.test.tsx",
         "src/pages/post-job/giftCardBanner.test.tsx",
+        "src/pages/post-job/leftCheckoutCard.test.tsx",
         "src/pages/post-job/postJobStartsAtGroups.test.tsx"
       ],
       "parents": [

@@ -11,7 +11,7 @@
  * @mutate src/components/shops/ShopCustomQuoteForm.tsx |  const canSend = priceOk && readyFromOk && allTicked && |  const canSend = priceOk && allTicked &&
  * @mutate src/components/shops/ShopCustomOrderForm.tsx | (readyFrom && iso < readyFrom ? "too_soon" : readyDateProblem(iso, terms, lead)) | (readyDateProblem(iso, terms, lead))
  * @mutate src/components/shops/ShopCustomRequestsList.tsx |       {r.ready_from && <p |       {false && <p
- * @mutate supabase/migrations/20261217022201_shops_custom_request_endings.sql |   IF p_ready_date < r.ready_from THEN |   IF false THEN
+ * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |   IF p_ready_date < r.ready_from THEN |   IF false THEN
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";

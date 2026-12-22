@@ -74,8 +74,8 @@ describe("the order sheet when the shop delivers", () => {
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
     fireEvent.click(screen.getByText("day 2026-10-21"));
     fireEvent.click(await screen.findByRole("button", { name: "Shop delivers · $8.00" }));
-    // $20 + fee $1.70 + delivery $8 = $29.70.
-    expect(screen.getByTestId("shop-order-total").textContent).toBe("$29.70");
+    // $20 + delivery $8 + fee $2.10 (5% of both, SHO-201, plus 70c) = $30.10.
+    expect(screen.getByTestId("shop-order-total").textContent).toBe("$30.10");
     const send = screen.getByRole("button", { name: "Send order request" }) as HTMLButtonElement;
     expect(send.disabled).toBe(true); // no address yet
     fireEvent.change(screen.getByLabelText("Street address"), { target: { value: "100 Main St" } });

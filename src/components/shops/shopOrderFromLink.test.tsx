@@ -37,7 +37,7 @@ vi.mock("./ShopDailyCap", () => ({ default: () => null }));
 vi.mock("./ShopPauseRow", () => ({ default: () => null }));
 vi.mock("./ShopDeliveryPicker", () => ({ default: () => null }));
 vi.mock("./ShopCustomOrdersPicker", () => ({ default: () => null }));
-vi.mock("./ShopHomeKitchenCard", () => ({ default: () => null }));
+vi.mock("./ShopHomeKitchenCard", () => ({ default: () => null, ShopHomeKitchenPaused: () => null }));
 vi.mock("./useShopPayouts", () => ({ useShopPayoutsByOrder: () => ({ byOrder: new Map(), settled: true, data: new Map(), isLoading: false }) }));
 vi.mock("@/lib/shops/shopSettings", async (orig) => ({ ...(await orig<object>()), prefetchShopSettings: async () => undefined }));
 vi.mock("@/lib/shops/customRequests", async (orig) => ({ ...(await orig<object>()), fetchMyCustomRequests: async () => [] }));

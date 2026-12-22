@@ -8,8 +8,8 @@
  * migration's shops_request_order (12 PASS, 2026-12-15): the locked body orders, supersedes and refuses as before in
  * real Postgres. PGlite is one connection, so the two-session wait itself is not shown there.
  *
- * @mutate supabase/migrations/20261216120900_shops_request_one_unpaid_order_per_pair.sql |   v_items := v_unit * p_quantity;\n  -- SHO-213 (deep audit 12-03): one buyer's requests to one seller run one at a time, so two tabs asking at the\n  -- same instant cannot each insert an unpaid order (two payable pages), and the next ask never meets two rows here\n  -- ("query returned more than one row"). The same key in all four requesters.\n  PERFORM pg_advisory_xact_lock(hashtextextended('shop_request:' \|\| v_uid::text \|\| ':' \|\| s.owner_id::text, 0)); |   v_items := v_unit * p_quantity;
- * @mutate supabase/migrations/20261216120900_shops_request_one_unpaid_order_per_pair.sql |   v_items := v_unit * p_quantity; |   v_items := v_unit * p_quantity + 0;
+ * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |   v_items := v_unit * p_quantity;\n  -- SHO-213 (deep audit 12-03): one buyer's requests to one seller run one at a time, so two tabs asking at the\n  -- same instant cannot each insert an unpaid order (two payable pages), and the next ask never meets two rows here\n  -- ("query returned more than one row"). The same key in all four requesters.\n  PERFORM pg_advisory_xact_lock(hashtextextended('shop_request:' \|\| v_uid::text \|\| ':' \|\| s.owner_id::text, 0)); |   v_items := v_unit * p_quantity;
+ * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |   v_items := v_unit * p_quantity; |   v_items := v_unit * p_quantity + 0;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -46,7 +46,8 @@ describe("SHO-213: one unpaid Shops order per buyer and seller at a time", () =>
   it.each(Object.keys(FNS))("%s: the newest body takes the (buyer, seller) lock before the supersede", (name) => {
     const def = DEFS.get(name);
     // (train) shops_order_custom_quote is restated later by SHO-335 (20261217022201), which carries this lock too.
-    expect(def?.file).toBe(name === "shops_order_custom_quote" ? "20261217022201_shops_custom_request_endings.sql" : NEW);
+    // SHO-070 (20261222200306) restates every requester home food can come through; each keeps this lock.
+    expect(def?.file).toBe(name === "shops_request_digital_order" ? NEW : "20261222200306_sho070_home_food_waits_for_the_year.sql");
     const body = blankSqlComments(def?.stmt ?? "");
     const lock = body.search(LOCK);
     expect(lock).toBeGreaterThan(0);

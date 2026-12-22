@@ -180,7 +180,7 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.variant_not_available": "Una opción que eligió ya no se ofrece. Elija otra e inténtelo otra vez.",
   "she.invalid_order_lines": "Elija de 1 a 20 artículos, cada uno una sola vez, con la cantidad que quiere.",
   "she.invalid_quantity": "Pida de 1 a 20 de cada artículo.",
-  "she.order_not_charged_yet": "Aún no se le ha cobrado este pedido al comprador, así que no hay nada que devolver.",
+  "she.order_not_charged_yet": "Aún no se le ha cobrado a la tarjeta del comprador. Inténtelo de nuevo en unos minutos.",
   "she.part_refund_two_payments": "Este pedido se pagó en dos partes. Devuelva el dinero en Stripe y anótelo aquí.",
   "she.order_already_refunded": "Este pedido ya se reembolsó.",
   "she.part_refund_decide_by_hand": "El banco o nuestro equipo ya está revisando el dinero de este pedido. Resuelva eso primero.",

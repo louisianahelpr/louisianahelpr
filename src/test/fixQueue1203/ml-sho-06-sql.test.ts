@@ -5,11 +5,11 @@
  *   SHO-264 src/test/pglite/sho264HandoverNudgeWords.pglite.mjs
  *   SHO-244 src/test/pglite/sho244OrderNoticeWords.pglite.mjs
  *
- * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql |      OR (NEW.title IN ('Order declined', 'Order not answered', 'Order could not go through')\n         AND NEW.link LIKE '/shops/orders%') |      OR (false)
- * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql |      OR (NEW.title IN ('Order dropped', 'Order withdrawn', 'Order cancelled', 'Order cancelled late', 'No-show recorded',\n                       'Order refunded', 'Preorder cancelled')\n         AND NEW.link LIKE '/shops/dashboard%') |      OR (false)
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL) -- (b) SHO-264 |        AND true
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |             THEN 'If the work is done, tap "Mark complete" on the order. | THEN 'If they have it, tap "Handed over" on the order.
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |     format('%s ordered %s for %s ($%s for you). | format('%s wants %s for %s ($%s for you).
+ * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql |      OR (NEW.title IN ('Order declined', 'Order not answered', 'Order could not go through')\n         AND NEW.link LIKE '/shops/orders%') |      OR (false)
+ * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql |      OR (NEW.title IN ('Order dropped', 'Order withdrawn', 'Order cancelled', 'Order cancelled late', 'No-show recorded',\n                       'Order refunded', 'Preorder cancelled')\n         AND NEW.link LIKE '/shops/dashboard%') |      OR (false)
+ * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL) -- (b) SHO-264 |        AND true
+ * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |             THEN 'If the work is done, tap "Mark complete" on the order. | THEN 'If they have it, tap "Handed over" on the order.
+ * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |     format('%s ordered %s for %s ($%s for you). | format('%s wants %s for %s ($%s for you).
  * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |             ELSE ' Open Shops > Orders to see where to pick it up.' END, |             ELSE '' END,
  * @mutate supabase/functions/_shared/noticeEs.ts | 'Pedido nuevo: {n} × "{q}" para el {day}, | 'New order: {n} × "{q}" para el {day},
  */

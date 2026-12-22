@@ -31,6 +31,12 @@ CREATE INDEX IF NOT EXISTS shop_refund_parts_order ON public.shop_refund_parts (
 CREATE INDEX IF NOT EXISTS shop_refund_parts_due ON public.shop_refund_parts (next_attempt_at) WHERE status <> 'succeeded';
 CREATE INDEX IF NOT EXISTS shop_refund_parts_given_by ON public.shop_refund_parts (given_by);
 ALTER TABLE public.shop_refund_parts ENABLE ROW LEVEL SECURITY;
+DO $gate$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END $gate$;
 REVOKE ALL ON TABLE public.shop_refund_parts FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.shop_refund_parts TO service_role;
 COMMENT ON TABLE public.shop_refund_parts IS 'Part refunds an admin gave on a Shops order. Server only.';

@@ -18,6 +18,7 @@ import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 /** Newest functions that may still link a bare list, with why. Keep it exact: a fixed one must leave the list. */
 const NOT_ABOUT_ONE_ORDER: Record<string, string> = {
+  shops_cottage_year_notice_sweep: "the whole shop, asked once a year to confirm home-kitchen sales",
   shop_custom_request_sweep: "a custom request, before any order",
   shop_give_strike: "the whole shop",
   shop_orders_custom_request_reopen: "a custom request that is open again",

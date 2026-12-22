@@ -14,7 +14,7 @@ import type Stripe from "https://esm.sh/stripe@18.5.0";
  */
 
 /** Customer metadata: the epoch second the member last chose a card themselves. */
-export const WALLET_CHOSEN_AT = "wallet_chosen_at";
+const WALLET_CHOSEN_AT = "wallet_chosen_at";
 
 /** A hold this close to its renewal or its placing is left to card-hold-sweep, which may be reading it right now. */
 const HOLD_IN_MOTION_MS = 13 * 3_600_000;

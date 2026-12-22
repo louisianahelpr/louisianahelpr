@@ -20,7 +20,7 @@ export type ShopSpecial = {
 
 export type ShopSpecialDraft = Pick<ShopSpecial, "title" | "body" | "starts_on" | "ends_on">;
 
-export const SPECIAL_TITLE_MIN = 3;
+const SPECIAL_TITLE_MIN = 3;
 export const SPECIAL_TITLE_MAX = 80;
 export const SPECIAL_BODY_MAX = 300;
 /** The last day is at most this many days after the first. */

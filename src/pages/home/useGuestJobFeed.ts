@@ -6,7 +6,7 @@ import type { EnrichedJob } from "@/components/dashboard/types";
 import { fetchGuestJobs } from "./fetchGuestJobs";
 
 /** With fewer matches than this on screen, the next page is read without waiting for a scroll. */
-export const GUEST_FEED_THIN = 10;
+const GUEST_FEED_THIN = 10;
 
 /**
  * Whether the guest feed should read its next page now: a filter or search that matched little so far may match

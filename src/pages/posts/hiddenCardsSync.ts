@@ -57,7 +57,7 @@ async function uploadLegacy(tab: Tab, userId: string): Promise<Err> {
 }
 
 /** Bring the device's hidden cards in line with the account's. A failed read keeps what the device has. */
-export async function loadHiddenCards(tab: Tab, userId: string): Promise<void> {
+async function loadHiddenCards(tab: Tab, userId: string): Promise<void> {
   await lastWrite;
   if (readOwner(tab) === null) {
     const error = await uploadLegacy(tab, userId);

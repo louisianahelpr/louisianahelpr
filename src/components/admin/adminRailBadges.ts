@@ -396,7 +396,7 @@ type ServerCounts = Partial<Record<
   number | null
 >>;
 
-export const ADMIN_QUEUE_COUNTS_KEY = ["admin-queue-counts"] as const;
+const ADMIN_QUEUE_COUNTS_KEY = ["admin-queue-counts"] as const;
 
 /**
  * JOB-583: every queue's count from ONE read (was 20+ on every page). null while the server does not have the function

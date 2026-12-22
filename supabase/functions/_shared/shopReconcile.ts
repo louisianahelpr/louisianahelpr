@@ -16,14 +16,14 @@ import type Stripe from "https://esm.sh/stripe@18.5.0";
 import { scanAll, scanAllIn, scanDefect } from "./paginate.ts";
 import { isTestObjectUnderLiveKey, logTestObjectUnderLiveKey } from "./stripeAccountUsable.ts";
 
-export const SHOP_LOOKBACK_DAYS = 35;
-export const SHOP_PAYOUT_GRACE_HOURS = 48;
+const SHOP_LOOKBACK_DAYS = 35;
+const SHOP_PAYOUT_GRACE_HOURS = 48;
 /** Stripe reads in one run. Past it the run says how many it left, it never stays quiet. */
-export const MAX_SHOP_STRIPE_READS = 200;
+const MAX_SHOP_STRIPE_READS = 200;
 const SHOP_STRIPE_BUDGET_MS = 8_000;
 const SHOP_READ_CONCURRENCY = 5;
 
-export type ShopHit = { row_id: string; shop_order_id: string; is_seed: boolean } & Record<string, unknown>;
+type ShopHit = { row_id: string; shop_order_id: string; is_seed: boolean } & Record<string, unknown>;
 export type ShopReconcileResult = {
   chargeMismatch: ShopHit[];
   payoutMismatch: ShopHit[];
@@ -51,7 +51,7 @@ type Refund = { id: string; order_id: string; is_seed: boolean | null; refund_ce
 const ORDER_COLS = "id, is_seed, payment_livemode, payment_plan, stripe_payment_intent_id, balance_payment_intent_id, total_cents, gift_cents, setup_fee_cents, setup_fee_state, deposit_cents, balance_cents, captured_at, balance_captured_at, status, handed_over_at";
 
 /** What the order's first charge should have taken. More than one figure only where the row cannot say which. */
-export function expectedFirstCharge(o: Order): number[] {
+function expectedFirstCharge(o: Order): number[] {
   if (o.payment_plan === "deposit_50" && o.deposit_cents != null) return [Number(o.deposit_cents)];
   const card = Number(o.total_cents) - Number(o.gift_cents ?? 0);
   const fee = Number(o.setup_fee_cents ?? 0);

@@ -111,7 +111,7 @@ export function endUnheldEnRouteWatch(trackingId: string): void {
   if ((entries.get(trackingId)?.holders ?? 1) <= 0) endEnRouteWatch(trackingId);
 }
 
-export function retryEnRouteWatch(trackingId: string): void {
+function retryEnRouteWatch(trackingId: string): void {
   const entry = entries.get(trackingId);
   if (!entry) return;
   entry.state = { ...entry.state, mode: null };

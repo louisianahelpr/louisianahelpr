@@ -68,7 +68,9 @@ describe("soldstates-5: the seller's 'The Helpr didn't come'", () => {
     // restated it again with the shorter admin-look title only; fix queue Q1-18 (20261206151858) restated it with the
     // handed-over branch (DEC-196: no strike once the seller handed it over) and the pickup reminders (DEC-203).
     // Q5-16 (b196ba5ba1, 20261211210100) restated it again.
-    expect(newestFunction("helpr_task_sweep").file).toContain("20261211210100");
+    // 20261221210904 restated it again (checked 2026-12-22 by diffing both bodies: one line differs, the shop's
+    // "no Helpr" notice now links to its order, /shops/dashboard?order=<id>; every earlier branch is kept).
+    expect(newestFunction("helpr_task_sweep").file).toContain("20261221210904");
     expect(sweep).toContain("AND NOT (t.source_kind = 'shop_delivery' AND EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = t.source_id AND h.problem_at IS NOT NULL)) THEN");
     expect(sweep).toContain("PERFORM public.helpr_task_give_job_strike(t.helpr_id, 'delivery_no_show', t.id, 'The seller said");
   });

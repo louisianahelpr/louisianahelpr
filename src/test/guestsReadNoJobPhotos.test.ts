@@ -11,11 +11,12 @@
  * @mutate src/boot/guestJobsPrefetch.ts | description,category | description,scope_video_url,category
  * @mutate api/share.ts | pricing_mode,expires_at,parish | pricing_mode,expires_at,photos,parish
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GUEST_JOBS_SELECT } from "@/lib/guestJobsQuery";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
+import { readdirSync } from "./helpers/trackedFiles";
 
 const ROOT = resolve(__dirname, "../..");
 const MIG = resolve(ROOT, "supabase/migrations");

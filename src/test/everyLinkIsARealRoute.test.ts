@@ -53,6 +53,7 @@ const NOT_APP_ADDRESSES: Record<string, string> = {
   "/message-attachments": "storage bucket path",
   "/preview": "auth-email-hook's own admin preview endpoint",
   "/storage": "Supabase Storage path",
+  "/revisions": "storage object path <job id>/revisions/<file> (proof-photos bucket; rpc_request_fix accepts only the job's own fix photos, 20261221202009; 2026-12-22)",
   "/s": "the typed-signature mark on a signed lease PDF (\"/s/ Dana Smith\", src/lib/rentals/leasePdf.ts), not an address",
   "/landing": "public/landing/ static photos on the landing page (LandingProof.tsx), served as files, not an app address",
   "/printables": "public/printables/ free holiday printables (tag designs, PDFs, share card; src/content/printables.ts), served as files, not an app address",
@@ -133,6 +134,9 @@ function misses(text: string, found: Set<string>, where: string): string[] {
       found.add(seg);
       continue;
     }
+    // A Vercel function (www/api/shop-photo, src/lib/shopPhotoBase.ts): only when api/<name>.ts is there (2026-12-22).
+    const fn = /^\/api\/([a-z0-9-]+)$/.exec(path)?.[1];
+    if (fn && existsSync(join(REPO, "api", `${fn}.ts`))) continue;
     if (/\.[a-z0-9]+$/i.test(seg) && existsSync(join(REPO, "public", seg))) continue;
     // A static file deeper in public/ (/gift-guides/og/landing.jpg) is served by Vercel as-is.
     if (/\.[a-z0-9]+$/i.test(path) && existsSync(join(REPO, "public", path))) continue;

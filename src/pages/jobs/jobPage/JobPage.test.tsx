@@ -2015,7 +2015,7 @@ describe("one row of buttons at every stage (B93)", () => {
 /*
  * JOB PAGE LAYOUT V2 (owner 2026-11-01 12:00 PM, mockups 4 and 5) and the next-step line (12:05 PM).
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1"> |         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-2">
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const detailsLong = posterDetails.length > 320 |   const detailsLong = posterDetails.length > 90000
+ * @mutate src/pages/jobs/jobPage/JobDetailsText.tsx |   const detailsLong = text.length > 320 |   const detailsLong = text.length > 90000
  * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |   const stepRight = cardLead \|\| (!!lead && !plainLead); |   const stepRight = cardLead \|\| leadIsStep;
  * @mutate src/components/tracker/jobProgressState.ts |   if (status === "in_progress" && !job.is_group_job && (job.proof_after_urls |   if (false && status === "in_progress" && !job.is_group_job && (job.proof_after_urls
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const offerOut = isPoster && offerIsOut(job); |   const offerOut = false;

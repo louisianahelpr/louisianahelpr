@@ -8,8 +8,8 @@
  * @mutate src/components/dashboard/JobCardBadges.tsx |     ? { key: "recommended", text: t("jobCard.recommended"), | ? { key: "recommended", text: "Good match",
  * @mutate src/components/dashboard/JobCardBadges.tsx |     ? { key: "urgent", text: t("jobCard.urgent"), | ? { key: "urgent", text: "Urgent",
  * @mutate src/components/dashboard/JobCardBadges.tsx |     ? { key: "today", text: t("jobCard.today"), | ? { key: "today", text: "Today",
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | className="text-ds-16 font-semibold">{t("jobPage.details")}</h2> | className="text-ds-16 font-semibold">Details</h2>
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | {detailsOpen ? t("jobPage.showLess") : t("jobPage.showMore")} | {detailsOpen ? "Show less" : "Show more"}
+ * @mutate src/pages/jobs/jobPage/JobDetailsText.tsx | className="text-ds-16 font-semibold">{t("jobPage.details")}</h2> | className="text-ds-16 font-semibold">Details</h2>
+ * @mutate src/pages/jobs/jobPage/JobDetailsText.tsx | {detailsOpen ? t("jobPage.showLess") : t("jobPage.showMore")} | {detailsOpen ? "Show less" : "Show more"}
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | title={t(waitsOnPayment ? "jobPage.notOpenYet" : "jobPage.unavailable")} | title="This job isn't available."
  */
 import { readFileSync } from "node:fs";
@@ -40,7 +40,9 @@ function job(overrides: Partial<EnrichedJob> = {}): EnrichedJob {
 const card = (j: EnrichedJob, bare = false) =>
   render(<JobCard bare={bare} job={j} effectiveFee={0.15} onApply={vi.fn()} onReport={vi.fn()} onSelect={vi.fn()} recommended />);
 
-const page = () => blankComments(readFileSync("src/pages/jobs/jobPage/JobPage.tsx", "utf8"));
+/** The page and the poster's own words, which are their own file since 12-22. */
+const page = () =>
+  ["JobPage.tsx", "JobDetailsText.tsx"].map((f) => blankComments(readFileSync(`src/pages/jobs/jobPage/${f}`, "utf8"))).join("\n");
 
 describe("the job cards and the job page in Spanish", () => {
   afterEach(() => {

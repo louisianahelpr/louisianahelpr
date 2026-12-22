@@ -176,7 +176,10 @@ const distinctive = distinctiveColumns(schema);
 // a profile row is still attributed by its own columns (full_name, user_id, ...).
 // `days` (declutter_bumps, VD-10 Bump 1211) is every fixture's `{ days: 20 }` (card holds, gift-guide and giveaway
 // countdowns); a bump row is still attributed by its own columns (attempt_id, amount_cents, stripe_session_id, ...).
-const NOT_A_ROW_MARKER = ["state", "step", "gift_card_id", "language", "days"];
+// `stage` (shop_inform_alerts, 20261221210908, its only table column; added 2026-12-22) is the everyday key of every
+// job, order and preview stage object (`{ stage: "on-the-way" }`); an alert row is still attributed by its own columns
+// (gross_cents, sales).
+const NOT_A_ROW_MARKER = ["state", "step", "gift_card_id", "language", "days", "stage"];
 for (const k of NOT_A_ROW_MARKER) distinctive.delete(k);
 
 // ---------------------------------------------------------------------------
@@ -246,6 +249,10 @@ describe("the constraint reader really read the constraints", () => {
     expect(schema.size).toBeGreaterThan(50);
     expect(schema.get("jobs")?.has("payment_status")).toBe(true);
     expect(schema.get("notifications")?.has("type")).toBe(true);
+    // Nor does `stage`; a shop_inform_alerts row is known by its own columns, and its stage CHECK is still read.
+    expect(distinctive.has("stage")).toBe(false);
+    expect(distinctive.get("gross_cents")).toBe("shop_inform_alerts");
+    expect(checkRow("shop_inform_alerts", literalReader('{ gross_cents: 1, sales: 1, stage: "on-the-way" }'), constraints.get("shop_inform_alerts")!, "x").length).toBe(1);
     // `status` is shared by many tables, so it identifies none of them — this
     // is exactly what stops the grader firing on a spec's own report objects.
     expect(distinctive.has("status")).toBe(false);

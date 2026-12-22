@@ -119,10 +119,10 @@ describe("payout-setup-reminders", () => {
     scenario.reads.profiles = { rows: [{ ...waiting, stripe_payout_checking_at: new Date(Date.now() - 3_600_000).toISOString() }] };
     scenario.rpc.claim_payout_setup_reminders = [claim("day1")];
     await run();
-    expect(notices().at(-1)?.title).toBe("Verify your ID before you head out");
+    expect(notices().slice(-1)[0]?.title).toBe("Verify your ID before you head out");
     scenario.reads.profiles = { rows: [{ ...waiting, stripe_payout_checking_at: new Date(Date.now() - 73 * 3_600_000).toISOString() }] };
     await run();
-    expect(notices().at(-1)?.title).not.toBe("Verify your ID before you head out");
+    expect(notices().slice(-1)[0]?.title).not.toBe("Verify your ID before you head out");
   });
 
   it("a notice the database refuses releases the claim, sends no email, and is a defect", async () => {

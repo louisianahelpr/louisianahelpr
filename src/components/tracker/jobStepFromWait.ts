@@ -29,6 +29,7 @@ type StampJob = {
   poster_confirmed_at?: string | null;
   helper_on_the_way_at?: string | null;
   helper_arrived_at?: string | null;
+  helper_completed_at?: string | null;
 };
 type Entry = WaitStep | ((job: StampJob, nowMs: number) => WaitStep);
 

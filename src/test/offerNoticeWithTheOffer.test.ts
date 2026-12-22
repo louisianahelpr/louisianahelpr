@@ -16,7 +16,7 @@ const MIG = "supabase/migrations";
 const newestTrigger = (name: string) =>
   readdirSync(MIG).filter((f) => f.endsWith(".sql")).sort()
     .map((f) => blankSqlComments(readFileSync(`${MIG}/${f}`, "utf8")))
-    .filter((s) => new RegExp(`CREATE (?:OR REPLACE )?TRIGGER ${name}\\b`).test(s)).at(-1) ?? "";
+    .filter((s) => new RegExp(`CREATE (?:OR REPLACE )?TRIGGER ${name}\\b`).test(s)).slice(-1)[0] ?? "";
 
 describe("a job offer always reaches the Helpr (JOB-171)", () => {
   it("both offer shapes write the notice from the database", () => {

@@ -1742,7 +1742,11 @@ serve(async (req) => {
         mode: "payment",
         submit_type: "book",
         line_items: [{
-          price_data: { currency: "usd", unit_amount: cents, product_data: { name: CARD_HOLD_COPY.reconfirmLine((job.title ?? "your job").slice(0, 120)) } },
+          // The held total already carries its sales tax (JOB_TAX_CALC_KEY below), so this line is never taxed again.
+          price_data: {
+            currency: "usd", unit_amount: cents, tax_behavior: TAX_BEHAVIOR,
+            product_data: { name: CARD_HOLD_COPY.reconfirmLine((job.title ?? "your job").slice(0, 120)), tax_code: NONTAXABLE_TAX_CODE },
+          },
           quantity: 1,
         }],
         custom_text: { submit: { message: CARD_HOLD_COPY.reconfirmCheckout(cents) } },
@@ -4580,6 +4584,7 @@ serve(async (req) => {
       }
       await insertNotifications(supabaseAdmin, {
         user_id: job.customer_id,
+        job_id: job.id,
         title: "Dispute resolved",
         message: `The dispute on "${job.title}" has been resolved. Payment was released to the Helpr.${READ_OUR_DECISION}`,
         type: "info", link: disputeDecisionLink(job.id),
@@ -5133,6 +5138,7 @@ serve(async (req) => {
       } else {
         await insertNotifications(supabaseAdmin, {
           user_id: job.customer_id,
+          job_id: job.id,
           title: "Dispute resolved",
           message: `The dispute on "${job.title}" has been resolved in your favor.${disputeGift.posterSentence}${READ_OUR_DECISION}`,
           type: "payment", link: disputeDecisionLink(job.id),
@@ -5141,6 +5147,7 @@ serve(async (req) => {
       if (job.helper_id) {
         await insertNotifications(supabaseAdmin, {
           user_id: job.helper_id,
+          job_id: job.id,
           title: "Dispute resolved",
           message: `The dispute on "${job.title}" has been resolved. The person who posted it has been refunded.${READ_OUR_DECISION}`,
           type: "info", link: disputeDecisionLink(job.id),

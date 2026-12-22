@@ -18,7 +18,7 @@ describe("open-job limit notice", () => {
   });
 
   it("template, saved Helpr, AI, repost and the draft are all stopped at the cap", () => {
-    const entry = readSource("src/pages/post-job/EntryChoice.tsx");
+    const entry = readSource("src/pages/post-job/EntryChoice.tsx") ?? "";
     expect(entry).toContain("const capped = (open: () => void) => () => (atOpenJobLimit ? showLimitNotice() : open());");
     expect(entry.match(/capped\(\(\) =>/g)?.length).toBe(5);
   });

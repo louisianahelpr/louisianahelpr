@@ -17,7 +17,7 @@
 // @mutate src/hooks/useDashboardFilters.ts |         const pay = Math.floor(displayedPayDollars(job, effectiveFee)); |         const pay = job.budget;
 // @mutate src/lib/browseSearch.ts | \|\| (job.description ?? "").toLowerCase().includes(q) | \|\| false
 // @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |         '/jobs?tab=browse', |         '/home',
-// @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
+// @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
 // @mutate src/components/dashboard/JobCard.tsx |         {row && showMedia && <JobRowChevron />} |         {false && <JobRowChevron />}
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -176,7 +176,7 @@ const NEW_MIGRATION = "20261204004751_job_alerts_take_home_and_map_description.s
 // 20261204085617_declutter_saved_search_buyer_price_trades_ways.sql, keeping its Jobs branch as is. Q3-27 (JOB-002)
 // restated both after that, adding the town and parish to the query match and keeping the budget lines as is; the
 // take-home checks below still run on that newest body.
-const TOWN_MIGRATION = "20261207201426_saved_search_jobs_match_town_parish.sql";
+const TOWN_MIGRATION = "20261221202003_saved_search_jobs_measure_from_origin.sql";
 const defs = effectiveDefs(MIG);
 function newest(fn: string): string {
   const d = defs.get(fn);

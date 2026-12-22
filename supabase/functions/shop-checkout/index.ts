@@ -566,6 +566,8 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
 
   // Delivery: measured, checked against the shop's radius and its fee frozen in SQL (service role, row lock).
   // A refusal (too far, the shop stopped delivering) closes the just-frozen order before any page opens.
+  // SHO-201: the shop's own delivery also moves the buyer's fee (5% of items plus delivery); the RPC answers it.
+  let expectedPremiumCents = Number(frozen.premium_cents);
   if (delivery && dropoff) {
     const { data: setRow, error: delErr } = await admin.rpc(byHelpr ? "shop_set_order_helpr_delivery" : "shop_set_order_delivery", {
       p_order_id: frozen.order_id, p_buyer: user.id, p_line1: delivery.line1, p_line2: delivery.line2,
@@ -590,6 +592,8 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       await closeFrozen("the shop changed its delivery price");
       return json({ error: "delivery_rate_changed", delivery_cents: Number.isInteger(frozenHelprCents) ? frozenHelprCents : null }, 409);
     }
+    const premiumNow = (setRow as { premium_cents?: unknown } | null)?.premium_cents;
+    if (!byHelpr && typeof premiumNow === "number") expectedPremiumCents = premiumNow;
     // The tax follows the order to where the buyer takes it: the drop-off (tax memo Q3).
     taxAddress = { line1: delivery.line1, ...(delivery.line2 ? { line2: delivery.line2 } : {}), city: delivery.city, state: "LA",
                    postal_code: delivery.postal_code, country: "US" };
@@ -643,7 +647,10 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   }
   const lines = (lineRows ?? []) as Array<{ title: string; kind: string; tax_kind: string | null; at_buyer: boolean; unit_cents: number; quantity: number; line_cents: number }>;
   const itemsCents = lines.reduce((a, l) => a + l.line_cents, 0);
-  if (lines.length === 0 || itemsCents !== o.items_cents || o.items_cents !== frozen.items_cents || o.premium_cents !== frozen.premium_cents) {
+  // SHO-201: the part of the buyer's fee that is for the shop's own delivery (0 for pickup and Helpr delivery).
+  const deliveryFeePartCents = expectedPremiumCents - Number(frozen.premium_cents);
+  if (lines.length === 0 || itemsCents !== o.items_cents || o.items_cents !== frozen.items_cents || o.premium_cents !== expectedPremiumCents
+      || !Number.isInteger(deliveryFeePartCents) || deliveryFeePartCents < 0) {
     console.error(`[shop-checkout] order ${o.id} amounts do not add up`);
     await closeFrozen("its amounts did not add up");
     return json({ error: TRY_AGAIN }, 500);
@@ -729,8 +736,9 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     },
   }));
   // Memo Q5: the buyer's fee is taxed like the items it is charged on, split
-  // pro rata when the cart mixes food and other goods (one line per code).
-  const feeParts = splitBuyerFeeByTaxCode(lines, o.premium_cents);
+  // pro rata when the cart mixes food and other goods (one line per code). The delivery's part is not taxed, as the
+  // delivery is not (its own line below).
+  const feeParts = splitBuyerFeeByTaxCode(lines, o.premium_cents - deliveryFeePartCents);
   // H6: the tax, figured once at the pickup address. It fails AFTER the order froze, so the order is closed
   // first (no page opens on it; the buyer taps again). An address Stripe cannot tax says so in its own words.
   const [walletSettled, taxSettled] = await Promise.allSettled([
@@ -809,6 +817,15 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       price_data: {
         currency: "usd", unit_amount: deliveryCents, tax_behavior: "exclusive",
         product_data: taxed(fulfillment === "helpr_delivers" ? "Helpr delivery" : "Shop delivery", NONTAXABLE_TAX_CODE),
+      },
+    });
+  }
+  if (deliveryFeePartCents > 0) {
+    lineItems.push({
+      quantity: 1,
+      price_data: {
+        currency: "usd", unit_amount: deliveryFeePartCents, tax_behavior: "exclusive",
+        product_data: taxed("Service fee, delivery", NONTAXABLE_TAX_CODE),
       },
     });
   }

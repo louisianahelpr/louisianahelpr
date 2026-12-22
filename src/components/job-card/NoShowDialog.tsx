@@ -26,6 +26,7 @@ export interface NoShowJob {
   date_needed?: string | null;
   start_time?: string | null;
   helper_id?: string | null;
+  parent_job_id?: string | null;
 }
 
 export interface NoShowDialogProps {
@@ -56,12 +57,16 @@ function useOpensAt(opensAtMs: number | null, active: boolean): boolean {
  * hired, the job is cancelled (auto-expire-jobs, once its day is past) and void-cancelled-payments refunds it IN FULL,
  * card fee and setup fee included (owner 11-11 ~2:50 PM; noShowFullRefund there). The amount is the server's own
  * quote of that refund (create-payment cancel_quote, asNoShow); with no quote, no number is shown.
+ *
+ * JOB-417 (owner 2026-12-22): a one-time job waits 24 hours for the new date. A series visit has none to pick.
  */
-export function noShowRefundLine(backCents: number | null): string {
+export function noShowRefundLine(backCents: number | null, visit = false): string {
   if (backCents !== null && backCents > 0) {
     const amount = `$${formatPriceExact(backCents / 100)}`;
+    if (!visit) return wordInLang("jw.ns.refundAmount24", `If you don't pick a new date within 24 hours, you get a full refund of ${amount}.`, { amount });
     return wordInLang("jw.ns.refundAmount", `If you don't pick a new date, you get a full refund of ${amount}.`, { amount });
   }
+  if (!visit) return wordInLang("jw.ns.refund24", "If you don't pick a new date within 24 hours, you get a full refund.");
   return wordInLang("jw.ns.refund", "If you don't pick a new date, you get a full refund.");
 }
 
@@ -106,7 +111,7 @@ export function NoShowDialog({ jobId, job, helperName, onClose, onConfirm, repor
           <p data-testid="no-show-next">{named
             ? wordInLang("jw.ns.nextName", `Reporting takes ${who} off your job. Next, pick a new date so Helprs can see it again, or cancel and get your money back.`, { name: who })
             : wordInLang("jw.ns.next", "Reporting takes them off your job. Next, pick a new date so Helprs can see it again, or cancel and get your money back.")}</p>
-          <p data-testid="no-show-outcome">{noShowRefundLine(refundCents)} {named ? wordInLang("jw.ns.strikeName", `${who} gets a strike.`, { name: who }) : wordInLang("jw.ns.strike", "The Helpr gets a strike.")}</p>
+          <p data-testid="no-show-outcome">{noShowRefundLine(refundCents, !!job?.parent_job_id)} {named ? wordInLang("jw.ns.strikeName", `${who} gets a strike.`, { name: who }) : wordInLang("jw.ns.strike", "The Helpr gets a strike.")}</p>
           <details className="text-ds-13">
             <summary className="cursor-pointer min-h-11 py-2 font-semibold text-foreground">{wordInLang("jw.ns.howStrikes", "How strikes work")}</summary>
             {/* JOB-630: the shared fragment is written mid-sentence (CommunitySection), so it is made a sentence here. */}

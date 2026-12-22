@@ -21,6 +21,7 @@
 // @mutate supabase/functions/auto-expire-jobs/index.ts |       if (!noticeLanded) { |       if (false) {
 // @mutate supabase/functions/auto-expire-jobs/index.ts |       if (job.payment_status === "held") cancelQuery = cancelQuery.eq("payment_status", "held"); |
 // @mutate supabase/functions/auto-expire-jobs/index.ts |           .in("state", ["authorized", "scheduled", "needs_action", "failed"]); |           ;
+// @mutate supabase/functions/auto-expire-jobs/index.ts | if (canStillPickNewDate(job, Date.now())) continue; |
 import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { readdirSync } from "../helpers/trackedFiles";
@@ -97,6 +98,22 @@ describe("auto-expire-jobs · Q1817: the auto-cancel notice is emailed to the po
   const funded = (over: Record<string, unknown> = {}) => ({
     id: "job-past", title: "Mow the lawn", customer_id: "poster-1", status: "open",
     payment_status: "escrow", date_needed: lastWeek, expires_at: null, is_group_job: false, ...over,
+  });
+
+  // JOB-417 (owner 2026-12-22): after a no-show the poster has 24 hours to pick a new date.
+  it("leaves a no-show job alone for 24 hours, then cancels it; a series visit gets no 24 hours", async () => {
+    const cancelled = async (over: Record<string, unknown>) => {
+      resetSupabaseMock();
+      resetSharedMocks();
+      const fn = await load();
+      seedPastOpenJob(funded(over));
+      expect((await fn.fetch(cronRequest(fn))).status).toBe(200);
+      return scenario.writes.some((w) => w.table === "notifications" && w.op === "insert");
+    };
+    const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+    expect(await cancelled({ no_show_reported_at: hoursAgo(23) })).toBe(false);
+    expect(await cancelled({ no_show_reported_at: hoursAgo(25) })).toBe(true);
+    expect(await cancelled({ no_show_reported_at: hoursAgo(1), parent_job_id: "series-1" })).toBe(true);
   });
 
   it("an email the sender answers 200 success:false (queue and direct send both failed) is a defect", async () => {

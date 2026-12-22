@@ -272,6 +272,8 @@ const INTENDED_LINK_CHANGES = new Set([
   // accepted their spot, on the job's Working link ('/jobs?job=<id>'), with job_id. The poster's notice and its link
   // are unchanged; nothing gone, one notice added. Proof: src/test/pglite/crewStartTellsMembers.pglite.mjs.
   "20261209234500_crew_start_notice_tells_members.sql::start_underfilled_crews",
+  // JOB-417: the poster is now told too, on their own card, that they have 24 hours to pick a new date. None removed.
+  "20261222200203_no_show_poster_has_24_hours.sql::report_helper_no_show",
   // DEC-569 review: the Declutter check alerts to the team now open Admin > Declutter ('/admin?view=declutter'), where
   // the held listings are, instead of Admin > Payouts.
   "20261207110215_declutter_check_alerts_open_admin_declutter.sql::declutter_hold_unchecked_listings",

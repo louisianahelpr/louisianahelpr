@@ -18,8 +18,8 @@
  * comments blanked.
  *
  * @mutate supabase/migrations/20261004193450_hire_moment_is_the_accept.sql | AS $function$ SELECT false $function$; | AS $function$ SELECT true $function$;
- * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |   IF v_job.helper_confirmed_at IS NULL THEN\n    RAISE EXCEPTION 'offer_not_accepted' |   IF false THEN\n    RAISE EXCEPTION 'offer_not_accepted'
- * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |     IF v_slot_confirmed_at IS NULL THEN | IF false THEN
+ * @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |   IF v_job.helper_confirmed_at IS NULL THEN\n    RAISE EXCEPTION 'offer_not_accepted' |   IF false THEN\n    RAISE EXCEPTION 'offer_not_accepted'
+ * @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |     IF v_slot_confirmed_at IS NULL THEN | IF false THEN
  * @mutate supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql |      IF v_crew.member_confirmed_at IS NOT NULL\n         AND public.is_late_cancellation | IF public.is_late_cancellation
  */
 import { describe, it, expect } from "vitest";

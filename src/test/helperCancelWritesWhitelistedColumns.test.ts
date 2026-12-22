@@ -1,7 +1,9 @@
-// @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |   PERFORM set_config('app.helper_cancel_rpc', '1', true);\n | \n
-// @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |          AND current_setting('app.helper_cancel_rpc', true) = '1'\n |          AND current_setting('app.helper_cancel_rpcx', true) = '1'\n
-// @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |          AND to_jsonb(NEW) -> changed_col = 'null'::jsonb THEN | THEN
-// @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |   PERFORM set_config('app.helper_cancel_rpc', '0', true);\n | \n
+// @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |   PERFORM set_config('app.helper_cancel_rpc', '1', true);\n | \n
+// @mutate supabase/migrations/20261222200205_helpr_leaving_after_start_can_stamp_the_clock.sql |          AND current_setting('app.helper_cancel_rpc', true) = '1'\n |          AND current_setting('app.helper_cancel_rpcx', true) = '1'\n
+// @mutate supabase/migrations/20261222200205_helpr_leaving_after_start_can_stamp_the_clock.sql |          AND to_jsonb(NEW) -> changed_col = 'null'::jsonb THEN | THEN
+// @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |   PERFORM set_config('app.helper_cancel_rpc', '0', true);\n | \n
+// @mutate supabase/migrations/20261222200205_helpr_leaving_after_start_can_stamp_the_clock.sql |          AND current_setting('app.no_show_report_rpc', true) = '1' THEN |          AND FALSE THEN
+// @mutate supabase/migrations/20261222200204_dropped_after_start_poster_has_24_hours.sql |   PERFORM set_config('app.helper_cancel_rpc', '1', true);\n | \n
 /*
  * Q402: helper_cancel_booking runs as the Helpr (SECURITY DEFINER keeps
  * auth.uid(), so is_server_context() is false), so every jobs column it
@@ -57,14 +59,20 @@ function setColumns(list: string): string[] {
   return out.map((a) => /^\s*(\w+)\s*=/.exec(a)?.[1] ?? "").filter(Boolean);
 }
 
-const updates = [...cancel.matchAll(/UPDATE\s+public\.jobs\s+SET\s+([\s\S]*?)\s+WHERE\b/gi)].map((m) => ({
+/** JOB-417: helper_abort_job runs as the Helpr too, and was refused once a reminder had gone out or the start had passed. */
+const abort = blankSqlComments(defs.get("helper_abort_job")?.stmt ?? "");
+const updatesOf = (body: string) => [...body.matchAll(/UPDATE\s+public\.jobs\s+SET\s+([\s\S]*?)\s+WHERE\b/gi)].map((m) => ({
   at: m.index!,
   end: m.index! + m[0].length,
   cols: setColumns(m[1]),
 }));
+const updates = updatesOf(cancel);
+/** A job with an arrival stamp settles and returns before the reopening UPDATE, so its `helper_arrived_at = NULL` changes nothing. */
+const settlesArrivedJobsFirst =
+  /v_work_started\s*:=\s*v_job\.helper_arrived_at\s+IS\s+NOT\s+NULL[\s\S]*?IF\s+v_work_started\s+THEN[\s\S]*?RETURN\b[\s\S]*?END\s+IF;[\s\S]*?UPDATE\s+public\.jobs\s+SET\s+status\s*=\s*'open'/i.test(abort);
 
-const setsFlag = (flag: string, value: string) =>
-  [...cancel.matchAll(new RegExp(`set_config\\(\\s*'${flag.replace(".", "\\.")}'\\s*,\\s*'${value}'\\s*,\\s*true\\s*\\)`, "gi"))].map(
+const setsFlag = (body: string, flag: string, value: "1" | "0") =>
+  [...body.matchAll(new RegExp(`set_config\\(\\s*'${flag.replace(".", "\\.")}'\\s*,\\s*'${value === "1" ? "1" : "0?"}'\\s*,\\s*true\\s*\\)`, "gi"))].map(
     (m) => m.index!,
   );
 
@@ -78,21 +86,23 @@ describe("Q402: every jobs column helper_cancel_booking writes gets past the Hel
     expect(updates.flatMap((u) => u.cols)).toContain("dayof_confirm_reminder_sent_at");
   });
 
-  it("each written column is allowed, or its bypass flag is set before the UPDATE and reset after it", () => {
+  it.each([["helper_cancel_booking", cancel], ["helper_abort_job", abort]])("%s: each written column is allowed, or its bypass flag is set before the UPDATE and reset after it", (name, body) => {
     const refused: string[] = [];
-    for (const u of updates) {
+    expect(updatesOf(body).length).toBeGreaterThan(0);
+    for (const u of updatesOf(body)) {
       for (const col of u.cols) {
         if (allowed.includes(col)) continue;
+        if (name === "helper_abort_job" && col === "helper_arrived_at" && settlesArrivedJobsFirst) continue;
         const ok = [...bypass].some(
           ([flag, cols]) =>
             cols.has(col) &&
-            setsFlag(flag, "1").some((i) => i < u.at) &&
-            setsFlag(flag, "0").some((i) => i > u.end),
+            setsFlag(body, flag, "1").some((i) => i < u.at) &&
+            setsFlag(body, flag, "0").some((i) => i > u.end),
         );
         if (!ok) refused.push(col);
       }
     }
-    expect(refused, "helper_cancel_booking writes these as the Helpr and the whitelist refuses them").toEqual([]);
+    expect(refused, `${name} writes these as the Helpr and the whitelist refuses them`).toEqual([]);
   });
 
   it("the cancel flag only lets the reminder sent-ats be cleared, never stamped", () => {

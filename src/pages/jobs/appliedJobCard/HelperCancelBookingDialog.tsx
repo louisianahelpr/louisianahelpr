@@ -7,7 +7,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { hapticError } from "@/lib/haptics";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
-import { helperCancelCallout, helperCancelToast, type HelperCancelResult } from "./helperCancelCopy";
+import { helperCancelCallout, helperCancelDescription, helperCancelToast, type HelperCancelResult } from "./helperCancelCopy";
 
 /**
  * The hired Helpr's "Cancel this job?" confirm and its helper_cancel_booking call: one flow for the Working card's
@@ -82,7 +82,7 @@ export function HelperCancelBookingDialog({ open, onOpenChange, job, onCancelled
       open={open}
       onOpenChange={onOpenChange}
       title="Cancel this job?"
-      description={`"${job.title}" reopens for other Helprs right away, and the person who posted it is told now — while there's still time to rebook.`}
+      description={helperCancelDescription(job)}
       callout={{
         icon: CalendarX2,
         // The shared statement, not a hand-typed one. This callout was the

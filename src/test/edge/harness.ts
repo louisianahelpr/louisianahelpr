@@ -1183,6 +1183,11 @@ function rewriteExternalImports(src: string): string {
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/seriesParent\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/seriesParent.ts";`,
   );
+  // `_shared/noShowGrace.ts` has ZERO imports and decides whether a no-show job still has its 24 hours: the real one.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/noShowGrace\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/noShowGrace.ts";`,
+  );
 
   // ── The transactional-email layer ────────────────────────────────────────
   //

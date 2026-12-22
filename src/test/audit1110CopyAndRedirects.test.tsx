@@ -86,10 +86,10 @@ describe("audit 11-10: the chat's offline toast says the message is kept (F473)"
     const toastError = vi.mocked(toast.error);
     toastError.mockClear();
     expect(requireOnline(OFFLINE_MESSAGE_KEPT)).toBe(false);
-    expect(toastError).toHaveBeenLastCalledWith("You're offline. Your message is kept. Tap send when you're back.");
+    expect(toastError).toHaveBeenLastCalledWith("You’re offline. Your message is kept. Tap send when you’re back.");
     expect(requireOnline()).toBe(false);
     expect(toastError).toHaveBeenLastCalledWith(OFFLINE_MESSAGE);
-    expect(OFFLINE_MESSAGE).toBe("You're offline. Try again when you're back.");
+    expect(OFFLINE_MESSAGE).toBe("You’re offline. Try again when you’re back.");
   });
 
   it("the chat's send gate passes the kept-message words", () => {

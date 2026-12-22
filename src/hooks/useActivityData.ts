@@ -1213,7 +1213,7 @@ export function useActivityData(
         tags: { source: "useActivityData.refresh", tab: isPosted ? "posted" : "applied" },
       });
       // JOB-212 (audit 12-03): said on screen too, so stale cards never pass for fresh ones.
-      toast.error(wordInLang("sys.refreshFailed", "Couldn't refresh. Showing what we had."));
+      toast.error(wordInLang("sys.refreshFailed", "Couldn’t refresh. Showing what we had."));
     }
   }, [isPosted, postedRefetch, postedDetailRefetch, appliedRefetch, appliedDetailRefetch]);
 

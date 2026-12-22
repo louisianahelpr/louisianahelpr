@@ -16,7 +16,7 @@
  * @mutate src/lib/i18n/esDeclutter.ts | "decl.mf.finding": "Buscando su ubicación…" | "decl.mf.finding": "Buscando dónde está…"
  * @mutate src/lib/i18n/esListForSeller.ts | hasta que usted los apruebe | hasta que usted lo apruebe
  * @mutate src/lib/i18n/esJobWorking.ts | "jw.page.originHaul": "Artículos a recoger:" | "jw.page.originHaul": "Se lleva:"
- * @mutate src/lib/declutter/errors.ts | const GENERIC = "That didn't work on our end. Try again in a minute."; | const GENERIC = "Couldn't do that just now. Check your connection and try again.";
+ * @mutate src/lib/declutter/errors.ts | const GENERIC = "That didn’t work on our end. Try again in a minute."; | const GENERIC = "Couldn’t do that just now. Check your connection and try again.";
  * @mutate src/lib/declutter/errors.ts | for (const [re, code, english] of CHECK_COPY) if (name && re.test(name)) return inLang(code, english); |
  * @mutate src/lib/declutter/errors.ts | registerErrorToastAction(signInAgainAction); |
  * @mutate src/lib/toastPolicy.ts |       const data = (toast as ErrorActionToast).addAction?.(message, given) ?? given; |       const data = given;
@@ -108,7 +108,7 @@ describe("FTUD-361: the haul-away origin line", () => {
 describe("FTUD-285: a server failure doesn't blame the connection", () => {
   it("English and Spanish", async () => {
     const english = declutterErrorMessage({ message: "some_unknown_code" });
-    expect(english).toBe("That didn't work on our end. Try again in a minute.");
+    expect(english).toBe("That didn’t work on our end. Try again in a minute.");
     expect(english).not.toMatch(/connection/i);
     setLang("es");
     await ensureLangLoaded();
@@ -129,7 +129,7 @@ describe("FTUD-288: a check_violation says which check failed", () => {
     expect(check("declutter_items_description_check")).toBe("Check the description. It can be up to 2,000 characters.");
     expect(check("declutter_items_category_check")).toBe("Pick a category for the item.");
     expect(check("declutter_items_condition_stars_check")).toBe("Pick the item's condition.");
-    expect(check("declutter_items_status_check")).toBe("One of the details isn't allowed. Look over each field and try again.");
+    expect(check("declutter_items_status_check")).toBe("One of the details isn’t allowed. Look over each field and try again.");
     expect(declutterErrorMessage({ message: "x", code: "23514" })).not.toMatch(/title/i);
   });
   it("in Spanish too", async () => {
@@ -146,7 +146,7 @@ describe("FTUD-287: 'sign in again' has a Sign in button back to this page", () 
     expect(words).toBe("Please sign in again to continue.");
     const data = withErrorAction(words) as { action?: { label: string; onClick: () => void } };
     expect(data.action?.label).toBe("Sign in");
-    expect(withErrorAction("That didn't work on our end. Try again in a minute.")).toBeUndefined();
+    expect(withErrorAction("That didn’t work on our end. Try again in a minute.")).toBeUndefined();
     const own = { action: { label: "Undo", onClick: () => {} } };
     expect(withErrorAction(words, own)).toBe(own);
     expect(signInAgainUrl("/declutter/sell?resume=draft")).toBe("/login?redirect=%2Fdeclutter%2Fsell%3Fresume%3Ddraft");

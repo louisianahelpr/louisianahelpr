@@ -56,6 +56,6 @@ describe("the apply sheet's pay lines in Spanish (audit 11-30 #4, money part)", 
       expect(body).toContain(`wordInLang("${k}"`);
       expect((es as Record<string, string>)[k], k).toBeTruthy();
     }
-    expect(body).not.toMatch(/\? "Applying…"|: "Try again"|errorToast\("You're offline"/);
+    expect(body).not.toMatch(/\? "Applying…"|: "Try again"|errorToast\("You’re offline"/);
   });
 });

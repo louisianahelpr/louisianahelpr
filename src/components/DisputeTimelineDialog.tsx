@@ -331,7 +331,7 @@ export const DisputeTimelineDialog = ({
       onUpdated();
     } catch (err: unknown) {
       hapticError();
-      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn't upload your evidence. Try again?")));
+      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn’t upload your evidence. Try again.")));
     } finally {
       setSubmitting(false);
     }

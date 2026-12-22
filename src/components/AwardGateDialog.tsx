@@ -113,7 +113,7 @@ export function AwardGateDialog({
       }
     } catch (e: unknown) {
       hapticError();
-      toast.error(userFacingError(e, wordInLang("jh.gate.openFailed", "Couldn't open Stripe. Try again in a moment.")));
+      toast.error(userFacingError(e, wordInLang("jh.gate.openFailed", "Couldn’t open Stripe. Try again in a moment.")));
       setLoading(false);
     }
   };

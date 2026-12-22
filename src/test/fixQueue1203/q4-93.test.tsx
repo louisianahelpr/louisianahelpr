@@ -225,7 +225,7 @@ describe("Q4-93", () => {
     state.zipLookup = { status: "unknown-zip", zip: "99999" };
     show("/declutter?q=99999");
     fireEvent.click(await screen.findByTestId("declutter-zip-near"));
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith("We couldn't find that ZIP code. Try another one."));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn’t find that ZIP code. Try another one."));
     expect(screen.getByText("Looking for items near 99999?")).toBeInTheDocument();
   });
 
@@ -234,8 +234,8 @@ describe("Q4-93", () => {
     state.zipLookup = { status: "lookup-failed", zip: "70560" };
     show("/declutter?q=70560");
     fireEvent.click(await screen.findByTestId("declutter-zip-near"));
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith("We couldn't look up that ZIP code just now. Try again in a minute."));
-    expect(toastError).not.toHaveBeenCalledWith("We couldn't find that ZIP code. Try another one.");
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn’t look up that ZIP code just now. Try again in a minute."));
+    expect(toastError).not.toHaveBeenCalledWith("Couldn’t find that ZIP code. Try another one.");
     expect(screen.getByText("Looking for items near 70560?")).toBeInTheDocument();
   });
 

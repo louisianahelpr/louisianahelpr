@@ -13,7 +13,7 @@ export const enYourPage = {
   "yp.askWhy": "Ask us why",
   "yp.goToProfile": "Go to your profile",
   "yp.copied": "Link copied",
-  "yp.copyFailed": "Couldn't copy the link. Press and hold it to copy.",
+  "yp.copyFailed": "Couldn’t copy the link. Press and hold it to copy.",
   "yp.page": "Your public profile",
   "yp.slimLead1": "Your profile shows your 1 item for sale",
   "yp.slimLeadN": "Your profile shows your {n} items for sale",

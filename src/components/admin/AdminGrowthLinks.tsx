@@ -46,7 +46,7 @@ function MatchmakerBuilder() {
 
   const copy = async () => {
     if (await copyToClipboard(link)) toast.success("Link copied.");
-    else toast.error("Couldn't copy. Select the link and copy it.");
+    else toast.error("Couldn’t copy. Select the link and copy it.");
   };
   const share = () =>
     void shareNative({ title: summary, text: `Post this job on Louisiana Helpr: ${summary}`, url: link, dialogTitle: "Share this job link" });

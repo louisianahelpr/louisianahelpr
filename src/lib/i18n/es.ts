@@ -255,7 +255,7 @@ export const es: Record<MsgKey, string> = {
   "login.verifying": "Verificando…",
   "login.differentAccount": "Usar otra cuenta",
   "login.confirmEmailFirst": "Confirme su correo primero. El enlace está en su bandeja de entrada.",
-  "login.mfaCheckFailed": "No pudimos verificar su configuración de seguridad. ¿Lo intenta de nuevo?",
+  "login.mfaCheckFailed": "No pudimos verificar su configuración de seguridad. Inténtelo de nuevo.",
   "login.tooManyAttempts": "Demasiados intentos. Inténtelo de nuevo en {minutes} min.",
   "login.mfaWrongCode": "Ese código no coincide. Revise su app e inténtelo de nuevo.",
   "login.noMatch": "Ese correo y esa contraseña no coinciden con ninguna cuenta.",
@@ -341,7 +341,7 @@ export const es: Record<MsgKey, string> = {
   "signup.finishFailed": "No pudimos terminar de configurar su perfil.",
   "signup.accountCreatedConfirm": "Su cuenta ya está creada: confirme su correo electrónico y luego inicie sesión para terminar.",
   "signup.createFailed": "No pudimos crear su cuenta. ¿Lo intenta de nuevo?",
-  "photo.staleAvatar": "Su nueva foto se guardó, pero no pudimos quitar la anterior; es posible que todavía se vea. Por favor, intente cambiar su foto otra vez.",
+  "photo.staleAvatar": "Su nueva foto se guardó, pero no pudimos quitar la anterior. Es posible que todavía se vea. Intente cambiar su foto otra vez.",
 
   // Finish your profile (CompleteProfile, the gate after sign-up)
   "profileGate.pageTitle": "Complete su perfil — Helpr",
@@ -393,7 +393,7 @@ export const es: Record<MsgKey, string> = {
   "auth.or": "o",
   "auth.continueWith": "Continuar con {provider}",
   "auth.connecting": "Conectando…",
-  "auth.socialFailed": "No pudimos iniciar sesión con {provider}. ¿Lo intenta de nuevo?",
+  "auth.socialFailed": "No pudimos iniciar sesión con {provider}. Inténtelo de nuevo.",
   "auth.appleUnavailable": "Iniciar sesión con Apple no está disponible en este iPhone ahora. Revise que haya iniciado sesión en su Cuenta de Apple en Configuración, o use su correo electrónico.",
   "auth.googleInApp": "Para continuar con Google, abra esta página en su navegador (Safari o Chrome). El inicio de sesión con Google no funciona dentro de Facebook ni de Instagram.",
 

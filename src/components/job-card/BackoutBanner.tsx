@@ -68,7 +68,7 @@ function BackoutBannerBody({ notice, moneyHeld, fullRefund }: { notice: BackoutN
             await ackBackoutNotice(notice.id);
             await queryClient.invalidateQueries({ queryKey: ["activity"] });
           } catch (err) {
-            toast.error(userFacingError(err, wordInLang("jw.bo.clearFailed", "Couldn't clear that. Try again.")));
+            toast.error(userFacingError(err, wordInLang("jw.bo.clearFailed", "Couldn’t clear that. Try again.")));
           } finally {
             setBusy(false);
           }

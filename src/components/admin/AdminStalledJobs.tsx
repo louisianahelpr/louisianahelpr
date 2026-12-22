@@ -184,7 +184,7 @@ const StalledJobsInner = () => {
         p_job_id: row.job_id,
       });
       if (res.error && isMissingRpcNamed(res.error, "resolve_stalled_job_flag")) {
-        toast.error("This queue's functions aren't deployed yet — nothing was recorded.");
+        toast.error("This queue’s functions aren’t deployed yet. Nothing was recorded.");
         return;
       }
       // `unwrap` throws the real error; a boolean comes back otherwise.
@@ -212,7 +212,7 @@ const StalledJobsInner = () => {
       qc.invalidateQueries({ queryKey: ["admin-stalled-job-queue"] });
     } catch (err) {
       report(err, { tags: { source: "AdminStalledJobs.markReviewed" } });
-      toast.error(userFacingError(err, "Couldn't record that review — try again."));
+      toast.error(userFacingError(err, "Couldn’t record that review. Try again."));
     } finally {
       inFlight.current.delete(row.job_id);
       setBusyId((current) => (current === row.job_id ? null : current));

@@ -51,14 +51,14 @@ describe("Rentals uploads and signed links", () => {
   it("refuses a GIF among the request photos in words, before uploading any of them", async () => {
     const err = await fileRequest(UID, request([file("ok.jpg", "image/jpeg"), file("party.gif", "image/gif")])).catch((e) => e);
     expect(err).toBeInstanceOf(RentalsCopyError);
-    expect(rentalsErrorMessage(err)).toBe('"party.gif" isn\'t a supported file type. Use a JPEG, PNG, WebP or HEIC photo.');
+    expect(rentalsErrorMessage(err)).toBe('"party.gif" isn’t a supported file type. Use a JPEG, PNG, WebP or HEIC photo.');
     expect(upload).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalled();
   });
 
   it("refuses a Word document as ownership proof before uploading it", async () => {
     const err = await submitOwnershipProof(UID, "p1", file("deed.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")).catch((e) => e);
-    expect(rentalsErrorMessage(err)).toBe('"deed.docx" isn\'t a supported file type. Use a JPEG, PNG or PDF.');
+    expect(rentalsErrorMessage(err)).toBe('"deed.docx" isn’t a supported file type. Use a JPEG, PNG or PDF.');
     expect(upload).not.toHaveBeenCalled();
   });
 

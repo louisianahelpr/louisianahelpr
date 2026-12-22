@@ -126,13 +126,13 @@ export const AppliedJobsTab = ({
       hapticError();
       // Editor stays OPEN with the typed text intact — closing here (as this
       // used to) discarded the note the toast is asking the helper to retry.
-      toast.error("Couldn't save your note — try again?");
+      toast.error("Couldn’t save your note. Try again.");
       return;
     }
     // JOB-136: the server's own scan withheld it anyway. Say so and keep the editor open with the words.
     if ((saved[0] as { flagged_hidden?: boolean | null }).flagged_hidden) {
       hapticError();
-      toast.error(wordInLang("jw.noteWithheld", "Your note wasn't included: it looked like contact or payment details."));
+      toast.error(wordInLang("jw.noteWithheld", "Your note wasn’t included: it looked like contact or payment details."));
       onRefresh();
       return;
     }
@@ -168,7 +168,7 @@ export const AppliedJobsTab = ({
       // The cleanup below used to run unconditionally, so a failed withdraw
       // closed the sheet AND discarded everything the helper had entered —
       // "give it another try?" meant starting over.
-      toast.error("Couldn't withdraw that one — give it another try?");
+      toast.error("Couldn’t withdraw that one. Try again.");
       return;
     }
     // Best-effort log — fire-and-forget, never blocks the toast. Only when a reason was picked (JOB-138, JOB-166).
@@ -189,7 +189,7 @@ export const AppliedJobsTab = ({
 
   const handleAddAttachment = useCallback(async (appId: string, jobId: string, currentUrls: string[], file: File) => {
     if (!isAllowedUploadType(file, APPLICATION_ATTACHMENT_TYPES)) { toast.error(unsupportedUploadCopy(file, "a photo (JPG, PNG, WebP, HEIC) or a PDF")); return; }
-    if (file.size > 5 * 1024 * 1024) { toast.error("That file's too large — keep it under 5 MB."); return; }
+    if (file.size > 5 * 1024 * 1024) { toast.error("That file’s too large. Keep it under 5 MB."); return; }
     setUploadingAttachment(appId);
     // Extension from the file's MIME type, never its name
     // (docs/OPEN.md LIVE DEFECT #5). This site accepts images or a PDF
@@ -197,7 +197,7 @@ export const AppliedJobsTab = ({
     const ext = storageExtFor(file, "jpg");
     const path = `${userId}/${jobId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
     const { error: uploadErr } = await supabase.storage.from("application-attachments").upload(path, file, { cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL });
-    if (uploadErr) { hapticError(); toast.error("Couldn't upload that file — try again?"); setUploadingAttachment(null); return; }
+    if (uploadErr) { hapticError(); toast.error("Couldn’t upload that file. Try again."); setUploadingAttachment(null); return; }
     const newUrls = [...currentUrls, path];
     // `.select()` for the same reason it is on every other write in this file:
     // a bare `.update().eq(...)` resolves `{data: null, error: null}` whether
@@ -210,7 +210,7 @@ export const AppliedJobsTab = ({
     setUploadingAttachment(null);
     if (error || !saved || saved.length === 0) {
       hapticError();
-      toast.error("Couldn't save that attachment — try again?");
+      toast.error("Couldn’t save that attachment. Try again.");
       return;
     }
     // Re-read. Without this the write landed but the card kept rendering the
@@ -230,7 +230,7 @@ export const AppliedJobsTab = ({
       .select("id");
     if (error || !saved || saved.length === 0) {
       hapticError();
-      toast.error("Couldn't remove that — try again?");
+      toast.error("Couldn’t remove that. Try again.");
       return;
     }
     // Undo, because removing was a single tap on the highest-chroma element in
@@ -251,7 +251,7 @@ export const AppliedJobsTab = ({
               .select("id");
             if (undoErr || !restored || restored.length === 0) {
               hapticError();
-              toast.error("Couldn't put that back — re-attach it instead.");
+              toast.error("Couldn’t put that back. Re-attach it instead.");
               return;
             }
             onRefresh();

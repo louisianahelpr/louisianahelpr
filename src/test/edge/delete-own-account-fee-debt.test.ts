@@ -109,7 +109,7 @@ describe("Q2171: delete-own-account refuses while a fee debt is owed", () => {
     scenario.reads[table] = { error: { code: "57014", message: "statement timeout" } };
     const { res, body } = await call();
     expect(res.status).toBe(500);
-    expect(body.error).toBe("Couldn't verify account state. Please try again.");
+    expect(body.error).toBe("Couldn't verify account state. Try again.");
   });
 
   it("a missing table (migration lag) owes nothing and is not a refusal", async () => {
@@ -117,7 +117,7 @@ describe("Q2171: delete-own-account refuses while a fee debt is owed", () => {
     scenario.reads.declutter_seller_fee_debts = { error: { code: "PGRST205", message: "not found" } };
     const { body } = await call();
     expect(body.error).not.toBe(FEE_DEBT_BLOCKS_DELETION_MESSAGE);
-    expect(body.error).not.toBe("Couldn't verify account state. Please try again.");
+    expect(body.error).not.toBe("Couldn't verify account state. Try again.");
   });
 
   it("no debt: both tables are read and the delete goes on past the check", async () => {
@@ -126,6 +126,6 @@ describe("Q2171: delete-own-account refuses while a fee debt is owed", () => {
     expect(readsOf("helpr_card_fee_debts")).toHaveLength(1);
     expect(readsOf("declutter_seller_fee_debts")).toHaveLength(1);
     expect(body.error).not.toBe(FEE_DEBT_BLOCKS_DELETION_MESSAGE);
-    expect(body.error).not.toBe("Couldn't verify account state. Please try again.");
+    expect(body.error).not.toBe("Couldn't verify account state. Try again.");
   });
 });

@@ -31,7 +31,7 @@ export function usePayoutsCsvExport(payouts: StripePayout[] | undefined, hasMore
         yearPayouts = all.payouts;
       } catch (e) {
         report(e, { severity: "warning", tags: { area: "earnings", op: "payoutsCsvYear" }, context: { year } });
-        toast.error("Couldn't load all your payouts", { description: `Your ${year} payouts CSV wasn't made. Try again in a moment.` });
+        toast.error("Couldn’t load all your payouts", { description: `Your ${year} payouts CSV wasn’t made. Try again in a moment.` });
         return;
       }
     }

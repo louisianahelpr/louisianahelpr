@@ -140,7 +140,7 @@ const AdminDisputes = () => {
         // swallowed on a surface whose whole job is finding stuck money.
         if (!["42703", "PGRST205", "42P01"].includes(unsettledErr.code)) {
           report(unsettledErr, { tags: { source: "AdminDisputes.loadUnsettled" } });
-          toast.error("Couldn't check for unsettled settlements — some decided disputes may be missing from this queue.");
+          toast.error("Couldn’t check for unsettled settlements. Some decided disputes may be missing from this queue.");
         }
       } else {
         for (const r of (unsettledRows as { job_id: string }[] | null) ?? []) {
@@ -157,7 +157,7 @@ const AdminDisputes = () => {
       );
       if (strandedErr) {
         report(strandedErr, { tags: { source: "AdminDisputes.loadStranded" } });
-        toast.error("Couldn't load the unsettled disputes — money may be stuck without appearing here.");
+        toast.error("Couldn’t load the unsettled disputes. Money may be stuck without appearing here.");
       } else {
         openJobs.push(...((strandedJobs || []) as unknown as DisputedJob[]));
       }
@@ -282,7 +282,7 @@ const AdminDisputes = () => {
       }
       loadDisputes();
     } catch (err: unknown) {
-      toast.error(userFacingError(err, "Couldn't resolve that dispute — try again."));
+      toast.error(userFacingError(err, "Couldn’t resolve that dispute. Try again."));
     } finally {
       resolveInFlight.current = false;
       setResolving(null);
@@ -306,7 +306,7 @@ const AdminDisputes = () => {
       // the RPC/table isn't deployed yet. There's nothing for the executor to
       // key off, so say exactly that rather than implying money moved.
       toast.warning(
-        "Decision recorded. This dispute has no formal record to settle against — move the escrow with Quick Release or Quick Refund.",
+        "Decision recorded. This dispute has no formal record to settle against. Move the escrow with Quick Release or Quick Refund.",
       );
     } else {
       const { data, error } = await supabase.functions.invoke(
@@ -343,7 +343,7 @@ const AdminDisputes = () => {
           // The function landed on main but hasn't finished deploying. The
           // decision IS recorded; only the settlement is late.
           toast.warning(
-            "Decision recorded. The settlement service is still deploying — reopen this dispute in a minute to move the money.",
+            "Decision recorded. The settlement service is still deploying. Reopen this dispute in a minute to move the money.",
           );
         } else {
           const message = await functionErrorMessage(
@@ -351,7 +351,7 @@ const AdminDisputes = () => {
             "Decision recorded, but the settlement failed — retry from this dispute.",
           );
           report(invokeError, { tags: { source: "AdminDisputes.executeSplit" } });
-          toast.error(`Decision recorded, but the money didn't move: ${message}`);
+          toast.error(`Decision recorded, but the money didn’t move: ${message}`);
         }
       } else {
         const moved = data as {
@@ -373,7 +373,7 @@ const AdminDisputes = () => {
   const retrySettlement = async (job: DisputedJob) => {
     const disputeId = disputeRecords[job.id]?.id ?? null;
     if (!disputeId) {
-      toast.error("This dispute has no formal record to settle against — move the escrow with Quick Release or Quick Refund.");
+      toast.error("This dispute has no formal record to settle against. Move the escrow with Quick Release or Quick Refund.");
       return;
     }
     // Same irreversible-money gate as the original decision.
@@ -383,7 +383,7 @@ const AdminDisputes = () => {
     try {
       await settle(job, disputeId);
     } catch (err: unknown) {
-      toast.error(userFacingError(err, "Couldn't retry that settlement — try again."));
+      toast.error(userFacingError(err, "Couldn’t retry that settlement. Try again."));
     } finally {
       setRetrying(null);
       loadDisputes();
@@ -488,7 +488,7 @@ const AdminDisputes = () => {
     } catch (err: unknown) {
       // lifecycleErrorMessage first: a designed refusal (e.g. Q342's
       // dispute_job_charged_back) says why, instead of "try again".
-      toast.error(lifecycleErrorMessage(err) ?? userFacingError(err, "Couldn't record that decision — try again."));
+      toast.error(lifecycleErrorMessage(err) ?? userFacingError(err, "Couldn’t record that decision. Try again."));
     } finally {
       setSubmittingDecision(false);
     }

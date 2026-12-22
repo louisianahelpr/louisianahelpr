@@ -635,7 +635,7 @@ describe("RPC writes", () => {
     const e = await rejection(c.call());
     expect(e.message).toBe("some_future_code");
     expect(e.userMessage).toBeUndefined();
-    expect(declutterErrorMessage(e)).toBe("That didn't work on our end. Try again in a minute.");
+    expect(declutterErrorMessage(e)).toBe("That didn’t work on our end. Try again in a minute.");
   });
 
   it("keeps the HTTP status of a refused write", async () => {

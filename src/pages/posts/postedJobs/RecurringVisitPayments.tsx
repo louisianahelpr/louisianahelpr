@@ -104,7 +104,7 @@ export function RecurringVisitPayments({ userId, className }: { userId: string; 
           context: { payment_id: row.id },
         });
         hapticError();
-        toast.error(`Couldn't start payment: ${message}.`);
+        toast.error(`Couldn’t start payment: ${message}.`);
         void refetch();
         return;
       }
@@ -112,7 +112,7 @@ export function RecurringVisitPayments({ userId, className }: { userId: string; 
     } catch (err) {
       report(err, { tags: { source: "RecurringVisitPayments" }, context: { payment_id: row.id } });
       hapticError();
-      toast.error("We couldn't set up payment just yet. Please try again.");
+      toast.error("Couldn’t set up payment. Try again.");
     } finally {
       inFlight.current = false;
       setPayingId(null);

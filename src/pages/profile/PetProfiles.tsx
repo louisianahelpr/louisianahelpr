@@ -108,7 +108,7 @@ const PetProfiles = ({ onBack }: { onBack?: () => void }) => {
     },
     onError: (err) => {
       report(err, { tags: { area: "pet_profiles.delete" } });
-      toast.error("Couldn't remove that pet — try again?");
+      toast.error("Couldn’t remove that pet. Try again.");
       hapticError();
     },
   });

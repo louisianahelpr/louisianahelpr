@@ -115,7 +115,7 @@ describe("NotificationPanel refresh failure", () => {
     await act(async () => {
       await state.onRefresh?.();
     });
-    expect(toastError).toHaveBeenCalledWith("Couldn't load notifications. Try again.");
+    expect(toastError).toHaveBeenCalledWith("Couldn’t load notifications. Try again.");
   });
 
   // The OTHER half of `openRef.current && hasRowsOnScreen`. Without this the

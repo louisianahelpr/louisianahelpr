@@ -263,8 +263,8 @@ async function linkMaintenanceJobOrTell(requestId: string, jobId: string): Promi
     const again = await mod.linkMaintenanceJob(requestId, jobId).catch(() => false);
     if (again) return "go";
   }
-  toast.error("Your job posted, but it isn't linked to the repair request", {
-    description: "Your tenant won't see it on their request. Tell them once a Helpr is booked.",
+  toast.error("Your job posted, but it isn’t linked to the repair request", {
+    description: "Your tenant won’t see it on their request. Tell them once a Helpr is booked.",
   });
   return "go";
 }
@@ -306,7 +306,7 @@ async function linkSetupJobOrTell(orderId: string, jobId: string): Promise<void>
   pending?.rememberPendingSetupLink({ orderId, jobId });
   // A refusal the server explains (banned, switch off, already paid)
   // carries its words in userMessage (setupHelpr.ts, RPC_ERROR_COPY).
-  toast.error("Your job posted, but it isn't showing on your Declutter purchase", {
+  toast.error("Your job posted, but it isn’t showing on your Declutter purchase", {
     description: result.why ?? "Find it under your posted jobs.",
   });
 }
@@ -492,7 +492,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // from before TITLE_MAX existed. Without this the form happily carried an
     // over-length title to checkout while the field counter read "45/32".
     if (title.length > TITLE_MAX) {
-      toast.error(`Shorten your title to ${TITLE_MAX} characters — it's ${title.length - TITLE_MAX} too long.`);
+      toast.error(`Shorten your title to ${TITLE_MAX} characters. It’s ${title.length - TITLE_MAX} too long.`);
       scrollToField("title");
       return;
     }
@@ -507,7 +507,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // Same reason as the title: a prefill can pass the textarea's maxLength,
     // and the DB refuses over DESCRIPTION_MAX (jobs_description_length, Q782).
     if (description.length > DESCRIPTION_MAX) {
-      toast.error(`Shorten your description to ${DESCRIPTION_MAX} characters — it's ${description.length - DESCRIPTION_MAX} too long.`);
+      toast.error(`Shorten your description to ${DESCRIPTION_MAX} characters. It’s ${description.length - DESCRIPTION_MAX} too long.`);
       scrollToField("description");
       return;
     }
@@ -532,7 +532,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const selectedDate = new Date(dateNeeded + "T00:00:00");
-    if (selectedDate < today) { toast.error("That date has already passed — pick a future date."); scrollToField("date"); return; }
+    if (selectedDate < today) { toast.error("That date has already passed. Pick a future date."); scrollToField("date"); return; }
     if (!isFlexibleSchedule && !startTime) { toast.error("Start time is required (or mark the schedule as flexible)."); scrollToField("flexible"); return; }
     // The date check above is midnight-to-midnight, so TODAY at a time that
     // has already gone by used to sail through — and the listing expiry is
@@ -571,7 +571,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // The bonus had a floor but no CEILING, while the budget it rides on is
     // capped at $5,000. $99,999 in this field on a $100 job reached a live
     // Stripe checkout for $103,088.88 with Pay enabled.
-    if (isUrgent && parseFloat(urgentFee) > MAX_URGENT_FEE_DOLLARS) { toast.error(`Urgent bonus can't be more than ${formatDollarsWhole(MAX_URGENT_FEE_DOLLARS)}.`); scrollToField("custom-urgent-fee"); return; }
+    if (isUrgent && parseFloat(urgentFee) > MAX_URGENT_FEE_DOLLARS) { toast.error(`Urgent bonus can’t be more than ${formatDollarsWhole(MAX_URGENT_FEE_DOLLARS)}.`); scrollToField("custom-urgent-fee"); return; }
     // A series with no days is not a series. The picker seeds the job's own
     // weekday so this should be unreachable from a fresh form, but a restored
     // draft predating the day set would come back empty — and letting it
@@ -659,7 +659,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // Cooldown check
     const lastSubmit = safeStorage.getItem(COOLDOWN_KEY);
     if (lastSubmit && Date.now() - parseInt(lastSubmit) < COOLDOWN_MS) {
-      toast.error("Please wait before posting another job. You recently submitted one.");
+      toast.error("Wait before posting another job. You recently submitted one.");
       return null;
     }
 
@@ -684,7 +684,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     const { count: openCount, error: openCountErr } = await supabase.from("jobs").select("id", { count: "exact", head: true }).eq("customer_id", user.id).eq("status", "open").not("payment_status", "in", `(${NEVER_PAID_STATUSES.join(",")})`);
     if (openCountErr) {
       report(openCountErr, { tags: { source: "usePostJobForm.openJobLimit" } });
-      toast.error("Couldn't check your open job count — please try again.");
+      toast.error("Couldn’t check your open job count. Try again.");
       setSaving(false);
       submittingRef.current = false;
       return null;
@@ -864,7 +864,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           }
           hapticError();
           const haul = await haulAwayLibOrNull();
-          toast.error(`Couldn't book the haul-away: ${haul ? haul.haulAwayErrorMessage(linkErr) : CONNECTION_TROUBLE_COPY}${stillOffSaleMessage(notBack)}`);
+          toast.error(`Couldn’t book the haul-away: ${haul ? haul.haulAwayErrorMessage(linkErr) : CONNECTION_TROUBLE_COPY}${stillOffSaleMessage(notBack)}`);
           setSaving(false);
           setStep("checkout");
           setConfirmed(false);
@@ -947,20 +947,20 @@ export function useJobSubmit(params: UseJobSubmitParams) {
             ? posterIdAtOfferCopy()
           // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked).
           : isPolicyRefusal && offerToHelperId
-            ? "You can't send an offer to this member. Post it without the offer, or pick someone else."
+            ? "You can’t send an offer to this member. Post it without the offer, or pick someone else."
           // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account.
           // It is about the Helpr, not the poster's account, and a refresh cannot help.
           : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? "")
-            ? "This Helpr can't be offered a job. Pick someone else."
+            ? "This Helpr can’t be offered a job. Pick someone else."
           : isPolicyRefusal
-            ? "We couldn't post this job from your account. Refresh the page and try again."
+            ? "Couldn’t post this job from your account. Refresh the page and try again."
             // Q270: never the raw text. A dropped connection gets connection
             // copy (and the attempt's key is kept, so the retry is safe);
             // anything else goes through the shared internal-text filter.
             : isNetworkFailure(error)
               ? CONNECTION_TROUBLE_COPY
               // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line.
-              : (lifecycleErrorMessage(error) ?? userFacingError(error, "Couldn't post your job just yet — give it another try?")),
+              : (lifecycleErrorMessage(error) ?? userFacingError(error, "Couldn’t post your job. Try again.")),
       );
       setSaving(false);
       submittingRef.current = false;
@@ -993,7 +993,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           context: { job_id: jobData.id },
         });
         const leak = contactLeakRejectionMessage(accessErr);
-        toast.error("Your job posted, but the access and parking notes didn't save", {
+        toast.error("Your job posted, but the access and parking notes didn’t save", {
           description: leak ?? "Open the job and add them from Edit so your Helpr can see them.",
         });
         // JOB-056: told again on /payment-success; this toast leaves for Stripe a second later.
@@ -1018,7 +1018,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           context: { job_id: jobData.id, pet_count: selectedPetIds.length },
         });
         // JOB-055: Edit has no pets field, so point at a path that exists.
-        toast.error("Your job posted, but the pet details didn't attach", {
+        toast.error("Your job posted, but the pet details didn’t attach", {
           description: POST_PARTIAL_COPY.pets,
         });
         rememberPostPartial(jobData.id, "pets");
@@ -1053,7 +1053,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         handedOffRef.current = null;
         safeStorage.removeItem(COOLDOWN_KEY);
         hapticError();
-        toast.error(`Couldn't book the haul-away: ${haul ? haul.haulAwayErrorMessage(linkErr) : CONNECTION_TROUBLE_COPY}${stillOffSaleMessage(notBack)}`);
+        toast.error(`Couldn’t book the haul-away: ${haul ? haul.haulAwayErrorMessage(linkErr) : CONNECTION_TROUBLE_COPY}${stillOffSaleMessage(notBack)}`);
         setSaving(false);
         setRedirecting(false);
         setStep("checkout");
@@ -1265,7 +1265,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
             (paymentError ? await functionErrorMessage(paymentError, "Payment setup failed") : "Payment setup failed"),
           );
         hapticError();
-        toast.error(outcomeUnknown ? CONNECTION_TROUBLE_COPY : `Couldn't start payment: ${errorMsg} Please try again.${stillOffSaleMessage(notBack)}`);
+        toast.error(outcomeUnknown ? CONNECTION_TROUBLE_COPY : `Couldn’t start payment: ${errorMsg} Try again.${stillOffSaleMessage(notBack)}`);
         setRedirecting(false);
         setStep("checkout");
         // Reset consent — payment failed, so the user must re-confirm
@@ -1352,7 +1352,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // poster walks away it is an unpaid draft in Post a Job.
       safeStorage.removeItem(COOLDOWN_KEY);
       hapticError();
-      toast.error("We couldn't set up payment just yet — please try again.");
+      toast.error("Couldn’t set up payment. Try again.");
       setSaving(false);
       setRedirecting(false);
       setStep("checkout");

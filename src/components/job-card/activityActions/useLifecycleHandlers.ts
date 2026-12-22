@@ -108,7 +108,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
       if (rosterErr) {
         report(rosterErr, { tags: { area: "activity", op: "tryCancelJob.rosterRead" }, context: { jobId: job.id } });
         hapticError();
-        toast.error("We couldn't check this job's status. Please try again in a moment.", { duration: 5000 });
+        toast.error("Couldn’t check this job’s status. Try again in a moment.", { duration: 5000 });
         return;
       }
       crewOnRoster = (roster ?? []).map((r) => r.helper_id).filter((id): id is string => !!id);
@@ -129,13 +129,13 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
     if (trackingErr) {
       report(trackingErr, { tags: { area: "activity", op: "tryCancelJob.trackingRead" }, context: { jobId: job.id } });
       hapticError();
-      toast.error("We couldn't check this job's status. Please try again in a moment.", { duration: 5000 });
+      toast.error("Couldn’t check this job’s status. Try again in a moment.", { duration: 5000 });
       return;
     }
     const trackingStatus = tracking?.[0]?.status;
     if (trackingStatus && ["on_the_way", "arrived", "working", "done"].includes(trackingStatus)) {
       hapticError();
-      toast.error("This job can't be cancelled — the Helpr is already on the way or working.", { duration: 5000 });
+      toast.error("This job can’t be cancelled. The Helpr is already on the way or working.", { duration: 5000 });
       return;
     }
     setCancelDialogJob(job);
@@ -366,8 +366,8 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
         userFacingError(
           err,
           opts?.posterFinishes || isHelper
-            ? wordInLang("jw.markDoneFailed", "We couldn't mark this job done just now. Please try again.")
-            : wordInLang("jw.releaseFailed", "We couldn't release the payment just now. Nothing was moved. Please try again."),
+            ? wordInLang("jw.markDoneFailed", "Couldn’t mark this job done. Try again.")
+            : wordInLang("jw.releaseFailed", "Couldn’t release the payment just now. Nothing was moved. Try again."),
         ),
         { duration: 8000 },
       );
@@ -385,7 +385,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
       hapticSuccess();
       toast("Revision marked as fixed");
       refresh();
-    } catch (err) { report(err, { tags: { area: "activity", op: "resolveRevision" }, context: { jobId } }); hapticError(); toast.error("We couldn't resolve that revision — please try again."); }
+    } catch (err) { report(err, { tags: { area: "activity", op: "resolveRevision" }, context: { jobId } }); hapticError(); toast.error("Couldn’t resolve that revision. Try again."); }
   };
 
 
@@ -403,7 +403,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
         if (!(err instanceof WriteRejectedError || err instanceof MissingRowCountError)) report(err, { tags: { area: "activity", op: "confirmArrival" }, context: { jobId } });
         rollbackActivity(snapshot);
         hapticError();
-        toast.error(lifecycleErrorMessage(err) ?? "We couldn't confirm arrival just now — please try again.");
+        toast.error(lifecycleErrorMessage(err) ?? "Couldn’t confirm arrival. Try again.");
         return;
       }
       hapticSuccess();
@@ -434,7 +434,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
         if (!(err instanceof WriteRejectedError || err instanceof MissingRowCountError)) report(err, { tags: { area: "activity", op: "confirmWorking" }, context: { jobId } });
         rollbackActivity(snapshot);
         hapticError();
-        toast.error(lifecycleErrorMessage(err) ?? "We couldn't confirm that just now — please try again.");
+        toast.error(lifecycleErrorMessage(err) ?? "Couldn’t confirm that. Try again.");
         return;
       }
       // JOB-229: the Helpr's "Work confirmed" notice comes from the database with the stamp
@@ -476,7 +476,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
         // them. "Please try again" was actively wrong advice for a guard that
         // will keep refusing until the start time passes.
         toast.error(
-          rpcErrorMessage("report_helper_no_show", rpcError) ?? "Couldn't report the no-show — please try again.",
+          rpcErrorMessage("report_helper_no_show", rpcError) ?? "Couldn’t report the no-show. Try again.",
         );
         return;
       }
@@ -509,7 +509,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
           : wordInLang("jw.noShowReported", "No-show reported. Your Helpr is off your job.")} ${wordInLang("jw.noShowNext", NO_SHOW_NEXT)}`,
       );
       refresh();
-    } catch (err) { report(err, { tags: { area: "activity", op: "reportNoShow" } }); hapticError(); toast.error("We couldn't report the no-show just now — please try again."); }
+    } catch (err) { report(err, { tags: { area: "activity", op: "reportNoShow" } }); hapticError(); toast.error("Couldn’t report the no-show. Try again."); }
     finally { setReportingNoShow(false); setNoShowJobId(null); }
   };
 

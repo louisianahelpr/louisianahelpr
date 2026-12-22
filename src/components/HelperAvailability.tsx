@@ -37,7 +37,7 @@ type HelperAvailabilityRow = Database["public"]["Tables"]["helper_availability"]
 type HelperAvailabilityInsert = Database["public"]["Tables"]["helper_availability"]["Insert"];
 
 const getErrorMessage = (error: unknown) =>
-  userFacingError(error, wordInLang("jh.a.saveFailed", "Couldn't save that. Try again."));
+  userFacingError(error, wordInLang("jh.a.saveFailed", "Couldn’t save that. Try again."));
 
 export function HelperAvailability({ userId, compact = false, onSaved }: { userId: string; compact?: boolean; onSaved?: () => void }) {
   const [slots, setSlots] = useState<AvailabilitySlot[]>(suggestedWeek);

@@ -95,9 +95,9 @@ export const UserAuditLog = ({ userId }: UserAuditLogProps) => {
       // Say so, rather than letting it read as a permissions problem.
       toast.error(
         isMissingRpcNamed(error, "admin_reverse_violation")
-          ? "Reversal isn't live yet — this deploys with the next migration. Try again shortly."
+          ? "Reversal isn’t live yet. This deploys with the next migration. Try again shortly."
           : (rpcErrorMessage("admin_reverse_violation", error) ??
-            "Couldn't reverse that strike. Nothing was changed."),
+            "Couldn’t reverse that strike. Nothing was changed."),
       );
       return;
     }

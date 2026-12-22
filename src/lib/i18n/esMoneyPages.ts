@@ -392,7 +392,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.x.exSwapped": "Su fecha de inicio es después de la final. Cámbielas y vuelva a intentarlo.",
   "mny.x.exNone": "No encontramos ganancias para {range}.",
   "mny.x.exYtdLabel": "{year} hasta hoy",
-  "mny.x.exFailed": "No pudimos exportar sus ganancias. ¿Lo intenta otra vez?",
+  "mny.x.exFailed": "No pudimos exportar sus ganancias. Inténtelo otra vez.",
   "mny.x.exNotYet": "Exportar ganancias todavía no está listo. Vuelva a intentarlo pronto.",
   "mny.x.plTakenBack": "Devuelto",
   "mny.x.plPayment": "Pago",

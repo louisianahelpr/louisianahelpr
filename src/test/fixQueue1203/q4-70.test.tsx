@@ -99,7 +99,7 @@ describe("Q4-70", () => {
   it("JOB-287: a database internal falls back to 'Nothing was moved', never 'mark this job complete'", async () => {
     h.invoke.mockResolvedValue({ data: { error: 'duplicate key value violates unique constraint "x"' }, error: null });
     await createLifecycleHandlers(deps()).completeJob("job-1");
-    expect(h.toastError).toHaveBeenCalledWith("We couldn't release the payment just now. Nothing was moved. Please try again.", { duration: 8000 });
+    expect(h.toastError).toHaveBeenCalledWith("Couldn’t release the payment just now. Nothing was moved. Try again.", { duration: 8000 });
     expect(src("src/components/job-card/activityActions/useLifecycleHandlers.ts")).not.toContain("We couldn't mark this job complete — please try again.");
   });
 

@@ -69,7 +69,7 @@ type CSVValue = string | number | null | undefined;
 type JsPDFWithAutoTable = jsPDFType & { lastAutoTable?: { finalY?: number } };
 
 const getErrorMessage = (error: unknown) =>
-  userFacingError(error, wordInLang("mny.x.exFailed", "Couldn't export your earnings. Try again?"));
+  userFacingError(error, wordInLang("mny.x.exFailed", "Couldn’t export your earnings. Try again."));
 
 export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onOpenChange, hideTrigger }: EarningsExportProps) => {
   const [internalOpen, setInternalOpen] = useState(false);

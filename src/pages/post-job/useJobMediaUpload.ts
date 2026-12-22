@@ -18,7 +18,7 @@ import { heicToJpeg, isHeicFile } from "@/lib/heicToJpeg";
  * by the submit flow after the job row is inserted.
  */
 /** FTU-0308: a failed scope video gets the same toast as failed photos, never silence. */
-export const VIDEO_DIDNT_ATTACH = "Your job posted, but the video didn't attach. You can add it from the job page.";
+export const VIDEO_DIDNT_ATTACH = "Your job posted, but the video didn’t attach. You can add it from the job page.";
 
 /** The photo types a job takes (a pick and a prefill alike). */
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
@@ -79,7 +79,7 @@ export function useJobMediaUpload() {
     const readied = await Promise.all(files.map((f) => (isHeicFile(f) ? heicToJpeg(f) : Promise.resolve(f))));
     const opened = readied.filter((f): f is File => f !== null);
     if (opened.length !== readied.length) {
-      toast.error("This browser couldn't open that HEIC photo. Save it as a JPG and try again.");
+      toast.error("This browser couldn’t open that HEIC photo. Save it as a JPG and try again.");
     }
     // Strict MIME allowlist — keeps the broader `image/*` check honest
     // (a maliciously crafted SVG/AVIF could still be image/*) and gives
@@ -227,7 +227,7 @@ export function useJobMediaUpload() {
         );
       } catch (photoErr) {
         report(photoErr as Error, { tags: { source: "useJobMediaUpload.attachPhotos" } });
-        toast.error("Your job posted, but the photos didn't attach — you can add them from the job page.");
+        toast.error("Your job posted, but the photos didn’t attach. You can add them from the job page.");
         missing = imageFiles.length;
       }
     }

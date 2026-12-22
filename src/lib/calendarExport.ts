@@ -224,8 +224,8 @@ export async function exportJobToCalendar(job: CalendarEventInput): Promise<void
       fileUri = written.uri;
     } catch (err) {
       report(err, { severity: "error", tags: { source: "calendarExport.writeFile" } });
-      toast.error("Couldn't build the calendar event", {
-        description: "Your device wouldn't let the app save the file. Try again.",
+      toast.error("Couldn’t build the calendar event", {
+        description: "Your device wouldn’t let the app save the file. Try again.",
       });
       return;
     }
@@ -245,8 +245,8 @@ export async function exportJobToCalendar(job: CalendarEventInput): Promise<void
     } catch (err) {
       if (isUserCancellation(err)) return;
       report(err, { severity: "error", tags: { source: "calendarExport.share" } });
-      toast.error("Couldn't open your calendar", {
-        description: "The share sheet didn't open. Try again.",
+      toast.error("Couldn’t open your calendar", {
+        description: "The share sheet didn’t open. Try again.",
       });
     }
     return;
@@ -277,7 +277,7 @@ export async function exportJobToCalendar(job: CalendarEventInput): Promise<void
   } catch (err) {
     if (isUserCancellation(err)) return;
     report(err, { severity: "error", tags: { source: "calendarExport.download" } });
-    toast.error("Couldn't export to calendar — try again.");
+    toast.error("Couldn’t export to calendar. Try again.");
   }
 }
 

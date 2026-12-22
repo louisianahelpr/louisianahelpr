@@ -76,19 +76,19 @@ export function DeclutterAmountsOwed({ userId }: { userId: string }) {
   const clear = async (id: string) => {
     const why = note.trim();
     if (!why) {
-      toast.error("Say why you're clearing it.");
+      toast.error("Say why you’re clearing it.");
       return;
     }
     setSaving(true);
     const { data, error } = await supabase.rpc("declutter_admin_waive_fee_debt", { p_debt_id: id, p_note: why });
     setSaving(false);
     if (error) {
-      toast.error(rpcErrorMessage("declutter_admin_waive_fee_debt", error) ?? userFacingError(error, "Couldn't clear that amount. Try again."));
+      toast.error(rpcErrorMessage("declutter_admin_waive_fee_debt", error) ?? userFacingError(error, "Couldn’t clear that amount. Try again."));
       return;
     }
     const answer = data as { result?: string } | null;
     if (answer?.result !== "waived" && answer?.result !== "already_waived") {
-      toast.error("Couldn't clear that amount. Try again.");
+      toast.error("Couldn’t clear that amount. Try again.");
       return;
     }
     toast("Cleared. The member was told.");

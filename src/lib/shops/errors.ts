@@ -384,7 +384,7 @@ const SHOP_ITEM_AI_COPY: Record<string, string> = {
   item_photos_invalid: "We couldn't read those photos. Use photos you took, not screenshots, or fill in the details yourself.",
 };
 
-const GENERIC = "Couldn't do that just now. Check your connection and try again.";
+const GENERIC = "Couldn’t do that just now. Check your connection and try again.";
 
 /**
  * SHO-191/192/322/108 (12-03 review, "every new string in English and Spanish"): the codes added or reworded in fix

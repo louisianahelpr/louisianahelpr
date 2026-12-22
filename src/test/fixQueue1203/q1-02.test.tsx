@@ -155,7 +155,7 @@ describe("SHO-192: shop-checkout refusals reach the buyer in words, never 'Check
     shopId: "s1", lines: [{ item_id: "a", quantity: 1 }], readyDate: "2026-12-10", note: "text me when ready",
     terms: { cancel_policy: "until_accept" } as never,
   }).then(() => null, (e: unknown) => e);
-  const GENERIC = "Couldn't do that just now. Check your connection and try again.";
+  const GENERIC = "Couldn’t do that just now. Check your connection and try again.";
 
   it("SHO-192: the note filter's 23514 sentence becomes the buyer's words about the note", async () => {
     refuse(400, { error: "Off-platform payment intent detected in the note. Keep phone numbers, emails and websites out; Louisiana Helpr does not allow contact details in Shops.", code: "23514", hint: null });

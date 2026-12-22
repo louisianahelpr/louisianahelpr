@@ -41,7 +41,7 @@ export function useNotifyWhenWorkLands(): () => Promise<void> {
       await saveNotifyPreference(user.id);
     } catch (err) {
       report(err, { tags: { source: "notifyWhenWorkLands.save" } });
-      toast.error("We couldn't save that. Please try again.");
+      toast.error("Couldn’t save that. Try again.");
       return;
     }
     let outcome: PushRequestOutcome;
@@ -67,7 +67,7 @@ export function useNotifyWhenWorkLands(): () => Promise<void> {
       // sending them to Settings would be wrong (Q946, the declined-vs-denied signal).
       toast("Job alerts are on. You can allow notifications on this device later.");
     } else {
-      toast.warning("Job alerts are on, but this device isn't allowed to notify you. Turn on notifications for Helpr in Settings.");
+      toast.warning("Job alerts are on, but this device isn’t allowed to notify you. Turn on notifications for Helpr in Settings.");
     }
   }, [user, navigate, request]);
 }

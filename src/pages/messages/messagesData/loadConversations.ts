@@ -329,7 +329,7 @@ export async function fetchConversations(
     if (!anyResolved) {
       thumbWarningShown.current = true;
       // Audit 12-1 #47: in the member's language (esChatParts "cp.thumbsFailed").
-      toast.warning(wordInLang("cp.thumbsFailed", "Couldn't load image previews — your messages are intact."));
+      toast.warning(wordInLang("cp.thumbsFailed", "Couldn’t load image previews. Your messages are intact."));
     }
   }
 

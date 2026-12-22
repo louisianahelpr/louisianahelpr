@@ -147,7 +147,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
       queryClient.invalidateQueries({ queryKey: ["str-ready-turnovers"] });
     },
     onError: (err: Error) => {
-      toast.error(userFacingError(err, "Couldn't connect your calendar — try again?"));
+      toast.error(userFacingError(err, "Couldn’t connect your calendar. Try again."));
     },
   });
 
@@ -173,7 +173,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
       const result = body.results?.[0];
 
       if (result?.error) {
-        toast.error(`Couldn't sync — ${result.error}`);
+        toast.error(`Couldn’t sync. ${result.error}`);
       } else {
         // `jobs_created` (now `turnovers_imported`, Q768) was computed by the edge function, returned, and
         // never read — the one counter this feature has was dead. A sync that
@@ -195,7 +195,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
         );
       }
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't sync your calendar — try again?"));
+      toast.error(userFacingError(err, "Couldn’t sync your calendar. Try again."));
     } finally {
       setSyncingId(null);
       queryClient.invalidateQueries({ queryKey: ["str-calendar-connections"] });
@@ -225,7 +225,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
         .eq("id", id)
         .select("id");
       if (error) throw error;
-      if (!data || data.length === 0) throw new Error(wordInLang("str.edit.failed", "Couldn't save that calendar. Try again."));
+      if (!data || data.length === 0) throw new Error(wordInLang("str.edit.failed", "Couldn’t save that calendar. Try again."));
       return id;
     },
     onSuccess: (id) => {
@@ -236,7 +236,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
       void handleSync(id);
     },
     onError: (err: Error) => {
-      toast.error(userFacingError(err, wordInLang("str.edit.failed", "Couldn't save that calendar. Try again.")));
+      toast.error(userFacingError(err, wordInLang("str.edit.failed", "Couldn’t save that calendar. Try again.")));
     },
   });
 
@@ -261,7 +261,7 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
     },
     onError: () => {
       setRemovingId(null);
-      toast.error("Couldn't remove that calendar — try again?");
+      toast.error("Couldn’t remove that calendar. Try again.");
     },
   });
 

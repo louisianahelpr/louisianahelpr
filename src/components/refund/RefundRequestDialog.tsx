@@ -79,7 +79,7 @@ export function RefundRequestDialog({
       onOpenChange(false);
     } catch (err) {
       hapticError();
-      toast.error(userFacingError(err, "We couldn't send that. Check your connection and try again."));
+      toast.error(userFacingError(err, "Couldn’t send that. Check your connection and try again."));
     } finally {
       sendingRef.current = false;
       setSending(false);

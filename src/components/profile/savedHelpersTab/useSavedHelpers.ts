@@ -147,8 +147,8 @@ export function useSavedHelpers({ user }: UseSavedHelpersArgs) {
       // PGRST204 = column not found (migration hasn't run on prod yet).
       // Tell the user gracefully rather than the raw error.
       const msg = (error as { code?: string }).code === "PGRST204"
-        ? "Notes aren't available yet on this build — we're rolling them out shortly."
-        : "Couldn't save your note — please try again.";
+        ? "Notes aren’t available yet on this build. We’re rolling them out shortly."
+        : "Couldn’t save your note. Try again.";
       toast.error(msg);
       return;
     }
@@ -183,7 +183,7 @@ export function useSavedHelpers({ user }: UseSavedHelpersArgs) {
         .select("id");
       if (error || !data || data.length === 0) {
         if (error) report(error, { tags: { source: "useSavedHelpers.remove" } });
-        toast.error("Couldn't remove — restored.");
+        toast.error("Couldn’t remove that Helpr. Try again.");
         setHelpers((prev) =>
           prev.some((h) => h.helper_id === helperId) ? prev : [snapshot, ...prev],
         );

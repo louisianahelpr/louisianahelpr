@@ -149,8 +149,8 @@ export function EndSeriesControl({
         userFacingError(
           err,
           mode === "leave"
-            ? "Couldn't leave the series. Check your connection and try again."
-            : "Couldn't end the series. Check your connection and try again.",
+            ? "Couldn’t leave the series. Check your connection and try again."
+            : "Couldn’t end the series. Check your connection and try again.",
         ),
       );
     } finally {

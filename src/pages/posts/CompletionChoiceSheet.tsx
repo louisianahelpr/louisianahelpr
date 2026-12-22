@@ -242,8 +242,8 @@ export function CompletionChoiceSheet({
       if (uploadFailed) {
         toast.error(
           photoPaths.length > 0
-            ? "Some photos couldn't be attached. Your note was still sent."
-            : "Your photos couldn't be attached. Your note was still sent.",
+            ? "Some photos couldn’t be attached. Your note was still sent."
+            : "Your photos couldn’t be attached. Your note was still sent.",
         );
       }
 
@@ -311,7 +311,7 @@ export function CompletionChoiceSheet({
       report(err instanceof Error ? err : new Error(String(err)), {
         tags: { source: "CompletionChoiceSheet.submitRevision" },
       });
-      toast.error("Couldn't send that. Please try again.");
+      toast.error("Couldn’t send that. Try again.");
     } finally {
       setSubmitting(false);
     }

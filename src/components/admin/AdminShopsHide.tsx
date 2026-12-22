@@ -36,7 +36,7 @@ export function ShopVisibilityButton({ shopId, shopName, hidden }: { shopId: str
       toast(hidden ? "The shop shows again. Its owner was told." : "Shop hidden. Its owner was told why.");
       setOpen(false);
     },
-    onError: (e: Error & { userMessage?: string }) => toast.error(e.userMessage ?? "That didn't save. Try again."),
+    onError: (e: Error & { userMessage?: string }) => toast.error(e.userMessage ?? "That didn’t save. Try again."),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["admin-shops-directory"] });
       void qc.invalidateQueries({ queryKey: ["admin-shops-queue"] });

@@ -235,7 +235,7 @@ const PhotoProof = ({ jobId, type, existingUrls, onUploaded, triggerLabel, chip,
     }
     if (failedUploads > 0) {
       toast.warning(
-        `${failedUploads} of ${files.length} photos didn't upload — the rest were attached.`,
+        `${failedUploads} of ${files.length} photos didn’t upload. The rest were attached.`,
       );
     }
 

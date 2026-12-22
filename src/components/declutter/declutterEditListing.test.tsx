@@ -153,7 +153,7 @@ describe("DC-8: a live listing's photos", () => {
     fireEvent.change(document.getElementById("sell-files")!, { target: { files: [jpg("bad.jpg")] } });
     fireEvent.click(screen.getByRole("checkbox", { name: TAX_TICK_LABEL }));
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Your words were saved, but a photo change didn't go through. Open Edit and try the photo again."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Your words were saved, but a photo change didn’t go through. Open Edit and try the photo again."));
     expect(calls).toEqual(["edit", "check:i1"]);
     expect(onDone).not.toHaveBeenCalled();
   });

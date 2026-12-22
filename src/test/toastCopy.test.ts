@@ -45,15 +45,16 @@
  * interpolated message followed by ". " (serverMessageSentenceEnd.test.ts),
  * functions.invoke transport errors (edgeFunctionErrorReachesTheUser.test.ts).
  *
- * @mutate src/components/PayoutSetupForm.tsx | toast.error(userFacingError(err, wordInLang("mny.ps.dashFailed", "We couldn't open your Stripe dashboard. Try again in a moment."))); | toast.error(err instanceof Error ? err.message : wordInLang("mny.ps.dashFailed", "We couldn't open your Stripe dashboard. Try again in a moment."));
- * @mutate src/components/admin/AdminExport.tsx | toast.error(userFacingError(queryErr, "Couldn't export that — try again.")); | toast.error("Export failed: " + queryErr.message);
- * @mutate src/components/profile/SubscriptionTab.tsx | toast.error(err.message); | toast.error("Couldn't start checkout — try again?");
- * @mutate src/components/admin/AdminUserNotes.tsx | "Couldn't save that note — try again." | "Couldn't save that note — try again"
- * @mutate src/pages/profile/AutoTip.tsx | "Couldn't save these settings — try again?" | "Couldn't save these settings — try again"
- * @mutate src/lib/i18n/enMessages.ts | "msg.strike1": "Sharing contact info or taking business off-platform isn't allowed. | "msg.strike1": "⚠️ Warning: Sharing contact info or taking business off-platform isn't allowed.
+ * @mutate src/components/PayoutSetupForm.tsx | toast.error(userFacingError(err, wordInLang("mny.ps.dashFailed", "Couldn’t open your Stripe dashboard. Try again in a moment."))); | toast.error(err instanceof Error ? err.message : wordInLang("mny.ps.dashFailed", "Couldn’t open your Stripe dashboard. Try again in a moment."));
+ * @mutate src/components/admin/AdminExport.tsx | toast.error(userFacingError(queryErr, "Couldn’t export that. Try again.")); | toast.error("Export failed: " + queryErr.message);
+ * @mutate src/components/profile/SubscriptionTab.tsx | toast.error(err.message); | toast.error("Couldn’t start checkout. Try again.");
+ * @mutate src/components/admin/AdminUserNotes.tsx | "Couldn’t save that note. Try again." | "Couldn't save that note — try again"
+ * @mutate src/pages/profile/AutoTip.tsx | "Couldn’t save these settings. Try again." | "Couldn't save these settings — try again"
+ * @mutate src/lib/i18n/enMessages.ts | "msg.strike1": "Sharing contact info or taking business off-platform isn’t allowed. | "msg.strike1": "⚠️ Warning: Sharing contact info or taking business off-platform isn't allowed.
  * @mutate src/lib/i18n/enMessages.ts | "Sign in to continue." | "You must be logged in."
+ * @mutate src/components/admin/AdminUserNotes.tsx | "Couldn’t save that note. Try again." | "Please try to save that note again."
  * @mutate src/lib/fileExport.ts | download it from Louisiana Helpr on the web. | download it from helpr on the web.
- * @mutate src/components/admin/AdminMarketing.tsx | toast.error(userFacingError(e, "Couldn't send that — try again.")); | toast.error("Send failed");
+ * @mutate src/components/admin/AdminMarketing.tsx | toast.error(userFacingError(e, "Couldn’t send that. Try again.")); | toast.error("Send failed");
  * @mutate scripts/toast-inventory.mjs | if (ext) return returnedExpressions(ext.fn).flatMap((e) => copyLeaves(e, ext.sf, depth + 1, seen, fragment)); | if (ext) return [];
  * @mutate scripts/toast-inventory.mjs | const helper = ts.isCallExpression(node) ? copyHelperOf(node, sf) : null; | const helper = null;
  * @mutate scripts/toast-inventory.mjs | return own ? { fn: own, sf } : importedFunction(sf, local, hops + 1); | return own ? { fn: own, sf } : null;
@@ -62,8 +63,8 @@
  * (PHONE_IN_USE_MESSAGE reaches the member through saveMyPhone's answer, not a toast literal: its wording is pinned in
  *  src/lib/mutationResult.phoneInUse.test.ts.)
  * @mutate src/lib/cancelRefundCopy.ts | Job cancelled. Most of your payment comes back | Job cancelled! Most of your payment comes back
- * @mutate src/lib/declutter/errors.ts | const GENERIC = "That didn't work on our end. Try again in a minute."; | const GENERIC = "Something went wrong. Please try again.";
- * @mutate src/lib/shops/errors.ts | const GENERIC = "Couldn't do that just now. Check your connection and try again."; | const GENERIC = "Something went wrong. Please try again.";
+ * @mutate src/lib/declutter/errors.ts | const GENERIC = "That didn’t work on our end. Try again in a minute."; | const GENERIC = "Something went wrong. Try again.";
+ * @mutate src/lib/shops/errors.ts | const GENERIC = "Couldn’t do that just now. Check your connection and try again."; | const GENERIC = "Something went wrong. Try again.";
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -192,6 +193,15 @@ describe("toast copy (Q228)", () => {
   it("no exclamation marks and no emoji", () => {
     expect(COPY.filter((l) => /!/.test(l.text)).map(at)).toEqual([]);
     expect(COPY.filter((l) => /\p{Extended_Pictographic}/u.test(l.text)).map(at)).toEqual([]);
+  });
+
+  it("one failure pattern: “Couldn’t <verb> <thing>. Try again.” (FTU-1612)", () => {
+    const failures = COPY.filter((l) => FAILURE_KINDS.has(l.kind));
+    expect(failures.length).toBeGreaterThan(300);
+    // ${…} holes are code, so a quote inside one is not copy.
+    const words = (l: Leaf) => l.text.replace(/\$\{[^}]*\}/g, "…");
+    const off = failures.filter((l) => / — |[A-Za-z]'[A-Za-z]|try again\?|\bplease\b/i.test(words(l)));
+    expect(off.map(at), "two sentences, a curly apostrophe, no “please”, no question").toEqual([]);
   });
 
   it("no vague failure: every 'X failed' says what to do next", () => {

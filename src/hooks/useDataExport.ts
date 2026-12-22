@@ -65,7 +65,7 @@ export function useDataExport(userId: string | null | undefined) {
       // alerts keep matching after the move.
       report(err, { tags: { source: "LegalTab.exportData" } });
       hapticError();
-      toast.error("We couldn't put your data together just now — try again or email support.");
+      toast.error("Couldn’t put your data together just now. Try again or email support.");
     } finally {
       running.current = false;
       setExporting(false);

@@ -11,7 +11,7 @@
 // already paid from another tab went on to pay a second job) were red against
 // 01f8eab54: payment started for job-1.
 //
-// @mutate src/pages/post-job/useJobSubmit.ts |   toast.error("Your job posted, but it isn't linked to the repair request", { |   void ("Your job posted, but it isn't linked to the repair request", {
+// @mutate src/pages/post-job/useJobSubmit.ts |   toast.error("Your job posted, but it isn’t linked to the repair request", { |   void ("Your job posted, but it isn’t linked to the repair request", {
 // @mutate src/pages/post-job/useJobSubmit.ts |     if (await mod.linkMaintenanceJob(requestId, jobId)) return "go"; |     await mod.linkMaintenanceJob(requestId, jobId); return "go";
 // @mutate src/pages/post-job/useJobSubmit.ts |   if (now === undefined) return "stop"; |   if (now === undefined) return "go";
 // @mutate src/pages/post-job/useJobSubmit.ts |   if (now?.alreadyPosted) return "stop"; |   if (now === null) return "stop";
@@ -238,7 +238,7 @@ const post = async () => {
   const { result } = renderHook(() => useJobSubmit(params({ maintenanceRequestId: REQUEST })));
   await act(async () => { await result.current.handleSubmit(); });
 };
-const NOT_LINKED = "Your job posted, but it isn't linked to the repair request";
+const NOT_LINKED = "Your job posted, but it isn’t linked to the repair request";
 
 beforeEach(() => {
   uploads = [];

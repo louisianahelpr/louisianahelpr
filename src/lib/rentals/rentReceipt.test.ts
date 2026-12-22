@@ -65,7 +65,7 @@ describe("saveRentReceipt on the web", () => {
     URL.createObjectURL = (() => { throw boom; }) as typeof URL.createObjectURL;
     await expect(saveRentReceipt("r.txt", "x")).resolves.toBeUndefined();
     expect(clicked).toEqual([]);
-    expect(toasts).toEqual([["error", "Couldn't download the receipt. Try again."]]);
+    expect(toasts).toEqual([["error", "Couldn’t download the receipt. Try again."]]);
     expect(reports).toHaveLength(1);
     expect(reports[0].err).toBe(boom);
     expect(reports[0].opts.tags).toEqual({ source: "rentReceipt.download" });

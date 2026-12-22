@@ -149,11 +149,11 @@ export const enJobPoster = {
   "jp.adminPayStuck.confirm": "Pay {name}",
   "jp.adminPayStuck.cancel": "Cancel",
   "jp.adminPayStuck.done": "Paid. {name}'s payout is sent in {days} days. Both sides were told the day.",
-  "jp.adminPayStuck.fail": "Couldn't pay the Helpr. Nothing was moved. Try again.",
+  "jp.adminPayStuck.fail": "Couldn’t pay the Helpr. Nothing was moved. Try again.",
   "jp.adminPayStuck.theHelpr": "the Helpr",
   "jp.adminPayStuck.thisJob": "this job",
   // JOB-563 review: Manual Override offers no Re-open when the money can't follow (refunded, paid out, or held for a Helpr).
-  "jp.adminOverrideNoReopen": "There's no Re-open here because this job's money was refunded or paid out, or is held for its Helpr. The person who posted it can post it again as a new job.",
+  "jp.adminOverrideNoReopen": "There’s no Re-open here because this job’s money was refunded or paid out, or is held for its Helpr. The person who posted it can post it again as a new job.",
   // Fix queue 12-03 Q3-24 (FTU-0248): the "Offer sent" sheet previews both confirmations the poster will owe.
   "jp.wn.yourHelpr": "your Helpr",
   "jp.wn.dayBefore": "The day before: confirm it's still on",
@@ -220,8 +220,8 @@ export const enJobPoster = {
   "jp.hire.heldSafetyCapped": "Louisiana Helpr holds it and releases it to {name} after the job is done. If {name} says no or doesn't answer, your card isn't charged.",
   // JOB-178 (Q4-58): the poster's Withdraw offer confirm and its toasts (useWithdrawOffer.tsx).
   "jp.wd.yourHelpr": "Your Helpr",
-  "jp.wd.notReady": "Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.",
-  "jp.wd.failed": "Your offer wasn't withdrawn. Try again.",
+  "jp.wd.notReady": "Withdrawing an offer isn’t ready yet. Your offer is still out; you can cancel the job instead.",
+  "jp.wd.failed": "Your offer wasn’t withdrawn. Try again.",
   "jp.wd.done": "Offer withdrawn. Your job is open to other Helprs again.",
   "jp.wd.doneUnpaid": "Offer withdrawn. Your job opens to other Helprs once its payment arrives.",
   "jp.wd.action": "Withdraw offer",

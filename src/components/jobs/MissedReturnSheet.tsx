@@ -75,7 +75,7 @@ export function MissedReturnSheet({
       onOpenChange(false);
       onSent();
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't send that. Check your connection and try again."));
+      toast.error(userFacingError(err, "Couldn’t send that. Check your connection and try again."));
     } finally {
       setBusy(false);
     }

@@ -107,7 +107,7 @@ export const notifyJobParty = async (
     toast.error(
       mutationErrorMessage(
         err,
-        `That change is saved, but ${who} couldn't be notified — tell them directly.`,
+        `That change is saved, but ${who} couldn’t be notified. Tell them directly.`,
       ),
     );
   }

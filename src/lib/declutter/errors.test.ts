@@ -20,7 +20,7 @@ import {
   declutterErrorMessage,
 } from "./errors";
 
-const GENERIC = "That didn't work on our end. Try again in a minute.";
+const GENERIC = "That didn’t work on our end. Try again in a minute.";
 
 describe("the copy tables", () => {
   const all = { ...DECLUTTER_ERROR_COPY, ...DECLUTTER_CLIENT_ERROR_COPY };

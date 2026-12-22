@@ -153,7 +153,7 @@ function ShareJobPhotosRow({ profile }: { profile: Profile | null }) {
       void refresh();
     } catch (err) {
       setOn(!next);
-      toast.error(mutationErrorMessage(err, "Couldn't save that setting. Please try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t save that setting. Try again."));
     } finally {
       setSaving(false);
     }

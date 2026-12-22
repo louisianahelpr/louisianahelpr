@@ -50,7 +50,7 @@ export const BillHelprFaultButton = ({ jobId }: { jobId: string }) => {
       setUnbilled({ jobId, value: false });
     } catch (err: unknown) {
       report(err, { tags: { source: "money.adminRefund", action: "admin_bill_helpr_fault", screen: "/admin" }, context: { jobId } });
-      toast.error(userFacingError(err, "Couldn't bill the Helpr. Try again."));
+      toast.error(userFacingError(err, "Couldn’t bill the Helpr. Try again."));
     } finally {
       inFlight.current = false;
       setSending(false);

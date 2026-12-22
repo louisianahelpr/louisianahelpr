@@ -111,7 +111,7 @@ export function PetForm({
       !confirmedDuplicate
     ) {
       setConfirmedDuplicate(true);
-      toast.warning(`You already have a pet named ${form.name.trim()} — tap Save again if this is a different ${form.species}.`);
+      toast.warning(`You already have a pet named ${form.name.trim()}. Tap Save again if this is a different ${form.species}.`);
       return;
     }
     setSaving(true);
@@ -123,7 +123,7 @@ export function PetForm({
       onClose();
     } catch (err) {
       report(err, { tags: { area: "pet_profiles.save" } });
-      toast.error("Couldn't save pet profile — please try again.");
+      toast.error("Couldn’t save pet profile. Try again.");
       hapticError();
     } finally {
       setSaving(false);

@@ -749,7 +749,7 @@ describe("the checks can fail (the original bug, pinned)", () => {
         toast.error(
           /not_abortable/.test(error.message)
             ? "This job has already moved on. Refresh the page and take another look."
-            : "We couldn’t send that — check your connection and try again.",
+            : "We couldn’t send that. Check your connection and try again.",
         );
       }
     };`;
@@ -778,7 +778,7 @@ describe("the checks can fail (the original bug, pinned)", () => {
       const a = await supabase.rpc("mark_helper_arrival", {});
       toast.error(rpcErrorMessage("mark_helper_arrival", a.error) ?? "x");
       const b = await supabase.rpc("mark_helper_arrival", {});
-      toast.error("Couldn't mark you arrived — try again?");`;
+      toast.error("Couldn’t mark you arrived. Try again.");`;
     const sites = new Map([["mark_helper_arrival", [{ file: "f.tsx", line: 2 }, { file: "f.tsx", line: 4 }]]]);
     const copy: CopyTable = { mark_helper_arrival: { job_not_found: "This job no longer exists." } };
     expect(findUnwired(sites, copy, () => text)).toEqual(["f.tsx:2,4 calls mark_helper_arrival 2x but reads its copy 1x"]);

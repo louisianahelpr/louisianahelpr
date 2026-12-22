@@ -147,7 +147,7 @@ export function AdminApprovalEscalations() {
       } else {
         const res = await supabase.rpc("resolve_approval_escalation", { p_job_id: row.job_id });
         if (res.error && isMissingRpcNamed(res.error, "resolve_approval_escalation")) {
-          toast.error("This queue's functions aren't deployed yet — nothing was recorded.");
+          toast.error("This queue’s functions aren’t deployed yet. Nothing was recorded.");
           return;
         }
         if (unwrap(res) === true) toast.success("Marked reviewed. The escrow is untouched.");
@@ -159,7 +159,7 @@ export function AdminApprovalEscalations() {
       report(err, { tags: { source: `AdminApprovalEscalations.${what}` }, context: { jobId: row.job_id } });
       toast.error(
         (what === "review" ? rpcErrorMessage("resolve_approval_escalation", err) : null) ??
-          userFacingError(err, what === "approve" ? "Couldn't approve that job — nothing was moved. Try again." : "Couldn't record that review — try again."),
+          userFacingError(err, what === "approve" ? "Couldn’t approve that job. Nothing was moved. Try again." : "Couldn’t record that review. Try again."),
       );
     } finally {
       inFlight.current.delete(row.job_id);

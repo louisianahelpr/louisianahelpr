@@ -204,17 +204,17 @@ export function CrewMemberSection({
       return CREW_ACCEPT_COPY.accepted;
     });
   const onSetOut = () =>
-    run("onTheWay", "We couldn't mark you on the way. Please try again.", async () => {
+    run("onTheWay", "We couldn’t mark you on the way. Try again.", async () => {
       await crewMemberOnTheWay(app.job_id, await readFix());
       return "You're on your way.";
     });
   const onArrive = () =>
-    run("arrival", "We couldn't check you in. Please try again.", async () => {
+    run("arrival", "We couldn’t check you in. Try again.", async () => {
       const verdict = await crewMemberMarkArrival(app.job_id, await readFix());
       return arrivalVerdictMessage(verdict);
     }, true);
   const onDone = () =>
-    run("markDone", "We couldn't mark your part done. Please try again.", async () => {
+    run("markDone", "We couldn’t mark your part done. Try again.", async () => {
       const res = await crewMemberMarkDone(app.job_id);
       if (res.jobComplete) return "Your part is done, and so is the whole crew's.";
       return res.crewRemaining && res.crewRemaining > 0
@@ -233,7 +233,7 @@ export function CrewMemberSection({
       hapticError();
       const copy = rpcErrorMessage("helper_cancel_booking", error);
       if (!copy) report(error, { tags: { source: "CrewMemberSection.cancel" } });
-      toast.error(copy ?? "We couldn't take you off this job. Please try again.");
+      toast.error(copy ?? "Couldn’t take you off this job. Try again.");
       return;
     }
     setCancelOpen(false);
@@ -245,12 +245,12 @@ export function CrewMemberSection({
     hapticError(); // leaving a crew is not a success moment
     toast.warning(
       action === "temp_ban"
-        ? "You're off this crew. Third strike: your account is suspended for 7 days."
+        ? "You’re off this crew. Third strike: your account is suspended for 7 days."
         : action === "warning"
-          ? "You're off this crew. Final warning: one more strike is a 7-day suspension."
+          ? "You’re off this crew. Final warning: one more strike is a 7-day suspension."
           : action && action !== "none"
-            ? "You're off this crew. This counts as a reliability strike."
-            : "You're off this crew.",
+            ? "You’re off this crew. This counts as a reliability strike."
+            : "You’re off this crew.",
     );
     await refresh();
     navigate("/jobs");

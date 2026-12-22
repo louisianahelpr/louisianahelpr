@@ -76,7 +76,7 @@ export function editJobTextProblem(title: string, description: string): string |
 }
 
 /** JOB-228: the access note was saved, then the job's other changes were refused. */
-export const NOTE_SAVED_REST_NOT = "Your access note was saved, but your other changes weren't.";
+export const NOTE_SAVED_REST_NOT = "Your access note was saved, but your other changes weren’t.";
 
 export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
   // A0-L1: one id for "Date needed" and whichever date control is showing.
@@ -248,10 +248,10 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
     } catch (err) {
       hapticError();
       if (noteSaved) {
-        toast.error(`${NOTE_SAVED_REST_NOT} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, "Please try them again.")}`);
+        toast.error(`${NOTE_SAVED_REST_NOT} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, "Try them again.")}`);
         onSaved();
       } else {
-        toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, "We couldn't save your changes — please try again."));
+        toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, "Couldn’t save your changes. Try again."));
       }
     } finally {
       setSaving(false);

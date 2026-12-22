@@ -327,7 +327,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
         supabase.from("jobs").select(columns).eq("id", rebookId).single(),
       ).then(({ data: raw, error }) => {
         if (error || !raw) {
-          toast.error("Couldn't load the previous job for rebooking — please fill in the details manually.");
+          toast.error("Couldn’t load the previous job for rebooking. Fill in the details manually.");
           return;
         }
         // Runtime Zod check at this Supabase boundary — see validateResult.ts.
@@ -411,7 +411,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
       (p) => {
         if (!live) return;
         if (!p) {
-          toast.error("Couldn't load that checkout — fill in the cleaning job yourself.");
+          toast.error("Couldn’t load that checkout. Fill in the cleaning job yourself.");
           return;
         }
         if (p.alreadyPosted) {
@@ -436,7 +436,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
       },
       (err) => {
         report(err, { severity: "warning", tags: { source: "useJobFormEffects.turnoverPrefill" } });
-        if (live) toast.error("Couldn't load that checkout — fill in the cleaning job yourself.");
+        if (live) toast.error("Couldn’t load that checkout. Fill in the cleaning job yourself.");
       },
     );
     return () => { live = false; };
@@ -469,7 +469,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
         if ((err as { designedRefusal?: unknown } | null)?.designedRefusal !== true) {
           report(err, { severity: "warning", tags: { source: "useJobFormEffects.declutterSetupPrefill" } });
         }
-        if (live) toast.error("Couldn't load that purchase. Fill in the job yourself.");
+        if (live) toast.error("Couldn’t load that purchase. Fill in the job yourself.");
       },
     );
     return () => { live = false; };
@@ -538,7 +538,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
       (p) => {
         if (!live) return;
         if (!p || p.notApproved) {
-          toast.error("Couldn't load that repair request — fill in the job yourself.");
+          toast.error("Couldn’t load that repair request. Fill in the job yourself.");
           onMaintenanceUnusable?.(null);
           return;
         }
@@ -567,7 +567,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
       (err) => {
         report(err, { severity: "warning", tags: { source: "useJobFormEffects.maintenancePrefill" } });
         if (live) {
-          toast.error("Couldn't load that repair request — fill in the job yourself.");
+          toast.error("Couldn’t load that repair request. Fill in the job yourself.");
           onMaintenanceUnusable?.(null);
         }
       },
@@ -654,7 +654,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     if (!authUserId || offerToHelperId !== authUserId) return;
     setOfferToHelperId(null);
     setOfferToHelperName("");
-    toast.error("You can't send a job offer to yourself. It will post as an open job.");
+    toast.error("You can’t send a job offer to yourself. It will post as an open job.");
   }, [authUserId, offerToHelperId]);
 
   // Auto-lookup parish from zip (for Louisiana sales tax)

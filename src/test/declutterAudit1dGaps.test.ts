@@ -5,7 +5,7 @@
  *  - D4-7: the haul-away link stopped at "What do you need done?" and never said it was the haul-away. It opens at
  *    Details (PREFILL_OPENS_DETAILS) with a "Haul-away for N items" line.
  *  - D4-13: Sell a bunch showed a grey "40" in an empty Price box (it read like a value) and cut the title.
- *  - D4-14: going offline mid-post said "Something went wrong. Please try again."
+ *  - D4-14: going offline mid-post said "Something went wrong. Try again."
  *
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |               <Link to={movingDayPostJobPath(current ?? date)}>{t("lp.mv.hire")}</Link> |               <Link to="/post-job">{t("lp.mv.hire")}</Link>
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | <Link to={haulAwayPostJobPath(plan.ids)}>{t("lp.mv.haul")}</Link> | <Link to="/post-job">{t("lp.mv.haul")}</Link>
@@ -125,7 +125,7 @@ describe("D4-14: a Declutter call that never reached the server says so", () => 
     vi.stubGlobal("navigator", { ...navigator, onLine: true });
     expect(declutterErrorMessage(new Error("TypeError: Failed to fetch"))).toBe(CONNECTION_TROUBLE_COPY);
     expect(declutterErrorMessage(new Error("Load failed"))).toBe(CONNECTION_TROUBLE_COPY);
-    expect(declutterErrorMessage(new Error("boom"))).toBe("That didn't work on our end. Try again in a minute.");
+    expect(declutterErrorMessage(new Error("boom"))).toBe("That didn’t work on our end. Try again in a minute.");
     expect(declutterErrorMessage(Object.assign(new Error("x"), { userMessage: "Its own words." }))).toBe("Its own words.");
   });
 

@@ -126,7 +126,7 @@ export function MarketingQueue({
       onChanged();
     } catch (err) {
       report(err, { tags: { source: "MarketingQueue.action" }, context: { id: row.id } });
-      toast.error(mutationErrorMessage(err, "Couldn't do that — try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t do that. Try again."));
     } finally {
       setBusyId(null);
     }

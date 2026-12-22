@@ -63,7 +63,7 @@ function BackgroundCheckCard({ status }: { status: string }) {
       if (error) {
         // FunctionsHttpError hides the real reason in the response body.
         toast.error(
-          await functionErrorMessage(error, "Couldn't start your background check. Please try again."),
+          await functionErrorMessage(error, "Couldn’t start your background check. Try again."),
         );
         hapticError();
         return;
@@ -74,14 +74,14 @@ function BackgroundCheckCard({ status }: { status: string }) {
         return;
       }
       if (!data?.url) {
-        toast.error("Couldn't start your background check. Please try again.");
+        toast.error("Couldn’t start your background check. Try again.");
         hapticError();
         return;
       }
       await openExternalUrl(data.url);
     } catch (err) {
       report(err, { tags: { area: "background_check.start" } });
-      toast.error("Couldn't start your background check — try again?");
+      toast.error("Couldn’t start your background check. Try again.");
       hapticError();
     } finally {
       setLoading(false);

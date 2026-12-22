@@ -1074,7 +1074,7 @@ describe("the photo-first Declutter item page", () => {
       expect(screen.queryByText("No longer available.")).toBeNull();
       // DEC-071: the reason shows (declutterErrorMessage). FTUD-285 (d0679724a0): a server-side failure (here a 503) is
       // ours, so it no longer blames the member's connection.
-      expect(screen.getByText("That didn't work on our end. Try again in a minute.")).toBeInTheDocument();
+      expect(screen.getByText("That didn’t work on our end. Try again in a minute.")).toBeInTheDocument();
       expect(screen.queryByText(/Check your connection/)).toBeNull();
       state.itemFails = false;
       fireEvent.click(screen.getByRole("button", { name: "Try again" }));

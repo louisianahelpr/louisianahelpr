@@ -181,7 +181,7 @@ const AdminUsers = () => {
     }
     if (error) {
       console.error("[AdminUsers] loadProfiles:", error);
-      toast.error("Couldn't load users — refresh to retry.");
+      toast.error("Couldn’t load users. Refresh to retry.");
     } else if (data) {
       setProfiles(data);
       // Load supplemental data in parallel (non-blocking). `profiles` (the

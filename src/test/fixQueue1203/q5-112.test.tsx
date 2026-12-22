@@ -147,7 +147,7 @@ describe("Q5-112 You, profiles, settings", () => {
   });
 
   it("FTU-1385 review: the copy-link failure toast goes through the dictionary", () => {
-    expect(code("src/components/ReferralSection.tsx")).toContain('toast.error(wordInLang("ref.copyLinkFailed", `Couldn\'t copy. Your link is ${url}`, { url }));');
+    expect(code("src/components/ReferralSection.tsx")).toContain('toast.error(wordInLang("ref.copyLinkFailed", `Couldn’t copy. Your link is ${url}`, { url }));');
     expect(esAccount["ref.copyLinkFailed"]).toBe("No se pudo copiar. Su enlace es {url}");
   });
 

@@ -1,6 +1,6 @@
 /**
  * NB-007: the three native photo call sites showed "Couldn't open your photos.
- * Please try again." for a back-out, a denied permission and a real failure
+ * Try again." for a back-out, a denied permission and a real failure
  * alike. Cancel is silent, denial points at Settings (and is not reported as an
  * error), a real failure keeps the retry copy. Inventory: every src/ file that
  * calls pickImagesNative/takePhotoNative must route its catch through
@@ -8,7 +8,7 @@
  *
  * @mutate src/lib/nativeCamera.ts | if (CANCELLED.test(m)) return null; // NB-007 cancel is silent | // NB-007 cancel is silent
  * @mutate src/lib/nativeCamera.ts | copy: t(kind === "camera" ? "msg.cam.cameraOff" : "msg.cam.photosOff"), // NB-007 denied | copy: t(kind === "camera" ? "msg.cam.cameraFail" : "msg.cam.photosFail"),
- * @mutate src/components/PhotoProof.tsx | const failure = pickerFailure(err, "photos"); | const failure = { copy: "Couldn't open your photos. Please try again.", isError: true };
+ * @mutate src/components/PhotoProof.tsx | const failure = pickerFailure(err, "photos"); | const failure = { copy: "Couldn’t open your photos. Try again.", isError: true };
  */
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -35,7 +35,7 @@ describe("native picker outcomes are told apart (NB-007)", () => {
   });
   it("a real failure keeps the retry copy and is reported", () => {
     expect(pickerFailure(new Error("Error processing image"), "photos")).toEqual({
-      copy: "Couldn't open your photos. Please try again.",
+      copy: "Couldn’t open your photos. Try again.",
       isError: true,
     });
   });

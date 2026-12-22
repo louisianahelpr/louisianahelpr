@@ -262,7 +262,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
       hapticSuccess();
     } catch (err) {
       hapticError();
-      toast.error(userFacingError(err, "Couldn't send your documents — try again?"));
+      toast.error(userFacingError(err, "Couldn’t send your documents. Try again."));
       // Objects we uploaded but couldn't attach to the profile are
       // unreferenced. Clear them so a failed send doesn't litter the private
       // bucket; the drafts stay put so the retry works.
@@ -284,13 +284,13 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
       if (!isStorageObjectPath(path)) {
         const safe = safeDocumentUrl(path);
         if (safe) photoViewer.show(safe, "Your document");
-        else toast.error("This document link isn't one we can open.");
+        else toast.error("This document link isn’t one we can open.");
         return;
       }
       await photoViewer.showSigned(async () => {
         const { data, error } = await supabase.storage.from("user-documents").createSignedUrl(path, 300);
         return error || !data ? null : data.signedUrl;
-      }, "Your document", () => toast.error("Couldn't generate a view link."));
+      }, "Your document", () => toast.error("Couldn’t generate a view link."));
       return;
     }
     // A PDF, Word file or HEIC opens in the app's own document viewer (owner 2026-11-15). Only a storage path is
@@ -299,14 +299,14 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
     if (!isStorageObjectPath(path)) {
       const safe = openableDocumentUrl(path);
       if (safe) docs.show(safe, label);
-      else toast.error("This document link isn't one we can open.");
+      else toast.error("This document link isn’t one we can open.");
       return;
     }
     const { data: signed, error } = await supabase.storage
       .from("user-documents")
       .createSignedUrl(path, 300);
     if (error || !signed) {
-      toast.error("Couldn't generate a view link.");
+      toast.error("Couldn’t generate a view link.");
       return;
     }
     docs.show(signed.signedUrl, label);
@@ -343,7 +343,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
     } catch (err) {
       setRemoving(false);
       hapticError();
-      toast.error(mutationErrorMessage(err, "We couldn't update your credentials — please try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t update your credentials. Try again."));
       return;
     }
     setRemoving(false);
@@ -403,7 +403,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
     } catch (err) {
       setSavingName(false);
       hapticError();
-      toast.error(mutationErrorMessage(err, "We couldn't save your business name — please try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t save your business name. Try again."));
       return;
     }
     setSavingName(false);

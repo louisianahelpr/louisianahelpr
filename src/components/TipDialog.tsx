@@ -114,7 +114,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
     } catch (err: unknown) {
       hapticError();
       report(err, { tags: { source: "money.tip", action: "tip", screen: currentScreen() }, context: { jobId } });
-      toast.error(userFacingError(err, "Couldn't send your tip — try again?"));
+      toast.error(userFacingError(err, "Couldn’t send your tip. Try again."));
     } finally {
       setSending(false);
     }

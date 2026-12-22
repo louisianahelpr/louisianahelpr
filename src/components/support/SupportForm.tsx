@@ -202,9 +202,9 @@ export function SupportForm({ variant = "page", onBack }: { variant?: "page" | "
           (error
             ? await functionErrorMessage(
                 error,
-                wl("fd.sup.err.send", "We couldn’t send that. Please try again."),
+                wl("fd.sup.err.send", "Couldn’t send that. Try again."),
               )
-            : wl("fd.sup.err.send", "We couldn’t send that. Please try again.")),
+            : wl("fd.sup.err.send", "Couldn’t send that. Try again.")),
       );
       return;
     }

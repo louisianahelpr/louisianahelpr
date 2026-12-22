@@ -41,6 +41,6 @@ describe("Rentals error copy is exact (both ways)", () => {
   });
   it("maps a server error to its words, and an unknown one to a generic line", () => {
     expect(rentalsErrorMessage({ message: "ownership_not_approved" })).toMatch(/admin has checked/);
-    expect(rentalsErrorMessage({ message: "weird" })).toBe("Couldn't do that just now. Check your connection and try again.");
+    expect(rentalsErrorMessage({ message: "weird" })).toBe("Couldn’t do that just now. Check your connection and try again.");
   });
 });

@@ -233,7 +233,7 @@ export function PostedJobActions({
         }
       } catch (err) {
         hapticError();
-        toast.error(mutationErrorMessage(err, "We couldn't escalate that — please try again."));
+        toast.error(mutationErrorMessage(err, "Couldn’t escalate that. Try again."));
         return;
       }
       hapticSuccess();
@@ -285,8 +285,8 @@ export function PostedJobActions({
         // was doing something.
         toast.error(
           expected
-            ? (lifecycleErrorMessage(error) ?? "We couldn't mark that resolved — please try again.")
-            : "We couldn't mark that resolved — please try again.",
+            ? (lifecycleErrorMessage(error) ?? "Couldn’t mark that resolved. Try again.")
+            : "Couldn’t mark that resolved. Try again.",
         );
         return;
       }
@@ -302,7 +302,7 @@ export function PostedJobActions({
       if (releaseError || releaseData?.error) {
         report(releaseError ?? new Error(String(releaseData?.error)), { tags: { source: "PostedJobCard.resolveDisputeRelease" }, context: { job_id: job.id } });
         hapticError();
-        toast.error("Dispute closed, but the payment didn't release. Contact support so we can finish it.");
+        toast.error("Dispute closed, but the payment didn’t release. Contact support so we can finish it.");
         onActionComplete();
         return;
       }

@@ -49,7 +49,7 @@ export const enIdentity = {
   "idv.btn.gotIt": "Got it",
   "idv.btn.notNow": "Not now",
   "idv.btn.retry": "Try again with Stripe",
-  "idv.err.start": "We couldn't start the ID check. Try again in a moment.",
+  "idv.err.start": "Couldn’t start the ID check. Try again in a moment.",
   "idv.err.startShort": "We couldn't start the ID check",
   "idv.verified.bodyOffer": "Your ID check is done. Send your offer again.",
   "idv.verified.bodyDeliver": "You're verified. Tap Accept delivery to take it.",
@@ -84,7 +84,7 @@ export const enIdentity = {
   "idv.card.aria": "Verify your ID",
   "idv.card.compactStartTitle": "Verify your ID before you head out",
   "idv.card.compactCheckingTitle": "Stripe is checking your ID. You'll be told when you can head out.",
-  "idv.err.unavailable": "We couldn't open the ID check. Reload the page and try again.",
+  "idv.err.unavailable": "Couldn’t open the ID check. Reload the page and try again.",
 } as const;
 
 addEnglish(enIdentity);

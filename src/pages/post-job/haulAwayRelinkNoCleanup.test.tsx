@@ -22,7 +22,7 @@
 //
 // Q1922: when some items cannot go back on sale, the toast says so (all three undo sites).
 // @mutate src/pages/post-job/useJobSubmit.ts |         const notBack = haul ? await haul.undoHaulAwayForJob(haulAwayItemIds, jobData.id) : 0; |         const notBack = 0; if (haul) await haul.undoHaulAwayForJob(haulAwayItemIds, jobData.id);
-// @mutate src/pages/post-job/useJobSubmit.ts | Please try again.${stillOffSaleMessage(notBack)}` | Please try again.`
+// @mutate src/pages/post-job/useJobSubmit.ts | Try again.${stillOffSaleMessage(notBack)}` | Try again.`
 // @mutate src/pages/post-job/useJobSubmit.ts |             if (undo) notBack = await undo.undoHaulAwayForJob(haulAwayItemIds, attempt.jobId); |             if (undo) await undo.undoHaulAwayForJob(haulAwayItemIds, attempt.jobId);
 // @mutate src/pages/post-job/useJobSubmit.ts |         if (funded === true) { |         if (funded === true && false) {
 // @mutate src/pages/post-job/useJobSubmit.ts |     if (!deletable) { |     if (false) {
@@ -166,7 +166,7 @@ vi.mock("@/lib/declutter/haulAway", () => ({
     return ids.length;
   },
   undoHaulAwayForJob: async (_ids: string[], jobId: string) => { server.undos.push(jobId); return server.undoFailed; },
-  haulAwayErrorMessage: (e: { userMessage?: string }) => e.userMessage ?? "Something went wrong. Please try again.",
+  haulAwayErrorMessage: (e: { userMessage?: string }) => e.userMessage ?? "Something went wrong. Try again.",
 }));
 
 import { toast } from "sonner";

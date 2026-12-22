@@ -76,7 +76,7 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
   // dispute but it's not letting me".
   const getErrorMessage = (error: unknown) =>
     lifecycleErrorMessage(error) ??
-    userFacingError(error, "Couldn't file the dispute — try again?");
+    userFacingError(error, "Couldn’t file the dispute. Try again.");
 
   // Audit 11-20 night #17: photos are shrunk first (as job photos are); 5 MB is only the after-shrinking backstop.
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -123,7 +123,7 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
   const submitOnce = async () => {
     if (!reason) {
       hapticError();
-      toast.error("Please select a reason.");
+      toast.error("Select a reason.");
       return;
     }
     // The Submit button is already disabled without this, so reaching here
@@ -178,7 +178,7 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
       if (failedUploads > 0) {
         hapticError();
         toast.error(
-          `${failedUploads} of ${evidenceFiles.length} photo${evidenceFiles.length === 1 ? "" : "s"} didn't upload. Try again — your evidence matters here.`,
+          `${failedUploads} of ${evidenceFiles.length} photo${evidenceFiles.length === 1 ? "" : "s"} didn’t upload. Try again.`,
         );
         setSubmitting(false);
         return;

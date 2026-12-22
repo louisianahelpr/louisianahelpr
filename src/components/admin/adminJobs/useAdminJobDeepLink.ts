@@ -37,7 +37,7 @@ export function useAdminJobDeepLink(jobs: Job[], ready: boolean, openJob: (job: 
       if (row) openJob(row);
       else {
         if (error) report(error, { severity: "warning", tags: { source: "AdminJobs.deepLink" }, context: { jobId: target } });
-        toast.error(error ? "Couldn't open that job. Try again." : "That job could not be found.");
+        toast.error(error ? "Couldn’t open that job. Try again." : "That job could not be found.");
       }
     })();
     return () => { live = false; };

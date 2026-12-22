@@ -44,7 +44,7 @@ export function validate(draft: Draft, identified: boolean): Partial<Record<Fiel
 
     const email = draft.email.trim();
     if (!email) errors.email = wl("fd.sup.err.email", "We need an email address to reply to.");
-    else if (!EMAIL_RE.test(email)) errors.email = wl("fd.sup.err.emailBad", "That doesn't look like a valid email address.");
+    else if (!EMAIL_RE.test(email)) errors.email = wl("fd.sup.err.emailBad", "That doesn’t look like a valid email address.");
   }
 
   if (!draft.topic) errors.topic = wl("fd.sup.err.topic", "Choose what your message is about.");

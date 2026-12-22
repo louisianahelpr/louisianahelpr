@@ -232,9 +232,9 @@ describe("SHO-478: a refused deletion stays on screen, says what to do, and link
     expect(result.current.dialogProps.open).toBe(true);
     expect(result.current.dialogProps.deletingAccount).toBe(false);
     expect(toastError).not.toHaveBeenCalled();
-    invoke.mockResolvedValueOnce(refused({ error: "Couldn't verify account state. Please try again." }, 500));
+    invoke.mockResolvedValueOnce(refused({ error: "Couldn't verify account state. Try again." }, 500));
     act(() => { result.current.dialogProps.onDelete(async () => true); });
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn't verify account state. Please try again."));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn't verify account state. Try again."));
     expect(result.current.dialogProps.refusal).toBeNull();
   });
 
@@ -330,7 +330,7 @@ describe("SHO-478: a refused deletion stays on screen, says what to do, and link
 
   it("FTU-0609: the check fails open: a 500, an older deploy's 400 or a throw shows nothing and no toast", async () => {
     const { useDeleteAccount } = await import("@/hooks/useDeleteAccount");
-    for (const answer of [refused({ error: "Couldn't verify account state. Please try again." }, 500), refused({ error: "Invalid confirmation" }, 400)]) {
+    for (const answer of [refused({ error: "Couldn't verify account state. Try again." }, 500), refused({ error: "Invalid confirmation" }, 400)]) {
       invoke.mockResolvedValueOnce(answer);
       const { result, unmount } = renderHook(() => useDeleteAccount(), { wrapper: wrap(client()) });
       act(() => { result.current.requestDelete(); });

@@ -11,7 +11,7 @@ import { scanMessage } from "@/lib/messageScanner";
 import { POPUP_DIALOG_CLS, POPUP_SHEET_CLS } from "@/components/ui/popupFooter";
 
 // `toast` is a thin stub. `dismiss` is real to these tests: ApplyBody takes
-// down its own "You're offline" toast when the network returns (Q131).
+// down its own "You’re offline" toast when the network returns (Q131).
 const toastDismiss = vi.fn();
 // Payout setup OPEN here (owner pause of 2026-10-23 is the `payout_setup` switch):
 // this file tests the setup flow itself; the paused state is
@@ -347,7 +347,7 @@ describe("ApplyConfirmDialog contact filter", () => {
  * Q131 — the offline toast must not outlive the offline state.
  *
  * Measured on prod 2026-09-23 (e2e/prod-audit/interruptions.spec.ts "offline
- * mid-apply"): the "You're offline … Retry" toast is `critical` (stays until
+ * mid-apply"): the "You’re offline … Retry" toast is `critical` (stays until
  * dismissed) and was still on screen, beside the closed sheet, after the
  * helper came back online and apply_to_job had answered 200 — a false
  * sentence next to the confirmation, whose Retry offered to send the landed

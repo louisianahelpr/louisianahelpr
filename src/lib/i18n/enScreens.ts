@@ -37,7 +37,7 @@ export const enScreens = {
   "chat.delete": "Delete",
   "chat.report": "Report",
   "chat.block": "Block",
-  "chat.copyFailed": "Couldn't copy that message.",
+  "chat.copyFailed": "Couldn’t copy that message.",
   "chat.mute": "Mute notifications",
   "chat.dismiss": "Dismiss",
   "chat.listOptions": "Conversation list options",
@@ -57,7 +57,7 @@ export const enScreens = {
   "chat.deleteMessage": "Delete message",
   "chat.conversationFailed": "Couldn't load this conversation.",
   "chat.limit": "Messages are limited to {count} characters.",
-  "chat.editClosed": "The 15-minute edit window closed — that change wasn't saved.",
+  "chat.editClosed": "The 15-minute edit window closed. That change wasn’t saved.",
 
   // Log in
   "login.title": "Log in",
@@ -82,7 +82,7 @@ export const enScreens = {
   "login.verifying": "Verifying…",
   "login.differentAccount": "Use a different account",
   "login.confirmEmailFirst": "Confirm your email first. The link is in your inbox.",
-  "login.mfaCheckFailed": "Couldn’t verify your security settings — try again?",
+  "login.mfaCheckFailed": "Couldn’t verify your security settings. Try again.",
   "login.tooManyAttempts": "Too many attempts \u2014 try again in {minutes} min.",
   "login.mfaWrongCode": "That code didn’t match. Check your app and try again.",
   // Signup-confusion 11-19: the failed-login words (same for an unknown email and a wrong password, so they never say
@@ -172,7 +172,7 @@ export const enScreens = {
   "signup.finishFailed": "We couldn’t finish setting up your profile.",
   "signup.accountCreatedConfirm": "Your account is created: confirm your email, then log in to finish.",
   "signup.createFailed": "Couldn’t create your account — try again?",
-  "photo.staleAvatar": "Your new photo is saved, but we couldn't remove the previous one — it may still be visible. Please try changing your photo again.",
+  "photo.staleAvatar": "Your new photo is saved, but we couldn’t remove the previous one. It may still be visible. Try changing your photo again.",
 
   // Finish your profile (CompleteProfile, the gate after sign-up)
   "profileGate.pageTitle": "Complete your profile — Helpr",
@@ -186,7 +186,7 @@ export const enScreens = {
   "profileGate.nameToast": "Add your first and last name.",
   "profileGate.zipToast": "Enter a 5-digit ZIP code, or leave it blank.",
   "profileGate.policiesToast": "Check the box to agree to the platform rules and terms.",
-  "profileGate.saveFailed": "We couldn't save your profile just yet — give it another try.",
+  "profileGate.saveFailed": "Couldn’t save your profile. Try again.",
   "profileGate.checking": "Checking your saved profile",
   "profileGate.checkingBody": "Hang tight — we’re making sure your previous submission is loaded before asking for anything again.",
   "profileGate.loggingOut": "Logging out…",
@@ -225,7 +225,7 @@ export const enScreens = {
   "auth.or": "or",
   "auth.continueWith": "Continue with {provider}",
   "auth.connecting": "Connecting…",
-  "auth.socialFailed": "Couldn’t sign in with {provider} — try again?",
+  "auth.socialFailed": "Couldn’t sign in with {provider}. Try again.",
   // Prod 12-01: Apple's error 1000 on the native sheet (no Apple Account on the phone); same words as socialAuth.ts APPLE_UNAVAILABLE_COPY
   "auth.appleUnavailable": "Sign in with Apple isn’t available on this iPhone right now. Check that you’re signed in to your Apple Account in Settings, or use your email instead.",
   "auth.googleInApp": "To continue with Google, open this page in your browser (Safari or Chrome). Google sign-in doesn’t work inside Facebook or Instagram.",
@@ -246,8 +246,8 @@ export const enScreens = {
   "login.justLooking": "Just looking?",
   "login.browseLink": "See what’s on here",
   "pw.and": "and",
-  "upload.fileType": "{label}: that file type isn't supported — try JPG, PNG, or WEBP.",
-  "upload.fileSize": "{label}: that file is over 5 MB — try a smaller one.",
+  "upload.fileType": "{label}: that file type isn’t supported. Try JPG, PNG, or WEBP.",
+  "upload.fileSize": "{label}: that file is over 5 MB. Try a smaller one.",
   "upload.fileLabel": "File upload",
   "signup.finishingLabel": "Finishing your account",
   "profileGate.checkLabel": "Profile check",

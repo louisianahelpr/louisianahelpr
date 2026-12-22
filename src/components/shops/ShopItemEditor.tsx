@@ -206,7 +206,7 @@ export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDon
         }
         setPhotoProgress(null);
         setHeld([]);
-        if (failed > 0) toast.error(failed === 1 ? wordInLang("sed.ie.photoFailed1", "1 photo didn't upload. Add it again under Photos.") : wordInLang("sed.ie.photoFailed", `${failed} photos didn't upload. Add them again under Photos.`, { n: failed }));
+        if (failed > 0) toast.error(failed === 1 ? wordInLang("sed.ie.photoFailed1", "1 photo didn’t upload. Add it again under Photos.") : wordInLang("sed.ie.photoFailed", `${failed} photos didn’t upload. Add them again under Photos.`, { n: failed }));
       }
       // SHO-353: a new service's "Where do you do this work?" goes on the item now.
       if (!id && sent.kind === "service" && (newAtBuyer ?? defaultAtBuyer(sent.subtype))) {

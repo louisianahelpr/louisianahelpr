@@ -139,7 +139,7 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
         return true;
       } catch (e) {
         report(e, { tags: { source: "GiftCard.claim" } });
-        errorToast(wordInLang("gc.x.claimErr", "Couldn't claim gift card"), {
+        errorToast(wordInLang("gc.x.claimErr", "Couldn’t claim gift card"), {
           description: userFacingError(e, wordInLang("gc.x.tryAgain", "Try again?")),
         });
         return false;

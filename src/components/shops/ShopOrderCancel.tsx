@@ -109,7 +109,7 @@ function useOpenOrder(order: ShopOrder): { cancellable: boolean; markedReady: bo
   // SHO-260 (12-03): once the shop tapped "Handed over", neither side cancels and the shop can't call it a no-show
   // (the server refuses too: already_marked_handed_over). A problem report is the way from there.
   return {
-    cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.isLoading,
+    cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.data?.no_show_at && !handover.isLoading,
     markedReady: !!handover.data?.ready_at,
     // SHO-319: while the handover read is out, the control holds its place (disabled) instead of popping in later.
     loading: open && handover.isLoading,
@@ -269,6 +269,7 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["shops", "shop-orders"] });
     void qc.invalidateQueries({ queryKey: ["shops", "payouts"] });
+    void qc.invalidateQueries({ queryKey: ["shops", "handover", order.id] }); // SHO-300: a reported no-show shows its wait at once
   };
   const done = () => {
     setAsking(null);

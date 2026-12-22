@@ -218,5 +218,23 @@ await section("SHO-263: the shop is paid 24 hours after the buyer's \"I got it\"
   check(took.debt_cents === 150 && left.c === 150, "a card cost the payout had paid down is owed again", [took.debt_cents, left]);
 });
 
+await section("SHO-273: Mark ready works once an order is accepted, and says what it does to the free cancel", async () => {
+  const readyNote = async (id) => (await one("SELECT message FROM public.notifications WHERE user_id = $1 AND title = 'Your order is ready' AND link LIKE '%' || $2", [BUYER, id]))?.message ?? "";
+  const ends = await order({ readyInDays: 5, cancel_policy: "until_handover", ready_tap_cancel: "ends_at_tap", captured_at: new Date(), accepted_at: new Date() });
+  const no = await refusal(() => as(SELLER, "SELECT public.shops_mark_ready($1, NULL) AS r", [ends]));
+  check(no === null, "a tap five days before the ready date is accepted", no);
+  check(/You can no longer cancel for free\.$/.test(await readyNote(ends)), "ends_at_tap: the buyer is told free cancelling ended", await readyNote(ends));
+
+  const runs = await order({ readyInDays: 5, cancel_policy: "until_handover", ready_tap_cancel: "from_day_before", captured_at: new Date(), accepted_at: new Date() });
+  await as(SELLER, "SELECT public.shops_mark_ready($1, NULL) AS r", [runs]);
+  check(/You can still cancel for free until \w+day, \w+ \d+ at 12:00 AM\.$/.test(await readyNote(runs)), "from_day_before: an early tap takes no free hour away, and the notice names the moment", await readyNote(runs));
+  const q = (await as(BUYER, "SELECT public.shops_order_cancel_quote($1) AS r", [runs]))[0].r;
+  check(q.free === true, "and the cancel really is still free", q);
+
+  const other = await order({ readyInDays: 5, cancel_policy: "until_accept", captured_at: new Date(), accepted_at: new Date() });
+  await as(SELLER, "SELECT public.shops_mark_ready($1, NULL) AS r", [other]);
+  check(/after that the shop is paid\.$/.test(await readyNote(other)), "a rule the tap does not touch adds nothing", await readyNote(other));
+});
+
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);

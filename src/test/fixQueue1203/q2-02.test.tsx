@@ -16,7 +16,7 @@
  *
  * Red before: each test against origin/train/ftux-1203 6862723941 (see the report for the run).
  *
- * @mutate src/components/shops/ShopOrderCancel.tsx |     cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.isLoading, |     cancellable: open && !handover.data?.problem_at && !handover.isLoading,
+ * @mutate src/components/shops/ShopOrderCancel.tsx |     cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.data?.no_show_at && !handover.isLoading, |     cancellable: open && !handover.data?.problem_at && !handover.data?.no_show_at && !handover.isLoading,
  * @mutate src/components/shops/ShopOrderCancel.tsx |         setRefusal(shopsErrorMessage(err));\n        refresh();\n        return; |         done();\n        return;
  * @mutate src/components/shops/ShopOrderSheet.tsx |     <div id="shop-order-sheet" className="scroll-mt-20 empty:hidden"> |     <div className="scroll-mt-20 empty:hidden">
  * @mutate src/components/shops/ShopMyOrdersView.tsx |     if (said.param !== "paid") { |     if (false) {

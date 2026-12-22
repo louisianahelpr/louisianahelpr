@@ -38,22 +38,28 @@ import {
   shopPayoutLineShows,
   type ShopPayout,
   readyPhotoUrl,
+  contestNoShow,
   reportNotReceived,
+  reportProblemAfterHandover,
   uploadReadyPhoto,
 } from "@/lib/shops/handover";
 import { fetchHandover } from "@/lib/shops/handoverBatch";
 import { fetchOrderHelprTask } from "@/lib/shops/delivery";
 import { fetchTaskView } from "@/lib/helprTasks/api";
 import { heldPastADay } from "@/lib/declutter/stillInHand";
-import { addDays, preorderReadyFrom, shortDate } from "@/lib/shops/preorders";
+import { preorderReadyFrom, shortDate } from "@/lib/shops/preorders";
+import { readyTapLine } from "@/lib/shops/readyTap";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { buyerClockLine, buyerHandoverSafety, handoverIntro, handoverWords, isDeliveryOrder, isServiceOrder, shopWaitLine } from "@/lib/shops/handoverWords";
+import { buyerClockLine, buyerHandoverSafety, handoverIntro, handoverUntil, handoverWords, isDeliveryOrder, isServiceOrder, shopWaitLine } from "@/lib/shops/handoverWords";
 // The words payoutText and confirmPickup's refusals draw (shb.payout.*, shb.pickupErr.*; src/lib/shops/handover.ts).
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopOrders";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 
 const NOTE_MAX = 500;
+/** SHO-300: the "I was there" note is shorter (shops_contest_no_show). */
+const NO_SHOW_NOTE_MAX = 400;
+const HOUR_MS = 3_600_000;
 
 /** Today in Louisiana (ready dates are local dates; the server uses shop_local_today()). */
 function louisianaToday(now: number = Date.now()): string {
@@ -140,8 +146,17 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
     },
     onError: (err) => { setConfirming(false); onError(err); },
   });
+  // SHO-263 / SHO-300: one dialog, three reports. After "I got it" it reopens the order for a look; on a reported no-show
+  // it is the buyer's "I was there"; otherwise it is "I didn't get it".
+  const afterGotIt = order.status === "handed_over";
+  const missedSaid = !afterGotIt && !!handover.data?.no_show_at;
   const report = useMutation({
-    mutationFn: () => reportNotReceived(order.id, note, problemPhoto ? { userId, file: problemPhoto } : null),
+    mutationFn: () => {
+      const withPhoto = problemPhoto ? { userId, file: problemPhoto } : null;
+      if (afterGotIt) return reportProblemAfterHandover(order.id, note, withPhoto);
+      if (missedSaid) return contestNoShow(order.id, note, withPhoto);
+      return reportNotReceived(order.id, note, withPhoto);
+    },
     onSuccess: () => {
       toast.success(tr("sho.ho.reportedToast"));
       setReporting(false);
@@ -177,10 +192,10 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
     <BrandConfirmDialog
       open={reporting}
       onOpenChange={(o) => { if (!o) setReporting(false); }}
-      title={service ? tr("sho.ho.problemTitleService") : tr("sho.ho.problemTitle")}
-      description={tr("sho.ho.problemBody")}
+      title={missedSaid ? tr("sho.ho.wasThereTitle") : afterGotIt ? tr("sho.ho.afterTitle") : service ? tr("sho.ho.problemTitleService") : tr("sho.ho.problemTitle")}
+      description={missedSaid || afterGotIt ? tr("sho.ho.nobodyPaidYet") : tr("sho.ho.problemBody")}
       primaryLabel={report.isPending ? tr("sho.ho.sending") : tr("sho.ho.reportIt")}
-      primaryDisabled={report.isPending || !note.trim()}
+      primaryDisabled={report.isPending || (!missedSaid && !note.trim())}
       onPrimary={(e) => {
         e.preventDefault();
         report.mutate();
@@ -189,10 +204,10 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
     >
       <div className="space-y-1">
         <Label htmlFor={`${fileId}-note`}>{tr("sho.ho.whatHappened")}</Label>
-        <Textarea id={`${fileId}-note`} value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)}
-          placeholder={porch ? tr("sho.ho.porchProblemPlaceholder") : w.buyerProblemPlaceholder} aria-describedby={`${fileId}-note-hint`} />
+        <Textarea id={`${fileId}-note`} value={note} maxLength={missedSaid ? NO_SHOW_NOTE_MAX : NOTE_MAX} onChange={(e) => setNote(e.target.value)}
+          placeholder={missedSaid ? tr("sho.ho.wasTherePlaceholder") : afterGotIt ? tr("sho.ho.afterPlaceholder") : porch ? tr("sho.ho.porchProblemPlaceholder") : w.buyerProblemPlaceholder} aria-describedby={`${fileId}-note-hint`} />
         {/* SHO-292: "Report it" waits for a note, and says so. */}
-        {!note.trim() && <p id={`${fileId}-note-hint`} className="text-ds-12 text-muted-foreground" data-testid="shop-problem-note-hint">{tr("sho.ho.noteHint")}</p>}
+        {!note.trim() && !missedSaid && <p id={`${fileId}-note-hint`} className="text-ds-12 text-muted-foreground" data-testid="shop-problem-note-hint">{tr("sho.ho.noteHint")}</p>}
       </div>
       <div className="space-y-1" data-testid="shop-problem-photo">
         <HiddenFileInput
@@ -242,11 +257,10 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
   // clock early, a money-timing change for the owner to decide. Every order waits for its ready date (the server too).
   const canHandOver = due;
   // Preorders (money review 11-08): the ready tap counts only from 14 days before ready-by (the server refuses earlier).
-  // S032 (Shops audit 11-12): any other goods order's ready tap counts from the day before its ready date (O2), so an
-  // earlier tap is not offered. A service has no ready tap (its "Mark complete" waits for the ready date itself).
+  // SHO-273 (owner, 2026-12-22): any other order's ready tap shows once it is accepted, with a line that says what it does
+  // to the buyer's free cancel (readyTapLine). A service has no ready tap ("Mark complete" waits for the ready date).
   const readyFrom = h?.ready_at ? null
-    : order.preorder_item_id ? preorderReadyFrom(order.ready_date)
-    : !service ? addDays(order.ready_date, -1) : null;
+    : order.preorder_item_id ? preorderReadyFrom(order.ready_date) : null;
   const tooEarly = readyFrom !== null && today < readyFrom;
   // Area 07 M2 (design audit 11-18, UI only): a half-paid custom order whose second charge failed cannot be handed
   // over until the buyer pays the rest (DepositRest says so), so the shop is offered neither "Mark ready" nor
@@ -289,12 +303,65 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") {
     return <p className="text-ds-13 font-semibold" data-testid="shop-handover-admin-paid">{tr("sho.adminPaidBuyer")}</p>;
   }
+  // SHO-263 (owner, 2026-12-22): the shop is paid 24 hours after "I got it", and until then the buyer can still say
+  // something is wrong. A report they already took back can't be sent again.
+  if (side === "buyer" && afterGotIt && !order.is_digital && h?.confirmed_how === "buyer" && !h.problem_at && !h.problem_withdrawn_at && order.handed_over_at) {
+    const until = Date.parse(order.handed_over_at) + 24 * HOUR_MS;
+    if (Date.now() >= until) return null;
+    return (
+      <div className="space-y-2" data-testid="shop-problem-after">
+        <p className="text-ds-13 text-foreground">{tr("sho.ho.afterLine", { until: handoverUntil(until) })}</p>
+        <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setNote(""); setProblemPhoto(null); setReporting(true); }}>
+          {tr("sho.ho.service.buyerProblem")}
+        </Button>
+        {reportDialog}
+      </div>
+    );
+  }
   if (!open) return null;
 
   // SHO-255: the shop tells its side; the buyer can take their own report back.
   if (h?.problem_at) {
     if (side === "shop") return <ShopProblemSide order={order} h={h} userId={userId} canAnswer onChanged={refresh} />;
     return <BuyerProblemNotice order={order} h={h} onChanged={refresh} />;
+  }
+
+  const handedOverDialog = (
+      <BrandConfirmDialog
+        open={handingOver}
+        onOpenChange={(o) => { if (!o) setHandingOver(false); }}
+        title={service ? tr("sho.ho.markCompleteQ") : isDeliveryOrder(order) ? tr("sho.ho.deliveredQ") : tr("sho.ho.handedOverQ")}
+        description={w.shopDoneBody}
+        primaryLabel={handedOver.isPending ? tr("sho.ho.saving") : w.shopDone}
+        primaryDisabled={handedOver.isPending}
+        onPrimary={(e) => {
+          e.preventDefault();
+          handedOver.mutate();
+        }}
+        secondaryLabel={tr("sho.ho.notNow")}
+      />
+  );
+
+  // SHO-300 / SHO-364 (owner, 2026-12-22): a reported no-show waits 48 hours for the buyer's answer. Nothing is paid and
+  // nobody gets a strike until then, and the shop can still say it handed the order over after all.
+  if (h?.no_show_at) {
+    const until = handoverUntil(Date.parse(h.no_show_at) + 48 * HOUR_MS);
+    return (
+      <div className="space-y-2" data-testid="shop-no-show-wait">
+        <p className="text-ds-13 text-foreground">
+          {side === "buyer" ? tr("sho.ho.noShowBuyer", { until }) : tr("sho.ho.noShowShop", { until })}
+        </p>
+        {side === "buyer" ? (
+          <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => { setNote(""); setProblemPhoto(null); setReporting(true); }}>
+            {tr("sho.ho.wasThere")}
+          </Button>
+        ) : (
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setHandingOver(true)}>{w.shopDone}</Button>
+        )}
+        {handedOverDialog}
+        {reportDialog}
+      </div>
+    );
   }
 
   return (
@@ -315,9 +382,7 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
         </p>
       ) : side === "shop" && tooEarly && readyFrom ? (
         <p className="text-ds-13 text-foreground" data-testid="shop-preorder-ready-from">
-          {order.preorder_item_id
-            ? tr("sho.ho.preorderReadyFrom", { date: shortDate(readyFrom) })
-            : tr("sho.ho.readyFrom", { date: shortDate(readyFrom) })}
+          {tr("sho.ho.preorderReadyFrom", { date: shortDate(readyFrom) })}
         </p>
       ) : side === "shop" && service ? (
         <div className="flex flex-wrap gap-2">
@@ -365,6 +430,7 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
                 </Button>
                 {/* SHO-073: what shop_refund_sweep does when the photo never comes. */}
                 <p className="text-ds-11 text-muted-foreground" data-testid="shop-porch-photo-rule">{tr("sho.ho.porchNoPhotoRule")}</p>
+                <p className="w-full text-ds-13 text-foreground" data-testid="shop-ready-tap-line">{readyTapLine(order)}</p>
               </>
             )
           ) : (
@@ -373,6 +439,12 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
                 <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => ready.mutate(null)} data-testid="shop-mark-ready">
                   {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.markReady")}
                 </Button>
+              )}
+              {!h?.ready_at && (
+                <p className="w-full text-ds-13 text-foreground" data-testid="shop-ready-tap-line">
+                  {readyTapLine(order)}{" "}
+                  {!byHelpr && !due ? tr("sho.ho.readyForNoShow") : ""}
+                </p>
               )}
               {!byHelpr && canHandOver && !h?.shop_confirmed_at && (
                 <Button type="button" size="sm" variant={h?.ready_at ? "default" : "outline"} className={h?.ready_at ? "btn-grad-primary" : undefined}
@@ -423,19 +495,7 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
           )}
         </div>
       )}
-      <BrandConfirmDialog
-        open={handingOver}
-        onOpenChange={(o) => { if (!o) setHandingOver(false); }}
-        title={service ? tr("sho.ho.markCompleteQ") : isDeliveryOrder(order) ? tr("sho.ho.deliveredQ") : tr("sho.ho.handedOverQ")}
-        description={w.shopDoneBody}
-        primaryLabel={handedOver.isPending ? tr("sho.ho.saving") : w.shopDone}
-        primaryDisabled={handedOver.isPending}
-        onPrimary={(e) => {
-          e.preventDefault();
-          handedOver.mutate();
-        }}
-        secondaryLabel={tr("sho.ho.notNow")}
-      />
+      {handedOverDialog}
       <BrandConfirmDialog
         open={confirming}
         onOpenChange={(o) => { if (!o) setConfirming(false); }}

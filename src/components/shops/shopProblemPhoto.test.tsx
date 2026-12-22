@@ -4,8 +4,8 @@
  * shop-handover bucket and sends its path (20261112090512; src/test/pglite/shopsProblemPhoto.pglite.mjs). A refused
  * report removes the unsent upload. The admin queue opens a buyer's photo from shop-handover, a Helpr's from helpr-tasks.
  *
- * @mutate src/components/shops/ShopHandoverActions.tsx |     mutationFn: () => reportNotReceived(order.id, note, problemPhoto ? { userId, file: problemPhoto } : null), |     mutationFn: () => reportNotReceived(order.id, note, null),
- * @mutate src/lib/shops/handover.ts |     ...(photoPath ? { p_photo_path: photoPath } : {}), |
+ * @mutate src/components/shops/ShopHandoverActions.tsx |       return reportNotReceived(order.id, note, withPhoto); |       return reportNotReceived(order.id, note, null);
+ * @mutate src/lib/shops/handover.ts |     p_note: note.trim(),\n    ...(photoPath ? { p_photo_path: photoPath } : {}), |     p_note: note.trim(),
  * @mutate src/lib/shops/handover.ts |       const removed = await supabase.storage.from(SHOP_HANDOVER_BUCKET).remove([photoPath]);\n      if (removed.error) console.warn("[shops] unsent problem photo |       const removed = { error: null };\n      if (removed.error) console.warn("[shops] unsent problem photo
  * @mutate src/lib/shops/handover.ts |   const path = `${userId}/shops/problem/${orderId}/${nonce}.jpg`; |   const path = `${userId}/shops/handover/${orderId}/${nonce}.jpg`;
  */

@@ -792,6 +792,27 @@ export const SHOPS_RPC_ERROR_COPY = {
     not_authenticated: SC.not_authenticated,
     order_not_found: SC.order_not_found,
   },
+  // SHO-300 / SHO-364: the buyer's "I was there" on a reported no-show.
+  shops_contest_no_show: {
+    account_restricted: SC.account_restricted,
+    invalid_note: "Say what happened, in under 400 characters.",
+    no_show_answer_closed: SC.no_show_answer_closed,
+    not_authenticated: SC.not_authenticated,
+    order_not_found: SC.order_not_found,
+    order_not_open: SC.order_not_open,
+    photo_not_uploaded: SC.photo_not_uploaded,
+  },
+  // SHO-263: "Something's wrong" in the 24 hours after "I got it".
+  shops_report_problem_after_handover: {
+    account_restricted: SC.account_restricted,
+    invalid_note: "Say what happened, in under 500 characters.",
+    not_authenticated: SC.not_authenticated,
+    order_not_found: SC.order_not_found,
+    order_not_open: SC.order_not_open,
+    photo_not_uploaded: SC.photo_not_uploaded,
+    problem_window_closed: SC.problem_window_closed,
+    withdrawn_report: SC.withdrawn_report,
+  },
   shops_report_not_received: {
     account_restricted: SC.account_restricted,
     invalid_note: "Say what happened, in under 500 characters.",

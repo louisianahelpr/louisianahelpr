@@ -138,7 +138,9 @@ export const POSTED_GROUP_LABEL: Record<ActivityBucket, string> = {
   waiting: "Waiting",
   scheduled: "Upcoming",
   done: "Done",
-  cancelled: "Cancelled",
+  // JOB-233 (12-22): a listing that ended with nobody hired is filed here too, and its card says "Expired" (owner 10-31:
+  // expired is never "Cancelled"), so the group names both.
+  cancelled: "Cancelled or expired",
 };
 /**
  * F107 (owner UI audit 11-09; owner pick 11-09 "filters inside the existing tabs"; lead 11-09 kept Needs you): the

@@ -52,7 +52,7 @@ describe("F107: Working's chips and Browse's Saved chip", () => {
 
   it("Posted keeps its five bucket chips", () => {
     draw("posted", { all: 4, needs_you: 1, done: 1, cancelled: 2 });
-    expect(chips()).toEqual(["All · 4", "Needs you · 1", "Waiting", "Upcoming", "Done · 1", "Cancelled · 2"]);
+    expect(chips()).toEqual(["All · 4", "Needs you · 1", "Waiting", "Upcoming", "Done · 1", "Cancelled or expired · 2"]);
   });
 
   it("each Working row is in one chip: an application is Applied, booked work Active, done Completed, not picked none", () => {

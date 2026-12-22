@@ -16,7 +16,7 @@ import "@/lib/i18n/enJobPoster";
 /**
  * The status chips over Jobs & Posts > Posted / Working (owner, 2026-10-19), after "All": every bucket, in the job's
  * own order. "Cancelled" joined them on 2026-10-28 (owner: "are we missing a button for cancelled?"); it wears each
- * tab's own word for that bucket (Posted "Cancelled", Working "Not picked"), and its count shows only when there is
+ * tab's own word for that bucket (Posted "Cancelled or expired", Working "Not picked"), and its count shows only when there is
  * one, like Done's. The collapsed Cancelled row at the foot of All stays, as Done's does: All is the overview, the
  * chip is the filter. Guard: src/test/activityOpensOnFirstBucketWithItems.test.ts.
  */

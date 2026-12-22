@@ -18,17 +18,33 @@ export interface HandoverPurgeClient {
 
 const HANDOVER_BUCKET = "declutter-handover";
 const BATCH = 100;
+type PurgeResult = { due: number; removed: number; failures: string[] };
 
 /** Removes the due handover photos; returns how many were due and removed and the failures. Never throws on one failure. */
-export async function purgeDeclutterHandoverPhotos(
+export async function purgeDeclutterHandoverPhotos(admin: HandoverPurgeClient, limit = 500): Promise<PurgeResult> {
+  return purgeDueFiles(admin, HANDOVER_BUCKET, limit, (args) => admin.rpc("declutter_handover_photos_due", args), "declutter_handover_photos_due");
+}
+
+/**
+ * SHO-422 (20261221210903_shops_permit_renewal_keeps_the_badge): permit copies a renewal left behind, that no permit
+ * row names any more. They are a shop owner's personal papers in the private user-documents bucket.
+ */
+export async function purgeShopPermitFiles(admin: HandoverPurgeClient, limit = 500): Promise<PurgeResult> {
+  return purgeDueFiles(admin, "user-documents", limit, (args) => admin.rpc("shops_permit_files_due", args), "shops_permit_files_due");
+}
+
+async function purgeDueFiles(
   admin: HandoverPurgeClient,
-  limit = 500,
-): Promise<{ due: number; removed: number; failures: string[] }> {
-  const { data, error } = await admin.rpc("declutter_handover_photos_due", { p_limit: limit });
+  bucket: string,
+  limit: number,
+  dueFiles: (args: Record<string, unknown>) => ReturnType<HandoverPurgeClient["rpc"]>,
+  name: string,
+): Promise<PurgeResult> {
+  const { data, error } = await dueFiles({ p_limit: limit });
   if (error) {
     // Not deployed yet (PGRST202): nothing is due.
     if (error.code === "PGRST202") return { due: 0, removed: 0, failures: [] };
-    throw new Error(`declutter_handover_photos_due failed: ${error.message}`);
+    throw new Error(`${name} failed: ${error.message}`);
   }
   const paths = ((data ?? []) as { storage_path: string }[]).map((r) => r.storage_path);
   let removed = 0;
@@ -36,14 +52,14 @@ export async function purgeDeclutterHandoverPhotos(
   for (let i = 0; i < paths.length; i += BATCH) {
     const listed = paths.slice(i, i + BATCH);
     // Re-asked right before the remove: only the paths still due now. A failed re-check removes nothing.
-    const again = await admin.rpc("declutter_handover_photos_due", { p_limit: listed.length, p_paths: listed });
+    const again = await dueFiles({ p_limit: listed.length, p_paths: listed });
     if (again.error) {
       failures.push(`recheck failed: ${again.error.message}`.slice(0, 200));
       continue;
     }
     const batch = ((again.data ?? []) as { storage_path: string }[]).map((r) => r.storage_path);
     if (batch.length === 0) continue;
-    const { error: rmError } = await admin.storage.from(HANDOVER_BUCKET).remove(batch);
+    const { error: rmError } = await admin.storage.from(bucket).remove(batch);
     if (rmError) {
       failures.push(`storage remove failed: ${String(rmError.message ?? rmError)}`.slice(0, 200));
       continue;

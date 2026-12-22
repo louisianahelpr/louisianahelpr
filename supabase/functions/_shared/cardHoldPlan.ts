@@ -24,6 +24,12 @@ export const PLACE_BEFORE_START_MS = 4 * DAY_MS;
 /** An authorization this close to its capture_before is renewed (or the poster asked) by the sweep. */
 export const RENEW_WITHIN_MS = 12 * HOUR_MS;
 /**
+ * JOB-110 / Q2444 (owner answer 1 on #3658): a hold that can only be renewed on
+ * a Checkout page ($300 or more, or a taxed category) asks the poster this long
+ * before it lapses, while the job stays listed.
+ */
+export const RECONFIRM_WITHIN_MS = 2 * DAY_MS;
+/**
  * Checkout takes payment_method_options[card|link].capture_method from this
  * API version (Stripe changelog 2025-09-30.clover, "capture method for
  * specific payment methods with the Checkout Sessions API"); the rest of the
@@ -107,4 +113,24 @@ export function offSessionAllowed(
   // A taxed job: a taxed category or the poster's taxed-kind answer (Q2083).
   if (isLaborTaxable(category ?? null, taxKind ?? null)) return { ok: false, why: "taxed" };
   return { ok: true };
+}
+
+/**
+ * JOB-110: is this hold one the poster must confirm again on a Checkout page
+ * now? Authorized, not renewable off-session, inside its last two days, and
+ * the job's day is not over before the hold is (that hold needs no renewal).
+ * Read by the sweep that asks, the Checkout it opens, and the job page button.
+ */
+export function reconfirmDue(
+  hold: { state?: string | null; amount_cents?: number | null; capture_before?: string | null },
+  job: { category?: string | null; tax_kind?: string | null; date_needed?: string | null },
+  nowMs: number = Date.now(),
+): boolean {
+  if (hold.state !== "authorized" || !hold.capture_before) return false;
+  const ends = Date.parse(hold.capture_before);
+  if (!Number.isFinite(ends) || ends <= nowMs || ends - nowMs > RECONFIRM_WITHIN_MS) return false;
+  if (offSessionAllowed(Number(hold.amount_cents), job.category, job.tax_kind).ok) return false;
+  // The day after the job, UTC: later than the end of its day in Louisiana.
+  const day = job.date_needed ? Date.parse(`${job.date_needed.slice(0, 10)}T00:00:00Z`) : NaN;
+  return !(Number.isFinite(day) && day + DAY_MS + 6 * HOUR_MS <= ends);
 }

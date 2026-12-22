@@ -385,7 +385,7 @@ export async function handleChargeDisputeClosed(
           await notifyPayee(
             supabase, closedJob.helper_id, String(closedJob.id),
             "Card dispute closed",
-            `The bank decided the card dispute on "${closedJob.title ?? "a job"}" for the card holder, so the payment for this job went back to them and your payout for it stays on hold. Contact support about next steps.`,
+            `The bank decided the card dispute on "${closedJob.title ?? "a job"}" for the card holder and returned the payment, so there's no payment left to pay you from. Message Helpr support and we'll go over what happens next.`,
             closedDispute.id,
           );
         }

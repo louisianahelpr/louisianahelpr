@@ -40,7 +40,7 @@ export const CATEGORY_LABELS: Readonly<Record<string, string>> = {
   concrete_masonry: "Concrete & masonry",
   fencing: "Fencing",
   pressure_washing: "Pressure washing",
-  declutter_help: "Declutter help",
+  declutter_help: "Clearing out stuff",
   other: "Other",
 };
 
@@ -48,6 +48,7 @@ export const CATEGORY_LABELS: Readonly<Record<string, string>> = {
 export const SKILL_CHIP_LABELS: Readonly<Record<string, string>> = {
   moving: "Moving help",
   events: "Event help",
+  declutter_help: "Declutter help",
 };
 
 /** Lowercase, "_" and "&" to spaces, whitespace collapsed. */

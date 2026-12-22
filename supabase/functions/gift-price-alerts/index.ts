@@ -7,10 +7,12 @@
 // opt-in email when a saved gift drops in price, plus a reminder before Dec 15"). Layers: _shared/giftPriceAlerts.ts.
 //
 // Each run, scheduled at 15:32 and 21:32 UTC by cron job gift-price-alerts (migration *_gift_price_alerts.sql):
+//   0. (FTU-1024) Mail "Confirm price alerts" to each new sign-up that has not had it. gift_price_alert_subscribe also
+//      calls this function with {confirm_only: true} right after a sign-up, which runs this step alone.
 //   1. Read today's prices from the live site's /gift-guides/price-feed.json (written by the build from the guide
 //      picks the daily price train updates), so the prices compared are the ones the deployed guides show. No feed,
 //      or an empty one, stops the run before any email (500).
-//   2. Read the opted-in addresses (unsubscribed_at null, not is_seed), skipping hard-suppressed addresses
+//   2. Read the opted-in addresses (confirmed_at set, unsubscribed_at null, not is_seed), skipping hard-suppressed addresses
 //      (suppressed_emails: bounces and complaints).
 //   3. For each: findDrops (a saved gift down at least $5 or 10% from the guide's own price when the sender first saw
 //      it, or from the price the last drop email named, at a price that has held for 20 hours; a drop over 70% is a
@@ -27,7 +29,7 @@
 // COMMERCIAL: every email carries the address's signed one-click unsubscribe for list 'gift_price_alerts'
 // (email-unsubscribe stamps unsubscribed_at, and step 2 reads it) and the postal address (MarketingFooter).
 import * as React from "npm:react@18.3.1";
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { serve } from "../_shared/buildStamp.ts";
 import { boundedFetch } from "../_shared/boundedFetch.ts";
 import { verifyCronSecret } from "../_shared/cron-auth.ts";
@@ -35,9 +37,10 @@ import { cronError, cronResult } from "../_shared/cron-result.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { getAppUrl } from "../_shared/appUrl.ts";
 import { FROM_DEFAULT, SUPPORT_EMAIL } from "../_shared/resend.ts";
-import { buildUnsubscribeUrl, unsubscribeHeaders } from "../_shared/unsubscribe.ts";
+import { buildGiftAlertConfirmUrl, buildUnsubscribeUrl, unsubscribeHeaders } from "../_shared/unsubscribe.ts";
 import { isTestAddress } from "../_shared/testRecipient.ts";
 import {
+  CONFIRM_TEMPLATE,
   PRICE_ALERT_COPY as C,
   PRICE_DROP_TEMPLATE,
   REMINDER_TEMPLATE,
@@ -46,7 +49,7 @@ import {
   parseItems,
   reminderDue,
 } from "../_shared/giftPriceAlerts.ts";
-import { type EmailItem, GiftPriceDropEmail, GiftReminderEmail } from "../_shared/email-templates/giftPriceAlert.tsx";
+import { type EmailItem, GiftAlertConfirmEmail, GiftPriceDropEmail, GiftReminderEmail } from "../_shared/email-templates/giftPriceAlert.tsx";
 import { renderEmail } from "../_shared/email-templates/render.ts";
 
 const corsHeaders = {
@@ -65,6 +68,9 @@ function databaseRefused(code: string | undefined): boolean {
   return typeof code === "string" && (/^[0-9A-Z]{5}$/.test(code) || /^PGRST\d+$/.test(code));
 }
 
+// deno-lint-ignore no-explicit-any
+type Db = SupabaseClient<any>;
+
 interface Row {
   id: string;
   email: string;
@@ -74,19 +80,126 @@ interface Row {
   updated_at: string;
 }
 
+/** Most confirm emails one run sends; the rest wait for the next run. */
+const CONFIRM_CAP = 50;
+
+/**
+ * FTU-1024: one "Confirm price alerts" email per sign-up that still owes one (never confirmed, or a new list waiting).
+ * confirm_sent_at is claimed first, only while it is still null, so two runs cannot mail the same address twice.
+ */
+async function sendConfirms(supabase: Db, onlyEmail: string | null, defects: string[]): Promise<number> {
+  let q = supabase
+    .from("gift_price_alerts")
+    .select("id, email")
+    .is("unsubscribed_at", null)
+    .is("confirm_sent_at", null)
+    .or("confirmed_at.is.null,pending_items.not.is.null")
+    .order("updated_at")
+    .limit(CONFIRM_CAP);
+  q = onlyEmail ? q.eq("email", onlyEmail).eq("is_seed", true) : q.eq("is_seed", false);
+  const { data, error } = await q;
+  if (error) {
+    defects.push(`confirm read failed (${error.code ?? ""} ${error.message}); no confirm email sent this run`);
+    return 0;
+  }
+  const rows = ((data ?? []) as { id: string; email: string }[]).filter((r) => onlyEmail || !isTestAddress(r.email));
+  if (rows.length === 0) return 0;
+  const { data: sup, error: supErr } = await supabase.from("suppressed_emails").select("email").in("email", rows.map((r) => r.email));
+  if (supErr) {
+    defects.push(`suppressed_emails read failed (${supErr.message}); no confirm email sent this run`);
+    return 0;
+  }
+  const suppressed = new Set(((sup ?? []) as { email: string }[]).map((s) => s.email.toLowerCase()));
+  let sent = 0;
+  for (const row of rows) {
+    if (suppressed.has(row.email)) continue;
+    const confirmUrl = await buildGiftAlertConfirmUrl(row.email);
+    const unsubscribeUrl = await buildUnsubscribeUrl(row.email, "gift_price_alerts");
+    if (!confirmUrl || !unsubscribeUrl) {
+      defects.push("no signing secret (EMAIL_UNSUBSCRIBE_SECRET / CRON_SECRET unset); no confirm email sent");
+      return sent;
+    }
+    let html: string;
+    let text: string;
+    try {
+      ({ html, text } = await renderEmail(React.createElement(GiftAlertConfirmEmail, { confirmUrl, unsubscribeUrl })));
+    } catch (e) {
+      // Not silent: a defect, and nothing was claimed, so the next run tries again.
+      defects.push(`confirm render failed: ${caughtMessage(e)}`);
+      return sent;
+    }
+    const headers = await unsubscribeHeaders(row.email, "gift_price_alerts");
+    const { data: claimed, error: claimErr } = await supabase
+      .from("gift_price_alerts")
+      .update({ confirm_sent_at: new Date().toISOString() })
+      .eq("id", row.id)
+      .is("confirm_sent_at", null)
+      .select("id");
+    if (claimErr) {
+      defects.push(`confirm claim failed for subscription ${row.id}: ${claimErr.message}`);
+      continue;
+    }
+    if ((claimed?.length ?? 0) === 0) continue; // another run has it
+    const messageId = crypto.randomUUID();
+    const { error: logErr } = await supabase.from("email_send_log").insert({
+      message_id: messageId,
+      template_name: CONFIRM_TEMPLATE,
+      recipient_email: row.email,
+      status: "pending",
+    });
+    if (logErr) defects.push(`email_send_log insert failed for the confirm of subscription ${row.id}: ${logErr.message}`);
+    const { error: enqueueErr } = await supabase.rpc("enqueue_email", {
+      queue_name: "transactional_emails",
+      payload: {
+        run_id: crypto.randomUUID(),
+        message_id: messageId,
+        to: row.email,
+        from: FROM_DEFAULT,
+        reply_to: SUPPORT_EMAIL,
+        subject: C.confirmSubject,
+        html,
+        text,
+        purpose: "commercial",
+        headers,
+        label: CONFIRM_TEMPLATE,
+        queued_at: new Date().toISOString(),
+      },
+    });
+    if (!enqueueErr) {
+      sent++;
+      continue;
+    }
+    defects.push(`enqueue_email failed for the confirm of subscription ${row.id}: ${enqueueErr.message}`);
+    const { error: stampErr } = await supabase
+      .from("email_send_log")
+      .update({ status: "failed", error_message: `enqueue_email: ${enqueueErr.message}`.slice(0, 1000) })
+      .eq("message_id", messageId)
+      .select("message_id");
+    if (stampErr) defects.push(`email_send_log failure stamp did not write for ${messageId}: ${stampErr.message}`);
+    // Owed again only when the database refused it; an unknown outcome may have queued, and signing up again resends.
+    if (databaseRefused(enqueueErr.code)) {
+      const { data: back, error: backErr } = await supabase.from("gift_price_alerts").update({ confirm_sent_at: null }).eq("id", row.id).select("id");
+      if (backErr || (back?.length ?? 0) === 0) defects.push(`confirm claim NOT put back for subscription ${row.id} (${backErr?.message ?? "zero rows matched"})`);
+    }
+  }
+  return sent;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const denied = verifyCronSecret(req);
   if (denied) return denied;
 
   const defects: string[] = [];
-  const counts = { subscriptions: 0, drops: 0, reminders: 0, queued: 0, pricesNoted: 0, skipped: 0, restored: 0, suspect: 0, deferred: 0, unqueuedClaims: 0 };
+  const counts = { subscriptions: 0, drops: 0, reminders: 0, queued: 0, pricesNoted: 0, skipped: 0, restored: 0, suspect: 0, deferred: 0, unqueuedClaims: 0, confirms: 0 };
   const started = Date.now();
 
   // Test mode (cron secret only): one address, and only if its row is is_seed (the prod check with a seed row).
   let onlyEmail: string | null = null;
+  let confirmOnly = false;
   try {
-    const body = (await req.json()) as { only_email?: unknown } | null;
+    const body = (await req.json()) as { only_email?: unknown; confirm_only?: unknown } | null;
+    confirmOnly = body?.confirm_only === true;
     if (typeof body?.only_email === "string" && body.only_email.includes("@")) onlyEmail = body.only_email.trim().toLowerCase();
   } catch {
     // No body (the cron posts {}): a normal run.
@@ -99,6 +212,10 @@ serve(async (req) => {
       { global: { fetch: boundedFetch() } },
     );
     const appUrl = getAppUrl();
+
+    // 0. Confirm emails. Before the price feed, which they do not need.
+    counts.confirms = await sendConfirms(supabase, onlyEmail, defects);
+    if (confirmOnly) return cronResult("gift-price-alerts", counts, { count: defects.length, reasons: defects }, corsHeaders);
 
     // 1. Today's prices.
     let feedRaw: unknown;
@@ -122,6 +239,7 @@ serve(async (req) => {
       .from("gift_price_alerts")
       .select("id, email, items, reminder_sent_at, last_alert_at, updated_at")
       .is("unsubscribed_at", null)
+      .not("confirmed_at", "is", null)
       .order("created_at")
       .limit(CAP);
     q = onlyEmail ? q.eq("email", onlyEmail).eq("is_seed", true) : q.eq("is_seed", false);

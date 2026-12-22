@@ -161,6 +161,9 @@ type OrderMoneyRow = {
   items_cents: number; premium_cents: number; stripe_checkout_session_id: string | null;
   stripe_payment_intent_id: string | null; payment_livemode: boolean | null; captured_at: string | null;
   capture_attempts: number;
+  // SHO-206: what the order froze, read with the rest in one go.
+  cancel_policy: string; ready_tap_cancel: string; handover_mode: string; fulfillment: string;
+  delivery_cents: number | null; setup_fee_cents: number | null; payment_plan: string | null;
 };
 /** The Stripe page's words for a preorder: charged now, in full. */
 const PREORDER_PAGE_TEXT = "This is a preorder. You're charged now, in full. If it is refunded, you get your money back on this card.";
@@ -179,9 +182,30 @@ function preorderLineFrom(raw: unknown): { item_id: string; quantity: number } |
   return Number.isInteger(q) && q >= 1 && q <= 20 ? { item_id: l.item_id, quantity: q } : null;
 }
 
+/**
+ * SHO-206: how long each step of "Hold my card and send the order" took, in one log line per order opened. Figures and
+ * the order id only: no name, address or email.
+ */
+function stepClock() {
+  const began = Date.now();
+  let last = began;
+  const ms: Record<string, number> = {};
+  return {
+    lap(step: string) {
+      const now = Date.now();
+      ms[step] = now - last;
+      last = now;
+    },
+    log(orderId: string) {
+      console.log(JSON.stringify({ event: "shop_checkout_steps", order: orderId, total_ms: Date.now() - began, ms }));
+    },
+  };
+}
+
 async function readOrder(admin: Db, orderId: string): Promise<OrderMoneyRow | null> {
   const { data, error } = await admin.from("shop_orders")
-    .select("id, buyer_id, seller_id, status, items_cents, premium_cents, stripe_checkout_session_id, stripe_payment_intent_id, payment_livemode, captured_at, capture_attempts")
+    .select("id, buyer_id, seller_id, status, items_cents, premium_cents, stripe_checkout_session_id, stripe_payment_intent_id, payment_livemode, captured_at, capture_attempts, " +
+      "cancel_policy, ready_tap_cancel, handover_mode, fulfillment, delivery_cents, setup_fee_cents, payment_plan")
     .eq("id", orderId).maybeSingle();
   if (error) throw new Error(`shop order read failed: ${error.message}`);
   return (data as OrderMoneyRow | null) ?? null;
@@ -335,6 +359,7 @@ function deliveryAddressFrom(raw: unknown): DeliveryAddress | null | "invalid" {
 }
 
 async function order(body: Record<string, unknown>, user: { id: string; email?: string }, asBuyer: Db, admin: Db) {
+  const clock = stepClock();
   const shopId = typeof body.shop_id === "string" ? body.shop_id : "";
   const readyDate = typeof body.ready_date === "string" ? body.ready_date : "";
   if (!UUID_RE.test(shopId)) return json({ error: "shop_not_found" }, 404);
@@ -401,8 +426,18 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   // not blocked): nothing is sent to Stripe for a caller the order would refuse,
   // and the address answers below tell nothing to such a caller (authz review
   // 2026-10-18, note 1).
-  const { error: termsErr } = await asBuyer.rpc("shops_order_terms", { p_shop_id: shopId });
+  // SHO-206: the shop's owner is read alongside (our own database only), because the Stripe mode below needs it.
+  const [{ error: termsErr }, { data: shopRow, error: shopErr }] = await Promise.all([
+    asBuyer.rpc("shops_order_terms", { p_shop_id: shopId }),
+    admin.from("shops").select("owner_id").eq("id", shopId).maybeSingle(),
+  ]);
   if (termsErr) return rpcRefusal(termsErr);
+  if (shopErr) {
+    console.error(`[shop-checkout] shop read failed: ${shopErr.message}`);
+    return json({ error: TRY_AGAIN }, 503);
+  }
+  const ownerId = (shopRow as { owner_id?: string | null } | null)?.owner_id ?? null;
+  clock.lap("gates");
 
   // SHO-353 follow-up: read BEFORE the pickup address, so a shop that only works at the buyer's place needs none.
   let atHomeAsked = false;
@@ -413,8 +448,19 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   const askedLines: unknown[] = Array.isArray(body.lines) ? body.lines : [];
   const itemIds = askedLines.map((l) => (l && typeof l === "object" ? (l as { item_id?: unknown }).item_id : null))
     .filter((id): id is string => typeof id === "string" && UUID_RE.test(id));
-  if (itemIds.length > 0) {
-    const { data: atRows, error: atErr } = await admin.from("shop_items").select("id, kind, subtype, at_buyer").in("id", itemIds);
+  // SHO-206: these four do not need each other, so they run together; their answers are still checked in the old order
+  // below, all before the order freezes. A refused Stripe mode (StripeModeRefused) still reaches serve's catch.
+  // Delivery: the drop-off is geocoded BEFORE the order freezes (shops_request_order retires the buyer's previous
+  // page, so nothing that can fail on the address may run after it), and on the server, never from the client.
+  const [itemRead, partiesMode, addr, point] = await Promise.all([
+    itemIds.length > 0 ? admin.from("shop_items").select("id, kind, subtype, at_buyer").in("id", itemIds) : null,
+    ownerId ? stripeModeForParties(admin, [user.id, ownerId], { caller: user.id }) : null,
+    ownerId ? pickupTaxAddress(admin, shopId) : null,
+    delivery ? geocodeDropoff(`${delivery.line1}, ${delivery.city}, LA ${delivery.postal_code}`, fetch, appleMapsAccess()) : null,
+  ]);
+  clock.lap("before_freeze");
+  if (itemRead) {
+    const { data: atRows, error: atErr } = itemRead;
     if (atErr) {
       console.error(`[shop-checkout] item read failed: ${atErr.message}`);
       return json({ error: TRY_AGAIN }, 503);
@@ -431,23 +477,39 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       .some((r) => r.kind === "service" && !HAND_BACK_SERVICE_TYPES.includes(r.subtype));
     if (nothingToHandBack && delivery) return json({ error: "service_no_delivery" }, 409);
   }
+  // SHO-328, SHO-329: the same early answers for a custom order, read from the shop's price on the request (the line
+  // snapshot copies at_buyer from there, 20261221210901). Only the buyer's own request: for anyone else the SQL refuses.
+  if (customRequestId) {
+    const { data: askedRow, error: askedErr } = await admin.from("shop_custom_requests").select("at_buyer, subtype")
+      .eq("id", customRequestId).eq("buyer_id", user.id).maybeSingle();
+    // 42703: this function went live before the column did; the frozen line below still decides.
+    if (askedErr && askedErr.code !== "42703") {
+      console.error(`[shop-checkout] custom request read failed: ${askedErr.message}`);
+      return json({ error: TRY_AGAIN }, 503);
+    }
+    const asked = askedRow as { at_buyer?: boolean; subtype?: string | null } | null;
+    const customAtHome = asked?.at_buyer === true;
+    atHomeAsked = customAtHome;
+    if (customAtHome && !serviceAddress) return json({ error: "service_address_needed" }, 400);
+    if (customAtHome && delivery) return json({ error: "at_buyer_no_delivery" }, 409);
+    if (delivery && asked?.subtype && !HAND_BACK_SERVICE_TYPES.includes(asked.subtype)) {
+      const { data: typeRow, error: typeErr } = await admin.from("shop_item_subtypes").select("kind").eq("slug", asked.subtype).maybeSingle();
+      if (typeErr) {
+        console.error(`[shop-checkout] item type read failed: ${typeErr.message}`);
+        return json({ error: TRY_AGAIN }, 503);
+      }
+      if ((typeRow as { kind?: string } | null)?.kind === "service") return json({ error: "service_no_delivery" }, 409);
+    }
+  }
   // The shop's pickup address as a Stripe Tax location FIRST: shops_request_order
   // retires the buyer's previous page, so nothing that can fail on the address
   // may run after it (review 2026-10-18, finding 3). No shop row: the SQL below
   // refuses in its own words.
-  const { data: shopRow, error: shopErr } = await admin.from("shops").select("owner_id").eq("id", shopId).maybeSingle();
-  if (shopErr) {
-    console.error(`[shop-checkout] shop read failed: ${shopErr.message}`);
-    return json({ error: TRY_AGAIN }, 503);
-  }
-  const ownerId = (shopRow as { owner_id?: string | null } | null)?.owner_id ?? null;
-  let mode: StripeMode | null = null;
+  const mode: StripeMode | null = partiesMode;
   let taxAddress: PickupTaxAddress | null = null;
   // Q2146: set only while the tax is figured at the shop's own pickup address (not a delivery or an at-home job).
   let pickupVersion: PickupVersion | null = null;
-  if (ownerId) {
-    mode = await stripeModeForParties(admin, [user.id, ownerId], { caller: user.id });
-    const addr = await pickupTaxAddress(admin, shopId);
+  if (addr) {
     // SHO-353: work done at the buyer's place is taxed at the service address, so a shop with no pickup address can
     // still take it (trg_shop_orders_need_pickup_address passes an order whose every line is at_buyer).
     if (addr === "missing") {
@@ -458,11 +520,8 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     }
   }
 
-  // Delivery: the drop-off is geocoded BEFORE the order freezes (shops_request_order retires the buyer's previous
-  // page, so nothing that can fail on the address may run after it), and on the server, never from the client.
   let dropoff: { lat: number; lng: number } | null = null;
-  if (delivery) {
-    const point = await geocodeDropoff(`${delivery.line1}, ${delivery.city}, LA ${delivery.postal_code}`, fetch, appleMapsAccess());
+  if (point) {
     if ("miss" in point) {
       if (point.miss === "not_found") return json({ error: "address_not_found" }, 422);
       console.error(JSON.stringify({ event: "shop_dropoff_geocode_unavailable", status: point.status, detail: point.detail }));
@@ -503,26 +562,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     }
   };
 
-  // The terms the order froze (the shop row was locked while it was written)
-  // must be the ones the buyer read, when the buyer's app sent them; else the
-  // order closes before any page opens.
-  if (terms !== null) {
-    const { data: frozenTerms, error: termsReadErr } = await admin.from("shop_orders")
-      .select("cancel_policy, ready_tap_cancel, handover_mode").eq("id", frozen.order_id).maybeSingle();
-    const ft = frozenTerms as { cancel_policy?: string; ready_tap_cancel?: string; handover_mode?: string } | null;
-    if (termsReadErr || !ft) {
-      console.error(`[shop-checkout] order ${frozen.order_id} terms read failed: ${termsReadErr?.message ?? "no row"}`);
-      await asBuyer.rpc("shops_cancel_order_request", { p_order_id: frozen.order_id });
-      return json({ error: TRY_AGAIN }, 503);
-    }
-    // SHO-074: read "in person", frozen "left out" = the shop switched since the buyer read the sheet.
-    const handoverChanged = terms.handover_mode === "in_person" && ft.handover_mode === "porch";
-    if (ft.cancel_policy !== terms.cancel_policy || ft.ready_tap_cancel !== terms.ready_tap_cancel || handoverChanged) {
-      const { error: closeErr } = await asBuyer.rpc("shops_cancel_order_request", { p_order_id: frozen.order_id });
-      if (closeErr) console.error(`[shop-checkout] order ${frozen.order_id} not closed after terms changed: ${closeErr.message}`);
-      return json({ error: "terms_changed", terms: { cancel_policy: ft.cancel_policy, ready_tap_cancel: ft.ready_tap_cancel, handover_mode: ft.handover_mode } }, 409);
-    }
-  }
+  clock.lap("freeze");
 
   // Delivery: measured, checked against the shop's radius and its fee frozen in SQL (service role, row lock).
   // A refusal (too far, the shop stopped delivering) closes the just-frozen order before any page opens.
@@ -556,30 +596,46 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     pickupVersion = null;
   }
 
-  const o = await readOrder(admin, frozen.order_id);
+  clock.lap("delivery");
+  // SHO-206: one read of the order (its terms, delivery, setup fee and payment plan with it) and one of its lines,
+  // together, after the last write that changes them.
+  let o: OrderMoneyRow | null;
+  let lineRead: { data: unknown; error: { message: string } | null };
+  try {
+    [o, lineRead] = await Promise.all([
+      readOrder(admin, frozenId),
+      admin.from("shop_order_lines").select("title, kind, tax_kind, at_buyer, unit_cents, quantity, line_cents").eq("order_id", frozenId),
+    ]);
+  } catch (e) {
+    console.error(`[shop-checkout] order ${frozenId} read failed: ${caughtMessage(e)}`);
+    await closeFrozen("its read failed");
+    return json({ error: TRY_AGAIN }, 503);
+  }
+  clock.lap("read_back");
   if (!o || o.status !== "awaiting_hold" || !o.seller_id) {
     if (o?.status === "awaiting_hold") await closeFrozen("an order with no seller");
     return json({ error: TRY_AGAIN }, 500);
   }
-  // The delivery the order froze. Columns not deployed yet (42703): a pickup order, as before; a delivery asked for
-  // then already failed above (shop_set_order_delivery does not exist either).
-  const { data: delRow, error: delReadErr } = await admin.from("shop_orders")
-    .select("fulfillment, delivery_cents").eq("id", o.id).maybeSingle();
-  if (delReadErr && (delReadErr as { code?: string }).code !== "42703") {
-    console.error(`[shop-checkout] delivery read failed: ${delReadErr.message}`);
-    await asBuyer.rpc("shops_cancel_order_request", { p_order_id: o.id });
-    return json({ error: TRY_AGAIN }, 503);
+  // The terms the order froze (the shop row was locked while it was written)
+  // must be the ones the buyer read, when the buyer's app sent them; else the
+  // order closes before any page opens.
+  if (terms !== null) {
+    // SHO-074: read "in person", frozen "left out" = the shop switched since the buyer read the sheet.
+    const handoverChanged = terms.handover_mode === "in_person" && o.handover_mode === "porch";
+    if (o.cancel_policy !== terms.cancel_policy || o.ready_tap_cancel !== terms.ready_tap_cancel || handoverChanged) {
+      await closeFrozen("terms changed");
+      return json({ error: "terms_changed", terms: { cancel_policy: o.cancel_policy, ready_tap_cancel: o.ready_tap_cancel, handover_mode: o.handover_mode } }, 409);
+    }
   }
-  const fulfillment = delReadErr ? "pickup" : String((delRow as { fulfillment?: string } | null)?.fulfillment ?? "pickup");
-  const deliveryCents = delReadErr ? 0 : Number((delRow as { delivery_cents?: number } | null)?.delivery_cents ?? 0);
+  const fulfillment = String(o.fulfillment ?? "pickup");
+  const deliveryCents = Number(o.delivery_cents ?? 0);
   const askedFulfillment = !delivery ? "pickup" : byHelpr ? "helpr_delivers" : "shop_delivers";
   if (fulfillment !== askedFulfillment || !Number.isInteger(deliveryCents) || deliveryCents < 0) {
     console.error(`[shop-checkout] order ${o.id} delivery does not match what was asked`);
-    await asBuyer.rpc("shops_cancel_order_request", { p_order_id: o.id });
+    await closeFrozen("a delivery that is not what was asked");
     return json({ error: TRY_AGAIN }, 500);
   }
-  const { data: lineRows, error: linesErr } = await admin.from("shop_order_lines")
-    .select("title, kind, tax_kind, at_buyer, unit_cents, quantity, line_cents").eq("order_id", o.id);
+  const { data: lineRows, error: linesErr } = lineRead;
   if (linesErr) {
     console.error(`[shop-checkout] lines read failed: ${linesErr.message}`);
     await closeFrozen("its lines read failed");
@@ -651,14 +707,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   // One wallet (owner 2026-10-18): the buyer's ONE stored Stripe customer in this mode pre-fills the
   // page, read only through _shared/stripeCustomer.ts (never by email, never declutter_buyer_cards).
   // A failed read stops here rather than opening a page on a guessed customer (declutter-checkout's rule).
-  let customerId: string | undefined;
-  try {
-    customerId = (await storedStripeCustomer(admin, user.id, mode)) ?? undefined;
-  } catch (e) {
-    console.error(`[shop-checkout] ${caughtMessage(e)}`);
-    await closeFrozen("the saved card read failed");
-    return json({ error: TRY_AGAIN }, 503);
-  }
+  // SHO-206: read below while Stripe figures the tax; both are settled before either answer is acted on.
 
   /** The order sheet's own name for the fee; a mixed cart's lines say which items each is for. */
   const feeLineName = (code: string, parts: number) => {
@@ -684,10 +733,19 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   const feeParts = splitBuyerFeeByTaxCode(lines, o.premium_cents);
   // H6: the tax, figured once at the pickup address. It fails AFTER the order froze, so the order is closed
   // first (no page opens on it; the buyer taps again). An address Stripe cannot tax says so in its own words.
-  let tax: { calculationId: string; cents: number };
-  try {
-    tax = await shopOrderTax(stripe, o.id, calcAddress, lines, feeParts);
-  } catch (e) {
+  const [walletSettled, taxSettled] = await Promise.allSettled([
+    storedStripeCustomer(admin, user.id, mode),
+    shopOrderTax(stripe, o.id, calcAddress, lines, feeParts),
+  ]);
+  clock.lap("wallet_and_tax");
+  if (walletSettled.status === "rejected") {
+    console.error(`[shop-checkout] ${caughtMessage(walletSettled.reason)}`);
+    await closeFrozen("the saved card read failed");
+    return json({ error: TRY_AGAIN }, 503);
+  }
+  const customerId: string | undefined = walletSettled.value ?? undefined;
+  if (taxSettled.status === "rejected") {
+    const e: unknown = taxSettled.reason;
     const unusable = addressRefused(e);
     console.error(JSON.stringify({ event: unusable ? (atHome ? "shop_service_address_unusable" : "shop_pickup_address_unusable") : "shop_tax_calculation_failed", shop: shopId, order: o.id, mode, detail: caughtMessage(e).slice(0, 200) }));
     const { error: closeErr } = await asBuyer.rpc("shops_cancel_order_request", { p_order_id: o.id });
@@ -709,6 +767,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     if (unusable) return json({ error: atHome ? "service_address_unusable" : "pickup_address_unusable" }, 409);
     return json({ error: TRY_AGAIN }, 503);
   }
+  const tax = taxSettled.value;
   // Q2146: Stripe taxed the pickup address it had refused before (a one-off refusal): the stamp and My shop's note go.
   if (!atHome && pickupVersion?.refused && pickupVersion.updatedAt) {
     const { error: clearErr } = await admin.rpc("shops_clear_pickup_address_refused", { p_shop_id: shopId, p_address_updated_at: pickupVersion.updatedAt });
@@ -727,15 +786,8 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   }
   // H4 (owner 10-30, "once per account"): the one-time account setup fee the order froze at insert
   // (trg_shop_orders_setup_fee_frozen, migration 20261105181603), outside total_cents, its own non-taxable line.
-  // shop_mark_order_held claims it when the hold lands; a hold that ends uncaptured puts it back. Column not
-  // deployed yet (42703): no fee line, and the SQL accepts a page without one.
-  const { data: feeRow, error: feeErr } = await admin.from("shop_orders").select("setup_fee_cents").eq("id", o.id).maybeSingle();
-  if (feeErr && (feeErr as { code?: string }).code !== "42703") {
-    console.error(`[shop-checkout] setup fee read failed: ${feeErr.message}`);
-    await closeFrozen("the setup fee read failed");
-    return json({ error: TRY_AGAIN }, 503);
-  }
-  const setupFeeCents = feeErr ? 0 : Number((feeRow as { setup_fee_cents?: number | null } | null)?.setup_fee_cents ?? 0);
+  // shop_mark_order_held claims it when the hold lands; a hold that ends uncaptured puts it back.
+  const setupFeeCents = Number(o.setup_fee_cents ?? 0);
   if (!Number.isInteger(setupFeeCents) || setupFeeCents < 0) {
     console.error(`[shop-checkout] order ${o.id} setup fee is not a whole amount`);
     await closeFrozen("a setup fee that is not a whole amount");
@@ -771,15 +823,8 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   }
   // Custom orders slice 2b: a 50% deposit order's page saves the card for the rest (charged off-session from the
   // ready date, _shared/shopBalance.ts). The webhook records it on the order (shop_order_record_saved_card); a
-  // Customer is needed to save it, so a buyer with no stored wallet customer gets one made by Checkout. Column not
-  // deployed yet (42703): every order is a full hold, as before.
-  const { data: planRow, error: planErr } = await admin.from("shop_orders").select("payment_plan").eq("id", o.id).maybeSingle();
-  if (planErr && (planErr as { code?: string }).code !== "42703") {
-    console.error(`[shop-checkout] payment plan read failed: ${planErr.message}`);
-    await closeFrozen("the payment plan read failed");
-    return json({ error: TRY_AGAIN }, 503);
-  }
-  const depositPlan = !planErr && (planRow as { payment_plan?: string | null } | null)?.payment_plan === "deposit_50";
+  // Customer is needed to save it, so a buyer with no stored wallet customer gets one made by Checkout.
+  const depositPlan = o.payment_plan === "deposit_50";
   if (depositPlan) meta.payment_plan = "deposit_50";
   if (preorderLine) meta.preorder = "1";
   const chargedCents = o.items_cents + o.premium_cents + deliveryCents + setupFeeCents + tax.cents;
@@ -879,6 +924,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     await closeFrozen("its page did not match");
     return json({ error: TRY_AGAIN }, 500);
   }
+  clock.lap("payment_page");
   const { error: attachErr } = await admin.rpc("shop_attach_checkout_session", { p_order_id: o.id, p_session_id: session.id });
   if (attachErr) {
     await expirePage(session.id);
@@ -886,6 +932,8 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     await closeFrozen("its page was not attached");
     return json({ error: TRY_AGAIN }, 409);
   }
+  clock.lap("attach");
+  clock.log(o.id);
   return json({ url: session.url, order_id: o.id });
 }
 
@@ -1093,9 +1141,11 @@ async function pickupPoint(user: { id: string }, asOwner: Db, admin: Db) {
  * SHO-076 (12-15): after the owner saves the pickup address, one Stripe Tax calculation at it ($1 of goods) says at
  * once whether Stripe can tax it, instead of the next buyer finding out (409 pickup_address_unusable). A refusal stamps
  * that copy (shops_mark_pickup_address_refused, as an order's does); a success clears an earlier stamp. Keyed on the
- * address copy, so one saved address is checked once. No money moves and nothing is charged.
+ * address copy, so one saved address is checked once, and at most 5 checks in 24 hours per shop (one shop cannot run up
+ * the platform's Stripe Tax bill by saving again and again): past that Stripe is not asked and any note stays as it is.
+ * No money moves and nothing is charged.
  */
-async function checkPickupTax(user: { id: string }, asOwner: Db, admin: Db) {
+async function checkPickupTax(req: Request, user: { id: string }, asOwner: Db, admin: Db) {
   const shopsOff = await requireFeature(admin, "shops", user, corsHeaders);
   if (shopsOff) return shopsOff;
   // As the owner: the SQL's own gates (signed in, an owner of a shop) before anything is read with the service key.
@@ -1117,6 +1167,8 @@ async function checkPickupTax(user: { id: string }, asOwner: Db, admin: Db) {
     return json({ error: SERVER_TROUBLE }, 503);
   }
   if (addr === "missing" || !addr.version.updatedAt) return json({ error: "pickup_address_missing" }, 409);
+  const day = await checkRateLimit(req, { windowMs: 24 * 60 * 60_000, maxRequests: 5, keyPrefix: "shop-pickup-tax-check", subject: `shop:${shopId}` });
+  if (!day.allowed) return json({ accepted: null, daily_limit: true });
   const mode = await stripeModeForParties(admin, [user.id], { kind: "read", caller: user.id });
   try {
     await stripeFor(mode).tax.calculations.create({
@@ -1575,7 +1627,7 @@ async function adminSettleHeldRefund(body: Record<string, unknown>, userId: stri
   if (roleErr) throw new Error(`admin role read failed: ${roleErr.message}`);
   if (role == null) return json({ error: "admin_only" }, 403);
   const { data: row, error: rowErr } = await admin.from("shop_refunds")
-    .select("id, order_id, stripe_payment_intent_id, refund_cents, status").eq("id", rowId).maybeSingle();
+    .select("id, order_id, stripe_payment_intent_id, refund_cents, gift_refund_cents, status").eq("id", rowId).maybeSingle();
   if (rowErr) throw new Error(`shop refund read failed: ${rowErr.message}`);
   if (!row) return json({ error: "refund_not_found" }, 404);
   const o = await readOrder(admin, row.order_id as string);
@@ -1590,7 +1642,9 @@ async function adminSettleHeldRefund(body: Record<string, unknown>, userId: stri
   if (refund.status === "failed" || refund.status === "canceled") return json({ error: "refund_not_live" }, 409);
   // Only a refund Stripe has FINISHED settles a row (run-3 review L3): a pending one can still fail.
   if (refund.status !== "succeeded") return json({ error: "refund_pending" }, 409);
-  if (Number(refund.amount ?? 0) < Number(row.refund_cents)) return json({ error: "hand_refund_short", amount_cents: refund.amount }, 409);
+  // SHO-307: the gift share is already back on the buyer's gift balance; Stripe owes only the card part.
+  const cardCents = Number(row.refund_cents) - Number(row.gift_refund_cents ?? 0);
+  if (Number(refund.amount ?? 0) < cardCents) return json({ error: "hand_refund_short", amount_cents: refund.amount }, 409);
   const { data, error } = await admin.rpc("shops_admin_settle_held_refund", {
     p_admin: userId, p_refund_id: rowId, p_stripe_refund_id: refundId, p_amount_cents: Number(refund.amount), p_note: note,
   });
@@ -1649,7 +1703,7 @@ serve(async (req) => {
     if (body.action === "buy_digital") return await buyDigital(body, user, asMember, admin);
     if (body.action === "helpr_quote") return await helprQuote(body, asMember, admin);
     if (body.action === "pickup_point") return await pickupPoint(user, asMember, admin);
-    if (body.action === "check_pickup_tax") return await checkPickupTax(user, asMember, admin);
+    if (body.action === "check_pickup_tax") return await checkPickupTax(req, user, asMember, admin);
     if (body.action === "accept") return await accept(body, asMember, admin);
     if (body.action === "decline") return await decline(body, asMember, admin);
     if (body.action === "cancel") return await cancel(body, asMember, admin);

@@ -92,6 +92,19 @@ export const GiftPriceDropEmail = ({
   </BaseLayout>
 )
 
+/** FTU-1024: asks the inbox's owner to say yes before any alert is sent. No gifts and no shop links in it. */
+export const GiftAlertConfirmEmail = ({ confirmUrl, unsubscribeUrl }: { confirmUrl: string; unsubscribeUrl: string }) => (
+  <BaseLayout
+    preheader={C.confirmPreheader}
+    footer={<MarketingFooter unsubscribeUrl={unsubscribeUrl} reasonLine={C.confirmReason} unsubscribeLabel={C.unsubscribe} />}
+  >
+    <Text className="e-text" style={textStyle}>{C.confirmIntro}</Text>
+    <BrandButton href={confirmUrl} label={C.confirmButton} widthPx={220} />
+    <Text className="e-text" style={textStyle}>{C.confirmNotYou}</Text>
+    <Text className="e-text" style={textStyle}>{C.signOff}</Text>
+  </BaseLayout>
+)
+
 export const GiftReminderEmail = ({
   items,
   appUrl,

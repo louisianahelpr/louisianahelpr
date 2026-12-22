@@ -96,6 +96,8 @@ export type HoldJob = {
   category: string | null;
   /** The poster's taxed-kind answer (Q2083): a taxed kind is held on a Checkout page. */
   tax_kind?: string | null;
+  /** JOB-110: the job's day, so a hold that outlives it is never asked about again. */
+  date_needed?: string | null;
   is_seed: boolean | null;
   stripe_payment_intent_id?: string | null;
   /** CMP-4: a capture for one Helpr's offer re-reads these after its claim (captureCardHold offerTo). */
@@ -106,7 +108,7 @@ export type HoldJob = {
 export async function readJob(db: Db, jobId: string): Promise<HoldJob | null> {
   const { data, error } = await db
     .from("jobs")
-    .select("id, customer_id, title, status, payment_status, helper_id, category, is_seed, stripe_payment_intent_id, offered_to_helper_id, direct_offer_status, tax_kind")
+    .select("id, customer_id, title, status, payment_status, helper_id, category, is_seed, stripe_payment_intent_id, offered_to_helper_id, direct_offer_status, tax_kind, date_needed")
     .eq("id", jobId)
     .maybeSingle();
   if (error) throw new Error(`job read failed for card hold ${jobId}: ${error.message}`);
@@ -137,7 +139,7 @@ export async function updateHold(db: Db, jobId: string, patch: Record<string, un
  * so a caller that cannot retry records the miss (lh-silent-failure review #2)
  * and card-hold-sweep re-sends a missed one.
  */
-export async function notifyPosterOnce(db: Db, job: Pick<HoldJob, "id" | "customer_id" | "title">, hold: Pick<HoldRow, "notified_state" | "amount_cents"> & Partial<Pick<HoldRow, "onboarding_fee_cents" | "failure_code">>, state: HoldState): Promise<boolean> {
+export async function notifyPosterOnce(db: Db, job: Pick<HoldJob, "id" | "customer_id" | "title">, hold: Pick<HoldRow, "notified_state" | "amount_cents"> & Partial<Pick<HoldRow, "onboarding_fee_cents" | "failure_code">>, state: HoldState | "reconfirm"): Promise<boolean> {
   // An ownerless job (the poster deleted their account) has nobody to tell.
   if (!job.customer_id || hold.notified_state === state) return true;
   const title = job.title ?? "your job";
@@ -147,6 +149,7 @@ export async function notifyPosterOnce(db: Db, job: Pick<HoldJob, "id" | "custom
     : state === "failed" && String(hold.failure_code ?? "").startsWith(CAPTURE_REFUSED) ? { t: CARD_HOLD_COPY.captureRefusedTitle, m: CARD_HOLD_COPY.captureRefused(title) }
     : state === "released" ? { t: CARD_HOLD_COPY.releasedTitle, m: CARD_HOLD_COPY.released(title) }
     : state === "failed" ? { t: CARD_HOLD_COPY.failedTitle, m: CARD_HOLD_COPY.failed(title) }
+    : state === "reconfirm" ? { t: CARD_HOLD_COPY.reconfirmTitle, m: CARD_HOLD_COPY.reconfirm(title) }
     : state === "needs_action" ? { t: CARD_HOLD_COPY.confirmTitle, m: CARD_HOLD_COPY.confirm(title) }
     : null;
   if (!copy) return true;

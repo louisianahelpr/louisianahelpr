@@ -103,4 +103,4 @@ describe("resolveApplyErrorCopy", () => {
 // trigger interpolate the configured cap, so an exact-string key matches none
 // of the sentences prod can raise and the helper gets a generic Retry toast for
 // a refusal that re-fails identically.
-// @mutate src/pages/home/applyErrorCopy.ts | if (message.startsWith(rule.prefix)) return rule.copy; | if (message === rule.prefix) return rule.copy;
+// @mutate src/pages/home/applyErrorCopy.ts | if (message.startsWith(rule.prefix)) return applySentenceInLang(rule.copy); | if (message === rule.prefix) return applySentenceInLang(rule.copy);

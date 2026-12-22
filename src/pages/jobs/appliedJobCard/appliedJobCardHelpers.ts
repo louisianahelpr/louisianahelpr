@@ -155,7 +155,7 @@ export function deriveAppliedJobCardState(
  * Never role-based: the viewer is compared by id, so an account that both
  * posts and works reads "You cancelled" only when it was actually them.
  */
-export function describeCancellation(
+function cancellationEnglish(
   job: Pick<Job, "cancelled_by" | "customer_id" | "cancellation_reason">,
   viewerId: string | null | undefined,
 ): string {
@@ -172,8 +172,33 @@ export function describeCancellation(
   return "Cancelled by Helpr support";
 }
 
+export function describeCancellation(...a: Parameters<typeof cancellationEnglish>): string {
+  return statusInLang(cancellationEnglish(...a));
+}
+
+/** JOB-157: the closed and cancelled lines by dictionary key (enJobWorking / esJobWorking), for a Spanish reader. */
+const STATUS_KEY: Record<string, string> = {
+  "This job is no longer available": "jw.page.st.gone",
+  "Offer expired": "jw.page.st.offerExpired",
+  "Offer withdrawn": "jw.page.st.offerWithdrawn",
+  "Reposted: you didn't confirm": "jw.page.st.notConfirmed",
+  "This job was reported as a no-show": "jw.page.st.noShow",
+  "You cancelled this job": "jw.page.st.youCancelled",
+  "Job no longer available": "jw.page.st.jobGone",
+  "No longer open": "jw.page.st.notOpen",
+  "Cancelled automatically": "jw.page.st.autoCancelled",
+  "Cancelled by the person who posted it": "jw.page.st.posterCancelled",
+  "Cancelled by Helpr support": "jw.page.st.supportCancelled",
+  "Not picked this time": "jl.notPicked",
+};
+const statusInLang = (english: string): string => (STATUS_KEY[english] ? wordInLang(STATUS_KEY[english], english) : english);
+
 /** Headline on a closed card whose job details are gone (Q1207: a swept offer says it expired). */
 export function closedCardLabel(app: { closed_reason?: string | null; status?: string | null }): string {
+  return statusInLang(closedCardEnglish(app));
+}
+
+function closedCardEnglish(app: { closed_reason?: string | null; status?: string | null }): string {
   // Owner, 2026-10-21: an applicant who was not hired is not told about a cancellation; the card just says this.
   if (app.closed_reason === "job_cancelled") return "This job is no longer available";
   if (app.closed_reason === "offer_expired") return "Offer expired";
@@ -181,7 +206,7 @@ export function closedCardLabel(app: { closed_reason?: string | null; status?: s
   if (app.closed_reason === "not_confirmed") return "Reposted: you didn't confirm";
   if (app.closed_reason === "no_show") return "This job was reported as a no-show";
   if (app.closed_reason === "helper_cancelled") return "You cancelled this job";
-  return app.status === "rejected" ? wordInLang("jl.notPicked", "Not picked this time") : "Job no longer available";
+  return app.status === "rejected" ? "Not picked this time" : "Job no longer available";
 }
 
 export { posterFirstName } from "@/lib/deletedPerson";

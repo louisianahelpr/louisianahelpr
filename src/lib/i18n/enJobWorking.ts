@@ -429,6 +429,26 @@ export const enJobWorking = {
   "jdn.tipWent": "Your tip went through.",
   "jdn.validAmount": "Enter a valid amount.",
   "jdn.pickRating": "Please select a rating.",
+  // JOB-157: what follows the Apply sheet (refusals, toasts, status lines).
+  "jw.page.st.gone": "This job is no longer available",
+  "jw.page.st.offerExpired": "Offer expired",
+  "jw.page.st.offerWithdrawn": "Offer withdrawn",
+  "jw.page.st.notConfirmed": "Reposted: you didn't confirm",
+  "jw.page.st.noShow": "This job was reported as a no-show",
+  "jw.page.st.youCancelled": "You cancelled this job",
+  "jw.page.st.jobGone": "Job no longer available",
+  "jw.page.st.notOpen": "No longer open",
+  "jw.page.st.autoCancelled": "Cancelled automatically",
+  "jw.page.st.posterCancelled": "Cancelled by the person who posted it",
+  "jw.page.st.supportCancelled": "Cancelled by Helpr support",
+  "jw.page.st.expired": "This job expired before anyone was hired.",
+  "jw.page.st.offered": "{who} offered you this job",
+  "jw.page.st.whoCap": "The person who posted it",
+  "jw.page.st.who": "the person who posted it",
+  "jw.page.st.theOfferWithdrawn": "The offer was withdrawn",
+  "jw.page.st.applied": "You applied · Waiting on {who}",
+  "jw.page.st.cancelledAt": "You cancelled {when}",
+  "jw.page.st.cancelledLate": "You cancelled {when}, under 24 hours before the start, so it counts as a strike",
 } as const;
 
 addEnglish(enJobWorking);

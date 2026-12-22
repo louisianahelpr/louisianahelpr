@@ -3,8 +3,16 @@ import { useLanguage } from "@/lib/i18n/language";
 import { Eye, Pencil, XCircle } from "lucide-react";
 import { JobActionRow, JobActionChip } from "../../../components/job-card/JobActionRow";
 import { formatShortDate } from "@/lib/format";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobsHelpr";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
 import type { AppliedJobCardProps, ApplicationViewFields } from "./types";
+
+/** "Seen Dec 3", in the reader's language (JOB-157). */
+function seenLabel(at: string, es: boolean): string {
+  const date = formatShortDate(at, es ? "es-US" : "en-US");
+  return wordInLang("jh.ap.seen", `Seen ${date}`, { date });
+}
 
 /** The pending application's band under the card: the "Seen" chip, and Edit / Withdraw once open. Moved verbatim from AppliedJobCard (Q806). */
 export function HelperPendingActions({
@@ -12,7 +20,7 @@ export function HelperPendingActions({
 }: Pick<AppliedJobCardProps, "app" | "editingMessageAppId" | "toggleExpandedJobId" | "setEditingMessageAppId" | "setEditMessageText" | "withdrawingAppId" | "setWithdrawTarget"> & {
   job: Job; viewedApp: AppliedApp & ApplicationViewFields; isMinimalCard: boolean; isPending: boolean; isExpanded: boolean;
 }) {
-  const { t } = useLanguage(); // audit 12-1 High #3: Edit / Withdraw read the member's language
+  const { t, lang } = useLanguage(); // audit 12-1 High #3: Edit / Withdraw read the member's language
   return (
     <>
           {/* Pending actions — Edit alongside Withdraw, in the same
@@ -57,7 +65,7 @@ export function HelperPendingActions({
                   className="flex items-center gap-1 text-ds-11 font-medium"
                   style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                 >
-                  <Eye className="w-3 h-3" aria-hidden="true" /> Seen {formatShortDate(viewedApp.poster_viewed_at)}
+                  <Eye className="w-3 h-3" aria-hidden="true" /> {seenLabel(viewedApp.poster_viewed_at, lang === "es")}
                 </span>
               )}
               {/* THE CONTROLS ARE BEHIND THE EXPAND; THE "Seen" CHIP IS NOT.

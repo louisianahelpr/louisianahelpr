@@ -67,6 +67,22 @@ export const GIFT_OCCASIONS: GiftOccasion[] = [
       },
     ],
   },
+  // FTU-1387: the holiday pick, second so it is on screen without scrolling in gift season. Classic Christmas colors
+  // (hunter green, oxblood, cream), fixed in light and dark, and no gold (see the note at the top).
+  {
+    id: "holidays",
+    label: "Happy holidays",
+    notePlaceholder: "Happy holidays! Let someone else handle a chore this year.",
+    designs: [
+      {
+        id: "holidays_evergreen",
+        label: "Evergreen",
+        background: "linear-gradient(150deg, hsl(152 38% 17%) 0%, hsl(152 32% 24%) 55%, hsl(353 52% 27%) 100%)",
+        ink: "hsl(40 45% 95%)",
+        motif: "🎄",
+      },
+    ],
+  },
   {
     id: "birthday",
     label: "Birthday",

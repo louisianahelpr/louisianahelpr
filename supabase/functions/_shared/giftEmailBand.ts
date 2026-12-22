@@ -8,6 +8,7 @@
  */
 const OCCASION_BAND: Record<string, { label: string; background: string; ink: string }> = {
   thank_you: { label: 'Thank you', background: '#F3E7DA', ink: '#2B2A26' },
+  holidays: { label: 'Happy holidays', background: '#1F4A36', ink: '#F8F4EC' },
   birthday: { label: 'Birthday', background: '#F2DCC8', ink: '#2B2A26' },
   congratulations: { label: 'Congratulations', background: '#E9E3D3', ink: '#2B2A26' },
   new_home: { label: 'New home', background: '#E4E7D9', ink: '#2B2A26' },
@@ -17,6 +18,7 @@ const OCCASION_BAND: Record<string, { label: string; background: string; ink: st
 const DESIGN_MOTIF: Record<string, string> = {
   thanks_parchment: '🙏',
   thanks_bayou: '🌾',
+  holidays_evergreen: '🎄',
   bday_king_cake: '🎂',
   bday_confetti: '🎉',
   congrats_dusk: '🥂',
@@ -28,6 +30,7 @@ const DESIGN_MOTIF: Record<string, string> = {
 }
 const OCCASION_DEFAULT_DESIGN: Record<string, string> = {
   thank_you: 'thanks_parchment',
+  holidays: 'holidays_evergreen',
   birthday: 'bday_king_cake',
   congratulations: 'congrats_dusk',
   new_home: 'home_porch',

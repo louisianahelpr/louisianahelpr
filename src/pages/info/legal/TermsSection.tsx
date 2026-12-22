@@ -13,6 +13,7 @@ import { GUARANTEE_RULES, GUARANTEE_ROW_ANCHOR } from "@/lib/guarantee/rules";
 import { HideOnSearch, TldrCard, PolicyFooter, TaxGuidanceLine } from "./LegalChrome";
 import { TermsSummaryEs } from "./TermsSummaryEs";
 import { GIFT_CARDS_TERMS_BODY } from "./termsGiftCards";
+import { GIFT_CARDS_ROW_ANCHOR } from "@/pages/profile/giftCards/constants";
 import { useLanguage } from "@/lib/i18n/language";
 // F236/F258 (audit 11-10): the Declutter buyer's fee, from the numbers checkoutAmounts charges (never retyped).
 import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
@@ -119,7 +120,7 @@ export const TermsContent = () => {
       icon={Wallet}
       title="Payment, escrow & fees"
       subtitle="We hold the money until the job is approved, then pay the Helpr"
-      anchorId="payment-escrow-fees" rowAnchors={[GUARANTEE_ROW_ANCHOR]}
+      anchorId="payment-escrow-fees" rowAnchors={[GUARANTEE_ROW_ANCHOR, GIFT_CARDS_ROW_ANCHOR]}
     >
       <PolicyRowItem
         icon={DollarSign}
@@ -174,7 +175,7 @@ export const TermsContent = () => {
       {/* MON-1123-01: gift cards never expire; the row's words are in termsGiftCards.tsx (guard giftCardsNeverExpire.test.tsx). */}
       <PolicyRowItem
         icon={Wallet}
-        title="Gift cards"
+        title="Gift cards" anchorId={GIFT_CARDS_ROW_ANCHOR}
         body={GIFT_CARDS_TERMS_BODY}
       />
       <PolicyRowItem

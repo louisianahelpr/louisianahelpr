@@ -9,7 +9,7 @@
  * @mutate src/components/tracker/crewMemberLine.ts |       return { who: "them", text: `Waiting on ${poster} to confirm you arrived` }; |       return null;
  * @mutate src/components/tracker/crewMemberLine.ts |       return slot.poster_confirmed_completion_at |       return false
  * @mutate src/components/tracker/crewMemberLine.ts |       return { who: "you", text: "Mark your part done when you finish" }; |       return null;
- * @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx |         : "Your part is done. The person who posted this job confirms your work next.", |         : "Your part is done. The job is finished once every crew member marks theirs.",
+ * @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx | wordInLang("jw.crewDoneWait", "Your part is done. The person who posted this job confirms your work next."), | wordInLang("jw.crewDoneWait", "Your part is done. The job is finished once every crew member marks theirs."),
  * @mutate src/lib/crewLifecycle.ts | proof_before_urls, proof_after_urls, poster_confirmed_completion_at, response_deadline"; | proof_before_urls, proof_after_urls, response_deadline";
  */
 import { describe, it, expect } from "vitest";
@@ -46,7 +46,7 @@ describe("A3-33: the member's own step", () => {
   it("the member's card no longer says the job finishes when every member marks theirs (per-member pay, JOBS-3)", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../pages/jobs/appliedJobCard/CrewMemberSection.tsx"), "utf8"));
     expect(src).not.toContain("once every crew member marks theirs");
-    expect(src).toContain("The person who posted this job confirms your work next.");
+    expect(src).toContain('wordInLang("jw.crewDoneWait", "Your part is done. The person who posted this job confirms your work next.")');
     expect(src).toContain("Your work is confirmed. Your pay goes out on its own.");
   });
 });

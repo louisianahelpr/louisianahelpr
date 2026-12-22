@@ -26,6 +26,7 @@
 // @mutate src/test/pglite/autoStartDueJobsClock.pglite.mjs | import { installClock, newestFunction, onFixedClock, setClock } from "./lib/fixedClock.mjs"; | import { installClock, newestFunction, onFixedClock, setClock } from "./lib/otherClock.mjs";
 // @mutate src/test/pglite/pruneRetentionClock.pglite.mjs | import { installClock, newestFunction, onFixedClock, setClock } from "./lib/fixedClock.mjs"; | import { installClock, newestFunction, onFixedClock, setClock } from "./lib/otherClock.mjs";
 // @mutate src/test/clockFunctionsProven.test.ts |   start_underfilled_crews: "startUnderfilledCrewsClock.pglite.mjs",\n | \n
+// @mutate src/test/clockFunctionsProven.test.ts |   approve_early_crew_members: "approveEarlyCrewMembersClock.pglite.mjs",\n | \n
 // @mutate src/test/clockFunctionsProven.test.ts |   check_ops_alert_pending: "opsAlertPendingClock.pglite.mjs",\n | \n
 // @mutate src/test/clockFunctionsProven.test.ts |   sms_dispatch_due: "smsDispatchClock.pglite.mjs",\n | \n
 // @mutate src/test/clockFunctionsProven.test.ts |   declutter_price_drop_sweep: "declutterPriceDropClock.pglite.mjs",\n | \n
@@ -69,6 +70,7 @@ const CLOCK = /\bnow\s*\(\s*\)|\bcurrent_timestamp\b|\bcurrent_date\b|\bclock_ti
 const PROVEN: Record<string, string> = {
   auto_start_due_jobs: "autoStartDueJobsClock.pglite.mjs",
   start_underfilled_crews: "startUnderfilledCrewsClock.pglite.mjs",
+  approve_early_crew_members: "approveEarlyCrewMembersClock.pglite.mjs",
   prune_cron_run_log: "pruneRetentionClock.pglite.mjs",
   prune_cron_run_details: "pruneRetentionClock.pglite.mjs",
   prune_cron_http_requests: "pruneRetentionClock.pglite.mjs",

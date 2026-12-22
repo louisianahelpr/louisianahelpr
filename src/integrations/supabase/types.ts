@@ -18905,6 +18905,7 @@ export type Database = {
         }
         Returns: string
       }
+      approve_early_crew_members: { Args: never; Returns: number }
       are_safe_media_urls: { Args: { vs: string[] }; Returns: boolean }
       are_users_blocked: {
         Args: { _user_a: string; _user_b: string }
@@ -22251,6 +22252,7 @@ export type Database = {
       crew_closed_spot_count: { Args: { p_job_id: string }; Returns: number }
       crew_completes_when_hired_done: { Args: never; Returns: boolean }
       crew_fee_pays_unconfirmed: { Args: never; Returns: boolean }
+      crew_member_approval_window: { Args: never; Returns: unknown }
       crew_member_payout_delay: { Args: never; Returns: unknown }
       crew_members_due_early_payout: {
         Args: never

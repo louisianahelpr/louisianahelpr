@@ -51,8 +51,9 @@ describe("DashboardRouteSkeleton mirrors the Home dashboard (Q2214)", () => {
   it("wears SectionScreen's frame: the same AppShell props and column classes", () => {
     expect(call(skeleton, "AppShell")).toBe(call(frame, "AppShell"));
     expect(skeleton).toContain('className="container mx-auto px-4 lg:px-6 xl:px-6 pb-0 flex-1 min-h-0 flex flex-col overflow-hidden"');
-    // The frame's gutter: 16px beside a bar that holds a search; Dashboard's bar holds one since 11-08 (design audit A D1).
-    expect(frame).toContain('className={`container mx-auto ${barSearch ? "px-4" : "px-5"} lg:px-6 xl:px-6 pb-0 flex-1 min-h-0 flex flex-col overflow-hidden`}');
+    // The frame's gutter: 16px beside a bar that holds a search; Dashboard's bar holds one since 11-08 (design audit A D1);
+    // guest Declutter's search is in its tab row since 12-21 and keeps the 16px (homeBack is its screen).
+    expect(frame).toContain('className={`container mx-auto ${barSearch || homeBack ? "px-4" : "px-5"} lg:px-6 xl:px-6 pb-0 flex-1 min-h-0 flex flex-col overflow-hidden`}');
     // Dashboard's floating "+ Create" (owner 11-08) adds room under the last row (pb-[88px]); the skeleton does not scroll.
     expect(frame).toContain('<div className={`flex min-h-full flex-col gap-4 pt-1 ${fab ? "pb-[88px]" : "pb-6"}`}>');
     expect(skeleton).toContain('<div className="flex min-h-full flex-col gap-4 pt-1 pb-6">');
@@ -119,6 +120,6 @@ describe("DashboardRouteSkeleton mirrors the Home dashboard (Q2214)", () => {
 // @mutate src/components/DashboardRouteSkeleton.tsx |                 <Skeleton className="h-11 w-36 mt-2 rounded-full" /> |
 // @mutate src/components/DashboardRouteSkeleton.tsx |             <div className="flex items-center shrink-0">\n              <span className="h-11 w-11 flex items-center justify-center">\n                <Skeleton className="h-6 w-6 rounded-full" />\n              </span>\n |             <div className="flex items-center shrink-0">\n
 // @mutate src/components/DashboardRouteSkeleton.tsx |             <div className="flex items-center shrink-0"> |             <div className="flex items-center gap-0.5 shrink-0">
-// @mutate src/components/sections/SectionScreen.tsx | ${barSearch ? "px-4" : "px-5"} | ${barSearch !== undefined ? "px-4" : "px-5"}
+// @mutate src/components/sections/SectionScreen.tsx | ${barSearch \|\| homeBack ? "px-4" : "px-5"} | ${barSearch !== undefined ? "px-4" : "px-5"}
 // @mutate src/components/DashboardRouteSkeleton.tsx |                 <Skeleton className="w-9 h-9 rounded-full" />\n              </span> |                 <Skeleton className="w-9 h-9 rounded-full" />\n              </span>\n              <span className="h-10 w-10" />
 // @mutate src/components/DashboardRouteSkeleton.tsx |     <AppShell scrollable={false} contentClassName="overflow-hidden" className="bg-premium-page pt-safe-top"> |     <AppShell scrollable={false} className="bg-premium-page pt-safe-top">

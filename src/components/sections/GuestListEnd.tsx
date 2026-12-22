@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { GuestAlertsButton } from "@/components/dashboard/GuestEmptyStateActions";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -20,14 +21,5 @@ export function GuestListEnd({ filters, onNotify }: { filters: ReturnType<typeof
       )}
       <GuestAlertsButton onClick={onNotify} />
     </div>
-  );
-}
-
-/** The one filled button of the signed-out Jobs list: after the rows and on the empty screen. */
-export function GuestAlertsButton({ onClick }: { onClick: () => void }) {
-  return (
-    <Button type="button" onClick={onClick} data-guest-alerts="" className="min-w-[240px] max-w-full rounded-full font-semibold">
-      {wordInLang("g.notifyWorkLands", "Get job alerts")}
-    </Button>
   );
 }

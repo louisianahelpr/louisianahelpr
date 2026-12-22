@@ -91,7 +91,7 @@ export type { DeclutterBrowseHeader, DeclutterChrome } from "./declutterBrowsePa
  * searches, bundle chips and the map read member-only data (declutter_watchlist, saved searches, and the
  * declutter_bundle_sellers / declutter_map_pins RPCs granted to authenticated only), so a guest gets none of them.
  */
-export function DeclutterBrowse({ userId, chrome, top, fab, foot, after }: { userId: string | null; chrome: (browse: DeclutterBrowseHeader) => DeclutterChrome; top?: ReactNode; fab?: ReactNode; foot?: ReactNode; after?: ReactNode }) {
+export function DeclutterBrowse({ userId, chrome, top, fab, foot }: { userId: string | null; chrome: (browse: DeclutterBrowseHeader) => DeclutterChrome; top?: ReactNode; fab?: ReactNode; foot?: ReactNode }) {
   const desktop = useIsWebDesktop();
   // F260q (owner 11-11): Browse's words come from the dictionary (enDeclutter.ts / esDeclutter.ts).
   const { t, lang } = useLanguage();
@@ -568,9 +568,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot, after }: { use
             footnote={<>{saveSearch(true)}{guestAlert}<WantedLink query={query} category={filters.category} guest={!member} /></>}
           />
         )}
-        {/* "How it works" not on a search, a filter (zip search included) or offline: those get the way out (spec 12-03
-            section 4, design rule 7), as on Jobs. Then the gift guides banner, revealed together (DeclutterBrowseEnd). */}
-        {!preview && <DeclutterBrowseEnd after={itemsPhase !== "offline-empty" && !searched ? after : undefined} gap={rows.length === 0 ? "column" : "stack"} />}
+        {/* The gift guides banner (DeclutterBrowseEnd). "How it works" is in the foot row (owner 12-21, GuestFootRow). */}
+        {!preview && <DeclutterBrowseEnd />}
       </div>
     );
     body = desktop && mapVisible ? (

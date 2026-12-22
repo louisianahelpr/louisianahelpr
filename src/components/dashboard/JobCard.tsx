@@ -21,7 +21,7 @@ import { formatDistanceLabel, formatDrivingLabel } from "./jobCardDistance";
 import { JobPrice } from "./JobPrice";
 import { JobCardBadge } from "./JobCardBadges";
 import { jobCardInteractiveProps } from "./jobCardInteractiveProps";
-import { JobCardPosterFace } from "./JobCardMedia";
+import { JobCardPosterFace } from "./JobCardPosterFace";
 import {
   JOB_CARD_BADGE_ROW,
   JOB_CARD_BODY,

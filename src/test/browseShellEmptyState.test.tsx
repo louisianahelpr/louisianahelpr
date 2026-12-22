@@ -4,7 +4,7 @@
  *
  * Pins, each against the app's own code:
  *   1. SHELL_EMPTY_HTML is React's static render of DashboardGuest's unfiltered web empty state (its `flex` wrapper,
- *      EmptyState with the Search icon, its title and body, GuestEmptyStateActions unfiltered) byte for byte, made a
+ *      the quiet EmptyState (owner 12-21: no icon), its title and body, GuestEmptyStateActions unfiltered) byte for byte, made a
  *      picture only (aria-hidden + inert); DashboardGuest still draws exactly that state;
  *   2. it is drawn ONLY when the read succeeded and the feed will draw no job (every row expired, or none), never on
  *      a failed read, never while any live row exists (a crew with spots left is not drawn as a card, but the app
@@ -16,18 +16,18 @@
  * @mutate src/lib/browseShellCards.mjs |   if (!Array.isArray(rows)) return false; |   if (!Array.isArray(rows)) return true;
  * @mutate src/lib/browseShellCards.mjs |   if (jobs.length === 0 && !empty) return ""; |   if (jobs.length === 0) return "";
  * @mutate src/lib/browseShellCards.mjs |     (empty ? SHELL_EMPTY_HTML : | (false ? SHELL_EMPTY_HTML :
- * @mutate src/lib/browseShellCards.mjs | <p class="font-sans text-ds-13 leading-relaxed max-w-[26rem] | <p class="font-sans text-ds-14 leading-relaxed max-w-[26rem]
+ * @mutate src/lib/browseShellCards.mjs | <p class="mt-2 max-w-[26rem] font-sans text-ds-16 | <p class="mt-2 max-w-[26rem] font-sans text-ds-14
  * @mutate src/lib/browseShellCards.mjs | ${empty ? ' data-shell-empty=""' : ""} | ${""}
  */
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { LucideProvider, Search } from "lucide-react";
+import { LucideProvider } from "lucide-react";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import fs from "node:fs";
 import { blankComments } from "./helpers/blankNonCode";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateActions";
-import { browseShellHtml, SHELL_EMPTY_HTML, SHELL_GUEST_DESK_ROWS_HTML, shellFeedIsEmpty, withBrowseShell } from "@/lib/browseShellCards.mjs";
+import { browseShellHtml, SHELL_EMPTY_HTML, shellFeedIsEmpty, withBrowseShell } from "@/lib/browseShellCards.mjs";
 
 const TITLE = "No open jobs right now.";
 const BODY = "New jobs show up here as people post them.";
@@ -41,7 +41,7 @@ function realEmptyState(): string {
     <LucideProvider strokeWidth={ICON_STROKE_PX} nonScalingStroke>
       <div className="flex flex-col">
         <EmptyState
-          icon={Search}
+          variant="quiet"
           title={TITLE}
           body={BODY}
           action={
@@ -53,7 +53,6 @@ function realEmptyState(): string {
               onShowAllLocations={noop}
               onClearFilters={noop}
               onNotify={noop}
-              onDeclutter={noop}
             />
           }
         />
@@ -66,7 +65,7 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
   it("SHELL_EMPTY_HTML is the real empty state's render, byte for byte, as a picture only", () => {
     const real = realEmptyState().replace(/^<div class="flex flex-col">/, '<div aria-hidden="true" inert="" class="flex flex-col">');
     expect(real, "the guest empty state changed: paste this string into SHELL_EMPTY_HTML").toBe(SHELL_EMPTY_HTML);
-    expect(SHELL_EMPTY_HTML.length).toBeGreaterThan(1500);
+    expect(SHELL_EMPTY_HTML.length).toBeGreaterThan(1200); // 1,435 with one button (owner 12-21); a floor against an empty picture
     expect(SHELL_EMPTY_HTML).toContain(`>${TITLE}<`);
     expect(SHELL_EMPTY_HTML).toContain("Get job alerts");
   });
@@ -77,7 +76,7 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
     expect(src).toContain(`: wordInLang("pub.guest.emptyTitle", "${TITLE}")`);
     expect(src).toContain(`: wordInLang("pub.guest.emptyBody", "${BODY}")`);
     expect(src).toContain('const emptyWrapperClass = appLook ? "flex-1 flex flex-col" : "flex flex-col";');
-    expect(src).toMatch(/<EmptyState\s+icon=\{Search\}/);
+    expect(src).toMatch(/<EmptyState\s+variant="quiet"\s+title=\{\s+filters\.hasFilters/);
     expect(src).toMatch(/<GuestEmptyStateActions\s+hasFilters=\{filters\.hasFilters\}/);
   });
 
@@ -107,11 +106,11 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
 
   it("sits where the cards would, in the same body, the footer after it", () => {
     const html = browseShellHtml([], NOW, EMBLEM);
-    // F017: the body closes inside the one public container, then flex-1, then the footer. First launch 12-03 (review):
-    // the desktop intro line and the held count row come first, as on the page.
-    expect(html).toContain(`<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">${SHELL_GUEST_DESK_ROWS_HTML}${SHELL_EMPTY_HTML}</div></div></div></div><div class="hidden min-[900px]:block"><footer `);
-    // Owner 11-21: "Jobs", after the back arrow's 44px box (the page's own PageHeader row).
-    expect(html).toContain('<div class="flex items-center gap-3"><div class="shrink-0" aria-hidden="true"><span class="w-11 h-11 -ml-2 flex items-center justify-center"');
+    // F017: the body closes inside the one public container, then flex-1, then the footer. Quiet list 12-21: nothing
+    // stands between the title and the words.
+    expect(html).toContain(`<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">${SHELL_EMPTY_HTML}</div></div></div></div><div class="hidden min-[900px]:block"><footer `);
+    // No arrow, and no "Jobs (0)" over "No open jobs right now." (D-145).
+    expect(html).not.toContain("lucide-arrow-left");
     expect(html).toContain('<h1 class="text-page-title leading-tight truncate">Jobs</h1>');
     const card = { title: "Mow the front yard", category: "yard_work", budget: 85, location: "Lafayette, LA", status: "open", created_at: "2026-10-31T12:00:00Z" };
     const cards = browseShellHtml([card], NOW, EMBLEM);

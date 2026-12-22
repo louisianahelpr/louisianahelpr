@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { giveawayLinkShows } from "@/components/giftGuidesPromoGate";
+import { isNativePlatform } from "@/lib/nativeInit";
 import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
 import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -20,13 +22,14 @@ const STEPS: Record<Side, [MsgKey, MsgKey, MsgKey]> = {
 };
 // FTU-0143: in the app look a guest has no footer and no dock, so the sheet carries the web footer's doors too (the same
 // targets as Footer.tsx), and Gift guides, whose icon left the header on 12-21.
-const LINKS: { to: string; key: MsgKey }[] = [
+const links = (): { to: string; key: MsgKey }[] => [
   { to: "/helprs", key: "footer.findHelpr" },
   { to: "/help", key: "footer.help" },
   { to: "/safety", key: "footer.safety" },
   { to: "/fees", key: "footer.fees" },
   { to: "/gift-guides", key: "pub.giftGuides" },
-  { to: "/25days", key: "g.giveawayShort" },
+  // Website only, December 1 to 25, on the same rule as the site header (Apple 5.3.2).
+  ...(giveawayLinkShows(isNativePlatform) ? [{ to: "/25days", key: "g.giveawayShort" as MsgKey }] : []),
   { to: "/terms", key: "footer.terms" },
   { to: "/privacy", key: "footer.privacy" },
 ];
@@ -70,7 +73,7 @@ export function GuestHowItWorks({ at }: { at: "jobs" | "declutter" }) {
       </div>
       {/* Two even columns (D-141: the old wrapped row left a dangling dot and a crooked second line). */}
       <nav aria-label={t("pub.how.linksAria")} className="mt-3 grid grid-cols-2 gap-x-4 border-t border-border/60 pt-2">
-        {LINKS.map((l) => (
+        {links().map((l) => (
           <Link key={l.to} to={l.to} data-guest-how-link={l.to} className="inline-flex min-h-11 items-center text-ds-15 font-semibold text-[hsl(var(--bark))] link-standard">
             {t(l.key)}
           </Link>

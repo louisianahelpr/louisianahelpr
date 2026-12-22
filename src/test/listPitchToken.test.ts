@@ -25,6 +25,9 @@ import { readdirSync } from "./helpers/trackedFiles";
  *     map renders a plain wrapper around a caller's card).
  * The rendered pitch is proven by e2e/prod-audit/shell-spacing.spec.ts.
  *
+ * Owner 12-21 (quiet list): the signed-out Jobs list is hairline rows that TOUCH, so its containers carry no pitch at
+ * all (the hairline is the gap, as in the member Home feed since 11-08); they are pinned to zero below, not skipped.
+ *
  * Out of scope on purpose: the compact feed density (CompactFeedCard), whose
  * 48px rows are a divided list with no gap between them, and the gap BETWEEN
  * collapsible sections (a section gap, not a pitch).
@@ -34,8 +37,8 @@ const ROOT = process.cwd();
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 
 // Shown able to fail on the original defect and on the token itself:
-// @mutate src/components/GuestBrowseSkeleton.tsx | "grid grid-cols-1 gap-list md:grid-cols-2 md:gap-4" | "grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-4"
-// @mutate src/components/dashboard/MainFeedSection.tsx | job.photos?.[0] ? "pb-list" : undefined | job.photos?.[0] ? "pb-2 lg:pb-2.5 xl:pb-3" : undefined
+// @mutate src/components/GuestBrowseSkeleton.tsx | "grid grid-cols-1 md:grid-cols-2 md:gap-x-8" | "grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-x-8"
+// @mutate src/components/dashboard/MainFeedSection.tsx |             onMouseEnter={() => setHoveredJobId?.(job.id)}\n |             className="pb-list" onMouseEnter={() => setHoveredJobId?.(job.id)}\n
 // @mutate src/components/dashboard/BrowseTasksFeed.tsx | className="px-0 lg:px-4 pt-1 lg:pt-3 pb-1 space-y-list" | className="px-0 lg:px-4 pt-1 lg:pt-3 pb-1 space-y-2.5 lg:space-y-3"
 // @mutate src/components/job-card/PagedActivityList.tsx | className="space-y-list ds-activity-grid" | className="space-y-3 ds-activity-grid"
 // @mutate src/components/JobsSectionSkeleton.tsx | pb-0 space-y-list" | pb-0 space-y-2.5"
@@ -175,20 +178,35 @@ describe("every job-card list uses the one --list-gap pitch (Q213a)", () => {
     expect(hits.length).toBeGreaterThan(6);
   });
 
-  it.each(hits.map((h) => [h.where, h] as const))("%s stands its cards --list-gap apart", (_w, h) => {
+  /** The signed-out Jobs list and its loading rows: hairline rows that touch (md:gap-x-8 is the column gutter). */
+  const TOUCHING = /^src\/(components\/GuestBrowseSkeleton|pages\/home\/DashboardGuest)\.tsx:/;
+  const touching = hits.filter((h) => TOUCHING.test(h.where));
+  const pitched = hits.filter((h) => !TOUCHING.test(h.where));
+
+  it("the signed-out Jobs rows touch: one shared grid class, no vertical gap of any kind", () => {
+    expect(touching.length).toBeGreaterThan(3); // skeleton x2, DashboardGuest x2
+    expect(pitched.length).toBeGreaterThan(2);
+    for (const h of touching) {
+      // The phone's loading rows stand in a bare <div>: no class, so no gap.
+      if (h.cls !== "NO CONTAINER CLASS") expect(h.cls, h.where).toMatch(/^FEED_GRID_CLASS$|grid grid-cols-1 md:grid-cols-2 md:gap-x-8/);
+      expect(h.cls, h.where).not.toMatch(/(?:^|[\s:])(?:space-y|gap|gap-y)-(?!x-)/);
+    }
+  });
+
+  it.each(pitched.map((h) => [h.where, h] as const))("%s stands its cards --list-gap apart", (_w, h) => {
     expect(h.cls, `${h.where}: container "${h.cls}" does not use the list pitch`).toMatch(/(?:^|\s)(?:space-y|gap)-list(?:\s|$)/);
     expect(numericPitch(h.cls), `${h.where}: numeric pitch typed beside the token`).toEqual([]);
   });
 
-  it("the virtualised Home feed: hairline rows touch, the photo hero's gap is the token, the estimate is a row", () => {
+  it("the virtualised Home feed: quiet rows touch and the estimate is a row", () => {
     // MainFeedSection moved out of BrowseTasksFeed.tsx (Q806); the virtualised rows live there. Design audit A J2
-    // (11-08): rows touch (the hairline is the gap, jobsHairlineRows.test.tsx); only the photo hero card keeps the gap.
+    // (11-08): rows touch (the hairline is the gap, jobsHairlineRows.test.tsx). Owner 12-21 (quiet list): no photo hero, so no gap anywhere.
     const code = blankComments(read("src/components/dashboard/MainFeedSection.tsx"));
     const render = code.slice(code.indexOf("renderItem={(job, i) =>"), code.indexOf("<JobFeedCard"));
-    expect(render).toContain('className={i === 0 && job.photos?.[0] ? "pb-list" : undefined}');
-    expect(render).not.toMatch(/\bpb-\d/);
-    // ~88 px row, no gap (2026-11-08, Builder 1 hairline rows).
-    expect(code).toMatch(/estimateSize=\{88\}/);
+    expect(render).toContain("setHoveredJobId?.(job.id)");
+    expect(render).not.toMatch(/\b(?:pb|mb|gap|space-y)-/);
+    // ~79 px row, no gap (owner 12-21, quiet list).
+    expect(code).toMatch(/estimateSize=\{79\}/);
   });
 
   it("PagedActivityList (My Posts / My Jobs) is on the token", () => {

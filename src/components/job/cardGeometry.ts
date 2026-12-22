@@ -24,9 +24,6 @@
 export const JOB_CARD_FRAME =
   "relative h-full rounded-2xl border border-border/60 bg-card shadow-[var(--card-shadow)]";
 
-/** Inner clip — rounds the rail, tab and body into one continuous shape. */
-export const JOB_CARD_CLIP = "relative h-full overflow-hidden rounded-2xl";
-
 /** The badge rail: category tab + at most one secondary chip, in flow. */
 export const JOB_CARD_BADGE_ROW = "relative z-20 flex items-stretch gap-1";
 
@@ -39,12 +36,9 @@ export const JOB_CARD_TITLE_ROW = "flex items-center justify-between gap-3";
 /** The meta block below the title row. */
 export const JOB_CARD_META = "mt-1 flex flex-col gap-0.5 text-ds-11 leading-tight";
 
-/** Photo-first rows (Q2043): the tile and the text column side by side. Shared with the pre-boot Browse shell
- *  (src/lib/browseShellCards.mjs), which must match byte for byte, and with JobCardSkeleton (Jobs audit 11-21, P10). */
+/** The Deliveries rows' tile and text, side by side (JobsDeliveries). */
 export const JOB_CARD_MEDIA_ROW = "flex items-stretch";
-/** The text column beside the tile; `job-card-media-col` is the container index.css's meta-row query reads (P9). */
-export const JOB_CARD_TEXT_COL = "job-card-media-col min-w-0 flex-1";
-/** The feed card's ROW frame (every Browse card that is not a photo hero): a hairline under it, no box. JobCard and
+/** The feed card's ROW frame (every Browse card but the map pin card): a hairline under it, no box. JobCard and
  *  JobCardSkeleton both wear it, so the bones' frame is the row's by construction (Jobs audit 11-21, P10). */
 export const JOB_CARD_ROW_FRAME = "group relative h-full cursor-pointer border-b border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 

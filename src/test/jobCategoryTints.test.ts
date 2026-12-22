@@ -3,22 +3,20 @@
  * category from a small palette (src/lib/jobCategoryTint.mjs), a light background with a darker icon of the same hue,
  * consistent per category, passing contrast. This file holds: every category has a tint; the palette is small; each
  * tint's two tokens exist in BOTH themes in src/index.css; each pair's icon-on-background contrast is at least 4.5:1
- * (beyond the 3:1 WCAG 1.4.11 asks of a graphic); the real tile draws the tint.
+ * (beyond the 3:1 WCAG 1.4.11 asks of a graphic); the tile draws the tint.
+ * Owner 2026-12-21 (Quiet list): Browse rows have no tile; Search results still do (SearchPage JobThumb).
  *
  * @mutate src/index.css |   --cat-tint-rose-bg:   350 65% 94%;  --cat-tint-rose-fg:   350 52% 34%; |   --cat-tint-rose-bg:   350 65% 94%;  --cat-tint-rose-fg:   350 52% 70%;
  * @mutate src/index.css |   --cat-tint-teal-bg:   178 28% 18%;  --cat-tint-teal-fg:   175 45% 68%; |   --cat-tint-teal-bg:   178 28% 18%;
  * @mutate src/lib/jobCategoryTint.mjs |   pet_care: "rose", |
- * @mutate src/components/dashboard/JobCardMedia.tsx | aria-hidden className="w-5 h-5" style={{ color: tint.color }} /> | aria-hidden className="w-5 h-5 text-primary" />
+ * @mutate src/pages/search/SearchPage.tsx | aria-hidden className="w-5 h-5" style={{ color: tint.color }} /> | aria-hidden className="w-5 h-5 text-primary" />
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
 import { JOB_CATEGORY_TINT, JOB_CATEGORY_TINT_NAMES, jobCategoryTint, jobCategoryTintName } from "@/lib/jobCategoryTint.mjs";
 import { JOB_CATEGORY_LABELS } from "@/lib/jobCategories";
-import { JobCardMedia } from "@/components/dashboard/JobCardMedia";
-import { blankCssComments } from "./helpers/blankNonCode";
-import { createElement } from "react";
+import { blankComments, blankCssComments } from "./helpers/blankNonCode";
 
 const css = blankCssComments(readFileSync(resolve(__dirname, "../index.css"), "utf8"));
 
@@ -69,12 +67,11 @@ describe("job category tile tints (owner 11-17)", () => {
     });
   }
 
-  it("the real tile draws its category's background and icon colour, at 40 px (owner 11-25; 48 from 11-17)", () => {
-    const { container } = render(createElement(JobCardMedia, { photo: null, category: "pet_care" }));
-    const tile = container.querySelector<HTMLElement>("[data-testid=job-card-media]")!;
-    expect(tile.getAttribute("style")).toContain(jobCategoryTint("pet_care").background);
-    expect(tile.className.split(/\s+/)).toEqual(expect.arrayContaining(["w-10", "h-10"]));
-    const icon = tile.querySelector<SVGElement>("svg")!;
-    expect(icon.getAttribute("style")).toContain(jobCategoryTint("pet_care").color);
+  it("the Search result tile draws its category's background and icon colour", () => {
+    const page = blankComments(readFileSync(resolve(__dirname, "../pages/search/SearchPage.tsx"), "utf8"));
+    const thumb = page.slice(page.indexOf("function JobThumb"), page.indexOf("function Row("));
+    expect(thumb).toContain('const tint = jobCategoryTint(category ?? "other");');
+    expect(thumb).toContain("style={{ background: tint.background }}");
+    expect(thumb).toContain('<CategoryIcon category={category ?? "other"} aria-hidden className="w-5 h-5" style={{ color: tint.color }} />');
   });
 });

@@ -1,17 +1,19 @@
 /**
  * G1 (whole-app audit 1123, repeat of 1122 #1 High): guest Jobs on the web (/browse) had no search icon, no Filters
- * and no job count; search showed only when the link came with ?q=. Member Browse has all three. The guest web page
- * now draws member Browse's header row: "N open jobs", then the SAME search icon and Filters button
- * (BrowseTasksActions) on the SAME filter state, and the Filters sheet opens. Nothing on it is a signed-in action.
+ * and no job count; search showed only when the link came with ?q=. Member Browse has all three. Owner 12-21 (quiet
+ * list): the count is in the title, "Jobs (3)", and member Browse's SAME search icon and Filters button
+ * (BrowseTasksActions) on the SAME filter state are at the title row's right end; no separate "3 open jobs" line, which
+ * at zero said it twice (D-145). The Filters sheet opens. Nothing on it is a signed-in action.
  * Mounts the real page with every read answering a fixed list (never prod).
  * Q2836 (owner 11-29, "One look for both"): this row is the wide DESKTOP browser's; phone web wears the app's guest
  * screen (src/test/oneLookPhoneAndApp1129.test.tsx), so the page is mounted at desktop width here.
  *
- * @mutate src/pages/home/DashboardGuest.tsx |     {!appLook && <GuestBrowseHeaderRow |     {false && <GuestBrowseHeaderRow
- * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <BrowseTasksActions filters={filters} filtersButtonRef={filtersButtonRef} /> |         {null}
- * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |           {countLabel} |           {null}
- * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |       {filters.searchOpen ? ( |       {false ? (
- * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |   if (readCount >= GUEST_JOBS_LIMIT) return |   if (false) return
+ * @mutate src/pages/home/DashboardGuest.tsx |       titleActions={<GuestBrowseHeaderRow | titleActions={false && <GuestBrowseHeaderRow
+ * @mutate src/pages/home/DashboardGuest.tsx |       title={countLabel ? | title={false ?
+ * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |       <BrowseTasksActions filters={filters} filtersButtonRef={filtersButtonRef} /> |       {null}
+ * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |       {filters.searchOpen && <BrowseSearchBar |       {false && <BrowseSearchBar
+ * @mutate src/components/sections/guestJobsCount.ts |   return capped ? `${listedCount}+` : String(listedCount); |   return String(listedCount);
+ * @mutate src/components/sections/guestJobsCount.ts |   if (!ready \|\| listedCount === 0) return null; |   if (!ready) return null;
  * @mutate vite.config.ts | \|components[\\/]ui[\\/]ScreenHeaderRow\.tsx\|components[\\/]sections | \|components[\\/]sections
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -59,15 +61,17 @@ async function mount(path = "/browse") {
   return utils;
 }
 const row = () => document.querySelector("[data-guest-browse-header]") as HTMLElement | null;
+const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 
 describe("guest /browse on the web has member Browse's header row (G1)", () => {
   beforeEach(() => { feed.jobs = [job(1), job(2), job(3)]; });
 
-  it("shows the count, a search icon and Filters, before any search", async () => {
+  it("the title says the count; a search icon and Filters beside it, before any search", async () => {
     await mount();
     const header = row();
     expect(header, "no header row on guest /browse").not.toBeNull();
-    expect(header!.textContent).toContain("3 open jobs");
+    expect(title()).toBe("Jobs (3)");
+    expect(document.body.textContent).not.toMatch(/\d\+? open jobs?\b/);
     expect(within(header!).getByRole("button", { name: "Search jobs" })).toBeTruthy();
     expect(within(header!).getByRole("button", { name: "Filters" })).toBeTruthy();
     // Floor: the list itself rendered the three jobs the count names.
@@ -93,15 +97,19 @@ describe("guest /browse on the web has member Browse's header row (G1)", () => {
     expect(filters.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("one job reads '1 open job'; a full read says 'N+' instead of claiming a total", async () => {
+  it("one job reads 'Jobs (1)'; a full read says 'N+' instead of claiming a total; none says no zero", async () => {
     feed.jobs = [job(1)];
     const first = await mount();
-    expect(row()!.textContent).toContain("1 open job");
-    expect(row()!.textContent).not.toContain("1 open jobs");
+    expect(title()).toBe("Jobs (1)");
     first.unmount();
     feed.jobs = Array.from({ length: GUEST_JOBS_LIMIT }, (_, i) => job(i + 1));
+    const full = await mount();
+    expect(title()).toBe(`Jobs (${GUEST_JOBS_LIMIT}+)`);
+    full.unmount();
+    feed.jobs = [];
     await mount();
-    expect(row()!.textContent).toContain(`${GUEST_JOBS_LIMIT}+ open jobs`);
+    expect(title()).toBe("Jobs");
+    expect(screen.getByText("No open jobs right now.")).toBeTruthy();
   });
 
   it("no signed-in action in the row: no saved jobs, no save-search", async () => {

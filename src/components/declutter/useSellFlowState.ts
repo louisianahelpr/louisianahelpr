@@ -1,7 +1,7 @@
 /**
  * The sell flow's state and server calls, shared by a NEW listing's one screen (SellOneScreen, owner 2026-10-29:
- * "ai should always be doing most of the work for declutter listing") and a saved draft's step form
- * (DeclutterSellView). Kept in its own file so neither screen crosses the god-component line
+ * "ai should always be doing most of the work for declutter listing") and a saved draft
+ * (?item=, the same screen since FTU-0855). Kept in its own file so the screen never crosses the god-component line
  * (src/test/componentSizeRatchet.test.ts).
  *
  * A new listing's photos go up the moment they are added (LEAD-POST-SLOW (a), owner 2026-10-31: Post under 2 s): the
@@ -235,6 +235,11 @@ export function useSellFlowState(urlItemId: string | null) {
     setCoords({ lat: Number(priv.data.pickup_lat), lng: Number(priv.data.pickup_lng), address: priv.data.pickup_address });
     // Until the saved ways are read: an older draft offered porch (if on). Helpr delivery is not a tick (DC-4).
     setWays(it.porch_ok !== false ? ["porch"] : []);
+    // FTU-0855: a saved draft's category, condition and size were answered when it was saved, never "our guess" again.
+    setCategoryKnown(true);
+    setCategoryPicked(true);
+    setConditionKnown(true);
+    setSizePicked(true);
   }, [itemId, item.data, priv.data]);
 
   // The saved draft's own step (declutter_items.drop_pct); 0 means the seller turned drops off.
@@ -718,7 +723,7 @@ export function useSellFlowState(urlItemId: string | null) {
         !urlItemId && !offersWanted && !form.free
           ? notBlocking(async () => { offersAfter.current = (await offersOffOnDraft(id)) === "after"; }, "offers")
           : null,
-        // A new listing uses the times saved in setup and Settings; only a saved draft's step form edits them.
+        // A new listing uses the times saved in setup and Settings; only a saved draft edits them (SellDraftSettings).
         urlItemId ? setPickupWindows(windows) : null,
         attestItem(id),
         // FTUD-3: the box picked here. In Louisiana a failure is said and Post goes on (pickup still works); outside

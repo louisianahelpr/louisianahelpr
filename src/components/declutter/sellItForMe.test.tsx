@@ -139,11 +139,9 @@ describe("Sell it for me: the entry", () => {
     // Owner 2026-10-30: under the listings, "More ways to sell" is ONE row to the sell chooser (so the empty state shows
     // it too), whose "Have a Helpr list it for me" is this option A (src/components/declutter/declutterSellChooser.test.tsx).
     expect(home).toMatch(/<MyListingsView userId=\{userId\} haulOn=\{haulOn\} search=\{search\} onClearSearch=\{onClearSearch\} \/>[\s\S]{0,600}?<SellChooserEntry movingOutOn=\{movingOutOn\} \/>/);
-    // A NEW listing is the one screen (owner 2026-10-29); a saved draft keeps the step form, without the entry.
+    // The one screen (owner 2026-10-29) serves a new listing and a saved draft (FTU-0855); only a new listing gets the entry.
     const sell = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/SellOneScreen.tsx"), "utf8"));
-    expect(sell).toMatch(/<SellItForMeEntry \/>/);
-    const steps = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/DeclutterSellView.tsx"), "utf8"));
-    expect(steps).not.toMatch(/<SellItForMeEntry/);
+    expect(sell).toMatch(/\{!itemId && [^\n]*<SellItForMeEntry \/>/);
   });
 });
 

@@ -1,12 +1,11 @@
 /**
  * The sell flow's form: its state, its empty start, and the plain-words checks that mirror the
- * server's (formProblem, sellStepProblem), plus what the price choice saves. Pure, no React; kept
- * apart from DeclutterSellView (the flow's screens, state and server calls) so that file stays
+ * server's (formProblem), plus what the price choice saves. Pure, no React; kept
+ * apart from the sell screen and its state (SellOneScreen, useSellFlowState) so each file stays
  * under the god-component line threshold (src/test/componentSizeRatchet.test.ts).
  */
 import type { DeliverySize } from "@/lib/declutter/api";
 import { dollarsToCents } from "@/lib/declutter/money";
-import { DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
 import { DEFAULT_DROP_PCT, DROP_PCT_CHOICES } from "@/lib/declutter/priceDrop";
 import { parseUsAddress } from "../../../supabase/functions/_shared/addressMatch";
 import { WRITER_WARNING_RE } from "@/lib/declutter/writerWarning";
@@ -156,13 +155,3 @@ export function formProblem(f: FormState, titleTyped = false): string | null {
 /** DEC-326: true when the title in the box is the seller's own words, not what the photo writer last wrote. */
 export const titleIsSellers = (title: string, writerTitle: string | undefined): boolean =>
   title.trim() !== "" && title !== writerTitle;
-
-/** What blocks leaving a step, in the same words as formProblem (the server's checks). */
-export function sellStepProblem(step: number, f: FormState, photoTotal: number): string | null {
-  if (step === 1) return photoTotal < DECLUTTER_MIN_PHOTOS ? (DECLUTTER_MIN_PHOTOS === 1 ? tr("sf.addPhotoOne") : tr("sf.addPhotos", { n: DECLUTTER_MIN_PHOTOS })) : null;
-  if (step === 2) return f.title.trim().length < 3 ? formProblemWords("name") : null;
-  const code = formProblemCode(f);
-  if (step === 3) return code && problemRow(code) === "price" ? formProblemWords(code) : null;
-  if (step === 4) return code ? formProblemWords(code, f.free) : null;
-  return null;
-}

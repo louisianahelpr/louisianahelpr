@@ -54,9 +54,8 @@ vi.mock("@/components/AppPage", () => ({
   default: ({ title, children }: { title: string; children: React.ReactNode }) => (<main><h1>{title}</h1>{children}</main>),
 }));
 vi.mock("./DeclutterPriceHint", () => ({ default: () => null }));
-// S-F2: SellSteps now reads the seller's saved pickup setup (useFirstSale) to skip step 4 for a seller who has one.
-// These cases are a seller with nothing saved yet, so step 4 is still asked; the skip has its own guard
-// (src/test/draftSkipsSavedPickupSetup.test.tsx). Mocked so the read never reaches Supabase.
+// These cases are a seller with no pickup setup saved, so the draft shows the pickup fields open; the one-line form has
+// its own guard (src/test/draftSkipsSavedPickupSetup.test.tsx). Mocked so the read never reaches Supabase.
 vi.mock("./FirstSalePickup", async (orig) => ({
   ...(await orig<object>()),
   useFirstSale: () => ({ settled: true, failed: false, needs: { pickup: true, times: true, defaults: true }, reload: () => {}, timesProblem: null, save: async () => true }),
@@ -113,6 +112,8 @@ function open() {
   );
 }
 
+const rowValue = (row: string) => document.querySelector(`[data-summary-row="${row}"] [data-summary-value]`)?.textContent;
+
 describe("a resumed draft", () => {
   beforeEach(() => {
     vi.mocked(api.requestAiDraft).mockClear();
@@ -128,15 +129,12 @@ describe("a resumed draft", () => {
     await waitFor(() => expect(api.requestAiDraft).toHaveBeenCalledTimes(1), { timeout: 5_000 });
     expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     expect(api.requestAiDraft).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     // The seller's own title stays; the empty details and the "Other" category are Claude's.
-    expect(await screen.findByLabelText("Title")).toHaveValue("Oak rocking chair");
-    expect(screen.getByLabelText(/Details/)).toHaveValue(DRAFT.description);
-    // The category picker is a drill-down (b2 vinted-category-drilldown): its top level names the chosen leaf on its heading.
-    expect(screen.getByText("Chosen: Furniture")).toBeInTheDocument();
+    expect(rowValue("title")).toBe("Oak rocking chair");
+    expect(rowValue("description")).toBe(DRAFT.description);
+    expect(rowValue("category")).toBe("Furniture");
     // The saved price is the seller's: Claude's suggestion never replaces it.
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByLabelText("Price")).toHaveValue("40");
+    expect(rowValue("price")).toMatch(/^\$40/);
   });
 
   it("a category the seller picked stays theirs while Claude fills the empty details", async () => {
@@ -145,10 +143,8 @@ describe("a resumed draft", () => {
     // Same trigger wait as above (CI load).
     await waitFor(() => expect(api.requestAiDraft).toHaveBeenCalledTimes(1), { timeout: 5_000 });
     await screen.findByText("We wrote your listing. Check it before you post.");
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByLabelText(/Details/)).toHaveValue(DRAFT.description);
-    // The category picker is a drill-down (b2 vinted-category-drilldown): its top level names the chosen leaf on its heading.
-    expect(screen.getByText("Chosen: Kitchen")).toBeInTheDocument();
+    expect(rowValue("description")).toBe(DRAFT.description);
+    expect(rowValue("category")).toBe("Kitchen");
   });
 
   it("already filled in: nothing runs by itself, the button still offers it", async () => {
@@ -158,11 +154,10 @@ describe("a resumed draft", () => {
     expect(api.requestAiDraft).not.toHaveBeenCalled();
   });
 
-  it("step 4: ticking \"I'll deliver\" while \"I can deliver\" is off says so and offers the setting there", async () => {
+  it("ticking \"I'll deliver\" while \"I can deliver\" is off says so and offers the setting there", async () => {
     Object.assign(saved, { description: "My grandmother's chair.", category: "furniture" });
     open();
     await screen.findByRole("button", { name: /Write my listing/ });
-    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByRole("heading", { name: "How can buyers get it?" });
     expect(document.querySelector("[data-seller-delivery-off]")).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "I'll deliver" }));
@@ -170,12 +165,11 @@ describe("a resumed draft", () => {
     expect(screen.getByTestId("seller-delivery-card")).toBeInTheDocument();
   });
 
-  it("step 4: with \"I can deliver\" on, no warning", async () => {
+  it("with \"I can deliver\" on, no warning", async () => {
     Object.assign(saved, { description: "My grandmother's chair.", category: "furniture" });
     delivery.enabled = true;
     open();
     await screen.findByRole("button", { name: /Write my listing/ });
-    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByRole("heading", { name: "How can buyers get it?" });
     fireEvent.click(screen.getByRole("checkbox", { name: "I'll deliver" }));
     await waitFor(() => expect(screen.getByRole("checkbox", { name: "I'll deliver" })).toHaveAttribute("aria-checked", "true"));
@@ -183,13 +177,10 @@ describe("a resumed draft", () => {
     expect(document.querySelector("[data-seller-delivery-off]")).toBeNull();
   });
 
-  it("step 5: the tax sentence names the box and tapping it ticks the box (one id, not two)", async () => {
+  it("the tax sentence names the box and tapping it ticks the box (one id, not two)", async () => {
     Object.assign(saved, { description: "My grandmother's chair.", category: "furniture" });
     open();
     await screen.findByRole("button", { name: /Write my listing/ });
-    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    await screen.findByRole("heading", { name: "How can buyers get it?" });
-    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     const box = await screen.findByRole("checkbox", { name: TAX_TICK_LABEL });
     expect(box).toHaveAttribute("aria-checked", "false");
     fireEvent.click(screen.getByText(TAX_TICK_LABEL));

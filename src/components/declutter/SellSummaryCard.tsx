@@ -1,7 +1,7 @@
 /**
  * A NEW listing's "Claude's listing" card (owner 2026-10-29: "ai should always be doing most of the work for
  * declutter listing"). Claude fills the form from the photos (SellAiDraft.tsx); this card shows what it wrote as
- * one row per field, each with its own "Edit <field>" that opens just that field in place, using the step form's
+ * one row per field, each with its own "Edit <field>" that opens just that field in place, using the sell form's
  * own controls (ChipGroup, the title box, the big price box). While Claude is writing the rows say so; when
  * Claude could not write it (or there are no photos yet), the empty rows say "Add …", so the screen never
  * dead-ends.
@@ -204,7 +204,8 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
         </Row>
         {conditionKnown && form.conditionStars === 5 && titleSaysWorn(form.title) && <p className="text-ds-13 text-muted-foreground" data-sell-cond-clash="">{t("sell.condClash")}</p>}
         {/* Owner 11-08: "Open to trades?", one compact row below Condition (priced listings only). */}
-        <SellTradesRow s={s} />
+        {/* Saved only with a new listing's Post; a saved draft sets trades in Manage once it is up. */}
+        {s.newListing && <SellTradesRow s={s} />}
         {/* Not one of the owner's six, so it never blocks Post (DEC-313). Hidden while the photo tool is writing.
             DEC-321 / FTU-1769: the size is always in sight, since it sets the delivery price. Until the seller picks
             one it is our guess (the photo tool's answer, or the category's) and says so. */}

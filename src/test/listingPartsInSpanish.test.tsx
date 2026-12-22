@@ -1,5 +1,5 @@
 /**
- * F260q (owner 11-11 "Spanish EVERYTHING now"): the listing-setting parts the saved draft's step form shares with
+ * F260q (owner 11-11 "Spanish EVERYTHING now"): the listing-setting parts a saved draft shares with
  * Manage listing and Declutter settings, in the member's language: "Keep it up until it sells" (KeepUpRow), "make it
  * free after __ days" (AutoFreeRow / autoFree.ts), how long it stays up (the draft's review row), the price-drops
  * switch's name on the sell form, the "If it doesn't sell" strip (DropSchedule) and the ways buyers can get it

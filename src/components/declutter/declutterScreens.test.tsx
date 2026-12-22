@@ -257,13 +257,10 @@ const ITEM = {
   area_label: "Mid-City, Baton Rouge", area_lat: 30.45, area_lng: -91.15, created_at: "2026-10-14", live_at: null, porch_ok: true,
 };
 
-/** Walk the sell flow (board 31a-158) from step 1 to step 5 on a loaded draft. */
-async function toStep5() {
-  await screen.findByRole("heading", { name: "Photos" });
+/** A loaded draft on the one sell screen (FTU-0855: no steps to walk). */
+async function draftReady() {
+  await waitFor(() => expect(document.querySelector("[data-sell-one-screen]")).not.toBeNull());
   await screen.findByText(/^\d+ of 12/);
-  for (let i = 0; i < 3; i++) fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Save and continue" }));
-  await screen.findByRole("heading", { name: "Ready to post?" });
 }
 
 // The tabs and the agreed-sales view are lazy since train 13 (B74/B77): load their code once up front, so a cold CI
@@ -580,11 +577,11 @@ describe("Declutter controls are the shared ones", () => {
     await screen.findByRole("button", { name: /^Finish listing/ });
     check();
     home.unmount();
-    // Sell: walk the 5 steps, and List it once there is a photo.
+    // Sell: the saved draft on the one screen, with a photo.
     state.item = { ...ITEM, status: "draft" };
     state.photos = [1, 2, 3].map((n) => ({ id: `p${n}`, item_id: "i1", storage_path: `u1/declutter/i1/${n}.jpg`, position: n }));
     const sell = at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    await toStep5();
+    await draftReady();
     await screen.findByRole("button", { name: "Post it" });
     check();
     sell.unmount();
@@ -599,17 +596,16 @@ describe("Declutter controls are the shared ones", () => {
     at("/declutter/item/0f0e0d0c-0b0a-4908-8706-050403020100", <DeclutterItemPage />, "/declutter/item/:id");
     await screen.findByRole("button", { name: "Answer" });
     check();
-    // Inventory floor: Finish listing, Continue, List it, Ask, Answer. (The top bar's
+    // Inventory floor: Finish listing, Post it, Ask, Answer. (The top bar's
     // "Sell an item" + is a plain icon button since 2026-10-19, the same as the bell: not glossy.)
-    expect(seen).toBeGreaterThan(4);
+    expect(seen).toBeGreaterThan(3);
   });
 
   it("the tax confirmation is ONE shared Checkbox stating all four facts, and the ways buyers get it are shared Checkboxes, never native inputs", async () => {
     state.item = { ...ITEM, status: "draft" };
     state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    await screen.findByRole("heading", { name: "Photos" });
-    for (let i = 0; i < 3; i++) fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    await draftReady();
     // Owner 2026-10-28: the seller ticks the ways; an older draft with porch on shows porch ticked. DC-4 (owner
     // 2026-10-29): Helpr delivery is never a tick (buyers can always choose it).
     const porch = await screen.findByRole("checkbox", { name: "Porch pickup" });
@@ -617,10 +613,8 @@ describe("Declutter controls are the shared ones", () => {
     expect(porch).toHaveAttribute("aria-checked", "true");
     expect(screen.queryByRole("checkbox", { name: "Helpr delivery" })).toBeNull();
     expect(screen.queryByText(/Pickup at your door/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
-    await screen.findByRole("heading", { name: "Ready to post?" });
     // Owner 2026-10-28 "make these checks 1": exactly one box.
-    const boxes = screen.getAllByRole("checkbox");
+    const boxes = within(document.querySelector<HTMLElement>('[data-sell-row="tax"]')!).getAllByRole("checkbox");
     expect(boxes.length).toBe(1);
     expect(boxes[0].tagName).toBe("BUTTON");
     expect(document.querySelectorAll('input[type="checkbox"]').length).toBe(0);
@@ -631,7 +625,7 @@ describe("Declutter controls are the shared ones", () => {
     }
     // Untick: List it refuses and lists nothing; one tick lists, attesting all four.
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
-    await screen.findByRole("heading", { name: "Ready to post?" });
+    await new Promise((r) => setTimeout(r, 20));
     expect(api.attestItem).not.toHaveBeenCalled();
     fireEvent.click(boxes[0]);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -640,79 +634,64 @@ describe("Declutter controls are the shared ones", () => {
   });
 
   // Owner 2026-10-28: "it also never said how long it will stay open"; decided the same day (Q2461 / #3728):
-  // "30 days per round". The review step says the rule the server runs (the copy is bound to the migration
+  // "30 days per round". The draft says the rule the server runs (the copy is bound to the migration
   // by src/test/declutterListingRounds.test.ts).
-  // @mutate src/components/declutter/DeclutterSellView.tsx |             <ReviewRow title={tr("sf.ds.howLong")} body={keepUp.on ? tr("lp.lifeKeepUp") : tr("lp.life")} /> |
-  it("the review step says how long the listing stays up, as the server runs it", async () => {
+  // @mutate src/components/declutter/SellDraftSettings.tsx | {tr(keepUp.on ? "lp.lifeKeepUp" : "lp.life")}</p> | </p>
+  it("a saved draft says how long the listing stays up, as the server runs it", async () => {
     state.item = { ...ITEM, status: "draft" };
     state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    await toStep5();
-    const row = document.querySelector('[data-review-row="How long it stays up"]');
+    await draftReady();
+    const row = document.querySelector("[data-sell-draft-stays]");
     expect(row).not.toBeNull();
     expect(row!.textContent).toMatch(/30 days\. If it hasn't sold, it stays up by itself up to 3 more times/);
     // Not editable: the seller has no length to choose.
     expect(row!.querySelector("button")).toBeNull();
   });
 
-  // F260q (owner 11-11 "Spanish EVERYTHING now"): the saved draft's step form in Spanish: the progress, each step's
-  // head, the buttons, the review rows, the free box, the drops card and the ways step's address and times words, the condition/size chips, the ways buyers get it and
-  // how long it stays up (enListingParts).
-  // @mutate src/components/declutter/DeclutterSellView.tsx | text-muted-foreground">{tr("sf.ds.stepOf", { step: shownStep, total: totalSteps })}</span> | text-muted-foreground">{shownStep} of {totalSteps}</span>
-  // @mutate src/components/declutter/DeclutterSellView.tsx | : tr("sf.ds.saveContinue")) : tr("sf.ds.continue")} | : tr("sf.ds.saveContinue")) : "Continue"}
-  // @mutate src/components/declutter/DeclutterSellView.tsx | <StepHead title={tr("sf.ds.readyQ")} sub={tr("sf.ds.readySub")} /> | <StepHead title="Ready to post?" sub={tr("sf.ds.readySub")} />
-  // @mutate src/components/declutter/DeclutterSellView.tsx | <ReviewRow title={tr("sf.ds.photos")} | <ReviewRow title="Photos"
+  // F260q (owner 11-11 "Spanish EVERYTHING now"): a saved draft in Spanish: the page's heads, the free box, the ways,
+  // the address and times words, how long it stays up (enListingParts) and the buttons.
   // @mutate src/components/declutter/SellFormParts.tsx |       {t("sf.ds.giveFree")}\n |       Give it away free\n
   // @mutate src/components/declutter/SellFormParts.tsx | text-foreground">{t("sf.wy.timesHead")}</h3> | text-foreground">Your usual pickup times</h3>
   // @mutate src/components/declutter/SellFormParts.tsx |           : (form.free ? t("sf.wy.privFree") : t("sf.wy.priv"))} |           : (form.free ? t("sf.wy.privFree") : "Private. Only the buyer who pays sees it.")}
-  // @mutate src/components/declutter/DeclutterSellView.tsx | label: tr(`decl.cond.${n}` as MsgKey) })) | label: CONDITION_LABEL[n] }))
-  // @mutate src/components/declutter/DeclutterSellView.tsx | ({ value: k, label: tr(`decl.size.${k}`) })) | ({ value: k, label: SIZE_LABEL[k] }))
-  it("F260q: a Spanish member's saved draft reads its steps in Spanish", async () => {
+  // @mutate src/components/declutter/SellDraftSettings.tsx | <StepHead title={tr("sf.ds.waysQ")} | <StepHead title="How can buyers get it?"
+  it("F260q: a Spanish member's saved draft reads in Spanish", async () => {
     setLang("es");
     await ensureLangLoaded();
     try {
       state.item = { ...ITEM, status: "draft" };
       state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
       at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-      await screen.findByRole("heading", { name: "Fotos" });
-      expect(screen.getByText("1 de 5")).toBeInTheDocument();
-      fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
-      expect(await screen.findByRole("radio", { name: "Como nuevo" })).toBeInTheDocument();
-      expect(screen.getByRole("radio", { name: "Pequeño (cabe en un carro)" })).toBeInTheDocument();
-      fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
-      await screen.findByRole("heading", { name: "¿Cuál es su precio?" });
-      expect(screen.getByText("Regalarlo gratis")).toBeInTheDocument();
-      expect(document.querySelector("[data-sell-drops]")!.textContent).toMatch(/Bajar el precio cada noche si no se vende|Encendido\. Baja|Apagado\. Se queda|A este precio no hay/);
-      fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
       await screen.findByRole("heading", { name: "¿Cómo pueden recibirlo los compradores?" });
       expect(screen.getByRole("heading", { name: "Sus horas habituales de recogida" })).toBeInTheDocument();
       expect(document.querySelector("[data-sell-address-note]")!.textContent).toMatch(/^Privada\./);
-      fireEvent.click(await screen.findByRole("button", { name: "Guardar y continuar" }));
-      await screen.findByRole("heading", { name: "¿Listo para publicar?" });
-      expect(document.querySelector('[data-review-row="Fotos"]')!.textContent).toMatch(/1 foto · la primera es la portada/);
-      expect(document.querySelector('[data-review-row="Cuánto tiempo sigue anunciado"]')!.textContent).toMatch(/30 días\. Si no se ha vendido/);
+      expect(document.querySelector("[data-sell-draft-stays]")!.textContent).toMatch(/30 días\. Si no se ha vendido/);
       expect(screen.getByRole("button", { name: "Publicarlo" })).toBeInTheDocument();
-      expect(document.body.textContent).not.toMatch(/Ready to post|of 5|Save and continue|the first is the cover/);
+      expect(document.querySelector("[data-sell-save-draft]")!.textContent).toBe("Guardar y terminar después");
+      fireEvent.click(document.querySelector<HTMLElement>('[data-summary-row="price"] button')!);
+      expect(await screen.findByText("Regalarlo gratis")).toBeInTheDocument();
+      expect(document.querySelector("[data-sell-drops]")!.textContent).toMatch(/Bajar el precio cada noche si no se vende|Encendido\. Baja|Apagado\. Se queda|A este precio no hay/);
+      expect(document.body.textContent).not.toMatch(/Post it|Save and finish|How can buyers|Show it off|Give it away/);
     } finally {
       __resetLangForTests();
     }
   });
 
-  // Owner 2026-10-29: "Keep it up until it sells" on the last step, saved on the draft; the "how long" row follows it.
-  // @mutate src/components/declutter/DeclutterSellView.tsx |           <KeepUpSwitch keep={keepUp} as="div" | <KeepUpSwitch keep={{ ...keepUp, itemId: null }} as="div"
-  // @mutate src/components/declutter/DeclutterSellView.tsx | body={keepUp.on ? tr("lp.lifeKeepUp") : tr("lp.life")} | body={tr("lp.life")}
-  it("the last step offers Keep it up until it sells, and the stays-up row says what it means", async () => {
+  // Owner 2026-10-29: "Keep it up until it sells", saved on the draft; the "how long" line follows it.
+  // @mutate src/components/declutter/SellDraftSettings.tsx |       <KeepUpSwitch keep={keepUp} as="div" | <KeepUpSwitch keep={{ ...keepUp, itemId: null }} as="div"
+  // @mutate src/components/declutter/SellDraftSettings.tsx | {tr(keepUp.on ? "lp.lifeKeepUp" : "lp.life")} | {tr("lp.life")}
+  it("a saved draft offers Keep it up until it sells, and the stays-up line says what it means", async () => {
     state.item = { ...ITEM, status: "draft" };
     state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    await toStep5();
+    await draftReady();
     const sw = await screen.findByRole("switch", { name: "Keep it up until it sells" });
     // FTUD-129: the off switch's line says what off does, never "renews every 30 days".
     expect(screen.getByText(/It comes down after about 4 months if it hasn't sold\./)).toBeInTheDocument();
     await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     await waitFor(() => expect(api.setKeepUp).toHaveBeenCalledWith("i1", true));
-    await waitFor(() => expect(document.querySelector('[data-review-row="How long it stays up"]')!.textContent).toMatch(/Until it sells\. We put it back up every 30 days, so you don't have to\./));
+    await waitFor(() => expect(document.querySelector("[data-sell-draft-stays]")!.textContent).toMatch(/Until it sells\. We put it back up every 30 days, so you don't have to\./));
   });
 
   it("a long unbroken question, answer or description can wrap inside its card", async () => {

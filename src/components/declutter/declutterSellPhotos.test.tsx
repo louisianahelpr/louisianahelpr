@@ -221,7 +221,6 @@ describe("photo-first selling, one screen", () => {
   });
 
   // Owner 2026-10-29: a new listing is ONE screen. No step walk ("Continue", "1 of 5"); the summary rows and one Post.
-  // @mutate src/components/declutter/DeclutterSellView.tsx |   if (!itemId) return <SellOneScreen />; |   void SellOneScreen;
   // @mutate src/components/declutter/SellOneScreen.tsx |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : tr("sf.postIt")} |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : "Continue"}
   // @mutate src/components/declutter/SellSummaryCard.tsx | <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL | <Row {...row("size")} field="title" title={t("sell.size")} value={SIZE_LABEL
   it("a NEW listing is one screen: photos, the summary rows, the tax box and Post it; no step walk, and no settings on it (owner 2026-10-30)", async () => {
@@ -256,7 +255,7 @@ describe("photo-first selling, one screen", () => {
   // DA-5 (Declutter audit 2026-10-30): a free listing's private address said "Only the buyer who pays sees it".
   // @mutate src/components/declutter/SellFormParts.tsx | : (form.free ? t("sf.wy.privFree") : | : (false ? t("sf.wy.privFree") :
   it("DA-5: the private pickup address names who sees it: the buyer who pays, or (free) the person who gets it", async () => {
-    // The words now live on a saved draft's step form (a new listing has no address box).
+    // The words now live on a saved draft (a new listing has no address box).
     const src = readFileSync(join(process.cwd(), "src/components/declutter/SellFormParts.tsx"), "utf8");
     // F260q: the words are in enSellForm; the free branch reads the person who gets it, the paid one the buyer who pays.
     expect(src).toContain('(form.free ? t("sf.wy.privFree") : t("sf.wy.priv"))');
@@ -387,7 +386,7 @@ describe("photo-first selling, one screen", () => {
 
   // Board 31b: the drop strip follows the real rule (the seller's step, down to a whole dollar, never below the lowest).
   // @mutate src/components/declutter/DeclutterSellSteps.tsx |     cur = Math.max(floorCents, dropStepCents(cur, pct)); |     cur = Math.max(floorCents, Math.floor(cur * 0.9));
-  it("the drop strip on a saved draft's step form follows the real rule", () => {
+  it("the drop strip on a saved draft follows the real rule", () => {
     render(<DropSchedule priceCents={4000} floorCents={3000} pct={10} />);
     const strip = document.querySelector("[data-drop-schedule]")!;
     expect([...strip.querySelectorAll("ol li")].map((li) => li.textContent)).toEqual(["$36", "$32", "$30"]);
@@ -701,8 +700,7 @@ describe("photo-first selling, one screen", () => {
   // Train 11-18: on the one screen area 06b L12 hid the title; deep audit 11-22 #12 (owner rule: the back arrow sits
   // beside the title, never alone) paints it again at every width, as a giveaway always did (F341).
   // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} onBack={goBack} narrow> | : "sf.sellAnItem")} onBack={goBack} phoneHidesTitle hidesTitle narrow>
-  // @mutate src/components/declutter/DeclutterSellView.tsx | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} narrow> | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} phoneHidesTitle narrow>
-  it("r2 #12: the saved draft's steps keep their \"Sell an item\" title on a phone (the one screen too: 11-22 #12)", async () => {
+  it("r2 #12: a saved draft keeps its \"Sell an item\" title on a phone (a new listing too: 11-22 #12)", async () => {
     const first = open();
     const title = await screen.findByRole("heading", { name: "Sell an item", level: 1 });
     expect(title.hasAttribute("data-hides-title")).toBe(false);

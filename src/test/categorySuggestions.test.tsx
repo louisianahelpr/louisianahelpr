@@ -27,7 +27,6 @@
 // @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |   SELECT * INTO v_row FROM public.category_suggestions WHERE id = p_id;\n |   SELECT * INTO v_row FROM public.category_suggestions WHERE id = p_id FOR UPDATE;\n
 // @mutate src/components/SuggestCategory.tsx |   if (!on) return null; |   if (false) return null;
 // @mutate src/components/declutter/SellSummaryCard.tsx |           <SuggestCategory area="declutter" /> | {null}
-// @mutate src/components/declutter/DeclutterSellView.tsx |           <SuggestCategory area="declutter" /> | {null}
 // @mutate src/components/declutter/DeclutterEditListing.tsx |       <SuggestCategory area="declutter" /> | {null}
 // @mutate src/components/postjob/JobCategoryGroups.tsx |           <SuggestCategory area="jobs" /> | {null}
 // @mutate src/components/shops/ShopEditView.tsx |       <SuggestCategory area="shops" /> | {null}
@@ -157,7 +156,6 @@ describe("Suggest a category: hidden, gated, closed (20261015051141)", () => {
 const PICKERS: ReadonlyArray<{ file: string; picker: RegExp; area: "jobs" | "declutter" | "shops" }> = [
   { file: "src/components/postjob/JobCategoryGroups.tsx", picker: /JOB_CATEGORY_GROUPS\.map\(groupTile\)/, area: "jobs" },
   { file: "src/components/declutter/SellSummaryCard.tsx", picker: /<CategoryDrillDown label=\{t\("sell\.category"\)\}/, area: "declutter" },
-  { file: "src/components/declutter/DeclutterSellView.tsx", picker: /<CategoryDrillDown label=\{tr\("sf\.ds\.category"\)\}/, area: "declutter" },
   { file: "src/components/declutter/DeclutterEditListing.tsx", picker: /<CategoryDrillDown label=\{t\("lp\.ed\.category"\)\}/, area: "declutter" }, // audit 1122 #54: edit uses the sell form's drill-down
   // Q1953 (Shops launch pass 2, 2026-11-18; 20261118 shops_suggest_a_category widens the server to 'shops').
   { file: "src/components/shops/ShopEditView.tsx", picker: /<ShopCategoryQuickPick id="shop-category"/, area: "shops" },
@@ -165,7 +163,7 @@ const PICKERS: ReadonlyArray<{ file: string; picker: RegExp; area: "jobs" | "dec
 
 describe("Suggest a category: every category picker renders the link (Q1836 a)", () => {
   it("reads a real inventory (floor)", () => {
-    expect(PICKERS.length).toBeGreaterThan(4);
+    expect(PICKERS.length).toBeGreaterThan(3);
   });
 
   for (const { file, picker, area } of PICKERS) {

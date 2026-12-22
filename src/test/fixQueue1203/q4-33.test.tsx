@@ -456,12 +456,10 @@ describe("Q4-64: free items", () => {
     expect(read("src/components/declutter/DeclutterSellChooser.tsx")).toContain('title={t("dsc.free")} line={t("dsc.freeLine")}');
     expect(enDeclSell["dsc.freeLine"]).toBe("Neighbors ask, you pick who gets it.");
     expect(read("src/components/declutter/DeclutterSellChooser.tsx") + enDeclSell["dsc.freeLine"]).not.toContain("Someone nearby picks it up.");
-    // The other give-away words that said "claim" (sf.ds.freeBody, lp.b.freeNote, decl.lwn.askFree), in both languages.
-    expect(enSellForm["sf.ds.freeBody"]).toBe("Free: people ask, you pick who gets it. No offers or price drops.");
+    // The other give-away words that said "claim" (lp.b.freeNote, decl.lwn.askFree), in both languages.
     expect(enListingParts["lp.b.freeNote"]).toBe("Free items: people nearby ask, you pick who gets it, and they pick it up from your porch. No offers, no price drops.");
     expect(enDeclutter["decl.lwn.askFree"]).toBe("Someone asks a question or asks for it");
-    for (const v of [enSellForm["sf.ds.freeBody"], enListingParts["lp.b.freeNote"], enDeclutter["decl.lwn.askFree"]]) expect(v).not.toMatch(/claim/i);
-    expect(esSellForm["sf.ds.freeBody"]).toMatch(/usted escoge/);
+    for (const v of [enListingParts["lp.b.freeNote"], enDeclutter["decl.lwn.askFree"]]) expect(v).not.toMatch(/claim/i);
     expect(esListingParts["lp.b.freeNote"]).toMatch(/usted escoge/);
     expect(esDeclutter["decl.lwn.askFree"]).toBe("Alguien hace una pregunta o lo pide");
   });

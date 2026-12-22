@@ -1,5 +1,5 @@
 /**
- * The sell form's field groups, shared by the saved draft's step form (DeclutterSellView) and a new listing's one
+ * The sell form's field groups, shared by a saved draft (SellDraftSettings) and a new listing's one
  * screen (SellOneScreen, owner 2026-10-29: "ai should always be doing most of the work for declutter listing").
  * Presentational only: the state and server calls are useSellFlowState's.
  */

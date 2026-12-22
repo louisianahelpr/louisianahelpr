@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |           'New date or time not possible', |           NULL,
  * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | FOR SHARE OF o; | ;
  * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | AND ((o.helper_id = v_job.helper_id\n               AND o.status::text | AND ((false\n               AND o.status::text
- * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |                          'start_reminder_sent_at')\n         AND current_setting('app.schedule_change_rpc', true) = '1' THEN |                          'start_reminder_sent_at')\n         AND true THEN
+ * @mutate supabase/migrations/20261222200205_helpr_leaving_after_start_can_stamp_the_clock.sql |                          'start_reminder_sent_at')\n         AND current_setting('app.schedule_change_rpc', true) = '1' THEN |                          'start_reminder_sent_at')\n         AND true THEN
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

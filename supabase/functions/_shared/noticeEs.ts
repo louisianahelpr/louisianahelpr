@@ -17,6 +17,26 @@ type Shape = readonly [english: string, spanish: string];
 
 // Titles first, then messages. Kept as one list: a template either matches the whole text or it doesn't.
 export const NOTICE_SHAPES: readonly Shape[] = [
+  // JOB-417, JOB-505, FTU-0555 (20261222200201 to 20261222200204): backing out, a no-show and a crew that starts short.
+  ['Your crew is starting', 'Su equipo está por empezar'],
+  ['Your crew job is going ahead', 'Su trabajo en equipo sigue adelante'],
+  ['Pick a new date', 'Elija una nueva fecha'],
+  ['Your Helpr cancelled', 'Su Helpr canceló'],
+  ['Your Helpr couldn\'t finish', 'Su Helpr no pudo terminar'],
+  ['A Helpr left your crew', 'Un Helpr dejó su equipo'],
+  ['"{q}" starts soon with the {n} of {any} Helprs who accepted. You can still hire for an open spot until 15 minutes before the start. You only pay for the Helprs who work it. Most of an empty spot\'s share comes back to your card after the job.', '"{q}" empieza pronto con {n} de {any} Helprs que aceptaron. Todavía puede contratar para un lugar libre hasta 15 minutos antes del inicio. Solo paga por los Helprs que lo trabajen. La mayor parte de un lugar vacío vuelve a su tarjeta después del trabajo.'],
+  ['"{q}" is starting with the {n} of {any} Helprs who accepted. You only pay for the Helprs who work it. Most of an empty spot\'s share comes back to your card after the job.', '"{q}" empieza con {n} de {any} Helprs que aceptaron. Solo paga por los Helprs que lo trabajen. La mayor parte de un lugar vacío vuelve a su tarjeta después del trabajo.'],
+  ['"{q}" is going ahead with {n} of {any} Helprs. Your pay doesn\'t change. Tap I\'m on my way when you head out.', '"{q}" sigue adelante con {n} de {any} Helprs. Su pago no cambia. Toque Voy en camino cuando salga.'],
+  ['You reported a no-show on "{q}". Pick a new date by {date} at {time}, or the job is cancelled and you get every cent back, fees included.', 'Reportó que su Helpr no llegó a "{q}". Elija una nueva fecha antes del {date} a las {time}, o el trabajo se cancela y le devolvemos todo, cargos incluidos.'],
+  ['Your Helpr can\'t make "{q}", and the start time has passed. Pick a new date by {date} at {time}, or the job is cancelled and you get every cent back, fees included.', 'Su Helpr no puede ir a "{q}" y la hora de inicio ya pasó. Elija una nueva fecha antes del {date} a las {time}, o el trabajo se cancela y le devolvemos todo, cargos incluidos.'],
+  ['Your Helpr can\'t make "{q}". It\'s open to everyone again. Your payment stays protected for whoever you pick next.', 'Su Helpr no puede ir a "{q}". Está abierto para todos de nuevo. Su pago sigue protegido para la persona que elija.'],
+  ['Your Helpr had to drop "{q}": {any} They never started, and the start time has passed. Pick a new date by {date} at {time}, or the job is cancelled and you get every cent back, fees included.', 'Su Helpr tuvo que dejar "{q}": {any} Nunca empezó y la hora de inicio ya pasó. Elija una nueva fecha antes del {date} a las {time}, o el trabajo se cancela y le devolvemos todo, cargos incluidos.'],
+  ['Your Helpr had to drop "{q}": {any} They never started, and the start time has passed. If you don\'t hire someone else, the job is cancelled and you get every cent back, fees included.', 'Su Helpr tuvo que dejar "{q}": {any} Nunca empezó y la hora de inicio ya pasó. Si no contrata a otra persona, el trabajo se cancela y le devolvemos todo, cargos incluidos.'],
+  ['Your Helpr had to drop "{q}": {any} They never started, so nothing was charged. The job is open to everyone again and your payment stays protected for whoever you pick next.', 'Su Helpr tuvo que dejar "{q}": {any} Nunca empezó, así que no se cobró nada. El trabajo está abierto para todos de nuevo y su pago sigue protegido para la persona que elija.'],
+  ['Your Helpr had to stop work on "{q}": {any} Because work had already started, we\'re reviewing it. Your payment stays on hold until a decision is made, and you don\'t need to do anything.', 'Su Helpr tuvo que parar el trabajo en "{q}": {any} Como el trabajo ya había empezado, lo estamos revisando. Su pago queda retenido hasta que se decida, y usted no tiene que hacer nada.'],
+  ['One of your Helprs can\'t make "{q}". The rest of your crew is still on. You can hire someone from your applicants for the open spot before it starts; if it stays empty, that spot\'s share is refunded to you once the job is done.', 'Uno de sus Helprs no puede ir a "{q}". El resto de su equipo sigue. Puede contratar a alguien de sus solicitantes para el lugar libre antes de que empiece; si queda vacío, esa parte se le reembolsa cuando termine el trabajo.'],
+  ['One of your Helprs can\'t make "{q}". The rest of your crew is still on. If the spot stays empty, that spot\'s share is refunded to you once the job is done.', 'Uno de sus Helprs no puede ir a "{q}". El resto de su equipo sigue. Si el lugar queda vacío, esa parte se le reembolsa cuando termine el trabajo.'],
+  ['One of your Helprs can\'t make "{q}". Their spot is open to everyone again.', 'Uno de sus Helprs no puede ir a "{q}". Su lugar está abierto para todos de nuevo.'],
   // ── Titles ──
   // DEC-473 (fix queue Q4-99, 20261211190000): chat alerts name who wrote and which item. Two-item and "more items" forms first,
   // so the single-item shape's greedy {q} never swallows them.

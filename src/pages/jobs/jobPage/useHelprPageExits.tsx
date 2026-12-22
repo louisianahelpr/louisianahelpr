@@ -2,7 +2,6 @@ import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { scheduleChangeAllowed } from "@/components/series/JobSeriesCardControls";
 import { fetchPendingScheduleChange } from "@/lib/scheduleChange";
-import { hasJobStarted } from "@/lib/dateUtils";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
 import type { RowAction } from "./JobPageActionRow";
@@ -39,7 +38,7 @@ export function useHelprPageExits({ job, userId, hired, onCancelled }: {
   const change = canAsk ? pending.data ?? null : null;
   const askedOfMe = !!change && change.responder_id === userId;
   const askedByMe = !!change && change.requested_by === userId;
-  const canCancel = !job.helper_on_the_way_at && !hasJobStarted(job.date_needed, job.start_time);
+  const canCancel = !job.helper_on_the_way_at;
   const actions: RowAction[] = [];
   if (canAsk && !askedOfMe) {
     actions.push({ key: "reschedule", label: askedByMe ? t("jw.askDifferentTime") : t("jw.askNewTime"), go: () => setAskOpen(true), inMenu: true });

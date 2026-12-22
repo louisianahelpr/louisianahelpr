@@ -1,7 +1,31 @@
-import { jobStartDateTime } from "@/lib/dateUtils";
+import { hasJobStarted, jobStartDateTime } from "@/lib/dateUtils";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { CANCEL_OVER_24H_NOT_A_STRIKE, RELIABILITY_LADDER_SENTENCE } from "@/lib/reliabilityLadder";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * What happens to the job. Before the start it reopens for other Helprs; after it nobody can be hired for that time,
+ * so the poster picks a new date (JOB-417, helper_cancel_booking 20261222200202). A job with no start time runs to
+ * the end of its day, as the server reads it.
+ */
+export function helperCancelDescription(
+  job: { title: string | null; date_needed: string | null; start_time?: string | null },
+  now = new Date(),
+): string {
+  const title = job.title ?? "";
+  return hasJobStarted(job.date_needed, job.start_time || "23:59", now)
+    ? wordInLang(
+        "jw.cancelAfterStart",
+        `The start time has passed, so nobody else can be hired for that time. The person who posted "${title}" is told now and can pick a new date.`,
+        { title },
+      )
+    : wordInLang(
+        "jw.cancelBeforeStart",
+        `"${title}" reopens for other Helprs right away, and the person who posted it is told now, while there's still time to rebook.`,
+        { title },
+      );
+}
 
 /**
  * What cancelling costs the Helpr, said before and after the tap (JOBS-13). helper_cancel_booking files a strike only

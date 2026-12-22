@@ -17,7 +17,7 @@ describe("back-out banner and no-show sheet in Spanish (JOB-441)", () => {
   it("English is unchanged", () => {
     expect(backoutBannerText({ backout_kind: "poster_cancelled", actor_name: "Sam" })).toBe("Sam cancelled this job. Don't go.");
     expect(backoutBannerText({ backout_kind: "poster_cancelled", actor_name: null })).toBe("The person who posted it cancelled this job. Don't go.");
-    expect(noShowRefundLine(1500)).toBe("If you don't pick a new date, you get a full refund of $15.");
+    expect(noShowRefundLine(1500)).toBe("If you don't pick a new date within 24 hours, you get a full refund of $15.");
   });
   it("Spanish reads Spanish", async () => {
     setLang("es");
@@ -25,7 +25,7 @@ describe("back-out banner and no-show sheet in Spanish (JOB-441)", () => {
     expect(backoutBannerText({ backout_kind: "poster_cancelled", actor_name: "Sam" })).toBe("Sam canceló este trabajo. No vaya.");
     expect(backoutBannerText({ backout_kind: "helper_cancelled", actor_name: null })).toMatch(/^Su Helpr canceló y no va a venir/);
     expect(backoutMoneyLine("helper_cancelled", true)).toBe("Su pago sigue retenido para la persona que contrate después.");
-    expect(noShowRefundLine(1500)).toBe("Si no elige una nueva fecha, recibe un reembolso completo de $15.");
+    expect(noShowRefundLine(1500)).toBe("Si no elige una nueva fecha en 24 horas, recibe un reembolso completo de $15.");
   });
   it("every new key has both languages and no em dash", () => {
     const keys = Object.keys(enJobWorking).filter((k) => k.startsWith("jw.bo.") || k.startsWith("jw.ns."));

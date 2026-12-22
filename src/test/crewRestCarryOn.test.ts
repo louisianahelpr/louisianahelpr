@@ -24,7 +24,7 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
  * old functions with --before, all green after, migration applied 3x).
  */
 
-// @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |     IF v_job.status::text = 'accepted' AND v_remaining = 0 THEN | IF v_job.status::text = 'accepted' AND v_remaining < COALESCE(v_job.helpers_needed, 1) THEN
+// @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |     IF v_job.status::text = 'accepted' AND v_remaining = 0 THEN | IF v_job.status::text = 'accepted' AND v_remaining < COALESCE(v_job.helpers_needed, 1) THEN
 // @mutate supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql | ELSIF v_crew.status = 'accepted' AND v_remaining = 0 THEN | ELSIF v_crew.status = 'accepted' AND v_remaining < COALESCE(v_crew.helpers_needed, 1) THEN
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |       IF v_cjob.status = 'accepted' AND v_remaining = 0 THEN |       IF v_cjob.status = 'accepted' AND v_remaining < COALESCE(v_cjob.helpers_needed, 1) THEN
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |   IF v_job_status IS NULL OR v_job_status NOT IN ('open', 'accepted') THEN |   IF v_job_status IS DISTINCT FROM 'open' THEN
@@ -60,7 +60,7 @@ const RACE = "20261006031350_crew_completion_rechecks_after_closing_spots.sql";
 const Q1_29 = "20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql";
 /** The migration each roster deleter is expected at (the newest that restates it). */
 const NEWEST: Record<string, string> = {
-  helper_cancel_booking: Q1_29, // JOBS-21, then Q1-29 (JOB-498: judged on the member's own slot); the crew rules hold there.
+  helper_cancel_booking: "20261222200202_backout_closes_and_late_backout_after_start.sql", // JOBS-21, Q1-29, then JOB-505 (closes 2 h before); the crew rules hold there.
   // Q1380 restated it (the slotless hire-order fallback); the crew rules hold there.
   block_user_and_settle: "20261221203030_block_quote_and_unaccepted_offer_reopens.sql", // JOB-413 (Q4-70): + ID / frozen waivers, 24 h crew strike
   expire_unanswered_offers: OFFER_WORDS,

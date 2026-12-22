@@ -12,8 +12,8 @@
  *
  * The body is read as the migrations leave it (effectiveDefs: the newest CREATE, any dollar-quote tag).
  *
- * @mutate supabase/migrations/20261217120010_ftu0545_no_show_warning_says_what_it_means.sql |   UPDATE public.applications\n     SET status = 'rejected',\n         closed_reason = 'no_show'\n   WHERE job_id = p_job_id\n     AND helper_id = v_helper_id | UPDATE public.applications\n     SET status = 'rejected',\n         closed_reason = 'no_show'\n   WHERE false\n     AND helper_id = v_helper_id
- * @mutate supabase/migrations/20261217120010_ftu0545_no_show_warning_says_what_it_means.sql |      AND helper_id = v_helper_id\n     AND status = 'accepted'; |      AND status = 'accepted';
+ * @mutate supabase/migrations/20261222200203_no_show_poster_has_24_hours.sql |   UPDATE public.applications\n     SET status = 'rejected',\n         closed_reason = 'no_show'\n   WHERE job_id = p_job_id\n     AND helper_id = v_helper_id | UPDATE public.applications\n     SET status = 'rejected',\n         closed_reason = 'no_show'\n   WHERE false\n     AND helper_id = v_helper_id
+ * @mutate supabase/migrations/20261222200203_no_show_poster_has_24_hours.sql |      AND helper_id = v_helper_id\n     AND status = 'accepted'; |      AND status = 'accepted';
  */
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";

@@ -27,19 +27,19 @@
  * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |         'Your crew finished', |         'Your Helpr marked the job complete',
  * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |       'You''re confirmed on site', |       'Arrival confirmed',
  * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |       RAISE EXCEPTION 'on_the_way_too_early' USING ERRCODE = '23514',\n        HINT = 'I''m on my way turns on 2 hours before the job starts.'; |       NULL;
- * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |     IF v_job.status::text NOT IN ('open', 'accepted', 'in_progress') THEN |     IF v_job.status::text NOT IN ('open', 'accepted') THEN
- * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |     IF v_slot_on_the_way_at IS NOT NULL OR v_slot_arrived_at IS NOT NULL THEN |     IF false THEN
+ * @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |     IF v_job.status::text NOT IN ('open', 'accepted', 'in_progress') THEN |     IF v_job.status::text NOT IN ('open', 'accepted') THEN
+ * @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |     IF v_slot_on_the_way_at IS NOT NULL OR v_slot_arrived_at IS NOT NULL THEN |     IF false THEN
  * @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx | onClick={onSetOut} disabled={busy \|\| !!onTheWayLock} | onClick={onSetOut} disabled={busy}
  * @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx |     (job.status === "open" \|\| job.status === "accepted" \|\| job.status === "in_progress") && |     (job.status === "open" \|\| job.status === "accepted") &&
- * @mutate src/lib/crewLifecycle.ts |   return job.start_time ? new Date(start.getTime() - 2 * 3_600_000) : start; |   return null;
+ * @mutate src/lib/crewLifecycle.ts |   return job.start_time ? new Date(start.getTime() - ON_MY_WAY_LEAD_MS) : start; |   return null;
  * @mutate src/pages/jobs/jobPage/crewMemberFace.ts |       if (lock) return { label: "I'm on my way", tone: "primary", onClick: () => {}, disabled: true, note: lock }; |
  * @mutate src/lib/lifecycleErrorCopy.ts |     // JOB-498 (20261206175918): the single job's window, 2 hours before the start.\n    on_the_way_too_early: "I'm on my way turns on 2 hours before the job starts.", |
  * @mutate src/components/GroupJobHelpers.tsx |       await posterRemoveCrewMember(jobId, id); |       await supabase.from("group_job_helpers").delete().eq("id", id);
  * @mutate supabase/migrations/20261206175919_poster_remove_crew_member_tells_them.sql | DROP POLICY IF EXISTS "Job owner can remove group helpers while staffing" ON public.group_job_helpers; |
  * @mutate supabase/migrations/20261206175919_poster_remove_crew_member_tells_them.sql |   IF v_member IS NOT NULL THEN | IF false THEN
  * @mutate src/lib/crewLifecycle.ts |   if (!d \|\| d.removed !== true \|\| d.slot_id !== slotId) { |   if (!d) {
- * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |         \|\| CASE WHEN v_job.status::text = 'accepted' AND v_remaining > 0 |         \|\| CASE WHEN v_job.status::text IN ('accepted', 'in_progress') AND v_remaining > 0
- * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql | THEN '". The rest of your crew is still on. If the spot stays empty, that spot''s share is refunded to you once the job is done.' | THEN '". The rest of your crew is still on. You can hire someone from your applicants for the open spot before it starts.'
+ * @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |         \|\| CASE WHEN v_job.status::text = 'accepted' AND v_remaining > 0 |         \|\| CASE WHEN v_job.status::text IN ('accepted', 'in_progress') AND v_remaining > 0
+ * @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql | THEN '". The rest of your crew is still on. If the spot stays empty, that spot''s share is refunded to you once the job is done.' | THEN '". The rest of your crew is still on. You can hire someone from your applicants for the open spot before it starts.'
  * @mutate src/components/SosShareButton.tsx |   if (!(crewSlot !== undefined ? sosOfferedForSlot(crewSlot, job) : sosOffered(job))) return null; |   if (!sosOffered(job)) return null;
  * @mutate src/components/messages/chatView/DealCard.tsx |   if (crewPair) return { ...job, crewSlot: crewSlot.data ?? null }; |
  * @mutate src/components/messages/ChatHeader.tsx | <SafetyShieldButton job={safetyJob} crewSlot={safetyJob.crewSlot} /> | <SafetyShieldButton job={safetyJob} />

@@ -18,6 +18,8 @@
  * Inventory from source: every e2e/journeys spec that drives a payment
  * (settleJobForward or a Checkout payer) must call recordOwnRunJob, and every
  * e2e-journeys job that runs the journeys must set SWEEP_OWN_JOB_IDS_FILE.
+ * A spec that pays for something other than a job is listed in NO_JOBS, and
+ * the guard proves from its source that it never makes or funds one.
  */
 
 // @mutate scripts/e2e/ownRunJobs.mjs |   return phase === "teardown" && ownIds.has(String(id).toLowerCase()); |   return false;
@@ -86,7 +88,15 @@ describe("every payment-driving journey records its jobs", () => {
     .filter((f) => f.endsWith(".spec.ts"))
     .map((f) => join("e2e/journeys", f));
   const PAYS = /\b(settleJobForward|payOnStripeCheckout|payCheckoutSession|payCheckoutUrlInChromium|payInChromium|payInPageAnsweringReturn)\b/;
-  const paying = files.filter((f) => PAYS.test(blankComments(read(f))));
+  // Shops orders live in shop_orders; the sweeper's ids are jobs.id, so there is no job to record.
+  const NO_JOBS = ["e2e/journeys/06-shops-money.spec.ts"];
+  const paying = files.filter((f) => PAYS.test(blankComments(read(f))) && !NO_JOBS.includes(f));
+
+  it.each(NO_JOBS)("%s pays, and never touches a job", (f) => {
+    const code = blankComments(read(f));
+    expect(code).toMatch(PAYS);
+    expect(code).not.toMatch(/settleJobForward|create-payment|job_?id\b|\/jobs\b|["'`]jobs["'`]|(?:seed|post|create|fund)\w*Job\b/i);
+  });
 
   it("inventories the payment-driving specs (floor)", () => {
     expect(paying.length).toBeGreaterThan(4);

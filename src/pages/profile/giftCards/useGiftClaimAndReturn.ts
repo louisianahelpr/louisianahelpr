@@ -112,10 +112,10 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
         });
         if (error) {
           if ((await functionErrorBody(error))?.code === "gift_email_mismatch") setWrongEmail(true);
-          throw new Error(await functionErrorMessage(error, wordInLang("gc.x.claimFailed", "Couldn't claim this gift. Please try again.")));
+          throw new Error(await functionErrorMessage(error, wordInLang("gc.x.claimFailed", "Couldn’t claim this gift. Try again.")));
         }
         if (data?.error) throw new Error(data.error);
-        if (!data?.ok) throw new Error(wordInLang("gc.x.claimFailed", "Couldn't claim this gift. Please try again."));
+        if (!data?.ok) throw new Error(wordInLang("gc.x.claimFailed", "Couldn’t claim this gift. Try again."));
 
         hapticSuccess();
         // Claiming used to be entirely silent — same haptic, no words. The

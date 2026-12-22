@@ -272,7 +272,7 @@ describe("Rentals: Post a job tells the landlord when the maintenance link fails
     expect(link.calls).toEqual([[REQUEST, "job-1"]]);
     expect(errorToasts(), "a refused maintenance link showed the landlord nothing").toEqual([NOT_LINKED]);
     const opts = vi.mocked(toast.error).mock.calls[0][1] as { description?: string };
-    expect(opts.description).toMatch(/tenant won't see it on their request/);
+    expect(opts.description).toMatch(/tenant won’t see it on their request/);
     expect(link.rechecks).toBe(1);
     expect(vi.mocked(report).mock.calls.some((c) => (c[1] as { tags?: { source?: string } }).tags?.source === "useJobSubmit.linkMaintenance")).toBe(true);
     expect(server.paymentCalls, "a refused link must not stop the payment hand-off").toEqual(["job-1"]);

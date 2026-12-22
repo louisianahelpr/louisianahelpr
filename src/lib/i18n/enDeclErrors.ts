@@ -302,7 +302,7 @@ export const enDeclErrors = {
   "de.payment_review": "This payment can't go through right now. Please contact support.",
   "de.tip_helpr_no_payout": "This Helpr hasn't set up their payout account yet and cannot receive tips at this time.",
   "de.tip_helpr_held": "This Helpr can't receive tips right now. Please try again later.",
-  "de.tip_check_failed": "Could not verify the Helpr's payout account. Please try again.",
+  "de.tip_check_failed": "Couldn’t verify the Helpr’s payout account. Try again.",
   "de.tip_not_sent": "Your tip couldn't be sent, so nothing was charged. Please try again later.",
   "de.tip_already_paid": "This tip already went through. Thank you!",
   "de.tip_page_closed": "That tip page closed. Close this and open it again to tip.",

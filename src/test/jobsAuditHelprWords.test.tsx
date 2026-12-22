@@ -52,7 +52,7 @@ describe("a Helpr's cancel says what it costs (JOBS-13)", () => {
     expect(helperCancelCallout("2026-10-31", "09:00", NOW.getTime(), 2)).toMatch(/3rd strike: your account is suspended for 7 days/);
     expect(helperCancelCallout("2026-10-31", "09:00", NOW.getTime(), 3)).toMatch(/restrict your account for 7 days/);
     expect(helperCancelCallout("2026-11-05", "09:00", NOW.getTime(), 2)).toMatch(/isn't a strike/);
-    expect(helperCancelToast({ action: "warning", prior_count: 1 })).toMatch(/final warning/);
+    expect(helperCancelToast({ action: "warning", prior_count: 1 })).toMatch(/final warning/i);
     expect(helperCancelToast(undefined)).toMatch(/reliability strike/);
   });
 });
@@ -66,7 +66,7 @@ describe("the cancel toast reads the whole server answer (JOB-410)", () => {
     expect(text).not.toMatch(/No strike/);
   });
   it("an unconfirmed crew spot says why there is no strike", () => {
-    expect(helperCancelToast({ action: "none", reason: "spot_never_confirmed" })).toMatch(/No strike: you hadn't confirmed your spot/);
+    expect(helperCancelToast({ action: "none", reason: "spot_never_confirmed" })).toMatch(/No strike: you hadn’t confirmed your spot/);
   });
   it("an Elite-forgiven strike says it doesn't count", () => {
     const text = helperCancelToast({ action: "shielded", prior_count: 2 });

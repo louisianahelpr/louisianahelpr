@@ -115,6 +115,6 @@ describe("Messages audit M1/M2/L6: admin reads, locked deletes, party-only repor
   it("the Messages screen says why a locked message will not delete", () => {
     const screen = blankComments(readFileSync("src/pages/messages/Messages.tsx", "utf8"));
     expect(screen).toMatch(/toast\.error\(error && \/message_locked\/\.test\(error\.message\) \? t\("msg\.lockedDelete"\)/);
-    expect(en["msg.lockedDelete"]).toMatch(/^This message can't be deleted now\./);
+    expect(en["msg.lockedDelete"]).toMatch(/^This message can’t be deleted now\./);
   });
 });

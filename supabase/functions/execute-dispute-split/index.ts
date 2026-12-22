@@ -53,6 +53,7 @@
 //     anywhere could recover it. Leg 3 below is that guard replaced with an
 //     answer.)
 
+import { disputeDecisionLink, READ_OUR_DECISION } from "../_shared/disputeDecisionNotice.ts";
 import { isTestObjectUnderLiveKey, logTestObjectUnderLiveKey } from "../_shared/stripeAccountUsable.ts";
 import { serve } from "../_shared/buildStamp.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
@@ -2223,11 +2224,11 @@ serve(async (req) => {
       // commission comes off it, so a percent never matched the money that arrives.
       message: agreement
         ? `What you agreed on "${job.title}" is settled. $${helperAmount} is on its way to your bank${faultNote}.`
-        : `The dispute on "${job.title}" is settled. Your share, $${helperAmount}, is on its way to your bank${faultNote}.`,
+        : `The dispute on "${job.title}" is settled. Your share, $${helperAmount}, is on its way to your bank${faultNote}.${READ_OUR_DECISION}`,
       type: "payment",
-      // `/profile?tab=earnings` is the earnings screen — `/earnings` and
-      // `/analytics` both redirect here, and Dashboard reads no `tab` param.
-      link: "/profile?tab=earnings",
+      // FTU-1663: a decision opens the case and its reason. An agreement has no decision of ours to read, so it
+      // opens the earnings screen (`/earnings` and `/analytics` both redirect there).
+      link: agreement ? "/profile?tab=earnings" : disputeDecisionLink(job.id),
     });
     if (helperNoteErr) {
       console.error(
@@ -2241,9 +2242,9 @@ serve(async (req) => {
       user_id: job.helper_id,
       job_id: job.id,
       title: "Dispute settled",
-      message: `The dispute on "${job.title}" is settled with no pay to you for this job.`,
+      message: `The dispute on "${job.title}" is settled with no pay to you for this job.${READ_OUR_DECISION}`,
       type: "payment",
-      link: "/profile?tab=earnings",
+      link: disputeDecisionLink(job.id),
     });
     if (zeroNoteErr) {
       console.error(`[execute-dispute-split] helper notification insert failed for dispute ${disputeId}:`, zeroNoteErr);
@@ -2294,9 +2295,8 @@ serve(async (req) => {
         keptUnnamed: true,
         recipientId: job.customer_id,
         jobId: job.id,
-        extra: restoredGiftCents > 0
-          ? `${settled} $${formatExactDollars(restoredGiftCents / 100)} is also back as a gift you can use on another job.`
-          : settled,
+        extra: `${settled}${restoredGiftCents > 0 ? ` $${formatExactDollars(restoredGiftCents / 100)} is also back as a gift you can use on another job.` : ""}${agreement ? "" : READ_OUR_DECISION}`,
+        ...(agreement ? {} : { link: disputeDecisionLink(job.id, refundId) }),
       });
       const problem = refundNoticeProblem(result);
       if (problem) {
@@ -2315,11 +2315,11 @@ serve(async (req) => {
       const { error: posterNoteErr } = await supabaseAdmin.from("notifications").insert({
         user_id: job.customer_id,
         title: agreement ? "Settled as you agreed — your gift is back" : "Dispute settled — your gift is back",
-        message: `${settled} ${posterHow}`,
+        message: `${settled} ${posterHow}${agreement ? "" : READ_OUR_DECISION}`,
         type: "payment",
         // The settled job. A resolved dispute leaves the job completed or
         // cancelled — either way not in the "Needs you" bucket /posts opens on.
-        link: `/posts?job=${job.id}`,
+        link: agreement ? `/posts?job=${job.id}` : disputeDecisionLink(job.id),
       });
       if (posterNoteErr) {
         console.error(

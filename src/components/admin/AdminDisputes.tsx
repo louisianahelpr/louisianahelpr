@@ -11,12 +11,11 @@ import { toast } from "sonner";
 import { warnIfGiftNotReturned } from "./giftRestoreWarning";
 import { report } from "@/lib/errorLogger";
 import { functionErrorMessage, functionInvokeError } from "@/lib/supabaseResult";
-import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { QuickSettleDialog } from "./adminDisputes/QuickSettleDialog";
 import { logAdminAction } from "@/lib/adminAudit";
 import { disputeFilterCounts } from "./adminDisputes/disputeFilterCounts";
 import { DisputeListEmpty } from "./adminDisputes/DisputeListEmpty";
 import { AdminLoadFailed } from "./AdminLoadFailed";
-import { quickReleaseDescription } from "./adminDisputes/quickReleaseCopy";
 import { DisputeFilters } from "./adminDisputes/DisputeFilters";
 import { DisputeTabs } from "./adminDisputes/DisputeTabs";
 import { DisputeCard } from "./adminDisputes/DisputeCard";
@@ -248,7 +247,7 @@ const AdminDisputes = () => {
     loadDisputes();
   }, [loadDisputes]);
 
-  const resolveDispute = async (job: DisputedJob, action: "release" | "refund") => {
+  const resolveDispute = async (job: DisputedJob, action: "release" | "refund", why: string) => {
     // Face ID / Touch ID gate: Quick Release / Quick Refund move real escrow out of
     // Stripe in one tap, with no undo. No-op on web. On device it prompts whenever
     // the device can authenticate its owner at all — falling back to the passcode
@@ -268,13 +267,13 @@ const AdminDisputes = () => {
     try {
       if (action === "release") {
         const { data, error } = await supabase.functions.invoke("create-payment", {
-          body: { action: "admin_release_dispute", jobId: job.id },
+          body: { action: "admin_release_dispute", jobId: job.id, decisionNote: why },
         });
         if (error) throw await functionInvokeError(error);
         if (data?.error) throw new Error(data.error);
       } else {
         const { data, error } = await supabase.functions.invoke("create-payment", {
-          body: { action: "admin_refund_dispute", jobId: job.id },
+          body: { action: "admin_refund_dispute", jobId: job.id, decisionNote: why },
         });
         if (error) throw await functionInvokeError(error);
         if (data?.error) throw new Error(data.error);
@@ -559,32 +558,12 @@ const AdminDisputes = () => {
         )}
       </AdminCard>
 
-      <BrandConfirmDialog
-        open={!!confirm}
-        onOpenChange={(open) => { if (!open) setConfirm(null); }}
-        title={confirm?.action === "release" ? "Release payment to Helpr?" : "Refund the poster?"}
-        description={
-          confirm?.action === "release"
-            // formatPriceExact, not raw interpolation: this dialog states the
-            // amount of real escrow about to move, so it has to reconcile to
-            // the cent. Raw `${budget}` rendered a $1,200.40 job as "$1200.4"
-            // — no thousands separator, a truncated cent — on the one screen
-            // where an admin is asked to confirm moving that exact sum.
-            ? quickReleaseDescription(confirm?.job, profiles[confirm?.job.helper_id || ""] || "the Helpr") // JOB-591: states the take-home
-            : `This refunds what ${profiles[confirm?.job.customer_id || ""] || "the poster"} paid for this $${formatPriceExact(confirm?.job.budget ?? 0)} job, less the card processing fee (and a first job's one-time $2 setup fee), and closes the dispute. This moves real money and can't be undone here.`
-        }
-        primaryLabel={confirm && resolving === confirm.job.id ? "Working…" : (confirm?.action === "release" ? "Release Payment" : "Refund Poster")}
-        primaryTone="sienna"
-        primaryHaptic="warning"
-        primaryDisabled={!!resolving}
-        onPrimary={(e) => {
-          e.preventDefault();
-          if (!confirm) return;
-          const { job, action } = confirm;
-          setConfirm(null);
-          resolveDispute(job, action);
-        }}
-        secondaryLabel="Cancel"
+      <QuickSettleDialog
+        confirm={confirm}
+        profiles={profiles}
+        resolving={resolving}
+        onClose={() => setConfirm(null)}
+        onConfirm={resolveDispute}
       />
 
       <HelprFaultDisputeDialog

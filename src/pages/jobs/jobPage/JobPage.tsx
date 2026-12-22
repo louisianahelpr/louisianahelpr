@@ -64,6 +64,7 @@ import { usePosterPageFlows } from "./usePosterPageFlows";
 import { useContinueDayActions } from "./useContinueDayActions";
 import { continueDayHeader, jobOnContinueDay } from "@/lib/continueDay";
 import { usePosterFinish } from "./usePosterFinish";
+import { useCaseOpen } from "./useCaseOpen";
 import { useHelprPageExits } from "./useHelprPageExits";
 import { MineFaceNote } from "@/components/job-card/MineJobFace";
 import { doneFloorStart, useDoneFloorMinutesLeft } from "@/components/job-card/useDoneFloor";
@@ -144,7 +145,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const owesReview = owed.owes;
   const [reviewOpen, setReviewOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [caseOpen, setCaseOpen] = useState(false);
+  const [caseOpen, setCaseOpen] = useCaseOpen(id);
   const [menuHost, setMenuHost] = useState<HTMLElement | null>(null); // the top bar's "..." slot (owner pick 11-08, JP2)
   const menuShare = useJobMenuShare(q.data?.job); // L23: share is a line in that menu when there is one (menuShare.tsx)
   const seriesState = useJobSeriesState(isPoster ? null : q.data?.job);
@@ -586,7 +587,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             jobId={job.id} revieweeId={job.customer_id} revieweeName={posterCard.data?.name ?? ""} />
         </Suspense>
       )}
-      {caseOpen && (
+      {caseOpen && party && (
         <Suspense fallback={null}>
           <DisputeTimelineDialog jobId={job.id} jobTitle={job.title} userId={userId} open
             onClose={() => setCaseOpen(false)} onUpdated={() => void q.refetch()} />

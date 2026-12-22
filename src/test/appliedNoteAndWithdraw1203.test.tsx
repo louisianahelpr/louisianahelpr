@@ -41,7 +41,7 @@ function renderCard(app: Partial<AppliedApp>) {
 describe("JOB-136: a withheld note says so", () => {
   it("flagged_hidden with no message reads 'Your note wasn't included', never 'No message yet'", () => {
     renderCard({ flagged_hidden: true });
-    expect(screen.getByText(/your note wasn't included: it looked like contact or payment details\./i)).toBeTruthy();
+    expect(screen.getByText(/your note wasn.t included: it looked like contact or payment details\./i)).toBeTruthy();
     expect(screen.queryByText(/no message yet/i)).toBeNull();
   });
   it("no note and not withheld still reads 'No message yet'", () => {

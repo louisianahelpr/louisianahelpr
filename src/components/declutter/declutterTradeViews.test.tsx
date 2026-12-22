@@ -1405,7 +1405,7 @@ describe("Declutter slice 3 screens", () => {
     show(<CartView />);
     await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Pay $8.05" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("The payment page isn’t available right now. Try again. Nothing was charged."));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("The payment page isn't available right now. Please try again. Nothing was charged."));
     expect(toast).not.toHaveBeenCalledWith("This order is already paid.");
     await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
   });

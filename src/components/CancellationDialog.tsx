@@ -325,7 +325,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
         }
         // Never the error's own message: it is a raw code (lifecycleErrors.ts answers null for one it has no words
         // for, and for every code while its words are still loading).
-        throw new Error(rpcErrorMessage("poster_cancel_job", error) ?? "Couldn't cancel — please try again");
+        throw new Error(rpcErrorMessage("poster_cancel_job", error) ?? "Couldn’t cancel. Try again.");
       }
 
       const result = (verdict ?? {}) as {

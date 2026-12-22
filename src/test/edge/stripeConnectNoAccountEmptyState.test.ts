@@ -23,7 +23,7 @@ import { resetSharedMocks } from "./mocks/shared";
 import { stripeMock, resetStripeMock } from "./mocks/stripe";
 
 const USER = { id: "user-item9", email: "item9@example.test" };
-const GENERIC = "We couldn't set up your payout account right now. Try again.";
+const GENERIC = "We couldn't set up your payout account right now. Please try again.";
 
 async function call(action: string) {
   const fn = await loadEdgeFunction("stripe-connect");

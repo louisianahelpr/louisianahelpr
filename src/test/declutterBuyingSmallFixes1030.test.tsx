@@ -78,7 +78,7 @@ describe("the buying audit's small findings", () => {
       expect(code(f), f).toContain("delivery_check_unavailable");
       expect(code(f), f).not.toContain("payment_unavailable");
     }
-    expect(DECLUTTER_CLIENT_ERROR_COPY.delivery_check_unavailable).toBe("We couldn't check delivery for that address. Try again. Nothing was charged.");
+    expect(DECLUTTER_CLIENT_ERROR_COPY.delivery_check_unavailable).toBe("We couldn't check delivery for that address. Please try again. Nothing was charged.");
   });
 
   it("BUY-29: accepting a reply warns about the strike", () => {

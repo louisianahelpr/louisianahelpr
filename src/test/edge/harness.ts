@@ -157,6 +157,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/rpcNotDeployed.ts";`,
   );
 
+  // FTU-1663: `_shared/disputeDecisionNotice.ts` has ZERO imports (the decision link and sentence), so it points at the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/disputeDecisionNotice\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/disputeDecisionNotice.ts";`,
+  );
+
   // F260q: `_shared/noticeEs.ts` has ZERO imports (the Spanish notice shapes), so
   // point at the REAL module.
   out = out.replace(

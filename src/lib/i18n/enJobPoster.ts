@@ -209,7 +209,7 @@ export const enJobPoster = {
   "jp.hire.msgAria": "Message to Helpr (optional)",
   "jp.hire.msgPlaceholder": "Say something to {name}…",
   "jp.hire.noStrike": "{name} can turn this down or not answer, and it never counts against them.",
-  "jp.hire.sendFailed": "Couldn't send the offer. Please try again.",
+  "jp.hire.sendFailed": "Couldn’t send the offer. Try again.",
   "jp.hire.couldntSend": "Couldn't send:",
   "jp.hire.cancel": "Cancel",
   "jp.hire.hiring": "Hiring…",

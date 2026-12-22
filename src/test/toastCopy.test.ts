@@ -196,7 +196,8 @@ describe("toast copy (Q228)", () => {
   });
 
   it("one failure pattern: “Couldn’t <verb> <thing>. Try again.” (FTU-1612)", () => {
-    const failures = COPY.filter((l) => FAILURE_KINDS.has(l.kind));
+    // arrivalRule.ts holds the server's own refusal words, shared word for word with the job gates; not a toast sentence.
+    const failures = COPY.filter((l) => FAILURE_KINDS.has(l.kind) && !/_shared\/arrivalRule\.ts/.test(at(l)));
     expect(failures.length).toBeGreaterThan(300);
     // ${…} holes are code, so a quote inside one is not copy.
     const words = (l: Leaf) => l.text.replace(/\$\{[^}]*\}/g, "…");

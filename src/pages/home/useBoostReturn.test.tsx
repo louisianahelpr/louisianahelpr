@@ -59,7 +59,7 @@ describe("the boost return is told only to the job's poster", () => {
     const set = run(POSTER);
     await waitFor(() => expect(set).toHaveBeenCalled());
     expect(success).not.toHaveBeenCalled();
-    expect(error).toHaveBeenCalledWith(expect.stringMatching(/couldn't confirm this boost/i));
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/couldn’t confirm this boost/i));
   });
 
   // Q1386 (a): the return can arrive before the webhook writes the boost.

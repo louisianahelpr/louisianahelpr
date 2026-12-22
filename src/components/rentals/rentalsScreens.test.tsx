@@ -624,7 +624,7 @@ describe("Rentals screens", () => {
       fireEvent.change(screen.getByLabelText(/Photo of your ID, front/), { target: { files: [file("front.jpg")] } });
       fireEvent.change(screen.getByLabelText(/Ownership proof/), { target: { files: [file("deed.pdf", "application/pdf")] } });
       fireEvent.click(send);
-      await waitFor(() => expect(toastError).toHaveBeenCalledWith("That file didn’t upload. Try adding it again. Your ID was sent for review; only the ownership proof didn’t go through."));
+      await waitFor(() => expect(toastError).toHaveBeenCalledWith("That file didn't upload. Try adding it again. Your ID was sent for review; only the ownership proof didn’t go through."));
       toastError.mockRestore();
     });
 

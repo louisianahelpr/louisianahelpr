@@ -177,7 +177,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.hire.msgAria": "Mensaje para el Helpr (opcional)",
   "jp.hire.msgPlaceholder": "Escríbale algo a {name}…",
   "jp.hire.noStrike": "{name} puede rechazarlo o no contestar, y nunca cuenta en su contra.",
-  "jp.hire.sendFailed": "No se pudo enviar la oferta. Inténtelo de nuevo.",
+  "jp.hire.sendFailed": "No se pudo enviar la oferta. Inténtelo otra vez.",
   "jp.hire.couldntSend": "No se pudo enviar:",
   "jp.hire.cancel": "Cancelar",
   "jp.hire.hiring": "Contratando…",

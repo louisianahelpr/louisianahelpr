@@ -1,6 +1,6 @@
 /**
  * NB-007: the three native photo call sites showed "Couldn't open your photos.
- * Try again." for a back-out, a denied permission and a real failure
+ * Please try again." for a back-out, a denied permission and a real failure
  * alike. Cancel is silent, denial points at Settings (and is not reported as an
  * error), a real failure keeps the retry copy. Inventory: every src/ file that
  * calls pickImagesNative/takePhotoNative must route its catch through

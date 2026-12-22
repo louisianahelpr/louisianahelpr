@@ -92,7 +92,9 @@ export const AdminDigestEmail = inert("AdminDigestEmail");
 /** engagement-automations's daily summary template, reached through the harness rewrite (OPS-1). @public */
 export const OwnerDailySummaryEmail = inert("OwnerDailySummaryEmail");
 export const ReEngagementEmail = inert("ReEngagementEmail");
+/** drip-emails' Spanish tips template, reached through the harness rewrite (FTU-0119). @public */
 export const TipsEmailEs = inert("TipsEmailEs");
+/** The Spanish win-back template, same way. @public */
 export const WinBackEmailEs = inert("WinBackEmailEs");
 export const WelcomeDripStep1Email = inert("WelcomeDripStep1Email");
 export const WelcomeDripStep2Email = inert("WelcomeDripStep2Email");

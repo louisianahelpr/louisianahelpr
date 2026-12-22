@@ -341,7 +341,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, "Couldn't send that tip — please try again"));
+      if (error) throw new Error(await functionErrorMessage(error, "Couldn’t send that tip. Try again."));
       if (data?.error) throw new Error(data.error);
       // JOB-366: a tip for this Helpr went through minutes ago and nothing was charged now. Ask, never "went through".
       if (data?.recent === true && !confirmAnother) { setTipRecentAsk(true); return; }
@@ -351,7 +351,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       // JOB-390: when Stripe's page closes (the app's in-app browser, the website's sheet) the prompt moves past the
       // tip, as TipDialog does, and the cards re-read so a paid tip shows as Tipped instead of a second "Pay $X".
       if (page) await checkoutPage.open(page, () => { void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all }); setStep(afterTipStep); });
-      else throw new Error("Couldn't start checkout. Please try again.");
+      else throw new Error("Couldn’t start checkout. Try again.");
     } catch (err) {
       // Reported like TipDialog's (a sheet that failed to load is otherwise invisible).
       report(err, { tags: { source: "money.tip", action: "tip", screen: "job_done" }, context: { jobId } });

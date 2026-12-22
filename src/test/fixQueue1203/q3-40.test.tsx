@@ -138,7 +138,7 @@ describe("Q3-40 Unsubscribe", () => {
     invokeMock.mockResolvedValueOnce({ data: { error: "Please tell us your name." }, error: null });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "sam@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Stop all emails" }));
-    await vi.waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Couldn’t send that. Try again."));
+    await vi.waitFor(() => expect(screen.getByRole("alert").textContent).toBe("We couldn’t send that. Please try again."));
     expect(screen.queryByText(/stop all emails to that address|won’t get any more emails/)).toBeNull();
   });
 });

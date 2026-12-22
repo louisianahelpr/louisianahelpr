@@ -125,7 +125,7 @@ describe("the proof upload", () => {
     browser({ decodes: false });
     pick(heic());
     await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
-    expect(String(toastError.mock.calls[0][0])).toMatch(/IMG_1\.HEIC.*can't read.*JPG/);
+    expect(String(toastError.mock.calls[0][0])).toMatch(/IMG_1\.HEIC.*can’t read.*JPG/);
     expect((screen.getByRole("button", { name: "Upload" }) as HTMLButtonElement).disabled).toBe(true);
     expect(uploads).toHaveLength(0);
   });

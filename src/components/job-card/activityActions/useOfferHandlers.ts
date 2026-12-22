@@ -315,7 +315,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
           (/test_account_real_job/.test(String((error as { message?: unknown }).message ?? ""))
             ? "This applicant can't be hired. Pick someone else."
             : null) ??
-          "Couldn't send the offer — please try again.",
+          "Couldn’t send the offer. Try again.",
       );
     }
     // `?job=`, not `?filter=offered`: `offered` is a legacy filter key with no

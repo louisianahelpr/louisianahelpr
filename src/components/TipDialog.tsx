@@ -108,7 +108,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
       // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
       if (data?.paid === true) { hapticSuccess(); toast(wordInLang("jdn.tipWent", "Your tip went through.")); onClose(); return; }
       const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
-      if (!page) throw new Error("Couldn't start checkout. Please try again.");
+      if (!page) throw new Error("Couldn’t start checkout. Try again.");
       await checkoutPage.open(page, () => onClose());
       hapticSuccess();
     } catch (err: unknown) {

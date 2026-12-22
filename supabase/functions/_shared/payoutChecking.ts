@@ -10,7 +10,7 @@ type AccountLike = Parameters<typeof isRejectedAccount>[0] & {
 };
 
 /** FTU-1437: the member gave Stripe everything and Stripe has not turned payouts on yet: nothing for them to do. */
-export function stripeIsCheckingBank(account: AccountLike): boolean {
+function stripeIsCheckingBank(account: AccountLike): boolean {
   return account.details_submitted === true
     && account.payouts_enabled !== true
     && (account.requirements?.currently_due?.length ?? 0) === 0

@@ -455,7 +455,7 @@ describe("execute-dispute-split edge function", () => {
 
     // JOBS2-33 (Jobs audit 10-30): "a 60% share" was not the money (the commission comes off the share), and a
     // Helpr whose share came to $0 was told nothing.
-    // @mutate supabase/functions/execute-dispute-split/index.ts | : `The dispute on "${job.title}" is settled. Your share, $${helperAmount}, is on its way to your bank${faultNote}.`, | : `The dispute on "${job.title}" was settled with a ${Math.round(helperShare * 100)}% share to you. $${helperAmount} is on its way to your bank${faultNote}.`,
+    // @mutate supabase/functions/execute-dispute-split/index.ts | : `The dispute on "${job.title}" is settled. Your share, $${helperAmount}, is on its way to your bank${faultNote}.${READ_OUR_DECISION}`, | : `The dispute on "${job.title}" was settled with a ${Math.round(helperShare * 100)}% share to you. $${helperAmount} is on its way to your bank${faultNote}.`,
     // @mutate supabase/functions/execute-dispute-split/index.ts |       : `The dispute on "${job.title}" is settled.`; |       : `The dispute on "${job.title}" was settled with a ${Math.round(posterShare * 100)}% share to you.`;
     // @mutate supabase/functions/execute-dispute-split/index.ts |   } else if (job.helper_id && !agreement) { |   } else if (false) {
     it("JOBS2-33: the notices name dollars, never a percent share", async () => {
@@ -477,7 +477,7 @@ describe("execute-dispute-split edge function", () => {
         .map((w) => w.payload as any);
       expect(helperNotes).toHaveLength(1);
       expect(helperNotes[0].title).toBe("Dispute settled");
-      expect(helperNotes[0].message).toMatch(/is settled with no pay to you for this job\.$/);
+      expect(helperNotes[0].message).toMatch(/is settled with no pay to you for this job\. Tap to read our decision\.$/);
     });
 
     it("accepts a split recorded in 0–100 percent form", async () => {
@@ -2078,7 +2078,7 @@ describe("execute-dispute-split: a Helpr-fault card fee comes out of the Helpr l
   // first attempt (this run's take) and on a resume (the settled ledger row's metadata).
   // @mutate supabase/functions/execute-dispute-split/index.ts |     movedHelprFaultFeeCents = helprFaultFeeCents; |     movedHelprFaultFeeCents = 0;
   // @mutate supabase/functions/execute-dispute-split/index.ts | let movedHelprFaultFeeCents = settledTransfer ? ledgerHelprFaultFeeCents(settledTransfer.metadata) : 0; | let movedHelprFaultFeeCents = 0;
-  // @mutate supabase/functions/execute-dispute-split/index.ts | is on its way to your bank${faultNote}.`, | is on its way to your bank.`,
+  // @mutate supabase/functions/execute-dispute-split/index.ts | is on its way to your bank${faultNote}.${READ_OUR_DECISION}`, | is on its way to your bank.${READ_OUR_DECISION}`,
   it("no debt: the pay notice carries no fee clause (Q2167)", async () => {
     seedExecutable(scenario, { helperShare: 0.6 });
     const fn = await load();

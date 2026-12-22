@@ -226,7 +226,7 @@ const press = async (submit: () => Promise<void>) => {
 };
 const errorToasts = () => vi.mocked(toast.error).mock.calls.map((c) => String(c[0]));
 const HAUL = ["66666666-0000-4000-8000-000000000001", "66666666-0000-4000-8000-000000000002"];
-const REFUSED = Object.assign(new Error("haul_away_job_not_found"), { code: "P0002", userMessage: "That job isn't open any more." });
+const REFUSED = Object.assign(new Error("haul_away_job_not_found"), { code: "P0002", userMessage: "That job isn’t open any more." });
 
 beforeEach(() => {
   uploads = [];
@@ -270,7 +270,7 @@ describe("haul-away: a re-link refusal before a retried payment hand-off never c
     expect(server.undos, "a re-link refusal undid the haul-away").toEqual([]);
     expect(server.jobs).toHaveLength(1);
     expect(server.paymentCalls, "it paid again for items the server refused").toEqual(["job-1"]);
-    expect(errorToasts().slice(-1)[0]).toMatch(/^Couldn't book the haul-away: /);
+    expect(errorToasts().slice(-1)[0]).toMatch(/^Couldn’t book the haul-away: /);
 
     // The attempt still names job-1: another press never posts a second job.
     safeStorage.removeItem("helpr_last_job_submit");
@@ -362,7 +362,7 @@ describe("Q?gift-paid-retry-photos: a job funded by a gift card while its paymen
     await press(result.current.handleSubmit);
     expect(server.photoRemovals).toEqual(["job-1"]);
     expect(server.jobs).toHaveLength(0);
-    expect(errorToasts().slice(-1)[0]).toMatch(/^Couldn't start payment: /);
+    expect(errorToasts().slice(-1)[0]).toMatch(/^Couldn’t start payment: /);
   });
 });
 
@@ -373,14 +373,14 @@ describe("Q1922: items that could not go back on sale are named in the toast", (
     const { result } = renderHook(() => useJobSubmit(params({ haulAwayItemIds: HAUL })));
     await press(result.current.handleSubmit);
     expect(server.undos).toEqual(["job-1"]);
-    expect(errorToasts().slice(-1)[0]).toBe(`Couldn't book the haul-away: That job isn't open any more. ${HAUL_AWAY_NOT_BACK_COPY}`);
+    expect(errorToasts().slice(-1)[0]).toBe(`Couldn’t book the haul-away: That job isn’t open any more. ${HAUL_AWAY_NOT_BACK_COPY}`);
   });
 
   it("every item put back: the toast does not mention it", async () => {
     server.linkAnswers.push(REFUSED);
     const { result } = renderHook(() => useJobSubmit(params({ haulAwayItemIds: HAUL })));
     await press(result.current.handleSubmit);
-    expect(errorToasts().slice(-1)[0]).toBe("Couldn't book the haul-away: That job isn't open any more.");
+    expect(errorToasts().slice(-1)[0]).toBe("Couldn’t book the haul-away: That job isn’t open any more.");
   });
 
   it("payment refused for an unpaid haul-away job, one item not put back: the payment toast says so", async () => {
@@ -389,7 +389,7 @@ describe("Q1922: items that could not go back on sale are named in the toast", (
     const { result } = renderHook(() => useJobSubmit(params({ haulAwayItemIds: HAUL })));
     await press(result.current.handleSubmit);
     expect(server.undos).toEqual(["job-1"]);
-    expect(errorToasts().slice(-1)[0]).toMatch(/^Couldn't start payment: .* Please try again\. Some items are still off sale\./);
+    expect(errorToasts().slice(-1)[0]).toMatch(/^Couldn’t start payment: .* Try again\. Some items are still off sale\./);
   });
 
   it("a re-link refused before a retry, job never paid, an item not put back: the toast says so", async () => {

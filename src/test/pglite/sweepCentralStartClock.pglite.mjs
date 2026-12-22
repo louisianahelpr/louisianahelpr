@@ -17,7 +17,7 @@
  *                                       start within [now, now+24 h]
  *   sweep_release_last_chance           Helpr finished within (now-24 h, now-22 h]
  *   sweep_confirm_reminders_and_repost  start within [now, now+24 h]; at most 2 h out it is
- *                                       reposted; a reminder repeats after 3 h
+ *                                       reposted; asks keep to 7 AM to 9 PM (JOB-623)
  * A start is written as Central wall-clock date + time (ms precision) computed
  * from the target instant, and read back through PG's own AT TIME ZONE before
  * use; a target that is not one Central wall-clock time (the repeated hour, the
@@ -45,22 +45,33 @@ SET TIME ZONE 'UTC';
 CREATE TABLE public.jobs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), title text DEFAULT 'j', status text,
   customer_id uuid, helper_id uuid, date_needed date, start_time time(3), is_group_job boolean DEFAULT false,
   parent_job_id uuid, payment_status text, response_deadline timestamptz,
-  helper_confirmed_at timestamptz, helper_dayof_confirmed_at timestamptz, poster_confirmed_at timestamptz,
+  helper_confirmed_at timestamptz, helper_dayof_confirmed_at timestamptz, poster_confirmed_at timestamptz, accepted_at timestamptz,
   dayof_confirm_reminder_sent_at timestamptz, dayof_unanswered_poster_alert_sent_at timestamptz,
   start_reminder_sent_at timestamptz, no_show_alert_sent_at timestamptz, release_last_chance_notif_sent_at timestamptz,
-  poster_completed_at timestamptz, revision_requested_at timestamptz, helper_completed_at timestamptz);
+  poster_completed_at timestamptz, revision_requested_at timestamptz, helper_completed_at timestamptz,
+  helper_arrived_at timestamptz, helper_arrival_near_miss_at timestamptz);
 CREATE TABLE public.group_job_helpers (job_id uuid, helper_id uuid, helper_confirmed_at timestamptz,
   helper_dayof_confirmed_at timestamptz, helper_arrived_at timestamptz);
 CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, type text, title text,
   message text, link text, read boolean, job_id uuid, created_at timestamptz DEFAULT public._probe_now());
+CREATE TABLE public.job_schedule_change_requests (job_id uuid, status text, decided_at timestamptz);
 CREATE TABLE public.applications (job_id uuid, helper_id uuid, status text, closed_reason text);
 CREATE TABLE public.backout_notices (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, job_id uuid,
-  backout_kind text, actor_name text, acknowledged_at timestamptz, created_at timestamptz, last_push_at timestamptz);
-CREATE FUNCTION public.backout_notice_text(k text, a text, t text, OUT title text, OUT message text)
+  backout_kind text, actor_name text, acknowledged_at timestamptz, created_at timestamptz, last_push_at timestamptz, visit_date date);
+CREATE FUNCTION public.backout_notice_text(k text, a text, t text, d date DEFAULT NULL, OUT title text, OUT message text)
   LANGUAGE sql AS $f$ SELECT 'Backed out'::text, t $f$;
 CREATE FUNCTION public.job_posted_by_seed(u uuid) RETURNS boolean LANGUAGE sql AS $f$ SELECT false $f$;
+CREATE TABLE public.profiles (user_id uuid, full_name text);
+CREATE TABLE public.job_continue_days (id uuid, job_id uuid, status text, continue_date date, continue_time time, closed_at timestamptz);
+CREATE FUNCTION public.member_display_name(text, text) RETURNS text LANGUAGE sql AS $f$ SELECT 'Sam' $f$;
+CREATE FUNCTION public.continue_day_label(date, time) RETURNS text LANGUAGE sql AS $f$ SELECT 'the day' $f$;
+CREATE FUNCTION public.backout_notice_applies(text, text) RETURNS boolean LANGUAGE sql AS $f$ SELECT true $f$;
+CREATE FUNCTION public.close_moot_backout_notices(p_job uuid DEFAULT NULL) RETURNS void LANGUAGE sql AS $f$ SELECT $f$;
 CREATE FUNCTION public.log_cron_defect(text, text, text, jsonb) RETURNS void LANGUAGE sql AS $f$ SELECT $f$;
 `);
+
+// JOB-623: when the next confirm ask goes (no clock reads; the sweep passes its own).
+for (const name of ["confirm_ask_waking_time", "confirm_ask_is_due"]) await db.exec(newestFunction(name).stmt);
 
 const SWEEPS = ["sweep_dayof_confirm_reminders", "sweep_no_show_alerts", "sweep_backout_notice_reminders", "sweep_release_last_chance", "sweep_confirm_reminders_and_repost"];
 for (const name of SWEEPS) {
@@ -116,24 +127,26 @@ for (const at of INSTANTS) {
   const now = Date.parse(at);
 
   // sweep_dayof_confirm_reminders pass 1 (the poster already confirmed, pass 2 already sent: only the Helpr's reminder counts).
-  const p1 = (s) => ({ poster_confirmed_at: iso(s - 2 * DAY), dayof_unanswered_poster_alert_sent_at: iso(now - DAY) });
+  const p1 = (s) => ({ helper_confirmed_at: iso(s - 3 * DAY), poster_confirmed_at: iso(s - 2 * DAY), dayof_unanswered_poster_alert_sent_at: iso(now - DAY) });
   await cases(at, "sweep_dayof_confirm_reminders remind", [
     ["start 1 ms before now", now - 1, 0, p1], ["start AT now", now, 1, p1],
     ["start AT now+24h", now + DAY, 1, p1], ["start 1 ms past now+24h", now + DAY + 1, 0, p1],
-    ["accepted exactly 24 h before the start", now + HOUR, 0, (s) => ({ ...p1(s), helper_confirmed_at: iso(s - DAY) })],
-    ["accepted 1 ms more than 24 h before", now + HOUR, 1, (s) => ({ ...p1(s), helper_confirmed_at: iso(s - DAY - 1) })],
+    // JOB-241: a booking is asked whenever it was accepted; an offer not accepted yet is never asked.
+    ["accepted inside the 24 h", now + HOUR, 1, (s) => ({ ...p1(s), helper_confirmed_at: iso(s - 2 * HOUR) })],
+    ["not accepted yet", now + HOUR, 0, (s) => ({ ...p1(s), helper_confirmed_at: null })],
   ], async () => [(await q(`SELECT public.sweep_dayof_confirm_reminders() AS n`))[0].n]);
   // ...pass 2: the poster is told when the Helpr is still silent within 12 h.
-  const p2 = () => ({ dayof_confirm_reminder_sent_at: iso(now - HOUR) });
+  const p2 = () => ({ helper_confirmed_at: iso(now - 3 * DAY), dayof_confirm_reminder_sent_at: iso(now - HOUR) });
   await cases(at, "sweep_dayof_confirm_reminders poster alert", [
     ["start 1 ms before now", now - 1, 0, p2], ["start AT now", now, 1, p2],
     ["start AT now+12h", now + 12 * HOUR, 1, p2], ["start 1 ms past now+12h", now + 12 * HOUR + 1, 0, p2],
   ], async () => [(await q(`SELECT public.sweep_dayof_confirm_reminders() AS n`))[0].n]);
 
   // sweep_no_show_alerts: both edges inclusive; each hit pushes 2.
+  const hired = () => ({ helper_confirmed_at: iso(now - 3 * DAY) });
   await cases(at, "sweep_no_show_alerts", [
-    ["start 1 ms after now-30min", now - 30 * MIN + 1, 0], ["start AT now-30min", now - 30 * MIN, 2],
-    ["start AT now-6h", now - 6 * HOUR, 2], ["start 1 ms before now-6h", now - 6 * HOUR - 1, 0],
+    ["start 1 ms after now-30min", now - 30 * MIN + 1, 0, hired], ["start AT now-30min", now - 30 * MIN, 2, hired],
+    ["start AT now-6h", now - 6 * HOUR, 2, hired], ["start 1 ms before now-6h", now - 6 * HOUR - 1, 0, hired],
   ], async () => [(await q(`SELECT public.sweep_no_show_alerts() AS n`))[0].n]);
 
   // sweep_backout_notice_reminders: notice age and last push are strict, the start window inclusive.
@@ -169,15 +182,29 @@ for (const at of INSTANTS) {
   await cases(at, "sweep_confirm_reminders_and_repost", [
     ["start 1 ms before now", now - 1, "reminded 0 reposted 0", accepted], ["start AT now", now, "reminded 0 reposted 1", accepted],
     ["start AT now+2h", now + 2 * HOUR, "reminded 0 reposted 1", accepted], ["start 1 ms past now+2h", now + 2 * HOUR + 1, "reminded 1 reposted 0", accepted],
-    ["start AT now+24h", now + DAY, "reminded 1 reposted 0", accepted], ["start 1 ms past now+24h", now + DAY + 1, "reminded 0 reposted 0", accepted],
+    ["start AT now+24h, in the night (JOB-623)", now + DAY, "reminded 0 reposted 0", accepted], ["start 1 ms past now+24h", now + DAY + 1, "reminded 0 reposted 0", accepted],
   ], crr);
-  // ...a reminder sent exactly 3 h ago no longer holds the next one.
-  for (const [what, prev, want] of [["last reminder AT now-3h", now - 3 * HOUR, "reminded 1 reposted 0"], ["last reminder 1 ms inside 3 h", now - 3 * HOUR + 1, "reminded 0 reposted 0"]]) {
-    await cases(at, "sweep_confirm_reminders_and_repost", [[what, now + 6 * HOUR, want, accepted]], async (id) => {
+}
+
+// JOB-623: the asks keep to 7 AM to 9 PM Central. Hired at 8 AM for 8 PM (repost 6 PM) leaves 9 daytime hours for 3 asks
+// before the final one, so the next goes exactly 3 h after the last; both ends of the day are exact too.
+const ct = async (d, time) => new Date((await q(`SELECT ($1::date + $2::time) AT TIME ZONE 'America/Chicago' AS t`, [d, time]))[0].t).getTime();
+for (const d of ["2026-10-12", "2026-11-01", "2026-03-08"]) {
+  const confirmAsk = async (what, at, start, hiredAt, prev, want) => {
+    const cols = { accepted_at: iso(hiredAt), helper_confirmed_at: iso(hiredAt), dayof_confirm_reminder_sent_at: iso(hiredAt) };
+    await cases(iso(at), "sweep_confirm_reminders_and_repost", [[what, start, `reminded ${want} reposted 0`, () => cols]], async (id) => {
       await q(`INSERT INTO public.notifications (user_id, job_id, title, created_at) VALUES ($1, $2, 'Confirm you''ll be there', $3)`, [HELPR, id, iso(prev)]);
-      return crr(id);
+      const r = (await q(`SELECT public.sweep_confirm_reminders_and_repost() AS r`))[0].r;
+      return [`reminded ${r.reminded} reposted ${r.reposted}`];
     });
-  }
+  };
+  const hire = await ct(d, "08:00"), eight = await ct(d, "20:00"), one = await ct(d, "13:00");
+  await confirmAsk("last ask AT now-3h of daytime", one, eight, hire, one - 3 * HOUR, 1);
+  await confirmAsk("last ask 1 ms inside 3 h", one, eight, hire, one - 3 * HOUR + 1, 0);
+  // Start 2 PM, hired days ago, last asked the afternoon before: nothing until the morning.
+  const start = await ct(d, "14:00"), seven = await ct(d, "07:00"), nineBefore = seven - 10 * HOUR, asked = nineBefore - 5 * HOUR;
+  await confirmAsk("1 ms before 7 AM", seven - 1, start, start - 3 * DAY, asked, 0);
+  await confirmAsk("AT 7 AM", seven, start, start - 3 * DAY, asked, 1);
 }
 
 // Every case above must have run: a skip is a target the probe could not express.

@@ -218,7 +218,8 @@ describe("Q3-04 landing giveaway (V-052)", () => {
     expect(guides).toBeGreaterThan(0);
     expect(link).toBeGreaterThan(guides);
     expect(nav.slice(guides, link)).toContain("{giveawayLinkShows(isNativePlatform) && (");
-    expect(nav.slice(guides, link)).toContain('className="hidden lg:inline-flex');
+    expect(nav.slice(guides, link)).toContain("className={`${giveawayFrom} ");
+    expect(nav).toContain('const giveawayFrom = lang === "es" ? "hidden xl:inline-flex" : "hidden lg:inline-flex";');
 
     // Home's gift strip: the link opens /25days for a member who is not shown the 25 Days strip.
     const { container } = render(<MemoryRouter><GiftGuidesPromo where="home" giveawayLink now={new Date(2026, 11, 8)} /></MemoryRouter>);

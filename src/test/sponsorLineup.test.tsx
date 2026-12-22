@@ -7,8 +7,7 @@
 // @mutate src/components/sponsor/ClaimSection.tsx |           <span>{F.agree}</span> |           <span>{F.agree} <span className="lh25-req" aria-hidden="true">*</span></span>
 // @mutate src/content/sponsorPage.ts |           { brand: "Megan Benoit's Closet", prize: "$30 gift card" }, |           { brand: "Megan Benoit's Closet REMOVED", prize: "$30 gift card" },
 // @mutate src/components/sponsor/ClaimSection.tsx |   return Math.max(state.dayCounts[day] ?? 0, lineupCount(day)); |   return state.dayCounts[day] ?? 0;
-// @mutate src/content/sponsorPage.ts | Brands share days, and every partner is featured and tagged on our socials. | More than one brand can share a day, and every sponsor gets their own spotlight post.
-// @mutate src/components/sponsor/ClaimSection.tsx | {C.claim.daysNote} | {null}
+// @mutate src/content/sponsorPage.ts | Days may still change, so we'll confirm yours by email. | Pick a day.
 // @mutate src/pages/sponsor/SponsorPage.tsx | <HowItWorks />\n          <Lineup /> | <HowItWorks />\n          {null}
 // @mutate src/pages/sponsor/SponsorPage.tsx | <div className="lh25-main">\n          <Lineup shopLink /> | <div className="lh25-main">\n          {null}
 // @mutate src/lib/sponsor/lineup.ts |   return new Set(partners.map((p) => p.brand)).size; |   return partners.length;
@@ -210,7 +209,8 @@ describe("owner 2026-11-17: entry rules and the days-may-change note", () => {
       </MemoryRouter>,
     );
     expect(screen.queryByTestId("lineup-days-note")).toBeNull();
-    expect(screen.getByTestId("claim-days-note").textContent).toBe(NOTE);
+    expect(screen.getByTestId("claim-days-note").textContent).toBe(sponsorPage.claim.intro);
+    expect(sponsorPage.claim.intro).toContain("Days may still change, so we'll confirm yours by email.");
     expect(sponsorPage.faq.items.find((i) => i.q === "Can I sponsor more than one day?")?.a).toContain(NOTE);
   });
 });

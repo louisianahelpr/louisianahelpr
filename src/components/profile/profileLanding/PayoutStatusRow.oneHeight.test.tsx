@@ -36,7 +36,7 @@ vi.mock("@/components/profile/profileLanding/openActivitySections", () => ({ use
 vi.mock("@/components/sections/AppTopBar", () => ({ AppTopBar: () => <header /> }));
 
 const noop = () => {};
-const STATES: PayoutPrompt[] = [{ kind: "reserve" }, { kind: "setup" }, { kind: "error" }];
+const STATES: PayoutPrompt[] = [{ kind: "reserve" }, { kind: "setup" }, { kind: "setup", checking: true }, { kind: "error" }];
 
 /** Every sizing cell of the row: its stack, its words and whether it is hidden. */
 function cells(root: ParentNode) {
@@ -53,26 +53,27 @@ describe("PayoutStatusRow: one height in every state", () => {
     const { container, unmount } = render(<PayoutStatusRow prompt={p} onSetUp={noop} onRetry={noop} />);
     const c = cells(container);
     unmount();
-    return { kind: p.kind, cells: c };
+    return { kind: p.kind === "setup" && p.checking ? "checking" : p.kind, cells: c };
   });
 
-  it("every state lays out the same four cells with the same words, all stacked", () => {
+  it("every state lays out the same five cells with the same words, all stacked", () => {
     const byState = states();
     const shape = (c: ReturnType<typeof cells>) => c.map(({ slot, text, stacked }) => ({ slot, text, stacked }));
-    expect(byState[0].cells).toHaveLength(4);
+    expect(byState[0].cells).toHaveLength(5);
     for (const s of byState) {
       expect(shape(s.cells), `${s.kind} differs from reserve`).toEqual(shape(byState[0].cells));
       expect(s.cells.every((c) => c.stacked), `${s.kind} has a cell outside the stack`).toBe(true);
     }
-    // Non-vacuous: the two copies really are different lengths (the 67 vs 52px cause).
+    // Non-vacuous: the copies really are different lengths (the 67 vs 52px cause).
     const copy = byState[0].cells.filter((c) => c.slot.startsWith("copy:")).map((c) => c.text.length);
-    expect(new Set(copy).size).toBe(2);
+    expect(new Set(copy).size).toBeGreaterThan(1);
   });
 
   it("shows exactly its own words: setup shows setup, error shows error, the reserve shows none", () => {
     const byState = states();
     const shown = (k: string) => byState.find((s) => s.kind === k)!.cells.filter((c) => !c.hidden).map((c) => c.slot).sort();
     expect(shown("setup")).toEqual(["action:setup", "copy:setup"]);
+    expect(shown("checking"), "FTU-1437: no Set up button while Stripe checks").toEqual(["copy:checking"]);
     expect(shown("error")).toEqual(["action:error", "copy:error"]);
     expect(shown("reserve")).toEqual([]);
   });

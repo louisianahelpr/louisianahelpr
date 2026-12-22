@@ -8,6 +8,7 @@ import {
   type PayoutAccountStatus,
 } from "@/lib/payoutSetupQueries";
 import { safeStorage } from "@/lib/safeStorage";
+import { payoutCheckingOf } from "@/hooks/usePayoutChecking";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 /** Shape returned by the `stripe-connect` edge function's `status` action. */
@@ -15,6 +16,8 @@ interface StripeConnectStatus {
   connected: boolean;
   details_submitted: boolean;
   payouts_enabled: boolean;
+  /** FTU-1437: everything is in and Stripe is still checking the bank (payoutCheckingOf). */
+  checking: boolean;
 }
 
 /**
@@ -34,7 +37,8 @@ interface StripeConnectStatus {
 export type PayoutPrompt =
   | { kind: "none" }
   | { kind: "reserve" }
-  | { kind: "setup" }
+  /** `checking` (FTU-1437): the member finished Stripe and Stripe is still checking the bank: nothing to press. */
+  | { kind: "setup"; checking?: true }
   | { kind: "error" };
 
 export interface StripeConnectStatusResult {
@@ -126,6 +130,7 @@ export function selectConnectStatus(raw: PayoutAccountStatus | null): SelectedCo
     connected: !!raw.connected,
     details_submitted: !!raw.details_submitted,
     payouts_enabled: !!raw.payouts_enabled,
+    checking: payoutCheckingOf(raw),
   };
 }
 
@@ -204,7 +209,7 @@ export function useStripeConnectStatus(): StripeConnectStatusResult {
   const payoutPrompt = useMemo<PayoutPrompt>(() => {
     if (!userId || !profileLoaded) return { kind: "none" };
     if (isError) return { kind: "error" };
-    if (data) return data.payouts_enabled ? { kind: "none" } : { kind: "setup" };
+    if (data) return data.payouts_enabled ? { kind: "none" } : data.checking ? { kind: "setup", checking: true } : { kind: "setup" };
     // No answer yet. Reserve the banner's height on the bare UNKNOWN — a
     // fresh install has no last-known bit, and that is exactly the cold launch
     // that measured 0.0514 route CLS as the banner popped in and shoved the

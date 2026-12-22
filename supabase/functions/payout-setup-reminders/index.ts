@@ -34,6 +34,7 @@ import { serve } from "../_shared/buildStamp.ts";
 import { boundedFetch } from "../_shared/boundedFetch.ts";
 import { verifyCronSecret } from "../_shared/cron-auth.ts";
 import { cronError, cronResult } from "../_shared/cron-result.ts";
+import { payoutCheckingIsFresh } from "../_shared/payoutChecking.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { seedBoundaryDropsRow } from "../_shared/seedBoundary.ts";
 import { fetchFunction, invocationDeadline } from "../_shared/functionFetch.ts";
@@ -96,11 +97,13 @@ serve(async (req) => {
       // Owner 2026-10-30: payout account ready and the ID outstanding: the notice asks for the ID.
       // Payout setup first when both are missing (its words already name Stripe's check).
       const { data: prof, error: profErr } = await supabase.from("profiles")
-        .select("stripe_account_id, stripe_payouts_enabled").eq("user_id", c.helper_id).maybeSingle();
+        .select("stripe_account_id, stripe_payouts_enabled, stripe_payout_checking_at").eq("user_id", c.helper_id).maybeSingle();
       if (profErr) defects.push(`profile ${c.helper_id}: ${profErr.message}`);
       const payoutReady = !!prof?.stripe_account_id && prof?.stripe_payouts_enabled === true;
-      const { title, message } = payoutReady ? identityReminderCopy(c.stage, c.job_title) : payoutSetupReminderCopy(c.stage, c.job_title);
-      const link = payoutReady ? identityReminderLink(c.job_id) : PAYOUT_SETUP_REMINDER_LINK;
+      // FTU-1437: while Stripe checks the bank only the ID arm of the claim can have picked them, so the notice asks for the ID.
+      const askForId = payoutReady || (!!prof?.stripe_account_id && payoutCheckingIsFresh(prof?.stripe_payout_checking_at));
+      const { title, message } = askForId ? identityReminderCopy(c.stage, c.job_title) : payoutSetupReminderCopy(c.stage, c.job_title);
+      const link = askForId ? identityReminderLink(c.job_id) : PAYOUT_SETUP_REMINDER_LINK;
       const row = { user_id: c.helper_id, job_id: c.job_id, title, message, type: PAYOUT_SETUP_REMINDER_TYPE, link };
       const { data: noted, error: noteErr } = await supabase.from("notifications").insert(row).select("id");
       if (noteErr) {

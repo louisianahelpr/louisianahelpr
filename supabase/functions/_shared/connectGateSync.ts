@@ -19,6 +19,7 @@ import { insertNotifications } from "../_shared/insertNotifications.ts";
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { enforceConnectAccountFingerprints } from "../_shared/paymentFingerprint.ts";
 import { isTestObjectUnderLiveKey, isUnusableConnectAccountError, logTestObjectUnderLiveKey } from "../_shared/stripeAccountUsable.ts";
+import { recordPayoutChecking } from "../_shared/payoutChecking.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { closeCachedConnectGate, isPlatformRejectedError, isRejectedAccount, isRejectedAccountError } from "../_shared/livePayoutGate.ts";
 
@@ -153,6 +154,7 @@ export async function syncConnectGate(
     console.error(`[stripe-connect] status cache write-back failed for ${userId}:`, cacheErr);
     return { kind: "synced", opened: false, closed: false, writeError: String(cacheErr.message ?? cacheErr) };
   }
+  await recordPayoutChecking(supabaseAdmin, userId, account);
   const opened = (cacheRows?.length ?? 0) === 1 && nowCharges && nowPayouts && !wasEnabled;
   const closed = (cacheRows?.length ?? 0) === 1 && wasEnabled && !(nowCharges && nowPayouts);
   if (opened) {

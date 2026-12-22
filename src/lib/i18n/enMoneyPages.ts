@@ -487,6 +487,8 @@ export const enMoneyPages = {
   "mny.hp.setUp": "Set up payouts",
   // FTU-0339: the job card's by-line; the pay also waits for the job to be done and approved.
   "mny.hp.paidAfter": "your {amount} is paid after the job, once your bank is added",
+  "mny.hp.checking": "Stripe is checking your bank. There's nothing you need to do.",
+  "mny.hp.checkingHeld": "Your {amount} is held safely until it's done.",
   "mny.hp.pay": "pay",
   // Q4-71 review (JOB-345): the tax export's files in the member's language, and the reset limit's words.
   "mny.x.csvDate": "Date",

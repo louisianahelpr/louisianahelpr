@@ -220,7 +220,7 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   //
   // Everything below still branches on `isGuest` (tab remapping to
   // /browse and /login, the lock icons, GateSheet). That is unreachable now
-  // rather than removed (FTU-0163; unreachable, see FTU-0179). GateSheet's
+  // rather than removed (FTU-0163, see FTU-0179). GateSheet's
   // only importer is this dock's sheets, so it is unreachable too.
   if (isGuest) return null;
   // Same condition as `dockHidden` above: nowhere to go until the email is

@@ -681,6 +681,7 @@ export const enDeclSell = {
   "dsl.mgr.youHandle": "You handle: {parts}",
   "dsl.mgr.decline": "Decline",
   "dsl.mgr.accept": "Accept",
+  "dsl.mgr.payoutChecking": "Stripe is checking your bank. Your share is sent when that's done.",
   "dsl.mgr.payoutStep": "Set up payouts to get your share",
   "dsl.mgr.payoutButton": "Set up payouts",
   "dsl.mgr.pay.pending": "not sent yet",

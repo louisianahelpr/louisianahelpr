@@ -860,6 +860,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.mgr.youHandle": "Usted se encarga de: {parts}",
   "dsl.mgr.decline": "Rechazar",
   "dsl.mgr.accept": "Aceptar",
+  "dsl.mgr.payoutChecking": "Stripe está revisando su banco. Su parte se envía cuando termine.",
   "dsl.mgr.payoutStep": "Configure sus pagos para recibir su parte",
   "dsl.mgr.payoutButton": "Configurar pagos",
   "dsl.mgr.pay.pending": "aún no enviado",

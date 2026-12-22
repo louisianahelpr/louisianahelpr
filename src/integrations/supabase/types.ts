@@ -11731,6 +11731,7 @@ export type Database = {
           stripe_customer_id: string | null
           stripe_identity_verified: boolean
           stripe_identity_verified_at: string | null
+          stripe_payout_checking_at: string | null
           stripe_payouts_enabled: boolean
           stripe_subscription_id: string | null
           subscription_billing_cycle: string | null
@@ -11845,6 +11846,7 @@ export type Database = {
           stripe_customer_id?: string | null
           stripe_identity_verified?: boolean
           stripe_identity_verified_at?: string | null
+          stripe_payout_checking_at?: string | null
           stripe_payouts_enabled?: boolean
           stripe_subscription_id?: string | null
           subscription_billing_cycle?: string | null
@@ -11959,6 +11961,7 @@ export type Database = {
           stripe_customer_id?: string | null
           stripe_identity_verified?: boolean
           stripe_identity_verified_at?: string | null
+          stripe_payout_checking_at?: string | null
           stripe_payouts_enabled?: boolean
           stripe_subscription_id?: string | null
           subscription_billing_cycle?: string | null

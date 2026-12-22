@@ -69,6 +69,8 @@ export const enYourPage = {
   // Audit 11-30 High #8: the You page's payout status row (PayoutStatusRow.tsx).
   "yp.payout.setupLead": "Set up payouts.",
   "yp.payout.setupRest": "Add your bank so you can get paid.",
+  "yp.payout.checkingLead": "Stripe is checking your bank.",
+  "yp.payout.checkingRest": "There's nothing you need to do.",
   "yp.payout.errLead": "We couldn't check your payout account.",
   "yp.payout.errRest": "Check it before you count on getting paid.",
   "yp.payout.setUp": "Set up",

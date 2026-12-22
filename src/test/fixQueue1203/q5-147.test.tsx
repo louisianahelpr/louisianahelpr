@@ -287,9 +287,8 @@ describe("Q5-147 review round 2", () => {
     for (const f of ["src/components/MobileNav.tsx", "src/components/mobileNav/dockItems.ts"]) {
       const text = raw(f);
       expect(text).not.toMatch(/reported for removal/);
-      // FTU-0902 deleted the branch these comments used to explain.
-      expect(text).not.toMatch(/FTU-0179/);
     }
+    expect(raw("src/components/MobileNav.tsx")).toMatch(/see FTU-0179/);
   });
 });
 

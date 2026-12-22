@@ -409,6 +409,7 @@ export const enShopsBrowse = {
   "shb.payout.pending": "{amount} is owed to you{debt}. We send it to your payout account once it's set up and nothing is holding it.",
   "shb.payout.pendingReady": "{amount} is being sent to your payout account{debt}. Most banks show it in 2 to 5 business days.",
   "shb.payout.pendingNeedsSetup": "{amount} is waiting for you{debt}. Set up payouts to get it.",
+  "shb.payout.pendingChecking": "{amount} is waiting for you{debt}. Stripe is checking your bank, and we send it when that's done.",
   "shb.payout.pendingBlocked": "{amount} is waiting for you{debt}. It stays safe here until payouts open.",
   "shb.payout.sentOn": "{amount} sent to your payout account on {date}{debt}. Most banks show it in 2 to 5 business days.",
   "shb.payout.setUpLink": "Set up payouts",

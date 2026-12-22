@@ -3,11 +3,12 @@ import { Button } from "@/components/ui/button";
 import { JOB_ACTION_CHIP_CLASS, JOB_ROW_LABEL_CLASS, jobActionChipStyle } from "@/components/job-card/JobActionRow";
 import { usePayoutAfterHireOn } from "@/lib/payoutAfterHireSwitch";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { usePayoutChecking } from "@/hooks/usePayoutChecking";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import { NextStep } from "@/components/ui/NextStep";
-import { jobPayoutNextStep, payoutAccountReady, SET_UP_PAYOUTS_LABEL } from "@/lib/payoutAfterHire";
+import { jobPayoutNextStep, payoutAccountReady, PAYOUT_CHECKING_HELD, PAYOUT_CHECKING_LINE, SET_UP_PAYOUTS_LABEL } from "@/lib/payoutAfterHire";
 import { PayoutBusinessFields } from "@/components/payouts/PayoutBusinessFields";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enMoneyPages";
@@ -27,8 +28,18 @@ export function PayoutSetupJobNotice({ amountLabel }: { amountLabel: string | nu
   const on = usePayoutAfterHireOn();
   const { profile } = useCurrentUser();
   const setupPaused = usePayoutSetupPaused();
+  const checking = usePayoutChecking(on && !!profile?.stripe_account_id && !payoutAccountReady(profile));
   const { start, loading, business } = useStartPayoutSetup("job_card");
   if (!on || !profile || payoutAccountReady(profile)) return null;
+  // FTU-1437: the bank details are in and Stripe is checking them. Nothing to press, so no button and no "Next".
+  if (checking) {
+    return (
+      <div role="status" data-payout-setup-job="checking" className="rounded-2xl px-4 py-3 text-sm" style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}>
+        <p className="font-semibold">{wordInLang("mny.hp.checking", PAYOUT_CHECKING_LINE)}</p>
+        {amountLabel && <p className="mt-1 text-muted-foreground">{wordInLang("mny.hp.checkingHeld", PAYOUT_CHECKING_HELD.replace("{amount}", () => amountLabel), { amount: amountLabel })}</p>}
+      </div>
+    );
+  }
   // JOB-345: the next step in the member's language.
   const started = !!profile.stripe_account_id;
   const step = jobPayoutNextStep(amountLabel, started);

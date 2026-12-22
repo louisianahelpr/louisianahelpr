@@ -27,7 +27,7 @@
  * the CI half.
  *
  * @mutate src/components/admin/adminusers/useAdminUserActions.ts | await setProfileBanStatus({ | await supabase.from("profiles").update({ ban_status: "active" }).eq("user_id", profile.user_id);\n      await setProfileBanStatus({
- * @mutate supabase/migrations/20261209120000_idv_failure_code.sql | 'ban_status', | 'ban_status_retired',
+ * @mutate supabase/migrations/20261221210701_payout_reminders_wait_while_stripe_checks.sql | 'ban_status', | 'ban_status_retired',
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

@@ -28,7 +28,7 @@
  * @mutate supabase/functions/_shared/accountPurge.ts |         const left = (await listAllObjects(admin, bucket, dir)).filter((p) => want.has(p)); |         const left: string[] = [];
  * @mutate supabase/functions/_shared/accountPurge.ts |     .eq("seller_id", userId).not("storage_path", "like", `${userId}/%`) |     .eq("seller_id", "nobody").not("storage_path", "like", `${userId}/%`)
  * @mutate supabase/functions/_shared/accountPurge.ts |     { bucket: "job-photos", paths: listed.sellerExtra }, |     { bucket: "job-photos", paths: [] },
- * @mutate supabase/functions/_shared/accountPurge.ts |   ], listed.helprKeep)) && listed.ok; |   ])) \&\& listed.ok;
+ * @mutate supabase/functions/_shared/accountPurge.ts |   ], listed.helprKeep, soldDownloads)) && listed.ok; |   ], new Set(), soldDownloads)) \&\& listed.ok;
  * @mutate supabase/functions/_shared/accountPurge.ts |       const left = kept(bucket, await listAllObjects(admin, bucket, prefix)); |       const left = await listAllObjects(admin, bucket, prefix);
  */
 import { describe, expect, it } from "vitest";
@@ -220,7 +220,7 @@ describe("listed-for-seller photos (a Helpr's folder, the seller's listing) foll
     expect(body.indexOf("collectListedForSellerPhotos(admin, userId, steps)")).toBeGreaterThan(0);
     expect(body.indexOf("collectListedForSellerPhotos(admin, userId, steps)")).toBeLessThan(body.indexOf("purgeDatabaseRows"));
     expect(body).toContain('{ bucket: "job-photos", paths: listed.sellerExtra },');
-    expect(body).toMatch(/\], listed\.helprKeep\)\) && listed\.ok;/);
+    expect(body).toMatch(/\], listed\.helprKeep, soldDownloads\)\) && listed\.ok;/);
     const storage = fnBody(purge, "purgeIdentityStorage");
     expect(storage).toContain("targets.push({ bucket, paths: kept(bucket, await listAllObjects(admin, bucket, prefix)) });");
     expect(storage).toContain("const left = kept(bucket, await listAllObjects(admin, bucket, prefix));");

@@ -113,8 +113,8 @@ describe("Shops digital downloads: buying one (the newest definitions)", () => {
     expect(ok).toContain("AND o.digital_access_revoked_at IS NULL");
     expect(ok).toContain("AND NOT EXISTS (SELECT 1 FROM public.shop_hand_refunds hr WHERE hr.order_id = o.id AND hr.failed_at IS NULL)");
     expect(ok).not.toMatch(/'refunded'/);
-    expect(flat("shop_digital_download_path")).toContain("public.shop_digital_access_ok(l.order_id, p_user)");
-    expect(flat("shops_my_digital_files")).toContain("public.shop_digital_access_ok(o.id, (SELECT auth.uid()))");
+    expect(flat("shop_digital_download_path")).toContain("public.shop_digital_access_ok(x.order_id, p_user)");
+    expect(flat("shops_my_digital_files")).toContain("public.shop_digital_access_ok(p_order_id, (SELECT auth.uid()))");
     const dispute = flat("shop_digital_dispute_event");
     expect(dispute).toContain("SET digital_access_revoked_at = COALESCE(digital_access_revoked_at, now())");
   });

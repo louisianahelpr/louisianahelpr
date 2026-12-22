@@ -415,7 +415,9 @@ export const CASES: Case[] = [
   {
     name: "Posts · Open — Share · Boost · Edit · Cancel",
     side: "poster",
-    render: () => wrap(<OpenStep {...posterCtx(makeJob({ status: "open", helper_id: null, date_needed: "2099-01-01" }))} />),
+    // Posted 13 hours ago (2026-12-22): Boost is offered only after 12 hours with nobody applied (FTU-1713, boostIsDue),
+    // and this case is the row at its fullest.
+    render: () => wrap(<OpenStep {...posterCtx(makeJob({ status: "open", helper_id: null, date_needed: "2099-01-01", created_at: ago(13) }))} />),
     minControls: 4,
   },
   {

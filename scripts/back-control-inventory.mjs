@@ -148,6 +148,9 @@ const LABEL = /(?:aria-label|title)\s*=\s*"([^"]*)"/;
 /** A named override with a literal default (BackButton, owner 11-21): aria-label={label ?? "Go back"} reads as the default,
  *  and so does a default worded in the reader's language: aria-label={label ?? wordInLang("pub.goBack", "Go back")}. */
 const DEFAULT_LABEL = /(?:aria-label|title)\s*=\s*\{\s*\w+\s*\?\?\s*(?:wordInLang\(\s*"[\w.]+"\s*,\s*)?"([^"]*)"\s*\)?\s*\}/;
+/** A label worded in the reader's language with its English beside it (2026-12-22): aria-label={wordInLang("jt.pets.close", "Close")}
+ *  reads as that English. Without this the pet form's, the saved Helprs search's and the payout card's X dropped out of the scan. */
+const WORDED_LABEL = /(?:aria-label|title)\s*=\s*\{\s*wordInLang\(\s*"[\w.]+"\s*,\s*"([^"]*)"/;
 /** A label from the dictionary (F260q): aria-label={t("msg.qr.cancel")} reads as its English words. */
 const KEY_LABEL = /(?:aria-label|title)\s*=\s*\{\s*(?:t|tr)\(\s*"([\w.]+)"\s*\)\s*\}/;
 let englishWords = null;
@@ -161,7 +164,7 @@ function english(key) {
   }
   return englishWords.get(key) ?? "";
 }
-const labelOf = (tag) => LABEL.exec(tag)?.[1] ?? DEFAULT_LABEL.exec(tag)?.[1] ?? (KEY_LABEL.exec(tag) ? english(KEY_LABEL.exec(tag)[1]) : "");
+const labelOf = (tag) => LABEL.exec(tag)?.[1] ?? DEFAULT_LABEL.exec(tag)?.[1] ?? WORDED_LABEL.exec(tag)?.[1] ?? (KEY_LABEL.exec(tag) ? english(KEY_LABEL.exec(tag)[1]) : "");
 /** Only whole-surface exits. "Remove", "Clear", "Delete" are value edits. */
 const EXIT_LABEL = /^\s*(go\s+back|back|close|dismiss|cancel)\b/i;
 const GO_BACK_CALL = /navigate\(\s*-1\s*\)|history\.back\(\)|router\.back\(\)|\bonBack\b|\bonDismiss\b/;

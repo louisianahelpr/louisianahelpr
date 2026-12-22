@@ -65,7 +65,7 @@ export const enItemPage = {
   "ip.rows.loading": "Loading more items",
   "ip.sold": "Sold",
   "ip.soldLabel": "{title}, sold",
-  "ip.soldCardFailed": "We couldn't load this item's details.",
+  "ip.soldCardFailed": "We couldn’t load this item’s details.",
   "ip.gone.loadFailed": "We couldn't load this item.",
   "ip.gone.loadFailedBody": "Something went wrong on our end. It may still be for sale, so try again in a moment.",
   "ip.gone.notFound": "We couldn't find that item.",

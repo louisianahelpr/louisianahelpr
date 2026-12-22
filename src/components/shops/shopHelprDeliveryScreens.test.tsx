@@ -183,7 +183,7 @@ describe("the pickup address save", () => {
   it("a failed lookup keeps the address and says Helpr delivery could not use it", async () => {
     delivery.savePickupPoint.mockRejectedValue(new Error("address_not_found"));
     await saveIt();
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("couldn't find it on the map")));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("couldn’t find it on the map")));
     // SHO-039: the save says so on screen (toast.success never shows), beside the Helpr delivery error.
     expect((await screen.findByTestId("shop-pickup-saved")).textContent).toBe("Pickup address saved.");
   });

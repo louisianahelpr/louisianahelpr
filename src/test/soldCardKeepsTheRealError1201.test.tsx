@@ -109,9 +109,9 @@ describe("the sold card on the item page", () => {
   it("a failed read says so in plain words, logs the real error, and Try again reads again", async () => {
     db.answer = { data: null, error: TIMEOUT, status: 500 };
     open();
-    await screen.findByText("We couldn't load this item's details.");
+    await screen.findByText("We couldn’t load this item’s details.");
     const shown = document.querySelector("[data-sold-item-error]")?.textContent ?? "";
-    expect(shown).toMatch(/That didn't work on our end\. Try again in a minute\./);
+    expect(shown).toMatch(/That didn’t work on our end\. Try again in a minute\./);
     expect(shown).not.toMatch(/canceling statement|Cannot convert|undefined/);
     expect(document.querySelector("[data-sold-item]")).toBeNull();
 

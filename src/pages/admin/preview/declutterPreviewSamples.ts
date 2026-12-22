@@ -143,6 +143,8 @@ function baseReads(now: number): Record<string, unknown> {
     declutter_my_unconfirmed_spots: [],
     declutter_donation_partners_near: [{ id: "00000000-0000-4000-d000-000000000062", name: "St. Vincent de Paul (sample)", address: "220 St Vincent St, Baton Rouge", parish: "East Baton Rouge", takes: "Furniture, housewares", miles: 3.4, chosen: false }],
     declutter_seller_delivery_booking: null,
+    // No sample buyer posted a moving job for the order, so no "your buyer has a Helpr booked" line.
+    declutter_order_move_helpr_booked: false,
     helpr_task_view: null,
     declutter_delivery_raise_status: null,
   };

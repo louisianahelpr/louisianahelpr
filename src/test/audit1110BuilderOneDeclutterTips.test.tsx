@@ -7,7 +7,7 @@
  *         back to a dateless moving job: movingDayPostJobPath("") is ?movingDay=1).
  *  F400 — "Not selling? In 12 days you can have a Helpr haul it away." sat under every one of nine listings, free
  *         mason jars included (a free item cannot "sell"). The tip is drawn once at the top of Your listings, with the
- *         soonest day count; when every waiting item is free it says "Nobody's claimed it?" instead.
+ *         soonest day count; when every waiting item is free it says "Nobody's asked for it?" instead (reworded from "claimed it?", 2026-12-22).
  *
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | export const bunchIntro = (moving: boolean) => (moving ? t("lp.mv.intro") : t("lp.bv.intro")); | export const bunchIntro = (moving: boolean) => (moving ? t("lp.bv.intro") : t("lp.bv.intro"));
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |   const waiting = rows.filter((r) => r.state === "too_soon"); |   const waiting = rows.filter((r) => r.state === "too_soon").slice(0, 0);
@@ -87,9 +87,9 @@ describe("F400: the haul-away tip is said once, and free items are not told to s
     expect(tips.length).toBe(1);
     expect(tips[0].textContent).toBe("Not selling? In 3 days you can have a Helpr haul away what hasn't sold.");
   });
-  it("free items only: asks whether anyone claimed it; nothing waiting: no tip", () => {
+  it("free items only: asks whether anyone asked for it; nothing waiting: no tip", () => {
     wrap(<HaulAwayTooSoonTip rows={[row({ item_id: "a" })]} isFree={(id) => id === "a"} />);
-    expect(document.querySelector("[data-haul-tip='too_soon']")?.textContent).toBe("Nobody's claimed it? In 12 days you can have a Helpr haul it away.");
+    expect(document.querySelector("[data-haul-tip='too_soon']")?.textContent).toBe("Nobody's asked for it? In 12 days you can have a Helpr haul it away.");
     cleanup();
     const { container } = wrap(<HaulAwayTooSoonTip rows={[row({ state: "eligible" })]} isFree={() => false} />);
     expect(container.textContent).toBe("");

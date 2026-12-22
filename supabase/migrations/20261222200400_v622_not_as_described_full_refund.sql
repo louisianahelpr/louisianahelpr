@@ -25,9 +25,12 @@ AS $fn$
               WHEN EXISTS (SELECT 1 FROM public.declutter_refund_requests q
                             WHERE q.order_id = p_order_id
                               AND COALESCE(q.admin_refund_reason, q.reason) = 'not_as_described'
-                              -- One already settled under the old rule keeps reading as the full refund it was.
+                              -- A sale already refunded for another reason keeps reading as before: the old rule's
+                              -- refund_request_full, or our team's own decision (admin_no_fault, admin_buyer_fault), which
+                              -- is not always written on the request. Reviews, sold counts and on-time counts compare the
+                              -- sent refund with this amount, so asking for more would count a refunded sale as a sold one.
                               AND NOT EXISTS (SELECT 1 FROM public.declutter_refunds f
-                                               WHERE f.id = q.refund_id AND f.reason = 'refund_request_full')) THEN y.paid
+                                               WHERE f.order_id = p_order_id AND f.reason <> 'not_as_described')) THEN y.paid
               ELSE y.paid - least(y.fee, y.paid - 1) END
     FROM (SELECT x.paid,
                  CASE WHEN x.setup > 0 AND x.total > 0 AND x.setup_state IN ('claimed', 'refund_due', 'refunded')

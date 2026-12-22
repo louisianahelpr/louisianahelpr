@@ -1033,7 +1033,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // order's own payment held for review (not delivery_damage) holds the payout. Reads declutter_refunds' status only.
       declutter_payouts_due: "20261111211749_declutter_payout_waits_for_held_refund.sql 4b5b891fd69f5c69",
       // Board 141: reads what a full refund would return (keep_card_fee's own formula, for the screen); writes nothing.
-      declutter_full_refund_cents: "20261222200400_v622_not_as_described_full_refund.sql a0a9bf1c10256ea5", // Owner 2026-12-22 (V-622): a request for not_as_described shows all the buyer paid, what declutter_refund_after_handover('not_as_described') sends, the seller owing the card cost; records none. Was 20261209171446 b7264ad70cbcd95e: DEC-234 (fix queue 12-03 Q4-46): the shown amount now equals declutter_record_refund's keep_card_fee result; records none
+      declutter_full_refund_cents: "20261222200400_v622_not_as_described_full_refund.sql 6909cff19445c121", // Owner 2026-12-22 (V-622): a request for not_as_described shows all the buyer paid, what declutter_refund_after_handover('not_as_described') sends, the seller owing the card cost; records none. Was 20261209171446 b7264ad70cbcd95e: DEC-234 (fix queue 12-03 Q4-46): the shown amount now equals declutter_record_refund's keep_card_fee result; records none
       // Board 141: a party's view of the refund request; reads the settled refund row's amount and status only.
       // D2-5 (20261029224147): + admin_decided (the request ended with an admin decision); still reads the settled refund row's amount and status only.
       // D2-3 (20261029225634): + the request's photo_paths; still reads the settled refund row's amount and status only.

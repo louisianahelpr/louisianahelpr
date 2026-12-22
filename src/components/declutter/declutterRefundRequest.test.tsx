@@ -253,6 +253,7 @@ describe("DeclutterRefundPanel", () => {
   // @mutate src/components/declutter/DeclutterRefundRequest.tsx | v.full_refund_cents >= v.never_got_it_refund_cents; | false;
   // @mutate src/components/declutter/DeclutterRefundRequest.tsx | const sellerCovers = v.request?.reason === "not_as_described" && everythingBack(v); | const sellerCovers = false;
   // @mutate supabase/migrations/20261222200400_v622_not_as_described_full_refund.sql | CASE WHEN r.reason = 'not_as_described' THEN 'not_as_described' ELSE | CASE WHEN r.reason = 'not_as_described' THEN 'refund_request_full' ELSE
+  // @mutate supabase/migrations/20261222200400_v622_not_as_described_full_refund.sql | WHERE f.order_id = p_order_id AND f.reason <> 'not_as_described')) THEN y.paid | WHERE f.id = q.refund_id AND f.reason = 'refund_request_full')) THEN y.paid
   const NAD = { ...REQ, reason: "not_as_described" as const };
   it("V-622: the buyer asking about an item not as described sees everything back; damaged still says why it is less", async () => {
     show({ ...BASE, never_got_it_refund_cents: 4270 });
@@ -282,6 +283,11 @@ describe("DeclutterRefundPanel", () => {
     const { readFileSync } = await import("node:fs");
     const sql = readFileSync("supabase/migrations/20261222200400_v622_not_as_described_full_refund.sql", "utf8").replace(/\s+/g, " ");
     expect(sql).toContain("COALESCE(r.admin_refund_reason, CASE WHEN r.reason = 'not_as_described' THEN 'not_as_described' ELSE 'refund_request_full' END)");
+  });
+  it("V-622: a sale already refunded for another reason keeps reading as refunded in full (reviews and sold counts compare with it)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sql = readFileSync("supabase/migrations/20261222200400_v622_not_as_described_full_refund.sql", "utf8").replace(/\s+/g, " ");
+    expect(sql).toContain("WHERE f.order_id = p_order_id AND f.reason <> 'not_as_described')) THEN y.paid");
   });
 
   // Audit 1b D2-7: up to 3 photos on the refund form, uploaded on Send and sent with the request; hidden until

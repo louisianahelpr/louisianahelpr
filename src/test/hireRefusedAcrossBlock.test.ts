@@ -86,6 +86,10 @@ const NOT_HIRES: Record<string, string> = {
   // file). It hires no one and writes no application or roster row; a block between buyer and shop already refuses
   // the order at shops_request_digital_order (are_users_blocked -> shop_not_found).
   shop_digital_mark_paid: "a paid Shops download's order row, not a hire",
+  // 20261222200302 (SHO-263): the buyer's problem report in the 24 hours after a handover puts the shop order back to
+  // 'accepted' so its unsent pay waits for an admin. The order was accepted, and block-checked, long before; a buyer
+  // must be able to report a problem on what they paid for even after a block.
+  shops_report_problem_after_handover: "reopens a handed-over Shops order to report a problem; hires no one",
   // 20261007113957 (Q1254): sets job_detail_change_requests.status =
   // 'accepted' (the outcome of an agreed change to a booked job's details);
   // it hires no one and writes no application or roster row.

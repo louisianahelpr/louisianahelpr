@@ -1,5 +1,6 @@
 import { lazy, Suspense, type Dispatch, type SetStateAction } from "react";
 import SwipeableJobCard from "@/components/dashboard/SwipeableJobCard";
+import { isNewJob, NewJobLabel } from "@/components/dashboard/newJobsSince";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import type { EnrichedJob } from "@/components/dashboard/types";
 
@@ -20,6 +21,8 @@ export interface JobCardCommonProps {
   onToggleSave: (jobId: string, saved: boolean) => void;
   userLat: number | null;
   userLng: number | null;
+  /** FTU-0213: a job posted after this (ms) wears "New"; null marks nothing (useNewJobsSince). */
+  newSince?: number | null;
 }
 
 /**
@@ -44,6 +47,8 @@ export function JobFeedCard({
   common: JobCardCommonProps;
 }) {
   return (
+    <>
+    {isNewJob(job, common.newSince) && <NewJobLabel />}
     <SwipeableJobCard
       job={job}
       effectiveFee={common.effectiveFee}
@@ -60,6 +65,7 @@ export function JobFeedCard({
       userLat={common.userLat}
       userLng={common.userLng}
     />
+    </>
   );
 }
 
@@ -77,6 +83,7 @@ export interface CompactCardCommonProps {
   onSelect: Dispatch<SetStateAction<EnrichedJob | null>>;
   hoveredJobId?: string | null;
   setHoveredJobId?: Dispatch<SetStateAction<string | null>>;
+  newSince?: number | null;
 }
 
 /** Same de-dup as JobFeedCard, for the "compact" density's CompactJobCard rows. */
@@ -96,6 +103,7 @@ export function CompactFeedCard({
         job={job}
         effectiveFee={common.effectiveFee}
         recommended={recommended}
+        isNew={isNewJob(job, common.newSince)}
         onSelect={(j) => common.onSelect(j)}
         isHighlighted={common.hoveredJobId === job.id}
         onMouseEnter={() => common.setHoveredJobId?.(job.id)}

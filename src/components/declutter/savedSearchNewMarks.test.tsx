@@ -34,8 +34,8 @@ describe("BUY-53: Browse marks which listings a saved search's \"N new\" counted
     expect(newSinceFromParams(params(SEARCH))).toBe(Date.parse("2026-10-30T12:00:00.000Z"));
     // Never opened: the count runs from when it was saved.
     expect(newSinceFromParams(params({ ...SEARCH, last_seen_at: null }))).toBe(Date.parse("2026-10-01T00:00:00.000Z"));
-    // A Jobs search is untouched.
-    expect(resultsPath({ ...SEARCH, section: "jobs" })).not.toContain("new=");
+    // A Jobs search carries it too (FTU-0213).
+    expect(params({ ...SEARCH, section: "jobs" }).get("new")).toBe("2026-10-30T12:00:00.000Z");
   });
 
   it("only a listing that went live after it is new; no param or a bad one marks nothing", () => {

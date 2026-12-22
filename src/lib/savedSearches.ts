@@ -233,6 +233,9 @@ export function resultsPath(s: SavedSearch): string {
   if (s.min_budget) p.set("min", String(s.min_budget));
   if (s.max_budget) p.set("max", String(s.max_budget));
   if (s.radius_miles) p.set("loc", `nearby:${s.radius_miles}`);
+  // FTU-0213: what "N new" counted (created_at after the last look), so Browse can mark those jobs.
+  const since = s.last_seen_at ?? s.created_at;
+  if (since) p.set("new", since);
   // Named, because /jobs?q= with no tab is an old My Jobs link and opens Working (resolveJobsTab, audit SS-1).
   return `/jobs?${new URLSearchParams([["tab", "browse"], ...p]).toString()}`;
 }

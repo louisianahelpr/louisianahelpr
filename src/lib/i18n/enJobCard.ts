@@ -10,6 +10,7 @@ export const enJobCard = {
   "jobCard.justPosted": "Just posted",
   // V-104 (visual audit 12-03): "Recommended" said nothing about why. The pick is a job matching the member's skills
   // or town (useDashboardData recommendedJobs), so the tag says it is a match and its name says what it matched on.
+  "jobCard.new": "New",
   "jobCard.recommended": "Good match",
   "jobCard.recommendedWhy": "Good match: it fits your skills or your town",
   "jobCard.boosted": "Boosted",

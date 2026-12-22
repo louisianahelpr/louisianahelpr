@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/i18n/language";
 import { ListRow } from "@/components/ui/ListRow";
 import { formatDistanceToNow } from "date-fns";
 import { Star } from "lucide-react";
@@ -21,6 +22,8 @@ interface CompactJobCardProps {
   isHighlighted?: boolean;
   /** Marks this as a top recommended pick — renders a subtle pill. */
   recommended?: boolean;
+  /** FTU-0213: posted since the member last looked at the saved search that opened this list. */
+  isNew?: boolean;
 }
 
 /**
@@ -39,7 +42,9 @@ export function CompactJobCard({
   onMouseLeave,
   isHighlighted = false,
   recommended = false,
+  isNew = false,
 }: CompactJobCardProps) {
+  const { t } = useLanguage();
   const colors = categoryColors[job.category] ?? categoryColors.other;
   // No address on a job whose poster deleted their account — deletion
   // anonymises the job rather than removing it (20260901033011). getCity
@@ -89,6 +94,7 @@ export function CompactJobCard({
         {/* Recommended pill — a subtle relevance cue for the top picks.
             Sits between the category dot and the title; pointer-events stay
             with the row button so the whole row remains tappable. */}
+        {isNew && <span data-new-job="" className="shrink-0 text-ds-12 font-semibold text-primary">{t("jobCard.new")}</span>}
         {recommended && (
           <span
             className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-ds-10"

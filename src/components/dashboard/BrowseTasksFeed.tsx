@@ -22,6 +22,7 @@ import { openJobFromPin } from "@/components/browseMap/openJobFromPin";
 import { toast } from "sonner";
 import { partitionBrowseFeed } from "@/pages/home/browseFeedSections";
 import { BrowseMap } from "@/components/dashboard/lazyBrowseMap";
+import { useNewJobsSince } from "@/components/dashboard/newJobsSince";
 import { CompactFeedCard, type CompactCardCommonProps, type JobCardCommonProps } from "@/components/dashboard/feedCards";
 import { MainFeedSection } from "@/components/dashboard/MainFeedSection";
 import { JobsDeliveriesSlot } from "@/components/dashboard/JobsDeliveriesSlot";
@@ -248,6 +249,7 @@ export function BrowseTasksFeed({
   // Built once per render and handed to both list call sites (recommended +
   // everything-else) so JobFeedCard/CompactFeedCard don't each need a dozen
   // individual props threaded through — see JobFeedCard in feedCards.tsx.
+  const newSince = useNewJobsSince();
   const cardCommon: JobCardCommonProps = {
     effectiveFee,
     currentUserId: user?.id,
@@ -261,12 +263,14 @@ export function BrowseTasksFeed({
     onToggleSave: handleToggleSave,
     userLat,
     userLng,
+    newSince,
   };
   const compactCardCommon: CompactCardCommonProps = {
     effectiveFee,
     onSelect: setDetailJob,
     hoveredJobId,
     setHoveredJobId,
+    newSince,
   };
 
   // OWN-6: the Deliver tab's open deliveries, a small group on the list (never a job: no count, pin or apply here).

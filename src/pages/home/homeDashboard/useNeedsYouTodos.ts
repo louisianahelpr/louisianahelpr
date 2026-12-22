@@ -14,7 +14,7 @@ import type { BadgeSection } from "@/lib/badgeReads";
 import type { SellerAsk } from "@/lib/declutter/declutterTodos";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { inProgressJobIds, useContinueDays } from "@/hooks/useContinueDays";
-import type { ShopRequestAwaiting, TodoItem } from "./needsYouTodos";
+import type { ShopRequestAwaiting, ShopStepAwaiting, TodoItem } from "./needsYouTodos";
 import { buyerProblemOrderIds } from "@/lib/declutter/buyingTodo";
 import { ARRIVAL_CAP_MS } from "@/hooks/useArrivalGate";
 
@@ -82,6 +82,7 @@ const EMPTY_REFUNDS: MyRefundTodo[] = [];
 const EMPTY_FREE_ASKS: FreeAskToPick[] = [];
 const EMPTY_SELLER_ASKS: SellerAsk[] = [];
 const EMPTY_SHOP_REQUESTS: ShopRequestAwaiting[] = [];
+const EMPTY_SHOP_STEPS: ShopStepAwaiting[] = [];
 const EMPTY_PROBLEMS: import("@/lib/declutter/declutterTodos").TodoProblem[] = [];
 const EMPTY_TODOS: TodoItem[] = [];
 const EMPTY_NAMES: Record<string, string> = {};
@@ -125,6 +126,9 @@ export function useNeedsYouTodos(
   sections.push("shop_orders");
   // SHO-241: a shop's custom requests waiting for its answer (they need Shops on, as shops_my_custom_requests does).
   if (shopsSwitch.on) sections.push("shop_requests");
+  // SHO-482: the other Shops steps with a deadline (a price to order, the rest of an order to pay, a ready photo). Read
+  // with Shops off too, like shop_orders: open orders still finish.
+  sections.push("shop_steps");
   const badge = useQuery({
     queryKey: ["needs-you", "badge-reads", uid, sections.join(",")],
     queryFn: () => badgeReadsApi().then((m) => (m ? m.fetchBadgeReads(queryClient, uid, sections) : untilReload())),
@@ -164,6 +168,8 @@ export function useNeedsYouTodos(
   const dSellerAsks = useQuery({ queryKey: ["declutter", "seller-asks", uid], queryFn: () => EMPTY_SELLER_ASKS, enabled: false, staleTime: CORE_STALE });
   // SHO-241: seeded by the one badge read only (badgeReads.ts shopRequestsKey, spelled out for the same reason).
   const shopRequests = useQuery({ queryKey: ["shops", "requests-awaiting", uid], queryFn: () => EMPTY_SHOP_REQUESTS, enabled: false, staleTime: CORE_STALE });
+  // SHO-482: seeded by the one badge read only (badgeReads.ts shopStepsKey).
+  const shopSteps = useQuery({ queryKey: ["shops", "steps-awaiting", uid], queryFn: () => EMPTY_SHOP_STEPS, enabled: false, staleTime: CORE_STALE });
   // The sections on their old call right now: the live refresh refetches those keys itself (see refresh below).
   const onOldCall = useRef(new Set<BadgeSection>());
   onOldCall.current = new Set((["cart", "offers", "refund_todos", "free_asks", "backout", "shop_orders"] as BadgeSection[]).filter(fallback));
@@ -253,6 +259,9 @@ export function useNeedsYouTodos(
   const freeAskRows = (declutterOn ? dFreeAsks.data : undefined) ?? EMPTY_FREE_ASKS;
   const sellerAskRows = (declutterOn ? dSellerAsks.data : undefined) ?? EMPTY_SELLER_ASKS;
   const shopRequestRows = (shopsSwitch.on ? shopRequests.data : undefined) ?? EMPTY_SHOP_REQUESTS;
+  const shopsOn = shopsSwitch.on;
+  // A price can only be ordered while Shops is on; the steps on an open order stay.
+  const shopStepRows = useMemo(() => (shopSteps.data ?? EMPTY_SHOP_STEPS).filter((s) => shopsOn || s.kind !== "price"), [shopSteps.data, shopsOn]);
   // F363 side effect (b) (owner 11-11): a seller's problem report puts the purchase under Needs you, here and on the
   // Buying tab alike. Same ids rule and key as the tab (buyerProblemOrderIds, useOpenProblems), so one read serves both.
   const problemIds = useMemo(() => buyerProblemOrderIds(cartLines), [cartLines]);
@@ -283,8 +292,8 @@ export function useNeedsYouTodos(
   const derive = useHomeDerive();
   const helperNames = opts.helperNames ?? EMPTY_NAMES;
   const todos = useMemo(
-    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, declutterSellerAsks: sellerAskRows, shopRequests: shopRequestRows, continueDays, helperNames }) : EMPTY_TODOS),
-    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, sellerAskRows, shopRequestRows, continueDays, helperNames],
+    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, declutterSellerAsks: sellerAskRows, shopRequests: shopRequestRows, shopSteps: shopStepRows, continueDays, helperNames }) : EMPTY_TODOS),
+    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, sellerAskRows, shopRequestRows, shopStepRows, continueDays, helperNames],
   );
   // onOldCall: whether a section is on its old single call right now. Home's own reads of the same keys
   // (useHomeSummary's cart and shop orders) wait on it too, so the badge's one read is not repeated on Home.

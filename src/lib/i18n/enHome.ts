@@ -58,6 +58,11 @@ export const enHome = {
   "home.cu.pickUp": "Pick up {what}",
   "home.cu.putOut": "Set out {what} for the buyer's pickup",
   "home.cu.handOver": "Hand over {what}",
+  // SHO-483: a Shops order is not always a pickup.
+  "home.cu.delivery": "Delivery: {what}",
+  "home.cu.appointment": "Appointment: {what}",
+  "home.cu.deliver": "Deliver {what}",
+  "home.cu.readyForHelpr": "Have {what} ready for the Helpr",
   "home.cu.getReady": "Get {what} ready",
   "home.pf.title": "Your first job posted",
   "home.pf.post": "Post your first job",

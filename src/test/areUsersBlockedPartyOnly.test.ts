@@ -236,6 +236,8 @@ const EXPECTED_CALLERS = [
   "shop_orders_custom_request_reopen", // S2-020 (20261112224850): a trigger; (the request's buyer, its shop's owner), two parties
   // SHO-241 (20261216120300): the signed-in shop owner's own waiting requests; s.owner_id = auth.uid(), always a party.
   "shop_requests_awaiting_me",
+  // SHO-482 (20261221208010): prices sent to the signed-in buyer; r.buyer_id = auth.uid(), always a party.
+  "shop_steps_awaiting_me",
   "shops_accept_order",
   // SHO-036 (20261207103734, restated 20261207112408): the soft close tells each open request's buyer, skipping a
   // blocked pair with are_users_blocked(r.buyer_id, v_uid); v_uid := auth.uid() is the shop's owner, always a party.

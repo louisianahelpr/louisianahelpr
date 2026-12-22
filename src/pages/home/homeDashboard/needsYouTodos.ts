@@ -49,6 +49,18 @@ export interface ShopRequestAwaiting {
   description: string;
 }
 
+/** SHO-482: another Shops step waiting on ME (my_badge_reads 'shop_steps', shop_steps_awaiting_me). */
+export interface ShopStepAwaiting {
+  /** price: a shop priced my request. balance: the rest of my order was not paid. ready_photo: my shop's photo. */
+  kind: "price" | "balance" | "ready_photo";
+  /** The request (price) or the order. */
+  id: string;
+  /** The shop's name (price) or the order's first item. */
+  title: string | null;
+  /** When it runs out. */
+  due: string;
+}
+
 export interface NeedsYouInputs {
   postedJobs: readonly Job[];
   pendingApplicantCounts: Readonly<Record<string, number>>;
@@ -67,6 +79,8 @@ export interface NeedsYouInputs {
   declutterSellerAsks?: readonly import("@/lib/declutter/declutterTodos").SellerAsk[];
   /** SHO-241: custom requests waiting for my shop's answer (my_badge_reads 'shop_requests'). */
   shopRequests?: readonly ShopRequestAwaiting[];
+  /** SHO-482: a price to order, the rest of an order to pay, a ready photo to post (my_badge_reads 'shop_steps'). */
+  shopSteps?: readonly ShopStepAwaiting[];
   /** The active continue days of my jobs under way, by job id (useContinueDays). */
   continueDays?: Readonly<Record<string, ContinueDay>>;
   /** V-077: the hired Helpr's display name by user id (Home's Posted read); missing = "your Helpr". */
@@ -177,14 +191,13 @@ const jobDateMs = (job: Pick<Job, "date_needed" | "start_time">) => jobStartTarg
  * comes from the SAME status line its card shows, so Home never ranks a step
  * the card does not name.
  *
- * Tier 3 has no source among today's to-dos: its examples are Homes rent and
- * Shops pay-to-confirm, neither of which makes a to-do yet, and a Jobs
- * payment that failed is a never-paid job, which is never a to-do
- * (jobIsUnfundedDraft). The tier number is kept so a new source slots in.
+ * Tier 3's source is the rest of a Shops deposit order (SHO-482). A Jobs payment that failed is a never-paid job, which
+ * is never a to-do (jobIsUnfundedDraft).
  */
-function rank(due: number | null, waiting: boolean, date: number, now: number): [number, number] {
+function rank(due: number | null, waiting: boolean, date: number, now: number, money = false): [number, number] {
   if (due !== null && due - now < 24 * HOUR) return [1, due];
   if (waiting) return [2, due ?? date];
+  if (money) return [3, due ?? date];
   return [4, due ?? date];
 }
 
@@ -251,6 +264,30 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         meta: Number.isFinite(due) ? tr("todo.shopSide") + " · " + by(due) : tr("todo.shopMeta"),
         to: "/shops/dashboard",
         action: tr("todo.answerRequestAction"),
+      },
+    });
+  }
+  // SHO-331, SHO-482: the Shops steps that run out on their own. The order's id is its Coming up row's id (`o-` I ordered,
+  // `s-` my shop), so Home lists it once.
+  for (const s of i.shopSteps ?? []) {
+    const due = Date.parse(s.due);
+    if (!Number.isFinite(due) || due <= now) continue;
+    const [tier, at] = rank(due, s.kind !== "balance", Infinity, now, s.kind === "balance");
+    const title = s.title ?? "";
+    const words = {
+      price: { id: `sp-${s.id}`, title: title ? tr("todo.answerPriceFrom", { shop: title }) : tr("todo.answerPrice"), action: tr("todo.answerPriceAction") },
+      balance: { id: `o-${s.id}`, title: title ? tr("todo.payRestFor", { title }) : tr("todo.payRest"), action: tr("todo.payRestAction") },
+      ready_photo: { id: `s-${s.id}`, title: title ? tr("todo.readyPhotoFor", { title }) : tr("todo.readyPhoto"), action: tr("todo.readyPhotoAction") },
+    }[s.kind];
+    if (!words) continue;
+    ranked.push({
+      tier,
+      at,
+      item: {
+        ...words,
+        section: "shops",
+        meta: `${tr(s.kind === "ready_photo" ? "todo.shopSide" : "todo.orderedSide")} · ${by(due)}`,
+        to: s.kind === "ready_photo" ? "/shops/dashboard" : "/shops/orders",
       },
     });
   }

@@ -10,8 +10,8 @@
 // @mutate src/lib/declutter/declutterTodos.ts |   for (const a of sellerAsks) { |   for (const a of [] as SellerAsk[]) {
 // @mutate src/pages/home/homeDashboard/useNeedsYouTodos.ts |   if (declutterOn) sections.push("cart", "offers", "free_asks", "seller_asks"); |   if (declutterOn) sections.push("cart", "offers", "free_asks");
 // @mutate src/pages/home/homeDashboard/needsYouTodos.ts | i.declutterProblems ?? [], i.declutterSellerAsks ?? [])) { | i.declutterProblems ?? [])) {
-// @mutate supabase/migrations/20261216120300_sho241_sho230_badge_reads_shop_parts.sql |            WHERE s.seller_id = v_uid AND s.status = 'open' AND s.respond_by > now() |            WHERE s.seller_id = v_uid AND s.status = 'accepted' AND s.respond_by > now()
-// @mutate supabase/migrations/20261216120300_sho241_sho230_badge_reads_shop_parts.sql |              AND public.declutter_problem_awaits_seller(p.id) |              AND p.other_side_note IS NULL
+// @mutate supabase/migrations/20261221208010_sho331_sho482_sho483_badge_reads_shop_steps.sql |            WHERE s.seller_id = v_uid AND s.status = 'open' AND s.respond_by > now() |            WHERE s.seller_id = v_uid AND s.status = 'accepted' AND s.respond_by > now()
+// @mutate supabase/migrations/20261221208010_sho331_sho482_sho483_badge_reads_shop_steps.sql |              AND public.declutter_problem_awaits_seller(p.id) |              AND p.other_side_note IS NULL
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -75,8 +75,8 @@ describe("DEC-465: the seller's questions, trades, bundle asks and buyer reports
 
   it("the newest my_badge_reads returns seller_asks on the To-answer rules, under the caller's RLS", () => {
     const def = effectiveDefs(resolve(ROOT, "supabase/migrations")).get("my_badge_reads");
-    // 20261213073237, restated by SHO-241/230 (20261216120300) with the seller_asks part unchanged.
-    expect(def?.file).toBe("20261216120300_sho241_sho230_badge_reads_shop_parts.sql");
+    // 20261213073237, restated by SHO-241/230 (20261216120300) and SHO-331 (20261221208010) with the seller_asks part unchanged.
+    expect(def?.file).toBe("20261221208010_sho331_sho482_sho483_badge_reads_shop_steps.sql");
     const sql = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
     expect(sql.length).toBeGreaterThan(3000);
     expect(sql).toContain("STABLE SECURITY INVOKER");

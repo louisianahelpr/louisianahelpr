@@ -30,11 +30,15 @@ export const sellerAsksKey = (uid: string): readonly unknown[] => ["declutter", 
 /** SHO-241: the key the badge read seeds a shop's waiting custom requests into (useNeedsYouTodos reads it). */
 export const shopRequestsKey = (uid: string): readonly unknown[] => ["shops", "requests-awaiting", uid];
 
+/** SHO-482: the key the badge read seeds the member's other Shops steps into (useNeedsYouTodos reads it). */
+export const shopStepsKey = (uid: string): readonly unknown[] => ["shops", "steps-awaiting", uid];
+
 /**
  * DEC-465: "seller_asks" is a seller's questions, trade offers, bundle asks and buyer reports waiting (no old single
  * call). SHO-241: "shop_requests" is a shop's custom requests waiting for its answer (no old single call either).
+ * SHO-482: "shop_steps" is a price to order, the rest of a deposit order to pay, and a ready photo to post.
  */
-export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks" | "shop_requests";
+export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks" | "shop_requests" | "shop_steps";
 
 /** The React Query key each section is seeded into: the key its screens and the old single call use. */
 export function badgeSectionKey(section: BadgeSection, uid: string): readonly unknown[] {
@@ -55,6 +59,8 @@ export function badgeSectionKey(section: BadgeSection, uid: string): readonly un
       return sellerAsksKey(uid);
     case "shop_requests":
       return shopRequestsKey(uid);
+    case "shop_steps":
+      return shopStepsKey(uid);
   }
 }
 

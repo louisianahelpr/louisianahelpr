@@ -25,7 +25,13 @@ INSERT INTO public.profiles VALUES ('${HELPR}', 'Ana Prejean'), ('${POSTER}', 'P
 CREATE TABLE public.jobs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), title text, status text, payment_status text DEFAULT 'escrow',
   is_group_job boolean DEFAULT false, is_seed boolean DEFAULT false, helper_id uuid, customer_id uuid DEFAULT '${POSTER}',
   helper_confirmed_at timestamptz, response_deadline timestamptz, direct_offer_status text, direct_offer_expires_at timestamptz,
-  offered_to_helper_id uuid, revision_deadline timestamptz, revision_completed_at timestamptz, revision_acceptance_deadline timestamptz);
+  offered_to_helper_id uuid, revision_deadline timestamptz, revision_completed_at timestamptz, revision_acceptance_deadline timestamptz,
+  date_needed date, start_time time, estimated_hours numeric, helper_completed_at timestamptz, poster_completed_at timestamptz,
+  helper_arrived_at timestamptz, poster_confirmed_working_at timestamptz, poster_confirmed_arrival_at timestamptz,
+  helper_arrival_verified_at timestamptz, proof_after_urls text[]);
+CREATE TABLE public.job_continue_days (job_id uuid, status text, new_date date, new_start_time time);
+CREATE TABLE public.job_completion_nudges (job_id uuid UNIQUE);
+CREATE SCHEMA storage; CREATE TABLE storage.objects (bucket_id text, name text, created_at timestamptz);
 CREATE TABLE public.job_accept_pending (job_id uuid, helper_id uuid);
 CREATE TABLE public.group_job_helpers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), job_id uuid, helper_id uuid,
   helper_confirmed_at timestamptz, response_deadline timestamptz);
@@ -53,7 +59,7 @@ const q = async (sql, p = []) => (await db.query(sql, p)).rows;
 /** Louisiana noon on a fixed winter day (CST, UTC-6), plus h hours. */
 const at = (h) => new Date(Date.parse("2026-11-10T18:00:00Z") + h * 3600e3).toISOString();
 const sweep = async (h) => (await q("SELECT public.sweep_deadline_reminders($1::timestamptz) AS r", [at(h)]))[0].r;
-const wipe = () => db.exec("DELETE FROM jobs; DELETE FROM job_accept_pending; DELETE FROM group_job_helpers; DELETE FROM refund_requests; DELETE FROM job_guarantee_claims; DELETE FROM notifications; DELETE FROM needs_you_reminder_sends;");
+const wipe = () => db.exec("DELETE FROM job_continue_days; DELETE FROM job_completion_nudges; DELETE FROM storage.objects; DELETE FROM jobs; DELETE FROM job_accept_pending; DELETE FROM group_job_helpers; DELETE FROM refund_requests; DELETE FROM job_guarantee_claims; DELETE FROM notifications; DELETE FROM needs_you_reminder_sends;");
 const insert = async (table, row) => {
   const k = Object.keys(row);
   return (await q(`INSERT INTO public.${table} (${k}) VALUES (${k.map((_, i) => `$${i + 1}`)}) RETURNING id`, Object.values(row)))[0].id;
@@ -145,6 +151,40 @@ await sweep(0); await sweep(7);
 n = await notes();
 check("asked-for fix: the Helpr is told what is owed; the poster is asked once to check it", n.length === 2
   && n.some((x) => x.user_id === HELPR && x.title === "Fix still owed") && n.some((x) => x.user_id === POSTER && x.title === "Check the fix"), JSON.stringify(n));
+
+// JOB-272: a 9 AM, 2-hour job; the Helpr arrived at 9:05 and never marked it done. at(0) is noon.
+const working = (over = {}) => job({ status: "in_progress", helper_id: HELPR, date_needed: "2026-11-10", start_time: "09:00", estimated_hours: 2,
+  helper_arrived_at: at(-2.92), helper_arrival_verified_at: at(-2.92), ...over });
+await wipe(); await working();
+await sweep(-0.1);
+check("not before an hour past the planned end", (await notes()).length === 0);
+await sweep(0); await sweep(1); await sweep(20);
+n = await notes();
+check("one nudge to the Helpr alone, an hour past the planned end", n.length === 1 && n[0].user_id === HELPR && n[0].title === "Ready to mark it done?"
+  && n[0].link.startsWith("/jobs?job=") && n[0].message === 'If you\'re finished with "Fence repair", tap Mark it done so Pat B. can approve and your pay can go out.', JSON.stringify(n));
+await wipe(); await working({ proof_after_urls: ["h/after.jpg"] });
+await db.exec(`INSERT INTO storage.objects VALUES ('proof-photos', 'h/after.jpg', '${at(1)}')`);
+await sweep(1.5);
+check("an after photo just added waits an hour", (await notes()).length === 0);
+await sweep(2);
+check("then it goes", (await notes()).length === 1);
+await wipe(); await working({ helper_arrived_at: at(0) });
+await sweep(1.4);
+check("a late arrival waits for Mark it done to open, plus an hour", (await notes()).length === 0);
+await sweep(1.5);
+check("then it goes too", (await notes()).length === 1);
+await wipe();
+await working({ helper_completed_at: at(-1) }); await working({ status: "completed" }); await working({ is_seed: true });
+await working({ helper_arrived_at: null, helper_arrival_verified_at: null }); await working({ payment_status: "unpaid" });
+await db.query("INSERT INTO job_completion_nudges VALUES ($1)", [await working()]);
+await db.query("INSERT INTO job_continue_days VALUES ($1, 'proposed', '2026-11-12', '09:00')", [await working()]);
+const later = await working();
+await db.query("INSERT INTO job_continue_days VALUES ($1, 'set', '2026-11-11', '09:00')", [later]);
+await sweep(3);
+check("nothing once it is done, over, a test job, not started, unpaid, already nudged, or held by a continue day", (await notes()).length === 0, JSON.stringify(await notes()));
+await sweep(24);
+n = await notes();
+check("a set continue day is nudged on that day", n.length === 1 && n[0].link.endsWith(later), JSON.stringify(n));
 
 await wipe(); await hire(10);
 await db.exec("ALTER TABLE notifications ADD CONSTRAINT broken CHECK (title <> 'Answer your job offer')");

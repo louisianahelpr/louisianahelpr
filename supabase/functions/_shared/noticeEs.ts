@@ -267,6 +267,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Fix still owed", "Todavía debe un arreglo"],
   ["Your fix is due soon", "Su arreglo vence pronto"],
   ["Check the fix", "Revise el arreglo"],
+  ["Ready to mark it done?", "¿Listo para marcarlo como terminado?"],
+  ['If you\'re finished with "{q}", tap Mark it done so {name} can approve and your pay can go out.', 'Si ya terminó "{q}", toque Marcar como terminado para que {name} pueda aprobar y se envíe su pago.'],
   // (train) "Missed pickup / delivery / appointment" and the missed-appointment message are SHO-299's, further down.
   ["New from a shop you follow", "Novedad de una tienda que sigue"],
   ["New from {name}", "Novedad de {name}"],

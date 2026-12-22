@@ -1,4 +1,4 @@
--- JOB-462, JOB-172, JOB-296 (audit-final 2026-12-21): the Jobs side had no reminder before a clock ran out.
+-- JOB-462, JOB-172, JOB-296, JOB-272 (audit-final 2026-12-21): the Jobs side had no reminder before a clock ran out.
 -- Declutter and Shops have had one since 11-07 (sweep_needs_you_reminders); an unanswered job offer, job refund
 -- request, Helpr Guarantee request or asked-for fix just closed or went to our team. The same ladder now runs for
 -- Jobs: one reminder as the deadline nears, one in the last 2 hours, never in quiet hours, on the same 10-minute cron.
@@ -8,7 +8,7 @@ ALTER TABLE public.needs_you_reminder_sends DROP CONSTRAINT IF EXISTS needs_you_
 ALTER TABLE public.needs_you_reminder_sends ADD CONSTRAINT needs_you_reminder_sends_step_check
   CHECK (step IN ('offer', 'refund_answer', 'refund_offer', 'shop_order', 'no_show_answer', 'refund_return',
                   'job_offer', 'jobs_refund_answer', 'guarantee_helpr_answer', 'guarantee_poster_answer',
-                  'guarantee_fix_day', 'job_fix_owed', 'job_fix_check'));
+                  'guarantee_fix_day', 'job_fix_owed', 'job_fix_check', 'job_mark_done'));
 
 CREATE OR REPLACE FUNCTION public.sweep_jobs_needs_you_reminders(p_now timestamptz DEFAULT now())
 RETURNS integer
@@ -104,6 +104,33 @@ BEGIN
          WHERE jb.status::text = 'revision_requested' AND jb.payment_status = 'escrow'
            AND jb.revision_completed_at IS NOT NULL
            AND jb.revision_acceptance_deadline > p_now AND jb.revision_acceptance_deadline <= p_now + interval '12 hours'
+        UNION ALL
+        -- JOB-272: the work looks finished and nobody marked it done. One nudge to the Helpr, an hour after the last of:
+        -- Mark it done opening (30 minutes after they arrived), the planned end, and their newest after photo. The
+        -- "deadline" is the planned end, so a photo added later never sends a second one; a set continue day is a new
+        -- one. stalled-completion-reminder keeps asking both sides the next morning.
+        SELECT 'job_mark_done', jb.id, jb.id, w.planned_end, jb.helper_id, jb.customer_id, 'the person who posted it', false, NULL
+          FROM public.jobs jb
+          LEFT JOIN public.job_continue_days cd ON cd.job_id = jb.id AND cd.status IN ('proposed', 'set')
+         CROSS JOIN LATERAL (
+           SELECT LEAST(jb.poster_confirmed_working_at, jb.helper_arrived_at) AS arrived_at,
+                  (COALESCE(cd.new_date, jb.date_needed) + COALESCE(cd.new_start_time, jb.start_time))
+                    AT TIME ZONE 'America/Chicago' AS planned_start) a
+         CROSS JOIN LATERAL (
+           SELECT COALESCE(a.planned_start, a.arrived_at)
+                  + make_interval(mins => (COALESCE(jb.estimated_hours, 1) * 60)::integer) AS planned_end) w
+         WHERE jb.status::text = 'in_progress' AND jb.payment_status = 'escrow'
+           AND jb.helper_id IS NOT NULL AND jb.is_group_job IS NOT TRUE
+           AND jb.helper_completed_at IS NULL AND jb.poster_completed_at IS NULL
+           AND COALESCE(jb.poster_confirmed_arrival_at, jb.helper_arrival_verified_at) IS NOT NULL
+           AND a.arrived_at IS NOT NULL
+           -- A continue day waiting on an answer holds everything, as the morning ladder reads it.
+           AND cd.status IS DISTINCT FROM 'proposed'
+           AND NOT EXISTS (SELECT 1 FROM public.job_completion_nudges cn WHERE cn.job_id = jb.id)
+           AND w.planned_end > p_now - interval '36 hours'
+           AND p_now >= interval '1 hour' + GREATEST(a.arrived_at + interval '30 minutes', w.planned_end,
+                 (SELECT max(o.created_at) FROM storage.objects o
+                   WHERE o.bucket_id = 'proof-photos' AND o.name = ANY (jb.proof_after_urls)))
       ) d
       JOIN public.jobs j ON j.id = d.job_id
       LEFT JOIN public.profiles p ON p.user_id = d.other_id
@@ -117,7 +144,7 @@ BEGIN
      LIMIT 500
   LOOP
     v_rung := CASE
-      WHEN r.step = 'job_fix_check' THEN 1
+      WHEN r.step IN ('job_fix_check', 'job_mark_done') THEN 1
       WHEN r.step = 'guarantee_fix_day' THEN CASE WHEN v_local::date > r.fix_date THEN 2 ELSE 1 END
       WHEN r.deadline <= p_now + interval '2 hours' THEN 2
       WHEN v_last_call AND r.deadline <= v_night_end + interval '30 minutes' THEN 2
@@ -156,6 +183,9 @@ BEGIN
     ELSIF r.step = 'job_fix_owed' THEN
       v_title := CASE WHEN v_rung = 1 THEN 'Fix still owed' ELSE 'Your fix is due soon' END;
       v_body := format('%s asked you to fix something on "%s". Tap Mark fixed by %s, or our team steps in and decides your pay.', r.who, r.what, v_by);
+    ELSIF r.step = 'job_mark_done' THEN
+      v_title := 'Ready to mark it done?';
+      v_body := format('If you''re finished with "%s", tap Mark it done so %s can approve and your pay can go out.', r.what, r.who);
     ELSE
       v_title := 'Check the fix';
       v_body := format('%s sent the fix on "%s". Approve it or tap Something''s not right by %s. Your money stays held until then.', r.who, r.what, v_by);

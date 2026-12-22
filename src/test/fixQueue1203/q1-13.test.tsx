@@ -12,7 +12,7 @@
  * Here: the effective (newest) SQL definitions, the step cards and the job page mount the pet sheet, the arrival copy,
  * the Working chip mapping, and the poster's "not sharing" line.
  *
- * @mutate supabase/migrations/20261221203070_arrival_and_done_follow_the_step_order.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
+ * @mutate supabase/migrations/20261221203110_arrival_and_done_follow_the_step_order.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
  * @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | {job.category === "pet_care" && <JobPetCareSheet jobId={app.job_id} />} | {null}
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx | notice={job.category === "pet_care" ? <JobPetCareSheet jobId={app.job_id} /> : undefined} | notice={undefined}
@@ -162,7 +162,7 @@ describe("Q1-13 Day of the job", () => {
     // The crew RPC was restated by Q1-29's 20261206175918 (crew GPS arrival notices); its no-pin branch is unchanged.
     // JOB-281 (20261217110340) restated mark_helper_arrival's near-miss notice; its no-pin branch is unchanged.
     // JOB-494 (20261217110540, same train) restated the crew RPC for the roster update; its no-pin branch is unchanged.
-    const newest: Record<string, RegExp> = { mark_helper_arrival: /^(20261203220648|20261217110340|20261221203070)_/, rpc_group_member_mark_arrival: /^(20261206175918|20261217110540)_/ };
+    const newest: Record<string, RegExp> = { mark_helper_arrival: /^(20261203220648|20261217110340|20261221203110)_/, rpc_group_member_mark_arrival: /^(20261206175918|20261217110540)_/ };
     for (const fn of ["mark_helper_arrival", "rpc_group_member_mark_arrival"]) {
       expect(defs.get(fn)?.file, fn).toMatch(newest[fn]);
       const b = body(fn);

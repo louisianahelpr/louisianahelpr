@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221203090_arrival_and_work_started_notices_from_the_database (JOB-276).
+ * PGlite proof for 20261221203130_arrival_and_work_started_notices_from_the_database (JOB-276).
  *
  *   node src/test/pglite/arrivalAndWorkStartedNotices.pglite.mjs                    # GREEN (the migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/arrivalAndWorkStartedNotices.pglite.mjs # RED (no notices)
@@ -10,7 +10,7 @@ import os from "node:os";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
-const THIS = "20261221203090_arrival_and_work_started_notices_from_the_database.sql";
+const THIS = "20261221203130_arrival_and_work_started_notices_from_the_database.sql";
 const sql = readFileSync(new URL(`../../../supabase/migrations/${THIS}`, import.meta.url).pathname, "utf8");
 const skip = process.env.NEW_MIGRATION === "skip";
 

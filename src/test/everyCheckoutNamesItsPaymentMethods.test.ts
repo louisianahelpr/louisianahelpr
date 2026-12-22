@@ -46,7 +46,7 @@ const SESSION_OPENERS: Record<string, number> = {
   "supabase/functions/create-bgc-payment/index.ts": 1,
   "supabase/functions/create-boost-payment/index.ts": 1,
   "supabase/functions/create-gift-card-checkout/index.ts": 1,
-  "supabase/functions/create-payment/index.ts": 5,
+  "supabase/functions/create-payment/index.ts": 6, // 6: + the poster confirming a hold again (JOB-110, reconfirm_card_hold), payment_method_types ["card", "link"]
   "supabase/functions/create-pro-checkout/index.ts": 1,
   "supabase/functions/declutter-card/index.ts": 1,
   "supabase/functions/declutter-checkout/index.ts": 4, // 4: + the seller's Bump page (VD-10, 20261212044505), payment_method_types ["card"]

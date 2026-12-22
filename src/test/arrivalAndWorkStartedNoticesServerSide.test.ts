@@ -3,7 +3,7 @@
  * write; a closed app between the two lost them. Both now come from database triggers in the step's own transaction.
  * Behaviour (real Postgres): src/test/pglite/arrivalAndWorkStartedNotices.pglite.mjs (NEW_MIGRATION=skip FAILs).
  *
- * @mutate supabase/migrations/20261221203090_arrival_and_work_started_notices_from_the_database.sql | v_job.status IS DISTINCT FROM 'in_progress' | false
+ * @mutate supabase/migrations/20261221203130_arrival_and_work_started_notices_from_the_database.sql | v_job.status IS DISTINCT FROM 'in_progress' | false
  * @mutate src/components/statusUpdate.ts |     hapticSuccess();\n    // SAY SOMETHING. |     await notifyJobParty({ user_id: "x", job_id: jobId, template: "work_started" });\n    // SAY SOMETHING.
  */
 import { describe, expect, it } from "vitest";

@@ -221,7 +221,7 @@ describe("create-notification — server-built copy only (Q223)", () => {
   });
 
   // JOB-276: the database writes this one now; an older app build still asks for it here.
-  // @mutate supabase/functions/create-notification/index.ts |         if (already && already.length > 0) { |         if (false) {
+  // @mutate supabase/functions/create-notification/index.ts |       if (already && already.length > 0) { |       if (false) {
   it("a notice the database already wrote is not sent a second time", async () => {
     scenario.authUser = { id: TARGET };
     scenario.reads.jobs = { rows: [job({ customer_id: POSTER, helper_id: TARGET, status: "in_progress" })] };

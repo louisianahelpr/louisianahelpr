@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221203070 (JOB-262): the server refuses arrival and
+ * PGlite proof for 20261221203110 (JOB-262): the server refuses arrival and
  * done out of order.
  *
  *   npx tsx src/test/pglite/arrivalAndDoneStepOrder.pglite.mjs
@@ -8,7 +8,7 @@
  */
 import { PGlite, readMigration, newestFunctionSql, as, checker, USERS } from "./seriesWorld.mjs";
 
-const VERSION = "20261221203070";
+const VERSION = "20261221203110";
 const FIX = readMigration(`${VERSION}_arrival_and_done_follow_the_step_order.sql`);
 const { P, A, X } = USERS;
 const { check, failures } = checker();

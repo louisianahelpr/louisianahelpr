@@ -354,7 +354,7 @@ describe("group jobs — leaving the crew leaves the job (D1, D2, D3)", () => {
     expect(deleters, "helper_cancel_booking no longer takes a leaving Helpr off the roster").toContain("helper_cancel_booking");
     expect(deleters.length + deletePolicies.length).toBeGreaterThanOrEqual(2);
 
-    // 20261221203060 (JOB-260) added a second one that only clears the departed Helpr's map position.
+    // 20261221203100 (JOB-260) added a second one that only clears the departed Helpr's map position.
     const after = [...rosterTriggers().values()].filter(
       (t) => /AFTER DELETE/i.test(t) && /UPDATE public\.applications/i.test(blankSqlComments(functionBody(t.split(" -> ")[1]))),
     );

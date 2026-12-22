@@ -19888,6 +19888,10 @@ export type Database = {
         Args: { p_lists: Json; p_test?: boolean }
         Returns: string
       }
+      tracking_position_allowed: {
+        Args: { p_helper_id: string; p_job_id: string }
+        Returns: boolean
+      }
       wish_link_request_add: {
         Args: { p_kind: string; p_words: string; p_url: string; p_list_key: string; p_list_name: string; p_test?: boolean }
         Returns: Json

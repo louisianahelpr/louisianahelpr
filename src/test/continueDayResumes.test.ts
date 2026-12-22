@@ -22,7 +22,7 @@
  * @mutate src/lib/continueDayCardWords.ts |   return row?.status === "set" && requirePhotoProof !== false && row.new_after_photo_at === null; |   return false;
  * @mutate src/components/JobTracking.tsx |     onContinueDay: newDay,\n  }); |   });
  * @mutate src/components/JobTrackingView.tsx | \|\| doneTooEarly \|\| doneBeforeContinueDay \|\| doneNeedsNewDayPhoto; | \|\| doneTooEarly \|\| doneBeforeContinueDay;
- * @mutate supabase/migrations/20261221203090_arrival_and_work_started_notices_from_the_database.sql |   IF EXISTS (SELECT 1 FROM public.job_continue_days c WHERE c.job_id = NEW.job_id AND c.status = 'set') THEN |   IF false THEN
+ * @mutate supabase/migrations/20261221203130_arrival_and_work_started_notices_from_the_database.sql |   IF EXISTS (SELECT 1 FROM public.job_continue_days c WHERE c.job_id = NEW.job_id AND c.status = 'set') THEN |   IF false THEN
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

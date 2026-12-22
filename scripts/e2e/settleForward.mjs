@@ -318,7 +318,7 @@ export async function settleJobForward({ base, anon, posterToken, helperToken, p
   //    claim otherwise) and never raises on distance, so this leg does not care
   //    where the runner is. It also walks accepted → in_progress.
   if (!job.helper_arrived_at) {
-    // Arrival needs On the way first (JOB-262, 20261221203070).
+    // Arrival needs On the way first (JOB-262, 20261221203110).
     if (!job.helper_on_the_way_at) {
       const w = await post(base, "/rest/v1/rpc/helper_mark_on_the_way", headers(anon, helperToken), { p_job_id: jobId });
       if (!w.ok) throw new Error(`helper_mark_on_the_way ${jobId}: HTTP ${w.status} ${w.body}`);

@@ -40,7 +40,7 @@ BEGIN
       FROM (
         -- JOB-462: a hire waiting on the Helpr's yes.
         SELECT 'job_offer'::text AS step, jb.id AS ref_id, jb.id AS job_id, jb.response_deadline AS deadline,
-               jb.helper_id AS to_id, jb.customer_id AS other_id, 'Someone' AS nobody,
+               jb.helper_id AS to_id, jb.customer_id AS other_id, 'The person who posted it' AS nobody,
                EXISTS (SELECT 1 FROM public.job_accept_pending a WHERE a.job_id = jb.id AND a.helper_id = jb.helper_id) AS yes_pending,
                NULL::date AS fix_date
           FROM public.jobs jb
@@ -49,7 +49,7 @@ BEGIN
            AND jb.response_deadline > p_now AND jb.response_deadline <= p_now + interval '12 hours'
         UNION ALL
         -- A direct offer.
-        SELECT 'job_offer', jb.id, jb.id, jb.direct_offer_expires_at, jb.offered_to_helper_id, jb.customer_id, 'Someone',
+        SELECT 'job_offer', jb.id, jb.id, jb.direct_offer_expires_at, jb.offered_to_helper_id, jb.customer_id, 'The person who posted it',
                EXISTS (SELECT 1 FROM public.job_accept_pending a WHERE a.job_id = jb.id AND a.helper_id = jb.offered_to_helper_id),
                NULL
           FROM public.jobs jb
@@ -58,7 +58,7 @@ BEGIN
            AND jb.direct_offer_expires_at > p_now AND jb.direct_offer_expires_at <= p_now + interval '12 hours'
         UNION ALL
         -- A spot on a crew.
-        SELECT 'job_offer', g.id, g.job_id, g.response_deadline, g.helper_id, jb.customer_id, 'Someone',
+        SELECT 'job_offer', g.id, g.job_id, g.response_deadline, g.helper_id, jb.customer_id, 'The person who posted it',
                EXISTS (SELECT 1 FROM public.job_accept_pending a WHERE a.job_id = g.job_id AND a.helper_id = g.helper_id),
                NULL
           FROM public.group_job_helpers g
@@ -328,7 +328,7 @@ AS $fn$
     WHEN p_type = 'expired' AND p_title IN ('You lost a job offer') THEN 'job_updates'
     -- CHANGED (JOB-172): a job refund request and its answers (Declutter's own refund notices are other types).
     WHEN p_type IN ('payment', 'job_updates') AND p_title IN ('Refund request', 'Refund agreed', 'Your refund request goes to our team', 'Offer to come back and finish', 'Refund request withdrawn') THEN 'job_updates'
-    -- CHANGED (JOB-276): these two are written by the database now (20261221203090); create-notification emailed them.
+    -- CHANGED (JOB-276): these two are written by the database now (20261221203130); create-notification emailed them.
     WHEN p_type = 'success' AND p_title = 'Arrival confirmed' THEN p_type
     WHEN p_type = 'info' AND p_title LIKE '% started work' THEN p_type
     -- CHANGED (JOB-296): every step of a Helpr Guarantee request.

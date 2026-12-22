@@ -18,6 +18,7 @@ DROP POLICY IF EXISTS "Job participants can view tracking" ON public.job_trackin
 CREATE POLICY "Job participants can view tracking"
   ON public.job_tracking
   FOR SELECT
+  TO authenticated
   USING (
     (SELECT auth.uid()) = helper_id
     OR EXISTS (

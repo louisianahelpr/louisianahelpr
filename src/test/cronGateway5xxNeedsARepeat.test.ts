@@ -26,17 +26,17 @@
  * JOB-479 (20261217110620, Q2873): Envoy's text/plain "upstream connect error" 502/503 is the same gateway blip; text/plain
  * counts only with that body, so a function's own text/plain 5xx is still filed.
  *
- * JOB-439 (20261221203080, Q2874): auto-expire-jobs joins the list (each step acts on whatever is past its deadline now)
+ * JOB-439 (20261221203120, Q2874): auto-expire-jobs joins the list (each step acts on whatever is past its deadline now)
  * and runs every 30 minutes; proof src/test/pglite/cronGatewayAutoExpire.pglite.mjs.
  *
- * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |            (resp.status_code IN (502, 503, 520)\n |           (resp.status_code >= 500\n
- * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |             AND tag.jobname = ANY (ARRAY['declutter-money', 'refund-request-sweep', 'stuck-payment-check', 'auto-expire-jobs'])\n |            AND true\n
- * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |             AND resp.headers IS NOT NULL\n |            AND true\n
- * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |                                     AND ltrim(coalesce(resp.content::text, '')) ILIKE 'upstream connect error%'))) |                                    AND true)))
- * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |             AND NOT EXISTS (SELECT 1 FROM jsonb_each_text(resp.headers) h\n                             WHERE lower(h.key) IN ('x-served-by', 'x-deno-execution-id'))) AS gateway_5xx, |            AND true) AS gateway_5xx,
- * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |       IF r.gateway_5xx AND r.later_success THEN | IF r.gateway_5xx THEN
- * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |       ELSIF r.gateway_5xx AND r.created > now() - interval '30 minutes' THEN |       ELSIF r.gateway_5xx THEN
- * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |                             'gateway_5xx_skipped', v_gw, |                             'gateway_5xx_skipped_x', v_gw,
+ * @mutate supabase/migrations/20261221203120_auto_expire_gateway_retry.sql |            (resp.status_code IN (502, 503, 520)\n |           (resp.status_code >= 500\n
+ * @mutate supabase/migrations/20261221203120_auto_expire_gateway_retry.sql |             AND tag.jobname = ANY (ARRAY['declutter-money', 'refund-request-sweep', 'stuck-payment-check', 'auto-expire-jobs'])\n |            AND true\n
+ * @mutate supabase/migrations/20261221203120_auto_expire_gateway_retry.sql |             AND resp.headers IS NOT NULL\n |            AND true\n
+ * @mutate supabase/migrations/20261221203120_auto_expire_gateway_retry.sql |                                     AND ltrim(coalesce(resp.content::text, '')) ILIKE 'upstream connect error%'))) |                                    AND true)))
+ * @mutate supabase/migrations/20261221203120_auto_expire_gateway_retry.sql |             AND NOT EXISTS (SELECT 1 FROM jsonb_each_text(resp.headers) h\n                             WHERE lower(h.key) IN ('x-served-by', 'x-deno-execution-id'))) AS gateway_5xx, |            AND true) AS gateway_5xx,
+ * @mutate supabase/migrations/20261221203120_auto_expire_gateway_retry.sql |       IF r.gateway_5xx AND r.later_success THEN | IF r.gateway_5xx THEN
+ * @mutate supabase/migrations/20261221203120_auto_expire_gateway_retry.sql |       ELSIF r.gateway_5xx AND r.created > now() - interval '30 minutes' THEN |       ELSIF r.gateway_5xx THEN
+ * @mutate supabase/migrations/20261221203120_auto_expire_gateway_retry.sql |                             'gateway_5xx_skipped', v_gw, |                             'gateway_5xx_skipped_x', v_gw,
  */
 import { describe, it, expect } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -51,7 +51,7 @@ const body = () => blankSqlComments(defs.get("sweep_cron_http_failures")!.stmt).
 describe("a gateway 5xx that never reached the function needs a repeat to page", () => {
   it("reads the real, newest definition (floor)", () => {
     expect(defs.size).toBeGreaterThan(400);
-    expect(defs.get("sweep_cron_http_failures")?.file).toBe("20261221203080_auto_expire_gateway_retry.sql");
+    expect(defs.get("sweep_cron_http_failures")?.file).toBe("20261221203120_auto_expire_gateway_retry.sql");
   });
 
   it("the candidate is a text/html 502/503/520 WITHOUT the edge runtime's stamp, on a listed catch-up sweep, and nothing wider", () => {
@@ -64,7 +64,7 @@ describe("a gateway 5xx that never reached the function needs a repeat to page",
   });
 
   it("JOB-439: auto-expire-jobs is re-timed to every half hour, by name", () => {
-    const sql = blankSqlComments(readFileSync(join(MIG, "20261221203080_auto_expire_gateway_retry.sql"), "utf8"));
+    const sql = blankSqlComments(readFileSync(join(MIG, "20261221203120_auto_expire_gateway_retry.sql"), "utf8"));
     expect(sql).toMatch(/\('auto-expire-jobs',\s+'0,28 \* \* \* \*'\)/);
     expect(sql).toContain("cron.alter_job(job_id := v_jobid, schedule := v_target.schedule)");
   });

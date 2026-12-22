@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221203080_auto_expire_gateway_retry (JOB-439, Q2874).
+ * PGlite proof for 20261221203120_auto_expire_gateway_retry (JOB-439, Q2874).
  *
  *   node src/test/pglite/cronGatewayAutoExpire.pglite.mjs
  *   NEW_MIGRATION=skip node src/test/pglite/cronGatewayAutoExpire.pglite.mjs   # RED: the state on main
@@ -15,7 +15,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const PREV = readFileSync(`${MIG}20261217110620_cron_gateway_envoy_text_plain.sql`, "utf8");
-const NEW = readFileSync(`${MIG}20261221203080_auto_expire_gateway_retry.sql`, "utf8");
+const NEW = readFileSync(`${MIG}20261221203120_auto_expire_gateway_retry.sql`, "utf8");
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the state on main (expect FAILs)`);
 

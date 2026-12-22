@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221203060_tracking_position_only_on_the_way (JOB-260).
+ * PGlite proof for 20261221203100_tracking_position_only_on_the_way (JOB-260).
  *
  *   npx tsx src/test/pglite/trackingPositionOnlyOnTheWay.pglite.mjs
  *   NEW_MIGRATION=skip npx tsx src/test/pglite/trackingPositionOnlyOnTheWay.pglite.mjs   # RED: before it
@@ -13,7 +13,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const mig = (f) => readFileSync(new URL(`../../../supabase/migrations/${f}`, import.meta.url).pathname, "utf8");
-const NEW = mig("20261221203060_tracking_position_only_on_the_way.sql");
+const NEW = mig("20261221203100_tracking_position_only_on_the_way.sql");
 const OLD = mig("20261209212000_q4_60_cancel_tracking_backout_rows.sql");
 const oldFn = OLD.slice(OLD.indexOf("CREATE OR REPLACE FUNCTION public.clear_tracking_position_on_job_exit"));
 let failed = 0;

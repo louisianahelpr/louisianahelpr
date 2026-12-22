@@ -105,6 +105,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   claim_welcome_emails: "hides",
   // saved-gift price alerts (owner 11-21): a sign-up by a test account or for a seed profile's address is marked is_seed
   gift_price_alert_subscribe: "tags",
+  admin_queue_counts: "hides", // JOB-583 (20261221203050): the admin queue numbers leave out test rows, as the lists they count do; read only, no money
   // confirm-your-email reminders (20261025190000): a seed account gets no reminder email
   claim_confirm_reminders: "hides",
   // payout setup after the hire (20261025162003): an enrolled seed Helpr with no payout account gets no reminder

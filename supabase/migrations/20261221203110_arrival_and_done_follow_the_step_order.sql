@@ -75,7 +75,7 @@ BEGIN
     );
   END IF;
 
-  -- STEP ORDER (JOB-262, 20261221203070): arrival needs On the way first, and
+  -- STEP ORDER (JOB-262, 20261221203110): arrival needs On the way first, and
   -- On the way opens 2 hours before the start (helper_mark_on_the_way). Both
   -- short-circuits above stay ahead of this, so a continue-day re-arrival and a
   -- double tap are never refused.
@@ -271,7 +271,7 @@ BEGIN
       HINT = 'The person who posted this job has to tap Confirm They Arrived before you can mark it complete.';
   END IF;
 
-  -- STEP ORDER (JOB-262, 20261221203070): done needs Start working first. The
+  -- STEP ORDER (JOB-262, 20261221203110): done needs Start working first. The
   -- Helpr's own tracker says so, or the poster's working stamp does. The
   -- tracker goes back a step on a continue day and on a revision, so those are
   -- not asked again.

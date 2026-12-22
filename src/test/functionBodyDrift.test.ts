@@ -231,6 +231,8 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // (#30) of it is superseded.
     // (2026-12-22: 14.) SHO-502 (20261221210909, shop specials) rewrites export_my_data in place: it only adds the
     // shop_specials section (the caller's own shop) before shop_item_variants, over 20261217024427's body.
+    // (2026-12-22: still 14, same function.) V-324 (20261222070201, saved addresses) adds the member's saved addresses to export_my_data in
+    // place, right before its shop_item_variants section.
     expect(rewritten.length).toBe(14);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);

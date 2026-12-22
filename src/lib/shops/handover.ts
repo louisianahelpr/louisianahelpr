@@ -27,6 +27,7 @@ import { isStorageObjectPath } from "@/lib/storagePath";
 import { rpcErrorMessage, SHOPS_PICKUP_DELIVERY_COPY } from "./rpcErrorCopy";
 import { chargeOrderRest } from "./orders";
 import { SHOPS_ERROR_COPY } from "./errors";
+import { handoverUntil } from "./handoverWords";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 export type HandoverMode = "porch" | "in_person";
@@ -68,6 +69,10 @@ export interface ShopHandover {
   shop_side_at?: string | null;
   /** SHO-255 review: when the buyer took a report back; a taken-back report can't be sent again (20261209091011). */
   problem_withdrawn_at?: string | null;
+  /** SHO-300: the shop said the buyer missed the order; the buyer has 48 hours to answer. */
+  no_show_at?: string | null;
+  /** SHO-263: the buyer reported a problem in the 24 hours after "I got it". */
+  reported_after_at?: string | null;
 }
 
 /** A payout the shop reads on its dashboard. */
@@ -84,6 +89,8 @@ export interface ShopPayout {
   attempts?: number | null;
   created_at: string;
   executed_at: string | null;
+  /** SHO-263: when the money is sent (24 hours after the buyer's "I got it"). */
+  next_attempt_at?: string | null;
 }
 
 function rpcFail(error: { message: string }, words: string | null | undefined): never {
@@ -106,7 +113,10 @@ export async function fetchHandovers(orderIds: string[]): Promise<Map<string, Sh
   if (orderIds.length === 0) return new Map();
   const base = "order_id, ready_at, ready_photo_path, confirmed_at, confirmed_how, problem_at, shop_confirmed_at, problem_note";
   const pick = (cols: string) => supabase.from("shop_handovers").select(cols).in("order_id", orderIds);
-  let res = await pick(`${base}, shop_side_at, problem_withdrawn_at`);
+  let res = await pick(`${base}, shop_side_at, problem_withdrawn_at, no_show_at, reported_after_at`);
+  // SHO-263/SHO-300: no_show_at and reported_after_at are new (20261222200302). Until that migration is live they are
+  // missing (42703) or not readable (42501), and the card still loads without them.
+  if (res.error?.code === "42703" || res.error?.code === "42501") res = await pick(`${base}, shop_side_at, problem_withdrawn_at`);
   // SHO-255: shop_side_at and problem_withdrawn_at are new (20261209061500). Until that migration is live the columns
   // are missing (42703), and the card must still load, so it reads without them.
   if (res.error?.code === "42703") res = await pick(base);
@@ -120,11 +130,14 @@ export async function fetchHandovers(orderIds: string[]): Promise<Map<string, Sh
  */
 export async function fetchMyShopPayouts(orderIds: string[]): Promise<ShopPayout[]> {
   if (orderIds.length === 0) return [];
-  const rows = unwrap(
-    await supabase.from("shop_payouts").select("id, order_id, items_cents, debt_cents, setup_fee_cents, amount_cents, status, attempts, created_at, executed_at")
-      .in("order_id", orderIds).order("created_at", { ascending: false }),
-  );
-  return (rows ?? []) as unknown as ShopPayout[];
+  const base = "id, order_id, items_cents, debt_cents, setup_fee_cents, amount_cents, status, attempts, created_at, executed_at";
+  const pick = (cols: string) => supabase.from("shop_payouts").select(cols)
+    .in("order_id", orderIds).order("created_at", { ascending: false });
+  let res = await pick(`${base}, next_attempt_at`);
+  // SHO-263: next_attempt_at becomes readable with 20261222200302; before that the read is refused (42501), and the
+  // payout line still shows without its date.
+  if (res.error?.code === "42501" || res.error?.code === "42703") res = await pick(base);
+  return (unwrap(res) ?? []) as unknown as ShopPayout[];
 }
 
 const SHOP_HANDOVER_BUCKET = "shop-handover";
@@ -264,6 +277,42 @@ export async function reportNotReceived(orderId: string, note: string, photo?: {
   }
 }
 
+/** A problem photo whose report was refused is taken back out of storage; a failed clean-up is only logged. */
+async function dropUnsentProblemPhoto(photoPath: string | null): Promise<void> {
+  if (!photoPath) return;
+  const removed = await supabase.storage.from(SHOP_HANDOVER_BUCKET).remove([photoPath]);
+  if (removed.error) console.warn("[shops] unsent problem photo not removed", removed.error.message);
+}
+
+/**
+ * SHO-263: the buyer tapped "I got it" and something is wrong. For 24 hours they can still say so
+ * (shops_report_problem_after_handover), and the shop is not paid until Louisiana Helpr looks at it.
+ */
+export async function reportProblemAfterHandover(orderId: string, note: string, photo?: { userId: string; file: File } | null): Promise<void> {
+  const photoPath = photo ? await uploadProblemPhoto(photo.userId, orderId, photo.file) : null;
+  const { error } = await supabase.rpc("shops_report_problem_after_handover", {
+    p_order_id: orderId, p_note: note.trim(), ...(photoPath ? { p_photo_path: photoPath } : {}),
+  });
+  if (error) {
+    await dropUnsentProblemPhoto(photoPath);
+    if (isMissingRpcNamed(error, "shops_report_problem_after_handover")) rpcFail(error, notLiveYet());
+    rpcFail(error, rpcErrorMessage("shops_report_problem_after_handover", error));
+  }
+}
+
+/** SHO-300/SHO-364: the buyer's "I was there" on a reported no-show (shops_contest_no_show). The note is optional. */
+export async function contestNoShow(orderId: string, note: string, photo?: { userId: string; file: File } | null): Promise<void> {
+  const photoPath = photo ? await uploadProblemPhoto(photo.userId, orderId, photo.file) : null;
+  const { error } = await supabase.rpc("shops_contest_no_show", {
+    p_order_id: orderId, ...(note.trim() ? { p_note: note.trim() } : {}), ...(photoPath ? { p_photo_path: photoPath } : {}),
+  });
+  if (error) {
+    await dropUnsentProblemPhoto(photoPath);
+    if (isMissingRpcNamed(error, "shops_contest_no_show")) rpcFail(error, notLiveYet());
+    rpcFail(error, rpcErrorMessage("shops_contest_no_show", error));
+  }
+}
+
 /**
  * SHO-255: true when the open problem is the buyer's own report, the one they may take back. The 60-day hold
  * (shop_handover_sweep), a Helpr's answer (shop_helpr_answer_no_show), a Helpr's "can't finish" (helpr_task_cant_finish)
@@ -375,7 +424,7 @@ export type ShopPayoutSetup = "ready" | "needs_setup" | "checking" | "blocked" |
 
 /** The payout line under a handed-over order, in the shop's words. SHO-258: every status has words (never blank). */
 export function payoutText(
-  p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts"> & Partial<Pick<ShopPayout, "executed_at">>,
+  p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts"> & Partial<Pick<ShopPayout, "executed_at" | "next_attempt_at">>,
   payoutSetup: ShopPayoutSetup = null,
 ): string {
   const dollars = (c: number) => `$${(c / 100).toFixed(2)}`;
@@ -399,12 +448,18 @@ export function payoutText(
       return `${dollars(p.amount_cents)} is owed to you${debt}. Sending it hasn't worked yet; we keep trying, and Louisiana Helpr steps in if it keeps failing.`;
     // SHO-258: true for a shop that is set up and one that is not (the old words read as if every shop still had a step).
     // SHO-266: said for where this shop stands, never "in Settings" (not a screen) or a hold that isn't there.
-    case "pending":
+    case "pending": {
+      // SHO-263: after the buyer's "I got it" the money waits 24 hours, so the line names when it goes out.
+      const sendsAt = p.next_attempt_at ? Date.parse(p.next_attempt_at) : Number.NaN;
+      if ((payoutSetup === "ready" || payoutSetup === null) && p.attempts === 0 && sendsAt > Date.now()) {
+        return t("shb.payout.pendingWait", { amount: dollars(p.amount_cents), debt, when: handoverUntil(sendsAt) });
+      }
       if (payoutSetup === "ready") return t("shb.payout.pendingReady", { amount: dollars(p.amount_cents), debt });
       if (payoutSetup === "needs_setup") return t("shb.payout.pendingNeedsSetup", { amount: dollars(p.amount_cents), debt });
       if (payoutSetup === "checking") return t("shb.payout.pendingChecking", { amount: dollars(p.amount_cents), debt }); // FTU-1437
       if (payoutSetup === "blocked") return t("shb.payout.pendingBlocked", { amount: dollars(p.amount_cents), debt });
       return t("shb.payout.pending", { amount: dollars(p.amount_cents), debt });
+    }
     // SHO-258: an admin is holding this payout (a refund made in Stripe, a payee check): it was a blank line.
     case "held_for_review": return t("shb.payout.heldForReview", { amount: dollars(p.amount_cents), debt });
     // SHO-441: what an admin's "Mark settled by hand" leaves.

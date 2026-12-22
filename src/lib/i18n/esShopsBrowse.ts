@@ -386,6 +386,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.gate.failedBody": "Toque Intentar de nuevo. Si sigue pasando, vuelva en unos minutos.",
   "shb.payout.pending": "Se le deben {amount}{debt}. Lo enviamos a su cuenta de pagos cuando esté lista y nada lo detenga.",
   "shb.payout.pendingReady": "Se están enviando {amount} a su cuenta de pagos{debt}. La mayoría de los bancos lo muestran en 2 a 5 días hábiles.",
+  "shb.payout.pendingWait": "{amount} son suyos{debt}. Se los enviamos {when}, cuando termine el tiempo del comprador para reportar un problema.",
   "shb.payout.pendingNeedsSetup": "{amount} lo esperan{debt}. Agregue su banco para recibirlo.",
   "shb.payout.pendingChecking": "{amount} lo esperan{debt}. Stripe está revisando su banco y lo enviamos cuando termine.",
   "shb.payout.pendingBlocked": "{amount} lo esperan{debt}. Se queda seguro aquí hasta que se abran los pagos.",

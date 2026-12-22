@@ -31,6 +31,7 @@ const SAMPLE: Record<string, string> = {
   fee: ", including the one-time $2.99 account setup fee (charged once per account)",
   next: "The shop brings it to you. Open Shops > Orders for the details.",
   fulltime: "Tuesday, December 10 at 9:00 AM",
+  fulltime2: "Monday, December 9 at 12:00 AM", // SHO-273: when a free cancel ends
   ref: "1a2b3c4d", // Q1-06 review (DEC-160): an order's short id in an admin notice
   wd: "Thu", time2: "8:00 PM", // Q4-08 review: a deadline, to_char(.., 'FMDy FMHH12:MI AM')
   longdate: "Saturday, Dec 12", // Q5-31 review: the listing-rounds sweep day, to_char(d, 'FMDay, Mon FMDD')
@@ -59,7 +60,7 @@ describe("F260q: server-written notices in Spanish", () => {
     for (const [english, spanish] of NOTICE_SHAPES) {
       const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", day2: "17 de diciembre", wd: "jue", longdate: "sábado 12 dic", win: "sáb 12/5, 3–5 PM",
         what: '"Pecan pralines" y 2 más', fee: ", incluida la tarifa única de configuración de la cuenta de $2.99 (se cobra una sola vez por cuenta)",
-        next: "La tienda se lo lleva. Abra Tiendas > Pedidos para ver los detalles.", fulltime: "martes 10 de diciembre a las 9:00 AM" });
+        next: "La tienda se lo lleva. Abra Tiendas > Pedidos para ver los detalles.", fulltime: "martes 10 de diciembre a las 9:00 AM", fulltime2: "lunes 9 de diciembre a las 12:00 AM" });
       expect(noticeInSpanish(fill(english, SAMPLE)), english).toBe(want);
       expect(want, english).not.toMatch(/\{[a-z0-9]+\}/);
     }

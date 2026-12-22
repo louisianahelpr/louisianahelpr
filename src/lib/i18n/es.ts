@@ -568,6 +568,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.w.todayAt": "Hoy, a partir de las {time}. Gratis: los Helprs cercanos que están libres ahora lo ven primero. Se cierra cuando empieza.",
   "postJob.w.soonest": "Hoy, desde las {time} como muy pronto. Los trabajos necesitan 2 horas de aviso.",
   "postJob.w.where": "Dónde",
+  "postJob.w.fromSettings": "{city} · de sus Ajustes",
   "postJob.w.fromLast": "{city} · de su último trabajo",
   "postJob.w.fromEarlier": "{city} · de un trabajo anterior",
   "postJob.w.elsewhere": "En otro lugar",

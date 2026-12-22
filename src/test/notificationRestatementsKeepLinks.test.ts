@@ -432,6 +432,8 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261217110440_refund_guarantee_notices_our_team.sql",
       // Not links: a shop's special joins the shop columns read by the member export.
       "20261221210909_shop_specials.sql",
+      // Not links: a member's saved addresses join the member export (V-324).
+      "20261222070201_saved_addresses.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

@@ -15,6 +15,7 @@ import {
 // never retype.
 import { STANDARD_PAYOUT_WINDOW } from "@/lib/payoutTiming";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
+import { REVIEW_WINDOW_DAYS } from "@/lib/reviewWindow";
 // F089/F105 (owner 2026-11-09): what a cancelled or expired job gives back, shared with Receipts.
 import { NO_HIRE_REFUND } from "@/lib/refundWords";
 // Which categories actually render the "Who can apply?" credential control.
@@ -583,6 +584,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // only. A Helpr with four cancelled jobs and one open one is over the
         // line; a Helpr with four completions is not.
         a: "We show a Helpr's cancellation history on their profile once they've been part of 5 or more jobs, counting both sides and any outcome. Low cancellation is a strong trust signal.",
+      },
+      {
+        // JOB-372: the window and the hidden-until-both rule, from the number the review button uses.
+        q: "How long do I have to leave a review?",
+        a: `You have ${REVIEW_WINDOW_DAYS} days after a job is finished. Your review stays hidden until the other person leaves theirs or the ${REVIEW_WINDOW_DAYS} days are up, so you can both be honest.`,
       },
       {
         q: "Can I report the other person on a job?",

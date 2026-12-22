@@ -95,15 +95,15 @@ afterEach(() => { cleanup(); setWebDesktop(false); vi.useRealTimers(); });
 
 describe("threadAgeOut — the rule", () => {
   it("the threshold is DERIVED from the two live server rules, not chosen round", () => {
-    // `public.can_review_job` on prod: completion must be within 30 days.
-    expect(REVIEW_WINDOW_DAYS).toBe(30);
+    // `public.can_review_job` on prod: completion must be within 14 days.
+    expect(REVIEW_WINDOW_DAYS).toBe(14);
     // `public.set_review_visibility` on prod: a first-and-only review is held
     // invisible for 14 days, so the reply window opens only after it.
     expect(REVIEW_BLIND_HOLD_DAYS).toBe(14);
     // The last day the product itself can still send someone back here.
     expect(THREAD_AGE_OUT_DAYS).toBe(REVIEW_WINDOW_DAYS + REVIEW_BLIND_HOLD_DAYS);
     // Stated explicitly too, so a change to either leg is a visible decision.
-    expect(THREAD_AGE_OUT_DAYS).toBe(44);
+    expect(THREAD_AGE_OUT_DAYS).toBe(28);
   });
 
   it("only FINISHED work ages out — live and open jobs never do, at any age", () => {
@@ -118,7 +118,7 @@ describe("threadAgeOut — the rule", () => {
     }
   });
 
-  it("the boundary: still shown ON day 44, hidden after it", () => {
+  it("the boundary: still shown ON day 28, hidden after it", () => {
     expect(isThreadAgedOut(closedDaysAgo("a", THREAD_AGE_OUT_DAYS - 1), NOW)).toBe(false);
     expect(isThreadAgedOut(closedDaysAgo("b", THREAD_AGE_OUT_DAYS), NOW)).toBe(false);
     expect(isThreadAgedOut(closedDaysAgo("c", THREAD_AGE_OUT_DAYS + 1), NOW)).toBe(true);

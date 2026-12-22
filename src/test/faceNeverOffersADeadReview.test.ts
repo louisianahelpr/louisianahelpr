@@ -10,7 +10,7 @@
  * helperFaceAction offers its review only with the poster's id, and hands that id to the handler.
  * Every completion combination x counterpart present/absent x solo/crew is walked, both ways.
  *
- * THE SAME CLASS, IN TIME (lead, 2026-10-29): past the 30-day review window (DH-003, the reviews INSERT policy) the
+ * THE SAME CLASS, IN TIME (lead, 2026-10-29): past the 14-day review window (DH-003, the reviews INSERT policy) the
  * face never offers "Leave a review". A tip still open: "Tip still open" with the Tip button. Nothing left: done.
  *
  * @mutate src/components/job-card/jobStatusLine.ts | if (completion && hasCounterpart(job, completion)) { | if (completion) {
@@ -72,16 +72,16 @@ CASES.push({ name: "crew, every member reviewed, tip open", job: doneJob({ is_gr
 const DAY_MS = 24 * 60 * 60 * 1000;
 const finishedDaysAgo = (d: number) => new Date(Date.now() - d * DAY_MS).toISOString();
 
-describe("past the 30-day review window the face never offers a review", () => {
-  const old = (over: Record<string, unknown> = {}) => doneJob({ poster_completed_at: finishedDaysAgo(31), ...over });
+describe("past the 14-day review window the face never offers a review", () => {
+  const old = (over: Record<string, unknown> = {}) => doneJob({ poster_completed_at: finishedDaysAgo(15), ...over });
   const WINDOW_CASES: Array<{ name: string; job: Job; completion: { tipped: boolean; reviewed: boolean }; wait: PosterWait; face: RegExp }> = [
-    { name: "31 days, neither left: the tip is still open", job: old(), completion: { tipped: false, reviewed: false }, wait: "done_tip_open_review_closed", face: /^Tip Former$/ },
-    { name: "31 days, tipped, not reviewed: done", job: old(), completion: { tipped: true, reviewed: false }, wait: "done_paid", face: /^(?!Leave a review$)/ },
-    { name: "31 days, payout pending, tipped: done, payout pending", job: old({ payment_status: "payout_pending" }), completion: { tipped: true, reviewed: false }, wait: "done_payout_pending", face: /^(?!Leave a review$)/ },
-    { name: "31 days, reviewed, tip open: unchanged", job: old(), completion: { tipped: false, reviewed: true }, wait: "done_tip_open", face: /^Tip Former$/ },
+    { name: "15 days, neither left: the tip is still open", job: old(), completion: { tipped: false, reviewed: false }, wait: "done_tip_open_review_closed", face: /^Tip Former$/ },
+    { name: "15 days, tipped, not reviewed: done", job: old(), completion: { tipped: true, reviewed: false }, wait: "done_paid", face: /^(?!Leave a review$)/ },
+    { name: "15 days, payout pending, tipped: done, payout pending", job: old({ payment_status: "payout_pending" }), completion: { tipped: true, reviewed: false }, wait: "done_payout_pending", face: /^(?!Leave a review$)/ },
+    { name: "15 days, reviewed, tip open: unchanged", job: old(), completion: { tipped: false, reviewed: true }, wait: "done_tip_open", face: /^Tip Former$/ },
     // Two-way: inside the window the review is still offered.
-    { name: "29 days, neither left: both open", job: doneJob({ poster_completed_at: finishedDaysAgo(29) }), completion: { tipped: false, reviewed: false }, wait: "done_both_open", face: /^Leave a review$/ },
-    { name: "29 days, tipped: review open", job: doneJob({ poster_completed_at: finishedDaysAgo(29) }), completion: { tipped: true, reviewed: false }, wait: "done_review_open", face: /^Leave a review$/ },
+    { name: "13 days, neither left: both open", job: doneJob({ poster_completed_at: finishedDaysAgo(13) }), completion: { tipped: false, reviewed: false }, wait: "done_both_open", face: /^Leave a review$/ },
+    { name: "13 days, tipped: review open", job: doneJob({ poster_completed_at: finishedDaysAgo(13) }), completion: { tipped: true, reviewed: false }, wait: "done_review_open", face: /^Leave a review$/ },
     // Before the payout is approved the reviews policy refuses too (CompletedStep's canReview).
     { name: "payment still in escrow, tipped: no review yet", job: doneJob({ payment_status: "escrow" }), completion: { tipped: true, reviewed: false }, wait: "done_payout_pending", face: /^(?!Leave a review$)/ },
   ];

@@ -58,7 +58,7 @@ import { DeclutterEditListing } from "@/components/declutter/DeclutterEditListin
 import { BulkBar, skipWords } from "@/components/declutter/BulkActions";
 import { bulkDiscountSkips } from "@/lib/declutter/sellerTools";
 import { toast } from "sonner";
-import { TAX_TICK_LABEL } from "@/components/declutter/declutterUi";
+import { TAX_TICK_LABEL } from "@/components/declutter/TaxStatements";
 import { enDeclTop5 } from "@/lib/i18n/enDeclTop5";
 import { esDeclTop5 } from "@/lib/i18n/esDeclTop5";
 import { enListingParts } from "@/lib/i18n/enListingParts";

@@ -5,6 +5,8 @@
  * Static FAQ data, no network. Guard: src/test/supportGuestSuggestions.test.tsx.
  */
 
+import { helpTopicSlug } from "./helpTopicSlug";
+
 type FaqSection = { topic: string; items: ReadonlyArray<{ q: string; a: string }> };
 
 export interface HelpSuggestion {
@@ -35,11 +37,6 @@ export function targetedQuestionIndex(hash: string | null, sectionId: string): n
 /** Lower case with accents dropped, so "artículo" stays one word and matches "articulo" (FTU-1558). */
 function fold(text: string): string {
   return text.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase();
-}
-
-/** The Help center's anchor slug for a topic (HelpCenter's topicSlug; the guard checks they agree). */
-export function helpTopicSlug(label: string): string {
-  return label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 const STOP = new Set(["what", "when", "where", "which", "with", "your", "have", "this", "that", "from", "they", "them",

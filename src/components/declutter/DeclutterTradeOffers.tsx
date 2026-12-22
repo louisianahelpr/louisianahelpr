@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { sellerErrorMessage } from "@/lib/declutter/sellerErrors";
-import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { ConfirmSheet } from "./ConfirmSheetOnDemand";
 import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";

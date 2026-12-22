@@ -3,8 +3,8 @@
  * sales-tax promises, and the photo tile, the photo tip and the "Sell it for me" card stayed English. These render each
  * piece in Spanish and fail on any of the old English lines. English keeps the exact old words.
  *
- * @mutate src/components/declutter/declutterUi.tsx | <li key={s}>{t(`decl.tax.${i + 1}` as MsgKey)}</li> | <li key={s}>{s}</li>
- * @mutate src/components/declutter/declutterUi.tsx | <label htmlFor={id} className="min-h-11 flex-1">{t("decl.taxFree.tick")}</label> | <label htmlFor={id} className="min-h-11 flex-1">All of this is true</label>
+ * @mutate src/components/declutter/TaxStatements.tsx | <li key={s}>{t(`decl.tax.${i + 1}` as MsgKey)}</li> | <li key={s}>{s}</li>
+ * @mutate src/components/declutter/TaxStatements.tsx | <label htmlFor={id} className="min-h-11 flex-1">{t("decl.taxFree.tick")}</label> | <label htmlFor={id} className="min-h-11 flex-1">All of this is true</label>
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx | {free ? t("sf.tipFree") : t("sf.tipSell")} | {free ? "Good photos" : "Photos that sell"}
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx | : t("sf.addPhotosTile")} | : "Add photos"}
  * @mutate src/components/declutter/SellItForMe.tsx | return shopsOn ? t("gh.sub") : t("gh.subFriend"); | return "Hire a local Helpr, ask a friend, or ask a local business.";
@@ -24,7 +24,7 @@ vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus:
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: () => {}, gatedProps: () => ({}) }) }));
 vi.mock("@/components/declutter/useDeclutterOrigin", () => ({ useDeclutterOrigin: () => ({ origin: { status: "pending" } }) }));
 
-import { TaxStatementsCheck, TAX_STATEMENTS, TAX_TICK_LABEL } from "@/components/declutter/declutterUi";
+import { TaxStatementsCheck, TAX_STATEMENTS, TAX_TICK_LABEL } from "@/components/declutter/TaxStatements";
 import { SellPhotos } from "@/components/declutter/DeclutterSellPhotos";
 import { SellItForMeEntry } from "@/components/declutter/SellItForMe";
 

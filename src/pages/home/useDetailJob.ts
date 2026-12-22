@@ -4,8 +4,7 @@ import type { EnrichedJob } from "@/components/dashboard/types";
 import { toast } from "sonner";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { report } from "@/lib/errorLogger";
-import "@/lib/i18n/enJobs";
-import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 type SetSearchParams = ReturnType<typeof useSearchParams>[1];
 
@@ -132,12 +131,12 @@ export function useDetailJob({ containerRef, searchParams, setSearchParams, allJ
           setDetailJob(job);
           return;
         }
-        toast.error(t("jobs.linkJobGone"));
+        toast.error(wordInLang("jobs.linkJobGone", "That job isn’t open anymore."));
         dropParam();
       },
       (err: unknown) => {
         report(err, { severity: "warning", tags: { source: "useDetailJob.linkedJobLookup" }, context: { job_id: id } });
-        toast.error(t("jobs.linkJobLoadFailed"));
+        toast.error(wordInLang("jobs.linkJobLoadFailed", "Couldn’t open that job. Check your connection and try again."));
         dropParam();
       },
     );

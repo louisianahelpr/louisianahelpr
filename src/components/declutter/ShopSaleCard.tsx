@@ -18,19 +18,12 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ToggleChip } from "@/components/ui/ToggleChip";
-import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { ConfirmSheet } from "./ConfirmSheetOnDemand";
+import { SHOP_TOOL_MIN, ShopToolBones } from "./ShopToolBones";
 import "@/lib/i18n/enDeclTop5";
 import { getLang, t } from "@/lib/i18n/language";
 
 const DAY_CHOICES = [2, 3, 7, 14] as const;
-
-/** The Shop sale and Away cards' floor, shared by their bones so neither pops in (11-20 #13). */
-export const SHOP_TOOL_MIN = "min-h-[172px] sm:min-h-[136px]";
-
-/** The place a shop tool card holds while its read is on the way. */
-export function ShopToolBones({ name }: { name: string }) {
-  return <div className={`${SHOP_TOOL_MIN} animate-pulse rounded-[20px] bg-muted/60`} data-shop-tool-bones={name} aria-hidden />;
-}
 
 /** "Sun, Nov 23" in the member's language. */
 function saleDay(iso: string | Date): string {

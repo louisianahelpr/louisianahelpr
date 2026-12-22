@@ -46,7 +46,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: 
 vi.mock("./SellPorchDays", () => ({ SellPorchDays: () => null }));
 
 import { DeclutterEditListing, EDIT_RULE, EDIT_SAVED } from "./DeclutterEditListing";
-import { TAX_TICK_LABEL } from "./declutterUi";
+import { TAX_TICK_LABEL } from "./TaxStatements";
 import { toast } from "sonner";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";

@@ -23,7 +23,8 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invo
 import Support from "@/pages/info/Support";
 import { FAQ_SECTIONS_ES } from "@/pages/info/helpCenter/helpCenterContentEs";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
-import { helpQuestionAnchor, helpTopicSlug } from "@/lib/helpSuggestions";
+import { helpQuestionAnchor } from "@/lib/helpSuggestions";
+import { helpTopicSlug } from "@/lib/helpTopicSlug";
 
 afterEach(() => {
   cleanup();

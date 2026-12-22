@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | <div className={`max-w-[85%] ${chatBubbleShape(mine)}`} style={chatBubbleStyle(mine)} | <div className="max-w-[85%] rounded-2xl px-3 py-2"
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {leak && <p id= | {false && leak && <p id=
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | aria-label={tr("cp.ot.messages")} | aria-label="Messages"
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | title={tr("cp.ht.listFailed")} | title="We couldn't load your handover chats."
+ * @mutate src/components/declutter/SellerTalks.tsx | title={tr("cp.ht.listFailed")} | title="We couldn't load your handover chats."
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {!iAmSeller && porchOpen && ( | {false && porchOpen && (
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {sendError && <p id= | {false && sendError && <p id=
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | Array.isArray(i.handovers) && i.handovers.includes("porch")); | Array.isArray(i.handovers) && i.handovers.includes("meetup"));
@@ -61,7 +61,8 @@ vi.mock("@/lib/declutter/handoverTalk", () => ({
   addHandover: async () => undefined,
 }));
 
-import { HandoverTalkFromLink, NoWayWorks, SellerTalks } from "@/components/declutter/DeclutterHandoverTalk";
+import { HandoverTalkFromLink, NoWayWorks } from "@/components/declutter/DeclutterHandoverTalk";
+import { SellerTalks } from "@/components/declutter/SellerTalks";
 
 function show(node: React.ReactNode, entry = "/declutter?talk=t1") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useClearedHistory } from "@/lib/declutter/historyCleared";
-import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { ConfirmSheet } from "./ConfirmSheetOnDemand";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import type { CartLine, DeclutterItem } from "@/lib/declutter/api";

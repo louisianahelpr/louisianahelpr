@@ -6,7 +6,7 @@
  * job once (fetchJobForPin): it opens it, or says it isn't open anymore and drops the param.
  *
  * @mutate src/pages/home/useDetailJob.ts |     if (!feedSettled) return; |     return;
- * @mutate src/pages/home/useDetailJob.ts |         toast.error(t("jobs.linkJobGone"));\n        dropParam(); |         void 0;
+ * @mutate src/pages/home/useDetailJob.ts |         toast.error(wordInLang("jobs.linkJobGone", "That job isn’t open anymore."));\n        dropParam(); |         void 0;
  * @mutate src/pages/home/useDetailJob.ts |         if (job && !blocked) { |         if (job) {
  *
  * Review follow-up: the direct read skipped the feed's blocked-poster rule, so a link to a job by someone the viewer

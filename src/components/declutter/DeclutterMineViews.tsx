@@ -11,7 +11,7 @@
  * (DeclutterOffersSection, DeclutterTabParts), never from DeclutterTradeViews, whose own code is the buyer's cart.
  * Guard: src/boot/declutterTabsLoadAlone.test.ts.
  */
-import { lazy, Suspense, useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ComponentProps, type ReactNode } from "react";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { useQuery } from "@tanstack/react-query";
 import { Wrench } from "lucide-react";
@@ -27,11 +27,9 @@ import type { DeclutterTodo } from "@/lib/declutter/tabs";
 import { OffersSection } from "./DeclutterOffersSection";
 import { PaidOrders } from "./DeclutterTabParts";
 import { SalesWaiting, useWaitingChipLabel } from "./DeclutterSalesWaiting";
-import { TakenDownSection } from "./DeclutterTakenDown";
 import { useEndedSales } from "./DeclutterEndedSales";
 import { DeclutterNotice } from "./declutterUi";
 import { QuestionsToAnswer, useUnansweredQuestions } from "./SellerQuestionsToAnswer";
-import { DeclutterTradesPrompt } from "./DeclutterTradesPrompt";
 import { FreeAsksToPick, useFreeAsksToPick } from "./FreeAsksToPick";
 import { useSellerReportsToAnswer } from "./useSellerReportsToAnswer";
 import { BundleRequestsSection, useBundleAsksToAnswer } from "./DeclutterBundleRequests";
@@ -40,8 +38,7 @@ import { SellingTodo, SellingWeek, useSellingTopSettled } from "./SellingHome";
 import { SectionHeading } from "./DeclutterTabHeads";
 import { DeclutterTabBones } from "./DeclutterSkeletons";
 import { useSalesToHandOver } from "./useSalesToHandOver";
-import { ShopSaleCard } from "./ShopSaleCard";
-import { AwayCard } from "./AwayMode";
+import { ShopToolBones } from "./ShopToolBones";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclSellTabs";
 import { t } from "@/lib/i18n/language";
@@ -56,6 +53,30 @@ import { t } from "@/lib/i18n/language";
 const LazySellerPayoutPrompt = lazy(() => loadModule(() => import("./SellerPayoutPrompt")).then((m) => (m ? { default: m.SellerPayoutPrompt } : untilReload())));
 function SellerPayoutPrompt() {
   return <Suspense fallback={null}><LazySellerPayoutPrompt /></Suspense>;
+}
+
+/**
+ * The seller tools and the history, their code fetched beside the first screen, not in it (Q178). Shop sale and Away hold
+ * the same place their own reads hold (ShopToolBones), and the trades prompt and an unset sale draw nothing until their
+ * reads answer, so nothing jumps. The history is last on the tab and is fetched only when there is some.
+ * Guard: src/test/sellingToolsOnDemand.test.ts.
+ */
+const LazyShopSaleCard = lazy(() => loadModule(() => import("./ShopSaleCard")).then((m) => (m ? { default: m.ShopSaleCard } : untilReload())));
+const LazyAwayCard = lazy(() => loadModule(() => import("./AwayMode")).then((m) => (m ? { default: m.AwayCard } : untilReload())));
+const LazyDeclutterTradesPrompt = lazy(() => loadModule(() => import("./DeclutterTradesPrompt")).then((m) => (m ? { default: m.DeclutterTradesPrompt } : untilReload())));
+const LazyTakenDownSection = lazy(() => loadModule(() => import("./DeclutterTakenDown")).then((m) => (m ? { default: m.TakenDownSection } : untilReload())));
+function ShopSaleCard(props: ComponentProps<typeof LazyShopSaleCard>) {
+  return <Suspense fallback={props.onlyIfSet ? null : <ShopToolBones name="sale" />}><LazyShopSaleCard {...props} /></Suspense>;
+}
+function AwayCard(props: ComponentProps<typeof LazyAwayCard>) {
+  return <Suspense fallback={<ShopToolBones name="away" />}><LazyAwayCard {...props} /></Suspense>;
+}
+function DeclutterTradesPrompt(props: ComponentProps<typeof LazyDeclutterTradesPrompt>) {
+  return <Suspense fallback={null}><LazyDeclutterTradesPrompt {...props} /></Suspense>;
+}
+function TakenDownSection(props: ComponentProps<typeof LazyTakenDownSection>) {
+  if (props.items.length + (props.ended?.length ?? 0) === 0) return null;
+  return <Suspense fallback={null}><LazyTakenDownSection {...props} /></Suspense>;
 }
 
 function StatusChips<K extends string>({ chips, value, onPick }: { chips: readonly StatusBoxDef<K>[]; value: K | null; onPick: (k: K | null) => void }) {

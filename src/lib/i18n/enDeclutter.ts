@@ -302,7 +302,7 @@ export const enDeclutter = {
   "dsl.qa.title": "Questions to answer",
   "dsl.qa.toAnswer": "to answer",
   "dsl.qa.answer": "Answer",
-  // Audit 12-1 #5: the sales-tax promises on every sell form, in the member's language (declutterUi TaxStatementsCheck).
+  // Audit 12-1 #5: the sales-tax promises on every sell form, in the member's language (TaxStatements.tsx).
   "decl.tax.1": "I got this item for my own personal or household use (bought, gifted or handed down), not to resell.",
   "decl.tax.2": "I'm not in the business of selling items like this.",
   "decl.tax.3": "I don't sell things often. This is an occasional sale.",

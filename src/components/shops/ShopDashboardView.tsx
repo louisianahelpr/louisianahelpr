@@ -129,7 +129,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   const paused = useShopsPaused();
   const myId = useQuery({
     queryKey: paused ? ["shops", "mine", "paused", user?.id ?? null] : ["shops", "mine"],
-    queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId,
+    queryFn: paused ? fetchOwnShopIdWhilePaused : fetchMyShopId,
     enabled: !paused || !!user?.id,
   });
   // SHO-106: the settings pickers' five reads become one, started as soon as the shop's id is known (not after the

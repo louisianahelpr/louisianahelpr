@@ -17,7 +17,7 @@ const todos = (shopSteps: ShopStepAwaiting[]) =>
   deriveNeedsYouTodos({ postedJobs: [], pendingApplicantCounts: {}, appliedApps: [], shopOrders: [], backout: new Map(), shopSteps }, NOW);
 
 const order = (o: Partial<ShopOrder>): ShopOrder =>
-  ({ id: "o1", status: "accepted", ready_date: "2026-12-12", fulfillment: "pickup", shop_order_lines: [{ id: "l", title: "Cake", kind: "item", quantity: 1 }], ...o }) as unknown as ShopOrder;
+  ({ id: "o1", status: "accepted", ready_date: "2026-12-12", fulfillment: "pickup", shop_order_lines: [{ id: "l", title: "Cake", kind: "home_food", quantity: 1 }], ...o }) as unknown as ShopOrder;
 const titles = (o: Partial<ShopOrder>) =>
   (["myOrders", "shopOrders"] as const).map((side) =>
     deriveComingUp({ postedJobs: [], appliedApps: [], cart: [], bookings: [], myOrders: [], shopOrders: [], [side]: [order(o)] }, NOW)[0]?.title ?? null);

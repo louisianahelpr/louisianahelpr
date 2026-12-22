@@ -408,6 +408,8 @@
     "shops_close_my_shop()": "client",
     "shops_get_shop(uuid)": "client",
     "shops_my_shop_id()": "client",
+    "shops_own_shop_id()": "client",
+    "shops_photo_file_attached(text)": "reviewed 2026-12-21 (Q2207): SHO-047, used by the two storage delete policies for a shop's own unattached photos (20261221208050), which run as the caller; read-only; answers only for a file name in the caller's own auth.uid() folder, NULL for any other; never to anon.",
     "shops_my_strikes()": "client",
     "shops_remove_photo(uuid)": "client",
     "shops_save_my_shop(text, text, text, text[], text, boolean, numeric, numeric, boolean, boolean, text)": "client",

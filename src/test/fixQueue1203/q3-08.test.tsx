@@ -11,7 +11,7 @@
  * @mutate src/lib/i18n/enRentalsGate.ts | apartment to rent from its local owner | apartment to rent or buy from its local owner
  * @mutate src/components/shops/shopsUi.tsx |             <Link to="/jobs">{tr("shb.soon.browseJobs")}</Link> |             <Link to="/home">{tr("nav.goHome")}</Link>
  * @mutate src/components/shops/shopsUi.tsx |             <Link to="/declutter">{tr("shb.soon.browseDeclutter")}</Link> |             <Link to="/home">{tr("shb.soon.browseDeclutter")}</Link>
- * @mutate src/pages/info/giftGuides/printables/Printables.tsx | {busy === f.href ? W.downloading : <>{f.label}{"\u00a0›"}</>} | {f.label}{"\u00a0›"}
+ * @mutate src/pages/info/giftGuides/printables/Printables.tsx | {busy === f.href ? W.downloading : <>{T(f.label)}{"\u00a0›"}</>} | {T(f.label)}{"\u00a0›"}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

@@ -9,6 +9,7 @@
 import type { CatalogPick } from "@/content/giftGuideCatalog";
 import { FINDER_WHO } from "@/content/giftGuideExtras1120";
 import { cleanGiftName } from "@/lib/giftNameClean";
+import { inGuideLang } from "@/content/giftGuidesLang";
 import { fitsBudget, pickCeiling } from "@/content/giftPickBand";
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -358,7 +359,7 @@ export const giveawayTieInOn = (now: Date, flagOn: boolean) => {
 // ---------------------------------------------------------------------------------------------------------------
 // Words
 
-export const FUN_WORDS = {
+const FUN_WORDS_EN = {
   toolsTitle: "Fun extras",
   tools: [
     { to: "/gift-guides/swipe", title: "Swipe to find gifts", body: "Swipe right to save, left to skip." },
@@ -573,10 +574,13 @@ export const FUN_WORDS = {
   /** FTU-1020 (Q4-50 review): some people have a budget and some don't, so Left leaves the others out. */
   plannerTotalLeftNote: "Left only counts people with a budget.",
 };
+/** FTU-1507 / FTU-1026: in the reader's language (Spanish twin: giftGuidesEs.ts "fun"). */
+export const FUN_WORDS: typeof FUN_WORDS_EN = inGuideLang(FUN_WORDS_EN, "fun");
+export type FunWords = typeof FUN_WORDS_EN;
 
 /**
  * The fun tools the landing and the sidebar link (owner 11-21: "i also dont see the fun features anymore like the quiz,
  * etc."): Swipe, Secret Santa and the Gift planner, each its own page (App.tsx). The printables are their own entry
  * ("a free section for our tags color book elf guides"), so they are left out here.
  */
-export const FUN_TOOLS = FUN_WORDS.tools.filter((t) => t.to !== "/gift-guides/printables");
+export const FUN_TOOLS = FUN_WORDS_EN.tools.filter((t) => t.to !== "/gift-guides/printables");

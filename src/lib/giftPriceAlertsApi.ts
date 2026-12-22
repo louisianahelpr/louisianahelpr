@@ -6,6 +6,7 @@
  * The Supabase client loads only when the person presses the button (loadModule), never on page load.
  */
 import { loadModule } from "@/lib/loadModule";
+import { inGuideLang } from "@/content/giftGuidesLang";
 import type { GiftPlan } from "@/content/giftGuideFun1120";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
@@ -56,11 +57,14 @@ export const PRICE_ALERT_RPC_ERROR_COPY = {
     rate_limited: "That's a lot of sign-ups in a row. Try again in a little while.",
   },
 } satisfies Record<string, Record<string, string>>;
+export type PriceAlertErrorWords = typeof PRICE_ALERT_RPC_ERROR_COPY;
+/** FTU-1507: the same words in the reader's language (Spanish twin: giftGuidesEs.ts "alertErrors"). */
+const RPC_ERROR_WORDS: PriceAlertErrorWords = inGuideLang(PRICE_ALERT_RPC_ERROR_COPY, "alertErrors");
 
 /** Words for an error the call returned, or null when it is not one of its codes (whole-token match). */
 function rpcErrorMessage(rpc: keyof typeof PRICE_ALERT_RPC_ERROR_COPY, error: Err): string | null {
   const raw = error?.message ?? "";
-  const table: Record<string, string> = PRICE_ALERT_RPC_ERROR_COPY[rpc];
+  const table: Record<string, string> = RPC_ERROR_WORDS[rpc];
   for (const code of Object.keys(table)) {
     if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return table[code];
   }
@@ -73,26 +77,20 @@ export class PriceAlertError extends Error {
   }
 }
 
-/** The answer for an address that unsubscribed before (not an error: see the migration). */
-const WAS_UNSUBSCRIBED_WORDS = "This email turned price alerts off before. Sign in with it to turn them back on.";
-const FAILED_WORDS = "We couldn't turn on alerts just now. Check your connection and try again.";
-/** The function is not on the server yet (deployed before its migration): said plainly, never a fake success. */
-const NOT_READY_WORDS = "Price alerts aren't ready yet. Please try again tomorrow.";
-
 /** Turn alerts on for these gifts. Resolves with how many the server kept; throws PriceAlertError with words to show. */
 export async function subscribePriceAlerts(email: string, items: AlertItemIn[], consent: boolean): Promise<number> {
   const m = await loadModule(() => import("@/integrations/supabase/client"));
-  if (!m) throw new PriceAlertError("client not loaded", FAILED_WORDS);
+  if (!m) throw new PriceAlertError("client not loaded", ALERT_WORDS.failed);
   const sb = m.supabase as unknown as { rpc: Rpc };
   const { data, error } = await sb.rpc("gift_price_alert_subscribe", { p_email: email.trim(), p_items: items, p_consent: consent });
   if (error) {
-    if (isMissingRpcNamed(error, "gift_price_alert_subscribe")) throw new PriceAlertError(error.message ?? "not found", NOT_READY_WORDS);
-    throw new PriceAlertError(error.message ?? "failed", rpcErrorMessage("gift_price_alert_subscribe", error) ?? FAILED_WORDS);
+    if (isMissingRpcNamed(error, "gift_price_alert_subscribe")) throw new PriceAlertError(error.message ?? "not found", ALERT_WORDS.notReady);
+    throw new PriceAlertError(error.message ?? "failed", rpcErrorMessage("gift_price_alert_subscribe", error) ?? ALERT_WORDS.failed);
   }
   const d = data as { items?: unknown; was_unsubscribed?: unknown } | null;
-  if (d?.was_unsubscribed === true) throw new PriceAlertError("was_unsubscribed", WAS_UNSUBSCRIBED_WORDS);
+  if (d?.was_unsubscribed === true) throw new PriceAlertError("was_unsubscribed", ALERT_WORDS.wasUnsubscribed);
   const n = d?.items;
-  if (typeof n !== "number" || n < 1) throw new PriceAlertError("bad answer", FAILED_WORDS);
+  if (typeof n !== "number" || n < 1) throw new PriceAlertError("bad answer", ALERT_WORDS.failed);
   return n;
 }
 
@@ -128,7 +126,7 @@ export function saveAlertsOnDevice(v: AlertsOnDevice) {
 }
 
 /** The card's words. */
-export const ALERT_WORDS = {
+const ALERT_WORDS_EN = {
   title: "Price drop alerts",
   lead: "Email me if any of these drop in price, and a reminder before Dec 15.",
   email: "Your email",
@@ -143,13 +141,20 @@ export const ALERT_WORDS = {
   changed: "You've saved more gifts since. Update your alerts to watch them too.",
   needConsent: PRICE_ALERT_RPC_ERROR_COPY.gift_price_alert_subscribe.no_consent,
   badEmail: PRICE_ALERT_RPC_ERROR_COPY.gift_price_alert_subscribe.bad_email,
-  failed: FAILED_WORDS,
+  failed: "We couldn't turn on alerts just now. Check your connection and try again.",
+  /** The answer for an address that unsubscribed before (not an error: see the migration). */
+  wasUnsubscribed: "This email turned price alerts off before. Sign in with it to turn them back on.",
+  /** The function is not on the server yet (deployed before its migration): said plainly, never a fake success. */
+  notReady: "Price alerts aren't ready yet. Please try again tomorrow.",
   /** FTU-1046 / FTU-1518 (fix queue 1203 Q4-50): from Dec 15 (Louisiana) the Dec 10-14 reminder is not coming. */
   leadNoReminder: "Email me if any of these drop in price.",
   consentNoReminder: "Yes, email me about price drops on my saved gifts.",
   /** FTU-1024 (Q4-50): how to turn alerts off, under "Alerts are on". */
   stop: "To stop, use the Stop price alerts link in any alert email.",
 } as const;
+/** FTU-1507 / FTU-1026: in the reader's language (Spanish twin: giftGuidesEs.ts "alerts"). */
+export const ALERT_WORDS: typeof ALERT_WORDS_EN = inGuideLang(ALERT_WORDS_EN, "alerts");
+export type AlertWords = typeof ALERT_WORDS_EN;
 
 /**
  * Whether a sign-up now still gets the before-Dec-15 reminder (reminderDue in _shared/giftPriceAlerts.ts sends it on

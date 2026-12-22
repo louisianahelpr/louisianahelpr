@@ -17,6 +17,7 @@
  * Guard: src/test/printables1120.test.tsx.
  */
 
+import { inGuideLang } from "./giftGuidesLang";
 import { OWNER_TAGS } from "./printableTagDesigns";
 import { SELL_CHOOSER_PATH } from "@/lib/declutter/sellChooser";
 
@@ -411,3 +412,10 @@ export function pickerDesigns(p: OverlayProduct): OverlayDesign[] {
 
 /** The link line under a guide that offers a printable ("Free printable: Gift tags"); PRINTABLES_WORDS.guideLink reads it. */
 export const printableGuideLink = (title: string) => `Free printable: ${title}`;
+
+/** FTU-1026: a printable's own words (titles, blurbs, designs, box labels) as the reader sees them; what prints stays as drawn. */
+const PRINTABLE_TEXT_EN = {
+  link: printableGuideLink,
+  text: (words: string) => words,
+};
+export const PRINTABLE_TEXT: typeof PRINTABLE_TEXT_EN = inGuideLang(PRINTABLE_TEXT_EN, "printableText");

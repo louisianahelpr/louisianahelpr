@@ -6,12 +6,12 @@
  *
  * @mutate src/components/sections/SectionCreateFab.tsx |       else if (top - before > 4) setFolded(true); |       else if (top - before > 4) setFolded(false);
  * @mutate src/components/sections/SectionCreateFab.tsx |  : !folded && text} |  : text}
- * @mutate src/components/sections/SectionCreateFab.tsx |   return { folded: folded \|\| atEnd, away: folded, lift }; |   return { folded, away: folded, lift };
+ * @mutate src/components/sections/SectionCreateFab.tsx |   return { folded: folded \|\| atEnd \|\| tight, away: folded, lift }; |   return { folded: folded \|\| tight, away: folded, lift };
  * @mutate src/components/sections/SectionCreateFab.tsx |   const folded = scroll.folded \|\| round; |   const folded = scroll.folded;
  *
  * Polish audit 11-27 #6: folding was not enough (the round "+" on Declutter sat on a card's save heart while the grid
  * scrolled). Scrolling DOWN now also hides it: faded, moved down, aria-hidden, untappable; up or the top brings it back.
- * @mutate src/components/sections/SectionCreateFab.tsx |   return { folded: folded \|\| atEnd, away: folded, lift }; |   return { folded: folded \|\| atEnd, away: false, lift };
+ * @mutate src/components/sections/SectionCreateFab.tsx |   return { folded: folded \|\| atEnd \|\| tight, away: folded, lift }; |   return { folded: folded \|\| atEnd \|\| tight, away: false, lift };
  * @mutate src/components/sections/SectionCreateFab.tsx | ${away ? "pointer-events-none translate-y-4 opacity-0" : ""} | ${away ? "translate-y-4" : ""}
  * @mutate src/components/declutter/DeclutterHomeView.tsx | \|\| view === "buying" \|\| view === "selling"; | \|\| view === "buying";
  * @mutate src/components/sections/SectionCreateFab.tsx |   return el.clientHeight > 0 && scrollLeft(el) <= END_FOLD_PX; |   return false;

@@ -261,6 +261,11 @@ const EXEMPT: Record<string, string> = {
   // Q2138 (one wallet): the poster's wallet customer is stored PER MODE (stripe_customers keyed
   // user_id + wallet_mode) and read on the client of that same mode, so a test customer never meets the
   // live key; a missing one (resource_missing) is handled as deleted (Q2140), anything else retries.
+  "charge-recurring-visits/index.ts::stripe.customers.retrieve(customerId)": "the customer read off the series' own PaymentIntent a line earlier, on the same mode's client",
+  "wallet-cards/index.ts::stripe.customers.retrieve(customerId)": "the caller's stored wallet customer, keyed by the caller's mode and read on that mode's client; a missing one is an empty list",
+  "wallet-cards/index.ts::stripe.paymentMethods.retrieve(id)": "not a stored id: the caller's pick, checked against their own customer; a missing one is a 404",
+  "stripe-webhook/handlers/walletCard.ts::stripe.setupIntents.retrieve(setupIntentId)": "the setup session's own SetupIntent, from the event, on the event's mode",
+  "stripe-webhook/handlers/walletCard.ts::stripe.customers.retrieve(stored)": "the member's stored wallet customer, keyed by the event's mode and read on that mode's client",
   "auto-tip-charge/index.ts::stripe.customers.retrieve(customerId)": "the poster's stored wallet customer, keyed by the job's mode and read on that mode's client; minted after the live switch",
   // Shops M1 (20261018164442): a Shops order's own hold, read on the client of the mode the order recorded
   // (shopOrderMode: payment_livemode / the page's cs_test_ prefix, else its parties). No Shops order predates the

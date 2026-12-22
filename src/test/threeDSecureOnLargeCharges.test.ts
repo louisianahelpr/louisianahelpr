@@ -68,6 +68,7 @@ const EXEMPT: Record<string, { maxCents: number; why: string }> = {
 /** Functions whose `mode: "setup"` Checkout saves a card and charges nothing (exact both ways). */
 const SETUP_ONLY: Record<string, string> = {
   "declutter-card": "Declutter SETUP page: saves a card, charges nothing (row 36)",
+  "wallet-cards": "Settings > Payment methods SETUP page: saves a card, charges nothing (JOB-108)",
   "create-payment": "Q2399 card hold: a job more than 6 days out saves the card; the hold is placed 4 days before (off-session, under $300 only)",
 };
 

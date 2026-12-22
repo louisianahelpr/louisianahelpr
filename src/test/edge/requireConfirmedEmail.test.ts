@@ -68,6 +68,8 @@ const GATED = [
   // B54 S2 (20261030012052): ship-rates resolves its caller with getUser() and refuses an unconfirmed one.
   "ship-rates",
   "sms-provider-check",
+  // JOB-108: the member's saved cards; refuses an unconfirmed caller before Stripe is asked anything.
+  "wallet-cards",
   // B70 (20261103212413): the support AI's answer is skipped for an unconfirmed caller; contact-support still takes the ticket.
   "support-ai-answer",
   "calculate-tax",

@@ -413,6 +413,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/stripeCustomer.ts";`,
   );
 
+  // JOB-108: `_shared/walletCards.ts` imports only a TYPE, so the REAL card choice runs against the doubles.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/walletCards\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/walletCards.ts";`,
+  );
+
   // Q1816: `_shared/savedCardLimit.ts` has ZERO imports (the payment-method
   // limit retry and its 409), so the REAL module serves.
   out = out.replace(

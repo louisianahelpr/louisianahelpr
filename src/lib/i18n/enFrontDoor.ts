@@ -318,6 +318,7 @@ export const enFrontDoor = {
   "fd.strike.until": "until {when}. You cannot post or accept jobs.",
   "fd.strike.details": "Details",
   "fd.strike.final": "Final warning:",
+  "fd.strike.finalUntil": "Final warning until {when}:",
   "fd.strike.finalBody": "One more violation will result in a 7-day suspension.",
   "fd.strike.review": "Review",
   "fd.strike.hide": "Hide for now",

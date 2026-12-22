@@ -53,6 +53,8 @@ CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, full_name text, email te
   auto_suspended_until timestamptz);
 -- Read by sweep_expired_auto_bans since Q3-36 FTU-1633 (an open ban-review case holds the pause); empty here.
 CREATE TABLE public.user_violations (user_id uuid, action_taken text, created_at timestamptz DEFAULT now());
+-- Read by the sweep since FTU-1652 (a final warning ends after 90 days, finalWarningEnds.pglite.mjs); nobody is on one here.
+CREATE FUNCTION public.final_warning_ends_at(uuid) RETURNS timestamptz LANGUAGE sql AS $f$ SELECT NULL::timestamptz $f$;
 CREATE TABLE public.payout_schedule_freezes (helper_id text PRIMARY KEY, freeze_state text, stripe_account_id text,
   verified_at timestamptz, updated_at timestamptz, requested_at timestamptz, attempts int, freeze_error text, alerted_at timestamptz);
 CREATE TABLE public._kicks (helper_id text);

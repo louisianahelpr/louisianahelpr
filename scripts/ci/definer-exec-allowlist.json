@@ -328,6 +328,7 @@
     "my_schedule_clashes()": "client",
     "my_applications_paused_until()": "client",
     "my_ban_review_is_open()": "client",
+    "my_final_warning_until()": "client",
     "nudge_confirm(uuid)": "client",
     "withdraw_job_schedule_change(uuid)": "client",
     "offer_series_dates(uuid, uuid)": "client",

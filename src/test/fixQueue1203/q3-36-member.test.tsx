@@ -127,6 +127,6 @@ describe("FTU-1633 a held member sees no moving date", () => {
     currentUser.profile = { user_id: "u-held", ban_status: "final_warning", auto_suspended_until: null };
     renderBanner();
     await new Promise((r) => setTimeout(r, 0));
-    expect(rpcMock).not.toHaveBeenCalled();
+    expect(rpcMock).not.toHaveBeenCalledWith("my_ban_review_is_open");
   });
 });

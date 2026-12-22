@@ -13,6 +13,7 @@ const who = vi.hoisted(() => ({ profile: {} as Record<string, unknown> }));
 const space = vi.hoisted(() => ({ set: vi.fn() }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: who.profile }) }));
 vi.mock("@/hooks/useMyBanReviewOpen", () => ({ useMyBanReviewOpen: () => false }));
+vi.mock("@/hooks/useMyFinalWarningUntil", () => ({ useMyFinalWarningUntil: () => null }));
 vi.mock("@/lib/offlineBannerLayout", () => ({ useBannerContribution: () => 0, useSetBannerContribution: () => space.set }));
 
 import StrikeBanner from "@/components/StrikeBanner";

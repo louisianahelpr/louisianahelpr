@@ -294,6 +294,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.strike.until": "hasta el {when}. No puede publicar ni aceptar trabajos.",
   "fd.strike.details": "Detalles",
   "fd.strike.final": "Última advertencia:",
+  "fd.strike.finalUntil": "Última advertencia hasta el {when}:",
   "fd.strike.finalBody": "Una infracción más causará una suspensión de 7 días.",
   "fd.strike.review": "Revisar",
   "fd.strike.hide": "Ocultar por ahora",

@@ -62,6 +62,7 @@ import {
   type HoldJob,
   type HoldRow,
 } from "../_shared/cardHold.ts";
+import { heldGiftId } from "../_shared/heldGift.ts";
 import { offSessionAllowed, reconfirmDue } from "../_shared/cardHoldPlan.ts";
 import { settleInstantBooking } from "../_shared/instantBookSweep.ts";
 
@@ -325,7 +326,7 @@ async function sweepOne(deps: Deps, hold: HoldRow, now: number, counts: Record<s
   // (round 4, silent #5): nobody can be hired on it, and the poster is asked to pay again.
   if (job.payment_status === "failed" || hold.state === "failed" || hold.state === "needs_action") {
     if (job.payment_status === "held") {
-      await takeFailedHoldOffListing(db, job.id);
+      await takeFailedHoldOffListing(db, job.id, heldGiftId(hold));
       defects.record(`job ${hold.job_id}: its hold is ${hold.state} but the job still read 'held'; taken off the listing now`);
     }
     if ((hold.state === "failed" || hold.state === "needs_action") && hold.notified_state !== hold.state) {

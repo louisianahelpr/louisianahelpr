@@ -38,7 +38,7 @@ import { CARD_HOLD_COPY } from "../_shared/cardHoldCopy.ts";
 import { refundInstantBooking, type InstantRefundOutcome, type InstantRefundPi } from "../_shared/instantBookRefund.ts";
 import { CARD_HOLD_PARTIAL_CAPTURE_API_VERSION, DAY_MS, HOUR_MS, offSessionAllowed, partialCaptureParams } from "../_shared/cardHoldPlan.ts";
 import { SETUP_FEE_LEFT_OUT_KEY } from "../_shared/jobTaxAddress.ts";
-import { consumeHeldGift, heldGiftId, heldGiftReady } from "../_shared/heldGift.ts";
+import { consumeHeldGift, giveBackHeldGift, heldGiftId, heldGiftReady } from "../_shared/heldGift.ts";
 
 export { CARD_HOLD_COPY };
 export {
@@ -832,7 +832,7 @@ export async function failHold(
     }
   }
   await updateHold(db, job.id, { state, failure_code: code.slice(0, 100), failure_message: message.slice(0, 500), attempts: Number(hold.attempts) + 1, capturing_from: null, capture_amount_cents: null }, [rowState]);
-  await takeFailedHoldOffListing(db, job.id);
+  await takeFailedHoldOffListing(db, job.id, heldGiftId(hold));
   // A missed notice is re-sent by card-hold-sweep (failed / needs_action, notified_state behind).
   if (!(await notifyPosterOnce(db, job, { ...hold, failure_code: code }, state))) console.error(`[cardHold] job ${job.id}: the poster was not told their hold ${state}; card-hold-sweep re-sends it`);
 }
@@ -842,7 +842,9 @@ export async function failHold(
  * card-hold-sweep for a hold already failed whose job still reads 'held' (the
  * write failed after the row moved; round 4, silent #5).
  */
-export async function takeFailedHoldOffListing(db: Db, jobId: string): Promise<void> {
+export async function takeFailedHoldOffListing(db: Db, jobId: string, giftId: string | null): Promise<void> {
+  // The gift first, while the job still reads 'held': if this throws, the sweep runs both again.
+  if (giftId) await giveBackHeldGift(db, jobId, giftId);
   // stripe_session_id leaves with it, as a bounced bank payment's does
   // (paymentIntentPaymentFailed): the completed hold checkout would otherwise
   // make create-payment refuse the poster's "Finish paying" as in flight.

@@ -58,6 +58,8 @@ export interface CustomRequest {
   created_at: string;
   /** SHO-334 (20261221212003): the buyer's first name, on the shop's rows only; absent until deployed. */
   buyer_first_name?: string | null;
+  /** SHO-327 (20261222070303): how many photos the buyer added; the photos themselves come from shop-request-photos. */
+  photo_count?: number;
   /** SHO-350 (20261221212003): an order of this price closed without a charge and the price is good again. */
   reopened?: boolean;
 }

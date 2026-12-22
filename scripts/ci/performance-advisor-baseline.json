@@ -282,6 +282,7 @@
     "public.shipping_quotes.shipping_quotes_seller_idx",
     "public.shipping_return_labels.shipping_return_labels_due_idx",
     "public.shipping_return_labels.shipping_return_labels_shipment_idx",
+    "public.shop_custom_request_photos.shop_custom_request_photos_request_idx",
     "public.shop_custom_requests.shop_custom_requests_buyer_idx",
     "public.shop_custom_requests.shop_custom_requests_order_id_idx",
     "public.shop_custom_requests.shop_custom_requests_shop_idx",

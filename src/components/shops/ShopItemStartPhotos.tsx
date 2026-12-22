@@ -4,33 +4,17 @@
  * first save adds the held photos to the new item. Split out of ShopItemEditor.tsx (componentSizeRatchet).
  * Guard: src/components/shops/shopItemPhotosFirst.test.tsx.
  */
-import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
-import { safeImageSrc } from "@/components/reviewPanel/types";
+import { ShopHeldPhoto } from "./ShopHeldPhoto";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enShopEdit";
 
 /** The most photos a new item holds before its first save (the item's own limit). */
 const MAX_HELD = 12;
-
-/** A held (not yet uploaded) photo's preview; its object URL is let go when it leaves. */
-function HeldPhoto({ file }: { file: File }) {
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    if (typeof URL.createObjectURL !== "function") return;
-    const url = URL.createObjectURL(file);
-    setSrc(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-  // A soft tile while the local preview is made (never an empty box; photoPlaceholderEverywhere). Only a blob:/https:
-  // preview reaches the DOM (safeImageSrc, as Review photos do; CodeQL js/xss-through-dom).
-  const shown = src ? safeImageSrc(src) : undefined;
-  return shown ? <img src={shown} alt="" className="h-full w-full object-cover" /> : <span className="block h-full w-full bg-muted" aria-hidden />;
-}
 
 export default function ShopItemStartPhotos({ held, setHeld, busy, suggesting, onSuggest }: {
   held: File[];
@@ -75,7 +59,7 @@ export default function ShopItemStartPhotos({ held, setHeld, busy, suggesting, o
         <ul className="grid grid-cols-3 gap-2">
           {held.map((f, i) => (
             <li key={`${f.name}-${i}`} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
-              <HeldPhoto file={f} />
+              <ShopHeldPhoto file={f} />
               <Button type="button" size="sm" variant="outline" className="absolute bottom-1 right-1 px-2 text-ds-11" disabled={busy}
                 aria-label={wordInLang("sed.ie.removePhotoN", `Remove photo ${i + 1}`, { n: i + 1 })}
                 onClick={() => setHeld((h) => h.filter((_, j) => j !== i))}>

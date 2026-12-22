@@ -30,7 +30,7 @@
  * @mutate scripts/probes/mint-funded-seed-jobs.prod.mjs | location: "1011 Ryan St, Lake Charles, LA 70601" | location: "Lake Charles, LA"
  * @mutate scripts/probes/lib/seedAddresses.mjs | ["1125 Jackson St, Alexandria, LA 71301", 31.305, -92.452] | ["Alexandria, LA", 31.305, -92.452]
  * @mutate scripts/probes/completion-race.prod.mjs | location: "4412 Highland Rd, Baton Rouge, LA 70808" | location: "Baton Rouge, LA"
- * @mutate e2e/canary/core-loop.spec.ts | location: "4412 Highland Rd, Baton Rouge, LA 70808" | location: "Baton Rouge, LA"
+ * @mutate e2e/canary/core-loop.spec.ts | location: "4412 Highland Rd, Baton Rouge, LA" | location: "Baton Rouge, LA"
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";

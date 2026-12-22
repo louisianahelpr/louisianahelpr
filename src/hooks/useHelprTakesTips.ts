@@ -99,7 +99,7 @@ export function useHelprTakesTips(helperId: string | null | undefined, enabled =
 
 /**
  * F108 (owner UI audit 2026-11-09): the poster's done job said "Paid to your Helpr. It's on its way to their bank."
- * while the Helpr card below said "Lexi hasn't finished payout setup yet". Measured on prod: job 28f8cff5 is released
+ * while the Helpr card below said "Lexi hasn't added their bank yet". Measured on prod: job 28f8cff5 is released
  * and its payout_transfers row is paid, but the Helpr's payout account (get_safe_profiles.is_payout_ready) is not
  * ready, so the money waits in their account until a bank is added. Non-null (the Helpr's first name) only when the
  * read says payouts are NOT ready; unknown or ready is null, so the normal words stand.
@@ -137,5 +137,5 @@ export function tipsNotReadyLine(name: string | null | undefined, waitsOnId = fa
     const who = first || wordInLang("mny.tip.thisHelpr", "this Helpr");
     return wordInLang("mny.tip.waitsOnId", `Tips open once ${who} finishes their ID check. The Tip button comes back here when they do.`, { name: who });
   }
-  return `${first || "This Helpr"} hasn't finished payout setup yet, so a tip can't reach them. You can tip once they do.`;
+  return `${first || "This Helpr"} hasn't added their bank yet, so a tip can't reach them. You can tip once they do.`;
 }

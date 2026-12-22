@@ -1,7 +1,7 @@
 /**
  * JOB-330: update_onboarding with no account on file (a cached "connected" screen after the server cleared a dead
  * account) threw "No account connected" into the generic 500 and wrote a connect-500 row. It now takes the onboard
- * path and hands back a fresh setup link. The 409 copy names a button that exists ("Set up payouts", FTU-0339 on the ftu train).
+ * path and hands back a fresh setup link. The 409 copy names a button that exists ("Add your bank", FTU-0339 on the ftu train).
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -55,6 +55,6 @@ describe("JOB-330: update_onboarding with no account on file", () => {
   it("the cleared-account 409 names the real button", () => {
     const src = readFileSync("supabase/functions/stripe-connect/index.ts", "utf8");
     expect(src).not.toMatch(/Tap Connect again/);
-    expect(src).toContain("Tap Set up payouts on You › Money to start a fresh one.");
+    expect(src).toContain("Tap Add your bank on You › Money to start a fresh one.");
   });
 });

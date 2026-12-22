@@ -220,7 +220,7 @@ const CLASSIFIED: Record<string, string> = {
   // --- openExternalUrl callers: edge-function-returned Stripe URLs ---
   "components/AwardGateDialog.tsx::data.url": STRIPE_EDGE_URL,
   // Q2352: the one-time setup fee page (pay-onboarding-fee) for a refused first Declutter listing.
-  // Owner 2026-10-25: "Finish payout setup" (the hired prompt and the job card) opens stripe-connect's onboard link.
+  // Owner 2026-10-25: "Finish with Stripe" (the hired prompt and the job card) opens stripe-connect's onboard link.
   "hooks/useStartPayoutSetup.ts::data.url": STRIPE_EDGE_URL,
   // Q2453: startDeliveryTip() returns declutter-checkout delivery_tip's Stripe page url (server-built).
   "components/identity/IdentityCheckSheet.tsx::data.url": STRIPE_EDGE_URL,

@@ -10,13 +10,13 @@
  * (supabase/functions/_shared/payoutSetupReminder.ts; the guard
  * src/test/payoutAfterHire.test.ts keeps them equal).
  */
-export const HIRED_PAYOUT_TITLE = "You're hired. Set up payouts to get paid.";
+export const HIRED_PAYOUT_TITLE = "You're hired. Add your bank to get paid.";
 export const HIRED_PAYOUT_BODY =
-  "The job is yours. Set up payouts with Stripe (your details and your bank, a few minutes, once) so your pay can reach you. Your pay for this job is held safely until then.";
+  "The job is yours. Add your bank with Stripe (a few details about you, a few minutes, once) so your pay can reach you. Your pay for this job is held safely until then.";
 /** While payout setup is paused for everyone (switch payout_setup off). */
 export const HIRED_PAYOUT_PAUSED_TITLE = "You're hired.";
 export const HIRED_PAYOUT_PAUSED_BODY = "The job is yours. Your pay for this job is held safely until your payout account is ready.";
-export const FINISH_PAYOUT_SETUP_LABEL = "Finish payout setup";
+export const FINISH_PAYOUT_SETUP_LABEL = "Finish with Stripe";
 
 /**
  * A3-29 (audit 11-01): the job card's next step, on the shared next-step line: "Next: Set up payouts · your $40 is
@@ -28,11 +28,11 @@ export function jobPayoutNextStep(amountLabel: string | null, started = false): 
   return { who: "you", text: payoutSetupLabel(started), by: `your ${amountLabel ?? "pay"} is paid after the job, once your bank is added` };
 }
 
-/** FTU-0339: "Set up payouts" until a Stripe account exists (stripe_account_id), "Finish payout setup" after. */
+/** FTU-0339: "Add your bank" until a Stripe account exists (stripe_account_id), "Finish with Stripe" after. */
 export function payoutSetupLabel(started: boolean): string {
   return started ? FINISH_PAYOUT_SETUP_LABEL : SET_UP_PAYOUTS_LABEL;
 }
-export const SET_UP_PAYOUTS_LABEL = "Set up payouts";
+export const SET_UP_PAYOUTS_LABEL = "Add your bank";
 /** FTU-1437: the member finished Stripe and Stripe is checking the bank (the English of mny.hp.checking*). */
 export const PAYOUT_CHECKING_LINE = "Stripe is checking your bank. There's nothing you need to do.";
 export const PAYOUT_CHECKING_HELD = "Your {amount} is held safely until it's done.";

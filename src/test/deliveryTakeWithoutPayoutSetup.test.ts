@@ -9,8 +9,8 @@
  * 'payout_setup' step (which honours payout_after_hire), never helper_award_block_reason.
  * Backend proof: src/test/pglite/deliveryTakeWithoutPayoutSetup.pglite.mjs (3x replay; NEW_MIGRATION=skip RED).
  *
- * @mutate supabase/migrations/20261027165232_delivery_take_without_payout_setup.sql |   v_missing := public.helper_accept_missing(v_uid);\n  IF 'unknown' = ANY (v_missing) OR 'payout_setup' = ANY (v_missing) THEN |   IF public.helper_award_block_reason(v_uid) IS NOT NULL THEN
- * @mutate supabase/migrations/20261027165232_delivery_take_without_payout_setup.sql |   IF public.declutter_active_strike_count(v_uid) >= 3 THEN |   IF false THEN
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   v_missing := public.helper_accept_missing(v_uid);\n  IF 'unknown' = ANY (v_missing) OR 'payout_setup' = ANY (v_missing) THEN |   IF public.helper_award_block_reason(v_uid) IS NOT NULL THEN
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   IF public.declutter_active_strike_count(v_uid) >= 3 THEN |   IF false THEN
  */
 import { describe, expect, it } from "vitest";
 import { join, resolve } from "node:path";

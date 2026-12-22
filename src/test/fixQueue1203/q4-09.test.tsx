@@ -1,7 +1,7 @@
 /**
  * Fix queue 12-3 Q4-09 (You, profiles, settings). One test per finding, named by its id.
  *
- * @mutate src/components/profile/ProfileEditForm.tsx | {wordInLang("pef.phonePrivate", "Never shown to neighbors. We use it to fill in text alerts and payout setup for you.")} | {null}
+ * @mutate src/components/profile/ProfileEditForm.tsx | {wordInLang("pef.phonePrivate", "Never shown to neighbors. We use it to fill in text alerts and Stripe's bank form for you.")} | {null}
  * @mutate src/components/profile/ProfileEditForm.tsx |     if (dirty) setConfirmPreview(true);\n    else navigate | navigate
  * @mutate src/components/profile/ProfileEditForm.tsx |     if (!dirty && profile?.user_id) navigate(memberProfilePath(profile.user_id)); |     if (profile?.user_id) navigate(memberProfilePath(profile.user_id));
  * @mutate src/components/profile/ProfileEditForm.tsx |   if (n === 0) return wordInLang("pef.bioHint", "A sentence or two works best"); |   if (n < 20) return `At least 20 characters (${20 - n} to go)`;
@@ -159,7 +159,7 @@ describe("fix queue 12-3 Q4-09", () => {
   it("FTU-0599 FTU-1407 V-374: Phone says neighbors never see it and what it is used for, in both languages", () => {
     renderEdit();
     const line = document.querySelector("[data-phone-private]")!;
-    expect(line.textContent).toBe("Never shown to neighbors. We use it to fill in text alerts and payout setup for you.");
+    expect(line.textContent).toBe("Never shown to neighbors. We use it to fill in text alerts and Stripe's bank form for you.");
     expect(line.className).toContain("text-ds-13");
     expect(document.getElementById("phone")!.getAttribute("aria-describedby")).toContain("phone-private");
     expect(esAccount["pef.phonePrivate"]).toMatch(/^Nunca se muestra a los vecinos/);

@@ -255,7 +255,7 @@ function sellerEmailCopy(
         templateName: "declutter_sold",
         subject: `Vendió ${named}`,
         body: `Vendió ${named} por ${dollars(cents)}${plus}. El comprador ya pagó. ${soldNextWords(next, "es")} Le pagamos 24 horas después de la entrega si el comprador no reporta ningún problema.${
-          next?.needsPayoutSetup ? " Configure sus pagos ahora para que podamos enviárselo." : ""}`,
+          next?.needsPayoutSetup ? " Agregue su banco ahora para que podamos enviárselo." : ""}`,
         actionLabel: "Ver la venta",
       };
     }
@@ -282,7 +282,7 @@ function sellerEmailCopy(
       templateName: "declutter_sold",
       subject: `You sold ${items}`,
       body: `You sold ${items} for ${dollars(cents)}${plus}. The buyer has paid. ${soldNextWords(next, "en")} You're paid 24 hours after the handover if the buyer reports no problem.${
-        next?.needsPayoutSetup ? " Set up payouts now so we can send it." : ""}`,
+        next?.needsPayoutSetup ? " Add your bank now so we can send it." : ""}`,
       actionLabel: "See the sale",
     };
   }

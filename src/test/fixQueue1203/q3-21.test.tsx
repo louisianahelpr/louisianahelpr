@@ -10,7 +10,7 @@
  * @mutate src/pages/profile/WorkRecord.tsx | <p data-work-record-what="" data-print-hide className | <p data-work-record-what="" className
  * @mutate src/pages/profile/PayoutHistory.tsx |       ) : payouts.length === 0 ? (\n        <PayoutHistoryEmpty /> |       ) : payouts.length === 0 ? (\n        null
  * @mutate src/pages/profile/PayoutHistoryEmpty.tsx |           {declutterOpen && ( |           {true && (
- * @mutate src/pages/profile/PayoutHistoryEmpty.tsx | <span>{t("mny.ph.needsHire")}</span> | <span>{"You'll set up payouts once you're hired or make your first sale."}</span>
+ * @mutate src/pages/profile/PayoutHistoryEmpty.tsx | <span>{t("mny.ph.needsHire")}</span> | <span>{"You'll add your bank once you're hired or make your first sale."}</span>
  * @mutate src/components/profile/ReviewsTab.tsx |               <Link to="/jobs">{wordInLang("jh.r.findJob" | <Link to="/help">{wordInLang("jh.r.findJob"
  * @mutate src/components/profile/SavedHelpersTab.tsx |               helpers.length === 0 ? ( |               false ? (
  * @mutate src/components/profile/WorkRecordReserve.tsx |             <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{wordInLang("acct.workRecordWhat", WORK_RECORD_WHAT)}</Ghost>\n |
@@ -218,7 +218,7 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/profile?tab=payout_history"]}><PayoutHistory /></MemoryRouter></QueryClientProvider>);
     expect(await screen.findByText("No payouts yet")).toBeTruthy();
     const body = document.querySelector("[data-payout-history-empty]") as HTMLElement;
-    expect(body.textContent).toContain("You'll set up payouts once you're hired or make your first sale.");
+    expect(body.textContent).toContain("You'll add your bank once you're hired or make your first sale.");
     expect(document.querySelector("[data-payout-quiet-note]")).toBeNull();
     payouts.data = { connected: true, payouts_enabled: true, available: [], pending: [], payouts: [] };
   });
@@ -232,9 +232,9 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/profile?tab=payout_history"]}><PayoutHistory /></MemoryRouter></QueryClientProvider>);
     expect(await screen.findByText("Todavía no hay pagos")).toBeTruthy();
     const body = document.querySelector("[data-payout-history-empty]") as HTMLElement;
-    expect(body.textContent).toContain("Configurará sus pagos cuando lo contraten o haga su primera venta.");
+    expect(body.textContent).toContain("Agregará su banco cuando lo contraten o haga su primera venta.");
     expect(body.textContent).toContain("Stripe, la compañía de pagos que usamos, lo envía a su banco.");
-    expect(body.textContent).not.toContain("You'll set up payouts");
+    expect(body.textContent).not.toContain("You'll add your bank");
     bothLanguages(enMoneyPages, esMoneyPages, ["mny.ph.needsHire"]);
     payouts.data = { connected: true, payouts_enabled: true, available: [], pending: [], payouts: [] };
   });

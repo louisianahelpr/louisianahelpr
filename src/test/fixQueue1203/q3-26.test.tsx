@@ -163,7 +163,7 @@ describe("Q3-26 no-shop dashboard", () => {
       "Cakes, crafts, plants, gifts: anything you make or sell locally.",
       "Free to open, and you keep the full price you set. If you cancel an order after you accept it, the card cost comes out of your next payout.",
       "Buyers order and message you in the app. You choose pickup or delivery.",
-      "We send your money to your bank after the buyer gets their order. You set up payouts once in Settings.",
+      "We send your money to your bank after the buyer gets their order. You add your bank once in Settings.",
     ]);
     expect(points.join(" ")).not.toMatch(/Payouts start with your first sale/);
     expect(screen.getByText("Once you open, orders from buyers will show up here.")).toBeTruthy();

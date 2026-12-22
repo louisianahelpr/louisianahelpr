@@ -61,7 +61,7 @@ let paymentSettles = true;
 vi.mock("@/components/PaymentTab", () => ({
   PaymentTab: ({ onSettled }: { onSettled?: () => void }) => {
     useEffect(() => { if (paymentSettles) onSettled?.(); });
-    return <p data-testid="payout-card">Finish payout setup</p>;
+    return <p data-testid="payout-card">Finish with Stripe</p>;
   },
 }));
 let stripeData: StripePayoutData | undefined;

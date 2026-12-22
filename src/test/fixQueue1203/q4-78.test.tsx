@@ -26,8 +26,8 @@
  * @mutate supabase/migrations/20261212194402_dec438_wanted_takedown_photos_purged.sql |           OR (reported_type = 'declutter_wanted' AND reported_id = p_wanted_id AND status IN ('pending', 'new', 'investigating'))) |           OR false)
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |           OR (reported_type = 'declutter_review' AND reported_id = p_review_id AND status IN ('pending', 'new', 'investigating'))) |           OR false)
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql | AND reported_type IN ('declutter_answer', CASE WHEN p_part = 'question' THEN 'declutter_question' END))) | AND reported_type IN ('declutter_answer')))
- * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql | THEN format('"%s" is delivered. Set up payouts in You › Money to get your | THEN format('"%s" is delivered. Set up payouts in Settings to get your
- * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql |          THEN '/profile?tab=payment' ELSE | THEN '/declutter?tab=deliver' ELSE
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | THEN format('"%s" is delivered. Add your bank in You › Money to get your | THEN format('"%s" is delivered. Add your bank in Settings to get your
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |          THEN '/profile?tab=payment' ELSE | THEN '/declutter?tab=deliver' ELSE
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |     IF (now() AT TIME ZONE 'America/Chicago')::date > v_day THEN |     IF false THEN
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_distance_m = v_m |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_at = now(), set_out_distance_m = v_m
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |       RETURN jsonb_build_object('result', 'set_out', 'distance_m', v_m, 'retake', true);\n |
@@ -234,15 +234,15 @@ describe("Q4-78 DEC-171: the porch photo is by the booked day, and a retake keep
 describe("Q4-78 FTU-0978: Delivery done points to You › Money", () => {
   it("FTU-0978: no payout account says You › Money and opens /profile?tab=payment; paid keeps Deliver", () => {
     const b = body("helpr_task_confirm");
-    expect(b).toContain(`format('"%s" is delivered. Set up payouts in You › Money to get your $%s. We send it as soon as you do.',`);
-    expect(b).not.toContain("Set up payouts in Earnings");
-    expect(b).not.toContain("Set up payouts in Settings");
+    expect(b).toContain(`format('"%s" is delivered. Add your bank in You › Money to get your $%s. We send it as soon as you do.',`);
+    expect(b).not.toContain("Add your bank in Earnings");
+    expect(b).not.toContain("Add your bank in Settings");
     expect(b).toContain("CASE WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = t.helpr_id AND pr.stripe_account_id IS NOT NULL) THEN '/profile?tab=payment' ELSE '/declutter?tab=deliver' END, t.customer_id);");
   });
 
   it("FTU-0978: the title and both messages of Delivery done have Spanish", () => {
     expect(noticeInSpanish("Delivery done")).toBe("Entrega terminada");
-    expect(noticeInSpanish('"Lamp" is delivered. Set up payouts in You › Money to get your $12.00. We send it as soon as you do.')).toContain("Perfil › Dinero");
+    expect(noticeInSpanish('"Lamp" is delivered. Add your bank in You › Money to get your $12.00. We send it as soon as you do.')).toContain("Perfil › Dinero");
     expect(noticeInSpanish('"Lamp" is delivered. $12.00 is on its way to your payout account.')).toContain("se entregó");
   });
 });

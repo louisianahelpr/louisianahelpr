@@ -1,11 +1,11 @@
 /**
- * Audit 11-20 night Low 6: Declutter's payout words in the member's language. The "Set up payouts" link beside the
+ * Audit 11-20 night Low 6: Declutter's payout words in the member's language. The "Add your bank" link beside the
  * seller's payout line matched an English pattern, so a Spanish line would have lost its way to the payout settings;
  * the line and the link now ask the same dictionary. English stays word for word (sellerCardYouGetPaidOn,
  * payoutWords.test, sellerPayoutPrompt.test).
  *
  * @mutate src/components/declutter/declutterPayoutWords.ts |     const [before, after] = t(key, { gets: "\u0000" }).split("\u0000"); |     const [before, after] = englishWords[key].split("{gets}");
- * @mutate src/components/declutter/declutterPayoutWords.ts |   if (ctx.payoutReady === false) return t(ctx.setupPaused === false ? "dpo.onceSetup" : "dpo.onceReady", { gets }); |   if (ctx.payoutReady === false) return ctx.setupPaused === false ? `${gets} once you set up payouts in Settings.` : `${gets} once your payout account is ready.`;
+ * @mutate src/components/declutter/declutterPayoutWords.ts |   if (ctx.payoutReady === false) return t(ctx.setupPaused === false ? "dpo.onceSetup" : "dpo.onceReady", { gets }); |   if (ctx.payoutReady === false) return ctx.setupPaused === false ? `${gets} once you add your bank in Settings.` : `${gets} once your payout account is ready.`;
  * @mutate src/lib/declutter/timeLeft.ts |   return new Date(iso).toLocaleDateString(locale(), { timeZone: CENTRAL, weekday: "short", month: "short", day: "numeric" }); |   return new Date(iso).toLocaleDateString("en-US", { timeZone: CENTRAL, weekday: "short", month: "short", day: "numeric" });
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -74,10 +74,10 @@ describe("Declutter payout words follow the member's language (audit 11-20 night
   it("Spanish: the payout line reads in Spanish and still links to the payout settings", async () => {
     await spanish();
     const line = payoutLine(row(), false, WAITS);
-    expect(line).toBe("Recibe $45 cuando configure los pagos.");
+    expect(line).toBe("Recibe $45 cuando agregue su banco.");
     expect(payoutLineWaitsOnSetup(line)).toBe(true);
     render(<MemoryRouter><p><PayoutLineText line={line} /></p></MemoryRouter>);
-    expect(screen.getByRole("link", { name: "Configurar pagos" }).getAttribute("href")).toBe("/profile?tab=payment");
+    expect(screen.getByRole("link", { name: "Agregar su banco" }).getAttribute("href")).toBe("/profile?tab=payment");
     cleanup();
     const paid = payoutLine(row(), false, { handedOverAt: HANDED, now: NOW });
     expect(paid).toMatch(/^Recibe \$45, que se paga el .+, salvo que el comprador pida un reembolso\.$/);

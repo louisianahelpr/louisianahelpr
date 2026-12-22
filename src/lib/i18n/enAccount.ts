@@ -456,7 +456,7 @@ export const enAccount = {
   "ss.sellerDelivery": "seller delivers",
   "ss.helprDelivery": "Helpr delivery",
   // Fix queue 12-3 Q4-09: Edit profile, Licenses, Password for social-only members.
-  "pef.phonePrivate": "Never shown to neighbors. We use it to fill in text alerts and payout setup for you.",
+  "pef.phonePrivate": "Never shown to neighbors. We use it to fill in text alerts and Stripe's bank form for you.",
   "pef.bioHint": "A sentence or two works best",
   "pef.bioCount": "{n} characters",
   "pef.upToPhotos": "Up to {n} photos",
@@ -493,8 +493,8 @@ export const enAccount = {
   "cred.rejectedBody": "Send a new copy that fixes the reason below.",
   "cred.badgeBenefit": "People hiring see this badge on your profile.",
   "ref.copyLinkFailed": "Couldn’t copy. Your link is {url}",
-  "ref.setUpLine": "Set up payouts to cash this out.",
-  "ref.setUp": "Set up payouts",
+  "ref.setUpLine": "Add your bank to cash this out.",
+  "ref.setUp": "Add your bank",
   "cred.rejectedNoReason": "Send a new copy.",
   "cred.rejectedWhen": "We usually review it {window}. Until then, your verified badge isn't visible to people hiring.",
   // FTU-0632: Saved Helprs filtered to a skill nobody saved has.

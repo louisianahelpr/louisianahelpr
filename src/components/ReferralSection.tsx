@@ -37,7 +37,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
   // FTU-0664 / FTU-1343: payout setup opens only after a hire or a sale (payout_setup_hire_allowed), so a poster or
   // buyer with credit can't connect yet. The card says when they can, and links to setup once the server allows it.
   // usePayoutSetupPaused() is that answer AND the payout_setup switch, as every entry point to setup reads it
-  // (payoutSetupPausedEntryPoints): no "Set up payouts" link while setup is switched off for everyone.
+  // (payoutSetupPausedEntryPoints): no "Add your bank" link while setup is switched off for everyone.
   const payoutSetupAllowed = !usePayoutSetupPaused();
   const loading = isLoading;
 
@@ -407,13 +407,13 @@ const ReferralSection = ({ userId }: { userId: string }) => {
               {hasStripeAccount
                 ? wordInLang("ref.toBank", `$${formatPriceExact(unredeemedCredits)} to your bank, through your payout account`, { amount: formatPriceExact(unredeemedCredits) })
                 : payoutSetupAllowed
-                  ? wordInLang("ref.setUpLine", "Set up payouts to cash this out.")
+                  ? wordInLang("ref.setUpLine", "Add your bank to cash this out.")
                   : wordInLang("ref.connect", "You can cash this out once you've been hired for a job or sold something. It stays here until then.")}
             </p>
           </div>
           {!hasStripeAccount && payoutSetupAllowed ? (
             <Button asChild size="sm" className="h-11 rounded-full shrink-0">
-              <Link to="/profile?tab=earnings&focus=bank" data-referral-set-up-payouts="">{wordInLang("ref.setUp", "Set up payouts")}</Link>
+              <Link to="/profile?tab=earnings&focus=bank" data-referral-set-up-payouts="">{wordInLang("ref.setUp", "Add your bank")}</Link>
             </Button>
           ) : (
           <Button onClick={handleCashOut} disabled={cashingOut || !hasStripeAccount} size="sm" className="h-11 rounded-full shrink-0">

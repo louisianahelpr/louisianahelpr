@@ -195,9 +195,9 @@ describe("Q1-10 (12-07)", () => {
   it("FTU-0664 FTU-1343: once the server allows payout setup, the card links straight to it", async () => {
     h.payoutAllowed = true;
     wrap(<ReferralSection userId="u1" />);
-    const link = await screen.findByRole("link", { name: "Set up payouts" });
+    const link = await screen.findByRole("link", { name: "Add your bank" });
     expect(link.getAttribute("href")).toBe("/profile?tab=earnings&focus=bank");
-    expect(document.querySelector("[data-referral-cash-out-line]")!.textContent).toBe("Set up payouts to cash this out.");
+    expect(document.querySelector("[data-referral-cash-out-line]")!.textContent).toBe("Add your bank to cash this out.");
     expect(screen.queryByRole("button", { name: "$5" })).toBeNull();
   });
 
@@ -206,7 +206,7 @@ describe("Q1-10 (12-07)", () => {
     h.referral = { ...h.referral, hasStripeAccount: true };
     wrap(<ReferralSection userId="u1" />);
     expect((await screen.findByRole("button", { name: "$5" })).hasAttribute("disabled")).toBe(false);
-    expect(screen.queryByRole("link", { name: "Set up payouts" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Add your bank" })).toBeNull();
   });
 
   it("FTU-0664 FTU-1343: the new referral words are in English and Spanish", () => {

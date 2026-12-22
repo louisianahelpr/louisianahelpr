@@ -6,7 +6,7 @@
  *
  * @mutate src/components/notificationPreferences/CategoryRow.tsx | {item.description && ( | {false && (
  * @mutate src/components/notificationPreferences/constants.tsx |  description: "Job receipts and refunds.", |  description: "Job receipts, refunds and saved cards. Some payouts and tips too.",
- * @mutate src/components/notificationPreferences/constants.tsx |  description: "The hold and charge on your card for a job you post, payout setup, payouts and tips.", |
+ * @mutate src/components/notificationPreferences/constants.tsx |  description: "The hold and charge on your card for a job you post, adding your bank, payouts and tips.", |
  * @mutate src/components/notificationPreferences/constants.tsx | label: "Buying & selling", | label: "Sales",
  * @mutate src/components/notificationPreferences/constants.tsx | label: "Pickups", description: "Pickup and delivery times, reminders and updates.", | label: "Pickups",
  * @mutate src/components/notificationPreferences/constants.tsx | label: "New messages", description: "Job messages and Declutter chats. A job message you haven't read gets a reminder after 15 minutes and again after 2 hours; a Declutter chat gets one reminder. Texts only come if Text alerts are on. A chat is emailed with the first reminder.", | label: "New messages",
@@ -35,7 +35,7 @@ describe("the money rows' descriptions", () => {
 
   it("Payouts and tips (financial_alerts) says held money, payouts and tips", () => {
     show("financial_alerts");
-    expect(screen.getByText("The hold and charge on your card for a job you post, payout setup, payouts and tips.")).toBeInTheDocument();
+    expect(screen.getByText("The hold and charge on your card for a job you post, adding your bank, payouts and tips.")).toBeInTheDocument();
   });
 
   it("neither uses a word the notice rules bar", () => {

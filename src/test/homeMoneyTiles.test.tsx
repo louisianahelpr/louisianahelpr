@@ -175,7 +175,7 @@ describe("the tiles (boards 7, 11)", () => {
       show({ coming: c, held: null });
       return screen.getByRole("button", { name: /Coming to you/ }).textContent ?? "";
     };
-    expect(at(coming({ hasPayoutAccount: false, overdue: true, at: null }))).toContain("Kept for you until you add a payout account");
+    expect(at(coming({ hasPayoutAccount: false, overdue: true, at: null }))).toContain("Kept for you until you add your bank");
     // JOB-332: an account whose payouts Stripe has off: no date, and the reason.
     expect(at(coming({ payoutsOff: true }))).toContain("Kept for you until Stripe turns on your payouts");
     expect(at(coming({ payoutsOff: true }))).not.toMatch(/Reaches|reaches/);

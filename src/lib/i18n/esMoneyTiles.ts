@@ -3,7 +3,7 @@ import type { enMoneyTiles } from "./enMoneyTiles";
 
 export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.kept": "Guardado para usted",
-  "mt.addPayout": "Guardado para usted hasta que agregue una cuenta de pagos",
+  "mt.addPayout": "Guardado para usted hasta que agregue su banco",
   "mt.payoutsOff": "Guardado para usted hasta que Stripe active sus pagos",
   "mt.notSent": "Aprobado, aún no enviado",
   "mt.reaches": "En su saldo de Stripe el {day}, luego en su banco en un plazo de 2 días hábiles",
@@ -42,7 +42,7 @@ export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.getsPaidAfter": "{name} recibe el pago cuando usted confirme que el trabajo está hecho",
   "mt.salesN": "{n} ventas de Declutter",
   "mt.saleSoon": "De {items}. Sale cuando la venta sea final.",
-  "mt.saleKept": "De {items}. Guardado para usted hasta que agregue una cuenta de pagos.",
+  "mt.saleKept": "De {items}. Guardado para usted hasta que agregue su banco.",
   "mt.jobsAndSales": "De sus trabajos y ventas de Declutter",
   "mt.salesSoon": "De {items}. Sale cuando cada venta sea final.",
   "mt.saleAfterHandover": "De {items}. Sale después de la entrega.",

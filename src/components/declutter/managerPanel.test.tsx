@@ -1,7 +1,7 @@
 /**
  * Manager mode phase 3 (owner 11-01): the seller's grant setup (member picker, parts, % or flat $, split preview),
  * the "Managed by" card (Change parts, End access), the manager's offer card (Accept / Decline), the Managing
- * switcher, and "Set up payouts to get your share".
+ * switcher, and "Add your bank to get your share".
  *
  * @mutate src/lib/declutter/managerMode.ts |   const manager = Math.min(raw, items); |   const manager = raw;
  * @mutate src/lib/declutter/managerMode.ts | Math.floor((items * Math.max(0, Math.min(100, share.value))) / 100) | Math.round((items * Math.max(0, Math.min(100, share.value))) / 100)
@@ -183,15 +183,15 @@ describe("the manager's side", () => {
     st.grants = [grant({ role: "manager", status: "active" })];
     st.prompt = "setup";
     const { unmount } = mount();
-    expect(screen.getByText("Next: set up payouts to get your share")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Set up payouts" }).getAttribute("href")).toBe("/profile?tab=payment");
+    expect(screen.getByText("Next: add your bank to get your share")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Add your bank" }).getAttribute("href")).toBe("/profile?tab=payment");
     fireEvent.click(screen.getByRole("tab", { name: "Kaci's" }));
     expect(await screen.findByText("Oak dresser")).toBeTruthy();
     expect(screen.getByText("Next: answer 1 question for Kaci")).toBeTruthy();
     unmount();
     st.prompt = "none";
     mount();
-    expect(screen.queryByText("Next: set up payouts to get your share")).toBeNull();
+    expect(screen.queryByText("Next: add your bank to get your share")).toBeNull();
   });
 
   it("Managing: the manager acts for the seller, only in the parts she turned on (declutter_manage)", async () => {

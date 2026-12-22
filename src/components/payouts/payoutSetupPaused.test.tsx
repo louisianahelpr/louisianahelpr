@@ -96,13 +96,13 @@ describe("PayoutSetupForm while payout setup is paused", () => {
     await drain();
     await vi.waitFor(() => expect(container.innerHTML).toBe(""));
     expect(screen.queryByText(PAYOUT_SETUP_PAUSED_COPY)).toBeNull();
-    expect(screen.queryByRole("button", { name: /set up payouts/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /add your bank/i })).toBeNull();
     expect(screen.queryByText(/where should we send your money/i)).toBeNull();
     expect(stripeConnectWrites()).toEqual([]);
     expect(toastError).not.toHaveBeenCalled();
   });
 
-  it("half set up: no notice, no 'Finish payout setup', no reset", async () => {
+  it("half set up: no notice, no 'Finish with Stripe', no reset", async () => {
     statusFixture = INCOMPLETE;
     wrap(<PayoutSetupForm />);
     await drain();
@@ -126,7 +126,7 @@ describe("PayoutSetupForm while payout setup is paused", () => {
     statusFixture = NOT_CONNECTED;
     wrap(<PayoutSetupForm />);
     await drain();
-    expect(await screen.findByRole("button", { name: /^set up payouts$/i })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^add your bank$/i })).toBeTruthy();
     expect(screen.queryByText(PAYOUT_SETUP_PAUSED_COPY)).toBeNull();
   });
 });
@@ -137,9 +137,9 @@ describe("AwardGateDialog (the accept gate) while payout setup is paused", () =>
     expect(await screen.findByText("Not booked yet")).toBeTruthy();
     expect(screen.queryByText(PAYOUT_SETUP_PAUSED_COPY)).toBeNull();
     expect(document.body.textContent).not.toMatch(/paused/i);
-    expect(screen.queryByRole("button", { name: /^set up payouts$/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^add your bank$/i })).toBeNull();
     // No copy that still asks for setup (lh-silent-failure #2).
-    expect(document.body.textContent).not.toMatch(/two minutes|set up payouts/i);
+    expect(document.body.textContent).not.toMatch(/two minutes|add your bank/i);
     fireEvent.click(screen.getByRole("button", { name: /^ok$/i }));
     await drain();
     expect(stripeConnectWrites()).toEqual([]);
@@ -150,19 +150,19 @@ describe("AwardGateDialog (the accept gate) while payout setup is paused", () =>
     wrap(<AwardGateDialog open onOpenChange={() => {}} reason="helper_payout_setup_incomplete" pendingMissing={["payout_setup", "stripe_id"]} />);
     expect(await screen.findByText(/your accept is saved/i)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/paused/i);
-    expect(document.body.textContent).not.toMatch(/two minutes|set up payouts/i);
+    expect(document.body.textContent).not.toMatch(/two minutes|add your bank/i);
     fireEvent.click(screen.getByRole("button", { name: /verify my id/i }));
     await drain();
     expect(openIdentityCheckMock).toHaveBeenCalledTimes(1);
     expect(stripeConnectWrites()).toEqual([]);
   });
 
-  it("control: with setup open, Set up payouts calls stripe-connect onboard", async () => {
+  it("control: with setup open, Add your bank calls stripe-connect onboard", async () => {
     paused = false;
     invokeMock.mockResolvedValue({ data: { url: "https://connect.stripe.test/x" }, error: null });
     wrap(<AwardGateDialog open onOpenChange={() => {}} reason="helper_payout_setup_incomplete" />);
     expect(screen.queryByText(PAYOUT_SETUP_PAUSED_COPY)).toBeNull();
-    fireEvent.click(await screen.findByRole("button", { name: /set up payouts/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /add your bank/i }));
     await drain();
     expect(stripeConnectWrites().map(([, o]) => (o as { body: { action: string } }).body.action)).toEqual(["onboard"]);
   });
@@ -191,7 +191,7 @@ describe("not hired yet (owner 2026-10-25): the same controls give way to the hi
     await drain();
     expect(await screen.findByText(PAYOUT_SETUP_NEEDS_HIRE_COPY)).toBeTruthy();
     expect(screen.queryByText(PAYOUT_SETUP_PAUSED_COPY)).toBeNull();
-    expect(screen.queryByRole("button", { name: /set up payouts/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /add your bank/i })).toBeNull();
     expect(stripeConnectWrites()).toEqual([]);
     expect(toastError).not.toHaveBeenCalled();
   });

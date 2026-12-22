@@ -19,7 +19,7 @@
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |  IF NOT FOUND OR t.customer_id IS DISTINCT FROM v_uid THEN |  IF NOT FOUND THEN
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |  IF t.status <> 'confirmed' THEN |  IF t.status = 'cancelled' THEN
  * @mutate supabase/migrations/20261028014848_helpr_task_tips.sql | USING (tipper_id = (SELECT auth.uid()) OR helpr_id = (SELECT auth.uid())); | USING (true);
- * @mutate supabase/migrations/20261028014848_helpr_task_tips.sql |  IF r.payment_status = 'paid' THEN\n    RETURN jsonb_build_object('result', 'already' |  IF false THEN\n    RETURN jsonb_build_object('result', 'already'
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |  IF r.payment_status = 'paid' THEN\n    RETURN jsonb_build_object('result', 'already' |  IF false THEN\n    RETURN jsonb_build_object('result', 'already'
  * @mutate supabase/migrations/20261028014848_helpr_task_tips.sql | REVOKE ALL ON FUNCTION public.helpr_task_tip_paid(uuid, text, text, integer) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.helpr_task_tip_paid(uuid, text, text, integer) FROM PUBLIC, anon;
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {side === "buyer" && v.status === "confirmed" && <HelprThanksCard | {side === "buyer" && <HelprThanksCard
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | tipCents={tips.data?.get(t.task_id) ?? 0} | tipCents={0}

@@ -3,7 +3,7 @@ import type { enDeclPayout } from "./enDeclPayout";
 
 export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.promptTitle": "Agregue su banco para recibir sus {amount}.",
-  "dpo.setUp": "Configurar pagos",
+  "dpo.setUp": "Agregar su banco",
   "dpo.youSold": "Vendió {items}.",
   "dpo.heldSafely": "Guardamos el dinero de forma segura hasta que agregue su banco con Stripe. Toma unos 5 minutos.",
   "dpo.two": "{a} y {b}",
@@ -14,7 +14,7 @@ export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.paidOn": "{gets}, pagado el {day}.",
   "dpo.heldProblem": "Queda retenido mientras Louisiana Helpr revisa el problema.",
   "dpo.waitsRefund": "Espera hasta que se resuelva la solicitud de reembolso.",
-  "dpo.onceSetup": "{gets} cuando configure los pagos.",
+  "dpo.onceSetup": "{gets} cuando agregue su banco.",
   "dpo.onceReady": "{gets} cuando su cuenta de pagos esté lista.",
   "dpo.refundHold": "Queda en espera hasta que se complete el reembolso del comprador.",
   "dpo.final": "La venta ya es definitiva, así que sale en el próximo envío de pagos.",

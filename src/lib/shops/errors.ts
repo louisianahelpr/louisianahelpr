@@ -39,7 +39,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
     "You have 3 Shops strikes, so you can't order or sell in Shops until one ends. Each strike ends a year after it's given.",
   // SHO-064: no Shops RPC raises this any more (payout setup stopped gating a shop 2026-10-27; no ID check for Shops
   // since 2026-11-20), so no Shops table maps it; kept only for the coverage test reading 20261017061155's old raise.
-  payout_setup_incomplete: "Set up payouts in Settings to get paid for this sale.",
+  payout_setup_incomplete: "Add your bank in Settings to get paid for this sale.",
   invalid_name: "Give your shop a name of 2 to 60 characters.",
   about_too_long: "Keep the About section under 2,000 characters.",
   invalid_area: "Add your town or neighborhood (2 to 80 characters).",

@@ -85,7 +85,7 @@ describe("/shops/mine intro: what opening a shop means", () => {
     expect(text).not.toMatch(/verify your ID|ID check/i);
     expect(text).toMatch(/a one-time \$2 account setup fee comes out of your first payout\./);
     // Never a precondition on payouts before opening.
-    expect(text).not.toMatch(/have payouts set up|payouts? (?:must|need)|set up payouts (?:first|before)/i);
+    expect(text).not.toMatch(/have payouts set up|payouts? (?:must|need)|add your bank (?:first|before)/i);
   });
 
   it.each([[0], [null]])("live fee %s: no setup fee is named", async (cents) => {

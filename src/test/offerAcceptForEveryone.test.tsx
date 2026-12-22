@@ -4,7 +4,7 @@
  * after accepting. this is not an exception, it's the rule.").
  *
  * The defect (live prod 2026-10-07, 375, the owner's job as a Helpr with no
- * payout account): the Helpr's offer card drew "Set up payouts" with "Set up
+ * payout account): the Helpr's offer card drew "Add your bank" with "Set up
  * payouts with Stripe to accept this job..." as its primary and no Accept,
  * because the card read the profile mirror of helper_accept_missing and
  * swapped the accept for the setup.
@@ -20,7 +20,7 @@
  * (only useCurrentUser is stubbed), so a gate that comes back through that
  * mirror fails here.
  *
- * @mutate src/components/profile/profileLanding/PayoutStatusRow.tsx | Add your bank so you can get paid. | Add your bank to accept jobs and get paid.
+ * @mutate src/components/profile/profileLanding/PayoutStatusRow.tsx | It's how you get paid. | Add your bank to accept jobs and get paid.
  * @mutate src/lib/awardGate.ts | so this job is fully yours once your payout account is set up | so your payout account has to exist before a job can become yours
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {isExpired ? null : ( |       {isExpired \|\| gate.reason ? null : (
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |           disabled={busy}\n          aria-busy={busy}\n          data-offer-primary="accept" |           disabled={busy \|\| gate.loading}\n          aria-busy={busy}\n          data-offer-primary="accept"
@@ -185,7 +185,7 @@ describe("the Helpr's offer card offers Accept to everyone (Q1399, owner 2026-10
     expect(accept).toBeEnabled();
     expect(accept).toHaveAttribute("data-offer-primary", "accept");
     expect(screen.getByRole("button", { name: /^Decline$/ })).toBeEnabled();
-    expect(screen.queryByRole("button", { name: /Set up payouts|Finish Stripe Setup|Checking/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add your bank|Finish Stripe Setup|Checking/ })).toBeNull();
     expect(document.querySelector('[data-offer-primary="setup"]')).toBeNull();
     expect(document.body.textContent).not.toMatch(/to accept this job|before you can accept/);
   });
@@ -212,7 +212,7 @@ describe("the Helpr's offer card offers Accept to everyone (Q1399, owner 2026-10
     pendingJobs.add("job-1");
     rpcAnswer.current = { data: { state: "pending_setup", missing: ["payout_setup", "stripe_id"] }, error: null };
     render(<OfferCard app={appOffer} />);
-    expect(document.querySelector("[data-offer-pending-status]")?.textContent).toMatch(/Not accepted yet: waiting on your payout setup and Stripe ID check/);
+    expect(document.querySelector("[data-offer-pending-status]")?.textContent).toMatch(/Not accepted yet: waiting on your bank details and Stripe ID check/);
     fireEvent.click(screen.getByRole("button", { name: /Finish accepting/ }));
     await waitFor(() => expect(rpcCalls.map((c) => c.name)).toContain("accept_job_offer"));
     expect(await screen.findByText(/You're not booked yet/)).toBeInTheDocument();

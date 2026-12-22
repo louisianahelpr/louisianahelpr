@@ -132,8 +132,8 @@ describe("JOB-325: a cleared payout account with job pay waiting tells the Helpr
     expect(res.status).toBe(409);
     expect(notices()).toEqual([expect.objectContaining({
       user_id: HELPR.id,
-      title: "Set up payouts again",
-      message: "Set up payouts again to get paid. Your earlier payout account can no longer be used.",
+      title: "Add your bank again",
+      message: "Add your bank again to get paid. Your earlier payout account can no longer be used.",
       link: "/profile?tab=earnings",
     })]);
     const q = (scenario.readQueries ?? []).filter((r) => r.table === "jobs" && r.cols.includes("payment_status"));

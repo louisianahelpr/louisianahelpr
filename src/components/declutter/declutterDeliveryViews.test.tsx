@@ -774,11 +774,11 @@ describe("DeliverView: who may not deliver yet (Q2351)", () => {
     return show(<MemoryRouter>{el}</MemoryRouter>);
   };
 
-  it("no payout account: a 'Set up payouts' notice, never the error screen", async () => {
+  it("no payout account: a 'Add your bank' notice, never the error screen", async () => {
     state.openError = { message: "payout_setup_incomplete" };
     await showRouted(<DeliverView />);
-    expect(await screen.findByText("Set up payouts to deliver.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Set up payouts" })).toHaveAttribute("href", "/profile?tab=payment");
+    expect(await screen.findByText("Add your bank to deliver.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add your bank" })).toHaveAttribute("href", "/profile?tab=payment");
     expect(screen.queryByText("We couldn't load deliveries.")).toBeNull();
     expect(screen.queryByText(/when your item sells/)).toBeNull();
   });
@@ -789,8 +789,8 @@ describe("DeliverView: who may not deliver yet (Q2351)", () => {
     await showRouted(<DeliverView />);
     // Wait for the paused notice itself (a positive), then assert the setup notice is absent.
     expect(await screen.findByText(PAYOUT_SETUP_NEEDS_HIRE_COPY)).toBeInTheDocument();
-    expect(screen.queryByText("Set up payouts to deliver.")).toBeNull();
-    expect(screen.queryByRole("link", { name: "Set up payouts" })).toBeNull();
+    expect(screen.queryByText("Add your bank to deliver.")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Add your bank" })).toBeNull();
     expect(screen.queryByText("We couldn't load deliveries.")).toBeNull();
   });
 
@@ -842,13 +842,13 @@ describe("DeliverView: payout setup comes after taking a delivery (Q2416)", () =
     await waitFor(() => expect(state.offered).toEqual(["u1"]));
   });
 
-  it("a Helpr with a delivery in hand and no payout account is told the pay is held, with Set up payouts", async () => {
+  it("a Helpr with a delivery in hand and no payout account is told the pay is held, with Add your bank", async () => {
     state.mine = [TAKEN];
     state.view = { ...VIEW, role: "helpr", status: "accepted", pickup_slot_start: "2099-10-20T15:00:00Z" };
     state.profile = { stripe_account_id: null, stripe_payouts_enabled: null, is_seed: false };
     await showRouted(<DeliverView />);
-    expect(await screen.findByText("Set up payouts to get paid for your deliveries.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Set up payouts" })).toHaveAttribute("href", "/profile?tab=payment");
+    expect(await screen.findByText("Add your bank to get paid for your deliveries.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add your bank" })).toHaveAttribute("href", "/profile?tab=payment");
   });
 
   it("no prompt once payouts are ready, or when nothing is owed", async () => {
@@ -857,12 +857,12 @@ describe("DeliverView: payout setup comes after taking a delivery (Q2416)", () =
     state.profile = { stripe_account_id: "acct_1", stripe_payouts_enabled: true, is_seed: false };
     const { unmount } = await showRouted(<DeliverView />);
     expect(await screen.findByText("Lamp")).toBeInTheDocument();
-    expect(screen.queryByText("Set up payouts to get paid for your deliveries.")).toBeNull();
+    expect(screen.queryByText("Add your bank to get paid for your deliveries.")).toBeNull();
     unmount();
     state.mine = [{ ...TAKEN, status: "confirmed", payout_status: "nothing_due" }];
     state.profile = { stripe_account_id: null, stripe_payouts_enabled: null, is_seed: false };
     await showRouted(<DeliverView />);
     expect(await screen.findByText("Lamp")).toBeInTheDocument();
-    expect(screen.queryByText("Set up payouts to get paid for your deliveries.")).toBeNull();
+    expect(screen.queryByText("Add your bank to get paid for your deliveries.")).toBeNull();
   });
 });

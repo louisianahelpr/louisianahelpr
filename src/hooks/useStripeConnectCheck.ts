@@ -54,10 +54,10 @@ export function useStripeConnectCheck() {
       if (error) throw await functionInvokeError(error);
       const status = data as ConnectStatus;
       if (!status.connected) {
-        return { ok: false, reason: "Connect a payout account so you can get paid.", needsPayoutSetup: true };
+        return { ok: false, reason: "Add your bank so you can get paid.", needsPayoutSetup: true };
       }
       if (!status.details_submitted) {
-        return { ok: false, reason: "Your payout account setup is incomplete.", needsPayoutSetup: true };
+        return { ok: false, reason: "Stripe needs a little more from you before you can get paid.", needsPayoutSetup: true };
       }
       // Allow applying as long as a payout method is on file.
       // Stripe may still be verifying the account, but that shouldn't block job applications.

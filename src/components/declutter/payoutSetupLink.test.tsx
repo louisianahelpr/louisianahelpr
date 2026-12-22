@@ -18,10 +18,10 @@ import { PayoutLineText } from "./FailedPayoutLink";
 const draw = (line: string) => render(<MemoryRouter><p><PayoutLineText line={line} /></p></MemoryRouter>);
 
 describe("the seller's payout line links to payout setup when it waits on it", () => {
-  it("links 'Set up payouts' to the payment tab", () => {
-    draw("You get $40 once you set up payouts.");
-    expect(screen.getByRole("link", { name: "Set up payouts" }).getAttribute("href")).toBe("/profile?tab=payment");
-    expect(screen.getByRole("link", { name: "Set up payouts" }).className).toContain("link-standard");
+  it("links 'Add your bank' to the payment tab", () => {
+    draw("You get $40 once you add your bank.");
+    expect(screen.getByRole("link", { name: "Add your bank" }).getAttribute("href")).toBe("/profile?tab=payment");
+    expect(screen.getByRole("link", { name: "Add your bank" }).className).toContain("link-standard");
   });
   it("no link on a line that does not wait on setup, or while setup is paused", () => {
     draw("You get $40, paid on Friday unless the buyer asks for a refund.");

@@ -201,26 +201,26 @@ describe("Q1-03", () => {
     await waitFor(() => expect((st.offered[0] as unknown[])[0]).toBe("d2"));
   });
 
-  it("DEC-273: a manager owed a share may set up payouts (server), and the button shows only then (app)", () => {
+  it("DEC-273: a manager owed a share may add your bank (server), and the button shows only then (app)", () => {
     // Server: the newest payout_setup_hire_allowed counts a manager payout row and a share of a paid, non-free sale.
     const fn = newestFunction("payout_setup_hire_allowed");
     expect(fn.file).toContain("20261203154639_payout_setup_counts_manager_share.sql");
     const body = flat("payout_setup_hire_allowed");
     expect(body).toContain("EXISTS (SELECT 1 FROM public.declutter_manager_payouts mp WHERE mp.manager_id = p_user_id)");
     expect(body).toMatch(/declutter_order_manager_shares s JOIN public\.declutter_orders o ON o\.id = s\.order_id WHERE s\.manager_id = p_user_id AND o\.status IN \('paid', 'handed_over'\) AND o\.paid_with <> 'free'/);
-    // App: an active manager the server would refuse (needs_hire) sees no "Set up payouts" button.
+    // App: an active manager the server would refuse (needs_hire) sees no "Add your bank" button.
     st.grants = [{ id: "g1", role: "manager", seller_id: "k1", manager_id: "d1", seller_first_name: "Kaci", manager_first_name: "Dana", status: "active",
       share_type: "percent", share_pct: 20, share_cents: null, can_list: true, can_prices: false, can_offers: false, can_messages: true, can_pickups: false,
       created_at: "", responded_at: null, ended_at: null }];
     st.prompt = "setup";
     st.block = "needs_hire";
     const { unmount } = mount(<ManagerPanel />);
-    expect(screen.queryByRole("link", { name: "Set up payouts" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Add your bank" })).toBeNull();
     expect(screen.queryByText(/once you're hired/)).toBeNull();
     unmount();
     st.block = null;
     mount(<ManagerPanel />);
-    expect(screen.getByRole("link", { name: "Set up payouts" }).getAttribute("href")).toBe("/profile?tab=payment");
+    expect(screen.getByRole("link", { name: "Add your bank" }).getAttribute("href")).toBe("/profile?tab=payment");
   });
 
   it("DEC-523: Save receipt makes a PDF of just the receipts and hands it to the share sheet or download; no print", async () => {

@@ -138,7 +138,7 @@ describe("Declutter desktop header (owner 11-21)", () => {
     expect(within(end).getByRole("button", { name: "Search items" })).toBeTruthy();
   });
 
-  it("Filters holds the categories (open, not folded) and Use my location; the button counts what is on; Clear all clears", async () => {
+  it("Filters holds the categories (a row, not under More filters) and Use my location; the button counts what is on; Clear all clears", async () => {
     state.live = LIST();
     browse(null, "/declutter?cat=kitchen");
     await cardsIn();
@@ -147,6 +147,9 @@ describe("Declutter desktop header (owner 11-21)", () => {
     expect(filters.querySelector("[data-filters-count]")?.textContent).toBe("1");
     fireEvent.click(filters);
     const panel = await screen.findByRole("dialog");
+    // D-054 (12-22): each filter is a closed row naming its choice; a tap opens it.
+    expect(panel.querySelector('[data-filter-section="category"] [data-filter-row-value]')?.textContent).toBe("Kitchen");
+    for (const k of ["category", "distance"]) fireEvent.click(panel.querySelector(`[data-filter-section="${k}"] [data-filter-row]`)!);
     const kitchen = within(panel).getByRole("button", { name: "Kitchen" });
     expect(kitchen.getAttribute("aria-pressed")).toBe("true");
     expect(within(panel).getByRole("button", { name: "Use my location" })).toBeTruthy();
@@ -183,7 +186,12 @@ describe("Declutter desktop header (owner 11-21)", () => {
     const end = renderEnd().container;
     fireEvent.click(within(end).getByRole("button", { name: "Filter" }));
     const panel = await screen.findByRole("dialog");
-    expect(within(panel).getByRole("button", { name: "Try my location again" })).toBeTruthy();
+    // A click in the same tick the sheet mounts can be dropped, so tap until the row says it is open.
+    await waitFor(() => {
+      const row = panel.querySelector('[data-filter-section="distance"] [data-filter-row]')!;
+      if (row.getAttribute("aria-expanded") === "false") fireEvent.click(row);
+      expect(within(panel).getByRole("button", { name: "Try my location again" })).toBeTruthy();
+    });
   });
 
   it("a fix from the ZIP code (not the device) is not called Near you", async () => {

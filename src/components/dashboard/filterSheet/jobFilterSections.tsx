@@ -3,6 +3,8 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import "@/lib/i18n/enJobsHelpr";
 import { t } from "@/lib/i18n/language";
 import { Bookmark, Rocket, Zap } from "lucide-react";
+import type { MsgKey } from "@/lib/i18n/en";
+import { jobCategoryPillLabel } from "@/components/dashboard/JobActiveFilters";
 import type { FilterSheetSection } from "@/components/dashboard/FilterSheet";
 import {
   SortContent,
@@ -85,6 +87,9 @@ export interface JobFilterSectionsArgs {
  * 11-25 moved the Browse category chips in here, so it leads). View (List / Map) is prepended by the caller where a
  * map exists. Guard: src/test/phoneCompactBrowse1125.test.tsx.
  *
+ * D-054 (design audit 12-21): Category, Sort, Price, Distance and When are closed rows that show the choice in effect
+ * and open on tap; only the Show only switches stay open. Guard: src/test/filterClosedRows1222.test.tsx.
+ *
  * Every chip section renders the SAME chip at the SAME size in a wrapping row
  * (`chipBase`/`chipRow` in JobFilters.tsx).
  *
@@ -117,6 +122,7 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
     {
       key: "category",
       title: t("jh.f.category"),
+      row: { value: selectedCategory ? jobCategoryPillLabel(selectedCategory) : t("jh.f.catAll") },
       content: (
         <CategoryContent
           selectedCategory={selectedCategory}
@@ -127,6 +133,7 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
     {
       key: "sort",
       title: t("jh.f.sort"),
+      row: { value: t(`jh.f.sort.${sortBy}` as MsgKey) },
       content: <SortContent sortBy={sortBy} setSortBy={setSortBy} />,
     },
   ];
@@ -135,16 +142,16 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
     sections.push({
       key: "price",
       title: t("jh.f.price"),
-      trailing: (
+      row: { value: (
         // Rust only when it shows a real $ range (rust = money); "Any price" is muted ink.
         <span
-          className={`text-ds-13 font-bold ${minBudget || maxBudget ? "" : "text-muted-foreground"}`}
+          className={`text-ds-13 ${minBudget || maxBudget ? "font-bold" : "text-muted-foreground"}`}
           style={minBudget || maxBudget ? { color: "hsl(var(--burnt-sienna))" } : undefined}
           data-testid="pay-range-value"
         >
           {payRangeLabel(minBudget, maxBudget)}
         </span>
-      ),
+      ) },
       content: (
         <PayRangeSlider
           minBudget={minBudget}
@@ -160,6 +167,7 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
     sections.push({
       key: "nearby",
       title: t("jh.f.distance"),
+      row: { value: locationFilter.startsWith("nearby:") ? `${parseFloat(locationFilter.slice(7))} mi` : t("jh.f.any") },
       content: (
         <NearbyContent
           locationFilter={locationFilter}
@@ -176,6 +184,7 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
     sections.push({
       key: "when",
       title: t("jh.f.when"),
+      row: { value: t(`jh.f.when.${jobWhen || "any"}` as MsgKey) },
       content: (
         <WhenContent
           jobWhen={jobWhen}

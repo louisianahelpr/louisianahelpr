@@ -106,6 +106,21 @@ function originWords(o: OriginAsk): string | null {
   return o.asked ? t("decl.sheet.addZip") : t("decl.sheet.useLocationOrZip");
 }
 
+/** D-054: the closed rows' words, so a choice shows without opening its row. FTU-0706: "All or Free" says where Free is. */
+function categoryRowValue(f: DeclutterFilters): string {
+  const cat = f.category ? (CATEGORY_LABEL[f.category] ? t(`decl.cat.${f.category}` as MsgKey) : f.category) : null;
+  if (cat && f.freeOnly) return `${cat}, ${t("decl.chip.free")}`;
+  return cat ?? (f.freeOnly ? t("decl.chip.free") : t("decl.sheet.allOrFree"));
+}
+function priceRowValue(f: DeclutterFilters): string {
+  const lo = f.minDollars, hi = f.maxDollars;
+  const range = lo !== null && hi !== null ? `$${Math.min(lo, hi)} ${t("decl.sheet.to")} $${Math.max(lo, hi)}`
+    : lo !== null ? t("decl.sheet.priceFrom", { n: lo })
+    : hi !== null ? t("decl.sheet.priceUpTo", { n: hi }) : null;
+  if (f.tradesOnly) return range ? `${range}, ${t("decl.filter.trades")}` : t("decl.filter.trades");
+  return range ?? t("decl.sheet.anyPrice");
+}
+
 /** Whole dollars typed into a price box; "" = no bound. */
 function DollarBox({ label, value, onCommit }: { label: string; value: number | null; onCommit: (v: number | null) => void }) {
   const [text, setText] = useState(value === null ? "" : String(value));
@@ -173,6 +188,7 @@ export function declutterFilterSections({
     {
       key: "sort",
       title: t("decl.sheet.sort"),
+      row: { value: t(`decl.sort.${sortNow}` as MsgKey) },
       content: (
         <Row>
           {sorts.map((s) => (
@@ -186,6 +202,7 @@ export function declutterFilterSections({
     {
       key: "distance",
       title: t("decl.sheet.distance"),
+      row: { value: located && maxMiles !== null ? `${maxMiles} mi` : t("decl.anyDistance") },
       content: (
         <div className="space-y-2.5">
           {located && (
@@ -230,8 +247,7 @@ export function declutterFilterSections({
     {
       key: "price",
       title: t("decl.sheet.price"),
-      more: true,
-      active: filters.tradesOnly || filters.minDollars !== null || filters.maxDollars !== null,
+      row: { value: priceRowValue(filters) },
       content: (
         <div className="space-y-2.5">
           {/* FTU-0706: the Free chip moved up beside "All" in Category (first and open), out of this folded section. */}
@@ -274,6 +290,7 @@ export function declutterFilterSections({
     {
       key: "category",
       title: t("decl.item.category"),
+      row: { value: categoryRowValue(filters) },
       active: !!filters.category || filters.freeOnly,
       content: (
         // About 32 categories (owner 2026-10-30), so they sit under the same headings as the Sell picker. DEC-017: the

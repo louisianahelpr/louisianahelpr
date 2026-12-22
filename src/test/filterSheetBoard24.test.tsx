@@ -93,7 +93,9 @@ describe("board 24: the Show jobs button tells the truth", () => {
     expect(screen.getByRole("button", { name: "Show 1 job" })).toBeTruthy();
     one.unmount();
     sheet(0);
-    expect(screen.getByRole("button", { name: "No jobs match" })).toBeTruthy();
+    // D-054 (12-22): plain text at zero, never the green button's label.
+    expect(screen.getByText("No jobs match")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "No jobs match" })).toBeNull();
   });
 
   it("the count is exact only once the last page is in and that list is on screen", () => {
@@ -213,6 +215,8 @@ describe("board 24: the Jobs toolbar mounts the sheet with its title and the pag
       </MemoryRouter>,
     );
     expect(await screen.findByRole("heading", { name: "Filter jobs" })).toBeTruthy();
+    // D-054 (12-22): each filter is a closed row; a tap opens it.
+    for (const k of ["price", "when"]) fireEvent.click(document.querySelector(`[data-filter-section="${k}"] [data-filter-row]`)!);
     expect(screen.getByRole("slider", { name: "Lowest price" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Next 7 days" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show 4 jobs" }));
@@ -240,11 +244,11 @@ describe("board 24, lead review 2026-10-20: lighter chips, a segmented View, mut
   });
 
   it("'Any price' is muted ink; a real range is rust", () => {
-    const { unmount } = render(<MemoryRouter>{build("").find((x) => x.key === "price")!.trailing}</MemoryRouter>);
+    const { unmount } = render(<MemoryRouter>{build("").find((x) => x.key === "price")!.row!.value}</MemoryRouter>);
     expect(screen.getByTestId("pay-range-value").textContent).toBe("Any price");
     expect(screen.getByTestId("pay-range-value").getAttribute("style") ?? "").not.toMatch(/burnt-sienna/);
     unmount();
-    render(<MemoryRouter>{build("40").find((x) => x.key === "price")!.trailing}</MemoryRouter>);
+    render(<MemoryRouter>{build("40").find((x) => x.key === "price")!.row!.value}</MemoryRouter>);
     expect(screen.getByTestId("pay-range-value").textContent).toBe("$40+");
     expect(screen.getByTestId("pay-range-value").getAttribute("style") ?? "").toMatch(/burnt-sienna/);
   });

@@ -10,7 +10,7 @@
  * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} />\n |
  * @mutate src/pages/home/DashboardGuest.tsx | <SectionCreateFab section="jobs" | <SectionCreateFab section="homes"
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
- * @mutate src/components/sections/GuestListEnd.tsx |   return listed > 0 && readCount < GUEST_JOBS_LIMIT; |   return false;
+ * @mutate src/components/sections/GuestListEnd.tsx |   return listed > 0 && complete; |   return false;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -167,8 +167,8 @@ describe("Q3-01 guest Jobs (/browse signed out)", () => {
   });
 
   it("FTU-1686 FTU-1733 FTU-0151 V-096 FTU-0139: a 2-job list ends on 'every open job', job alerts, and How it works (hire side, pay held)", () => {
-    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/filters\.filteredJobs\.map\(\(job, idx\) => \([\s\S]*?\)\)\}[\s\S]{0,200}<GuestListEnd filters=\{filters\}/);
-    at(<GuestListEnd filters={guestFilters(2)} readCount={2} links />, "/browse");
+    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/filters\.filteredJobs\.map\(\(job, idx\) => \([\s\S]*?\)\)\}[\s\S]{0,320}<GuestListEnd filters=\{filters\}/);
+    at(<GuestListEnd filters={guestFilters(2)} complete links />, "/browse");
     expect(screen.getByText("That's every open job for now.")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Get job alerts/ })).toBeTruthy();
     expect(document.querySelector('[data-guest-how-side="hire"]')).not.toBeNull();

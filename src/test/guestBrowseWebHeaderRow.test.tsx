@@ -11,7 +11,7 @@
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <BrowseTasksActions filters={filters} filtersButtonRef={filtersButtonRef} /> |         {null}
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |           {countLabel} |           {null}
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |       {filters.searchOpen ? ( |       {false ? (
- * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |   if (readCount >= GUEST_JOBS_LIMIT) return |   if (false) return
+ * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |   if (!complete) return |   if (false) return
  * @mutate vite.config.ts | \|components[\\/]ui[\\/]ScreenHeaderRow\.tsx\|components[\\/]sections | \|components[\\/]sections
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -61,7 +61,11 @@ async function mount(path = "/browse") {
 const row = () => document.querySelector("[data-guest-browse-header]") as HTMLElement | null;
 
 describe("guest /browse on the web has member Browse's header row (G1)", () => {
-  beforeEach(() => { feed.jobs = [job(1), job(2), job(3)]; });
+  beforeEach(() => {
+    feed.jobs = [job(1), job(2), job(3)];
+    // jsdom has none; the list end's sentinel (JOB-013) never scrolls into view here.
+    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} unobserve() {} });
+  });
 
   it("shows the count, a search icon and Filters, before any search", async () => {
     await mount();

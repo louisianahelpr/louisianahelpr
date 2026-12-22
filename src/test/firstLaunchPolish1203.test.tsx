@@ -18,7 +18,7 @@
  * @mutate src/components/sections/GuestIntroLines.tsx |   jobs: "Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.", |   jobs: "Each price is what the job pays. Sign up to apply.",
  * @mutate src/components/sections/GuestHowItWorks.tsx |   const sides: Side[] = at === "jobs" ? (declutterClosed ? ["work", "hire"] : ["work", "hire", "sell"]) | const sides: Side[] = at === "jobs" ? ["work", "hire", "sell"]
  * @mutate src/components/sections/GuestHowItWorks.tsx |       {links && ( |       {true && (
- * @mutate src/components/sections/GuestListEnd.tsx |   return listed > 0 && readCount < GUEST_JOBS_LIMIT; |   return listed > 0;
+ * @mutate src/components/sections/GuestListEnd.tsx |   return listed > 0 && complete; |   return listed > 0;
  * @mutate src/components/sections/GuestListEnd.tsx |       {!filters.hasFilters && <GuestHowItWorks | {<GuestHowItWorks
  * @mutate src/components/sections/GuestListEnd.tsx |           onAlerts={async () => navigate(NOTIFY_SIGNUP_URL)} |           onAlerts={async () => navigate("/signup")}
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
@@ -265,29 +265,29 @@ describe("the end of a short guest list", () => {
     );
 
   it("the end card says every open job only under the cap, then How it works", () => {
-    expect(guestListEndShowsCard(2, 2)).toBe(true);
-    expect(guestListEndShowsCard(2, GUEST_JOBS_LIMIT - 1)).toBe(true);
-    expect(guestListEndShowsCard(40, GUEST_JOBS_LIMIT)).toBe(false);
-    expect(guestListEndShowsCard(0, 0)).toBe(false);
-    mount(<GuestListEnd filters={filters()} readCount={2} links />);
+    expect(guestListEndShowsCard(1, true)).toBe(true);
+    expect(guestListEndShowsCard(2, true)).toBe(true);
+    expect(guestListEndShowsCard(40, false)).toBe(false);
+    expect(guestListEndShowsCard(0, true)).toBe(false);
+    mount(<GuestListEnd filters={filters()} complete links />);
     expect(screen.getByText("That's every open job for now.")).toBeTruthy();
     expect(document.querySelector("[data-guest-how]")).not.toBeNull();
     expect(document.querySelector("[data-guest-list-end]")!.className).toMatch(/\bcol-span-full\b/);
     cleanup();
-    mount(<GuestListEnd filters={filters({ n: GUEST_JOBS_LIMIT })} readCount={GUEST_JOBS_LIMIT} links />);
+    mount(<GuestListEnd filters={filters({ n: GUEST_JOBS_LIMIT })} complete={false} links />);
     expect(screen.queryByText("That's every open job for now.")).toBeNull();
     expect(document.querySelector("[data-guest-how]")).not.toBeNull();
   });
 
   it("Get job alerts goes to the sign-up page with reason=notify", async () => {
-    mount(<GuestListEnd filters={filters()} readCount={2} links />);
+    mount(<GuestListEnd filters={filters()} complete links />);
     fireEvent.click(screen.getByRole("button", { name: /Get job alerts/ }));
     await vi.waitFor(() => expect(screen.getByTestId("where").textContent).toBe(NOTIFY_SIGNUP_URL));
     expect(NOTIFY_SIGNUP_URL).toContain("reason=notify");
   });
 
   it("no How it works while a search or filter is on", () => {
-    mount(<GuestListEnd filters={filters({ hasFilters: true })} readCount={2} links />);
+    mount(<GuestListEnd filters={filters({ hasFilters: true })} complete links />);
     expect(document.querySelector("[data-guest-how]")).toBeNull();
   });
 
@@ -489,7 +489,7 @@ describe("second review 12-03", () => {
 
   it("a capped read with a filter on draws no empty end cell", () => {
     const f = { filteredJobs: Array.from({ length: GUEST_JOBS_LIMIT }, (_, i) => ({ id: `j${i}` })), nearbyApplied: false, nearbyMiles: null, activeFilterCount: 1, hasFilters: true, setLocationFilter: vi.fn() } as never;
-    const { container } = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><GuestListEnd filters={f} readCount={GUEST_JOBS_LIMIT} links /></MemoryRouter></QueryClientProvider>);
+    const { container } = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><GuestListEnd filters={f} complete={false} links /></MemoryRouter></QueryClientProvider>);
     expect(container.querySelector("[data-guest-list-end]")).toBeNull();
     expect(GUEST_JOBS_LIMIT).toBeGreaterThan(1);
   });
@@ -669,7 +669,7 @@ describe("visual check 2 12-03", () => {
 
   it("6b. a capped list (no end card) draws one rule above How it works: the last row's own border", () => {
     const f = (n: number) => ({ filteredJobs: Array.from({ length: n }, (_, i) => ({ id: `j${i}` })), nearbyApplied: false, nearbyMiles: null, activeFilterCount: 0, hasFilters: false, setLocationFilter: vi.fn() }) as never;
-    const mount = (n: number, read: number) => render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><GuestListEnd filters={f(n)} readCount={read} links /></MemoryRouter></QueryClientProvider>);
+    const mount = (n: number, read: number) => render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><GuestListEnd filters={f(n)} complete={read < GUEST_JOBS_LIMIT} links /></MemoryRouter></QueryClientProvider>);
     mount(GUEST_JOBS_LIMIT, GUEST_JOBS_LIMIT);
     expect(document.querySelector("[data-guest-how]")!.className).not.toMatch(/\bborder-t\b/);
     cleanup();

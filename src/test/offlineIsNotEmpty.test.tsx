@@ -69,7 +69,7 @@ function inventory(): string[] {
     const rel = abs.slice(ROOT.length + 1);
     if (!/\.(tsx?)$/.test(rel) || /\.test\.|\/test\//.test(rel)) continue;
     const c = code(rel);
-    if (/<EmptyState\b/.test(c) && /\buse(?:Infinite)?Query\s*(?:<[^>]*>)?\s*\(/.test(c)) out.push(rel);
+    if (/<EmptyState\b/.test(c) && /\buse(?:(?:Infinite)?Query|GuestJobFeed)\s*(?:<[^>]*>)?\s*\(/.test(c)) out.push(rel);
   }
   return out.sort();
 }

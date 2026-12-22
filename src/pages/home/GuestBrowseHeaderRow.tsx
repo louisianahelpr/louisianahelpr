@@ -3,17 +3,15 @@ import { BrowseSearchBar } from "@/components/dashboard/browseTasksToolbar/Brows
 import { BrowseTasksActions } from "@/components/dashboard/browseTasksToolbar/BrowseTasksActions";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { SectionAddLink } from "@/components/sections/SectionAddLink";
-import { GUEST_JOBS_LIMIT } from "@/lib/guestJobsQuery";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * "N open jobs" for the guest feed, or null while there is nothing exact to say (the bones, an error, offline).
- * The guest read takes the newest GUEST_JOBS_LIMIT rows, so a full read says "N+" rather than claim a total it did
- * not count.
+ * While more pages remain unread (JOB-013) it says "N+" rather than claim a total it did not count.
  */
-export function guestOpenJobsLabel({ listedCount, readCount, ready }: { listedCount: number; readCount: number; ready: boolean }): string | null {
+export function guestOpenJobsLabel({ listedCount, complete, ready }: { listedCount: number; complete: boolean; ready: boolean }): string | null {
   if (!ready) return null;
-  if (readCount >= GUEST_JOBS_LIMIT) return wordInLang("g.openJobs", `${listedCount}+ open jobs`, { n: `${listedCount}+` });
+  if (!complete) return wordInLang("g.openJobs", `${listedCount}+ open jobs`, { n: `${listedCount}+` });
   if (listedCount === 1) return wordInLang("g.openJob", "1 open job");
   return wordInLang("g.openJobs", `${listedCount} open jobs`, { n: listedCount });
 }

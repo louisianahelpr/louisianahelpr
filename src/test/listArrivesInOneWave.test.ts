@@ -122,7 +122,9 @@ describe("lists arrive in one wave (Q169)", () => {
   it("the guest browse feed renders its skeleton off the arrival gate", () => {
     const page = read("pages/home/DashboardGuest.tsx");
     // Q332: the primary signal is feedPhase (a paused query is not "loaded").
-    expect(page).toMatch(/const feedReady = useArrivalGate\(phase === "ready" \|\| phase === "error", enrichmentSettled\)/);
+    expect(page).toMatch(/const arrived = useArrivalGate\(phase === "ready" \|\| phase === "error", enrichmentSettled\)/);
+    // JOB-013: and not while a filter is still reading pages.
+    expect(page).toMatch(/const feedReady = arrived && !stillLooking;/);
     expect(page).toMatch(/\) : !feedReady \? \(/);
     expect(page).not.toMatch(/\{isLoading \? \(/);
   });

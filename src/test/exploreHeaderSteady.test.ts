@@ -25,7 +25,7 @@
  * @mutate src/index.css | html.page-scrolled .page-title-card:has([data-top-bar-guest-logo]), | html.page-scrolled .page-title-card:has([data-no-such-logo]),
  * @mutate src/components/sections/AppTopBar.tsx | group-has-[[data-search-open]]/top:hidden" data-top-bar-guest-logo="" | group-has-[[data-search-open]]/top:hidden" data-top-bar-guest=""
  * @mutate src/components/sections/ExploreSwitcher.tsx |         track.scrollLeft = picked.offsetLeft + picked.offsetWidth - track.clientWidth; |
- * @mutate src/index.css | .page-title-card:has(.explore-header) { padding: 0 !important; border-width: 0 !important; } | .page-title-card:has(.explore-header) { border-width: 0 !important; }
+ * @mutate src/index.css | .page-title-card:has(.explore-header) { padding: 0 !important; border-width: 0 !important; border-radius: 0 !important; } | .page-title-card:has(.explore-header) { border-width: 0 !important; border-radius: 0 !important; }
  * @mutate src/index.css | :root.page-scrolled[data-theme] .page-title-card:has([data-top-bar-guest-logo]) {\n  transition: none !important; | :root.page-scrolled[data-theme] .page-title-card:has([data-top-bar-guest-logo]) {
  * @mutate src/components/sections/SectionScreen.tsx |         {section && (\n          // py/gap | {false && (\n          // py/gap
  * @mutate src/components/sections/AppTopBar.tsx | <h1 className="min-w-0 truncate text-page-title text-foreground" title={title}>{title}</h1> | <h1 className="sr-only">{title}</h1>

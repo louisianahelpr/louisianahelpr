@@ -5,7 +5,7 @@
  *
  * @mutate src/components/dashboard/JobsSaveSearchRow.tsx | filters.userLoc.status === "ready" ? { lat | false ? { lat
  * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |     WHEN 'yard_work' THEN 'Yard work' |     WHEN 'yard_work' THEN 'Lawn'
- * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql | COALESCE(s.origin_lat, p.latitude), COALESCE(s.origin_lng, p.longitude), p.parish,\n                                          NEW.latitude | p.latitude, p.longitude, p.parish,\n                                          NEW.latitude
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql | COALESCE(s.origin_lat, p.latitude), COALESCE(s.origin_lng, p.longitude), p.parish,\n                                          NEW.latitude | p.latitude, p.longitude, p.parish,\n                                          NEW.latitude
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";

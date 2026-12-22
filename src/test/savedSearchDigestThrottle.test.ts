@@ -3,7 +3,7 @@
  * when a notification is sent. This pins the newest definitions in migrations
  * so a later CREATE OR REPLACE cannot quietly restore an old shape.
  *
- * The match query (and its throttle filter) is the trigger
+ * The match query is the trigger
  * notify_saved_searches_on_new_job; the stamp is taken in
  * deliver_saved_search_alert, the one function that sends a saved-search alert
  * (only from the every-minute saved-search-alert-queue sweep; the trigger
@@ -16,13 +16,17 @@
  * may name match_digest again: the queue has no reader left, so a row written
  * there would be a match nobody is ever told about.
  *
- * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |         OR s.last_notified_at < now() - interval '1 hour'\n      )\n    GROUP BY |         OR true\n      )\n    GROUP BY
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  UPDATE public.saved_searches SET last_notified_at = now() WHERE id = ANY(p_search_ids);\n\n  -- ST-011: the matched
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  UPDATE public.saved_searches SET last_notified_at = now() WHERE id = ANY(p_search_ids);\n\n  -- ST-011: the matched
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  INSERT INTO public.match_digest_queue (user_id, job_id) VALUES (p_user_id, p_job_id) ON CONFLICT DO NOTHING;\n\n  -- ST-011: the matched
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  INSERT INTO public.match_digest_queue (user_id, job_id) VALUES (p_user_id, p_job_id) ON CONFLICT DO NOTHING;\n\n  -- ST-011: the matched
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |          AND (s.last_notified_at IS NULL OR s.last_notified_at < now() - interval '1 hour')\n       ORDER BY s.id | ORDER BY s.id
- * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |          AND (s.last_notified_at IS NULL OR s.last_notified_at < now() - interval '1 hour')\n       ORDER BY s.id | ORDER BY s.id
+ * JOB-035 (2026-12-22, 20261222070101): the throttle left the match query. It dropped every match inside the hour; now
+ * they queue, the sweep holds them, and delivery (which still owns the throttle) sends them as one notice.
+ *
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |     GROUP BY s.user_id\n  LOOP |       AND (s.last_notified_at IS NULL OR s.last_notified_at < now() - interval '1 hour')\n    GROUP BY s.user_id\n  LOOP
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |        AND NOT public.saved_search_alert_on_hold(q.user_id, q.matched_search_ids)\n | 
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  UPDATE public.saved_searches SET last_notified_at = now() WHERE id = ANY(p_search_ids);\n\n  -- ST-011: the matched
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  UPDATE public.saved_searches SET last_notified_at = now() WHERE id = ANY(p_search_ids);\n\n  -- ST-011: the matched
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  INSERT INTO public.match_digest_queue (user_id, job_id) VALUES (p_user_id, p_job_id) ON CONFLICT DO NOTHING;\n\n  -- ST-011: the matched
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  INSERT INTO public.match_digest_queue (user_id, job_id) VALUES (p_user_id, p_job_id) ON CONFLICT DO NOTHING;\n\n  -- ST-011: the matched
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |          AND (s.last_notified_at IS NULL OR s.last_notified_at < now() - interval '1 hour')\n       ORDER BY s.id | ORDER BY s.id
+ * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |          AND (s.last_notified_at IS NULL OR s.last_notified_at < now() - interval '1 hour')\n       ORDER BY s.id | ORDER BY s.id
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
@@ -51,8 +55,13 @@ describe("saved-search throttle (ST-011), with the digest retired (Q1657)", () =
     expect(deliver.body.length, deliver.file).toBeGreaterThan(2000);
   });
 
-  it("the match query applies the hourly throttle to every match, with no digest exemption", () => {
-    expect(body, file).toMatch(/s\.last_notified_at IS NULL\s+OR s\.last_notified_at < now\(\) - interval '1 hour'\s*\)\s*GROUP BY/);
+  it("JOB-035: the match query drops nothing inside the hour; the sweep holds it instead, before its LIMIT and again per row", () => {
+    expect(body, file).not.toMatch(/last_notified_at/);
+    const sweep = newestBody("sweep_saved_search_alert_queue");
+    expect(sweep.body, sweep.file).toMatch(/AND NOT public\.saved_search_alert_on_hold\(q\.user_id, q\.matched_search_ids\)\s+ORDER BY q\.user_id, q\.id\s+LIMIT 1000/);
+    expect(sweep.body, sweep.file).toMatch(/CONTINUE WHEN public\.saved_search_alert_on_hold\(r\.user_id, r\.matched_search_ids\)/);
+    const hold = newestBody("saved_search_alert_on_hold");
+    expect(hold.body, hold.file).toContain("s.last_notified_at >= now() - interval '1 hour'");
     expect(body, file).not.toMatch(/match_digest/);
     expect(body, file).toContain("INSERT INTO public.saved_search_alert_queue");
   });

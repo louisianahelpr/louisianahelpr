@@ -125,5 +125,28 @@ await section("SHO-201: the 5% is on the items plus the shop's own delivery fee"
   check(old === null, "an order placed under the old rule still stands", old);
 });
 
+const HANDOVER_PHOTO = (id) => `${SELLER}/shops/handover/${id}/a.jpg`;
+const lateCancel = async (id) => (await as(BUYER, "SELECT public.shops_buyer_cancel_order($1, 'late') AS r", [id]))[0].r;
+const payout = (id) => one("SELECT * FROM public.shop_payouts WHERE order_id = $1", [id]);
+
+await section("SHO-321: the shop's delivery fee goes back on a late cancel when no trip was made", async () => {
+  const id = await order({ delivery: 800, readyInDays: 0 });
+  const q = (await as(BUYER, "SELECT public.shops_order_cancel_quote($1) AS r", [id]))[0].r;
+  check(q.free === false && q.refund_cents === 800, "the quote gives the $8 back", q);
+  const r = await lateCancel(id);
+  check(r.delivery_refund_cents === 800, "so does the cancel", r);
+  check((await payout(id))?.items_cents === 2000, "the shop is paid for the items only", await payout(id));
+  const due = await rows("SELECT * FROM public.shop_delivery_refunds WHERE order_id = $1", [id]);
+  check(due.length === 1 && due[0].reason === "no_trip" && due[0].refund_cents === 800, "one refund row is waiting to be sent", due);
+  check((await rows("SELECT * FROM public.shop_delivery_refunds_due(50) d WHERE d.order_id = $1", [id])).length === 1, "and the sender picks it up");
+  const note = await one("SELECT message FROM public.notifications WHERE user_id = $1 AND title = 'Order cancelled' AND link LIKE '%' || $2", [BUYER, id]);
+  check(/Its \$8 delivery fee is coming back/.test(note?.message), "the buyer is told", note);
+
+  const left = await order({ delivery: 800, readyInDays: 0, handover_mode: "porch" });
+  await seed(() => insert("shop_handovers", { order_id: left, ready_photo_path: HANDOVER_PHOTO(left), ready_at: new Date() }));
+  const r2 = await lateCancel(left);
+  check(r2.delivery_refund_cents === 0 && (await payout(left))?.items_cents === 2800, "left at the door: the trip was made, so the shop keeps it", [r2, await payout(left)]);
+});
+
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);

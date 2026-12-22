@@ -4,7 +4,7 @@
  * shop_permits is server-owned. Behaviour proof: src/test/pglite/shopsPaperwork.pglite.mjs (3x replay; red with
  * NEW_MIGRATION=skip and on planted defects). This guard reads the NEWEST definition of each function.
  *
- * @mutate supabase/migrations/20261221210840_sho427_shop_badges_match_the_shop.sql | WHERE sp.shop_id = s.id AND sp.status = 'verified' AND sp.expires_on >= current_date)) | WHERE sp.shop_id = s.id AND sp.status = 'verified'))
+ * @mutate supabase/migrations/20261222070301_sho424_verified_shop_badge.sql | WHERE sp.shop_id = s.id AND sp.status = 'verified' AND sp.expires_on >= current_date), | WHERE sp.shop_id = s.id AND sp.status = 'verified'),
  * @mutate supabase/migrations/20261110195956_shops_paperwork_queue.sql | REVOKE ALL ON FUNCTION public.shops_admin_paperwork() FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_admin_paperwork() FROM PUBLIC;
  * @mutate supabase/migrations/20261110195956_shops_paperwork_queue.sql |        AND sp.status IN ('pending', 'verified')\n  ); |        AND sp.status IN ('pending')\n  );
  * @mutate supabase/migrations/20261110195956_shops_paperwork_queue.sql | REVOKE ALL ON TABLE public.shop_permits FROM PUBLIC, anon, authenticated; | REVOKE ALL ON TABLE public.shop_permits FROM PUBLIC, anon;

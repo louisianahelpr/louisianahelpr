@@ -81,6 +81,8 @@ export function categoryGroups(categories: ShopCategory[] | undefined): { slug: 
 // SHO-014: each badge's words come from the dictionary (shb.badge.<key>), so Español reads Spanish.
 // SHO-431: and what each one means, for the "What the badges mean" sheet.
 const BADGES: { key: keyof ShopBadges; label: MsgKey; meaning: MsgKey; icon: typeof IdCard }[] = [
+  // SHO-424: spec O11. Computed by shop_badges on every read; its words claim no ID check.
+  { key: "verified", label: "shb.badge.verified", meaning: "shb.badgeWhy.verified", icon: Store },
   { key: "id_checked", label: "shb.badge.id_checked", meaning: "shb.badgeWhy.id_checked", icon: IdCard },
   { key: "licensed", label: "shb.badge.licensed", meaning: "shb.badgeWhy.licensed", icon: BadgeCheck },
   { key: "insured", label: "shb.badge.insured", meaning: "shb.badgeWhy.insured", icon: ShieldCheck },

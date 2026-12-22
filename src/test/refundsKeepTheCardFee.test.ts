@@ -202,7 +202,7 @@ const REFUND_SITES: Array<{ file: string; key: string; kind: Kind; why: string; 
             "const { data, error } = await admin.rpc(\"shop_refund_to_send\", { p_refund_id: refundId });",
             "const row = ((data ?? []) as ShopRefundRow[])[0];",
           ],
-          call: "sendShopRefund(await stripeForOrder(admin, o, \"refund\"), admin, row)", calls: { sendShopRefund: 1 },
+          call: "sendShopRefund(await stripeForOrder(admin, o, \"refund\"), admin, row)", calls: { sendShopRefund: 2 },
         },
         {
           file: "supabase/functions/declutter-money/index.ts", rpc: "shop_refunds_due", row: "r",
@@ -210,7 +210,7 @@ const REFUND_SITES: Array<{ file: string; key: string; kind: Kind; why: string; 
             "const dueRefunds = await admin.rpc(\"shop_refunds_due\", { p_limit: BATCH });",
             "for (const r of (dueRefunds.data ?? []) as ShopRefundRow[]) {",
           ],
-          call: "sendShopRefund(stripe, admin, r)", calls: { sendShopRefund: 2 },
+          call: "sendShopRefund(stripe, admin, r)", calls: { sendShopRefund: 3 },
         },
         {
           // Helpr delivery (20261106194913): the delivery price alone, refund_cents = the order's frozen delivery_cents
@@ -220,7 +220,18 @@ const REFUND_SITES: Array<{ file: string; key: string; kind: Kind; why: string; 
             "const dueDelivery = await admin.rpc(\"shop_delivery_refunds_due\", { p_limit: BATCH });",
             "for (const r of (dueDelivery.error ? [] : (dueDelivery.data ?? [])) as ShopRefundRow[]) {",
           ],
-          call: "sendShopRefund(stripe, admin, r, \"delivery\")", calls: { sendShopRefund: 2 },
+          call: "sendShopRefund(stripe, admin, r, \"delivery\")", calls: { sendShopRefund: 3 },
+        },
+        {
+          // SHO-301 (20261222200304): part of the price an admin gave back, exactly a shop_refund_parts row's refund_cents
+          // (shop_refund_part_amounts); the shop side pays Stripe's fee, as every shop-pays refund does.
+          // shop-checkout sends the same row (as jsonb from shops_admin_refund_part) the moment the admin presses; counted there.
+          file: "supabase/functions/declutter-money/index.ts", rpc: "shop_refund_parts_due", row: "r", table: "shop_refund_parts",
+          chain: [
+            "const dueParts = await admin.rpc(\"shop_refund_parts_due\", { p_limit: BATCH });",
+            "for (const r of (dueParts.error ? [] : (dueParts.data ?? [])) as ShopRefundRow[]) {",
+          ],
+          call: "sendShopRefund(stripe, admin, r, \"part\")", calls: { sendShopRefund: 3 },
         },
       ],
       mentions: [
@@ -1281,20 +1292,23 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // member's own orders (Stripe ids and staff notes dropped); it records, changes and decides no refund or fee.
       // SHO-502 (20261221210909): + a read-only shop_specials section (the shop's own special); no refund or fee.
       export_my_data: "20261217024427_export_my_data_shops_money_and_details.sql d796eeabcb965e1c", // 2026-12-22 V-324: read only, adds the saved_addresses section, records no refund
-      shop_hand_refund_failed: "20261019071055_shops_refunds_cancels_strikes.sql ba27ff33a9f0c110",
+      shop_hand_refund_failed: "20261222200304_sho301_part_refunds.sql c6a145e8cc3783b9", // SHO-301 (owner 12-22, admin part refund): a part refund's money joins the recorded total and its debt; the whole-refund amounts are unchanged. Before: 
       shop_hold_order_for_hand_refund: "20261019071055_shops_refunds_cancels_strikes.sql 1e75907ab8fb3269",
       shop_money_rows_seed: "20261018211820_shops_handover_payout.sql 55e7c11ee19013d2",
       // SHO-485 (20261217025000, lane sho-07 12-16): only the buyer's capture words name a gift balance's part; the
       // amounts, the recorded card fee and every refund path are unchanged.
       shop_order_captured: "20261221210904_shops_notices_name_and_open_the_order.sql ec54f688523b9c76", // SHO-488/489 (12-21): notice words name the order and its link opens it; diffed against the last definition, no refund, amount or fee change. Before: // (train) SHO-244 next-step words merged into the SHO-485 notice: words only, no refund change. SHO-257 (20261206193851, fix queue 12-03 Q2-04): when the Helpr task cannot open after the capture, the order becomes a pickup and the delivery price goes back through shop_delivery_refund(o.id, 'no_helpr'), the existing no-Helpr refund of the whole delivery price (owner row 40, as shop_delivery_on_task_event 'unfilled'); the card-fee UPDATE is unchanged and the order's own refund is untouched. 20261204084657 (land #5157 review 12-06): restated byte for byte but one notice word ("Shops > Orders"), the fee math unchanged; S053 (20261112095500, lh-money-escrow PASS-with-notes on 80006657a1): the recorded card fee is the sale share of Stripe fee x paid / (paid + setup fee), capped at paid; still no refund. Shops H4 setup fee (lh-money-escrow PASS on 0a306f59cb): the card fee it records is Stripe's estimate on total + the one-time setup fee, capped at the order total; it records no refund. Helpr delivery (20261106194913, money review owed): it also opens the Helpr task; still no refund. Digital downloads (20261108185110, reviewed 11-08): the card-fee UPDATE is unchanged and runs before the digital branch, which only sends the two notices and returns; still no refund
       // 11-07 (20261107162454, option B): the order is found by the rest's PaymentIntent too; records a hand refund, no amount.
-      shop_record_hand_refund: "20261221210907_shops_refund_gift_share.sql 8a8234542cdbd12d", // SHO-307 (20261221210907): card-only orders are unchanged; a gift order's card part leaves its gift share out, and what is kept comes out of the card part. Before: // SHO-488/489 (12-21): notice words name the order and its link opens it; diffed against the last definition, no refund, amount or fee change. Before: // ml-sho-04 12-16 SHO-310: also tells the buyer of a closed hand refund (notice only). Before: SHO-448 (fix queue Q4-20): only v_full counts the setup fee the charge carried; it records a refund Stripe already made and sets no amount, so no fee rule changes
+      shop_record_hand_refund: "20261222200304_sho301_part_refunds.sql 480f151280d3e830", // SHO-301 (owner 12-22, admin part refund): a part refund's money joins the recorded total and its debt; the whole-refund amounts are unchanged. Before: SHO-307 (20261221210907): card-only orders are unchanged; a gift order's card part leaves its gift share out, and what is kept comes out of the card part. Before: // SHO-488/489 (12-21): notice words name the order and its link opens it; diffed against the last definition, no refund, amount or fee change. Before: // ml-sho-04 12-16 SHO-310: also tells the buyer of a closed hand refund (notice only). Before: SHO-448 (fix queue Q4-20): only v_full counts the setup fee the charge carried; it records a refund Stripe already made and sets no amount, so no fee rule changes
       // 11-07 (20261107162454, option B): a two-charge order's refund row is held for a person (status + reason only; the
       // amount is shop_refund_amounts', unchanged), and releasing it to the queue is refused.
       shop_refunds_two_charge_hold: "20261107162454_shops_custom_two_charge_payout.sql 746e06a19382376b",
       shop_orders_two_charge_hold_refunds: "20261107162454_shops_custom_two_charge_payout.sql 4efec5d23992ab63",
       shop_refund_amounts: "20261222200300_sho201_shop_fee_on_delivery.sql afbe77628994a77c", // SHO-201/SHO-321 (owner 12-22): the 5% sits on the shop's own delivery too, and that delivery fee goes back on a late cancel with no trip made; the card fee rule is unchanged. Before: SHO-307 (20261221210907): card-only orders are unchanged; a gift order's card part leaves its gift share out, and what is kept comes out of the card part. Before: // Q2111 (20261118060158, pass 2 11-18): tax kept on items + fee, never the delivery; fee policy per reason unchanged. Before that: S035 (20261112082518, lh-money-escrow): + the setup fee back on full_shop_pays_fee / full_platform_absorbs when the charge carried it (never keep_card_fee). Before that: Helpr delivery (money review owed): the delivery already refunded or earned by the Helpr is left out, the card fee prorated (declutter_card_fee_left). Custom orders slice 2a (20261106212437, money review owed): "paid" is the deposit while a deposit order's rest is unpaid; the fee policy per reason is unchanged. 11-07 (20261107162454, money review change 1): once the rest is paid the card fee is BOTH charges' fees (more kept, never less)
       shop_refund_executed: "20261103111244_money_webhooks_not_found_is_404.sql e33914e554c0bfea", // Q2390 p25: ERRCODE-only restatement (md5-verified); records Stripe's answer, writes no amount
+      // SHO-301: no whole refund after a part (this trigger only refuses), and which orders a part refund can touch.
+      shop_refund_not_after_part: "20261222200304_sho301_part_refunds.sql f683199eb896309c",
+      shop_refund_part_block: "20261222200304_sho301_part_refunds.sql cb25fd54951b03ce",
       shop_refund_fee_policy: "20261112220952_shops_preorder_buyer_cancel_full_refund.sql 65c6d12ecddcccb2", // S2-019: + preorder_buyer_cancelled under full_shop_pays_fee (PGlite shopsPreorderBuyerCancelFull). Before: orders 2b: + unpaid_close_tax under keep_card_fee. Preorders (money review owed): + preorder_shop_late / preorder_date_moved / preorder_goal_missed under full_shop_pays_fee; every other reason unchanged
       // Preorders (money review owed): goal missed / 7 days late -> shop_write_refund under full_shop_pays_fee, each order under its lock.
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
@@ -1343,7 +1357,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       shop_order_gift_refunded_cents: "20261221210907_shops_refund_gift_share.sql 01b0ad7aa0443cdf", // SHO-307: a read-only sum of one order's gift shares; records no refund
       shop_refund_restore_gift: "20261221210907_shops_refund_gift_share.sql 03ab89f785e896cf", // SHO-307: AFTER INSERT: puts that part back on the buyer's gift balance, once
       shop_refund_split_gift: "20261221210907_shops_refund_gift_share.sql 792d9b2c30effd23", // SHO-307: BEFORE INSERT: names the gift's part of the refund the row already holds, never changes refund_cents or kept_cents
-      shop_order_refunds_recorded_cents: "20261221210907_shops_refund_gift_share.sql f8dec347a3baf04f", // SHO-307 (20261221210907): card-only orders are unchanged; a gift order's card part leaves its gift share out, and what is kept comes out of the card part. Before: // Helpr delivery money review: a read-only sum of the Stripe-confirmed delivery and order refunds on the charge, so a payout from it reads it whole; records no refund
+      shop_order_refunds_recorded_cents: "20261222200304_sho301_part_refunds.sql ac36e9307be78f96", // SHO-301 (owner 12-22, admin part refund): a part refund's money joins the recorded total and its debt; the whole-refund amounts are unchanged. Before: SHO-307 (20261221210907): card-only orders are unchanged; a gift order's card part leaves its gift share out, and what is kept comes out of the card part. Before: // Helpr delivery money review: a read-only sum of the Stripe-confirmed delivery and order refunds on the charge, so a payout from it reads it whole; records no refund
       shops_shop_cancel_order: "20261221210904_shops_notices_name_and_open_the_order.sql f2183df7657f1efc", // SHO-488/489 (12-21): notice words name the order and its link opens it; diffed against the last definition, no refund, amount or fee change. Before: // 11-12 S010 leftover (lh-money-escrow PASS-with-notes): only the shop notice words changed; refund via shop_write_refund unchanged
     },
     statements: {
@@ -1362,6 +1376,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q2111: the taxed_base_cents column, its bounds CHECK, and the tax-kept CHECK reading it (no fee rule changes).
       "shop_refunds 20261118060158_shops_refund_tax_on_taxed_base.sql": ["501b5e5c58a71e13", "0a1a29b184c61ac1", "adc46e78f951cf08", "531a040e03c210ac", "782a69b4fa29a981"],
       // SHO-307: the gift_refund_cents column and its bounds; the "succeeded" and "settled in full" CHECKs read the card part (no fee rule changes).
+      "shop_refunds 20261222200304_sho301_part_refunds.sql": ["e628413f2ff87c85"],
       "shop_refunds 20261221210907_shops_refund_gift_share.sql": ["290da21d995e6126", "9133d3bf1f0a9935", "8e80c13288205e13", "1d7413536377e641", "ab0a6622dbbca0f2", "6c0bcc4d3bf1e08e", "ab0fba5e231ce20e", "a632ddf75b04c056", "9c133b463236edbd"],
     },
     bodies: {

@@ -387,6 +387,8 @@ export const enMoneyPages = {
   "mny.x.owedSeller": "Amount owed from a refunded sale",
   "mny.x.owedRefundOn": "From the refund on {items}",
   "mny.x.owedShipLabel": "Shipping label cost",
+  "mny.x.owedShopPart": "Part of a shop order given back to the buyer",
+  "mny.x.owedShopRefund": "A shop order refunded to the buyer after you were paid",
   "mny.x.owedSellerWhen": "Comes out of your next sale's payout",
   "mny.x.owedNothing": "Nothing to do now.",
   // FTUD-175: what happens with no more sales (accountPurge.findFeeDebtOwed keeps the account), and a way to question it.

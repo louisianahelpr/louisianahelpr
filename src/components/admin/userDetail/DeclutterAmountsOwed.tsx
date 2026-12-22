@@ -40,6 +40,9 @@ const REASON_WORDS: Record<string, string> = {
   ship_lost: "Parcel lost in the mail",
   delivery_raise: "Delivery pay raise refunded",
   shop_refund: "Shop refund",
+  // SHO-301 (20261222200304): given back after the shop was paid.
+  shop_part_refund: "Part of a shop order refunded",
+  shop_hand_refund: "Shop order refunded by hand",
   ship_label: "Shipping label",
   ship_void_rejected: "Unused label Stripe kept",
   ship_adjustment: "Shipping cost adjustment",

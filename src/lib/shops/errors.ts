@@ -260,6 +260,14 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   not_held_for_review: "This refund isn't held for review any more. Another admin may have handled it. Refresh the list.",
   hand_refund_short: "That Stripe refund is less than this refund owes. Once the buyer has the rest, use \"other:\" with the refund ids.",
   // SHO-421 (20261216121600): an admin's own order or strike (refund through shop-checkout's admin_refund).
+  // SHO-301 (20261222200304): an admin gives part of the price back.
+  order_not_charged_yet: "The buyer hasn't been charged for this order yet, so there is nothing to give back.",
+  part_refund_two_payments: "This order was paid in two parts, so give the money back in Stripe and record it here.",
+  order_already_refunded: "This order was already refunded.",
+  part_refund_decide_by_hand: "The bank or our team is already looking at the money for this order. Settle that first.",
+  part_refund_wait_for_handover: "This order isn't finished yet. Use the full refund, or wait until the buyer has it.",
+  part_refund_too_big: "That is more than what is left of the item price. Pick a smaller amount.",
+  part_already_refunded: "Part of this order was already given back. Give back more with Refund part instead of a full refund.",
   own_case: "Another admin must decide this, because it is your own order or strike.",
   // Shops H1 (20261105185006): messages with a shop.
   talk_not_found: "This chat isn't available.",

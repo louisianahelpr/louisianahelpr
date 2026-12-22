@@ -183,6 +183,8 @@ async function shopRefundExactShares(
     if (md.kind === "shop_refund" && typeof md.shop_refund_id === "string" && md.shop_refund_id && !md.shop_delivery_refund_id) {
       byRow.set(md.shop_refund_id, r);
     }
+    // SHO-301: a part refund is items, their fee and their tax only (no delivery, no setup fee): all of it is its share.
+    if (md.kind === "shop_refund" && md.shop_refund_part_id) exact.set(r.id, Math.max(0, Math.round(Number(r.amount ?? 0) || 0)));
   }
   if (byRow.size === 0) return exact;
   const { data, error } = await supabase

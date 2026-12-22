@@ -20,7 +20,8 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { adminRecordHandRefund, type AdminRefundReason } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { rpcErrorMessage } from "./adminRpcErrorCopy";
-import { HAND_OUTCOME } from "./adminShopsOrdersWords";
+import { HAND_OUTCOME, parseDollarsToCents } from "./adminShopsOrdersWords";
+import { PartRefund } from "./AdminShopsPartRefund";
 
 /** The full order id, a Copy button and the button that fills the hand-refund form with it. */
 export function OrderIdTools({ orderId, onRecord }: { orderId: string; onRecord: (orderId: string) => void }) {
@@ -33,6 +34,7 @@ export function OrderIdTools({ orderId, onRecord }: { orderId: string; onRecord:
       <span className="font-mono [overflow-wrap:anywhere] select-all">Order {orderId}</span>
       <Button type="button" size="sm" variant="outline" onClick={() => void copy()}>Copy id</Button>
       <Button type="button" size="sm" variant="outline" onClick={() => onRecord(orderId)}>Record a Stripe refund for this order</Button>
+      <PartRefund orderId={orderId} />
     </div>
   );
 }
@@ -60,14 +62,6 @@ export function useRefundPreview(orderId: string | null) {
 /** "Buyer gets $20.12 back", or nothing when the amount is not known. */
 export function refundBackWords(cents: number | null | undefined): string {
   return typeof cents === "number" ? `Buyer gets $${(cents / 100).toFixed(2)} back.` : "";
-}
-
-/** "12.34" or "$12.34" -> 1234 cents; anything else -> null. */
-function parseDollarsToCents(text: string): number | null {
-  const m = /^\$?\s*(\d{1,6})(?:\.(\d{1,2}))?$/.exec(text.trim());
-  if (!m) return null;
-  const cents = Number(m[1]) * 100 + Number((m[2] ?? "0").padEnd(2, "0"));
-  return cents > 0 ? cents : null;
 }
 
 /** `initialOrderId`: filled in by a row's "Record a Stripe refund for this order" (the parent remounts it by key). */

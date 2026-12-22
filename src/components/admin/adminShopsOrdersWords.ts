@@ -88,6 +88,14 @@ export function readyDay(date: string): string {
   return Number.isNaN(d.getTime()) ? date : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
+/** "12.34" or "$12.34" -> 1234 cents; anything else -> null. */
+export function parseDollarsToCents(text: string): number | null {
+  const m = /^\$?\s*(\d{1,6})(?:\.(\d{1,2}))?$/.exec(text.trim());
+  if (!m) return null;
+  const cents = Number(m[1]) * 100 + Number((m[2] ?? "0").padEnd(2, "0"));
+  return cents > 0 ? cents : null;
+}
+
 export const HAND_OUTCOME: Record<string, string> = {
   closed_refunded: "Recorded. The order is closed as refunded and the shop is not paid for it.",
   closed_partially_refunded: "Recorded. The order is closed as partly refunded; any shop payout is held for review.",
@@ -95,7 +103,7 @@ export const HAND_OUTCOME: Record<string, string> = {
   recorded_other_order: "That refund is already recorded on a different order. Nothing changed.",
   recorded_not_charged: "Recorded. The order was never recorded as charged, so it is held: check it.",
   recorded_row_already_settled: "Recorded. The app's own refund had already gone out: the buyer may have been refunded twice.",
-  recorded_after_payout: "Recorded. The shop had already been paid: recover it from the shop by hand.",
+  recorded_after_payout: "Recorded. The shop had already been paid, so what it was paid comes out of its next pay.",
   already: "This refund was already recorded.",
 };
 

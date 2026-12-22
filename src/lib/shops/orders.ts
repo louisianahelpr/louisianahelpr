@@ -672,6 +672,23 @@ export async function adminRefundOrder(orderId: string, reason: AdminRefundReaso
   return typeof data.refund_cents === "number" && data.refund_cents > 0 ? data.refund_cents : 0;
 }
 
+export type AdminPartReason = "damaged" | "missing" | "not_as_described" | "late" | "other";
+
+/** SHO-301: an admin gives part of the item price back; the server adds its share of the fee and the tax. The same
+ * `requestId` is the same refund, so a retry never pays twice. */
+export async function adminRefundPart(
+  orderId: string, itemsCents: number, reason: AdminPartReason, note: string, requestId: string,
+): Promise<{ refundCents: number; shopShareFrom: "payout" | "next_pay"; pending: boolean }> {
+  const data = await invokeShopCheckout({
+    action: "admin_partial_refund", order_id: orderId, items_cents: itemsCents, reason, note, request_id: requestId,
+  });
+  return {
+    refundCents: typeof data.refund_cents === "number" ? data.refund_cents : 0,
+    shopShareFrom: data.shop_share_from === "next_pay" ? "next_pay" : "payout",
+    pending: data.refund === "pending",
+  };
+}
+
 /**
  * Shops M3 (/code-review of shops-m3-v1 #1, v2 rule B): an admin records a refund made by hand
  * in the Stripe Dashboard. shop-checkout reads it from Stripe and records it only when it is a

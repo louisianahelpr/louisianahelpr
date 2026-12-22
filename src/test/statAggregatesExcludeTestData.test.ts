@@ -155,6 +155,8 @@ const ALLOWED: Record<string, string> = {
   shop_order_item_words: "logic: names the first item of one order in its notice (\"and N more\")",
   // SHO-405 (20261221210906): the caller's own shop chats waiting on them, for their own Messages badge.
   shop_talks_unread_count: "counts only the caller's own unread shop chats for their own badge, never a cross-member stat",
+  // SHO-263 (20261222200302): sums what ONE order's own payout took back per debt, to put that debt back; payout arithmetic.
+  shops_report_problem_after_handover: MONEY,
   shop_order_refunds_recorded_cents: MONEY, // Helpr delivery (20261106194913): one order's own recorded refunds
   // Q2106 S3b (20261105030604): one order's gift paid less what was already restored to the gift balance; refund arithmetic.
   declutter_order_gift_net_cents: MONEY,

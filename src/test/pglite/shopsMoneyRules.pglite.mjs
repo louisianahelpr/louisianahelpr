@@ -148,7 +148,7 @@ await section("SHO-321: the shop's delivery fee goes back on a late cancel when 
   check(due.length === 1 && due[0].reason === "no_trip" && due[0].refund_cents === 800, "one refund row is waiting to be sent", due);
   check((await rows("SELECT * FROM public.shop_delivery_refunds_due(50) d WHERE d.order_id = $1", [id])).length === 1, "and the sender picks it up");
   const note = await one("SELECT message FROM public.notifications WHERE user_id = $1 AND title = 'Order cancelled' AND link LIKE '%' || $2", [BUYER, id]);
-  check(/Its \$8 delivery fee is coming back/.test(note?.message), "the buyer is told", note);
+  check(/The \$8 you paid for delivery is coming back/.test(note?.message), "the buyer is told", note);
 
   const left = await order({ delivery: 800, readyInDays: 0, handover_mode: "porch" });
   await seed(() => insert("shop_handovers", { order_id: left, ready_photo_path: HANDOVER_PHOTO(left), ready_at: new Date() }));

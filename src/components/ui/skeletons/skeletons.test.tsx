@@ -33,7 +33,9 @@ const cases = [
     el: <JobCardSkeleton />,
     frame: JOB_CARD_ROW_FRAME,
     source: "JobCard (cardGeometry)",
-    minBones: 5,
+    // 5 until 2026-12-22: the Jobs feed became the quiet row (JobQuietRow: title, price, one grey line, no photo
+    // tile), so its placeholder has exactly those three bones.
+    minBones: 3,
   },
   {
     name: "ApplicationCardSkeleton",

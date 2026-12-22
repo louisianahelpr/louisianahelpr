@@ -23,7 +23,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { guideBySlug, loadGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
 import { SPONSOR_GIFT_TYPES, SPONSOR_GIFT_TYPE_LABELS } from "@/content/giftGuideSponsorGiftTypes";
 import GiftGuides from "@/pages/info/GiftGuides";
@@ -42,6 +42,10 @@ const renderSponsors = () =>
     </MemoryRouter>,
   ).container;
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("25 Days sponsors guide: the gift type in the price slot (owner 11-22)", () => {
   it("names exactly the rows with no price, each with one label from the vocabulary", () => {
     // 69 of 104 rows had no price, measured 2026-11-22 (consistency audit #9).
@@ -53,6 +57,8 @@ describe("25 Days sponsors guide: the gift type in the price slot (owner 11-22)"
   });
 
   it("draws the label where the price sits, in the price's style; priced rows keep their price; no grey gift line", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] }); // a price over 30 days old is hidden (PRICE_MAX_AGE_DAYS), so the day is pinned
+    vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
     await loadGuidePicks("25-days-sponsors");
     expect(guideBySlug("25-days-sponsors")!.picks.length).toBe(CHUNK.picks.length);
     const c = renderSponsors();

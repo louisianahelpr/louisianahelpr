@@ -13,6 +13,11 @@
  * Design audit A J5 (owner approved 11-08): the price moves from rust to INK (--foreground), 16 px bold, so burnt
  * sienna keeps its meaning for "urgent" and warnings. The class stays the same: every rule that colours a
  * .money-chip names ONE token (now ink), and the computed colour is that token.
+ *
+ * The one exception (owner 2026-12-21, the quiet Jobs list; kept 2026-12-22: "job prices stay rust"): a price inside
+ * a feed row, exactly `[data-feed-row] .money-chip`, wears --sienna-ink. One rule, that selector, that token; every
+ * other rule still has to be ink.
+ * @mutate src/index.css | [data-feed-row] .money-chip, [data-feed-row] .money-chip * { color: hsl(var(--sienna-ink)) !important; } | [data-feed-row] .money-chip, [data-feed-row] .money-chip * { color: hsl(var(--burnt-sienna)) !important; }
  * @mutate src/index.css | .money-chip, .money-chip * { color: hsl(var(--foreground)) !important; } | .money-chip, .money-chip * { color: hsl(var(--burnt-sienna)) !important; }
  *
  * NO PILL (lead decision 11-03 for the owner, Q2036: "show the price as plain
@@ -32,6 +37,9 @@ import { MoneyChip } from "@/components/job/MoneyChip";
 
 const css = blankCssComments(readFileSync(resolve(__dirname, "..", "index.css"), "utf8"));
 
+/** The feed row's own rust price: the only colour rule that is not ink (owner 2026-12-21). */
+const FEED_ROW_SELECTOR = "[data-feed-row] .money-chip, [data-feed-row] .money-chip *";
+
 /** Top-level-or-nested plain rules whose selector names .money-chip and whose body sets `color`. */
 function moneyChipColourRules(): string[] {
   const out: string[] = [];
@@ -49,7 +57,11 @@ describe("a job card's price wears ink, one colour rule (spec §1.1; J5 11-08)",
   it("every stylesheet rule that colours a .money-chip names the money token", () => {
     const rules = moneyChipColourRules();
     expect(rules.length).toBeGreaterThan(0);
-    for (const r of rules) {
+    const feedRow = rules.filter((r) => r.startsWith(FEED_ROW_SELECTOR));
+    expect(feedRow).toEqual([`${FEED_ROW_SELECTOR} { color: hsl(var(--sienna-ink)) !important; }`]);
+    const others = rules.filter((r) => !feedRow.includes(r));
+    expect(others.length).toBeGreaterThan(0);
+    for (const r of others) {
       const colour = r.match(/(^|[;\s{])color\s*:\s*([^;]+)/)?.[2] ?? "";
       expect(colour, r).toMatch(/hsl\(var\(--foreground\)\)/);
     }
@@ -81,6 +93,28 @@ describe("a job card's price wears ink, one colour rule (spec §1.1; J5 11-08)",
       style.remove();
       ref.remove();
       plain.remove();
+    }
+  });
+
+  it("computed: inside a feed row the same chip is the row's rust, not ink", () => {
+    const style = document.createElement("style");
+    style.textContent = `:root { --foreground: 120 100% 25%; --sienna-ink: 0 100% 25%; }\n${moneyChipColourRules().join("\n")}`;
+    document.head.appendChild(style);
+    const ref = document.createElement("span");
+    ref.style.color = "hsl(var(--sienna-ink))";
+    const ink = document.createElement("span");
+    ink.style.color = "hsl(var(--foreground))";
+    document.body.append(ref, ink);
+    try {
+      const rust = getComputedStyle(ref).color;
+      expect(rust).not.toBe(getComputedStyle(ink).color);
+      const { container } = render(<div data-feed-row=""><MoneyChip amount="90" /></div>);
+      const amount = container.querySelector(".money-chip")!.firstElementChild as HTMLElement;
+      for (const el of [amount, amount.firstElementChild as HTMLElement]) expect(getComputedStyle(el).color).toBe(rust);
+    } finally {
+      style.remove();
+      ref.remove();
+      ink.remove();
     }
   });
 

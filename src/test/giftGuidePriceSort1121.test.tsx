@@ -133,6 +133,8 @@ const checked = () => {
 
 describe("the sort control on the page (owner 11-21)", () => {
   it.each(["her", "him", "kids", "mom", "dad"])("/gift-guides/%s opens on Recommended (low to high with no clicks) and flips to high to low", async (slug) => {
+    vi.useFakeTimers({ toFake: ["Date"] }); // a price over 30 days old is hidden (PRICE_MAX_AGE_DAYS), so the day is pinned
+    vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
     await act(async () => { await loadGuidePicks(slug); });
     const { container } = renderAt(`/gift-guides/${slug}`);
     // No big two-button toggle above the list any more; the menu lives in the header's tool row.

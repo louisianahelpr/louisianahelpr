@@ -57,6 +57,7 @@
  * in both directions: a guard satisfiable OR breakable by the prose explaining
  * it is not checking anything.
  *
+ * @mutate scripts/back-control-inventory.mjs | ?? WORDED_LABEL.exec(tag)?.[1] ?? | ??
  * @mutate src/components/BackButton.tsx | BACK_BUTTON_BOX_CLASS} ctl-exit flex | BACK_BUTTON_BOX_CLASS} rounded-md flex
  * @mutate src/components/ui/dialog.tsx | flex items-center justify-center text-muted-foreground | flex items-center justify-center text-muted-foreground hover:-translate-y-px
  */
@@ -123,6 +124,13 @@ describe("every way out of a surface looks the same", () => {
       "src/components/PageHeader.tsx",
     ])
       expect(files, `${f} dropped out of the back-control inventory`).toContain(f);
+    // A close X whose aria-label is worded, wordInLang("key", "Close"), is still a close X (2026-12-22).
+    for (const f of [
+      "src/pages/profile/petProfiles/PetForm.tsx",
+      "src/components/profile/SavedHelpersTab.tsx",
+      "src/components/wallet/PayoutCelebration.tsx",
+    ])
+      expect(own.map((c) => c.file), `${f}'s worded close dropped out of the inventory`).toContain(f);
     // And the `<BackButton>` delegate arm is alive — those are the call sites
     // that inherit the shape rather than restating it.
     expect(delegates.length).toBeGreaterThanOrEqual(3);

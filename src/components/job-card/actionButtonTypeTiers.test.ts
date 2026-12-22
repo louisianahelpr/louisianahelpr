@@ -84,6 +84,9 @@ const NOT_ACTION_ROWS = new Set([
   // The poster's half of the same job page bar (moved out of JobPage.tsx, 10-31): its primary and its
   // Message / Edit / Cancel / More buttons are the page bar's spec sizes, not the step row's chips.
   "src/pages/jobs/jobPage/posterPageActions.tsx",
+  // The job details' "Show more" text link and its paragraph, moved word for word out of JobPage.tsx (2026-12-22):
+  // a link inside the page's text, never in the step row.
+  "src/pages/jobs/jobPage/JobDetailsText.tsx",
   // The viewer's one button (Apply, View application, ...), moved out of JobPage.tsx for its 600-line cap (11-21).
   "src/pages/jobs/jobPage/ViewerPrimaryBar.tsx",
   // Job page v2 (owner 11-01, mockups 4-5): the page's own action row (both sides), page-level buttons at the

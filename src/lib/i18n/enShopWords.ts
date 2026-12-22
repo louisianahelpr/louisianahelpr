@@ -218,7 +218,7 @@ export const enShopWords = {
   "she.invalid_terms": "Something changed. Reload the shop and try again.",
   "she.payment_unavailable": "Payments aren't available right now. Nothing was charged. Please try again in a few minutes.",
   "she.invalid_address": "Enter the street, city and 5-digit ZIP code to deliver to.",
-  "she.address_not_found": "We couldn't find that address. Check the street, city and ZIP code.",
+  "she.address_not_found": "We couldn’t find that address. Check the street, city and ZIP code.",
   "she.geocode_unavailable": "We couldn't look up that address just now. Nothing was charged. Try again in a minute.",
   "she.invalid_delivery_choice": "Choose pickup or a delivery, then look again at the price.",
   "she.delivery_rate_changed": "The Helpr delivery price changed. Look at the new price, then send the order again. Nothing was charged.",

@@ -376,8 +376,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
       {/* ONE BOX on the desktop website (owner: "merge into 1"). The header
           used to be the scaffold's own floating title card, so the screen was
           two stacked liquid-glass boxes with a gap between them saying one
-          thing between them. On desktop it is now the panel's first child,
-          under a hairline, so the count + controls sit directly on top of the
+          thing between them. On desktop it is now the panel's first child, so the count + controls sit directly on top of the
           cards they describe.
 
           Phone and native keep the two-card stack: there the header carries
@@ -389,10 +388,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
         titleCardClassName="" oneBlur tightGutter
       >
           {isWebDesktop && (
-            <div
-              className="shrink-0 -ml-px -mt-px pb-1"
-              style={{ borderBottom: "1px solid hsl(var(--olivewood) / 0.12)" }}
-            >
+            // V-043: no line of its own; the tabs row (SectionTabs) already draws one, and two stacked read as a glitch.
+            <div className="shrink-0 -ml-px -mt-px pb-1" data-jobs-panel-header="">
               {headerEl}
             </div>
           )}

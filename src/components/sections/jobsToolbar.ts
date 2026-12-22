@@ -6,13 +6,12 @@
  * are the same box on every tab, so switching tabs moves nothing:
  *   - JOBS_TOOLBAR_ROW: the row itself, 46px (the status chips' 44px plus their scroller's 2px), no side
  *     inset of its own, so its left edge is the tabs' left edge;
- *   - JOBS_TOOLBAR_LINE_CLASS / _STYLE: on the desktop website, the box under the row with the hairline,
- *     4px below the row, across the whole panel (Browse: over the list AND the map, as Posted's spans).
+ *   - JOBS_TOOLBAR_LINE_CLASS: on the desktop website, the box around the Posted / Working row, 4px below it.
+ *     It drew a hairline until V-043 (12-21): Browse lost its row on 10-28 and has no such line, and the tabs
+ *     row already draws one, so Posted had two lines under its tabs and Browse one.
  * Measured at 1440 and 375 with getBoundingClientRect (~/.lh-shots/jobs-search-inline-1027/).
  * Guard: src/test/jobsToolbarRowIsOneRow.test.tsx.
  */
 export const JOBS_TOOLBAR_ROW = "flex min-h-[46px] min-w-0 items-center gap-2";
 
 export const JOBS_TOOLBAR_LINE_CLASS = "shrink-0 -ml-px -mt-px pb-1";
-
-export const JOBS_TOOLBAR_LINE_STYLE = { borderBottom: "1px solid hsl(var(--olivewood) / 0.12)" } as const;

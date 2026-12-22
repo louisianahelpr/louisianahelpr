@@ -9,7 +9,7 @@
  *     as the posted screen": Browse's "N jobs" row was 61px tall with a 16px inset and its hairline spanned
  *     the list column only (273-867 at 1440), Posted's chip row 46px with no inset and its hairline across the
  *     panel (272-1415); at 375 Browse's row was 40px, Posted's 46px. Every tab now draws the same row box
- *     (jobsToolbar.ts) and, on the desktop website, the same hairline box across the whole panel.
+ *     (jobsToolbar.ts) and, on the desktop website, the same box across the whole panel. (Its hairline went with V-043: the tabs row draws the one line.)
  * Then (owner, 2026-10-28, /jobs at 1440): "move the 1 next to browse and the search filter and map up onto the
  * other line above to save space": on the desktop website Browse has NO row of its own; its count sits beside
  * "Browse" and its search, filters and map at the tabs row's end. And on a PHONE (owner, 2026-10-28, ~900px window:
@@ -38,7 +38,7 @@ import { MemoryRouter } from "react-router-dom";
 import { blankComments } from "./helpers/blankNonCode";
 import { InlineListSearch } from "@/components/sections/InlineListSearch";
 import { EmbeddedActivityHeader } from "@/components/job-card/embeddedActivity";
-import { JOBS_TOOLBAR_LINE_CLASS, JOBS_TOOLBAR_LINE_STYLE, JOBS_TOOLBAR_ROW } from "@/components/sections/jobsToolbar";
+import { JOBS_TOOLBAR_LINE_CLASS, JOBS_TOOLBAR_ROW } from "@/components/sections/jobsToolbar";
 import { CHIP } from "@/components/ui/chipClasses";
 
 // Posted / Working's icon beside the gear is the desktop website's; on a phone the tab's search is the top bar's
@@ -152,7 +152,7 @@ describe("the search opens in place, focused, and closes back into its icon", ()
   });
 });
 
-describe("Browse, Posted and Working draw the same row box and the same hairline", () => {
+describe("Browse, Posted and Working draw the same row box, with no line of its own", () => {
   const dash = read("src/pages/home/Dashboard.tsx");
   const list = read("src/components/job-card/JobListPage.tsx");
   const head = read("src/components/job-card/embeddedActivity.tsx");
@@ -179,11 +179,10 @@ describe("Browse, Posted and Working draw the same row box and the same hairline
     expect(jobs).toContain("browseCount={browse?.count}");
     // ...then the Jobs settings gear, last (owner 2026-10-28: "move gear down with the other icons").
     expect(jobs).toContain("end={<>{browse?.end}<SectionSettingsButton settings={JOBS_SETTINGS} /></>}");
-    // Posted / Working keep their chip row: the literal box (jobsTabsStayPut reads it) wears the shared line.
+    // Posted / Working keep their chip row: the literal box (jobsTabsStayPut reads it) is the shared one, with no line (V-043).
     const at = list.indexOf("{isWebDesktop && (");
-    const box = /className="([^"]*)"\s+style=\{\{ borderBottom: "([^"]*)" \}\}/.exec(list.slice(at, at + 400));
+    const box = /<div className="([^"]*)" data-jobs-panel-header="">/.exec(list.slice(at, at + 400));
     expect(box, "JobListPage's desktop header box").not.toBeNull();
     expect(box![1]).toBe(JOBS_TOOLBAR_LINE_CLASS);
-    expect(box![2]).toBe(JOBS_TOOLBAR_LINE_STYLE.borderBottom);
   });
 });

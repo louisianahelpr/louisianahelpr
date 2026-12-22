@@ -31,7 +31,7 @@ export const DEVICES = {
 const MAX_BYTES = 300 * 1024;
 
 async function main(rawDir, outDir) {
-  const { chromium } = await import("playwright");
+  const { chromium } = await import("@playwright/test");
   const b64 = (p) => readFileSync(p).toString("base64");
   const font = b64("public/fonts/bodoni-moda-normal-latin.woff2");
   // Every raw frame is read before anything is written, so the raw and out folders may be the same one.

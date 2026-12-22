@@ -37,7 +37,7 @@ interface HelprFaultDisputeDialogProps {
  * Q2082 (b), owner 2026-10-18 ("J4"): the dispute tools' "Helpr at fault".
  * The poster reported a no-show or a backout as a dispute; the admin rules the
  * Helpr at fault and create-payment's admin_refund_dispute refunds the poster
- * in full (less a first job's $2 setup fee), bills the Helpr the card fee and
+ * in full, bills the Helpr the card fee and
  * gives them a strike.
  */
 export const HelprFaultDisputeDialog = ({ job, profiles, onClose, onDone }: HelprFaultDisputeDialogProps) => {

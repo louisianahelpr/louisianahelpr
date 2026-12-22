@@ -149,18 +149,16 @@ function SavedAddressesDialog({ open, onOpenChange }: { open: boolean; onOpenCha
             )}
           </DialogBody>
           <DialogFooter>
-            {draft ? (
-              <>
-                <DialogSecondaryAction onClick={() => setDraft(null)}>{t("acct.addr.back")}</DialogSecondaryAction>
-                <DialogPrimaryAction disabled={!ready || busy} onClick={(e) => { e.preventDefault(); save(); }}>{t("acct.addr.save")}</DialogPrimaryAction>
-              </>
-            ) : (
-              <>
-                <DialogSecondaryAction onClick={() => close(false)}>{t("acct.cards.close")}</DialogSecondaryAction>
-                {rows && rows.length < SAVED_ADDRESSES_MAX && (
-                  <DialogPrimaryAction disabled={busy} onClick={(e) => { e.preventDefault(); setDraft(BLANK); }}>{t("acct.addr.add")}</DialogPrimaryAction>
-                )}
-              </>
+            <DialogSecondaryAction onClick={() => (draft ? setDraft(null) : close(false))}>
+              {draft ? t("acct.addr.back") : t("acct.cards.close")}
+            </DialogSecondaryAction>
+            {(draft || (rows && rows.length < SAVED_ADDRESSES_MAX)) && (
+              <DialogPrimaryAction
+                disabled={busy || (!!draft && !ready)}
+                onClick={(e) => { e.preventDefault(); if (draft) save(); else setDraft(BLANK); }}
+              >
+                {draft ? t("acct.addr.save") : t("acct.addr.add")}
+              </DialogPrimaryAction>
             )}
           </DialogFooter>
         </DialogContent>

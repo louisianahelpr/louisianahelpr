@@ -461,7 +461,7 @@ function useFlaggedJobCount(enabled: boolean) {
     queryKey: flaggedJobCountKey,
     queryFn: async () => {
       const res = await supabase.rpc("admin_flagged_job_count");
-      if (res.error && isMissingRpcNamed(res.error, "admin_flagged_job_count")) return 0;
+      if (res.error && isMissingRpcNamed(res.error, "admin_flagged_job_count")) return null;
       return unwrap(res) ?? 0;
     },
     enabled,
@@ -508,7 +508,7 @@ export function useAdminPendingCounts(wanted: boolean): { data: PendingCounts; i
   // Design audit area 10 #5: a test-marked report is never counted.
   const reportsN = reports.data ? reports.data.filter((r) => !r.test_marked).length : undefined;
   const ownReads = useMemo<PendingCounts>(
-    () => ({ ...queues.data, stalled: stalled.data, disputes: disputes.data, reports: reportsN, support: supportN, declutter: declutter.data, shops: shops.data, jobs: jobs.data }),
+    () => ({ ...queues.data, stalled: stalled.data, disputes: disputes.data, reports: reportsN, support: supportN, declutter: declutter.data, shops: shops.data, jobs: jobs.data ?? undefined }),
     [queues.data, stalled.data, disputes.data, reportsN, supportN, declutter.data, shops.data, jobs.data],
   );
   const counts = server.data;

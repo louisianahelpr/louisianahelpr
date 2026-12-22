@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { serviceDate } from "./homeHistoryDates";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useQuery } from "@tanstack/react-query";
 import { Gift, Loader2, Share2 } from "lucide-react";
@@ -67,6 +68,9 @@ interface WrappedPostedJob extends PosterChargedJob {
   helper_id: string | null;
   status: string;
   payment_status: string | null;
+  created_at: string;
+  poster_completed_at: string | null;
+  helper_completed_at: string | null;
 }
 
 async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<WrappedStats> {
@@ -88,6 +92,17 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
     (ids) => ({ ids, error: null as unknown }),
     (error: unknown) => ({ ids: new Set<string>(), error }),
   );
+  // FTU-0647: finished work belongs to the year it was DONE (serviceDate, the date Home history files it under), so a
+  // job posted in December and finished in January is this year's. Both job reads take any row posted or finished in
+  // the window; the exact day is decided below.
+  const touchedThisYear = ["created_at", "poster_completed_at", "helper_completed_at"]
+    .map((col) => `and(${col}.gte.${yearStart},${col}.lte.${yearEnd})`)
+    .join(",");
+  const inYear = (iso: string | null | undefined) => {
+    const ms = Date.parse(iso ?? "");
+    return ms >= Date.parse(yearStart) && ms <= Date.parse(yearEnd);
+  };
+
   const [postedRes, completedRes, reviewsGivenRes, reviewsReceivedRaw, profileRes] = await Promise.all([
     // `status` is selected so the MONEY figure below can be scoped to jobs
     // that actually happened. The row count stays every posted job.
@@ -95,22 +110,20 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
     // charged (posterPaidDollars), the same figure Home history shows per job.
     // onboarding_fee_amount is ahead of the db on some deploys, hence readJobsAheadOfDb.
     readJobsAheadOfDb(
-      "id, budget, category, helper_id, status, payment_status, customer_fee_amount, urgent_fee, sales_tax_amount, onboarding_fee_amount",
+      "id, budget, category, helper_id, status, payment_status, customer_fee_amount, urgent_fee, sales_tax_amount, onboarding_fee_amount, created_at, poster_completed_at, helper_completed_at",
       (columns) =>
         supabase
           .from("jobs")
           .select(columns)
           .eq("customer_id", userId)
-          .gte("created_at", yearStart)
-          .lte("created_at", yearEnd),
+          .or(touchedThisYear),
     ),
     supabase
       .from("jobs")
-      .select("id, budget, category, customer_id, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, urgent_fee, helpers_needed, is_group_job, payment_status, status")
+      .select("id, budget, category, customer_id, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, urgent_fee, helpers_needed, is_group_job, payment_status, status, created_at, poster_completed_at, helper_completed_at")
       .eq("helper_id", userId)
       .eq("status", "completed")
-      .gte("created_at", yearStart)
-      .lte("created_at", yearEnd),
+      .or(touchedThisYear),
     supabase
       .from("reviews")
       .select("id, rating")
@@ -187,8 +200,11 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
   // of that). A never-paid job is a draft, not a posted job: it leaves the
   // Posted list, its tab counts and Next up through `jobIsUnfundedDraft`, so
   // it leaves this year too.
-  const posted = ((postedRes.data ?? []) as unknown as WrappedPostedJob[]).filter((j) => !jobIsUnfundedDraft(j));
-  const completed = completedRes.data ?? [];
+  const postedRows = ((postedRes.data ?? []) as unknown as WrappedPostedJob[]).filter((j) => !jobIsUnfundedDraft(j));
+  // Posted this year (an activity count) and finished this year (money and people) are two different sets (FTU-0647).
+  const posted = postedRows.filter((j) => inYear(j.created_at));
+  const finished = postedRows.filter((j) => j.status === "completed" && inYear(serviceDate(j)));
+  const completed = (completedRes.data ?? []).filter((j) => inYear(serviceDate(j)));
   const reviewsGiven = reviewsGivenRes.data ?? [];
   const reviewsReceived = reviewsReceivedRes.data ?? [];
 
@@ -201,8 +217,7 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
   // analytics, money-reconciliation all `.eq("status","completed")`).
   // `jobsPosted` below intentionally still counts every posted job — that one
   // is an activity count, not a money claim.
-  const totalSpent = posted
-    .filter((j) => j.status === "completed")
+  const totalSpent = finished
     .reduce((acc, j) => acc + posterPaidDollars(j), 0);
   // Total earned = take-home as on /work-record and Earnings: a job already paid out counts its transfer
   // (payout_transfers; Q1273: the one that bore the setup fee reads it lower), the rest resolve per job in
@@ -221,28 +236,20 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
   // Unique people worked with — union of helper_ids from posted jobs (who accepted)
   // and customer_ids from completed helper jobs. FTU-0647: finished posted jobs only (a cancelled one kept its helper_id).
   const peopleWorkedWith = new Set<string>([
-    ...posted.filter((j) => j.status === "completed").map((j) => j.helper_id).filter(Boolean) as string[],
+    ...finished.map((j) => j.helper_id).filter(Boolean) as string[],
     ...completed.map((j) => j.customer_id).filter(Boolean) as string[],
   ]);
 
   // Top category by count across both sides
   const categoryCount: Record<string, number> = {};
-  for (const j of [...posted, ...completed]) {
+  for (const j of [...new Set([...posted, ...finished]), ...completed]) {
     if (j.category) categoryCount[j.category] = (categoryCount[j.category] ?? 0) + 1;
   }
   const topCategory =
     Object.keys(categoryCount).sort((a, b) => (categoryCount[b] ?? 0) - (categoryCount[a] ?? 0))[0] ?? null;
 
-  // AVERAGE rating received, not the best one.
-  //
-  // This was `Math.max(...receivedRatings)`, labelled "best rating". A helper
-  // with 5, 3 and 4 read "5.0" — the same 5.0 their /profile prints only when
-  // every review is a five. A max over a rating set is not a fact about the
-  // year, it is a fact about the single kindest reviewer, and on a card built
-  // to be shared it is the number a stranger reads as the person's standing.
-  // The mean is what /profile, the applicant list and every other rating
-  // surface show (`get_public_profile_stats` / `reviewStats.ts`), so this now
-  // agrees with them instead of quietly out-ranking them.
+  // AVERAGE rating received, the figure every other rating surface shows (reviewStats.ts), never the best single one:
+  // a max is about the kindest reviewer, and on a shared card a stranger reads it as the person's standing.
   const receivedRatings = reviewsReceived.map((r) => r.rating).filter((r): r is number => typeof r === "number");
   const avgRating =
     receivedRatings.length > 0
@@ -279,14 +286,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
   // to drop the suffix AND reorder the words ("Helpr Wrapped 2026"), so the
   // one month the feature is at its most shareable was the one month its tab
   // stopped looking like the rest of the app.
-  // `isReady` is still read below to tell "auth is resolving" apart from
-  // "resolved, no user" in the query gate — but the redirect that used to live
-  // here is gone. It bounced to /login once auth resolved with no user, which
-  // was correct for a standalone /wrapped route and is now BOTH dead and wrong:
-  // this renders inside Profile, which is already behind <ProtectedRoute>, so
-  // the branch can never fire — and if it somehow did, it would yank a signed-in
-  // person off the Profile screen they are standing on. Route-shaped logic does
-  // not belong in a tab body.
+  // `isReady` tells "auth is resolving" from "no user" in the query gate; ProtectedRoute owns the redirect.
   const { user, isReady } = useAuthReady();
   const [isSharing, setIsSharing] = useState(false);
 

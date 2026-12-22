@@ -30,8 +30,8 @@ describe("Help center answers for a first-timer", () => {
   it("FTU-0947: Finding Work says what happens after the hire", () => {
     const a = item(FAQ_SECTIONS, "Finding Work", "What happens after I'm hired?")?.a ?? "";
     expect(a).toMatch(/street address/);
-    expect(a).toMatch(/set up payouts with Stripe/);
-    expect(a).toMatch(/pay is held until payouts are set up/);
+    expect(a).toMatch(/add your bank with Stripe/);
+    expect(a).toMatch(/pay is held until you do/);
     expect(a).toMatch(/Confirm they've arrived/);
     expect(item(FAQ_SECTIONS_ES, "Finding Work", "¿Qué pasa después de que me contratan?")?.a).toMatch(/Stripe/);
   });

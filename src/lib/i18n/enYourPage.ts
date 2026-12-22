@@ -67,13 +67,13 @@ export const enYourPage = {
   "yp.you.count.buying": "{n} in progress",
   "yp.you.count.none": "None yet",
   // Audit 11-30 High #8: the You page's payout status row (PayoutStatusRow.tsx).
-  "yp.payout.setupLead": "Set up payouts.",
-  "yp.payout.setupRest": "Add your bank so you can get paid.",
+  "yp.payout.setupLead": "Add your bank.",
+  "yp.payout.setupRest": "It's how you get paid.",
   "yp.payout.checkingLead": "Stripe is checking your bank.",
   "yp.payout.checkingRest": "There's nothing you need to do.",
   "yp.payout.errLead": "We couldn't check your payout account.",
   "yp.payout.errRest": "Check it before you count on getting paid.",
-  "yp.payout.setUp": "Set up",
+  "yp.payout.setUp": "Add bank",
   "yp.payout.retry": "Retry",
   // Audit 11-30 High #8: the gift guides way in on Home and You (GiftGuidesPromo, YouMenu). The guides page itself is English.
   "yp.giftGuides": "Holiday gift guides",

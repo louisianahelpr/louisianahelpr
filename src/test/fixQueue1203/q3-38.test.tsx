@@ -24,7 +24,7 @@
  * Supabase doubled, so nothing reaches either.
  *
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     return when ? `${what}: ${when}.${photo}` : "Open the sale to see how and when they'll pick it up."; |     return "Open the sale to see how and when they'll pick it up.";
- * @mutate supabase/functions/_shared/declutterSellerEmail.ts |         next?.needsPayoutSetup ? " Set up payouts now so we can send it." : ""}`, |         ""}`,
+ * @mutate supabase/functions/_shared/declutterSellerEmail.ts |         next?.needsPayoutSetup ? " Add your bank now so we can send it." : ""}`, |         ""}`,
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     const upcoming = Number.isFinite(startMs) && startMs > Date.now(); |     const upcoming = Number.isFinite(startMs);
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |   if (h === "ship") return "Ship it as shown in the sale."; |   if (h === "ship") return "Open the sale to see the next step.";
  * @mutate src/components/declutter/SellerSetup.tsx | {!needs.times && savedWindows.length > 0 && ( | {false && (
@@ -182,12 +182,12 @@ describe("Q3-38 edge: the seller's \"You sold\" email", () => {
     expect(helpr).not.toMatch(/porch/i);
   });
 
-  it("FTU-1198: a seller with no ready payout account is asked to set up payouts; a ready one is not", async () => {
-    expect((await pay({ handover: "porch" }, { stripe_account_id: null }))?.props.message).toMatch(/ Set up payouts now so we can send it\.$/);
+  it("FTU-1198: a seller with no ready payout account is asked to add your bank; a ready one is not", async () => {
+    expect((await pay({ handover: "porch" }, { stripe_account_id: null }))?.props.message).toMatch(/ Add your bank now so we can send it\.$/);
     resetEmailMocks();
-    expect((await pay({ handover: "porch" }, { stripe_account_id: "acct_x", stripe_payouts_enabled: false }))?.props.message).toMatch(/Set up payouts now/);
+    expect((await pay({ handover: "porch" }, { stripe_account_id: "acct_x", stripe_payouts_enabled: false }))?.props.message).toMatch(/Add your bank now/);
     resetEmailMocks();
-    expect((await pay({ handover: "porch" }, READY))?.props.message).not.toMatch(/Set up payouts/);
+    expect((await pay({ handover: "porch" }, READY))?.props.message).not.toMatch(/Add your bank/);
   });
 
   it("FTU-0572: the Spanish email has the same branches", async () => {

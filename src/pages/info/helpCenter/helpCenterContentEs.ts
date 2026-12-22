@@ -145,7 +145,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     id: "wheres-my-pay",
     title: "¿Dónde está mi pago?",
     steps: [
-      "Abra el trabajo en Trabajos › Trabajando. Si le aparece Configurar pagos, tóquelo. Su pago espera hasta que Stripe tenga los datos de su banco.",
+      "Abra el trabajo en Trabajos › Trabajando. Si le aparece Agregar su banco, tóquelo. Su pago espera hasta que Stripe tenga los datos de su banco.",
       `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo apruebe, y su banco lo muestra en un plazo de ${STANDARD_PAYOUT_WINDOW_DAYS} días hábiles. En Declutter, se le paga cuando la venta es final: 24 horas después de que el comprador toque Lo recibí, o unas 48 horas después de la entrega si no lo toca.`,
       `¿No lo aprobaron ${APPROVAL_WINDOW_HOURS} horas después de que marcó el trabajo como terminado? Nuestro equipo interviene. ¿Sigue sin resolverse? Comuníquese con soporte abajo.`,
     ],
@@ -246,7 +246,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cómo vendo?",
-        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó y un precio de $1 a $1,000. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan apagadas. Si las activa, el precio de un artículo sin vender baja cada tarde un 5%, y nunca baja de un precio mínimo privado, que empieza en la mitad de su precio. Puede escoger una rebaja más grande (hasta 20%) o desactivarlas otra vez en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
+        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó y un precio de $1 a $1,000. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan apagadas. Si las activa, el precio de un artículo sin vender baja cada tarde un 5%, y nunca baja de un precio mínimo privado, que empieza en la mitad de su precio. Puede escoger una rebaja más grande (hasta 20%) o desactivarlas otra vez en Ajustes de Declutter. Agrega su banco con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
       },
       {
         q: "¿Qué no puedo vender?",
@@ -263,7 +263,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "¿Puedo hacer entregas de Declutter?",
         get a() {
-          return `Sí, si no tiene la cuenta suspendida, tiene menos de 3 faltas en Declutter y no es el comprador ni el vendedor. Ve lo que va a ganar antes de tomar una entrega, escoge la hora de recogida y toma una foto al recoger y otra en la puerta. Los artículos grandes necesitan una camioneta; los extra grandes, una camioneta y una segunda persona.${helpIdOn() ? " Verifica una identificación con foto y una selfie con Stripe una sola vez, cuando toma su primera entrega." : ""} Configura los pagos después de tomar su primera entrega.`;
+          return `Sí, si no tiene la cuenta suspendida, tiene menos de 3 faltas en Declutter y no es el comprador ni el vendedor. Ve lo que va a ganar antes de tomar una entrega, escoge la hora de recogida y toma una foto al recoger y otra en la puerta. Los artículos grandes necesitan una camioneta; los extra grandes, una camioneta y una segunda persona.${helpIdOn() ? " Verifica una identificación con foto y una selfie con Stripe una sola vez, cuando toma su primera entrega." : ""} Agrega su banco después de tomar su primera entrega.`;
         },
       },
       {
@@ -332,7 +332,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "¿Qué pasa después de que me contratan?",
         get a() {
-          return `Cuando acepta, el trabajo muestra la dirección. La primera vez que lo contratan, ${helpIdOn() ? "le pedimos una identificación con foto por medio de Stripe (necesaria antes de tocar Voy en camino) y " : ""}usted configura sus pagos con Stripe, a donde llega su dinero. Puede aceptar enseguida; su pago queda retenido hasta que configure los pagos. Al llegar, toque Ya llegué. Si su ubicación no lo confirma, la persona que publicó el trabajo toca Confirmar que llegó antes de que usted pueda empezar.`;
+          return `Cuando acepta, el trabajo muestra la dirección. La primera vez que lo contratan, ${helpIdOn() ? "le pedimos una identificación con foto por medio de Stripe (necesaria antes de tocar Voy en camino) y " : ""}usted agrega su banco con Stripe, a donde llega su dinero. Puede aceptar enseguida; su pago queda retenido hasta que lo haga. Al llegar, toque Ya llegué. Si su ubicación no lo confirma, la persona que publicó el trabajo toca Confirmar que llegó antes de que usted pueda empezar.`;
         },
       },
       {
@@ -343,7 +343,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cuándo me pagan?",
-        a: `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo aprueba. Su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}. Su primer pago también espera a que configure sus pagos con Stripe.`,
+        a: `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo aprueba. Su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}. Su primer pago también espera a que agregue su banco con Stripe.`,
       },
       {
         q: "¿Y si la persona que publicó el trabajo no confirma que está terminado?",

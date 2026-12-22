@@ -19,10 +19,10 @@ describe("FTU-0684: one fee name, one setup label", () => {
     expect(setupFeeReceiptNote({ onboarding_fee_amount: 2 } as never, 0)).toBe(" · includes $2.00 one-time account setup fee");
   });
 
-  it("setup is 'Set up payouts' until an account is started, then 'Finish payout setup'", () => {
-    expect(enMoneyPages["mny.ps.addBank"]).toBe("Set up payouts");
-    expect(enMoneyPages["mny.ps.completeVerify"]).toBe("Finish payout setup");
-    expect(enYourPage["yp.payout.setupLead"]).toBe("Set up payouts.");
+  it("setup is 'Add your bank' until an account is started, then 'Finish with Stripe'", () => {
+    expect(enMoneyPages["mny.ps.addBank"]).toBe("Add your bank");
+    expect(enMoneyPages["mny.ps.completeVerify"]).toBe("Finish with Stripe");
+    expect(enYourPage["yp.payout.setupLead"]).toBe("Add your bank.");
     expect(enYourPage["yp.payout.setupRest"]).not.toMatch(/—/);
     const dialog = readFileSync("src/components/payouts/HiredPayoutSetupDialog.tsx", "utf8");
     expect(dialog).toContain('wordInLang("mny.hp.setUp", SET_UP_PAYOUTS_LABEL)');

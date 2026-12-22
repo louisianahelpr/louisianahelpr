@@ -19,7 +19,7 @@
  *
  * @mutate supabase/migrations/20261028012406_helpr_vehicle_needs_a_car.sql |        AND v.has_car\n |
  * @mutate supabase/migrations/20261028012406_helpr_vehicle_needs_a_car.sql |   IF EXISTS (SELECT 1 FROM public.helpr_tasks t\n              WHERE t.helpr_id = v_uid AND t.status IN ('accepted', 'picked_up') |   IF false AND EXISTS (SELECT 1 FROM public.helpr_tasks t\n              WHERE t.helpr_id = v_uid AND t.status IN ('accepted', 'picked_up')
- * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |      RAISE EXCEPTION 'vehicle_needs_car' USING ERRCODE = '42501', |      RAISE EXCEPTION 'vehicle_too_small' USING ERRCODE = '42501',
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |      RAISE EXCEPTION 'vehicle_needs_car' USING ERRCODE = '42501', |      RAISE EXCEPTION 'vehicle_too_small' USING ERRCODE = '42501',
  * @mutate supabase/migrations/20261028012406_helpr_vehicle_needs_a_car.sql |   p_has_car := p_has_car OR p_has_truck;\n |
  * @mutate supabase/migrations/20261028012406_helpr_vehicle_needs_a_car.sql |   PERFORM 1 FROM public.helpr_vehicles v WHERE v.user_id = v_uid FOR UPDATE;\n |
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   PERFORM 1 FROM public.helpr_vehicles v WHERE v.user_id = v_uid FOR SHARE;\n |

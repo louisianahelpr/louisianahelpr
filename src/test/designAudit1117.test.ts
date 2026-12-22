@@ -107,7 +107,7 @@ describe("design audit 11-17", () => {
     // DEC-288 (fix queue 12-03): a sale is good news, so the calm Notice with the Banknote icon, not the warning.
     expect(p).toMatch(/<Notice tone="info" icon=\{Banknote\}\s+title=/);
     expect(p).toContain('data-payout-prompt-action=""');
-    expect(p).not.toMatch(/className="underline font-semibold">(?:Set up payouts|\{t\("dpo\.setUp"\)\})/);
+    expect(p).not.toMatch(/className="underline font-semibold">(?:Add your bank|\{t\("dpo\.setUp"\)\})/);
   });
 
   it("#5: the Working tab draws no Post a job pill", () => {

@@ -40,8 +40,8 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 // @mutate supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql |     DELETE FROM public.group_job_helpers WHERE id = v_crew.slot_id; |     PERFORM 1;
 // @mutate supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql |           p_violation_type            => 'cancel_with_helper',\n          p_description               => 'Removed |           p_violation_type            => 'x',\n          p_description               => 'Removed
 // @mutate supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql |       ELSIF v_member_fee > 0 THEN |       ELSIF false THEN
-// @mutate supabase/migrations/20261217110110_q4_58_offer_closed_at_start.sql |        AND g.response_deadline < now()\n  LOOP |        AND false\n  LOOP
-// @mutate supabase/migrations/20261217110110_q4_58_offer_closed_at_start.sql |       DELETE FROM public.group_job_helpers WHERE id = v_slot.slot_id; |       PERFORM 1;
+// @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |        AND g.response_deadline < now()\n  LOOP |        AND false\n  LOOP
+// @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |       DELETE FROM public.group_job_helpers WHERE id = v_slot.slot_id; |       PERFORM 1;
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |      SET response_deadline = v_crew_deadline |      SET response_deadline = NULL
 // @mutate supabase/migrations/20261005172453_crew_block_and_unanswered_spot.sql |     'proof_after_urls',\n    'response_deadline'\n  ]; |     'proof_after_urls'\n  ];
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql | v_crew_deadline := LEAST(GREATEST(LEAST(COALESCE(p_deadline, now() + interval '48 hours'), now() + interval '48 hours'), now() + interval '55 minutes'), v_cutoff); | v_crew_deadline := p_deadline;
@@ -231,7 +231,7 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
     // 20261109211412 (Part 3 F196) restates it once more, strings only; the crew rules hold.
     // 20261209120006 (FTU-0243) restates it once more, the single-offer too-late words only; the crew rules hold.
     // 20261209235900 (JOB-181) restates it once more, the capped single-offer Helpr words only; the crew rules hold.
-    expect(EFFECTIVE.get("expire_unanswered_offers")?.file).toBe("20261217110110_q4_58_offer_closed_at_start.sql");
+    expect(EFFECTIVE.get("expire_unanswered_offers")?.file).toBe("20261222070202_ftu1456_add_your_bank_notice_words.sql");
     const block = body("block_user_and_settle");
     expect(block).toMatch(/WHERE j\.is_group_job IS TRUE[\s\S]*\(j\.customer_id = v_user\s+AND g\.helper_id = p_blocked\)\s+OR \(j\.customer_id = p_blocked AND g\.helper_id = v_user\)/);
     expect(block).toMatch(/DELETE FROM public\.group_job_helpers WHERE id = v_crew\.slot_id;/);

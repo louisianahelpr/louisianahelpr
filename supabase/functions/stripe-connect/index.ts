@@ -20,7 +20,7 @@ import { connectCollectionFor } from "../_shared/connectCollection.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 
 /** DEC-285: the bell notice after a clear when sale money is waiting (the Money card says the same: mny.ps.cleared). */
-const CLEARED_ACCOUNT_NOTICE = "Set up payouts again to get paid. Your earlier payout account can no longer be used.";
+const CLEARED_ACCOUNT_NOTICE = "Add your bank again to get paid. Your earlier payout account can no longer be used.";
 
 /** Q863: clears recorded in the last hour before stripe-connect stops clearing. */
 const STALE_CLEAR_HOURLY_CAP = 5;
@@ -284,7 +284,7 @@ serve(async (req) => {
       } else if ((waiting?.length ?? 0) > 0) {
         const { error: noteErr } = await supabaseAdmin.from("notifications").insert({
           user_id: userId,
-          title: "Set up payouts again",
+          title: "Add your bank again",
           message: CLEARED_ACCOUNT_NOTICE,
           type: "financial_alerts",
           link: "/profile?tab=earnings",
@@ -945,7 +945,7 @@ serve(async (req) => {
 
       if (profileReadErr) throw new Error("Could not load your profile — please try again");
       if (!profile?.stripe_account_id) {
-        throw new Error("No payout account connected. Please set up your payout account first.");
+        throw new Error("No payout account connected. Please add your bank first.");
       }
 
       const account = await stripe.accounts.retrieve(profile.stripe_account_id);
@@ -1233,7 +1233,7 @@ serve(async (req) => {
       }
       if (outcome === "cleared") {
         return new Response(JSON.stringify({
-          error: "Your previous payout account is no longer valid. Tap Set up payouts on You › Money to start a fresh one.",
+          error: "Your previous payout account is no longer valid. Tap Add your bank on You › Money to start a fresh one.",
           recoverable: true,
         }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409 });
       }

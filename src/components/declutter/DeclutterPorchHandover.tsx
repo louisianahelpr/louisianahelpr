@@ -303,7 +303,7 @@ function strongAmount(line: string, amount: string) {
 /** F394: the seller's handed-over line: the payout day while the buyer's 24 hours run, or that they are over. */
 function sellerPaidWhen(cents: number, handedOverAt: string | null, held: boolean, payoutReady: boolean, setupPaused: boolean, parts = "", payoutChecking = false) {
   if (held || !handedOverAt) return null;
-  // DEC-287: the seller finished Stripe and Stripe is checking the bank: no "Set up payouts" link, nothing to do.
+  // DEC-287: the seller finished Stripe and Stripe is checking the bank: no "Add your bank" link, nothing to do.
   if (!payoutReady && payoutChecking) return <>{strongAmount(t("dsl.getOnceChecked", { amount: formatPrice(cents), parts }), formatPrice(cents))}</>;
   // F360b (lh-money-escrow review): with no ready payout account the run puts the payout off, so no day is promised.
   // While payout setup is not offered (usePayoutSetupPaused), the line never sends the seller to set it up.

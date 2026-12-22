@@ -65,7 +65,7 @@ export function IdStatusNotice({ id }: { id: MyIdentity }) {
       {!setupPaused && <p className="text-muted-foreground">
         Or{" "}
         <Link to="/profile?tab=earnings" className="font-medium underline underline-offset-2">
-          set up payouts
+          add your bank
         </Link>
         : Stripe's ID check there counts too.
       </p>}

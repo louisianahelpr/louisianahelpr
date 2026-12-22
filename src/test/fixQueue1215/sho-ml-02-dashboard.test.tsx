@@ -106,7 +106,7 @@ describe("the Shop tab, lane 02", () => {
     expect(text).not.toMatch(/ready on the date|you're paid/);
     expect(text).toContain("A one-time $2 setup fee comes out of your first payout.");
     expect(text).toContain("If you owe a card cost from an earlier cancel, it comes out first.");
-    expect(text).toContain("To get this money, add your payout account afterward.");
+    expect(text).toContain("To get this money, add your bank afterward.");
   });
 
   it("SHO-084: with payouts known to work, no payout line", async () => {
@@ -143,7 +143,7 @@ describe("the Shop tab, lane 02", () => {
     first.unmount();
     hire.allowed = true;
     renderDash();
-    expect((await screen.findByText("Money from a sale is waiting.")).closest("button")?.textContent).toMatch(/Add your payout account so we can send it\..*Add/);
+    expect((await screen.findByText("Money from a sale is waiting.")).closest("button")?.textContent).toMatch(/Add your bank so we can send it\..*Add/);
     expect(connect.calls).toBeGreaterThan(0);
   });
 

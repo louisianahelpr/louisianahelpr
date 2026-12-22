@@ -1,7 +1,7 @@
 /**
  * Fix queue 12-03, packet Q4-31 review (DEC-293): You › Money's "On its way" tile and Home use ONE account rule.
  * EarningsTab built the sales tile with payoutAccountReady (payouts enabled), Home with "a Stripe account exists", so a
- * seller whose new bank Stripe was still checking read "Kept for you until you add a payout account" on Money (and the
+ * seller whose new bank Stripe was still checking read "Kept for you until you add your bank" on Money (and the
  * tile opened the payout setup) while Home said "It goes out once the sale is final". Its own file: EarningsTab needs
  * the page's own reads mocked.
  *
@@ -89,6 +89,6 @@ describe("fix queue 12-03 Q4-31 review (You › Money)", () => {
     // No Stripe account at all: the tile still says the money is kept until there is one (unchanged).
     profileRow = { subscription_tier: "free", subscription_expires_at: null, stripe_account_id: null, stripe_payouts_enabled: false };
     renderTab();
-    expect(await screen.findByText("From Oak chair. Kept for you until you add a payout account.")).toBeTruthy();
+    expect(await screen.findByText("From Oak chair. Kept for you until you add your bank.")).toBeTruthy();
   });
 });

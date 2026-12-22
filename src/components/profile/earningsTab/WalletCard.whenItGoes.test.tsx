@@ -43,7 +43,7 @@ describe("WalletCard says when the money reaches the bank (A3-89)", () => {
   });
 
   it("payouts not enabled: says setup comes first, never 'on its own'", () => {
-    expect(availableLine({ ...base, payouts_enabled: false })).toBe("goes to your bank once payout setup is done");
+    expect(availableLine({ ...base, payouts_enabled: false })).toBe("goes to your bank once it's added");
   });
 
   // Audit 11-30 #93: a $0 balance promises no payout day, and the pending figure wears a clock, not a spinner.

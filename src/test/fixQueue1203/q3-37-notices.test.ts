@@ -12,8 +12,8 @@
  * with the fee, opening that offer. Backend proof: src/test/pglite/q337WantedReplySaysOffer.pglite.mjs (migration
  * 20261209120008; NEW_MIGRATION=skip red).
  *
- * @mutate supabase/migrations/20261217110110_q4_58_offer_closed_at_start.sql | Pick a new date to keep it. Otherwise it closes once the start time passes' | '
- * @mutate supabase/migrations/20261217110110_q4_58_offer_closed_at_start.sql | THEN ', and your card isn''t charged.' | THEN '.'
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | Pick a new date to keep it. Otherwise it closes once the start time passes' | '
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | THEN ', and your card isn''t charged.' | THEN '.'
  * @mutate supabase/functions/auto-expire-jobs/index.ts | message: `${helprName} didn't finish accepting "${job.title}" by the deadline, so it's open again. Pick another applicant or share it.`, | message: `"${job.title}" was automatically re-opened because the Helpr didn't confirm they were still on by the deadline.`,
  * @mutate supabase/migrations/20261215194728_dec435_wanted_answer_again.sql | PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'Offer on your Wanted post', | PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'A seller has a match',
  * @mutate supabase/migrations/20261215194728_dec435_wanted_answer_again.sql |     PERFORM public.declutter_notice_ref(v_id);\n | \n

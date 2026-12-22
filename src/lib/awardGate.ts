@@ -157,12 +157,12 @@ export function awardBlockCopy(reason: AwardBlockReason): AwardBlockCopy {
         // Accept-first (owner, 2026-10-06/07, Q1399): the accept is never the
         // barrier; the job is fully theirs once payouts are set up.
         // JOB-178 (fix queue 1203 Q4-58): in the Helpr's language (jh.gate.* in enJobsHelpr.ts); English as written.
-        title: wordInLang("jh.gate.payTitle", "Set up payouts to get paid"),
+        title: wordInLang("jh.gate.payTitle", "Add your bank to get paid"),
         body: wordInLang(
           "jh.gate.payBody",
           "Helpr pays through Stripe, so this job is fully yours once your payout account is set up. It takes about two minutes, and you only do it once.",
         ),
-        ctaLabel: wordInLang("jh.gate.setUpPayouts", "Set up payouts"),
+        ctaLabel: wordInLang("jh.gate.setUpPayouts", "Add your bank"),
         collect: "eventually_due",
       };
     case "helper_identity_unverified":
@@ -233,12 +233,12 @@ export function helperApplyBlockNotice(
   switch (reason) {
     case "helper_payout_setup_incomplete":
       return {
-        headline: wordInLang("jp.gate.applyHeadline", "You can apply and accept offers. Set up payouts to get paid."),
+        headline: wordInLang("jp.gate.applyHeadline", "You can apply and accept offers. Add your bank to get paid."),
         body: wordInLang(
           "jp.gate.applyBody",
           "Helpr pays through Stripe. If you accept an offer first, the job becomes yours as soon as your payout account is set up. It takes about two minutes, once.",
         ),
-        ctaLabel: wordInLang("jh.gate.setUpPayouts", "Set up payouts"),
+        ctaLabel: wordInLang("jh.gate.setUpPayouts", "Add your bank"),
         href: "/profile?tab=payment",
       };
   }
@@ -252,7 +252,7 @@ export function helperApplyBlockNotice(
  */
 export function acceptPendingCopy(missing: readonly AcceptMissing[]): AwardBlockCopy {
   const steps = [
-    missing.includes("payout_setup") ? "set up payouts" : null,
+    missing.includes("payout_setup") ? "add your bank" : null,
     missing.includes("stripe_id") ? "verify your ID with Stripe (a photo ID and a selfie)" : null,
   ].filter(Boolean) as string[];
   const todo = steps.length === 2 ? `${steps[0]} and ${steps[1]}` : steps[0] ?? "finish your Stripe setup";
@@ -268,7 +268,7 @@ export function acceptPendingCopy(missing: readonly AcceptMissing[]): AwardBlock
     title: wordInLang("jh.gate.thanks", "Thanks for accepting"),
     body: wordInLang(key, english),
     // The payout step first when both are missing; the ID row has its own button.
-    ctaLabel: payout ? wordInLang("jh.gate.setUpPayouts", "Set up payouts") : wordInLang("jh.gate.verifyMyId", "Verify my ID"),
+    ctaLabel: payout ? wordInLang("jh.gate.setUpPayouts", "Add your bank") : wordInLang("jh.gate.verifyMyId", "Verify my ID"),
     collect: "eventually_due",
   };
 }
@@ -282,11 +282,11 @@ export function acceptPendingCopy(missing: readonly AcceptMissing[]): AwardBlock
 export function pendingAcceptStatus(missing: readonly AcceptMissing[]): { headline: string; body: string } {
   const what =
     missing.includes("payout_setup") && missing.includes("stripe_id")
-      ? "your payout setup and Stripe ID check"
+      ? "your bank details and Stripe ID check"
       : missing.includes("stripe_id")
         ? "your Stripe ID check"
         : missing.includes("payout_setup")
-          ? "your payout setup"
+          ? "your bank details"
           : "Stripe to finish your setup";
   const payout = missing.includes("payout_setup");
   const id = missing.includes("stripe_id");
@@ -327,7 +327,7 @@ export function posterAwardBlockMessage(reason: AwardBlockReason, helperName?: s
   const who = helperName?.trim() || "This Helpr";
   switch (reason) {
     case "helper_payout_setup_incomplete":
-      return `${who} hasn't finished setting up payouts yet, so they can't be hired. They'll show as ready once they do.`;
+      return `${who} hasn't added their bank yet, so they can't be hired. They'll show as ready once they do.`;
     case "helper_identity_unverified":
       return `${who} hasn't verified their ID with Stripe yet, so they can't be booked yet.`;
     case "helper_unknown":

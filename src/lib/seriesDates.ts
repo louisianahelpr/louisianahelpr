@@ -190,7 +190,7 @@ export function claimSetupStep(r: Pick<ClaimResult, "missing" | "needsSetup">, s
   if (payout && setupPaused) {
     return `A date is booked only once you can add a payout account${id ? " and your ID is verified" : ""}. We'll let you know.`;
   }
-  const what = id && payout ? "Verify your ID and set up payouts" : id ? "Verify your ID" : "Set up payouts";
+  const what = id && payout ? "Verify your ID and add your bank" : id ? "Verify your ID" : "Add your bank";
   return `${what} to finish accepting. A date is booked only once that's done; one that comes up first goes back to the series. You only do it once.`;
 }
 

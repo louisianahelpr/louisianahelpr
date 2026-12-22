@@ -304,7 +304,7 @@ export function ProfileEditForm({
                   The phone is never on the public profile (ProfileHeaderCard dropped it). */}
               <p id="phone-private" data-phone-private="" className="mt-1.5 flex items-start gap-1.5 text-ds-13 leading-snug" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                 <Lock className="w-3.5 h-3.5 shrink-0 mt-[2px]" aria-hidden />
-                <span className="min-w-0">{wordInLang("pef.phonePrivate", "Never shown to neighbors. We use it to fill in text alerts and payout setup for you.")}</span>
+                <span className="min-w-0">{wordInLang("pef.phonePrivate", "Never shown to neighbors. We use it to fill in text alerts and Stripe's bank form for you.")}</span>
               </p>
             </div>
             {/* ZIP is a FIXED 6.25rem column, City takes the rest. ZIP now carries

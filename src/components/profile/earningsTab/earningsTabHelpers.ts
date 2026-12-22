@@ -223,7 +223,7 @@ export function earnedDollarsWithLedger(
 
 /**
  * Dollars that have really gone out: the transfer ledger alone, so a job still "Coming to you" counts for nothing
- * (JOBS2-40: "You've crossed $1,000" on an account whose page said "$909.00 Coming to you. Add your payout account").
+ * (JOBS2-40: "You've crossed $1,000" on an account whose page said "$909.00 Coming to you. Add your bank").
  */
 export function paidOutDollars(ledger: LedgerRows): number {
   let cents = 0;

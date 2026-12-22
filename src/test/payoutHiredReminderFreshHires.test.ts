@@ -1,5 +1,5 @@
 /**
- * Owner report 2026-10-26: "You're hired. Set up payouts to get paid." went at
+ * Owner report 2026-10-26: "You're hired. Add your bank to get paid." went at
  * 20:09Z to a Helpr (7f65ef12) hired on 2026-10-08 for job 9c6ff2de, which was
  * COMPLETED (payout held). claim_payout_setup_reminders counted any job
  * holding money as "a hire", with no hire time and no status. It was the only

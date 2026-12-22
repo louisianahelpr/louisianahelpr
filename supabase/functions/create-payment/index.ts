@@ -2708,7 +2708,7 @@ serve(async (req) => {
       }
       if (!helperProfile?.stripe_account_id) {
         return new Response(
-          JSON.stringify({ error: "This Helpr hasn't set up their payout account yet and cannot receive tips at this time." }),
+          JSON.stringify({ error: "This Helpr hasn't added their bank yet and cannot receive tips at this time." }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 },
         );
       }

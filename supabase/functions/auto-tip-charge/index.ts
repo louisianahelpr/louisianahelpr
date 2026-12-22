@@ -87,7 +87,7 @@ function isDefiniteRefusal(err: unknown): boolean {
 const AUTO_TIP_HELD_RECORD_AFTER_MS = 13 * 24 * 60 * 60 * 1000;
 /** JOB-368: the Helpr's one notice that an automatic tip waits on their payout setup. */
 const TIP_WAITING_TITLE = "A tip is waiting for you";
-const TIP_WAITING_MESSAGE = "The person who posted this job has an automatic tip for you. Finish payout setup so it can be sent to you.";
+const TIP_WAITING_MESSAGE = "The person who posted this job has an automatic tip for you. Add your bank so it can be sent to you.";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

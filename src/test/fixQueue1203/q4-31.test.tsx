@@ -21,7 +21,7 @@
  * @mutate src/components/profile/EarningsTab.tsx |   const hasSales = (salePayouts ?? []).length > 0 \|\| !!salesBeforeHandover; |   const hasSales = (salePayouts ?? []).length > 0;
  * @mutate src/components/profile/earningsTab/salesComing.ts |   const laterCents = before && before.cents > 0 ? before.cents : 0; |   const laterCents = 0;
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |   const sellerOnly = hasSales && jobCount === 0 && tipCount === 0; |   const sellerOnly = false;
- * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   if (!c.hasPayoutAccount) return t("mt.addPayout"); |   if (!c.hasPayoutAccount) return "Add your payout account to get it";
+ * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   if (!c.hasPayoutAccount) return t("mt.addPayout"); |   if (!c.hasPayoutAccount) return "Add your bank to get it";
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const debt = Math.min(byOrder.get(orderId) ?? 0, grossCents - share); |   const debt = Math.min(debtOpen, grossCents - share);
  * @mutate src/components/declutter/declutterSaleMoney.ts |       const delivery = l.handover === "seller_delivery" ? Math.max(0, l.delivery_cents ?? 0) : 0; |       const delivery = 0;
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {!cancelled && order.side === "seller" && items > 0 && <ManagerSaleShareGate | {done && order.side === "seller" && items > 0 && <ManagerSaleShareGate
@@ -194,7 +194,7 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(words).not.toMatch(/one short step|paso corto|in Settings|en Ajustes/);
   });
 
-  it("DEC-287: while Stripe checks a bank the seller just added, nothing tells them to set up payouts again", async () => {
+  it("DEC-287: while Stripe checks a bank the seller just added, nothing tells them to add your bank again", async () => {
     const cases: [Parameters<typeof payoutCheckingOf>[0], boolean][] = [
       [{ connected: true, details_submitted: true, payouts_enabled: false, requirements: [] }, true],
       [{ connected: true, details_submitted: true, payouts_enabled: false, requirements: ["external_account"] }, false],
@@ -205,7 +205,7 @@ describe("fix queue 12-03 Q4-31", () => {
     for (const [s, want] of cases) expect(payoutCheckingOf(s), JSON.stringify(s)).toBe(want);
     const row = { order_id: "o1", items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, amount_cents: 4000, status: "pending", executed_at: null, attempts: 0 } as MyPayout;
     expect(payoutLine(row, false, { payoutReady: false, setupPaused: false, payoutChecking: true })).toBe("You get $40 as soon as Stripe finishes checking your bank.");
-    expect(payoutLine(row, false, { payoutReady: false, setupPaused: false })).toBe("You get $40 once you set up payouts.");
+    expect(payoutLine(row, false, { payoutReady: false, setupPaused: false })).toBe("You get $40 once you add your bank.");
     st.checking = true;
     st.cart = [SOLD];
     wrap(<SellerPayoutPrompt />);
@@ -244,10 +244,10 @@ describe("fix queue 12-03 Q4-31", () => {
 
   it("DEC-290: the payout reminder names You › Money, tells a newcomer to add a bank, and never says right away", () => {
     const f = flat("payout_payee_wait_seen");
-    expect(DEFS.get("payout_payee_wait_seen")?.file).toBe("20261203231748_payout_notices_say_what_happened.sql");
+    expect(DEFS.get("payout_payee_wait_seen")?.file).toBe("20261222070202_ftu1456_add_your_bank_notice_words.sql");
     expect(f).toContain("WHEN 'no_account' THEN format('Add your bank to get your $%s', v_amount)");
     expect(f).not.toContain("Earnings tab");
-    expect(f).not.toContain("Finish payout setup in your profile");
+    expect(f).not.toContain("Finish with Stripe in your profile");
     expect(f).toContain("Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.");
     expect(f).toContain("in You › Money");
     // DEC-290 review: only a seller's payout is "from your sale"; a delivery Helpr's pay or a manager's share is not.
@@ -257,16 +257,16 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(f).not.toContain("right away");
     expect(f).toContain("Verify your ID once with Stripe and we send it within about an hour.");
     expect(f).toContain("el.tags ->> 'kind' = 'stale-clear'");
-    expect(f).toContain("Your old payout account stopped working. Set up payouts again in You › Money and we send your $%s within about an hour.");
+    expect(f).toContain("Your old payout account stopped working. Add your bank again in You › Money and we send your $%s within about an hour.");
   });
 
   it("FTU-0105: Home's Coming tile states the plain fact instead of a second payout ask", () => {
-    expect(enMoneyTiles["mt.addPayout"]).toBe("Kept for you until you add a payout account");
+    expect(enMoneyTiles["mt.addPayout"]).toBe("Kept for you until you add your bank");
     // The tile itself: job pay with no payout account reads the plain state, not a second ask.
     const jobOnly: HomeMoney = { coming: { cents: 5000, at: null, overdue: false, severalDates: false, hasPayoutAccount: false }, held: null, pending: false, failed: false };
     const a = wrap(<HomeMoneyTiles money={jobOnly} placement="main" />);
-    expect(screen.getByText("Kept for you until you add a payout account")).toBeInTheDocument();
-    expect(screen.queryByText(/Add your payout account/)).toBeNull();
+    expect(screen.getByText("Kept for you until you add your bank")).toBeInTheDocument();
+    expect(screen.queryByText(/Add your bank/)).toBeNull();
     a.unmount();
   });
 
@@ -407,7 +407,7 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(withSalesComing(none, [] as never, false)).toBe(none);
     const a = wrap(<HomeMoneyTiles money={m} placement="money" />);
     expect(screen.getByText("$40.00")).toBeInTheDocument();
-    expect(screen.getByText("From Oak chair. Kept for you until you add a payout account.")).toBeInTheDocument();
+    expect(screen.getByText("From Oak chair. Kept for you until you add your bank.")).toBeInTheDocument();
     a.unmount();
     const b = wrap(<HomeMoneyTiles money={withSalesComing(none, rows, true)} placement="money" />);
     expect(screen.getByText("From Oak chair. It goes out once the sale is final.")).toBeInTheDocument();

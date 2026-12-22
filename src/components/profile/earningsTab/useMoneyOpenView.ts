@@ -6,7 +6,7 @@ import { moneyViewFromSearch, type MoneyView } from "@/components/profile/earnin
  * Which half of Money is on screen (Earned by default, Spent on `?view=spent`, read once at mount and never written
  * back) and the scroll to the payout account. Lifted out of EarningsTab (componentSizeRatchet).
  *
- * FTU-1347 / FTU-0671: "Payout settings", "Check your bank details", "Set up payouts" and the failed-payout card's
+ * FTU-1347 / FTU-0671: "Payout settings", "Check your bank details", "Add your bank" and the failed-payout card's
  * "Update payout account" open the payout account itself (?tab=payment, ?focus=bank or #payout-account), not the top.
  * The scroll runs once per navigation that asks for it, as soon as `bankBlockReady` says that block is on screen.
  *

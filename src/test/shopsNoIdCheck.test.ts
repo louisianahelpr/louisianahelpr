@@ -10,7 +10,7 @@
  *
  * @mutate supabase/migrations/20261120203904_shops_no_id_check.sql | DROP FUNCTION IF EXISTS public.shop_identity_before_list();\n |
  * @mutate supabase/migrations/20261120203904_shops_no_id_check.sql | DROP TRIGGER IF EXISTS trg_shop_orders_identity_before_buy ON public.shop_orders;\n |
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |       -- CHANGED (owner 2026-11-20): no ID check for Shops, so | WHEN public.payout_waits_on_identity(o.seller_id) THEN 'Verify your ID in Settings'\n      -- CHANGED (owner 2026-11-20): no ID check for Shops, so
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |       -- CHANGED (owner 2026-11-20): no ID check for Shops, so | WHEN public.payout_waits_on_identity(o.seller_id) THEN 'Verify your ID in Settings'\n      -- CHANGED (owner 2026-11-20): no ID check for Shops, so
  * @mutate supabase/functions/declutter-money/index.ts | const idHold = declutterKindSkipsIdHold(kind) \|\| kind === "shop" ? { kind: "clear" as const } : await checkIdentityHold(admin, payeeId); | const idHold = declutterKindSkipsIdHold(kind) ? { kind: "clear" as const } : await checkIdentityHold(admin, payeeId);
  * @mutate src/lib/shops/items.ts | function rpcData<T>(result: { data: T; error: { message: string } \| null }, words: (e: unknown) => string \| null): T {\n  if (!result.error) return result.data; | function rpcData<T>(result: { data: T; error: { message: string } \| null }, words: (e: unknown) => string \| null): T {\n  if (!result.error) return result.data;\n  void import("@/lib/identityCheck").then((m) => m.openIdentityCheck("general"));
  */
@@ -69,7 +69,7 @@ describe("Shops asks for no ID (owner 2026-11-20)", () => {
 
   // SHO-064: no Shops words say "ID check" (the leftover payout_setup_incomplete line did), and no Shops RPC table maps
   // a refusal that no Shops function raises any more.
-  // @mutate src/lib/shops/errors.ts |   payout_setup_incomplete: "Set up payouts in Settings to get paid for this sale.", |   payout_setup_incomplete: "Set up your payouts first. Opening a shop needs payout setup, which includes an ID check.",
+  // @mutate src/lib/shops/errors.ts |   payout_setup_incomplete: "Add your bank in Settings to get paid for this sale.", |   payout_setup_incomplete: "Set up your payouts first. Opening a shop needs payout setup, which includes an ID check.",
   it("SHO-064: no Shops copy says 'ID check', and no Shops RPC maps payout_setup_incomplete", () => {
     const words = [src("src/lib/shops/errors.ts"), src("src/lib/i18n/enShopsBrowse.ts"), src("src/lib/i18n/esShopsBrowse.ts")];
     expect(words.every((w) => w.length > 500)).toBe(true);

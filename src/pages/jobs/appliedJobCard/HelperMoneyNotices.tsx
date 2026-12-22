@@ -20,7 +20,7 @@ import { PAY_HELD } from "./heldFaceNote";
  * The band draws nothing when neither applies.
  *
  * JOBS2-44 (Jobs audit 10-30): the card draws the band twice, `only="problem"` above the step and `only="setup"` under
- * it, so on the day "Finish payout setup" never pushes the job's step down the card (the pay waits either way).
+ * it, so on the day "Finish with Stripe" never pushes the job's step down the card (the pay waits either way).
  */
 export function HelperMoneyNotices({
   job,

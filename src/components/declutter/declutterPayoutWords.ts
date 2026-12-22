@@ -16,7 +16,7 @@ import "@/lib/i18n/enDeclPayout";
 const SETUP_LINES = ["dpo.onceSetup", "dpo.onceReady"] as const;
 
 /**
- * Audit 11-20 night Low 6: does this payout line wait on payout setup? Asked by the "Set up payouts" link beside the
+ * Audit 11-20 night Low 6: does this payout line wait on payout setup? Asked by the "Add your bank" link beside the
  * line (FailedPayoutLink), which matched the English words. It reads the same dictionary templates the line is built
  * from, in the language showing, so the line and its link never part.
  */

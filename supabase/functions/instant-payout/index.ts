@@ -80,7 +80,7 @@ serve(async (req) => {
       throw new PublicError("Could not load your payout account right now. Please try again in a moment.");
     }
     if (!profile?.stripe_account_id) {
-      return new Response(JSON.stringify({ error: "No payout account connected. Set up your payout account first." }), {
+      return new Response(JSON.stringify({ error: "No payout account connected. Add your bank first." }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400,
       });
     }

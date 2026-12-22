@@ -117,18 +117,18 @@ describe("audit 11-20 night quick Lows", () => {
     // DEC-288 (fix queue 12-03): the title names the sale and the amount; the no-items fallback keeps dpo.promptTitle.
     expect(prompt).toContain('t("dpo.soldTitle", { items: soldWords(titles), amount })');
     expect(prompt).toContain('t("dpo.promptTitle", { amount })');
-    expect(prompt).not.toMatch(/Set up payouts <|You sold \$\{|held safely/);
+    expect(prompt).not.toMatch(/Add your bank <|You sold \$\{|held safely/);
     const link = readSource("src/components/declutter/FailedPayoutLink.tsx");
     expect(link).toContain("payoutLineWaitsOnSetup(line)");
-    expect(link).not.toMatch(/once you set up payouts in Settings\||>Check your payouts<|>Set up payouts</);
+    expect(link).not.toMatch(/once you add your bank in Settings\||>Check your payouts<|>Add your bank</);
     const line = readSource("src/components/declutter/declutterPayoutWords.ts");
     expect(line).not.toMatch(/`\$\{gets\}[,. ]+[A-Za-z]/);
     expect(readSource("src/lib/declutter/payoutWords.ts")).not.toMatch(/"Nothing to pay out|you owed`|refund`/);
     expect(readSource("src/lib/declutter/timeLeft.ts")).not.toContain('toLocaleDateString("en-US"');
     const es = readSource("src/lib/i18n/esDeclPayout.ts");
-    expect(es).toContain('"dpo.setUp": "Configurar pagos"');
+    expect(es).toContain('"dpo.setUp": "Agregar su banco"');
     // FTU-1252 (fix queue 12-03): no "en Ajustes": the link goes to You > Money.
-    expect(es).toContain('"dpo.onceSetup": "{gets} cuando configure los pagos."');
+    expect(es).toContain('"dpo.onceSetup": "{gets} cuando agregue su banco."');
     expect(readSource("src/lib/i18n/es.ts")).toContain("...esDeclPayout,");
     expect(readSource("src/lib/i18n/en.ts")).toContain("...enDeclPayout,");
   });

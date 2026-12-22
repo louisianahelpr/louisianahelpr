@@ -77,7 +77,7 @@ export function ApplicationSentDialog({
   // While payout setup is paused for everyone (switch payout_setup off), no line promises a setup step. An applicant is
   // never hired yet, so only the "paused" answer drops it ("needs_hire" is exactly the future this line describes).
   const setupBlock = usePayoutSetupBlock();
-  const setupLine = setupBlock !== "paused" && profile && !payoutAccountReady(profile) ? ` ${w("jh.sent.setupLine", "The first time, you set up payouts with Stripe (your details and your bank, a few minutes, once).")}` : "";
+  const setupLine = setupBlock !== "paused" && profile && !payoutAccountReady(profile) ? ` ${w("jh.sent.setupLine", "The first time, you add your bank with Stripe (a few details about you, a few minutes, once).")}` : "";
   return (
     <WhatNextSheet
       open={!!sent}

@@ -48,8 +48,8 @@ describe("useStripeConnectCheck", () => {
       outcome = await result.current.checkHelperStripeConnect();
     });
     expect(outcome.ok).toBe(false);
-    expect(outcome.reason).toMatch(/connect a payout account/i);
-    // The caller renders a "Set up payouts" action off this flag.
+    expect(outcome.reason).toMatch(/add your bank/i);
+    // The caller renders a "Add your bank" action off this flag.
     expect(outcome.needsPayoutSetup).toBe(true);
   });
 
@@ -64,7 +64,7 @@ describe("useStripeConnectCheck", () => {
       outcome = await result.current.checkHelperStripeConnect();
     });
     expect(outcome.ok).toBe(false);
-    expect(outcome.reason).toMatch(/setup is incomplete/i);
+    expect(outcome.reason).toMatch(/needs a little more from you/i);
     expect(outcome.needsPayoutSetup).toBe(true);
   });
 

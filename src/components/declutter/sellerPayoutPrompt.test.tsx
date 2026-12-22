@@ -1,6 +1,6 @@
 /**
  * The Declutter payout prompt shows ONLY when Declutter money really waits (owner 2026-10-28, shots 12 + 19 in
- * ~/.lh-shots/declutter-walk-1028/: "Set up payouts to get paid. You have money waiting" showed on a first listing
+ * ~/.lh-shots/declutter-walk-1028/: "Add your bank to get paid. You have money waiting" showed on a first listing
  * with nothing sold). Measured on prod (read-only, 2026-10-28): that account's payout_setup_hire_allowed was true
  * from 1 funded JOB as the Helpr and 1 payout_transfers row, no Declutter sale; the prompt read "allowed" as
  * "Declutter money waiting". The class: the prompt's claim is checked against the seller's own Declutter rows.

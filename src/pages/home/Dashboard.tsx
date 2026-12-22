@@ -566,7 +566,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
 
           Nor should it open here: applying to a job does not require a payout
           account, accepting one does, and that gate already exists in
-          useOfferHandlers (with a "Set up payouts" action on the toast). Adding
+          useOfferHandlers (with a "Add your bank" action on the toast). Adding
           a second gate at apply time would put the friction at the wrong
           moment. This was PayoutSetupDialog's only mount point, so the
           component had no reachable caller at all and is deleted with it. */}

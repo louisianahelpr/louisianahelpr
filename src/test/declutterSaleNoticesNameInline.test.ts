@@ -13,7 +13,7 @@
  * helpr_task_tip_start takes a tip).
  */
 // @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | format('The Helpr left %s at the drop-off address. Tap "I got it", or report a problem within 24 hours.',\n             public.declutter_order_items_named(o.id)), | 'The Helpr left your item at the drop-off address. Tap "I got it", or report a problem within 24 hours.',
-// @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | THEN ' You can add a tip for your Helpr in Buying.' ELSE '' END | THEN '' ELSE '' END
+// @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | THEN ' You can add a tip for your Helpr in Buying.' ELSE '' END | THEN '' ELSE '' END
 // @mutate supabase/migrations/20261101051951_tips_wait_for_helpr_id.sql |        AND NOT public.are_users_blocked(o.buyer_id, t.helpr_id)\n |
 // @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |     format('The handover of %s is done. ', public.declutter_order_items_named(o.id)) \|\| v_split \|\|\n |
 import { describe, it, expect } from "vitest";

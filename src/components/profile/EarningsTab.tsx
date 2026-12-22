@@ -126,7 +126,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // FTU-1464: the server's own answer (payout_waits_on_identity) for a connected account; false while the ID switch is
   // off, so no read then (useTipWaitsOnId).
   const waitsOnId = useTipWaitsOnId(user?.id, !!stripeData?.connected);
-  // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Set up payouts").
+  // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Add your bank").
   // DEC-293: the "On its way" tile counts the Declutter payouts still to send, from the same rows as Declutter sales,
   // and the paid sales not handed over yet; the Earned card treats either as a seller's sales.
   // DEC-293 review: the tile's account test is Home's (useHomeMoney: a Stripe account exists), not payouts-enabled, so a

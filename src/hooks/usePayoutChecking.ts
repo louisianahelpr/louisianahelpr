@@ -6,7 +6,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 /**
  * DEC-287: the seller finished Stripe and Stripe is still checking the bank (connected, details submitted, nothing
  * left to give, payouts not on yet). PayoutSetupForm's own "Checking your bank" state, the same test, so the Declutter
- * screens stop telling that seller to "Set up payouts" again.
+ * screens stop telling that seller to "Add your bank" again.
  */
 export function payoutCheckingOf(s: Pick<PayoutAccountStatus, "connected" | "details_submitted" | "payouts_enabled" | "requirements"> | null | undefined): boolean {
   return !!s?.connected && !!s.details_submitted && !s.payouts_enabled && (s.requirements?.length ?? 0) === 0;

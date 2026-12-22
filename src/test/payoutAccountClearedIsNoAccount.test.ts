@@ -30,7 +30,7 @@ const fnError = (status: number, body: unknown) =>
     context: new Response(typeof body === "string" ? body : JSON.stringify(body), { status }),
   });
 
-const CLEARED = { error: "Your previous payout account is no longer valid. Tap Set up payouts on You › Money to start a fresh one.", recoverable: true };
+const CLEARED = { error: "Your previous payout account is no longer valid. Tap Add your bank on You › Money to start a fresh one.", recoverable: true };
 
 describe("a cleared payout account is the no-account answer, not an error", () => {
   it("stripe-connect's 409 { recoverable: true } is a cleared account", async () => {
@@ -71,10 +71,10 @@ describe("a cleared payout account is the no-account answer, not an error", () =
 
 // FTU-0695 (audit 1216): the cleared-account words name the real button and page; there is no "Connect" button.
 describe("FTU-0695: error words point at controls that exist", () => {
-  it("stripe-connect and cash-out-credits name You › Money and Set up payouts", async () => {
+  it("stripe-connect and cash-out-credits name You › Money and Add your bank", async () => {
     const { readFileSync } = await import("node:fs");
     const connect = readFileSync("supabase/functions/stripe-connect/index.ts", "utf8");
-    expect(connect).toContain("Your previous payout account is no longer valid. Tap Set up payouts on You › Money to start a fresh one.");
+    expect(connect).toContain("Your previous payout account is no longer valid. Tap Add your bank on You › Money to start a fresh one.");
     expect(connect).not.toMatch(/Tap Connect again/);
     const cashOut = readFileSync("supabase/functions/cash-out-credits/index.ts", "utf8");
     expect(cashOut).not.toMatch(/Go to your Profile to set this up|Open Payment settings/);

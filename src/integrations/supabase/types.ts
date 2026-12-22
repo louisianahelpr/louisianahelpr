@@ -18444,6 +18444,7 @@ export type Database = {
         Args: { p_job_id: string; p_link: string; p_recipient: string }
         Returns: boolean
       }
+      admin_queue_counts: { Args: never; Returns: Json }
       admin_queue_still_pending: {
         Args: { p_ref: Json; p_rule: string; p_since: string }
         Returns: boolean

@@ -557,6 +557,8 @@ const Admin = () => {
           seriousAlerts={seriousAlertCount}
           stuckJobs={openQueues.stalled ?? 0}
           banReviews={openQueues.banreview ?? 0}
+          payoutsOnHold={openQueues.payouts ?? 0}
+          idReviews={openQueues.idvreview ?? 0}
           alertsPending={statsLoading || ([openQueues.disputes, openQueues.reports, openQueues.support].includes(undefined) && !pendingCounts.isError) || (seriousAlertCount === undefined && !seriousAlertsFailed)}
           attention={attentionLine(openQueues, seriousAlertCount)}
           standing={homeStanding({

@@ -45,7 +45,9 @@ const rail = read("src/components/admin/adminRailBadges.ts");
 
 const queueRows = adminNavGroups
   .filter((g) => g.title === "Queues" || g.title === "Trust & Safety")
-  .flatMap((g) => g.items.map((i) => i.id));
+  .flatMap((g) => g.items.map((i) => i.id))
+  // JOB-583: a Revenue row, and a queue too: money held for a person to look at waits there.
+  .concat("payouts");
 
 describe("admin queues are visible from the left nav on every page (owner 2026-10-27)", () => {
   it("reads the real nav groups and sources (floor)", () => {

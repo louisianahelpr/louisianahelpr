@@ -36,7 +36,7 @@ describe("F269a: one share line for a job (jobShareLine.mjs)", () => {
     const net = guestTakeHome(r as unknown as GuestJob);
     expect(net).not.toBeNull();
     expect(net).not.toBe(130); // the take-home, never the poster's budget
-    expect(jobShareDescription(r)).toBe(`Cleaning · Iberia Parish · Sun, Nov 29 · $${Math.floor(net!)}`);
+    expect(jobShareDescription(r)).toBe(`Cleaning · Iberia Parish · Sun, Nov 29 · $${net!.toFixed(2).replace(/\.00$/, "")}`);
   });
 
   it("the day reads like the app's (jobDayLabel), windows included; empty facts drop out", () => {

@@ -38,6 +38,7 @@ import { CARD_HOLD_COPY } from "../_shared/cardHoldCopy.ts";
 import { refundInstantBooking, type InstantRefundOutcome, type InstantRefundPi } from "../_shared/instantBookRefund.ts";
 import { CARD_HOLD_PARTIAL_CAPTURE_API_VERSION, DAY_MS, HOUR_MS, offSessionAllowed, partialCaptureParams } from "../_shared/cardHoldPlan.ts";
 import { SETUP_FEE_LEFT_OUT_KEY } from "../_shared/jobTaxAddress.ts";
+import { consumeHeldGift, heldGiftId, heldGiftReady } from "../_shared/heldGift.ts";
 
 export { CARD_HOLD_COPY };
 export {
@@ -50,6 +51,8 @@ export {
 type Db = any;
 
 export const CARD_HOLD_SWITCH = "card_hold_at_post";
+/** JOB-099: the gift card paying part of the job was gone at the hire. */
+export const GIFT_GONE = "gift_gone";
 
 export type HoldState = "authorized" | "scheduled" | "capturing" | "needs_action" | "failed" | "captured" | "released";
 
@@ -372,6 +375,9 @@ export async function captureCardHold(deps: HoldDeps, jobId: string, opts: { res
     // find it 'capturing' (round 3 #1).
     const row = await readHold(db, jobId);
     if (row?.state === "capturing" && row.payment_intent_id && job.stripe_payment_intent_id === row.payment_intent_id) {
+      // JOB-099: the same half-done capture may not have spent the gift yet.
+      const giftLeft = heldGiftId(row);
+      if (giftLeft) await consumeHeldGift(db, jobId, giftLeft, job.is_seed === true);
       await updateHold(db, jobId, { state: "captured", capturing_from: null }, ["capturing"]);
     }
     return { ok: true, already: true };
@@ -478,7 +484,23 @@ export async function captureCardHold(deps: HoldDeps, jobId: string, opts: { res
     return { ok: false, reason: "retry", detail };
   };
 
-  if (from === "authorized") {
+  // JOB-099: part of this job is paid by a gift card. A gift that is gone (its buyer was refunded) means the card part
+  // alone would hire a Helpr the job cannot pay, so nothing is charged and the poster is asked to pay again.
+  // A resumed claim may already have charged, so it is never judged here.
+  const giftId = heldGiftId(hold);
+  if (giftId && hold.state !== "capturing") {
+    let ready: boolean;
+    try {
+      ready = await heldGiftReady(db, jobId, giftId);
+    } catch (e) {
+      return notDefinite(caughtMessage(e).slice(0, 300), true);
+    }
+    if (!ready) { failState = "failed"; failCode = GIFT_GONE; failMessage = `gift ${giftId} is no longer set aside for this job`; }
+  }
+
+  if (failState) {
+    // Decided above: nothing is sent to Stripe.
+  } else if (from === "authorized") {
     const piId = hold.payment_intent_id as string;
     try {
       // Under the hold's amount (the setup fee left out): the line items must match (cardHoldPlan).
@@ -617,13 +639,24 @@ export async function captureCardHold(deps: HoldDeps, jobId: string, opts: { res
       });
       throw new Error(`card hold captured for job ${jobId} (${capturedPi}) but the escrow move failed: ${moveErr?.message ?? "matched 0 rows"}`);
     }
+    // JOB-099: spent before the row closes, so a failed write leaves the claim for card-hold-sweep to finish.
+    if (giftId) await consumeHeldGift(db, jobId, giftId, job.is_seed === true);
     await updateHold(db, jobId, { state: "captured", payment_intent_id: capturedPi, attempts: Number(hold.attempts) + 1 }, ["capturing"]);
     return { ok: true, already: false };
   }
 
   // Paged first, so nothing below can swallow it. A capture Stripe refused is logged (error_logs,
   // through the alert); a hold that simply expired is not news.
-  if (from === "authorized" && failCode !== "hold_expired") {
+  if (failCode === GIFT_GONE) {
+    await postSlackOpsAlert({
+      kind: "custom",
+      severity: "warning",
+      title: "A job's gift card was gone at the hire",
+      message: "A job paid part by gift card could not be hired: the gift was refunded or used before the hire. Nothing was charged, the card hold is released and the poster is asked to pay again.",
+      fields: { job_id: jobId, gift_card_id: giftId },
+      seed: job.is_seed === true,
+    });
+  } else if (from === "authorized" && failCode !== "hold_expired") {
     await postSlackOpsAlert({
       kind: "money_at_risk",
       severity: failCode.startsWith(`${CAPTURE_REFUSED}_card_`) ? "warning" : "critical",

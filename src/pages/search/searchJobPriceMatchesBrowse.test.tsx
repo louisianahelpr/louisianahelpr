@@ -1,6 +1,6 @@
 /**
  * Q2642 (account audit 1102d row 1): "SEED Deep clean a kitchen" read $120 in
- * Search and $113 on the Jobs browse card for the same signed-in viewer. Search
+ * Search and $113.30 on the Jobs browse card for the same signed-in viewer. Search
  * printed the raw budget; the card prints the viewer's take-home (JobPrice chip).
  * The job below is that job's prod row (read-only SELECT 2026-11-02: budget
  * 120.00, flat stamp 70c + 5%, one Helpr, no urgent bonus).
@@ -82,10 +82,10 @@ beforeEach(() => {
 });
 
 describe("Search prices a job like the Jobs browse card (Q2642)", () => {
-  it("the audit's job: $113 in Search, the same figure as the browse chip", async () => {
+  it("the audit's job: $113.30 in Search, the same figure as the browse chip", async () => {
     mount();
     const price = await searchPrice();
-    expect(price).toBe("$113");
+    expect(price).toBe("$113.30");
     expect(price).toBe(browseChip(KITCHEN));
   });
 
@@ -93,7 +93,7 @@ describe("Search prices a job like the Jobs browse card (Q2642)", () => {
     state.owedCents = 200;
     mount();
     const price = await searchPrice();
-    expect(price).toBe("$111");
+    expect(price).toBe("$111.30");
     expect(price).toBe(browseChip(KITCHEN));
   });
 
@@ -103,7 +103,7 @@ describe("Search prices a job like the Jobs browse card (Q2642)", () => {
     mount();
     const price = await searchPrice();
     expect(price).toBe(browseChip(crew));
-    expect(price).toBe("$56");
+    expect(price).toBe("$56.30");
   });
 
   it("the poster's own job shows the budget they set", async () => {

@@ -92,6 +92,8 @@ const VARIABLE_WRITES: { file: string; ident: string; values: string[]; table: s
   // Q449: a WON chargeback on a job an internal hold still holds restores the
   // same pre-chargeback state (preChargebackPaymentStatus).
   { file: "handlers/chargeDisputeClosed.ts", ident: "restored", values: ["escrow", "payout_pending"], table: "jobs" },
+  // JOB-379: moveTip's `to`, every value its callers pass. A tips row, never a job.
+  { file: "handlers/_tipDispute.ts", ident: "to", values: ["disputed", "paid", "refunded"], table: "tips" },
 ];
 
 function walk(dir: string, out: string[] = []): string[] {

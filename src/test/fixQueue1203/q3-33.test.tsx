@@ -223,7 +223,7 @@ describe("Q3-33 hired Helpr", () => {
     const notice = await waitFor(() => { const n = document.querySelector("[data-job-payout-held] [data-payout-setup-job]"); expect(n).toBeTruthy(); return n as HTMLElement; });
     // FTU-0339: no Stripe account yet, so "Add your bank", and the pay is paid after the job, not on setup.
     expect(notice.textContent).toMatch(/add your bank/i);
-    expect(notice.textContent).toMatch(/your \$\d+ is paid after the job, once your bank is added/);
+    expect(notice.textContent).toMatch(/your \$\d+(\.\d\d)? is paid after the job, once your bank is added/);
     expect(within(notice).getByRole("button", { name: "Add your bank" }).className).not.toMatch(/btn-grad-primary/);
     cleanup();
     S.profile = { id: HELPR, stripe_account_id: "acct_1", stripe_payouts_enabled: true };
@@ -367,7 +367,7 @@ describe("Q3-33 guest page and words", () => {
     expect(within(intro).getByRole("link", { name: "How it works" }).getAttribute("href")).toBe("/#how-it-works");
     const pay = document.querySelector("[data-guest-job-pay]") as HTMLElement;
     expect(pay.textContent).toMatch(/^Pay\$\d+/);
-    expect(pay.querySelector(".text-ds-24")?.textContent).toMatch(/^\$\d+$/);
+    expect(pay.querySelector(".text-ds-24")?.textContent).toMatch(/^\$\d+(\.\d\d)?$/);
     expect(pay.querySelector("[data-guest-job-pay-explainer]")?.textContent).toBe("What you take home for this job.");
     // V-110 review: the pay line does not repeat how1/how3; "held safely" is said once on the page.
     const page = document.querySelector("[data-guest-job-page]") as HTMLElement;

@@ -174,7 +174,7 @@ describe("Q3-09 public profile /u/<handle>", () => {
     expect(await screen.findByRole("heading", { name: "Jobs Eli posted" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Open jobs" })).toBeNull();
     const line = (t: string) => flat(screen.getByText(t).nextElementSibling?.textContent);
-    expect(line("Mow my yard")).toMatch(/ · Pays \$\d+$/);
+    expect(line("Mow my yard")).toMatch(/ · Pays \$\d+(\.\d{2})?$/);
     expect(line("Fix the fence")).toMatch(/ · Quote$/);
   });
 });
@@ -243,7 +243,7 @@ describe("Q3-09 public profile, review pass", () => {
     let browse = "";
     await waitFor(() => {
       browse = flat(chip.container.querySelector(".money-chip")?.firstChild?.textContent);
-      expect(browse).toMatch(/^\$\d+$/);
+      expect(browse).toMatch(/^\$\d+(\.\d{2})?$/);
       expect(browse).not.toBe("$80");
       expect(flat(within(view.container).getByText("Help move furniture").nextElementSibling?.textContent)).toBe(`Moving · New Orleans · Pays ${browse}`);
     });

@@ -51,9 +51,11 @@ export const CARD_HOLD_COPY = {
   postPromiseBank: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post, and a refund is less the processing cost. Either way the money is held until you approve the work.",
   postPromiseChargeBank: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post, and a refund is less the processing cost.",
   /**
-   * JOB-099 (audit 12-03): a gift card that covers part of the job. create-payment's gift-shortfall session charges the
-   * rest at once (no hold), so the hire-only promise above is not said then.
+   * JOB-099 (audit 12-03): a gift card that covers part of the job. With the hold on, the rest is held on the card and
+   * charged at the hire like any other job (`giftRestHeld`); with it off, the rest is charged at posting (`giftRest`).
    */
+  giftRestHeld: "Your gift card pays first. You're only charged for the rest when you hire a Helpr. The money is held until you approve the work.",
+  giftRestHeldBank: "Your gift card pays first. Pay the rest by card and you're only charged when you hire a Helpr. Pay it by bank and it's charged when you post, and a refund is less the processing cost.",
   giftRest: "Your gift card pays first. Anything left is charged when you post, and held until you approve the work.",
   checkout: (amountCents: number, feeCents = 0, bankShown = false) => {
     const note = setupFeeNote(feeCents);

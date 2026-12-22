@@ -5,7 +5,7 @@
  * @mutate src/components/admin/adminPayoutBatches/refundDeniedJobs.ts | jobs.filter((j) => !j.crew) | jobs
  * @mutate src/components/admin/adminPayoutBatches/refundDeniedJobs.ts | action: "admin_refund_general", jobId: job.id, reason } | action: "admin_refund_general", jobId: job.id }
  * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | if (!(await denyHold(draft.helperId, reason))) return; | await denyHold(draft.helperId, reason);
- * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | onClick={() => setConfirming(true)} | onClick={() => void denyAndRefund()}
+ * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | onClick={() => (confirming ? void denyAndRefund() : setConfirming(true))} | onClick={() => void denyAndRefund()}
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";

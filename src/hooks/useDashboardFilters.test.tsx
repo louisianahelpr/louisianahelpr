@@ -684,10 +684,10 @@ describe("useDashboardFilters: days off (JOB-251)", () => {
     daysOffState.days = [job.date_needed!];
     const { result } = setup([job], { userId: "u1" });
     expect(ids(result)).toEqual(["a"]);
-    expect(daysOffState.calls.at(-1)).toEqual(["u1", false]);
+    expect(daysOffState.calls[daysOffState.calls.length - 1]).toEqual(["u1", false]);
     act(() => result.current.setMatchAvailability(true));
     expect(ids(result)).toEqual([]);
-    expect(daysOffState.calls.at(-1)).toEqual(["u1", true]);
+    expect(daysOffState.calls[daysOffState.calls.length - 1]).toEqual(["u1", true]);
     daysOffState.days = undefined;
   });
 });

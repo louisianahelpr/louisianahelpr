@@ -11,7 +11,7 @@
  * instead of claiming the time has passed.
  *
  * @mutate src/components/postjob/LogisticsSection.tsx |                 disabled={closed} |                 disabled={false}
- * @mutate src/components/postjob/LogisticsSection.tsx |   const isToday = !isRecurring && dateNeeded === today && !todayClosed; |   const isToday = !isRecurring && dateNeeded === today;
+ * @mutate src/components/postjob/LogisticsSection.tsx |   const isToday = !isRecurring && dateNeeded === today && !todayClosed && !weekWindow; |   const isToday = !isRecurring && dateNeeded === today && !weekWindow;
  * @mutate src/components/postjob/LogisticsSection.tsx |                     ? "cursor-not-allowed border border-dashed border-border bg-transparent text-muted-foreground" |                     ? "border border-border bg-card text-foreground"
  * @mutate src/components/postjob/LogisticsSection.tsx | <FieldError id="date-closed-error">{holdsClosedToday ? todayClosedCopy() : undefined} | <FieldError id="date-closed-error">{undefined}
  * @mutate src/pages/post-job/FormStep.tsx |     else logisticsBlock = t("postJob.pickLater"); |     else logisticsBlock = "That start time has passed";

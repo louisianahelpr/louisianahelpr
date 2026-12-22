@@ -1,4 +1,4 @@
-// @mutate scripts/audit/pressProdSafety.mjs | add your bank\|stripe\| |
+// @mutate scripts/audit/pressProdSafety.mjs | add (?:your )?bank\|finish with stripe\|stripe\| |
 // @mutate scripts/audit/press-every-control.mjs |         if (isStripeWriteRequest(req.url(), req.postData()) && (await stripeMode()).mode !== "test") { |         if (false) {
 // @mutate scripts/audit/pressProdSafety.mjs |   "stripe-connect", |   "stripe-connectX",
 // @mutate scripts/audit/pressProdSafety.mjs |reset & start fresh\| |

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { formatName } from "@/lib/utils";
@@ -62,9 +63,9 @@ export function TipsByJob({ tips, jobs }: { tips: readonly EarnedTip[]; jobs: re
         })}
       </ul>
       {!all && rows.length > FIRST && (
-        <button type="button" onClick={() => setAll(true)} className="min-h-11 text-ds-13 font-semibold underline underline-offset-2 text-foreground">
+        <Button type="button" variant="link" onClick={() => setAll(true)} className="px-0">
           {t("mny.tipsAll", { n: rows.length })}
-        </button>
+        </Button>
       )}
     </section>
   );

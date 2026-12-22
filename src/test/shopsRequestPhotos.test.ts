@@ -31,7 +31,7 @@ describe("SHO-327: custom request photos", () => {
     expect(sql).not.toMatch(/CREATE POLICY/);
     for (const sig of ["shop_custom_request_photo_paths(uuid, uuid[])", "shop_request_photos_due(integer, text[])", "shop_custom_request_ended_at(uuid)"]) {
       expect(sql, sig).toContain(`REVOKE ALL ON FUNCTION public.${sig} FROM PUBLIC, anon, authenticated;`);
-      expect(sql, sig).not.toMatch(new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${sig.replace(/[()[\]]/g, "\\$&")} TO [^;]*authenticated`));
+      expect(sql, sig).not.toMatch(new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${sig.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} TO [^;]*authenticated`));
     }
   });
 });

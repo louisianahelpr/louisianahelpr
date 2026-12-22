@@ -31,7 +31,7 @@
  * @mutate src/lib/awardGate.ts |   if (opts.payoutAfterHire === true) return []; |
  * @mutate src/hooks/useAwardBlockReason.ts |   const missing = acceptMissingFromProfile(profile, { payoutAfterHire }); |   const missing = acceptMissingFromProfile(profile);
  * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |   if (!(await deps.promptPayoutAfterHire?.(user.id))) {\n    setPaymentHeldWho | {\n    setPaymentHeldWho
- * @mutate supabase/functions/_shared/payoutSetupReminder.ts | (your details and your bank, a few minutes, once) | (your details and your bank, about 2 minutes, once)
+ * @mutate supabase/functions/_shared/payoutSetupReminder.ts | (a few details about you, a few minutes, once) | (a few details about you, about 2 minutes, once)
  * @mutate supabase/functions/process-scheduled-payouts/index.ts |         if (toldErr \|\| !toldToday) await insertNotifications | await insertNotifications
  */
 import { describe, expect, it } from "vitest";
@@ -104,7 +104,7 @@ describe("payout setup after the hire", () => {
 
   // JOB-176 / FTU-0317 / FTU-0509 / FTU-0740: payout setup (Stripe Connect) is not the ID check (Stripe Identity, photo ID
   // + selfie). Calling it one made a Helpr who finished it skip the real ID check and get refused at "I'm on my way".
-  // @mutate supabase/functions/_shared/payoutSetupReminder.ts | Add your bank with Stripe (your details and your bank, a few minutes, once) | Stripe checks your ID and adds your bank in one short step, a few minutes, once,
+  // @mutate supabase/functions/_shared/payoutSetupReminder.ts | Add your bank with Stripe (a few details about you, a few minutes, once) | Stripe checks your ID and adds your bank in one short step, a few minutes, once,
   it("(c2) no payout setup words call it an ID check, in either language", async () => {
     const all: string[] = [
       ...Object.values(appCopy as Record<string, unknown>).filter((v): v is string => typeof v === "string"),

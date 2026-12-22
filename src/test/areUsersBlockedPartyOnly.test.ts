@@ -232,6 +232,7 @@ const EXPECTED_CALLERS = [
   // EXECUTE is service_role only (stripe-webhook), so is_server_context() is true and a blocked pair cancels the hold.
   // JOB-500 (20261221202002): pairs the signed-in poster with each person it lists.
   "series_offer_candidates",
+  "shop_custom_request_photo_paths", // SHO-327 (20261222070303): (the request's buyer, its shop's owner), two parties, service_role
   "shop_custom_request_sweep", // S045 (20261112091830): the cron; (the request's buyer, its shop's owner), two parties, service_role
   "shop_items_tell_followers", // L92 follow alerts (20261112070000): a trigger; (the follower, the shop's owner), two parties
   "shop_mark_order_held",

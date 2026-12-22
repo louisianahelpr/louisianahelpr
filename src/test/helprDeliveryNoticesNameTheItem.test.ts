@@ -13,7 +13,7 @@
  *
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | format('The Helpr couldn''t pick up %s from the seller. Louisiana Helpr will look at it and decide; you''ll be told.',\n             public.declutter_order_items_named(o.id)), | 'The Helpr couldn''t pick up your item from the seller. Louisiana Helpr will look at it and decide; you''ll be told.',
  * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |          THEN '/profile?tab=payment' ELSE '/declutter?tab=deliver' END, t.customer_id); |          THEN '/profile?tab=payment' ELSE '/declutter?view=deliver' END, t.customer_id);
- * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |          THEN '/profile?tab=payment' ELSE | THEN '/settings' ELSE
+ * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |          THEN '/profile?tab=payment' ELSE '/declutter?tab=deliver' END |          THEN '/settings' ELSE '/declutter?tab=deliver' END
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | 'Your Helpr can''t make it. The delivery of %s is back up for another Helpr.', public.declutter_order_items_named(o.id)),\n      '/declutter?tab=buying', NULL); | 'Your Helpr can''t make it. The delivery of %s is back up for another Helpr.', public.declutter_order_items_named(o.id)),\n      '/declutter?view=cart', NULL);
  */
 import { describe, it, expect } from "vitest";

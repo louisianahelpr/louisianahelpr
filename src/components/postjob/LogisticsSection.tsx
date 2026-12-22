@@ -14,6 +14,7 @@ import { SectionCard } from "@/components/postjob/SectionCard";
 import { formatJobDate, todayLocalISO } from "@/lib/dateUtils";
 import { jobStartTimeLabel, todayYmd } from "@/lib/jobDate";
 import { ChoicePill } from "@/components/ui/ChoicePill";
+import { ToggleChip } from "@/components/ui/ToggleChip";
 import { RadioCardList } from "@/components/ui/RadioCardList";
 import { dayStrip, timeChipOf, timeChipsFor } from "@/components/postjob/whenChoices";
 import { samePlace as sameAddress, type SavedAddress } from "@/pages/post-job/useSavedJobAddress";
@@ -387,16 +388,9 @@ export function LogisticsSection({
         />
         )}
         {windowOk && setDateWindowEnd && (
-          <button
-            type="button"
-            aria-pressed={weekWindow}
-            onClick={chooseWeek}
-            className={`inline-flex min-h-11 items-center self-start rounded-full px-4 font-sans text-ds-13 font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background ${
-              weekWindow ? "btn-grad-primary !text-[hsl(var(--parchment))]" : "border border-border bg-card text-foreground"
-            }`}
-          >
+          <ToggleChip pressed={weekWindow} onClick={chooseWeek} className="self-start">
             {tr("postJob.f.anyWeek")}
-          </button>
+          </ToggleChip>
         )}
         {weekWindow && dateNeeded && (
           <p className="text-ds-12 text-muted-foreground leading-snug" data-testid="week-window-note">

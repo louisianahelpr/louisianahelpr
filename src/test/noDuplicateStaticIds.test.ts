@@ -53,7 +53,7 @@ describe("no literal id appears twice in one component", () => {
 
   it("reads a real inventory", () => {
     expect(files.length).toBeGreaterThan(400);
-    expect(files).toContain("src/components/declutter/DeclutterSellView.tsx");
+    expect(files).toContain("src/components/declutter/SellOneScreen.tsx");
   });
 
   it("finds a duplicate (fixture) and ignores a commented one", () => {

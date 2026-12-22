@@ -48,7 +48,7 @@ describe("post-a-job scope video selection refuses what the bucket would refuse 
     await act(async () => {
       await result.current.handleVideoSelect(pick(sized("clip.avi", "video/x-msvideo", 1024)));
     });
-    expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/format isn't supported/));
+    expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/format isn’t supported/));
     expect(result.current.scopeVideoFile).toBeNull();
   });
 

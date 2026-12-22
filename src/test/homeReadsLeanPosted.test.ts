@@ -16,13 +16,13 @@
 // @mutate src/pages/home/homeDashboard/useNeedsYouTodos.ts | queryFn: () => fetchPostedActivity(uid, { lean: true }), | queryFn: () => fetchPostedActivity(uid),
 // @mutate src/pages/home/homeDashboard/useHomeSummary.ts | useActivityData(user, "posted", { lean: true }); | useActivityData(user, "posted");
 // @mutate src/hooks/useActivityData.ts | const cores = (opts.lean ? await fetchLeanPostedCores(userId) : null) ?? | const cores = (null) ??
-// @mutate supabase/migrations/20261209080010_activity_cores_guarantee_claims.sql |               OR j.payment_status = 'chargeback'\n | \n
-// @mutate supabase/migrations/20261209080010_activity_cores_guarantee_claims.sql |               OR (j.payment_status = 'failed' AND j.status <> 'cancelled')\n | \n
-// @mutate supabase/migrations/20261209080010_activity_cores_guarantee_claims.sql | j.status NOT IN ('completed', 'cancelled') | j.status NOT IN ('completed', 'cancelled', 'disputed')
-// @mutate supabase/migrations/20261209080010_activity_cores_guarantee_claims.sql | \n              OR j.id IN (SELECT b.job_id FROM public.backout_notices b WHERE b.user_id = v_uid AND b.acknowledged_at IS NULL) | )
+// @mutate supabase/migrations/20261221201003_activity_cores_refund_requests.sql |               OR j.payment_status = 'chargeback'\n | \n
+// @mutate supabase/migrations/20261221201003_activity_cores_refund_requests.sql |               OR (j.payment_status = 'failed' AND j.status <> 'cancelled')\n | \n
+// @mutate supabase/migrations/20261221201003_activity_cores_refund_requests.sql | j.status NOT IN ('completed', 'cancelled') | j.status NOT IN ('completed', 'cancelled', 'disputed')
+// @mutate supabase/migrations/20261221201003_activity_cores_refund_requests.sql | \n              OR j.id IN (SELECT b.job_id FROM public.backout_notices b WHERE b.user_id = v_uid AND b.acknowledged_at IS NULL) | )
 // @mutate src/components/job-card/activityActions/useOptimisticJobCache.ts | [[postedKey, posted], [postedLeanKey, postedLean]] as const | [[postedKey, posted]] as const
 // @mutate src/components/job-card/activityActions/useOptimisticJobCache.ts | [queryKeys.activity.postedLean(user.id), before.postedLean], | [queryKeys.activity.postedLean(user.id), undefined],
-// @mutate src/hooks/useActivityData.ts | queryFn: () => fetchPostedActivity(userId), | queryFn: () => fetchPostedActivity(userId, { lean: true }),
+// @mutate src/hooks/useActivityData.ts | queryFn: () => fetchPostedActivity(userId, { lean: true }), | queryFn: () => fetchPostedActivity(userId),
 import { describe, expect, it } from "vitest";
 import { createElement, type ReactNode } from "react";
 import { renderHook } from "@testing-library/react";
@@ -54,13 +54,14 @@ describe("Home reads the lean posted core (Q2812)", () => {
     expect(hook).toMatch(/lean \? queryKeys\.activity\.postedLean\(userId\) : queryKeys\.activity\.posted\(userId\)/);
   });
 
-  it("Home still warms the WHOLE posted core once it settles, so Posted (and its loading bones) never wait on the lean one", () => {
-    // JobsSectionSkeleton counts every ["activity","posted"] entry (useCachedListCount, the max); the lean entry alone
-    // is empty for a member whose posts are all finished. The whole core arrives from usePrefetchUserData after Home
-    // settles (not on Save-Data / 2G, where nothing is warmed), as it did before Q2812.
+  it("Browse warms the LEAN posted core, never every job ever posted; Posted reads the whole list when opened (JOB-226)", () => {
+    // Posted paints its first cards from the lean entry (useActivityData `leanFirst`; useActivityData.leanFirst.test.tsx)
+    // and its loading bones count it (useCachedListCount reads the ["activity","posted"] prefix). A member whose posts
+    // are all finished has an empty lean entry: their opening reads the whole list, the same as a cold visit.
     const hook = code("src/hooks/useActivityData.ts");
-    const warm = /export function prefetchActivityCores\(queryClient: QueryClient, userId: string\) \{(.*?)\n?\}/.exec(hook)?.[1] ?? "";
-    expect(warm).toContain("queryKey: queryKeys.activity.posted(userId), queryFn: () => fetchPostedActivity(userId), ");
+    const warm = /export function prefetchActivityCores\(queryClient: QueryClient, userId: string\) \{(.*?)\}\); \}/.exec(hook)?.[1] ?? "";
+    expect(warm).toContain("queryKey: queryKeys.activity.postedLean(userId), queryFn: () => fetchPostedActivity(userId, { lean: true }), ");
+    expect(warm).not.toContain("fetchPostedActivity(userId),");
     expect(code("src/hooks/usePrefetchUserData.ts")).toContain("prefetchActivityCores(queryClient, userId);");
     expect(code("src/pages/home/Dashboard.tsx")).toContain("usePrefetchUserData(user?.id);");
   });

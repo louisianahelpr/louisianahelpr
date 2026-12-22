@@ -9,7 +9,7 @@
  * @mutate src/pages/info/HelpCenter.tsx |             const n = found >= 0 ? found : i; |             const n = i;
  * @mutate src/pages/info/support/useSpanishHelpSections.ts | esSections ?? (shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS) | esSections ?? FAQ_SECTIONS
  * @mutate src/lib/helpSuggestions.ts |   return text.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase(); |   return text.toLowerCase();
- * @mutate src/pages/info/legal/TermsSection.tsx | rowAnchors={[GUARANTEE_ROW_ANCHOR]} | rowAnchors={[]}
+ * @mutate src/pages/info/legal/TermsSection.tsx | rowAnchors={[GUARANTEE_ROW_ANCHOR, GIFT_CARDS_ROW_ANCHOR]} | rowAnchors={[]}
  * @mutate src/lib/guarantee/promiseCopy.ts | our team reviews it and decides what's fair. | Louisiana Helpr steps in.
  * @mutate src/components/policy/CollapsedPolicy.tsx |       setOpen(true);\n      requestAnimationFrame(() => document.getElementById(anchorId) |       requestAnimationFrame(() => document.getElementById(anchorId)
  */

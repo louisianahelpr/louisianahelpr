@@ -45,7 +45,7 @@ import Unsubscribe from "@/pages/auth/Unsubscribe";
 import AccountBanned from "@/pages/auth/AccountBanned";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const UNSUB_LISTS = ["promotions", "job_matches", "gift_price_alerts"] as const;
+const UNSUB_LISTS = ["promotions", "job_matches", "gift_price_alerts", "gift_price_confirm"] as const;
 
 const ROOT = resolve(__dirname, "../..");
 const code = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8"));
@@ -105,7 +105,7 @@ describe("front door in Spanish, round 2 (12-01)", () => {
   it("Unsubscribe (an email's link, signed out) is Spanish: a good link for each list, and a bad link", () => {
     expect(UNSUB_LISTS.length).toBeGreaterThan(2);
     for (const list of UNSUB_LISTS) {
-      const { container, unmount } = render(<MemoryRouter initialEntries={[`/unsubscribe?e=${btoa("a@b.co")}&sig=s&list=${list}`]}><Unsubscribe /></MemoryRouter>);
+      const { container, unmount } = render(<MemoryRouter initialEntries={[`/unsubscribe?e=${btoa("a@b.co")}&sig=s${list === "gift_price_confirm" ? "&list=gift_price_alerts&confirm=1" : `&list=${list}`}`]}><Unsubscribe /></MemoryRouter>);
       const text = container.textContent ?? "";
       expect(container.querySelector("h1")?.textContent, list).toBe(es[`fd.unsub.${list}.ask` as keyof typeof es]);
       expect(text, list).toContain(es[`fd.unsub.${list}.askBody` as keyof typeof es].replace("{who}", "a@b.co"));

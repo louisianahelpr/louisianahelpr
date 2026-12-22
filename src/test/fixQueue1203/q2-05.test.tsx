@@ -102,7 +102,7 @@ describe("Q2-05 SHO-228: Home's shop to-do shows what the shop gets", () => {
     }
     const badge = flat("my_badge_reads");
     expect(badge).toMatch(/'fulfillment', so\.fulfillment, 'delivery_cents', so\.delivery_cents/);
-    expect(DEFS.get("my_badge_reads")?.file).toMatch(/_sho241_sho230_badge_reads_shop_parts\.sql$/); // SHO-228 (20261206201702), restated by DEC-465 (seller_asks), then SHO-241/230
+    expect(DEFS.get("my_badge_reads")?.file).toMatch(/_badge_reads_shop_steps\.sql$/); // SHO-228 (20261206201702), restated by DEC-465 (seller_asks), then SHO-241/230
   });
 });
 

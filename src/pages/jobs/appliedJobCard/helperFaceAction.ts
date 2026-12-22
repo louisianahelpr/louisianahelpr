@@ -132,7 +132,7 @@ export function helperFaceAction(s: {
   // THE BUTTON DOES WHAT THE LINE ASKS (owner, 2026-10-23, card critique items 1 and 15).
   const jobId = s.jobId;
   if (s.wait === "confirm_day" && jobId) return { label: "Confirm you'll be at the job", onClick: () => { requestFaceAction(jobId, "confirm"); (s.open ?? s.manage)(); }, tone: "primary", step: "confirm" };
-  if ((s.wait === "dispute" || s.wait === "dispute_escalated") && s.viewDispute) return { label: "Open the dispute", onClick: s.viewDispute, tone: "secondary" };
+  if ((s.wait === "dispute" || s.wait === "dispute_escalated") && s.viewDispute) return { label: "See the dispute", onClick: s.viewDispute, tone: "secondary" };
   const step = s.step;
   if (step?.key === "done" && s.continueDayNote) {
     return s.message

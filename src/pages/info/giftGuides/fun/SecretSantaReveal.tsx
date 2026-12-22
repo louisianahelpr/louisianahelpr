@@ -8,6 +8,7 @@ import { sharedListPath } from "@/lib/giftWishListApi";
 import { FunBody, funHeader } from "./FunPage";
 import { SantaMyList, SantaTheirList } from "./SantaWishList";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
+import { getLang } from "@/lib/i18n/currentLang";
 import { track } from "@/lib/analytics";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { useSantaIdeas, type SantaFor } from "./santaIdeas";
@@ -21,7 +22,7 @@ import { GiftOut } from "../GiftOut";
  */
 type State = { kind: "loading" } | { kind: "missing" } | { kind: "error" } | { kind: "ok"; r: SantaReveal };
 
-const niceDay = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const niceDay = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
 export default function SecretSantaReveal() {
   const { code = "", token = "" } = useParams<{ code: string; token: string }>();

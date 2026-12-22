@@ -70,7 +70,7 @@ describe("the Settings switch", () => {
     render(<ShowInSearchSwitch userId="u1" initial={false} />);
     const sw = screen.getByRole("switch", { name: /Show my profile in search engines/ });
     fireEvent.click(sw);
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn't save that. Try again."));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn’t save that. Try again."));
     expect(sw.getAttribute("aria-checked")).toBe("false");
   });
 

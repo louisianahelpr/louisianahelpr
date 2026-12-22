@@ -22,8 +22,8 @@ interface ErrorStateProps {
   /** Optional secondary affordance rendered below retry, so a persistent
    *  failure isn't a dead end (e.g. "Browse helprs"). */
   secondaryAction?: React.ReactNode;
-  /** Card treatment — forwarded to EmptyState. Defaults to `dock`. */
-  variant?: "dock" | "inline";
+  /** Card treatment — forwarded to EmptyState. Defaults to `dock`. `quiet`: the signed-out lists' words and one button. */
+  variant?: "dock" | "inline" | "quiet";
   /** Surface override — forwarded to EmptyState. Same contract and the same
    *  narrow licence: only for a caller that deliberately runs a different
    *  card material. The admin console uses it to flatten this card when it
@@ -101,7 +101,7 @@ export function ErrorState({
         onRetry || secondaryAction ? (
           <div className="flex flex-col items-center gap-2.5 w-full">
             {onRetry && (
-              <BarkPillButton onClick={onRetry} disabled={retryDisabled}>
+              <BarkPillButton onClick={onRetry} disabled={retryDisabled} className={variant === "quiet" ? "min-w-[240px] max-w-full text-ds-16" : undefined}>
                 {retryLabel}
               </BarkPillButton>
             )}

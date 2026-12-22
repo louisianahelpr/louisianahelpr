@@ -15,7 +15,7 @@
  * @mutate src/pages/post-job/useTellPendingSetupLink.ts |       toast.warning( |       toast.error(
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.fee_policy <> 'full_seller_pays_fee') |   WHEN (false)
  * @mutate supabase/migrations/20261215092000_dec520_move_job_tells_seller.sql |      AND NOT (v_payment = 'escrow' AND v_created > now() - interval '2 hours') THEN |      THEN
- * @mutate src/pages/post-job/useTellPendingSetupLink.ts | "Your Helpr job is posted" | "Your job posted, but it isn't showing on your Declutter purchase"
+ * @mutate src/pages/post-job/useTellPendingSetupLink.ts | "Your Helpr job is posted" | "Your job posted, but it isn’t showing on your Declutter purchase"
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx | label={wordInLang("jw.page.tipOptional", "Tip (optional)")} | label="Tip"
  * @mutate src/components/job-card/jobStepMenu.tsx |     const full = p.aloneLabel ?? p.label; |     const full = p.label;
  * V-139: on the job page the card's lone Tip fills the bar from md (no 240px pill on the right) and wears its full
@@ -170,7 +170,7 @@ describe("DEC-539 PaymentSuccess tells the buyer their job is posted, not that i
     renderHook(() => useTellPendingSetupLink("10000000-0000-4000-8000-000000000001"));
     await waitFor(() => expect(toastWarn).toHaveBeenCalledTimes(1));
     expect(toastWarn.mock.calls[0][0]).toBe("Your Helpr job is posted");
-    expect(toastWarn.mock.calls[0][1]).toMatchObject({ description: "It isn't showing on your Declutter order yet. Find it in your posted jobs." });
+    expect(toastWarn.mock.calls[0][1]).toMatchObject({ description: "It isn’t showing on your Declutter order yet. Find it in your posted jobs." });
     expect(String(toastWarn.mock.calls[0][0])).not.toMatch(/isn't showing/);
   });
 

@@ -31,7 +31,7 @@ import { buyerFeeCents, fetchMyOrders, formatCents, requestDigitalPurchase, SHOP
 import { billingAddressProblem, digitalBuyUrl, type BillingAddress } from "@/lib/shops/digitalFiles";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { shopWords } from "@/lib/shops/shopWords";
-import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { useFirstPayoutFeeCents } from "@/hooks/useFirstPayoutFee";
 import { useDownloadBuyMode } from "@/hooks/useDownloadBuyMode";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { useLanguage } from "@/lib/i18n/language";
@@ -69,7 +69,6 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
 
   // S2-015 (Shops audit 2): shop-checkout adds the first-time setup fee to a download too; say so before paying.
   const setupFeeCents = useFirstPayoutFeeCents();
-  const setupFeeKnown = useFirstPayoutFeeKnown();
   // The app's link-out lands here with ?buy=<item>: open that item's address step.
   const buyParam = params.get("buy");
   // SHO-154 (12-03): the item card's "Buy" sets the same param, so a second card's Buy switches the open step.
@@ -117,8 +116,8 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
   const payLine = (item: ShopItem): string => {
     const items = item.price_cents + buyerFeeCents(item.price_cents);
     const vars = { total: formatCents(items + setupFeeCents), items: formatCents(items), setup: formatCents(setupFeeCents) };
-    if (setupFeeCents > 0) return t(setupFeeKnown ? "shb.sp.dl.payWithSetup" : "shb.sp.dl.payWithSetupMaybe", vars);
-    return t(setupFeeKnown ? "shb.sp.dl.pay" : "shb.sp.dl.payMaybe", vars);
+    if (setupFeeCents > 0) return t("shb.sp.dl.payWithSetup", vars);
+    return t("shb.sp.dl.pay", vars);
   };
 
   const pay = async () => {

@@ -6,6 +6,7 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.gs.sub": "Una cuenta para contratar ayuda, encontrar trabajo y comprar o vender con sus vecinos. Empiece con lo que vino a hacer.",
   "home.gs.apply": "Postúlese a su primer trabajo",
   "home.gs.post": "Publique su primer trabajo",
+  "home.gs.postFinish": "Termine de publicar su trabajo: {job}",
   "home.gs.list": "Publique su primer artículo",
   "home.gs.save": "Guarde un artículo que le guste",
   "home.gs.photo": "Agregue una foto de perfil",

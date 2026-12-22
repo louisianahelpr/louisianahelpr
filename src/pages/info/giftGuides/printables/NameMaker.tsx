@@ -9,7 +9,7 @@ import { NativeRadio } from "@/components/ui/NativeRadio";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { Dialog, DialogContent, DialogFooter, DialogHero, DialogPrimaryAction, DialogSecondaryAction } from "@/components/ui/dialog";
 import { canPrintDocument, saveOrShareFile } from "@/lib/fileExport";
-import { pickerDesigns, type OverlayDesign, type OverlayProduct, type SheetLayout } from "@/content/printables";
+import { PRINTABLE_TEXT, pickerDesigns, type OverlayDesign, type OverlayProduct, type SheetLayout } from "@/content/printables";
 import {
   NAME_FONTS,
   PAGE,
@@ -22,10 +22,10 @@ import {
   sheetPages,
   slotTransform,
   MAX_NAME,
-  type NameFontId,
-  type Names,
-  type SheetItem,
+  type NameFontId, type Names, type SheetItem,
 } from "@/content/printablesMaker";
+
+const T = (words: string) => PRINTABLE_TEXT.text(words); // FTU-1026: a printable's own words, in the reader's language
 
 /**
  * The name-overlay maker (owner 2026-11-20), its own lazy chunk: gift tags, the Santa letter / Nice List and the
@@ -384,9 +384,9 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
               <label className="pr-design" {...hold.bind(d.id)}>
                 <NativeRadio name={`${uid}-design`} value={d.id} checked={on} onChange={() => setDesignId(d.id)} className="sr-only" data-printable-design={d.id} />
                 <img loading="lazy" decoding="async" src={d.thumb ?? d.image} alt="" draggable={false} width={designSize(product, d).w * 24} height={designSize(product, d).h * 24} />
-                <span>{d.name}</span>
+                <span>{T(d.name)}</span>
               </label>
-              <RoundIconButton size="sm" className="pr-zoom" aria-label={W.zoom(d.name)} onClick={() => setZoomId(d.id)} data-printable-zoom={d.id}>
+              <RoundIconButton size="sm" className="pr-zoom" aria-label={W.zoom(T(d.name))} onClick={() => setZoomId(d.id)} data-printable-zoom={d.id}>
                 <span className="pr-zoom-dot" aria-hidden="true"><ZoomIn className="h-3.5 w-3.5" /></span>
               </RoundIconButton>
             </div>
@@ -396,9 +396,9 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
         <Dialog open={!!zoomDesign} onOpenChange={(o) => !o && setZoomId(null)}>
           {zoomDesign && (
             <DialogContent data-printable-zoom-dialog={zoomDesign.id}>
-              <DialogHero title={zoomDesign.name} />
+              <DialogHero title={T(zoomDesign.name)} />
               {/* The full-size picture loads only now, when the preview opens; the grid shows the light thumbs. */}
-              <img className="pr-zoom-img" src={zoomDesign.image} alt={zoomDesign.name} width={designSize(product, zoomDesign).w * 200} height={designSize(product, zoomDesign).h * 200} data-printable-zoom-img="" />
+              <img className="pr-zoom-img" src={zoomDesign.image} alt={T(zoomDesign.name)} width={designSize(product, zoomDesign).w * 200} height={designSize(product, zoomDesign).h * 200} data-printable-zoom-img="" />
               <DialogFooter>
                 <DialogSecondaryAction onClick={() => setZoomId(null)}>{W.close}</DialogSecondaryAction>
                 <DialogPrimaryAction onClick={() => { setDesignId(zoomDesign.id); setZoomId(null); }} data-printable-zoom-use="">{W.useDesign}</DialogPrimaryAction>
@@ -420,7 +420,7 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
           {NAME_FONTS.map((f) => (
             <label key={f.id} className={`pr-chip${f.id === fontId ? " is-on" : ""}`} style={{ fontFamily: `"${f.family}", cursive`, fontStyle: f.style, fontWeight: f.weight }}>
               <NativeRadio name={`${uid}-font`} value={f.id} checked={f.id === fontId} onChange={() => setFontId(f.id)} className="sr-only" data-printable-font={f.id} />
-              {f.label}
+              {T(f.label)}
             </label>
           ))}
         </div>
@@ -433,7 +433,7 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
             {product.layouts.map((l, i) => (
               <label key={l.id} className={`pr-chip pr-chip-plain${i === layoutIdx ? " is-on" : ""}`}>
                 <NativeRadio name={`${uid}-layout`} value={l.id} checked={i === layoutIdx} onChange={() => setLayoutIdx(i)} className="sr-only" data-printable-layout={l.id} />
-                {l.label}
+                {T(l.label)}
               </label>
             ))}
           </div>
@@ -457,8 +457,8 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
             <div className="pr-fields">
               {product.fields.map((f) => (
                 <div key={f.key}>
-                  <label htmlFor={`${uid}-same-${f.key}`}>{f.label}</label>
-                  <Input id={`${uid}-same-${f.key}`} value={same[f.key] ?? ""} maxLength={MAX_NAME} placeholder={f.placeholder} autoComplete="off" onChange={(e) => setSame((s) => ({ ...s, [f.key]: cleanName(e.target.value) }))} data-printable-field={f.key} />
+                  <label htmlFor={`${uid}-same-${f.key}`}>{T(f.label)}</label>
+                  <Input id={`${uid}-same-${f.key}`} value={same[f.key] ?? ""} maxLength={MAX_NAME} placeholder={f.placeholder && T(f.placeholder)} autoComplete="off" onChange={(e) => setSame((s) => ({ ...s, [f.key]: cleanName(e.target.value) }))} data-printable-field={f.key} />
                 </div>
               ))}
             </div>
@@ -470,7 +470,7 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
               <li key={i} className="pr-row" data-printable-row={i}>
                 <span className="pr-row-n" aria-hidden="true">{i + 1}</span>
                 {product.fields.map((f) => (
-                  <Input key={f.key} aria-label={`${W.rowLabel(product.unit, i + 1)}: ${f.label}`} value={row[f.key] ?? ""} maxLength={MAX_NAME} placeholder={f.label} autoComplete="off" onChange={(e) => setRow(i, f.key, e.target.value)} />
+                  <Input key={f.key} aria-label={`${W.rowLabel(product.unit, i + 1)}: ${T(f.label)}`} value={row[f.key] ?? ""} maxLength={MAX_NAME} placeholder={T(f.label)} autoComplete="off" onChange={(e) => setRow(i, f.key, e.target.value)} />
                 ))}
                 <RoundIconButton className="pr-x" aria-label={W.removeRow(i + 1)} onClick={() => setRows((r) => (r.length > 1 ? r.filter((_, j) => j !== i) : [emptyNames(product)]))}>
                   <span aria-hidden="true">×</span>
@@ -489,7 +489,7 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
       <div className={`pr-previews${perPage === 1 ? " is-one" : ""}`}>
         <div className="pr-one-wrap">
           <p className="pr-k">{W.preview}</p>
-          <svg className="pr-one" viewBox={`0 0 ${designSize(product, first.design).w * 100} ${designSize(product, first.design).h * 100}`} role="img" aria-label={`${W.preview}: ${design?.name ?? ""}`} data-printable-preview="">
+          <svg className="pr-one" viewBox={`0 0 ${designSize(product, first.design).w * 100} ${designSize(product, first.design).h * 100}`} role="img" aria-label={`${W.preview}: ${design ? T(design.name) : ""}`} data-printable-preview="">
             <ItemSvg product={product} item={shownFirst} font={font} />
           </svg>
           {sample && <p className="pr-hint" data-printable-sample-note="">{W.sampleNote}</p>}

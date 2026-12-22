@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { searchPageBySlug, searchPageSiblings, searchPagesOf } from "@/content/guideSearchPages.mjs";
 import { searchBackLink } from "@/content/guideSearchView";
 import { isKidsTheme, KIDS_THEME_GUIDES_1124, THEME_GUIDE_NAMES_1124 } from "@/content/giftGuideLive.mjs";
+import { GUIDE_BITS } from "@/content/giftGuideDealsWords";
 import { giftGuides as G } from "@/content/giftGuides";
 
 // The search pages' chunk (loaded by GiftGuides.tsx, never on a guide page's first paint): the page view and head too.
@@ -16,9 +17,6 @@ export { searchPageBySlug, searchPageMeta } from "@/content/guideSearchPages.mjs
  *     to its full guide and its sibling searches.
  * Same small type as "Also sponsoring" (gg-also). Guard: src/test/guideSearchPages1123.test.ts.
  */
-const POPULAR_SEARCHES = "Popular searches";
-const MORE_SEARCHES = "More gift searches";
-
 function SearchList({ title, pages }: { title: string; pages: { slug: string; h1: string }[] }) {
   if (!pages.length) return null;
   return (
@@ -39,7 +37,7 @@ export function GuideSearchLinks({ slug }: { slug: string }) {
     return <div className="gg-more-kids" data-gift-more-kids=""><SearchList title={G.moreKidsGuides} pages={others} /></div>;
   }
   const page = searchPageBySlug(slug);
-  if (!page) return <SearchList title={POPULAR_SEARCHES} pages={searchPagesOf(slug)} />;
+  if (!page) return <SearchList title={GUIDE_BITS.popularSearches} pages={searchPagesOf(slug)} />;
   const back = searchBackLink(page);
   return (
     <>
@@ -47,7 +45,7 @@ export function GuideSearchLinks({ slug }: { slug: string }) {
         <p className="gg-search-intro">{page.intro}</p>
         <Link to={back.href} className="gg-link" data-gift-search-back="">{back.label}</Link>
       </div>
-      <SearchList title={MORE_SEARCHES} pages={searchPageSiblings(page)} />
+      <SearchList title={GUIDE_BITS.moreSearches} pages={searchPageSiblings(page)} />
     </>
   );
 }

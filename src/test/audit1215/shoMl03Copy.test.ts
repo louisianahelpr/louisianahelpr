@@ -1,7 +1,7 @@
 /**
  * Shops audit 12-03, Medium/Low lane 03 (owner 12-15): copy and small-rule fixes, each pinned to its finding id.
  *
- * @mutate src/lib/i18n/enShopsBrowse.ts | "shb.edit.quotesHint": "Buyers describe what they want and you send a price. They pay in full when they accept it." | "shb.edit.quotesHint": "Buyers describe what they want and you send a price. You choose how they pay on your Shop tab."
+ * @mutate src/lib/i18n/enShopsBrowse.ts | "shb.edit.quotesHint": "Buyers ask from your shop page, and you answer with a price under Needs you. They pay in full when they accept it." | "shb.edit.quotesHint": "Buyers ask from your shop page, and you answer with a price from your Shop tab. You choose how they pay there."
  * @mutate src/components/shops/ShopCustomOrdersPicker.tsx | <ShopSettingSaved show={save.isSuccess && pick.landed} text={t("shb.set.savedRequests")} /> | <ShopSettingSaved show={save.isSuccess && pick.landed} text={t("shb.set.saved")} />
  */
 import { readFileSync } from "node:fs";
@@ -26,23 +26,23 @@ describe("SHO-100: custom-order words match the one choice that exists", () => {
   });
 });
 
-// @mutate src/pages/shops/ShopDashboardPage.tsx | <ShopDashboardView embedded header={(id) => <MyShopActions shopId={id} />} footer={<ShopSettings />} /> | <ShopDashboardView embedded />
+// @mutate src/components/shops/ShopsHomeView.tsx | <ShopDashboardView embedded header={(id) => <MyShopActions shopId={id} />} footer={<ShopSettings />} /> | <ShopDashboardView embedded />
 describe("SHO-099: /shops/dashboard is the same screen as the Shop tab", () => {
-  it("both pass the same header (See my shop / Share my shop) and footer (Licensed & Insured)", () => {
+  it("the one screen (SHO-250) passes the header (See my shop / Share my shop) and footer (Licensed & Insured)", () => {
     const want = /<ShopDashboardView embedded header=\{\(id\) => <MyShopActions shopId=\{id\} \/>\} footer=\{<ShopSettings \/>\} \/>/;
-    expect(code("src/pages/shops/ShopDashboardPage.tsx")).toMatch(want);
+    expect(code("src/pages/shops/ShopDashboardPage.tsx")).toContain("<Navigate to={shopTabUrl(search, hash)} replace />");
     expect(code("src/components/shops/ShopsHomeView.tsx")).toMatch(want);
   });
 });
 
-// @mutate src/components/shops/ShopDashboardView.tsx | <span className="block text-ds-11 text-muted-foreground" data-testid="shop-handover-summary">{summary}</span> | <span className="block text-ds-11 text-muted-foreground" data-testid="shop-handover-summary">{tr("shb.set.handoverSub")}</span>
+// @mutate src/components/shops/ShopHandoverSettingsRow.tsx | <span className="block text-ds-11 text-muted-foreground" data-testid="shop-handover-summary">{summary}</span> | <span className="block text-ds-11 text-muted-foreground" data-testid="shop-handover-summary">{tr("shb.set.handoverSub")}</span>
 describe("SHO-103: the closed Pickup and delivery row says what is set", () => {
   it("names delivery and Helpr delivery once they are on, and offers delivery when nothing changed", async () => {
-    const { handoverSummary } = await import("@/components/shops/ShopDashboardView");
+    const { handoverSummary } = await import("@/components/shops/ShopHandoverSettingsRow");
     expect(handoverSummary("in_person", { delivers: false, fee_cents: 0, radius_miles: 10, helpr_delivery: false })).toBe("Buyers pick up from you. Tap to add delivery.");
     expect(handoverSummary("in_person", { delivers: true, fee_cents: 500, radius_miles: 10, helpr_delivery: true })).toBe("In person · You deliver up to 10 miles for $5 · Helpr delivery on");
     expect(handoverSummary("porch", { delivers: true, fee_cents: 0, radius_miles: 4 })).toBe("Left out for pickup · You deliver free up to 4 miles");
-    expect(code("src/components/shops/ShopDashboardView.tsx")).toMatch(/data-testid="shop-handover-summary">\{summary\}</);
+    expect(code("src/components/shops/ShopHandoverSettingsRow.tsx")).toMatch(/data-testid="shop-handover-summary">\{summary\}</);
   });
 });
 

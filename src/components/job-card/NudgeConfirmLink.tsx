@@ -49,7 +49,7 @@ export function NudgeConfirmLink({ jobId, otherLabel, lead }: { jobId: string; o
               if (error) throw error;
               setResult(NUDGE_RESULT[String(data)] ?? NUDGE_RESULT.sent);
             } catch (err) {
-              toast.error(rpcErrorMessage("nudge_confirm", err) ?? userFacingError(err, "Couldn't send the nudge — try again."));
+              toast.error(rpcErrorMessage("nudge_confirm", err) ?? userFacingError(err, "Couldn’t send the nudge. Try again."));
             } finally {
               setBusy(false);
             }

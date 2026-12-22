@@ -121,6 +121,17 @@ describe("the /unsubscribe page", () => {
     expect((supabaseCalls()[1][1] as RequestInit).body).toBe(`action=resubscribe&e=${E}&sig=s1&list=job_matches`);
   });
 
+  it("the confirm link (FTU-1024) turns alerts on only after its own button, and offers no opt-out copy", async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ status: "confirmed", list: "gift_price_alerts" }), { status: 200 }));
+    await renderAt(`?e=${E}&sig=s1&list=gift_price_alerts&confirm=1`);
+    expect(screen.getByRole("heading", { name: "Turn on gift price alerts?" })).toBeTruthy();
+    expect(supabaseCalls()).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm price alerts" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Price alerts are on" })).toBeTruthy());
+    expect((supabaseCalls()[0][1] as RequestInit).body).toBe(`action=confirm&e=${E}&sig=s1`);
+    expect(screen.queryByRole("button", { name: /price alerts/i })).toBeNull();
+  });
+
   it("a failed save says it may not have saved and keeps the question", async () => {
     fetchMock.mockImplementation(async () => new Response(JSON.stringify({ error: "failed" }), { status: 500 }));
     await renderAt(`?e=${E}&sig=s1`);

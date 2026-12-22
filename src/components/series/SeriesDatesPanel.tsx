@@ -5,22 +5,21 @@ import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { MessageApplicantButton } from "@/components/jobs/MessageApplicantButton";
 import { formatJobDate } from "@/lib/dateUtils";
-import { endSentence, formatName } from "@/lib/utils";
+import { endSentence } from "@/lib/utils";
 import { hapticError } from "@/lib/haptics";
 import { userFacingError } from "@/lib/userFacingError";
 import {
   claimSeriesDates,
   claimSetupStep,
   fetchSeriesDates,
+  fetchSeriesOfferCandidates,
   giveUpSeriesDates,
   offerSeriesDates,
   type SeriesDate,
 } from "@/lib/seriesDates";
-import { unwrap } from "@/lib/supabaseResult";
 import { todayYmd } from "@/lib/jobDate";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { seriesDateBack } from "@/lib/crewMoneyCopy";
@@ -34,7 +33,8 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * dates they may take: any open date once they have an offer (the first hired
  * Helpr always does), or a date another Helpr gave up ("A date opened up —
  * pick it up"). The person who posted it sees how many upcoming dates have a
- * Helpr and can offer the open ones to someone who applied.
+ * Helpr and, once the first Helpr is hired, can offer the open ones to someone who
+ * applied or who finished a job for them before.
  *
  * Collapsed by default: one line on the card, the list on demand. Renders
  * nothing until the database has the series tables (deploy lag).
@@ -49,6 +49,7 @@ export function SeriesDatesPanel({
   isPoster,
   firstHelpr,
   firstVisitHasHelpr = false,
+  hiredOnce,
   splitOk,
   inset = true,
   nextStep = false,
@@ -64,6 +65,8 @@ export function SeriesDatesPanel({
   firstHelpr: string | null;
   /** The first visit (the series' own job row) has a Helpr hired on it: jobs.helper_id is set. */
   firstVisitHasHelpr?: boolean;
+  /** The series has had its first Helpr (jobs.recurring_helper_id): dates can be offered only after that (JOB-520). */
+  hiredOnce: boolean;
   splitOk: boolean;
   /** Card-edge margins (the poster's card); false inside an already padded footer. */
   inset?: boolean;
@@ -88,30 +91,19 @@ export function SeriesDatesPanel({
       fetchSeriesDates({ jobId, dateNeeded, recurrenceDays, recurrenceWeeks, viewer: userId, firstHelpr }),
   });
 
-  const { data: applicants } = useQuery({
+  const { data: candidates } = useQuery({
     queryKey: ["series-applicants", jobId],
-    enabled: isPoster && openChoice === true,
+    enabled: isPoster && openChoice === true && hiredOnce,
     staleTime: 60_000,
-    queryFn: async () => {
-      const data = unwrap(
-        await supabase
-          .from("applications")
-          .select("helper_id")
-          .eq("job_id", jobId)
-          .eq("status", "pending"),
-      );
-      const ids = [...new Set((data ?? []).map((a) => a.helper_id as string))];
-      if (ids.length === 0) return [] as Array<{ id: string; name: string }>;
-      const people = unwrap(await supabase.rpc("get_safe_profiles", { user_ids: ids }));
-      const names = new Map((people ?? []).map((p: { user_id: string; full_name: string | null }) => [p.user_id, formatName(p.full_name, "Helpr")]));
-      return ids.map((id) => ({ id, name: names.get(id) ?? "Helpr" }));
-    },
+    queryFn: () => fetchSeriesOfferCandidates(jobId),
   });
 
   if (!view || isError) return null;
 
   const mine = view.dates.filter((d) => d.state === "mine");
   const openDates = view.dates.filter((d) => d.state === "open" || d.state === "released");
+  // JOB-520: on a one-Helpr series the poster can offer only a date that Helpr gave up (the server refuses the rest).
+  const offerable = splitOk ? openDates : openDates.filter((d) => d.state === "released" || d.vacated);
   // What this viewer may take: any open date with an offer; otherwise, if they
   // are on the series, a date someone ELSE gave up.
   const onSeries = mine.length > 0 || view.offered;
@@ -141,7 +133,7 @@ export function SeriesDatesPanel({
       await refresh();
     } catch (err) {
       hapticError();
-      toast.error(userFacingError(err, "Couldn't update your visit dates. Check your connection and try again."));
+      toast.error(userFacingError(err, "Couldn’t update your visit dates. Check your connection and try again."));
     } finally {
       setBusy(false);
     }
@@ -292,20 +284,38 @@ export function SeriesDatesPanel({
                 Visits{allOpen > 0 && <span data-series-open-count="" className="normal-case tracking-normal">{` · ${allOpen} still need${allOpen === 1 ? "s" : ""} a Helpr`}</span>}
               </h4>
               <ul>{view.dates.map((d) => row(d, false))}</ul>
-              {openDates.length > 0 && (
+              {/* JOB-520 (audit 12-03): "Offer dates" beside the normal hire gave away every later visit but not the
+                  first, so nothing is offered until the first Helpr is hired. */}
+              {openDates.length > 0 && !hiredOnce && (
+                <p className="text-ds-11 text-muted-foreground" data-series-hire-first="">
+                  {splitOk
+                    ? wordInLang("jw.seriesHireFirstSplit", "Hire someone from your applicants first. They pick their dates, then you can offer the rest here.")
+                    : wordInLang("jw.seriesHireFirst", "Hire someone from your applicants first. They get every visit.")}
+                </p>
+              )}
+              {offerable.length > 0 && hiredOnce && candidates && (
                 <div className="space-y-1">
-                  <h4 className="text-ds-12 font-semibold text-foreground">Offer the open dates</h4>
-                  {(applicants ?? []).length === 0 ? (
+                  <h4 className="text-ds-12 font-semibold text-foreground">{wordInLang("jw.seriesOfferOpen", "Offer the open dates")}</h4>
+                  {candidates.length === 0 ? (
                     <p className="text-ds-11 text-muted-foreground">
-                      Nobody is waiting on this series right now. When someone applies, you can offer them the open dates here.
+                      {wordInLang("jw.seriesNobodyToOffer", "Nobody to offer them to yet. Anyone who applied to this series, or finished a job for you before, shows up here.")}
                     </p>
                   ) : (
                     <ul className="space-y-1">
-                      {(applicants ?? []).map((a) => (
+                      {candidates.map((a) => (
                         <li key={a.id} className="flex items-center gap-2 min-h-[44px]">
-                          <span className="text-ds-12 text-foreground flex-1 truncate">{a.name}</span>
-                          {/* Pending applicants only (the query above), so always messageable; poster-first. */}
-                          <MessageApplicantButton jobId={jobId} helperId={a.id} helperName={a.name} appearance="row" />
+                          <span className="flex flex-1 min-w-0 flex-col">
+                            <span className="text-ds-12 text-foreground truncate">{a.name}</span>
+                            {!a.waiting && (
+                              <span className="text-ds-11 text-muted-foreground">
+                                {a.applied
+                                  ? wordInLang("jw.seriesAppliedBefore", "Applied to this series")
+                                  : wordInLang("jw.seriesWorkedBefore", "Finished a job for you")}
+                              </span>
+                            )}
+                          </span>
+                          {/* Poster-first messages open only with a waiting applicant. */}
+                          {a.waiting && <MessageApplicantButton jobId={jobId} helperId={a.id} helperName={a.name} appearance="row" />}
                           <button
                             type="button"
                             disabled={busy || view.offeredTo.includes(a.id)}
@@ -317,7 +327,7 @@ export function SeriesDatesPanel({
                             }
                             className="min-h-[44px] px-3 rounded-full text-ds-11 font-semibold border border-border disabled:opacity-40"
                           >
-                            {view.offeredTo.includes(a.id) ? "Offered" : "Offer dates"}
+                            {view.offeredTo.includes(a.id) ? wordInLang("jw.seriesOffered", "Offered") : wordInLang("jw.seriesOfferDates", "Offer dates")}
                           </button>
                         </li>
                       ))}

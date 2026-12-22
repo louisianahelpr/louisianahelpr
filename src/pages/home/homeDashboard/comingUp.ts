@@ -8,6 +8,7 @@ import type { ShopOrder } from "@/lib/shops/orders";
 import { jobOnContinueDay, type ContinueDay } from "@/lib/continueDayWords";
 import "@/lib/i18n/enHome";
 import { getLang, t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 
 /** Day and time words in the member's language (F260q). */
 const locale = () => (getLang() === "es" ? "es-US" : "en-US");
@@ -90,6 +91,18 @@ function jobRow(job: Job, role: "posted" | "working", id: string, now: number): 
 }
 
 /**
+ * SHO-483: what happens on a Shops order's day, by how it is handed over. An appointment is one for both sides. A Helpr
+ * delivery nobody took (helpr_unfilled_at) is a pickup again, as on the order card.
+ */
+function shopVerb(o: ShopOrder, side: "ordered" | "shop"): MsgKey {
+  if ((o.shop_order_lines ?? []).some((l) => l.kind === "service" || !!l.at_buyer)) return "home.cu.appointment";
+  const helprDelivers = o.fulfillment === "helpr_delivers" && !o.helpr_unfilled_at;
+  if (side === "ordered") return o.fulfillment === "shop_delivers" || helprDelivers ? "home.cu.delivery" : "home.cu.pickUp";
+  if (o.fulfillment === "shop_delivers") return "home.cu.deliver";
+  return helprDelivers ? "home.cu.readyForHelpr" : "home.cu.getReady";
+}
+
+/**
  * COMING UP (spec v2 §5.4, board 7): ONE agenda from every section and both
  * sides, sorted by when. Only things with a REAL date (spec §1.5): a job's
  * day, a booked Declutter pickup slot, a Shops order's ready day. Nothing is
@@ -146,12 +159,14 @@ export function deriveComingUp(i: ComingUpInputs, now: number = Date.now()): Com
   // Shops: an ACCEPTED order on its ready day (a date, no time), from either side.
   const shopRow = (o: ShopOrder, side: "ordered" | "shop"): ComingUpItem | null => {
     if (o.status !== "accepted" || !/^\d{4}-\d{2}-\d{2}$/.test(o.ready_date ?? "")) return null;
+    // SHO-483: a download is ready the moment it is bought, so nothing is coming up.
+    if (o.is_digital) return null;
     const what = itemsTitle((o.shop_order_lines ?? []).map((l) => l.title));
     return {
       id: `${side === "ordered" ? "o" : "s"}-${o.id}`,
       section: "shops",
       role: side,
-      title: t(side === "ordered" ? "home.cu.pickUp" : "home.cu.getReady", { what }),
+      title: t(shopVerb(o, side), { what }),
       at: new Date(`${o.ready_date}T00:00:00`).getTime(),
       day: comingUpDay(parseLocalDate(o.ready_date), now),
       time: null,

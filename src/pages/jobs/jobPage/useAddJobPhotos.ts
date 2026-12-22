@@ -43,7 +43,7 @@ export function useAddJobPhotos(jobId: string, existing: string[] | null | undef
         urls.push(supabase.storage.from("job-photos").getPublicUrl(path).data.publicUrl);
       }
       if (urls.length === 0) {
-        toast.error("Your photo didn't upload. Check your connection and try again.");
+        toast.error("Your photo didn’t upload. Check your connection and try again.");
         return false;
       }
       unwrapMutation(
@@ -55,7 +55,7 @@ export function useAddJobPhotos(jobId: string, existing: string[] | null | undef
       return true;
     } catch (err) {
       report(err as Error, { tags: { source: "useAddJobPhotos.attach" } });
-      toast.error(mutationErrorMessage(err, "Your photo didn't save. Try again."));
+      toast.error(mutationErrorMessage(err, "Your photo didn’t save. Try again."));
       return false;
     } finally {
       setBusy(false);

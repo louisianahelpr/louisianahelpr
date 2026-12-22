@@ -5,16 +5,16 @@
  * "chair" -> "1 new", RLS, grants) is proven by
  * src/test/pglite/savedSearchesEverySection.pglite.mjs.
  *
- * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |       AND s.section = 'jobs'\n      AND p.email_verified | AND p.email_verified
+ * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |       AND s.section = 'jobs'\n      AND p.email_verified | AND p.email_verified
  * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql | AND s.notify_email\n     AND (s.last_emailed_at | AND (s.last_emailed_at
  * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql | AND s.notify_email\n     AND (s.last_emailed_at | AND (s.last_emailed_at
  * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   IF v_email_ids IS NOT NULL THEN\n  UPDATE |   IF true THEN\n  UPDATE
  * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   IF v_email_ids IS NOT NULL THEN\n  UPDATE |   IF true THEN\n  UPDATE
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |       AND public.feature_enabled_for_user('declutter', s.user_id)\n |
- * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |            AND NOT public.declutter_seller_hidden(i.seller_id)\n           AND (NOT i.is_seed OR | AND (NOT i.is_seed OR
+ * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |            AND NOT public.declutter_seller_hidden(i.seller_id)\n           AND (NOT i.is_seed OR | AND (NOT i.is_seed OR
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |       AND (NOT v_seller_seed OR COALESCE(p.is_seed, false))\n | 
- * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql | REVOKE ALL ON FUNCTION public.saved_search_new_counts() FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.saved_search_new_counts() FROM PUBLIC;
- * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |   WHERE s.user_id = (SELECT auth.uid());\n$function$; |   WHERE true;\n$function$;
+ * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql | REVOKE ALL ON FUNCTION public.saved_search_new_counts() FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.saved_search_new_counts() FROM PUBLIC;
+ * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |   WHERE s.user_id = (SELECT auth.uid());\n$function$; |   WHERE true;\n$function$;
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
@@ -107,7 +107,8 @@ describe("saved searches for every section (Q2275)", () => {
     expect(counts.body, `${counts.file}: the count drops the hidden-seller filter`).toMatch(/NOT (?:public\.declutter_seller_hidden\(|i\.seller_hidden\b)/);
     // Jobs count reads the Browse view, never the base table.
     expect(counts.body).toContain("FROM public.open_jobs_browse j");
-    expect(counts.body).not.toMatch(/FROM public\.jobs\b/);
+    // One lookup is allowed (JOB-009): the ZIP of a row the view already returned, to place a job with no pin.
+    expect(counts.body.replace("SELECT z.zip_code FROM public.jobs z WHERE z.id = j.id", "")).not.toMatch(/FROM public\.jobs\b/);
   });
 
   it("the count RPC answers only for the caller and is not anon's", () => {

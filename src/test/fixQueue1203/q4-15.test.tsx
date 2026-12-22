@@ -165,7 +165,7 @@ describe("FTU-1229 FTU-1778: the sell form's settings rows for a first listing",
   it("FTU-1778: Sell one passes starting from the first-sale read, with the drops switch inline", () => {
     const src = code("src/components/declutter/SellOneScreen.tsx");
     expect(src).toContain("const starting = !!first.needs?.defaults;");
-    expect(src).toMatch(/dropsControl=\{starting && !form\.free \? \(\s*<Switch [^>]*checked=\{form\.drops\}/);
+    expect(src).toMatch(/<SellDropsLine [^>]*control=\{starting \? \(\s*<Switch [^>]*checked=\{form\.drops\}/);
   });
 
   it("FTU-1229: while the first sale's Pickup box shows the times, the Pickup row is left out; Change comes back", () => {

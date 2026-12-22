@@ -1,4 +1,4 @@
-import { postedActivityBucket, appliedActivityBucket, jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
+import { postedActivityBucket, appliedActivityBucket, scheduleAskedOfMe, jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import type { Job, AppliedApp } from "@/components/job-card/activityConstants";
 import { backoutNoticeApplies, type BackoutNotice } from "@/lib/backoutNotices";
 import type { ShopOrder } from "@/lib/shops/orders";
@@ -49,12 +49,26 @@ export interface ShopRequestAwaiting {
   description: string;
 }
 
+/** SHO-482: another Shops step waiting on ME (my_badge_reads 'shop_steps', shop_steps_awaiting_me). */
+export interface ShopStepAwaiting {
+  /** price: a shop priced my request. balance: the rest of my order was not paid. ready_photo: my shop's photo. */
+  kind: "price" | "balance" | "ready_photo";
+  /** The request (price) or the order. */
+  id: string;
+  /** The shop's name (price) or the order's first item. */
+  title: string | null;
+  /** When it runs out. */
+  due: string;
+}
+
 export interface NeedsYouInputs {
   postedJobs: readonly Job[];
   pendingApplicantCounts: Readonly<Record<string, number>>;
   appliedApps: readonly AppliedApp[];
   shopOrders: readonly ShopOrder[];
   backout: ReadonlyMap<string, BackoutNotice>;
+  /** JOB-206: the jobs whose new date or time waits on my answer (fetchScheduleChangesAskedOf's ids, the lists' read). */
+  scheduleAsks?: readonly string[];
   /** A3-81: the member's Declutter cart lines and offers (the Buying / Selling tabs' own reads). */
   declutterCart?: readonly CartLine[];
   declutterOffers?: readonly MyOffer[];
@@ -67,6 +81,8 @@ export interface NeedsYouInputs {
   declutterSellerAsks?: readonly import("@/lib/declutter/declutterTodos").SellerAsk[];
   /** SHO-241: custom requests waiting for my shop's answer (my_badge_reads 'shop_requests'). */
   shopRequests?: readonly ShopRequestAwaiting[];
+  /** SHO-482: a price to order, the rest of an order to pay, a ready photo to post (my_badge_reads 'shop_steps'). */
+  shopSteps?: readonly ShopStepAwaiting[];
   /** The active continue days of my jobs under way, by job id (useContinueDays). */
   continueDays?: Readonly<Record<string, ContinueDay>>;
   /** V-077: the hired Helpr's display name by user id (Home's Posted read); missing = "your Helpr". */
@@ -74,9 +90,11 @@ export interface NeedsYouInputs {
 }
 
 /** An open back-out notice rides on its job, as useActivityData does it (Q1575). */
-function withBackout<J extends { id: string; status?: string | null }>(j: J, backout: ReadonlyMap<string, BackoutNotice>): J {
+function withBackout<J extends { id: string; status?: string | null }>(j: J, backout: ReadonlyMap<string, BackoutNotice>, asks: ReadonlySet<string>): J {
   const open = backout.get(j.id);
-  return open && backoutNoticeApplies(open.backout_kind, j.status) ? { ...j, backout_notice: open } : j;
+  const tagged = open && backoutNoticeApplies(open.backout_kind, j.status) ? { ...j, backout_notice: open } : j;
+  // JOB-206: tagged as useActivityData tags the lists, so the buckets and this list agree on a request asked of me.
+  return asks.has(j.id) ? { ...tagged, schedule_change_asked_of_me: true } : tagged;
 }
 
 // JA-39: the on-the-way Helpr's Next up task is todo.onTheWayTask; its button, todo.arrived, is the Working card's own
@@ -101,7 +119,7 @@ const guaranteeTo = (jobId: string) => `/jobs/${jobId}#guarantee`;
 
 /** Spec v2 §5.2 tier 2: someone is waiting on the member (applicants, an offer, an order, a finished job). */
 const POSTER_SOMEONE_WAITING = new Set(["applicants", "approve", "revision_fixed", "confirm_arrival"]);
-const HELPER_SOMEONE_WAITING = new Set(["offer", "confirm_booking", "confirm_spot", "revision"]);
+const HELPER_SOMEONE_WAITING = new Set(["offer", "confirm_booking", "confirm_spot", "revision", "refund_answer"]);
 
 /**
  * When a to-do's clock runs out, if it has one STILL AHEAD: the status line's
@@ -143,6 +161,8 @@ export function todoTask(job: Job, viewer: "poster" | "helpr", line: JobStatusLi
   // V-077: the poster's arrival and approve steps name the Helpr and the job (namedPosterTask below).
   // JOB-457: a Guarantee request is no tracker step; the card's sentence already says what and by when.
   if (GUARANTEE_LINES.has(line.id)) return line.detail;
+  // JOB-468: nor is a refund request.
+  if (line.id === "refund_answer") return line.detail;
   const named = viewer === "poster" ? namedPosterTask(job, line.id, helperNames, line.deadline, now) : null;
   if (named) return named;
   const progress = jobProgress(job, { viewer, now: new Date(now), pendingApplicants: o.pendingApplicants, application: o.application });
@@ -177,14 +197,13 @@ const jobDateMs = (job: Pick<Job, "date_needed" | "start_time">) => jobStartTarg
  * comes from the SAME status line its card shows, so Home never ranks a step
  * the card does not name.
  *
- * Tier 3 has no source among today's to-dos: its examples are Homes rent and
- * Shops pay-to-confirm, neither of which makes a to-do yet, and a Jobs
- * payment that failed is a never-paid job, which is never a to-do
- * (jobIsUnfundedDraft). The tier number is kept so a new source slots in.
+ * Tier 3's source is the rest of a Shops deposit order (SHO-482). A Jobs payment that failed is a never-paid job, which
+ * is never a to-do (jobIsUnfundedDraft).
  */
-function rank(due: number | null, waiting: boolean, date: number, now: number): [number, number] {
+function rank(due: number | null, waiting: boolean, date: number, now: number, money = false): [number, number] {
   if (due !== null && due - now < 24 * HOUR) return [1, due];
   if (waiting) return [2, due ?? date];
+  if (money) return [3, due ?? date];
   return [4, due ?? date];
 }
 
@@ -198,16 +217,17 @@ function rank(due: number | null, waiting: boolean, date: number, now: number): 
  */
 /** The Home To-do list's Declutter Buying rows from the Buying tab's own reads (cart, offers, refund to-dos). */
 export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now()): TodoItem[] {
-  const posted = i.postedJobs.filter((j) => !jobIsUnfundedDraft(j)).map((j) => withBackout(j, i.backout));
-  const applied = i.appliedApps.map((a) => (a.job ? { ...a, job: withBackout(a.job, i.backout) } : a));
+  const asks = new Set(i.scheduleAsks ?? []);
+  const posted = i.postedJobs.filter((j) => !jobIsUnfundedDraft(j)).map((j) => withBackout(j, i.backout, asks));
+  const applied = i.appliedApps.map((a) => (a.job ? { ...a, job: withBackout(a.job, i.backout, asks) } : a));
   // Continue another day (Auditor 11, 11-01): a job under way with a day set or asked for is a to-do only when the
   // job page's own line is the member's move (confirm the day, confirm you'll be there), in those words; never
   // "Mark it done" before the day the server lets it be done.
   const cd = i.continueDays ?? {};
   const contStep = (jobId: string, side: "poster" | "helpr", other: string | null) => continueDayNextStep(cd[jobId], { side, otherFirst: other });
   const helprOther = (a: AppliedApp) => (a.posterName ? a.posterName.trim().split(/\s+/)[0] || null : null);
-  const postedNeeds = posted.filter((j) => (cd[j.id] ? contStep(j.id, "poster", null)?.who === "you" : postedActivityBucket(j, i.pendingApplicantCounts[j.id] ?? 0) === "needs_you"));
-  const appliedNeeds = applied.filter((a) => a.job && (cd[a.job.id] ? contStep(a.job.id, "helpr", helprOther(a))?.who === "you" : appliedActivityBucket(a) === "needs_you"));
+  const postedNeeds = posted.filter((j) => (cd[j.id] && !scheduleAskedOfMe(j) ? contStep(j.id, "poster", null)?.who === "you" : postedActivityBucket(j, i.pendingApplicantCounts[j.id] ?? 0) === "needs_you"));
+  const appliedNeeds = applied.filter((a) => a.job && (cd[a.job.id] && !scheduleAskedOfMe(a.job) ? contStep(a.job.id, "helpr", helprOther(a))?.who === "you" : appliedActivityBucket(a) === "needs_you"));
   // Orders waiting for MY SHOP's answer, soonest deadline first: each one lapses at accept_by.
   const shopWaiting = i.shopOrders
     .filter((o) => o.status === "held")
@@ -254,6 +274,30 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
       },
     });
   }
+  // SHO-331, SHO-482: the Shops steps that run out on their own. The order's id is its Coming up row's id (`o-` I ordered,
+  // `s-` my shop), so Home lists it once.
+  for (const s of i.shopSteps ?? []) {
+    const due = Date.parse(s.due);
+    if (!Number.isFinite(due) || due <= now) continue;
+    const [tier, at] = rank(due, s.kind !== "balance", Infinity, now, s.kind === "balance");
+    const title = s.title ?? "";
+    const words = {
+      price: { id: `sp-${s.id}`, title: title ? tr("todo.answerPriceFrom", { shop: title }) : tr("todo.answerPrice"), action: tr("todo.answerPriceAction") },
+      balance: { id: `o-${s.id}`, title: title ? tr("todo.payRestFor", { title }) : tr("todo.payRest"), action: tr("todo.payRestAction") },
+      ready_photo: { id: `s-${s.id}`, title: title ? tr("todo.readyPhotoFor", { title }) : tr("todo.readyPhoto"), action: tr("todo.readyPhotoAction") },
+    }[s.kind];
+    if (!words) continue;
+    ranked.push({
+      tier,
+      at,
+      item: {
+        ...words,
+        section: "shops",
+        meta: `${tr(s.kind === "ready_photo" ? "todo.shopSide" : "todo.orderedSide")} · ${by(due)}`,
+        to: s.kind === "ready_photo" ? "/shops/dashboard" : "/shops/orders",
+      },
+    });
+  }
   for (const d of declutterTodos(i.declutterCart ?? [], i.declutterOffers ?? [], now, i.declutterRefunds ?? [], i.declutterFreeAsks ?? [], i.declutterProblems ?? [], i.declutterSellerAsks ?? [])) {
     const [tier, at] = rank(d.due, d.waiting, Infinity, now);
     ranked.push({ tier, at, item: d.item });
@@ -270,7 +314,7 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
       item: {
         id: `p-${j.id}`,
         section: "jobs",
-        title: n > 0 ? (n === 1 ? tr("todo.reviewOne") : tr("todo.reviewN", { n })) : continueDayWords(cd[j.id], { side: "poster", otherFirst: null }) ?? todoTask(j, "poster", line, now, { pendingApplicants: n }, i.helperNames),
+        title: n > 0 ? (n === 1 ? tr("todo.reviewOne") : tr("todo.reviewN", { n })) : scheduleAskedOfMe(j) ? tr("todo.answerNewTime") : continueDayWords(cd[j.id], { side: "poster", otherFirst: null }) ?? todoTask(j, "poster", line, now, { pendingApplicants: n }, i.helperNames),
         meta: `${j.helper_id ? tr("todo.youHired") : tr("todo.youPosted")} · ${j.title}`,
         // "Open job" opens THE job (audit #12, 2026-10-21); the applicant
         // review lands on the Posted list where applicants are handled, on THIS job's card with its applicants open
@@ -292,7 +336,7 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         section: "jobs",
         // JA-39 (Jobs audit 11-01): on the way is not working yet. The task is the arrival tap, and the side word
         // says where they are ("You're on the way · Haul off..."), never "You're working" before they arrive.
-        title: continueDayWords(cd[a.job!.id], { side: "helpr", otherFirst: helprOther(a) }) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })),
+        title: (line.id === "refund_answer" ? null : scheduleAskedOfMe(a.job) ? tr("todo.answerNewTime") : continueDayWords(cd[a.job!.id], { side: "helpr", otherFirst: helprOther(a) })) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })),
         meta: `${helprSide(a.job!, line.id)} · ${a.job!.title}`,
         // JA-39: the button IS the arrival step ("I've arrived"), run by the Working card's tracker (not a crew: a
         // member's steps are on the roster), instead of "Open job" and a second tap on the page.
@@ -300,7 +344,7 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
           ? { to: `/jobs?tab=working&job=${encodeURIComponent(a.job!.id)}&open=1`, action: tr("todo.arrived"), helperStep: { jobId: a.job!.id, key: "arrived" as const } }
           : GUARANTEE_LINES.has(line.id)
             ? { to: guaranteeTo(a.job!.id), action: line.id === "guarantee_answer" ? tr("todo.guaranteeAnswer") : tr("todo.openJob") }
-            : { to: `/jobs/${a.job!.id}`, action: tr("todo.openJob") }),
+            : { to: `/jobs/${a.job!.id}`, action: line.id === "refund_answer" ? tr("todo.guaranteeAnswer") : tr("todo.openJob") }),
       },
     });
   }

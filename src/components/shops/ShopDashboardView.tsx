@@ -1,5 +1,5 @@
 /**
- * /shops/dashboard: the shop owner's dashboard, M1 skeleton (SH7). Orders
+ * The shop owner's dashboard: the Shops section's Shop tab (SHO-250: /shops/dashboard forwards there), M1 skeleton (SH7). Orders
  * waiting for an answer with the time left to answer (the card hold drops
  * after 24 hours), Accept (the buyer's card is charged) and Decline with a
  * reason (the hold drops, nothing is charged), the rest of the shop's orders,
@@ -11,7 +11,7 @@
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronDown, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -62,10 +62,11 @@ import CustomOrdersPicker from "./ShopCustomOrdersPicker";
 import ShopHomeKitchenCard from "./ShopHomeKitchenCard";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import { ShopHandoverActions } from "./ShopHandoverActions";
-import { fetchHandoverMode, shopPayoutLineShows, type HandoverMode } from "@/lib/shops/handover";
-import { fetchDeliveryOffer, type DeliveryOffer } from "@/lib/shops/delivery";
+import { HandoverSettingsRow } from "./ShopHandoverSettingsRow";
+import { shopPayoutLineShows } from "@/lib/shops/handover";
 import { prefetchShopSettings } from "@/lib/shops/shopSettings";
 import { useShopPayoutsByOrder } from "./useShopPayouts";
+import { useOrderFromLink } from "./useOrderFromLink";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import ShopDashboardProducts from "./ShopDashboardProducts";
 import { ShopSectionHead } from "./shopSettingsUi";
@@ -74,6 +75,11 @@ import { useLanguage } from "@/lib/i18n/language";
 /** The shop's order groups under Shops > Shop (owner, 2026-10-19). */
 const SHOP_GROUPS = ["answer", "make", "earlier"] as const;
 type ShopGroup = (typeof SHOP_GROUPS)[number];
+/** The group one order sits in. SHO-368: a download has nothing to make, so once sold it is with the done ones. */
+function shopGroup(o: Pick<ShopOrder, "status" | "is_digital">): ShopGroup {
+  if (o.status === "held") return "answer";
+  return o.status === "accepted" && !o.is_digital ? "make" : "earlier";
+}
 const SHOP_GROUP_KEY = { answer: "shb.dash.needsYou", make: "shb.dash.toMake", earlier: "shb.dash.done" } as const satisfies Record<ShopGroup, string>;
 import { ShopCancelOrder } from "./ShopOrderCancel";
 import { t as tr } from "@/lib/i18n/language";
@@ -129,7 +135,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   const paused = useShopsPaused();
   const myId = useQuery({
     queryKey: paused ? ["shops", "mine", "paused", user?.id ?? null] : ["shops", "mine"],
-    queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId,
+    queryFn: paused ? fetchOwnShopIdWhilePaused : fetchMyShopId,
     enabled: !paused || !!user?.id,
   });
   // SHO-106: the settings pickers' five reads become one, started as soon as the shop's id is known (not after the
@@ -234,7 +240,17 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   // down). Only the first: a failed read refetches on ShopMyStrikes' mount and goes back to pending (no data), which
   // must not put the gate back up (it would loop).
   const strikesFirstRead = strikes.isLoading && strikes.errorUpdateCount === 0;
-  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || strikesFirstRead || (orderIds.length > 0 && buyerNames.isLoading)))) {
+  // SHO-347: the custom requests too, so a new one never pushes the orders down after they are drawn.
+  const requestsFirstRead = requests.isLoading && requests.errorUpdateCount === 0;
+  const firstLoad = myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || strikesFirstRead || (orderIds.length > 0 && buyerNames.isLoading) || requestsFirstRead));
+  // SHO-488: a notice's link opens its own order.
+  useOrderFromLink({
+    rows: orders.data,
+    ready: !firstLoad && !!myId.data && !orders.isError,
+    settled: !orders.isFetching,
+    groupOf: embedded ? shopGroup : null,
+  });
+  if (firstLoad) {
     return (
       <Frame title={t("shb.dash.pageTitle")} backTo="/shops">
         {/* Q2558: the placeholder IS the "You don't have a shop yet." card (the shorter case), invisible under one
@@ -268,7 +284,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   // SHO-237: the order with the least time left first, and the soonest ready date first (Home's to-do order).
   const waiting = all.filter((o) => o.status === "held").sort(byAnswerDeadline);
   // SHO-368: a download has nothing to make or hand over; once sold it sits with the done orders, not "To make".
-  const toMake = (o: (typeof all)[number]) => o.status === "accepted" && !o.is_digital;
+  const toMake = (o: (typeof all)[number]) => shopGroup(o) === "make";
   const accepted = all.filter(toMake).sort(byReadyDate);
   const earlier = all.filter((o) => o.status !== "held" && !toMake(o));
 
@@ -540,54 +556,6 @@ function NoShopYet({ embedded, placeholder = false }: { embedded: boolean; place
       {embedded && !placeholder && <HideSectionCreateFab />}
       <SectionActionPill className="mt-3 w-full" onClick={() => navigate("/shops/mine")}>{tr("shb.openShop")}</SectionActionPill>
     </ShopsNotice>
-  );
-}
-
-/** SHO-103: the closed row's second line, from the saved handover mode and delivery offer. */
-export function handoverSummary(mode: HandoverMode, offer: DeliveryOffer): string {
-  const helpr = offer.helpr_delivery === true;
-  if (mode === "in_person" && !offer.delivers && !helpr) return tr("shb.set.sumDefault");
-  const parts = [tr(mode === "porch" ? "shb.set.sumPorch" : "shb.set.sumInPerson")];
-  if (offer.delivers) {
-    parts.push(offer.fee_cents > 0
-      ? tr("shb.set.sumDeliverFee", { n: offer.radius_miles, fee: `$${Math.round(offer.fee_cents / 100)}` })
-      : tr("shb.set.sumDeliverFree", { n: offer.radius_miles }));
-  }
-  if (helpr) parts.push(tr("shb.set.sumHelpr"));
-  return parts.join(" · ");
-}
-
-/** Before the first order: the handover and delivery choices behind one closed row (the defaults hold meanwhile). */
-function HandoverSettingsRow({ shopId }: { shopId: string }) {
-  const [open, setOpen] = useState(false);
-  // SHO-103: the closed row says what is set (the pickers' own reads, so opening them is instant), never "Buyers pick
-  // up from you" after the owner turned delivery on. Until both reads are in (or if one fails) it keeps the default line.
-  const mode = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
-  const offer = useQuery({ queryKey: ["shops", "delivery-offer", shopId], queryFn: () => fetchDeliveryOffer(shopId) });
-  const summary = mode.isSuccess && offer.isSuccess ? handoverSummary(mode.data, offer.data) : tr("shb.set.handoverSub");
-  return (
-    <section className="space-y-3" aria-label={tr("shb.set.handover")}>
-      <button
-        type="button"
-        className="btn-press flex w-full items-center gap-3 rounded-2xl border border-border/60 px-4 py-3 text-left"
-        aria-expanded={open}
-        aria-controls="shop-handover-settings"
-        onClick={() => setOpen((v) => !v)}
-        data-testid="shop-handover-settings-toggle"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-ds-13 font-semibold">{tr("shb.set.handover")}</span>
-          <span className="block text-ds-11 text-muted-foreground" data-testid="shop-handover-summary">{summary}</span>
-        </span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform${open ? " rotate-180" : ""}`} aria-hidden />
-      </button>
-      {open && (
-        <div id="shop-handover-settings" className="space-y-6">
-          <HandoverModePicker shopId={shopId} />
-          <ShopDeliveryPicker shopId={shopId} />
-        </div>
-      )}
-    </section>
   );
 }
 

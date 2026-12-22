@@ -191,7 +191,7 @@ describe("Q4-67 JOB-050: the form keeps an unknown ZIP's status", () => {
     });
     await waitFor(() => expect(r.result.current.zipIssue).toBe("unknown"));
     // The ZIP field's line FormStep hands LogisticsSection comes from the form, with the problem (board 45 inventory).
-    expect(r.result.current.zipWarning).toBe("We don't know ZIP 70999 in Louisiana. Check it, or pick your address from the list.");
+    expect(r.result.current.zipWarning).toBe("We don’t know ZIP 70999 in Louisiana. Check it, or pick your address from the list.");
     act(() => { r.result.current.setZipCode("70501"); });
     // Synchronous: the remembered unknown ZIP (70999) is not this one, so the issue clears on the same render.
     expect(r.result.current.zipIssue).toBeNull();

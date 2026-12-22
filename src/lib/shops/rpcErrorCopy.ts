@@ -134,6 +134,11 @@ export const SHOPS_RPC_ERROR_COPY = {
     not_authenticated: SC.not_authenticated,
     talk_not_found: SC.talk_not_found,
   },
+  shops_talk_page: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+    talk_not_found: SC.talk_not_found,
+  },
   shops_send_talk_message: {
     account_restricted: SC.account_restricted,
     feature_disabled: SC.feature_disabled,
@@ -144,7 +149,17 @@ export const SHOPS_RPC_ERROR_COPY = {
     talk_closed: SC.talk_closed,
     talk_not_found: SC.talk_not_found,
   },
+  shops_talk_context: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+    talk_not_found: SC.talk_not_found,
+  },
+  shops_my_talks_summary: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+  },
   shops_my_talks: {
+    invalid_side: "Something went wrong with that list. Refresh and try again.",
     feature_disabled: SC.feature_disabled,
     not_authenticated: SC.not_authenticated,
   },
@@ -343,6 +358,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     under_18: SC.under_18,
   },
   shops_shop_faqs: {},
+  shops_shop_special: {},
   shops_shop_policies: {},
   shops_shop_items: {
     feature_disabled: SC.feature_disabled,
@@ -368,6 +384,24 @@ export const SHOPS_RPC_ERROR_COPY = {
     service_no_stock: SC.service_no_stock,
     rental_no_stock: SC.rental_no_stock,
     stock_changed: SC.stock_changed,
+    shop_hidden: SC.shop_hidden,
+    shop_strikes_blocked: SC.shop_strikes_blocked,
+    under_18: SC.under_18,
+  },
+  shops_my_taken_down_items: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+  },
+  shops_item_open_orders: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+  },
+  shops_relist_item: {
+    account_restricted: SC.account_restricted,
+    feature_disabled: SC.feature_disabled,
+    item_not_editable: SC.item_not_editable,
+    item_not_found: SC.item_not_found,
+    not_authenticated: SC.not_authenticated,
     shop_hidden: SC.shop_hidden,
     shop_strikes_blocked: SC.shop_strikes_blocked,
     under_18: SC.under_18,
@@ -412,6 +446,9 @@ export const SHOPS_RPC_ERROR_COPY = {
   },
   shops_my_shop_id: {
     feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+  },
+  shops_own_shop_id: {
     not_authenticated: SC.not_authenticated,
   },
   shops_remove_photo: {
@@ -474,10 +511,28 @@ export const SHOPS_RPC_ERROR_COPY = {
     shop_strikes_blocked: SC.shop_strikes_blocked,
     under_18: SC.under_18,
   },
+  shops_remove_my_special: {
+    account_restricted: SC.account_restricted,
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+    shop_hidden: SC.shop_hidden,
+    shop_not_found: SC.shop_not_found,
+  },
   shops_set_my_faqs: {
     account_restricted: SC.account_restricted,
     feature_disabled: SC.feature_disabled,
     invalid_faqs: SC.invalid_faqs,
+    not_authenticated: SC.not_authenticated,
+    shop_hidden: SC.shop_hidden,
+    shop_not_found: SC.shop_not_found,
+    shop_strikes_blocked: SC.shop_strikes_blocked,
+    under_18: SC.under_18,
+  },
+  shops_set_my_special: {
+    account_restricted: SC.account_restricted,
+    feature_disabled: SC.feature_disabled,
+    invalid_special: SC.invalid_special,
+    invalid_special_dates: SC.invalid_special_dates,
     not_authenticated: SC.not_authenticated,
     shop_hidden: SC.shop_hidden,
     shop_not_found: SC.shop_not_found,

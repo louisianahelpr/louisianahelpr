@@ -48,7 +48,7 @@ export async function downloadLease(l: SignedLease, homeLabel: string): Promise<
       return;
     }
     report(new Error("lease fingerprint mismatch"), { severity: "error", tags: { source: "rentalsLease.pdfHash" }, context: { lease_id: l.id } });
-    toast.error("This lease's record doesn't match its words, so no PDF was made. Contact support.");
+    toast.error("This lease’s record doesn’t match its words, so no PDF was made. Contact support.");
     return;
   }
   try {
@@ -65,7 +65,7 @@ export async function downloadLease(l: SignedLease, homeLabel: string): Promise<
     if (outcome === "downloaded") toast("Lease downloaded", { description: file.fileName });
   } catch (err) {
     report(err, { severity: "error", tags: { source: "rentalsLease.pdf" } });
-    toast.error("Couldn't make the PDF. Try again.");
+    toast.error("Couldn’t make the PDF. Try again.");
   }
 }
 

@@ -34,7 +34,7 @@ const SHORT: ReadonlyArray<[RegExp, string]> = [
   [/^I'm on my way$/, "On my way"],
   [/^Start working$/, "Start"],
   [/^View application$/, "Application"],
-  [/^Open the dispute$/, "The dispute"],
+  [/^See the dispute$/, "The dispute"],
   [/^See the offer$/, "The offer"],
   [/^Report (a )?no-show$/i, "No-show"],
   [/^Report a problem$/, "Report"],

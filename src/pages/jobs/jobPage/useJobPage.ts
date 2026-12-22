@@ -18,6 +18,7 @@ import { subscribeJobRealtime } from "@/lib/jobRealtimeBus";
 import { subscribeUserRealtime } from "@/lib/userRealtimeBus";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { readJobsAheadOfDb } from "@/lib/jobColumns";
 import { getCityState } from "@/lib/locationUtils";
 import { queryKeys } from "@/lib/queryKeys";
@@ -232,6 +233,13 @@ async function fetchClosedForMe(jobId: string, userId: string): Promise<ClosedFo
   return { label: labels.get(jobId) ?? null, status: closedCardLabel(app) };
 }
 
+/** FTU-1757: the job can't be read because its poster has not paid yet, so it is not open, never "filled or taken down". */
+async function fetchNotOpenYet(jobId: string): Promise<boolean> {
+  const res = await supabase.rpc("job_not_open_yet", { p_job_id: jobId });
+  if (isMissingRpcNamed(res.error, "job_not_open_yet")) return false;
+  return unwrap(res) === true;
+}
+
 /**
  * Whether the viewer is on this crew job's roster (group_job_helpers). A crew job has no one `helper_id` (null), so
  * "hired" cannot be read from it: a member's own job page said "This job is no longer available" and printed the
@@ -432,7 +440,13 @@ export function useJobPage(id: string | undefined, userId: string | undefined) {
     enabled: job.data === null && !!id && !!userId,
     staleTime: 30 * 1000,
   });
+  const notOpenYet = useQuery({
+    queryKey: [...queryKeys.jobs.all, "page-not-open-yet", id ?? "", userId ?? ""],
+    queryFn: () => fetchNotOpenYet(id!),
+    enabled: job.data === null && !!id && !!userId,
+    staleTime: 30 * 1000,
+  });
   useRecordJobPageView(job.data?.job.id ?? null, job.data?.job.customer_id ?? null, userId);
   useJobPageLive(id, userId, !!job.data, isPoster);
-  return { job, applicants, isPoster, myApplication, tracking, onCrew: onCrew.data?.on === true, crewConfirmed: onCrew.data?.confirmed === true, closedForMe };
+  return { job, applicants, isPoster, myApplication, tracking, onCrew: onCrew.data?.on === true, crewConfirmed: onCrew.data?.confirmed === true, closedForMe, notOpenYet };
 }

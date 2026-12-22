@@ -223,7 +223,7 @@ describe("every listed page's search is the icon (inventory)", () => {
     "pages/jobs/JobsSection.tsx": /<SectionSearchBar noun="jobs" home="\/jobs" \/>/,
     "pages/home/Dashboard.tsx": /<SectionSearchBar noun="jobs" home="\/jobs" value=\{filters\.searchQuery\}/,
     "pages/home/HomeDashboard.tsx": /<SectionSearchBar noun=\{t\("home\.searchNoun"\)\} home="\/search" \/>/,
-    "pages/home/DashboardGuest.tsx": /<SectionSearchBar noun="jobs" home="\/browse" value=\{filters\.searchQuery\}/,
+    "pages/home/DashboardGuest.tsx": /<SectionSearchBar noun="jobs" home="\/browse" shortLabel value=\{filters\.searchQuery\}/,
     "components/shops/ShopsHomeView.tsx": /<SectionSearchRow\b/,
     "components/rentals/listings/RentBrowse.tsx": /<SectionSearchRow\b/,
     "components/rentals/RentalsHomeView.tsx": /<SectionSearchBar noun="homes" home="\/rentals" \/>/,

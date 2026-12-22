@@ -34,7 +34,7 @@
 // @mutate src/components/CompletionPrompts.tsx | rating, ...fields,\n            })\n            .select("id"), | rating, ...fields,\n            }),
 // @mutate src/components/reviewPanel/ReviewForm.tsx | ...fields,\n        })\n        .select("id"), | ...fields,\n        }),
 // @mutate src/components/reviewPanel/ReviewForm.tsx | } else if (!error) {\n        toast.error( | } else if (!error) {\n        recordReviewInActivityCache(jobId);\n        toast.error(
-// @mutate src/components/CompletionPrompts.tsx | else { hapticError(); toast.error("We couldn't submit your review — please try again."); } | else { recordReviewInActivityCache(jobId); hapticError(); toast.error("We couldn't submit your review — please try again."); }
+// @mutate src/components/CompletionPrompts.tsx | else { hapticError(); toast.error("Couldn’t submit your review. Try again."); } | else { recordReviewInActivityCache(jobId); hapticError(); toast.error("Couldn’t submit your review. Try again."); }
 
 import { describe, it, expect } from "vitest";
 import { readFileSync, statSync } from "node:fs";

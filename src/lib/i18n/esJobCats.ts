@@ -7,7 +7,7 @@ export const esJobCats: Record<keyof typeof enJobCats, string> = {
   "jc.handyman": "Arreglos",
   "jc.moving": "Mudanzas",
   "jc.errands": "Mandados",
-  "jc.declutter_help": "Ayuda con Declutter",
+  "jc.declutter_help": "Sacar lo que ya no usa",
   "jc.delivery": "Entregas",
   "jc.pet_care": "Cuidado de mascotas",
   "jc.assembly": "Armado",

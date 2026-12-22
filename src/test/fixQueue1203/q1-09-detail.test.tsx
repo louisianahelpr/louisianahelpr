@@ -82,7 +82,7 @@ describe("Q1-09 JOB-001", () => {
     state.fetched = [];
     state.fetchAnswer = null;
     const gone = mount(true);
-    await waitFor(() => expect(state.toasts).toEqual(["That job isn't open anymore."]));
+    await waitFor(() => expect(state.toasts).toEqual(["That job isn’t open anymore."]));
     expect(gone.params().get("job")).toBeNull();
     expect(gone.params().get("tab")).toBe("browse");
     expect(gone.hook.result.current.detailJob).toBeNull();
@@ -93,7 +93,7 @@ describe("Q1-09 JOB-001", () => {
     state.toasts = [];
     state.fetchError = new Error("network down");
     const failed = mount(true);
-    await waitFor(() => expect(state.toasts).toEqual(["Couldn't open that job. Check your connection and try again."]));
+    await waitFor(() => expect(state.toasts).toEqual(["Couldn’t open that job. Check your connection and try again."]));
     expect(failed.params().get("job")).toBeNull();
   });
 
@@ -101,7 +101,7 @@ describe("Q1-09 JOB-001", () => {
     const POSTER = "60000000-0000-4000-8000-000000000006";
     state.fetchAnswer = { ...pastPage, customer_id: POSTER };
     const blocked = mount(true, new Set([POSTER]));
-    await waitFor(() => expect(state.toasts).toEqual(["That job isn't open anymore."]));
+    await waitFor(() => expect(state.toasts).toEqual(["That job isn’t open anymore."]));
     expect(blocked.hook.result.current.detailJob).toBeNull();
     expect(blocked.params().get("job")).toBeNull();
     expect(state.fetched).toEqual([JOB]);

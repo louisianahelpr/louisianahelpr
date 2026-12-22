@@ -14,7 +14,8 @@
  * preflight either.
  */
 
-type UnsubscribeList = "promotions" | "job_matches" | "gift_price_alerts";
+/** `gift_price_confirm` is not an opt-out: it is the "Confirm price alerts" link (FTU-1024), signed for that only. */
+type UnsubscribeList = "promotions" | "job_matches" | "gift_price_alerts" | "gift_price_confirm";
 
 export type UnsubscribeLink = { e: string; sig: string; list: UnsubscribeList };
 
@@ -25,6 +26,7 @@ export function parseUnsubscribeLink(search: string): UnsubscribeLink | null {
   const sig = q.get("sig");
   if (!e || !sig) return null;
   const list = q.get("list");
+  if (q.get("confirm") === "1") return { e, sig, list: "gift_price_confirm" };
   return { e, sig, list: list === "job_matches" || list === "gift_price_alerts" ? list : "promotions" };
 }
 
@@ -47,20 +49,20 @@ export function addressFromLink(e: string): string | null {
 }
 
 export type UnsubscribeOutcome =
-  | { ok: true; status: "unsubscribed" | "resubscribed" }
+  | { ok: true; status: "unsubscribed" | "resubscribed" | "confirmed" }
   | { ok: false; reason: "invalid_link" | "unavailable" | "failed" | "network" };
 
 /** POST the page's choice. Never throws: every failure is an outcome to show. */
 export async function sendUnsubscribeChoice(
   functionsBase: string,
   link: UnsubscribeLink,
-  action: "unsubscribe" | "resubscribe",
+  action: "unsubscribe" | "resubscribe" | "confirm",
   fetchImpl: typeof fetch = fetch,
 ): Promise<UnsubscribeOutcome> {
   // The signed link travels in the BODY, never the URL: a request URL is what
   // Sentry breadcrumbs and session replay record (lh-authz-rls, Q1655 #1).
   const form = new URLSearchParams({ action, e: link.e, sig: link.sig });
-  if (link.list !== "promotions") form.set("list", link.list);
+  if (link.list !== "promotions" && link.list !== "gift_price_confirm") form.set("list", link.list);
   let res: Response;
   try {
     res = await fetchImpl(`${functionsBase.replace(/\/+$/, "")}/functions/v1/email-unsubscribe`, {
@@ -82,7 +84,7 @@ export async function sendUnsubscribeChoice(
     // never read as success.
     body = {};
   }
-  const want = action === "resubscribe" ? "resubscribed" : "unsubscribed";
+  const want = action === "confirm" ? "confirmed" : action === "resubscribe" ? "resubscribed" : "unsubscribed";
   if (res.ok && body.status === want) return { ok: true, status: want };
   if (body.error === "invalid_link" || body.error === "unavailable") return { ok: false, reason: body.error };
   return { ok: false, reason: "failed" };

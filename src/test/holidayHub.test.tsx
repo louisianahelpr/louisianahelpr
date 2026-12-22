@@ -36,7 +36,7 @@
  * @mutate src/pages/info/holidays/HolidayHub.tsx |     window.history.replaceState(window.history.state, "", `${window.location.pathname}${q ? `?${q}` : ""}`); |     void q;
  * @mutate src/pages/info/holidays/HolidayHub.tsx |   const [filtersOpen, setFiltersOpen] = useState(false); |   const [filtersOpen, setFiltersOpen] = useState(true);
  * @mutate src/pages/info/holidays/HolidayHub.tsx |                   <FilterChip size="tight" onClick={() => set(f.key, "all")} |                   <FilterChip size="tight" onClick={() => undefined}
- * @mutate src/pages/info/holidays/HolidayHub.tsx |     ...(region !== "all" ? [{ key: "region", label: labelOf(REGION_OPTIONS, region) }] : []), |
+ * @mutate src/pages/info/holidays/HolidayHub.tsx |     ...(region !== "all" ? [{ key: "region", label: W.region[region] }] : []), |
  * @mutate src/content/holidayHub/holidayHub.mjs |     ...(now.length ? [{ key: "now", day: null, items: now.sort(closingSoonest) }] : []), |     ...(now.length ? [{ key: "now", day: null, items: now.sort(byName) }] : []),
  * @mutate src/content/holidayHub/holidayHub.mjs |     if (today && isOver(e, today)) return false; |
  * @mutate src/components/Footer.tsx |               <Link to="/holidays" className={FOOTER_LINK}> |               <Link to="/help" className={FOOTER_LINK}>
@@ -102,12 +102,12 @@ afterEach(() => vi.useRealTimers());
 
 describe("Holiday Hub data: public fields only, the dates_tbc rule", () => {
   // V-556 (review 12-7): 21 events and Land of Lights (L077) had no page showing a 2026 date, so they moved to the
-  // undated list (tba) and keep no date.
-  it("holds every display and event the research found (82 lights, 172 events; 58 and 65 TBA)", () => {
+  // undated list (tba) and keep no date. FTU-0910 (12-21): with the season over, the undated events were dated or dropped.
+  it("holds every display and event the research found (82 lights, 111 events; 58 and 1 TBA)", () => {
     expect(HOLIDAY_LIGHTS.length).toBe(82);
-    expect(HOLIDAY_EVENTS.length).toBe(172);
+    expect(HOLIDAY_EVENTS.length).toBe(111);
     expect(HOLIDAY_LIGHTS.filter((l) => l.tba).length).toBe(58);
-    expect(HOLIDAY_EVENTS.filter((e) => e.tba).length).toBe(65);
+    expect(HOLIDAY_EVENTS.filter((e) => e.tba).length).toBe(1);
   });
 
   it("no research field and no source note reaches the app", () => {
@@ -296,7 +296,7 @@ describe("/holidays: lights and events in one list", () => {
     // Owner 11-22 "Pick a day": today's list (Friday Nov 20 here), then the undated displays and Dates TBA.
     expect(ids).toEqual(onPage(filterHolidayItems(HOLIDAY_LIGHTS, HOLIDAY_EVENTS, {}, today), today));
     expect(ids.filter((id) => lightIds.has(id)).length).toBeGreaterThan(40);
-    expect(ids.filter((id) => eventIds.has(id)).length).toBeGreaterThan(40);
+    expect(ids.filter((id) => eventIds.has(id)).length).toBeGreaterThan(5);
     const headings = [...container.querySelectorAll("h2")].map((h) => h.textContent ?? "");
     expect(headings[0]).toMatch(/^Today, Friday, November 20 \(\d+\)$/);
     // V-554 (audit 12-3): the undated light displays, then the undated parades and events, each its own band.
@@ -433,17 +433,17 @@ describe("/holidays: lights and events in one list", () => {
   });
 
   it("a URL preset shows as removable chips with the count; removing one widens the list, Clear all empties them", () => {
-    const { container } = at("/holidays?region=baton-rouge&cost=free&what=parade", <HolidayHub />);
+    const { container } = at("/holidays?region=baton-rouge&cost=free&what=market", <HolidayHub />);
     const chips = () => [...container.querySelectorAll("[data-holiday-active-chip]")].map((c) => c.textContent);
-    expect(chips()).toEqual(["Parades", "Baton Rouge", "Free"]);
+    expect(chips()).toEqual(["Markets", "Baton Rouge", "Free"]);
     expect(container.querySelector("[data-holiday-filter-count]")!.textContent).toBe("3");
-    const parades = shownIds(container).map((id) => HOLIDAY_EVENTS.find((e) => e.id === id));
-    expect(parades.length).toBeGreaterThan(0);
-    expect(shownIds(container).sort()).toEqual(onPage(filterHolidayItems(HOLIDAY_LIGHTS, HOLIDAY_EVENTS, { what: "parade", cost: "free", region: "baton-rouge" }, today), today).sort());
-    expect(parades.every((e) => e?.category === "parade" && e.region === "baton-rouge" && e.cost === "free")).toBe(true);
+    const markets = shownIds(container).map((id) => HOLIDAY_EVENTS.find((e) => e.id === id));
+    expect(markets.length).toBeGreaterThan(0);
+    expect(shownIds(container).sort()).toEqual(onPage(filterHolidayItems(HOLIDAY_LIGHTS, HOLIDAY_EVENTS, { what: "market", cost: "free", region: "baton-rouge" }, today), today).sort());
+    expect(markets.every((e) => e?.category === "market" && e.region === "baton-rouge" && e.cost === "free")).toBe(true);
     fireEvent.click(within(container).getByRole("button", { name: "Remove filter: Baton Rouge" }));
-    expect(chips()).toEqual(["Parades", "Free"]);
-    expect(shownIds(container).sort()).toEqual(onPage(filterHolidayItems(HOLIDAY_LIGHTS, HOLIDAY_EVENTS, { what: "parade", cost: "free" }, today), today).sort());
+    expect(chips()).toEqual(["Markets", "Free"]);
+    expect(shownIds(container).sort()).toEqual(onPage(filterHolidayItems(HOLIDAY_LIGHTS, HOLIDAY_EVENTS, { what: "market", cost: "free" }, today), today).sort());
     fireEvent.click(container.querySelector("[data-holiday-filters-button]")!);
     fireEvent.click(within(screen.getByRole("dialog", { name: "Filters" })).getByRole("button", { name: "Clear all" }));
     expect(container.querySelector("[data-holiday-active]")).toBeNull();
@@ -491,7 +491,7 @@ describe("/holidays: lights and events in one list", () => {
 
   // Polish audit 11-27 #136: Website and Add to calendar are two equal 14px/600 buttons, each labelled in words.
   // V-555 (audit 12-3) supersedes #136's "no icon": each is an outlined pill with its icon beside the words.
-  // @mutate src/pages/info/holidays/holidayParts.tsx |             Add to calendar<span className="sr-only"> for {item.name}</span> |             <span className="sr-only">Add {item.name} to your calendar</span>
+  // @mutate src/pages/info/holidays/holidayParts.tsx |             {W.calendar}<span className="sr-only">{W.calendarFor(item.name)}</span> |             <span className="sr-only">Add {item.name} to your calendar</span>
   it("a dated card's actions read 'Website' and 'Add to calendar' in one text style", () => {
     const l = HOLIDAY_LIGHTS.find((x) => x.url && x.start && !x.tba)!;
     const { container } = render(<MemoryRouter><ul><HolidayCard item={l} kind="light" tag="Lights" /></ul></MemoryRouter>);
@@ -656,7 +656,7 @@ describe("Holiday Hub SEO before JavaScript", () => {
  * @mutate src/content/holidayHub/holidayHub.mjs | export const costMatches = (itemCost, cost) => !cost \|\| (cost === "unlisted" ? itemCost == null : itemCost === cost); | export const costMatches = (itemCost, cost) => !cost \|\| itemCost === cost;
  * @mutate src/pages/info/holidays/HolidayHub.tsx | {unlisted > 0 && <span data-holiday-unlisted=""> | {false && <span data-holiday-unlisted="">
  * @mutate src/content/holidayHub/holidayHub.mjs |     if ((e.tba \|\| (!e.start && !e.end)) && isHolidayLight(e)) lightsTba.push(e); |     if (false) lightsTba.push(e);
- * @mutate src/pages/info/holidays/holidayParts.tsx |   const price = holidayPriceLabel(item.price);\n  const maps = |   const price = item.price;\n  const maps =
+ * @mutate src/pages/info/holidays/holidayParts.tsx |   const cost = holidayPriceLabel(item.price);\n  const price = cost && W.fact(cost);\n  const hours |   const cost = item.price;\n  const price = cost && W.fact(cost);\n  const hours
  * @mutate src/content/holidayHub/holidayHub.mjs |   if (region && region.toLowerCase().startsWith(item.city.toLowerCase())) return region; |
  * @mutate src/pages/info/holidays/HolidayHub.tsx |     }, today).filter((i) => !endedEarlierToday(i, today, minutes)), |     }, today),
  * @mutate src/pages/info/holidays/HolidayHub.tsx |         <div className="space-y-2.5" data-holiday-filters=""> |         <p className="text-ds-17">{W.hubIntro}</p>\n        <div className="space-y-2.5" data-holiday-filters="">
@@ -743,7 +743,7 @@ describe("Holiday Hub audit 1121 area 5: cost not listed, undated lights, prices
 /**
  * Holiday audit 1121 area 5 #20: When offers Today and Next 7 days beside This weekend.
  * @mutate src/content/holidayHub/holidayHub.mjs |   if (when === "week") return [today, addDays(today, 6)]; |
- * @mutate src/pages/info/holidays/HolidayHub.tsx | , { value: "week", label: "Next 7 days" }] | ]
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | "weekend", "week"] as const; | "weekend"] as const;
  */
 describe("Holiday Hub When: Today and Next 7 days", () => {
   it("Today keeps only what runs today; Next 7 days what runs from today through 6 days on", () => {
@@ -799,7 +799,8 @@ describe("Holiday Hub: undated bands of two-line rows (polish audit 11-27 #15; V
       const head = band.querySelector("[data-holiday-section-toggle]")!;
       expect(head.getAttribute("aria-expanded")).toBe("true");
       const n = Number(new RegExp(`^${title} \\((\\d+)\\)$`).exec(head.textContent ?? "")?.[1]);
-      expect(n, title).toBeGreaterThan(20);
+      // One event is undated since FTU-0910 (12-21); most light displays keep no set schedule.
+      expect(n, title).toBeGreaterThan(light ? 20 : 0);
       counts.push(n);
       const rows = [...band.querySelectorAll<HTMLElement>("[data-holiday-undated]")];
       expect(rows.length).toBe(n);
@@ -812,7 +813,7 @@ describe("Holiday Hub: undated bands of two-line rows (polish audit 11-27 #15; V
       expect(band.textContent).not.toContain("Dates TBA");
       expect(band.textContent).not.toContain("not announced");
     }
-    expect(counts[0] + counts[1]).toBeGreaterThan(80);
+    expect(counts[0] + counts[1]).toBeGreaterThan(40);
     const dayList = container.querySelector("section[data-holiday-day-list]")!;
     expect(lights.previousElementSibling).toBe(dayList);
     expect(events.previousElementSibling).toBe(lights);
@@ -828,7 +829,7 @@ describe("Holiday Hub: undated bands of two-line rows (polish audit 11-27 #15; V
  * @mutate src/pages/info/holidays/holidayParts.tsx |     .replace(/,? 2026\b/g, "") |     .replace(/,? 2025\b/g, "")
  * @mutate src/pages/info/holidays/holidayParts.tsx | g, `${NB}· `) | g, " · ")
  * @mutate src/pages/info/holidays/holidayParts.tsx |     .replace(new RegExp(`\\b(${MONTH}) (?=\\d)`, "g"), `$1${NB}`); |     ;
- * @mutate src/pages/info/holidays/holidayParts.tsx |         <p className="text-ds-15 font-semibold text-foreground" data-holiday-when="">{holidayDatesDisplay(when)}</p> |         <p className="text-ds-15 font-semibold text-foreground" data-holiday-when="">{holidayWhereLabel(item)} · {when}</p>
+ * @mutate src/pages/info/holidays/holidayParts.tsx |         <p className="text-ds-15 font-semibold text-foreground" data-holiday-when="">{W.dates(when, holidayDatesDisplay(when))}</p> |         <p className="text-ds-15 font-semibold text-foreground" data-holiday-when="">{holidayWhereLabel(item)} · {when}</p>
  */
 describe("Holiday Hub cards: one fact per line (polish audit 11-27 #14)", () => {
   it("holidayDatesDisplay drops 2026, keeps 2027, joins ranges and month-days, and hangs the separator", () => {

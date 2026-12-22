@@ -154,6 +154,34 @@ describe("engagement-automations edge function", () => {
     expect((emailRenders[0] as { type: { name: string } }).type.name).toBe("WelcomeDripStep3Email");
   });
 
+  /**
+   * FTU-0119: the day 7 tips and the win-back follow profiles.language, like the come-back and welcome emails.
+   * @mutate supabase/functions/engagement-automations/index.ts | step === 3 && language === 'es' ? TIPS_STEP_ES : DRIP_STEPS[step] | DRIP_STEPS[step]
+   * @mutate supabase/functions/engagement-automations/index.ts | user.language === 'es' ? WinBackEmailEs : ReEngagementEmail | ReEngagementEmail
+   */
+  it("mails a Spanish-speaking member the day 7 tips and the win-back in Spanish", async () => {
+    const fn = await loadConfigured();
+    seedOneDripRecipient();
+    const drip = scenario.reads.profiles!.selectOverrides![0].result as { rows: Record<string, unknown>[] };
+    drip.rows[0].language = "es";
+    scenario.reads.profiles!.selectOverrides!.push({
+      includes: "email, last_drip_at",
+      result: { rows: [{ user_id: "user-2", full_name: "Lee", email: "lee@example.com", last_drip_at: null, language: "es" }] },
+    });
+
+    const b = await body(await fn.fetch(cronRequest(fn)));
+    expect(b.drip).toBe(1);
+    expect(b.reEngagement).toBe(1);
+    expect(emailRenders.map((e) => (e as { type: { name: string } }).type.name)).toEqual(["TipsEmailEs", "WinBackEmailEs"]);
+    const sent = JSON.stringify(queued());
+    expect(sent).toContain("Cuatro consejos para tu primer trabajo o venta");
+    expect(sent).toContain("Mira lo que hay cerca de ti");
+    // Both cohorts really read the column (a missing one would send English to everyone and pass a mocked row).
+    for (const col of ["drip_step", "email, last_drip_at"]) {
+      expect((scenario.readQueries ?? []).some((q) => q.table === "profiles" && q.cols?.includes(col) && q.cols.includes("language"))).toBe(true);
+    }
+  });
+
   it("ABORTS 503 when the suppression list cannot be READ — nothing is mailed", async () => {
     const fn = await loadConfigured();
     seedOneDripRecipient();

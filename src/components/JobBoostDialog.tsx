@@ -113,7 +113,7 @@ export function JobBoostDialog({ jobId, open, onClose, onBoosted }: JobBoostDial
       await openExternalUrl(data.url, () => { setBoosting(false); onBoosted?.(); onClose(); });
     } catch (err: unknown) {
       hapticError();
-      toast.error(userFacingError(err, "Couldn't start your boost — try again?"));
+      toast.error(userFacingError(err, "Couldn’t start your boost. Try again."));
       setBoosting(false);
     }
   };

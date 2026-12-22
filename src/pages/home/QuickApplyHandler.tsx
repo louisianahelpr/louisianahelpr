@@ -163,7 +163,7 @@ export const QuickApplyHandler = ({ searchParams, user, allJobs, onOpenJob, onHa
         // an owner tapping their own Share link hits most often.
         goToOwnPost(quickApplyId);
       } else if (feedJob.status && !takesApplications(feedJob)) { // JOB-134: a crew job's free spot is open too
-        failWith("This job isn't accepting applications anymore.");
+        failWith("This job isn’t accepting applications anymore.");
       } else {
         openSheet(feedJob);
       }
@@ -209,7 +209,7 @@ export const QuickApplyHandler = ({ searchParams, user, allJobs, onOpenJob, onHa
           tags: { source: "QuickApplyHandler.openJobsBrowseLookup" },
           context: { job_id: quickApplyId },
         });
-        failWith("Couldn't load this job. Check your connection and try again.");
+        failWith("Couldn’t load this job. Check your connection and try again.");
         return;
       }
       if (!data) {
@@ -245,7 +245,7 @@ export const QuickApplyHandler = ({ searchParams, user, allJobs, onOpenJob, onHa
             tags: { source: "QuickApplyHandler.participantLookup" },
             context: { job_id: quickApplyId },
           });
-          failWith("Couldn't load this job. Check your connection and try again.");
+          failWith("Couldn’t load this job. Check your connection and try again.");
           return;
         }
         if (own) {
@@ -294,7 +294,7 @@ export const QuickApplyHandler = ({ searchParams, user, allJobs, onOpenJob, onHa
         return;
       }
       if (data.status && !takesApplications(data)) {
-        failWith("This job isn't accepting applications anymore.");
+        failWith("This job isn’t accepting applications anymore.");
         return;
       }
       // A bare view row, opened as the sheet. No `promptToApply` any more —

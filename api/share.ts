@@ -94,7 +94,7 @@ import {
 import { SEARCH_GUIDE_NAMES, searchPageBySlug, searchPageMeta, searchPageParent } from "../src/content/guideSearchPages.mjs";
 import { holidayHubBody, holidayHubLd } from "../src/lib/holidayHubSeo.mjs";
 import { HUB_SHELL_KEY, withGuideShell } from "../src/lib/guideShell.mjs";
-import { QA_BYLINE, catalogGuideQa, dealPartsOn, dealsDayQa, faqPageLd, holidayHubQa, newestPriceDay, qaSectionHtml, smallBizQa, withQaSection, type QaItem } from "../src/lib/guideQa.mjs";
+import { QA_BYLINE, catalogGuideQa, dealPartsOn, dealsDayQa, faqPageLd, holidayHubQa, newestPriceDay, qaSectionHtml, seoRowsToQaPicks, smallBizQa, withQaSection, type QaItem } from "../src/lib/guideQa.mjs";
 import { GUIDE_UPDATED } from "../src/content/guideUpdated.mjs";
 import { SMALL_BIZ_CATEGORIES } from "../src/content/giftGuideSmallBiz.mjs";
 import { HOLIDAY_LIGHTS } from "../src/content/holidayHub/lights.mjs";
@@ -371,8 +371,8 @@ interface PublicJob {
   helpers_needed: number | null;
   helper_fee_flat_cents: number | null;
   helper_fee_percent: number | null;
-  /** Public job-photos URLs (the guest page already shows them). Only whether one exists is used here. */
-  photos: string[] | null;
+  /** Whether the job has a photo at all (open_job_has_photo). Guests read no photo URL of a job (JOB-014, F268a). */
+  hasPhoto: boolean;
 }
 
 /**
@@ -396,13 +396,35 @@ type JobLookup =
   | { state: "absent" }
   | { state: "unknown" };
 
+/** Does this open job have a photo? A yes/no only; a failed ask is "no", so the card keeps the shell's own image. */
+async function fetchJobHasPhoto(id: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/open_job_has_photo`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ p_job_id: id }),
+      signal: AbortSignal.timeout(DB_TIMEOUT_MS),
+    });
+    return res.ok && (await res.json()) === true;
+  } catch {
+    // Timeout or network: we did not learn of a photo, so the card keeps the site's own image.
+    return false;
+  }
+}
+
 async function fetchPublicJob(id: string): Promise<JobLookup> {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return { state: "unknown" };
   const columns =
-    "id,title,category,budget,location,date_needed,pricing_mode,expires_at,photos,parish,date_window_end,urgent_fee,is_group_job,helpers_needed,helper_fee_flat_cents,helper_fee_percent";
+    "id,title,category,budget,location,date_needed,pricing_mode,expires_at,parish,date_window_end,urgent_fee,is_group_job,helpers_needed,helper_fee_flat_cents,helper_fee_percent";
   const endpoint =
     `${SUPABASE_URL}/rest/v1/open_jobs_browse` +
     `?select=${encodeURIComponent(columns)}&id=eq.${encodeURIComponent(id)}&limit=1`;
+  const photoAsk = fetchJobHasPhoto(id);
   try {
     const res = await fetch(endpoint, {
       headers: {
@@ -413,9 +435,9 @@ async function fetchPublicJob(id: string): Promise<JobLookup> {
       signal: AbortSignal.timeout(DB_TIMEOUT_MS),
     });
     if (!res.ok) return { state: "unknown" };
-    const rows = (await res.json()) as PublicJob[];
+    const rows = (await res.json()) as Omit<PublicJob, "hasPhoto">[];
     if (!Array.isArray(rows)) return { state: "unknown" };
-    return rows.length ? { state: "found", job: rows[0] } : { state: "absent" };
+    return rows.length ? { state: "found", job: { ...rows[0], hasPhoto: await photoAsk } } : { state: "absent" };
   } catch {
     // Timeout, DNS, connection refused — we did not learn anything.
     return { state: "unknown" };
@@ -799,8 +821,7 @@ async function metaForJob(id: string, url: string): Promise<Meta | null> {
  * (index.html og-image.png), stays: the logo fallback the owner asked for (owner 11-11, F269a).
  */
 function jobImage(job: PublicJob, title: string): Meta["image"] | undefined {
-  const first = Array.isArray(job.photos) ? job.photos.find((p) => typeof p === "string" && p.length > 0) : undefined;
-  if (!first || !UUID_RE.test(job.id) || !SUPABASE_URL) return undefined;
+  if (!job.hasPhoto || !UUID_RE.test(job.id) || !SUPABASE_URL) return undefined;
   return {
     url: `${SUPABASE_URL}/functions/v1/shop-photo?id=${job.id}&kind=job&w=1200&og=1`,
     type: "image/jpeg",
@@ -1081,7 +1102,7 @@ function profileCardImage(handle: string, card: ProfileCard, name: string): Meta
 
 /** "Yard work, Handyman": the first three comma-separated skills, as the page's chips read them. */
 function profileSkillsLine(skills: string | null | undefined): string {
-  const parts = [...new Set(clean(skills, 200).split(/[,\n]/).map((x) => x.trim()).filter(Boolean))].slice(0, 3);
+  const parts = [...new Set(clean(skills, 200).split(/[,\n]/).map((x) => x.trim().replace(/^declutter help$/i, "Clearing out stuff")).filter(Boolean))].slice(0, 3);
   return parts.join(", ");
 }
 
@@ -1422,10 +1443,14 @@ function seoFor(url: URL): SeoOutcome {
     const sp = slug ? searchPageBySlug(slug) : null;
     const spPicks = sp && d.searchPages && hasOwn(d.searchPages, sp.slug) ? d.searchPages[sp.slug] : null;
     if (sp && spPicks) {
+      const today = louisianaDay(new Date());
       const parent = searchPageParent(sp);
       const crumbs = breadcrumbLd([HOME_CRUMB, GUIDES_CRUMB, ...(parent ? [{ name: SEARCH_GUIDE_NAMES[parent], path: `/gift-guides/${parent}` }] : []), { name: sp.h1, path: `/gift-guides/${sp.slug}` }]);
-      const list = giftGuideItemListLd(sp.slug, { name: sp.h1, indexed: true, picks: spPicks, count: spPicks.length }, louisianaDay(new Date()));
-      return { kind: "page", body: searchPageBody(sp, spPicks), jsonLd: [crumbs, list] };
+      const list = giftGuideItemListLd(sp.slug, { name: sp.h1, indexed: true, picks: spPicks, count: spPicks.length }, today);
+      // V-514 / V-518: the page's own questions, from the same rows the page draws (guideQa.mjs searchPageQa).
+      const rows = seoRowsToQaPicks(spPicks);
+      const qa = withQa(sp.slug, catalogGuideQa(sp.slug, rows, today), QA_BYLINE.gifts, newestPriceDay(rows));
+      return { kind: "page", body: withQaSection(searchPageBody(sp, spPicks), qa.section), jsonLd: [crumbs, list, ...qa.ld, ...pageLd(sp.h1, `/gift-guides/${sp.slug}`, qa.shownDay)] };
     }
     // 1120: a merged guide's old slug 301s to its section ("healthcare#rns"); a folded store page to the landing page ("").
     if (slug && hasOwn(d.moved, slug) && /^([a-z0-9-]+(#[a-z0-9-]+)?)?$/.test(d.moved[slug])) return { kind: "moved", location: d.moved[slug] ? `${SITE_ORIGIN}/gift-guides/${d.moved[slug]}` : `${SITE_ORIGIN}/gift-guides` };
@@ -1604,7 +1629,7 @@ function giftGuideCover(id: string, name: string): Meta["image"] | undefined {
  * changes. Guard: src/test/sectionShareCards.test.ts.
  */
 /** The 25 Days card for people entering (owner 2026-11-19); the brand card (SPONSOR_CARD) stays on /sponsor. */
-const ENTRANT_CARD = { path: "/og-25days-enter.png?v=1", alt: "Free to enter: 25 Days of Louisiana Giveaways on Louisiana Helpr, December 1–25" };
+const ENTRANT_CARD = { path: "/og-25days-enter.png?v=2", alt: "Free to enter: 25 Days of Louisiana Giveaways on Louisiana Helpr, December 1–25" };
 const SECTION_CARDS: Record<string, { path: string; alt: string }> = {
   declutter: { path: "/og-declutter.png?v=1", alt: "Declutter on Louisiana Helpr: used things for sale from your Louisiana neighbors" },
   browse: { path: "/og-browse.png?v=1", alt: "Local jobs on Louisiana Helpr: hire help or find work near you" },
@@ -1641,7 +1666,7 @@ function metaForNoindexPage(id: string): Meta | null {
  * A not-indexed page's own link card. The 25 Days sponsor page (owner 2026-11-09) is sent to brands in pitch
  * emails, so its link must unfurl as its own 1200x630 picture (public/og-25days.png), not the homepage's.
  */
-const SPONSOR_CARD = { path: "/og-25days.png?v=2", alt: "You're Invited! 25 Days of Louisiana Giveaways on Louisiana Helpr, December 1–25" };
+const SPONSOR_CARD = { path: "/og-25days.png?v=3", alt: "You're Invited! 25 Days of Louisiana Giveaways on Louisiana Helpr, December 1–25" };
 const NOINDEX_CARDS: Record<string, { path: string; alt: string }> = {
   sponsor: SPONSOR_CARD,
   "25days": ENTRANT_CARD,

@@ -56,6 +56,7 @@ import { ShopCategoryQuickPick } from "./ShopCategoryQuickPick";
 import ShopItemsSection from "./ShopItemsSection";
 import ShopPickupAddressSection from "./ShopPickupAddressSection";
 import ShopFaqsEditor from "./ShopFaqsEditor";
+import ShopSpecialEditor from "./ShopSpecialEditor";
 import { ShopNotificationsRow } from "./ShopNotificationsRow";
 import { UnsavedSectionsProvider, useWarnBeforeUnload } from "./unsavedSections";
 import { useLanguage } from "@/lib/i18n/language";
@@ -547,6 +548,8 @@ export default function ShopEditView() {
       {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}
       {/* FAQs (SH12): save on their own, like the pickup address. */}
       {myId.data && <div id="questions" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopFaqsEditor shopId={myId.data} lockedNote={lockedNote} /></div>}
+      {/* SHO-502: the shop's special, up to 30 days (its followers are told once when it starts). */}
+      {myId.data && <div id="special" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopSpecialEditor shopId={myId.data} lockedNote={lockedNote} /></div>}
       {/* Permit on file (Q1952): optional, saves on its own; an admin checks it. */}
       {myId.data && user?.id && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPermitSection userId={user.id} lockedNote={pausedNote} /></div>}
       {/* Items (slice 2): outside the shop form, each item saves on its own. */}

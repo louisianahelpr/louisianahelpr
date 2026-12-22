@@ -8,7 +8,7 @@
  *   #14 one section label on Home: 12px / 600 / 0.08em, the same as Needs you and Settings;
  *   #13 one missing-photo look: the category placeholder under the item page photo and Home's For sale tiles;
  *   #18 prices are dark ink (job page 24px) on the job page, Posted rows, the job sheet take-home and the chat job card;
- *   job meta at 375: a member's row moves "Flexible" to a small tag on the poster line (it cut "1 PM · Flexib");
+ *   job meta at 375: a row says "1 PM · Flexible" whole (it cut to "1 PM · Flexib"; Quiet list 12-21: the line wraps);
  *   Declutter Browse's round + sits 6px from the edge (it covered the right card's "incl. fee" line at rest).
  *
  * @mutate src/components/ui/dialog.tsx | "phone-scrim fixed inset-0 z-50 | "fixed inset-0 z-50
@@ -19,18 +19,21 @@
  * @mutate src/pages/home/homeDashboard/ForSaleNearYou.tsx | <PhotoPlaceholder icon={categoryIcon(item.category)} seed={item.category} className="absolute inset-0 h-full w-full" /> | <span />
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | const MONEY = "text-[hsl(var(--ink-deep))]"; | const MONEY = "text-[hsl(var(--burnt-sienna))]";
  * @mutate src/components/job-card/MineJobFace.tsx | tabular-nums text-[hsl(var(--ink-deep))]"> | tabular-nums text-[hsl(var(--accent-ink))]">
- * @mutate src/components/dashboard/JobCard.tsx |               flexibleTag={flexibleOnPosterLine} |               flexibleTag={false}
+ * @mutate src/components/dashboard/JobQuietRow.tsx | {" ·"} | {""}
  * @mutate src/components/declutter/DeclutterItemView.tsx | <Share2 className="!h-[22px] !w-[22px]" aria-hidden /> | <Share2 className="w-5 h-5" aria-hidden />
  * @mutate src/components/sections/SectionCreateFab.tsx | const FAB_ROUND_RIGHT = "right-1.5"; | const FAB_ROUND_RIGHT = "right-4";
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { blankComments, blankCssComments } from "./helpers/blankNonCode";
-import { JobCardPosterFace } from "@/components/dashboard/JobCardMedia";
+import JobCard from "@/components/dashboard/JobCard";
+import type { EnrichedJob } from "@/components/dashboard/types";
+
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
 
 const ROOT = resolve(__dirname, "../..");
 const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
@@ -103,20 +106,19 @@ describe("phone polish C (11-25)", () => {
     // Home's money tiles stay rust: owner-approved boards 7 and 11 (src/test/homeMoneyTiles.test.tsx).
   });
 
-  it("job meta: a member's row keeps ONE line and shows Flexible as a tag on the poster line", () => {
-    const card = src("src/components/dashboard/JobCard.tsx");
-    expect(card).toContain("flexibleTag={flexibleOnPosterLine}");
-    expect(card).toMatch(/const flexibleOnPosterLine = row && !isGuest && !!timeLabel/);
-    const qc = new QueryClient();
-    render(
-      <QueryClientProvider client={qc}>
+  it("job meta: a member's row says the time and Flexible whole, in the grey line that wraps", () => {
+    const job = { id: "j1", title: "Mow", description: "x", category: "yard_work", budget: 60, location: "Lafayette, LA", date_needed: "2032-11-29", start_time: "13:00:00",
+      is_flexible_schedule: true, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z", customer_id: "p1", helpers_needed: 1, photos: [] } as unknown as EnrichedJob;
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
-          <JobCardPosterFace posterId="u1" name="Lexi Smith" avatarUrl={null} avgRating={5} reviewCount={3} flexibleTag />
+          <JobCard job={job} effectiveFee={0.1} currentUserId="u2" onApply={() => {}} onReport={() => {}} onSelect={() => {}} index={0} />
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(screen.getByText("Flexible")).toBeTruthy();
-    expect(screen.getByText("Lexi")).toBeTruthy();
+    const line = container.querySelector("[data-job-row-meta]")!;
+    expect(line.textContent).toMatch(/· 1:00 PM · Flexible$/);
+    expect(line.className).not.toMatch(/truncate|overflow-hidden|nowrap/);
   });
 
   it("#12: the item page heart and share are plain icons, no bordered circle", () => {

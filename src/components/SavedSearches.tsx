@@ -175,7 +175,7 @@ export function SavedSearches({
       report(err, { tags: { source: "SavedSearches.load" } });
       setLoadError(true);
       hapticError();
-      toast.error(wordInLang("jh.ss.loadErr", "We couldn't load your saved searches — please try again."));
+      toast.error(wordInLang("jh.ss.loadErr", "Couldn’t load your saved searches. Try again."));
     } finally {
       setLoading(false);
     }
@@ -208,7 +208,7 @@ export function SavedSearches({
       setTogglingId(null);
       report(err, { tags: { source: "SavedSearches.toggleNotify" } });
       hapticError();
-      toast.error(mutationErrorMessage(err, wordInLang("jh.ss.updateErr", "We couldn't update that alert — please try again.")));
+      toast.error(mutationErrorMessage(err, wordInLang("jh.ss.updateErr", "Couldn’t update that alert. Try again.")));
       // Re-read rather than leave the row showing a state the server rejected.
       load();
       return;
@@ -251,7 +251,7 @@ export function SavedSearches({
       setRemovingId(null);
       report(err, { tags: { source: "SavedSearches.remove" } });
       hapticError();
-      toast.error(mutationErrorMessage(err, wordInLang("jh.ss.deleteErr", "We couldn't delete that search — please try again.")));
+      toast.error(mutationErrorMessage(err, wordInLang("jh.ss.deleteErr", "Couldn’t delete that search. Try again.")));
       load();
       return;
     }

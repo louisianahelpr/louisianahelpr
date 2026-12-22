@@ -35,6 +35,7 @@ import { isShopNotFound, shopsErrorMessage } from "@/lib/shops/errors";
 import { categoryLabel, shopCategoryWord, ShopsNotice, ShopUnavailable, useShopCategories } from "./shopsUi";
 import { ShopAboutCard, ShopCard, ShopGallery, ShopHero, ShopHoursCard } from "./ShopProfile";
 import ShopFaqs from "./ShopFaqs";
+import ShopSpecial from "./ShopSpecial";
 import ShopPolicies from "./ShopPolicies";
 import ShopItemsList from "./ShopItemsList";
 import { ShopMessageButton, ShopTalkFromLink, ShopTalksCard } from "./ShopTalk";
@@ -176,7 +177,7 @@ export default function ShopView() {
   const canOrder = !s.mine && !s.paused && !ordersOff;
   const ownerButtons = (size: "sm" | "default", round: string) => (
     <>
-      <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops/dashboard")}>
+      <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops?tab=shop")}>
         {t("shv.dashboard")}
       </Button>
       <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops/mine")}>
@@ -280,7 +281,7 @@ export default function ShopView() {
                   type="button"
                   variant="outline"
                   className="rounded-full"
-                  onClick={() => void saveShopFlyer({ ...shareable, logoUrl: logo ? shopPhotoUrl(logo.storage_path) : null }).catch((e) => toast.error(shopsErrorMessage(e)))}
+                  onClick={() => void saveShopFlyer({ ...shareable, logoUrl: logo?.storage_path ? shopPhotoUrl(logo.storage_path) : null }).catch((e) => toast.error(shopsErrorMessage(e)))}
                 >
                   <Printer className="mr-1.5 h-4 w-4" aria-hidden />
                   {t("shv.printSign")}
@@ -303,6 +304,7 @@ export default function ShopView() {
           <div className="min-w-0 space-y-4">
             {s.mine && <ShopTalksCard />}
             <ShopTalkFromLink />
+            <ShopSpecial shopId={s.id} />
             <ShopAboutCard title={t("shv.about")} about={s.about} links={s.links} />
             {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />}
             {s.offers_selling && canOrder && <ShopDigitalBuy shopId={s.id} />}

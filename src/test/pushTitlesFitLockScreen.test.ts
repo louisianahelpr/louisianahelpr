@@ -8,7 +8,7 @@
  *   F509 the offer notice title carries no emoji, so the no-escrow copy guard needs no exemption for it.
  * Reads the NEWEST definition of each function (effectiveDefs) and the newest CREATE TRIGGER, comments blanked.
  *
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql | PERFORM public.declutter_notify(p_buyer, 'declutter_sales', 'Reserved: check out within 30 minutes', | PERFORM public.declutter_notify(p_buyer, 'declutter_sales', 'Reserved for you: check out within 30 minutes',
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql | PERFORM public.declutter_notify(p_buyer, 'declutter_sales', 'Reserved for you: check out in 24 hours', | PERFORM public.declutter_notify(p_buyer, 'declutter_sales', 'Reserved for you: check out within 24 hours',
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql | AND NEW.title = 'Revision deadline passed: dispute opened' THEN | AND NEW.title = 'Revision deadline passed — dispute opened' THEN
  * @mutate supabase/migrations/20261211210050_q5_29_manager_withdrawn_notice_and_bundle_member_out.sql | THEN format('%s ended your Declutter access', public.declutter_manager_first_name(v_uid)) | THEN 'Declutter managing ended'
  */
@@ -41,7 +41,6 @@ const RENAMES: Array<[string, string, string]> = [
   ["declutter_respond_swap", "Trade accepted: choose a pickup within 48 hours", "Trade accepted: pick a pickup time"],
   ["declutter_respond_swap", "Trade set: choose a pickup within 48 hours", "Trade set: pick a pickup time"],
   ["declutter_take_item", "It''s yours: pick a pickup within 48 hours", "It''s yours: pick a pickup time"],
-  ["declutter_take_item", "Reserved for you: check out within 30 minutes", "Reserved: check out within 30 minutes"],
   ["declutter_take_item", "Reserved for you: check out within 24 hours", "Reserved for you: check out in 24 hours"],
   ["helpr_task_sweep", "Louisiana Helpr is looking at this delivery", "Our team is looking at this delivery"],
   ["notify_helpr_of_booking_clash", "You''re booked for two jobs at the same time", "Two jobs booked at the same time"],

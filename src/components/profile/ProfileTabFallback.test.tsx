@@ -95,7 +95,7 @@ describe("ProfileTabFallback — the ruling, asserted", () => {
       const blocks = TAB_SHAPES[reserveTabFor(tab as Exclude<Tab, "landing">)] ?? own;
       const { container } = renderFallback(tab as Exclude<Tab, "landing">);
       const first = container.querySelector<HTMLElement>('[data-testid="profile-tab-fallback"]');
-      const rows = first ? [...first.parentElement!.children].slice(1) : [];
+      const rows = first ? [...first.parentElement!.children].slice(1).filter((el) => !el.matches("[data-who-its-for]")) : [];
       if (rows.length !== blocks!.length) wrong.push(`${tab}: ${rows.length} block(s), real tab has ${blocks!.length}`);
       blocks!.forEach((b, i) => {
         const el = rows[i] as HTMLElement | undefined;

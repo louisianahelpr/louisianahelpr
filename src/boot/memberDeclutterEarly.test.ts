@@ -23,7 +23,7 @@
 // @mutate src/boot/declutterPrefetch.ts |     takeEarlyMemberRead(session.userId) ?? | (null as Promise<unknown> \| null) ??
 // @mutate src/boot/declutterPrefetch.ts |       if (document.getElementById("lh-declutter-shell")?.hasAttribute("data-lh-photos")) return; |
 // @mutate src/components/declutter/DeclutterSkeletons.tsx |           <div className="h-[52px] space-y-1.5 px-0.5 pt-2 lg:h-[110px]"> |           <div className="space-y-1.5 px-0.5 pt-2">
-// @mutate src/components/declutter/DeclutterSkeletons.tsx |     <div className="flex items-center justify-between gap-3 border-b border-border/60" aria-hidden data-declutter-switch-bones=""> |     <div className="-mt-2 flex items-center justify-between gap-3 border-b border-border/60" aria-hidden data-declutter-switch-bones="">
+// @mutate src/components/declutter/DeclutterSkeletons.tsx | <div className="flex min-h-11 items-center justify-between border-b border-border/60" aria-hidden data-declutter-switch-bones=""> | <div className="-mt-2 flex min-h-11 items-center justify-between border-b border-border/60" aria-hidden data-declutter-switch-bones="">
 // @mutate src/components/declutter/DeclutterBrowseView.tsx |     if (!listLoading) releaseDeclutterShellForCards(); |
 // @mutate src/components/declutter/declutterShell.ts |   if (!el.hasAttribute("data-lh-photos")) { |   if (el) {
 // @mutate src/components/declutter/declutterShell.ts | removeShellOncePainted(DECLUTTER_SHELL_ID, doc), SHELL_PHOTO_HOLD_MS); | removeShellOncePainted(DECLUTTER_SHELL_ID, doc), SHELL_PHOTO_HOLD_MS * 10);
@@ -305,13 +305,13 @@ describe("the skeleton's boxes are Browse's (no jump when Browse replaces the dr
     // pb-2 row of 44px pills (DeclutterGuestHome), and its bones are that row. Owner 11-14 (Depop/Vinted audit item
     // 8): a phone card is a 3:4 photo and two text lines, 52px (measured 11-14 at 390: photo 175x233, text 52); from
     // lg the 110px block as before.
-    // First launch 12-03: the row is underline tabs over a hairline at y58 like Jobs' (no -mt-2, review 12-03), "+ Sell" 44px.
-    expect(sk).toMatch(/<div className="flex items-center justify-between gap-3 border-b border-border\/60" aria-hidden data-declutter-switch-bones="">\s*<div className="flex h-11 items-center gap-5 \[\.senior-mode_&\]:h-12">\s*(<Skeleton className="h-4 w-\d+ shrink-0 rounded-ds-md" \/>\s*){2}<\/div>\s*<Skeleton className="h-11 w-\d+ shrink-0 rounded-full" \/>/);
-    expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" />');
+    // Owner 12-21 (quiet list): the two tabs left, the search and filter icons (44px areas) right, over one hairline.
+    expect(sk).toMatch(/<div className="flex min-h-11 items-center justify-between border-b border-border\/60" aria-hidden data-declutter-switch-bones="">\s*<div className="flex h-11 items-center gap-7 \[\.senior-mode_&\]:h-12">\s*(<Skeleton className="h-4 w-\d+ shrink-0 rounded-ds-md" \/>\s*){2}<\/div>\s*<div className="flex shrink-0">\s*(<span className="flex h-11 w-11 items-center justify-end">[^\n]*<\/span>\s*){2}<\/div>/);
+    expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" end={browse.search} />');
     expect(sk).toContain('<div className="h-[52px] space-y-1.5 px-0.5 pt-2 lg:h-[110px]">');
     // F153: a member's tab bones (SectionTabs' 44px row over its 1px rule); a guest's switch-row bones instead.
     expect(sk).toMatch(/\{\(guestJoin \|\| hasPersistedAuthToken\(\)\) && <DeclutterPhoneTabBones \/>\}/);
-    expect(sk).toContain('{guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><DeclutterGuestSwitchBones /></div> : !hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones />}');
+    expect(sk).toContain('{guestJoin ? <div data-lh-guest-join="" style={{ display: "none" }}><DeclutterGuestTopBones /><DeclutterGuestSwitchBones /></div> : guest && <DeclutterGuestSwitchBones />}');
     expect(sk).toMatch(/<div className="flex items-end gap-1 border-b border-border\/60" aria-hidden data-lh-member-tabs="">\s*<div className="flex h-11 items-center/);
     expect(browse).not.toMatch(/DeclutterChipBones|chips:/);
     // index.html's shell is rendered from this skeleton (messagesDeclutterShellsMatchSkeletons holds it byte-equal).
@@ -322,8 +322,12 @@ describe("the skeleton's boxes are Browse's (no jump when Browse replaces the dr
     const shell = shellMarkup(INDEX);
     // Owner 2026-11-27 ("there is a repetitive sign up"): plain Browse draws no sign-up line, so neither does the copy.
     expect(shell).not.toContain('data-guest-join="browse"');
-    // The guest's "Jobs | Declutter ... + Sell" bones still ride in a guest-only slot.
-    const join = shell.indexOf('<div data-lh-guest-join="" style="display:none"><div class="flex items-center justify-between gap-3 border-b border-border/60" aria-hidden="true" data-declutter-switch-bones="">');
+    // The guest's "Jobs | Declutter" bones still ride in a guest-only slot.
+    // Owner 12-21 (quiet list): the logo bar's bones first (a guest's phone wears the app's own frame), then the tab row's.
+    const join = shell.indexOf('<div data-lh-guest-join="" style="display:none"><div class="mb-1 flex h-14 items-center gap-2" aria-hidden="true" data-declutter-guest-top-bones="">');
+    const row = shell.indexOf('<div class="flex min-h-11 items-center justify-between border-b border-border/60" aria-hidden="true" data-declutter-switch-bones="">');
+    expect(row, "the tab row under the logo bar").toBeGreaterThan(join);
+    expect(row, "above the cards").toBeLessThan(shell.indexOf('aria-label="Loading items"'));
     expect(join).toBeGreaterThan(0);
     expect(join, "above the cards").toBeLessThan(shell.indexOf('aria-label="Loading items"'));
     // The rule that shows it: inlined into the HTML by the build, and the same rule in the app's sheet.

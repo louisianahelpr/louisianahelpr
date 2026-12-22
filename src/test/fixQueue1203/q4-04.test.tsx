@@ -113,7 +113,7 @@ describe("Q4-04: /sponsor", () => {
   it("FTU-1473: no promise that each brand's prize gets its own winner or that days have 2-3 brands", () => {
     const words = JSON.stringify(C);
     expect(words).not.toMatch(/its own winner|two or three brands/);
-    expect(C.howItWorks.steps[0].body).toBe("Choose any day (or days!) from December 1–25. Several brands share each day, and every brand is featured and tagged in that day's post.");
+    expect(C.howItWorks.steps[0].body).toBe("Choose any day still to come (or several!). Several brands share each day, and every brand is featured and tagged in that day's post.");
     expect(C.faq.items.find((i) => i.q === "Can more than one brand be on the same day?")?.a).toBe("Yes. Most days feature several brands, and every brand is featured and tagged in that day's post. We'll let you know who won your prize.");
   });
 

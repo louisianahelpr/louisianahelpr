@@ -36,6 +36,7 @@ function prefetchEarningsReads(qc: QueryClient, helperId: string): void {
 }
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import { useMyPageHidden } from "@/components/profile/useMyPageHidden";
 import { MembershipPlansGate } from "@/components/profile/subscriptionTab/MembershipPlansGate";
 const SecurityTab = lazy(() => import("@/components/profile/SecurityTab").then(m => ({ default: m.SecurityTab })));
@@ -205,6 +206,7 @@ export const ProfileTabPanels = ({
   onRequestLogout,
   onRequestDelete,
 }: ProfileTabPanelsProps) => {
+  useLanguage(); // FTU-0630: every tab's words follow a language switch, and the Spanish file when it lands.
   // Money's payout reads start beside EarningsTab's chunk, not after it runs.
   const qc = useQueryClient();
   // Instant book is off for everyone (owner 11-01, switch 'instant_book'): its settings tab draws nothing.
@@ -321,7 +323,7 @@ export const ProfileTabPanels = ({
 
       {tab === "support" && (
         <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
-          <SupportInline userId={user?.id} onBack={onBackFromTab} />
+          <SupportInline onBack={onBackFromTab} />
         </Suspense>
       )}
 
@@ -481,7 +483,7 @@ export const ProfileTabPanels = ({
         <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
           <ProfileTabBody>
             <ProfileTabHeader
-              title="Referrals"
+              title={wordInLang("mny.referrals", "Referrals")}
               onBack={onBackFromTab}
             />
             <ReferralSection userId={user.id} />

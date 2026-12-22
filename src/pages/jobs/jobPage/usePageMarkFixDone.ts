@@ -28,7 +28,7 @@ export function usePageMarkFixDone(jobId: string | null | undefined, posterFirst
     } catch (err) {
       report(err, { tags: { area: "job-page", op: "markFixDone" }, context: { jobId } });
       hapticError();
-      toast.error("We couldn't mark the fix done just now. Please try again.");
+      toast.error("Couldn’t mark the fix done. Try again.");
       return;
     } finally {
       setMarking(false);

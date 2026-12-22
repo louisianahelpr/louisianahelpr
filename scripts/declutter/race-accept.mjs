@@ -9,6 +9,9 @@
  *
  *   node scripts/declutter/race-accept.mjs                 # GREEN: every invariant holds
  *   MIGRATION_PATH=<planted copy> node scripts/declutter/race-accept.mjs   # RED on a planted race
+ * The nightly runner on every migration (races A, B, C, I, J, K, L) is
+ * scripts/ci/declutter-race-runner.mjs, run by race-runner.yml (DEC-104).
+ *
  *   ROUNDS=<n> node scripts/declutter/race-accept.mjs   (default 20 rounds per race, 2026-10-14)
  *
  * Races (each round on a fresh item, two real sessions at once):

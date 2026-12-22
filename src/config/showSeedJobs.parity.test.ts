@@ -385,6 +385,12 @@ describe("fixture-job visibility — one switch, every surface", () => {
     ["public.sweep_job_visit_reminders", "service-only reminder for accepted visits; 'open' is a precondition, not a feed"],
     ["public.job_visit_chat_open", "authorisation check on one job (the caller's own accepted visit)"],
     ["public.can_send_message_to_in_job", "authorisation check on one job and one receiver"],
+    // Audit train 12-22: each answers staff, the clock or one member about one job; none lists open jobs to anyone.
+    ["public.admin_flagged_job_count", "admin-only count of listings waiting on a staff look; leaves is_seed jobs out itself"],
+    ["public.admin_queue_counts", "admin-only queue counts; the 'open' it reads is an exception's, a dispute's or a report's status"],
+    ["public.job_not_open_yet", "yes/no about ONE job; applies seed_hidden_in_discovery itself, returns no job content"],
+    ["public.resolve_dispute_and_release", "settles ONE dispute the caller is party to; 'open' is the dispute's status"],
+    ["public.sweep_jobs_needs_you_reminders", "service-only reminders to the people already on a job; 'open' is a precondition, not a feed"],
   ]);
 
   it("every migration object that SELECTS open jobs is gated or declared not-a-feed", () => {

@@ -16,7 +16,7 @@ export default function HelpEntryPanel({
   onClose: () => void;
   onGetHelp: () => void;
 }) {
-  // FTU-1789: on a Declutter screen (selling, buying) the first answer is how Declutter works, above Get help now.
+  // FTU-1789: on a Declutter screen (selling, buying) the first answer is how Declutter works, above Contact support.
   const onDeclutter = useLocation().pathname.startsWith("/declutter");
   return (
     <Popover open onOpenChange={(next) => !next && onClose()}>
@@ -51,7 +51,7 @@ export default function HelpEntryPanel({
           )}
           <Button type="button" size="sm" className="w-full gap-1.5 rounded-full" onClick={onGetHelp}>
             <LifeBuoy className="w-4 h-4" aria-hidden="true" />
-            {wordInLang("acct.help.getHelpNow", "Get help now")}
+            {wordInLang("acct.help.contactSupport", "Contact support")}
           </Button>
           <p className="text-ds-13 text-muted-foreground">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p>
           {/* FTU-0177 / FTU-0928 / FTU-1541: the Help center's answers, one tap from Help, before writing in. */}

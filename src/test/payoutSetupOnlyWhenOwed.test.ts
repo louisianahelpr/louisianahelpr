@@ -17,7 +17,7 @@
  * @mutate supabase/migrations/20261203154639_payout_setup_counts_manager_share.sql | owes the giver nothing\n                  AND o.paid_with <> 'free') | owes the giver nothing\n                  )
  * @mutate supabase/migrations/20261203154639_payout_setup_counts_manager_share.sql |                 WHERE so.seller_id = p_user_id AND so.captured_at IS NOT NULL\n |                 WHERE so.seller_id = p_user_id\n
  * @mutate supabase/migrations/20261203171627_ended_listing_put_back_on_sale.sql | -- Publish's own checks (authz review 7): a pickup time on file. (No payout | IF public.helper_award_block_reason(v_uid) IS NOT NULL THEN RAISE EXCEPTION 'payout_setup_incomplete'; END IF;\n  -- (No payout
- * @mutate src/components/declutter/DeclutterSellView.tsx |         photoCount >= DECLUTTER_MIN_PHOTOS && ( |         photoCount >= DECLUTTER_MIN_PHOTOS && !payoutBlock && (
+ * @mutate src/components/declutter/SellOneScreen.tsx |   if (s.photoTotal < DECLUTTER_MIN_PHOTOS) out.push( |   if (s.photoTotal < DECLUTTER_MIN_PHOTOS \|\| payoutBlock) out.push(
  * @mutate src/components/shops/ShopPayoutRow.tsx |   if (setupBlock !== null) return null; |
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |   if (!owed) return null; |   if (false) return null;
  */
@@ -75,7 +75,7 @@ describe("payout setup only when money is owed", () => {
   });
 
   it("the sell screens list without payouts and prompt only once a sale is owed", () => {
-    for (const p of ["src/components/declutter/DeclutterSellView.tsx", "src/components/declutter/SellOneScreen.tsx", "src/components/declutter/DeclutterBunchView.tsx"]) {
+    for (const p of ["src/components/declutter/SellOneScreen.tsx", "src/components/declutter/DeclutterBunchView.tsx"]) {
       const s = read(p);
       expect(s, p).not.toContain("Set up payouts before you list.");
       expect(s, p).toContain("<SellerPayoutPrompt />");
@@ -85,7 +85,6 @@ describe("payout setup only when money is owed", () => {
     expect(prompt).toContain("if (!owed) return null;");
     expect(prompt).toContain('if (payoutPrompt.kind !== "setup") return null;');
     expect(prompt).toContain("const owed = usePayoutSetupHireAllowed();");
-    expect(read("src/components/declutter/DeclutterSellView.tsx")).not.toMatch(/DECLUTTER_MIN_PHOTOS && !payoutBlock/);
     // Builder 1 2026-11-10: nothing at all while setup is not offered (paused or not owed), not even the check's error.
     expect(read("src/components/shops/ShopPayoutRow.tsx")).toContain("if (setupBlock !== null) return null;");
   });

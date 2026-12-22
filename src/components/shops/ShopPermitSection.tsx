@@ -35,7 +35,10 @@ function dateLabel(isoDate: string): string {
   return new Date(y, (m ?? 1) - 1, d ?? 1).toLocaleDateString(getLang() === "es" ? "es-US" : undefined, { month: "long", day: "numeric", year: "numeric" });
 }
 
-function statusLine(p: MyPermit): string {
+/** SHO-422: a renewal sits next to the checked permit it will replace, so the two lines say which is which. */
+function statusLine(p: MyPermit, all: MyPermit[]): string {
+  const renewing = p.status === "pending" && all.some((o) => o.kind === p.kind && o.status === "verified" && !o.expired);
+  if (renewing) return t("sed.pm.renewalSent");
   if (p.status === "verified") return t(p.expired ? "sed.pm.expired" : "sed.pm.checked", { date: dateLabel(p.expires_on) });
   // SHO-426 (fix queue 12-03): the admin's note ends in one period before the next sentence ("blurry photo. Send...").
   if (p.status === "rejected") return t("sed.pm.rejected", { note: (p.review_note ?? t("sed.pm.noReason")).trim().replace(/\.+$/, "") });
@@ -110,8 +113,8 @@ export default function ShopPermitSection({ userId, lockedNote = null }: { userI
           {(current.data ?? []).length > 0 && (
             <ul className="space-y-2">
               {(current.data ?? []).map((p) => (
-                <li key={p.kind} className="text-ds-13" data-testid="shop-permit-row">
-                  <span className="font-medium">{tp(PERMIT_KIND_KEY[p.kind])}:</span> {statusLine(p)}
+                <li key={`${p.kind}-${p.status}`} className="text-ds-13" data-testid="shop-permit-row">
+                  <span className="font-medium">{tp(PERMIT_KIND_KEY[p.kind])}:</span> {statusLine(p, current.data ?? [])}
                 </li>
               ))}
             </ul>

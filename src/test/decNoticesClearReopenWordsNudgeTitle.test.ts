@@ -8,8 +8,8 @@
 // @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |        AND public.declutter_member_out(o.buyer_id)\n |        AND false\n
 // @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |   PERFORM public.declutter_notice_ref(v_id);\n  PERFORM public.declutter_notify(v_ok.o_seller_id |   PERFORM public.declutter_notify(v_ok.o_seller_id
 // @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |   AFTER UPDATE OF answered_at, removed_at ON public.declutter_questions |   AFTER UPDATE OF answer ON public.declutter_questions
-// @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql |     PERFORM public.declutter_notice_about(NULL);\n    PERFORM 1 FROM public.declutter_items i WHERE i.id = r.item_id FOR UPDATE; |     PERFORM 1 FROM public.declutter_items i WHERE i.id = r.item_id FOR UPDATE;
-// @mutate e2e/journeys/notifications/producers.ts | Declutter is on for everyone since 2026-10-30, but no journey leg drives a Declutter trade yet | Declutter is behind the hidden 'declutter' switch and no journey leg drives a Declutter trade yet
+// @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |     PERFORM public.declutter_notice_about(NULL);\n    PERFORM 1 FROM public.declutter_items i WHERE i.id = r.item_id FOR UPDATE; |     PERFORM 1 FROM public.declutter_items i WHERE i.id = r.item_id FOR UPDATE;
+// @mutate e2e/journeys/notifications/producers.ts | Declutter is on for everyone since 2026-10-30, but no journey leg posts a listing the check flags | Declutter is behind the hidden 'declutter' switch and no journey leg posts a listing the check flags
 // @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |         'Drop the price?',\n |         format('%s hasn''t sold yet. Drop the price?', r.title),\n
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -68,7 +68,7 @@ describe("DEC-460: Declutter notices clear once the member acts", () => {
   it.each([
     ["declutter_ask_refund", "Refund request", "v_id"],
     ["declutter_offer_swap", "New trade offer", "v_id"],
-    ["declutter_request_free", "New request for your free item", "v_id"],
+    ["declutter_request_free", "Someone asked for your free item", "v_id"],
     ["declutter_question_notice", "New question", "NEW.id"],
     ["declutter_request_bundle", "Bundle request", "v_id"],
   ])("%s stamps its subject before '%s'", (fn, title, ref) => {

@@ -11,9 +11,9 @@
  *     npx tsx src/test/pglite/publicProfileByHandle.pglite.mjs --replay
  *
  * @mutate src/pages/u/PublicProfilePage.tsx | const listingsShown = allListings ? p.listings : p.listings.slice(0, LISTINGS_FIRST); | const listingsShown = p.listings.slice(0, LISTINGS_FIRST);
- * @mutate src/pages/u/PublicProfilePage.tsx | title={`For sale · ${listingTotal}`} | title="For sale"
+ * @mutate src/pages/u/PublicProfilePage.tsx | title={wordInLang("yp.pp.forSaleN", `For sale · ${listingTotal}`, { n: listingTotal })} | title="For sale"
  * @mutate src/pages/u/PublicProfilePage.tsx | {p.bio && <PublicProfileBio | {false && <PublicProfileBio
- * @mutate src/pages/u/PublicProfilePage.tsx | <HelperWorkPhotos urls={work} title="Work photos" sectionHeading /> | {null}
+ * @mutate src/pages/u/PublicProfilePage.tsx | <HelperWorkPhotos urls={work} title={wordInLang("yp.pp.workPhotos", "Work photos")} sectionHeading /> | {null}
  * @mutate src/pages/u/PublicProfilePage.tsx | {ctaReady && !isMe && (team ? <MessageSupportButton | {!isMe && (team ? <MessageSupportButton
  * @mutate src/pages/u/PublicProfilePage.tsx | const ctaReady = !user \|\| !meLoading; | const ctaReady = true;
  * @mutate supabase/migrations/20261105165059_public_profile_full.sql | GRANT UPDATE (show_in_search) ON public.profiles TO authenticated; | SELECT 1;
@@ -105,6 +105,8 @@ describe("the shareable profile shows everything (owner requests 11-05)", () => 
     expect(screen.getByTestId("pp-business").textContent).toBe("Lexi Fences");
     expect(screen.getByTestId("pp-licensed")).toBeTruthy();
     expect(screen.queryByTestId("pp-insured")).toBeNull();
+    // FTU-0223: Licensed explains itself (who checked what), like the /user badge.
+    expect(screen.getByRole("button", { name: /^Licensed — what this means/ })).toBeTruthy();
     expect(screen.getByTestId("pp-bio").textContent).toBe(PAGE.bio);
     expect([...screen.getByTestId("pp-skills").querySelectorAll("li")].map((l) => l.textContent)).toEqual(["Yard work", "Handyman"]);
     expect(screen.getByTestId("pp-work").querySelectorAll("img").length).toBe(1);

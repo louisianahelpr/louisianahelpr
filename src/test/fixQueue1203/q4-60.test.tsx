@@ -23,7 +23,7 @@
  * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx |   if (row?.status === "failed") { |   if (row?.status === "failed" && false) {
  * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql |     NEW.helper_on_the_way_at := NULL;\n |
  * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql | j.status::text IN ('accepted', 'in_progress', 'revision_requested', 'completed') | j.status::text IN ('accepted', 'in_progress')
- * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql |       DELETE FROM public.notifications o | PERFORM 1; DELETE FROM public.notifications o WHERE false AND
+ * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |       DELETE FROM public.notifications o | PERFORM 1; DELETE FROM public.notifications o WHERE false AND
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -181,7 +181,9 @@ describe("Q4-60 server: migration 20261209212000 (PGlite proof q460CancelTrackin
     expect(upd).toContain("USING ( (SELECT auth.uid()) = helper_id AND EXISTS ( SELECT 1 FROM public.jobs j WHERE j.id = job_tracking.job_id AND j.helper_id = (SELECT auth.uid()) AND j.status::text IN ('accepted', 'in_progress', 'revision_requested', 'completed') AND NOT public.are_users_blocked(j.customer_id, (SELECT auth.uid()))");
     expect(upd).toContain(`WITH CHECK ( (SELECT auth.uid()) = helper_id AND EXISTS ( SELECT 1 FROM public.jobs j WHERE j.id = job_tracking.job_id AND j.helper_id = (SELECT auth.uid()) ${live}`);
     const clear = body("clear_tracking_position_on_job_exit");
-    expect(clear).toContain("IF NEW.status::text = 'cancelled' AND OLD.status::text IS DISTINCT FROM 'cancelled' THEN UPDATE public.job_tracking SET latitude = NULL, longitude = NULL, eta_minutes = NULL WHERE job_id = NEW.id");
+// Restated by 20261221203100 (JOB-260): any end of the active job, and an arrival, clear the position too.
+    expect(clear).toContain("IF NEW.status::text IN ('cancelled', 'completed', 'disputed', 'revision_requested') AND OLD.status IS DISTINCT FROM NEW.status THEN UPDATE public.job_tracking SET latitude = NULL, longitude = NULL, eta_minutes = NULL WHERE job_id = NEW.id");
+    expect(clear).toContain("NEW.helper_arrived_at IS NOT NULL AND OLD.helper_arrived_at IS NULL");
     expect(clear).toContain("AND helper_id = OLD.helper_id");
     expect(sql).toContain("CREATE TRIGGER trg_clear_tracking_position_on_job_exit AFTER UPDATE OF status, helper_id ON public.jobs");
     expect(file("enforce_job_tracking_arrival_gate")).toBe("20261209212000_q4_60_cancel_tracking_backout_rows.sql");
@@ -200,7 +202,7 @@ describe("Q4-60 server: migration 20261209212000 (PGlite proof q460CancelTrackin
   });
 
   it("JOB-423: each repeat still INSERTs (push, SMS) and the bell keeps one row per back-out", () => {
-    expect(file("sweep_backout_notice_reminders")).toBe("20261209212000_q4_60_cancel_tracking_backout_rows.sql");
+    expect(file("sweep_backout_notice_reminders")).toBe("20261221203010_backout_notices_visits_and_crews.sql");
     const b = body("sweep_backout_notice_reminders");
     const ins = b.indexOf("INSERT INTO public.notifications (user_id, title, message, type, link)");
     const del = b.indexOf("DELETE FROM public.notifications o WHERE o.user_id = r.user_id AND o.id <> v_new");

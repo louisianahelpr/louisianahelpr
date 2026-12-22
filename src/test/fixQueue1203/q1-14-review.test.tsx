@@ -184,7 +184,7 @@ describe("JOB-564: Admin > Jobs hides Remove Job, Manual Override and Refund Pos
 });
 
 describe("JOB-564: the status trigger refuses an admin on the job (migration shape; behaviour in the PGlite proof)", () => {
-  const sql = blankSqlComments(read("supabase/migrations/20261205172905_admin_party_cannot_force_own_job_status.sql"));
+  const sql = blankSqlComments(read("supabase/migrations/20261221202011_withdrawn_dispute_returns_to_its_fix.sql"));
   it("JOB-564: restates enforce_job_status_transition with the party branch before the admin bypass", () => {
     expect(sql).toContain("CREATE OR REPLACE FUNCTION public.enforce_job_status_transition()");
     const branch = sql.indexOf("OR EXISTS (SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = OLD.id AND g.helper_id = auth.uid())");

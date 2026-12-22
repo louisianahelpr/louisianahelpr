@@ -113,7 +113,7 @@ const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
  * Month + year for an INSTANT (`profiles.created_at`), resolved in Chicago.
  * Not for `date_needed` — see `formatWorkDayMonthYear`.
  */
-export function formatMonthYear(dateStr: string): string | null {
+export function formatMonthYear(dateStr: string, locale = "en-US"): string | null {
   // NULL RATHER THAN "Invalid Date". This document is framed to its reader as an
   // Employment & Earnings Record shown to an employer, and `toLocaleDateString`
   // on an unparseable value renders the literal string "Invalid Date" into that
@@ -125,7 +125,7 @@ export function formatMonthYear(dateStr: string): string | null {
   // what to do with a missing field; this function's job is to not invent one.
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("en-US", {
+  return d.toLocaleDateString(locale, {
     month: "long",
     year: "numeric",
     timeZone: PLATFORM_TIME_ZONE,
@@ -145,19 +145,19 @@ export function formatMonthYear(dateStr: string): string | null {
  * up as a missing period rather than as `Invalid Date` on a document a
  * landlord is reading.
  */
-export function formatWorkDayMonthYear(day: string): string {
+export function formatWorkDayMonthYear(day: string, locale = "en-US"): string {
   const m = ISO_DAY.exec(day);
   if (!m) return "";
   const noonUtc = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
-  return noonUtc.toLocaleDateString("en-US", {
+  return noonUtc.toLocaleDateString(locale, {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   });
 }
 
-export function formatLongDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
+export function formatLongDate(date: Date, locale = "en-US"): string {
+  return date.toLocaleDateString(locale, {
     month: "long",
     day: "numeric",
     year: "numeric",

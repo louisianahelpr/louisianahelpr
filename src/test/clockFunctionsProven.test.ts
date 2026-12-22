@@ -118,6 +118,8 @@ const PROVEN: Record<string, string> = {
 /** function -> why it has no fixed-clock probe yet. Each is open work under docs/OPEN.md Q1424. */
 // @two-way src/test/clockFunctionsProven.test.ts:NOT_PROVEN names a function that is gone, not cron-run, reads no clock, or is proven
 const NOT_PROVEN: Record<string, string> = {
+  shop_specials_start_sweep: "shop specials (20261221210909), measured 12-22: shopSpecials.pglite.mjs proves the sweep by moving starts_on to today (not the clock) and asserts who is told, once; no fixedClock.mjs probe yet",
+  shops_inform_near_line_sweep: "SHO-521 federal seller line (20261221210908), measured 12-22: shopsInformNearLine.pglite.mjs proves the 12-month window by dating sales 13 months back and moving alerted_at 13 months back (not the clock); no fixedClock.mjs probe yet",
   helpr_task_unfilled_alert_sweep: "DEC-197 delivery with no Helpr alert (20261215090000), measured 12-15: deliveryReopenOffersAndUnfilledAlert.pglite.mjs proves the 12-hour alert by moving open_since 13 hours back (not the clock), that it alerts once, and that a reopen clears and restarts it; no fixedClock.mjs probe yet",
   declutter_wanted_send_pending_answers: "DEC-440 held Wanted answers (20261213071330), measured 12-13: dec440WantedPendingAnswer.pglite.mjs proves the 14-day drop by moving a held row's created_at 15 days back (not the clock), and that a row still in review waits; no fixedClock.mjs probe yet",
   gift_price_alerts_expire: "saved-gift price alerts cleanup (*_gift_price_alerts.sql), measured 11-21: giftPriceAlerts.pglite.mjs proves it by moving a subscription's created_at 400 days back (only that row goes); no fixedClock.mjs probe yet, the season line is relative to now()",

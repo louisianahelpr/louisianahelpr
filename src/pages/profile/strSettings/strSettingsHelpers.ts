@@ -1,3 +1,5 @@
+import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
 import type React from "react";
 import type { AddFormState, StrConnection } from "./types";
 
@@ -9,10 +11,11 @@ import type { AddFormState, StrConnection } from "./types";
  * once for it; its answer is `{ synced, results: [{ connection_id, turnovers_imported?, error? }] }`. A saved row
  * whose first read failed must not say a plain "Calendar connected" while the card below already reads
  * "Sync failed". `syncError` is that first result's error (null when the read worked, or when no answer came back:
- * the 6-hourly cron syncs it then, and the card shows the outcome).
+ * the 6-hourly cron syncs it then, and the card shows the outcome). It is safe to show: str-ical-sync only ever answers
+ * with sanitizeSyncError()'s own sentences (supabase/functions/str-ical-sync/syncError.ts), never the raw error.
  */
 export function connectedToastText(syncError: string | null): string {
-  return syncError ? `Calendar saved, but we couldn't read it yet: ${syncError}` : "Calendar connected";
+  return syncError ? wordInLang("jt.str.calendarSavedButWeCouldnt", `Calendar saved, but we couldn't read it yet: ${syncError}`, { error: syncError }) : wordInLang("jt.str.calendarConnected", "Calendar connected");
 }
 
 /** The first result's error from a str-ical-sync answer, or null. Anything unreadable is null (see above). */
@@ -23,14 +26,14 @@ export function firstSyncError(body: unknown): string | null {
 }
 
 export function formatSyncTime(ts: string | null): string {
-  if (!ts) return "Never synced";
+  if (!ts) return wordInLang("jt.str.neverSynced", "Never synced");
   const d = new Date(ts);
   const now = Date.now();
   const diff = now - d.getTime();
-  if (diff < 60_000) return "Just synced";
-  if (diff < 3_600_000) return `${Math.round(diff / 60_000)}m ago`;
-  if (diff < 86_400_000) return `${Math.round(diff / 3_600_000)}h ago`;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (diff < 60_000) return wordInLang("jt.str.justSynced", "Just synced");
+  if (diff < 3_600_000) return wordInLang("jt.str.mAgo", `${Math.round(diff / 60_000)}m ago`, { n: Math.round(diff / 60_000) });
+  if (diff < 86_400_000) return wordInLang("jt.str.hAgo", `${Math.round(diff / 3_600_000)}h ago`, { n: Math.round(diff / 3_600_000) });
+  return d.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" });
 }
 
 // ---------------------------------------------------------------------------

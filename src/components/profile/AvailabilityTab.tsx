@@ -37,6 +37,7 @@ import { useState, useEffect, useCallback } from "react";
 import { report } from "@/lib/errorLogger";
 import { HelperAvailability } from "@/components/HelperAvailability";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -273,7 +274,7 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
       // failure this screen cannot see on its own, so it needs a signal.
       report(err, { severity: "error", tags: { source: "AvailabilityTab.toggle" }, context: { userId } });
       hapticError();
-      toast.error(wordInLang("jh.a.toggleFailed", "Couldn't update availability — try again."));
+      toast.error(wordInLang("jh.a.toggleFailed", "Couldn’t update availability. Try again."));
     } finally {
       setToggling(false);
     }
@@ -295,7 +296,7 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
     } catch (err) {
       report(err, { severity: "error", tags: { source: "AvailabilityTab.toggleNearYou" }, context: { userId } });
       hapticError();
-      toast.error(wordInLang("jh.a.saveFailed", "Couldn't save that. Try again."));
+      toast.error(wordInLang("jh.a.saveFailed", "Couldn’t save that. Try again."));
     } finally {
       setSavingNearYou(false);
     }
@@ -307,6 +308,7 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
         title={wordInLang("jh.a.title", "Availability")}
         onBack={onBack}
       />
+      <WhoItsFor tab="availability" />
 
       {/* "Available now" — a ready-to-start-today signal for helprs, bounded by
           the SAME weekly grid rendered directly below it. Shows on applicant

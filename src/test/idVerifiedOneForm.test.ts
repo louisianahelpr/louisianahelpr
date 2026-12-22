@@ -29,6 +29,9 @@ const EXEMPT: Record<string, string> = {
   "src/lib/i18n/enJobsHelpr.ts": "jobs train (audit-ml-1216): jh.gate.idRow is the dictionary twin of ID_VERIFIED_LABEL for the hire gate's ID row in AwardGateDialog.tsx (wordInLang(\"jh.gate.idRow\", ID_VERIFIED_LABEL)), so the row reads in Spanish too; not a badge of its own",
   "src/lib/i18n/enDeclSell.ts": "FTU-1275 (fix queue 1203 Q3-19): ddv.q319.idVerified is the word inside HelprComing.tsx's gold pill (ID_VERIFIED_PILL_STYLE + IdVerifiedShield), the dictionary twin of ID_VERIFIED_LABEL so the pill reads in Spanish too; q3-19 pins it equal to ID_VERIFIED_LABEL",
   "src/lib/i18n/enChatParts.ts": "FTU-0762 (audit 1216): cp.verified is the dictionary twin of ID_VERIFIED_LABEL for YouCard's facts line, so it reads in Spanish too; pinned equal to ID_VERIFIED_LABEL below",
+  "src/lib/i18n/enJobsTools.ts": "audit 12-21: jt.record.idField is the work record PDF's own table row (workRecordDocument.ts, above), so it prints in Spanish too; pinned equal to ID_VERIFIED_LABEL below",
+  "src/lib/i18n/enMoneyPages.ts": "audit 12-21: mny.hp.idDone is the dictionary twin of ID_VERIFIED_LABEL for HiredPayoutSetupDialog's done step; pinned equal below",
+  "src/lib/i18n/enYourPage.ts": "audit 12-21: yp.badge.id is the dictionary twin of ID_VERIFIED_LABEL for the profile's badge name; pinned equal below",
   "src/components/TrustRow.tsx": "DEAD branch, reported 2026-10-06 not removed: its only caller (JobPosterCard.tsx) never passes idVerified; a caller that starts passing it must use the pill instead",
 };
 
@@ -53,6 +56,10 @@ describe("ID verification has one form (Q987)", () => {
     const { ID_VERIFIED_LABEL } = await import("@/components/profile/IdVerifiedPill");
     const { enChatParts } = await import("@/lib/i18n/enChatParts");
     expect(enChatParts["cp.verified"]).toBe(ID_VERIFIED_LABEL);
+    const { enJobsTools } = await import("@/lib/i18n/enJobsTools");
+    const { enMoneyPages } = await import("@/lib/i18n/enMoneyPages");
+    const { enYourPage } = await import("@/lib/i18n/enYourPage");
+    expect([enJobsTools["jt.record.idField"], enMoneyPages["mny.hp.idDone"], enYourPage["yp.badge.id"]]).toEqual([ID_VERIFIED_LABEL, ID_VERIFIED_LABEL, ID_VERIFIED_LABEL]);
   });
 
   it("EXEMPT is exact: every entry still matches", () => {

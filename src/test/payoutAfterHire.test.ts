@@ -26,8 +26,8 @@
  *
  * @mutate supabase/migrations/20261025162003_payout_after_hire.sql |            WHEN public.feature_enabled_for_user('payout_after_hire', p.user_id) THEN ARRAY[]::text[] |            WHEN false THEN ARRAY[]::text[]
  * @mutate supabase/migrations/20261027200455_helpr_guarantee.sql |      AND public.payout_waits_on_identity(NEW.helper_id) THEN |      AND false THEN
- * @mutate supabase/migrations/20261031220849_id_check_asked_when_hired_restated.sql |       AND public.feature_enabled_for_user('payout_setup', h.uid) |
- * @mutate supabase/migrations/20261031220849_id_check_asked_when_hired_restated.sql |                         WHERE r.helper_id = h.uid AND r.claimed_at > now() - interval '20 hours') |                         WHERE false)
+ * @mutate supabase/migrations/20261221210701_payout_reminders_wait_while_stripe_checks.sql |       AND public.feature_enabled_for_user('payout_setup', h.uid) |
+ * @mutate supabase/migrations/20261221210701_payout_reminders_wait_while_stripe_checks.sql |                         WHERE r.helper_id = h.uid AND r.claimed_at > now() - interval '20 hours') |                         WHERE false)
  * @mutate src/lib/awardGate.ts |   if (opts.payoutAfterHire === true) return []; |
  * @mutate src/hooks/useAwardBlockReason.ts |   const missing = acceptMissingFromProfile(profile, { payoutAfterHire }); |   const missing = acceptMissingFromProfile(profile);
  * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |   if (!(await deps.promptPayoutAfterHire?.(user.id))) {\n    setPaymentHeldWho | {\n    setPaymentHeldWho
@@ -82,6 +82,8 @@ describe("payout setup after the hire", () => {
     expect(claim).toMatch(/feature_enabled_for_user\(\s*'payout_setup'\s*,\s*h\.uid\s*\)/);
     expect(claim).toMatch(/r\.claimed_at\s*>\s*now\(\)\s*-\s*interval\s*'20 hours'/);
     expect(claim).toMatch(/p\.stripe_account_id IS NULL OR p\.stripe_payouts_enabled IS NOT TRUE/);
+    // FTU-1437: nor a Helpr whose bank Stripe is still checking (a stamp under 72 hours old).
+    expect(claim).toMatch(/AND NOT \(p\.stripe_account_id IS NOT NULL\s+AND COALESCE\(p\.stripe_payout_checking_at > now\(\) - interval '72 hours', false\)\)/);
     expect(claim).toMatch(/ON CONFLICT DO NOTHING/);
   });
 
@@ -114,7 +116,7 @@ describe("payout setup after the hire", () => {
     const { esMoneyPages } = await import("@/lib/i18n/esMoneyPages");
     expect(enMoneyPages["mny.hp.body"]).toBe(appCopy.HIRED_PAYOUT_BODY);
     expect(esMoneyPages["mny.hp.body"]).not.toMatch(/identificaci|identidad/i);
-    expect(code("src/components/payouts/HiredPayoutSetupDialog.tsx")).toMatch(/<HiredIdStepLine \/>/);
+    expect(code("src/components/payouts/HiredPayoutSetupDialog.tsx")).toMatch(/<HiredStep\s+name="id"/);
   });
 
   it("(u1) both accept-complete paths offer the 'You're hired' prompt", () => {

@@ -108,6 +108,27 @@ function SettingRow({ id, title, children, extra, sellRow }: { id: string; title
 }
 
 /**
+ * FTU-1696: Sell one's price drops, said in the Price row in body text. A starting seller gets the switch (`control`),
+ * a set-up one a Change link; a first sale with saved settings gets neither (DEC-312: nothing leaves mid-listing).
+ */
+export function SellDropsLine({ value, firstSale, control, changeTo }: { value: string | null; firstSale: boolean; control?: ReactNode; changeTo: string }) {
+  if (value === null) return null;
+  return (
+    <div className="flex items-start gap-3" data-settings-row="drops">
+      <div className="min-w-0 flex-1">
+        <p className="text-ds-13 font-semibold text-muted-foreground">{t(firstSale ? "lp.sr.dropsStartsAs" : "lp.sr.drops")}</p>
+        <p className="text-ds-15 text-foreground [overflow-wrap:anywhere]" data-settings-value="">{value}</p>
+      </div>
+      {control ?? (firstSale ? null : (
+        <Button asChild variant="link" size="sm" className="shrink-0 px-2 text-ds-14 font-bold text-[hsl(var(--sage-ink))]">
+          <Link to={changeTo} aria-label={t("lp.dropsChange")} data-drops-change="">{t("lp.sr.change")}</Link>
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/**
  * The rows themselves, as <li>s for a summary card's list. `drops`/`makeFree` null: that row is left out (a free item).
  * `dropsControl`: a switch beside the drops value (Sell a bunch's for this bunch; Sell one's for a starting seller).
  * `problem`: what blocks Post here.

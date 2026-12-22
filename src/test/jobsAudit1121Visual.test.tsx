@@ -10,11 +10,11 @@
  *
  * P10: the Browse skeleton was the retired bordered card (85px, a tab corner) under no switch row; the list is flat rows
  * (~110-130px) under the "Jobs | Declutter" switch, so the page jumped as it landed.
- * @mutate src/components/ui/skeletons/JobCardSkeleton.tsx |         <div className={JOB_CARD_TEXT_COL}> |         <div className="min-w-0 flex-1">
- * @mutate src/components/sections/GuestSectionSwitch.tsx |   if (at !== "declutter" && !settled) { |   if (false) {
+ * @mutate src/components/ui/skeletons/JobCardSkeleton.tsx |       <div className={JOB_ROW_BODY}> |       <div className="flex min-w-0 flex-1 rounded-xl border">
+ * @mutate src/components/sections/GuestSectionSwitch.tsx |   const pending = at !== "declutter" && !settled; |   const pending = false;
  * First launch 12-03: the switch is underline tabs; the held row is the same tab row (words + hairline), invisible, and
  * the phone chunk skeleton holds an invisible 44px tab row with its hairline.
- * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11 [.senior-mode_&]:h-12" /></div> | <div className="hidden" aria-hidden data-skeleton-section-switch="" />
+ * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="flex min-h-11 items-center justify-between border-b border-border/60" aria-hidden data-skeleton-section-switch=""> | <div className="hidden" aria-hidden data-skeleton-section-switch="">
  *
  * G10: Private note, Report and Block were three 32px icon-only buttons on every applicant row, Block in red at the same
  * weight; one labelled 44px "..." menu now (ApplicantMoreMenu), Block last and red.
@@ -26,6 +26,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { blankComments } from "./helpers/blankNonCode";
 import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
+import { JOB_CARD_TITLE_ROW, JOB_ROW_BODY, JOB_ROW_META } from "@/components/job/cardGeometry";
 import { ApplicantMoreMenu } from "@/pages/posts/postedJobs/applicantsPanel/ApplicantMoreMenu";
 
 vi.mock("@/lib/haptics", () => ({ hapticLight: vi.fn() }));
@@ -49,19 +50,26 @@ describe("P6: the guest job page wears the shared public shell", () => {
 });
 
 describe("P10: the Browse bones are the loaded rows", () => {
-  it("a row: the tile, the text column with the meta row's own classes, a hairline; never the bordered card", () => {
+  it("a row: the loaded row's own body, title line and grey line, a hairline; no tile, never the bordered card", () => {
     const { container } = render(<JobCardSkeleton />);
     const row = container.querySelector("[data-feed-row-skeleton]")!;
     expect(row.className.split(/\s+/)).toEqual(expect.arrayContaining(["border-b", "border-border"]));
-    expect(row.querySelector(".job-card-media-col .job-meta-row [data-meta-break]")).not.toBeNull();
-    // The tile: 40px since owner 11-25 (compact rows, JOB_ROW_MEDIA), was 48.
-    expect(row.querySelector(".rounded-xl.w-10.h-10")).not.toBeNull();
+    // Owner 12-21 (quiet list): title and price on one line, one grey line under it, and no tile.
+    const body = row.firstElementChild!;
+    expect(body.className).toBe(JOB_ROW_BODY);
+    expect(body.children.length).toBe(2);
+    expect(body.children[0].className).toBe(JOB_CARD_TITLE_ROW);
+    expect(body.children[1].className).toContain(JOB_ROW_META);
+    expect(row.querySelector(".rounded-xl")).toBeNull();
     const src = code("src/components/ui/skeletons/JobCardSkeleton.tsx");
     expect(src).not.toMatch(/JOB_CARD_(FRAME|CLIP)|JOB_CATEGORY_TAB_FRAME/);
   });
   it("the switch row is held while the sections answer is out, and in the chunk skeleton", () => {
-    expect(code("src/components/sections/GuestSectionSwitch.tsx")).toMatch(/if \(at !== "declutter" && !settled\) \{[\s\S]*?<div className=\{`\$\{ROW\} \$\{className\} border-transparent`\} data-guest-section-switch-pending="">\s*<div className="invisible flex items-end gap-5" aria-hidden>[\s\S]*?data-guest-section-pending=\{v\}/);
-    expect(code("src/components/GuestBrowseSkeleton.tsx")).toContain('<div className="invisible flex items-center border-b border-border/60" aria-hidden data-skeleton-section-switch=""><div className="h-11 [.senior-mode_&]:h-12" /></div>');
+    // The row never leaves: only the Declutter tab is held, invisible, until the answer is in.
+    const sw = code("src/components/sections/GuestSectionSwitch.tsx");
+    expect(sw).toContain('const pending = at !== "declutter" && !settled;');
+    expect(sw).toMatch(/if \(v === "declutter" && pending\) \{\s*return <span key=\{v\} data-guest-section-pending=\{v\} aria-hidden className=\{`\$\{TAB\} invisible/);
+    expect(code("src/components/GuestBrowseSkeleton.tsx")).toContain('<div className="flex min-h-11 items-center justify-between border-b border-border/60" aria-hidden data-skeleton-section-switch="">');
   });
 });
 

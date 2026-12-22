@@ -16,7 +16,7 @@ const share = blankComments(readFileSync("src/pages/info/giftGuides/GiftGuideSha
 
 describe("guide search: one group has no heading; sponsor businesses say what they are (#148)", () => {
   it("is not vacuous", () => {
-    expect(share).toContain('id="gift-search-results"');
+    expect(share).toContain('id={resultsId}');
     expect(share).toContain("elsewhereShown.map(itemRow)");
   });
 

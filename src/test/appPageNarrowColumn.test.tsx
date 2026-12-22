@@ -1,5 +1,5 @@
 /**
- * Deep audit 11-22 #47: Declutter's Sell screens (/declutter/sell, ?mode=choose, the step form, Set up selling) were a
+ * Deep audit 11-22 #47: Declutter's Sell screens (/declutter/sell, ?mode=choose, a saved draft, Set up selling) were a
  * 576px column hugging the left with ~568px of blank space beside it at 1440. A one-column form now asks the shared
  * shell for it (AppPage `narrow`): the title row and the content are ONE centered max-w-xl column.
  * CLASS: no screen rendering <AppPage> sets its own left-hugging max-w-xl..7xl column inside it (one with no mx-auto; it
@@ -43,7 +43,7 @@ describe("#47: a one-column form is one centered column of the shared shell", ()
     const leftHugging = (src: string) => [...src.matchAll(/className="([^"]*)"/g)].some((m) => /\bw-full max-w-(?:[2-7]?xl)\b/.test(m[1]) && !/\bmx-auto\b/.test(m[1]));
     const own = pages.filter((f) => leftHugging(blankComments(readFileSync(resolve(ROOT, f), "utf8"))));
     expect(own).toEqual([]);
-    for (const f of ["src/components/declutter/SellOneScreen.tsx", "src/components/declutter/DeclutterSellView.tsx", "src/components/declutter/DeclutterSellChooser.tsx", "src/components/declutter/SellerSetup.tsx"]) {
+    for (const f of ["src/components/declutter/SellOneScreen.tsx", "src/components/declutter/DeclutterSellChooser.tsx", "src/components/declutter/SellerSetup.tsx"]) {
       // Screenshot check of #47 (11-22, 1440): the "couldn't load your selling settings" state still spread full width.
       // EVERY state of a Sell screen (error, under-age, already listed) sits in the same column, not only the form.
       const tags = [...blankComments(readFileSync(resolve(ROOT, f), "utf8")).matchAll(/<AppPage\b[^>]*>/g)].map((m) => m[0]);

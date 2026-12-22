@@ -91,7 +91,7 @@ export function LandingBrowseShell({
 export const JOBS_SHELL = {
   // V-054: a signed-out visitor has no location, so the heading names the state, not "near you".
   title: "Open jobs in Louisiana",
-  line: "You pick who helps. Paid only when it’s done.",
+  line: "Jobs your neighbors posted. Apply, get picked, and get paid when it’s done.",
   seeAll: { to: "/browse", label: "Browse jobs" },
 } as const;
 
@@ -121,8 +121,8 @@ export type BrowseShellCopy = { readonly title: string; readonly line: string; r
  */
 const SHELL_WORD_KEYS: Record<string, string> = {
   "Open jobs in Louisiana": "landing.shell.jobsTitle",
-  "You pick who helps. Paid only when it’s done.": "landing.shell.jobsLine",
-  "Photo ID checked before anyone hires or heads out. Paid only when it’s done.": "landing.shell.jobsLineId",
+  "Jobs your neighbors posted. Apply, get picked, and get paid when it’s done.": "landing.shell.jobsLine",
+  "Photo ID checked before anyone hires or heads out. Helprs get paid when it’s done.": "landing.shell.jobsLineId",
   "Finds on Declutter": "landing.shell.declutterTitle",
   "Used things from neighbors. Pick it up, meet up, or have a Helpr deliver it.": "landing.shell.declutterLine",
   "New on Declutter": "landing.shell.noJobsTitle",

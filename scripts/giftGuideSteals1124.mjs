@@ -619,7 +619,7 @@ export const STEALS_CUTOUTS_1124 = [
   ["https://media.kohlsimg.com/is/image/kohls/8214073", "monster-jam-supercharge-speedway-kohls-f0045d.webp"],
   ["https://i5.walmartimages.com/seo/Sony-PS5-DualSense-Wireless-Controller-Midnight-Black_2384fbb2-237e-4e16-89bb-f39d20777a0f.a6d2c857ba5ab080f212f44d72baf0f4.png", "ps5-dualsense-midnight-black-walmart-186f7c.webp"],
   ["https://5thave-img-cdn.santasmartnetwork.com/pf/a4439462-c327-3203-a0af-134c8b7e1f9a.jpg", "kuromi-cupcake-plush-macys-bd4aac.webp"],
-  ["https://5thave-img-cdn.santasmartnetwork.com/pf/5639cc43-2a59-3a28-8865-53a02bedabf8.jpg", "uno-artiste-vexx-macys-c5446b.webp"],
+  ["https://5thave-img-cdn.santasmartnetwork.com/pf/5639cc43-2a59-3a28-8865-53a02bedabf8.jpg", "uno-artiste-vexx-box-cb76d4.webp"],
   ["https://5thave-img-cdn.santasmartnetwork.com/pf/21ce5baf-790f-3743-a60e-6f71d23bd440.jpg", "bowser-battle-playset-macys-7709e0.webp"],
   ["https://5thave-img-cdn.santasmartnetwork.com/pf/1a9b2af2-832b-374b-b7d9-45e706e2a90b.jpg", "starlight-glam-vanity-macys-93527e.webp"],
   ["https://5thave-img-cdn.santasmartnetwork.com/pf/7089d969-7721-3baa-b676-dff0c0b25fe0.jpg", "glam-runway-playset-macys-1afb7a.webp"],

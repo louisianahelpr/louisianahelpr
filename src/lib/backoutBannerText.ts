@@ -7,11 +7,26 @@ import type { BackoutNotice } from "@/lib/backoutNotices";
  */
 
 /** The banner's words; the same sentences as backout_notice_text() in SQL. */
-export function backoutBannerText(n: Pick<BackoutNotice, "backout_kind" | "actor_name">): string {
+export function backoutBannerText(n: Pick<BackoutNotice, "backout_kind" | "actor_name">, visit = false): string {
   // JOB-441: in the member's language (jw.bo.*), the same English as before.
   const name = n.actor_name;
   const w = (key: string, named: string, anon: string) =>
     name ? wordInLang(key, named.replace("{name}", name), { name }) : wordInLang(`${key}Anon`, anon);
+  // JOB-419: one visit of a series is not "this job", and nobody has to apply for it: the date is offered on.
+  if (visit) {
+    switch (n.backout_kind) {
+      case "offer_declined":
+        return w("jw.bo.visitDeclined", "{name} declined this visit. Offer the date to someone new.", "The Helpr declined this visit. Offer the date to someone new.");
+      case "offer_expired":
+        return wordInLang("jw.bo.visitExpired", "Your offer for this visit expired without an answer. Offer the date to someone new.");
+      case "helper_cancelled":
+        return w("jw.bo.visitHelprCancelled", "{name} cancelled this visit and won't be coming. Offer the date to someone new.", "Your Helpr cancelled this visit and won't be coming. Offer the date to someone new.");
+      case "helper_unconfirmed":
+        return w("jw.bo.visitUnconfirmed", "{name} didn't confirm this visit. Offer the date to someone new.", "Your Helpr didn't confirm this visit. Offer the date to someone new.");
+      case "poster_cancelled":
+        return w("jw.bo.visitPosterCancelled", "{name} cancelled this visit. Don't go that day.", "The person who posted it cancelled this visit. Don't go that day.");
+    }
+  }
   switch (n.backout_kind) {
     case "offer_declined":
       return w("jw.bo.offerDeclined", "{name} declined your offer. It's open to everyone again.", "The Helpr declined your offer. It's open to everyone again.");

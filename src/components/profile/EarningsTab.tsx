@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
+import { otherEarnedCents } from "@/lib/otherEarnings";
 import { helperTakeHomeDollars, sumHelperTipDollars } from "@/lib/helperEarnings";
 import { tierFeePercent, profileHasPerk } from "@/lib/subscriptionTiers";
 import { use1099kBanner } from "@/components/profile/earningsTab/use1099kBanner";
@@ -120,7 +121,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // OWN-8 (owner 2026-12-11): bank transfers free at $100 or more, $2.25 under. OFF until the Terms are approved.
   const bankTransfers = useFeature("bank_transfer_fee");
 
-  const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover, salesSettled, salesKnown } = useEarningsData(helperId);
+  const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover, salesSettled, salesKnown, otherEarnings = [] } = useEarningsData(helperId);
   // FTU-1464: the server's own answer (payout_waits_on_identity) for a connected account; false while the ID switch is
   // off, so no read then (useTipWaitsOnId).
   const waitsOnId = useTipWaitsOnId(user?.id, !!stripeData?.connected);
@@ -176,12 +177,12 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // the payment_status half: money committed (`payout_pending`) or moved
   // (`released`). See the state table in earningsTabHelpers.ts.
   const completedJobs = earningsJobs.filter(isEarnedJob);
-  // FTU-1377: anything to download (earned job, sale payout, Stripe payout); with none the download items stay hidden.
-  const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;
+  // FTU-1377: anything to download (earned job, tip, sale payout, Stripe payout, cancellation pay); with none the download items stay hidden.
+  const hasExportable = completedJobs.length > 0 || tips.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0 || otherEarnings.length > 0;
   const feeDue = firstPayoutFeeDueFrom(completedJobs, firstPayoutFee);
   // Q3-24: no job rows, tips, sales or Stripe account at all (data, never role). "No sales" only once both sales reads
   // answered (salesKnown): a failed or unfinished read is not "no sales".
-  const brandNew = earningsJobs.length === 0 && tips.length === 0 && salesKnown && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount;
+  const brandNew = earningsJobs.length === 0 && tips.length === 0 && salesKnown && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount && otherEarnings.length === 0;
   const inProgressJobs = earningsJobs.filter((j) => j.status === "in_progress");
   // Take-home per job: helperEarnings.ts (a group helper sees only their share,
   // #114). The one-time fee comes off a total only while a payout is still to come (Q753).
@@ -235,6 +236,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // A3-56: Declutter sales count in Earned too (a sale counts once its payout is sent), with their own rows.
   const rangeSales = salesEarnedIn(salePayouts ?? [], rangeSince);
   // Tips land in full: the poster pays the card fee on top (ME-006).
+  /* JOB-336: cancellation fees, crew block fees and delivery pay are the Helpr's money too. */
+  const rangeOtherCents = otherEarnedCents(otherEarnings, rangeSince);
   const rangeTips = sumHelperTipDollars(rangeTipRows);
 
   // 1099-K banner: shown once YTD payouts cross the federal gross threshold, dismissible per user per year.
@@ -428,7 +431,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             loading={loading}
             range={range}
             onRangeChange={setRange}
-            earnedDollars={rangeEarnings + rangeSales.cents / 100}
+            earnedDollars={rangeEarnings + (rangeSales.cents + rangeOtherCents) / 100}
+            otherCents={rangeOtherCents}
             jobCount={rangeJobs.length}
             saleCount={rangeSales.count}
             hasSales={hasSales}
@@ -450,7 +454,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               enabled={!!profile}
               feeFallbackPercent={helperFeeFallbackPct}
               // FTU-1358: "Earned so far" is the summary's own week figure (same rows, sales included, in cents).
-              earnedSoFarDollars={rangeEarnings + rangeSales.cents / 100}
+              earnedSoFarDollars={rangeEarnings + (rangeSales.cents + rangeOtherCents) / 100}
               onShownChange={setWeekProjectionShown}
             />
           )}
@@ -465,7 +469,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
                 netPayout: helperTakeHomeDollars(j, helperFeeFallbackPct),
               }))}
               // FTU-1358: this month's figure is the summary's own month figure (same rows, sales included).
-              thisMonthDollars={rangeEarnings + rangeSales.cents / 100}
+              thisMonthDollars={rangeEarnings + (rangeSales.cents + rangeOtherCents) / 100}
             />
           )}
 

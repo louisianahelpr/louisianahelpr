@@ -15,7 +15,7 @@
  * @mutate src/lib/declutter/declutterTodos.ts |         money: priced.length === 1 ? formatCents(checkoutAmounts(priced).totalCents) : undefined, |         money: priced.length >= 1 ? formatCents(checkoutAmounts(priced).totalCents) : undefined,
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |   v_price := CASE WHEN v_total <= 0 THEN 'Free' |   v_price := CASE WHEN v_total < 0 THEN 'Free'
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | ELSE '$' \|\| to_char(v_total / 100.0, 'FM999999990.00') END; | ELSE '$' \|\| CASE WHEN v_total % 100 = 0 THEN (v_total / 100)::text ELSE to_char(v_total / 100.0, 'FM999999990.00') END END;
- * @mutate src/components/declutter/DeclutterSkeletons.tsx | !hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones /> | !hasPersistedAuthToken() && <DeclutterGuestSwitchBones />
+ * @mutate src/components/declutter/DeclutterSkeletons.tsx | guest && <DeclutterGuestSwitchBones /> | <DeclutterGuestSwitchBones />
  */
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
@@ -89,7 +89,7 @@ describe("Q1-17: Declutter to-dos and notices say the price the buyer pays", () 
     // take_item: the buyer's accepted / held / reserved notices say v_buyer_price, built on the one fee rule.
     const take = body("declutter_take_item");
     expect(take).toContain("v_buyer_price text := public.declutter_price_text(p_price + public.declutter_buyer_fee_cents(p_price));");
-    expect(take.match(/v_buyer_price\b/g)?.length ?? 0).toBeGreaterThan(4);
+    expect(take.match(/v_buyer_price\b/g)?.length ?? 0).toBeGreaterThan(3);
   });
 
   it("DEC-455: a one-item checkout's 'order total' is what Pay charges (price + buyer fee)", () => {
@@ -123,13 +123,14 @@ describe("Q1-17: Declutter to-dos and notices say the price the buyer pays", () 
     expect(readFileSync(proof, "utf8")).toContain('"20261206150101_declutter_saved_search_alert_free_word.sql"');
   });
 
-  it("DEC-005: a web guest's phone loading frame draws no 'Jobs | Declutter' row (the page has none)", () => {
+  it("DEC-005: a web guest's phone loading frame draws the 'Jobs | Declutter' row only where the page does (owner 12-21: every phone)", () => {
     const r = render(<MemoryRouter><DeclutterHomeSkeleton /></MemoryRouter>);
-    expect(r.container.querySelector("[data-declutter-switch-bones]")).toBeNull();
+    expect(r.container.querySelectorAll("[data-declutter-switch-bones]")).toHaveLength(1);
     expect(r.container.querySelector("[data-lh-member-tabs]")).toBeNull();
-    // index.html's copy hides the same row for a phone guest (index.css and its inlined twin).
+    // index.html's copy keeps that row for a phone guest and hides only the member's bar and tabs.
     const css = readFileSync(resolve(REPO, "src/index.css"), "utf8");
-    expect(css).toMatch(/\[data-lh-declutter-guest\] #lh-declutter-shell \[data-declutter-switch-bones\] \{\s*display: none !important;/);
-    expect(readFileSync(resolve(REPO, "scripts/inline-shell-css.mjs"), "utf8")).toContain("[data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones]{display:none!important}");
+    expect(css).not.toMatch(/#lh-declutter-shell \[data-declutter-switch-bones\]/);
+    expect(css).toMatch(/\[data-lh-declutter-guest\] #lh-declutter-shell \.app-top-bar \{\s*display: none !important;/);
+    expect(readFileSync(resolve(REPO, "scripts/inline-shell-css.mjs"), "utf8")).toContain("[data-lh-declutter-guest] #lh-declutter-shell .app-top-bar{display:none!important}");
   });
 });

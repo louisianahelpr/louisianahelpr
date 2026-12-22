@@ -13,7 +13,7 @@ export const enYourPage = {
   "yp.askWhy": "Ask us why",
   "yp.goToProfile": "Go to your profile",
   "yp.copied": "Link copied",
-  "yp.copyFailed": "Couldn't copy the link. Press and hold it to copy.",
+  "yp.copyFailed": "Couldn’t copy the link. Press and hold it to copy.",
   "yp.page": "Your public profile",
   "yp.slimLead1": "Your profile shows your 1 item for sale",
   "yp.slimLeadN": "Your profile shows your {n} items for sale",
@@ -39,12 +39,12 @@ export const enYourPage = {
   "yp.you.row.earnings": "Money",
   "yp.you.row.notifications": "Notification settings",
   "yp.you.row.settings": "Settings",
-  "yp.you.row.support": "Help",
+  "yp.you.row.support": "Contact support",
   "yp.you.row.admin": "Admin",
   "yp.you.cap.notifications": "Alerts and email",
   "yp.you.cap.money": "Earnings, payouts and cards", // V-305: Money had no line when nothing is coming or held
   "yp.you.cap.settings": "Account, look, sections",
-  "yp.you.cap.support": "Questions, the tour, a real person",
+  "yp.you.cap.support": "Messages to our team",
   "yp.you.coming": "{amount} coming",
   "yp.you.held": "{amount} held",
   "yp.you.logOut": "Log out",
@@ -69,6 +69,8 @@ export const enYourPage = {
   // Audit 11-30 High #8: the You page's payout status row (PayoutStatusRow.tsx).
   "yp.payout.setupLead": "Set up payouts.",
   "yp.payout.setupRest": "Add your bank so you can get paid.",
+  "yp.payout.checkingLead": "Stripe is checking your bank.",
+  "yp.payout.checkingRest": "There's nothing you need to do.",
   "yp.payout.errLead": "We couldn't check your payout account.",
   "yp.payout.errRest": "Check it before you count on getting paid.",
   "yp.payout.setUp": "Set up",
@@ -110,6 +112,26 @@ export const enYourPage = {
   // V-194 (fix queue 1203 Q3-28): your own public page says what it is and where to fill it in.
   "yp.own.previewNote": "This is what other members see.",
   "yp.own.fillIn": "Tap Edit to add a photo, a short intro and what you can help with.",
+  // FTU-0223: the badges on /u/<handle> say what they mean, like /user's.
+  "yp.badge.id": "ID verified",
+  "yp.badge.idWhat": "A government ID was checked and matched this member.",
+  "yp.badge.licensed": "Licensed",
+  "yp.badge.licensedWhat": "A trade licence is on file and has been checked by Helpr.",
+  "yp.badge.insured": "Insured",
+  "yp.badge.insuredWhat": "A certificate of insurance is on file and has been checked by Helpr.",
+  // FTU-0204: the rest of /u/<handle> in the reader's language.
+  "yp.pp.hireMe": "Hire me",
+  "yp.pp.shareMine": "Share my profile",
+  "yp.pp.shareThis": "Share this profile",
+  "yp.pp.shareOf": "Share {name}'s profile",
+  "yp.pp.skills": "Skills",
+  "yp.pp.forSale": "For sale",
+  "yp.pp.forSaleN": "For sale · {n}",
+  "yp.pp.jobsDone": "Jobs done",
+  "yp.pp.wanted": "Wanted",
+  "yp.pp.workPhotos": "Work photos",
+  "yp.pp.iHaveThis": "I have this",
+  "yp.pp.loadFailed": "We couldn't load this profile.",
 } as const;
 
 addEnglish(enYourPage);

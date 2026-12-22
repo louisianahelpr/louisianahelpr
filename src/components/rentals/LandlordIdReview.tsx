@@ -146,7 +146,7 @@ export function SendForReview({
     onError: (e) => {
       const words = rentalsErrorMessage(e);
       if (idSent.current) {
-        toast.error(`${words} Your ID was sent for review; only the ownership proof didn't go through.`);
+        toast.error(`${words} Your ID was sent for review; only the ownership proof didn’t go through.`);
       } else {
         toast.error(words);
       }

@@ -330,7 +330,8 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(document.querySelector("[data-card-away]")).not.toBeNull();
   });
 
-  it("V-201: the desktop Filters control says 'Filters' in words beside the sliders", async () => {
+  // Owner 12-21 (quiet list): a signed-out visitor has the icon alone, as on Jobs; a member keeps the word.
+  it("V-201: a member's desktop Filters control says 'Filters' in words beside the sliders", async () => {
     const first = render(<FiltersIconButton plain word="Filters" open={false} count={0} onClick={() => undefined} />);
     expect(document.querySelector("[data-filters-word]")?.textContent).toBe("Filters");
     // The spoken name holds the visible word (WCAG 2.5.3): a Spanish reader sees "Filtros" and hears "Filtros".
@@ -351,7 +352,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     } finally {
       __resetLangForTests();
     }
-    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/<FiltersIconButton plain word=\{t\("decl\.filters"\)\}/);
+    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/<FiltersIconButton plain word=\{member \? t\("decl\.filters"\) : undefined\}/);
   });
 
   it("V-202: Deliver, Wanted and Free say what they are on the tab (title + aria-description), Free opens on that line, and the to-do count reads without hovering the dot", () => {
@@ -436,9 +437,9 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     sessionStorage.removeItem(MEMBER_INTRO_SESSION_KEY);
     show(<DeclutterMemberIntro />);
     expect(document.querySelector("[data-declutter-member-intro]")).toBeNull();
-    // It is member Browse's top, above the strike count; the guest has GuestIntro's line (first launch 12-03).
+    // It is member Browse's top, above the strike count; a guest has "How it works" in the foot row (owner 12-21).
     expect(src("src/components/declutter/DeclutterHomeView.tsx")).toContain("top={<><DeclutterMemberIntro /><StrikeCount userId={user.id} full={false} pausedOnly /></>}");
-    expect(src("src/components/declutter/DeclutterGuestHome.tsx")).toContain('<GuestIntro at="declutter"');
+    expect(src("src/components/declutter/DeclutterGuestHome.tsx")).toContain('foot={<GuestFootRow at="declutter"');
     expect(esDeclutter["decl.memberIntro"]).toBeTruthy();
     expect(esDeclutter["decl.memberIntroHow"]).toBe("Cómo funciona");
     localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);

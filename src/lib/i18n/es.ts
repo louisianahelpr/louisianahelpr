@@ -41,6 +41,8 @@ import { esSellingNow } from "./esSellingNow";
 import { esYourPage } from "./esYourPage";
 import { esHomeMore } from "./esHomeMore";
 import { esSuggest } from "./esSuggest";
+import { esEditJob } from "./esEditJob";
+import { esPostJobSubmit } from "./esPostJobSubmit";
 import { esItemPage } from "./esItemPage";
 import { esJobCats } from "./esJobCats";
 import { esGuest } from "./esGuest";
@@ -51,6 +53,7 @@ import { esReferral } from "./esReferral";
 import { esFrontDoor } from "./esFrontDoor";
 import { esIdentity } from "./esIdentity";
 import { esJobsSettings } from "./esJobsSettings";
+import { esJobsTools } from "./esJobsTools";
 import { esJobWorking } from "./esJobWorking";
 import { esMoneyPages } from "./esMoneyPages";
 import { esAccount } from "./esAccount";
@@ -118,6 +121,8 @@ export const es: Record<MsgKey, string> = {
   ...esYourPage,
   ...esHomeMore,
   ...esSuggest,
+  ...esEditJob,
+  ...esPostJobSubmit,
   ...esItemPage,
   ...esJobCats,
   ...esGuest,
@@ -126,6 +131,7 @@ export const es: Record<MsgKey, string> = {
   ...esFrontDoor,
   ...esIdentity,
   ...esJobsSettings,
+  ...esJobsTools,
   ...esJobWorking,
   ...esMoneyPages,
   ...esAccount,
@@ -255,7 +261,7 @@ export const es: Record<MsgKey, string> = {
   "login.verifying": "Verificando…",
   "login.differentAccount": "Usar otra cuenta",
   "login.confirmEmailFirst": "Confirme su correo primero. El enlace está en su bandeja de entrada.",
-  "login.mfaCheckFailed": "No pudimos verificar su configuración de seguridad. ¿Lo intenta de nuevo?",
+  "login.mfaCheckFailed": "No pudimos verificar su configuración de seguridad. Inténtelo de nuevo.",
   "login.tooManyAttempts": "Demasiados intentos. Inténtelo de nuevo en {minutes} min.",
   "login.mfaWrongCode": "Ese código no coincide. Revise su app e inténtelo de nuevo.",
   "login.noMatch": "Ese correo y esa contraseña no coinciden con ninguna cuenta.",
@@ -341,7 +347,7 @@ export const es: Record<MsgKey, string> = {
   "signup.finishFailed": "No pudimos terminar de configurar su perfil.",
   "signup.accountCreatedConfirm": "Su cuenta ya está creada: confirme su correo electrónico y luego inicie sesión para terminar.",
   "signup.createFailed": "No pudimos crear su cuenta. ¿Lo intenta de nuevo?",
-  "photo.staleAvatar": "Su nueva foto se guardó, pero no pudimos quitar la anterior; es posible que todavía se vea. Por favor, intente cambiar su foto otra vez.",
+  "photo.staleAvatar": "Su nueva foto se guardó, pero no pudimos quitar la anterior. Es posible que todavía se vea. Intente cambiar su foto otra vez.",
 
   // Finish your profile (CompleteProfile, the gate after sign-up)
   "profileGate.pageTitle": "Complete su perfil — Helpr",
@@ -393,7 +399,7 @@ export const es: Record<MsgKey, string> = {
   "auth.or": "o",
   "auth.continueWith": "Continuar con {provider}",
   "auth.connecting": "Conectando…",
-  "auth.socialFailed": "No pudimos iniciar sesión con {provider}. ¿Lo intenta de nuevo?",
+  "auth.socialFailed": "No pudimos iniciar sesión con {provider}. Inténtelo de nuevo.",
   "auth.appleUnavailable": "Iniciar sesión con Apple no está disponible en este iPhone ahora. Revise que haya iniciado sesión en su Cuenta de Apple en Configuración, o use su correo electrónico.",
   "auth.googleInApp": "Para continuar con Google, abra esta página en su navegador (Safari o Chrome). El inicio de sesión con Google no funciona dentro de Facebook ni de Instagram.",
 
@@ -493,7 +499,7 @@ export const es: Record<MsgKey, string> = {
   "jobs.postAJob": "Publicar un trabajo",
 
   // Jobs browse header (Explore chips, Soon, settings gear)
-  "jobs.settings": "Ajustes de trabajos",
+  "jobs.settings": "Sus herramientas de trabajo",
   "nav.sections": "Secciones",
   "soon.short": "Pronto",
   "soon.full": "Muy pronto",
@@ -628,7 +634,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.jobType": "Tipo de trabajo",
   "postJob.f.once": "Una vez",
   "postJob.f.repeats": "Se repite",
-  "postJob.f.group": "Grupo",
+  "postJob.f.group": "Equipo (2+ Helprs)",
   "postJob.f.setTime": "A una hora fija",
   "postJob.f.anyWeek": "Cualquier día esta semana",
   "postJob.f.needToday": "Lo necesito hoy",
@@ -742,7 +748,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.draftBody": "Continúe el trabajo que empezó. Sus palabras están guardadas; agregue otra vez sus fotos y video.",
   "postJob.limit.title": "Tiene {n} trabajos esperando a un Helpr",
   "postJob.limit.body": "Contrate a alguien para uno, o cierre uno que no necesite, y podrá publicar otro.",
-  "postJob.limit.link": "Ver mis publicaciones",
+  "postJob.limit.link": "Ir a Publicaciones",
   "postJob.addr.location": "Ubicación",
   "postJob.addr.change": "Cambiar",
   "postJob.addr.address": "Dirección",
@@ -776,6 +782,22 @@ export const es: Record<MsgKey, string> = {
   "postJob.review": "Revisar",
 
   // Job cards and the job page (A3-3 part 3, 11-01). Money and next-step sentences stay English (enJobs.ts).
+  "jobCard.new": "Nuevo",
+  "jobCard.newWhy": "Nuevo desde la última vez que vio esta búsqueda",
+  "jobCard.petsRow": "Mascotas",
+  "jobCard.pet.dog": "perro",
+  "jobCard.pet.cat": "gato",
+  "jobCard.pet.bird": "ave",
+  "jobCard.pet.rabbit": "conejo",
+  "jobCard.pet.reptile": "reptil",
+  "jobCard.pet.other": "otra mascota",
+  "jobCard.pets.dog": "perros",
+  "jobCard.pets.cat": "gatos",
+  "jobCard.pets.bird": "aves",
+  "jobCard.pets.rabbit": "conejos",
+  "jobCard.pets.reptile": "reptiles",
+  "jobCard.pets.other": "otras mascotas",
+  "jobCard.petWeight": "{n} lb",
   "jobCard.justIn": "Nuevo",
   "jobCard.justPosted": "Recién publicado",
   "jobCard.recommended": "Buena opción",
@@ -792,6 +814,8 @@ export const es: Record<MsgKey, string> = {
   "jobPage.checkConnection": "Revise su conexión e intente otra vez.",
   "jobPage.unavailable": "Este trabajo no está disponible.",
   "jobPage.unavailableBody": "Puede que ya lo hayan cubierto, que haya vencido o que lo hayan quitado.",
+  "jobPage.notOpenYet": "Este trabajo todavía no recibe solicitudes.",
+  "jobPage.notOpenYetBody": "Vuelva a revisar pronto o vea otros trabajos.",
   "jobPage.browseJobs": "Ver trabajos",
   "jobPage.closedBody": "Sus detalles ya no están disponibles.",
   "jobPage.summary": "Resumen del trabajo",
@@ -799,7 +823,7 @@ export const es: Record<MsgKey, string> = {
   "jobPage.showMore": "Ver más",
   "jobPage.showLess": "Ver menos",
   "jobPage.where": "Dónde va el trabajo",
-  "jobPage.seeCase": "Ver el caso",
+  "jobPage.seeCase": "Ver la disputa",
   "jobPage.addYourSide": "Agregar fotos",
   "jobPage.photos": "Fotos del trabajo",
   "jobPage.crew": "Su equipo",
@@ -884,7 +908,7 @@ export const es: Record<MsgKey, string> = {
   "jobPage.cancelJob": "Cancelar el trabajo",
   // You › Settings (F410c, audit 11-10): every row, heading and line of the screen where Spanish is chosen.
   "settings.title": "Ajustes",
-  "settings.look": "Apariencia",
+  "settings.look": "Apariencia e idioma",
   "settings.yourSections": "Sus secciones",
   "settings.updates": "Avisos",
   "settings.yourAccount": "Su cuenta",
@@ -930,7 +954,7 @@ export const es: Record<MsgKey, string> = {
   "settings.idFailed": "No se pudo verificar",
   "settings.idVerified": "Verificada",
   "settings.download": "Descargar mis datos",
-  "settings.downloadSub": "Una copia de lo que Louisiana Helpr guarda sobre usted",
+  "settings.downloadSub": "Un archivo (JSON) con todo lo que Louisiana Helpr guarda sobre usted. Se abre en una computadora.",
   "settings.downloadBusy": "Preparando su archivo…",
   "settings.sharePhotos": "Permitir que Helpr comparta las fotos de mis trabajos",
   "settings.sharePhotosSub": "Las fotos de antes y después pueden mostrar lo que hacen los Helprs. Las caras y las direcciones se ocultan.",
@@ -957,7 +981,7 @@ export const es: Record<MsgKey, string> = {
   "settings.standingSub": "Vea las advertencias que tenga en su cuenta",
   "settings.sharePhotosWhere": "Podemos mostrarlas en nuestro sitio web, redes sociales y anuncios para lucir el buen trabajo. Siempre ocultamos caras, números de casa y nombres de calles.",
   "settings.sectionsNote": "Apagar una sección la quita de sus pestañas y del Inicio. No se borra nada. Vuelva a encenderla aquí.",
-  "settings.jobsSettings": "Ajustes de Trabajos",
+  "settings.jobsSettings": "Sus Herramientas de Trabajo",
   "settings.jobsSettingsSub": "Horario, licencias, Helprs guardados, mascotas",
   "postJob.gift.taxRow": "Impuesto de venta",
   "postJob.gift.taxChecking": "Revisando…",
@@ -1032,9 +1056,15 @@ export const es: Record<MsgKey, string> = {
   "signup.helperSubtitle": "Regístrese para encontrar trabajo pagado cerca de usted.",
   // Fix queue 12-03 Q1-14 (JOB-049, FTU-0141).
   "postJob.leftCheckout": "Salió de la página de pago. No se le cobró nada y su trabajo todavía no está publicado.",
-  "postJob.draftLeftCheckout": "Salió del pago antes de pagar. No se le cobró nada.",
+  "postJob.draftLeftCheckout": "No se le cobró nada. Toque para revisarlo y pagar.",
+  "postJob.draftUnpaidTitle": "“{job}” todavía no está publicado",
+  "postJob.draftOpenCheckout": "No hemos recibido ningún pago por él. Toque para revisarlo y pagar.",
+  "postJob.draftUnnamed": "Su trabajo",
+  "postJob.draftBankTitle": "“{job}” está casi publicado",
+  "postJob.draftBankBody": "Su pago bancario está en camino, así que no pague otra vez. Véalo en Publicaciones.",
+  "postJob.draftPostedTitle": "“{job}” está publicado",
+  "postJob.draftPostedBody": "Su pago se recibió. Véalo en Publicaciones.",
   "postJob.resumeNotHere": "No encontramos su publicación guardada en este navegador. Está guardada donde la empezó (por ejemplo, dentro de Facebook). Ábrala allí o empiece de nuevo aquí.",
-  "jobPage.boost": "Destacar",
   "jobPage.boostWhy": "Ponga su trabajo arriba en la lista por un tiempo",
   // Moved with their English for bundle size (land #5144): home.saved* to enJobs, homes.gate.* to enRentalsGate.
   // Spanish for those files lives here (srch.fieldJI's Spanish is in esDeclutter, with the rest of enSections).
@@ -1229,4 +1259,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.zip.unknown": "No conocemos el código postal {zip} en Luisiana. Revíselo o elija su dirección de la lista.",
   "postJob.zip.short": "Escriba el código postal de 5 dígitos.",
   "postJob.checkZip": "Revise el código postal para seguir",
+  // Audit 12-21 JOB-059.
+  "postJob.tooSoon": "Elija un inicio por lo menos 2 horas después de ahora, para que un Helpr alcance a verlo y llegar.",
+  "postJob.todayClosed": "Ya es muy tarde para publicar un trabajo para hoy. Elija mañana o después.",
 };

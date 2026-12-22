@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { BUNDLED_CODES_FILE, giftGuides as G, type DiscountCodesFile } from "@/content/giftGuides";
-import { DEALS_COVER, DEALS_SLUG, DEALS_TINT, DEALS_WORDS as W, codesDay, dealCode, dealName, dealEnds, dealsFeatured, dealsIn, dealsTitle, eventOrder, eventPhase, isSteal, liveDeals, louisianaDay, stealSections, type Deal, type DealEvent } from "@/content/giftGuideDeals.mjs";
+import { DEALS_COVER, DEALS_SLUG, DEALS_TINT, codesDay, dealCode, dealName, dealEnds, dealsFeatured, dealsIn, dealsTitle, eventOrder, eventPhase, isSteal, liveDeals, louisianaDay, stealSections, type Deal, type DealEvent } from "@/content/giftGuideDeals.mjs";
+import { CARD_WORDS, DEALS_WORDS as W, DEAL_NAMES } from "@/content/giftGuideDealsWords";
 import { GiftOut } from "./GiftOut";
 import { START_OPEN } from "./startOpen";
 import { GuideSectionHead } from "./GuideSectionHead";
@@ -11,7 +12,7 @@ import { Heart, isSaved, itemId, togglePick, useGiftList } from "./giftList";
 import { heartTapped } from "./GiftGuideHints";
 import { heartTap, onAnyList } from "./saveForPeople";
 import { usePlan } from "./fun/plannerStore";
-import { CARD_CSS, CARD_WORDS, CodeCards, CodeChip, codeCardCount, SaleCards, codesOn, salesOn } from "./GiftGuideDealCards";
+import { CARD_CSS, CodeCards, CodeChip, codeCardCount, SaleCards, codesOn, salesOn } from "./GiftGuideDealCards";
 import { STORE_CODES, codeOnACard, dealDayParts, setStoreCodes, shownCodeKeys } from "@/content/giftGuideDealCounts";
 import { SmallBizGrid } from "./GiftGuideSmallBiz";
 import { FeatureCta, FeatureCtaLink } from "./SmallBizFeatureCta";
@@ -178,7 +179,7 @@ function DealSections({ day, today, deals, dealCount, steals, shownCodes }: { da
   const codes = codesOn(day, today).filter((c) => !codeOnACard(shownCodes, c));
   const sales = salesOn(day);
   const sections = [
-    ...(dealCount !== 0 ? [{ id: "deals", title: CARD_WORDS.dealsTitle, count: dealCount, body: deals }] : []),
+    ...(dealCount !== 0 ? [{ id: "deals", title: W.topTitle, count: dealCount, body: deals }] : []),
     // The steals, one section per category (owner pop-up 11-24: "Toys & Kids (22)"), open like every section.
     ...steals.map((s) => ({ id: `steals-${s.id}`, title: s.title, count: s.count as number | null, body: s.body })),
     ...(codes.length ? [{ id: "codes", title: CARD_WORDS.codesTitle, count: codeCardCount(codes), body: <CodeCards codes={codes} today={today} /> }] : []),
@@ -218,7 +219,8 @@ function DealSections({ day, today, deals, dealCount, steals, shownCodes }: { da
  * on the same line as own a business"): the list's own order (by category) first, then A to Z and Z to A by name.
  */
 type BizOrder = "category" | "az" | "za";
-const BIZ_ORDERS: SortChoice<BizOrder>[] = [{ value: "category", label: SBS.sortCategory }, { value: "az", label: SBS.sortAz }, { value: "za", label: SBS.sortZa }];
+/** Read as the page draws, so the choices follow the reader's language. */
+const bizOrders = (): SortChoice<BizOrder>[] => [{ value: "category", label: SBS.sortCategory }, { value: "az", label: SBS.sortAz }, { value: "za", label: SBS.sortZa }];
 const byName = (order: BizOrder) => (rows: SmallBiz[]) =>
   [...rows].sort((a, b) => (order === "za" ? -1 : 1) * a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 
@@ -300,7 +302,7 @@ export function GiftGuideDeals({ day, now }: { day: DealEvent; now?: Date }) {
             )
           }
           dealCount={deals === null ? null : stores.length}
-          steals={deals === null ? [] : stealSections(list).map((s) => ({ id: s.id, title: s.title, count: s.deals.length, body: <DealGrid list={s.deals} today={today} labelledBy={`gg-deal-sec-steals-${s.id}-title`} data={{ "data-gift-steal-list": s.id }} /> }))}
+          steals={deals === null ? [] : stealSections(list).map((s) => ({ id: s.id, title: DEAL_NAMES.name(s.title), count: s.deals.length, body: <DealGrid list={s.deals} today={today} labelledBy={`gg-deal-sec-steals-${s.id}-title`} data={{ "data-gift-steal-list": s.id }} /> }))}
           shownCodes={shownCodeKeys(list, today)}
         />
       ) : (
@@ -312,7 +314,7 @@ export function GiftGuideDeals({ day, now }: { day: DealEvent; now?: Date }) {
           <div className="gg-sbs-row" data-gift-sbs-row="">
             <FeatureCtaLink />
             <span className="gg-sbs-row-icons">
-              <GiftGuideSort order={bizOrder} onChange={setBizOrder} choices={BIZ_ORDERS} label={SBS.sortLabel} activeLabel={SBS.sortLabelActive} />
+              <GiftGuideSort order={bizOrder} onChange={setBizOrder} choices={bizOrders()} label={SBS.sortLabel} activeLabel={SBS.sortLabelActive} />
               <MyListIcon />
             </span>
           </div>
@@ -341,7 +343,7 @@ export function DealsFeature({ now }: { now?: Date }) {
       <Link to={`/gift-guides/${eventOrder(today)[0].id}`} className="gg-deals-feature" data-gift-deals-feature="">
         <img src={DEALS_COVER} alt="" width={88} height={88} decoding="async" />
         <span>
-          <b>{dealsTitle(today)}</b>
+          <b>{DEAL_NAMES.name(dealsTitle(today))}</b>
           <span>{W.featuredLine}</span>
           <i aria-hidden="true">{W.featuredCta} ›</i>
         </span>

@@ -7,6 +7,7 @@
  * signed up goes through signup and comes back to the same offer. The link
  * card (og:*) comes from api/share.ts before JS runs.
  */
+import { skillWords } from "@/lib/jobCategories";
 import { STAR_ON_CLS } from "@/lib/starColor";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
@@ -97,7 +98,7 @@ function BookBody({ card, signedIn, isMe }: { card: BookCard; signedIn: boolean;
           <ul className="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Skills">
             {card.skills.map((s) => (
               <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-12">
-                {s}
+                {skillWords(s)}
               </li>
             ))}
           </ul>

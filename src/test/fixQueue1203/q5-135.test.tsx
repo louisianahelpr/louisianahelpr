@@ -206,8 +206,9 @@ describe("Q5-131 gift guide tools", () => {
 
   it("FTU-1524: the guide's intro sits under its own About this guide heading", () => {
     const src = code("src/pages/info/giftGuides/GuideQa.tsx");
-    expect(src).toContain('const QA_ABOUT = "About this guide";');
-    expect(src.indexOf("{QA_ABOUT}")).toBeLessThan(src.indexOf('className="gqa-intro"'));
+    expect(code("src/content/giftGuideQaWords.ts")).toContain('about: "About this guide"');
+    expect(src).toContain("{QA_WORDS.about}");
+    expect(src.indexOf("{QA_WORDS.about}")).toBeLessThan(src.indexOf('className="gqa-intro"'));
   });
 
   it("FTU-1044: both budget boxes carry the planner's $ and the one shared bad-amount line", () => {

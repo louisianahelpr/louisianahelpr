@@ -5,6 +5,7 @@
  * and shops_send_talk_message runs the contact-leak filter, the block check, the rate limit and the notice.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 
@@ -26,6 +27,25 @@ interface ShopTalkMessage {
   mine: boolean;
   body: string;
   created_at: string;
+  /** SHO-391: an admin removed it after a report; the body then says so. Absent on an older server. */
+  removed?: boolean;
+  /** SHO-390: the item or custom request it was written about, when it was sent from that card. */
+  about?: string | null;
+}
+
+/** SHO-390: the order or custom request whose card opened the chat. */
+export type ShopTalkAbout = { kind: "order" | "request"; id: string };
+
+/** SHO-390: what the pinned line under the chat's title says (shops_talk_context). */
+export interface ShopTalkContext {
+  kind: "order" | "request";
+  id: string;
+  title: string;
+  quantity: number | null;
+  /** How many other items the order has. */
+  more: number;
+  ready_date: string | null;
+  status: string;
 }
 
 export interface ShopTalkView {
@@ -38,6 +58,8 @@ export interface ShopTalkView {
   open: boolean;
   /** S2-026: the chat is closed because of the shop's own state (never set for a block). Absent on an older server. */
   shop_off?: boolean;
+  /** SHO-414: older messages are left to ask for ("Show earlier"). Null on a check for new ones; absent on an older server. */
+  has_earlier?: boolean | null;
   messages: ShopTalkMessage[];
 }
 
@@ -75,20 +97,51 @@ export async function openShopTalk(shopId: string): Promise<string> {
   return rpcData(await supabase.rpc("shops_open_talk", { p_shop_id: shopId }), (e) => rpcErrorMessage("shops_open_talk", e)) as string;
 }
 
-export async function fetchShopTalk(talkId: string): Promise<ShopTalkView> {
+/**
+ * One part of a chat (SHO-414): the newest 100 messages, the 100 before a message ("Show earlier"), or only what came
+ * after a time (the 15 second check). A server without shops_talk_page yet still answers with the whole chat.
+ */
+export async function fetchShopTalk(talkId: string, part: { before?: string; after?: string } = {}): Promise<ShopTalkView> {
+  const page = await supabase.rpc("shops_talk_page", {
+    p_talk_id: talkId,
+    ...(part.before ? { p_before: part.before } : {}),
+    ...(part.after ? { p_after: part.after } : {}),
+  });
+  if (!isMissingRpcNamed(page.error, "shops_talk_page")) {
+    return rpcData(page, (e) => rpcErrorMessage("shops_talk_page", e)) as unknown as ShopTalkView;
+  }
   return rpcData(await supabase.rpc("shops_talk_view", { p_talk_id: talkId }),
     (e) => rpcErrorMessage("shops_talk_view", e)) as unknown as ShopTalkView;
 }
 
+/** SHO-390: the order or request this chat was opened from; null when it is not between these two. */
+export async function fetchShopTalkContext(talkId: string, about: ShopTalkAbout): Promise<ShopTalkContext | null> {
+  return rpcData(await supabase.rpc("shops_talk_context", {
+    p_talk_id: talkId, ...(about.kind === "order" ? { p_order_id: about.id } : { p_request_id: about.id }),
+  }), (e) => rpcErrorMessage("shops_talk_context", e)) as unknown as ShopTalkContext | null;
+}
+
 /** Send one message. A message with contact details is refused by the server's filter (its words are shown). */
-export async function sendShopTalkMessage(talkId: string, body: string): Promise<string> {
-  return rpcData(await supabase.rpc("shops_send_talk_message", { p_talk_id: talkId, p_body: body }),
+export async function sendShopTalkMessage(talkId: string, body: string, about?: ShopTalkAbout | null): Promise<string> {
+  return rpcData(await supabase.rpc("shops_send_talk_message", {
+    p_talk_id: talkId, p_body: body,
+    ...(about?.kind === "order" ? { p_about_order_id: about.id } : about?.kind === "request" ? { p_about_request_id: about.id } : {}),
+  }),
     (e) => rpcErrorMessage("shops_send_talk_message", e)) as string;
 }
 
-/** The caller's threads, both sides, newest first (at most 50). */
-export async function fetchMyShopTalks(): Promise<ShopTalkRow[]> {
-  return (rpcData(await supabase.rpc("shops_my_talks"), (e) => rpcErrorMessage("shops_my_talks", e)) ?? []) as unknown as ShopTalkRow[];
+/** SHO-400: how many chats one read returns (shops_my_talks). */
+export const SHOP_TALKS_PAGE = 50;
+
+/** SHO-400: the last row of the page already shown; the next page starts after it. */
+export type ShopTalksCursor = Pick<ShopTalkRow, "last_at" | "talk_id">;
+
+/** One page of the caller's threads, newest first: both sides, or only one with `side`. */
+export async function fetchMyShopTalks({ before, side }: { before?: ShopTalksCursor | null; side?: "buyer" | "shop" } = {}): Promise<ShopTalkRow[]> {
+  return (rpcData(await supabase.rpc("shops_my_talks", {
+    ...(before ? { p_before: before.last_at, p_before_id: before.talk_id } : {}),
+    ...(side ? { p_side: side } : {}),
+  }), (e) => rpcErrorMessage("shops_my_talks", e)) ?? []) as unknown as ShopTalkRow[];
 }
 
 export async function markShopTalkRead(talkId: string): Promise<void> {

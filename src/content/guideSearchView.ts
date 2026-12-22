@@ -99,7 +99,7 @@ function inGroups(page: SearchPage, rows: (readonly [string, CatalogPick])[]): C
 /**
  * The guide object a search page draws: its first guide's look (tint, cover), its own slug, banner words and the
  * matching picks, read live from the loaded chunks (the catalog loads every listed guide's chunk for its slug).
- * `view` marks it a view, never a guide of its own (no tile, menu entry or Q&A). Null for any other slug.
+ * `view` marks it a view, never a guide of its own (no tile or menu entry; its Q&A is guideQa.mjs searchPageQa). Null for any other slug.
  */
 export function searchGuide(slug: string | undefined, tags: KidTags | null): CatalogGuide | null {
   const page = slug ? searchPageBySlug(slug) : null;

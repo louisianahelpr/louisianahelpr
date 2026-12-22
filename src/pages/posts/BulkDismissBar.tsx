@@ -5,8 +5,8 @@ import { useStickyActionTopRef } from "@/components/ui/stickyActionHeight";
 
 /**
  * BulkDismissBar — sticky bottom action bar shown when the user enters
- * selection mode on the Cancelled section. Reports the selection count
- * and offers Hide + Cancel: a UI-only hide (localStorage, this device), never a server delete.
+ * selection mode on Jobs (Posted or Working). Reports the selection count
+ * and offers Hide + Cancel: a list preference (job_card_hidden, JOB-211), never a delete.
  * FTU-0247 (audit 12-03): it was "Dismiss" on a red trash button, which read like a permanent delete;
  * now a neutral "Hide" with EyeOff.
  */
@@ -27,7 +27,7 @@ export function BulkDismissBar({
     <div
       ref={barRef}
       role="toolbar"
-      aria-label="Bulk dismiss action bar"
+      aria-label={t("jp.bulkBarAria")}
       data-rail-inset
       // Sit above the bottom-nav dock on the shared `safe-nav` token
       // (tailwind.config.ts: --safe-area-bottom + --bottom-nav-h + 1rem), the
@@ -53,7 +53,7 @@ export function BulkDismissBar({
         <div className="flex items-center gap-1.5 shrink-0">
           <SelectBarExitButton
             onClick={() => { hapticLight(); onCancel(); }}
-            aria-label="Cancel selection"
+            aria-label={t("jp.bulkCancelAria")}
           />
           <button
             type="button"

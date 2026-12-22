@@ -462,7 +462,7 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   payment_review: "This payment can't go through right now. Please contact support.",
   tip_helpr_no_payout: "This Helpr hasn't set up their payout account yet and cannot receive tips at this time.",
   tip_helpr_held: "This Helpr can't receive tips right now. Please try again later.",
-  tip_check_failed: "Could not verify the Helpr's payout account. Please try again.",
+  tip_check_failed: "Couldn’t verify the Helpr’s payout account. Try again.",
   tip_not_sent: "Your tip couldn't be sent, so nothing was charged. Please try again later.",
   tip_already_paid: "This tip already went through. Thank you!",
   tip_page_closed: "That tip page closed. Close this and open it again to tip.",
@@ -482,7 +482,7 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
 export class ListingPhotoError extends Error {}
 
 // FTUD-285: a server-side failure is ours, not the member's signal (a real connection drop has its own words below).
-const GENERIC = "That didn't work on our end. Try again in a minute.";
+const GENERIC = "That didn’t work on our end. Try again in a minute.";
 
 /**
  * FTUD-288: a table check that failed, by the constraint's name (Postgres names an inline column check
@@ -506,7 +506,7 @@ function checkName(message: string): string | null {
 function checkViolationWords(message: string): string {
   const name = checkName(message);
   for (const [re, code, english] of CHECK_COPY) if (name && re.test(name)) return inLang(code, english);
-  return inLang("check", "One of the details isn't allowed. Look over each field and try again.");
+  return inLang("check", "One of the details isn’t allowed. Look over each field and try again.");
 }
 
 /**
@@ -555,7 +555,7 @@ export function withErrorAction(message: unknown, given?: unknown): unknown {
 registerErrorToastAction(signInAgainAction);
 
 /** Audit 1d D4-14: the device is offline (the browser says so). Any typed text stays where it was. */
-export const DECLUTTER_OFFLINE_COPY = "You're offline. Try again when you're back online.";
+export const DECLUTTER_OFFLINE_COPY = "You’re offline. Try again when you’re back online.";
 
 /** True once offline is CONFIRMED (src/lib/connectivity.ts): navigator.onLine=false alone is only a hint (owner, 10-31). */
 function deviceOffline(): boolean {

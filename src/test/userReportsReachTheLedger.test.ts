@@ -51,12 +51,10 @@ type Surface = { file: string; kind: "write" | "invoke" | "entry" | "ingest"; ta
 export const SURFACES: Surface[] = [
   { file: "src/components/ReportDialog.tsx", kind: "write", target: "reports", channel: "reports-table",
     note: "report a job / message / user / review" },
-  { file: "src/components/profile/SupportInline.tsx", kind: "write", target: "reports", channel: "reports-table",
-    note: "Profile support tab: message, suggestion, issue report (+screenshot), other" },
   { file: "supabase/functions/contact-support/index.ts", kind: "write", target: "reports", channel: "reports-table",
     note: "/support signed in: the admin-queue row" },
-  { file: "src/pages/info/Support.tsx", kind: "invoke", target: "contact-support", channel: "contact-support",
-    note: "/support, signed in or guest" },
+  { file: "src/components/support/SupportForm.tsx", kind: "invoke", target: "contact-support", channel: "contact-support",
+    note: "the one support form: /support (signed in or guest) and the You tab" },
   { file: "supabase/functions/admin-user-actions/index.ts", kind: "entry", target: "/support?topic=", channel: "support-redirect",
     note: "FTU-1641 (audit 12-16): the ID-rejected notice and email link to /support on the message topic, subject ID check (contact-support)" },
   { file: "src/pages/info/Safety.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
@@ -260,7 +258,7 @@ describe("every user-reported problem reaches the ops alert ledger (Q64)", () =>
 
   it("support-redirect: every /support?topic= entry lands on the page that invokes contact-support", () => {
     const supportPage = SURFACES.find((s) => s.channel === "contact-support");
-    expect(supportPage?.file).toBe("src/pages/info/Support.tsx");
+    expect(supportPage?.file).toBe("src/components/support/SupportForm.tsx");
     const app = readFileSync(join(ROOT, "src/App.tsx"), "utf8");
     expect(app).toMatch(/path="\/support"/);
   });

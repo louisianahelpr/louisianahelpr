@@ -115,7 +115,7 @@ describe("ErrorState", () => {
 // guard silences it everywhere and the prod-errors alert counts zero.
 // @mutate src/components/ui/ErrorState.tsx | if (typeof navigator !== "undefined" && navigator.onLine === false) return; | if (typeof navigator !== "undefined") return;
 // The in-flight lock on retry: without it a double-tap fires two fetches.
-// @mutate src/components/ui/ErrorState.tsx | <BarkPillButton onClick={onRetry} disabled={retryDisabled}> | <BarkPillButton onClick={onRetry}>
+// @mutate src/components/ui/ErrorState.tsx | onClick={onRetry} disabled={retryDisabled} className | onClick={onRetry} className
 
 // F280a (audit 11-10): offline (confirmed) the default words blamed "our end", and after reconnecting the card sat
 // until Try again was tapped. Offline it says so; the flip back online retries once by itself.

@@ -39,7 +39,7 @@ vi.mock("@/integrations/supabase/client", () => {
   /** A chainable PostgREST stub that resolves to whatever `pick` selects. */
   function builder(pick: () => unknown) {
     const self: Record<string, unknown> = {};
-    for (const m of ["select", "eq", "gte", "lte", "neq", "order", "in"]) {
+    for (const m of ["select", "eq", "gte", "lte", "neq", "order", "in", "or"]) {
       self[m] = () => self;
     }
     self.maybeSingle = () => Promise.resolve({ data: null, error: null });
@@ -55,7 +55,9 @@ vi.mock("@/integrations/supabase/client", () => {
           if (calls.table === "reviews") {
             return calls.filters.reviewer_id ? rows.reviewsGiven : rows.reviewsReceived;
           }
-          return calls.filters.helper_id ? rows.helped : rows.posted;
+          // Posted today unless the row says otherwise.
+          const jobs = (calls.filters.helper_id ? rows.helped : rows.posted) as Record<string, unknown>[];
+          return jobs.map((j) => ({ created_at: new Date().toISOString(), ...j }));
         }) as Record<string, unknown>;
         b.eq = (col: string, val: string) => {
           calls.filters[col] = val;

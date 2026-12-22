@@ -33,6 +33,7 @@ vi.mock("@/lib/shops/talkUnread", async (io) => ({
   fetchShopTalkSummary: async () => ({ total: 1, unread: state.unread }),
 }));
 vi.mock("@/lib/shops/talk", () => ({
+  SHOP_TALKS_PAGE: 50,
   MY_SHOP_TALKS_KEY: ["shops", "my-talks"],
   fetchMyShopTalks: async () => [{ talk_id: TALK, side: "buyer", other_label: "Mae's Bakery", last_at: new Date().toISOString(), last_mine: false, unread: state.rowUnread }],
   openShopTalk: vi.fn(), openShopOrderTalk: vi.fn(), openShopRequestTalk: vi.fn(), sendShopTalkMessage: vi.fn(), blockShopTalkOther: vi.fn(),

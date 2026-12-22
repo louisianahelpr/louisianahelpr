@@ -2,7 +2,8 @@
 // in-flight guard.
 //
 //   - Poster "Resolve & Pay" (PostedJobActions.resolveDisputeAndRelease):
-//     rpc_withdraw_dispute then create-payment release.
+//     one create-payment resolve_dispute_release (JOB-215), or
+//     rpc_withdraw_dispute alone before the Helpr's done.
 //   - Admin "Quick: Release / Refund" (AdminDisputes.resolveDispute):
 //     create-payment admin_release_dispute / admin_refund_dispute.
 //
@@ -63,6 +64,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: nul
 vi.mock("@/components/PhotoProof", () => ({ PhotoProofGroup: () => null, PhotoProofDialog: () => null, PhotoProofRequirementNote: () => null }));
 
 import { PostedJobActions } from "../pages/posts/postedJobCard/PostedJobActions";
+import { toast } from "sonner";
 import AdminDisputes from "./admin/AdminDisputes";
 // The Helpr Guarantee note (Q2450) reads its request through React Query; this suite renders the dispute card
 // without a QueryClient and is about other controls, so the note renders nothing here.
@@ -173,6 +175,38 @@ describe("dispute release — same-frame double click sends one request", () => 
     ).toBeGreaterThan(1);
   });
 
+  // JOB-215: the close used to land first and the release second, so a refused release left the case closed
+  // and nobody paid. With the Helpr's done in, it is one request, and a refusal leaves the dispute open.
+  it("PostedJobActions: with the Helpr's done in, one request closes and releases, and a refusal says it is still open", async () => {
+    const job = {
+      id: "job-1", title: "Fence", budget: 100, status: "disputed",
+      customer_id: "poster-1", helper_id: "helper-1", helper_completed_at: new Date().toISOString(),
+      disputed_by: "poster-1", dispute_status: "open",
+      dispute_deadline: new Date(Date.now() + 86_400_000).toISOString(),
+      proof_before_urls: [], proof_after_urls: [],
+    } as never;
+    const noop = vi.fn();
+    invokeMock.mockResolvedValueOnce({ data: null, error: new Error("network") });
+    render(
+      <MemoryRouter>
+        <PostedJobActions
+          job={job} userId="poster-1" helperNames={{ "helper-1": "Hallie H." }} completedJobMeta={{}}
+          onBoost={noop} onEdit={noop} onCancel={noop} onComplete={noop} completingJobId={null}
+          onNoShow={noop} onTip={noop} onReview={noop} onDispute={noop} onReport={noop}
+          onViewDispute={noop} onConfirmArrival={noop} confirmingArrivalJobId={null}
+          onConfirmWorking={noop} confirmingWorkingJobId={null} onActionComplete={noop}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Close and release|Close this dispute and release/i }));
+    doubleClick(await screen.findByRole("button", { name: /^Release payment$/i }));
+    await waitFor(() => expect(invokeMock).toHaveBeenCalled());
+    await settle();
+    expect(rpcMock, "the dispute must not be closed on its own first").not.toHaveBeenCalled();
+    expect(invokeMock.mock.calls).toEqual([["create-payment", { body: { action: "resolve_dispute_release", jobId: "job-1" } }]]);
+    expect(vi.mocked(toast.error).mock.calls.at(-1)?.[0]).toMatch(/still open and nothing was paid/);
+  });
+
   it("AdminDisputes: Quick Release → Release Payment", async () => {
     disputedRows = [{
       id: "job-2", title: "Gutter", budget: 100, status: "disputed",
@@ -182,11 +216,14 @@ describe("dispute release — same-frame double click sends one request", () => 
     }];
     render(<AdminDisputes />);
     fireEvent.click(await screen.findByRole("button", { name: /Quick: Release to Helpr/ }));
+    // FTU-1663: the decision needs its one line of reason before it can be pressed.
+    expect((await screen.findByRole("button", { name: /^Release payment$/i }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(/Why \(both sides see it\)/), { target: { value: "Photos show it was finished" } });
     doubleClick(await screen.findByRole("button", { name: /^Release payment$/i }));
     await waitFor(() => expect(invokeMock).toHaveBeenCalled());
     await settle();
     expect(invokeMock).toHaveBeenCalledTimes(1);
-    expect(invokeMock.mock.calls[0][1]).toEqual({ body: { action: "admin_release_dispute", jobId: "job-2" } });
+    expect(invokeMock.mock.calls[0][1]).toEqual({ body: { action: "admin_release_dispute", jobId: "job-2", decisionNote: "Photos show it was finished" } });
   });
 });
 

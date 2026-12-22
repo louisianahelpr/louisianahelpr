@@ -291,12 +291,9 @@ export function ClaimSection({
         <h2 id="lh25-claim">{over ? C.claim.nextYear.title : C.claim.title}</h2>
         <StarRule />
       </div>
-      <p className="lh25-lede lh25-center">{over ? C.claim.nextYear.intro : C.claim.intro}</p>
+      <p className="lh25-lede lh25-center" data-testid="claim-days-note">{over ? C.claim.nextYear.intro : C.claim.intro}</p>
       {over ? null : (
         <>
-          <p className="lh25-deadline lh25-center">{C.claim.deadline}</p>
-          <p className="lh25-hint lh25-center lh25-days-note" data-testid="claim-days-note">{C.claim.daysNote}</p>
-
           <div
             className={`lh25-calendar${err("days") ? " lh25-calendar-error" : ""}`}
             id="lh25-days"

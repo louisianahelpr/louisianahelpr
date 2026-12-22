@@ -1,7 +1,11 @@
 // Parts of the /support contact form, split out of Support.tsx to keep it under the component size cap
 // (componentSizeRatchet): the inline field error, the topic picker (F042: the common reasons to write in) and a
 // guest's matching Help answers (F046).
+import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { AlertTriangle, Briefcase, CreditCard, Flag, HelpCircle, KeyRound, Lightbulb, MessageSquarePlus, ShoppingBag } from "lucide-react";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { hapticLight } from "@/lib/haptics";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -28,26 +32,67 @@ export const FieldError = ({ id, message }: { id: string; message?: string }) =>
     </p>
   ) : null;
 
+/** Fix queue 1203 V-416: every field label is 15px semibold dark text (they were 11px, some light gray). */
+export const SUPPORT_LABEL_CLASS = "text-ds-15 font-semibold text-foreground";
+
+// The topics' words are shared with the edge function (src/lib/supportTopics.ts, JSX-free); their icons live here.
+const CATEGORY_ICONS: Record<SupportTopicKey, ReactNode> = {
+  message: <MessageSquarePlus className="w-4 h-4" />,
+  suggestion: <Lightbulb className="w-4 h-4" />,
+  report: <AlertTriangle className="w-4 h-4" />,
+  other: <HelpCircle className="w-4 h-4" />,
+  // F042: the topics added 11-09.
+  declutter_order: <ShoppingBag className="w-4 h-4" />,
+  job: <Briefcase className="w-4 h-4" />,
+  payments: <CreditCard className="w-4 h-4" />,
+  login: <KeyRound className="w-4 h-4" />,
+  report_someone: <Flag className="w-4 h-4" />,
+};
+
 /** "What's this about?": the topic select, its error, or the chosen topic's one-line description. */
 export function SupportTopicField({
   value,
   error,
+  collapsed = false,
+  onExpand,
   onChange,
 }: {
   value: SupportTopicKey | "";
   error?: string;
+  /** F464: under a "Report a bug" title the topic is one line with "Change", which calls onExpand. */
+  collapsed?: boolean;
+  onExpand?: () => void;
   onChange: (value: SupportTopicKey) => void;
 }) {
   const selectedTopic = findSupportTopic(value);
+  if (collapsed && selectedTopic) {
+    // Design audit area 09 M6: one line, with Change as a text link (a ghost button squeezed the topic onto two lines at 390).
+    return (
+      <p className="font-sans text-ds-14" data-support-topic-collapsed="">
+        <span style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{wordInLang("acct.help.topic", "Topic: ")}</span>
+        <span className="font-semibold">{topicWords(selectedTopic, "label")}</span>
+        <span aria-hidden className="text-muted-foreground"> · </span>
+        <InlineTextButton className="font-semibold underline underline-offset-2 min-h-11" style={{ color: "hsl(var(--bark))" }} onClick={onExpand} data-support-change-topic="">
+          {wordInLang("acct.help.change", "Change")}
+        </InlineTextButton>
+      </p>
+    );
+  }
   return (
     <div>
-      <Label htmlFor="support-topic" className="text-ds-11">
+      <Label htmlFor="support-topic" className={SUPPORT_LABEL_CLASS}>
         {wordInLang("fd.sup.about", "What’s this about?")} *
       </Label>
-      <Select value={value} onValueChange={(v) => onChange(v as SupportTopicKey)}>
+      <Select
+        value={value}
+        onValueChange={(v) => {
+          hapticLight();
+          onChange(v as SupportTopicKey);
+        }}
+      >
         <SelectTrigger
           id="support-topic"
-          className="mt-1.5"
+          className="mt-1.5 text-ds-16 [&>span_.font-semibold]:font-normal"
           aria-invalid={!!error}
           aria-describedby={error ? "support-topic-error" : undefined}
         >
@@ -55,9 +100,26 @@ export function SupportTopicField({
         </SelectTrigger>
         <SelectContent>
           {SUPPORT_TOPICS.map((topic) => (
-            // Design audit areas 11-18 #22: the highlighted topic is olive, not the rust accent (rust is for money).
-            <SelectItem key={topic.key} value={topic.key} className="focus:bg-[hsl(var(--bark)/0.1)] focus:text-foreground" data-support-topic-option="">
-              {topicWords(topic, "label")}
+            // The chosen topic is glossy (project rule: a SELECTED control wears the primary CTA's gradient). It is toggled
+            // in JS, not with a `data-[state=checked]:` variant: .btn-grad-primary is a hand-written class, so a Tailwind
+            // variant over it compiles to nothing. Design audit areas 11-18 #22: the highlighted row is olive, not rust.
+            <SelectItem
+              key={topic.key}
+              value={topic.key}
+              className={
+                "min-h-[44px] py-2.5 text-ds-13 rounded-ds-md " +
+                (topic.key === value
+                  ? "btn-grad-primary !text-[hsl(var(--parchment))] [&_*]:!text-[hsl(var(--parchment))]"
+                  : "focus:bg-[hsl(var(--bark)/0.1)] focus:text-foreground")
+              }
+              data-support-topic-option=""
+            >
+              <span className="flex items-center gap-2">
+                <span className="shrink-0" aria-hidden>
+                  {CATEGORY_ICONS[topic.key]}
+                </span>
+                <span className="font-sans font-semibold">{topicWords(topic, "label")}</span>
+              </span>
             </SelectItem>
           ))}
         </SelectContent>
@@ -67,8 +129,8 @@ export function SupportTopicField({
       ) : (
         selectedTopic && (
           <p
-            className="mt-1.5 font-sans text-ds-11 leading-snug"
-            style={{ color: "hsl(var(--olivewood) / 0.75)" }}
+            className="mt-1.5 font-sans text-ds-14 font-medium leading-snug text-muted-foreground"
+            data-support-topic-help=""
           >
             {topicWords(selectedTopic, "description")}
           </p>
@@ -83,6 +145,18 @@ export function SupportTopicField({
         </p>
       )}
     </div>
+  );
+}
+
+/** FTU-1416: a member reporting someone who made them feel unsafe is told how to block them. */
+export function SupportBlockHint() {
+  return (
+    <p role="note" data-support-safety="" className="!mt-2 font-sans text-ds-14 leading-snug text-muted-foreground">
+      {wordInLang("acct.help.blockHint", "You can also block this person from the menu on their profile.")}{" "}
+      <Link to="/profile?tab=blocked" className="font-semibold underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
+        {wordInLang("acct.help.blockedLink", "See who you've blocked")}
+      </Link>
+    </p>
   );
 }
 

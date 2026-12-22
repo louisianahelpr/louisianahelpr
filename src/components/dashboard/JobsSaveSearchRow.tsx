@@ -38,6 +38,8 @@ export function JobsSaveSearchRow({ filters, user, place }: {
             minDollars: filters.minBudget ? Number(filters.minBudget) : null,
             maxDollars: filters.maxBudget ? Number(filters.maxBudget) : null,
             radiusMiles: filters.nearbyUnavailable ? null : filters.nearbyMiles,
+            // JOB-009: the distance is measured from here, not from the profile (createSavedSearch rounds it to two decimals).
+            origin: filters.userLoc.status === "ready" ? { lat: filters.userLoc.lat, lng: filters.userLoc.lng } : null,
           }}
         />
       </div>

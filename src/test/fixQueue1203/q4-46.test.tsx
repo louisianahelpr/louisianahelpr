@@ -14,7 +14,7 @@
  * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql |        AND (o.stripe_payment_intent_id IS NOT NULL OR o.status <> 'expired') |        AND o.stripe_payment_intent_id IS NOT NULL
  * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |                  greatest(0, o2.items_cents - least(COALESCE(p.refunded_cents, 0), o2.items_cents)) AS earned, |                  o2.items_cents - o2.bundle_discount_cents AS earned,
  * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |     CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, |     'A problem was reported on your sale',
- * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |       PERFORM public.declutter_notice_ref(CASE WHEN r.step = 'no_show_answer' THEN r.order_id ELSE r.ref_id END); |       NULL;
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |       PERFORM public.declutter_notice_ref(CASE WHEN r.step = 'no_show_answer' THEN r.order_id ELSE r.ref_id END); |       NULL;
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Return closes soon", "La devolución cierra pronto"], |   ["Return closes later", "La devolución cierra pronto"],
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda mañana | 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda hoy
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["A problem was reported on your purchase", "Se reportó un problema con su compra"], |   ["A problem was reported on your order", "Se reportó un problema con su compra"],
@@ -200,7 +200,7 @@ describe("Q4-46 SQL: the newest definitions", () => {
 
   it("DEC-242: the sweep reminds the no-show answer and the return before their deadlines", () => {
     // SHO-492 (20261217023052) restated it: the shop_order reminder carries its order as its ref too.
-    expect(defs.get("sweep_needs_you_reminders")?.file).toBe("20261217023052_shops_order_notices_retire.sql");
+    expect(defs.get("sweep_needs_you_reminders")?.file).toBe("20261221210904_shops_notices_name_and_open_the_order.sql");
     const f = def("sweep_needs_you_reminders");
     expect(f).toContain("SELECT 'no_show_answer', d.id, h.no_show_answer_by, d.seller_id, d.buyer_id,");
     expect(f).toContain("SELECT 'refund_return', q.id, public.declutter_return_backstop_at(q),");

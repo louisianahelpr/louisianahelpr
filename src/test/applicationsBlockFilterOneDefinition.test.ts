@@ -138,7 +138,7 @@ describe("Q341: applicant list and counters share ONE blocked filter", () => {
           "src/pages/user/useUserProfileData.ts",
           // Q407 (5): the poster's pending applicants to a series, to offer its
           // open dates; read through the same block-filtered poster policy.
-          "src/components/series/SeriesDatesPanel.tsx",
+          "src/lib/seriesDates.ts",
           // The poster's chat shows the applicant's note at the top (owner,
           // 2026-10-12): one row, read under the same block-filtered poster policy.
           "src/components/messages/chatView/ApplicationNoteCard.tsx",

@@ -142,6 +142,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sr.from": "De sus ajustes",
   "lp.sr.changeAria": "Cambiar sus ajustes de venta",
   "lp.sr.change": "Cambiar",
+  "lp.dropsChange": "Cambiar sus bajadas de precio",
   "lp.sr.pickup": "Recogida",
   "lp.sr.notSet": "Aún sin fijar",
   "lp.sr.drops": "Bajadas de precio",

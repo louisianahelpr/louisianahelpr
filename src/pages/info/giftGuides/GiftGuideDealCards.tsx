@@ -4,7 +4,8 @@ import { Check, Copy } from "lucide-react";
 import { giftGuides as G, type DiscountCode } from "@/content/giftGuides";
 import type { Sale } from "@/content/giftGuidePicks";
 import { storePhoto } from "@/content/giftGuideStorePhotos";
-import { DEALS_SLUG, DEALS_WORDS } from "@/content/giftGuideDeals.mjs";
+import { DEALS_SLUG } from "@/content/giftGuideDeals.mjs";
+import { CARD_WORDS, DEALS_WORDS } from "@/content/giftGuideDealsWords";
 import { offerOnly } from "@/lib/giftGuideOfferCopy.mjs";
 import { GiftOut } from "./GiftOut";
 import { START_OPEN } from "./startOpen";
@@ -28,19 +29,6 @@ import { usePlan } from "./fun/plannerStore";
 // The codes and sales rules (no React) live in giftGuideDealCounts.ts, so the menu's counts can use them without the cards.
 export { codeCardCount, codesOn, liveSales, salesOn } from "@/content/giftGuideDealCounts";
 import { bestCode } from "@/content/giftGuideDealCounts";
-
-export const CARD_WORDS = {
-  codesTitle: "Discount codes",
-  salesTitle: "Sales",
-  // Owner pop-up 2026-11-24: "Biggest store sales" (was "Top deals"); one word list with the pre-JS body (DEALS_WORDS).
-  dealsTitle: DEALS_WORDS.topTitle,
-  openSite: (store: string) => `Open ${store} site`,
-  copyCode: (code: string) => `Copy code ${code}`,
-  copied: "Copied",
-  moreSales: (n: number) => `+${n} more`,
-  moreCodes: (n: number) => `+${n} more ${n === 1 ? "code" : "codes"}`,
-};
-
 
 /** The photo: the store's cutout. A store with no photo shows none (guides polish 1122 #14: its name is already the card's
  *  heading; a tinted name tile was a box with no photo in it). */

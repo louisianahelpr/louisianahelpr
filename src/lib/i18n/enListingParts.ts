@@ -1,5 +1,5 @@
 /**
- * The listing-setting parts shared by the Sell page's saved-draft step form, Manage listing and Declutter settings, in
+ * The listing-setting parts shared by the Sell page's saved drafts, Manage listing and Declutter settings, in
  * English (F260q, owner 11-11 "Spanish everything"): "Keep it up until it sells" (KeepUpRow), "make it free after __
  * days" (AutoFreeRow / autoFree.ts), how long a listing stays up (LISTING_LIFETIME), the price-drops switch name and
  * the "If it doesn't sell" strip (DropSchedule). Its own small chunk (vite.config.ts I18N_SCREEN_DICTS), so Manage
@@ -150,6 +150,7 @@ export const enListingParts = {
   "lp.sr.from": "From your settings",
   "lp.sr.changeAria": "Change your selling settings",
   "lp.sr.change": "Change",
+  "lp.dropsChange": "Change your price drops",
   "lp.sr.pickup": "Pickup",
   "lp.sr.notSet": "Not set yet",
   "lp.sr.drops": "Price drops",
@@ -207,7 +208,7 @@ export const enListingParts = {
   "lp.ld.tradesTitle": "Open to trades",
   "lp.ld.tradesOn": "Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.",
   "lp.ld.tradesOff": "Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.",
-  "lp.ld.saveFail": "We couldn't save your listing defaults yet. Try again in a little while.",
+  "lp.ld.saveFail": "Couldn’t save your listing defaults yet. Try again in a little while.",
   "lp.ld.saved": "Listing defaults saved.",
   "lp.ld.savedStop1": "Listing defaults saved. 1 listing no longer offers your delivery. If that was its only way, buyers pick it up instead.",
   "lp.ld.savedStopN": "Listing defaults saved. {n} listings no longer offer your delivery. Any with no other way are now pickup.",
@@ -570,7 +571,7 @@ export const enListingParts = {
   "lp.ed.needTitle": "Give it a title of at least 3 letters.",
   "lp.ed.needWay": "Choose a way buyers can get it.",
   "lp.ed.needTick": "Tick the box about this item before you save.",
-  "lp.ed.photoFailed": "Your words were saved, but a photo change didn't go through. Open Edit and try the photo again.",
+  "lp.ed.photoFailed": "Your words were saved, but a photo change didn’t go through. Open Edit and try the photo again.",
   "lp.ed.keepOne": "Keep at least 1 photo.",
   "lp.ed.keepN": "Keep at least {n} photos.",
   "lp.ed.title": "Title",
@@ -609,7 +610,7 @@ export const enListingParts = {
   "lp.mv.noDate": "No date: these go up as regular listings.",
   "lp.sr.dropsStartsAs": "Price drops start as",
   "lp.sr.freeStartsAs": "Make it free starts as",
-  "lp.mv.nameNotSaved": "Your items are listed, but the sale name didn't save. Save it again above.",
+  "lp.mv.nameNotSaved": "Your items are listed, but the sale name didn’t save. Save it again above.",
   "lp.ed.waysFailed": "We couldn't load how buyers can get it. Try again before you save.",
   // DEC-357 / DEC-216 (audit 12-03): SellerDeliverySettings, in the member's language.
   "lp.sd.offSummary": "Turn it on to offer delivery at checkout.",

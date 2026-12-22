@@ -22,7 +22,7 @@ export async function saveRentReceipt(fileName: string, text: string): Promise<v
     } catch (err) {
       if (isUserCancellation(err)) return;
       report(err, { severity: "error", tags: { source: "rentReceipt.native" } });
-      toast.error("Couldn't save the receipt. Try again.");
+      toast.error("Couldn’t save the receipt. Try again.");
     }
     return;
   }
@@ -39,6 +39,6 @@ export async function saveRentReceipt(fileName: string, text: string): Promise<v
     toast(`${fileName} downloaded`);
   } catch (err) {
     report(err, { severity: "error", tags: { source: "rentReceipt.download" } });
-    toast.error("Couldn't download the receipt. Try again.");
+    toast.error("Couldn’t download the receipt. Try again.");
   }
 }

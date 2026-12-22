@@ -11,7 +11,7 @@
  * and both the loading bone and the loaded guest feed draw with it.
  *
  * Its @mutate came with it (capping the grid dropped /browse to 27% there).
- * @mutate src/components/GuestBrowseSkeleton.tsx | md:grid-cols-2 md:gap-4"; | md:grid-cols-2 md:gap-4 max-w-sm";
+ * @mutate src/components/GuestBrowseSkeleton.tsx | md:grid-cols-2 md:gap-x-8"; | md:grid-cols-2 md:gap-x-8 max-w-sm";
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

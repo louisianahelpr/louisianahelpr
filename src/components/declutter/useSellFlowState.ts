@@ -1,13 +1,13 @@
 /**
  * The sell flow's state and server calls, shared by a NEW listing's one screen (SellOneScreen, owner 2026-10-29:
- * "ai should always be doing most of the work for declutter listing") and a saved draft's step form
- * (DeclutterSellView). Kept in its own file so neither screen crosses the god-component line
+ * "ai should always be doing most of the work for declutter listing") and a saved draft
+ * (?item=, the same screen since FTU-0855). Kept in its own file so the screen never crosses the god-component line
  * (src/test/componentSizeRatchet.test.ts).
  *
  * A new listing's photos go up the moment they are added (LEAD-POST-SLOW (a), owner 2026-10-31: Post under 2 s): the
  * app picks the new item's id at the first photo and stores each one in that item's folder at once; Claude reads them
  * from the device by itself once the first ones are added (SellAiDraft.tsx). Post creates the draft with that id
- * (20261031160546), attaches the photos already up (uploading only one that did not go up yet), then runs the same list path a draft's "List it" runs: saveDetails, then setPickupWindows and attestItem side
+ * (20261031160546), attaches the photos already up (uploading only one that did not go up yet), then runs the same list path a draft's "Post it" runs: saveDetails, then setPickupWindows (a draft only), attestItem and the settings side
  * by side, then publishItem, then requestAiCheckWithRetry right after (LEAD-POST-SLOW). The server path is the same either way.
  */
 import { moveShipGuess } from "@/lib/declutter/shipOptions";
@@ -49,6 +49,7 @@ import {
   requestAiDraft,
   requestAiDraftFromPhotos,
   setDropPct,
+  setOfferRules,
   setPickupWindows,
   updateDraft,
   type DraftFields,
@@ -79,6 +80,7 @@ import { guestSellSignupUrl } from "@/lib/guestSellDraft";
 import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { offersOffAfterPublish, offersOffOnDraft } from "@/lib/declutter/offersOnPost";
 import { tradesOnIfChosen } from "@/lib/declutter/tradesOnPost";
+import { setTradeRules } from "@/lib/declutter/trades";
 import { DEFAULT_DROP_PCT, dropPctOf } from "@/lib/declutter/priceDrop";
 import { EMPTY, formProblem, priceChoiceToSave, sizeFromCategory, titleIsSellers, type FormState } from "./sellForm";
 
@@ -235,6 +237,17 @@ export function useSellFlowState(urlItemId: string | null) {
     setCoords({ lat: Number(priv.data.pickup_lat), lng: Number(priv.data.pickup_lng), address: priv.data.pickup_address });
     // Until the saved ways are read: an older draft offered porch (if on). Helpr delivery is not a tick (DC-4).
     setWays(it.porch_ok !== false ? ["porch"] : []);
+    setOffersWanted(it.accepts_offers !== false);
+    setTradesWanted(it.accepts_trades === true);
+    // DEC-313: a named draft's category, condition and size were answered when it was saved. One saved with no name yet
+    // (a bunch photo, a reopened import) is still unanswered until the photo tool or the seller says.
+    if (it.title.trim()) {
+      setCategoryKnown(true);
+      setCategoryPicked(true);
+      setConditionKnown(true);
+      setSizeRestored(true);
+      setSizePicked(true);
+    }
   }, [itemId, item.data, priv.data]);
 
   // The saved draft's own step (declutter_items.drop_pct); 0 means the seller turned drops off.
@@ -246,14 +259,16 @@ export function useSellFlowState(urlItemId: string | null) {
     if (!itemId || savedHandovers.data === undefined || loadedFor.current !== itemId || waysLoadedFor.current === itemId) return;
     waysLoadedFor.current = itemId;
     if (savedHandovers.data && savedHandovers.data.length > 0) setWays(savedHandovers.data);
-  }, [itemId, savedHandovers.data, form.title]);
+    // DEC-313: a draft with no way saved starts from porch pickup, as a new listing does.
+    else if (urlItemId) setWays((w) => (w.length > 0 ? w : ["porch"]));
+  }, [itemId, urlItemId, savedHandovers.data, form.title, loadedId]);
   const dropLoadedFor = useRef<string | null>(null);
   useEffect(() => {
     if (!itemId || !dropState.data || loadedFor.current !== itemId || dropLoadedFor.current === itemId) return;
     dropLoadedFor.current = itemId;
     const pct = dropPctOf(dropState.data);
     setForm((f) => (pct > 0 ? { ...f, dropPct: pct } : { ...f, drops: false }));
-  }, [itemId, dropState.data, form.title]);
+  }, [itemId, dropState.data, form.title, loadedId]);
 
   useEffect(() => {
     const rows = savedWindows.data ?? [];
@@ -289,8 +304,9 @@ export function useSellFlowState(urlItemId: string | null) {
   });
   // DEC-304: a kept NEW listing (back from Settings' "Change") posts from the saved pickup places as they are now, the
   // place its Pickup row shows, never the address, area and point it was kept with.
-  useSavedPickup(!urlItemId && broughtBack !== "no" && !createdId ? user?.id : undefined, (p, _last, fromPlaces) => {
-    if (!fromPlaces) return;
+  // DEC-313: a saved draft with no address of its own starts from the saved place, or the last listing's.
+  useSavedPickup((urlItemId ? loadedId === urlItemId : broughtBack !== "no" && !createdId) ? user?.id : undefined, (p, _last, fromPlaces) => {
+    if (urlItemId ? form.pickupAddress.trim() !== "" : !fromPlaces) return;
     setForm((f) => ({ ...f, areaLabel: p.areaLabel, pickupAddress: p.address }));
     setCoords({ lat: p.lat, lng: p.lng, address: p.address });
   });
@@ -304,10 +320,10 @@ export function useSellFlowState(urlItemId: string | null) {
   // DEC-313: size is not one of the owner's six, so it never holds up Post. Until the photo tool or the seller answers
   // it, a new listing's size follows its category (furniture and appliances need a truck), shown as our guess.
   useEffect(() => {
-    if (urlItemId || sizeKnown) return;
+    if (sizeKnown || (urlItemId && loadedId !== urlItemId)) return;
     const guess = sizeFromCategory(form.category);
     if (form.deliverySize !== guess) setForm((f) => ({ ...f, deliverySize: guess }));
-  }, [urlItemId, sizeKnown, form.category, form.deliverySize]);
+  }, [urlItemId, loadedId, sizeKnown, form.category, form.deliverySize]);
   // FTU-0839: the category and condition likewise. EMPTY's "Other" / "Used, some wear" are starting values, not answers:
   // a row counts as answered once the AI answered it (and stays answered after) or the seller picked one.
   const [categoryKnown, setCategoryKnown] = useState(false);
@@ -715,10 +731,14 @@ export function useSellFlowState(urlItemId: string | null) {
           : null,
         // "Accept offers" off (LEAD-OFFERS-CHOICE) goes on the draft before it is up, so it never goes live taking
         // offers. Not a blocker. A free listing takes no offers anyway.
-        !urlItemId && !offersWanted && !form.free
+        !offersWanted && !form.free && (!urlItemId || item.data?.accepts_offers !== false)
           ? notBlocking(async () => { offersAfter.current = (await offersOffOnDraft(id)) === "after"; }, "offers")
           : null,
-        // A new listing uses the times saved in setup and Settings; only a saved draft's step form edits them.
+        // A saved draft that had offers off and has them on now.
+        urlItemId && offersWanted && !form.free && item.data?.accepts_offers === false
+          ? notBlocking(() => setOfferRules(id, true, false), "offers")
+          : null,
+        // A new listing uses the times saved in setup and Settings; only a saved draft edits them (SellDraftSettings).
         urlItemId ? setPickupWindows(windows) : null,
         attestItem(id),
         // FTUD-3: the box picked here. In Louisiana a failure is said and Post goes on (pickup still works); outside
@@ -736,7 +756,9 @@ export function useSellFlowState(urlItemId: string | null) {
       // Declutter trades (owner 10-31, 11-08): a new priced listing is "Open to trades" when the seller left the posting
       // row on (it starts from Settings > Listing defaults; OFF unless turned on). After it is up, not awaited.
       // FTUD-44: never asks for trades on a listing with no porch pickup (the server refuses it: trade_needs_pickup).
-      if (!urlItemId && !form.free) void notBlocking(() => tradesOnIfChosen(id, tradesWanted && savedWays.includes("porch")), "trades");
+      // DEC-313: a saved draft that had trades on and has them off now.
+      if (urlItemId && item.data?.accepts_trades === true && !tradesWanted) void notBlocking(() => setTradeRules(id, false), "trades");
+      else if (!form.free && !(urlItemId && item.data?.accepts_trades === true)) void notBlocking(() => tradesOnIfChosen(id, tradesWanted && savedWays.includes("porch")), "trades");
       // VD-4: the photo draft's box guess goes with the new listing to its Ship it row.
       moveShipGuess(id);
       void keptWork.finish();

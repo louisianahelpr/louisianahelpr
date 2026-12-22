@@ -54,7 +54,7 @@ const handover = vi.hoisted(() => ({
 vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/handover")>()), ...handover }));
 vi.mock("@/lib/shops/pickupAddress", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/pickupAddress")>()), fetchOrderServiceAddress: vi.fn() }));
 
-import ShopDashboardPage from "@/pages/shops/ShopDashboardPage";
+import ShopDashboardPage from "@/test/helpers/ShopDashboardHarness";
 
 const accepted = (over: Partial<ShopOrder> = {}): ShopOrder => ({
   id: "acc1", buyer_id: "u1", seller_id: "u2", shop_id: "s1", status: "accepted", close_reason: null, ready_date: "2026-10-23",

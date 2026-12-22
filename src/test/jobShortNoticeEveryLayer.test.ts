@@ -68,7 +68,7 @@ describe("a new job needs the same 2 hours' notice in every layer (Q1565)", () =
   it("Post a job disables the CTA and the submit refuses it", () => {
     expect(code("src/pages/post-job/useJobDerived.ts")).toMatch(/return isScheduleTooSoon\(dateNeeded, startTime\);/);
     expect(code("src/pages/post-job/useJobSubmit.ts")).toMatch(
-      /if \(isScheduleTooSoon\(dateWindowEnd && dateWindowEnd > dateNeeded \? dateWindowEnd : dateNeeded, startTime\)\) \{\s*toast\.error\(SCHEDULE_TOO_SOON_COPY\);[\s\S]{0,1500}?return;/,
+      /if \(isScheduleTooSoon\(dateWindowEnd && dateWindowEnd > dateNeeded \? dateWindowEnd : dateNeeded, startTime\)\) \{\s*toast\.error\(scheduleTooSoonCopy\(\)\);[\s\S]{0,1500}?return;/,
     );
   });
 

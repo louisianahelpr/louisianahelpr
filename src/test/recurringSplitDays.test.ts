@@ -17,9 +17,9 @@
  * @mutate supabase/migrations/20261103032330_series_claim_takes_helpr_schedule_lock.sql |        AND v_d < v_min_fundable THEN |        AND false THEN
  * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |   -- start, for a series visit and a one-time job alike.\n  IF public.is_late_cancellation(true, EXTRACT(EPOCH FROM (v_starts_at - now())) / 3600.0) THEN |   -- start, for a series visit and a one-time job alike.\n  IF true THEN
  * @mutate supabase/migrations/20260927012806_recurring_split_days.sql |   WHERE public.is_late_cancellation(\n           true, |   WHERE (true OR public.is_late_cancellation(\n           true,
- * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | ELSE 0 END) > 0)) AND parent_job_id IS NULL AND (date_needed IS NULL | ELSE 0 END) > 0)) AND (date_needed IS NULL
- * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | ELSE 0 END) > 0)) AND parent_job_id IS NULL AND (date_needed IS NULL | ELSE 0 END) > 0)) AND (date_needed IS NULL
- * @mutate supabase/migrations/20260927012806_recurring_split_days.sql | REVOKE ALL ON FUNCTION public.series_release_dates(uuid, uuid, date[], text, text, uuid) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.series_release_dates(uuid, uuid, date[], text, text, uuid) FROM PUBLIC, anon;
+ * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql | ELSE 0 END) > 0)) AND parent_job_id IS NULL AND (date_needed IS NULL | ELSE 0 END) > 0)) AND (date_needed IS NULL
+ * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql | ELSE 0 END) > 0)) AND parent_job_id IS NULL AND (date_needed IS NULL | ELSE 0 END) > 0)) AND (date_needed IS NULL
+ * @mutate supabase/migrations/20261108202000_no_show_notice_server_side.sql | REVOKE ALL ON FUNCTION public.series_release_dates(uuid, uuid, date[], text, text, uuid) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.series_release_dates(uuid, uuid, date[], text, text, uuid) FROM PUBLIC, anon;
  * @mutate supabase/migrations/20261018024950_poster_fee_job_schedule_locked.sql |   IF NEW.series_split_ok IS DISTINCT FROM OLD.series_split_ok | IF false
  * @mutate supabase/migrations/20260927012806_recurring_split_days.sql |   WHEN (OLD.recurring_helper_id IS DISTINCT FROM NEW.recurring_helper_id) |   WHEN (false)
  * @mutate supabase/migrations/20260927012806_recurring_split_days.sql |    AND c.helper_id IS NOT NULL\n   AND c.status::text <> 'cancelled'\n   AND c.date_needed >= | AND false\n   AND c.status::text <> 'cancelled'\n   AND c.date_needed >=
@@ -31,9 +31,10 @@
  * @mutate supabase/migrations/20261103032330_series_claim_takes_helpr_schedule_lock.sql |         PERFORM set_config('app.series_claim_rpc', '1', true);\n        INSERT INTO public.applications | INSERT INTO public.applications
  * @mutate supabase/migrations/20261103032330_series_claim_takes_helpr_schedule_lock.sql |         PERFORM set_config('app.series_claim_rpc', '0', true); | NULL;
  * @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql |   IF current_setting('app.series_claim_rpc', true) = '1' THEN\n    RETURN NEW;\n  END IF;\n\n  -- C12 | -- C12
- * @mutate supabase/migrations/20261217120000_helpr_notices_name_the_poster.sql |                              AND w.status::text = 'completed' |                              
- * @mutate supabase/migrations/20261217120000_helpr_notices_name_the_poster.sql |                            WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id | WHERE w.helper_id = p_helper_id
- * @mutate supabase/migrations/20261217120000_helpr_notices_name_the_poster.sql |                        WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status = 'pending') | WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id)
+ * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |   IF v_job.recurring_helper_id IS NULL THEN |   IF false THEN
+ * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                        AND w.status::text = 'completed'\n                      FOR SHARE |                       FOR SHARE
+ * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                       WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id | WHERE w.helper_id = p_helper_id
+ * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                   WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status <> 'withdrawn') | WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id)
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -73,13 +74,16 @@ describe("recurring split days (Q407 4-6)", () => {
     expect(allSql).toMatch(/PRIMARY KEY \(parent_job_id, visit_date\)/);
   });
 
-  it("Q415 (a): dates go only to a pending applicant or a Helpr who completed a job for THIS poster", () => {
+  it("Q415 (a): dates go only to an applicant who did not withdraw or a Helpr who completed a job for THIS poster", () => {
     const { file, body } = newestFunction("offer_series_dates");
-    expect(file).toBe("20261217120000_helpr_notices_name_the_poster.sql"); // FTU-0341 (ftu train 12-16) restated it to name the poster
+    expect(file).toBe("20261221202002_series_offer_candidates.sql"); // JOB-500 / JOB-520 (2026-12-21) restated it
     const flat = body.replace(/\s+/g, " ");
-    expect(flat).toContain("WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status = 'pending'");
+    expect(flat).toContain("WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status <> 'withdrawn'");
     expect(flat).toContain("WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id AND w.status::text = 'completed'");
     expect(flat).toContain("RAISE EXCEPTION 'not_an_applicant'");
+    // JOB-520: nothing before the first hire; a one-Helpr series only a date its Helpr gave up.
+    expect(flat).toContain("IF v_job.recurring_helper_id IS NULL THEN RAISE EXCEPTION 'series_not_hired_yet'");
+    expect(flat).toContain("RAISE EXCEPTION 'series_one_helpr'");
   });
 
   it("every client RPC is SECURITY DEFINER, revoked from anon; the internals are revoked from authenticated", () => {
@@ -90,7 +94,9 @@ describe("recurring split days (Q407 4-6)", () => {
       expect(allSql, fn).toMatch(sig);
     }
     for (const fn of INTERNAL) {
-      expect(allSql, fn).toMatch(new RegExp(`REVOKE ALL ON FUNCTION public\\.${fn}\\([^)]*\\) FROM PUBLIC, anon, authenticated;`));
+      // The file that defines it last, so a restatement that drops the revoke fails here.
+      const newest = blankSqlComments(readFileSync(`${dir}/${newestFunction(fn).file}`, "utf8"));
+      expect(newest, fn).toMatch(new RegExp(`REVOKE ALL ON FUNCTION public\\.${fn}\\([^)]*\\) FROM PUBLIC, anon, authenticated;`));
     }
   });
 

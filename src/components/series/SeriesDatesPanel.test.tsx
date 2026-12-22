@@ -30,6 +30,9 @@
  * counted as "taken" by someone, so the panel read "0 upcoming dates are yours · 6 op…" (cut off at 375). It is now
  * "mine" (listed under Your dates, not pickable to give up: a booked visit is cancelled from its own card), and the
  * summary is the short "1 yours · 6 open".
+ * @mutate src/components/series/SeriesDatesPanel.tsx | const offerable = splitOk ? openDates : openDates | const offerable = openDates ? openDates : openDates
+ * @mutate src/components/series/SeriesDatesPanel.tsx | {openDates.length > 0 && !hiredOnce && ( | {false && (
+ * @mutate src/lib/seriesDates.ts | if (res.error && isMissingRpcNamed(res.error, "series_offer_candidates")) { | if (false) {
  */
 // @mutate src/components/series/SeriesDatesPanel.tsx |                 Visits{allOpen > 0 && |                 {allOpen > 0 &&
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -85,6 +88,7 @@ function renderPanel(props: Partial<React.ComponentProps<typeof SeriesDatesPanel
         isPoster={false}
         firstHelpr={null}
         splitOk
+        hiredOnce
         {...props}
       />
     </QueryClientProvider>
@@ -253,12 +257,13 @@ describe("SeriesDatesPanel", () => {
       recurring_visit_releases: { data: [], error: null },
       series_date_offers: { data: [], error: null },
       jobs: { data: [], error: null },
-      applications: { data: [{ helper_id: "applicant-1" }], error: null },
     };
     rpc.mockImplementation((name: string) =>
       Promise.resolve(
         name === "get_safe_profiles"
-          ? { data: [{ user_id: "applicant-1", full_name: "Ada Lovelace" }], error: null }
+          ? { data: [{ user_id: "applicant-1", full_name: "Ada Lovelace" }, { user_id: "past-1", full_name: "Grace Hopper" }], error: null }
+          : name === "series_offer_candidates"
+          ? { data: [{ helper_id: "applicant-1", applied: true, waiting: true }, { helper_id: "past-1", applied: false, waiting: false }], error: null }
           : { data: { open_dates: 3 }, error: null },
       ),
     );
@@ -271,11 +276,49 @@ describe("SeriesDatesPanel", () => {
     expect(document.querySelector("[data-series-open-count]")?.textContent).toBe(" · 2 still need a Helpr");
     expect(screen.getAllByText("Has a Helpr")).toHaveLength(1);
     expect(screen.getAllByText("Open")).toHaveLength(2);
-    fireEvent.click(await screen.findByRole("button", { name: "Offer dates" }));
+    // JOB-500: a Helpr who finished a job for them before is listed too, and only the waiting applicant can be messaged.
+    const offers = await screen.findAllByRole("button", { name: "Offer dates" });
+    expect(offers).toHaveLength(2);
+    expect(screen.getByText("Finished a job for you")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Message / })).toHaveLength(1);
+    fireEvent.click(offers[0]);
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("offer_series_dates", { p_job_id: "p1", p_helper_id: "applicant-1" }));
     // ...and can message them first (owner, 2026-10-11): the job's thread with that applicant.
     fireEvent.click(screen.getByRole("button", { name: /^Message / }));
     expect(screen.getByTestId("location").textContent).toBe("/messages?jobId=p1&userId=applicant-1");
+  });
+
+  const openSeries = () => ({
+    series_visit_holds: { data: [], error: null },
+    recurring_visit_releases: { data: [] as unknown[], error: null },
+    series_date_offers: { data: [], error: null },
+    jobs: { data: [], error: null },
+  });
+  it("JOB-520: before the first hire it says to hire first, and offers nobody the dates", async () => {
+    tables.value = openSeries();
+    rpc.mockResolvedValue({ data: [{ helper_id: "applicant-1", applied: true, waiting: true }], error: null });
+    renderPanel({ isPoster: true, userId: "poster-1", hiredOnce: false, splitOk: false });
+    fireEvent.click(await screen.findByRole("button", { name: /0 of 3 have a Helpr/ }));
+    expect(screen.getByText("Hire someone from your applicants first. They get every visit.")).toBeInTheDocument();
+    expect(screen.queryByText("Offer the open dates")).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("JOB-520: a one-Helpr series offers only a date its Helpr gave up; JOB-500: works before the list RPC is deployed", async () => {
+    rpc.mockImplementation((name: string) => Promise.resolve(name === "get_safe_profiles"
+      ? { data: [{ user_id: "applicant-1", full_name: "Ada Lovelace" }], error: null }
+      : { data: null, error: { code: "PGRST202", message: "Could not find the function public.series_offer_candidates(p_job_id) in the schema cache" } }));
+    tables.value = { ...openSeries(), applications: { data: [{ helper_id: "applicant-1" }], error: null } };
+    const none = renderPanel({ isPoster: true, userId: "poster-1", splitOk: false });
+    fireEvent.click(await screen.findByRole("button", { name: /0 of 3 have a Helpr/ }));
+    await waitFor(() => expect(rpc).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByText("Offer the open dates")).toBeNull();
+    none.unmount();
+    tables.value = { ...tables.value, recurring_visit_releases: { data: [{ visit_date: "2054-09-16", helper_id: OTHER }], error: null } };
+    renderPanel({ isPoster: true, userId: "poster-1", splitOk: false });
+    fireEvent.click(await screen.findByRole("button", { name: /0 of 3 have a Helpr/ }));
+    expect(await screen.findByRole("button", { name: "Offer dates" })).toBeInTheDocument();
   });
 
   // Audit 2026-10-28 A2-C37: Review said 4 visits, the posted card "0 of 3 upcoming dates": the dates read lists only

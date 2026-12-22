@@ -1,13 +1,13 @@
 /**
  * Audit 12-1 Medium #47: in Spanish, the inbox's grouped notifications said "6 more on this job (6 unread)", the
- * image-preview toast said "Couldn't load image previews — your messages are intact." and the two-step dialogs
+ * image-preview toast said "Couldn’t load image previews. Your messages are intact." and the two-step dialogs
  * ("Turn on two-step?", "Verify and turn on", "Turn off two-step?", "Keep it on") were English, inside a Security
  * page round 1 marked translated. Each now reads the dictionary; English members read the old words.
  *
  * @mutate src/components/notificationPanel/JobFoldToggle.tsx |       ? t("notif.fold.moreUnread", { n: more.length, unread }) |       ? `${more.length} more on this job (${unread} unread)`
  * @mutate src/components/profile/TwoFactorCard.tsx |           title={t("sec.2fa.onTitle")} |           title="Turn on two-step?"
  * @mutate src/components/profile/TwoFactorCard.tsx |           title={t("sec.2fa.offTitle")} |           title="Turn off two-step?"
- * @mutate src/pages/messages/messagesData/loadConversations.ts |       toast.warning(wordInLang("cp.thumbsFailed", "Couldn't load image previews — your messages are intact.")); |       toast.warning("Couldn't load image previews — your messages are intact.");
+ * @mutate src/pages/messages/messagesData/loadConversations.ts |       toast.warning(wordInLang("cp.thumbsFailed", "Couldn’t load image previews. Your messages are intact.")); |       toast.warning("Couldn’t load image previews. Your messages are intact.");
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";

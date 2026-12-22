@@ -8,10 +8,11 @@
  *      shows how many filters are on, and the panel has Clear all.
  *   3. "make search an icon to open when clicked": the search is an icon that opens into the field (focused); Escape
  *      folds it back; words in the address keep it open.
+ *      Owner 12-21 (quiet list): a guest's is the icon alone, named "Filter", as on Jobs; a member's keeps the word.
  *   4. "remove the circle around filter": the Filters icon is plain (no circle, edge or tint), like the search icon.
  *
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |             <InlineListSearch value={query} onChange={setQuery} label={t("decl.searchItems")} /> |             <InlineListSearch value={query} onChange={setQuery} label={t("decl.searchItems")} pinned />
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |             <FiltersIconButton plain word={t("decl.filters")} open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} /> |             <FiltersIconButton word={t("decl.filters")} open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | <FiltersIconButton plain word={member ? t("decl.filters") : undefined} short={!member} open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} /> | <FiltersIconButton word={member ? t("decl.filters") : undefined} short={!member} open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
  * @mutate src/components/declutter/DeclutterFilterPanel.tsx |       active: !!filters.category \|\| filters.freeOnly, |       more: true, active: !!filters.category \|\| filters.freeOnly,
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => openFilters("distance")} /> |
  * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   const words = maxMiles !== null ? t("decl.loc.nearWithin", { miles: maxMiles }) : closest ? t("decl.loc.near") : t("decl.loc.nearPlain"); |   const words = closest ? t("decl.loc.near") : t("decl.loc.nearPlain");
@@ -113,7 +114,7 @@ describe("Declutter desktop header (owner 11-21)", () => {
       const search = within(strip as HTMLElement).getByRole("button", { name: "Search items" });
       expect(search.getAttribute("aria-expanded")).toBe("false");
       expect(strip.querySelector("input")).toBeNull();
-      const filters = within(strip as HTMLElement).getByRole("button", { name: "Filters" });
+      const filters = within(strip as HTMLElement).getByRole("button", { name: userId ? "Filters" : "Filter" });
       expect(filters.hasAttribute("data-filters-plain")).toBe(true);
       expect(filters.className).not.toMatch(/\bring-1\b|border-\[1\.5px\]|bg-\[hsl\(var\(--bark\)\/0\.12\)\]/);
       // Every button is a pill (owner 2026-10-29; src/test/buttonsArePills.test.ts): the plain look sets no radius of its own.
@@ -142,7 +143,7 @@ describe("Declutter desktop header (owner 11-21)", () => {
     browse(null, "/declutter?cat=kitchen");
     await cardsIn();
     const end = renderEnd().container;
-    const filters = within(end).getByRole("button", { name: "Filters (1 active)" });
+    const filters = within(end).getByRole("button", { name: "Filter (1 active)" });
     expect(filters.querySelector("[data-filters-count]")?.textContent).toBe("1");
     fireEvent.click(filters);
     const panel = await screen.findByRole("dialog");
@@ -180,7 +181,7 @@ describe("Declutter desktop header (owner 11-21)", () => {
     expect(document.querySelector("[data-near-you]")).toBeNull();
     expect(document.querySelector("[data-device-note]")?.textContent).toMatch(/Location access is off/);
     const end = renderEnd().container;
-    fireEvent.click(within(end).getByRole("button", { name: "Filters" }));
+    fireEvent.click(within(end).getByRole("button", { name: "Filter" }));
     const panel = await screen.findByRole("dialog");
     expect(within(panel).getByRole("button", { name: "Try my location again" })).toBeTruthy();
   });

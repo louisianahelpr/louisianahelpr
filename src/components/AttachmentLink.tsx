@@ -46,11 +46,11 @@ export function AttachmentLink({ url, index = 0, variant = "chip", className }: 
     e.stopPropagation();
     // Owner 2026-11-15: an image shown as a file chip opens in the app's own viewer too, never a new tab.
     if (isBrowserImagePath(path)) {
-      await single.showSigned(() => getAttachmentSignedUrl(url), filename, () => toast.error("Couldn't open that — try again?"));
+      await single.showSigned(() => getAttachmentSignedUrl(url), filename, () => toast.error("Couldn’t open that. Try again."));
       return;
     }
     // A PDF or Word file opens in the app's own document viewer (owner 2026-11-15: "add the PDF viewer too").
-    await docs.showSigned(() => getAttachmentSignedUrl(url), filename, () => toast.error("Couldn't open that — try again?"));
+    await docs.showSigned(() => getAttachmentSignedUrl(url), filename, () => toast.error("Couldn’t open that. Try again."));
   };
 
   if (isImage && variant === "thumb") {

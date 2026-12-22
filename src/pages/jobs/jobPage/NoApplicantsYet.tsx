@@ -1,3 +1,4 @@
+import { useBoostLabel } from "@/hooks/useBoostQuote";
 import { useRef } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
@@ -32,11 +33,12 @@ export function NoApplicantsYet({ job, onBoost = null }: { job: JobPageRow; onBo
   const city = job.location ? getCity(job.location) : null;
   // Board 184: the alerts already sent, a floor (sent rows only); 0 or unknown says nothing new.
   const reach = useJobReach(job.id);
+  const boostLabel = useBoostLabel();
   const photoInput = useRef<HTMLInputElement>(null);
   const photos = useAddJobPhotos(job.id, job.photos);
   const rows = [
     !(job.photos ?? []).length && { key: "photo", title: t("jobPage.addPhoto"), detail: t("jobPage.addPhotoWhy"), go: () => photoInput.current?.click() },
-    onBoost && { key: "boost", title: t("jobPage.boost"), detail: t("jobPage.boostWhy"), go: onBoost },
+    onBoost && { key: "boost", title: boostLabel, detail: t("jobPage.boostWhy"), go: onBoost },
   ].filter(Boolean) as { key: string; title: string; detail: React.ReactNode; go: () => void }[];
   return (
     // Design audit r3 #18: one card, left-aligned, a 17 px title (was a 28 px display headline floating outside any

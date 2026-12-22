@@ -101,7 +101,7 @@ export const enShopEdit = {
   // ShopPickupAddressSection
   "sed.pk.title": "Pickup address",
   "sed.pk.help": "Private. It never shows on your shop page: a buyer who picks up sees it only after you accept their order, or once they pay for a preorder. You need one before you can take orders, and sales tax is worked out for this address.",
-  "sed.pk.mapFailed": "Saved, but we couldn't find it on the map for Helpr delivery. {reason}",
+  "sed.pk.mapFailed": "Saved, but we couldn’t find it on the map for Helpr delivery. {reason}",
   "sed.pk.loadFailed": "We couldn't load your pickup address.",
   "sed.pk.loading": "Loading your pickup address",
   "sed.pk.addFirst": "Add your pickup address to start taking orders.",
@@ -116,6 +116,7 @@ export const enShopEdit = {
   // SHO-075 (12-15): a changed address tells the buyers who can see it (20261216191900).
   // SHO-076 (12-15): Stripe Tax checked the saved address.
   "sed.pk.taxOk": "Saved. Stripe can figure sales tax for this address.",
+  "sed.pk.taxLater": "Saved. We already checked your address 5 times today, so sales tax is checked at your next order.",
   "sed.pk.buyersTold": "If you change it, buyers with an accepted pickup order get a notice to check the new address.",
   // ShopPermitSection
   "sed.pm.title": "Food permit (optional)",
@@ -127,6 +128,7 @@ export const enShopEdit = {
   "sed.pm.rejected": "We couldn't check it: {note}. Send a new copy below.",
   "sed.pm.noReason": "no reason given",
   "sed.pm.sent": "Sent. We check it within a few days.",
+  "sed.pm.renewalSent": "New copy sent. We're checking it, and your badge stays up while we do.",
   "sed.pm.sentToast": "Permit sent. We'll check it soon.",
   "sed.pm.needFile": "Choose a photo or PDF of the permit.",
   "sed.pm.badFile": "Upload a photo (JPG, PNG, WEBP, HEIC) or a PDF.",
@@ -163,7 +165,15 @@ export const enShopEdit = {
   "sed.it.deleteTitle": "Delete this item?",
   "sed.it.deleteBody": "It and its photos are deleted.",
   "sed.it.takeDownTitle": "Take this item down?",
-  "sed.it.takeDownBody": "It comes off your shop and its photos are removed. It can't be listed again. Orders already placed for it stay, and you still fill them.",
+  "sed.it.takeDownBody": "It comes off your shop. You can list it again later.",
+  "sed.it.takeDownOrders": "Orders already placed for it stay, and you still fill them.",
+  "sed.it.takeDownOrders1": "1 open order for it stays; you still need to fill it.",
+  "sed.it.takeDownOrdersN": "{n} open orders for it stay; you still need to fill them.",
+  "sed.it.downTitle": "Taken down",
+  "sed.it.downHelp": "Only you see these. List one again and it opens as a draft to check and publish.",
+  "sed.it.relist": "List again",
+  "sed.it.relistNamed": "List {title} again",
+  "sed.it.downFailed": "Couldn't load the items you took down.",
   "sed.it.working": "Working…",
   "sed.it.keep": "Keep it",
   // The refusals Open a shop / Edit my shop can show (SHOPS_ERROR_COPY's sentences, by code).
@@ -237,8 +247,8 @@ export const enShopEdit = {
   "sed.ie.leadHint": "0 means the same day. Up to 60.",
   "sed.ie.salesTaxHelp": "We add the sales tax at checkout. This box asks that you're also registered with your parish's sales tax office. Not yet? That office can register you.",
   "sed.ie.savedShort": "Saved.",
-  "sed.ie.photoFailed1": "1 photo didn't upload. Add it again under Photos.",
-  "sed.ie.photoFailed": "{n} photos didn't upload. Add them again under Photos.",
+  "sed.ie.photoFailed1": "1 photo didn’t upload. Add it again under Photos.",
+  "sed.ie.photoFailed": "{n} photos didn’t upload. Add them again under Photos.",
   "sed.ie.stockSaved": "Stock and ready time saved.",
   "sed.ie.photoFlagged": "Our checks flagged a photo. The item is off your shop until our team looks at it.",
   "sed.ie.photoHeld": "It's waiting for a quick check before it shows again.",
@@ -533,6 +543,25 @@ export const enShopEdit = {
   "sed.it.optionsUnsaved": "Item options",
   "sed.it.preorderUnsaved": "Preorder",
   "sed.it.optionsAfterSave": "Options: tap Save draft first, then you can change them.",
+  // SHO-502 (ShopSpecialEditor).
+  "sed.sp.title": "Special",
+  "sed.sp.help": "Put one special on your shop page for up to 30 days. It's free. People who follow your shop get a notice when it starts.",
+  "sed.sp.loadFailed": "We couldn't load your special.",
+  "sed.sp.loading": "Loading your special",
+  "sed.sp.running": "Showing on your shop page through {day}.",
+  "sed.sp.waiting": "Saved. It starts {day}.",
+  "sed.sp.name": "What's the special?",
+  "sed.sp.placeholder": "10% off king cakes this week",
+  "sed.sp.details": "Details (optional)",
+  "sed.sp.starts": "First day",
+  "sed.sp.ends": "Last day",
+  "sed.sp.save": "Save special",
+  "sed.sp.saved": "Special saved.",
+  "sed.sp.remove": "Take the special down",
+  "sed.sp.removing": "Taking it down...",
+  "sed.sp.removed": "Special taken down.",
+  "she.invalid_special": "A special needs a title of 3 to 80 characters and details of up to 300.",
+  "she.invalid_special_dates": "A special can start today or later and run up to 30 days.",
 } as const;
 
 addEnglish(enShopEdit);

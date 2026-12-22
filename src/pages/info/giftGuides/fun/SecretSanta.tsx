@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { copyToClipboard, shareNative } from "@/lib/nativeShare";
 import { getPublicOrigin } from "@/lib/authRedirects";
 import { report } from "@/lib/errorLogger";
+import { getLang } from "@/lib/i18n/currentLang";
 import { track } from "@/lib/analytics";
 import {
   FUN_WORDS as W, SANTA_BUDGET_MAX, SANTA_DAY_MAX_DAYS, SANTA_MAX, SANTA_MIN, SANTA_NAME_MAX, SANTA_PATH, cleanName, cleanNames, drawSecretSanta, duplicateName,
@@ -29,7 +30,7 @@ import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
  * Guard: src/test/secretSantaLastDraw1120.test.tsx.
  */
 const linkFor = (code: string, token: string) => `${getPublicOrigin()}${revealPath(code, token)}`;
-const drawnOn = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
+const drawnOn = (iso: string) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
 
 export default function SecretSanta() {
   const [names, setNames] = useState<string[]>(["", "", ""]);

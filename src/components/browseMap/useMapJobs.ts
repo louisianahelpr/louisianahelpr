@@ -1,7 +1,30 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
+import { dedupeById } from "@/lib/utils";
 import type { MapJob } from "./config";
+
+/** The API returns at most this many rows per read (PostgREST max rows). */
+export const MAP_READ_ROWS = 1000;
+
+/**
+ * Every open job's pin (JOB-028): the server no longer stops at 100, so the map and the list count the same jobs. A
+ * full page means there may be more; the RPC's order ends in the id, so the pages line up.
+ */
+async function readMapPins(): Promise<{ data: MapJob[]; error: null } | { data: null; error: unknown }> {
+  const first = await supabase.rpc("get_open_jobs_for_map");
+  if (first.error) return { data: null, error: first.error };
+  const rows = (first.data as MapJob[] | null) ?? [];
+  let last = rows.length;
+  while (last === MAP_READ_ROWS) {
+    const next = await supabase.rpc("get_open_jobs_for_map").range(rows.length, rows.length + MAP_READ_ROWS - 1);
+    if (next.error) return { data: null, error: next.error };
+    const page = (next.data as MapJob[] | null) ?? [];
+    rows.push(...page);
+    last = page.length;
+  }
+  return { data: dedupeById(rows), error: null };
+}
 
 /**
  * The map's pin set: one read of `get_open_jobs_for_map`, re-run when the
@@ -26,8 +49,7 @@ export function useMapJobs(currentUserId: string | undefined, refreshKey: number
 
   useEffect(() => {
     let cancelled = false;
-    supabase
-      .rpc("get_open_jobs_for_map")
+    void readMapPins()
       .then(({ data, error }) => {
         if (cancelled) return;
         if (error) {
@@ -37,7 +59,7 @@ export function useMapJobs(currentUserId: string | undefined, refreshKey: number
           return;
         }
         setLoadError(false);
-        const rows = (data as MapJob[] | null) ?? [];
+        const rows = data ?? [];
         // Defensive: drop any rows that snuck through with null coords
         // despite the SQL filter (e.g. type coercion oddness).
         // The RPC doesn't expose customer_id (PII concern), so we can't

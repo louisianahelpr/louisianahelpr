@@ -21,7 +21,7 @@ describe("FTU-0335: withdrawing says it worked and who is told", () => {
   it("the success path toasts the job's title, after the delete is confirmed", () => {
     const tab = src("src/pages/jobs/AppliedJobsTab.tsx");
     const confirm = tab.slice(tab.indexOf("const confirmWithdraw"), tab.indexOf("const handleAddAttachment"));
-    const failure = confirm.indexOf("Couldn't withdraw that one");
+    const failure = confirm.indexOf("Couldn’t withdraw that one");
     const success = confirm.indexOf('confirmConsequential(wordInLang("jw.withdrawnFrom", `Withdrawn from ${title}.`, { title }))');
     expect(failure).toBeGreaterThan(0);
     expect(success).toBeGreaterThan(failure);

@@ -25,7 +25,7 @@ export function onHelpScreen(pathname: string, search: string): boolean {
 
 /**
  * The ONE Help entry (owner approved 2026-10-29, audit page UX-6): a lifebuoy in the signed-in top bars that opens
- * Get help now and its promise, "We usually answer within a few hours." The button goes to /support with "Talk to a
+ * Contact support (FTU-0927) and its promise, "We usually answer within a few hours." The button goes to /support with "Talk to a
  * real person" chosen, the same form and the same email + Slack + ledger path as the job page's GetHelpNow. That
  * one stays on an active job because it names the job in the subject, which a global entry cannot know.
  *
@@ -72,7 +72,7 @@ export function HelpEntry({ triggerClassName = "h-11 w-11", showLabel = false }:
         },
         (err: unknown) => {
           // The panel came back empty and no reload followed: say so, and the next tap tries again.
-          if (err instanceof ModuleUnavailableError) toast.error(wordInLang("acct.help.openFailed", "Help didn't open. Tap Help to try again."));
+          if (err instanceof ModuleUnavailableError) toast.error(wordInLang("acct.help.openFailed", "Help didn’t open. Tap Help to try again."));
           else goSupport();
         },
       );

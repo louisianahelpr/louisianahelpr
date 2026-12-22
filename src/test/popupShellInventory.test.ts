@@ -361,6 +361,7 @@ describe("one footer convention", () => {
    * here.
    */
   const FOOTERLESS_BY_DESIGN: Record<string, string> = {
+    "src/components/sections/GuestHowItWorksSheet.tsx": "How it works: words and links only, nothing to act on; the sheet's X is the exit",
     // Audit 1122 #137: the Declutter order chat is a chat, not a form: the message box and its Send stay pinned at the
     // bottom (on screen at 375), like Messages' own thread.
     "src/components/declutter/DeclutterOrderTalk.tsx": "an order chat: the pinned message box with its Send is the action row; the sheet's X is the exit",

@@ -108,7 +108,7 @@ describe("JOB-189 / JOB-191 / JOB-193 / JOB-195 / JOB-196 / JOB-198 / JOB-199 / 
     const i = s.indexOf("/test_account_real_job/");
     expect(i).toBeGreaterThan(0);
     expect(i).toBeLessThan(s.indexOf(': isPolicyRefusal\n'));
-    expect(s).toContain(`"This Helpr can't be offered a job. Pick someone else."`);
+    expect(s).toContain(`"This Helpr can’t be offered a job. Pick someone else."`);
   });
   it("JOB-193: the saved-Helprs failure is reported once, in an effect", () => {
     expect(src("src/pages/post-job/OfferToSavedHelpr.tsx")).toMatch(/useEffect\(\(\) => \{\s*if \(isError\) report\(error/);
@@ -212,8 +212,8 @@ describe("JOB-216: Home's first-job checklist counts only paid jobs and opens th
 
 describe("JOB-218: hidden cancelled posts have a way back", () => {
   it("Show {n} hidden, and an empty view that says they're hidden", () => {
-    const s = src("src/pages/posts/PostedJobsTab.tsx");
-    expect(s).toMatch(/hiddenCount > 0 && visibleJobs\.length > 0[\s\S]*onClick=\{bulkDismiss\.undismissAll\}/);
+    const s = src("src/pages/posts/HiddenCards.tsx");
+    expect(s).toMatch(/hiddenCount > 0 && anyVisible[\s\S]*onClick=\{hidden\.undismissAll\}/);
     expect(s).toContain('title={t("jp.bulkAllHidden")}');
     expect(raw("src/lib/i18n/esJobPoster.ts")).toContain('"jp.bulkShowHidden"');
   });

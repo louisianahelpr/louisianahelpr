@@ -32,7 +32,7 @@ describe("F279: dispute chips speak plain words on both sides", () => {
     it(`${side}: the plain labels are present`, () => {
       const got = labels(src);
       expect(got).toContain("Helpr support");
-      expect(got).toContain("What's been sent");
+      expect(got).toContain("See the dispute");
     });
   }
   it("poster: the escalate chip and its confirm dialog say who decides", () => {

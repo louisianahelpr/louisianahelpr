@@ -13,8 +13,8 @@ import { TAB_TITLES } from "@/pages/profile/types";
 const sentence = (s: string) => s.split(/\s+/).slice(1).every((w) => !/^[A-Z][a-z]/.test(w));
 
 describe("Help, board 178 (first slice)", () => {
-  it("is titled Help and leads with Talk to a real person", () => {
-    expect(TAB_TITLES.support).toBe("Help");
+  it("is titled Contact support and leads with Talk to a real person", () => {
+    expect(TAB_TITLES.support).toBe("Contact support");
     expect(SUPPORT_TOPICS[0].label).toBe("Talk to a real person");
   });
   it("every topic label and submit button is sentence case", () => {

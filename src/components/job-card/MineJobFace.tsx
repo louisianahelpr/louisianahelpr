@@ -46,7 +46,7 @@ export interface MineFaceAction {
  */
 const FACE_WORDS: Record<string, string> = {
   "Manage job": "jh.face.manage",
-  "Open the dispute": "jh.face.dispute",
+  "See the dispute": "jh.face.dispute",
   "Leave a review": "jh.face.review",
   "View application": "jh.face.application",
   Confirm: "jh.face.confirm",

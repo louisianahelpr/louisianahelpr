@@ -14,10 +14,10 @@
  *
  * @mutate supabase/migrations/20261007073145_crew_block_fee_ledger.sql |                               - (SELECT count(*)::int FROM public.crew_block_fees b WHERE b.job_id = j.id)) |                               )
  * @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |      AND NOT EXISTS (SELECT 1 FROM public.crew_block_fees b WHERE b.job_id = v_job_id AND b.slot_no = s); |      AND true;
- * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |         ON CONFLICT (job_id, slot_no) DO NOTHING; |         ;
+ * @mutate supabase/migrations/20261221203030_block_quote_and_unaccepted_offer_reopens.sql |         ON CONFLICT (job_id, slot_no) DO NOTHING; |         ;
  * @mutate supabase/migrations/20261217024427_export_my_data_shops_money_and_details.sql |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('crew_block_fees', |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('crew_block_fees_x',
- * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0)) | ) ELSE 0 END) > 0))
- * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0)) | ) ELSE 0 END) > 0))
+ * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql | - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0)) | ) ELSE 0 END) > 0))
+ * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql | - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0)) | ) ELSE 0 END) > 0))
  * @mutate supabase/functions/void-cancelled-payments/index.ts | cancellationFeeCents: Math.round(cancellationFee * 100), blockFeeCents, | cancellationFeeCents: Math.round(cancellationFee * 100), blockFeeCents: 0,
  */
 import { describe, expect, it } from "vitest";
@@ -59,9 +59,9 @@ describe("a crew block fee is a ledger row and its spot stays closed (Q1390)", (
 
   it("block_user_and_settle writes the fee to the ledger (never twice), not the by-hand alert", () => {
     // Q1380 (20261012124103) restated it once more: the slotless hire-order fallback. 20261102131745 (Q2675/Q2692) restates it with the crew path unchanged.
-    // 20261206163412 (JOB-406) restated it with a waiver insert for a Helpr's block; 20261209162206 (JOB-413, Q4-70)
+    // 20261206163412 (JOB-406) restated it with a waiver insert for a Helpr's block; 20261209162206 (JOB-413, Q4-70), then 20261221203030 (JOB-414),
     // gates the crew fee row and strike on the 24-hour rule and the ID / frozen waivers.
-    expect(EFFECTIVE.get("block_user_and_settle")?.file).toBe("20261209162206_q4_70_block_honours_cancel_waivers.sql");
+    expect(EFFECTIVE.get("block_user_and_settle")?.file).toBe("20261221203030_block_quote_and_unaccepted_offer_reopens.sql");
     const b = body("block_user_and_settle");
     expect(b).toMatch(/IF v_member_fee > 0 AND v_crew\.slot_no IS NOT NULL THEN\s+INSERT INTO public\.crew_block_fees \(job_id, helper_id, slot_no, share_basis_cents, fee_percent, fee_cents\)[\s\S]{0,300}ON CONFLICT \(job_id, slot_no\) DO NOTHING;/);
     // The by-hand alert is left only for a slotless legacy row (Q1380).
@@ -78,7 +78,7 @@ describe("a crew block fee is a ledger row and its spot stays closed (Q1390)", (
     expect(a).toMatch(/AND NOT EXISTS \(SELECT 1 FROM public\.crew_block_fees b WHERE b\.job_id = v_job_id AND b\.slot_no = s\);/);
     const view = newestBrowseView();
     // Q1401 (20261012185633_listing_closes_at_start.sql) restates the view with the listing's start filter; the spot counts ride along.
-    expect([THIS, "20261012185633_listing_closes_at_start.sql", "20261015034054_open_jobs_browse_fee_stamp.sql", "20261025235701_browse_carries_helper_fee_percent.sql", "20261027185146_card_hold_at_post.sql", "20261029194021_browse_carries_scope_video.sql", "20261031000945_guests_get_no_poster_id_or_street.sql", "20261104074500_browse_reads_date_window.sql", "20261112202620_guests_read_masked_job_description.sql", "20261114234033_guests_read_masked_job_text.sql", "20261120221545_browse_and_detail_change_address_after_accept.sql", "20261208035957_job_text_masked_for_everyone_but_the_poster.sql", "20261217110150_open_jobs_browse_hides_blocked.sql"]).toContain(view.file); // JOB-154: text masked for all but the poster
+    expect([THIS, "20261012185633_listing_closes_at_start.sql", "20261015034054_open_jobs_browse_fee_stamp.sql", "20261025235701_browse_carries_helper_fee_percent.sql", "20261027185146_card_hold_at_post.sql", "20261029194021_browse_carries_scope_video.sql", "20261031000945_guests_get_no_poster_id_or_street.sql", "20261104074500_browse_reads_date_window.sql", "20261112202620_guests_read_masked_job_description.sql", "20261114234033_guests_read_masked_job_text.sql", "20261120221545_browse_and_detail_change_address_after_accept.sql", "20261208035957_job_text_masked_for_everyone_but_the_poster.sql", "20261217110150_open_jobs_browse_hides_blocked.sql", "20261221211101_guests_read_no_job_photos.sql"]).toContain(view.file); // JOB-154: text masked for all but the poster
     // Both inline copies of the spot count (the column and the WHERE).
     expect(view.sql.match(/- \(SELECT count\(\*\)::integer AS count FROM crew_block_fees b WHERE b\.job_id = jobs\.id\)\)/g) ?? []).toHaveLength(2);
     expect(view.sql).toMatch(/WITH \(security_invoker = false\)/);

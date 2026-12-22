@@ -10,13 +10,13 @@
  * @mutate src/pages/home/homeDashboard/nextUpStates.ts |       detail: continueDayWords(continueDays[jobId], { side, otherFirst: other })! }; |       detail: "" };
  * @mutate src/pages/home/homeDashboard/nextUpStates.ts |     if (!step \|\| step.who === "you") return null; |     return null;
  * @mutate src/pages/home/homeDashboard/comingUp.ts |   const setDay = (jobId: string) => (i.continueDays?.[jobId]?.status === "set" ? i.continueDays[jobId] : null); |   const setDay = (jobId: string) => (jobId ? null : null);
- * @mutate src/pages/home/homeDashboard/needsYouTodos.ts | (cd[a.job.id] ? contStep(a.job.id, "helpr", helprOther(a))?.who === "you" : appliedActivityBucket(a) === "needs_you") | appliedActivityBucket(a) === "needs_you"
- * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |         title: continueDayWords(cd[a.job!.id], { side: "helpr", otherFirst: helprOther(a) }) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })), |         title: (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })),
+ * @mutate src/pages/home/homeDashboard/needsYouTodos.ts | (cd[a.job.id] && !scheduleAskedOfMe(a.job) ? contStep(a.job.id, "helpr", helprOther(a))?.who === "you" : appliedActivityBucket(a) === "needs_you") | appliedActivityBucket(a) === "needs_you"
+ * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |         title: (line.id === "refund_answer" ? null : scheduleAskedOfMe(a.job) ? tr("todo.answerNewTime") : continueDayWords(cd[a.job!.id], { side: "helpr", otherFirst: helprOther(a) })) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })), |         title: (line.id === "refund_answer" ? null : scheduleAskedOfMe(a.job) ? tr("todo.answerNewTime") : null) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })),
  * @mutate src/components/jobs/ContinueDaySheet.tsx | {d === todayKey ? LATER_TODAY : formatJobDate(d)} | {formatJobDate(d)}
  * @mutate src/components/jobs/ContinueDaySheet.tsx |   const offerToday = !helprMarkedDone && laHour < LAST_START_HOUR_TODAY; |   const offerToday = true;
  * @mutate src/components/jobs/ContinueDaySheet.tsx |           {helprMarkedDone && ( |           {false && (
  * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts |   if (step?.key === "done" && s.continueDayNote) { |   if (step?.key === "done" && s.continueDayNote && false) {
- * @mutate src/pages/jobs/AppliedJobCard.tsx |     continueDayNote: continueDayDoneNote(continueDay), |     continueDayNote: null,
+ * @mutate src/pages/jobs/AppliedJobCard.tsx |     continueDayNote: continueDayDoneNote(continueDay) ?? comeBackNote, |     continueDayNote: null,
  * @mutate src/lib/continueDayWords.ts | by: w("cd.nothingToDo", `nothing for you to do; ${helprLow} confirms next`, { name: helprLow }), | by: `waiting on ${helprLow} to confirm`,
  */
 import { describe, it, expect, vi } from "vitest";

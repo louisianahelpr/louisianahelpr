@@ -12,7 +12,7 @@
  * @mutate src/components/help/HelpEntry.tsx |   if (pathname === "/support" \|\| pathname === "/help") return true; |   if (pathname === "/support") return true;
  * @mutate src/components/CompletionPrompts.tsx | <NpsPrompt userId={userId} onClose={closeNps} /> | <NpsPrompt userId={userId} onClose={() => { setStep(null); onDone(); }} />
  * @mutate src/components/CompletionPrompts.tsx | onDoneRef.current(); }, []); | onDone(); }, [onDone]);
- * @mutate src/components/profile/SavedHelpersTab.tsx | "No saved Helprs yet" : | "No saved Helprs yet." :
+ * @mutate src/components/profile/SavedHelpersTab.tsx | "No saved Helprs yet") : | "No saved Helprs yet.") :
  * @mutate src/components/RouteErrorBoundary.tsx | {wl("pub.goHome", "Go home")} | Go Home
  * @mutate src/components/RouteErrorBoundary.tsx | className="w-[88px] h-[88px] rounded-full | className="w-16 h-16 rounded-full
  * @mutate src/components/SectionBoundary.tsx | className="h-11 text-ds-13" | className="h-8 text-ds-13"
@@ -230,6 +230,8 @@ describe("Q5-147", () => {
     expect(dockItems).not.toMatch(/Shops and Homes wear a "Soon" tag while/);
     expect(nav).not.toMatch(/Shops and Homes, while not open to everyone, wear a small "Soon" tag/);
     expect(nav).not.toMatch(/GateSheet is still used elsewhere/);
+    // FTU-0902 (12-21): the tag no dock tab could show is gone from the code, not only from the comments.
+    expect(`${dockItems}\n${nav}`).not.toMatch(/comingSoon|data-dock-soon|soon\.short/);
     expect(help).not.toMatch(/AppTopBar \(phone\)/);
     expect(store).not.toMatch(/which lives in AppTopBar/);
     // The places the comments now name really are true: AppTopBar mounts neither the Help entry nor the Create sheet.
@@ -285,8 +287,8 @@ describe("Q5-147 review round 2", () => {
     for (const f of ["src/components/MobileNav.tsx", "src/components/mobileNav/dockItems.ts"]) {
       const text = raw(f);
       expect(text).not.toMatch(/reported for removal/);
-      expect(text).toMatch(/see FTU-0179/);
     }
+    expect(raw("src/components/MobileNav.tsx")).toMatch(/see FTU-0179/);
   });
 });
 

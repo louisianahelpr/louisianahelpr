@@ -113,7 +113,7 @@ export function EndSeriesControl({
         }
         // Never the error's own message: it is a raw code (lifecycleErrors.ts answers null for one it has no words
         // for, and for every code while its words are still loading).
-        throw new Error(rpcErrorMessage("end_recurring_series", error) ?? "Couldn't end the series — please try again");
+        throw new Error(rpcErrorMessage("end_recurring_series", error) ?? "Couldn’t end the series. Try again.");
       }
       const result = (data ?? {}) as {
         action?: string;
@@ -149,8 +149,8 @@ export function EndSeriesControl({
         userFacingError(
           err,
           mode === "leave"
-            ? "Couldn't leave the series. Check your connection and try again."
-            : "Couldn't end the series. Check your connection and try again.",
+            ? "Couldn’t leave the series. Check your connection and try again."
+            : "Couldn’t end the series. Check your connection and try again.",
         ),
       );
     } finally {

@@ -1,6 +1,7 @@
 import type { CatalogPick } from "@/content/giftGuideCatalog";
 import { TOP10_SLOTS } from "@/content/giftGuideTop10";
 import { EARN_RANKS } from "@/content/giftGuideEarnOrder";
+import { inGuideLang } from "@/content/giftGuidesLang";
 
 /**
  * The gift quiz, "Find a gift" (owner 2026-11-21 ~6:15 PM: "Then it's not really a quiz. It should show like a
@@ -430,10 +431,17 @@ export function giftQuiz(pool: readonly CatalogPick[], a: Required<Pick<QuizAnsw
   return { picks: brandSpread(list).slice(0, QUIZ_MAX), widened: true };
 }
 
+/** FTU-1026: an answer's label ("Kids", "Under $25", "Tools & cars") as the reader sees it; the ids never change. */
+const QUIZ_TEXT_EN = {
+  label: (label: string) => label,
+  forWords: (words: string) => words,
+};
+export const QUIZ_TEXT: typeof QUIZ_TEXT_EN = inGuideLang(QUIZ_TEXT_EN, "quizText");
+
 /** "for her", "for him", "for kids 6 to 8". */
 export function quizForWords(a: Pick<QuizAnswers, "who" | "age">): string {
   const w = QUIZ_WHO.find((x) => x.id === a.who);
   if (!w) return "";
   const age = a.who === "kids" ? QUIZ_AGES.find((x) => x.id === a.age) : undefined;
-  return age ? (age.id === "teen" ? "teens" : `kids ${age.label}`) : w.forWords;
+  return QUIZ_TEXT.forWords(age ? (age.id === "teen" ? "teens" : `kids ${age.label}`) : w.forWords);
 }

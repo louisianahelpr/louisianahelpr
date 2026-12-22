@@ -37,6 +37,18 @@ describe("FTU-1744: what happens once you're picked", () => {
     expect(pickedStep()).toContain("The first time, you set up payouts with Stripe");
   });
 
+  it("JOB-157: the whole sheet reads Spanish", async () => {
+    const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+    state.profile = { stripe_account_id: null, stripe_payouts_enabled: false };
+    setLang("es");
+    await ensureLangLoaded();
+    render(<ApplicationSentDialog sent={sent} onClose={() => {}} onView={() => {}} />);
+    const words = document.body.textContent ?? "";
+    __resetLangForTests();
+    expect(words).toContain("Postulación enviada");
+    expect(words).not.toMatch(/Application sent|Accept the offer|The first time|Got it/);
+  });
+
   it("while payout setup is paused for everyone, no setup line", () => {
     state.profile = { stripe_account_id: null, stripe_payouts_enabled: false };
     state.block = "paused";

@@ -25,6 +25,7 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { shopCategoryWord, ShopsNotice, ShopUnavailable } from "./shopsUi";
 import { ShopAboutCard, ShopCard, ShopGallery, ShopHero, ShopHoursCard, ShopItemsGrid } from "./ShopProfile";
 import ShopFaqs from "./ShopFaqs";
+import ShopSpecial from "./ShopSpecial";
 import { PublicShopCustomAndFollow, PublicShopReviews } from "./PublicShopExtras";
 import ShopPolicies from "./ShopPolicies";
 import { ShopReportShop } from "./ShopReport";
@@ -120,6 +121,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
           )
         }
       />
+      <ShopSpecial shopId={shop.id} />
       <ShopAboutCard title={t("shb.pub.about")} about={shop.about} links={shop.links} />
       {shop.offers_selling && (
         <ShopCard id="shop-items" title={t("shb.pub.items")}>

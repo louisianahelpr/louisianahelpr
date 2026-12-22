@@ -23,7 +23,7 @@
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |   const paidAt = new Date((facts.chargedAt ?? event.created) * 1000).toISOString(); |   const paidAt = new Date().toISOString();
  * @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts |   if (isDeclutterSession(session)) { |   if (false) {
  * @mutate supabase/functions/declutter-checkout/index.ts |   if (row!.superseded_session_id) await expirePage(stripeOf(row!.superseded_session_id), row!.superseded_session_id); |
- * @mutate supabase/functions/_shared/stripeMode.ts |     if (meta.kind === "declutter_card") return true; |     return meta.kind === "declutter_card";
+ * @mutate supabase/functions/_shared/stripeMode.ts |     if (meta.kind === "declutter_card" \|\| meta.kind === "wallet_card") return true; |     return meta.kind === "declutter_card";
  * @mutate supabase/functions/_shared/stripeMode.ts |       && meta.card_hold_plan === "schedule" && typeof meta.job_id | && typeof meta.job_id
  * @mutate supabase/functions/declutter-checkout/index.ts |     { idempotencyKey: `declutter-order-${order.order_id}-${expiresAt}${surfaceKeySuffix(surface)}${walletRetry ? ":new-wallet" : ""}` }, |     {},
  * @mutate supabase/functions/declutter-checkout/index.ts | session = await withWalletCustomer(admin, stripe, user, mode, (payer, walletRetry) => | session = await ((_a: unknown, _b: unknown, _c: unknown, _d: unknown, f: (c: string, r: boolean) => Promise<Stripe.Checkout.Session>) => f("cus_dead", false))(admin, stripe, user, mode, (payer, walletRetry) =>
@@ -40,7 +40,7 @@
  * @mutate supabase/functions/declutter-checkout/index.ts |         if (quoteErr) return rpcRefusal(quoteErr);\n      }\n      if (handover === "seller_delivery") { |         void quoteErr;\n      }\n      if (handover === "seller_delivery") {
  * @mutate supabase/functions/declutter-checkout/index.ts |   if (!deliveryShapeOk \|\| !shippingShapeOk\n      \|\| | if (
  * @mutate supabase/functions/declutter-card/index.ts |   const refused = await requireFeature(admin, "declutter", user, corsHeaders);\n  if (refused) return refused; |
- * @mutate supabase/functions/_shared/stripeMode.ts |     if (meta.kind === "declutter_card") return true; |     if (meta.kind === "declutter_card") return false;
+ * @mutate supabase/functions/_shared/stripeMode.ts |     if (meta.kind === "declutter_card" \|\| meta.kind === "wallet_card") return true; |     if (meta.kind === "declutter_card") return false;
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |     p_livemode: event.livemode === true, |     p_livemode: false,
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |   if (modeErr) throw new Error(`declutter_refund_set_mode failed: ${modeErr.message}`); |
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefundUpdated.ts |   if (meta.kind === "declutter_refund") { |   if (false) {

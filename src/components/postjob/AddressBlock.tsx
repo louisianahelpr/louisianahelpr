@@ -71,7 +71,8 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
   return (
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <Label id="location-label">{t("postJob.addr.location")} <span className="text-[hsl(var(--destructive-ink))]">*</span></Label>
+          {/* FTU-0305: on Post a job (privacyLine false) its own "Where" heads this, so "Location" stays for screen readers only. */}
+          <Label id="location-label" className={privacyLine ? undefined : "sr-only"}>{t("postJob.addr.location")} <span className="text-[hsl(var(--destructive-ink))]">*</span></Label>
           {/* "Use my current location" — Capacitor/web Geolocation +
               MapKit reverse-geocode in one tap. Falls back to a tasteful
               error toast if location is denied or no street can be
@@ -101,7 +102,9 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
           </div>
         ) : oneBox ? (
           <>
-            <Label htmlFor="streetAddress" className="text-ds-11 text-muted-foreground">{t("postJob.addr.address")}</Label>
+            <Label htmlFor="streetAddress" className={privacyLine ? "text-ds-11 text-muted-foreground" : undefined}>
+              {t("postJob.addr.address")}{!privacyLine && <span className="text-[hsl(var(--destructive-ink))]" aria-hidden> *</span>}
+            </Label>
             <AddressAutocomplete
               id="streetAddress"
               value={streetAddress}

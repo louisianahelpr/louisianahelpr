@@ -3,7 +3,7 @@
  * One test per finding, each named by its id. The JobListPage mounts (JOB-217 / FTU-0319, and JOB-202 / FTU-0316 from a
  * /jobs?job= link) are in q1-15-joblist.test.tsx; this file holds the rest.
  *
- * @mutate src/pages/posts/PostedJobsTab.tsx |   return job.status === "cancelled" && postedActivityBucket(job, pendingApplicantCount) !== "needs_you"; |   return job.status === "cancelled" \|\| job.status === "disputed";
+ * @mutate src/components/job-card/activityFilters.ts |   ["done", "cancelled"].includes(postedActivityBucket(j, pendingApplicantCount)); |   ["done", "cancelled", "disputed"].includes(j.status ?? "");
  * @mutate src/data/seasonalJobs.ts |     title: "Move furniture for guests", |     title: "Move furniture for holiday guests",
  * @mutate src/components/job-card/activityFilters.ts | (F260: what Needs you counts, All shows; it still does.)\n      else if (statusFilter === "all") statusMatch = true; | (F260)\n      else if (statusFilter === "all") statusMatch = bucketAppliedApp(a) !== "cancelled" \|\| appliedActivityBucket(a) === "needs_you";
  * @mutate src/components/job-card/activityFilters.ts |       counts.all++; |       if (box !== "cancelled") counts.all++;

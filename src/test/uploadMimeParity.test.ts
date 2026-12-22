@@ -73,7 +73,7 @@ const SITES: Site[] = [
   // Helpr Guarantee (Q2450): the poster's photos on a request, the dispute-evidence path.
   { file: "src/lib/guarantee/index.ts", bucket: "proof-photos", gate: [UT, "PROOF_PHOTO_TYPES"], via: ["isAllowedUploadType", "PROOF_PHOTO_TYPES"] },
   { file: "src/pages/posts/CompletionChoiceSheet.tsx", bucket: "proof-photos", gate: [UT, "PROOF_PHOTO_TYPES"], via: ["isAllowedUploadType", "PROOF_PHOTO_TYPES"] },
-  { file: "src/components/profile/SupportInline.tsx", bucket: "user-documents", gate: [UT, "SUPPORT_SCREENSHOT_TYPES"], via: ["isAllowedUploadType", "SUPPORT_SCREENSHOT_TYPES"] },
+  { file: "src/components/support/SupportScreenshot.tsx", bucket: "user-documents", gate: [UT, "SUPPORT_SCREENSHOT_TYPES"], via: ["isAllowedUploadType", "SUPPORT_SCREENSHOT_TYPES"] },
   { file: "src/pages/jobs/AppliedJobsTab.tsx", bucket: "application-attachments", gate: [UT, "APPLICATION_ATTACHMENT_TYPES"], via: ["isAllowedUploadType", "APPLICATION_ATTACHMENT_TYPES"] },
   { file: "src/components/profile/CredentialsTab.tsx", bucket: "user-documents", gate: ["src/components/profile/CredentialsTab.tsx", "ALLOWED_TYPES"], via: ["ALLOWED_TYPES"] },
   { file: "src/lib/messageAttachments.ts", bucket: "message-attachments", gate: ["src/lib/messageAttachments.ts", "MESSAGE_ATTACHMENT_MIME_WHITELIST"], via: ["MESSAGE_ATTACHMENT_MIME_WHITELIST"] },
@@ -120,7 +120,7 @@ const PICKERS: Record<string, { bucket: string; constSrc?: string }> = {
   "src/components/PhotoProof.tsx": { bucket: "proof-photos" },
   "src/components/guarantee/HelprGuaranteePanel.tsx": { bucket: "proof-photos" },
   "src/pages/posts/CompletionChoiceSheet.tsx": { bucket: "proof-photos" },
-  "src/components/profile/SupportInline.tsx": { bucket: "user-documents" },
+  "src/components/support/SupportScreenshot.tsx": { bucket: "user-documents" },
   "src/pages/jobs/appliedJobCard/PendingApplicationSection.tsx": { bucket: "application-attachments" },
   "src/components/RichMessageInput.tsx": { bucket: "message-attachments" },
   // The two credential pickers moved into the card (Q806); CredentialsTab still gates every file through ALLOWED_TYPES.

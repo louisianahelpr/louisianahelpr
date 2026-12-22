@@ -68,7 +68,7 @@ function pairs(): Pair[] {
   const budget = sanitizerClamp("budget_max");
   const budgetMin = sanitizerClamp("budget_min");
   const helpers = sanitizerClamp("helpers_needed");
-  const helpersInput = /aria-label="Number of Helprs needed"/;
+  const helpersInput = /aria-label=\{wordInLang\("pjs\.groupCount", "Number of Helprs needed"\)\}/;
   return [
     { field: "title max chars", sanitizer: sanitizerLen("title"), form: numericConst(FORM_CONSTS, "TITLE_MAX"), loose: "above" },
     { field: "description max chars", sanitizer: sanitizerLen("description"), form: numericConst(FORM_CONSTS, "DESCRIPTION_MAX"), loose: "above" },

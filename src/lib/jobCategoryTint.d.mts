@@ -1,4 +1,4 @@
-/** Types for src/lib/jobCategoryTint.mjs (JobCardMedia and the pre-boot Browse shell). */
+/** Types for src/lib/jobCategoryTint.mjs (Search result tiles and category labels). */
 export type JobCategoryTintName = "sage" | "sky" | "amber" | "rose" | "violet" | "teal" | "stone";
 export const JOB_CATEGORY_TINT_NAMES: readonly JobCategoryTintName[];
 export const JOB_CATEGORY_TINT: Readonly<Record<string, JobCategoryTintName>>;

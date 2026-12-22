@@ -23,7 +23,7 @@
  * @mutate src/components/declutter/DeclutterShareCard.tsx |   void shareNative({ title: it.title, text: shareText(it), url: listingLink(it.id) }); |   void shareNative({ title: it.title, text: shareText(it), url: getPublicOrigin() });
  * @mutate src/components/ui/StickyActionBar.tsx | className="fixed inset-x-0 bottom-0 z-40 border-t | className="inset-x-0 bottom-0 z-40 border-t
  * @mutate src/components/ui/StickyActionBar.tsx |   useDockYield(active && phone); |   void phone;
- * @mutate src/lib/declutter/api.ts |   const row = pickRequestedProfile(rows, sellerId) | const row = rows[0]
+ * @mutate src/lib/personCard.ts |   const row = pickRequestedProfile(rows, sellerId) | const row = rows[0]
  * @mutate src/components/declutter/DeclutterItemView.tsx |       phoneHidesTitle\n |
  * @mutate src/components/PageHeader.tsx | phoneHidesTitle ? " max-sm:sr-only" : ""} | phoneHidesTitle ? "" : ""}
  * @mutate src/components/AppPage.tsx | rightSlot={titleActions} phoneHidesTitle={phoneHidesTitle} hidesTitle={hidesTitle} | rightSlot={titleActions} hidesTitle={hidesTitle}
@@ -1074,7 +1074,7 @@ describe("the photo-first Declutter item page", () => {
       expect(screen.queryByText("No longer available.")).toBeNull();
       // DEC-071: the reason shows (declutterErrorMessage). FTUD-285 (d0679724a0): a server-side failure (here a 503) is
       // ours, so it no longer blames the member's connection.
-      expect(screen.getByText("That didn't work on our end. Try again in a minute.")).toBeInTheDocument();
+      expect(screen.getByText("That didn’t work on our end. Try again in a minute.")).toBeInTheDocument();
       expect(screen.queryByText(/Check your connection/)).toBeNull();
       state.itemFails = false;
       fireEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -1212,7 +1212,7 @@ describe("the photo-first Declutter item page", () => {
       sold.unmount();
       state.item = { ...ITEM, status: "completed", price_cents: 0, current_price_cents: 0 };
       const claimed = open();
-      expect(await screen.findByText("You claimed this.")).toBeInTheDocument();
+      expect(await screen.findByText("This free item is yours.")).toBeInTheDocument();
       claimed.unmount();
       // Still for sale: no such line, and the pickup times are asked for.
       rpcSpy.mockClear();

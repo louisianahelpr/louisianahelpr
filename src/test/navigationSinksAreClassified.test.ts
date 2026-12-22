@@ -248,6 +248,8 @@ const CLASSIFIED: Record<string, string> = {
   // Custom orders (50% deposit): payOrderRest() returns shop-checkout's pay-the-rest Checkout session url (server-built).
   "components/shops/ShopOrderCard.tsx::url": STRIPE_EDGE_URL,
   "pages/posts/postedJobs/RecurringVisitPayments.tsx::url": STRIPE_EDGE_URL,
+  // JOB-108: wallet-cards' Checkout (setup) session url (server-built).
+  "components/profile/PaymentMethods.tsx::url": STRIPE_EDGE_URL,
   // startCardSave() returns declutter-card's Checkout (setup) session url (server-built).
   "components/declutter/DeclutterOfferPanel.tsx::url": STRIPE_EDGE_URL,
   // FTU-0769: the bundle ask's card step calls the same startCardSave() (declutter-card's setup session url).

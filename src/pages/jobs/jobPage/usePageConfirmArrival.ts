@@ -29,7 +29,7 @@ export function usePageConfirmArrival(job: { id: string; helper_id: string | nul
       // unwrapMutation already reported its own rejections; report the rest.
       if (!(err instanceof WriteRejectedError || err instanceof MissingRowCountError)) report(err, { tags: { area: "job-page", op: "confirmArrival" }, context: { jobId: job.id } });
       hapticError();
-      toast.error(lifecycleErrorMessage(err) ?? "We couldn't confirm arrival just now — please try again.");
+      toast.error(lifecycleErrorMessage(err) ?? "Couldn’t confirm arrival. Try again.");
       return;
     } finally {
       setConfirming(false);

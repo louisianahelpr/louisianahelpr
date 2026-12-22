@@ -191,18 +191,16 @@ export function AppTopBar({
   const back = backHome ? { onBack: () => navigate("/"), label: tr("nav.goHome") } : undefined;
   // The visible title, drawn once: alone, or after the back arrow on the same row (owner 11-21).
   const titleEl = title ? <h1 className="min-w-0 truncate text-page-title text-foreground" title={title}>{title}</h1> : null;
-  // The signed-out phone bar (the app; on the web a guest wears the public header instead). Owner 11-25: it carries the
-  // gift icon and one "Join / Log in" pill, and leads with the logo as the web phone bar does (owner 11-22: "logo ·
-  // Jobs · Declutter · gift icon · Join / Log in"); the page's name stays the screen reader's h1 and the Jobs | Declutter
-  // switch under the bar shows which one this is. At 375 "Declutter" was already cut to "Declut..." beside Log in and
-  // Join free. Guard: src/test/phoneCompactBrowse1125.test.tsx.
+  // The signed-out phone bar, in the app and on the web. Owner 12-21 (quiet list): the logo and the words "Join / Log in",
+  // nothing else. The page's name stays the screen reader's h1 and the Jobs | Declutter row under the bar shows which one
+  // this is. Guard: src/test/quietJobRows1221.test.tsx.
   const guestBar = !user && !hasPersistedAuthToken() && !isWebDesktop && !publicFrame;
   // FTU-0137 / FTU-1687 (audit 12-03): a signed-out visitor's H never leads to the "Log in to see your Home" wall, on
   // every row shape (the guest-title row below picks "/" or "/browse" itself). "/" is the landing on the web, and
   // NativeRedirect sends an app guest from "/" to /browse. A member (or a stored session still loading) keeps /home.
   const logoTo = !user && !hasPersistedAuthToken() ? "/" : "/home";
   // Design rule 4 (review 12-03): on a guest's bar the back arrow hides while search is OPEN (words in it or focus, the
-  // field's own data-search-open), as Join and the gift, so the field keeps its width at 320. Visual check 2 (12-03):
+  // field's own data-search-open), so the field keeps its width at 320. Visual check 2 (12-03):
   // focus-only hiding brought Join and the arrow back on the X's pointerdown (the blur), the X jumped x249 -> x144 and
   // the tap missed; a ?q= arrival had ~37px to type in. Guard: src/test/firstLaunchPolish1203.test.tsx.
   const backEl = back && (
@@ -217,12 +215,11 @@ export function AppTopBar({
       {/* The INBOX (owner 11-15: "Merge messages and notifications into one, like Vinted does"): one icon, one badge,
           in place of the Messages button and the bell. AUD31-74: a guest has no inbox: no icon, as no photo. */}
       {user && !isWebDesktop && <TopBarInbox />}
-      {/* M13 (owner 11-16: guests get the same search as members in one consistent header): a guest's right side is
-          Log in and Join free where a member's Inbox and photo sit. Only when no session is stored, so a member's cold
-          start never flashes them. */}
+      {/* A guest's right side is "Join / Log in" where a member's Inbox and photo sit. Only when no session is stored, so a
+          member's cold start never flashes it. */}
       {guestBar && (
         <div className="flex items-center" data-testid="top-bar-guest">
-          <GuestAuthActions onSignup={() => navigate(signupUrlFor(routeAt.pathname + routeAt.search))} />
+          <GuestAuthActions to={signupUrlFor(routeAt.pathname + routeAt.search)} />
         </div>
       )}
       {user && !isWebDesktop && showProfile && (
@@ -289,6 +286,17 @@ export function AppTopBar({
             <div className="flex items-center shrink-0">
               {personal}
             </div>
+            {mineSheet}
+          </header>
+        ) : title && guestBar ? (
+          /* Owner 12-21 (quiet list, D-002): a signed-out list's header is the logo with its name and "Join / Log in",
+             nothing else. Search and filter are on the tab row under it (GuestSectionSwitch `end`), and a top-level list
+             has no back arrow: the logo leads to the landing page. The name stays at 320, where nothing crowds it now.
+             Guard: src/test/quietJobRows1221.test.tsx. */
+          <header className={TITLE_TOP_ROW} data-testid="app-top-bar" data-guest-quiet-top="">
+            <h1 data-top-bar-title="" className="sr-only">{title}</h1>
+            <HelprMark size="sm" emblemOnly lockup to={backHome ? "/" : guestHomePath()} className="[&_img]:shrink-0 [&_img]:object-contain [&_.helpr-lockup-sm]:!flex" />
+            {personal}
             {mineSheet}
           </header>
         ) : (

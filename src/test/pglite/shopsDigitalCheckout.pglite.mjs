@@ -14,6 +14,7 @@
  * path reads, as named beside them below.
  */
 import { readFileSync, readdirSync } from "node:fs";
+import { realNotifyStrictSql } from "./realNotifyStrict.mjs";
 import os from "node:os";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
@@ -168,14 +169,11 @@ const ok = (cond, label) => {
 // --- what M1 builds on, once (as prod will have it)
 await db.exec(`CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL,
   type text NOT NULL, title text NOT NULL, message text NOT NULL, link text, created_at timestamptz NOT NULL DEFAULT now());`);
-// Stubbed, and said so, exactly as shopsRefunds.pglite.mjs and shopsPickupAddress.pglite.mjs: declutter_notify_strict
-// (the newest declutter_notify wraps it, 20261028162048) writes the bell row only, and log_cron_defect records a
-// swallowed notice. Without them every shop_mark_order_held call failed on a missing log_cron_defect.
+// The notices are the real writer's (realNotifyStrict.mjs, SHO-484). Stubbed, and said so: log_cron_defect only records a
+// swallowed notice (without it every shop_mark_order_held call failed).
 await db.exec(`CREATE TABLE public.cron_defects (fn text, ref text, msg text);
-CREATE FUNCTION public.log_cron_defect(f text, r text, m text, c jsonb DEFAULT NULL) RETURNS void LANGUAGE sql AS $f$ INSERT INTO public.cron_defects VALUES (f, r, m) $f$;
-CREATE FUNCTION public.declutter_notify_strict(p_user uuid, p_type text, p_title text, p_message text, p_link text,
-  p_other uuid DEFAULT NULL) RETURNS void LANGUAGE sql AS $f$
-  INSERT INTO public.notifications (user_id, type, title, message, link) VALUES (p_user, p_type, p_title, p_message, p_link) $f$;`);
+CREATE FUNCTION public.log_cron_defect(f text, r text, m text, c jsonb DEFAULT NULL) RETURNS void LANGUAGE sql AS $f$ INSERT INTO public.cron_defects VALUES (f, r, m) $f$;`);
+await db.exec(realNotifyStrictSql());
 for (const name of ["declutter_buyer_fee_cents", "declutter_card_fee_estimate", "declutter_notify"]) {
   await db.exec(newestDefinition(name).stmt);
 }
@@ -262,14 +260,22 @@ await db.exec(`
   CREATE FUNCTION public.send_notice_email(p_user_id uuid, p_title text, p_message text, p_type text, p_link text, p_job_id uuid)
     RETURNS void LANGUAGE sql AS $s$ INSERT INTO public.emails_sent VALUES (p_user_id, p_title, p_message, p_type, p_link) $s$;
   ALTER TABLE public.notifications ADD COLUMN IF NOT EXISTS job_id uuid;
-  CREATE OR REPLACE FUNCTION public.is_test_subject(p uuid) RETURNS boolean LANGUAGE sql STABLE AS
-    $s$ SELECT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = p) $s$;`);
+  CREATE OR REPLACE FUNCTION public.is_test_subject(p_user_id uuid) RETURNS boolean LANGUAGE sql STABLE AS
+    $s$ SELECT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = p_user_id) $s$;`);
 // The money bodies this migration restates, at their newest before it.
 // The continue-day email trigger function (20261108160000), which the download-ready email trigger reuses.
 await db.exec(newestDefinition("email_continue_day_notice", "20261108185110").stmt);
 for (const name of ["shop_order_captured", "shop_handover_sweep", "shop_lock_open_charged_order", "shop_complete_handover"]) await db.exec(newestDefinition(name, "20261108185110").stmt);
 const skip = process.env.NEW_MIGRATION === "skip";
 if (!skip) for (let i = 0; i < 3; i++) await db.exec(MIGRATION);
+// Today's email trigger: the 2026-12-06 one (20261206171832) replaced this migration's own (which waited for type 'payment', a type the real
+// notifier never stores for a Shops notice), and 20261217024500 is its newest definition.
+if (!skip) {
+  await db.exec("DROP TRIGGER IF EXISTS trg_email_shop_download_ready ON public.notifications");
+  const mailer = readFileSync(`${MIG_DIR}20261108201655_shops_order_emails.sql`, "utf8");
+  await db.exec(mailer.match(/CREATE OR REPLACE FUNCTION public\.email_shop_order_notice\(\)[\s\S]*?\$fn\$;\n/)[0]);
+  await db.exec(readFileSync(`${MIG_DIR}20261217024500_shops_order_emails_receipts_by_title.sql`, "utf8"));
+}
 
 async function as(role, uid, sql) {
   try {
@@ -370,8 +376,8 @@ ok((await path(BUYER))?.storage_path?.endsWith(".pdf"), "the buyer may download 
 const told = await svc(`SELECT title FROM public.notifications WHERE user_id = '${BUYER}' ORDER BY created_at DESC LIMIT 1`);
 ok(Array.isArray(told) && told[0]?.title === "Your download is ready", `the buyer is told it is ready (${JSON.stringify(told)})`);
 ok(refused(await buy(BUYER), /already_bought/, "22023"), "a second purchase of the same download is refused");
-const mails = await svc(`SELECT * FROM public.emails_sent WHERE user_id = '${BUYER}'`);
-ok(Array.isArray(mails) && mails.length === 1 && mails[0].link === "/shops/orders" && mails[0].type === "payment" && !/https?:|storage|\.pdf/i.test(mails[0].message),
+const mails = await svc(`SELECT * FROM public.emails_sent WHERE user_id = '${BUYER}' AND title = 'Your download is ready'`);
+ok(Array.isArray(mails) && mails.length === 1 && mails[0].link === "/shops/orders" && mails[0].type === "shops_orders" && !/https?:|storage|\.pdf/i.test(mails[0].message),
   `one email to the buyer, from the notifications row, linking into Shops > My orders, never a file (${JSON.stringify(mails)})`);
 ok(one(await svc(`SELECT count(*)::int FROM public.emails_sent WHERE user_id = '${OWNER}'`)) === 0, "the shop's sale notice sends no download email");
 const files = await rows(BUYER, `SELECT file_name FROM public.shops_my_digital_files('${o2}')`);

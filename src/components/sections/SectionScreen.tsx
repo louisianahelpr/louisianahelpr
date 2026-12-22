@@ -6,6 +6,7 @@ import AppShell from "@/components/AppShell";
 // is only ever drawn for a signed-out visitor, so it loads on demand: every member screen built on SectionScreen
 // (Home first) no longer downloads the public header and footer it never shows.
 const GuestPublicFrame = lazy(() => import("@/components/marketing/GuestPublicFrame").then((m) => ({ default: m.GuestPublicFrame })));
+import { isNativePlatform } from "@/lib/nativeInit";
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { AppTopBar } from "./AppTopBar";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -42,6 +43,7 @@ export function SectionScreen({
   showAdd = true,
   add,
   homeBack = false,
+  foot,
   subtitle,
   children,
 }: {
@@ -52,6 +54,8 @@ export function SectionScreen({
    * Browse passes it. BackButton already loads with AppTopBar (PageTitleBar draws it), so it costs /home nothing.
    */
   homeBack?: boolean;
+  /** A row that ends the screen (GuestFootRow): under the scrolling list in the app frame, after it in the public one. */
+  foot?: ReactNode;
   /** FTU-0167: drawn under the top bar's title row (AppTopBar `subtitle`). */
   subtitle?: ReactNode;
   /** A section screen (not Home): draws the Explore header (chips row, tabs, search) above the scroll column. */
@@ -106,7 +110,7 @@ export function SectionScreen({
         {section && (
           // py/gap = JobsSection's header stack (section-shell-alignment): the bar, 4px, the tabs, 4px, the search.
           <div data-explore-header="" className="explore-header page-measure w-full shrink-0 flex flex-col gap-1">
-            <AppTopBar title={title} explore section={section} search={barSearch} mine={mine} showAdd={showAdd} add={add} backHome={guestFrame && homeBack} subtitle={subtitle} />
+            <AppTopBar title={title} explore section={section} search={barSearch} mine={mine} showAdd={showAdd} add={add} backHome={homeBack && !desktop && !isNativePlatform} subtitle={subtitle} />
             {tabs}
             {globalSearch && <ExploreSearchEntry />}
           </div>
@@ -137,7 +141,7 @@ export function SectionScreen({
           >
             {header}
           </div>
-          <ScrollAwaySpacer />{content}
+          <ScrollAwaySpacer />{content}{foot}
         </GuestPublicFrame>
         </Suspense>
       </ScrollAwayScope>
@@ -148,12 +152,13 @@ export function SectionScreen({
     <AppShell scrollable={false} contentClassName="overflow-hidden" className="bg-premium-page pt-safe-top">
       {/* A bar holding its section's search (the Vinted header, owner 11-08) sits on 16px gutters; every other screen
           keeps 20px, Dashboard's searchless `search={null}` bar included (DashboardRouteSkeleton draws px-5). */}
-      <div className={`container mx-auto ${barSearch ? "px-4" : "px-5"} lg:px-6 xl:px-6 pb-0 flex-1 min-h-0 flex flex-col overflow-hidden`}>
+      <div className={`container mx-auto ${barSearch || homeBack ? "px-4" : "px-5"} lg:px-6 xl:px-6 pb-0 flex-1 min-h-0 flex flex-col overflow-hidden`}>
         {header}
-        <div data-app-page-scroll="" className="page-measure w-[calc(100%+1.5rem)] flex-1 min-h-0 overflow-y-auto px-3 -mx-3 pb-safe-nav">
+        <div data-app-page-scroll="" className={`page-measure w-[calc(100%+1.5rem)] flex-1 min-h-0 overflow-y-auto px-3 -mx-3 ${foot ? "" : "pb-safe-nav"}`}>
           <ScrollAwaySpacer />
           {content}
         </div>
+        {foot}
       </div>
     </AppShell>
     </ScrollAwayScope>

@@ -59,7 +59,7 @@ export const enCore = {
   "jobs.postAJob": "Post a job",
 
   // Jobs browse header (Explore chips, Soon, settings gear)
-  "jobs.settings": "Jobs settings",
+  "jobs.settings": "Your job tools",
   "nav.sections": "Sections",
   "soon.short": "Soon",
   "soon.full": "Coming soon",

@@ -419,7 +419,7 @@ describe("the Wanted hub", () => {
     expect(await screen.findByRole("button", { name: "Post what you're looking for" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Item"), "the form is not inline").toBeNull();
     expect(screen.getByRole("heading", { name: "Your Wanted posts" })).toBeInTheDocument();
-    expect(await screen.findByText("Post what you want and the most you'd pay. Sellers near you can answer for 30 days. Like \"a kids' bike, under $40, Lafayette area\"")).toBeInTheDocument();
+    expect(await screen.findByText("Post what you want and the most you'd pay. Sellers near you can send offers for 30 days. Like \"a kids' bike, under $40, Lafayette area\"")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Wanted near you" })).toBeInTheDocument();
     expect(await screen.findByText(/No Wanted posts near you yet/)).toBeInTheDocument();
     // Q2568: each empty is Selling's empty card (icon, title, what shows here).

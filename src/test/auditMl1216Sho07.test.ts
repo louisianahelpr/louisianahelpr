@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { en } from "@/lib/i18n/en";
 import { es } from "@/lib/i18n/es";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
+import { newestTriggerText } from "./helpers/migrationTriggers";
 import { blankSqlComments } from "./helpers/blankNonCode";
 import { noticeInSpanish } from "../../supabase/functions/_shared/noticeEs";
 
@@ -58,8 +59,8 @@ describe("SHO-492: a shop's order notices retire once the shop answers", () => {
     expect(sweep).toContain("PERFORM public.declutter_notice_ref(CASE WHEN r.step = 'no_show_answer' THEN r.order_id ELSE r.ref_id END);");
   });
   it("an order leaving 'held' runs declutter_retire_ref_notices", () => {
-    const mig = flat(code("supabase/migrations/20261217023052_shops_order_notices_retire.sql"));
-    expect(mig).toContain("CREATE TRIGGER trg_shop_orders_retire_notices AFTER UPDATE OF status ON public.shop_orders FOR EACH ROW WHEN (OLD.status = 'held' AND NEW.status IS DISTINCT FROM 'held') EXECUTE FUNCTION public.declutter_retire_ref_notices();");
+    const trg = flat(newestTriggerText("supabase/migrations", "trg_shop_orders_retire_notices"));
+    expect(trg).toContain("AFTER UPDATE OF status ON public.shop_orders FOR EACH ROW WHEN (OLD.status = 'held' AND NEW.status IS DISTINCT FROM 'held') EXECUTE FUNCTION public.declutter_retire_ref_notices()");
   });
 });
 

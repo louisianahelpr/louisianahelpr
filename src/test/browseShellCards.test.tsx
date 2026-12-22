@@ -17,10 +17,9 @@
  * @mutate src/lib/browseShellCards.mjs |   if (/[0-9]{3,}/.test(t.replace(/[^0-9a-zA-Z]/g, ""))) return "digits"; |   if (/[0-9]{11,}/.test(t)) return "digits";
  * @mutate src/lib/browseShellCards.mjs |   const shell = browseShellHtml(rows, now, src && srcset ? { src, srcset } : null); |   const shell = browseShellHtml(rows, now, null);
  * @mutate src/index.css | #lh-browse-shell { visibility: visible !important; } | #lh-browse-shell { visibility: visible; }
- * @mutate src/lib/browseShellCards.mjs |   catLabel: "job-cat-label inline-flex | catLabel: "job-cat-labelx inline-flex
+ * @mutate src/lib/browseShellCards.mjs |   part: "whitespace-nowrap" |   part: "whitespace-normal"
  * @mutate src/lib/browseShellCards.mjs | ${net}</span></div> | ${net}</span><span data-after-fees="">after fees</span></div>
  */
-import { jobCategoryTint } from "@/lib/jobCategoryTint.mjs";
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -159,7 +158,7 @@ describe("which rows are drawn, and what reaches the markup", () => {
     expect(html).not.toMatch(/1111|2222|Gate code|30\.22|92\.01|Oil Center|<b>/);
     expect(html).toContain(">Lafayette<");
     expect(html).toContain(">74<"); // $85 at the free tier, floored
-    expect(html).toContain(">Yard work<");
+    expect(html).not.toMatch(/Yard work|<svg[^>]*data-feed/); // Quiet list (owner 12-21): a row names no category
     const doc = `<body><div id="root" style="x"><div id="boot-loader"></div></div></body>`;
     expect(withBrowseShell(doc, [row()], NOW)).toMatch(/^<body><div id="root" style="x"><div id="boot-loader"><div id="lh-browse-shell"[\s\S]*<\/div><\/div><\/body>$/);
     expect(withBrowseShell(`<div id="root">\n<div\n  id="boot-loader"\n  role="status"\n>`, [row()], NOW)).toMatch(/role="status"\n><div id="lh-browse-shell"/);
@@ -195,36 +194,20 @@ describe("the shell card wears the real guest JobCard's classes", () => {
     const c = SHELL_CARD_CLASSES;
     expect(c.root).toBe(real("[data-feed-card]"));
     expect(c.inner).toBe(real("[data-feed-card] > div"));
-    expect(c.mediaRow).toBe(real("[data-feed-card] > div > div:first-child"));
-    expect(c.mediaPad).toBe(real("[data-feed-card] > div > div:first-child > div:first-child"));
-    expect(c.media).toBe(real("[data-testid=job-card-media]"));
-    // Owner 11-17: the tile wears its category's tint, the same value in the shell (src/lib/jobCategoryTint.mjs).
-    const tile = container.querySelector<HTMLElement>("[data-testid=job-card-media]")!;
-    expect(tile.getAttribute("style")).toContain(jobCategoryTint(job.category).background);
-    expect(browseShellHtml([row()], NOW)).toContain(`<div class="${c.media}" style="background:${jobCategoryTint(row().category).background}">`);
-    expect(c.textCol).toBe(real("[data-feed-card] > div > div:first-child > div:nth-child(2)"));
-    expect(c.badgeLine).toBe(real("[data-feed-card] > div > div:first-child > div:nth-child(2) > div:first-child"));
-    // V-102: the row's chevron, the third child of the media row, drawn byte for byte the same in the shell.
-    expect(c.chevron).toBe(real("[data-feed-card] > div > div:first-child > span[data-row-chevron]"));
-    // The icon: lucide chevron-right at w-4 h-4 (jsdom's lucide draws stroke-width 2 with no vector-effect, so compare
-    // the drawing and the classes, not the bytes; the shell's other icons are written the same way).
-    const chev = container.querySelector("[data-row-chevron] svg")!;
-    expect(chev.getAttribute("class")).toBe("lucide lucide-chevron-right w-4 h-4");
-    const chevShell = browseShellHtml([row()], NOW);
-    expect(chevShell).toContain(`<span data-row-chevron="" aria-hidden="true" class="${c.chevron}"><svg `);
-    expect(chevShell).toContain(`class="${chev.getAttribute("class")}" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="${chev.querySelector("path")!.getAttribute("d")}"></path></svg></span>`);
     expect(container.querySelector("[data-feed-card]")?.hasAttribute("data-feed-row")).toBe(true);
     // Owner 11-25 (compact rows): a guest card draws no poster line, and the shell none either.
     expect(container.querySelector("[data-testid=job-card-poster]")).toBeNull();
     expect("face" in c).toBe(false);
-    expect(c.catLabel).toBe(real(".job-cat-label"));
+    // Owner 12-21 (Quiet list): no tile, no category label, no chevron, in the row or in the shell.
+    expect(container.querySelector("[data-testid=job-card-media], .job-cat-label, [data-row-chevron], svg")).toBeNull();
     expect(c.title).toBe(real(".job-card-title"));
     expect(c.titleRow).toBe(container.querySelector(".job-card-title")?.parentElement?.getAttribute("class"));
     expect(c.body).toBe(container.querySelector(".job-card-title")?.parentElement?.parentElement?.getAttribute("class"));
     expect(c.chip).toBe(real(".money-chip"));
     expect(c.amount).toBe(real(".money-chip > span"));
-    expect(c.metaRow).toBe(real(".job-meta-row"));
-    expect(c.metaWrap).toBe(container.querySelector(".job-meta-row")?.parentElement?.getAttribute("class"));
+    expect(c.meta).toBe(real("[data-job-row-meta]"));
+    expect(c.town).toBe(real("[data-meta-town]"));
+    expect(c.part).toBe(real("[data-job-row-meta] > span:nth-child(2)"));
     expect(container.querySelector(".job-card-title")?.textContent).toBe("Mow the front yard");
     // Owner 2026-11-27 ("Remove after fees from the money part"): the chip is the figure alone, and the shell's too.
     expect(container.querySelector(".money-chip")?.textContent).toBe("$74");
@@ -232,9 +215,5 @@ describe("the shell card wears the real guest JobCard's classes", () => {
     const shell = browseShellHtml([row()], NOW);
     expect(shell).toContain(">74</span></div>");
     expect(shell).not.toContain("after fees");
-    // Owner 2026-11-27: the row's category label wears its tile's tint, the shell the same colour.
-    const label = container.querySelector<HTMLElement>(".job-cat-label")!;
-    expect(label.getAttribute("style")).toContain(jobCategoryTint(job.category).color);
-    expect(shell).toContain(`<span class="${c.catLabel}" style="color:${jobCategoryTint(row().category).color}">`);
   });
 });

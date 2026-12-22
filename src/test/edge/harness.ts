@@ -157,6 +157,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/rpcNotDeployed.ts";`,
   );
 
+  // FTU-1663: `_shared/disputeDecisionNotice.ts` has ZERO imports (the decision link and sentence), so it points at the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/disputeDecisionNotice\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/disputeDecisionNotice.ts";`,
+  );
+
   // F260q: `_shared/noticeEs.ts` has ZERO imports (the Spanish notice shapes), so
   // point at the REAL module.
   out = out.replace(
@@ -240,6 +246,12 @@ function rewriteExternalImports(src: string): string {
   out = out.replace(
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/memberDisplayName\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/memberDisplayName.ts";`,
+  );
+
+  // FTU-0442: `_shared/reviewNagCopy.ts` (the review reminders' words) has ZERO imports: the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/reviewNagCopy\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/reviewNagCopy.ts";`,
   );
 
   // PayPal (Q2525): `_shared/payments/{paypalClient,registry,paypalWebhookVerify}.ts`
@@ -411,6 +423,12 @@ function rewriteExternalImports(src: string): string {
   out = out.replace(
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/stripeCustomer\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/stripeCustomer.ts";`,
+  );
+
+  // JOB-108: `_shared/walletCards.ts` imports only a TYPE, so the REAL card choice runs against the doubles.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/walletCards\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/walletCards.ts";`,
   );
 
   // Q1816: `_shared/savedCardLimit.ts` has ZERO imports (the payment-method
@@ -1425,7 +1443,7 @@ const serve = (h) => __hReg(h);
  * harness mocks (slack-alerts). Q1223 moved the chargeback clawback here from
  * stripe-webhook/handlers so process-scheduled-payouts can call it.
  */
-const SHARED_WALKED = ["/_shared/instantPayoutFeeReturn.ts", "/_shared/chargebackClawback.ts", "/_shared/heldTipRepay.ts", "/_shared/connectGateSync.ts", "/_shared/crewBlockFees.ts", "/_shared/shopHolds.ts", "/_shared/connectReadiness.ts", "/_shared/shopRefunds.ts", "/_shared/shopBalance.ts", "/_shared/livePayoutGate.ts", "/_shared/cardHold.ts", "/_shared/livePayoutHold.ts", "/_shared/declutterSellerEmail.ts", "/_shared/shipLabelRun.ts", "/_shared/shopPhotoHolds.ts", "/_shared/declutterPhotoHolds.ts", "/_shared/declutterHandoverPhotoPurge.ts", "/_shared/bankTransferSend.ts", "/_shared/bankTransferSweep.ts"];
+const SHARED_WALKED = ["/_shared/shopReconcile.ts", "/_shared/instantPayoutFeeReturn.ts", "/_shared/chargebackClawback.ts", "/_shared/heldTipRepay.ts", "/_shared/connectGateSync.ts", "/_shared/payoutChecking.ts", "/_shared/crewBlockFees.ts", "/_shared/shopHolds.ts", "/_shared/connectReadiness.ts", "/_shared/shopRefunds.ts", "/_shared/shopBalance.ts", "/_shared/livePayoutGate.ts", "/_shared/cardHold.ts", "/_shared/livePayoutHold.ts", "/_shared/declutterSellerEmail.ts", "/_shared/shipLabelRun.ts", "/_shared/shopPhotoHolds.ts", "/_shared/declutterPhotoHolds.ts", "/_shared/declutterHandoverPhotoPurge.ts", "/_shared/bankTransferSend.ts", "/_shared/bankTransferSweep.ts"];
 
 function isLocalModuleSpecifier(spec: string): boolean {
   return (

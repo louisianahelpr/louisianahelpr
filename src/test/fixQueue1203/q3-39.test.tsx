@@ -4,15 +4,15 @@
  * @mutate src/pages/auth/AccountBanned.tsx | const banReason = ban?.reason?.trim() \|\| (violations?.[0] ? violationNote(violations[0]) : null); | const banReason = ban?.reason?.trim() \|\| null;
  * @mutate src/pages/auth/AccountBanned.tsx | const subline = !isPermanent && (reviewOpen \|\| isPendingBanReview(violations)) | const subline = false
  * @mutate src/pages/auth/AccountBanned.tsx | {violations && <BanHistoryList rows={violations} lang={lang} />} | {null}
- * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Help" }, |   { key: "support", label: "Talk to a real person" },
- * @mutate src/lib/i18n/enYourPage.ts | "yp.you.cap.support": "Questions, the tour, a real person", | "yp.you.cap.support": "Help",
- * @mutate src/components/profile/SettingsTab.tsx | <Link to={REMOVE_CARD_HELP} className="link-standard" data-remove-card-help="">{t("acct.paymentMethodsRemoveLink")}</Link> | {t("acct.paymentMethodsRemoveLink")}
+ * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Contact support" }, |   { key: "support", label: "Talk to a real person" },
+ * @mutate src/lib/i18n/enYourPage.ts | "yp.you.cap.support": "Messages to our team", | "yp.you.cap.support": "Help",
+ * @mutate src/components/profile/PaymentMethods.tsx | <Link to={REMOVE_CARD_HELP} className="link-standard" data-remove-card-help="">{t("acct.paymentMethodsRemoveLink")}</Link> | {t("acct.paymentMethodsRemoveLink")}
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | onClick={() => navigate(openShop ? "/shops/mine" : next ? next.to : t.to)} | onClick={() => navigate(openShop ? "/shops/mine" : t.to)}
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) | tr("yp.you.count.none")
  * @mutate src/lib/i18n/enJobsSettings.ts | "jset.group.post": "When you hire help", | "jset.group.post": "When you post",
  * @mutate src/lib/i18n/enJobsSettings.ts | "jset.availability.desc": "Your weekly hours and 'Available right now'", | "jset.availability.desc": "Weekly hours & the available-now signal",
  * @mutate src/components/profile/earningsTab/MoneyRecordRows.tsx |     { key: "gift_card", title: t("mny.giftCards"), sub: t("mny.giftCardsSub") }, |
- * @mutate src/lib/i18n/enGuest.ts | "g.declutterWhileYouWait": "Browse used items for sale (Declutter)", | "g.declutterWhileYouWait": "Browse Declutter while you wait",
+ * @mutate src/lib/i18n/enPublic.ts | "pub.how.sellSide": "Buy or sell on Declutter", | "pub.how.sellSide": "Declutter",
  * @mutate src/pages/auth/completeProfile/consentMoreToCome.ts |   return isFullProfileRoute(next) && !isAppleAccount(user) && !(profile?.full_name ?? "").trim(); |   return true;
  * @mutate src/pages/auth/completeProfile/consentMoreToCome.ts | declutter\/(?:sell\|move) | declutter\/(?:sell\|move\|wanted\/new)
  */
@@ -109,27 +109,27 @@ describe("Q3-39", () => {
     expect(es["fd.banHist.reviewBy"]).toContain("{date}");
   });
 
-  it("FTU-0603 FTU-1414: the You row carries the screen's title, Help, with a line naming what is there; Spanish too", async () => {
+  it("FTU-0603 FTU-1414: the You row carries the screen's title, Contact support, with a line naming what is there; Spanish too", async () => {
     const { YouMenuList, youStaticCaptions, YOU_ROWS } = await import("@/components/profile/profileLanding/YouMenu");
     const { TAB_TITLES } = await import("@/pages/profile/types");
     expect(YOU_ROWS.find((r) => r.key === "support")?.label).toBe(TAB_TITLES.support);
     render(<YouMenuList captions={youStaticCaptions()} onSelect={() => {}} />);
     const row = document.querySelector('[data-you-row="support"]') as HTMLElement;
-    expect(row.querySelector("[data-you-label]")?.textContent).toBe("Help");
-    expect(row.querySelector("[data-you-caption]")?.textContent).toBe("Questions, the tour, a real person");
+    expect(row.querySelector("[data-you-label]")?.textContent).toBe("Contact support");
+    expect(row.querySelector("[data-you-caption]")?.textContent).toBe("Messages to our team");
     const { esYourPage } = await import("@/lib/i18n/esYourPage");
-    expect(esYourPage["yp.you.row.support"]).toBe("Ayuda");
-    expect(esYourPage["yp.you.cap.support"]).toBe("Preguntas, recorrido, una persona");
+    expect(esYourPage["yp.you.row.support"]).toBe("Contactar a soporte");
+    expect(esYourPage["yp.you.cap.support"]).toBe("Mensajes a nuestro equipo");
     expect(read("src/components/profile/SupportInline.tsx")).not.toContain('the title already says "Talk to a real person"');
   });
 
   it("FTU-1417: Settings' saved-card line links 'message us from Help' to Help on the payments topic, in both languages", async () => {
-    const src = read("src/components/profile/SettingsTab.tsx");
+    const src = read("src/components/profile/PaymentMethods.tsx");
     expect(src).toContain('const REMOVE_CARD_HELP = "/profile?tab=support&topic=payments";');
     expect(src).toMatch(/<Link to=\{REMOVE_CARD_HELP\}[^>]*>\{t\("acct\.paymentMethodsRemoveLink"\)\}<\/Link>/);
     const { enAccount } = await import("@/lib/i18n/enAccount");
     const { esAccount } = await import("@/lib/i18n/esAccount");
-    expect(enAccount["acct.paymentMethodsRemoveLink"]).toBe("To remove a card, message us from Help.");
+    expect(enAccount["acct.paymentMethodsRemoveLink"]).toBe("Trouble removing a card? Message us from Help.");
     expect(`${enAccount["acct.paymentMethodsKept"]} ${enAccount["acct.paymentMethodsRemoveLink"]}`).toBe(enAccount["acct.paymentMethodsBodyJob"]);
     expect(`${esAccount["acct.paymentMethodsKept"]} ${esAccount["acct.paymentMethodsRemoveLink"]}`).toBe(esAccount["acct.paymentMethodsBodyJob"]);
   });
@@ -204,13 +204,16 @@ describe("Q3-39", () => {
     for (const k of ["mny.giftCards", "mny.giftCardsSub", "mny.referrals", "mny.referralsSub"] as const) expect(esMoneyPages[k], k).toBeTruthy();
   });
 
-  it("FTU-0154: the guest no-jobs link says what Declutter is, in both languages and in the HTML shell", async () => {
-    const { enGuest } = await import("@/lib/i18n/enGuest");
-    const { esGuest } = await import("@/lib/i18n/esGuest");
-    expect(enGuest["g.declutterWhileYouWait"]).toBe("Browse used items for sale (Declutter)");
-    expect(esGuest["g.declutterWhileYouWait"]).toBe("Ver cosas usadas a la venta (Declutter)");
-    expect(read("src/components/dashboard/GuestEmptyStateActions.tsx")).toContain('wordInLang("g.declutterWhileYouWait", "Browse used items for sale (Declutter)")');
-    expect(read("src/lib/browseShellCards.mjs")).toContain(">Browse used items for sale (Declutter)</button>");
+  // Owner 12-21 (quiet list): the empty Jobs page has one button, so its Declutter link is gone;
+  // the How it works sheet is where a guest reads what Declutter is.
+  it("FTU-0154: a guest is told what Declutter is, in both languages, and the empty page has no second link", async () => {
+    const { enPublic } = await import("@/lib/i18n/enPublic");
+    const { esPublic } = await import("@/lib/i18n/esPublic");
+    expect((enPublic as Record<string, string>)["pub.how.sellSide"]).toBe("Buy or sell on Declutter");
+    expect((esPublic as Record<string, string>)["pub.how.sellSide"]).toMatch(/Declutter/);
+    expect(read("src/components/sections/GuestHowItWorks.tsx")).toContain("pub.how.sellSide");
+    expect(read("src/components/dashboard/GuestEmptyStateActions.tsx")).not.toContain("declutterWhileYouWait");
+    expect(read("src/lib/browseShellCards.mjs")).not.toContain("Browse used items for sale");
   });
 
   it("FTU-0109 FTU-0134: 'Two quick steps' only when the gate shows the details form next; the step says what Helpr is", async () => {

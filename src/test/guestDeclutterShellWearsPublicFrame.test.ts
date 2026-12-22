@@ -4,21 +4,16 @@
  * #lh-declutter-shell, shown to a guest's phone too (Q2705), is AppShell-shaped. Measured 11-15 on local vite (prod
  * backend, signed out, Chromium 375, service workers blocked, writes aborted): the shell's search bar at 8px and the
  * page's at 76px, the first card 244px -> 295px, the gutters 16px -> 20px: the page moved down by the header's height
- * at handover. After the guest rule: search 76px, sign-up line 182px (97px tall), first card 295px (164px wide) in
- * both, so nothing moves.
+ * at handover.
  *
- * Pins: the rule in the app's sheet and the same rule inlined into the HTML by the build (scripts/inline-shell-css.mjs,
- * in the declutter shell's show rule), and that its numbers are the frame's own (--public-nav-h's phone value,
- * GuestPublicFrame's px-5, SectionScreen's guest sticky pt-2 and pb-1 + the body's pt-1, the brand hidden in the frame).
+ * Owner 12-21 (quiet list) moved the page instead: a guest's phone /declutter now wears the app's own frame, like Jobs (no
+ * site header). The copy is the app's shape already, so every offset that pushed it under the site header is gone; what is
+ * left is one swap: the member's bar hides and the guest block (logo bar, tab row) shows.
  *
- * @mutate src/index.css |     top: calc(max(env(safe-area-inset-top, 0px), 0.25rem) + 3.5rem) !important; |     top: 0 !important;
- * @mutate src/index.css |   [data-lh-declutter-guest] #lh-declutter-shell .container {\n    padding-left: 1.25rem !important; |   [data-lh-declutter-guest] #lh-declutter-shell .container {\n    padding-left: 1rem !important;
- * @mutate src/index.css |   [data-lh-declutter-guest] #lh-declutter-shell [data-app-page-scroll] {\n    padding-top: 0.5rem !important; |   [data-lh-declutter-guest] #lh-declutter-shell [data-app-page-scroll] {\n    padding-top: 0 !important;
- * @mutate src/index.css |   [data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand] {\n    display: none !important; |   [data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand] {\n    display: inline-flex;
+ * @mutate src/index.css |   [data-lh-declutter-guest] #lh-declutter-shell .app-top-bar {\n    display: none !important; |   [data-lh-declutter-guest] #lh-declutter-shell .app-top-bar {\n    display: flex;
  * @mutate scripts/inline-shell-css.mjs | ${DECLUTTER_GUEST_NO_TABS_RULE}${DECLUTTER_GUEST_FRAME_RULE}` | ${DECLUTTER_GUEST_NO_TABS_RULE}`
- * @mutate src/index.css |   [data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones] {\n    display: none !important; |   [data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones] {\n    display: flex;
- * @mutate scripts/inline-shell-css.mjs | [data-declutter-switch-bones]{display:none!important} | [data-declutter-switch-bones]{display:flex}
- * @mutate scripts/inline-shell-css.mjs | 0.25rem) + 3.5rem)!important;padding-top:.5rem!important} | 0.25rem) + 3.5rem)!important}
+ * @mutate scripts/inline-shell-css.mjs | #lh-declutter-shell .app-top-bar{display:none!important} | #lh-declutter-shell .app-top-bar{display:flex}
+ * @mutate src/components/declutter/DeclutterSkeletons.tsx | <div className="mb-1 flex h-14 items-center gap-2" | <div className="mb-1 flex h-20 items-center gap-2"
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -48,23 +43,17 @@ function guestShellDecls(css: string): Map<string, Record<string, string>> {
 }
 
 const WANT: Record<string, Record<string, string>> = {
-  "[data-lh-declutter-guest] #lh-declutter-shell .app-shell-frame": {
-    top: "calc(max(env(safe-area-inset-top, 0px), 0.25rem) + 3.5rem) !important",
-    "padding-top": "0.5rem !important",
-  },
-  "[data-lh-declutter-guest] #lh-declutter-shell .container": { "padding-left": "1.25rem !important", "padding-right": "1.25rem !important" },
-  "[data-lh-declutter-guest] #lh-declutter-shell [data-app-page-scroll]": { "padding-top": "0.5rem !important" },
-  "[data-lh-declutter-guest] #lh-declutter-shell [data-guest-brand]": { display: "none !important" },
-  // Review 12-03: phone-web guest Declutter has no tab row (site bar), so the copy's row bones hide.
-  "[data-lh-declutter-guest] #lh-declutter-shell [data-declutter-switch-bones]": { display: "none !important" },
+  "[data-lh-declutter-guest] #lh-declutter-shell .app-top-bar": { display: "none !important" },
 };
 /** The minifier's short forms, so the inlined copy compares equal to the sheet. */
 const norm = (v: string) => v.replace(/\b0\.(\d)/g, ".$1").replace(/,\s*/g, ",").replace(/\s*!important/, "!important");
 
-describe("a guest phone's /declutter shell sits where the public-frame page draws (Q2784)", () => {
-  it("the app's sheet carries the guest frame rule, with the frame's own numbers", () => {
+describe("a guest phone's /declutter shell sits where the page draws (Q2784; the app frame since owner 12-21)", () => {
+  it("the app's sheet swaps the member's bar for the guest's, and pushes nothing down any more", () => {
     const got = guestShellDecls(read("src/index.css"));
-    expect(got.size).toBeGreaterThan(4);
+    // Two rules: the guest block shows (memberDeclutterEarly) and the member's bar hides.
+    expect(got.size).toBe(2);
+    for (const decls of got.values()) expect(Object.keys(decls)).toEqual(["display"]);
     for (const [sel, decls] of Object.entries(WANT)) expect(got.get(sel), sel).toMatchObject(decls);
   });
 
@@ -78,18 +67,10 @@ describe("a guest phone's /declutter shell sits where the public-frame page draw
     }
   });
 
-  it("the numbers are the public frame's: header height, gutters, the gap under the header, no H in the frame", () => {
-    // --public-nav-h on a phone (the shell shows below 900px, under lg's 4rem).
-    expect(read("src/index.css")).toMatch(/:root \{[^}]*--public-nav-h: 3\.5rem;/);
-    // PublicLayout's spacer under the fixed header: max(safe area, 0.25rem) + --public-nav-h.
-    expect(blankComments(read("src/components/marketing/PublicLayout.tsx"))).toContain('"calc(max(var(--safe-area-top, 0px), 0.25rem) + var(--public-nav-h))"');
-    // GuestPublicFrame's phone gutter (px-5 = 1.25rem).
-    expect(blankComments(read("src/components/marketing/GuestPublicFrame.tsx"))).toContain('className="px-5 sm:px-8 lg:px-12 pb-12 md:pb-16"');
-    // SectionScreen's guest sticky header: pt-2 above the bar (the frame's 0.5rem), pb-1 under it; the body's pt-1
-    // follows, plus the shell's own pt-1: the scroll area's 0.5rem.
-    const section = blankComments(read("src/components/sections/SectionScreen.tsx"));
-    expect(section).toContain('className="sticky z-30 -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12 pt-2 pb-1 bg-premium-page"');
-    // The sign-up line drops its H in the frame.
-    expect(blankComments(read("src/components/declutter/DeclutterGuest.tsx"))).toMatch(/const publicFrame = useGuestPublicFrame\(\);\s*if \(publicFrame\) return null;\s*return \(\s*<span data-guest-brand=""/);
+  it("the guest block is the app's own bar and tab row: 56px logo bar, then the 44px row; and the page is not in the site frame", () => {
+    const sk = blankComments(read("src/components/declutter/DeclutterSkeletons.tsx"));
+    expect(sk).toMatch(/className="mb-1 flex h-14 items-center gap-2" aria-hidden data-declutter-guest-top-bones=""/);
+    expect(sk).toContain("<DeclutterGuestTopBones /><DeclutterGuestSwitchBones />");
+    expect(blankComments(read("src/hooks/useAppShellViewport.ts"))).toContain('pathname === "/declutter"');
   });
 });

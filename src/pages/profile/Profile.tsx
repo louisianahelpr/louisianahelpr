@@ -182,7 +182,7 @@ const ProfilePage = () => {
       if (!error.message?.includes("senior_mode")) {
         setSeniorMode(!enabled);
         document.documentElement.classList.toggle("senior-mode", !enabled);
-        toast.error("Couldn't save setting — try again.");
+        toast.error("Couldn’t save setting. Try again.");
       }
       // Missing column = migration not yet pushed; keep UI state, don't toast.
     } else {
@@ -229,7 +229,7 @@ const ProfilePage = () => {
     } catch (err) {
       setSaving(false);
       hapticError();
-      toast.error(contactLeakRejectionMessage(err) ?? mutationErrorMessage(err, "We couldn't save your profile — please try again."));
+      toast.error(contactLeakRejectionMessage(err) ?? mutationErrorMessage(err, "Couldn’t save your profile. Try again."));
       return;
     }
     setSaving(false);
@@ -309,8 +309,8 @@ const ProfilePage = () => {
     } catch (err) {
       toast.error(
         uploaded
-          ? mutationErrorMessage(err, "Photo uploaded, but couldn't pin it to your profile. Try again?")
-          : mutationErrorMessage(err, "Couldn't upload your photo — please try again."),
+          ? mutationErrorMessage(err, "Photo uploaded, but couldn’t pin it to your profile. Try again.")
+          : mutationErrorMessage(err, "Couldn’t upload your photo. Try again."),
       );
       setAvatarUploading(false);
       return;
@@ -323,7 +323,7 @@ const ProfilePage = () => {
     // Q1001: the line above refreshes the dock's avatar. Below: the OLD photo survived the sweep and is still public, so say so.
     if (replaced.staleRemaining.length > 0) {
       toast.error(
-        "Your new photo is saved, but we couldn't remove the previous one — it may still be visible. Please try changing your photo again.",
+        "Your new photo is saved, but we couldn’t remove the previous one. It may still be visible. Try changing your photo again.",
       );
     }
     setAvatarUploading(false);

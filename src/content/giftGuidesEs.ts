@@ -5,9 +5,14 @@
  * Voice: usted, like the rest of the app's Spanish (esFrontDoor.ts).
  */
 import { checkedDays, type GiftGuidesWords } from "./giftGuides";
+import { bitsEs, dealCardsEs, dealNamesEs, dealsEs, samsEs, sbsEs, sbsSaysEs, smallBizEs } from "./giftGuidesEsDeals";
+import { qaEs } from "./giftGuidesEsQa";
+import { hubEs } from "./giftGuidesEsHub";
+import { alertErrorsEs, alertsEs, dupeEs, finderEs, funEs } from "./giftGuidesEsFun";
+import { printableTextEs, printablesEs, quizTextEs } from "./giftGuidesEsPrint";
+import { listsEs, wishFullEs } from "./giftGuidesEsWish";
+import type { Twin } from "./giftGuidesTwin";
 import type { HintWords, WishCoreWords } from "./giftWishListCore";
-
-type Twin<T> = T extends string ? string : T extends (...a: infer A) => infer R ? (...a: A) => (R extends string ? string : R) : T extends readonly unknown[] ? T : T extends object ? { [K in keyof T]?: Twin<T[K]> } : T;
 
 const day = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString("es-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const gifts = (n: number) => `${n} ${n === 1 ? "regalo" : "regalos"}`;
@@ -32,20 +37,48 @@ const MENU_TOOLS: Record<string, string> = {
   wishList: "Mi lista de deseos",
 };
 
-export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; hints: Twin<HintWords> } = {
-  wish: {
-    title: "Mi lista de deseos",
-    loading: "Cargando su lista…",
-    sharedLead: "Alguien compartió su lista de deseos con usted",
-    sharedFailed: "No se pudo cargar esta lista. Revise su conexión e inténtelo de nuevo.",
-    sharedLoading: "Cargando la lista…",
-    saveForLabel: (name: string) => `Guardar ${name} para alguien`,
-    countLabel: (n: number) => `Mi lista de deseos, ${n} ${n === 1 ? "guardado" : "guardados"}`,
-    syncFailed: "No se pudo guardar en su cuenta ahora. Se queda en este dispositivo y lo intentaremos de nuevo.",
-    saveLabel: (name: string) => `Guardar ${name} en Mi lista de deseos`,
-    listFull: "Su lista está llena (100). Quite uno para agregar más.",
-    listFullShort: "Lista llena (100)",
-  },
+/** WISH_CORE (giftWishListCore.ts): the wish words every guide page loads; also the first part of "wishFull". */
+const wishCoreEs: Twin<WishCoreWords> = {
+  title: "Mi lista de deseos",
+  loading: "Cargando su lista…",
+  sharedLead: "Alguien compartió su lista de deseos con usted",
+  sharedFailed: "No se pudo cargar esta lista. Revise su conexión e inténtelo de nuevo.",
+  sharedLoading: "Cargando la lista…",
+  saveForLabel: (name: string) => `Guardar ${name} para alguien`,
+  countLabel: (n: number) => `Mi lista de deseos, ${n} ${n === 1 ? "guardado" : "guardados"}`,
+  syncFailed: "No se pudo guardar en su cuenta ahora. Se queda en este dispositivo y lo intentaremos de nuevo.",
+  saveLabel: (name: string) => `Guardar ${name} en Mi lista de deseos`,
+  listFull: "Su lista está llena (100). Quite uno para agregar más.",
+  listFullShort: "Lista llena (100)",
+};
+
+/** The other word tables a guide page reads, each under the key its English is wrapped with (inGuideLang(table, key)). */
+const tablesEs = {
+  wish: wishCoreEs,
+  wishFull: { ...wishCoreEs, ...wishFullEs },
+  lists: listsEs,
+  dupe: dupeEs,
+  finder: finderEs,
+  fun: funEs,
+  alerts: alertsEs,
+  alertErrors: alertErrorsEs,
+  quizText: quizTextEs,
+  printables: printablesEs,
+  printableText: printableTextEs,
+  deals: dealsEs,
+  dealCards: dealCardsEs,
+  dealNames: dealNamesEs,
+  bits: bitsEs,
+  qa: qaEs,
+  hub: hubEs,
+  smallBiz: smallBizEs,
+  sams: samsEs,
+  sbs: sbsEs,
+  sbsSays: sbsSaysEs,
+};
+
+export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Twin<HintWords> } = {
+  ...tablesEs,
   hints: {
     firstHeart: "Guardado en su lista de deseos",
     firstHeartShort: "Guardado ♥",
@@ -64,7 +97,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
     "/gift-guides/draw-names": { lead: "hágalo divertido", title: "Sorteo del amigo secreto" },
     "/gift-guides/planner": { lead: "hágalo divertido", title: "Planificador de regalos" },
     reveal: { lead: "shh, es un secreto", title: "Su amigo secreto" },
-    "/holidays": { lead: "Centro navideño de Luisiana", title: "Luces de Navidad y eventos navideños" },
+    "/holidays": { lead: "Luisiana", title: "Luces de Navidad y eventos navideños" },
     "/holidays/hire-a-helpr": { lead: "ayuda navideña", title: "Contrate a un Helpr" },
     myList: { lead: "sus regalos guardados", title: "Mi lista de deseos" },
     shared: { lead: "compartida con usted", title: "Lista de deseos" },
@@ -102,8 +135,8 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   endedFromDismiss: "Cerrar",
   sideDeals: [{ id: "cyber-monday", label: "Ofertas navideñas" }],
   sideHeads: { guides: "Guías", deals: "Ofertas", free: "Imprimibles gratis", louisiana: "Luisiana" },
-  sideHolidayHub: "Centro navideño",
-  sideHolidayHubSub: "Luces y eventos en Luisiana",
+  sideHolidayHub: "Luces y eventos navideños",
+  sideHolidayHubSub: "En Luisiana",
   sideHolidayHire: "Ayuda para las fiestas (contrate a un Helpr)",
   sideCount: (n: number, gifts: boolean) => `${n} ${gifts ? (n === 1 ? "regalo" : "regalos") : n === 1 ? "artículo" : "artículos"}`,
   phoneMenuLabel: "Menú de guías",
@@ -142,9 +175,9 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   pricesAsOf: (first: string, last: string) => `Precios revisados ${checkedDays(first, last, "es-US")}, pueden cambiar`,
   topTitle: "Los 10 mejores de la semana",
   holidayHub: {
-    title: "Centro navideño de Luisiana",
+    title: "Luces y eventos navideños de Luisiana",
     body: "Luces de Navidad, desfiles y eventos navideños cerca de usted, y un Helpr cuando necesite una mano.",
-    cta: "Ver el Centro navideño",
+    cta: "Ver luces y eventos",
   },
   giveaways: {
     title: "25 Días de sorteos de Luisiana",

@@ -5,9 +5,9 @@
  *
  * The REAL JobTracking, on the way, with the watch reporting each mode. "Try again" re-runs the watch.
  *
- * @mutate src/components/JobTracking.tsx |   const [enRouteMode, setEnRouteMode] = useState<EnRouteMode \| null>(null); |   const [, setEnRouteMode] = useState<EnRouteMode \| null>(null); const enRouteMode = null as EnRouteMode \| null;
- * @mutate src/components/JobTracking.tsx |   }, [isHelper, tracking?.status, tracking?.id, enRouteRetry, jobTerminal, jobLeftHelper]); |   }, [isHelper, tracking?.status, tracking?.id, jobTerminal, jobLeftHelper]);
- * @mutate src/components/JobTracking.tsx |     return whenAppReturns(() => setEnRouteRetry((n) => n + 1)); |     return undefined;
+ * @mutate src/components/JobTracking.tsx |   const { mode: enRouteMode, retry: retryEnRoute } | const enRouteMode = null; const { retry: retryEnRoute }
+ * @mutate src/lib/enRouteWatchStore.ts |   entry.state = { ...entry.state, mode: null };\n  start(trackingId, entry); |   entry.state = { ...entry.state, mode: null };
+ * @mutate src/lib/enRouteWatchStore.ts | entry.stopReturn ??= whenAppReturns(() => retryEnRouteWatch(trackingId)); | entry.stopReturn = null;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -74,7 +74,7 @@ afterEach(() => {
 });
 
 describe("Q1-13 JobTracking en-route sharing (JOB-256)", () => {
-  it("JOB-256: on the way, the Helpr is told who sees their location, keeps the screen open on web, and gets a way back when Location is off", async () => {
+  it("JOB-256: on the way, the Helpr is told who sees their location, keeps the app open on web, and gets a way back when Location is off", async () => {
     w.mode = "background";
     await renderOnTheWay();
     expect(await screen.findByText("Sharing your location with Sam until you tap I've arrived.")).toBeTruthy();
@@ -82,7 +82,7 @@ describe("Q1-13 JobTracking en-route sharing (JOB-256)", () => {
 
     w.mode = "foreground";
     await renderOnTheWay();
-    expect(await screen.findByText(/Sharing your location with Sam while this screen is open\. Keep it open/)).toBeTruthy();
+    expect(await screen.findByText(/Sharing your location with Sam while Helpr is open\. Keep it open/)).toBeTruthy();
     cleanup();
 
     w.mode = "denied";

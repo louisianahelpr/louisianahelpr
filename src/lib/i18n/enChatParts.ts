@@ -69,7 +69,7 @@ export const enChatParts = {
   "cp.ot.sending": "Sending\u2026",
   "cp.ot.date": "Date: {day}",
   "cp.safetyLabel": "Safety",
-  "cp.thumbsFailed": "Couldn't load image previews — your messages are intact.",
+  "cp.thumbsFailed": "Couldn’t load image previews. Your messages are intact.",
   "cp.hideProgress": "Hide progress",
   "cp.ot.helpLink": "Write to us.",
   // JOB-548: the tracker's word, then what this person does next.

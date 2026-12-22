@@ -237,8 +237,20 @@ describe("AdminDisputes — the gate on Quick Release / Quick Refund", () => {
   /** Click the quick action and confirm the existing BrandConfirmDialog. */
   async function quickRelease() {
     fireEvent.click(screen.getByRole("button", { name: /Quick: Release to Helpr/ }));
+    fireEvent.change(await screen.findByLabelText("Why (both sides see it)"), { target: { value: " The yard was finished " } });
     fireEvent.click(await screen.findByRole("button", { name: "Release Payment" }));
   }
+
+  // FTU-1663. @mutate src/components/admin/adminDisputes/QuickSettleDialog.tsx | !!resolving \|\| !why.trim() | !!resolving
+  it("will not move money until there is a reason, and saves that reason", async () => {
+    await openConsole();
+    fireEvent.click(screen.getByRole("button", { name: /Quick: Release to Helpr/ }));
+    expect((await screen.findByRole("button", { name: "Release Payment" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await quickRelease();
+    await waitFor(() => expect(moneyCalls("create-payment")).toHaveLength(1));
+    expect(moneyCalls("create-payment")[0][1]).toMatchObject({ body: { decisionNote: "The yard was finished" } });
+  });
 
   it("a passed confirmation releases the escrow once", async () => {
     await openConsole();

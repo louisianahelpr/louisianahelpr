@@ -45,11 +45,12 @@ import {
  */
 const PLATFORM_TIME_ZONE = "America/Chicago";
 
-export function formatRecordDate(dateStr: string | null | undefined): string {
-  if (!dateStr) return "Unknown date";
+/** `locale` / `unknown` are the screen's Spanish (FTU-0630); the printed record passes neither and stays in English. */
+export function formatRecordDate(dateStr: string | null | undefined, locale = "en-US", unknown = "Unknown date"): string {
+  if (!dateStr) return unknown;
   const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return "Unknown date";
-  return d.toLocaleDateString("en-US", {
+  if (Number.isNaN(d.getTime())) return unknown;
+  return d.toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -136,11 +137,11 @@ export function totalPaid(jobs: HomeHistoryJobRow[]): number {
  * the wrong trade. The Oxford comma is deliberately omitted to match the app's
  * existing list copy.
  */
-export function formatHelperList(helpers: string[]): string {
+export function formatHelperList(helpers: string[], and = "and"): string {
   const named = helpers.map((h) => h.trim()).filter(Boolean);
   if (named.length === 0) return "Not recorded";
   if (named.length === 1) return named[0];
-  return `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`;
+  return `${named.slice(0, -1).join(", ")} ${and} ${named[named.length - 1]}`;
 }
 
 /**

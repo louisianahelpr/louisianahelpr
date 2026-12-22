@@ -22,7 +22,8 @@ import { createDeclutterPreviewFetch } from "./declutterPreviewBackend";
 import { DECLUTTER_PREVIEW_READ_RPCS, previewBlockedWords } from "./declutterPreviewReads";
 import { declutterPreviewSample } from "./declutterPreviewSamples";
 
-const FOLDERS = ["src/lib/declutter/", "src/components/declutter/", "src/lib/helprTasks/"];
+// personCard.ts: the item page's seller card reads, shared with Shops, so it lives outside the Declutter folder.
+const FOLDERS = ["src/lib/declutter/", "src/components/declutter/", "src/lib/helprTasks/", "src/lib/personCard.ts"];
 const BASE = "https://unit.supabase.co";
 const ADMIN = "00000000-0000-4000-a000-000000000001";
 

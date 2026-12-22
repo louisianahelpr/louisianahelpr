@@ -32,6 +32,11 @@ export const enJobPoster = {
   "jp.messageName": "Message {name}",
   "jp.messageHelpr": "Message your Helpr",
   "jp.payToPost": "Pay to post",
+  "jp.confirmCard": "Confirm your card",
+  "jp.confirmCardOpening": "Opening Stripe",
+  "jp.confirmCardTitle": "Confirm your card to keep this job listed",
+  "jp.confirmCardBody": "The hold on your card ends in the next 2 days. Confirm it to hold the same amount again. The old hold is released, and you're only charged when you hire someone.",
+  "jp.confirmCardFailed": "Couldn't open the card page. Try again in a minute.",
   "jp.seeApplicants": "See applicants ({n})",
   "jp.markDoneRelease": "Mark done and release",
   "jp.approveRelease": "Approve and release",
@@ -44,6 +49,7 @@ export const enJobPoster = {
   "jp.unpaid": "Not posted yet. Pay to post it so Helprs can see it.",
   "jp.heldLine": "Your card isn't charged until you hire a Helpr.",
   "jp.seeReceipt": "See your receipt",
+  "jp.seeReceiptAria": "See your receipt: what this job cost",
   // M8: the confirm before "Confirm" arrival on the Posted card.
   "jp.arriveTitle": "Did {name} arrive?",
   "jp.arriveTitleNoName": "Did your Helpr arrive?",
@@ -81,16 +87,22 @@ export const enJobPoster = {
   "jp.fixAnswerPassed": "The time to answer ran out. Helpr support will reach out. Your payment stays held.",
   "jp.fixWaiting": "That's how long {name} has to fix it. After that you can open a dispute, or approve if you're happy.",
   "jp.fixLate": "{name} didn't fix it in time. You can open a dispute or approve.",
-  // FTU-0247 (audit 12-03): hiding cancelled posts from the Posted list (this device only, never a delete).
-  "jp.bulkSelect": "Hide cancelled posts",
+  // FTU-0247 (audit 12-03): hiding finished cards from Jobs > Posted and Working (JOB-211: kept on the account, never a delete).
+  "jp.bulkSelect": "Hide finished jobs",
   "jp.bulkHide": "Hide",
-  "jp.bulkHideAria1": "Hide 1 post from this list",
-  "jp.bulkHideAria": "Hide {n} posts from this list",
+  "jp.bulkHideAria1": "Hide 1 job from this list",
+  "jp.bulkHideAria": "Hide {n} jobs from this list",
   "jp.bulkHidden": "Hidden from this list",
   "jp.bulkUndo": "Undo",
-  // JOB-218: the way back to hidden cancelled posts.
+  // JOB-218: the way back to hidden cards.
   "jp.bulkShowHidden": "Show {n} hidden",
-  "jp.bulkAllHidden": "All your cancelled jobs here are hidden",
+  "jp.bulkAllHidden": "All your jobs here are hidden",
+  "jp.bulkHideFailed": "Couldn't hide that. Check your connection and try again.",
+  "jp.bulkShowFailed": "Couldn't bring that back. Check your connection and try again.",
+  "jp.bulkBarAria": "Hide finished jobs",
+  "jp.bulkCancelAria": "Stop choosing",
+  "jp.bulkPick": "Choose this job to hide",
+  "jp.bulkUnpick": "Leave this job in the list",
   // FTU-1436 / FTU-1701 (audit 12-03): the Hire and Book now sheets, for a poster whose ID is not verified yet.
   "jp.idFirstOffer": "Your first offer: Stripe checks a photo ID and a selfie before it goes out. It takes about 2 minutes, once.",
   // FTU-1701 (audit 12-03): the applicants list's ID line (awardGate APPLICANTS_ID_NOTE / APPLICANTS_ID_NOTE_WITH_POSTER).
@@ -149,11 +161,11 @@ export const enJobPoster = {
   "jp.adminPayStuck.confirm": "Pay {name}",
   "jp.adminPayStuck.cancel": "Cancel",
   "jp.adminPayStuck.done": "Paid. {name}'s payout is sent in {days} days. Both sides were told the day.",
-  "jp.adminPayStuck.fail": "Couldn't pay the Helpr. Nothing was moved. Try again.",
+  "jp.adminPayStuck.fail": "Couldn’t pay the Helpr. Nothing was moved. Try again.",
   "jp.adminPayStuck.theHelpr": "the Helpr",
   "jp.adminPayStuck.thisJob": "this job",
   // JOB-563 review: Manual Override offers no Re-open when the money can't follow (refunded, paid out, or held for a Helpr).
-  "jp.adminOverrideNoReopen": "There's no Re-open here because this job's money was refunded or paid out, or is held for its Helpr. The person who posted it can post it again as a new job.",
+  "jp.adminOverrideNoReopen": "There’s no Re-open here because this job’s money was refunded or paid out, or is held for its Helpr. The person who posted it can post it again as a new job.",
   // Fix queue 12-03 Q3-24 (FTU-0248): the "Offer sent" sheet previews both confirmations the poster will owe.
   "jp.wn.yourHelpr": "your Helpr",
   "jp.wn.dayBefore": "The day before: confirm it's still on",
@@ -168,6 +180,8 @@ export const enJobPoster = {
   "jp.shareMyJobNote": "Post the link on Facebook or send it by text to reach more people.",
   "jp.noShowNote": "Report it and you can pick a new date or get a full refund.",
   // FTU-1713 / FTU-0258: the Boost sheet's third perk says what Boost does, not an outcome it can't promise.
+  "jp.boostAsk": "Not getting applicants? Boost for {price}",
+  "jp.boostAskFree": "Not getting applicants? Boost it",
   "jp.boostPerkSeen": "Shown to more Helprs near you for {hours} hours",
   // JOB-388 (fix queue 12-03 Q4-72): the tip sheets name the job price as the job's and say tips are final (Q781).
   "jp.tipForJob": "For \"{title}\" (${price} job). Tips are optional and final.",
@@ -176,6 +190,7 @@ export const enJobPoster = {
   "jp.notDoneRightAria": "Not done right: ask your Helpr to come back and fix it",
   "jp.approveGuarantee": "Approved and then found a problem? You have 48 hours to tell us (Helpr Guarantee).",
   // Q4-67 JOB-288: a dispute closed on a job the Helpr never marked done (nothing is released yet).
+  "jp.disputeStillOpen": "This isn't resolved yet: your dispute is still open and nothing was paid. Try again.",
   "jp.disputeClosedWaitsForDone": "Dispute closed. Your Helpr is paid once they mark the job done and you approve it.",
   // JOB-178 / JOB-181 / FTU-0241 (fix queue 1203 Q4-58): the Hire sheet (ResponseDeadlineDialog) in both languages.
   "jp.hire.title": "Hire {name}",
@@ -204,12 +219,13 @@ export const enJobPoster = {
   "jp.hire.cappedLine": "{name} has until {when}, when the job starts, to answer. If they don't, the offer ends and there won't be time to hire someone else.",
   "jp.hire.windowLine": "If they don't respond within {window}, the job will be reopened automatically.",
   "jp.hire.untilLine": "They have until {when} to answer. If they don't, your job reopens automatically.",
+  "jp.hire.addMsg": "+ Add a message (optional)", // FTU-0260: the box opens from this link
   "jp.hire.includeMsg": "Include a message",
   "jp.hire.optional": "(optional)",
   "jp.hire.msgAria": "Message to Helpr (optional)",
   "jp.hire.msgPlaceholder": "Say something to {name}…",
   "jp.hire.noStrike": "{name} can turn this down or not answer, and it never counts against them.",
-  "jp.hire.sendFailed": "Couldn't send the offer. Please try again.",
+  "jp.hire.sendFailed": "Couldn’t send the offer. Try again.",
   "jp.hire.couldntSend": "Couldn't send:",
   "jp.hire.cancel": "Cancel",
   "jp.hire.hiring": "Hiring…",
@@ -220,8 +236,8 @@ export const enJobPoster = {
   "jp.hire.heldSafetyCapped": "Louisiana Helpr holds it and releases it to {name} after the job is done. If {name} says no or doesn't answer, your card isn't charged.",
   // JOB-178 (Q4-58): the poster's Withdraw offer confirm and its toasts (useWithdrawOffer.tsx).
   "jp.wd.yourHelpr": "Your Helpr",
-  "jp.wd.notReady": "Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.",
-  "jp.wd.failed": "Your offer wasn't withdrawn. Try again.",
+  "jp.wd.notReady": "Withdrawing an offer isn’t ready yet. Your offer is still out; you can cancel the job instead.",
+  "jp.wd.failed": "Your offer wasn’t withdrawn. Try again.",
   "jp.wd.done": "Offer withdrawn. Your job is open to other Helprs again.",
   "jp.wd.doneUnpaid": "Offer withdrawn. Your job opens to other Helprs once its payment arrives.",
   "jp.wd.action": "Withdraw offer",

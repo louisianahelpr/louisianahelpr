@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20260831014020_add_message_content_length_check.sql | CHECK (content IS NULL OR char_length(content) <= 4000); | CHECK (content IS NULL OR char_length(content) <= 2000);
  * @mutate src/components/profile/CredentialsTab.tsx | const MAX_BUSINESS_NAME = 80; | const MAX_BUSINESS_NAME = 120;
  * @mutate supabase/functions/contact-support/index.ts | const MESSAGE_MAX = 5000 | const MESSAGE_MAX = 2000
- * @mutate src/pages/info/Support.tsx | const NAME_MIN = 2; | const NAME_MIN = 1;
+ * @mutate src/components/support/supportDraft.ts | const NAME_MIN = 2; | const NAME_MIN = 1;
  * @mutate src/lib/supportSubject.ts | const SUBJECT_MAX = 120; | const SUBJECT_MAX = 200;
  * @mutate supabase/functions/contact-support/index.ts | const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/ | const EMAIL_RE = /^[^\s@]+@[^\s@]+$/
  * @mutate supabase/functions/create-gift-card-checkout/index.ts | const MAX_MESSAGE_LEN = 140; | const MAX_MESSAGE_LEN = 100;
@@ -42,7 +42,7 @@ import { composeDisputeReason, disputeReasonsFor, DISPUTE_DETAILS_MIN } from "@/
 
 type Pair = { id: string; client: () => number | string; server: () => number | string };
 
-const SUPPORT_UI = "src/pages/info/Support.tsx";
+const SUPPORT_UI = "src/components/support/supportDraft.ts";
 const SUPPORT_FN = "supabase/functions/contact-support/index.ts";
 const GIFT_FN = "supabase/functions/create-gift-card-checkout/index.ts";
 

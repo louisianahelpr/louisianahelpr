@@ -9,10 +9,11 @@
  *   MUTANT=<name> node ...                                                   # each must FAIL
  *
  * Stubbed, and said so: tables cut to the columns read (Declutter's empty but for one offer); needs_you_reminder_quiet
- * false; declutter_notify_strict records; log_cron_defect records. The real sends table and its CHECK (20261102002011).
+ * false; the real declutter_notify_strict (realNotifyStrict.mjs); log_cron_defect records. The real sends table and its CHECK (20261102002011).
  */
 import os from "node:os";
 import { readFileSync } from "node:fs";
+import { realNotifyStrictSql } from "./realNotifyStrict.mjs";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
@@ -44,7 +45,10 @@ CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
 CREATE SCHEMA auth; CREATE TABLE auth.users (id uuid PRIMARY KEY);
 INSERT INTO auth.users VALUES ('${SELLER}'), ('${BUYER}');
 -- Row types the restated sms_claim_due declares (its behaviour is shopsAcceptRemindersSms.pglite.mjs).
-CREATE TABLE public.sms_messages (id uuid); CREATE TABLE public.notifications (id uuid);
+CREATE TABLE public.sms_messages (id uuid);
+CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, type text, title text, message text, link text,
+  created_at timestamptz DEFAULT now());
+CREATE TABLE public.profiles (user_id uuid);
 CREATE TABLE public.sms_consent (id uuid); CREATE TABLE public.notification_preferences (id uuid);
 ${tbl}
 CREATE TABLE public.declutter_items (id uuid PRIMARY KEY, title text);
@@ -57,15 +61,14 @@ CREATE TABLE public.declutter_refund_requests (id uuid PRIMARY KEY, order_id uui
 CREATE TABLE public.shops (id uuid PRIMARY KEY, name text);
 CREATE TABLE public.shop_orders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), shop_id uuid, buyer_id uuid, seller_id uuid,
   status text, accept_by timestamptz, is_seed boolean NOT NULL DEFAULT false);
-CREATE TABLE public.sent (user_id uuid, type text, title text, message text, link text);
+CREATE VIEW public.sent AS SELECT user_id, type, title, message, link FROM public.notifications;
 CREATE FUNCTION public.needs_you_reminder_quiet(timestamptz) RETURNS boolean LANGUAGE sql AS 'SELECT false';
-CREATE FUNCTION public.declutter_notify_strict(u uuid, ty text, ti text, m text, l text, a uuid DEFAULT NULL) RETURNS void LANGUAGE sql AS
-  $f$ INSERT INTO public.sent VALUES (u, ty, ti, m, l) $f$;
 CREATE TABLE public.defects (what text);
 CREATE FUNCTION public.log_cron_defect(a text, b text, c text, d jsonb) RETURNS void LANGUAGE sql AS $f$ INSERT INTO public.defects VALUES (c) $f$;
 INSERT INTO public.shops VALUES ('${SHOP}', 'Mimi''s Kitchen');
 INSERT INTO public.declutter_items VALUES ('${U(9)}', 'Lamp');
 `);
+await db.exec(realNotifyStrictSql());
 if (skip) {
   await db.exec(fnFrom("20261109224952_notices_card_fee_and_our_team.sql", "sweep_needs_you_reminders"));
 } else {
@@ -93,7 +96,7 @@ try {
     && /A new order at Mimi's Kitchen is waiting on you\. Next: accept or decline it by 8:00 PM today/.test(shopSent[0].message),
     "S016: the shop gets one \"Answer the new order\" reminder ~12 h before the order drops (not for one 20 h out, an accepted one or a test one)",
     JSON.stringify(shopSent) + JSON.stringify(await q(`SELECT * FROM public.defects`)));
-  check(shopSent[0]?.type === "new_offers", "S016: filed like the shop's other order notices (routed to the Shops Orders switch)");
+  check(shopSent[0]?.type === "shops_orders", "S016: filed under the Shops Orders switch, like the shop's other order notices");
   check((await q(`SELECT * FROM public.sent WHERE link LIKE '/declutter%'`)).length === 1, "Declutter's offer reminder is unchanged");
   await sweep();
   check((await q(`SELECT * FROM public.sent WHERE link = '/shops/dashboard'`)).length === 1, "S016: the same rung is never sent twice");

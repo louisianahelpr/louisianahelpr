@@ -11,6 +11,7 @@
  * @mutate scripts/giftGuideAmazonBeauty1124.mjs | "Kiehl's", "skincare", 30, L, "A rich avocado | "Kiehl's", "skincare", 3, L, "A rich avocado
  * @mutate scripts/giftGuideAmazonBeauty1124.mjs | const L = "2026-12-16"; | const L = "2026-12-31";
  * @mutate scripts/giftGuideAmazonBeauty1124.mjs |   ...(campaignEnds ? { campaignEnds } : {}), |   ...{},
+ * @mutate scripts/giftGuideAmazonBeauty1124.mjs | "Lancôme Monsieur Big Mascara, Mini" | "Lancôme Monsieur Big Mascara"
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -47,6 +48,18 @@ describe("Her: the owner's 48 Amazon beauty picks (11-24)", () => {
   it("the module holds exactly her 48, in her page's order", () => {
     expect(PAGE.length).toBe(48);
     expect(HER_AMAZON_BEAUTY_1124_ROWS.map((r) => r[0])).toEqual(PAGE.map((r) => r[0]));
+  });
+
+  // V-031: a $30 mascara or a $20-and-up serum at $8 with no size read as a scam or a pricing mistake. These four are the
+  // brands' minis, so both the module and the page say so.
+  it("the four mini sizes say Mini in their name", () => {
+    for (const asin of ["B0DNLC5T7S", "B08P541DPH", "B00DNGVPZW", "B074G4J1KK"]) {
+      expect(HER_AMAZON_BEAUTY_1124_ROWS.find((r) => r[0] === asin)?.[3], asin).toMatch(/, Mini$/);
+      const rows = her.filter((p) => p.href.includes(`/dp/${asin}`));
+      expect(rows.length, asin).toBeLessThanOrEqual(1); // hidden while sold out
+      for (const p of rows) expect(p.name, asin).toMatch(/, Mini$/);
+    }
+    expect(her.filter((p) => /, Mini$/.test(p.name)).length).toBeGreaterThan(0);
   });
 
   // Both the generated page and what the module builds now (so a module edit fails here before anyone regenerates).

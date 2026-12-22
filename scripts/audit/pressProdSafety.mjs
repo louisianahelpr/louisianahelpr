@@ -945,6 +945,7 @@ export const STRIPE_WRITE_FUNCTIONS = new Set([
   "create-bgc-payment",
   "create-boost-payment",
   "declutter-card", // Checkout (setup) + customers.create
+  "wallet-cards", // Checkout (setup), customers.update, paymentMethods.detach
   "declutter-checkout", // Checkout sessions create / expire
   "declutter-money", // cron: refunds.create + transfers.create (Declutter slice 4)
   "shop-checkout", // Shops M1: Checkout sessions create / expire, holds captured / cancelled

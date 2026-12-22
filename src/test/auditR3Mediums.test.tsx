@@ -5,7 +5,7 @@
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |       <h2 className="sr-only">{t("mny.earned")}</h2> |       <h2 className="font-display font-bold text-ds-17">{t("mny.earned")}</h2>
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |             <div className="flex items-center gap-1.5 mb-1">\n              <span className="sr-only">{t("mny.tips")}</span> |             <div className="flex items-center gap-1.5 mb-1">\n              <Gift className="w-3 h-3 text-primary" />\n              <span className="sr-only">Tips</span>
  * @mutate src/pages/profile/giftCards/WhatIsThis.tsx |     <p className="font-sans text-ds-14 leading-relaxed text-muted-foreground" data-gift-intro=""> |     <p className="rounded-[20px] bg-muted p-5" data-gift-intro="">
- * @mutate src/pages/posts/EditJobDialog.tsx |         <DialogHero title="Edit job" /> |         <DialogHero title={title ? `"${title}"` : "Edit job"} />
+ * @mutate src/pages/posts/EditJobDialog.tsx |         <DialogHero title={wordInLang("ej.title", "Edit job")} /> |         <DialogHero title={title ? `"${title}"` : "Edit job"} />
  * @mutate src/pages/posts/EditJobDialog.tsx |       <DialogContent keepClose> |       <DialogContent>
  * @mutate src/pages/posts/EditJobDialog.tsx | Leave the start time blank | Leave Start Time blank
  * @mutate src/pages/jobs/jobPage/NoApplicantsYet.tsx |       <h2 id="no-applicants-title" className="text-ds-17 font-semibold text-foreground">{t("jobPage.noApplicants")}</h2> |       <h2 id="no-applicants-title" className="font-display font-moment text-ds-28 font-semibold">{t("jobPage.noApplicants")}</h2>
@@ -49,7 +49,7 @@ describe("design audit round 3 fixes", () => {
 
   it("#19/#5/#20 Edit job: titled 'Edit job' with its X, sentence-case labels, plain copy", () => {
     const edit = code("src/pages/posts/EditJobDialog.tsx");
-    expect(edit).toMatch(/<DialogContent keepClose>\s*<DialogHero title="Edit job" \/>/);
+    expect(edit).toMatch(/<DialogContent keepClose>\s*<DialogHero title=\{wordInLang\("ej\.title", "Edit job"\)\} \/>/);
     expect(edit).toMatch(/data-edit-job-name="">\{job\.title\}/);
     expect(edit).not.toMatch(/uppercase tracking-\[0\.06em\]/);
     expect((edit.match(/<Label [^>]*text-ds-14 font-sans font-semibold text-foreground/g) ?? []).length).toBeGreaterThan(8);

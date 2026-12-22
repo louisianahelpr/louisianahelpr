@@ -76,7 +76,7 @@ describe("You › Settings in Spanish (F410c)", () => {
 
   it("in English the screen is unchanged", () => {
     renderSettings();
-    expect(screen.getByRole("region", { name: "Look" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Look and language" })).toBeTruthy();
     expect(drawnWords()).toContain("Color and text");
     expect(drawnWords()).toContain("Log out");
   });
@@ -92,7 +92,7 @@ describe("You › Settings in Spanish (F410c)", () => {
     const same = new Set<string>(Object.entries(enSettings).filter(([k, v]) => es[k as keyof typeof es] === v).map(([, v]) => v));
     const left = words.filter((w) => english.has(w) && !same.has(w));
     expect(left).toEqual([]);
-    expect(screen.getByRole("region", { name: "Apariencia" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Apariencia e idioma" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Su cuenta" })).toBeTruthy();
     expect(words).toContain("Color y texto");
     expect(words).toContain("Cerrar sesión");

@@ -241,9 +241,10 @@ describe("Q5-117: You, profiles, settings", () => {
 
   it("FTU-0647 (share text and people count): the shared words carry the site; cancelled jobs add no one", () => {
     const src = code("src/pages/profile/HelprWrapped.tsx");
-    expect(src).toContain("text: `I ${summary} on Louisiana Helpr this year! 🎉 louisianahelpr.com`,");
+    expect(src).toContain("`I ${summary} on Louisiana Helpr this year! 🎉 louisianahelpr.com`, { summary }),");
     expect(src).not.toContain("@LouisianaHelpr");
-    expect(src).toContain('...posted.filter((j) => j.status === "completed").map((j) => j.helper_id)');
+    expect(src).toContain('const finished = postedRows.filter((j) => j.status === "completed" && inYear(serviceDate(j)));');
+    expect(src).toContain("...finished.map((j) => j.helper_id).filter(Boolean) as string[]");
   });
 
   it("FTU-0642: removing a pet says its care sheet also leaves any job it's attached to", () => {
@@ -273,8 +274,8 @@ describe("Q5-117: You, profiles, settings", () => {
 
   it("FTU-0643: the phone card shows the microchip number, 'Add pet' casing, no nested scrollers on desktop", () => {
     const petCard = code("src/pages/profile/petProfiles/PetCard.tsx");
-    expect(petCard).toMatch(/<Fingerprint className="w-3 h-3" \/> Microchip ID\s*<\/p>\s*<p[^>]*>\{pet\.microchip_id\}<\/p>/);
-    expect(code("src/pages/profile/petProfiles/PetForm.tsx")).toContain(': "Add pet";');
+    expect(petCard).toMatch(/<Fingerprint className="w-3 h-3" \/> \{wordInLang\("[^"]+", "Microchip ID"\)\}\s*<\/p>\s*<p[^>]*>\{pet\.microchip_id\}<\/p>/);
+    expect(code("src/pages/profile/petProfiles/PetForm.tsx")).toContain(': wordInLang("jt.pets.addPet", "Add pet");');
     const page = code("src/pages/profile/PetProfiles.tsx");
     expect(page).not.toContain("max-h-[calc(100dvh-16rem)]");
     expect(page).not.toContain("max-h-[calc(100dvh-10rem)]");

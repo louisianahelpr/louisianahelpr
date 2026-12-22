@@ -12,6 +12,7 @@
 // take-home is withheld) and too few MARKET jobs in it (the market median is
 // withheld). One being short says nothing about the other.
 
+import { wordInLang } from "@/lib/i18n/inLang";
 import { AnalyticsPanel } from "@/components/analytics/AnalyticsPanel";
 import { NotEnoughYet } from "@/components/analytics/NotEnoughYet";
 import {
@@ -43,20 +44,17 @@ export function CategoryPanel({
 
   if (rows.length === 0) {
     return (
-      <AnalyticsPanel title="What pays you best" caption={`Completed jobs · last ${windowLabel}`}>
-        <NotEnoughYet what="a breakdown by job type" have={0} need={1} unit="completed jobs" />
+      <AnalyticsPanel title={wordInLang("mny.an.pays", "What pays you best")} caption={wordInLang("mny.an.completedLast", `Completed jobs · last ${windowLabel}`, { window: windowLabel })}>
+        <NotEnoughYet what={wordInLang("mny.an.whatTypes", "a breakdown by job type")} have={0} need={1} unit={wordInLang("mny.an.unitJobs", "completed jobs")} />
       </AnalyticsPanel>
     );
   }
 
   return (
     <AnalyticsPanel
-      title="What pays you best"
+      title={wordInLang("mny.an.pays", "What pays you best")}
       caption={
-        <>
-          Your completed jobs, last {windowLabel}. Market medians are posted budgets in{" "}
-          {scopeLabel(market)} over the last {market?.window_days ?? 180} days.
-        </>
+        wordInLang("mny.an.paysCaption", `Your completed jobs, last ${windowLabel}. Market medians are posted budgets in ${scopeLabel(market)} over the last ${market?.window_days ?? 180} days.`, { window: windowLabel, where: scopeLabel(market), days: market?.window_days ?? 180 })
       }
     >
       <ul className="space-y-2.5">
@@ -67,10 +65,10 @@ export function CategoryPanel({
                 className="text-ds-13 font-semibold truncate"
                 style={{ color: "hsl(var(--ink-deep))" }}
               >
-                {r.label}
+                {wordInLang(`jc.${r.category}`, r.label)}
               </span>
               <span className="text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-                {r.jobs} {r.jobs === 1 ? "job" : "jobs"}
+                {r.jobs === 1 ? wordInLang("mny.an.jobOne", "1 job") : wordInLang("mny.an.jobMany", `${r.jobs} jobs`, { n: r.jobs })}
               </span>
               <span
                 className="ml-auto text-ds-13 font-semibold tabular-nums shrink-0"
@@ -102,12 +100,13 @@ export function CategoryPanel({
             >
               {r.medianTakeHome !== null ? (
                 <span className="tabular-nums">
-                  Typical take-home {money(r.medianTakeHome)}/job
+                  {wordInLang("mny.an.typical", `Typical take-home ${money(r.medianTakeHome)}/job`, { amount: money(r.medianTakeHome) })}
                 </span>
               ) : (
                 <span>
-                  Typical take-home needs {floors.category_jobs - r.jobs} more{" "}
-                  {floors.category_jobs - r.jobs === 1 ? "job" : "jobs"}
+                  {floors.category_jobs - r.jobs === 1
+                    ? wordInLang("mny.an.typicalOne", "Typical take-home needs 1 more job")
+                    : wordInLang("mny.an.typicalMany", `Typical take-home needs ${floors.category_jobs - r.jobs} more jobs`, { n: floors.category_jobs - r.jobs })}
                 </span>
               )}
               {/* Three cases, and the middle one is the easy thing to miss:
@@ -117,17 +116,17 @@ export function CategoryPanel({
                   number is not. */}
               {r.marketMedianBudget !== null && r.medianBudget !== null && (
                 <span className="tabular-nums">
-                  Your budget {money(r.medianBudget)} vs market {money(r.marketMedianBudget)}
+                  {wordInLang("mny.an.budgetVs", `Your budget ${money(r.medianBudget)} vs market ${money(r.marketMedianBudget)}`, { yours: money(r.medianBudget), market: money(r.marketMedianBudget) })}
                 </span>
               )}
               {r.marketMedianBudget !== null && r.medianBudget === null && (
                 <span className="tabular-nums">
-                  Market median {money(r.marketMedianBudget)} across {r.marketJobs} postings
+                  {wordInLang("mny.an.marketMedian", `Market median ${money(r.marketMedianBudget)} across ${r.marketJobs} postings`, { amount: money(r.marketMedianBudget), n: r.marketJobs })}
                 </span>
               )}
               {r.marketMedianBudget === null && (
                 <span>
-                  Market rate: {r.marketJobs} of {floors.market_category_jobs} postings
+                  {wordInLang("mny.an.marketRate", `Market rate: ${r.marketJobs} of ${floors.market_category_jobs} postings`, { have: r.marketJobs, need: floors.market_category_jobs })}
                 </span>
               )}
             </div>

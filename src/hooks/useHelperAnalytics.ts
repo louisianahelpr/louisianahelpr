@@ -15,6 +15,7 @@
 //     function is the only path, which is why there is no "fall back to
 //     querying the tables" branch below — there is nothing to fall back to.
 
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
@@ -26,11 +27,12 @@ export const ANALYTICS_RANGES = [90, 365, 730] as const;
 export type AnalyticsRange = (typeof ANALYTICS_RANGES)[number];
 export const DEFAULT_ANALYTICS_RANGE: AnalyticsRange = 365;
 
-export const RANGE_LABELS: Record<AnalyticsRange, string> = {
-  90: "90 days",
-  365: "12 months",
-  730: "2 years",
-};
+/** The range's words ("90 days"), in the reader's language. */
+export function rangeLabel(range: AnalyticsRange): string {
+  if (range === 90) return wordInLang("mny.an.d90", "90 days");
+  if (range === 365) return wordInLang("mny.an.m12", "12 months");
+  return wordInLang("mny.an.y2", "2 years");
+}
 
 /**
  * Sentinel for "the migration has merged but db-deploy has not finished".

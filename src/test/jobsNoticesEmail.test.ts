@@ -12,10 +12,10 @@
  *   - the admins' "Job disputed" is never on it (test disputes must never mail the owner);
  *   - the three restated senders never skip the in-app row on a switch (#6).
  *
- * @mutate supabase/migrations/20261217110430_review_notices_emailed.sql |       'Date or time request withdrawn', 'New date or time not applied', 'Your new time wasn''t answered') THEN 'job_updates' |       'Date or time request withdrawn', 'New date or time not applied') THEN 'job_updates'
- * @mutate supabase/migrations/20261217110430_review_notices_emailed.sql |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work') THEN 'work_status' |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work', 'Job disputed') THEN 'work_status'
- * @mutate supabase/migrations/20261217110430_review_notices_emailed.sql |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!') THEN p_type |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!', 'Nobody sends this') THEN p_type
- * @mutate supabase/migrations/20261217110430_review_notices_emailed.sql |     WHEN p_type = 'review' AND (p_title IN ('You have a new review') OR p_title LIKE 'New review from %') THEN 'review' |     WHEN p_type = 'review' AND p_title IN ('Nobody gets this') THEN 'review'
+ * @mutate supabase/migrations/20261221212002_ftu0442_review_reminder_titles.sql |       'Date or time request withdrawn', 'New date or time not applied', 'Your new time wasn''t answered') THEN 'job_updates' |       'Date or time request withdrawn', 'New date or time not applied') THEN 'job_updates'
+ * @mutate supabase/migrations/20261221212002_ftu0442_review_reminder_titles.sql |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work') THEN 'work_status' |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work', 'Job disputed') THEN 'work_status'
+ * @mutate supabase/migrations/20261221212002_ftu0442_review_reminder_titles.sql |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!') THEN p_type |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!', 'Nobody sends this') THEN p_type
+ * @mutate supabase/migrations/20261221212002_ftu0442_review_reminder_titles.sql |     WHEN p_type = 'review' AND (p_title IN ('You have a new review') OR p_title LIKE 'New review from %') THEN 'review' |     WHEN p_type = 'review' AND p_title IN ('Nobody gets this') THEN 'review'
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -58,8 +58,11 @@ describe("Jobs notices email (Jobs audit 11-08 #2)", () => {
     // notice on the Job updates switch. 20261209235000 (job visits, owner 12-09) restates that with the visit notices'
     // titles on the Job updates switch.
     // 20261217110200 (JOB-180) restates that with the offer endings (accepted, withdrawn, lost) and the booking clash;
-    // 20261217110430 (JOB-377) restates that with the review notices themselves.
-    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261217110430_/);
+    // 20261217110430 (JOB-377) restates that with the review notices themselves;
+    // 20261221202007 (JOB-171) restates that with the hire offer;
+    // 20261221212002 (FTU-0442) restates that with the review reminders that name the person and the job.
+    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261221212002_/);
+    expect(matcher).toContain(`p_title LIKE 'How did % do on "%"?'`);
   });
   it("every listed title is written by a live sender (SQL or edge)", () => {
     const missing = listed.filter((t) => !ALL_SQL.includes(`'${t.replace(/'/g, "''")}'`) && !EDGE.includes(`"${t}"`));

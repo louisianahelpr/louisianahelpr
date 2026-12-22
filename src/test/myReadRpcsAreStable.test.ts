@@ -12,8 +12,8 @@
  * here; a new "my ..." writer is added to the list (each name says what it writes). Measured 2026-11-15: 15.
  * Behaviour (real Postgres): src/test/pglite/shopsMyCustomRequestsReadOnly.pglite.mjs (RED with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261217021244_shops_audit_ml_sho05.sql | shops_my_custom_requests()\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE | shops_my_custom_requests()\n RETURNS jsonb\n LANGUAGE plpgsql\n VOLATILE
- * @mutate supabase/migrations/20261217021244_shops_audit_ml_sho05.sql | 'status', CASE WHEN r.status = 'quoted' AND r.expires_at <= now() THEN 'expired' ELSE r.status END, | 'status', r.status,
+ * @mutate supabase/migrations/20261221212003_shops_custom_request_name_and_reopened.sql | shops_my_custom_requests()\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE | shops_my_custom_requests()\n RETURNS jsonb\n LANGUAGE plpgsql\n VOLATILE
+ * @mutate supabase/migrations/20261221212003_shops_custom_request_name_and_reopened.sql | 'status', CASE WHEN r.status = 'quoted' AND r.expires_at <= now() THEN 'expired' ELSE r.status END, | 'status', r.status,
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -39,11 +39,13 @@ const MY_WRITERS = [
   "save_my_job_post_draft",
   "save_my_phone",
   "shops_close_my_shop",
+  "shops_remove_my_special",
   "shops_save_my_pickup_address",
   "shops_save_my_shop",
   "shops_save_my_shop_all",
   "shops_set_my_faqs",
   "shops_set_my_links",
+  "shops_set_my_special",
 ];
 
 describe("my-read RPCs are STABLE", () => {

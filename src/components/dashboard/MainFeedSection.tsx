@@ -75,29 +75,19 @@ export function MainFeedSection({
         items={split.ordered}
         scrollElementRef={containerRef}
         getKey={(job) => job.id}
-        // Card renders ~83px tall (single-line title + one meta row) plus
-        // the 12px --list-gap row pitch (Q213a) — 95 tracks that instead of the generic
-        // 132 default, which was reserving ~60% more slot height than any
-        // row actually needs and reads as excess whitespace before
-        // measureElement corrects it.
-        // Design audit A J2 (11-08): hairline rows are ~88 px and touch (the hairline is the gap); only the photo
-        // hero (row 0) is still a card with the --list-gap under it.
-        estimateSize={88}
+        // A quiet row is ~79 px (title, one grey line, its padding) and rows touch: the hairline is the gap.
+        estimateSize={79}
         renderItem={(job, i) => (
           <>
           {i === deliveriesAt && deliveries}
-          {/* Gap between cards — `space-y-*` can't apply once the
-              virtualizer absolutely-positions rows, so the gap is bottom
-              padding measured as part of the row height. */}
           <div
-            className={i === 0 && job.photos?.[0] ? "pb-list" : undefined}
             onMouseEnter={() => setHoveredJobId?.(job.id)}
             onMouseLeave={() => setHoveredJobId?.(null)}
           >
             {i === split.fartherFrom && split.label && <FartherAwayDivider label={split.label} />}
             {i === split.quietFrom && <QuietLine />}
             {split.distanceLabels.has(job.id) && <AwayLabel label={split.distanceLabels.get(job.id)!} />}
-            <JobFeedCard job={job} index={i} hero={i === 0} recommended={job.id === recommendedBadgeId} common={common} />
+            <JobFeedCard job={job} index={i} recommended={job.id === recommendedBadgeId} common={common} />
           </div>
           </>
         )}

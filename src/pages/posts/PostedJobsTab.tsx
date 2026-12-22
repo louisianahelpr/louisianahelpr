@@ -1,23 +1,20 @@
 import { useCallback, useMemo } from "react";
-import { Button } from "@/components/ui/button";
-import { EyeOff, SearchX } from "lucide-react";
+import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { type Job, type EnrichedApplication } from "../../components/job-card/activityConstants";
 import { PostedJobCard } from "./PostedJobCard";
 import { ActivityBucketGroups, postedGroupWords } from "@/components/job-card/ActivityBucketGroups";
 import { PagedActivityList } from "@/components/job-card/PagedActivityList";
-import { postedActivityBucket } from "@/components/job-card/activityFilters";
-import { useBulkDismiss } from "@/pages/posts/useBulkDismiss";
-import { BulkDismissBar } from "@/pages/posts/BulkDismissBar";
+import { postedActivityBucket, postedCardCanHide } from "@/components/job-card/activityFilters";
+import { useAccountHiddenCards } from "@/pages/posts/hiddenCardsSync";
+import { AllCardsHidden, HideableCard, HideCardsBar, HideCardsLinks } from "@/pages/posts/HiddenCards";
 import type { TrackingData } from "@/components/JobTracking";
 import type { GroupHelperLite } from "@/hooks/useActivityData";
-import { BulkDismissibleWrapper } from "./postedJobs/BulkDismissibleWrapper";
 import { useApplicantSignals } from "./postedJobs/useApplicantSignals";
 import { useJobAnalytics } from "./postedJobs/useJobAnalytics";
 import { ApplicantsPanel } from "./postedJobs/ApplicantsPanel";
 import { RecurringVisitPayments } from "./postedJobs/RecurringVisitPayments";
 import { useLanguage } from "@/lib/i18n/language";
-import { toast } from "sonner";
 import { useApplicantsPanelInUrl } from "@/components/job-card/useManageDeepLink";
 import "@/lib/i18n/enJobPoster";
 
@@ -91,11 +88,6 @@ export interface PostedJobsTabProps {
    gesture that no longer exists, and it stacked with the "Get notified?"
    prompt (spec §3: one prompt at a time). */
 
-/** JOB-201: only a settled cancelled post can be long-pressed away; never a dispute or anything in Needs you. */
-function postedJobDismissible(job: Job, pendingApplicantCount: number): boolean {
-  return job.status === "cancelled" && postedActivityBucket(job, pendingApplicantCount) !== "needs_you";
-}
-
 /**
  * The end of the Posted list: a spacer that lets a short list sit at the top of
  * the panel. It used to carry "That's everything under this view. You also have
@@ -125,12 +117,9 @@ export const PostedJobsTab = ({
   // Area 03 H3: the group headings in the viewer's language (esJobPoster.ts).
   const { t } = useLanguage();
 
-  // Bulk-dismiss for cancelled posts — long-press a Cancelled card to
-  // enter selection mode, then bulk-hide them from view. The hide is
-  // local (localStorage, shared with the header count) so the audit
-  // record on the server stays intact.
-  const bulkDismiss = useBulkDismiss("posted");
-
+  // Hiding finished cards: press and hold one, or "Hide finished jobs". A list preference saved to the account
+  // (JOB-211); the job itself and its record are untouched.
+  const bulkDismiss = useAccountHiddenCards("posted", userId);
 
   // Trust-graph applicant signals (neighbor counts, completed counts,
   // repeat-hire %, on-time %, distances) batch-fetched for the selected
@@ -153,19 +142,16 @@ export const PostedJobsTab = ({
   // Applicants panel takes the richer jobAnalyticsMap entry instead.
   const { jobAnalyticsMap } = useJobAnalytics(jobs, applicantCounts);
 
-  // Filter the incoming jobs through the dismissed set so a previously
-  // hidden cancelled job stays hidden across re-renders. Only a settled
-  // cancelled job can be dismissed; anything else in the dismissed set is a
-  // stale entry and is rendered normally.
+  // A hidden card stays hidden across renders; an id on a card that may not hide is stale, and that card draws.
   // JOB-201 (12-03): a DISPUTED job is a live money case (Needs you), and a
   // cancelled one with a back-out notice still waits on the poster. Neither
   // can be hidden: the status box and the nav badge kept counting a card
   // that was gone, with no way to bring it back.
-  const canDismiss = (j: Job) => postedJobDismissible(j, pendingApplicantCounts?.[j.id] ?? 0);
+  const canDismiss = (j: Job) => postedCardCanHide(j, pendingApplicantCounts?.[j.id] ?? 0);
   // JOB-218: how many of these posts are hidden right now (the "Show {n} hidden" way back).
   const hiddenCount = jobs.filter((j) => bulkDismiss.dismissed.has(j.id) && canDismiss(j)).length;
   const visibleJobs = useMemo(
-    () => jobs.filter((j) => !postedJobDismissible(j, pendingApplicantCounts?.[j.id] ?? 0) || !bulkDismiss.dismissed.has(j.id)),
+    () => jobs.filter((j) => !postedCardCanHide(j, pendingApplicantCounts?.[j.id] ?? 0) || !bulkDismiss.dismissed.has(j.id)),
     [jobs, bulkDismiss.dismissed, pendingApplicantCounts],
   );
 
@@ -218,16 +204,7 @@ export const PostedJobsTab = ({
       />
     );
     if (!canDismiss(job)) return card;
-    return (
-      <BulkDismissibleWrapper
-        selectionMode={bulkDismiss.selectionMode}
-        selected={bulkDismiss.selected.has(job.id)}
-        onLongPress={() => bulkDismiss.enterSelectionMode(job.id)}
-        onTapInSelection={() => bulkDismiss.toggleSelected(job.id)}
-      >
-        {card}
-      </BulkDismissibleWrapper>
-    );
+    return <HideableCard hidden={bulkDismiss} jobId={job.id}>{card}</HideableCard>;
   };
 
   // FTU-0263/FTU-0412: no empty branch here. JobListPage draws ActivityEmptyState whenever the filtered list is
@@ -237,7 +214,9 @@ export const PostedJobsTab = ({
   // filter — both modes render the already-filtered list. "All" groups by
   // whose move it is under headers; a specific status renders a flat list. The applicants full-screen modal renders below
   // as a sibling so it surfaces in either mode.
-  const listView = groupByStatus ? (
+  const listView = visibleJobs.length === 0 && hiddenCount > 0 ? (
+    <AllCardsHidden hidden={bulkDismiss} hiddenCount={hiddenCount} />
+  ) : groupByStatus ? (
     <ActivityBucketGroups
       items={visibleJobs}
       getKey={(job) => job.id}
@@ -245,19 +224,6 @@ export const PostedJobsTab = ({
       renderItem={renderJobCard}
       labels={postedGroupWords(t)}
       revealKey={highlightJobId ?? null}
-    />
-  ) : visibleJobs.length === 0 && hiddenCount > 0 ? (
-    // JOB-218 (audit 12-03): every card here is one the poster hid; say so, with the way back.
-    <EmptyState
-      variant="inline"
-      icon={EyeOff}
-      title={t("jp.bulkAllHidden")}
-      body={null}
-      action={
-        <Button type="button" variant="outline" size="sm" data-bulk-show-hidden="" onClick={bulkDismiss.undismissAll}>
-          {t("jp.bulkShowHidden", { n: hiddenCount })}
-        </Button>
-      }
     />
   ) : visibleJobs.length === 0 ? (
     <EmptyState
@@ -315,37 +281,14 @@ export const PostedJobsTab = ({
       {/* Q210(b): $300+ recurring visits the payer must confirm on-session. */}
       {/* "Post a job" is the Jobs & Posts top bar's "+" (owner, 2026-10-19); no second pill here. */}
       <RecurringVisitPayments userId={userId} />
-      {/* FTU-0247: a visible way in, not only a long-press (a mouse can't long-press). It shows in the grouped All
-          view too, where the Cancelled group sits, whenever there's a post that can be hidden (JOB-201 rule). */}
-      {!bulkDismiss.selectionMode && visibleJobs.some(canDismiss) && (
-        <Button type="button" variant="link" size="sm" data-bulk-hide-start="" onClick={() => bulkDismiss.enterSelectionMode()} className="self-end px-1 -my-2 text-ds-11 font-semibold text-muted-foreground">
-          {t("jp.bulkSelect")}
-        </Button>
-      )}
-      {!bulkDismiss.selectionMode && hiddenCount > 0 && visibleJobs.length > 0 && (
-        <Button type="button" variant="link" size="sm" data-bulk-show-hidden="" onClick={bulkDismiss.undismissAll} className="self-end px-1 -my-2 text-ds-11 font-semibold text-muted-foreground">
-          {t("jp.bulkShowHidden", { n: hiddenCount })}
-        </Button>
-      )}
+      <HideCardsLinks hidden={bulkDismiss} canHideAny={visibleJobs.some(canDismiss)} hiddenCount={hiddenCount} anyVisible={visibleJobs.length > 0} />
       {listView}
 
       {/* Fills the panel's leftover height on a short list. */}
       <ListTail />
 
-      {/* Sticky bottom bulk-dismiss bar — surfaces only in selection
-          mode. Long-pressing a Cancelled card enters this mode. */}
-      {bulkDismiss.selectionMode && (
-        <BulkDismissBar
-          selectedCount={bulkDismiss.stats.selectedCount}
-          onDismiss={() => {
-            // FTU-0247: say what happened and let it be taken back.
-            const ids = [...bulkDismiss.selected];
-            bulkDismiss.dismissSelected();
-            toast(t("jp.bulkHidden"), { action: { label: t("jp.bulkUndo"), onClick: () => bulkDismiss.undismissIds(ids) } });
-          }}
-          onCancel={bulkDismiss.exitSelectionMode}
-        />
-      )}
+      {/* Fixed above the dock while selecting. */}
+      <HideCardsBar hidden={bulkDismiss} />
 
       {/* Applicants full-screen comparison view */}
       {selectedJob && (

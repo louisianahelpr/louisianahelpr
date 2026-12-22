@@ -90,7 +90,7 @@ describe("Accept job on an unfunded job (Q320)", () => {
     const app = { id: "app-1", job_id: "job-1", helper_id: "user-1" } as unknown as Application;
     await act(async () => { await result.current.handleHelperResponse(app, true); });
     expect(toastError).toHaveBeenCalledWith(UNFUNDED_AWARD_COPY);
-    expect(toastError).not.toHaveBeenCalledWith("Couldn't accept the job — please try again.");
+    expect(toastError).not.toHaveBeenCalledWith("Couldn’t accept the job. Try again.");
     expect(refresh).toHaveBeenCalled();
   });
 
@@ -107,7 +107,7 @@ describe("Accept job on an unfunded job (Q320)", () => {
     await act(async () => { await result.current.handleHelperResponse(app, true); });
     expect(rpcNames).toEqual(["accept_job_offer"]);
     expect(written.filter((w) => w.table === "jobs")).toEqual([]);
-    expect(toastError).toHaveBeenCalledWith("Couldn't accept the job — please try again.");
+    expect(toastError).toHaveBeenCalledWith("Couldn’t accept the job. Try again.");
   });
 
   // Q1214 (3): a deadlock victim (the hourly sweep held the job) is told

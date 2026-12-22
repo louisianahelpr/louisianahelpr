@@ -30,7 +30,7 @@
  * that adds an extra row under its toggle; the old Jobs gap under the bar).
  *
  * @mutate src/pages/jobs/JobsSection.tsx | className="explore-header flex flex-col gap-1"> | className="explore-header flex flex-col gap-1 px-1">
- * @mutate src/components/sections/SectionScreen.tsx | ${barSearch ? "px-4" : "px-5"} | ${barSearch ? "px-5" : "px-5"}
+ * @mutate src/components/sections/SectionScreen.tsx | ${barSearch \|\| homeBack ? "px-4" : "px-5"} | ${barSearch \|\| homeBack ? "px-5" : "px-5"}
  * @mutate src/components/shops/ShopsHomeView.tsx |       <SectionSearchRow\n        value={query} |       <div className="h-10" />\n      <SectionSearchRow\n        value={query}
  */
 import { test, expect, type Browser } from "../prodTest";

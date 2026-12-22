@@ -8,7 +8,7 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 export function ListRefreshFailed({ onRetry }: { onRetry: () => void }) {
   return (
     <div role="status" className="mb-3 flex items-center justify-between gap-3 rounded-ds-md border border-[hsl(var(--destructive)/0.3)] bg-[hsl(var(--destructive)/0.06)] px-3 py-2 font-sans text-ds-13 text-foreground" data-list-refresh-failed="">
-      <span>{wordInLang("sys.refreshFailed", "Couldn't refresh. Showing what we had.")}</span>
+      <span>{wordInLang("sys.refreshFailed", "Couldn’t refresh. Showing what we had.")}</span>
       <InlineTextButton onClick={onRetry} className="min-h-11 shrink-0 font-semibold underline">
         {wordInLang("sys.refreshFailedRetry", "Try again")}
       </InlineTextButton>

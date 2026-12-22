@@ -167,7 +167,7 @@ export function ActiveJobSection({
     if (error) {
       hapticError();
       report(error, { tags: { source: "ActiveJobSection.helperAbortJob" } });
-      const fallback = "We couldn’t send that — check your connection and try again.";
+      const fallback = "We couldn’t send that. Check your connection and try again.";
       const code = await rpcErrorCode("helper_abort_job", error); // waits for the words, so `copy` below has them
       const copy = rpcErrorMessage("helper_abort_job", error) ?? fallback;
       if (code === "job_already_completed" || code === "job_not_found" || code === "not_authorized") {
@@ -201,12 +201,12 @@ export function ActiveJobSection({
     setAbortOpen(false);
     toast.warning(
       result?.action === "temp_ban"
-        ? "We told the person who posted this job — third strike: your account is suspended for 7 days."
+        ? "We told the person who posted this job. Third strike: your account is suspended for 7 days."
         : result?.action === "warning"
-          ? "We told the person who posted this job — final warning. One more strike is a 7-day suspension."
+          ? "We told the person who posted this job. Final warning. One more strike is a 7-day suspension."
           : outcome === "disputed"
             ? "We told the person who posted this job. Our team will review what you’re owed."
-            : "We told the person who posted this job, and they'll get every cent back if they don't hire someone else. This counts as a reliability strike.",
+            : "We told the person who posted this job, and they’ll get every cent back if they don’t hire someone else. This counts as a reliability strike.",
     );
   };
 

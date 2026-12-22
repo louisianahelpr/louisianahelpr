@@ -51,6 +51,4 @@ export interface JobCardProps {
    * popup read as a card in a card). Everything below the wrapper is unchanged; only its paint is dropped.
    */
   bare?: boolean;
-  /** Board 6: the feed's first card, with the 16:10 picture band on top. */
-  hero?: boolean;
 }

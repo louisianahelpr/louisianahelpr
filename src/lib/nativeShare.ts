@@ -235,7 +235,7 @@ export async function shareNative(content: ShareContent): Promise<ShareOutcome> 
     } catch {
       /* clipboard also unavailable — fall through to the error toast */
     }
-    toast.error("Couldn't share — try again.");
+    toast.error("Couldn’t share. Try again.");
     return "failed";
   }
 }
@@ -336,8 +336,8 @@ export async function shareFileNative(content: ShareFileContent): Promise<ShareF
       fileUri = written.uri;
     } catch (err) {
       report(err, { severity: "error", tags: { source: `${source}.writeFile` } });
-      toast.error("Couldn't prepare the file", {
-        description: "Your device wouldn't let the app save it. Try again.",
+      toast.error("Couldn’t prepare the file", {
+        description: "Your device wouldn’t let the app save it. Try again.",
       });
       return "failed";
     }
@@ -349,7 +349,7 @@ export async function shareFileNative(content: ShareFileContent): Promise<ShareF
     } catch (err) {
       if (isUserCancellation(err)) return "cancelled";
       report(err, { severity: "error", tags: { source: `${source}.share` } });
-      toast.error("Couldn't open the share sheet", { description: "Try again." });
+      toast.error("Couldn’t open the share sheet", { description: "Try again." });
       return "failed";
     }
   }
@@ -371,7 +371,7 @@ export async function shareFileNative(content: ShareFileContent): Promise<ShareF
   } catch (err) {
     if (isUserCancellation(err)) return "cancelled";
     report(err, { severity: "error", tags: { source: `${source}.download` } });
-    toast.error("Couldn't download the file — try again.");
+    toast.error("Couldn’t download the file. Try again.");
     return "failed";
   }
 }

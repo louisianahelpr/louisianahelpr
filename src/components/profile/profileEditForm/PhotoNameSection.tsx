@@ -49,7 +49,7 @@ export function avatarCaption(rejection: AvatarPhotoRejection | null, uploadedTh
       return wordInLang("pef.photoLoadError", "We couldn't load your photo. Tap to try another.");
     default:
       // F099 (owner UI audit 11-09): the screen is used on a computer too, so it says click or tap.
-      return wordInLang("pef.photoTap", "Tap your photo to change it."); // design audit 11-17 #29
+      return wordInLang("pef.photoTap", "Tap your photo to change it. A clear photo of your face works best."); // design audit 11-17 #29; V-162: the face hint, never a requirement
   }
 }
 

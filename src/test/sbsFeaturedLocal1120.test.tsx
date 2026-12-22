@@ -173,7 +173,7 @@ describe("the migration", () => {
 });
 
   // Holiday audit 1121 area 5 #17: the unticked box says what to do.
-  // @mutate src/content/sbsFeaturedLocal.ts | : "Tick this box to confirm you're taking part in Small Business Saturday.", | : "This list is for businesses taking part in Small Business Saturday.",
+  // @mutate src/content/sbsFeaturedLocal.ts |     participating: "Tick this box to confirm you're taking part in Small Business Saturday.", |     participating: "This list is for businesses taking part in Small Business Saturday.",
 describe("the form", () => {
   it("checks before sending and never sends an invalid request", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");

@@ -20,6 +20,7 @@
  * @mutate ios/App/App.xcodeproj/project.pbxproj | path = es.lproj/InfoPlist.strings; | path = es.lproj/Missing.strings;
  * @mutate src/components/landing/LiveJobsSection.tsx |         const { supabase } = await import("@/integrations/supabase/client"); |         const feeWaits = await feeCentsP; const { supabase } = await import("@/integrations/supabase/client");
  * @mutate src/pages/info/SupportAi.tsx | This might answer it, from our Help center | This might answer it, from our Help Center
+ * @mutate src/lib/i18n/enFrontDoor.ts | This might answer it, from our Help center | This might answer it, from our Help Center
  * @mutate src/lib/i18n/enMoneyPages.ts | "We couldn't find that in our Help center." | "We couldn't find that in our Help Center."
  */
 import { readFileSync } from "node:fs";
@@ -294,6 +295,7 @@ describe("Q4-01 support naming", () => {
     expect(pageTitle).toBe("Help center");
     const supportAi = code("src/pages/info/SupportAi.tsx");
     expect(supportAi).toContain(`This might answer it, from our ${pageTitle}`);
+    expect(enFrontDoor["fd.sup.ai.heading"]).toBe(`This might answer it, from our ${pageTitle}`);
     expect(enMoneyPages["mny.h.byAi"]).toContain(`from our ${pageTitle}.`);
     expect(enMoneyPages["mny.h.notFound"]).toBe(`We couldn't find that in our ${pageTitle}.`);
     // Inventory: every user-facing English line on these two screens that names the help pages.

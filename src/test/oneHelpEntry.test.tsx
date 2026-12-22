@@ -1,5 +1,5 @@
 /**
- * UX-6 (owner approved 2026-10-29): one Help entry on every signed-in screen. It opens Get help now with the shared
+ * UX-6 (owner approved 2026-10-29): one Help entry on every signed-in screen. It opens Contact support with the shared
  * "within a few hours" promise and goes to the same /support form as the job page's GetHelpNow. Renders the REAL
  * HelpEntry and follows its navigation; pins the shared mounts.
  *
@@ -10,9 +10,9 @@
  * @mutate src/components/help/HelpEntry.tsx | const SUPPORT_PATH = "/support?topic=message"; | const SUPPORT_PATH = "/support";
  * @mutate src/components/help/HelpEntryPanel.tsx | <p className="text-ds-13 text-muted-foreground">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p> | <p className="text-ds-13 text-muted-foreground">We'll get back to you.</p>
  * @mutate src/components/DesktopTopNav.tsx | <HelpEntry showLabel /> | {null}
- * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Help" },\n |
+ * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Contact support" },\n |
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : onSelectTab(key))} | onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : key === "support" ? undefined : onSelectTab(key))}
- * @mutate src/components/profile/profileLanding/YouMenu.tsx |   support: "Questions, the tour, a real person",\n}; |   support: "",\n};
+ * @mutate src/components/profile/profileLanding/YouMenu.tsx |   support: "Messages to our team",\n}; |   support: "",\n};
  * @mutate src/components/PageHeader.tsx | <HelpEntry /> | {null}
  * @mutate src/components/help/HelpEntry.tsx | if (!user \|\| pathname.startsWith("/admin")) return null; | if (pathname.startsWith("/admin")) return null;
  * @mutate src/components/help/HelpEntry.tsx | if (!user \|\| pathname.startsWith("/admin")) return null; | if (!user) return null;
@@ -55,15 +55,15 @@ describe("the one Help entry", () => {
   });
   afterEach(() => __resetLangForTests());
 
-  it("opens Get help now with the few-hours promise and goes to the talk-to-a-person form", async () => {
+  it("opens Contact support with the few-hours promise and goes to the talk-to-a-person form", async () => {
     mount();
-    expect(screen.queryByText("Get help now")).toBeNull();
+    expect(screen.queryByText("Contact support")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
     expect(await screen.findByText(SUPPORT_REPLY_PROMISE)).toBeTruthy();
     expect(SUPPORT_REPLY_PROMISE).toContain("within a few hours");
-    fireEvent.click(screen.getByRole("button", { name: "Get help now" }));
+    fireEvent.click(screen.getByRole("button", { name: "Contact support" }));
     expect(screen.getByTestId("where").textContent).toBe("/support?topic=message");
-    expect(screen.queryByText("Get help now")).toBeNull();
+    expect(screen.queryByText("Contact support")).toBeNull();
   });
 
   it("is not on a guest's screen", () => {
@@ -93,11 +93,11 @@ describe("the one Help entry", () => {
     );
     const row = document.querySelector('[data-you-row="support"]') as HTMLElement;
     expect(row, "no Help row in the You menu").toBeTruthy();
-    expect(row.querySelector('[data-you-label="support"]')?.textContent).toBe("Help");
-    expect(row.querySelector('[data-you-caption="support"]')?.textContent).toBe("Questions, the tour, a real person");
+    expect(row.querySelector('[data-you-label="support"]')?.textContent).toBe("Contact support");
+    expect(row.querySelector('[data-you-caption="support"]')?.textContent).toBe("Messages to our team");
     fireEvent.click(row);
     expect(opened).toEqual(["support"]);
-    expect(TAB_TITLES.support).toBe("Help");
+    expect(TAB_TITLES.support).toBe("Contact support");
   });
 
   it("#238 (12-2): in Español the Help button is named Ayuda, and neither file hard-codes an English Help label", async () => {

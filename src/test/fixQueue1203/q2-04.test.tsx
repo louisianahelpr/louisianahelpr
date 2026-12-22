@@ -11,8 +11,8 @@
  *   SHO-478  a 409 refusal was a toast; step 2 showed nothing.
  *   SHO-008  a found shop answered "noindex, follow" even with Shops open to everyone; vercel.json noindexed /shops/*.
  *
- * @mutate supabase/migrations/20261217025000_shops_captured_words_name_the_gift.sql |     EXCEPTION WHEN OTHERS THEN\n      v_task_err := SQLERRM; |     EXCEPTION WHEN no_data_found THEN\n      v_task_err := SQLERRM;
- * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |     ELSIF r.step = 'shop_order' AND v_last_call AND r.deadline <= v_night_end THEN | ELSIF false THEN
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |     EXCEPTION WHEN OTHERS THEN\n      v_task_err := SQLERRM; |     EXCEPTION WHEN no_data_found THEN\n      v_task_err := SQLERRM;
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |     ELSIF r.step = 'shop_order' AND v_last_call AND r.deadline <= v_night_end THEN | ELSIF false THEN
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && failed && !checking) return <ShopsCheckFailed | if (false) return <ShopsCheckFailed
  * @mutate src/pages/shops/ShopPage.tsx |   if (failed && lastAnswer === null) return | if (false) return
  * @mutate src/hooks/useDeleteAccount.ts |       if (refused) setRefusal(refused); |       if (false) setRefusal(refused);
@@ -110,7 +110,7 @@ beforeEach(() => {
 describe("SHO-257: Accept records the capture even when the Helpr task can't open", () => {
   it("SHO-257: shop_order_captured opens the task inside its own EXCEPTION block and falls back to a pickup", () => {
     const d = defs.get("shop_order_captured");
-    expect(d?.file).toContain("20261217025000_shops_captured_words_name_the_gift.sql"); // SHO-485 restated it (words only)
+    expect(d?.file).toContain("20261221210904_shops_notices_name_and_open_the_order.sql"); // SHO-485, then SHO-488/489, restated it (words and links only)
     const f = def("shop_order_captured");
     const open = f.indexOf("PERFORM public.shop_delivery_open_task(o.id);");
     expect(open).toBeGreaterThan(0);
@@ -131,7 +131,7 @@ describe("SHO-257: Accept records the capture even when the Helpr task can't ope
 // ── SHO-226 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 describe("SHO-226: quiet hours no longer eat a shop's order reminders", () => {
   it("SHO-226: the sweep sends a shop order's overnight rung in the last half hour before quiet hours", () => {
-    expect(defs.get("sweep_needs_you_reminders")?.file).toContain("20261217023052_shops_order_notices_retire.sql"); // restated by Q4-46 (DEC-242 / DEC-461), then SHO-492 (the shop reminder's ref); these lines verbatim
+    expect(defs.get("sweep_needs_you_reminders")?.file).toContain("20261221210904_shops_notices_name_and_open_the_order.sql"); // restated by Q4-46 (DEC-242 / DEC-461), then SHO-492 (the shop reminder's ref), then SHO-488/489 (names and opens the order); these lines verbatim
     const f = def("sweep_needs_you_reminders");
     expect(f).toContain("v_last_call boolean := (p_now AT TIME ZONE 'America/Chicago')::time >= time '20:20';");
     expect(f).toContain("v_night_end timestamptz := (((p_now AT TIME ZONE 'America/Chicago')::date + 1) + time '08:00') AT TIME ZONE 'America/Chicago';");
@@ -232,9 +232,9 @@ describe("SHO-478: a refused deletion stays on screen, says what to do, and link
     expect(result.current.dialogProps.open).toBe(true);
     expect(result.current.dialogProps.deletingAccount).toBe(false);
     expect(toastError).not.toHaveBeenCalled();
-    invoke.mockResolvedValueOnce(refused({ error: "Couldn't verify account state. Please try again." }, 500));
+    invoke.mockResolvedValueOnce(refused({ error: "Couldn't verify account state. Try again." }, 500));
     act(() => { result.current.dialogProps.onDelete(async () => true); });
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn't verify account state. Please try again."));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn't verify account state. Try again."));
     expect(result.current.dialogProps.refusal).toBeNull();
   });
 
@@ -330,7 +330,7 @@ describe("SHO-478: a refused deletion stays on screen, says what to do, and link
 
   it("FTU-0609: the check fails open: a 500, an older deploy's 400 or a throw shows nothing and no toast", async () => {
     const { useDeleteAccount } = await import("@/hooks/useDeleteAccount");
-    for (const answer of [refused({ error: "Couldn't verify account state. Please try again." }, 500), refused({ error: "Invalid confirmation" }, 400)]) {
+    for (const answer of [refused({ error: "Couldn't verify account state. Try again." }, 500), refused({ error: "Invalid confirmation" }, 400)]) {
       invoke.mockResolvedValueOnce(answer);
       const { result, unmount } = renderHook(() => useDeleteAccount(), { wrapper: wrap(client()) });
       act(() => { result.current.requestDelete(); });

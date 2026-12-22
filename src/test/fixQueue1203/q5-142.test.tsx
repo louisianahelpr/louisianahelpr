@@ -30,7 +30,7 @@ const toastFn = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
 vi.mock("sonner", () => ({ toast: toastFn }));
 
 import { toastWatching } from "@/components/declutter/declutterLightActions";
-import { EMPTY, formProblem, sellStepProblem } from "@/components/declutter/sellForm";
+import { EMPTY, formProblem } from "@/components/declutter/sellForm";
 import { rememberPendingDeclutterSave, takePendingDeclutterSave } from "@/lib/declutter/guestSave";
 import { useWatchToggle } from "@/components/declutter/useWatchToggle";
 import { ItemCard } from "@/components/declutter/DeclutterItemCard";
@@ -59,7 +59,6 @@ describe("Q5-142 Declutter Low findings", () => {
   it("FTU-1248: a free listing's address problem has no 'after they pay'", () => {
     const form = { ...EMPTY, title: "Old lamp", free: true, pickupAddress: "", areaLabel: "Mid-City" };
     expect(formProblem(form)).toBe("Add the pickup address. Only the person you give it to sees it.");
-    expect(sellStepProblem(4, form, 3)).toBe("Add the pickup address. Only the person you give it to sees it.");
     // A paid listing keeps its words.
     expect(formProblem({ ...form, free: false, price: "20" })).toBe("Add the pickup address. Buyers only see it after they pay.");
     expect(src("components/declutter/SellOneScreen.tsx")).toContain("formProblemWords(code, probe.free)");

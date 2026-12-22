@@ -7,10 +7,10 @@
  *
  * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql |      OR (NEW.title IN ('Order declined', 'Order not answered', 'Order could not go through')\n         AND NEW.link LIKE '/shops/orders%') |      OR (false)
  * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql |      OR (NEW.title IN ('Order dropped', 'Order withdrawn', 'Order cancelled', 'Order cancelled late', 'No-show recorded',\n                       'Order refunded', 'Preorder cancelled')\n         AND NEW.link LIKE '/shops/dashboard%') |      OR (false)
- * @mutate supabase/migrations/20261216120100_sho264_handover_nudge_words.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL) -- (b) SHO-264 |        AND true
- * @mutate supabase/migrations/20261216120100_sho264_handover_nudge_words.sql |             THEN 'If the work is done, tap "Mark complete" on the order. | THEN 'If they have it, tap "Handed over" on the order.
- * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |     format('New order: %s × "%s"%s for %s, $%s for you. | format('A new order: %s × "%s"%s for %s, $%s for you.
- * @mutate supabase/migrations/20261217025000_shops_captured_words_name_the_gift.sql |             ELSE ' Open Shops > Orders to see where to pick it up.' END, |             ELSE '' END,
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL) -- (b) SHO-264 |        AND true
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |             THEN 'If the work is done, tap "Mark complete" on the order. | THEN 'If they have it, tap "Handed over" on the order.
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |     format('%s ordered %s for %s ($%s for you). | format('%s wants %s for %s ($%s for you).
+ * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |             ELSE ' Open Shops > Orders to see where to pick it up.' END, |             ELSE '' END,
  * @mutate supabase/functions/_shared/noticeEs.ts | 'Pedido nuevo: {n} × "{q}" para el {day}, | 'New order: {n} × "{q}" para el {day},
  */
 import { describe, expect, it } from "vitest";
@@ -55,7 +55,7 @@ describe("SHO-264: the held nudge names the button each side has", () => {
 describe("SHO-244 / SHO-222: New order and Order accepted say what and what next", () => {
   it("the shop's New order names the item, its amount and the answer-by time; Order accepted says where to look", () => {
     const held = body("shop_mark_order_held");
-    expect(held).toContain(`format('New order: %s × "%s"%s for %s, $%s for you. Accept or decline by %s %s, or it''s cancelled and the buyer isn''t charged.'`);
+    expect(held).toContain(`format('%s ordered %s for %s ($%s for you). Accept or decline by %s %s, or it''s cancelled and the buyer isn''t charged.'`);
     expect(held).toContain("to_char(v_accept_by AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM')");
     expect(held).not.toContain("is waiting. Accept or decline it within 24 hours, or it drops.");
     const cap = body("shop_order_captured");

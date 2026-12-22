@@ -3,7 +3,7 @@
  * FTU-0535: the compact ID line on a hired Helpr's card says it blocks "I'm on my way" and can take up to a day.
  * FTU-0536: the ID reminder notice opens the job's Working card with the ID sheet, never Home.
  *
- * @mutate supabase/functions/payout-setup-reminders/index.ts | const link = payoutReady ? identityReminderLink(c.job_id) : | const link = payoutReady ? IDENTITY_REMINDER_LINK :
+ * @mutate supabase/functions/payout-setup-reminders/index.ts | const link = askForId ? identityReminderLink(c.job_id) : | const link = askForId ? IDENTITY_REMINDER_LINK :
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

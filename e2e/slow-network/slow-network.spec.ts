@@ -473,7 +473,7 @@ test(stepTitle("apply", "drop"), async ({ browser, request, journey }) => {
     // the newest Retry.
     await expect.poll(() => lost.at, { timeout: 60_000, message: "the apply request never reached the server" }).toBeGreaterThan(0);
     // The dialog closes on press (optimistic apply); a failure on the wire
-    // answers with a "Couldn't send your application through" toast whose
+    // answers with a "Couldn’t send your application through" toast whose
     // Retry is the user's way back (seen in run 35931277278's trace).
     const retry = page.getByRole("button", { name: /^Retry$/ }).last();
     await expect(retry, "a lost apply response left no Retry (hang or silent)").toBeVisible({ timeout: 60_000 });

@@ -291,7 +291,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
           context: { job_id: jobId, expected_fee_cents: expectedFeeCents ?? null },
         });
         hapticError();
-        toast.error(rpcErrorMessage("poster_cancel_job", error) ?? "The amount for your Helpr's time changed. Check the new amount and confirm again.");
+        toast.error(rpcErrorMessage("poster_cancel_job", error) ?? "The amount for your Helpr’s time changed. Check the new amount and confirm again.");
         setQuoteNonce((n) => n + 1);
         return;
       }
@@ -325,7 +325,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
         }
         // Never the error's own message: it is a raw code (lifecycleErrors.ts answers null for one it has no words
         // for, and for every code while its words are still loading).
-        throw new Error(rpcErrorMessage("poster_cancel_job", error) ?? "Couldn't cancel — please try again");
+        throw new Error(rpcErrorMessage("poster_cancel_job", error) ?? "Couldn’t cancel. Try again.");
       }
 
       const result = (verdict ?? {}) as {
@@ -346,9 +346,9 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
       // can no longer cancel someone's job without telling them.
 
       if (result.action === "warning") {
-        toast.warning("Cancellation warning (1 of 2) — cancelling again inside 24 hours of a start is a final warning.");
+        toast.warning("Cancellation warning (1 of 2). Cancelling again inside 24 hours of a start is a final warning.");
       } else if (result.action === "final_warning") {
-        toast.warning("Final warning — one more cancellation inside 24 hours of a start and your account is restricted for 7 days pending review.");
+        toast.warning("Final warning. One more cancellation inside 24 hours of a start and your account is restricted for 7 days pending review.");
       } else if (result.action === "pending_ban_review") {
         // A restriction is the most consequential message this product can
         // send, and a toast auto-dismisses. Route to the page that reads the
@@ -405,7 +405,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
     } catch (err) {
       const message = isWriteRejected(err)
         ? err.userMessage
-        : userFacingError(err, "Couldn't cancel — please try again.");
+        : userFacingError(err, "Couldn’t cancel. Try again.");
       hapticError();
       toast.error(message);
     } finally {
@@ -499,7 +499,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
                 </p>
                 <div className="flex items-center gap-1.5 mt-1.5">
                   <CheckCircle className="w-3 h-3 text-primary shrink-0" />
-                  <span className="text-ds-11 text-primary font-medium">Nothing goes to a Helpr · No consequences</span>
+                  <span className="text-ds-11 text-primary font-medium">Nothing goes to a Helpr · No strike for you</span>
                 </div>
               </div>
             </div>

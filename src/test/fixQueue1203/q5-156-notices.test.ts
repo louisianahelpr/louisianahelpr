@@ -101,7 +101,7 @@ describe("Q5-156 notices", () => {
     expect(code("supabase/functions/admin-update-email/index.ts")).toContain("subject: 'Your Louisiana Helpr email address was changed'");
     const reply = code("supabase/functions/admin-support-reply/index.ts");
     expect(reply).not.toMatch(/A reply from Helpr support|message to Helpr support/);
-    expect(reply).toContain("'A reply from the Louisiana Helpr team'");
+    expect(reply).toContain("'A reply from Louisiana Helpr support'");
     expect(code("src/components/DisputeTimelineDialog.tsx")).toContain('"re-opened by our team for a new decision"');
     // DEC-583: AdminReports now messages the member through the shared AdminMessageUserDialog (a real DM), not a bell notice.
     const reports = code("src/components/admin/AdminReports.tsx");

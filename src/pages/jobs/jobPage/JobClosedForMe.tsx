@@ -14,10 +14,10 @@ import type { useJobPage } from "./useJobPage";
  * says what their Working row says: the job's own name, its day and "no longer available" (useJobPage's closedForMe).
  * Null when there is nothing to say yet or the viewer never applied: JobPage then shows its plain "not available".
  */
-export function JobClosedForMe({ closedForMe }: { closedForMe: ReturnType<typeof useJobPage>["closedForMe"] }) {
+export function JobClosedForMe({ closedForMe, checking = false }: { closedForMe: ReturnType<typeof useJobPage>["closedForMe"]; checking?: boolean }) {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  if (closedForMe?.isPending) {
+  if (closedForMe?.isPending || (checking && !closedForMe?.data)) {
     return (
       <AppPage title={t("jobPage.title")} backTo="/jobs">
         <div role="status" aria-busy="true" aria-label={t("jobPage.loading")}><JobCardSkeleton /></div>

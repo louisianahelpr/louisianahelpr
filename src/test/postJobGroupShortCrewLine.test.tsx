@@ -5,7 +5,7 @@
  * crew_completes_when_hired_done). The Group job block now says so, and the share reads "at least $X per Helpr"
  * (crewSmallestShare is the smallest share, so no Helpr gets less).
  *
- * @mutate src/components/postjob/GroupJobCard.tsx | will be split: at least ${formatPriceExact( | will be split: ~${formatPriceExact(
+ * @mutate src/components/postjob/GroupJobCard.tsx | will be split: at least $${share} per Helpr. | will be split: ~$${share} per Helpr.
  * @mutate src/components/postjob/GroupJobCard.tsx |         {wordInLang("jw.crewShortPost", "If fewer Helprs sign up, the ones hired still do the job.")} {crewShareBack()} |         More Helprs, more help.
  */
 import { useState } from "react";
@@ -61,7 +61,7 @@ describe("Post a job, Group job: the split and what a short crew means (A3-60)",
     render(<Host />);
     expect(document.querySelector("[data-crew-short]")).toBeNull();
     openMoreOptions();
-    const group = screen.getAllByRole("radio").find((r) => r.textContent === "Group");
+    const group = screen.getAllByRole("radio").find((r) => r.textContent === "Crew (2+ Helprs)");
     expect(group).toBeTruthy();
     fireEvent.click(group!);
     // $100 over 3: shares 33.34 / 33.33 / 33.33, so the smallest is $33.33.
@@ -71,6 +71,6 @@ describe("Post a job, Group job: the split and what a short crew means (A3-60)",
     const short = document.querySelector("[data-crew-short]");
     // JOB-511: the one shared money-back sentence (src/lib/crewMoneyCopy.ts), not "the unfilled shares back".
     expect(short?.textContent).toBe("If fewer Helprs sign up, the ones hired still do the job. Most of an empty spot's share comes back to your card after the job.");
-    expect(within(short!.parentElement as HTMLElement).getByText("Group job")).toBeTruthy();
+    expect(within(short!.parentElement as HTMLElement).getByText("Crew job")).toBeTruthy();
   });
 });

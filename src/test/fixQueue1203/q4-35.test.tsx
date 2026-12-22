@@ -17,8 +17,7 @@
 // @mutate src/hooks/useDashboardFilters.ts |         const pay = Math.floor(displayedPayDollars(job, effectiveFee)); |         const pay = job.budget;
 // @mutate src/lib/browseSearch.ts | \|\| (job.description ?? "").toLowerCase().includes(q) | \|\| false
 // @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |         '/jobs?tab=browse', |         '/home',
-// @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
-// @mutate src/components/dashboard/JobCard.tsx |         {row && showMedia && <JobRowChevron />} |         {false && <JobRowChevron />}
+// @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { render, screen, renderHook, act, cleanup, waitFor } from "@testing-library/react";
@@ -55,8 +54,6 @@ import { clusterAnchorOffsetY, clusterElement } from "@/components/browseMap/map
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 import { displayedPayDollars } from "@/lib/jobDisplayPay";
-import { SHELL_CARD_CLASSES } from "@/lib/browseShellCards.mjs";
-import { JOB_ROW_CHEVRON } from "@/components/job/cardGeometry";
 import JobCard from "@/components/dashboard/JobCard";
 
 const AGO = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
@@ -176,7 +173,7 @@ const NEW_MIGRATION = "20261204004751_job_alerts_take_home_and_map_description.s
 // 20261204085617_declutter_saved_search_buyer_price_trades_ways.sql, keeping its Jobs branch as is. Q3-27 (JOB-002)
 // restated both after that, adding the town and parish to the query match and keeping the budget lines as is; the
 // take-home checks below still run on that newest body.
-const TOWN_MIGRATION = "20261207201426_saved_search_jobs_match_town_parish.sql";
+const TOWN_MIGRATION = "20261221202003_saved_search_jobs_measure_from_origin.sql";
 const defs = effectiveDefs(MIG);
 function newest(fn: string): string {
   const d = defs.get(fn);
@@ -275,7 +272,7 @@ describe("Q4-35 Jobs Browse", () => {
     expect(f(mapJob({ description: "Wash a car" }))).toBe(false);
     const map = newest("get_open_jobs_for_map");
     // JOB-154 (Q4-38) restated the map RPC after this packet, masking the description for every caller (a guest too).
-    expect([NEW_MIGRATION, "20261208035957_job_text_masked_for_everyone_but_the_poster.sql"]).toContain(defs.get("get_open_jobs_for_map")!.file);
+    expect([NEW_MIGRATION, "20261208035957_job_text_masked_for_everyone_but_the_poster.sql", "20261221202010_map_pins_every_open_job.sql"]).toContain(defs.get("get_open_jobs_for_map")!.file);
     expect(map).toMatch(/RETURNS TABLE\([^)]*\bdescription text\)/);
     expect(map).toMatch(/(?:CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END|public\.mask_guest_contact\(j\.description\)) AS description/);
     const sql = readFileSync(`${MIG}/${NEW_MIGRATION}`, "utf8");
@@ -328,23 +325,16 @@ describe("Q4-35 Jobs Browse", () => {
     }
   });
 
-  it("V-102: every Browse row ends in a small muted chevron, and the pre-boot shell row draws the same one", () => {
-    // The Browse feed's rows (MainFeedSection, the default density) and the guest list are JobCard rows.
+  // Owner 12-21 (quiet list): V-102's chevron is gone with the row's other icons; the whole row is the tap target.
+  it("no Browse row, member or guest, draws an icon", () => {
     render(
       <MemoryRouter>
         <JobCard job={job("a")} effectiveFee={10} currentUserId="viewer" showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} index={0} />
         <JobCard job={job("b")} variant="guest" effectiveFee={12} currentUserId={undefined} showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} index={1} />
       </MemoryRouter>,
     );
-    const chevrons = document.querySelectorAll("[data-feed-row] > div > div:first-child > [data-row-chevron]");
-    expect(chevrons.length).toBe(2);
-    for (const c of Array.from(chevrons)) {
-      expect(c.getAttribute("aria-hidden")).toBe("true");
-      expect(c.getAttribute("class")).toBe(JOB_ROW_CHEVRON);
-      expect(c.querySelector("svg.lucide-chevron-right")).not.toBeNull();
-    }
-    expect(JOB_ROW_CHEVRON).toMatch(/\btext-muted-foreground\b/);
-    expect(SHELL_CARD_CLASSES.chevron).toBe(JOB_ROW_CHEVRON);
+    expect(document.querySelectorAll("[data-feed-row]").length).toBe(2);
+    expect(document.querySelectorAll("[data-feed-row] svg, [data-feed-row] img").length).toBe(0);
   });
 
   it("V-102: a Browse row tints under the pointer on desktop, and one line says what opening a job does", () => {

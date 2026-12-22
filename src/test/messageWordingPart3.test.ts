@@ -7,12 +7,12 @@
  * can do, and call the people who settle problems "our team". Proof of unchanged behaviour:
  * src/test/pglite/revisionNoticeWording.pglite.mjs.
  *
- * @mutate supabase/migrations/20261203200339_second_fix_request_resets_the_round.sql |         'Several changes asked on this job', |         '⚠️ Scope creep detected',
- * @mutate supabase/migrations/20261203200339_second_fix_request_resets_the_round.sql | Our team can see this and will step in if needed. | Admins have been notified.
+ * @mutate supabase/migrations/20261221202011_withdrawn_dispute_returns_to_its_fix.sql |         'Several changes asked on this job', |         '⚠️ Scope creep detected',
+ * @mutate supabase/migrations/20261221202011_withdrawn_dispute_returns_to_its_fix.sql | Our team can see this and will step in if needed. | Admins have been notified.
  *
  * F194: the role is "Helpr" in every member notice the edge functions send (it read "the helpr" in five), and the
  * expiring-job push drops "visibility" and "!".
- * @mutate supabase/functions/create-payment/index.ts | Payment was released to the Helpr.` | Payment was released to the helpr.`
+ * @mutate supabase/functions/create-payment/index.ts | Payment was released to the Helpr.${READ_OUR_DECISION}` | Payment was released to the helpr.${READ_OUR_DECISION}`
  * @mutate supabase/functions/expiring-jobs-push/index.ts | yet, and it closes in less than 24 hours. Share the link so more Helprs see it.` | with no helpr yet. Boost it to get more visibility!`
  *
  * F193 (edge part): the edge functions' member notices call the people who step in "our team" (was "Helpr support").

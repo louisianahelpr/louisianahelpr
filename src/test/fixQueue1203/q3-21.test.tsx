@@ -13,7 +13,7 @@
  * @mutate src/pages/profile/PayoutHistoryEmpty.tsx | <span>{t("mny.ph.needsHire")}</span> | <span>{"You'll set up payouts once you're hired or make your first sale."}</span>
  * @mutate src/components/profile/ReviewsTab.tsx |               <Link to="/jobs">{wordInLang("jh.r.findJob" | <Link to="/help">{wordInLang("jh.r.findJob"
  * @mutate src/components/profile/SavedHelpersTab.tsx |               helpers.length === 0 ? ( |               false ? (
- * @mutate src/components/profile/WorkRecordReserve.tsx |             <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{WORK_RECORD_WHAT}</Ghost>\n |
+ * @mutate src/components/profile/WorkRecordReserve.tsx |             <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{wordInLang("acct.workRecordWhat", WORK_RECORD_WHAT)}</Ghost>\n |
  * @mutate src/components/profile/AvailabilityTab.tsx | })}. ${wordInLang("jh.a.startsAtTurnOn" | })}${false && wordInLang("jh.a.startsAtTurnOn"
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
@@ -258,7 +258,7 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
 
   // FTU-0418: "How reviews work" said reviews show "within minutes" and "Everyone who hires you leaves one", while a review
   // is held until both sides review or 14 days pass, and reviews are optional and come from Declutter too.
-  // @mutate src/lib/i18n/enJobsHelpr.ts | or 14 days pass. Then they show here and on your public profile. | Everything shows up here within minutes.
+  // @mutate src/components/profile/ReviewsTab.tsx | or 14 days pass. Then they show here and on your public profile. | Everything shows up here within minutes.
   it("FTU-0418: How reviews work says reviews stay hidden until both review or 14 days, and it shows with reviews too", async () => {
     render(<MemoryRouter><ReviewsTab reviews={[]} loading={false} avgRating={0} reviewCount={0} onBack={() => {}} /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: /How reviews work/ }));
@@ -292,7 +292,7 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
   it("V-421: the work record says what it is and who would read it, and its loading card holds that line", () => {
     const what = "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.";
     const page = read("src/pages/profile/WorkRecord.tsx");
-    expect(page).toMatch(/>Work and earnings record<\/h2>[\s{}]*<p data-work-record-what=""[^>]*>\{wordInLang\("acct\.workRecordWhat", WORK_RECORD_WHAT\)\}<\/p>/);
+    expect(page).toMatch(/>\{wordInLang\("[^"]+", "Work and earnings record"\)\}<\/h2>[\s{}]*<p data-work-record-what=""[^>]*>\{wordInLang\("acct\.workRecordWhat", WORK_RECORD_WHAT\)\}<\/p>/);
     render(<WorkRecordReserve />);
     expect(screen.getByText(what)).toBeTruthy();
     // V-421 review: the line speaks to the member, so it stays off the printed record (data-print-hide).

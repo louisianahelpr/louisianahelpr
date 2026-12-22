@@ -42,7 +42,7 @@
  * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |       RETURN jsonb_build_object('status', 'expired', 'reason', 'come_back_lapsed'); |       NULL;
  * @mutate supabase/migrations/20261021102943_refund_requests.sql |     RAISE EXCEPTION 'completion_before_come_back' |     RAISE NOTICE 'completion_before_come_back'
  * @mutate supabase/migrations/20261021102943_refund_requests.sql |          OR r.closed_reason = 'coming_back'\n |
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |            SET helper_completed_at = NULL, poster_completed_at = NULL |            SET helper_completed_at = NULL
+ * @mutate supabase/migrations/20261221202012_refund_request_close_tells_both.sql |            SET helper_completed_at = NULL, poster_completed_at = NULL |            SET helper_completed_at = NULL
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |          AND d.execution_started_at IS NULL\n |
  * @mutate supabase/functions/_shared/refundRequestHold.ts |       if (held.error \|\| typeof held.data !== "boolean") { |       if (held.error) {
  * @mutate supabase/functions/_shared/refundRequestHold.ts |       if (!row.requester_id \|\| !row.answered_by \|\| heldUsers.has(row.requester_id) \|\| heldUsers.has(row.answered_by)) { |       if (heldUsers.has(row.requester_id ?? "") \|\| heldUsers.has(row.answered_by ?? "")) {

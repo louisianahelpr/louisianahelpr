@@ -751,7 +751,8 @@ async function main() {
     base = `https://127.0.0.1:${port}`;
   }
   const { mintAccounts } = await import(pathToFileURL(resolve(repo, "scripts/audit/pressProdSafety.mjs")).href);
-  const { sessions, unavailable } = await mintAccounts([persona]);
+  // --guest signs nobody in, so it needs no account: a visitor's numbers can be read on any machine.
+  const { sessions, unavailable } = flag("guest") ? { sessions: {}, unavailable: {} } : await mintAccounts([persona]);
   if (unavailable[persona]) throw new Error(`no ${persona} session: ${unavailable[persona]}`);
   const session = sessions[persona];
   // --allow-reads <file>: the READ ALLOWANCE (installWriteBlock).

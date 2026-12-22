@@ -300,7 +300,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.payment_review": "Este pago no puede pasar ahora. Comuníquese con soporte.",
   "de.tip_helpr_no_payout": "Este Helpr aún no ha configurado su cuenta de pagos y no puede recibir propinas por ahora.",
   "de.tip_helpr_held": "Este Helpr no puede recibir propinas ahora. Vuelva a intentarlo más tarde.",
-  "de.tip_check_failed": "No se pudo verificar la cuenta de pagos del Helpr. Vuelva a intentarlo.",
+  "de.tip_check_failed": "No se pudo verificar la cuenta de pagos del Helpr. Inténtelo otra vez.",
   "de.tip_not_sent": "No se pudo enviar su propina, así que no se cobró nada. Vuelva a intentarlo más tarde.",
   "de.tip_already_paid": "Esta propina ya se envió. ¡Gracias!",
   "de.tip_page_closed": "Esa página de propina se cerró. Cierre esto y ábralo de nuevo para dar propina.",

@@ -3,7 +3,7 @@
  * shop-photos-held bucket, so the public URL drew broken images and Remove deleted from the wrong bucket. Held: a
  * plain tile per photo, a line saying why, Remove off. Not held: the photos as before.
  *
- * @mutate src/components/shops/ShopEditPhotos.tsx |   if (!held) return <img src={shopPhotoUrl(path)} alt="" className={className} />; |   return <img src={shopPhotoUrl(path)} alt="" className={className} />;
+ * @mutate src/components/shops/ShopEditPhotos.tsx |   if (!held) return <img src={shopPhotoUrl(path ?? "")} alt="" className={className} />; |   return <img src={shopPhotoUrl(path)} alt="" className={className} />;
  * @mutate src/components/shops/ShopEditPhotos.tsx |   const removeOff = working \|\| removeLocked \|\| held; |   const removeOff = working \|\| removeLocked;
  * @mutate src/components/shops/ShopEditView.tsx | held={hidden \|\| !!paused} | held={hidden}
  */

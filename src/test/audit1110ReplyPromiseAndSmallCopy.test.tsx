@@ -7,7 +7,7 @@
  *   F259h "Back to log in" on /forgot-password and /reset-password was a 16px-tall link; it has a 44px tap box.
  *
  * @mutate src/pages/info/legal/LegalChrome.tsx | A real person reads every message. {SUPPORT_REPLY_PROMISE} | A real person reads every message.
- * @mutate src/pages/info/Support.tsx | const REPLY_LINE_MEMBER_EN = `We reply in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`; | const REPLY_LINE_MEMBER_EN = `We reply in Messages (Louisiana Helpr Team) and by email.`;
+ * @mutate src/components/support/SupportForm.tsx | const REPLY_LINE_MEMBER_EN = `We reply in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`; | const REPLY_LINE_MEMBER_EN = `We reply in Messages (Louisiana Helpr Team) and by email.`;
  * @mutate src/pages/profile/giftCards/GiftCardPreview.tsx | : wordInLang("gc.pickAmount", "Pick an amount")} | : "$—"}
  * @mutate src/components/NotificationPanelView.tsx |                 <CheckCheck className="w-4 h-4 mr-1" aria-hidden />\n |
  * @mutate src/pages/auth/ForgotPassword.tsx | className="font-bold inline-flex items-center min-h-11 px-2" | className="font-bold"
@@ -38,7 +38,7 @@ describe("F413: the help footer says when a reply comes", () => {
 
 describe("F414: the support form says when a reply comes before Send", () => {
   it("one line under the Send button, from the same constant as the sent screen", () => {
-    const src = read("src/pages/info/Support.tsx");
+    const src = read("src/components/support/SupportForm.tsx");
     // FTU-0929 (12-3): members are told Messages and email, guests their own address; every line keeps the promise.
     expect(src).toContain("const REPLY_LINE_EN = `We reply by email. ${SUPPORT_REPLY_PROMISE}`;");
     expect(src).toContain("const REPLY_LINE_MEMBER_EN = `We reply in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`;");

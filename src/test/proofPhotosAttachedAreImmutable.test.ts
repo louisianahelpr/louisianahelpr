@@ -87,6 +87,14 @@ describe("attached proof photos are immutable to clients (SEC-1123-01)", () => {
     expect(body).toMatch(/FROM public\.group_job_helpers g WHERE p_name = ANY \(g\.proof_before_urls\) OR p_name = ANY \(g\.proof_after_urls\)/);
     // The client writes what the check reads.
     expect(blankComments(readFileSync(join(ROOT, "src/components/PhotoProof.tsx"), "utf8"))).toMatch(/proof_\$\{type\}_urls|proof_before_urls|proof_after_urls/);
-    expect(blankComments(readFileSync(join(ROOT, "src/pages/posts/CompletionChoiceSheet.tsx"), "utf8"))).toMatch(/from\("job_revisions"\)\.insert\(\{[\s\S]{0,200}photos: photoPaths/);
+    // CompletionChoiceSheet sends them through rpc_request_fix, whose insert fills job_revisions.photos; the direct
+    // insert is the fallback for the minutes before that function is live.
+    const sheet = blankComments(readFileSync(join(ROOT, "src/pages/posts/CompletionChoiceSheet.tsx"), "utf8"));
+    expect(sheet).toMatch(/rpc\("rpc_request_fix", \{[\s\S]{0,200}p_photos: photoPaths/);
+    expect(sheet).toMatch(/requestFixBeforeRpc\(\{[^}]*photos: photoPaths \}\)/);
+    expect(sheet).toMatch(/from\("job_revisions"\)\.insert\(\{[\s\S]{0,200}photos: ask\.photos/);
+    const fix = effectiveDefs(MIG).get("rpc_request_fix");
+    expect(fix, "rpc_request_fix is not live").toBeTruthy();
+    expect(ws(blankSqlComments(fix!.stmt))).toMatch(/INSERT INTO public\.job_revisions \([^)]*photos[^)]*\)[^;]*v_photos/i);
   });
 });

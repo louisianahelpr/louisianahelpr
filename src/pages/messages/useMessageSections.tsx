@@ -120,7 +120,7 @@ export function useMessageSections(conversations: Conversation[], allConversatio
     staleTime: 60_000,
   });
   const shopsChats = shopsOn || shopsOpenOrder.data === true;
-  const shopSummary = useQuery({ queryKey: SHOP_TALKS_SUMMARY_KEY, queryFn: fetchShopTalkSummary, enabled: shopsChats, staleTime: 30_000 });
+  const shopSummary = useQuery({ queryKey: SHOP_TALKS_SUMMARY_KEY, queryFn: () => fetchShopTalkSummary(), enabled: shopsChats, staleTime: 30_000 });
   const hasShopTalks = shopsChats && (shopSummary.data?.total ?? 0) > 0;
   const shopUnread = shopsChats ? shopSummary.data?.unread ?? 0 : 0;
   // The badge takes each fresh count from here (opening a chat refreshes this query), not only on its own reads.

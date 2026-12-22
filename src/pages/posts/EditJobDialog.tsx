@@ -16,7 +16,6 @@ import {
   DialogFooter,
   DialogBody,
   DialogHero,
-  DialogBody,
   DialogPrimaryAction,
   DialogSecondaryAction,
 } from "@/components/ui/dialog";
@@ -29,9 +28,9 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enEditJob";
 import { useLanguage } from "@/lib/i18n/language";
 import { AddressBlock } from "@/components/postjob/AddressBlock";
-import { composeLocationString, parseLocationIntoFields } from "../post-job/postJobFormHelpers";
+import { composeLocationString } from "../post-job/postJobFormHelpers";
+import { SectionHeading, addressFieldsOf, useZipNotFound, type AddressFields } from "./editJobParts";
 import { zipBlocks, zipProblem, zipProblemWords } from "../post-job/zipCheck";
-import { resolveParishByZip } from "@/lib/parishLookup";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { unwrapMutation, mutationErrorMessage } from "@/lib/mutationResult";
@@ -52,23 +51,6 @@ interface EditJobDialogProps {
   onSaved: () => void;
 }
 
-// Section heading — a Bodoni-italic chapter label with a trailing hairline
-// rule, mirroring the Post-a-Task SectionCard header but light enough for a
-// dialog.
-function SectionHeading({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <span
-        className="font-display font-bold whitespace-nowrap text-ds-15"
-        style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.012em" }}
-      >
-        {children}
-      </span>
-      <span className="flex-1 h-px" style={{ background: "hsl(var(--olivewood) / 0.14)" }} />
-    </div>
-  );
-}
-
 export const EDIT_JOB_TITLE_MAX = 32;
 export const EDIT_JOB_DESCRIPTION_MAX = 1000;
 
@@ -82,11 +64,6 @@ export function editJobTextProblem(title: string, description: string): string |
   if (d > EDIT_JOB_DESCRIPTION_MAX) return wordInLang("ej.longDescription", `Shorten the description to ${EDIT_JOB_DESCRIPTION_MAX} characters or fewer.`, { n: EDIT_JOB_DESCRIPTION_MAX });
   return null;
 }
-
-/** The address as Post a job's four fields hold it. */
-interface AddressFields { streetAddress: string; city: string; addrState: string; zipCode: string }
-const addressFieldsOf = (location: string | null | undefined): AddressFields =>
-  ({ city: "", addrState: "LA", zipCode: "", ...parseLocationIntoFields(location) });
 
 /** JOB-069: the confirm's one line, how many people applied and that they hear about it. */
 export function applicantsToldLine(n: number): string {
@@ -115,14 +92,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
   const addressChanged = !!job && !job.helper_id && composedAddress !== savedAddress;
   const location = addressChanged ? composedAddress : (job?.location ?? "");
   // JOB-050's rule for a changed ZIP: one Louisiana doesn't have is said under the field and is not saved.
-  const [zipNotFound, setZipNotFound] = useState<string | null>(null);
-  const zipDigits = address.zipCode.replace(/\D/g, "");
-  useEffect(() => {
-    if (!addressChanged || zipDigits.length !== 5) { setZipNotFound(null); return; }
-    let live = true;
-    void resolveParishByZip(zipDigits).then((r) => { if (live) setZipNotFound(r.status === "unknown-zip" ? r.zip : null); });
-    return () => { live = false; };
-  }, [addressChanged, zipDigits]);
+  const zipNotFound = useZipNotFound(addressChanged, address.zipCode);
   const zipIssue = addressChanged ? zipProblem(address.zipCode, zipNotFound) : null;
   const [dateNeeded, setDateNeeded] = useState("");
   const [startTime, setStartTime] = useState("");

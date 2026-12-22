@@ -110,7 +110,7 @@ describe("Find a Helpr page (Q2437)", () => {
     expect(g.name).toBe("A neighbor");
     expect(g.rating).toBe("New");
     // L016: no "0 jobs done" beside "New".
-    // @mutate src/pages/helprs/findHelprsModel.ts | jobsDone: done > 0 ? `${done} ${done === 1 ? "job" : "jobs"} done` : null, | jobsDone: `${done} ${done === 1 ? "job" : "jobs"} done`,
+    // @mutate src/pages/helprs/findHelprsModel.ts | jobsDone: done > 0 ? (done === 1 ? w("pub.helprs.done1", "1 job done") : w("pub.helprs.doneN", `${done} jobs done`, { n: done })) : null, | jobsDone: (done === 1 ? w("pub.helprs.done1", "1 job done") : w("pub.helprs.doneN", `${done} jobs done`, { n: done })),
     expect(g.jobsDone).toBeNull();
     expect(directoryCardFacts(base, { user_id: "u1", review_count: 0, avg_rating: null, completed_jobs_as_helper: 1 }).jobsDone).toBe("1 job done");
   });

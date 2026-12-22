@@ -29,7 +29,6 @@ import { BuyerCancelOrder, BuyerCancelPreorder } from "./ShopOrderCancel";
 import { fetchMyCustomRequests } from "@/lib/shops/customRequests";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import ShopMyStrikes from "./ShopMyStrikes";
-import { fetchMyCustomRequests } from "@/lib/shops/customRequests";
 import { ensureLangLoaded, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";

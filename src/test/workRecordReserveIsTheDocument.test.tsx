@@ -7,10 +7,10 @@
  *
  * @mutate src/components/profile/ProfileTabFallback.tsx |   if (tab === "work_record") return <WorkRecordReserve />; |
  * @mutate src/pages/profile/WorkRecord.tsx | {loading && <ProfileTabBodyReserve tab="work_record" />} | {loading && <ProfileTabBodyReserve />}
- * @mutate src/components/profile/WorkRecordReserve.tsx | [WORK_RECORD_ID_FIELD, WORK_RECORD_ID_NOT_YET, "text-ds-13 font-semibold"], | ["Stripe ID verified by Stripe", WORK_RECORD_ID_NOT_YET, "text-ds-13 font-semibold"],
+ * @mutate src/components/profile/WorkRecordReserve.tsx | [workRecordIdField(), workRecordIdNotYet(), "text-ds-13 font-semibold"], | ["Stripe ID verified by Stripe", workRecordIdNotYet(), "text-ds-13 font-semibold"],
  * @mutate src/components/profile/WorkRecordReserve.tsx | className="min-h-11 flex items-center" | className="flex items-center"
  * @mutate src/components/profile/WorkRecordReserve.tsx | <Skeleton data-testid="work-record-reserve-stat-icon" className="w-4 h-4 rounded shrink-0" /> | {null}
- * @mutate src/components/profile/WorkRecordReserve.tsx | <Ghost className="font-sans text-ds-12 mt-0.5">Generated September 30, 2026</Ghost> | <Skeleton className="h-3.5 w-40 rounded mt-1.5" />
+ * @mutate src/components/profile/WorkRecordReserve.tsx | <Ghost className="font-sans text-ds-12 mt-0.5">{wordInLang("jt.record.ghostGenerated", "Generated September 30, 2026")}</Ghost> | <Skeleton className="h-3.5 w-40 rounded mt-1.5" />
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

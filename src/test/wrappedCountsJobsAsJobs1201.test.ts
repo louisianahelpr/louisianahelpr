@@ -3,8 +3,8 @@
  * stats.jobsCompleted, a count of JOBS (all 180 were for one poster), so the tile and the share line now say jobs.
  * The people count stays on its own tile ("people worked with", from distinct customer ids).
  *
- * @mutate src/pages/profile/HelprWrapped.tsx |         label: jobsDone === 1 ? "job done" : "jobs done", |         label: jobsDone === 1 ? "neighbor helped" : "neighbors helped",
- * @mutate src/pages/profile/HelprWrapped.tsx |     if (helped > 0) parts.push(`finished ${helped} job${helped !== 1 ? "s" : ""}`); |     if (helped > 0) parts.push(`helped ${helped} neighbor${helped !== 1 ? "s" : ""}`);
+ * @mutate src/pages/profile/HelprWrapped.tsx |         label: jobsDone === 1 ? wordInLang("jt.wrapped.jobDone", "job done") : wordInLang("jt.wrapped.jobsDone", "jobs done"), |         label: jobsDone === 1 ? "neighbor helped" : "neighbors helped",
+ * @mutate src/pages/profile/HelprWrapped.tsx |     if (helped > 0) parts.push(helped === 1 ? wordInLang("jt.wrapped.finishedOne", "finished 1 job") : wordInLang("jt.wrapped.finishedMany", `finished ${helped} jobs`, { n: helped })); |     if (helped > 0) parts.push(`helped ${helped} neighbor${helped !== 1 ? "s" : ""}`);
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

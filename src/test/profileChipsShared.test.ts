@@ -12,7 +12,7 @@
  * @mutate src/components/profile/earningsTab/ThresholdBanner.tsx | <Button type="button" variant="primary" size="sm" onClick={onOpenExport} | <Button type="button" onClick={onOpenExport}
  * @mutate src/components/profile/TwoFactorCard.tsx | aria-label={copied ? t("sec.2fa.keyCopied") : t("sec.2fa.copyKey")} | aria-label="key"
  * @mutate src/components/profile/TwoFactorCard.tsx | size="wrapSm"\n | size="sm"\n
- * @mutate src/pages/profile/strSettings/ConnectionCard.tsx | <Button\n          type="button"\n          size="sm"\n          variant="outline"\n          aria-label="Remove calendar connection" | <button\n          type="button"\n          aria-label="Remove calendar connection"
+ * @mutate src/pages/profile/strSettings/ConnectionCard.tsx | <Button\n          type="button"\n          size="sm"\n          variant="outline"\n          aria-label={wordInLang("jt.str.removeCalendarConnection", "Remove calendar connection")} | <button\n          type="button"\n          aria-label={wordInLang("jt.str.removeCalendarConnection", "Remove calendar connection")}
  * @mutate src/components/profile/ProfileEditForm.tsx | <ToggleChip\n                          key={value}\n                          pressed={active} | <ToggleChip\n                          key={value}\n                          pressed={false}
  * @mutate src/pages/profile/petProfiles/PetForm.tsx | <div role="radiogroup" aria-labelledby="pet-species-label" | <div
  * @mutate src/pages/profile/petProfiles/PetForm.tsx | selected={active}\n                    onClick={() => set("species", s.value)} | selected={false}\n                    onClick={() => set("species", s.value)}

@@ -12,8 +12,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
-import type { Job } from "@/hooks/useJobs";
-import type { AppliedApp } from "@/components/job-card/activityFilters";
+import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
 
 let latestRow: Record<string, unknown> | null = null;
 vi.mock("@/integrations/supabase/client", () => {

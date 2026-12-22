@@ -597,5 +597,3 @@ export function ProfileEditForm({
     </ProfileTabBody>
   );
 }
-
-export default ProfileEditForm;

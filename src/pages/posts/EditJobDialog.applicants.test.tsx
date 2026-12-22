@@ -10,7 +10,7 @@
 import type { ReactNode } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import type { Job } from "@/hooks/useDashboardData";
+import type { Job } from "@/components/job-card/activityConstants";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 const h = vi.hoisted(() => ({ apps: [] as { status: string }[], update: vi.fn(), toastError: vi.fn() }));

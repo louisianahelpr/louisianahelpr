@@ -23,13 +23,10 @@ import type { JobTrackingModel } from "./JobTracking";
 import { TrackingStatusLine } from "./TrackingStatusLine";
 import { EnRouteSharingNote } from "@/components/tracker/EnRouteSharingNote";
 import { ArrivalWayOutNote } from "@/components/tracker/ArrivalWayOutNote";
+import { stepAction } from "@/components/tracker/stepAction";
 import "@/lib/i18n/enTracker";
-import type { MsgKey } from "@/lib/i18n/en";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow"; // FTU-1729: the face reads the same 2 hours
 import { t } from "@/lib/i18n/language";
-
-/** The next step's button words in the member's language (F260q); STATUSES keeps the English. */
-const stepAction = (key: string): string => t(`trk.act.${key}` as MsgKey);
 
 // Lazy-load the Leaflet tracking map so the ~45KB Leaflet bundle is only
 // pulled in when a tracking card between On the way and Done is visible.

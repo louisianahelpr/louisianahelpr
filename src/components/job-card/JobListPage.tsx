@@ -378,8 +378,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
       {/* ONE BOX on the desktop website (owner: "merge into 1"). The header
           used to be the scaffold's own floating title card, so the screen was
           two stacked liquid-glass boxes with a gap between them saying one
-          thing between them. On desktop it is now the panel's first child, so the count + controls sit directly on top of the
-          cards they describe.
+          thing between them. On desktop it is the panel's first child, right on top of its cards.
 
           Phone and native keep the two-card stack: there the header carries
           the VISIBLE page name (no app bar exists to carry it), and that name

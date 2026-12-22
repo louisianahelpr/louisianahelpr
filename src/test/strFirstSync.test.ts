@@ -6,7 +6,7 @@
  *
  * @mutate src/pages/profile/StrSettings.tsx |           if (res.ok) syncError = firstSyncError(await res.json()); |           if (res.ok) await res.json();
  * @mutate src/pages/profile/StrSettings.tsx |       toast(connectedToastText(saved.syncError)); |       toast(connectedToastText(null));
- * @mutate src/pages/profile/strSettings/strSettingsHelpers.ts |   return syncError ? `Calendar saved, but we couldn't read it yet: ${syncError}` : "Calendar connected"; |   return "Calendar connected";
+ * @mutate src/pages/profile/strSettings/strSettingsHelpers.ts |   return syncError ? wordInLang("jt.str.calendarSavedButWeCouldnt", `Calendar saved, but we couldn't read it yet: ${syncError}`, { error: syncError }) : |   return
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

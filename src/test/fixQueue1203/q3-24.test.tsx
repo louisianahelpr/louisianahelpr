@@ -9,7 +9,7 @@
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |           label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on"), |           label: "The job day",
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |   const setupPaused = usePayoutSetupPaused() && block !== "needs_hire"; |   const setupPaused = usePayoutSetupPaused();
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx | placement === "money" && c && c.cents > 0 && c.hasPayoutAccount | placement !== "never" && c && c.cents > 0 && c.hasPayoutAccount
- * @mutate src/components/payouts/useHiredPayoutPrompt.ts |       await queryClient\n        .fetchQuery |       void queryClient\n        .fetchQuery
+ * @mutate src/components/payouts/useHiredPayoutPrompt.ts |       if (payouts) await queryClient\n        .fetchQuery |       if (payouts) void queryClient\n        .fetchQuery
  * @mutate src/components/payouts/useHiredPayoutPrompt.ts | staleTime: 0, retry: false | staleTime: 60_000, retry: false
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx | <ApplyPayoutSetupNote /> | <PayoutSetupPausedNotice compact className="text-ds-11" />
  */

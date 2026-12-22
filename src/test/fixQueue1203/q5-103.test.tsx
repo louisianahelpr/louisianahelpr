@@ -6,7 +6,7 @@
  * This file pins the screens and the wiring around them. SHO-336 (Report on request cards) is not built here.
  *
  * @mutate src/components/shops/ShopCustomRequestsList.tsx |       {side === "buyer" && r.status === "quoted" && r.reopened && ( |       {false && (
- * @mutate src/components/shops/ShopMyOrdersView.tsx |       ) : orders.isLoading \|\| requests.isLoading \|\| !user ? ( |       ) : orders.isLoading \|\| !user ? (
+ * @mutate src/components/shops/ShopMyOrdersView.tsx |       ) : orders.isLoading \|\| requestsFirstRead \|\| !user ? ( |       ) : orders.isLoading \|\| !user ? (
  * @mutate src/components/shops/ShopDashboardView.tsx |   const requestsFirstRead = requests.isLoading && requests.errorUpdateCount === 0; |   const requestsFirstRead = requests.isLoading;
  */
 import { readFileSync } from "node:fs";
@@ -82,10 +82,10 @@ describe("SHO-334 / SHO-346 / SHO-412 / SHO-338 / SHO-350: the custom request ca
 describe("SHO-347: requests never pop in above the orders", () => {
   it("SHO-347 My orders and the Shop dashboard wait for the custom requests before the first paint", () => {
     const mine = read("src/components/shops/ShopMyOrdersView.tsx");
-    expect(mine).toContain('useQuery({ queryKey: ["shops", "custom-requests"], queryFn: fetchMyCustomRequests, enabled: !paused })');
-    expect(mine).toContain(") : orders.isLoading || requests.isLoading || !user ? (");
+    expect(mine).toMatch(/const requests = useQuery\(\{\s*queryKey: \["shops", "custom-requests"\],\s*queryFn: fetchMyCustomRequests,\s*enabled: !!user\?\.id && !paused/);
+    expect(mine).toContain(") : orders.isLoading || requestsFirstRead || !user ? (");
     const dash = read("src/components/shops/ShopDashboardView.tsx");
-    expect(dash).toContain("(orders.isLoading || !payoutSettled || requestsFirstRead ||");
+    expect(dash).toContain("(orders.isLoading || !payoutSettled || strikesFirstRead || (orderIds.length > 0 && buyerNames.isLoading) || requestsFirstRead)");
     // Review 12-04: a failed read never holds the page (the list below refetches on mount; waiting again looped).
     // Behaviour: src/components/shops/shopOrderScreens.test.tsx, whose requests read fails, renders the dashboard.
     expect(dash).toContain("const requestsFirstRead = requests.isLoading && requests.errorUpdateCount === 0;");

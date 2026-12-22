@@ -12,7 +12,7 @@
  * @mutate src/components/help/HelpEntry.tsx |   if (pathname === "/support" \|\| pathname === "/help") return true; |   if (pathname === "/support") return true;
  * @mutate src/components/CompletionPrompts.tsx | <NpsPrompt userId={userId} onClose={closeNps} /> | <NpsPrompt userId={userId} onClose={() => { setStep(null); onDone(); }} />
  * @mutate src/components/CompletionPrompts.tsx | onDoneRef.current(); }, []); | onDone(); }, [onDone]);
- * @mutate src/components/profile/SavedHelpersTab.tsx | "No saved Helprs yet" : | "No saved Helprs yet." :
+ * @mutate src/components/profile/SavedHelpersTab.tsx | "No saved Helprs yet") : | "No saved Helprs yet.") :
  * @mutate src/components/RouteErrorBoundary.tsx | {wl("pub.goHome", "Go home")} | Go Home
  * @mutate src/components/RouteErrorBoundary.tsx | className="w-[88px] h-[88px] rounded-full | className="w-16 h-16 rounded-full
  * @mutate src/components/SectionBoundary.tsx | className="h-11 text-ds-13" | className="h-8 text-ds-13"

@@ -15,7 +15,7 @@
  * @mutate src/components/messages/chatView/DealCard.tsx | {!isGiveawayFixedPayJob(job) && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)} | <span className="sr-only">Your pay </span>${formatPriceFloor(net)}
  * @mutate src/pages/tips/TipMoment.tsx | isGiveawayFixedPayJob(job) ? "Job" : "Your pay for the job" | "Your pay for the job"
  * @mutate src/components/dashboard/CompactJobCard.tsx | isNet && !isGiveawayFixedPayJob(job) ? "you earn " | isNet ? "you earn "
- * @mutate src/components/profile/schedule/ScheduleCard.tsx |   const amountTitle = isPosted ? "Your budget for this job" : fixedPay ? undefined : |   const amountTitle = isPosted ? "Your budget for this job" :
+ * @mutate src/components/profile/schedule/ScheduleCard.tsx |   const amountTitle = isPosted ? wordInLang("jt.sched.yourBudgetForThisJob", "Your budget for this job") : fixedPay ? undefined : |   const amountTitle = isPosted ? wordInLang("jt.sched.yourBudgetForThisJob", "Your budget for this job") :
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";

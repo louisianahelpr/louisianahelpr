@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
  * 390). The desktop header wrapper, and the skeleton that stands in for it,
  * carry no left/top inset, only -1px over the panel's border.
  */
-// @mutate src/components/job-card/JobListPage.tsx |               className="shrink-0 -ml-px -mt-px pb-1" |               className="shrink-0 px-5 py-1 pb-1"
+// @mutate src/components/job-card/JobListPage.tsx | <div className="shrink-0 -ml-px -mt-px pb-1" | <div className="shrink-0 px-5 py-1 pb-1"
 const read = (p: string) => readFileSync(resolve(__dirname, "..", p), "utf8");
 
 function desktopHeaderWrapperClass(src: string): string {

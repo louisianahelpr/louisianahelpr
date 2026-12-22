@@ -8,7 +8,7 @@
  * DashboardTitleBar as the title card.
  *
  * @mutate src/pages/home/DashboardGuest.tsx |       <BrowseMap\n |       <BrowseMapGone\n
- * @mutate src/pages/home/GuestAuthActions.tsx |         {wordInLang("g.joinOrLogIn", "Join / Log in")} |         Log in
+ * @mutate src/pages/home/GuestAuthActions.tsx |       {wordInLang("g.joinOrLogIn", "Join / Log in")} |       Log in
  * @mutate src/components/sections/AppTopBar.tsx |       {guestBar && ( |       {false && (
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";

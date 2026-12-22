@@ -53,6 +53,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { lazy, Suspense, useState } from "react";
 import { usePosterHelperId } from "./usePosterHelperId";
 import { HIDE_WHEN_BLANK } from "./blankCard";
+import { CREW_ROSTER_STATUSES, DONE_FACE_LABEL, NO_ARRIVAL_WAITS } from "./jobPageSets";
 import { posterStatusLine } from "@/components/job-card/jobStatusLine";
 import type { Job } from "@/components/job-card/activityConstants";
 import { usePageConfirmArrival } from "./usePageConfirmArrival";
@@ -97,14 +98,6 @@ const ReviewForm = lazy(() => import("@/components/ReviewPanel").then((m) => ({ 
 const PageOfferPanel = lazy(() => import("@/components/job-card/JobListPage").then((m) => ({ default: m.PageOfferPanel })));
 
 const CARD = "rounded-2xl border border-border bg-card";
-/** The poster waits on a Helpr who never checked in (posterStatusLine): no-show leads, release only warns (G15). */
-const NO_ARRIVAL_WAITS: ReadonlySet<string> = new Set(["overdue_no_show", "started_no_checkin"]);
-// Area 11 H2: no visible child (the phone bar portals out, step controls are hidden), no card.
-/** The hired Helpr's done step (helperFaceAction.ts, key "done"). */
-const DONE_FACE_LABEL = "Mark it done"; // helperFaceAction's done label (JA-56)
-/** A crew job whose roster the poster follows on the page (JA-32): filling, booked, under way, being fixed, done. */
-const CREW_ROSTER_STATUSES: ReadonlySet<string> = new Set(["open", "accepted", "in_progress", "revision_requested", "completed", "disputed"]);
-
 export default function JobPage({ id, userId }: { id: string; userId: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();

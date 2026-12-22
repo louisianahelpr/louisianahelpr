@@ -13,7 +13,7 @@
  * @mutate src/pages/profile/PayoutHistoryEmpty.tsx | <span>{t("mny.ph.needsHire")}</span> | <span>{"You'll set up payouts once you're hired or make your first sale."}</span>
  * @mutate src/components/profile/ReviewsTab.tsx |               <Link to="/jobs">{wordInLang("jh.r.findJob" | <Link to="/help">{wordInLang("jh.r.findJob"
  * @mutate src/components/profile/SavedHelpersTab.tsx |               helpers.length === 0 ? ( |               false ? (
- * @mutate src/components/profile/WorkRecordReserve.tsx |             <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{WORK_RECORD_WHAT}</Ghost>\n |
+ * @mutate src/components/profile/WorkRecordReserve.tsx |             <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{wordInLang("acct.workRecordWhat", WORK_RECORD_WHAT)}</Ghost>\n |
  * @mutate src/components/profile/AvailabilityTab.tsx | })}. ${wordInLang("jh.a.startsAtTurnOn" | })}${false && wordInLang("jh.a.startsAtTurnOn"
  */
 import { describe, it, expect, vi, afterEach } from "vitest";

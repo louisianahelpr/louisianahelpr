@@ -33,8 +33,8 @@
  * @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql |   IF current_setting('app.series_claim_rpc', true) = '1' THEN\n    RETURN NEW;\n  END IF;\n\n  -- C12 | -- C12
  * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |   IF v_job.recurring_helper_id IS NULL THEN |   IF false THEN
  * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                        AND w.status::text = 'completed'\n                      FOR SHARE |                       FOR SHARE
- * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                            WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id | WHERE w.helper_id = p_helper_id
- * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                        WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status <> 'withdrawn') | WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id)
+ * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                       WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id | WHERE w.helper_id = p_helper_id
+ * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                   WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status <> 'withdrawn') | WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id)
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -18935,7 +18935,7 @@
     },
     {
       "file": "src/components/shops/ShopHelprDelivery.tsx",
-      "line": 85,
+      "line": 88,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -18962,7 +18962,7 @@
     },
     {
       "file": "src/components/shops/ShopHelprDelivery.tsx",
-      "line": 91,
+      "line": 94,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19794,7 +19794,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 151,
+      "line": 150,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19804,7 +19804,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 172,
+      "line": 171,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -19814,7 +19814,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 177,
+      "line": 176,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26430,7 +26430,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 301,
+      "line": 271,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -26440,7 +26440,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 304,
+      "line": 274,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26450,7 +26450,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 314,
+      "line": 284,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

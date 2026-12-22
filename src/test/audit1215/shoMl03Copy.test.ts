@@ -35,14 +35,14 @@ describe("SHO-099: /shops/dashboard is the same screen as the Shop tab", () => {
   });
 });
 
-// @mutate src/components/shops/ShopDashboardView.tsx | <span className="block text-ds-11 text-muted-foreground" data-testid="shop-handover-summary">{summary}</span> | <span className="block text-ds-11 text-muted-foreground" data-testid="shop-handover-summary">{tr("shb.set.handoverSub")}</span>
+// @mutate src/components/shops/ShopHandoverSettingsRow.tsx | <span className="block text-ds-11 text-muted-foreground" data-testid="shop-handover-summary">{summary}</span> | <span className="block text-ds-11 text-muted-foreground" data-testid="shop-handover-summary">{tr("shb.set.handoverSub")}</span>
 describe("SHO-103: the closed Pickup and delivery row says what is set", () => {
   it("names delivery and Helpr delivery once they are on, and offers delivery when nothing changed", async () => {
-    const { handoverSummary } = await import("@/components/shops/ShopDashboardView");
+    const { handoverSummary } = await import("@/components/shops/ShopHandoverSettingsRow");
     expect(handoverSummary("in_person", { delivers: false, fee_cents: 0, radius_miles: 10, helpr_delivery: false })).toBe("Buyers pick up from you. Tap to add delivery.");
     expect(handoverSummary("in_person", { delivers: true, fee_cents: 500, radius_miles: 10, helpr_delivery: true })).toBe("In person · You deliver up to 10 miles for $5 · Helpr delivery on");
     expect(handoverSummary("porch", { delivers: true, fee_cents: 0, radius_miles: 4 })).toBe("Left out for pickup · You deliver free up to 4 miles");
-    expect(code("src/components/shops/ShopDashboardView.tsx")).toMatch(/data-testid="shop-handover-summary">\{summary\}</);
+    expect(code("src/components/shops/ShopHandoverSettingsRow.tsx")).toMatch(/data-testid="shop-handover-summary">\{summary\}</);
   });
 });
 

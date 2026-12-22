@@ -24426,7 +24426,7 @@ export type Database = {
       }
       require_feature: { Args: { p_key: string }; Returns: undefined }
       resolve_approval_escalation: {
-        Args: { p_job_id: string }
+        Args: { p_job_id: string; p_note?: string }
         Returns: boolean
       }
       resolve_auto_tip: {

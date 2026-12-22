@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { withoutTestPeople } from "@/components/admin/seedRows";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -7,6 +7,8 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -127,7 +129,11 @@ export function AdminApprovalEscalations() {
   const [confirming, setConfirming] = useState<ApprovalEscalationRow | null>(null);
   const [confirmingReview, setConfirmingReview] = useState<ApprovalEscalationRow | null>(null);
 
-  const run = async (row: ApprovalEscalationRow, what: "approve" | "review") => {
+  // JOB-290: why it was closed, kept in the audit log for the next admin.
+  const [reviewNote, setReviewNote] = useState("");
+  const reviewNoteId = useId();
+
+  const run = async (row: ApprovalEscalationRow, what: "approve" | "review", note = "") => {
     if (inFlight.current.has(row.job_id)) return;
     inFlight.current.add(row.job_id);
     setBusyId(row.job_id);
@@ -145,7 +151,7 @@ export function AdminApprovalEscalations() {
           ? `Approved for the poster. The Helpr's payout is sent ${STANDARD_PAYOUT_PHRASE}; both sides were told the date.`
           : "Approved for the poster.");
       } else {
-        const res = await supabase.rpc("resolve_approval_escalation", { p_job_id: row.job_id });
+        const res = await supabase.rpc("resolve_approval_escalation", { p_job_id: row.job_id, p_note: note });
         if (res.error && isMissingRpcNamed(res.error, "resolve_approval_escalation")) {
           toast.error("This queue's functions aren't deployed yet — nothing was recorded.");
           return;
@@ -258,7 +264,7 @@ export function AdminApprovalEscalations() {
                       </Button>
                     )}
                     {!reviewed && (
-                      <Button size="sm" variant="outline" disabled={busy} onClick={() => setConfirmingReview(row)}>
+                      <Button size="sm" variant="outline" disabled={busy} onClick={() => { setReviewNote(""); setConfirmingReview(row); }}>
                         {busy ? "Recording…" : "Mark reviewed"}
                       </Button>
                     )}
@@ -319,9 +325,16 @@ export function AdminApprovalEscalations() {
             </>
           }
           primaryLabel="Mark reviewed"
-          onPrimary={() => { const row = confirmingReview; setConfirmingReview(null); void run(row, "review"); }}
+          primaryDisabled={!reviewNote.trim()}
+          onPrimary={() => { const row = confirmingReview; setConfirmingReview(null); void run(row, "review", reviewNote.trim()); }}
           secondaryLabel="Cancel"
-        />
+        >
+          <div className="space-y-1">
+            <Label htmlFor={reviewNoteId}>What did you do? (required)</Label>
+            <Textarea id={reviewNoteId} value={reviewNote} maxLength={500} onChange={(e) => setReviewNote(e.target.value)} />
+            <p className="text-ds-11 text-muted-foreground">Other admins see this in the audit log. The poster and Helpr don't.</p>
+          </div>
+        </BrandConfirmDialog>
       )}
     </AdminCard>
   );

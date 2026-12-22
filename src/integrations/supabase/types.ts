@@ -14568,6 +14568,35 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_custom_request_photos: {
+        Row: {
+          checked_at: string | null
+          created_at: string
+          path: string
+          request_id: string
+        }
+        Insert: {
+          checked_at?: string | null
+          created_at?: string
+          path: string
+          request_id: string
+        }
+        Update: {
+          checked_at?: string | null
+          created_at?: string
+          path?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_custom_request_photos_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "shop_custom_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_custom_requests: {
         Row: {
           at_buyer: boolean
@@ -25653,6 +25682,10 @@ export type Database = {
         Args: { p_kind: string; p_document_path: string; p_expires_on: string }
         Returns: string
       }
+      shop_custom_request_ended_at: { Args: { p_request_id: string }; Returns: string }
+      shop_custom_request_photo_paths: { Args: { p_user: string; p_request_ids: string[] }; Returns: { request_id: string; path: string }[] }
+      shop_request_photos_due: { Args: { p_limit?: number; p_paths?: string[] }; Returns: { storage_path: string }[] }
+      shops_custom_request_photo_slot: { Args: { p_request_id: string }; Returns: string }
       shops_permit_files_due: { Args: { p_limit?: number; p_paths?: string[] }; Returns: { storage_path: string }[] }
       shops_my_permits: {
         Args: never

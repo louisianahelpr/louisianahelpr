@@ -360,6 +360,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   seed_review_hidden: "hides",
   shipments_from_order: "tags",
   shipments_guard_update: "locks",
+  shop_badges: "hides", // SHO-424 (20261222070301): a test order never counts toward the five buyers of the Verified shop badge; a badge only, no money
   shop_give_strike: "tags",
   shop_money_rows_seed: "tags",
   shop_order_captured: "tags",

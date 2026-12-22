@@ -65,6 +65,8 @@ const GATED = [
   // Q1956 (20261112095000): shop-photo-check resolves its caller with getUser() and refuses an unconfirmed one before
   // it reads, removes or stamps a photo.
   "shop-photo-check",
+  // SHO-327 (20261222070303): shop-request-photos resolves its caller with getUser() and refuses an unconfirmed one.
+  "shop-request-photos",
   // B54 S2 (20261030012052): ship-rates resolves its caller with getUser() and refuses an unconfirmed one.
   "ship-rates",
   "sms-provider-check",

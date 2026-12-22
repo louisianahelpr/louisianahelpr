@@ -88,15 +88,14 @@ describe.each([
     const pw = container.querySelector("#password")!;
     // Before typing: every rule (none is met).
     expect(items()).toHaveLength(PASSWORD_RULES.length);
-    // Partly valid: lowercase + number met, length/uppercase/symbol still listed.
+    // Too short: the one rule (length, owner 12-22) is still listed.
     act(() => { fireEvent.change(pw, { target: { value: "abcdefgh1" } }); });
-    expect(items()).toHaveLength(3);
-    expect(items().join(" ")).not.toContain(words["pw.needLower"]);
-    expect(items().join(" ")).not.toContain(words["pw.needNumber"]);
+    expect(items()).toHaveLength(1);
+    expect(items()[0]).toContain(words["pw.needLength"].replace("{n}", "12"));
     expect(container.querySelectorAll("[data-password-rules] [data-rule-met='true']")).toHaveLength(0);
     // All met: no list; the live region stays and says so. Walk 12-1 #102: the line is VISIBLE in the reserved space
     // (it was sr-only, which left a ~70px blank hole above the strength meter), with a check.
-    act(() => { fireEvent.change(pw, { target: { value: "Abcdefghij1!x" } }); });
+    act(() => { fireEvent.change(pw, { target: { value: "three little words" } }); });
     expect(items()).toHaveLength(0);
     const region = container.querySelector("[data-password-rules]")!;
     expect(region.getAttribute("aria-live")).toBe("polite");
@@ -110,16 +109,12 @@ describe.each([
 describe("PasswordRuleList on its own (also under Reset password)", () => {
   beforeEach(() => setLang("en"));
   it("lists exactly the unmet rules for every rule, inventory from PASSWORD_RULES", () => {
-    expect(PASSWORD_RULES.length).toBeGreaterThan(4);
-    for (const met of PASSWORD_RULES) {
-      // A password meeting only this rule (where possible) never shows it.
-      const sample = { "pw.needLength": "            ", "pw.needLower": "a", "pw.needUpper": "A", "pw.needNumber": "1" }[met.needKey as string] ?? "!";
-      expect(met.test(sample), met.needKey).toBe(true);
+    expect(PASSWORD_RULES.length).toBeGreaterThan(0);
+    for (const sample of ["", "Ab1!", "            ", "abcdefghijkl"]) {
       const { container, unmount } = render(<PasswordRuleList password={sample} />);
       const shown = Array.from(container.querySelectorAll("li")).map((li) => li.textContent ?? "");
       const expected = PASSWORD_RULES.filter((r) => !r.test(sample)).length;
       expect(shown).toHaveLength(expected);
-      expect(expected).toBeLessThan(PASSWORD_RULES.length);
       unmount();
     }
   });

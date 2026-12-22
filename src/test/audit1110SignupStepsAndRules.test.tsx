@@ -23,7 +23,7 @@ describe("F219: the password rules are written once", () => {
     render(<PasswordRuleList password="" />);
     const list = screen.getByRole("list");
     expect(list.getAttribute("aria-label")).toMatch(/^At least 12 characters/);
-    expect(list.querySelectorAll("li")).toHaveLength(5);
+    expect(list.querySelectorAll("li")).toHaveLength(1);
     expect(screen.queryByText(/^At least 12 characters/)).toBeNull();
     const rules = src("src/components/auth/PasswordRuleList.tsx");
     expect(rules).not.toMatch(/<p[^>]*>\{hint\}<\/p>/);

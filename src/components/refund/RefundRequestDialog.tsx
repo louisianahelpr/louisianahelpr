@@ -158,8 +158,8 @@ export function RefundRequestDialog({
           <p className="font-sans text-ds-12 leading-relaxed text-muted-foreground">
             {first} can agree, offer to come back and finish, or say no and let our team decide.
             {scope === "all"
-              ? // JOB-482: say what "most" keeps (refundAmount.ts: the card cost, and a first job's one-time setup fee).
-                ` If ${first} agrees, most of what you paid goes back to how you paid: everything except the card cost, and the one-time setup fee if this was your first job. Your receipt shows the exact amount.`
+              ? // JOB-482: say what "most" keeps (refundAmount.ts: the card cost; the one-time setup fee is retired, Q2895).
+                ` If ${first} agrees, most of what you paid goes back to how you paid: everything except the card cost. Your receipt shows the exact amount.`
               : rushBackCents > 0
                 ? ` If ${first} agrees, the amount you ask for goes back to how you paid, with the same share of the rush fee (${refundDollars(rushBackCents)}): ${refundDollars(amountCents + rushBackCents)} in all.`
                 : ` If ${first} agrees, exactly the amount you ask for goes back to how you paid.`}

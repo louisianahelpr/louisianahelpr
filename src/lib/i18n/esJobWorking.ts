@@ -346,7 +346,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.dispute.posterLede": "Nuestro equipo revisa lo que pasó y decide quién recibe el dinero. Cuéntenos qué salió mal.",
   "jw.dispute.helprOpensDispute": "Esto abre una disputa sobre el trabajo.",
   "jw.dispute.openDispute": "Abrir disputa",
-  "jw.dispute.posterRefundBullet": "Nuestro equipo puede reembolsar parte o todo el precio del trabajo. El costo de la tarjeta, y la tarifa única de configuración de un primer trabajo, no se reembolsan.",
+  "jw.dispute.posterRefundBullet": "Nuestro equipo puede reembolsar parte o todo el precio del trabajo. El costo de la tarjeta no se reembolsa.",
   "jw.dispute.refunded": "Reembolsado",
   "jw.dispute.refundedNote": "Todo menos el costo de la tarjeta.",
   "jw.dispute.refundedNoteSetupFee": "Todo menos el costo de la tarjeta y la tarifa única de configuración.",

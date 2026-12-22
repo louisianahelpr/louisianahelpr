@@ -78,11 +78,11 @@ describe("the order sheet's total", () => {
     expect(screen.getByTestId("shop-order-total").textContent).toBe("$21.70");
   });
 
-  it("while the answer loads, the sheet says the fee may be added", async () => {
+  it("Q2895: while the answer loads, the sheet never names a setup fee (it is retired)", async () => {
     fee.cents = 0;
     fee.known = false;
     await pick();
-    expect(screen.getByTestId("shop-order-fee-words").textContent).toBe("Includes a small Louisiana Helpr service fee. Sales tax and any one-time setup fee are added at checkout.");
+    expect(screen.getByTestId("shop-order-fee-words").textContent).toBe("Includes a small Louisiana Helpr service fee. Sales tax is added at checkout.");
   });
 
   it("SHO-506: the sheet says gift cards can't be used at Shops yet", async () => {

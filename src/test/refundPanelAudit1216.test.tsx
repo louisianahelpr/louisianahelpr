@@ -133,6 +133,6 @@ describe("JOB-481 / JOB-482 / JOB-491 the sheets", () => {
     const { fireEvent } = await import("@testing-library/react");
     wrap(<RefundRequestDialog open onOpenChange={() => {}} job={JOB} helperName="Jolie T." userId={POSTER} />);
     fireEvent.click(screen.getByRole("radio", { name: /All of it/ }));
-    expect(document.body.textContent).toMatch(/everything except the card cost, and the one-time setup fee if this was your first job/);
+    expect(document.body.textContent).toMatch(/everything except the card cost\./);
   });
 });

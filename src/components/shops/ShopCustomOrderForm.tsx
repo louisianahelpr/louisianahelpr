@@ -30,7 +30,7 @@ import {
   SHOP_SERVICE_FEE_INCLUDED,
 } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { useFirstPayoutFeeCents } from "@/hooks/useFirstPayoutFee";
 
 /** The payment line for the request's plan: today's card hold, or half now and the rest on the ready date.
  * SHO-343: the shop already set the price, so what it confirms is the buyer's ready date (the same 24-hour or
@@ -62,7 +62,6 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   const price = request.quote_cents ?? 0;
   // S2-015 (Shops audit 2): the first-time setup fee shop-checkout adds, shown the order sheet's way.
   const setupFeeCents = useFirstPayoutFeeCents();
-  const setupFeeKnown = useFirstPayoutFeeKnown();
   const id = (s: string) => `custom-order-${request.id}-${s}`;
 
   // SHO-343: the date field's own height while the shop's days load, not a text line.
@@ -136,7 +135,7 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
         <div className="flex justify-between gap-2"><dt>Price</dt><dd>{formatCents(price)}</dd></div>
         {setupFeeCents > 0 ? <div className="flex justify-between gap-2"><dt>One-time account setup fee</dt><dd data-testid="shop-custom-order-setup-fee">{formatCents(setupFeeCents)}</dd></div> : null}
         <div className="flex justify-between gap-2 font-semibold"><dt>You pay before tax</dt><dd data-testid="shop-custom-order-total">{formatCents(price + buyerFeeCents(price) + setupFeeCents)}</dd></div>
-        <p className="text-ds-11 text-muted-foreground">{`${SHOP_SERVICE_FEE_INCLUDED} ${setupFeeKnown ? "Any sales tax is added on the payment page." : "Any sales tax and one-time setup fee are added on the payment page."}`}</p>
+        <p className="text-ds-11 text-muted-foreground">{`${SHOP_SERVICE_FEE_INCLUDED} Any sales tax is added on the payment page.`}</p>
       </dl>
       <div className="space-y-1">
         <p className="text-ds-13 font-semibold">{`Cancel rule: ${policy.label}`}</p>

@@ -154,6 +154,9 @@ export function collectDbIds(kind, valuesByColumn) {
  * with the reason. Two-way with types.ts in the test.
  */
 export const NOT_MATCHED = {
+  "profiles.stripe_payout_checking_at": "payout reminders (20261221210701): when Stripe started checking the member's payout details, a timestamp, not a Stripe id",
+  "shop_refunds.gift_refund_cents": "Shops gift balance: the cents of a shop refund that go back to the buyer's gift balance (our own gift_cards rows), not a Stripe id",
+  "shop_delivery_refunds.gift_refund_cents": "Shops gift balance: the same for a delivery-fee refund row, an amount, not a Stripe id",
   "shop_refunds.setup_fee_refund_cents": "Shops S035 (20261112082518): the cents of the $2 setup fee given back with a refund that is not the buyer's doing; an amount, not a Stripe id",
   "declutter_refunds.gift_refund_cents": "Q2106 S3b (20261105042758): the cents of a Declutter refund that go back to the buyer's gift balance (restored in our own gift_cards rows), not a Stripe id; the row's stripe_refund_ref is the matched record of the card part",
   "declutter_delivery_refunds.gift_refund_cents": "Q2106 S3b (20261105052751): the same for a delivery-fee or shipping refund row; stripe_refund_ref is the matched record of the card part",

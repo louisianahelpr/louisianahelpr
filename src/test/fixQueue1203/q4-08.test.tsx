@@ -234,7 +234,7 @@ describe("Q4-08", () => {
     // The newest three-argument text: 20261221203010's four-argument overload (a visit) calls it for everything else.
     const three = /CREATE OR REPLACE FUNCTION public\.backout_notice_text\([^,)]*,[^,)]*,[^,)]*\)/;
     const text = readdirSync(MIG).filter((f) => f.endsWith(".sql")).sort()
-      .map((f) => blankSqlComments(readFileSync(join(MIG, f), "utf8"))).filter((sql) => three.test(sql)).at(-1) ?? "";
+      .map((f) => blankSqlComments(readFileSync(join(MIG, f), "utf8"))).filter((sql) => three.test(sql)).slice(-1)[0] ?? "";
     expect(text.slice(text.search(three))).toMatch(/Your payment stays held for whoever you hire next\. If nobody is hired before the start, it comes back to you\./);
   });
 

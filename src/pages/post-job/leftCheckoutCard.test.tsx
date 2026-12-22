@@ -30,7 +30,7 @@ type Form = ComponentProps<typeof EntryChoice>["form"];
 const openUnpaidPost = vi.fn();
 const loadDraftAndContinue = vi.fn(() => true);
 const Where = () => <output data-testid="where">{useLocation().pathname + useLocation().search}</output>;
-function mount(over: object, checkout: object) {
+function mount(over: Record<string, unknown>, checkout: Record<string, unknown>) {
   h.checkout = checkout;
   const form = {
     hasDraft: true, draftLoaded: true, isGuest: false, openJobCount: 0, checkoutCancelled: false,

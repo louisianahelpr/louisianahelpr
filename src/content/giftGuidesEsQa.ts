@@ -131,7 +131,7 @@ const ANSWERS: readonly Rule[] = [
   [/^Yes, every sponsor ships\.$/, () => "Sí, todos los patrocinadores hacen envíos."],
   [/^The sponsors sell locally, in their own towns\.$/, () => "Los patrocinadores venden en persona, en su propia ciudad."],
   [/^(\d+) of the sponsors ship\. The other (\d+) sell locally, in their own towns\.$/, (a, b) => `${a === "1" ? "1 de los patrocinadores hace envíos" : `${a} de los patrocinadores hacen envíos`}. ${b === "1" ? "El otro vende" : `Los otros ${b} venden`} en persona, en su propia ciudad.`],
-  [/^By kind, the sponsors are (.+)\.$/, (l) => `Por tipo, los patrocinadores son: ${listEs(l).replace(/(^|, | y )([^()]+?) \((\d+)\)/g, (_a, sep: string, name: string, c: string) => `${sep}${dealNamesEs.name(name)} (${c})`)}.`],
+  [/^By kind, the sponsors are (.+)\.$/, (l) => `Por tipo, los patrocinadores son: ${listEs(l).replace(/(^|, | y )([^()]+?) \((\d+)\)/g, (_a, sep: string, name: string, c: string) => `${sep}${(dealNamesEs.name?.(name) ?? name)} (${c})`)}.`],
   [/^This page lists (\d+) light displays? across Louisiana, including (.+)\.$/, (c, l) => `Esta página tiene ${n(c, "lugar con luces", "lugares con luces")} por toda Luisiana, como ${placesEs(l)}.`],
   [/^Yes, (\d+) of them are free, including (.+)\.$/, (c, l) => `Sí, ${c === "1" ? "1 es gratis" : `${c} son gratis`}, como ${placesEs(l)}.`],
   [/^On now or coming up: (.+)\.$/, (l) => `Ahora o muy pronto: ${listEs(l).replace(/ in ([^()]+) \(([^()]+)\)(?=, | y |$)/g, (_a, city: string, dates: string) => ` en ${city} (${eventDatesEs(dates)})`)}.`],

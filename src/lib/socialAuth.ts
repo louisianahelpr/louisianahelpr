@@ -319,7 +319,7 @@ export async function signInWithProvider(
 
 async function signInWithProviderOnce(
   provider: SocialProvider,
-  opts: { redirectTo?: string },
+  opts: { redirectTo?: string; intent?: "signup" },
 ): Promise<SocialSignInResult> {
   if (isSocialLoginPluginAvailable()) {
     try {

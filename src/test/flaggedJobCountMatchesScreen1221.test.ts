@@ -12,7 +12,7 @@ import { MAX_JOB_BUDGET_DOLLARS } from "../../supabase/functions/_shared/jobBudg
 
 const DIR = "supabase/migrations/";
 const newest = readdirSync(DIR).sort().map((f) => DIR + f)
-  .filter((f) => /FUNCTION public\.admin_flagged_job_count/.test(readFileSync(f, "utf8"))).at(-1)!;
+  .filter((f) => /FUNCTION public\.admin_flagged_job_count/.test(readFileSync(f, "utf8"))).slice(-1)[0]!;
 const sql = readFileSync(newest, "utf8");
 const helpers = readFileSync("src/components/admin/adminJobs/adminJobsHelpers.ts", "utf8");
 

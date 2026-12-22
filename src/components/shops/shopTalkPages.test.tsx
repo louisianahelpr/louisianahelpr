@@ -68,11 +68,11 @@ describe("SHO-414: an open shop chat is read in parts", () => {
     sent = [...sent, msg(251)];
     await poll();
     await waitFor(() => expect(bubbles()).toHaveLength(101));
-    expect(bubbles().at(-1)).toBe("message 251");
+    expect(bubbles().slice(-1)[0]).toBe("message 251");
     // The check says nothing about older messages, so the way to them stays.
     expect(screen.getByRole("button", { name: "Show earlier messages" })).toBeInTheDocument();
     await poll();
-    expect(pageCalls().at(-1)).toEqual({ p_talk_id: TALK, p_after: at(251) });
+    expect(pageCalls().slice(-1)[0]).toEqual({ p_talk_id: TALK, p_after: at(251) });
     expect(rpc.mock.calls.some((c) => c[0] === "shops_talk_view")).toBe(false);
   });
 
@@ -87,7 +87,7 @@ describe("SHO-414: an open shop chat is read in parts", () => {
     expect(list.scrollTop).toBe(200 * 50 - (100 * 50 - 30));
     fireEvent.click(await screen.findByRole("button", { name: "Show earlier messages" }));
     await waitFor(() => expect(bubbles()).toHaveLength(250));
-    expect(pageCalls().at(-1)).toEqual({ p_talk_id: TALK, p_before: "m51" });
+    expect(pageCalls().slice(-1)[0]).toEqual({ p_talk_id: TALK, p_before: "m51" });
     expect(screen.queryByRole("button", { name: "Show earlier messages" })).toBeNull();
     expect(document.activeElement).toBe(list);
     // The next check keeps what was brought in.

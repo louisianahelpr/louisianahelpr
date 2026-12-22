@@ -25,7 +25,7 @@ describe("App Store pictures say what the app does", () => {
   it("hiring, working, selling and buying come before the signed-in home", () => {
     const order = [...FRAMES].sort((a, b) => a.out.localeCompare(b.out)).map((f) => f.raw);
     expect(order.slice(0, 4)).toEqual(["04-post-job", "02-jobs", "07-selling", "05-declutter"]);
-    expect(order.at(-1)).toBe("01-home");
+    expect(order.slice(-1)[0]).toBe("01-home");
   });
 
   it("every picture is the exact size its device slot takes", () => {

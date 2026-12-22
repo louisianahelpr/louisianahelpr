@@ -79,7 +79,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
   });
 
   const loading = isLoading && !data;
-  const locale = useLanguage() === "es" ? "es-US" : "en-US"; // FTU-0630
+  const locale = useLanguage().lang === "es" ? "es-US" : "en-US"; // FTU-0630
   const today = formatLongDate(new Date(), locale);
 
   // WHAT GETS SHARED: THE RECORD, AS A PDF.

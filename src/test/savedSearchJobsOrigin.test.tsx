@@ -28,7 +28,7 @@ const draftFor = async (userLoc: unknown) => {
     Parameters<typeof JobsSaveSearchRow>[0]["filters"];
   render(<JobsSaveSearchRow filters={filters} user={{ id: "u1" } as User} place="toolbar" />);
   await screen.findByRole("button", { name: "Save this search" });
-  return drafts.at(-1)!;
+  return drafts.slice(-1)[0]!;
 };
 
 describe("JOB-009: a Jobs saved search measures from where it was made", () => {

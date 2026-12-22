@@ -54,6 +54,7 @@ const GATED = [
   "declutter-ai-reply",
   "declutter-card",
   "declutter-checkout",
+  "saved-cards",
   // B63 (20261101054258): the member path resolves its caller with getUser() (the cron path is the service secret);
   // it refuses an unconfirmed caller before it reads or removes anything (lead 11-01).
   "declutter-photo-purge",

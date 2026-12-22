@@ -1,7 +1,7 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronRight, Download, Loader2 } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
@@ -31,6 +31,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { enSettings } from "@/lib/i18n/enSettings";
 import type { MsgKey } from "@/lib/i18n/en";
+import { PaymentMethodsRow } from "@/components/profile/PaymentMethodsRow";
 import { ProfileLinkRow } from "@/components/profile/ProfileLinkRow";
 import { ShakeToReportCard } from "@/components/profile/ShakeToReportCard";
 
@@ -398,25 +399,6 @@ function SavedAddressRow() {
       <span className="flex-1 min-w-0">
         <span className="block text-ds-15 font-semibold leading-tight text-foreground">{t("acct.savedAddress")}</span>
         <span className="block text-ds-13 text-muted-foreground mt-0.5 break-words">{line}</span>
-      </span>
-    </div>
-  );
-}
-
-/**
- * Design audit area 09 M14: "Payment methods". There is no in-app card list: a card used at checkout is saved by
- * Stripe on the member's Stripe customer (create-payment, savedCardLimit.ts), and the app has no action that removes
- * one, so the row says where cards live and how to have one removed.
- */
-const REMOVE_CARD_HELP = "/profile?tab=support&topic=payments";
-function PaymentMethodsRow() {
-  const { t } = useLanguage();
-  return (
-    <div data-settings-row="payment-methods" className="w-full min-h-[56px] flex items-center gap-3 px-4 py-3 text-left">
-      <span className="flex-1 min-w-0">
-        <span className="block text-ds-15 font-semibold leading-tight text-foreground">{t("acct.paymentMethods")}</span>
-        {/* FTU-1417 (Q3-39): "message us from Help" is a link that opens Help on the payments topic. */}
-        <span className="block text-ds-13 text-muted-foreground mt-0.5">{t("acct.paymentMethodsKept")}{" "}<Link to={REMOVE_CARD_HELP} className="link-standard" data-remove-card-help="">{t("acct.paymentMethodsRemoveLink")}</Link></span>
       </span>
     </div>
   );

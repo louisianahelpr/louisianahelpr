@@ -11,7 +11,7 @@
  *
  * @mutate src/components/postjob/CheckoutStep.tsx |                 : tr("postJob.m.saveCardStripePay")} |                 : tr("postJob.m.saveCardStripe")}
  * @mutate src/components/postjob/CheckoutStep.tsx |                 ? tr("postJob.m.saveCardRepeatPay") |                 ? tr("postJob.m.saveCardRepeat")
- * @mutate src/components/profile/SettingsTab.tsx | {t("acct.paymentMethodsKept")} | {t("acct.paymentMethodsBody")}
+ * @mutate src/components/profile/PaymentMethodsRow.tsx | {t("acct.paymentMethodsKept")} | {t("acct.paymentMethodsBody")}
  * @mutate src/components/postjob/CheckoutStep.tsx | {tr(holdSave ? "postJob.m.saveCardHoldLabel" : "postJob.m.saveCard")} | {tr("postJob.m.saveCard")}
  * @mutate src/components/postjob/CheckoutStep.tsx |               {holdSave\n                ? tr("postJob.m.saveCardHold")\n                : isRecurring |               {isRecurring
  */
@@ -100,7 +100,7 @@ describe("Q1-09 JOB-100", () => {
   it("JOB-100: Settings > Payment methods names the card kept for a job, in English and Spanish", async () => {
     const { enAccount } = await import("@/lib/i18n/enAccount");
     const { esAccount } = await import("@/lib/i18n/esAccount");
-    const settings = readFileSync(join(process.cwd(), "src/components/profile/SettingsTab.tsx"), "utf8");
+    const settings = readFileSync(join(process.cwd(), "src/components/profile/PaymentMethodsRow.tsx"), "utf8");
     // FTU-1417 (Q3-39): the same words in two parts (paymentMethodsKept + the Help link).
     expect(settings).toContain('t("acct.paymentMethodsKept")');
     expect(settings).not.toContain('t("acct.paymentMethodsBody")');

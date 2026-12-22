@@ -269,7 +269,7 @@ describe("create-payment edge function", () => {
         expect(res.status).toBe(409);
         const body = await json(res);
         expect(body.tooManySavedCards).toBe(true);
-        expect(String(body.error)).toMatch(/too many saved cards.*Nothing was charged.*Help & Support/);
+        expect(String(body.error)).toMatch(/too many saved cards.*Nothing was charged.*Settings, under Payment methods/);
         expect(String(body.error)).not.toMatch(/maximum number|payment methods attached/);
         expect(creates()).toHaveLength(2);
       });

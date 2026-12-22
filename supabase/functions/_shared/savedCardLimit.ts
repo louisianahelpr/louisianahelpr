@@ -4,8 +4,8 @@
  * (StripeInvalidRequestError, HTTP 400, no code). create-payment answered that with a 500.
  *
  * Measured 2026-11-05 (prod function_edge_logs): all 22 create-payment 500s in 24 h came from ONE test account,
- * whose test-mode wallet the journeys' 4242 payments had filled; no real member. The app has no action that
- * removes a saved card, so a member who hit it could not fix it themselves.
+ * whose test-mode wallet the journeys' 4242 payments had filled; no real member. The app had no
+ * action that removes a saved card then; since audit V-322 Settings > Payment methods removes one (saved-cards).
  *
  * withSavedCardLimit runs the Checkout create. On that one Stripe error it retries ONCE with saving switched
  * off, and only when the caller was saving AND may drop the save (never a recurring series: its later visits
@@ -31,7 +31,7 @@ export class TooManySavedCards extends Error {
 
 /** The member-facing sentence on the 409 (no Stripe words, nothing charged). */
 export const TOO_MANY_SAVED_CARDS_COPY =
-  "This account has too many saved cards for us to open the payment page. Nothing was charged. Contact us from Help & Support in your Profile and we'll clear them for you.";
+  "This account has too many saved cards for us to open the payment page. Nothing was charged. You can remove some in Settings, under Payment methods.";
 
 /**
  * Run `create(save)`, first with `save` as asked. On Stripe's payment-method-limit refusal, retry once with

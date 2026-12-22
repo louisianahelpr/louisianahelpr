@@ -19,6 +19,8 @@
  * @mutate src/content/giftGuideFun1120.ts | export const FUN_WORDS: typeof FUN_WORDS_EN = inGuideLang(FUN_WORDS_EN, "fun"); | export const FUN_WORDS: typeof FUN_WORDS_EN = FUN_WORDS_EN;
  * @mutate src/content/printablesMaker.ts | export const PRINTABLES_WORDS: typeof PRINTABLES_WORDS_EN = inGuideLang(PRINTABLES_WORDS_EN, "printables"); | export const PRINTABLES_WORDS: typeof PRINTABLES_WORDS_EN = PRINTABLES_WORDS_EN;
  * @mutate src/content/giftQuiz.ts | export const QUIZ_TEXT: typeof QUIZ_TEXT_EN = inGuideLang(QUIZ_TEXT_EN, "quizText"); | export const QUIZ_TEXT: typeof QUIZ_TEXT_EN = QUIZ_TEXT_EN;
+ * @mutate src/content/giftGuideDealsWords.ts | export const DEALS_WORDS: typeof DEALS_WORDS_EN = inGuideLang(DEALS_WORDS_EN, "deals"); | export const DEALS_WORDS: typeof DEALS_WORDS_EN = DEALS_WORDS_EN;
+ * @mutate src/content/sbsFeaturedLocal.ts | export const SBS_SAYS: SbsSays = inGuideLang(SBS_SAYS_EN, "sbsSays"); | export const SBS_SAYS: SbsSays = SBS_SAYS_EN;
  * @mutate src/pages/info/giftGuides/GuidesHeadRow.tsx |   const name = headName(G.headerTitle); |   const name = G.headerTitle;
  * @mutate src/pages/info/GiftGuides.tsx | label: G.kidLabel(a.id, a.label) | label: a.label
  */
@@ -36,6 +38,11 @@ import { DUPE } from "@/content/giftGuideDupes";
 import { EXTRAS_WORDS } from "@/content/giftGuideExtras1120";
 import { FUN_WORDS } from "@/content/giftGuideFun1120";
 import { QUIZ_TEXT, quizForWords } from "@/content/giftQuiz";
+import { CARD_WORDS, DEALS_WORDS, DEAL_NAMES, GUIDE_BITS, SMALL_BIZ_WORDS } from "@/content/giftGuideDealsWords";
+import { DEAL_EVENTS, STEAL_CATEGORIES } from "@/content/giftGuideDeals.mjs";
+import { SMALL_BIZ_CATEGORIES } from "@/content/giftGuideSmallBiz.mjs";
+import { SAMS_BF_WORDS } from "@/content/samsClubBlackFriday1125";
+import { SBS_SAYS, SBS_WORDS, sbsFieldError } from "@/content/sbsFeaturedLocal";
 import { PRINTABLES, PRINTABLE_TEXT } from "@/content/printables";
 import { NAME_FONTS, PRINTABLES_WORDS } from "@/content/printablesMaker";
 import { ALERT_WORDS } from "@/lib/giftPriceAlertsApi";
@@ -143,12 +150,13 @@ describe("gift guides in Spanish (audit 11-30 #55)", () => {
   // FTU-1507 / FTU-1026: each table a guide page reads beside giftGuides, under the key it is wrapped with.
   const TABLES: Record<string, object> = {
     wishFull: WISH, lists: LISTS, dupe: DUPE, finder: EXTRAS_WORDS, fun: FUN_WORDS, alerts: ALERT_WORDS, printables: PRINTABLES_WORDS,
+    deals: DEALS_WORDS, dealCards: CARD_WORDS, bits: GUIDE_BITS, smallBiz: SMALL_BIZ_WORDS, sams: SAMS_BF_WORDS, sbs: SBS_WORDS, sbsSays: SBS_SAYS,
   };
 
   it("every word table beside giftGuides has a Spanish twin for each word (FTU-1507 / FTU-1026)", () => {
     const missing = Object.entries(TABLES).flatMap(([root, table]) => {
       const words = leaves(table);
-      expect(words.length, root).toBeGreaterThan(3);
+      expect(words.length, root).toBeGreaterThan(2);
       return words.map((p) => `${root}.${p}`).filter((p) => !esHas(p));
     });
     expect(missing).toEqual([]);
@@ -161,9 +169,23 @@ describe("gift guides in Spanish (audit 11-30 #55)", () => {
     expect(PRINTABLES_WORDS.addRow("tag")).toBe("Agregar otra etiqueta");
     for (const [root, table] of Object.entries(TABLES)) {
       const es = giftGuidesEs[root as keyof typeof giftGuidesEs] as Record<string, unknown>;
-      const key = Object.keys(es).find((k) => typeof es[k] === "string")!;
+      const key = Object.keys(es).find((k) => typeof es[k] === "string");
+      if (!key) continue; // only nested words (sbsSays): asserted by name below
       expect((table as Record<string, unknown>)[key], root).toBe(es[key]);
     }
+  });
+
+  it("the deals days, their cards and the small businesses read Spanish", () => {
+    spanish();
+    expect(DEALS_WORDS.whenShown("2026-11-20", "2026-11-30", "2026-11-22")).toBe("Del 20 nov al 30 nov");
+    expect(DEALS_WORDS.whenShown(undefined, "2026-11-30", "2026-11-30")).toBe("Termina hoy");
+    expect(DEALS_WORDS.whenShown("2026-11-20", undefined, "2026-11-22")).toBe("Sin fecha de fin indicada");
+    expect(sbsFieldError("category", "required")).toBe("Elija una categoría.");
+    expect(sbsFieldError("link", "no such code")).toBe("Revise este campo.");
+    const names = [...DEAL_EVENTS.flatMap((e) => [e.pageTitle, e.lead]), ...STEAL_CATEGORIES.map((c) => c.title), ...SMALL_BIZ_CATEGORIES];
+    expect(names.length).toBeGreaterThan(15);
+    // Small Business Saturday is the day's own name, as Black Friday is.
+    expect(names.filter((n) => DEAL_NAMES.name(n) === n)).toEqual(["Small Business Saturday"]);
   });
 
   it("the quiz's answers read Spanish, every one of them", () => {

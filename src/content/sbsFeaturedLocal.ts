@@ -5,6 +5,7 @@
  */
 import type { SbsFieldError } from "../../supabase/functions/_shared/sbsSubmission";
 import { dealDay } from "./giftGuideDeals.mjs";
+import { inGuideLang } from "./giftGuidesLang";
 
 /**
  * Small Business Saturday 2026: Sat Nov 28 (Thanksgiving is Thu Nov 26), from the deals days. Holiday audit 1121 #54:
@@ -13,7 +14,8 @@ import { dealDay } from "./giftGuideDeals.mjs";
  */
 export const SBS_DAY: string = dealDay("small-business-saturday")?.day ?? "2026-11-28";
 
-export const SBS_WORDS = {
+export type SbsWords = typeof SBS_WORDS_EN;
+const SBS_WORDS_EN = {
   // Holiday audit 1121 area 5 #4: the free listings say when they are loading, empty or did not load (they showed nothing).
   localLoading: "Loading Louisiana small businesses…",
   localEmptyBefore: "Local shops show here once we approve them. Check back before Small Business Saturday, Nov 28.",
@@ -69,54 +71,61 @@ export const SBS_WORDS = {
   rateLimited: "That's a lot of sign-ups at once. Try again in a few minutes.",
   server: "That didn't send. Check your connection and try again.",
 } as const;
+export const SBS_WORDS: SbsWords = inGuideLang(SBS_WORDS_EN, "sbs");
+
+/** What the day's words become the day after it, and what each field error says. */
+export type SbsSays = typeof SBS_SAYS_EN;
+const SBS_SAYS_EN = {
+  past: {
+    sectionIntro: "More Louisiana small businesses, open all season.",
+    ctaLine: "Free for Louisiana small businesses. We'll review and add you within a day.",
+    dealLabel: "Deal:",
+    deal: "Your holiday deal or note (optional)",
+    dealHint: "Like \"20% off all candles through Christmas\"",
+    // The server still needs the box ticked (sbs_featured_submissions.participating CHECK); after the day it confirms
+    // the business is a Louisiana small business instead.
+    participating: "We're a Louisiana small business.",
+    participatingError: "Tick this box to confirm you're a Louisiana small business.",
+  },
+  errors: {
+    // Holiday audit 1121 area 5 #17: say what to do (tick the box), not only why.
+    participating: "Tick this box to confirm you're taking part in Small Business Saturday.",
+    required: "Please fill this in.",
+    category: "Pick a category.",
+    tooLong: "That's a little long. Please shorten it.",
+    email: "Please enter a working email address.",
+    url: "Please enter your website, Facebook or Instagram link (no short links).",
+    dead: "We couldn't open that link. Check it and try again.",
+    profanity: "Please keep it family friendly.",
+    spam: "Please leave links out of this box. Your link goes in the link box.",
+    lodging: "Sorry, we can't list motels or inns on this page.",
+    town: "Pick a Louisiana town from the list.",
+    logoType: "Logo must be a PNG, JPG or WebP picture.",
+    logoSize: "Logo must be under 2 MB.",
+    other: "Please check this.",
+  },
+};
+export const SBS_SAYS: SbsSays = inGuideLang(SBS_SAYS_EN, "sbsSays");
 
 /** The words that name Small Business Saturday on Louisiana day `today` (YYYY-MM-DD): unchanged through the day, then none. */
 export function sbsDayWords(today: string) {
   const past = today > SBS_DAY;
+  const said = SBS_SAYS.past;
   return {
-    sectionIntro: past ? "More Louisiana small businesses, open all season." : SBS_WORDS.sectionIntro,
-    ctaLine: past ? "Free for Louisiana small businesses. We'll review and add you within a day." : SBS_WORDS.ctaLine,
-    dealLabel: past ? "Deal:" : SBS_WORDS.dealLabel,
-    deal: past ? "Your holiday deal or note (optional)" : SBS_WORDS.fields.deal,
-    dealHint: past ? "Like \"20% off all candles through Christmas\"" : SBS_WORDS.fields.dealHint,
-    // The server still needs the box ticked (sbs_featured_submissions.participating CHECK); after the day it confirms
-    // the business is a Louisiana small business instead.
-    participating: past ? "We're a Louisiana small business." : SBS_WORDS.fields.participating,
-    participatingError: past ? "Tick this box to confirm you're a Louisiana small business." : "Tick this box to confirm you're taking part in Small Business Saturday.",
+    sectionIntro: past ? said.sectionIntro : SBS_WORDS.sectionIntro,
+    ctaLine: past ? said.ctaLine : SBS_WORDS.ctaLine,
+    dealLabel: past ? said.dealLabel : SBS_WORDS.dealLabel,
+    deal: past ? said.deal : SBS_WORDS.fields.deal,
+    dealHint: past ? said.dealHint : SBS_WORDS.fields.dealHint,
+    participating: past ? said.participating : SBS_WORDS.fields.participating,
+    participatingError: past ? said.participatingError : SBS_SAYS.errors.participating,
   };
 }
 
 /** Words for a field's error code (`today`: the Louisiana day, for the participating box's words). */
 export function sbsFieldError(field: string, code: SbsFieldError | "dead" | "logoType" | "logoSize" | string, today = ""): string {
-  switch (code) {
-    case "required":
-      return field === "category" ? "Pick a category." : "Please fill this in.";
-    case "tooLong":
-      return "That's a little long. Please shorten it.";
-    case "email":
-      return "Please enter a working email address.";
-    case "url":
-      return "Please enter your website, Facebook or Instagram link (no short links).";
-    case "dead":
-      return "We couldn't open that link. Check it and try again.";
-    case "category":
-      return "Pick a category.";
-    case "participating":
-      // Holiday audit 1121 area 5 #17: say what to do (tick the box), not only why.
-      return sbsDayWords(today).participatingError;
-    case "profanity":
-      return "Please keep it family friendly.";
-    case "spam":
-      return "Please leave links out of this box. Your link goes in the link box.";
-    case "lodging":
-      return "Sorry, we can't list motels or inns on this page.";
-    case "town":
-      return "Pick a Louisiana town from the list.";
-    case "logoType":
-      return "Logo must be a PNG, JPG or WebP picture.";
-    case "logoSize":
-      return "Logo must be under 2 MB.";
-    default:
-      return "Please check this.";
-  }
+  const said = SBS_SAYS.errors;
+  if (code === "participating") return sbsDayWords(today).participatingError;
+  if (code === "required") return field === "category" ? said.category : said.required;
+  return Object.prototype.hasOwnProperty.call(said, code) ? said[code as keyof typeof said] : said.other;
 }

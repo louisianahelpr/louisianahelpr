@@ -2839,22 +2839,6 @@
    "ownerAdd": true
   },
   {
-   "id": "BLO87",
-   "name": "Bluey Toddler Patriotic Tee (12M-5T)",
-   "brand": "Bluey",
-   "line": "Clothes and pajamas for a Bluey fan.",
-   "href": "https://walmrt.us/3XtHgiK",
-   "image": "https://www.louisianahelpr.com/gift-guides/cutouts/bluey-toddler-patriotic-tee-12m-5t-walmart-a1ff9b.webp",
-   "store": "store-walmart",
-   "price": 1.48,
-   "priceAt": "2026-11-24",
-   "section": "Clothes and pajamas",
-   "sectionId": "bluey-clothes-and-pajamas",
-   "was": 5.98,
-   "age": "12m-5T",
-   "ownerAdd": true
-  },
-  {
    "id": "BLO88",
    "name": "Bluey Toddler Girls Beanie and Gloves Set",
    "brand": "Bluey",
@@ -5048,6 +5032,13 @@
    "name": "tonies Bluey Imagination and Creative Play 3-Figure Set",
    "why": [
     "duplicate: same item as BLO04 (owner 12-01 ~3:10 PM: one card at the cheapest store)"
+   ]
+  },
+  {
+   "id": "BLO87",
+   "name": "Bluey Toddler Patriotic Tee (12M-5T)",
+   "why": [
+    "a 4th of July shirt in a Christmas guide (audit V-494, 2026-12-22)"
    ]
   }
  ]

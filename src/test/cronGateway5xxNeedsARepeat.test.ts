@@ -65,7 +65,7 @@ describe("a gateway 5xx that never reached the function needs a repeat to page",
 
   it("JOB-439: auto-expire-jobs is re-timed to every half hour, by name", () => {
     const sql = blankSqlComments(readFileSync(join(MIG, "20261221203080_auto_expire_gateway_retry.sql"), "utf8"));
-    expect(sql).toMatch(/\('auto-expire-jobs',\s+'0,30 \* \* \* \*'\)/);
+    expect(sql).toMatch(/\('auto-expire-jobs',\s+'0,28 \* \* \* \*'\)/);
     expect(sql).toContain("cron.alter_job(job_id := v_jobid, schedule := v_target.schedule)");
   });
 

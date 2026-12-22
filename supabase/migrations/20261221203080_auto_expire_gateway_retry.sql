@@ -8,11 +8,8 @@
 --    list is the only change). It qualifies: every step reads whatever is past its deadline NOW and acts on it, so the
 --    next run does a lost run's work. A gateway 502/503 is filed only when no later 2xx follows; the function's own
 --    5xx is filed as before.
--- 2. It runs every 30 minutes (:00 and :30) instead of hourly, so a lost run costs half an hour. Nothing it does
+-- 2. It runs every 30 minutes (:00 and :28, as :30 already starts its limit of 10 cron jobs) instead of hourly, so a lost run costs half an hour. Nothing it does
 --    depends on its slot: each deadline is a stored time, and a row it has acted on no longer matches.
---
--- 3. sweep-old-notifications (a daily age-based delete) moves from 03:30Z to 03:34Z, so that minute keeps within the
---    connections reserved for pg_cron (cronStartsSpreadAcrossMinutes).
 --
 -- Replay-safe: CREATE OR REPLACE, and alter_job by name (skipped where pg_cron or the job is absent).
 -- Proof: src/test/pglite/cronGatewayAutoExpire.pglite.mjs. Guard: src/test/cronGateway5xxNeedsARepeat.test.ts.
@@ -380,9 +377,7 @@ BEGIN
 
   FOR v_target IN
     SELECT * FROM (VALUES
-      ('auto-expire-jobs',        '0,30 * * * *'),
-      -- The one minute of the week that would then start 11 jobs (03:30Z, over the pg_cron reserve of 10).
-      ('sweep-old-notifications', '34 3 * * *')
+      ('auto-expire-jobs', '0,28 * * * *')
     ) AS t(jobname, schedule)
   LOOP
     v_jobid := NULL;

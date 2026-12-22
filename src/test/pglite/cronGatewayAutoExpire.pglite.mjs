@@ -6,7 +6,7 @@
  *   NEW_MIGRATION=skip node src/test/pglite/cronGatewayAutoExpire.pglite.mjs   # RED: the state on main
  *
  * The 2026-12-02 03:00Z auto-expire-jobs 503 (the gateway never reached the function) is not filed once the next run
- * succeeds; the function's own 5xx and a gateway that stays down still are. The cron runs at :00 and :30.
+ * succeeds; the function's own 5xx and a gateway that stays down still are. The cron runs at :00 and :28.
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";
@@ -80,7 +80,7 @@ async function scenario(job, rows) {
 const ENVOY = `'{"server":"envoy","content-type":"text/plain"}'::jsonb`;
 const ENVOY_BODY = "upstream connect error or disconnect/reset before headers. reset reason: connection timeout";
 
-check("the cron runs every half hour", (await db.query(`SELECT schedule FROM cron.job WHERE jobname = 'auto-expire-jobs'`)).rows[0].schedule === "0,30 * * * *");
+check("the cron runs every half hour", (await db.query(`SELECT schedule FROM cron.job WHERE jobname = 'auto-expire-jobs'`)).rows[0].schedule === "0,28 * * * *");
 
 let s = await scenario("auto-expire-jobs", [[503, 45, ENVOY, ENVOY_BODY], [200, 15, RT]]);
 check("2026-12-02 shape: a gateway 503, then the next run's 200, is not filed", (await filed(s.ids[0])) === 0, `${await filed(s.ids[0])} row(s)`);

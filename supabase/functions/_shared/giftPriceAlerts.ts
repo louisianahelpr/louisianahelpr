@@ -19,6 +19,8 @@
 /** email_send_log.template_name and the queue label for each email. */
 export const PRICE_DROP_TEMPLATE = "gift_price_drop";
 export const REMINDER_TEMPLATE = "gift_price_reminder";
+/** FTU-1024: the one email an address gets before it has confirmed. */
+export const CONFIRM_TEMPLATE = "gift_price_confirm";
 
 /** A drop counts when the price fell by at least this many dollars ... */
 const DROP_MIN_DOLLARS = 5;
@@ -253,6 +255,13 @@ export const PRICE_ALERT_COPY = {
   signOff: "Louisiana Helpr",
   reason: "You're getting this because you asked for price alerts on your saved gifts at louisianahelpr.com.",
   unsubscribe: "Stop price alerts",
+  // FTU-1024: sent once per sign-up, before anything else.
+  confirmSubject: "Confirm price alerts",
+  confirmPreheader: "One tap and we'll watch your saved gifts.",
+  confirmIntro: "Someone asked Louisiana Helpr to email this address when saved gifts drop in price. If that was you, confirm below and we'll start watching.",
+  confirmButton: "Confirm price alerts",
+  confirmNotYou: "Not you? You can ignore this email. We won't send price alerts unless you confirm.",
+  confirmReason: "You're getting this because this address was entered for price alerts at louisianahelpr.com.",
   // FTU-0570: the store links are affiliate links (Walmart, ShopMy), so the email carries the gift guides' own
   // disclosure (src/content/giftGuides.ts storesStatement), at the bottom as the guides place it. Amazon links never
   // reach an email (emailLink), so the Amazon Associates line is not repeated here.

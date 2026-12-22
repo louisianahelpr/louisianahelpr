@@ -9,9 +9,11 @@ import { scanAll, scanDefect } from '../_shared/paginate.ts'
 import { AdminDigestEmail, OwnerDailySummaryEmail, type OwnerDailyStats } from '../_shared/email-templates/lifecycle.tsx'
 import {
   ReEngagementEmail,
+  TipsEmailEs,
   WelcomeDripStep1Email,
   WelcomeDripStep2Email,
   WelcomeDripStep3Email,
+  WinBackEmailEs,
 } from '../_shared/email-templates/drip.tsx'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { serve } from "../_shared/buildStamp.ts";
@@ -191,6 +193,17 @@ const DRIP_STEPS = {
     path: '/home',
   },
 } as const
+
+/** FTU-0119: the day 7 email in Spanish. Days 1 and 3 are welcome-emails' now, which has its own Spanish. */
+const TIPS_STEP_ES = {
+  component: TipsEmailEs,
+  subject: 'Cuatro consejos para tu primer trabajo o venta',
+  path: '/home',
+} as const
+
+/** The step in the member's language: Spanish only on an exact profiles.language 'es', as every other email reads it. */
+const dripStepFor = (step: 1 | 2 | 3, language: string | null | undefined) =>
+  step === 3 && language === 'es' ? TIPS_STEP_ES : DRIP_STEPS[step]
 
 /**
  * The welcome drip goes ONLY to members who joined in the last 14 days
@@ -628,7 +641,7 @@ serve(async (_req) => {
 
         const { data: people, error: personErr } = await supabase
           .from('profiles')
-          .select('user_id, full_name, email, last_drip_at, email_verified, marketing_consent, is_seed, anonymized_at, ban_status')
+          .select('user_id, full_name, email, language, last_drip_at, email_verified, marketing_consent, is_seed, anonymized_at, ban_status')
           .eq('email', logged)
           .limit(2)
         if (personErr) { resend.errors.push(`profile read for ${dead.message_id}: ${personErr.message}`); continue }
@@ -636,6 +649,7 @@ serve(async (_req) => {
           user_id: string
           full_name: string | null
           email: string | null
+          language?: string | null
           last_drip_at: string | null
           email_verified: boolean | null
           marketing_consent: boolean | null
@@ -671,7 +685,7 @@ serve(async (_req) => {
           if ((welcomed ?? []).length > 0) { skip('welcome_email_sent'); continue }
         }
 
-        const step = DRIP_STEPS[stepNo]
+        const step = dripStepFor(stepNo, person.language)
         const failure = await queueCommercial(
           { user_id: person.user_id, email: person.email, full_name: person.full_name },
           (unsubscribeUrl) =>
@@ -721,6 +735,7 @@ serve(async (_req) => {
       user_id: string
       full_name: string | null
       email: string
+      language?: string | null
       drip_step: number | null
       last_drip_at: string | null
       created_at: string
@@ -729,7 +744,7 @@ serve(async (_req) => {
     const dripScan = await scanAll<DripUser>('drip recipients', (countOpt) =>
       supabase
         .from('profiles')
-        .select('user_id, full_name, email, drip_step, last_drip_at, created_at', countOpt)
+        .select('user_id, full_name, email, drip_step, last_drip_at, created_at, language', countOpt)
         .order('user_id', { ascending: true })
         .lt('drip_step', 3)
         // Joined in the last 14 days only (WELCOME_DRIP_MAX_DAYS, Q2303). The
@@ -787,7 +802,7 @@ serve(async (_req) => {
         if (hoursSinceLastDrip < 20) continue
       }
 
-      const step = DRIP_STEPS[targetStep]
+      const step = dripStepFor(targetStep, user.language)
       const failure = await queueCommercial(
         user,
         (unsubscribeUrl) =>
@@ -837,12 +852,13 @@ serve(async (_req) => {
       user_id: string
       full_name: string | null
       email: string
+      language?: string | null
       last_drip_at: string | null
     }
     const inactiveScan = await scanAll<InactiveUser>('win-back recipients', (countOpt) =>
       supabase
         .from('profiles')
-        .select('user_id, full_name, email, last_drip_at', countOpt)
+        .select('user_id, full_name, email, last_drip_at, language', countOpt)
         .order('user_id', { ascending: true })
         .lt('updated_at', fourteenDaysAgo)
         .gt('updated_at', thirtyDaysAgo) // Don't nudge very old inactive accounts
@@ -889,14 +905,14 @@ serve(async (_req) => {
       const failure = await queueCommercial(
         user,
         (unsubscribeUrl) =>
-          React.createElement(ReEngagementEmail, {
+          React.createElement(user.language === 'es' ? WinBackEmailEs : ReEngagementEmail, {
             greetingName: greetingFirstName(user.full_name), // FTU-0575
             // FTU-0132: the button says "See open jobs", so it opens Jobs, not Home.
             dashboardUrl: `${getAppUrl()}/jobs`,
             unsubscribeUrl,
           }),
         // Area 08 M19: the subject makes no claim the sender cannot count.
-        "See what's open near you",
+        user.language === 'es' ? 'Mira lo que hay cerca de ti' : "See what's open near you",
         're_engagement',
       )
 

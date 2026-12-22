@@ -176,6 +176,37 @@ export async function buildUnsubscribeUrl(
 }
 
 /**
+ * FTU-1024: the "Confirm price alerts" link. Its own signed prefix, so an unsubscribe link can never be edited into a
+ * confirm link or the reverse. Same rule as the opt-out: the GET writes nothing, the page's button does.
+ */
+const CONFIRM_VERSION = 'confirm.v1.gift_price_alerts'
+
+/** The confirm link for one address, or null when no signing secret is set (then nothing is mailed). */
+export async function buildGiftAlertConfirmUrl(email: string): Promise<string | null> {
+  const secret = signingSecret()
+  const normalized = normalizeEmail(email)
+  if (!secret || !normalized.includes('@')) return null
+  const e = toBase64Url(new TextEncoder().encode(normalized))
+  const sig = await hmac(secret, `${CONFIRM_VERSION}:${normalized}`)
+  return `${functionsBase()}/email-unsubscribe?e=${e}&sig=${sig}&list=gift_price_alerts&confirm=1`
+}
+
+/** The address a confirm link proves, or null for a missing, mangled or forged one. */
+export async function verifyGiftAlertConfirmToken(e: string | null, sig: string | null): Promise<string | null> {
+  const secret = signingSecret()
+  if (!secret || !e || !sig) return null
+  let normalized: string
+  try {
+    normalized = normalizeEmail(new TextDecoder().decode(fromBase64Url(e)))
+  } catch {
+    // Not base64url: not one of our links.
+    return null
+  }
+  if (!normalized.includes('@')) return null
+  return timingSafeEqual(await hmac(secret, `${CONFIRM_VERSION}:${normalized}`), sig) ? normalized : null
+}
+
+/**
  * Verify a token from an unsubscribe request.
  *
  * Returns the normalized email address, or `null` for a missing/mangled/

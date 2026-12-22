@@ -104,6 +104,9 @@ function resolveTemplateJobId(body: Record<string, unknown>): string | null {
   return null;
 }
 
+/** Templates whose notice a database trigger also writes (20261217110130, 20261221203130). */
+const DATABASE_WRITTEN_TEMPLATES = new Set(["arrival_confirmed", "work_confirmed", "work_started"]);
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -429,6 +432,24 @@ serve(async (req) => {
         });
       }
       const out = tpl.build(facts);
+      // JOB-171: the database writes this notice (and its email) with the offer itself. An app build from before that
+      // still asks for it here a moment later, so an offer already told is a skip, never a second notice.
+      if (out && requestedTemplate === "job_offer") {
+        const { data: told, error: toldError } = await adminClient
+          .from("notifications")
+          .select("id")
+          .eq("user_id", user_id)
+          .eq("job_id", job.id)
+          .eq("title", out.title)
+          .gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString())
+          .limit(1);
+        if (toldError) console.error("offer notice check failed:", toldError);
+        else if (told?.length) {
+          return new Response(JSON.stringify({ success: true, skipped: true, reason: "already_told" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
       if (!out) {
         // The database does not show the event this template announces.
         return new Response(JSON.stringify({ error: "Nothing to notify: the event is not recorded" }), {
@@ -471,6 +492,24 @@ serve(async (req) => {
         JSON.stringify({ success: true, skipped: true, reason: "seed_subject" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
+    }
+
+    // JOB-276 / JOB-229: these three are written by the database in the step's own transaction. An app build from before
+    // that still asks for them here; when the database already wrote the row, say so instead of telling them twice.
+    if (DATABASE_WRITTEN_TEMPLATES.has(requestedTemplate ?? "") && sanitizedJobId) {
+      const { data: already, error: e8 } = await adminClient
+        .from("notifications")
+        .select("id")
+        .eq("user_id", user_id)
+        .eq("job_id", sanitizedJobId)
+        .eq("title", title)
+        .limit(1);
+      if (e8) console.error("already-sent check failed:", e8);
+      if (already && already.length > 0) {
+        return new Response(JSON.stringify({ success: true, skipped: true, reason: "already_sent" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // `.select("id").single()` is not decoration: a null `error` alone does not

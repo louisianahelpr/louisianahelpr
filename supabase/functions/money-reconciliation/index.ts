@@ -4,8 +4,10 @@
 // THIS FUNCTION IS STRICTLY READ-ONLY. It reports; it NEVER "fixes" money.
 // Every Supabase call below is a `.select()`. No insert, no update, no upsert,
 // no RPC with side effects. The ONLY Stripe calls are
-// `paymentIntents.retrieve` (docs/OPEN.md Q50: the DB's word that a cancelled
-// job's money went back is checked against Stripe's own) — never a create,
+// reads: `paymentIntents.retrieve` (docs/OPEN.md Q50: the DB's word that a
+// cancelled job's money went back is checked against Stripe's own), the fee
+// transfer reads, and for Shops (_shared/shopReconcile.ts, SHO-518) also
+// `transfers.retrieve` and `refunds.retrieve` — never a create,
 // capture, cancel or refund. If a future edit adds a write to
 // this file, that edit is wrong: a reconciler that repairs its own findings
 // can no longer be trusted to report them, and an automated money-mutator is
@@ -61,6 +63,7 @@ import { actualOrEstimatedFeeCents } from "../_shared/stripeFees.ts";
 import { setupFeeKeptCents } from "../_shared/posterFees.ts";
 import { checkoutChargeTaxCents, jobSiteTaxableCents, posterCancelKeptFeeCents, taxOnKeptCents } from "../_shared/refundAmount.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
+import { reconcileShops } from "../_shared/shopReconcile.ts";
 import { checkIdentityHold, loadJobPayoutHolds, loadPayoutHolds } from "../_shared/payoutHold.ts";
 
 /** Offending ids reported per check. A bad day must not emit a 10MB payload. */
@@ -297,6 +300,15 @@ serve(async (req) => {
     // invariants were actually evaluated — "0 findings" is only meaningful
     // alongside the list of things that were looked at.
     const checks = {
+      // SHO-518: Shops orders, payouts and refunds against Stripe. Warnings: posted once and counted in the daily digest.
+      shopChargeMismatch: new Check("shop_order_charge_disagrees_with_stripe", "warning",
+        "A Shops order is recorded as paid, but Stripe has no succeeded charge for that amount."),
+      shopPayoutMismatch: new Check("shop_payout_disagrees_with_stripe", "warning",
+        "A Shops payout is marked sent, but its Stripe transfer is missing or is for a different amount."),
+      shopRefundMismatch: new Check("shop_refund_disagrees_with_stripe", "warning",
+        "A Shops refund is marked sent, but its Stripe refund is missing, failed, or is for a different amount."),
+      shopPayoutMissing: new Check("shop_handed_over_without_payout", "warning",
+        "A Shops order was handed over more than 48 hours ago and has no payout row, so the shop will never be paid."),
       // Q2173: take_helpr_fault_fee books a deduction before the transfer, and
       // restore_helpr_fault_fee only runs on a payout's in-run exits. A Quick
       // Refund after an unclear Stripe failure, a stuck claim on a job later
@@ -2455,6 +2467,20 @@ serve(async (req) => {
       }
     }
 
+    // ── Shops (SHO-518) ──────────────────────────────────────────────────────
+    const shopStripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+    const shops = await reconcileShops(
+      admin,
+      shopStripeKey ? new Stripe(shopStripeKey, { apiVersion: "2025-08-27.basil" }) : null,
+      { includeSeed, nowMs: Date.now() },
+    );
+    for (const h of shops.chargeMismatch) checks.shopChargeMismatch.add(h);
+    for (const h of shops.payoutMismatch) checks.shopPayoutMismatch.add(h);
+    for (const h of shops.refundMismatch) checks.shopRefundMismatch.add(h);
+    for (const h of shops.payoutMissing) checks.shopPayoutMissing.add(h);
+    notes.push(...shops.notes);
+    caps.push(...shops.caps);
+
     // ── Emit ─────────────────────────────────────────────────────────────────
     //
     // A NON-2xx STATUS FROM THIS FUNCTION IS BY DESIGN, NOT A CRASH.
@@ -2493,6 +2519,10 @@ serve(async (req) => {
       // page. Only job-scoped hits inherit their job's seed-ness; unknown => real.
       // (Review of a7522133e, 2026-09-23.)
       if ((hit as { gift_card_id?: unknown } | null)?.gift_card_id != null) return false;
+      // A Shops hit carries its own order's is_seed (SHO-518).
+      if ((hit as { shop_order_id?: unknown } | null)?.shop_order_id != null) {
+        return (hit as { is_seed?: unknown }).is_seed === true;
+      }
       const id = (hit as { job_id?: unknown } | null)?.job_id;
       return typeof id === "string" && seedJobIds.has(id);
     };
@@ -2538,6 +2568,7 @@ serve(async (req) => {
         stripe_test_id_rows: stripeTestIdRowsRead,
         stripe_test_id_orphans: stripeTestIdOrphans,
         settled_jobs_with_payment_intent: settledWithPi.length,
+        shops: shops.scanned,
       },
       checks_run: Object.values(checks).map((c) => c.name),
       findings,

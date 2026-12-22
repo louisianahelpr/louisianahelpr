@@ -388,7 +388,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     const home = src("src/components/declutter/DeclutterHomeView.tsx");
     expect(home).not.toContain("FreeTabIntro");
     expect(home).toContain("const tabDefs = withTabHints(lists.map(");
-    expect(home.match(/tabs=\{tabDefs\}/g)?.length, "desktop and phone rows").toBe(2);
+    expect(home.match(/tabs=\{(phoneTabs\()?tabDefs[,}]/g)?.length, "desktop and (D-071) phone rows").toBe(2);
     // Both languages (append-only keys).
     for (const v of ["deliver", "wanted", "free"] as const) {
       expect(enDeclBrowse[`decl.tabHint.${v}`]).toBe(lines[v]);

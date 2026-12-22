@@ -16,7 +16,7 @@
  * @mutate src/components/declutter/MeetupTimesCard.tsx | {porchToo && <p | {false && <p
  * @mutate src/components/declutter/SellMeetupSpots.tsx | useReportUnsaved("meet-spot", JSON.stringify(d) !== JSON.stringify(initial)); | useReportUnsaved("meet-spot", false);
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | <AwayCard userId={user.id} /> | {null}
- * @mutate src/components/declutter/DeclutterHomeView.tsx | showHint end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} /> | showHint />
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | tabs={phoneTabs(tabDefs, view)} end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} /> | tabs={phoneTabs(tabDefs, view)} />
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | data-defaults-all-listings="" | data-x=""
  * @mutate src/components/sections/SectionTabs.tsx | if (!selectedHint) return row; | return row;
  * @mutate src/components/sections/SectionTabs.tsx | text-white">{o.count}</span> | text-white" />

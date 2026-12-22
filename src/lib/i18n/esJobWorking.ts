@@ -3,6 +3,9 @@ import type { enJobWorking } from "./enJobWorking";
 
 export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.more": "Más",
+  "jw.unfinished.title": "Termine de publicar su trabajo: {job}",
+  "jw.unfinished.body": "Todavía no está publicado, así que ningún Helpr puede verlo. Sus respuestas están guardadas.",
+  "jw.unfinished.cta": "Terminar de publicar",
   "jw.moreAria1": "Más — 1 acción más para este trabajo",
   "jw.moreAriaN": "Más — {n} acciones más para este trabajo",
   "jw.moreSheetAria": "Más acciones para este trabajo",

@@ -68,7 +68,7 @@ export const enAccount = {
   "acct.linkHint": "3 to 30 letters, numbers or single hyphens. You can change it once.",
   "acct.saving": "Saving…",
   "acct.saveLink": "Save link",
-  // Settings › Privacy
+  // Settings › Your account
   "acct.savedAddress": "Saved address",
   "acct.savedAddressNone": "None yet. The address of the next job you post shows here.",
   "acct.paymentMethods": "Payment methods",

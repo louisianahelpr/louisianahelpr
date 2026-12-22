@@ -146,11 +146,11 @@ describe("Q3-45", () => {
     expect(esStr["settings.sectionsNote"]).toBeTruthy();
   });
 
-  it("FTU-1398: Settings has a Jobs settings row, between Your sections and Updates, that opens /jobs/settings", () => {
+  it("FTU-1398: Settings has a Jobs settings row, between Your sections and Alerts, that opens /jobs/settings", () => {
     const src = code("src/components/profile/SettingsTab.tsx");
     const sections = src.indexOf('<Group title="Your sections"');
     const jobs = src.indexOf('testId="jobs-settings"');
-    const updates = src.indexOf('<Group title="Updates">');
+    const updates = src.indexOf('<Group title="Alerts">');
     expect(sections).toBeGreaterThan(0);
     expect(jobs).toBeGreaterThan(sections);
     expect(updates).toBeGreaterThan(jobs);

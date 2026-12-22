@@ -884,7 +884,7 @@ export const es: Record<MsgKey, string> = {
   "jobPage.cancelJob": "Cancelar el trabajo",
   // You › Settings (F410c, audit 11-10): every row, heading and line of the screen where Spanish is chosen.
   "settings.title": "Ajustes",
-  "settings.look": "Apariencia",
+  "settings.look": "Apariencia e idioma",
   "settings.yourSections": "Sus secciones",
   "settings.updates": "Avisos",
   "settings.yourAccount": "Su cuenta",
@@ -930,7 +930,7 @@ export const es: Record<MsgKey, string> = {
   "settings.idFailed": "No se pudo verificar",
   "settings.idVerified": "Verificada",
   "settings.download": "Descargar mis datos",
-  "settings.downloadSub": "Una copia de lo que Louisiana Helpr guarda sobre usted",
+  "settings.downloadSub": "Un archivo (JSON) con todo lo que Louisiana Helpr guarda sobre usted. Se abre en una computadora.",
   "settings.downloadBusy": "Preparando su archivo…",
   "settings.sharePhotos": "Permitir que Helpr comparta las fotos de mis trabajos",
   "settings.sharePhotosSub": "Las fotos de antes y después pueden mostrar lo que hacen los Helprs. Las caras y las direcciones se ocultan.",

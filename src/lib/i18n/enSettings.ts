@@ -13,9 +13,9 @@ import { addEnglish } from "./enRegistry";
 export const enSettings = {
   "settings.title": "Settings",
   // Group headings
-  "settings.look": "Look",
+  "settings.look": "Look and language",
   "settings.yourSections": "Your sections",
-  "settings.updates": "Updates",
+  "settings.updates": "Alerts",
   "settings.yourAccount": "Your account",
   "settings.more": "More",
   "settings.privacy": "Privacy",
@@ -54,7 +54,7 @@ export const enSettings = {
   "settings.idFailed": "Couldn't verify",
   "settings.idVerified": "Verified",
   "settings.download": "Download my data",
-  "settings.downloadSub": "A copy of what Louisiana Helpr holds about you",
+  "settings.downloadSub": "A file (JSON) with everything Louisiana Helpr holds about you. Opens on a computer.",
   "settings.downloadBusy": "Preparing your file…",
   "settings.sharePhotos": "Let Helpr share my job photos",
   "settings.sharePhotosSub": "Before and after photos may show what Helprs do. Faces and addresses are hidden.",

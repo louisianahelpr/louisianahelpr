@@ -26,9 +26,9 @@ import {
   DialogFooter,
   DialogSecondaryAction,
   DialogPrimaryAction,
-  DialogDestructiveAction,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { DenyPayoutDialog } from "@/components/admin/adminPayoutBatches/DenyPayoutDialog";
 import type { PayoutBatch, PayoutLedgerRow } from "./adminPayoutBatches/types";
 import { BatchRow } from "./adminPayoutBatches/BatchRow";
 import { LedgerList } from "./adminPayoutBatches/LedgerList";
@@ -56,8 +56,7 @@ const AdminPayoutBatches = () => {
   const [confirmBulk, setConfirmBulk] = useState(false);
   const [tab, setTab] = useState<"ready" | "hold">("ready");
   const [holdReasonDraft, setHoldReasonDraft] = useState<{ helperId: string; reason: string } | null>(null);
-  // Deny flow: required reason, seeded with the default the old
-  // window.prompt offered so a one-tap deny still records a sensible note.
+  // Deny flow: a required reason, then a confirm step that refunds the customer (JOB-576, DenyPayoutDialog).
   const [denyDraft, setDenyDraft] = useState<{ helperId: string; reason: string } | null>(null);
 
   const holdWrites = usePayoutHolds(adminId);
@@ -509,44 +508,15 @@ const AdminPayoutBatches = () => {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!denyDraft} onOpenChange={(o) => { if (!o) setDenyDraft(null); }}>
-        <DialogContent>
-          <DialogHero
-            title="Deny this payout"
-          />
-          <div className="space-y-3">
-            <DialogBody>
-              <p>
-                Records the denial decision in the admin log and tags the
-                hold as denied. No Stripe transfer is fired or reversed.
-              </p>
-              {/* FTU-1634: the deny sends this reason to the Helpr (bell + push, 20261215235305). No pre-filled reason. */}
-              <p data-deny-member-reads="">The Helpr gets a notice with this reason, word for word. Write it for them.</p>
-            </DialogBody>
-            <Textarea
-              aria-label="Denial reason"
-              value={denyDraft?.reason ?? ""}
-              onChange={(e) => denyDraft && setDenyDraft({ ...denyDraft, reason: e.target.value })}
-              rows={3}
-            />
-          </div>
-          <DialogFooter>
-            <DialogSecondaryAction onClick={() => setDenyDraft(null)}>Cancel</DialogSecondaryAction>
-            <DialogDestructiveAction
-              onClick={() => {
-                if (!denyDraft) return;
-                const reason = denyDraft.reason.trim();
-                if (!reason) return;
-                void denyHold(denyDraft.helperId, reason);
-                setDenyDraft(null);
-              }}
-              disabled={!denyDraft?.reason.trim()}
-            >
-              Deny Payout
-            </DialogDestructiveAction>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {denyDraft && (
+        <DenyPayoutDialog
+          draft={denyDraft}
+          onChange={(reason) => setDenyDraft({ ...denyDraft, reason })}
+          onClose={() => setDenyDraft(null)}
+          denyHold={denyHold}
+          onSettled={() => { void qc.invalidateQueries({ queryKey }); refetchHolds(); }}
+        />
+      )}
 
       <BrandConfirmDialog
         open={confirmBulk}

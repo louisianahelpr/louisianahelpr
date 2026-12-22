@@ -11,13 +11,13 @@
  * (escrow, gift shortfall, tip, recurring visit):
  *   - sets `payment_method_types`, never offering Affirm, and the escrow and
  *     gift-shortfall sessions take it from the shared allowlist
- *     (JOB_CHECKOUT_PAYMENT_METHOD_TYPES: card, Link, ACH) or, for Pay in 4,
+ *     (JOB_CHECKOUT_PAYMENT_METHOD_TYPES: card, Link, ACH; ACH only 7+ days out, JOB-112) or, for Pay in 4,
  *     from payInFourMethodsFor (Klarna + Afterpay only);
  *   - sets `adaptive_pricing: { enabled: false }`.
  * The inventory is read from the source, exact: a new Checkout Session in
  * create-payment without both fails here.
  *
- * @mutate supabase/functions/create-payment/index.ts |           payment_method_types: [...JOB_CHECKOUT_PAYMENT_METHOD_TYPES],\n          adaptive_pricing: { enabled: false }, |           adaptive_pricing: { enabled: false },
+ * @mutate supabase/functions/create-payment/index.ts |           payment_method_types: methodsForJobDate(JOB_CHECKOUT_PAYMENT_METHOD_TYPES, job.date_needed, job.start_time),\n          adaptive_pricing: { enabled: false }, |           adaptive_pricing: { enabled: false },
  * @mutate supabase/functions/create-payment/index.ts |         payment_method_types: TIP_PAYMENT_METHOD_TYPES,\n        adaptive_pricing: { enabled: false }, |         payment_method_types: TIP_PAYMENT_METHOD_TYPES,
  * @mutate supabase/functions/_shared/jobCheckout.ts | export const PAY_IN_FOUR_PAYMENT_METHOD_TYPES: readonly JobCheckoutMethod[] = ["klarna", "afterpay_clearpay"]; | export const PAY_IN_FOUR_PAYMENT_METHOD_TYPES: readonly string[] = ["klarna", "afterpay_clearpay", "affirm"];
  * @mutate supabase/functions/_shared/jobCheckout.ts | export const JOB_CHECKOUT_PAYMENT_METHOD_TYPES: readonly JobCheckoutMethod[] = ["card", "link", "us_bank_account"]; | export const JOB_CHECKOUT_PAYMENT_METHOD_TYPES: readonly string[] = ["card", "link", "us_bank_account", "klarna"];
@@ -82,7 +82,7 @@ describe("job Checkout Sessions name their payment methods and present dollars o
   });
 
   it("the escrow and gift-shortfall sessions take the shared allowlist (Pay in 4 only via payInFourMethods)", () => {
-    const shared = calls.filter((c) => /payment_method_types:\s*(?:payInFour \? payInFourMethods : )?\[\.\.\.JOB_CHECKOUT_PAYMENT_METHOD_TYPES\]/.test(c));
+    const shared = calls.filter((c) => /payment_method_types:\s*(?:payInFour \? payInFourMethods : )?methodsForJobDate\(JOB_CHECKOUT_PAYMENT_METHOD_TYPES, job\.date_needed, job\.start_time\)/.test(c));
     expect(shared.length).toBe(2);
   });
 

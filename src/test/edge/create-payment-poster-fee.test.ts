@@ -17,7 +17,7 @@
  * @mutate supabase/functions/create-payment/index.ts |                 poster_fee_flat_cents: POSTER_JOB_FEE_CENTS,\n                platform_fee_percent: posterFeePercent, |                 platform_fee_percent: posterFeePercent,
  * @mutate supabase/functions/create-payment/index.ts |       if (isPosterFee && posterFeeCents > 0) { |       if (false) {
  * @mutate supabase/functions/create-payment/index.ts |       if (quoteRefusal) { |       if (false) {
- * @mutate supabase/functions/create-payment/index.ts |         payment_method_types: payInFour ? payInFourMethods : [...JOB_CHECKOUT_PAYMENT_METHOD_TYPES], |         payment_method_types: payInFour ? payInFourMethods : undefined,
+ * @mutate supabase/functions/create-payment/index.ts |         payment_method_types: payInFour ? payInFourMethods : methodsForJobDate(JOB_CHECKOUT_PAYMENT_METHOD_TYPES, job.date_needed, job.start_time), |         payment_method_types: payInFour ? payInFourMethods : undefined,
  * @mutate supabase/functions/create-payment/index.ts |       if (payInFour && job.recurrence_days != null) throw | if (false) throw
  * @mutate supabase/functions/create-payment/index.ts |               tax_code: laborTaxable ? laborTaxCode(job.category, job.tax_kind) : NONTAXABLE_TAX_CODE, |               tax_code: NONTAXABLE_TAX_CODE,
  * @mutate supabase/functions/_shared/jobCheckout.ts |   return i.switchOn ? "poster" : "flat"; |   return "poster";
@@ -28,6 +28,7 @@ import { setEnv, resetEnv } from "./mocks/deno-runtime";
 import { stripeMock, resetStripeMock } from "./mocks/stripe";
 import { scenario, resetSupabaseMock } from "./mocks/supabase";
 import { resetSharedMocks } from "./mocks/shared";
+import { jobLocalDateISO } from "../helpers/jobLocalDate";
 import { STALE_FEE_QUOTE_MESSAGE, buildFeeQuote } from "../../../supabase/functions/_shared/jobCheckout";
 import { TAXABLE_CATEGORIES, TAXABLE_LABOR_TAX_CODE, NONTAXABLE_TAX_CODE } from "../../../supabase/functions/_shared/salesTax";
 
@@ -122,8 +123,8 @@ describe("create-payment escrow: jobs poster fee behind the switch (owner 2026-1
     });
   }
 
-  it("every job checkout names card, Link and ACH and turns Adaptive Pricing off", async () => {
-    seed({ switchOn: false });
+  it("every job checkout names card, Link and (7+ days out, JOB-112) ACH and turns Adaptive Pricing off", async () => {
+    seed({ switchOn: false, extra: { date_needed: jobLocalDateISO(20) } });
     const { args } = await escrow();
     expect(args?.payment_method_types).toEqual(["card", "link", "us_bank_account"]);
     expect(args?.adaptive_pricing).toEqual({ enabled: false });
@@ -318,7 +319,7 @@ describe("create-payment escrow: jobs poster fee behind the switch (owner 2026-1
 
   // @mutate supabase/functions/create-payment/index.ts | { customer_fee_amount: redeemFeeCents / 100 }); | { customer_fee_amount: 0 });
   it("switch ON: a gift shortfall keeps the fee stamp and says the rest includes the service fee", async () => {
-    seed({ switchOn: true });
+    seed({ switchOn: true, extra: { date_needed: jobLocalDateISO(20) } });
     // $100 job + $5.70 fee, $90 gift: $15.70 by card.
     scenario.rpc.redeem_gift_card = { outcome: "needs_payment", difference_cents: 1570, applied_cents: 9000, fee_cents: 570 };
     const { res, args, sessionStamp } = await escrow({ giftCardId: "gift-1", feeQuote: quote(10_000) });

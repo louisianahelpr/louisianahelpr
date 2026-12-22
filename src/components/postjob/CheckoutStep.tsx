@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { payNextInLang, payNextSavedInLang } from "@/lib/walletsLive";
-import { holdPlanFor, offSessionAllowed } from "../../../supabase/functions/_shared/cardHoldPlan";
+import { bankPayShown, holdPlanFor, offSessionAllowed } from "../../../supabase/functions/_shared/cardHoldPlan";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { AgeGateNote } from "@/components/AgeGateNote";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -97,7 +97,9 @@ export function CheckoutStep({
   // the "schedule" plan, unless the job must be confirmed on a Checkout page ($300 or more, or taxed).
   const savedForLater = holdSave && holdPlanFor(dateNeeded, startTime).kind === "schedule" &&
     offSessionAllowed(Math.round(totalCharge * 100), category, taxKind).ok;
-  const payNext = savedForLater ? payNextSavedInLang() : payNextInLang();
+  // JOB-112 (owner 12-22): bank is on the payment page only for a job 7 or more days out.
+  const bankShown = bankPayShown({ cardHoldOn, dateNeeded, startTime, amountCents: Math.round(totalCharge * 100), category, taxKind });
+  const payNext = savedForLater ? payNextSavedInLang() : payNextInLang(bankShown);
   // Q1586(c): a saved birthday under 18 greys the post button out (the server
   // refuses the jobs insert too).
   const { underAge } = useAgeGate();

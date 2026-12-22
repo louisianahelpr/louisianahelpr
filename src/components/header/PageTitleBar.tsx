@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useId, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import BackButton from "@/components/BackButton";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -98,9 +98,9 @@ export interface PageTitleBarProps {
 }
 
 /** The desktop bar's row: back, title, then the actions pushed right. */
-function DesktopRow({ title, back, actions, moment, titleHidden, titleTag = "h1" }: Pick<PageTitleBarProps, "title" | "back" | "actions" | "moment" | "titleHidden" | "titleTag">) {
+function DesktopRow({ title, back, actions, moment, titleHidden, inset = 0, titleTag = "h1" }: Pick<PageTitleBarProps, "title" | "back" | "actions" | "moment" | "titleHidden" | "titleTag"> & { inset?: number }) {
   return (
-    <div className="flex items-center gap-3 min-w-0 w-full" data-page-title-row="">
+    <div className="flex items-center gap-3 min-w-0 w-full" data-page-title-row="" style={inset > 0 ? { paddingLeft: inset } : undefined}>
       {back && (
         <div className="shrink-0">
           <BackButton onClick={back.onBack} to={back.backTo} label={back.label} />
@@ -116,6 +116,36 @@ function DesktopRow({ title, back, actions, moment, titleHidden, titleTag = "h1"
   );
 }
 
+/*
+ * FTU-1791 (audit 12-21): a narrow page (AppPage `narrow`: Sell an item, List a bunch, ...) centers its form in the
+ * page, but its title stayed at the bar's far left (at 1440, title x 320 over a form at x 556). The title row starts
+ * where the page's own column starts, so back and title sit in the form's column; every other page is untouched.
+ * Measured, not guessed: the bar and the page have different containers, and the scrollbar and the rail move them.
+ * Guard: src/components/header/pageTitleBarNarrow.test.tsx.
+ */
+function useNarrowColumnInset(marker: HTMLElement | null, target: HTMLElement | null): number {
+  const [inset, setInset] = useState(0);
+  useLayoutEffect(() => {
+    const column = marker?.closest<HTMLElement>("[data-app-page-narrow]");
+    if (!column || !target) {
+      setInset(0);
+      return;
+    }
+    const measure = () => setInset(Math.max(0, Math.round(column.getBoundingClientRect().left - target.getBoundingClientRect().left)));
+    measure();
+    window.addEventListener("resize", measure);
+    const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    watch?.observe(target);
+    // The column keeps its width while the page around it grows, so the page is watched too.
+    if (column.parentElement) watch?.observe(column.parentElement);
+    return () => {
+      window.removeEventListener("resize", measure);
+      watch?.disconnect();
+    };
+  }, [marker, target]);
+  return inset;
+}
+
 /** True while page headers are drawn in the desktop bar (a page drops its own top inset). */
 export function useHeaderInDesktopBar(): boolean {
   const isWebDesktop = useIsWebDesktop();
@@ -129,6 +159,9 @@ export function PageTitleBar({ title, back, actions, phone, desktopGap = true, m
   const id = useId();
   const first = useIsFirstTitleBar(id);
   const covered = useIsCovered(id);
+  // Mounted only while the title is up in the bar: it says which column the page is drawn in.
+  const [marker, setMarker] = useState<HTMLElement | null>(null);
+  const inset = useNarrowColumnInset(marker, target);
   if (isWebDesktop && target && !first) {
     // A screen on top of a page: its own row, under the bar, inside the screen.
     return (
@@ -140,10 +173,11 @@ export function PageTitleBar({ title, back, actions, phone, desktopGap = true, m
   if (isWebDesktop && target) {
     return (
       <>
-        {createPortal(<DesktopRow title={title} back={back} actions={actions} moment={moment} titleHidden={titleHidden} titleTag={covered ? "p" : titleTag} />, target)}
+        {createPortal(<DesktopRow title={title} back={back} actions={actions} moment={moment} titleHidden={titleHidden} inset={inset} titleTag={covered ? "p" : titleTag} />, target)}
         {/* The ONE gap between the bar and a page's first content, every page: 8px under the 70px bar, so a
             section's tabs row is level with the rail's Create (src/lib/desktopBar.ts). */}
         {desktopGap && <div aria-hidden className="h-2 shrink-0" data-page-title-gap="" />}
+        <span ref={setMarker} hidden />
       </>
     );
   }

@@ -8,6 +8,7 @@
  * owner reads). Removing a link leaves the report open.
  * SHO-391: a chat message can be read with the lines around it and removed for both sides, which resolves the report.
  */
+import { loadModule } from "@/lib/loadModule";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -68,7 +69,9 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
     if (!shop) return;
     setChatBusy(true);
     try {
-      setChat(await (await import("@/lib/shops/reports")).fetchReportedTalk(shop.reported_id));
+      const api = await loadModule(() => import("@/lib/shops/reports"));
+      if (!api) return;
+      setChat(await api.fetchReportedTalk(shop.reported_id));
     } catch (err) {
       toast.error(errorWords(err));
     } finally {

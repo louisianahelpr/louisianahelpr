@@ -1,6 +1,7 @@
 /**
  * JOB-379 (owner 2026-12-22): "A tip the bank takes back comes back from the Helpr." Runs the real stripe-webhook.
  *
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts |   if (dispute.status === "won" && !refunded) { |   if (dispute.status === "won") {
  * @mutate supabase/functions/stripe-webhook/handlers/chargeDisputeCreated.ts | if (await tipDisputeOpened( | if (false && await tipDisputeOpened(
  * @mutate supabase/functions/stripe-webhook/handlers/chargeDisputeClosed.ts | if (await tipDisputeClosed( | if (false && await tipDisputeClosed(
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefunded.ts |   await tipRefunded(charge | void (charge
@@ -158,6 +159,15 @@ describe("a tip's chargeback (JOB-379)", () => {
     expect((await post(fn)).status).toBe(200);
     expect(writes("tip_hold_redrives", "update")[0]).toMatchObject({ status: "cancelled" });
     expect(writes("tips", "update")).toEqual([{ payment_status: "refunded" }]);
+  });
+
+  it("a refunded tip whose dispute is then won is still never sent", async () => {
+    const fn = await load();
+    dispute("charge.dispute.closed", "won"); tip("refunded"); row({ transfer_id: null });
+    expect((await post(fn)).status).toBe(200);
+    expect(writes("tip_hold_redrives", "update")).toEqual([]);
+    expect(writes("tips", "update")).toEqual([]);
+    expect(JSON.stringify(alerts())).toContain("already refunded to the customer");
   });
 
   it("a second re-payment gets its own key, and both notices have Spanish", () => {

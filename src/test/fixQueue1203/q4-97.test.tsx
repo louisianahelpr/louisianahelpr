@@ -2,8 +2,8 @@
  * Fix queue 12-03, packet Q4-97 (Declutter: Wanted posts).
  *
  * DEC-419 / FTU-1308: I have this with a failed listings read says so with Retry (never "Nothing listed yet?"), says it
- * is loading while it loads, closes with "This post closed." when the post is gone, and says "None of your listings can
- * answer this one" when you have listings that just can't.
+ * is loading while it loads, closes with "This post closed." when the post is gone, and says "None of your listings
+ * fit this one" when you have listings that just can't.
  * DEC-427 / FTU-1308: with nothing that can answer, the footer's main button is "List it now" (no dead "Send"); with
  * listings, the price block sits right under the pick and "List something new for this" is a text link last.
  * FTU-1311: the Wanted cards, the I have this sheet and Selling's free asks read Spanish for a Spanish member.
@@ -124,7 +124,7 @@ describe("Q4-97 I have this sheet", () => {
   it("DEC-419 (folded): listings that can't answer this one are not 'Nothing listed yet?'", async () => {
     state.listings = [{ id: "i2", title: "Far bike", current_price_cents: 3000, refuses: "too_far" }];
     const sheet = await openSheet();
-    expect(await within(sheet).findByText(/^None of your listings can answer this one\. List it now: .* it answers Lexi as soon as it's live\.$/)).toBeInTheDocument();
+    expect(await within(sheet).findByText(/^None of your listings fit this one\. List it now: .* your offer goes to Lexi as soon as it's live\.$/)).toBeInTheDocument();
     expect(sheet.textContent).not.toMatch(/Nothing listed yet/);
   });
 
@@ -133,7 +133,7 @@ describe("Q4-97 I have this sheet", () => {
     const sheet = await openSheet();
     const list = await within(sheet).findByRole("button", { name: "List it now" });
     expect(within(sheet).queryByRole("button", { name: /^Send/ })).toBeNull();
-    expect(within(sheet).getByText(/^Nothing listed yet\? List it now: .* it answers Lexi as soon as it's live\.$/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/^Nothing listed yet\? List it now: .* your offer goes to Lexi as soon as it's live\.$/)).toBeInTheDocument();
     // The only List it now, and it is not an outline button in the body.
     expect(within(sheet).getAllByText("List it now", { selector: "button" })).toHaveLength(1);
     fireEvent.click(list);

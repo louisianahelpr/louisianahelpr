@@ -6,7 +6,7 @@
  * @mutate src/components/profile/ProfileLinkRow.tsx | {t("yp.shareMyProfile")} | {t("acct.shareProfile")}
  * @mutate src/pages/user/BookMeShareButton.tsx | aria-label={t("yp.shareMyProfileLink")} | aria-label="Share your profile link"
  * @mutate src/components/profile/publicProfile/PublicProfileOwnerSteps.tsx | <div className="mt-3 flex flex-wrap gap-2"> | <div className="mt-3 flex flex-wrap gap-2"><button type="button" data-testid="pp-owner-copy">Copy link</button>
- * @mutate src/components/declutter/useWantedAnswerLink.ts | else if (post) toast(words.alreadyAnswered); | else if (post) toast("You already answered this post.");
+ * @mutate src/components/declutter/useWantedAnswerLink.ts | else if (post) toast(words.alreadyAnswered); | else if (post) toast("You already sent an offer on this post.");
  * @mutate src/components/declutter/useWantedAnswerLink.ts |     if (go) navigate(go, { replace: true }); |     void go;
  * @mutate src/pages/u/PublicProfilePage.tsx | <p className="line-clamp-2 break-words text-ds-14 | <p className="truncate text-ds-14
  * @mutate src/pages/user/RecognitionRow.tsx |         "A paid background screening was completed and cleared.", |         "A paid background screening was completed and cleared. Earned by ordering a background check from Profile.",
@@ -202,7 +202,7 @@ describe("Fix queue 1203 Q5-118: a profile's I have this can use a listing you a
     expect(pp).toContain("<Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} state={signedIn ? { quickList: quickListHref(w) } : undefined}");
     expect(wantedAnswerHref({ id: "p1" })).toBe("/declutter?tab=wanted&answer=p1");
     expect(read("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('setReplying, { gone: tr("dsl.wh.answerGone"), alreadyAnswered: tr("dsl.wh.alreadyAnswered") });'); // the posts read is passed only once the place is known (at)
-    expect(enDeclSell["dsl.wh.answerGone"]).toBe("That post has closed, or it's too far from you to answer.");
+    expect(enDeclSell["dsl.wh.answerGone"]).toBe("That post has closed, or it's too far from you to send an offer.");
     expect(esDeclSell["dsl.wh.answerGone"]).toBeTruthy();
   });
 
@@ -230,8 +230,8 @@ describe("Fix queue 1203 Q5-118: a profile's I have this can use a listing you a
     const a = mount("/declutter?tab=wanted&answer=p1", [post("p1", true)]);
     expect(a.open).not.toHaveBeenCalled();
     expect(toast).toHaveBeenCalledWith("answered");
-    expect(enDeclSell["dsl.wh.alreadyAnswered"]).toBe("You already answered this post.");
-    expect(esDeclSell["dsl.wh.alreadyAnswered"]).toBe("Ya contestó esta publicación.");
+    expect(enDeclSell["dsl.wh.alreadyAnswered"]).toBe("You already sent an offer on this post.");
+    expect(esDeclSell["dsl.wh.alreadyAnswered"]).toBe("Ya envió una oferta a esta publicación.");
     expect(read("src/components/declutter/useWantedAnswerLink.ts")).not.toContain("You already answered");
     cleanup();
     const b = mount("/declutter?tab=wanted&answer=p1&item=i1", [post("p1")]);

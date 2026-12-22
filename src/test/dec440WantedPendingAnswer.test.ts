@@ -6,12 +6,12 @@
  * The database proof is src/test/pglite/dec440WantedPendingAnswer.pglite.mjs (17 PASS; 13 FAIL with
  * NEW_MIGRATION=skip). This guard reads the NEWEST definitions the database runs, and the client path.
  *
- * @mutate supabase/migrations/20261213071330_dec440_wanted_pending_answer.sql |         PERFORM public.declutter_wanted_reply(r.wanted_id, r.item_id, r.amount_cents); |         NULL;
+ * @mutate supabase/migrations/20261221204004_ftu1309_wanted_offer_notices.sql |         PERFORM public.declutter_wanted_reply(r.wanted_id, r.item_id, r.amount_cents); |         NULL;
  * @mutate supabase/migrations/20261213071330_dec440_wanted_pending_answer.sql |   IF i.status <> 'pending_review' THEN |   IF false THEN
- * @mutate supabase/migrations/20261213071330_dec440_wanted_pending_answer.sql |       PERFORM public.declutter_notify(r.seller_id, 'declutter_offers', 'Your Wanted answer was not sent', |       PERFORM public.log_cron_defect('x', 'y',
+ * @mutate supabase/migrations/20261221204004_ftu1309_wanted_offer_notices.sql |       PERFORM public.declutter_notify(r.seller_id, 'declutter_offers', 'Your Wanted offer was not sent', |       PERFORM public.log_cron_defect('x', 'y',
  * @mutate src/lib/declutter/wanted.ts |   if (status !== "live") return { kind: "askLater", cents }; |   if (status !== "live") return { kind: "free" };
  * @mutate src/components/declutter/useSellFlowState.ts |       if (answerOffer.status === "pending_review") { |       if (false) {
- * @mutate supabase/functions/_shared/noticeEs.ts |   ["Your Wanted answer was sent", "Se envió su respuesta al Se busca"], |
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ["Your Wanted offer was sent", "Se envió su oferta al Se busca"], |
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -45,8 +45,8 @@ describe("DEC-440: a quick-listed answer waits for review and is sent once the l
     expect(send).toMatch(/set_config\('request\.jwt\.claim\.sub', r\.seller_id::text, true\)/);
     expect(send).toMatch(/PERFORM public\.declutter_wanted_reply\(r\.wanted_id, r\.item_id, r\.amount_cents\);/);
     expect(send).toMatch(/set_config\('request\.jwt\.claim\.sub', COALESCE\(v_prev_sub, ''\), true\)/);
-    expect(send).toMatch(/'Your Wanted answer was sent'/);
-    expect(send).toMatch(/'Your Wanted answer was not sent'/);
+    expect(send).toMatch(/'Your Wanted offer was sent'/);
+    expect(send).toMatch(/'Your Wanted offer was not sent'/);
     expect(send).toMatch(/DELETE FROM public\.declutter_wanted_pending_answers WHERE item_id = r\.item_id/);
     expect(send).toMatch(/FOR UPDATE OF pa SKIP LOCKED/);
   });
@@ -66,7 +66,7 @@ describe("DEC-440: a quick-listed answer waits for review and is sent once the l
   });
 
   it("the seller's notices read in Spanish", () => {
-    expect(noticeInSpanish("Your Wanted answer was sent")).toBe("Se envió su respuesta al Se busca");
+    expect(noticeInSpanish("Your Wanted offer was sent")).toBe("Se envió su oferta al Se busca");
     expect(noticeInSpanish('We did not send your offer on "Crib" because the Wanted post is closed now. You can answer other posts from Wanted near you.'))
       .toBe('No enviamos su oferta por "Crib" porque la publicación de Se busca ya está cerrada. Puede responder a otras publicaciones desde Se busca cerca de usted.');
     expect(noticeInSpanish('Your listing "Crib" is live, so we sent your offer of $40 to the Wanted post. They have 48 hours to accept.'))

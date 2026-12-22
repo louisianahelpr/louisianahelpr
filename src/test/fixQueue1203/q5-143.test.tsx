@@ -66,7 +66,7 @@ describe("Q5-143 Declutter seller copy", () => {
     const want: Record<string, string> = {
       "dsl.w.post": "Post my Wanted", // FTU-0729, FTU-1318
       "dsl.nothingSoldBody": "When a buyer pays, their pickup time and your payout show here.", // FTU-0873
-      "dsl.end.missedFree": "The person who claimed it didn't pick a pickup in 48 hours. It's back up.", // FTU-0878
+      "dsl.end.missedFree": "The person you picked didn't choose a pickup in 48 hours. It's back up.", // FTU-0878
       "dsl.don.title": "Or pick the charity yourself (with a receipt)", // FTU-0993
       "dsl.haul.paying": "You started paying for this haul-away. Finish on that payment page, or try again in an hour once it expires.", // FTU-1010
       "dsl.sw.toBePaid": "Buyer paying", // FTU-1206

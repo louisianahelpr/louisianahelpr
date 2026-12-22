@@ -1212,7 +1212,7 @@ describe("the photo-first Declutter item page", () => {
       sold.unmount();
       state.item = { ...ITEM, status: "completed", price_cents: 0, current_price_cents: 0 };
       const claimed = open();
-      expect(await screen.findByText("You claimed this.")).toBeInTheDocument();
+      expect(await screen.findByText("This free item is yours.")).toBeInTheDocument();
       claimed.unmount();
       // Still for sale: no such line, and the pickup times are asked for.
       rpcSpy.mockClear();

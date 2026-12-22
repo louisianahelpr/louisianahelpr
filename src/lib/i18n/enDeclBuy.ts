@@ -17,7 +17,7 @@ export const enDeclBuy = {
   "dbuy.checkOutBy": "Check out by {by}. If you don't, you get a Declutter strike and the item goes back up for sale. 3 strikes pause buying and selling until one goes away.",
   "dbuy.bundleHint": " Buy 2 or more, get {pct}% off. Add 1 more from this seller. ",
   "dbuy.seeOther": "See their other items",
-  "dbuy.cart.claimed": "Claimed",
+  "dbuy.cart.claimed": "Yours for free",
   "dbuy.cart.trades": "Trades",
   "dbuy.cart.toPickUp": "To pick up",
   "dbuy.cart.yours": "Your cart",

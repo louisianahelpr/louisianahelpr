@@ -68,7 +68,7 @@ describe("DEC-460: Declutter notices clear once the member acts", () => {
   it.each([
     ["declutter_ask_refund", "Refund request", "v_id"],
     ["declutter_offer_swap", "New trade offer", "v_id"],
-    ["declutter_request_free", "New request for your free item", "v_id"],
+    ["declutter_request_free", "Someone asked for your free item", "v_id"],
     ["declutter_question_notice", "New question", "NEW.id"],
     ["declutter_request_bundle", "Bundle request", "v_id"],
   ])("%s stamps its subject before '%s'", (fn, title, ref) => {

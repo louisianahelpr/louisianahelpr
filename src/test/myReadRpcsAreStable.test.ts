@@ -12,8 +12,8 @@
  * here; a new "my ..." writer is added to the list (each name says what it writes). Measured 2026-11-15: 15.
  * Behaviour (real Postgres): src/test/pglite/shopsMyCustomRequestsReadOnly.pglite.mjs (RED with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261217021244_shops_audit_ml_sho05.sql | shops_my_custom_requests()\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE | shops_my_custom_requests()\n RETURNS jsonb\n LANGUAGE plpgsql\n VOLATILE
- * @mutate supabase/migrations/20261217021244_shops_audit_ml_sho05.sql | 'status', CASE WHEN r.status = 'quoted' AND r.expires_at <= now() THEN 'expired' ELSE r.status END, | 'status', r.status,
+ * @mutate supabase/migrations/20261221209001_shops_custom_order_where_and_reopened.sql | shops_my_custom_requests()\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE | shops_my_custom_requests()\n RETURNS jsonb\n LANGUAGE plpgsql\n VOLATILE
+ * @mutate supabase/migrations/20261221209001_shops_custom_order_where_and_reopened.sql | 'status', CASE WHEN r.status = 'quoted' AND r.expires_at <= now() THEN 'expired' ELSE r.status END, | 'status', r.status,
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

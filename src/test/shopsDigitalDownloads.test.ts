@@ -16,8 +16,8 @@
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND o.status IN ('accepted', 'handed_over')\n       AND o.captured_at IS NOT NULL | AND o.status IN ('accepted', 'handed_over', 'refunded')\n       AND o.captured_at IS NOT NULL
  * Review 11-08 (money BLOCK): the snapshot trigger is restated from its NEWEST body; a paid-not-captured order counts
  * as bought; the card that pays is the address taxed; a hand refund or a chargeback ends the download.
- * @mutate supabase/migrations/20261207114756_shops_service_at_buyer_every_service.sql |       (SELECT st.tax_kind FROM public.shop_custom_requests cr | (SELECT NULL::text FROM public.shop_custom_requests cr
- * @mutate supabase/migrations/20261207114756_shops_service_at_buyer_every_service.sql |   NEW.at_buyer := COALESCE(NEW.kind = 'service' AND | NEW.at_buyer := COALESCE(false AND
+ * @mutate supabase/migrations/20261221209001_shops_custom_order_where_and_reopened.sql |       (SELECT st.tax_kind FROM public.shop_custom_requests cr | (SELECT NULL::text FROM public.shop_custom_requests cr
+ * @mutate supabase/migrations/20261221209001_shops_custom_order_where_and_reopened.sql |   NEW.at_buyer := COALESCE(NEW.kind = 'service' AND | NEW.at_buyer := COALESCE(false AND
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND NOT EXISTS (SELECT 1 FROM public.shop_hand_refunds hr WHERE hr.order_id = o.id AND hr.failed_at IS NULL)); |        );
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND o.digital_access_revoked_at IS NULL\n |
  * @mutate supabase/migrations/20261216120900_shops_request_one_unpaid_order_per_pair.sql |                 AND o.status IN ('accepted', 'handed_over')) THEN |                 AND o.captured_at IS NOT NULL AND o.status IN ('accepted', 'handed_over')) THEN

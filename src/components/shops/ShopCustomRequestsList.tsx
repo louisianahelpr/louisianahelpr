@@ -20,6 +20,7 @@ import { closeCustomRequest, formatCents } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import ShopCustomQuoteForm from "./ShopCustomQuoteForm";
 import ShopCustomOrderForm from "./ShopCustomOrderForm";
+import { OrderStatusPill } from "./ShopOrderCard";
 import { ShopOrderMessageButton } from "./ShopTalk";
 
 const STATUS_WORDS: Record<CustomRequest["status"], { buyer: string; shop: string }> = {
@@ -101,17 +102,24 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
     );
   }
   if (open.length + earlier.length === 0) return null;
+  // "answer by December 9" on its own line reads as a sentence: no joining comma, first letter up.
+  const deadline = (r: CustomRequest) => {
+    const said = r.status === "quoted" && r.expires_at ? `good until ${goodUntilText(r.expires_at)}`
+      : r.status === "requested" ? answerByText(r.created_at, r.wanted_date, side).replace(/^, /, "") : "";
+    return said ? said[0].toUpperCase() + said.slice(1) : null;
+  };
+  const closingQuoted = mine.some((r) => r.id === closing && r.status === "quoted");
   const card = (r: CustomRequest) => (
     <li key={r.id} className="space-y-1 rounded-2xl border border-border bg-card p-4" data-testid="shop-custom-request">
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{side === "buyer" ? (r.shop_name ?? "A shop") : "A buyer's request"}</p>
         {r.quote_cents !== null && <p className="shrink-0 text-ds-13 font-semibold">{formatCents(r.quote_cents)}</p>}
       </div>
-      <p className="text-ds-11 text-muted-foreground">
-        {closedByShop(r) ? t(side === "buyer" ? "shb.custom.shopClosedBuyer" : "shb.custom.shopClosedShop") : STATUS_WORDS[r.status][side]}
-        {r.status === "quoted" && r.expires_at ? `, good until ${goodUntilText(r.expires_at)}` : ""}
-        {r.status === "requested" ? answerByText(r.created_at, r.wanted_date, side) : ""}
-      </p>
+      {/* SHO-346: the order card's status pill, with the deadline on its own readable line. */}
+      <OrderStatusPill text={closedByShop(r) ? t(side === "buyer" ? "shb.custom.shopClosedBuyer" : "shb.custom.shopClosedShop") : STATUS_WORDS[r.status][side]} />
+      {deadline(r) && <p className="text-ds-13 font-semibold" data-testid="shop-custom-request-deadline">{deadline(r)}</p>}
+      {/* SHO-350: the last order for this price ended unpaid, so the price opened again. */}
+      {side === "buyer" && r.status === "quoted" && r.reopened_at && <p className="text-ds-13" data-testid="shop-custom-request-reopened">{t("shb.custom.reopened")}</p>}
       <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{r.description}</p>
       {r.wanted_date && <p className="text-ds-13">Wanted by {dayText(r.wanted_date)}</p>}
       {/* SHO-323: the first day the shop can have it ready, on both sides' cards. */}
@@ -127,21 +135,21 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
       {OPEN.has(r.status) && openId !== r.id && (
         <div className="flex flex-wrap gap-2">
           {side === "shop" && r.status === "requested" && (
-            <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>Send a price</Button>
+            <Button type="button" size="sm" className="btn-grad-primary rounded-full" onClick={() => setOpenId(r.id)}>Send a price</Button>
           )}
           {side === "shop" && r.status === "quoted" && (
-            <Button type="button" size="sm" variant="outline" onClick={() => setOpenId(r.id)}>Change price</Button>
+            <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => setOpenId(r.id)}>Change price</Button>
           )}
           {side === "buyer" && r.status === "quoted" && (
-            <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>Order at this price</Button>
+            <Button type="button" size="sm" className="btn-grad-primary rounded-full" onClick={() => setOpenId(r.id)}>Order at this price</Button>
           )}
-          <Button type="button" size="sm" variant="outline" disabled={close.isPending} onClick={() => setClosing(r.id)}>
+          <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={close.isPending} onClick={() => setClosing(r.id)}>
             {side === "buyer" ? "Withdraw request" : "Decline"}
           </Button>
+          {/* S2-018 (Shops audit 2): either side can ask a question about an open request (the one shop chat). */}
+          <ShopOrderMessageButton requestId={r.id} side={side} />
         </div>
       )}
-      {/* S2-018 (Shops audit 2): either side can ask a question about an open request (the one shop chat). */}
-      {OPEN.has(r.status) && openId !== r.id && <ShopOrderMessageButton requestId={r.id} side={side} />}
     </li>
   );
   return (
@@ -159,7 +167,7 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
         open={closing !== null}
         onOpenChange={(o) => { if (!o) setClosing(null); }}
         title={side === "buyer" ? "Withdraw this request?" : "Decline this request?"}
-        description={side === "buyer" ? "The shop won't send a price for it. This can't be undone." : "The buyer is told. This can't be undone."}
+        description={side === "buyer" ? (closingQuoted ? t("shb.custom.withdrawQuoted") : "The shop won't send a price for it. This can't be undone.") : "The buyer is told. This can't be undone."}
         primaryLabel={side === "buyer" ? "Withdraw request" : "Decline request"}
         primaryTone="sienna"
         onPrimary={() => { if (closing) close.mutate(closing); setClosing(null); }}

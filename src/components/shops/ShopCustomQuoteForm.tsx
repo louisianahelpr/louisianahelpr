@@ -32,6 +32,7 @@ import {
 } from "@/lib/shops/items";
 import { quoteCustomRequest } from "@/lib/shops/customRequests";
 import { CUSTOM_ORDER_LEAD_DAYS, earliestReadyDate, fetchOrderTerms, readyDateProblem, type OrderTerms } from "@/lib/shops/orders";
+import { defaultAtBuyer, ShopItemWhere } from "./ShopItemWhere";
 import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
 
 /** The kinds a price can be for (shops_quote_custom_request refuses a rental: S5). */
@@ -98,6 +99,9 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
   const [pickedSubtype, setSubtype] = useState<string | null>(null);
   const kind = pickedKind ?? start.kind;
   const subtype = pickedSubtype ?? (pickedKind ? SHOP_ITEM_TYPES[pickedKind][0] : start.subtype);
+  // SHO-328: a service says where the work is done. Starts where that type usually is, until the shop picks.
+  const [pickedWhere, setWhere] = useState<boolean | null>(null);
+  const atBuyer = kind === "service" && (pickedWhere ?? defaultAtBuyer(subtype));
   const [price, setPrice] = useState("");
   const [note, setNote] = useState("");
   const [ticked, setTicked] = useState<string[]>([]);
@@ -114,7 +118,7 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
   const send = useMutation({
     mutationFn: async () => {
       if (cottageNeedsTick) await confirmCottageYear();
-      await quoteCustomRequest({ requestId, cents: cents as number, note, subtype, statements: need, readyFrom });
+      await quoteCustomRequest({ requestId, cents: cents as number, note, subtype, statements: need, readyFrom, atBuyer });
     },
     onSuccess: () => {
       try {
@@ -150,6 +154,7 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
             const k = e.target.value as ShopItemKind;
             setKind(k);
             setSubtype(SHOP_ITEM_TYPES[k][0]);
+            setWhere(null);
             setTicked([]);
           }}
         >
@@ -166,6 +171,7 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
           onChange={(e) => {
             setKind(kind);
             setSubtype(e.target.value);
+            setWhere(null);
             setTicked([]);
           }}
         >
@@ -175,6 +181,7 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
         </NativeSelect>
         {serviceTypeHint(kind, subtype) && <p className="text-ds-11 text-muted-foreground">{serviceTypeHint(kind, subtype)}</p>}
       </div>
+      {kind === "service" ? <ShopItemWhere id={id("where")} value={atBuyer} disabled={send.isPending} onChange={setWhere} /> : null}
       <div className="space-y-1.5">
         <Label htmlFor={id("price")}>Price (dollars)</Label>
         <Input id={id("price")} inputMode="decimal" value={price} placeholder="40" onChange={(e) => setPrice(e.target.value)}

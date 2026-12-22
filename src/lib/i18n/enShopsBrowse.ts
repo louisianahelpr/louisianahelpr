@@ -452,6 +452,9 @@ export const enShopsBrowse = {
   "shb.custom.tryAgain": "Try again",
   "shb.custom.readyFromDay": "Ready from {date}",
   "shb.custom.shopReadyFrom": "The shop can have it ready from {date}. Greyed-out days are closed or full.",
+  // SHO-338 / SHO-350: withdrawing a request that already has a price, and a price open again after an unpaid order.
+  "shb.custom.withdrawQuoted": "You won't be able to order this price. The shop is told. This can't be undone.",
+  "shb.custom.reopened": "Your last order for this price didn't go through, and nothing was charged. You can order it again for another day.",
   "shb.custom.tooSoon": "Pick {date} or later.",
   // Fix queue 12-03 Q2-06 (SHO-044, SHO-045): Edit my shop's storefront box and what buyers can do.
   "shb.edit.storefront": "I have a storefront people can walk into",

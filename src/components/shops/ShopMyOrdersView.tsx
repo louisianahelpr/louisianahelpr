@@ -25,6 +25,7 @@ import { ShopHandoverActions } from "./ShopHandoverActions";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import { OrderGroup } from "./shopsUi";
 import { BuyerCancelOrder, BuyerCancelPreorder } from "./ShopOrderCancel";
+import { fetchMyCustomRequests } from "@/lib/shops/customRequests";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import ShopMyStrikes from "./ShopMyStrikes";
 import { ensureLangLoaded, useLanguage } from "@/lib/i18n/language";
@@ -118,6 +119,13 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     enabled: !!user?.id,
     refetchInterval: (q) => (stripeWait === "waiting" && (!hasRecentOrder(q.state.data) || recentOrderStillFinishing(q.state.data)) ? 2000 : false),
   });
+  // SHO-347: the custom requests above the orders arrive with them, not after (same key as the list, one fetch).
+  const requests = useQuery({
+    queryKey: ["shops", "custom-requests"],
+    queryFn: fetchMyCustomRequests,
+    enabled: !!user?.id && !paused,
+  });
+  const requestsFirstRead = requests.isLoading && requests.errorUpdateCount === 0;
   // SHO-326: an ordered custom price only reads Ordered once the hold lands, so while waiting the requests re-read
   // with the orders (the buyer never sees "Order at this price" on a price they just paid for).
   useEffect(() => {
@@ -192,7 +200,7 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
       {!paused && <ShopCustomRequestsList side="buyer" />}
       {orders.isError ? (
         <ErrorState variant="inline" title={t("shb.ord.loadFailed")} body={shopsErrorMessage(orders.error)} onRetry={() => void orders.refetch()} />
-      ) : orders.isLoading || !user ? (
+      ) : orders.isLoading || requestsFirstRead || !user ? (
         // Q2558: the placeholder is the "No orders yet." card itself, hidden under one bone, so it is exactly
         // that card's height at every width and theme (two 144px order bones once collapsed 202px into it;
         // a fixed 98px went stale with the card's words). A list of orders grows below.

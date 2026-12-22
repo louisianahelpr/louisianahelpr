@@ -24300,11 +24300,12 @@
      "p_note",
      "p_subtype",
      "p_statements",
-     "p_ready_from"
+     "p_ready_from",
+     "p_at_buyer"
     ],
     "authenticated": true,
-    "nargdefaults": 1,
-    "nargs": 6
+    "nargdefaults": 2,
+    "nargs": 7
    }
   ],
   "shops_record_item_ai_check": [

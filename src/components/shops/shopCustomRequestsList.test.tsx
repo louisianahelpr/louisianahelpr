@@ -53,7 +53,8 @@ describe("custom requests, each side", () => {
     expect(cards).toHaveLength(1);
     expect(cards[0].textContent).toContain("Bayou Bakes");
     expect(cards[0].textContent).toContain("$45.00");
-    expect(cards[0].textContent).toContain("The shop sent a price, good until");
+    expect(cards[0].textContent).toContain("The shop sent a price");
+    expect(within(cards[0]).getByTestId("shop-custom-request-deadline").textContent).toContain("Good until November 13");
     expect(cards[0].textContent).toContain("Shop's note: Two tiers");
     expect(screen.queryByText("Someone else's ask")).toBeNull();
   });

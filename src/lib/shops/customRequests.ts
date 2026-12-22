@@ -4,6 +4,7 @@
  * Every rule is in SQL (src/test/pglite/shopsCustomRequests.pglite.mjs); this only calls it and words its refusals.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import { getLang } from "@/lib/i18n/language";
 import { parseLocalDate } from "@/lib/dateUtils";
@@ -49,6 +50,11 @@ export interface CustomRequest {
   closed_reason?: string | null;
   /** SHO-343 (20261217021244): the priced kind (made, home_food, farm, service); null before a price or on an older read. */
   kind?: string | null;
+  /** SHO-328 (20261221209001): the priced type, and whether the work is done at the buyer's place. */
+  subtype?: string | null;
+  at_buyer?: boolean | null;
+  /** SHO-350 (20261221209001): the last order for this price ended unpaid and the price opened again. */
+  reopened_at?: string | null;
   quoted_at: string | null;
   expires_at: string | null;
   created_at: string;
@@ -70,11 +76,19 @@ export async function fetchMyCustomRequests(): Promise<CustomRequest[]> {
  */
 export async function quoteCustomRequest(args: {
   requestId: string; cents: number; note: string; subtype: string; statements: string[]; readyFrom: string;
+  /** SHO-328: a service done at the buyer's place (they give the address when they order). */
+  atBuyer?: boolean;
 }): Promise<void> {
-  const { error } = await supabase.rpc("shops_quote_custom_request", {
+  const price = {
     p_request_id: args.requestId, p_quote_cents: args.cents, p_note: args.note.trim() || null,
     p_subtype: args.subtype, p_statements: args.statements, p_ready_from: args.readyFrom,
-  });
+  };
+  const send = (place: { p_at_buyer?: boolean }) => supabase.rpc("shops_quote_custom_request", { ...price, ...place });
+  let { error } = await send({ p_at_buyer: args.atBuyer === true });
+  // An older database has no p_at_buyer: a price for the shop's own place still goes; one for the buyer's place does not.
+  if (error && args.atBuyer !== true && isMissingRpcNamed(error, "shops_quote_custom_request")) {
+    ({ error } = await send({}));
+  }
   if (error) {
     const words = rpcErrorMessage("shops_quote_custom_request", error);
     throw Object.assign(new Error(error.message), error, words ? { userMessage: words } : {});

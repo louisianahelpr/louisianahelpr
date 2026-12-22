@@ -2,7 +2,8 @@
  * Custom orders (20261106205852): the buyer orders the shop's price. They pick a ready date (from tomorrow to 90 days
  * out, on a day the shop fills orders and not a full day: the same rules shops_order_custom_quote applies), read the
  * shop's cancel rule BEFORE paying, and are sent to Stripe's page (shop-checkout 'order' with custom_request_id).
- * Pickup only for now. The server re-checks every rule; nothing here is the protection.
+ * SHO-328/329: work the shop does at the buyer's place asks for that address, and goods can be picked up, brought by
+ * the shop or brought by a Helpr, like any other order. The server re-checks every rule; nothing here is the protection.
  */
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -15,6 +16,9 @@ import { DatePickerField } from "@/components/DatePickerField";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import "@/lib/i18n/enShopOrders";
+import { deliveryAddressProblem, fetchDeliveryOffer, fetchHelprDeliveryQuote, type HelprQuote } from "@/lib/shops/delivery";
+import { hasNothingToDeliver, type ShopItemKind } from "@/lib/shops/items";
 import { customDayText, type CustomRequest } from "@/lib/shops/customRequests";
 import {
   buyerFeeCents,
@@ -30,6 +34,7 @@ import {
   SHOP_SERVICE_FEE_INCLUDED,
 } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { dropoffSent, EMPTY_DROPOFF, EMPTY_WORK_ADDRESS, ShopDeliveryChoice, ShopWorkAddressFields, workAddressOk, type FulfillmentHow } from "./ShopFulfillmentFields";
 import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 
 /** The payment line for the request's plan: today's card hold, or half now and the rest on the ready date.
@@ -46,7 +51,14 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   const qc = useQueryClient();
   const shopId = request.shop_id;
   const terms = useQuery({ queryKey: ["shops", "order-terms", shopId], queryFn: () => fetchOrderTerms(shopId) });
+  // A failed read of the shop's delivery offer just leaves pickup, as on the order sheet.
+  const offer = useQuery({ queryKey: ["shops", "delivery-offer", shopId], queryFn: () => fetchDeliveryOffer(shopId) });
   const { t: words } = useLanguage();
+  const [picked, setPicked] = useState<FulfillmentHow>("pickup");
+  const [addr, setAddr] = useState(EMPTY_DROPOFF);
+  const [svc, setSvc] = useState(EMPTY_WORK_ADDRESS);
+  const [quote, setQuote] = useState<{ for: string; q: HelprQuote } | null>(null);
+  const [quoting, setQuoting] = useState(false);
   const [pickedDate, setReadyDate] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
   const t = terms.data;
@@ -66,7 +78,7 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   const id = (s: string) => `custom-order-${request.id}-${s}`;
 
   // SHO-343: the date field's own height while the shop's days load, not a text line.
-  if (terms.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" role="status" aria-label="Loading the shop's days" />;
+  if (terms.isLoading || offer.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" role="status" aria-label="Loading the shop's days" />;
   if (terms.isError || !t) {
     return (
       <div className="space-y-2" role="alert">
@@ -76,7 +88,33 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
     );
   }
   const policy = cancelPolicyText(t.cancel_policy, t.ready_tap_cancel);
-  const canSend = !!readyDate && dateProblem === null && !opening && price > 0;
+  // SHO-328: work at the buyer's place needs its address (the server refuses the order without one).
+  const atHome = request.at_buyer === true;
+  // SHO-329: a service that hands nothing back, or done at the buyer's place, has nothing to bring.
+  const nothingToBring = !request.kind || hasNothingToDeliver({ kind: request.kind as ShopItemKind, subtype: request.subtype ?? "", at_buyer: atHome });
+  const delivers = offer.data?.delivers === true && !nothingToBring;
+  const helprOffered = offer.data?.helpr_delivery === true && offer.data.helpr_ready !== false && !nothingToBring;
+  const how: FulfillmentHow = (picked === "shop" && delivers) || (picked === "helpr" && helprOffered) ? picked : "pickup";
+  const addrProblem = how === "pickup" ? null : deliveryAddressProblem(addr);
+  const dropoff = dropoffSent(addr);
+  const addrKey = JSON.stringify(dropoff);
+  // The price shown is the price sent: only a quote for the address as typed now counts.
+  const helprCents = how === "helpr" && quote?.for === addrKey ? quote.q.delivery_cents : null;
+  const deliveryCents = how === "shop" ? offer.data?.fee_cents ?? 0 : helprCents ?? 0;
+  const canSend = !!readyDate && dateProblem === null && !opening && price > 0 && addrProblem === null
+    && (!atHome || workAddressOk(svc)) && (how !== "helpr" || helprCents !== null);
+
+  const seeHelprPrice = async () => {
+    setQuoting(true);
+    try {
+      const q = await fetchHelprDeliveryQuote(shopId, dropoff);
+      setQuote({ for: addrKey, q });
+    } catch (err) {
+      toast.error(shopsErrorMessage(err));
+    } finally {
+      setQuoting(false);
+    }
+  };
 
   const send = async () => {
     setOpening(true);
@@ -85,6 +123,9 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
         requestId: request.id, shopId, readyDate, note: "",
         // The cancel terms shown below: shop-checkout refuses (terms_changed) if the shop changed them since.
         terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel },
+        ...(atHome ? { serviceAddress: { line1: svc.line1.trim(), city: svc.city.trim(), postal_code: svc.postal_code.trim() } } : {}),
+        ...(how === "shop" ? { delivery: dropoff, shopDeliveryCents: deliveryCents } : {}),
+        ...(how === "helpr" && helprCents !== null ? { delivery: dropoff, helprCents } : {}),
       });
       await openExternalUrl(url, () => {
         setOpening(false);
@@ -96,6 +137,11 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
     } catch (err) {
       toast.error(shopsErrorMessage(err));
       setOpening(false);
+      // The delivery price moved: the buyer sees the new one before sending again.
+      if ((err as { message?: unknown } | null)?.message === "delivery_rate_changed") {
+        setQuote(null);
+        void qc.invalidateQueries({ queryKey: ["shops", "delivery-offer", shopId] });
+      }
       void qc.invalidateQueries({ queryKey: ["shops", "order-terms", shopId] });
       void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
     }
@@ -105,6 +151,10 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
     <div className="space-y-3 border-t border-border pt-3" data-testid="shop-custom-order-form">
       {/* SHO-343: the form opens under the card, so it says what it is. */}
       <p className="text-ds-13 font-semibold">{request.shop_name ? `Order ${request.shop_name}'s price` : "Order the shop's price"}</p>
+      <ShopDeliveryChoice idPrefix={id("to")} offer={offer.data} delivers={delivers} helprOffered={helprOffered} how={how} onHow={setPicked}
+        addr={addr} onAddr={setAddr} addrProblem={addrProblem} helprCents={helprCents} quote={quote?.q ?? null} quoting={quoting}
+        onSeePrice={() => void seeHelprPrice()} />
+      {atHome ? <ShopWorkAddressFields idPrefix={id("at")} value={svc} onValue={setSvc} /> : null}
       <div className="space-y-1">
         <Label htmlFor={id("date")}>Ready date</Label>
         <DatePickerField
@@ -134,8 +184,14 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
       </div>
       <dl className="space-y-1 text-ds-13">
         <div className="flex justify-between gap-2"><dt>Price</dt><dd>{formatCents(price)}</dd></div>
+        {how === "shop" || helprCents !== null ? (
+          <div className="flex justify-between gap-2" data-testid="shop-custom-order-delivery">
+            <dt>{words(how === "helpr" ? "sho.sheet.helpr" : "sho.sheet.shopDelivery")}</dt>
+            <dd>{deliveryCents > 0 ? formatCents(deliveryCents) : words("sho.sheet.free")}</dd>
+          </div>
+        ) : null}
         {setupFeeCents > 0 ? <div className="flex justify-between gap-2"><dt>One-time account setup fee</dt><dd data-testid="shop-custom-order-setup-fee">{formatCents(setupFeeCents)}</dd></div> : null}
-        <div className="flex justify-between gap-2 font-semibold"><dt>You pay before tax</dt><dd data-testid="shop-custom-order-total">{formatCents(price + buyerFeeCents(price) + setupFeeCents)}</dd></div>
+        <div className="flex justify-between gap-2 font-semibold"><dt>You pay before tax</dt><dd data-testid="shop-custom-order-total">{formatCents(price + buyerFeeCents(price) + setupFeeCents + deliveryCents)}</dd></div>
         <p className="text-ds-11 text-muted-foreground">{`${SHOP_SERVICE_FEE_INCLUDED} ${setupFeeKnown ? "Any sales tax is added on the payment page." : "Any sales tax and one-time setup fee are added on the payment page."}`}</p>
       </dl>
       <div className="space-y-1">
@@ -143,10 +199,10 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
         <p className="text-ds-11 text-muted-foreground">{policy.detail}</p>
       </div>
       <p className="text-ds-11 text-muted-foreground">{CUSTOM_ORDER_PAY_TEXT[request.payment_plan]}</p>
-      {/* SHO-343: a custom order has no delivery; a service is done where the shop says, so only goods say pickup. */}
-      {request.kind && request.kind !== "service" ? (
+      {/* SHO-343: a service is done where the shop says, so only goods being picked up say so. */}
+      {request.kind && request.kind !== "service" && how === "pickup" ? (
         <p className="text-ds-11 text-muted-foreground" data-testid="shop-custom-order-pickup">
-          Pickup only: you collect it from the shop. You see the pickup address once the shop confirms.
+          {delivers || helprOffered ? "You pick it up from the shop." : "Pickup only: you collect it from the shop."} You see the pickup address once the shop confirms.
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">

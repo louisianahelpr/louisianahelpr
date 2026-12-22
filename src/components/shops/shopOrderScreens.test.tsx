@@ -697,7 +697,7 @@ describe("the dashboard entries", () => {
  * dashboard and the handover, each through the route page.
  * @mutate src/components/shops/ShopOrderSheet.tsx |       {itemsCents > 0 ? ( |       {true ? (
  * @mutate src/components/shops/ShopReviewOrderBar.tsx | <span>{t("sho.bar.plusTax", { price: formatCents(cents) })}</span> | <span>{formatCents(cents)}</span>
- * @mutate src/components/shops/ShopOrderSheet.tsx |                 {tr("sho.sheet.helprBtn", shopHelprDeliveryWords())} |                 {tr("sho.sheet.helpr")}
+ * @mutate src/components/shops/ShopFulfillmentFields.tsx | choiceButton("helpr", tr("sho.sheet.helprBtn", shopHelprDeliveryWords())) | choiceButton("helpr", tr("sho.sheet.helpr"))
  * @mutate src/components/shops/ShopOrderOptions.tsx | <Button type="button" size="iconMd" variant="outline" aria-label={t("sho.opt.more" | <Button type="button" size="icon" variant="outline" aria-label={t("sho.opt.more"
  * @mutate src/components/shops/ShopDashboardView.tsx |   const waiting = all.filter((o) => o.status === "held").sort(byAnswerDeadline); |   const waiting = all.filter((o) => o.status === "held");
  * @mutate src/components/shops/ShopDashboardView.tsx |   const accepted = all.filter(toMake).sort(byReadyDate); |   const accepted = all.filter(toMake);
@@ -707,7 +707,7 @@ describe("the dashboard entries", () => {
  * @mutate src/components/shops/ShopDashboardView.tsx |             emptyLine={false} |             emptyLine
  * @mutate src/components/shops/ShopDashboardView.tsx |       if (orderMovedOn(err)) { |       if (false) {
  * @mutate src/components/shops/ShopDashboardView.tsx |       if (status === "answer" && !othersWaiting) toggleStatus("answer"); |       void othersWaiting;
- * @mutate src/components/shops/ShopDashboardView.tsx | (orders.isLoading \|\| !payoutSettled \|\| strikesFirstRead \|\| (orderIds.length > 0 && buyerNames.isLoading)) | (orders.isLoading \|\| !payoutSettled \|\| strikesFirstRead)
+ * @mutate src/components/shops/ShopDashboardView.tsx | \|\| (orderIds.length > 0 && buyerNames.isLoading) | \|\| false
  * @mutate src/components/shops/ShopHandoverActions.tsx |           {porch && restNotYet && !h?.ready_at ? ( |           {false ? (
  * @mutate src/components/shops/ShopMyOrdersView.tsx |       if (orderMovedOn(err)) setWithdrawing(null); |       void orderMovedOn;
  */
@@ -736,8 +736,11 @@ describe("Shops deep audit 12-03 lane 06: the order sheet and the review bar", (
     expect(words["sho.sheet.shopDeliversFree"]).toBe("Shop delivers · free");
     expect(words["sho.sheet.helprBtn"]).toBe("Helpr delivery · {base} + {perMile}/mile");
     const sheet = readFileSync(join(process.cwd(), "src/components/shops/ShopOrderSheet.tsx"), "utf8");
-    expect(sheet).toContain('tr("sho.sheet.pickupBtn")');
-    expect(sheet).toContain('tr("sho.sheet.helprBtn", shopHelprDeliveryWords())');
+    // SHO-329: the choice is one component, shared with a custom order.
+    expect(sheet).toContain("<ShopDeliveryChoice");
+    const choice = readFileSync(join(process.cwd(), "src/components/shops/ShopFulfillmentFields.tsx"), "utf8");
+    expect(choice).toContain('tr("sho.sheet.pickupBtn")');
+    expect(choice).toContain('tr("sho.sheet.helprBtn", shopHelprDeliveryWords())');
     expect(sheet).toContain('<dt>{tr("sho.sheet.shopDelivery")}</dt>');
     expect(sheet).toContain('<dt>{tr("sho.sheet.helpr")}</dt>');
   });

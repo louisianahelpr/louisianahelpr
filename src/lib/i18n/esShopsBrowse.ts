@@ -426,6 +426,8 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.custom.tryAgain": "Intentar de nuevo",
   "shb.custom.readyFromDay": "Listo desde el {date}",
   "shb.custom.shopReadyFrom": "La tienda puede tenerlo listo desde el {date}. Los días en gris están cerrados o llenos.",
+  "shb.custom.withdrawQuoted": "Ya no podrá pedir con este precio. Se le avisa a la tienda. Esto no se puede deshacer.",
+  "shb.custom.reopened": "Su último pedido con este precio no se completó y no se cobró nada. Puede pedirlo otra vez para otro día.",
   "shb.custom.tooSoon": "Elija el {date} o después.",
   "shb.edit.storefront": "Tengo un local donde la gente puede entrar",
   "shb.edit.storefrontHint": "Su página dice \"Local abierto al público\" junto a su pueblo. Su dirección sigue privada hasta que acepte un pedido.",

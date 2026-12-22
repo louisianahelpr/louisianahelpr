@@ -42,7 +42,7 @@ describe("S2-024 / S2-021 custom request list", () => {
     ]);
     mount();
     expect(await screen.findByText("New ask")).toBeTruthy();
-    expect(screen.getByText(/New request, answer by November 17/)).toBeTruthy();
+    expect(screen.getByText(/Answer by November 17/)).toBeTruthy();
     const earlier = screen.getByTestId("shop-custom-requests-earlier");
     expect(earlier.textContent).toContain("Earlier requests (1)");
     expect(earlier.textContent).toContain("Old ask");

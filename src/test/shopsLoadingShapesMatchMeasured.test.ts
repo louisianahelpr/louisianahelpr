@@ -25,7 +25,7 @@
 // @mutate src/components/shops/ShopEditView.tsx |       <div className="invisible" aria-hidden>\n        {children}\n      </div> |       <div className="h-56" aria-hidden />
 // @mutate src/components/shops/ShopView.tsx |         <div className="invisible" aria-hidden>\n          <ShopUnavailable />\n        </div> |         <div className="h-[296px]" aria-hidden />
 // @mutate src/components/shops/ShopEditView.tsx | <ShopEditSkeleton>{formEl}</ShopEditSkeleton> | <ShopEditSkeleton>{null}</ShopEditSkeleton>
-// @mutate src/components/shops/ShopDashboardView.tsx |   if (myId.isLoading \|\| (!!myId.data && (orders.isLoading \|\| !payoutSettled \|\| strikesFirstRead \|\| (orderIds.length > 0 && buyerNames.isLoading)))) { |   if (myId.isLoading \|\| (!!myId.data && (orders.isLoading \|\| strikesFirstRead \|\| (orderIds.length > 0 && buyerNames.isLoading)))) {
+// @mutate src/components/shops/ShopDashboardView.tsx |   if (myId.isLoading \|\| (!!myId.data && (orders.isLoading \|\| !payoutSettled \|\| strikesFirstRead \|\| (orderIds.length > 0 && buyerNames.isLoading) \|\| requestsFirstRead))) { |   if (myId.isLoading \|\| (!!myId.data && (orders.isLoading \|\| strikesFirstRead \|\| (orderIds.length > 0 && buyerNames.isLoading) \|\| requestsFirstRead))) {
 // @mutate src/components/shops/ShopPayoutRow.tsx |   return sw.settled && (!sw.on \|\| hire.settled); |   return true;
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -81,7 +81,7 @@ describe("Q2558: each /shops placeholder is its screen's shorter loaded shape, h
     expect(dash).toContain("const payoutSettled = useShopPayoutRowSettled();");
     // SHO-249: the buyer names joined the gate too (the titles never grow after paint). SHO-104 (12-16): the strikes
     // note's first read joins the same gate.
-    expect(dash).toContain("if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || strikesFirstRead || (orderIds.length > 0 && buyerNames.isLoading)))) {");
+    expect(dash).toContain("if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || strikesFirstRead || (orderIds.length > 0 && buyerNames.isLoading) || requestsFirstRead))) {");
     const row = read("src/components/shops/ShopPayoutRow.tsx");
     const settled = row.slice(row.indexOf("export function useShopPayoutRowSettled"), row.indexOf("export default function ShopPayoutRow"));
     expect(settled).toContain("return sw.settled && (!sw.on || hire.settled);");

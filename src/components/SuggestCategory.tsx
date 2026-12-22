@@ -31,11 +31,15 @@ import { useLanguage } from "@/lib/i18n/language";
  * (Admin -> Settings -> Category suggestions). "Other" keeps working, so the
  * copy says so: nobody has to wait on the queue to post.
  *
- * Renders nothing unless the hidden switch `suggest_category` reaches this
- * account; suggest_category() refuses everyone else on the server too.
+ * In Shops it goes with Shops itself (SHO-517, owner-approved 2026-12-22): on
+ * for everyone the day the `shops` switch opens. In Jobs and Declutter it
+ * renders nothing unless the hidden switch `suggest_category` reaches this
+ * account. suggest_category() reads the same switch on the server.
  */
 export function SuggestCategory({ area }: { area: SuggestionArea }) {
-  const on = useFeature("suggest_category");
+  const suggestOn = useFeature("suggest_category");
+  const shopsOn = useFeature("shops");
+  const on = area === "shops" ? shopsOn : suggestOn;
   const { t: tr } = useLanguage();
   // DEC-323 / SHO-051: Declutter's and Shops' catch-all category is "Other" (shop_categories 'other'), only jobs say
   // "Something else"; the copy names the one the member can actually pick.

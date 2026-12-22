@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { readdirSync } from "@/test/helpers/trackedFiles";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 import { DirectOfferBanner, directOfferWindows } from "@/pages/post-job/DirectOfferBanner";
 import { withdrawnToast } from "@/pages/jobs/jobPage/useWithdrawOffer";
@@ -32,6 +33,20 @@ const ROOT = join(__dirname, "..", "..", "..");
 const src = (p: string) => blankComments(readFileSync(join(ROOT, p), "utf8"));
 const raw = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const H = 3_600_000;
+/** The newest migration's own definition of a function, so a later restatement is what gets checked. */
+function newestFunctionSql(name: string): string {
+  const head = new RegExp(`create\\s+(?:or\\s+replace\\s+)?function\\s+(?:public\\.)?${name}\\s*\\(`, "i");
+  for (const f of readdirSync(join(ROOT, "supabase/migrations")).filter((n) => n.endsWith(".sql")).sort().reverse()) {
+    const sql = raw(`supabase/migrations/${f}`);
+    const start = sql.search(head);
+    if (start === -1) continue;
+    const tag = /\bAS\s+(\$[a-z_]*\$)/i.exec(sql.slice(start));
+    if (!tag) throw new Error(`${name} in ${f} has no dollar-quoted body`);
+    const open = start + tag.index + tag[0].length;
+    return sql.slice(start, sql.indexOf(tag[1], open));
+  }
+  throw new Error(`no migration defines ${name}`);
+}
 
 afterEach(cleanup);
 
@@ -62,7 +77,7 @@ describe("JOB-185: the direct-offer banner never promises more time than the sta
 });
 
 describe("JOB-186: a lapsed direct offer's Helpr is told", () => {
-  const sql = raw("supabase/migrations/20261217110050_direct_offer_lapse_tells_helpr.sql");
+  const sql = newestFunctionSql("expire_pending_direct_offers");
   it("every expired offer without a pending accept gets the Helpr's notice", () => {
     expect(sql).toMatch(/RETURNING id, customer_id, title, date_needed, date_window_end, start_time, offered_to_helper_id/);
     expect(sql).toMatch(/told_plain AS \(\s*[\s\S]*SELECT e\.offered_to_helper_id,[\s\S]*'expired',\s*'\/jobs\/' \|\| e\.id::text,[\s\S]*NOT EXISTS \(SELECT 1 FROM public\.job_accept_pending p/);

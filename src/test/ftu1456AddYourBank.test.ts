@@ -5,10 +5,11 @@
  * @mutate src/lib/i18n/enDeclPayout.ts | "dpo.setUp": "Add your bank", | "dpo.setUp": "Set up payouts",
  * @mutate src/lib/i18n/esDeclPayout.ts | "dpo.setUp": "Agregar su banco", | "dpo.setUp": "Configurar pagos",
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
+import { readdirSync } from "./helpers/trackedFiles";
 import { noticeInSpanish } from "../../supabase/functions/_shared/noticeEs";
 import { quickActionFor } from "@/components/notificationPanel/quickActions";
 

@@ -22232,6 +22232,14 @@ export type Database = {
         Returns: Json
       }
       complete_job_accept: { Args: { p_job_id: string }; Returns: boolean }
+      confirm_ask_is_due: {
+        Args: { p_due: string; p_from: string; p_last: string; p_now: string }
+        Returns: boolean
+      }
+      confirm_ask_waking_time: {
+        Args: { p_from: string; p_to: string }
+        Returns: unknown
+      }
       contact_leak_reason: { Args: { p_text: string }; Returns: string }
       credential_document_path_ok: {
         Args: { p_kind: string; p_path: string; p_user_id: string }
@@ -25004,6 +25012,10 @@ export type Database = {
       run_seed_purge: { Args: never; Returns: Json }
       save_my_phone: { Args: { p_phone: string }; Returns: Json }
       save_weekly_availability: { Args: { p_slots: Json }; Returns: number }
+      saved_search_alert_on_hold: {
+        Args: { p_search_ids: string[]; p_user_id: string }
+        Returns: boolean
+      }
       saved_search_category_matches: {
         Args: {
           p_category: Database["public"]["Enums"]["job_category"]

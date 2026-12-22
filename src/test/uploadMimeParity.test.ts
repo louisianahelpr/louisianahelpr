@@ -14,7 +14,7 @@
  *   bucket MIME lists <- supabase/migrations replayed in order
  *                        (computeState in storageBucketLimits.test.ts)
  *   upload sites      <- every non-test file under src/ whose code (comments
- *                        blanked) calls `.upload(`; each must be in SITES and
+ *                        blanked) calls `.upload(` or `.uploadToSignedUrl(`; each must be in SITES and
  *                        every SITES file must still upload.
  *   pickers           <- every non-test file with an `accept=` attribute; each
  *                        must be in PICKERS and every PICKERS file must still
@@ -105,6 +105,10 @@ const SITES: Site[] = [
   { file: "src/lib/shops/items.ts", bucket: "job-photos", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto", "LISTING_PHOTO_UPLOAD_TYPES"] },
   // Shops M2 ready photos (20261018211820): the same JPEG clean, into the PRIVATE shop-handover bucket.
   { file: "src/lib/shops/handover.ts", bucket: "shop-handover", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto", "LISTING_PHOTO_UPLOAD_TYPES"] },
+  // SHO-327 (20261222070303): photos on a custom request, the same JPEG clean, into the PRIVATE shop-request-photos bucket.
+  { file: "src/lib/shops/requestPhotos.ts", bucket: "shop-request-photos", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto", "LISTING_PHOTO_UPLOAD_TYPES"] },
+  // Shops digital downloads (20261108182917): a signed upload, labelled with the type its extension calls for.
+  { file: "src/lib/shops/digitalFiles.ts", bucket: "shop-digital", gate: ["src/lib/shops/digitalFiles.ts", "MIME_BY_EXT"], via: ["typedDigitalFile", "MIME_BY_EXT"] },
   // Homes listing photos (20261019043000): the same cleaned JPEG as Declutter and Shops.
   { file: "src/lib/rentals/listings.ts", bucket: "listing-photos", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto", "LISTING_PHOTO_UPLOAD_TYPES"] },
   { file: "src/pages/post-job/useJobMediaUpload.ts", bucket: "job-photos", gate: ["src/lib/scopeVideo.ts", "SCOPE_VIDEO_TYPES"], via: ["scopeVideoFileProblem", "SCOPE_VIDEO_BUCKET"], bucketSrc: "src/lib/scopeVideo.ts" },
@@ -158,6 +162,7 @@ const PICKERS: Record<string, { bucket: string; constSrc?: string }> = {
   "src/components/shops/ShopItemStartPhotos.tsx": { bucket: "job-photos" }, // S054: held photos go to the item on its first save (same upload path)
   // Shops digital downloads (20261108182917): the seller's download files go to the private shop-digital bucket.
   "src/components/shops/ShopDigitalFiles.tsx": { bucket: "shop-digital", constSrc: "src/lib/shops/digitalFiles.ts" },
+  "src/components/shops/ShopRequestPhotos.tsx": { bucket: "shop-request-photos" }, // SHO-327: photos on a custom request go up through addRequestPhotos
   "src/components/shops/ShopHandoverActions.tsx": { bucket: "shop-handover" },
   // SHO-255 (fix queue Q1-25): the shop's side of a problem report goes up through addProblemSide, the shop-handover bucket.
   "src/components/shops/ShopProblemSides.tsx": { bucket: "shop-handover" },
@@ -251,7 +256,7 @@ describe("upload MIME types stay inside their bucket's allowed_mime_types (Q54)"
   const state = computeState();
   const mimeOf = (b: string) => state.get(b)?.mime ?? [];
   const files = listSrc(join(ROOT, "src")).map((f) => relative(ROOT, f).split("\\").join("/"));
-  const uploaders = files.filter((f) => /\.upload\(/.test(blankComments(read(f))));
+  const uploaders = files.filter((f) => /\.upload(?:ToSignedUrl)?\(/.test(blankComments(read(f))));
   // (?<![-\w]): an input's accept= attribute, not data-trade-accept="" (DeclutterTradeOffers, l107).
   const pickerFiles = files.filter((f) => /(?<![-\w])accept=["{]/.test(blankComments(read(f))));
 

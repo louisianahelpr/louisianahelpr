@@ -69,7 +69,7 @@ export function ShopRequestPhotoRow({ requestId, count }: { requestId: string; c
     queryFn: () => fetchRequestPhotos(requestId),
     staleTime: 8 * 60_000,
     gcTime: 8 * 60_000,
-    refetchInterval: 8 * 60_000,
+    refetchInterval: 480_000,
   });
   const urls = q.data ?? [];
   const alts = urls.map((_, i) => t("shb.cr.photoOpen", { n: i + 1, total: urls.length }));

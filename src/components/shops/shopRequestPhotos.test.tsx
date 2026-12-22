@@ -80,7 +80,10 @@ describe("photos on a custom request", () => {
     await screen.findByText("The shop has your request, but 1 photo wasn't added.");
     expect(actions()).toEqual(["upload_url", "remove", "upload_url", "confirm"]);
     fireEvent.click(screen.getByRole("button", { name: "Try the photos again" }));
-    await waitFor(() => expect(screen.queryByTestId("shop-custom-request-photos-unsent")).toBeNull());
+    await waitFor(() => {
+      expect(actions()).toEqual(["upload_url", "remove", "upload_url", "confirm", "upload_url", "confirm"]);
+      expect(screen.queryByTestId("shop-custom-request-photos-unsent")).toBeNull();
+    });
     expect(sb.rpc.mock.calls.filter((c) => c[0] === "shops_send_custom_request")).toHaveLength(1);
   });
 

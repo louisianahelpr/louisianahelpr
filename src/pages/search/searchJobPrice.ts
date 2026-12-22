@@ -18,8 +18,8 @@ export type PricedJobHit = FlatFeeStamp & {
  * This is the browse card's own rule (JobCard + JobPrice "chip"): the poster's
  * own job shows the budget they set; anyone else sees the take-home from the
  * shared computeNet (per-Helpr share, the job's fee stamp or the viewer's tier
- * rate, the urgent bonus, less the one-time setup fee still owed), floored to
- * whole dollars. A quote job says "Quote"; no budget, no price.
+ * rate, the urgent bonus, less the one-time setup fee still owed), in
+ * exact cents. A quote job says "Quote"; no budget, no price.
  */
 export function searchJobPrice(
   job: PricedJobHit,

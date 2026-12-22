@@ -303,7 +303,7 @@ describe("process-scheduled-payouts edge function", () => {
       );
     });
 
-    it("takes a non-whole-dollar fee BEFORE the one whole-dollar floor, not between two (Q236)", async () => {
+    it("takes a non-whole-dollar fee off the exact payout, once (FTU-0805)", async () => {
       seedPayableJob(scenario, { job: { urgent_fee: 19.5 } });
       scenario.reads.platform_settings = { rows: [{ onboarding_fee_cents: 230 }] };
       const fn = await load();
@@ -312,12 +312,12 @@ describe("process-scheduled-payouts edge function", () => {
       );
       expect(res.status).toBe(200);
       // $88 + $19.50 urgent (Q362: paid whole) = $107.50 owed − $2.30 fee =
-      // $105.20 → $105. Flooring first ($107 − $2.30 = $104.70 → $104) costs a second dollar.
+      // $105.20, sent to the cent.
       const transferArg = stripeMock.transfers.create.mock.calls[0][0] as Record<string, unknown>;
-      expect(transferArg.amount).toBe(10500);
-      // Q1520: the ledger row records the $2.30 fee and the 20c rounded off.
+      expect(transferArg.amount).toBe(10520);
+      // Q1520: the ledger row records the $2.30 fee and nothing rounded off.
       // @mutate supabase/functions/process-scheduled-payouts/index.ts |             ...payoutWithheldMetadata(unroundedPayoutCents, owesOnboardingFee ? onboardingFeeCents : 0, payoutCents, helprFaultFeeCents), |
-      const withheld = { onboarding_fee_cents: 230, rounding_remainder_cents: 20 };
+      const withheld = { onboarding_fee_cents: 230, rounding_remainder_cents: 0 };
       const claim = scenario.writes.find((w) => w.table === "payout_transfers" && w.op === "insert");
       const settle = scenario.writes.find((w) => w.table === "payout_transfers" && w.op === "update");
       expect((claim?.payload as { metadata?: unknown } | undefined)?.metadata).toEqual(expect.objectContaining(withheld));

@@ -9,7 +9,7 @@
  *
  * @mutate src/components/tracker/jobProgressState.ts |   const kept = poster && posterDid && fee > 0 ? t("jl.cx.kept", { amount: formatPrice(fee), name: other }) : null; |   const kept = null;
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |     const share = cancellationHelperShare(fee, job); |     const share = { helperPayout: fee, noFee: true };
- * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | `${lateBy(job)}, so you get ${share.noFee \|\| isFlatFeeJob(job) ? "" : "at least "}$${share.helperPayout} for your time.` | `${lateBy(job)}, so you get a share of the late-cancel fee.`
+ * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | `${lateBy(job)}, so you get ${share.noFee \|\| isFlatFeeJob(job) ? "" : "at least "}$${formatPriceFloor(share.helperPayout)} for your time.` | `${lateBy(job)}, so you get a share of the late-cancel fee.`
  */
 import { describe, it, expect, vi, afterEach, beforeAll, afterAll } from "vitest";
 import { cleanup, render } from "@testing-library/react";
@@ -84,9 +84,9 @@ describe("a poster's late cancel says the money on both sides (Q2701, Q2696)", (
 
   it("the Helpr's line: when it was cancelled and the dollars they get, with no fee words", () => {
     const t = render(<MemoryRouter><HelprMoneyNotes job={job} hired /></MemoryRouter>).container.textContent ?? "";
-    // $30 less the flat 5% + 70c ($2.20) is $27.80, sent rounded down: $27.
+    // $30 less the flat 5% + 70c ($2.20) is $27.80, sent to the cent.
     // F285 (audit 11-10): the cancel rule's own step (under 24 h), never the rounded-up gap ("less than 3 hours").
-    expect(t).toBe("It was cancelled less than 24 hours before the start, so you get $27 for your time.");
+    expect(t).toBe("It was cancelled less than 24 hours before the start, so you get $27.80 for your time.");
     expect(t).not.toMatch(/\bfee\b/i);
   });
 

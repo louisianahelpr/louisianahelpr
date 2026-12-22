@@ -132,8 +132,8 @@ describe("fix queue 12-03 Q1-11 (money doors)", () => {
     expect(res.status).toBe(200);
     expect((await body(res)).success).toBe(true);
     expect(refundAmount()).toBe(2000);
-    // $20 kept price less 12% = $17.60, paid $17 (whole dollars, Q236).
-    expect((stripeMock.transfers.create.mock.calls[0][0] as { amount: number }).amount).toBe(1700);
+    // $20 kept price less 12% = $17.60, paid to the cent (FTU-0805).
+    expect((stripeMock.transfers.create.mock.calls[0][0] as { amount: number }).amount).toBe(1760);
     expect(heldNotices()).toHaveLength(0);
   });
 
@@ -286,7 +286,7 @@ describe("fix queue 12-03 Q1-11 (money doors)", () => {
     const res = await split("admin");
     expect(res.status).toBe(200);
     expect(refundAmount()).toBe(2500);
-    expect((stripeMock.transfers.create.mock.calls[0][0] as { amount: number }).amount).toBe(2200);
+    expect((stripeMock.transfers.create.mock.calls[0][0] as { amount: number }).amount).toBe(2260);
     expect(scenario.rpcCalls?.some((c) => c.name === "refund_agreement_for_dispute")).toBe(true);
   });
 

@@ -70,11 +70,11 @@ describe("Helpr flat fee (F3): edge and client agree, and match the owner's numb
   });
 
   // @mutate supabase/functions/_shared/helperFees.ts | return helprFlatFeeCents(Math.round(Number(perHelperBudgetDollars) * 100) + urgentCents, job) / 100; | return helprFlatFeeCents(Math.round(Number(perHelperBudgetDollars) * 100), job) / 100;
-  it("payout commission (F3a/F3b): flat job pays 5% + 70c on budget + urgent bonus, transfer floors to whole dollars; legacy job unchanged", () => {
+  it("payout commission (F3a/F3b): flat job pays 5% + 70c on budget + urgent bonus, transfer is the exact cents; legacy job unchanged", () => {
     const flat = { helper_fee_flat_cents: 70, helper_fee_percent: 5 };
-    // $100 job: fee $5.70, take-home $94.30, the transfer is $94 (Q236 floor kept, owner 2026-10-15).
+    // $100 job: fee $5.70, take-home $94.30, the transfer is $94.30 (FTU-0805).
     expect(jobHelprCommissionDollars(flat, 100, 5, 0)).toBe(5.7);
-    expect(roundPayoutDownCents(10_000 - 570)).toBe(9_400);
+    expect(roundPayoutDownCents(10_000 - 570)).toBe(9_430);
     // $100 + $20 urgent bonus: 5% of $120 + 70c = $6.70 (the bonus is part of the price).
     expect(jobHelprCommissionDollars(flat, 100, 5, 20)).toBe(6.7);
     // A legacy job keeps the tier commission on the budget only; the bonus stays outside it.
@@ -84,12 +84,12 @@ describe("Helpr flat fee (F3): edge and client agree, and match the owner's numb
   });
 
   // @mutate src/lib/helperEarnings.ts | if (isFlatFeeJob(job)) return flatFeePercentOf(job) ?? feeFallbackPercent; | if (false) return 0;
-  it("take-home display (web and edge): a flat job shows 5% and floors $94.30 to $94 whatever the viewer's tier", () => {
+  it("take-home display (web and edge): a flat job shows 5% and the exact cents whatever the viewer's tier", () => {
     const job = { budget: 100, urgent_fee: 20, helper_fee_flat_cents: 70, helper_fee_percent: 5, payment_status: "escrow", platform_fee_amount: null };
     for (const m of [clientEarnings, edgeEarnings]) {
       expect(m.helperDisplayFeePercent(job, 12)).toBe(5);
       expect(m.helperPlatformFeeDollars(job, 12)).toBe(6.7);
-      expect(m.helperTakeHomeDollars(job, 12)).toBe(113);
+      expect(m.helperTakeHomeDollars(job, 12)).toBe(113.3);
     }
     const legacy = { budget: 100, helper_fee_percent: 12, payment_status: "released", platform_fee_amount: 12 };
     for (const m of [clientEarnings, edgeEarnings]) expect(m.helperTakeHomeDollars(legacy, 12)).toBe(88);

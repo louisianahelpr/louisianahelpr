@@ -117,7 +117,7 @@ describe("displayed take-home equals the payout for the helper's live tier", () 
     expect(isSettledForDisplay(released)).toBe(true);
     // Even asked to fall back to the free rate, the stamp wins.
     expect(helperDisplayFeePercent(released, 12)).toBe(8);
-    expect(helperTakeHomeDollars(released, 12)).toBe(110); // $110.40 owed → $110 transferred (Q236)
+    expect(helperTakeHomeDollars(released, 12)).toBe(110.4); // paid to the cent (FTU-0805)
     expect(helperTakeHomeDollars(released, 12)).toBeCloseTo(
       payoutTakeHomeDollars(120, 8),
       10,
@@ -131,7 +131,7 @@ describe("displayed take-home equals the payout for the helper's live tier", () 
       platform_fee_amount: 9.6,
     };
     expect(isSettledForDisplay(legacy)).toBe(true);
-    expect(helperTakeHomeDollars(legacy, 12)).toBe(110); // $110.40 owed → $110 transferred (Q236)
+    expect(helperTakeHomeDollars(legacy, 12)).toBe(110.4); // paid to the cent (FTU-0805)
   });
 
   it("group jobs: the live tier applies to each helper's share", () => {

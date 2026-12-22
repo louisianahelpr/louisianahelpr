@@ -24,18 +24,6 @@ import { WEEKDAY_LABELS, recurringVisitDates } from "@/lib/recurringSchedule";
  * it. Whole amounts still print clean ("$25", not "$25.00").
  */
 /**
- * Whole dollars, ROUNDED DOWN — for figures that are a PAYOUT to someone.
- *
- * `formatPrice` rounds to nearest, which can make a payout read HIGHER than
- * the amount that actually lands: an $83.60 take-home renders "$84", promising
- * 40c the helpr never receives. A payout figure may never read above the
- * payout, so payout headlines floor instead of rounding.
- *
- * Use for take-home / net / payout. Use `formatPrice` for a gross budget (a
- * number the poster typed, not money owed to anyone) and `formatPriceExact`
- * for breakdowns that must visibly add up.
- */
-/**
  * The display form of an unread count wherever it is shown as a badge or a
  * count pill: the digits up to 99, then "99+". One function so the bell and
  * the notification panel's Unread segment cannot abbreviate differently (the
@@ -45,12 +33,15 @@ export function formatUnreadBadge(n: number): string {
   return n > 99 ? "99+" : String(n);
 }
 
+/**
+ * A PAYOUT to someone (take-home / net / payout), in the exact cents that land:
+ * "$83.60", or "$83" when there are none (owner, 2026-12-22, FTU-0805: Helprs
+ * are paid exact cents). Never `formatPrice`, which rounds $83.60 to "$84".
+ * The name is older than the rule; the transfer's twin is
+ * `roundPayoutDownCents` in supabase/functions/_shared/money.ts.
+ */
 export function formatPriceFloor(amount: number): string {
-  if (!Number.isFinite(amount)) return "0";
-  // Round to a whole cent BEFORE flooring, exactly as the transfer does
-  // (`roundPayoutDownCents`, Q236): float noise like 17.999999999 is an $18
-  // payout, and must not read "$17".
-  return Math.floor(Math.round(amount * 100) / 100).toLocaleString("en-US");
+  return formatPriceExact(amount);
 }
 
 export function formatPriceExact(amount: number): string {

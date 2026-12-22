@@ -4726,13 +4726,13 @@ describe("create-payment edge function", () => {
       const auditWrites = () =>
         scenario.writes.filter((w) => w.table === "admin_audit_log" && w.op === "insert");
 
-      // Q1520 (review of the export change): the cents a Quick Release rounds
-      // off are recorded on its ledger row, for the earnings export.
+      // FTU-0805 (owner 2026-12-22): a Quick Release pays the exact cents; its
+      // ledger row says 0 was rounded off (Q1520, the earnings export reads it).
       // @mutate supabase/functions/create-payment/index.ts |           rounding_remainder_cents: payoutWithheldMetadata(unroundedCents, 0, amountCents, helprFaultFeeCents).rounding_remainder_cents, |
-      it("Quick Release records the cents it rounds off on the ledger row (Q1520)", async () => {
+      it("Quick Release pays the exact cents and books no rounding on the ledger row (FTU-0805, Q1520)", async () => {
         seedReleasable();
         const job = (scenario.reads.jobs.rows ?? [])[0] as Record<string, unknown>;
-        // $100.50 less the Helpr's 12% tier fee ($12.06) = $88.44 owed, $88 sent.
+        // $100.50 less the Helpr's 12% tier fee ($12.06) = $88.44, all of it sent.
         Object.assign(job, { budget: 100.5, platform_fee_amount: 10.05 });
         const fn = await load();
         const res = await fn.fetch(
@@ -4741,8 +4741,8 @@ describe("create-payment edge function", () => {
         expect(res.status).toBe(200);
         const row = scenario.writes.find((w) => w.table === "payout_transfers" && w.op === "insert");
         const payload = row?.payload as { amount_cents?: number; metadata?: Record<string, unknown> } | undefined;
-        expect(payload?.amount_cents).toBe(8800);
-        expect(payload?.metadata).toEqual(expect.objectContaining({ source: "admin_release_dispute", onboarding_fee_cents: 0, rounding_remainder_cents: 44 }));
+        expect(payload?.amount_cents).toBe(8844);
+        expect(payload?.metadata).toEqual(expect.objectContaining({ source: "admin_release_dispute", onboarding_fee_cents: 0, rounding_remainder_cents: 0 }));
       });
 
       // Owner 2026-10-30: the giveaway job pays exactly $50 on Quick Release too, and
@@ -4841,8 +4841,7 @@ describe("create-payment edge function", () => {
       // Helpr-at-fault refund comes out of a Quick Release too, under the same
       // per-job payout_ref as release-payout (_shared/helprFaultFee.ts).
       // @mutate supabase/functions/create-payment/index.ts |  const amountCents = roundPayoutDownCents(unroundedCents) - helprFaultFeeCents; |  const amountCents = roundPayoutDownCents(unroundedCents);
-      // Q2165 (owner 2026-10-19): the debt comes off in exact cents, after the rounding.
-      // @mutate supabase/functions/create-payment/index.ts |  const amountCents = roundPayoutDownCents(unroundedCents) - helprFaultFeeCents; |  const amountCents = roundPayoutDownCents(unroundedCents - helprFaultFeeCents);
+      // Q2165 (owner 2026-10-19): the debt comes off in exact cents (order pinned in helprPayoutRoundedDown.test.ts).
       // @mutate supabase/functions/create-payment/index.ts |    throw new PublicError("Could not read the Helpr's card-fee debt — no money was moved. Try again.");\n  }\n  const helprFaultFeeCents = helprFaultTake.cents; |  }\n  const helprFaultFeeCents = helprFaultTake.cents ?? 0;
       // @mutate supabase/functions/create-payment/index.ts |      else await restoreHelprFault(); |      else console.error("no restore");
       // @mutate supabase/functions/create-payment/index.ts |          helpr_fault_fee_cents: helprFaultFeeCents, |          helpr_fault_fee_cents: 0,

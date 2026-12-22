@@ -749,10 +749,8 @@ serve(async (req) => {
   const platformFeeDollars = jobHelprCommissionDollars(job, helperBudgetShareDollars, helperFeePercent, helperUrgentShareDollars);
   const helperPayoutDollars =
     helperBudgetShareDollars + helperUrgentShareDollars - platformFeeDollars;
-  // Whole dollars, rounded DOWN; the platform keeps the cents (Q236). The
-  // poster's refund below is computed from its own share, not as "the rest",
-  // so the dropped cents stay in the platform balance and never reach the
-  // poster or the escrow cap.
+  // Exact cents (FTU-0805). The poster's refund below is computed from its
+  // own share, not as "the rest".
   const helperCents = roundPayoutDownCents(Math.max(0, Math.round(helperPayoutDollars * 100)));
   const platformFeeCents = Math.round(platformFeeDollars * 100);
 
@@ -1761,7 +1759,7 @@ serve(async (req) => {
       return json({ error: "could not read the Helpr's card-fee debt — nothing was moved, retry" }, 500);
     }
     const helprFaultFeeCents = helprFaultTake.cents;
-    // Q2165 (owner 2026-10-19): the whole-dollar leg less the exact debt, so
+    // Q2165 (owner 2026-10-19): the leg less the exact debt, so
     // what is withheld is exactly what is booked (no debt: helperCents).
     const helperTransferCents = roundPayoutDownCents(unroundedHelperCents) - helprFaultFeeCents;
     movedHelperCents = helperTransferCents;

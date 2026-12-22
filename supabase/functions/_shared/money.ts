@@ -2,10 +2,9 @@
  * Money formatting for notification copy, mirroring `src/lib/format.ts`.
  *
  * Edge functions run on Deno and cannot import from `src/`, but the rule they
- * have to obey is the same one the app obeys: a card/row shows WHOLE DOLLARS,
- * and a figure that is a PAYOUT to someone rounds DOWN so the notification
- * never promises more than the amount that actually lands ($83.60 must read
- * "$83", never "$84").
+ * have to obey is the same one the app obeys: a figure that is a PAYOUT to
+ * someone reads the exact cents that land ("$83.60", or "$83" when there are
+ * none), never a rounded figure (owner, 2026-12-22, FTU-0805).
  *
  * Use `formatPayoutDollars` for take-home / net / payout copy shown to a user.
  * Leave `.toFixed(2)` in place for internal ops + Slack alerts and for
@@ -14,18 +13,16 @@
  */
 export function formatPayoutDollars(amount: number): string {
   if (!Number.isFinite(amount)) return "0";
-  // Through the transfer's own rule (whole cent first, then down to the
-  // dollar), so float noise like 122.99999999999999 — a $410 job split three
-  // ways at 10% — reads "$123", the dollar amount that actually lands.
-  return Math.floor(roundPayoutDownCents(amount * 100) / 100).toLocaleString("en-US");
+  // Through the transfer's own rule, so the words and the transfer agree to
+  // the cent and float noise (122.99999999999999) reads "$123".
+  return formatExactDollars(roundPayoutDownCents(amount * 100) / 100);
 }
 
 /**
  * EXACT-cents dollars for money that is NOT a Helpr payout: a refund to the
  * poster's card, a restored gift balance, a referral-credit cash-out (whose
  * transfer is exact). Mirrors `formatPriceExact` in `src/lib/format.ts`:
- * "$41.87", or "$41" when there are no cents. Flooring these would tell the
- * poster they got back less than Stripe refunded (Q236 review).
+ * "$41.87", or "$41" when there are no cents.
  */
 export function formatExactDollars(amount: number): string {
   if (!Number.isFinite(amount)) return "0";
@@ -38,16 +35,15 @@ export function formatExactDollars(amount: number): string {
 }
 
 /**
- * THE Helpr payout rounding rule (owner, 2026-09-27, Q236): every transfer to
- * a Helpr is a WHOLE dollar, rounded DOWN, and the platform keeps the cents.
- * $41.87 owed → 4100 cents transferred; the 87 cents stay in the platform
- * balance.
+ * THE Helpr payout amount rule (owner, 2026-12-22, FTU-0805: "Helprs are paid
+ * exact cents"): every transfer to a Helpr is what they earned, to the cent.
+ * $41.87 owed is 4187 cents transferred, and the platform keeps nothing over.
+ * It replaces the whole-dollar rule of 2026-09-27 (Q236); the name stays so
+ * every caller, its tests and the SQL twin (helpr_payout_round_down_cents)
+ * keep one name for one rule.
  *
- * One exception (owner, 2026-10-19, Q2165): a Helpr-at-fault card-fee debt
- * comes off AFTER this rounding, in exact cents
- * (`roundPayoutDownCents(x) - helprFaultFeeCents`), so such a transfer may
- * carry cents. Never show a ledger or transfer amount through the payout
- * floor formatter (`formatPayoutDollars`): it would floor those cents away.
+ * A Helpr-at-fault card-fee debt (owner, 2026-10-19, Q2165) comes off after
+ * it, in exact cents (`roundPayoutDownCents(x) - helprFaultFeeCents`).
  *
  * This is the ONE place that rule lives. Every `stripe.transfers.create` that
  * pays a Helpr for a job (release-payout, process-scheduled-payouts, the
@@ -55,16 +51,14 @@ export function formatExactDollars(amount: number): string {
  * `amount` through it — `src/test/helprPayoutRoundedDown.test.ts` fails CI on
  * one that does not.
  *
- * Integer cents in, integer cents out. The input is rounded to a whole cent
- * first so float noise (4186.9999…) cannot knock a dollar off. Zero and
+ * Integer cents out: the input is rounded to a whole cent, so float noise
+ * (4186.9999…) costs nobody a cent. Zero and
  * negative inputs come back as-is (never raised), so a caller's existing
  * `<= 0` refusal still fires.
  */
 export function roundPayoutDownCents(cents: number): number {
   if (!Number.isFinite(cents)) return 0;
-  const whole = Math.round(cents);
-  if (whole <= 0) return whole;
-  return Math.floor(whole / 100) * 100;
+  return Math.round(cents);
 }
 
 /** One hour: the bucket a retried transfer's idempotency key is salted with. */
@@ -116,7 +110,8 @@ export function isDefiniteStripeRefusal(err: unknown): boolean {
 /**
  * What a payout WITHHELD and never sent, for the ledger row's metadata
  * (Q1520): the one-time onboarding fee taken from a first payout, and the
- * sub-dollar remainder of rounding the payout down to whole dollars. The
+ * sub-dollar remainder of the old whole-dollar rounding (0 on every payout
+ * made in exact cents, FTU-0805; older rows keep theirs). The
  * earnings export (get_helper_earnings_export) adds both to the row's fee,
  * so its gross is everything the Helpr earned, not only what was sent.
  */

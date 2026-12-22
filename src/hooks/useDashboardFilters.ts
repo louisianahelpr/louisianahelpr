@@ -385,7 +385,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       if (searchQuery && !browseSearchMatches(job, searchQuery, searchCategories)) return false;
       // A group id (the filter sheet's 8 groups) or one legacy category value.
       if (!categoryFilterMatches(selectedCategory, job.category)) return false;
-      // JOB-016 / FTU-0354: "Filter by what the job pays." compares the whole-dollar take-home the card prints, the same
+      // JOB-016 / FTU-0354: "Filter by what the job pays." compares the take-home on the card (in whole dollars, like the slider), the same
       // figure "Highest pay" sorts by, never the posted price.
       if (minBudget || maxBudget) {
         const pay = Math.floor(displayedPayDollars(job, effectiveFee));

@@ -73,7 +73,7 @@ export type GuestJob = FlatFeeStamp & {
 export const GUEST_FEE_PERCENT = TIER_PERKS.free.platformFeePercent;
 
 /**
- * What the guest would take home, floored to the dollar: the guest Browse card's own figure (JobPrice's chip with
+ * What the guest would take home, to the exact cent: the guest Browse card's own figure (JobPrice's chip with
  * effectiveFee GUEST_FEE_PERCENT, the group split and the fee stamp). Null with no budget.
  */
 export function guestTakeHome(job: GuestJob, firstPayoutFeeDollars = 0): number | null {

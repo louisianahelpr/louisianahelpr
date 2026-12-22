@@ -121,8 +121,8 @@ export function helperPlatformFeeDollars(
 }
 
 /**
- * What the helper took home on one completed job, in WHOLE dollars (floored,
- * Q236 — see floorPayoutDollars):
+ * What the helper took home on one completed job, in dollars and cents (see
+ * floorPayoutDollars):
  * `budget/N − platform fee + net urgent bonus/N`, N = roster size.
  */
 export function helperTakeHomeDollars(
@@ -139,20 +139,16 @@ export function helperTakeHomeDollars(
 }
 
 /**
- * Q236 (owner, 2026-09-27): a Helpr payout is REALLY a whole dollar, rounded
- * DOWN — every payout transfer goes through `roundPayoutDownCents`
- * (supabase/functions/_shared/money.ts) and the platform keeps the cents. So
- * the take-home shown is the floored figure too, or a $41.87 job would read
- * $41.87 against a $41 transfer. Same arithmetic as the edge rule: round to a
- * whole cent first (float noise must not cost a dollar), then floor; zero and
- * negative pass through unchanged. Guarded by
+ * Owner, 2026-12-22 (FTU-0805): a Helpr is paid the exact cents. Every payout
+ * transfer goes through `roundPayoutDownCents`
+ * (supabase/functions/_shared/money.ts), so the take-home shown is that same
+ * figure: $41.87 reads $41.87. Rounded to a whole cent (float noise must not
+ * show). The name is older than the rule. Guarded by
  * src/test/helprPayoutRoundedDown.test.ts.
  */
 export function floorPayoutDollars(dollars: number): number {
   if (!Number.isFinite(dollars)) return 0;
-  const cents = Math.round(dollars * 100);
-  if (cents <= 0) return cents / 100;
-  return Math.floor(cents / 100);
+  return Math.round(dollars * 100) / 100;
 }
 
 /** Sum of {@link helperTakeHomeDollars} across a list of completed jobs. */

@@ -216,7 +216,7 @@ describe("execute-dispute-split: an agreed part refunds EXACTLY the amount asked
   // Owner 2026-10-21: the rush fee comes back in the same share as the price (no cliff).
   // @mutate supabase/functions/execute-dispute-split/index.ts |     ? agreement.amountCents + rushBackCents | ? agreement.amountCents
   // @mutate supabase/functions/execute-dispute-split/index.ts |     ? (rushCents - rushBackCents) / 100 |     ? rushCents / 100
-  it("the owner's example: $20 of a $40 job with a $10 rush fee refunds $25; the Helpr gets $20 + $5 of the rush fee less 12% of the price ($22)", async () => {
+  it("the owner's example: $20 of a $40 job with a $10 rush fee refunds $25; the Helpr gets $20 + $5 of the rush fee less 12% of the price ($22.60)", async () => {
     seedAgreed();
     (scenario.reads.jobs.rows as Array<Record<string, unknown>>)[0].urgent_fee = 10;
     stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_1", status: PI_PAID, amount_received: 5500, latest_charge: "ch_1" });
@@ -224,8 +224,8 @@ describe("execute-dispute-split: an agreed part refunds EXACTLY the amount asked
     expect(res.status).toBe(200);
     // $20 asked + $5 (half the $10 rush fee) back to the poster.
     expect((stripeMock.refunds.create.mock.calls[0][0] as { amount: number }).amount).toBe(2500);
-    // $20 + $5 - $2.40 (12% of the $20 price share) = $22.60, paid $22 (whole dollars, Q236).
-    expect((stripeMock.transfers.create.mock.calls[0][0] as { amount: number }).amount).toBe(2200);
+    // $20 + $5 - $2.40 (12% of the $20 price share) = $22.60, paid to the cent (FTU-0805).
+    expect((stripeMock.transfers.create.mock.calls[0][0] as { amount: number }).amount).toBe(2260);
   });
 
   // JOB-455 (fix queue 12-03): Q1998 was measured 2026-11-04 (Stripe Tax prorates a flat partial refund of an

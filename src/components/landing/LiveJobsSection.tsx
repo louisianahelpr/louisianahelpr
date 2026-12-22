@@ -9,6 +9,7 @@ import { FreshDeclutterSection } from "./FreshDeclutterSection";
 import { useGuestSpanish } from "./useGuestSpanish";
 import { JobMetaLine } from "@/components/job/JobMetaLine";
 import { getCity } from "@/lib/locationUtils";
+import { formatPriceExact } from "@/lib/format";
 import { loadModule, untilReload } from "@/lib/loadModule";
 
 /**
@@ -72,7 +73,7 @@ export function forgetRecentLiveJobs() {
 const keptJobs = () => (recentJobs && Date.now() - recentJobs.at < LANDING_REUSE_MS ? recentJobs.jobs : null);
 
 /**
- * "$71" — the Helpr's take-home, floored to whole dollars like the /browse card
+ * "$71" — the Helpr's take-home in exact cents, like the /browse card
  * (owner 2026-10-25, option A: the same job reads the same number on home and
  * browse; no caption, owner 2026-10-25: no fee talk on the card); a quotes
  * job has no set price. Without a computed take-home (an older percent-fee job,
@@ -82,7 +83,7 @@ export function liveJobPrice(j: Pick<LiveJob, "budget" | "pricing_mode" | "take_
   if (j.pricing_mode === "quotes") return "Get quotes";
   const n = Number(j.budget);
   if (j.budget === null || !Number.isFinite(n) || n <= 0) return "Name a price";
-  if (typeof j.take_home === "number" && Number.isFinite(j.take_home)) return `$${Math.max(0, Math.floor(j.take_home))}`;
+  if (typeof j.take_home === "number" && Number.isFinite(j.take_home)) return `$${formatPriceExact(Math.max(0, j.take_home))}`;
   return `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 }
 

@@ -12,7 +12,7 @@
  * process-scheduled-payouts, so whichever pays it takes the debt once.
  *
  * Q2165 (owner, 2026-10-19): the debt is taken in EXACT CENTS. The payout is
- * first rounded down to whole dollars as always (Q236), THEN the debt comes
+ * worked out to the cent first (FTU-0805), THEN the debt comes
  * off it, so the transfer may carry cents and what it withholds is exactly
  * what the deduction rows book as collected. Every payout path writes it as
  * `roundPayoutDownCents(<payout before the debt>) - helprFaultFeeCents`; the
@@ -51,7 +51,7 @@ function helprFaultPayoutRef(jobId: string): string {
 
 /**
  * The most a payout may give up to the debt: everything above $1 of the
- * whole-dollar payout (roundPayoutDownCents of what it owes after its other
+ * payout (roundPayoutDownCents of what it owes after its other
  * fees), so the transfer stays $1 or more. What is left of the debt waits
  * for the next payout. Q2165: the debt then comes off in exact cents.
  */

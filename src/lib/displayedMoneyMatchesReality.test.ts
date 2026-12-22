@@ -98,10 +98,10 @@ describe("an escrow balance is stated, not approximated", () => {
 });
 
 describe("a take-home never reads above the transfer", () => {
-  it("floors the Schedule row the way every other take-home surface does", () => {
+  it("shows the Schedule row to the cent, the way every other take-home surface does", () => {
     // $120 job at the 12% free-tier rate pays $105.60. The Schedule tab was the
-    // one helper-facing surface still rounding: it announced "$106" while My
-    // Jobs, Work record and the apply sheet all said "$105" for the same job.
+    // one helper-facing surface rounding up: it announced "$106". Helprs are paid
+    // the exact cents (FTU-0805), so every surface says "$105.60".
     const job = {
       budget: 120,
       helper_fee_percent: 12,
@@ -110,11 +110,10 @@ describe("a take-home never reads above the transfer", () => {
       helpers_needed: 1,
     };
     expect(formatPrice(105.6)).toBe("106"); // the shipped bug: 40c overquoted
-    expect(formatPriceFloor(105.6)).toBe("105");
-    // Q236: the payout itself is now floored to $105, so the take-home is too.
+    expect(formatPriceFloor(105.6)).toBe("105.60");
     const takeHome = helperTakeHomeDollars(job, 12);
-    expect(takeHome).toBe(105);
-    expect(formatPrice(takeHome)).toBe("105");
+    expect(takeHome).toBe(105.6);
+    expect(formatPriceFloor(takeHome)).toBe("105.60");
   });
 });
 
@@ -144,9 +143,9 @@ describe("the three fixed sites do not drift back", () => {
     expect(src).not.toMatch(/formatPrice\(amount\)/);
   });
 
-  it("floors the Schedule row take-home and only the take-home", () => {
+  it("shows the Schedule row take-home exactly, and only the take-home", () => {
     const src = site("../components/profile/schedule/ScheduleCard.tsx");
-    // The take-home branch floors...
+    // The take-home branch is exact...
     expect(src).toMatch(/formatPriceFloor\(helperTakeHomeDollars\(/);
     // ...and the gross budget branch is still allowed to round, because a
     // budget is a number the poster typed and nobody is owed it.
@@ -161,6 +160,6 @@ describe("the three fixed sites do not drift back", () => {
 // @mutate src/lib/format.ts | const hasFraction = cents % 100 !== 0; | const hasFraction = false;
 // ...and padding them the other way, which claims money that is not in escrow.
 // @mutate src/lib/format.ts | const cents = Math.round(amount * 100); | const cents = Math.ceil(amount * 100);
-// formatPriceFloor rounding instead of flooring — a take-home that reads 40c
+// formatPriceFloor rounding to whole dollars — a take-home that reads 40c
 // ABOVE the transfer the helper actually receives.
-// @mutate src/lib/format.ts | return Math.floor(Math.round(amount * 100) / 100).toLocaleString("en-US"); | return Math.round(amount).toLocaleString("en-US");
+// @mutate src/lib/format.ts | return formatPriceExact(amount); | return Math.round(amount).toLocaleString("en-US");

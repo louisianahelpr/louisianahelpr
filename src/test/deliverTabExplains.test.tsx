@@ -47,8 +47,8 @@ describe("the Deliver tab explains itself", () => {
     const pay = container.querySelector("[data-deliver-pay]")!.textContent ?? "";
     const small = formatPrice(helprTakeHomeCents(deliveryPriceCents(["small"])));
     const large = formatPrice(helprTakeHomeCents(deliveryPriceCents(["large"])));
-    // $5 small -> $4 to the driver; $50 large -> $46, at any distance (owner 2026-12-11; 2026-10-28 rule: less 5% + 70c, rounded down).
-    expect([small, large]).toEqual(["$4", "$46"]);
+    // $5 small -> $4.05 to the driver; $50 large -> $46.80, at any distance (owner 2026-12-11; 2026-10-28 rule: less 5% + 70c).
+    expect([small, large]).toEqual(["$4.05", "$46.80"]);
     // Design audit 11-17 #18: two short lines up front; the steps and rules behind "How deliveries work".
     expect(pay).toBe(`A Declutter delivery pays you ${small}, or ${large} if any item is large. Tips are all yours.`);
     expect(container.querySelector("[data-deliver-what]")?.textContent).toBe("Pick up from a neighbor, drop at the buyer's door.");

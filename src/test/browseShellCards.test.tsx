@@ -86,7 +86,7 @@ describe("the shell card's take-home is the guest card's", () => {
           for (const stamp of stamps) {
             const j = row({ budget, urgent_fee, is_group_job, helpers_needed, ...stamp });
             const app = guestTakeHome(j as unknown as GuestJob, 0);
-            expect(shellTakeHomeDollars(j), JSON.stringify(j)).toBe(app == null ? null : Math.floor(Math.round(app * 100) / 100));
+            expect(shellTakeHomeDollars(j), JSON.stringify(j)).toBe(app == null ? null : Math.round(app * 100) / 100);
             n++;
           }
     expect(n).toBeGreaterThan(500);
@@ -157,7 +157,7 @@ describe("which rows are drawn, and what reaches the markup", () => {
     expect(html).toContain("Fix &lt;b&gt;&quot;door&quot;&lt;/b&gt; &amp; gate");
     expect(html).not.toMatch(/1111|2222|Gate code|30\.22|92\.01|Oil Center|<b>/);
     expect(html).toContain(">Lafayette<");
-    expect(html).toContain(">74<"); // $85 at the free tier, floored
+    expect(html).toContain(">74.80<"); // $85 at the free tier
     expect(html).not.toMatch(/Yard work|<svg[^>]*data-feed/); // Quiet list (owner 12-21): a row names no category
     const doc = `<body><div id="root" style="x"><div id="boot-loader"></div></div></body>`;
     expect(withBrowseShell(doc, [row()], NOW)).toMatch(/^<body><div id="root" style="x"><div id="boot-loader"><div id="lh-browse-shell"[\s\S]*<\/div><\/div><\/body>$/);
@@ -210,10 +210,10 @@ describe("the shell card wears the real guest JobCard's classes", () => {
     expect(c.part).toBe(real("[data-job-row-meta] > span:nth-child(2)"));
     expect(container.querySelector(".job-card-title")?.textContent).toBe("Mow the front yard");
     // Owner 2026-11-27 ("Remove after fees from the money part"): the chip is the figure alone, and the shell's too.
-    expect(container.querySelector(".money-chip")?.textContent).toBe("$74");
+    expect(container.querySelector(".money-chip")?.textContent).toBe("$74.80");
     expect(container.querySelector(".money-chip [data-after-fees]")).toBeNull();
     const shell = browseShellHtml([row()], NOW);
-    expect(shell).toContain(">74</span></div>");
+    expect(shell).toContain(">74.80</span></div>");
     expect(shell).not.toContain("after fees");
   });
 });

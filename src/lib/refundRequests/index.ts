@@ -223,7 +223,7 @@ export function refundPartTotalCents(job: Pick<RefundJob, "urgent_fee">, r: Pick
  * What the Helpr keeps if they agree. Q2298 (owner, 2026-10-21): a part refund
  * returns EXACTLY the amount asked, plus the same share of the rush (urgent)
  * fee (owner, 2026-10-21), so the Helpr keeps the price less that amount and
- * the rest of the rush fee, after their fee, rounded down to the whole dollar a
+ * the rest of the rush fee, after their fee, to the exact cent a
  * payout really is; all of it leaves them nothing. The SAME rule the split pays
  * by (execute-dispute-split's exact agreed path: price - amount + rush - its
  * refunded share - jobHelprCommissionDollars, roundPayoutDownCents), through

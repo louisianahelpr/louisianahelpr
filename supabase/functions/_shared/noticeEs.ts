@@ -17,6 +17,14 @@ type Shape = readonly [english: string, spanish: string];
 
 // Titles first, then messages. Kept as one list: a template either matches the whole text or it doesn't.
 export const NOTICE_SHAPES: readonly Shape[] = [
+  // JOB-508 (20261222200206): a crew member who finished early, approved on their own after 24 hours.
+  ['{name} finished their part', '{name} terminó su parte'],
+  ['{name}\'s part was approved', 'Se aprobó la parte de {name}'],
+  ['Your work was approved', 'Se aprobó su trabajo'],
+  ['{name} finished their part of "{q}". Next: confirm their work by {date} at {time}. If you don\'t, it\'s approved on its own. If something is wrong, report a problem before then.', '{name} terminó su parte de "{q}". Siguiente: confirme su trabajo antes del {date} a las {time}. Si no lo hace, se aprueba solo. Si algo está mal, reporte un problema antes.'],
+  ['{name} finished their part of "{q}". Next: confirm their work.', '{name} terminó su parte de "{q}". Siguiente: confirme su trabajo.'],
+  ['Your part of "{q}" was approved on its own after 24 hours. You\'ll be paid on {date}.', 'Su parte de "{q}" se aprobó sola después de 24 horas. Se le paga el {date}.'],
+  ['{name}\'s part of "{q}" was approved on its own after 24 hours. They\'re paid on {date}.', 'La parte de {name} en "{q}" se aprobó sola después de 24 horas. Se le paga el {date}.'],
   // JOB-417, JOB-505, FTU-0555 (20261222200201 to 20261222200204): backing out, a no-show and a crew that starts short.
   ['Your crew is starting', 'Su equipo está por empezar'],
   ['Your crew job is going ahead', 'Su trabajo en equipo sigue adelante'],

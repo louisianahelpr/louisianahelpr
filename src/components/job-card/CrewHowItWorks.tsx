@@ -20,7 +20,7 @@ export function CrewHowItWorks({ payoutDays }: { payoutDays: number }) {
   const steps = [
     wordInLang("jw.crewHow1", "Each Helpr accepts their own spot."),
     wordInLang("jw.crewHow2", "On the day, tap Confirm they've arrived when each one gets there. You don't need to when their location already shows they're there."),
-    wordInLang("jw.crewHow3", `When a Helpr marks their part done, check it and tap Confirm work. They're paid ${payoutDays} days later.`, { days: payoutDays }),
+    wordInLang("jw.crewHow3", `When a Helpr marks their part done, check it and tap Confirm work. They're paid ${payoutDays} days later. If you don't, their part is approved on its own after 24 hours.`, { days: payoutDays }),
     `${wordInLang("jw.crewHow4", "If someone doesn't come, tap No-show 30 minutes after the start. They aren't paid.")} ${crewNoShowShareBack()}`,
   ];
   return (

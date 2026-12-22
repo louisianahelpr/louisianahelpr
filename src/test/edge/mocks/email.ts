@@ -92,6 +92,8 @@ export const AdminDigestEmail = inert("AdminDigestEmail");
 /** engagement-automations's daily summary template, reached through the harness rewrite (OPS-1). @public */
 export const OwnerDailySummaryEmail = inert("OwnerDailySummaryEmail");
 export const ReEngagementEmail = inert("ReEngagementEmail");
+export const TipsEmailEs = inert("TipsEmailEs");
+export const WinBackEmailEs = inert("WinBackEmailEs");
 export const WelcomeDripStep1Email = inert("WelcomeDripStep1Email");
 export const WelcomeDripStep2Email = inert("WelcomeDripStep2Email");
 export const WelcomeDripStep3Email = inert("WelcomeDripStep3Email");

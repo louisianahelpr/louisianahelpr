@@ -3,12 +3,12 @@
  * icon in a tinted circle, the time on a line of its own, a see-through sticky "TODAY" band ("5h ago" showed through)
  * and a fixed "Showing the newest 50" footer that left white space under the list.
  *
- * Now: the type icon is bare (no tinted circle), the time ends the title line (12px), the day band is opaque white
+ * Now: the type icon is bare (no tinted circle), the time is 12px (V-283, 12-21: under the text on the "Read more" line, so titles keep the full width), the day band is opaque white
  * with a 1px line, and the page note is a 13px line at the END of the list (it scrolls with the rows).
  * "More" stays for a long message (AUD31-19: the end of a long notice must be readable; notificationMessageShowsAll).
  *
  * @mutate src/components/NotificationPanelView.tsx |                       background: "hsl(var(--background))",\n |                       background: "hsl(var(--surface-band) / 0.78)",\n
- * @mutate src/components/NotificationPanelView.tsx |                               <span data-notif-time="" | <p data-notif-time=""
+ * @mutate src/components/notificationPanel/NotificationMessage.tsx | className="mt-1 flex items-center gap-3" | className="mt-1"
  * @mutate src/components/notificationPanel/NotificationLeading.tsx |       className="shrink-0 w-10 h-10 flex items-center justify-center | className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center
  */
 import { describe, expect, it } from "vitest";
@@ -17,6 +17,7 @@ import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 
 const panel = blankComments(readFileSync(resolve(__dirname, "../components/NotificationPanelView.tsx"), "utf8"));
+const message = blankComments(readFileSync(resolve(__dirname, "../components/notificationPanel/NotificationMessage.tsx"), "utf8"));
 const leading = blankComments(readFileSync(resolve(__dirname, "../components/notificationPanel/NotificationLeading.tsx"), "utf8"));
 
 describe("polish audit 11-27 #13: compact notification rows", () => {
@@ -34,18 +35,21 @@ describe("polish audit 11-27 #13: compact notification rows", () => {
     expect(band).not.toMatch(/backdropFilter|\/ 0\.\d+\)/);
   });
 
-  it("the time sits on the title line, once per row", () => {
+  it("V-283: the time is under the text on the Read more line, once per row, never beside the title", () => {
     const row = panel.slice(panel.indexOf("const body = ("), panel.indexOf("return framer ? (", panel.indexOf("const body = (")));
     expect(row.match(/timeAgo\(n\.created_at\)/g)).toHaveLength(1);
-    // Inside the title's flex row: after the title text, before the unread dot.
     // V-282 (Q3-46): the title renders through sayTitle(n) so "Checkout closed" can read by its message.
     const title = row.indexOf("{sayTitle(n)}");
-    const time = row.indexOf('<span data-notif-time=""');
     const dot = row.indexOf('data-notif-unread-dot=""');
     expect(title).toBeGreaterThan(-1);
-    expect(time).toBeGreaterThan(title);
-    expect(dot).toBeGreaterThan(time);
-    expect(row.slice(time, row.indexOf(">", time))).toContain("text-ds-12");
+    expect(dot).toBeGreaterThan(title);
+    expect(row.indexOf("timeAgo(n.created_at)")).toBeGreaterThan(row.indexOf("<NotificationMessage"));
+    const foot = message.slice(message.indexOf('data-notif-foot=""'));
+    expect(foot).toMatch(/^data-notif-foot="" className="mt-1 flex items-center/);
+    const time = foot.indexOf('<span data-notif-time=""');
+    expect(time).toBeGreaterThan(-1);
+    expect(foot.slice(time, foot.indexOf(">", time))).toContain("text-ds-12");
+    expect(foot.indexOf("{long && (")).toBeGreaterThan(time);
   });
 
   it("the type icon is bare: no tinted circle behind it", () => {

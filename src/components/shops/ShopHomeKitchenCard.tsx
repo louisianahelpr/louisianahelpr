@@ -19,19 +19,41 @@ import "@/lib/i18n/enShopEdit";
 
 const dollars = (cents: number) => `$${Math.round(cents / 100).toLocaleString("en-US")}`;
 
-export default function ShopHomeKitchenCard({ shopId }: { shopId: string }) {
-  const qc = useQueryClient();
-  const { t } = useLanguage();
+function useHomeKitchen(shopId: string) {
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId) });
   const sellsHomeFood = (items.data ?? []).some((i) => i.kind === "home_food" && i.status === "live");
   const cottage = useQuery({ queryKey: ["shops", "cottage"], queryFn: fetchCottageStatus, enabled: sellsHomeFood });
+  return sellsHomeFood ? cottage.data : undefined;
+}
+
+/**
+ * SHO-070 (owner 2026-12-22): each January new home-kitchen orders are refused (cottage_year_unconfirmed) until the
+ * owner confirms, so the Shop tab says so at the top, with one tap to the confirmation in Shop settings.
+ */
+export function ShopHomeKitchenPaused({ shopId, onConfirm }: { shopId: string; onConfirm: () => void }) {
+  const { t } = useLanguage();
+  const c = useHomeKitchen(shopId);
+  if (!c || c.confirmed) return null;
+  return (
+    <div data-testid="shop-home-kitchen-paused">
+      <ShopsNotice title={t("sed.hk.pausedTitle")} tone="warn">
+        <p>{t("sed.hk.pausedBody", { year: String(c.year) })}</p>
+        <Button type="button" size="sm" className="mt-3" onClick={onConfirm}>{t("sed.hk.pausedCta")}</Button>
+      </ShopsNotice>
+    </div>
+  );
+}
+
+export default function ShopHomeKitchenCard({ shopId }: { shopId: string }) {
+  const qc = useQueryClient();
+  const { t } = useLanguage();
+  const c = useHomeKitchen(shopId);
   const [ticked, setTicked] = useState(false);
   const confirm = useMutation({
     mutationFn: confirmCottageYear,
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["shops", "cottage"] }),
   });
-  if (!sellsHomeFood || !cottage.data) return null;
-  const c = cottage.data;
+  if (!c) return null;
   return (
     <section className="space-y-3 rounded-2xl border border-border/60 p-4" aria-labelledby="shop-home-kitchen-head" data-testid="shop-home-kitchen">
       <div className="space-y-1">
@@ -39,6 +61,7 @@ export default function ShopHomeKitchenCard({ shopId }: { shopId: string }) {
         <p className="text-ds-13 text-muted-foreground" data-testid="shop-home-kitchen-sales">
           {t("sed.ie.capCloseBody", { sales: dollars(c.sales_cents), cap: dollars(c.cap_cents) })}
         </p>
+        <p className="text-ds-13 text-muted-foreground">{t("sed.hk.outside")}</p>
       </div>
       {c.reached ? (
         <ShopsNotice title={t("sed.ie.capReachedTitle")} tone="warn"><p>{t("sed.ie.capReachedBody")}</p></ShopsNotice>

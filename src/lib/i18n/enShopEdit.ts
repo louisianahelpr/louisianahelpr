@@ -310,7 +310,11 @@ export const enShopEdit = {
   // SHO-070 (12-15): the home-kitchen card on the Shop tab.
   "sed.hk.title": "Home kitchen, {year}",
   "sed.hk.warnBody": "Once you reach the limit, home-kitchen orders stop until January.",
-  "sed.hk.confirmLead": "Confirm your home-kitchen sales for {year}. Louisiana asks you to stay under the limit each year.",
+  "sed.hk.confirmLead": "New home-kitchen orders are paused until you confirm for {year}. Louisiana asks you to stay under the limit each year.",
+  "sed.hk.outside": "Sales outside the app count too.",
+  "sed.hk.pausedTitle": "New home-kitchen orders are paused",
+  "sed.hk.pausedBody": "Confirm your {year} home-kitchen sales are under the Louisiana limit, and buyers can order again.",
+  "sed.hk.pausedCta": "Go to confirm",
   "sed.hk.confirm": "Confirm for this year",
   "sed.hk.confirmed": "Confirmed for {year}.",
   "sed.ie.capLoadFailed": "We couldn't load this year's home-kitchen limit.",

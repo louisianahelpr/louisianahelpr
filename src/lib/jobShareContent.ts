@@ -2,6 +2,7 @@ import type { ShareContent } from "@/lib/nativeShare";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { helprFlatFeeCents, isFlatFeeJob } from "@/lib/helprFlatFee";
 import { getCity } from "@/lib/locationUtils";
+import { formatPriceExact } from "@/lib/format";
 
 /** The fields of a job a share reads (ShareJobButton, the Posted card's "Share job"). */
 export interface ShareableJob {
@@ -26,7 +27,7 @@ export interface ShareableJob {
 const GUEST_FEE_PERCENT = 12;
 
 /**
- * JOB-150 / FTU-0251 / FTU-0364 (12-03): the pay a stranger opening the link sees, the same whole dollars as the link
+ * JOB-150 / FTU-0251 / FTU-0364 (12-03): the pay a stranger opening the link sees, the same dollars and cents as the link
  * preview under the text (shellTakeHomeDollars in browseShellCards.mjs, which jobShareDescription prints). Mirrored
  * here so the share button does not pull the 47 KB shell module; src/test/fixQueue1203/q4-06.test.ts holds them equal.
  * Null with no budget.
@@ -43,7 +44,7 @@ export function shareTakeHomeDollars(job: ShareableJob): number | null {
     : perHelper * (GUEST_FEE_PERCENT / 100);
   const net = perHelper - commission + urgent / helpers;
   if (!(net > 0)) return null;
-  return Math.floor(Math.round(net * 100) / 100);
+  return Math.round(net * 100) / 100;
 }
 
 /**
@@ -56,7 +57,7 @@ export function jobShareContent(job: ShareableJob): ShareContent & { clipboardTe
   const title = `${job.title} — Need help in ${location}`;
   // JOB-150: the take-home the link preview and the job page show, never the poster's budget; no price when none.
   const price = shareTakeHomeDollars(job);
-  const parts = [job.title, price != null ? `$${price.toLocaleString("en-US")}` : null, location];
+  const parts = [job.title, price != null ? `$${formatPriceExact(price)}` : null, location];
   const text = `${parts.filter(Boolean).join(" · ")}\n\nApply on Louisiana Helpr:`;
   return { title, text, url, dialogTitle: "Share this job", clipboardText: `${text}\n${url}` };
 }

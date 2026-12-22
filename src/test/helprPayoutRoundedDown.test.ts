@@ -1,6 +1,7 @@
 /**
- * Q236 (owner, 2026-09-27): every Helpr payout is a WHOLE dollar, rounded
- * DOWN, and the platform keeps the cents. $41.87 owed pays $41.
+ * FTU-0805 (owner, 2026-12-22): every Helpr payout is the EXACT cents. $41.87
+ * owed pays $41.87. (From 2026-09-27, Q236, it was a whole dollar, rounded
+ * down, with the platform keeping the cents; the names are from then.)
  *
  * One rule, one place: `roundPayoutDownCents` in
  * supabase/functions/_shared/money.ts. This guard holds the class:
@@ -13,12 +14,12 @@
  *  3. Transfers that are not a Helpr's job payout are allowlisted with the
  *     reason.
  *  4. The rule is defined once, and every display of a Helpr payout (client
- *     take-home, edge copy) floors the same way; float noise never costs a
- *     dollar.
+ *     take-home, edge copy) says the same cents; float noise never costs a
+ *     cent.
  *  5. The other half of the same owner decision: user payments other than job
  *     checkout (gift card, boost, background-check fee) show whole dollars.
  *     Job checkout's exact-cents pins live in displayedMoneyMatchesReality.
- *  6. The floor is for Helpr payouts ONLY: a poster refund, a restored gift or
+ *  6. formatPayoutDollars is for Helpr payouts ONLY: a poster refund, a restored gift or
  *     a referral cash-out shows exact cents (`formatExactDollars`). Every
  *     `formatPayoutDollars(` argument is inventoried (its cents sibling left with
  *     instant cash-out, 2026-12-11).
@@ -28,7 +29,7 @@
 // @mutate supabase/functions/void-cancelled-payments/index.ts | amount: roundPayoutDownCents(Math.round(memberPayout * 100)), | amount: Math.round(memberPayout * 100),
 // @mutate supabase/functions/create-payment/index.ts | const amountCents = roundPayoutDownCents(unroundedCents) - helprFaultFeeCents; | const amountCents = unroundedCents - helprFaultFeeCents;
 // @mutate supabase/functions/_shared/crewBlockFees.ts | const payoutCents = roundPayoutDownCents(Math.round((feeDollars - platformCut) * 100)); | const payoutCents = Math.round((feeDollars - platformCut) * 100);
-// @mutate supabase/functions/_shared/money.ts | return Math.floor(whole / 100) * 100; | return whole;
+// @mutate supabase/functions/_shared/money.ts | return Math.round(cents); | return Math.floor(Math.round(cents) / 100) * 100;
 // @mutate supabase/functions/execute-dispute-split/index.ts | : `$${formatExactDollars(refundDollars)} has been refunded | : `$${formatPayoutDollars(refundDollars)} has been refunded
 // @mutate src/lib/productPrices.ts | `$${formatPrice(cents / 100)}` | `$${(cents / 100).toFixed(2)}`
 import { describe, it, expect } from "vitest";
@@ -70,11 +71,11 @@ const NOT_A_JOB_PAYOUT: Record<string, string> = {
   "supabase/functions/cash-out-credits/index.ts":
     "cashes out referral/credit balance the user already holds, at its exact value",
   "supabase/functions/_shared/chargebackClawback.ts":
-    "re-pays exactly the cents a clawback reversed (row.reversed_cents); the original transfer was already rounded",
+    "re-pays exactly the cents a clawback reversed (row.reversed_cents); the original transfer already followed the rule",
   "supabase/functions/_shared/heldTipRepay.ts":
     "re-pays exactly the tip cents a payout hold reversed (Q1222); a tip goes to the Helpr in full, never rounded",
   "supabase/functions/declutter-money/index.ts":
-    "a Declutter SELLER's item price minus their card-fee debt (row 93, B53; exact cents, sellers are not rounded), and (slice 5) a Helpr's DELIVERY pay, sent as its SQL payout row's own amount_cents (helpr_task_payouts), which SQL already rounds DOWN to the whole dollar through helpr_payout_round_down_cents (owner 2026-10-21; src/test/helprDeliveryPayoutRoundedDown.test.ts); and (manager mode, 20261101230509) a seller's MANAGER's share, sent as declutter_manager_payouts.amount_cents (exact cents, split off the seller's item money; the manager is not a Helpr); and (Shops custom orders, 20261107162454) the REST leg of a deposit order paid in two charges, the shop's exact cents from the rest's own charge (a shop is not a Helpr); none is a job payout",
+    "a Declutter SELLER's item price minus their card-fee debt (row 93, B53; exact cents, sellers are not rounded), and (slice 5) a Helpr's DELIVERY pay, sent as its SQL payout row's own amount_cents (helpr_task_payouts), which SQL already sets to the exact take-home (FTU-0805; src/test/helprDeliveryPayoutRoundedDown.test.ts); and (manager mode, 20261101230509) a seller's MANAGER's share, sent as declutter_manager_payouts.amount_cents (exact cents, split off the seller's item money; the manager is not a Helpr); and (Shops custom orders, 20261107162454) the REST leg of a deposit order paid in two charges, the shop's exact cents from the rest's own charge (a shop is not a Helpr); none is a job payout",
 };
 
 /** EXACT per-file count of `transfers.create(` (comments blanked). */
@@ -115,7 +116,7 @@ function edgeFiles(): string[] {
 const code = (f: string) => blankComments(readFileSync(f, "utf8"));
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
 
-describe("Helpr payouts are whole dollars, rounded down (Q236)", () => {
+describe("Helpr payouts are the exact cents (FTU-0805)", () => {
   it("inventory: every transfers.create in supabase/functions is known, exact count", () => {
     const found: Record<string, number> = {};
     for (const f of edgeFiles()) {
@@ -159,13 +160,13 @@ describe("Helpr payouts are whole dollars, rounded down (Q236)", () => {
   }
 
   // Q2165 (owner, 2026-10-19): a Helpr-fault card-fee debt comes off a payout
-  // in EXACT CENTS, after the whole-dollar rounding, so what the transfer
+  // in EXACT CENTS, outside the rule, so what the transfer
   // withholds is exactly what the deduction rows book as collected. The old
   // roundPayoutDownCents(x - debt) withheld up to 99c more or less
   // (x=1580, debt=175: 100 withheld, 175 booked).
   // @mutate supabase/functions/release-payout/index.ts |       payoutCents = roundPayoutDownCents(unroundedPayoutCents - onboardingFeeDeductedCents) - helprFaultFeeCents; |       payoutCents = roundPayoutDownCents(unroundedPayoutCents - onboardingFeeDeductedCents - helprFaultFeeCents);
   // @mutate supabase/functions/execute-dispute-split/index.ts |     const helperTransferCents = roundPayoutDownCents(unroundedHelperCents) - helprFaultFeeCents; |     const helperTransferCents = roundPayoutDownCents(unroundedHelperCents - helprFaultFeeCents);
-  it("Q2165: the Helpr-fault debt comes off after the whole-dollar rounding, in exact cents", () => {
+  it("Q2165: the Helpr-fault debt comes off outside the payout rule, in exact cents", () => {
     const FAULT_SITES = [
       "supabase/functions/release-payout/index.ts",
       "supabase/functions/process-scheduled-payouts/index.ts",
@@ -210,38 +211,38 @@ describe("Helpr payouts are whole dollars, rounded down (Q236)", () => {
     expect(clientDefs).toEqual([]);
   });
 
-  it("roundPayoutDownCents: $41.87 → $41, float noise never costs a dollar", () => {
-    expect(roundPayoutDownCents(4187)).toBe(4100);
-    expect(roundPayoutDownCents(4186.9999999)).toBe(4100);
+  it("roundPayoutDownCents: $41.87 stays $41.87, float noise never costs a cent", () => {
+    expect(roundPayoutDownCents(4187)).toBe(4187);
+    expect(roundPayoutDownCents(4186.9999999)).toBe(4187);
     expect(roundPayoutDownCents(4199.9999999)).toBe(4200);
     expect(roundPayoutDownCents(4099.9999999)).toBe(4100);
     expect(roundPayoutDownCents(4100)).toBe(4100);
-    expect(roundPayoutDownCents(99)).toBe(0);
+    expect(roundPayoutDownCents(99)).toBe(99);
     expect(roundPayoutDownCents(0)).toBe(0);
     expect(roundPayoutDownCents(-150)).toBe(-150);
     expect(roundPayoutDownCents(Number.NaN)).toBe(0);
   });
 
-  it("every payout display floors the same way, on both sides", () => {
+  it("every payout display says the same cents, on both sides", () => {
     // 410 ÷ 3 at 10% = 122.99999999999999 in floats: that is $123, not $122.
     const noisy = 122.99999999999999;
     expect(formatPayoutDollars(noisy)).toBe("123");
     expect(formatPriceFloor(noisy)).toBe("123");
     expect(clientFloor(noisy)).toBe(123);
     expect(edgeFloor(noisy)).toBe(123);
-    expect(formatPayoutDollars(41.87)).toBe("41");
-    expect(formatPriceFloor(41.87)).toBe("41");
-    expect(clientFloor(41.87)).toBe(41);
-    expect(edgeFloor(41.87)).toBe(41);
+    expect(formatPayoutDollars(41.87)).toBe("41.87");
+    expect(formatPriceFloor(41.87)).toBe("41.87");
+    expect(clientFloor(41.87)).toBe(41.87);
+    expect(edgeFloor(41.87)).toBe(41.87);
 
-    // Take-home: $46.52 at 10% = $41.868 owed → $41 paid, on both sides.
+    // Take-home: $46.52 at 10% = $41.868 owed, $41.87 paid, on both sides.
     const job = { budget: 46.52, helper_fee_percent: 10 };
-    expect(clientTakeHome(job, 10)).toBe(41);
-    expect(edgeTakeHome(job, 10)).toBe(41);
-    expect(clientTakeHome(job, 10) * 100).toBe(roundPayoutDownCents(Math.round(41.868 * 100)));
+    expect(clientTakeHome(job, 10)).toBe(41.87);
+    expect(edgeTakeHome(job, 10)).toBe(41.87);
+    expect(Math.round(clientTakeHome(job, 10) * 100)).toBe(roundPayoutDownCents(Math.round(41.868 * 100)));
   });
 
-  it("the payout floor formats Helpr payouts only; refunds/gifts/credits are exact", () => {
+  it("the payout formatter is for Helpr payouts only; refunds/gifts/credits are exact", () => {
     const found: Record<string, string[]> = {};
     for (const f of edgeFiles()) {
       if (f === "supabase/functions/_shared/money.ts") continue;

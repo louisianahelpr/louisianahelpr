@@ -73,7 +73,7 @@ describe("Help Center describes today's job fee (Q1842)", () => {
     expect(fees!.a).not.toMatch(/nothing on top|costs nothing extra/);
     // The Helpr side: the take-home, never the fee.
     expect(fees!.a).toMatch(/every job shows exactly what you will take home before you apply/);
-    expect(fees!.a).toMatch(/rounded down to the whole dollar \(tips are paid in full\)/);
+    expect(fees!.a).toMatch(/You are paid to the exact cent, and tips are paid in full/);
     // Owner 11-07: Declutter shows its buyer's fee (F236/F258 name it here); the Jobs part still names no rate.
     const jobsPart = fees!.a.replace(/On Declutter[^.]*\./, "");
     expect(jobsPart).not.toBe(fees!.a);

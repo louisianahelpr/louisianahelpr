@@ -29,24 +29,24 @@ const base = { setupFeeOwedCents: 0, debtOwedCents: 0, giveaway: false };
 describe("what the notice promises", () => {
   it("a first payout: $100 job at 10% + 70c, setup fee unpaid", () => {
     const p = promisedPayoutCents({ ...base, unroundedCents: 8930, setupFeeOwedCents: 200 });
-    expect(p).toEqual({ cents: 8700, setupFeeCents: 200, debtCents: 0 });
-    expect(payoutPromiseSentence(p, DAY)).toBe("$87 will be sent to your account Tue, Nov 3, after the one-time $2 account setup fee.");
+    expect(p).toEqual({ cents: 8730, setupFeeCents: 200, debtCents: 0 });
+    expect(payoutPromiseSentence(p, DAY)).toBe("$87.30 will be sent to your account Tue, Nov 3, after the one-time $2 account setup fee.");
   });
 
-  it("no fee and no debt: the plain figure, floored to whole dollars like the transfer", () => {
+  it("no fee and no debt: the plain figure, to the cent like the transfer", () => {
     const p = promisedPayoutCents({ ...base, unroundedCents: 8930 });
-    expect(p.cents).toBe(8900);
-    expect(payoutPromiseSentence(p, DAY)).toBe("$89 will be sent to your account Tue, Nov 3.");
+    expect(p.cents).toBe(8930);
+    expect(payoutPromiseSentence(p, DAY)).toBe("$89.30 will be sent to your account Tue, Nov 3.");
     // No known day: the sentence leaves it out, and never prints "null".
-    expect(payoutPromiseSentence(p, null)).toBe("$89 will be sent to your account.");
+    expect(payoutPromiseSentence(p, null)).toBe("$89.30 will be sent to your account.");
     expect(payoutPromiseSentence(null, null)).toBe("Your pay will be sent to your account.");
     expect(payoutPromiseSentence(null, DAY)).toBe("Your pay will be sent to your account Tue, Nov 3.");
   });
 
-  it("a debt comes off in exact cents after the whole-dollar floor", () => {
+  it("a debt comes off in exact cents", () => {
     const p = promisedPayoutCents({ ...base, unroundedCents: 8930, debtOwedCents: 350 });
-    expect(p).toEqual({ cents: 8550, setupFeeCents: 0, debtCents: 350 });
-    expect(payoutPromiseSentence(p, DAY)).toBe("$85.50 will be sent to your account Tue, Nov 3, after $3.50 owed from a job you were ruled at fault on.");
+    expect(p).toEqual({ cents: 8580, setupFeeCents: 0, debtCents: 350 });
+    expect(payoutPromiseSentence(p, DAY)).toBe("$85.80 will be sent to your account Tue, Nov 3, after $3.50 owed from a job you were ruled at fault on.");
   });
 
   it("a debt larger than the payout leaves $1, and the rest waits", () => {
@@ -55,8 +55,8 @@ describe("what the notice promises", () => {
 
   it("fee and debt together name both", () => {
     const p = promisedPayoutCents({ ...base, unroundedCents: 8930, setupFeeOwedCents: 200, debtOwedCents: 350 });
-    expect(p.cents).toBe(8350);
-    expect(payoutPromiseSentence(p, DAY)).toBe("$83.50 will be sent to your account Tue, Nov 3, after the one-time $2 account setup fee and $3.50 owed from a job you were ruled at fault on.");
+    expect(p.cents).toBe(8380);
+    expect(payoutPromiseSentence(p, DAY)).toBe("$83.80 will be sent to your account Tue, Nov 3, after the one-time $2 account setup fee and $3.50 owed from a job you were ruled at fault on.");
   });
 
   it("the giveaway sends its exact amount: the fee and any debt do not touch it", () => {
@@ -79,7 +79,7 @@ describe("what the notice promises", () => {
 describe("the arithmetic is the payers'", () => {
   const scheduled = read("supabase/functions/process-scheduled-payouts/index.ts");
 
-  it("process-scheduled-payouts: whole dollars after the fee, then the exact debt, under the same cap", () => {
+  it("process-scheduled-payouts: exact cents after the fee, then the debt, under the same cap", () => {
     expect(scheduled).toContain("          payoutCents = roundPayoutDownCents(unroundedPayoutCents - (owesOnboardingFee ? onboardingFeeCents : 0)) - helprFaultFeeCents;");
     expect(scheduled).toContain("helprFaultFeeCapCents(unroundedPayoutCents - (owesOnboardingFee ? onboardingFeeCents : 0))");
     expect(scheduled).toContain("if (!isGiveawayFixedPayJob(job)) {");

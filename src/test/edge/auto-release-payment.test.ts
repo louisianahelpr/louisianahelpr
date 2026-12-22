@@ -579,13 +579,13 @@ describe("auto-release-payment edge function", () => {
       seedDueJob(scenario, { budget: 100, helper_fee_percent: null, helper_fee_flat_cents: 70 });
       feeUnpaid();
       const msg = await notice();
-      expect(msg).toMatch(/was approved\. \$87 will be sent to your account .*, after the one-time \$2 account setup fee\.$/);
+      expect(msg).toMatch(/was approved\. \$87\.30 will be sent to your account .*, after the one-time \$2 account setup fee\.$/);
     });
 
     it("money owed comes off in exact cents", async () => {
       seedDueJob(scenario, { budget: 100, helper_fee_percent: null, helper_fee_flat_cents: 70 });
       scenario.reads.job_helpr_fault_rulings = { rows: [{ card_fee_remaining_cents: 350 }] };
-      expect(await notice()).toMatch(/\$85\.50 will be sent to your account .*, after \$3\.50 owed from a job you were ruled at fault on\.$/);
+      expect(await notice()).toMatch(/\$85\.80 will be sent to your account .*, after \$3\.50 owed from a job you were ruled at fault on\.$/);
     });
 
     it("the giveaway's exact amount is promised whole", async () => {

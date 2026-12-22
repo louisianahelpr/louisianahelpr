@@ -240,7 +240,7 @@ describe("fix queue 12-03 Q1-11", () => {
     mocks.profile = { stripe_account_id: null, stripe_payouts_enabled: false };
     wrap(<HelprMoneyNotes job={row} hired />);
     const paid = document.querySelector("[data-helpr-paid]")?.textContent ?? "";
-    expect(paid).toMatch(/^Approved\. Add your bank to get your \$\d+\. It goes out on the next payout after that\.$/);
+    expect(paid).toMatch(/^Approved\. Add your bank to get your \$\d+(\.\d{2})?\. It goes out on the next payout after that\.$/);
     expect(paid).not.toMatch(/goes out (Sun|Mon|Tue|Wed|Thu|Fri|Sat)/);
     expect(screen.getByRole("button", { name: /Add your bank/ })).toBeTruthy();
     cleanup();

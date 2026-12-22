@@ -124,18 +124,18 @@ export default function TipMoment() {
   const { tip, job, paidCents, tipperFirst, helprName } = q.data;
   const tipCents = tipChargeBreakdown(Math.round(Number(tip.amount) * 100)).helperCents;
   const isHelpr = user?.id === tip.helper_id;
-  // The job's take-home: paid (a transfer row) or the take-home the money function computes, floored as every payout figure is.
+  // The job's take-home: paid (a transfer row) or the take-home the money function computes, to the exact cent.
   // Estimated only for a job done and awaiting payout, never refunded, cancelled or disputed (money review).
   const estimable = !!job && job.status === "completed" && job.payment_status === "payout_pending" && !job.disputed_at;
   // A budget splits across helpers_needed only on a group job.
   const crew = job?.is_group_job && job.helpers_needed ? job.helpers_needed : 1;
   const jobCents = paidCents ?? (estimable && job
-    ? Math.floor(computeNet(
+    ? Math.round(computeNet(
         Number(job.budget), helperFeePercentOrLegacy(job.helper_fee_percent), Number(job.urgent_fee ?? 0),
         crew,
         job.status === "disputed" ? 0 : firstPayoutFee,
         { helper_fee_flat_cents: job.helper_fee_flat_cents, helper_fee_percent: job.helper_fee_percent },
-      ).netEarnings) * 100
+      ).netEarnings * 100)
     : null);
 
   // JOB-383: a job's chat closes 24 hours after it is done (job_messaging_closes_at), and a tip has no time limit,

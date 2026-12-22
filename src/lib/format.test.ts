@@ -3,25 +3,19 @@ import { formatPrice, formatPriceFloor } from "./format";
 import { helperTakeHomeDollars } from "./helperEarnings";
 
 describe("formatPriceFloor — a payout may never read above the payout", () => {
-  it("floors rather than rounding up", () => {
+  it("shows the exact cents rather than a rounded dollar", () => {
     // The live case: a $120 job at 12% pays $105.60. Rounding to nearest gives
-    // "$106" and promises 40c that never lands.
-    expect(formatPriceFloor(105.6)).toBe("105");
-    expect(formatPriceFloor(83.6)).toBe("83");
-    expect(formatPriceFloor(99.99)).toBe("99");
+    // "$106" and promises 40c that never lands; dropping the cents hides 60c that does.
+    expect(formatPriceFloor(105.6)).toBe("105.60");
+    expect(formatPriceFloor(83.6)).toBe("83.60");
+    expect(formatPriceFloor(99.99)).toBe("99.99");
   });
 
-  it("stays put at the boundaries where the three rounding modes disagree", () => {
-    // The only values that tell round / ceil / floor apart:
-    //   83.50 → round 84, ceil 84, floor 83   (the exact half)
-    //   83.01 → round 83, ceil 84, floor 83   (a single cent over)
-    // Without both, a switch from floor to round is invisible for a whole
-    // class of take-homes, and a switch to ceil is invisible for all of them.
-    expect(formatPriceFloor(83.5)).toBe("83");
-    expect(formatPriceFloor(83.01)).toBe("83");
-    expect(formatPriceFloor(83.99)).toBe("83");
-    // Sub-cent noise is cent-rounded first, exactly as the transfer is
-    // (roundPayoutDownCents(Math.round(83.999 * 100)) = 8400): $84, not $83.
+  it("keeps the cents where round, ceil and floor to the dollar would disagree", () => {
+    expect(formatPriceFloor(83.5)).toBe("83.50");
+    expect(formatPriceFloor(83.01)).toBe("83.01");
+    // Sub-cent noise is cent-rounded, exactly as the transfer is
+    // (Math.round(83.999 * 100) = 8400): $84.
     expect(formatPriceFloor(83.999)).toBe("84");
   });
 
@@ -42,7 +36,7 @@ describe("formatPriceFloor — a payout may never read above the payout", () => 
   });
 });
 
-describe("payout headlines floor the take-home they are given", () => {
+describe("payout headlines show the take-home they are given", () => {
   // The worked example behind the sweep that moved seven take-home headlines
   // (Profile identity card, Work record, Wrapped, monthly goal, JobCard's
   // aria-label) from formatPrice to formatPriceFloor:
@@ -64,22 +58,21 @@ describe("payout headlines floor the take-home they are given", () => {
 
   it("never announces more than the transfer", () => {
     // The raw figure the formatters were once handed. helperTakeHomeDollars
-    // now floors it itself (Q236: the transfer really is a whole dollar), so
-    // the formatter pin is made on the raw value.
+    // returns the same exact cents (FTU-0805), pinned below.
     const raw = 57.8;
     expect(formatPrice(raw)).toBe("58"); // the old behaviour: overstated
-    expect(formatPriceFloor(raw)).toBe("57"); // never above the payout
+    expect(formatPriceFloor(raw)).toBe("57.80"); // the payout, to the cent
     const takeHome = helperTakeHomeDollars(job, 12);
-    expect(takeHome).toBe(57); // Q236: $57.80 owed → $57 transferred
-    expect(formatPrice(takeHome)).toBe("57");
+    expect(takeHome).toBe(57.8); // FTU-0805: $57.80 owed, $57.80 transferred
+    expect(formatPriceFloor(takeHome)).toBe("57.80");
   });
 });
 
 // A payout headline may read BELOW the money that lands and may never read
 // above it (owner, 2026-08-19). `formatPriceExact`'s cents rounding is pinned
-// separately, by displayedMoneyMatchesReality.test.ts; this is the floor.
-// @mutate src/lib/format.ts | return Math.floor(Math.round(amount * 100) / 100).toLocaleString("en-US"); | return Math.round(amount).toLocaleString("en-US");
+// separately, by displayedMoneyMatchesReality.test.ts; this is the take-home.
+// @mutate src/lib/format.ts | return formatPriceExact(amount); | return Math.round(amount).toLocaleString("en-US");
 // Non-finite input must read "$0", not "$NaN" — the same guard formatPrice and
 // formatPriceExact carry, on the one formatter that is quoting someone's pay.
-// @mutate src/lib/format.ts | export function formatPriceFloor(amount: number): string {\n  if (!Number.isFinite(amount)) return "0"; | export function formatPriceFloor(amount: number): string {
+// @mutate src/lib/format.ts | export function formatPriceExact(amount: number): string {\n  if (!Number.isFinite(amount)) return "0"; | export function formatPriceExact(amount: number): string {
 

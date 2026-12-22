@@ -123,7 +123,7 @@ export function shellIsGiveaway(job) {
 
 /**
  * guestTakeHome (GuestJobPreview.tsx) for a guest: computeNet at the free tier, the group split, the fee stamp, no
- * first-payout fee (a guest has no profile). Whole dollars, floored like formatPriceFloor. Null with no budget.
+ * first-payout fee (a guest has no profile). Exact cents, like formatPriceFloor. Null with no budget.
  */
 export function shellTakeHomeDollars(job) {
   const budget = typeof job.budget === "number" ? job.budget : Number(job.budget);
@@ -137,7 +137,7 @@ export function shellTakeHomeDollars(job) {
     : perHelper * (SHELL_GUEST_FEE_PERCENT / 100);
   const net = perHelper - commission + urgent / helpers;
   if (!(net > 0)) return null;
-  return Math.floor(Math.round(net * 100) / 100);
+  return Math.round(net * 100) / 100;
 }
 
 /** getCity (src/lib/locationUtils.ts): the town, never anything before it. */
@@ -306,7 +306,8 @@ export function shellMetaHtml(job) {
 function cardHtml(job) {
   const c = SHELL_CARD_CLASSES;
   const title = escapeShellText(String(job.title).trim());
-  const net = shellTakeHomeDollars(job).toLocaleString("en-US");
+  const takeHome = shellTakeHomeDollars(job);
+  const net = takeHome.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(takeHome) ? 0 : 2 });
   // The price's rust, size and bare look are index.css's own ([data-feed-row] .money-chip), over the app's same chip.
   return (
     `<div data-feed-card="" data-feed-row="" class="${c.root}"><div class="${c.inner}"><div class="${c.body}"><div class="${c.titleRow}">` +

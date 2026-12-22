@@ -526,10 +526,10 @@ describe("job page, Helpr side (boards 42, 169)", () => {
   it("shows the real take-home (no fee named), the city only, and Apply opens the apply sheet on the page", async () => {
     state.job = row();
     renderPage();
-    // $90 - (5% of $90 + 70c) = $84.80, floored to whole dollars on the headline (owner, 2026-08-19).
+    // $90 - (5% of $90 + 70c) = $84.80, shown to the cent (FTU-0805).
     // Owner 11-01: "Remove you take home": the figure alone on screen, "Your pay" for a screen reader.
     expect(document.body.textContent).not.toMatch(/take home/i);
-    expect(document.querySelector("[data-helpr-money] p")?.textContent).toBe("Your pay $84");
+    expect(document.querySelector("[data-helpr-money] p")?.textContent).toBe("Your pay $84.80");
     expect(document.querySelector("[data-helpr-money] .sr-only")?.textContent).toBe("Your pay ");
     // Owner 2026-10-25: no fee name, rate or maths beside the take-home.
     // Owner 2026-11-27: the job page shows the figure alone (no "after fees"); no fee name, rate or maths either.
@@ -574,7 +574,7 @@ describe("job page, Helpr side (boards 42, 169)", () => {
     renderPage();
     const pct = tierFeePercent(undefined, undefined);
     expect(pct).toBeGreaterThan(0);
-    expect(document.querySelector("[data-helpr-money] p")?.textContent).toBe(`Your pay $${Math.floor(60 - (60 * pct) / 100)}`);
+    expect(document.querySelector("[data-helpr-money] p")?.textContent).toBe(`Your pay $${(60 - (60 * pct) / 100).toFixed(2)}`);
     // Owner 2026-11-27: the job page shows the figure alone (no "after fees"); no fee name, rate or maths either.
     expect(document.querySelector("[data-helpr-money] [data-after-fees]")).toBeNull();
     expect(document.querySelector("[data-helpr-money]")?.textContent ?? "").not.toMatch(/fee|%/i);

@@ -183,8 +183,8 @@ describe("Q4-03: the Job done prompt after a review (CompletionPrompts)", () => 
     expect(document.body.textContent).not.toMatch(/yard_work|work nearby/);
     const link = screen.getByRole("link", { name: /→/ });
     expect(link.getAttribute("href")).toBe("/jobs/job-9");
-    // The Helpr's take-home, floored to whole dollars like Home and Browse; never the raw "$45.5" budget.
-    expect(link.textContent).toMatch(/^Your pay \$\d+ →$/);
+    // The Helpr's take-home, in exact cents like Home and Browse; never the raw "$45.5" budget.
+    expect(link.textContent).toMatch(/^Your pay \$\d+(\.\d{2})? →$/);
     expect(link.textContent).not.toContain("45.5");
     const read = state.reads.find((r) => r.table === "open_jobs_browse");
     expect(read, "the rows come from Browse's own view").toBeTruthy();

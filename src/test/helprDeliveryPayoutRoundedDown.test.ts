@@ -1,41 +1,39 @@
 /**
- * Owner 2026-10-21: "round the real payout". A Helpr's DELIVERY payout
- * (Declutter delivery, helpr_task_payouts) is whole dollars, rounded DOWN, and
- * the platform keeps the cents: the same rule as a Jobs payout
- * (roundPayoutDownCents, Q236, guarded by helprPayoutRoundedDown.test.ts).
- * Seller proceeds and the delivery price are NOT rounded.
+ * Owner 2026-12-22 (FTU-0805): a Helpr's DELIVERY payout (Declutter delivery,
+ * helpr_task_payouts) is the EXACT cents, the same rule as a Jobs payout
+ * (roundPayoutDownCents, guarded by helprPayoutRoundedDown.test.ts). It was
+ * whole dollars, rounded down, from 2026-10-21; the names are from then.
  *
  * A delivery payout is written in SQL, so the rule has one SQL twin,
- * public.helpr_payout_round_down_cents (migration 20261021181118). TS == SQL
- * for every cent 0..100000 is proven by executing both in
- * src/test/pglite/declutterDelivery.pglite.mjs. This guard holds the class:
+ * public.helpr_payout_round_down_cents (newest: 20261222200103). TS == SQL
+ * is proven by executing both in
+ * src/test/pglite/helprPaidExactCents.pglite.mjs. This guard holds the class:
  *
- *  1. The SQL twin floors exactly like roundPayoutDownCents (NULL -> 0, zero
- *     and negatives unchanged, else down to the whole dollar).
+ *  1. The SQL twin returns the cents it is given, like roundPayoutDownCents (NULL -> 0).
  *  2. Inventory from source: every live public function whose NEWEST body
  *     computes a delivery take-home (`pay_cents - fee_cents`) is listed here,
  *     exact both ways, and every such expression in it is wrapped in the twin.
- *  3. The newest CHECK helpr_task_payouts_amount stores the rounded amount less the
- *     row's own debt_cents (debt_cents >= 0, amount >= 0).
- *  4. helpr_task_confirm writes the rounded amount less the debt it took, and says it
+ *  3. The newest CHECK helpr_task_payouts_amount stores the exact amount (or the whole-dollar
+ *     one of an older row) less the row's own debt_cents and setup fee, never negative.
+ *  4. helpr_task_confirm writes the take-home less the debt it took, and says it
  *     in dollars and cents.
  *
  * Q2165 (owner 2026-10-19), and BUY-36 (20261031231150): a card fee a Helpr owes for
  * a delivery that was their fault (declutter_seller_fee_debts on the Helpr) comes off
- * the next delivery payout in EXACT CENTS, after the whole-dollar rounding, so what is
+ * the next delivery payout in EXACT CENTS, so what is
  * withheld is exactly what the deduction rows book. The payout can then carry cents,
  * so the notice prints them (to_char FM999990.00). The take is capped so the order
  * part stays $1 or more after the raises (money review 10-31; the Jobs
  * helprFaultFeeCapCents rule): helprPayoutParts throws on a negative order part.
  *  5. The payout reaches Stripe as the row's own amount: helpr_task_payouts_due
  *     selects p.amount_cents and declutter-money's Helpr leg sends it unchanged.
- *  6. The client mirror (helprTakeHomeCents) floors through roundPayoutDownCents.
+ *  6. The client mirror (helprTakeHomeCents) goes through roundPayoutDownCents.
  */
-// @mutate supabase/migrations/20261021181118_helpr_delivery_payout_round_down.sql |               ELSE (p_cents / 100) * 100 END; |               ELSE p_cents END;
+// @mutate supabase/migrations/20261222200103_helprs_are_paid_the_exact_cents.sql |   SELECT COALESCE(p_cents, 0); |   SELECT (COALESCE(p_cents, 0) / 100) * 100;
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   v_amount := public.helpr_payout_round_down_cents(t.pay_cents - t.fee_cents); |   v_amount := t.pay_cents - t.fee_cents;
-// @mutate supabase/migrations/20261031231150_helpr_delivery_cant_finish.sql |     debt_cents >= 0 AND amount_cents = public.helpr_payout_round_down_cents(pay_cents - fee_cents) - debt_cents - setup_fee_cents AND amount_cents >= 0); |     debt_cents >= 0 AND amount_cents = pay_cents - fee_cents - debt_cents - setup_fee_cents AND amount_cents >= 0);
-// @mutate supabase/migrations/20261031231150_helpr_delivery_cant_finish.sql |     debt_cents >= 0 AND amount_cents = public.helpr_payout_round_down_cents(pay_cents - fee_cents) - debt_cents - setup_fee_cents | amount_cents = public.helpr_payout_round_down_cents(pay_cents - fee_cents) - debt_cents - setup_fee_cents
-// @mutate supabase/migrations/20261031231150_helpr_delivery_cant_finish.sql |     debt_cents >= 0 AND amount_cents = public.helpr_payout_round_down_cents(pay_cents - fee_cents) - debt_cents - setup_fee_cents AND | debt_cents >= 0 AND amount_cents = public.helpr_payout_round_down_cents(pay_cents - fee_cents) - debt_cents AND
+// @mutate supabase/migrations/20261222200103_helprs_are_paid_the_exact_cents.sql |   debt_cents >= 0 AND amount_cents >= 0 |   debt_cents >= 0
+// @mutate supabase/migrations/20261222200103_helprs_are_paid_the_exact_cents.sql |   debt_cents >= 0 AND amount_cents >= 0 |   amount_cents >= 0
+// @mutate supabase/migrations/20261222200103_helprs_are_paid_the_exact_cents.sql |   AND amount_cents + debt_cents + setup_fee_cents IN |   AND amount_cents + setup_fee_cents IN
 // @mutate supabase/migrations/20261212191152_helpr_open_deliveries_nearest_saved_area.sql |          public.helpr_payout_round_down_cents(t.pay_cents - t.fee_cents), t.open_until, t.latest_pickup_at |          t.pay_cents - t.fee_cents, t.open_until, t.latest_pickup_at
 // @mutate supabase/migrations/20261209210500_task_view_end_reason.sql | THEN public.helpr_payout_round_down_cents(t.pay_cents - t.fee_cents) END, | THEN t.pay_cents - t.fee_cents END,
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | ELSE format('"%s" is delivered. $%s is on its way to your payout account.', t.title, to_char(v_amount / 100.0, 'FM999990.00')) END, | ELSE format('"%s" is delivered. $%s is on its way to your payout account.', t.title, (v_amount / 100)::text) END,
@@ -61,16 +59,13 @@ const WRAPPED = new RegExp(`\\bpublic\\.${TWIN}\\(\\s*(?:t\\.)?pay_cents\\s*-\\s
  * helpr_route_suggestions: the "On your way" add-on stops (20261027200024, Train D) show each stop's take-home. */
 const TAKE_HOME_READERS = ["helpr_my_tasks", "helpr_route_suggestions", "helpr_task_confirm", "helpr_task_view", "helpr_tasks_open_near"];
 
-describe("Helpr delivery payouts are whole dollars, rounded down (owner 2026-10-21)", () => {
-  it("the SQL twin floors exactly like roundPayoutDownCents", () => {
+describe("Helpr delivery payouts are the exact cents (FTU-0805, owner 2026-12-22)", () => {
+  it("the SQL twin keeps every cent, like roundPayoutDownCents", () => {
     const body = flat(newestFunction(TWIN).body);
-    expect(body.length).toBeGreaterThan(50);
-    expect(body).toContain("WHEN p_cents IS NULL THEN 0");
-    expect(body).toContain("WHEN p_cents <= 0 THEN p_cents");
-    expect(body).toContain("ELSE (p_cents / 100) * 100 END");
+    expect(body.replace(/;$/, "")).toBe("SELECT COALESCE(p_cents, 0)");
     // The TS side it mirrors (integer cents in, integer cents out).
     expect([roundPayoutDownCents(4110), roundPayoutDownCents(4100), roundPayoutDownCents(99), roundPayoutDownCents(0), roundPayoutDownCents(-5)])
-      .toEqual([4100, 4100, 0, 0, -5]);
+      .toEqual([4110, 4100, 99, 0, -5]);
   });
 
   it("inventory: every function computing a delivery take-home is known, and goes through the twin", () => {
@@ -90,20 +85,20 @@ describe("Helpr delivery payouts are whole dollars, rounded down (owner 2026-10-
     }
   });
 
-  it("the payout row's CHECK stores the rounded amount less the row's own debt (Q2165)", () => {
+  it("the payout row's CHECK stores the exact amount less the row's own debt (Q2165), and still accepts an older whole-dollar row", () => {
     const def = newestCheckBody("helpr_task_payouts_amount");
     expect(def, "no live CHECK helpr_task_payouts_amount").not.toBeNull();
     // Owner 2026-10-30 (B49's 20261031220617): the one-time setup fee, in its own column, lowers it; BUY-36 (20261031231150):
     // so does a card fee the Helpr owes (debt_cents). Nothing else may.
-    expect(flat(def!.body)).toBe(`debt_cents >= 0 AND amount_cents = public.${TWIN}(pay_cents - fee_cents) - debt_cents - setup_fee_cents AND amount_cents >= 0`);
+    expect(flat(def!.body)).toBe("debt_cents >= 0 AND amount_cents >= 0 AND amount_cents + debt_cents + setup_fee_cents IN (pay_cents - fee_cents, ((pay_cents - fee_cents) / 100) * 100)");
   });
 
-  it("helpr_task_confirm rounds first, takes the debt in exact cents (capped), and the notice says the cents (Q2165)", () => {
+  it("helpr_task_confirm starts from the take-home, takes the debt in exact cents (capped), and the notice says the cents (Q2165)", () => {
     const body = flat(newestFunction("helpr_task_confirm").body);
     expect(body).toContain(`v_amount := public.${TWIN}(t.pay_cents - t.fee_cents);`);
-    // The debt is taken from the rounded amount, capped so the order part (after the raises) stays $1 or more.
+    // The debt is taken from the take-home, capped so the order part (after the raises) stays $1 or more.
     expect(body).toContain("v_debt := public.declutter_consume_fee_debt(t.helpr_id, 'helpr_task_' || t.id::text, greatest(0, v_amount - COALESCE(t.raised_cents, 0) - 100));");
-    // Then exactly the debt comes off, never rounded again.
+    // Then exactly the debt comes off, nothing else.
     expect(body).toContain("v_amount := v_amount - v_debt;");
     expect(body).not.toMatch(new RegExp(`${TWIN}\\(v_amount - v_debt\\)`));
     expect(body.indexOf(`v_amount := public.${TWIN}(`)).toBeLessThan(body.indexOf("v_amount := v_amount - v_debt;"));
@@ -125,11 +120,11 @@ describe("Helpr delivery payouts are whole dollars, rounded down (owner 2026-10-
     expect(leg.slice(0, 200)).toMatch(/\{\s*amount: part\.amountCents,\s*currency: "usd",/);
   });
 
-  it("the client mirror floors the same way", () => {
+  it("the client mirror pays the same cents", () => {
     for (const pay of [1200, 1010, 4400, 4000, 50, 0, 12345, 99999]) {
       const fee = pay === 0 ? 0 : Math.min(pay, Math.round((pay * 5) / 100) + 70);
       expect(helprTakeHomeCents(pay)).toBe(roundPayoutDownCents(pay - fee));
-      expect(helprTakeHomeCents(pay) % 100).toBe(0);
+      expect(helprTakeHomeCents(pay)).toBe(pay - fee);
     }
   });
 });

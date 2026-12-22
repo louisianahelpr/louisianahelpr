@@ -9,7 +9,7 @@
  *
  * READS ONLY. It moves no money and claims nothing: process-scheduled-payouts and
  * release-payout still decide at payout time. The arithmetic below is theirs:
- * whole dollars after the setup fee, then the debt off in exact cents, up to the
+ * the exact cents after the setup fee, then the debt off in exact cents, up to the
  * cap that keeps the transfer at $1 or more. The giveaway sends its exact amount:
  * Louisiana Helpr's share covers its setup fee, and a debt waits for the next payout.
  *

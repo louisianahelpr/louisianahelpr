@@ -2,7 +2,7 @@
  * The Deliver tab's opening card (owner 2026-10-28: "it's still under declutter, not separate, just explain it
  * better"). What it is, what you need, and what a driver earns, in the driver's own pay: the example figures are
  * computed from the real rule (deliveryPriceCents, then helprTakeHomeCents: the delivery price, less the flat job fee,
- * rounded down to the dollar), never typed in, and no platform fee number is shown (members see no fee numbers).
+ * to the exact cent), never typed in, and no platform fee number is shown (members see no fee numbers).
  * Tips: the Helpr receives the whole tip (deliveryTip.ts, Q2453).
  */
 import { useState } from "react";

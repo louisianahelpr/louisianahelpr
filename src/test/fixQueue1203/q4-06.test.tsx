@@ -125,12 +125,13 @@ describe("Q4-06 share price", () => {
     for (const [name, job] of cases) {
       const net = shellTakeHomeDollars(job as never);
       expect(shareTakeHomeDollars(job), name).toBe(net);
+      const shown = Number.isInteger(net) ? String(net) : Number(net).toFixed(2);
       const { text } = jobShareContent(job);
-      expect(jobShareDescription(job as never), name).toContain(`$${net}`);
-      expect(text, name).toBe(`Mow lawn · $${net} · Lafayette\n\nApply on Louisiana Helpr:`);
+      expect(jobShareDescription(job as never), name).toContain(`$${shown}`);
+      expect(text, name).toBe(`Mow lawn · $${shown} · Lafayette\n\nApply on Louisiana Helpr:`);
     }
-    // The poster's budget is not what a $120 flat job shows: $120 − (5% + 70c) = $113.
-    expect(jobShareContent(cases[0][1]).text).toContain("$113");
+    // The poster's budget is not what a $120 flat job shows: $120 − (5% + 70c) = $113.30.
+    expect(jobShareContent(cases[0][1]).text).toContain("$113.30");
     expect(jobShareContent(cases[0][1]).text).not.toContain("$120");
     // The crew job advertises one Helpr's share, never the crew budget.
     expect(jobShareContent(cases[3][1]).text).not.toContain("$300");

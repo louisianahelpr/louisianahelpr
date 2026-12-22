@@ -1,6 +1,6 @@
 /**
  * Owner 2026-10-21: the Helpr's one-time $2 setup fee comes off the FIRST
- * payout, the payout is rounded DOWN to the whole dollar, and the take-home a
+ * payout, the payout is the exact cents (FTU-0805), and the take-home a
  * Helpr is shown before applying is the amount that is paid. The take-home is
  * computed on the client by TWO copies of the maths: computeNet (+
  * netAfterFirstPayoutFee, shown through formatPriceFloor) behind JobPrice,
@@ -13,7 +13,7 @@
  * take-homes. Not covered: a Helpr-fault debt (Q2165), which no preview shows.
  *
  * @mutate src/lib/firstPayoutFee.ts |   return Math.max(0, netDollars - firstPayoutFeeDollars); |   return Math.max(0, netDollars);
- * @mutate src/lib/format.ts |   return Math.floor(Math.round(amount * 100) / 100).toLocaleString("en-US"); |   return Math.round(amount).toLocaleString("en-US");
+ * @mutate src/lib/format.ts |   return formatPriceExact(amount); |   return Math.round(amount).toLocaleString("en-US");
  * @mutate src/components/dashboard/applyConfirmDialog/applyTakeHome.ts |   const payout = netAfterFirstPayoutFee(beforeFirstPayoutFee, firstPayoutFee); |   const payout = beforeFirstPayoutFee;
  * @mutate supabase/functions/release-payout/index.ts |       payoutCents = roundPayoutDownCents(unroundedPayoutCents - onboardingFeeCents); |       payoutCents = roundPayoutDownCents(unroundedPayoutCents);
  */
@@ -85,13 +85,13 @@ function applySheetCents(budget: number, urgentFee: number, feeOwed: boolean): n
 /** What the take-home surfaces show for this job, in cents (formatPriceFloor of computeNet). */
 function shownCents(budget: number, urgentFee: number, feeOwed: boolean): number {
   const net = computeNet(budget, 12, urgentFee, 1, feeOwed ? SETUP_FEE_CENTS / 100 : 0, { helper_fee_percent: 5, helper_fee_flat_cents: 70 }).netEarnings;
-  return Number(formatPriceFloor(net).replace(/,/g, "")) * 100;
+  return Math.round(Number(formatPriceFloor(net).replace(/,/g, "")) * 100);
 }
 
 // Budgets chosen so the unrounded take-home has cents (60 -> $56.30) and some do not.
 const CASES: Array<[number, number]> = [[60, 0], [47, 0], [47, 10], [133, 0], [25, 5], [100, 19.5], [1000, 0], [21, 0]];
 
-describe("the take-home shown is the amount release-payout sends (owner 2026-10-21: $2 first payout, whole dollars)", () => {
+describe("the take-home shown is the amount release-payout sends (owner 2026-10-21: $2 first payout; 2026-12-22: exact cents)", () => {
   beforeEach(() => {
     resetEnv();
     resetStripeMock();
@@ -100,7 +100,7 @@ describe("the take-home shown is the amount release-payout sends (owner 2026-10-
   });
   afterEach(() => resetEnv());
 
-  it("inventory: the cases include cents to drop and a fee owed", () => {
+  it("inventory: the cases include cents to keep and a fee owed", () => {
     expect(CASES.length).toBeGreaterThan(5);
     const unrounded = CASES.map(([b, u]) => Math.round((b + u) * 100) - Math.round((b + u) * 5) - 70);
     expect(unrounded.some((c) => c % 100 !== 0)).toBe(true);
@@ -115,7 +115,9 @@ describe("the take-home shown is the amount release-payout sends (owner 2026-10-
         expect(res.status).toBe(200);
         expect(stripeMock.transfers.create).toHaveBeenCalledTimes(1);
         const sent = (stripeMock.transfers.create.mock.calls[0][0] as { amount: number }).amount;
-        expect(sent % 100).toBe(0);
+        // 5% + 70c off, less the $2 setup fee when owed: every cent of the rest (FTU-0805).
+        const gross = Math.round((budget + urgent) * 100);
+        expect(sent).toBe(gross - Math.round(gross * 0.05) - 70 - (feeOwed ? SETUP_FEE_CENTS : 0));
         expect(sent).toBe(shownCents(budget, urgent, feeOwed));
         expect(sent).toBe(applySheetCents(budget, urgent, feeOwed));
       });
@@ -174,15 +176,15 @@ describe("the take-home shown is the amount release-payout sends (owner 2026-10-
       const fn = await load();
       const res = await fn.fetch(fn.request({ headers: { Authorization: `Bearer ${CRON_SECRET}` }, body: { job_id: "job-1" } }));
       expect(res.status).toBe(200);
-      expect((stripeMock.transfers.create.mock.calls[0][0] as { amount: number }).amount).toBe((feeOwed ? 5400 : 5600) - DEBT_CENTS);
+      expect((stripeMock.transfers.create.mock.calls[0][0] as { amount: number }).amount).toBe((feeOwed ? 5430 : 5630) - DEBT_CENTS);
       expect(faultCalls()).toHaveLength(1);
     });
   }
 
-  it("the $60 job pays $56 ($54 on a first payout), never $56.30", () => {
-    expect(shownCents(60, 0, false)).toBe(5600);
-    expect(shownCents(60, 0, true)).toBe(5400);
-    expect(applySheetCents(60, 0, false)).toBe(5600);
-    expect(applySheetCents(60, 0, true)).toBe(5400);
+  it("the $60 job pays exactly $56.30 ($54.30 on a first payout)", () => {
+    expect(shownCents(60, 0, false)).toBe(5630);
+    expect(shownCents(60, 0, true)).toBe(5430);
+    expect(applySheetCents(60, 0, false)).toBe(5630);
+    expect(applySheetCents(60, 0, true)).toBe(5430);
   });
 });

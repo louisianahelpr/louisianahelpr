@@ -6,6 +6,7 @@
  * it is needed (rpc_ensure_my_handle), and changeable once (rpc_set_my_handle). Both calls read
  * their refusals' words through ./errorCopy.
  */
+import { shopPhotoBase } from "@/lib/shopPhotoBase";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
@@ -205,8 +206,7 @@ export async function handleForUser(userId: string): Promise<HandleForUser> {
  * 2026-11-05: w=480 JPEG 122 KB each, w=320 JPEG 34 KB, w=320 square WebP 17.7 KB.
  */
 export function listingPhotoUrl(photoId: string, width = 320): string {
-  const base = String(import.meta.env.VITE_SUPABASE_URL ?? "").replace(/\/$/, "");
-  return `${base}/functions/v1/shop-photo?id=${encodeURIComponent(photoId)}&kind=declutter&w=${width}&sq=1`;
+  return `${shopPhotoBase()}?id=${encodeURIComponent(photoId)}&kind=declutter&w=${width}&sq=1`;
 }
 
 /** A handle from the URL, normalised as the server does; null when it can never be one (no request is made). */

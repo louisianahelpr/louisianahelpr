@@ -11,6 +11,7 @@
  * them, and so does a link whose id is not a shop id at all.
  * Photos come back as ids; publicPhotoUrl turns one into an image URL.
  */
+import { shopPhotoBase } from "@/lib/shopPhotoBase";
 import { supabase } from "@/integrations/supabase/client";
 import { shareNative, type ShareOutcome } from "@/lib/nativeShare";
 import { rpcErrorMessage } from "./rpcErrorCopy";
@@ -77,8 +78,7 @@ type PublicShopItem = Omit<ShopItem, "photos"> & {
  * path (which starts with the owner's user id).
  */
 export function publicPhotoUrl(photoId: string, kind: "shop" | "item", width = 640): string {
-  const base = String(import.meta.env.VITE_SUPABASE_URL ?? "").replace(/\/$/, "");
-  return `${base}/functions/v1/shop-photo?id=${encodeURIComponent(photoId)}&kind=${kind}&w=${width}`;
+  return `${shopPhotoBase()}?id=${encodeURIComponent(photoId)}&kind=${kind}&w=${width}`;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

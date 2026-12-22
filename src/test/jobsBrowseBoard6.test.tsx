@@ -1,8 +1,7 @@
-// Board 6 (Explore · Jobs · Browse): the "Farther away" divider and the hero
-// card's picture band. (Its category-group chip row was removed by the owner
+// Board 6 (Explore · Jobs · Browse): the "Farther away" divider.
+// (The hero card's picture band went with the quiet rows, owner 12-21: src/test/quietJobRows1221.test.tsx.) (Its category-group chip row was removed by the owner
 // 2026-10-21: categories live only in the filter sheet; src/test/browseCategoryGroups.test.tsx.)
 // @mutate src/pages/home/fartherAwaySplit.ts | if (miles != null && miles > NEARBY_MILES) { | if (miles != null && miles > NEARBY_MILES * 100) {
-// @mutate src/components/dashboard/JobCardHeroBand.tsx |   if (!photo) return null; |   if (false) return null;
 // Quiet near you (owner 2026-10-21):
 // @mutate src/pages/home/fartherAwaySplit.ts |   if (near.length < QUIET_NEAR_MIN) { |   if (near.length < 0) {
 // @mutate src/pages/home/fartherAwaySplit.ts |     const band = far.filter((f) => f.miles <= QUIET_MAX_MILES).sort((a, b) => a.miles - b.miles); |     const band = far.filter((f) => f.miles <= QUIET_MAX_MILES);
@@ -10,14 +9,12 @@
 // @mutate src/components/dashboard/BrowseTasksFeed.tsx |                 splitFarther={filters.sortBy === "smart" && filters.nearbyMiles === null} |                 splitFarther={filters.sortBy === "smart"}
 // @mutate src/components/dashboard/MainFeedSection.tsx |                 {QUIET_LINE} |                 {null}
 import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
 import { NEARBY_MILES, QUIET_LINE, QUIET_MAX_MILES, QUIET_NEAR_MIN, splitFartherAway } from "@/pages/home/fartherAwaySplit";
 import { PARISH_CENTROIDS } from "@/lib/parishCentroids";
 import { haversineMiles, tripMiles } from "@/lib/geo";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
-import { JobCardHeroBand } from "@/components/dashboard/JobCardHeroBand";
 
 // The viewer stands on Lafayette parish's centroid.
 const LAF = { lat: 30.2241, lng: -92.0198 };
@@ -92,14 +89,5 @@ describe("quiet near you: farther jobs up to 50 mi, nearest first, with their di
     const section = blankComments(readFileSync(resolve(__dirname, "../components/dashboard/MainFeedSection.tsx"), "utf8"));
     expect(section).toMatch(/\{QUIET_LINE\}/);
     expect(section).toMatch(/split\.distanceLabels\.get\(job\.id\)/);
-  });
-});
-
-describe("board 6: hero picture band", () => {
-  it("shows the job's own photo, and nothing at all without one (no empty block, no stock picture)", () => {
-    const { container, rerender } = render(<JobCardHeroBand photo="https://x.test/p.jpg" />);
-    expect(container.querySelector("img")?.getAttribute("src")).toBe("https://x.test/p.jpg");
-    rerender(<JobCardHeroBand photo={null} />);
-    expect(container.innerHTML).toBe("");
   });
 });

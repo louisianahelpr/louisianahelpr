@@ -12,7 +12,7 @@
  * @mutate src/lib/i18n/enJobsSettings.ts | "jset.group.post": "When you hire help", | "jset.group.post": "When you post",
  * @mutate src/lib/i18n/enJobsSettings.ts | "jset.availability.desc": "Your weekly hours and 'Available right now'", | "jset.availability.desc": "Weekly hours & the available-now signal",
  * @mutate src/components/profile/earningsTab/MoneyRecordRows.tsx |     { key: "gift_card", title: t("mny.giftCards"), sub: t("mny.giftCardsSub") }, |
- * @mutate src/lib/i18n/enGuest.ts | "g.declutterWhileYouWait": "Browse used items for sale (Declutter)", | "g.declutterWhileYouWait": "Browse Declutter while you wait",
+ * @mutate src/lib/i18n/enPublic.ts | "pub.how.sellSide": "Buy or sell on Declutter", | "pub.how.sellSide": "Declutter",
  * @mutate src/pages/auth/completeProfile/consentMoreToCome.ts |   return isFullProfileRoute(next) && !isAppleAccount(user) && !(profile?.full_name ?? "").trim(); |   return true;
  * @mutate src/pages/auth/completeProfile/consentMoreToCome.ts | declutter\/(?:sell\|move) | declutter\/(?:sell\|move\|wanted\/new)
  */
@@ -204,13 +204,16 @@ describe("Q3-39", () => {
     for (const k of ["mny.giftCards", "mny.giftCardsSub", "mny.referrals", "mny.referralsSub"] as const) expect(esMoneyPages[k], k).toBeTruthy();
   });
 
-  it("FTU-0154: the guest no-jobs link says what Declutter is, in both languages and in the HTML shell", async () => {
-    const { enGuest } = await import("@/lib/i18n/enGuest");
-    const { esGuest } = await import("@/lib/i18n/esGuest");
-    expect(enGuest["g.declutterWhileYouWait"]).toBe("Browse used items for sale (Declutter)");
-    expect(esGuest["g.declutterWhileYouWait"]).toBe("Ver cosas usadas a la venta (Declutter)");
-    expect(read("src/components/dashboard/GuestEmptyStateActions.tsx")).toContain('wordInLang("g.declutterWhileYouWait", "Browse used items for sale (Declutter)")');
-    expect(read("src/lib/browseShellCards.mjs")).toContain(">Browse used items for sale (Declutter)</button>");
+  // Owner 12-21 (quiet list): the empty Jobs page has one button, so its Declutter link is gone;
+  // the How it works sheet is where a guest reads what Declutter is.
+  it("FTU-0154: a guest is told what Declutter is, in both languages, and the empty page has no second link", async () => {
+    const { enPublic } = await import("@/lib/i18n/enPublic");
+    const { esPublic } = await import("@/lib/i18n/esPublic");
+    expect((enPublic as Record<string, string>)["pub.how.sellSide"]).toBe("Buy or sell on Declutter");
+    expect((esPublic as Record<string, string>)["pub.how.sellSide"]).toMatch(/Declutter/);
+    expect(read("src/components/sections/GuestHowItWorks.tsx")).toContain("pub.how.sellSide");
+    expect(read("src/components/dashboard/GuestEmptyStateActions.tsx")).not.toContain("declutterWhileYouWait");
+    expect(read("src/lib/browseShellCards.mjs")).not.toContain("Browse used items for sale");
   });
 
   it("FTU-0109 FTU-0134: 'Two quick steps' only when the gate shows the details form next; the step says what Helpr is", async () => {

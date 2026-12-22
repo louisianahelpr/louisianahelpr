@@ -37,7 +37,6 @@ export const esGuest: Record<keyof typeof enGuest, string> = {
   "g.reportLogin": "Reportar este anuncio",
   "g.howItWorks": "Cómo funciona",
   "g.notifyWorkLands": "Recibir avisos de trabajos",
-  "g.declutterWhileYouWait": "Ver cosas usadas a la venta (Declutter)",
   "g.want.deliver": "Inicie sesión para ver sus entregas",
   "g.reservedTitle": "Alguien está comprando este artículo.",
   "g.reservedBody": "Si no paga a tiempo, vuelve a estar a la venta. Regístrese gratis para guardarlo y enterarse si pasa.",

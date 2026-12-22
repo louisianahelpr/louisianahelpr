@@ -248,6 +248,8 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.pp.payAgain": "Pagar de nuevo",
   "mny.pp.support": "Ayuda de Helpr",
   "mny.pp.chargebackPosterBody": "Usted o su banco disputaron este cargo. Si fue un error, puede pedirle a su banco que retire la disputa, o escribirle a la ayuda de Helpr.",
+  "mny.pp.chargebackHelperBody": "El titular de la tarjeta disputó este cargo con su banco.",
+  "mny.pp.chargebackHelperMoney": "Su pago por este trabajo está retenido mientras el banco decide, y un pago ya enviado puede ser retirado. Si el banco decide a favor del titular de la tarjeta, el dinero se le devuelve y ya no queda pago con qué pagarle a usted. Escriba a la ayuda de Helpr si tiene preguntas.",
   "mny.tools.label": "Herramientas de dinero",
   "mny.tools.taxPdf": "Resumen para impuestos (PDF o CSV)",
   "mny.tools.csv": "Lista de pagos al banco (CSV)",

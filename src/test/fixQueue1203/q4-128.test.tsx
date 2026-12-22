@@ -13,7 +13,7 @@
  * @mutate src/components/profile/WarningsTab.tsx | declutterStrikeEnds.length >= 3 ? t("acct.goodDeclutterPaused") : t("acct.good") | t("acct.good")
  * @mutate src/components/profile/WarningsTab.tsx | "bg-transparent border border-[hsl(var(--olivewood)/0.45)]" | "bg-[hsl(var(--olivewood)/0.15)]"
  * @mutate src/components/profile/WarningsTab.tsx | data-warning-dispute="" | data-x=""
- * @mutate src/components/profile/WarningsTab.tsx | (v.violation_type === "no_show" ? v.job_id : null) | (null as string | null)
+ * @mutate src/components/profile/WarningsTab.tsx | (v.violation_type === "no_show" ? v.job_id : null) | (null as string \| null)
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";

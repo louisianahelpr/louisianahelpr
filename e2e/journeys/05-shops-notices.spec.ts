@@ -231,7 +231,7 @@ test.describe("a Shops order tells each side, by bell and by email", () => {
     await test.step("the shop's ready photo tells the buyer", async () => {
       const path = `${seller.user.id}/shops/handover/${orderId}/ready.jpg`;
       const up = await request.post(`${SUPABASE_URL}/storage/v1/object/shop-handover/${path}`, {
-        headers: { apikey: ANON, Authorization: `Bearer ${seller.access_token}`, "Content-Type": "image/jpeg" },
+        headers: { apikey: ANON, Authorization: `Bearer ${seller.access_token}`, "Content-Type": "image/jpeg", "cache-control": "max-age=31536000" },
         data: READY_PHOTO,
       });
       expect(up.ok(), `ready photo upload: HTTP ${up.status()}`).toBe(true);

@@ -4,7 +4,7 @@
  * not "Last reminder" (reviews stay open 30 days): the message says until when instead.
  * Pure, so review-nag-cron and its guard share it. jobs_notice_email_type (20261221212002) emails these titles.
  */
-export const REVIEW_WINDOW_DAYS = 30;
+const REVIEW_WINDOW_DAYS = 30;
 
 /** "Thu, Dec 31": the last day a review can be written, in Louisiana time (the reviews policy's 30 days). */
 export function reviewUntilLabel(finishedAtIso: string | null | undefined): string | null {

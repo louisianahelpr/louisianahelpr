@@ -4,7 +4,7 @@
  *
  * @mutate src/components/EarningsExport.tsx | if (!rows.length && !other?.length) { | if (!rows.length) {
  * @mutate src/components/EarningsExport.tsx | sumDollars([totNet, ...groups.map((g) => g.total)]) | sumDollars([totNet])
- * @mutate src/lib/otherEarnings.ts | if (isMissingRpcNamed(error, "get_other_earnings_export")) return null; |
+ * @mutate src/lib/otherEarnings.ts | if (isMissingRpcNamed(result.error, "get_other_earnings_export")) return null; |
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

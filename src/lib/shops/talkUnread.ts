@@ -45,8 +45,9 @@ export async function fetchShopTalkSummary(): Promise<ShopTalkSummary> {
  */
 export async function fetchShopTalksUnread(): Promise<number> {
   const res = await supabase.rpc("my_badge_reads", { p_keys: ["shop_talks_unread"] });
-  if (res.error && !isMissingRpcNamed(res.error, "my_badge_reads")) throw res.error;
-  const rows = res.error ? null : (res.data as { shop_talks_unread?: { unread?: unknown }[] | null } | null)?.shop_talks_unread;
+  const rows = isMissingRpcNamed(res.error, "my_badge_reads")
+    ? null
+    : (unwrap(res) as { shop_talks_unread?: { unread?: unknown }[] | null } | null)?.shop_talks_unread;
   const n = Array.isArray(rows) ? rows[0]?.unread : undefined;
   return typeof n === "number" ? n : (await fetchShopTalkSummary()).unread;
 }

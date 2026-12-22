@@ -34,7 +34,7 @@ export function petsSummaryText(pets: JobPetSummary[]): string {
 }
 
 /** The line's words, or null while loading, for a job with no pets, and for anyone signed out. */
-export function useJobPetsText(job: { id: string; category: string }, signedIn: boolean): string | null {
+function useJobPetsText(job: { id: string; category: string }, signedIn: boolean): string | null {
   const { data, isError, error } = useQuery({
     queryKey: queryKeys.jobs.petSummary(job.id),
     enabled: signedIn && job.category === "pet_care",

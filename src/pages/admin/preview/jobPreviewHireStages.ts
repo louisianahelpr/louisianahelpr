@@ -8,7 +8,7 @@
  */
 import type { PreviewSample } from "./jobPreviewSamples";
 
-export type HireStage = "poster_id_before_offer" | "helpr_finish_accepting" | "confirm_window_open" | "reschedule_asked" | "paid_payout_on_way";
+type HireStage = "poster_id_before_offer" | "helpr_finish_accepting" | "confirm_window_open" | "reschedule_asked" | "paid_payout_on_way";
 
 type Job = PreviewSample["job"];
 

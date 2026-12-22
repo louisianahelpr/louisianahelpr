@@ -5154,18 +5154,12 @@ label[for].bg-card,
   padding: 0 !important;
 }
 .money-chip, .money-chip * { color: hsl(var(--foreground)) !important; }
+/* The Jobs feed's rows wear the rust Declutter's prices do (owner 2026-12-21, "Quiet list"). */
+[data-feed-row] .money-chip, [data-feed-row] .money-chip * { color: hsl(var(--sienna-ink)) !important; }
 .money-chip > :first-child { font-size: 1rem !important; font-weight: 700 !important; }
 .job-card-title { font-size: 1rem !important; }
-/* Owner 11-25 (signed-out Jobs: "They take up too much space"; lead: semibold title, ONE meta line; title and price stay
-   16px, the type scale's size, since 17px is off the 11/13/16/20/28 scale, typeAndIconScaleRatchet):
-   the Browse feed's compact rows. From 360px a row's meta is one line (category · place · day · time), whatever its
-   column width; below 360 it keeps the two-line break (Q2222). Guard: src/test/phoneCompactBrowse1125.test.tsx. */
+/* The Jobs feed's title is semibold at 16px, the type scale's size (owner 11-25; typeAndIconScaleRatchet). */
 [data-feed-row] .job-card-title { font-weight: 600 !important; }
-@media (min-width: 360px) {
-  [data-feed-row] .job-card-media-col .job-meta-row { flex-wrap: nowrap; }
-  [data-feed-row] .job-card-media-col .job-meta-row > [data-meta-break] { display: none; }
-  [data-feed-row] .job-card-media-col .job-meta-row > [data-meta-dot] { display: inline; }
-}
 .job-cat-label { padding-left: 1rem; padding-top: 0.75rem; }
 [data-activity-card] div.pt-6 { padding-top: 2.25rem !important; }
 [data-feed-card] .job-cat-label { padding-left: 0.875rem; }

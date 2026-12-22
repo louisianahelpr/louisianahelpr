@@ -2,7 +2,7 @@ import { memo, useCallback } from "react";
 import "@/lib/i18n/enJobCard";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { MapPin, Calendar, Clock, Timer } from "lucide-react";
-import { JobRowChevron } from "./JobRowChevron";
+import { JobQuietRow } from "./JobQuietRow";
 import { hapticLight } from "@/lib/haptics";
 import { JobHelprsChip } from "@/components/job-card/JobHelprsChip";
 import { JobCategoryTab } from "@/components/job/JobCategoryTab";
@@ -10,7 +10,7 @@ import { listingChip, listingDeadline } from "@/lib/listingDeadline";
 import { useExpiryClock } from "@/lib/useExpiryClock";
 import { JobCardRepeatChip } from "./JobCardRepeatChip";
 import { earlyAccessDelayMs } from "@/lib/earlyAccess";
-import { FLEXIBLE_TIME_LABEL, jobStartTimeLabel } from "@/lib/jobDate";
+import { jobStartTimeLabel } from "@/lib/jobDate";
 import { getCity } from "@/lib/locationUtils";
 import { haversineMiles, isCommutableDistance, tripMiles } from "@/lib/geo";
 import { getParishCentroid, getCentroidFromLocation } from "@/lib/parishCentroids";
@@ -19,28 +19,24 @@ import { useDrivingTime } from "@/hooks/useDrivingTime";
 import { prefetchJobDialog } from "./prefetchJobDialog";
 import { formatDistanceLabel, formatDrivingLabel } from "./jobCardDistance";
 import { JobPrice } from "./JobPrice";
-import { JobCardHeroBand } from "./JobCardHeroBand";
 import { JobCardBadge } from "./JobCardBadges";
 import { jobCardInteractiveProps } from "./jobCardInteractiveProps";
-import { JOB_CARD_MEDIA_PAD, JOB_CARD_MEDIA_ROW, JOB_CARD_TEXT_COL, JobCardMedia, JobCardPosterFace } from "./JobCardMedia";
+import { JobCardPosterFace } from "./JobCardMedia";
 import {
   JOB_CARD_BADGE_ROW,
   JOB_CARD_BODY,
-  JOB_CARD_CLIP,
   JOB_CARD_META,
-  JOB_CARD_TITLE_ROW, JOB_CARD_ROW_FRAME, JOB_ROW_BADGE_LINE, JOB_ROW_BODY, JOB_ROW_MEDIA_PAD } from "@/components/job/cardGeometry";
+  JOB_CARD_TITLE_ROW, JOB_CARD_ROW_FRAME } from "@/components/job/cardGeometry";
 import type { JobCardProps } from "./jobCardProps";
-import { jobDayLabel, jobDayLabelShort } from "@/lib/jobDateWindow";
+import { jobDayLabel } from "@/lib/jobDateWindow";
 
-/** A Browse ROW's meta icons (owner 2026-11-27): 12px, the line's own grey. The shell draws the same class. */
-const JOB_ROW_META_ICON = "w-3 h-3 shrink-0";
 
 // Category colors apply ONLY to the category badge pill at the top of
 // the card. The job title itself stays in `text-foreground` (deep
 // charcoal) across all categories so the brand reads consistently and
 // the colored badge stays the single accent in the row. The `accent`
 // gradient tints are kept for the boosted/recommended highlight strip.
-const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: _showApply = true, onSelect, index: _index = 0, isExpanded: _isExpanded = false, onToggleExpand: _onToggleExpand, variant = "default", guestPricing = false, userLat = null, userLng = null, recommended = false, bare = false, hero = false }: JobCardProps) => {
+const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: _showApply = true, onSelect, index: _index = 0, isExpanded: _isExpanded = false, onToggleExpand: _onToggleExpand, variant = "default", guestPricing = false, userLat = null, userLng = null, recommended = false, bare = false }: JobCardProps) => {
   const isGuest = variant === "guest";
   // Jobs in Spanish (A3-3): the card's chips follow the member's language.
 
@@ -166,19 +162,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
   // a clock time, the word "Flexible" if the poster ticked the flag, or null
   // meaning the chip is not rendered. See src/lib/jobDate.ts.
   const timeLabel = jobStartTimeLabel(job.start_time, job.is_flexible_schedule);
-  // The hero card already leads with the job's own photo band; every other card gets the tile.
-  const showMedia = !bare && !(hero && job.photos?.[0]);
-  // Design audit A J2 (owner approved 11-08): every feed card but the photo hero is a hairline ROW (~88 px: 56 px
-  // thumb, one badge, title, two meta lines, price in ink), not a white card. Guard: src/test/jobsHairlineRows.test.tsx.
-  const row = !bare && !(hero && job.photos?.[0]);
-  // A clock time AND the Flexible tick: on a member's row the tag moves to the poster line (owner 2026-10-23: Helprs
-  // must still see "Flexible"; owner: the meta stays ONE line). A guest row has no poster line, so it keeps both inline.
-  const flexibleOnPosterLine = row && !isGuest && !!timeLabel && timeLabel.endsWith(` · ${FLEXIBLE_TIME_LABEL}`);
-  // A row's time: "9 AM" for 9:00 AM (owner 11-25). Visual check 2 (12-03): a guest row's "1 PM · Flexible" was cut with
-  // no ellipsis at 360 ("1 PM · Flexibl"); the clock stays whole and the " · Flexible" after it ends in "…" when the
-  // one line runs out (the town gives first: it shrinks before the "when" group).
-  const rowTime = row && timeLabel ? (flexibleOnPosterLine ? timeLabel.slice(0, -` · ${FLEXIBLE_TIME_LABEL}`.length) : timeLabel).replace(/:00(?= [AP]M)/g, "") : null;
-  const rowTimeSplit = rowTime ? rowTime.indexOf(" · ") : -1;
+  // Every feed card is the quiet row; only the map's pin card (`bare`) is boxed (owner 2026-12-21).
+  const row = !bare;
 
   // NO ENTRY ANIMATION (Q169, owner 2026-09-23: "more cards appear ... they
   // don't all load together"). Each card used to fade and rise in on its own
@@ -207,6 +192,20 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
   // Guest vs signed-in tap/keyboard props (jobCardInteractiveProps.ts, with the guest branch's a11y note).
   const interactiveProps = jobCardInteractiveProps({ isGuest, job, onSelect, handleTap, prefetchHandlers });
 
+  const price = (
+    <JobPrice
+      budget={job.budget}
+      effectiveFee={effectiveFee}
+      urgentFee={job.urgent_fee ?? 0}
+      helpersNeeded={helpersCount} jobStatus={job.status}
+      feeStamp={job}
+      showBudget={showBudget}
+      variant="chip"
+      perVisit={!!job.is_recurring}
+      className="shrink-0 self-start"
+    />
+  );
+
   return (
     <div data-feed-card="" data-feed-row={row ? "" : undefined}
       // h-full: the card is a grid item in both feeds (guest /jobs and the
@@ -217,12 +216,10 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
       // parent (auto height) this resolves to auto, so single-card contexts are
       // unaffected.
       className={
-        bare
-          ? "group relative h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          : row
+        row
           // V-102: a soft tint under the pointer on desktop, so a row reads as something to open.
           ? `${JOB_CARD_ROW_FRAME} transition-colors lg:hover:bg-muted/50`
-          : "group relative h-full rounded-2xl border border-border/60 bg-card cursor-pointer transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 active:scale-[0.99] shadow-[var(--card-shadow)] hover:shadow-[var(--card-hover-shadow)] hover:border-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          : "group relative h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       }
       {...interactiveProps}
     >
@@ -234,39 +231,33 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
           continuous shape. `bare` still clips (the callout bubble itself is
           rounded, and the category rail/tab need SOME edge to align to) but
           carries no paint of its own. */}
-      <div className={bare ? "relative h-full overflow-hidden rounded-lg" : row ? "relative h-full" : JOB_CARD_CLIP}>
-        {/* No category rail: owner 2026-10-18; the category reads from the icon + label. */}
-        {hero && !bare && <JobCardHeroBand photo={job.photos?.[0]} />}
-        {/* Photo-first (owner 2026-10-17, Q2043 + Q2036): the picture leads, the text sits beside it. */}
-        <div className={showMedia ? JOB_CARD_MEDIA_ROW : "contents"}>
-        {showMedia && (
-          <div className={row ? JOB_ROW_MEDIA_PAD : JOB_CARD_MEDIA_PAD}>
-            <JobCardMedia photo={job.photos?.[0]} category={job.category} />
-          </div>
-        )}
-        <div className={showMedia ? JOB_CARD_TEXT_COL : "contents"}>
-        {/* ── BADGE RAIL ── Design audit A J3 (owner approved 11-08): ONE badge, small caps words, no pill or corner
-            tab. Boosted > Urgent > Today > Just in > Recommended (JobCardBadges.tsx). A ROW draws the badge alone above
-            the title (nothing at all when there is none) and names the category on its place line; the photo hero
-            keeps the in-flow rail (badge, then the category label, which is the only item that truncates). History:
-            git log -S "BADGE RAIL" on this file. */}
+      <div className={bare ? "relative h-full overflow-hidden rounded-lg" : "relative h-full"}>
         {row ? (
-          <div data-job-badge-line="" className={JOB_ROW_BADGE_LINE}>
-            <JobCardBadge job={job} justIn={isJustIn} recommended={recommended} />
-          </div>
+          <JobQuietRow
+            job={job} recommended={!!recommended} town={cityState} timeLabel={timeLabel}
+            distance={distanceLabel ? {
+              text: drivingLabel ? `${drivingLabel} · ${distanceLabel}` : distanceLabel,
+              // Spoken without the "~": screen readers say "tilde" or swallow it.
+              spoken: drivingLabel ? `Approximately ${drivingLabel} drive, ${spokenDistance} away` : `Approximately ${spokenDistance} away`,
+            } : null}
+            expiry={expiryText ? { text: expiryText, soon: isExpiringSoon } : null}
+            price={price}
+          />
         ) : (
-          <div className={JOB_CARD_BADGE_ROW}>
-            <JobCardBadge job={job} justIn={isJustIn} recommended={recommended} />
-            {/* ONE component, shared with the activity cards' JobCardShell (see JobCategoryTab). */}
-            <JobCategoryTab category={job.category} flexible />
-            <span aria-hidden className="flex-1 min-w-[8px]" />
-          </div>
-        )}
+        <>
+        {/* The map's pin card (`bare`), the one boxed form left: badge and category on a rail, then title, price, place
+            and when. Design audit A J3 (owner approved 11-08): ONE badge, small caps words (JobCardBadges.tsx). */}
+        <div className={JOB_CARD_BADGE_ROW}>
+          <JobCardBadge job={job} justIn={isJustIn} recommended={recommended} />
+          {/* ONE component, shared with the activity cards' JobCardShell (see JobCategoryTab). */}
+          <JobCategoryTab category={job.category} flexible />
+          <span aria-hidden className="flex-1 min-w-[8px]" />
+        </div>
         {/* Body. `pt-2` is a real gap under the rail, NOT a reservation for
             it — the rail is in flow above, so this padding no longer has to
             guess how tall a badge chip is (the guess it replaces, `pt-6`,
             was already wrong in senior mode). */}
-        <div className={row ? JOB_ROW_BODY : JOB_CARD_BODY}>
+        <div className={JOB_CARD_BODY}>
         {/* Title + price share the top row — price chip is vertically
             centered against the title. The location/date/time meta spans
             the full card width below.
@@ -291,17 +282,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
           >
             {job.title}
           </h2>
-          <JobPrice
-            budget={job.budget}
-            effectiveFee={effectiveFee}
-            urgentFee={job.urgent_fee ?? 0}
-            helpersNeeded={helpersCount} jobStatus={job.status}
-            feeStamp={job}
-            showBudget={showBudget}
-            variant="chip"
-            perVisit={!!job.is_recurring}
-            className="shrink-0 self-start"
-          />
+          {price}
         </div>
 
         {/* Meta row — category lives in the badge above, so this leads
@@ -328,20 +309,10 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               The width the group-job chip needs is bought back below instead —
               see the `is_group_job` chip, which drops its separator and rides
               tighter than the rest of the row. */}
-          {/* Owner 2026-11-27 (signed-out Jobs at 390: "hard to tell the difference between location, category, time,
-              day"; then "keep them ALL ON ONE LINE"): a ROW's one meta line names each part by its look, not by tiny
-              dots. The category is tinted (its tile's colour), then a pin before the town, a calendar before the day
-              ("Sun 11/29" on a phone) and a clock before the time, 10px apart, no "·". Replaces 11-25's no-icon line.
-              10px, not 12: at 375 a long category ("Handyman") with "10 AM" left the town at "New Ib…" with 12px.
-              Guard: src/test/jobRowsPriceAlone1127.test.tsx. FTU-1749: with the distance pill it breaks below 400px ("10 A"). */}
-          <div className={`job-meta-row flex items-center ${row ? "gap-x-2.5" : "gap-x-2"} flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : "max-[359px]:flex-wrap"} overflow-hidden`}>
-            {row && (
-              // No icon before the label (owner 2026-11-17): the row's thumbnail tile already shows it.
-              <JobCategoryTab category={job.category} icon={false} tinted className="shrink-0" />
-            )}
+          <div className={`job-meta-row flex items-center gap-x-2 flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : "max-[359px]:flex-wrap"} overflow-hidden`}>
             {/* Never hidden (owner, 2026-10-08); floor = pin + ~5 letters, not a city's width (owner, 2026-10-19: even "·" spacing). */}
-            <span className={`flex items-center gap-1 min-w-[3.625rem] overflow-hidden${row ? " shrink-[999]" : ""}`}>
-              <MapPin className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
+            <span className="flex items-center gap-1 min-w-[3.625rem] overflow-hidden">
+              <MapPin className="w-2.5 h-2.5 shrink-0" />
               {/* `min-w-0` + `overflow-hidden` + `truncate`, and NOTHING that
                   sets a width. Two wrong answers were tried here first, and the
                   comment records both so neither comes back:
@@ -409,7 +380,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
             {/* The line break below 360px: a full-width, 2px-tall item, so the
                 "when" group starts line two on every card (Q2222). */}
             <span aria-hidden data-meta-break className={`hidden ${distanceLabel ? "max-[399px]:block" : "max-[359px]:block"} basis-full h-0.5`} />
-            {!row && <span data-meta-dot className={`shrink-0 opacity-30 ${distanceLabel ? "max-[399px]:hidden" : "max-[359px]:hidden"}`}>·</span>}
+            <span data-meta-dot className={`shrink-0 opacity-30 ${distanceLabel ? "max-[399px]:hidden" : "max-[359px]:hidden"}`}>·</span>
             {/* Date + time + duration live in ONE no-wrap group so the "when"
                 of a job can never be split across lines — the trio moves
                 together. "Due" is dropped — the date is self-evidently the day
@@ -417,29 +388,18 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
                 start_time is set (most posts leave it blank); the duration
                 chip fills that slot from estimated_hours, which every post
                 collects, so the row always answers "how much of my day?". */}
-            <span className={`inline-flex items-center ${row ? "min-w-0 gap-x-2.5" : "shrink-0 gap-x-2"}`}>
+            <span className="inline-flex shrink-0 items-center gap-x-2">
               {!job.date_needed && !job.start_time ? (
                 <span className="flex items-center gap-1">
-                  <Calendar className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
+                  <Calendar className="w-2.5 h-2.5 shrink-0" />
                   <span className="font-sans">Flexible</span>
                 </span>
               ) : (
                 <>
                   {job.date_needed && (
                     <span className="flex items-center gap-1">
-                      {/* Owner 11-27: a row's icons are back (calendar, clock, pin), in place of the "·" between them. */}
-                      <Calendar className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
-                      {row ? (
-                        // A phone row says "Sun 11/29" so the one line fits at 375; from 640px up, "Sun, Nov 29".
-                        <>
-                          <span className="font-sans whitespace-nowrap sm:hidden">{jobDayLabelShort(job)}</span>
-                          <span className="font-sans whitespace-nowrap hidden sm:inline">{jobDayLabel(job)}</span>
-                        </>
-                      ) : (
-                        <span className="font-sans whitespace-nowrap">
-                          {jobDayLabel(job)}
-                        </span>
-                      )}
+                      <Calendar className="w-2.5 h-2.5 shrink-0" />
+                      <span className="font-sans whitespace-nowrap">{jobDayLabel(job)}</span>
                     </span>
                   )}
                   {/* The start time is never hidden by a width rule (owner,
@@ -452,21 +412,11 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
                       the chip (and its separator) are not rendered at all.
                       Gating on `job.start_time` directly is what used to make
                       a flexible-but-timeless job silently lose its "when". */}
-                  {!row && job.date_needed && timeLabel && <span className="shrink-0 opacity-30">·</span>}
+                  {job.date_needed && timeLabel && <span className="shrink-0 opacity-30">·</span>}
                   {timeLabel && (
-                    <span data-meta-time className={`${row ? "min-w-0" : "shrink-0"} flex items-center gap-1`}>
-                      <Clock className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
-                      {/* A row says "9 AM" for 9:00 AM (owner 11-25, one meta line); the shell does the same. */}
-                      {/* Phone polish C (11-25): a member's row shows the clock only and "Flexible time" rides the poster
-                          line below (at 375 "1 PM · Flexible" was cut to "1 PM · Flexib" and the city to "Baton R…"). */}
-                      {rowTime && rowTimeSplit > 0 ? (
-                        <>
-                          <span className="font-sans whitespace-nowrap">{rowTime.slice(0, rowTimeSplit)}</span>
-                          <span className="font-sans truncate" data-meta-time-tail="">{rowTime.slice(rowTimeSplit)}</span>
-                        </>
-                      ) : (
-                        <span className="font-sans whitespace-nowrap">{rowTime ?? timeLabel}</span>
-                      )}
+                    <span data-meta-time className="shrink-0 flex items-center gap-1">
+                      <Clock className="w-2.5 h-2.5 shrink-0" />
+                      <span className="font-sans whitespace-nowrap">{timeLabel}</span>
                     </span>
                   )}
                 </>
@@ -515,8 +465,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               // is, where, when, or what it pays) and it is the longest, so
               // it is the right thing to drop first.
               <>
-                {!row && <span className="shrink-0 opacity-30 hidden [@media(min-width:400px)]:inline">·</span>}
-                <JobCardRepeatChip job={job} iconClassName={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />{/* JOB-518 */}
+                <span className="shrink-0 opacity-30 hidden [@media(min-width:400px)]:inline">·</span>
+                <JobCardRepeatChip job={job} iconClassName="w-2.5 h-2.5 shrink-0" />{/* JOB-518 */}
               </>
             )}
             {/* Urgency rides the SAME line as the rest of the meta (owner,
@@ -548,9 +498,9 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               <span data-testid="job-card-countdown-slot" className="flex-1 basis-0 min-w-0 h-[1.5em] overflow-hidden flex flex-wrap items-center gap-x-2">
                 <span aria-hidden className="w-0 h-[1.5em]" />
                 <span className={`shrink-0 flex items-center gap-x-2 whitespace-nowrap ${isExpiringSoon ? "text-destructive-ink font-medium" : ""}`}>
-                  {!row && <span className="opacity-30">·</span>}
+                  <span className="opacity-30">·</span>
                   <span className="flex items-center gap-1">
-                    <Timer className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
+                    <Timer className="w-2.5 h-2.5 shrink-0" />
                     <span className="font-sans">{expiryText}</span>
                   </span>
                 </span>
@@ -566,14 +516,12 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               avatarUrl={job.posterAvatarUrl}
               avgRating={job.posterAvgRating}
               reviewCount={job.posterReviewCount}
-              flexibleTag={flexibleOnPosterLine}
             />
           )}
         </div>
         </div>
-        </div>
-        {row && showMedia && <JobRowChevron />}
-      </div>
+        </>
+        )}
 
       {/* Save lives in the job-detail view (open the card to save), so the
           feed card stays clean — no floating bookmark colliding with the

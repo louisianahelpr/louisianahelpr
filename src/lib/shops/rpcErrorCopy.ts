@@ -144,7 +144,15 @@ export const SHOPS_RPC_ERROR_COPY = {
     talk_closed: SC.talk_closed,
     talk_not_found: SC.talk_not_found,
   },
+  shops_talk_context: {
+    not_authenticated: SC.not_authenticated,
+    talk_not_found: SC.talk_not_found,
+  },
+  shops_my_talks_summary: {
+    not_authenticated: SC.not_authenticated,
+  },
   shops_my_talks: {
+    invalid_side: "Something went wrong with that list. Refresh and try again.",
     feature_disabled: SC.feature_disabled,
     not_authenticated: SC.not_authenticated,
   },

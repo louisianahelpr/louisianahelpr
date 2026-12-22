@@ -309,6 +309,15 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.shop.inboxLoading": "Cargando sus chats con tiendas",
   "msg.shop.inboxLabel": "Chats con tiendas",
   // SHO-403: the shop dashboard's Messages row.
+  // SHO-390, SHO-391, SHO-400: what a chat is about, a removed message, older chats.
+  "msg.shop.older": "Ver chats anteriores",
+  "msg.shop.aboutOrder": "Sobre: {item}",
+  "msg.shop.aboutRequest": "Sobre la solicitud: {item}",
+  "msg.shop.aboutMore": "y {n} más",
+  "msg.shop.aboutReady": "Listo {day}",
+  "msg.shop.aboutWanted": "Para el {day}",
+  "msg.shop.aboutItem": "Sobre {item}",
+  "msg.shop.removed": "Eliminado por Louisiana Helpr",
   "msg.shop.dashNew": "Mensajes · {n} nuevos",
   "msg.empty.declutter.goSelling": "Ir a Vendiendo",
   "msg.notifWaitingOne": "Tiene 1 notificación nueva.",

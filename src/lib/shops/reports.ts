@@ -65,6 +65,23 @@ export async function hideReportedShop(shopId: string, reason: string, reportId:
     { action: "close this report", context: { reportId } });
 }
 
+/** SHO-391: one line of a reported chat. Who wrote it is a side, never a name or id. */
+export type ReportedTalkLine = { id: string; side: "buyer" | "shop"; body: string; created_at: string; reported: boolean; removed: boolean };
+
+/** SHO-391: the reported message with up to five messages before and after it. */
+export async function fetchReportedTalk(messageId: string): Promise<ReportedTalkLine[]> {
+  const res = await supabase.rpc("shops_admin_talk_context", { p_message_id: messageId });
+  return ((await adminRpc(res, (a, e) => a.rpcErrorMessage("shops_admin_talk_context", e))) ?? []) as unknown as ReportedTalkLine[];
+}
+
+/** SHO-391: take a reported message out of the chat for both sides, then resolve the report. */
+export async function removeReportedTalkMessage(messageId: string, reportId: string): Promise<void> {
+  const res = await supabase.rpc("shops_admin_remove_talk_message", { p_message_id: messageId, p_report_id: reportId });
+  await adminRpc(res, (a, e) => a.rpcErrorMessage("shops_admin_remove_talk_message", e));
+  unwrapMutation(await supabase.from("reports").update({ status: "resolved" }).eq("id", reportId).select("id"),
+    { action: "close this report", context: { reportId } });
+}
+
 /**
  * Social pages (20261203192627): take one of a shop's links off, or all of them, with the admin's reason. The server
  * keeps a shop_link_removals row per link and tells the owner the reason. The report stays open: a link is a small

@@ -15850,25 +15850,37 @@ export type Database = {
       }
       shop_talk_messages: {
         Row: {
+          about_order_id: string | null
+          about_request_id: string | null
           body: string
           created_at: string
           id: string
+          removed_at: string | null
+          removed_by: string | null
           sender_id: string | null
           sender_side: string
           talk_id: string
         }
         Insert: {
+          about_order_id?: string | null
+          about_request_id?: string | null
           body: string
           created_at?: string
           id?: string
+          removed_at?: string | null
+          removed_by?: string | null
           sender_id?: string | null
           sender_side: string
           talk_id: string
         }
         Update: {
+          about_order_id?: string | null
+          about_request_id?: string | null
           body?: string
           created_at?: string
           id?: string
+          removed_at?: string | null
+          removed_by?: string | null
           sender_id?: string | null
           sender_side?: string
           talk_id?: string
@@ -25468,8 +25480,12 @@ export type Database = {
       shops_open_order_talk: { Args: { p_order_id: string }; Returns: string }
       shops_open_request_talk: { Args: { p_request_id: string }; Returns: string }
       shops_talk_view: { Args: { p_talk_id: string }; Returns: Json }
-      shops_send_talk_message: { Args: { p_talk_id: string; p_body: string }; Returns: string }
-      shops_my_talks: { Args: never; Returns: Json }
+      shops_send_talk_message: { Args: { p_talk_id: string; p_body: string; p_about_order_id?: string; p_about_request_id?: string }; Returns: string }
+      shops_talk_context: { Args: { p_talk_id: string; p_order_id?: string; p_request_id?: string }; Returns: Json }
+      shops_my_talks: { Args: { p_before?: string; p_before_id?: string; p_side?: string }; Returns: Json }
+      shops_my_talks_summary: { Args: never; Returns: Json }
+      shops_admin_talk_context: { Args: { p_message_id: string }; Returns: Json }
+      shops_admin_remove_talk_message: { Args: { p_message_id: string; p_report_id: string }; Returns: boolean }
       shops_mark_talk_read: { Args: { p_talk_id: string }; Returns: undefined }
       shops_block_talk_other: { Args: { p_talk_id: string }; Returns: string }
       shops_admin_clear_links: {

@@ -69,7 +69,7 @@ describe("Q1947: shop chats in Messages, from an order, and reportable", () => {
     }
     const sheet = src("src/components/shops/ShopTalk.tsx");
     expect(sheet).toContain('reportedType="shop_talk_message"');
-    expect(sheet).toContain("{!m.mine && (");
+    expect(sheet).toContain("{!m.mine && !m.removed && (");
     expect(src("src/components/admin/adminReports/reportedShops.ts")).toContain('["shop", "shop_item", "shop_talk_message"]');
   });
 });

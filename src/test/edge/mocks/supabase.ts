@@ -711,6 +711,15 @@ function storageBucket(_bucket: string) {
       if (!s.objects.has(path)) return { data: null, error: { message: "Object not found" } };
       return { data: new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4])]), error: null };
     },
+    // Additive (SHO-327, shop-request-photos.test.ts): one-time upload links and short viewing links.
+    createSignedUploadUrl: async (path: string) => ({
+      data: { path, token: `token-${path}`, signedUrl: `https://mock.supabase.co/upload/${path}` },
+      error: null,
+    }),
+    createSignedUrl: async (path: string, seconds: number) =>
+      store().objects.has(path)
+        ? { data: { signedUrl: `https://mock.supabase.co/sign/${_bucket}/${path}?s=${seconds}` }, error: null }
+        : { data: null, error: { message: "Object not found" } },
     remove: async (paths: string[]) => {
       const s = store();
       s.removeCalls.push(paths);

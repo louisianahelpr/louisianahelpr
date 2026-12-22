@@ -35,7 +35,7 @@ describe("SHO-431: badges explain themselves", () => {
     expect(container.querySelector("li")?.textContent).toBe("Verified shop");
     fireEvent.click(screen.getByRole("button", { name: "Verified shop" }));
     const text = (await screen.findByTestId("shop-badges-explained")).textContent ?? "";
-    expect(text).toMatch(/Verified shop: Payouts are set up, at least 5 different buyers.*isn't an ID check/);
+    expect(text).toMatch(/Verified shop: Payouts are set up, at least 5 different buyers.*doesn't mean we checked anyone's ID/);
     unmount();
     const card = render(<ShopBadgeList badges={{ ...badges, verified: true }} compact />);
     expect(card.container.querySelector("li")?.textContent).toBe("Verified shop");

@@ -18,6 +18,7 @@ import "@/lib/i18n/enShopsBrowse";
 import { customDayText, fetchMyCustomRequests, type CustomRequest } from "@/lib/shops/customRequests";
 import { closeCustomRequest, formatCents } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { ShopRequestPhotoRow } from "./ShopRequestPhotos";
 import ShopCustomQuoteForm from "./ShopCustomQuoteForm";
 import ShopCustomOrderForm from "./ShopCustomOrderForm";
 import { OrderStatusPill } from "./ShopOrderCard";
@@ -128,6 +129,8 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
         <p className="text-ds-13" data-testid="shop-custom-request-reopened">{t("shb.req.reopened")}</p>
       )}
       <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{r.description}</p>
+      {/* SHO-327: the buyer's photos, on both sides' cards. */}
+      {(r.photo_count ?? 0) > 0 && <ShopRequestPhotoRow requestId={r.id} count={r.photo_count ?? 0} />}
       {r.wanted_date && <p className="text-ds-13">{t("shb.cr.wantedBy", { date: dayText(r.wanted_date) })}</p>}
       {/* SHO-323: the first day the shop can have it ready, on both sides' cards. */}
       {r.ready_from && <p className="text-ds-13">{t("shb.custom.readyFromDay", { date: customDayText(r.ready_from) })}</p>}

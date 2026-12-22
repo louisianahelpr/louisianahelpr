@@ -33,6 +33,11 @@ export async function purgeShopPermitFiles(admin: HandoverPurgeClient, limit = 5
   return purgeDueFiles(admin, "user-documents", limit, (args) => admin.rpc("shops_permit_files_due", args), "shops_permit_files_due");
 }
 
+/** SHO-327: custom request photos 90 days after the request ended, and uploads that never finished (a day old). */
+export async function purgeShopRequestPhotos(admin: HandoverPurgeClient, limit = 500): Promise<PurgeResult> {
+  return purgeDueFiles(admin, "shop-request-photos", limit, (args) => admin.rpc("shop_request_photos_due", args), "shop_request_photos_due");
+}
+
 async function purgeDueFiles(
   admin: HandoverPurgeClient,
   bucket: string,

@@ -129,6 +129,31 @@ describe("declutter-photo-purge", () => {
     expect(permitCalls()).toHaveLength(0);
   });
 
+  // SHO-327 (20261222070303): the same run removes custom request photos 90 days after their request ends.
+  it("the cron's run removes the request photos that are due, a member's own call never does", async () => {
+    const OLD = "22222222-2222-2222-2222-222222222222/shop-requests/33333333-3333-3333-3333-333333333333/a";
+    const REOPENED = "22222222-2222-2222-2222-222222222222/shop-requests/33333333-3333-3333-3333-333333333333/b";
+    scenario.rpc.declutter_photo_purge_due = [];
+    scenario.rpc.declutter_handover_photos_due = [];
+    scenario.rpc.shops_permit_files_due = [];
+    scenario.rpc.shop_request_photos_due = (a?: unknown) =>
+      (a as { p_paths?: string[] }).p_paths ? [{ storage_path: OLD }] : [{ storage_path: OLD }, { storage_path: REOPENED }];
+    const res = await run(await load());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, request_photos_due: 2, request_photos_removed: 1 });
+    expect(scenario.storage.removeCalls).toEqual([[OLD]]);
+    const calls = () => (scenario.rpcCalls ?? []).filter((c) => c.name === "shop_request_photos_due");
+    expect(calls().map((c) => c.args)).toEqual([{ p_limit: 500 }, { p_limit: 2, p_paths: [OLD, REOPENED] }]);
+
+    resetSupabaseMock();
+    recheckAll();
+    scenario.authUser = { id: SELLER };
+    declutterOn();
+    scenario.rpc.declutter_photo_purge_due = [];
+    expect((await run(await load(), "Bearer user-jwt")).status).toBe(200);
+    expect(calls()).toHaveLength(0);
+  });
+
   it("a member the declutter switch is off for is refused before any claim", async () => {
     scenario.authUser = { id: SELLER };
     const fn = await load();

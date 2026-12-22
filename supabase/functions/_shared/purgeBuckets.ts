@@ -82,6 +82,8 @@ export const IDENTITY_SUBFOLDERS = [
   // shop-photos-held bucket at the same path; they go with the account too.
   { bucket: "shop-photos-held", folder: "shops" },
   { bucket: "shop-photos-held", folder: "shop-items" },
+  // SHO-327 (20261222070303): the photos a buyer added to custom requests, in the PRIVATE shop-request-photos bucket.
+  { bucket: "shop-request-photos", folder: "shop-requests" },
   // NOT here on purpose: Shops ready photos (20261018211820, the PRIVATE shop-handover
   // bucket, <uid>/shops/handover/<order>/) are the handover evidence of an order that
   // survives the account (parties SET NULL), as the helpr-tasks task photos are.
@@ -116,7 +118,7 @@ export const IDENTITY_SUBFOLDERS = [
  * empty this list and set the EXACT check in
  * src/test/declutterPhotosPurged.test.ts to [] in the same commit.
  */
-export const SUBFOLDER_BUCKETS_MAY_NOT_EXIST_YET: readonly string[] = ["declutter-handover", "helpr-tasks", "listing-photos", "declutter-photos-held"];
+export const SUBFOLDER_BUCKETS_MAY_NOT_EXIST_YET: readonly string[] = ["declutter-handover", "helpr-tasks", "listing-photos", "declutter-photos-held", "shop-request-photos"];
 
 /**
  * Splits the subfolder buckets Storage does not have into the ones whose

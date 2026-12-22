@@ -20580,6 +20580,7 @@ export type Database = {
       declutter_my_cart: {
         Args: never
         Returns: {
+          buyer_state: Json | null
           checkout_by: string
           closed_at: string | null
           delivery_cents: number | null

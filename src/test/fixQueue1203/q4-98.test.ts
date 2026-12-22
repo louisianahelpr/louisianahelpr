@@ -15,11 +15,15 @@
  * @mutate src/lib/declutter/declutterTodos.ts |     if (priced.length === 0) { |     if (priced.length === -1) {
  * @mutate src/lib/declutter/declutterTodos.ts |     if (l.pickup_booked === false) { |     if (l.pickup_booked === null) {
  * @mutate supabase/functions/_shared/smsPolicy.ts | "/declutter?tab=buying", "/declutter?tab=selling"]); | ]);
+ *   FTU-1150 a booked, paid order is the buyer's to-do only while it waits on them (buyer_state, 20261221204001; PGlite:
+ *            node src/test/pglite/ftu1150BuyerState.pglite.mjs).
+ *
+ * @mutate src/lib/declutter/declutterTodos.ts |     if (!seller && l.buyer_state) { |     if (!seller && l.buyer_state && false) {
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { declutterTodos } from "@/lib/declutter/declutterTodos";
-import type { CartLine, MyOffer } from "@/lib/declutter/api";
+import type { BuyerState, CartLine, MyOffer } from "@/lib/declutter/api";
 import type { MyRefundTodo } from "@/lib/declutter/refundRequests";
 import { buildSmsBody, smsLinkPath } from "../../../supabase/functions/_shared/smsPolicy";
 import { blankSqlComments } from "../helpers/blankNonCode";
@@ -111,6 +115,38 @@ describe("Q4-98 DEC-475: a paid pickup with no time booked", () => {
 
 const MIG = "supabase/migrations/";
 const newest = (re: RegExp) => readdirSync(MIG).filter((f) => f.endsWith(".sql")).sort().filter((f) => re.test(readFileSync(MIG + f, "utf8"))).pop() as string;
+
+describe("FTU-1150: a booked, paid order asks the buyer only when it is their move", () => {
+  const none: BuyerState = { set_out_at: null, picked_up_at: null, confirmed_at: null, seller_confirmed_at: null, no_show_reported_at: null, buyer_no_show_answer_by: null, needs_time: false, move_asked: false, delivered_at: null, late_from: null };
+  const title = (over: Partial<CartLine>, s: Partial<BuyerState> = {}) =>
+    rows([line({ pickup_booked: true, pickup_at: inHours(20), ...over, buyer_state: { ...none, ...s } })], [], NOW)[0]?.item.title ?? null;
+  it("porch: only once it is set out, until it is picked up", () => {
+    expect(title({ handover: "porch" })).toBeNull();
+    expect(title({ handover: "porch" }, { set_out_at: inHours(-1) })).toBe("Pick up Brass lamp from the porch");
+    expect(title({ handover: "porch" }, { set_out_at: inHours(-1), picked_up_at: inHours(-0.5) })).toBeNull();
+  });
+  it("home and meetup: from an hour before the time, or once the seller confirmed", () => {
+    expect(title({})).toBeNull();
+    expect(title({ handover: "meetup", pickup_at: inHours(0.9) })).toBe('Tap "I got it" for Brass lamp');
+    expect(title({}, { seller_confirmed_at: inHours(-1) })).toBe('Tap "I got it" for Brass lamp');
+    expect(title({ pickup_at: inHours(-1) }, { confirmed_at: inHours(-0.5) })).toBeNull();
+    expect(title({ pickup_at: inHours(-1) }, { no_show_reported_at: inHours(-0.5) })).toBeNull();
+  });
+  it("the seller's own delivery: a time to pick, a new time, late, dropped off", () => {
+    const sd = { handover: "seller_delivery" as const, pickup_booked: null, pickup_at: null };
+    expect(title(sd)).toBeNull();
+    expect(title(sd, { needs_time: true })).toBe("Pick a delivery time for Brass lamp");
+    expect(title(sd, { move_asked: true })).toBe("The seller asked for a new delivery time for Brass lamp");
+    expect(title(sd, { late_from: inHours(1) })).toBeNull();
+    expect(title(sd, { late_from: inHours(-1) })).toBe("Did Brass lamp arrive?");
+    expect(title(sd, { delivered_at: inHours(-1) })).toBe('Tap "I got it" for Brass lamp');
+  });
+  it("shipping never asks the buyer; a missed-pickup report does, while they can answer", () => {
+    expect(title({ handover: "ship", pickup_booked: null, pickup_at: null })).toBeNull();
+    expect(title({}, { buyer_no_show_answer_by: inHours(5) })).toBe("The seller says you missed the pickup for Brass lamp");
+    expect(title({}, { buyer_no_show_answer_by: inHours(-5) })).toBeNull();
+  });
+});
 
 describe("Q4-98 DEC-456 / DEC-457: Declutter texts", () => {
   it("DEC-456 the newest sms_kind_for files the declutter_sales checkout reminders as needs-you, and the trigger takes declutter_sales", () => {

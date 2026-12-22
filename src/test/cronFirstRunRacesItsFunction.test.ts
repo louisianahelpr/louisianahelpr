@@ -16,15 +16,15 @@
  * with the migration applied 3x; 5 FAIL on main). This guard pins, from the
  * NEWEST definition, that the grace stays narrow.
  *
- * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |           (resp.status_code = 404\n |           (resp.status_code >= 400\n
- * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |                            AND resp.created < f.first_seen + interval '30 minutes')) AS first_run_grace, |                            AND true) AS first_run_grace,
- * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |                            AND resp.created >= f.first_seen - interval '20 minutes'\n |                            AND true\n
- * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |         IF r.later_success THEN | IF true THEN
- * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |         ELSIF r.created > now() - interval '30 minutes' THEN | ELSIF true THEN
- * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |         ELSIF r.created > now() - interval '30 minutes' THEN | ELSIF r.created > now() - interval '45 minutes' THEN
- * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |            LEAST(now(), (SELECT min(h.created_at) FROM public.cron_http_requests h WHERE h.jobname = j.jobname)) | now()
+ * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |           (resp.status_code = 404\n |           (resp.status_code >= 400\n
+ * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |                            AND resp.created < f.first_seen + interval '30 minutes')) AS first_run_grace, |                            AND true) AS first_run_grace,
+ * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |                            AND resp.created >= f.first_seen - interval '20 minutes'\n |                            AND true\n
+ * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |         IF r.later_success THEN | IF true THEN
+ * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |         ELSIF r.created > now() - interval '30 minutes' THEN | ELSIF true THEN
+ * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |         ELSIF r.created > now() - interval '30 minutes' THEN | ELSIF r.created > now() - interval '45 minutes' THEN
+ * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |            LEAST(now(), (SELECT min(h.created_at) FROM public.cron_http_requests h WHERE h.jobname = j.jobname)) | now()
  * @mutate supabase/migrations/20261012202854_cron_first_run_404_grace.sql |     SELECT j.jobname, '-infinity'::timestamptz FROM cron.job j WHERE j.jobname IS NOT NULL | SELECT j.jobname, now() FROM cron.job j WHERE j.jobname IS NOT NULL
- * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |                             'first_run_404_skipped', v_grace, |                             'first_run_404_skipped_x', v_grace,
+ * @mutate supabase/migrations/20261221203080_auto_expire_gateway_retry.sql |                             'first_run_404_skipped', v_grace, |                             'first_run_404_skipped_x', v_grace,
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

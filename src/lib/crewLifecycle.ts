@@ -12,6 +12,7 @@ import { JOB_TIMEZONE } from "@/lib/jobDate";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { getLang } from "@/lib/i18n/language";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
+import { APPROVAL_WINDOW_HOURS } from "../../supabase/functions/_shared/escrowTiming";
 
 /**
  * A CREW MEMBER'S OWN LIFECYCLE (Q1382, owner 2026-10-05: group jobs ON at
@@ -455,4 +456,28 @@ export function showCrewReport(
   if (job.disputed_at || job.status === "disputed" || job.status === "completed" || job.poster_completed_at) return false;
   if (step === "done") return !slot.poster_confirmed_completion_at;
   return step === "arrive" || step === "awaiting_poster" || step === "finish";
+}
+
+/**
+ * JOB-508 (owner 2026-12-22): a member who finished before the rest of the crew is approved on their own 24 hours after
+ * their Done, when the poster neither confirmed nor reported a problem (approve_early_crew_members, 20261222200206).
+ * The deadline as "Fri, Dec 25 at 3:00 PM" (Louisiana time), or null when none is running for this member.
+ */
+export function crewApprovedAloneBy(
+  slot: Pick<CrewSlot, "helper_completed_at" | "poster_confirmed_completion_at">,
+  job: { status?: string | null; helper_completed_at?: string | null },
+): string | null {
+  if (!slot.helper_completed_at || slot.poster_confirmed_completion_at || job.status !== "in_progress") return null;
+  // The Helpr whose Done finished the crew waits for the whole job's approval, as a job with one Helpr does.
+  if (job.helper_completed_at && Date.parse(slot.helper_completed_at) >= Date.parse(job.helper_completed_at)) return null;
+  const by = new Date(Date.parse(slot.helper_completed_at) + APPROVAL_WINDOW_HOURS * 3_600_000);
+  const locale = getLang() === "es" ? "es-US" : "en-US";
+  const day = by.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric", timeZone: JOB_TIMEZONE });
+  const time = by.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: JOB_TIMEZONE });
+  return wordInLang("jw.dayAtTime", `${day} at ${time}`, { day, time });
+}
+
+/** The poster's line under a member whose part waits for them. */
+export function crewConfirmByNote(when: string): string {
+  return wordInLang("jw.crewConfirmBy", `Confirm by ${when}, or their part is approved on its own. If something is wrong, report a problem before then.`, { when });
 }

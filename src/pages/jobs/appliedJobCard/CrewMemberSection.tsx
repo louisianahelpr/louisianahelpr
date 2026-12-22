@@ -19,6 +19,7 @@ import { useCrewSlot } from "@/hooks/useCrewSlot";
 import {
   CrewActionError,
   confirmCrewSpot,
+  crewApprovedAloneBy,
   crewBackoutClosesAt,
   crewBackoutNote,
   crewMemberMarkArrival,
@@ -363,6 +364,7 @@ export function CrewMemberSection({
       <JobStepPrimaryButton icon={CheckCircle2} label="Part done" onClick={() => {}} disabled tone="done" />
     ) : null;
 
+  const approvedAloneBy = crewApprovedAloneBy(slot, job);
   const STATUS: Record<CrewMemberStep, string> = {
     confirm: CREW_ACCEPT_COPY.hint,
     waiting_for_crew: CREW_ACCEPT_COPY.onCrewWaiting,
@@ -378,7 +380,10 @@ export function CrewMemberSection({
       // A3-33 (audit 11-01): each member is confirmed and paid on their own (JOBS-3), not when the whole crew finishes.
       : slot.poster_confirmed_completion_at
         ? "Your work is confirmed. Your pay goes out on its own."
-        : "Your part is done. The person who posted this job confirms your work next.",
+        : approvedAloneBy
+          // JOB-508: an early finisher never waits on the rest of the crew, or on a tap that doesn't come.
+          ? wordInLang("jw.crewDoneBy", `Your part is done. The person who posted this job confirms your work next. If they don't by ${approvedAloneBy}, it's approved on its own.`, { when: approvedAloneBy })
+          : wordInLang("jw.crewDoneWait", "Your part is done. The person who posted this job confirms your work next."),
   };
 
   // Chip order as the single-Helpr rows (OnSiteStep, RevisionStep): Report a problem first ("all the way on the left"),

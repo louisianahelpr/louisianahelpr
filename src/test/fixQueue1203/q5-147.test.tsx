@@ -230,6 +230,8 @@ describe("Q5-147", () => {
     expect(dockItems).not.toMatch(/Shops and Homes wear a "Soon" tag while/);
     expect(nav).not.toMatch(/Shops and Homes, while not open to everyone, wear a small "Soon" tag/);
     expect(nav).not.toMatch(/GateSheet is still used elsewhere/);
+    // FTU-0902 (12-21): the tag no dock tab could show is gone from the code, not only from the comments.
+    expect(`${dockItems}\n${nav}`).not.toMatch(/comingSoon|data-dock-soon|soon\.short/);
     expect(help).not.toMatch(/AppTopBar \(phone\)/);
     expect(store).not.toMatch(/which lives in AppTopBar/);
     // The places the comments now name really are true: AppTopBar mounts neither the Help entry nor the Create sheet.
@@ -285,7 +287,8 @@ describe("Q5-147 review round 2", () => {
     for (const f of ["src/components/MobileNav.tsx", "src/components/mobileNav/dockItems.ts"]) {
       const text = raw(f);
       expect(text).not.toMatch(/reported for removal/);
-      expect(text).toMatch(/see FTU-0179/);
+      // FTU-0902 deleted the branch these comments used to explain.
+      expect(text).not.toMatch(/unreachable/);
     }
   });
 });

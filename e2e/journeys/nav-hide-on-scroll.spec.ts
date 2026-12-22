@@ -349,8 +349,7 @@ test(`${scrollName("tab-order", "poster")} · a hidden dock is taken out of the 
  *
  * The tabs themselves are the owner's 11-14 dock (src/components/mobileNav/dockItems.ts phoneDockItems): Home, Jobs,
  * Declutter, Shops, Homes, with Messages and You on the top row. Shops and Homes are listed only for a viewer who can
- * preview them (owner 11-16 M8/M9: hidden from members until they launch; testers keep them) and then wear a "Soon"
- * tag (name "Shops, Soon", the tag in [data-dock-soon]). e2e-journeys 44101977703 (2026-11-17) failed here still
+ * see them (owner 11-16 M8/M9 and 11-17: hidden from everyone until they launch), and never wear a "Soon" tag (FTU-0902). e2e-journeys 44101977703 (2026-11-17) failed here still
  * expecting the 11-09 "Messages · You" dock: tabs=["Home","Jobs","Declutter","Shops, Soon","Homes, Soon"].
  */
 const PHONE_DOCK = ["Home", "Jobs", "Declutter", "Shops", "Homes"];
@@ -369,7 +368,7 @@ for (const width of [320, 375]) {
           // The words a tab paints: its text minus its count badge.
           const words = [...el.querySelectorAll<HTMLElement>("*")].concat(el)
             .flatMap((n) => [...n.childNodes].filter((c) => c.nodeType === 3).map((c) => ({ c, parent: n })))
-            .filter(({ parent }) => !parent.closest("[data-dock-badge]") && !parent.closest("[data-dock-soon]"))
+            .filter(({ parent }) => !parent.closest("[data-dock-badge]"))
             .map(({ c }) => (c.textContent ?? "").trim())
             .join("");
           return { name: el.getAttribute("aria-label") ?? "", words, icon: !!el.querySelector("svg"), left: r.left, right: r.right, w: r.width };

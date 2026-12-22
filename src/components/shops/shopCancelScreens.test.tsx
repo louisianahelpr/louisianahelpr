@@ -19,7 +19,7 @@
  *     expect with a buyer cancel.
  *
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const open = order.status === "accepted" && !!order.captured_at && !order.handed_over_at; |   const open = order.status === "accepted";
- * @mutate src/components/shops/ShopOrderCancel.tsx |     cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.isLoading, |     cancellable: open && !handover.isLoading,
+ * @mutate src/components/shops/ShopOrderCancel.tsx |     cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.data?.no_show_at && !handover.isLoading, |     cancellable: open && !handover.isLoading,
  * @mutate src/components/shops/ShopOrderCancel.tsx |           if (q?.can_cancel) cancel.mutate(q.free ? "free" : "late"); |           if (q?.can_cancel) cancel.mutate("free");
  * @mutate src/components/shops/ShopOrderCancel.tsx |         setChanged(true);\n        void quote.refetch();\n        return; |         setChanged(true);
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const noShowOpen = inPerson && (markedReady \|\| isServiceOrder(order)) && today > order.ready_date; |   const noShowOpen = true;
@@ -236,7 +236,7 @@ describe("the shop's Cancel order and Buyer didn't show (M3)", () => {
     // SHO-196: work at the buyer's place says nobody was there; another service keeps the missed-appointment words.
     fireEvent.click(await screen.findByRole("button", { name: "Nobody was there" }));
     const home = await screen.findByRole("dialog", { name: "Couldn't do the work?" });
-    expect(within(home).getByText(/counts as a late cancel/)).toBeTruthy();
+    expect(within(home).getByText(/^Only report this if you went on the booked day/)).toBeTruthy();
     cleanup();
     orders.fetchShopOrders.mockResolvedValue([
       order({ id: "svc2", ready_date: "2020-01-02", shop_order_lines: [{ id: "l1", item_id: "i1", title: "Haircut", kind: "service", unit_cents: 5000, quantity: 1, line_cents: 5000 }] as ShopOrder["shop_order_lines"] }),
@@ -244,7 +244,7 @@ describe("the shop's Cancel order and Buyer didn't show (M3)", () => {
     renderAt("/shops/dashboard", <ShopDashboardPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Buyer didn't show" }));
     const dialog = await screen.findByRole("dialog", { name: "The buyer didn't come?" });
-    expect(within(dialog).getByText(/^A missed appointment counts as a late cancel/)).toBeTruthy();
+    expect(within(dialog).getByText(/^Only report this if they really weren't there\. The buyer has 48 hours/)).toBeTruthy();
   });
 
   it("Buyer didn't show: only in person, only marked ready, only after the ready date", async () => {
@@ -349,7 +349,7 @@ describe("ml-sho-04: cancel screens", () => {
     renderAt("/shops/dashboard", <ShopDashboardPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Buyer wasn't there" }));
     const dialog = await screen.findByRole("dialog", { name: "The buyer wasn't there?" });
-    expect(within(dialog).getByText(/^A missed delivery counts as a late cancel/)).toBeTruthy();
+    expect(within(dialog).getByText(/^Only report this if you went and they weren't there\. The buyer has 48 hours/)).toBeTruthy();
   });
 
   it("SHO-316: the dialog shows what was paid and what comes back as rows, and a failed quote can be asked again", async () => {

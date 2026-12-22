@@ -25613,6 +25613,14 @@ export type Database = {
         Args: { p_order_id: string; p_photo_path: string }
         Returns: Json
       }
+      shops_contest_no_show: {
+        Args: { p_note?: string; p_order_id: string; p_photo_path?: string }
+        Returns: Json
+      }
+      shops_report_problem_after_handover: {
+        Args: { p_note: string; p_order_id: string; p_photo_path?: string }
+        Returns: Json
+      }
       shops_report_not_received: {
         Args: { p_note: string; p_order_id: string; p_photo_path?: string | null }
         Returns: Json

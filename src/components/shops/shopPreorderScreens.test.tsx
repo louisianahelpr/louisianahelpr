@@ -1,5 +1,5 @@
 /**
- * @mutate src/components/shops/ShopHandoverActions.tsx |     : !service ? addDays(order.ready_date, -1) : null; |     : null;
+ * @mutate src/components/shops/ShopHandoverActions.tsx | order.preorder_item_id ? preorderReadyFrom(order.ready_date) : null; | preorderReadyFrom(order.ready_date);
  * Shops preorder screens (migration 20261108184654; owner 11-08):
  *
  *  1. The shop's settings: "Sell as a preorder" sends ready-by, goal + goal date and limit to shops_set_item_preorder
@@ -178,9 +178,10 @@ describe("the shop's ready tap on a preorder", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByTestId("shop-handed-over")).toBeNull();
   });
-  it("S032: a regular order's ready tap waits until the day before its ready date", async () => {
+  it("SHO-273: a regular order can be marked ready once it is accepted, and the shop reads what the tap does", async () => {
     wrap(<ShopHandoverActions order={order({ ready_date: "2099-12-15", preorder_item_id: null })} side="shop" userId="s1" />);
-    expect((await screen.findByTestId("shop-preorder-ready-from")).textContent).toBe("You can mark it ready from Dec 14, the day before it's due.");
-    expect(screen.queryByRole("button", { name: "Mark ready" })).toBeNull();
+    expect(await screen.findByRole("button", { name: "Mark ready" })).toBeInTheDocument();
+    expect(screen.getByTestId("shop-ready-tap-line").textContent).toMatch(/^Tells the buyer it's ready/);
+    expect(screen.queryByTestId("shop-preorder-ready-from")).toBeNull();
   });
 });

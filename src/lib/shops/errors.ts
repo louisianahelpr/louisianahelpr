@@ -335,6 +335,10 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   order_finish_failed: "Something went wrong finishing this order. Please try again.",
   not_live_yet: "This isn't ready yet. Try again in a few minutes.",
   // SHO-255 review (20261209091011): a report the buyer took back (shops_report_digital_problem, shops_report_not_received).
+  // SHO-263 / SHO-300 / SHO-364 (20261222200302).
+  no_show_reported: 'The shop says you missed this order. If you were there, tap "I was there".',
+  no_show_answer_closed: "The 48 hours to answer are over. If you were there, contact support.",
+  problem_window_closed: "The 24 hours to report a problem are over. Contact support and we will help.",
   withdrawn_report: "You took this report back, so it can't be sent again. To tell us more, contact support.",
 };
 

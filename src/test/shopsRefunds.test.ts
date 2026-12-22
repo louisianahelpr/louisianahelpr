@@ -41,7 +41,7 @@ const body = (name: string) => {
 };
 const EDGE = blankComments(readFileSync(join(ROOT, "supabase/functions/shop-checkout/index.ts"), "utf8"));
 
-const REFUND_PATHS = ["shops_buyer_cancel_order", "shops_shop_cancel_order", "shops_report_no_show", "shop_refund_sweep",
+const REFUND_PATHS = ["shops_buyer_cancel_order", "shops_shop_cancel_order", "shop_settle_no_show", "shop_refund_sweep",
   "shops_admin_refund_order", "shops_admin_pay_shop"];
 
 describe("Shops M3: refunds and cancels decide under the row lock, Stripe after commit", () => {

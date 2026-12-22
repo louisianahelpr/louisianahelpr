@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * HISTORICAL: 20261222200303 (SHO-273, owner 2026-12-22) removed this gate; the rule now is in shopsMoneyRules.pglite.mjs.
  * PGlite proof for 20261216191700_shops_ready_tap_from_day_before.sql (Shops audit 12-03, SHO-080 server half).
  *
  *   node src/test/pglite/shopsReadyTapFromDayBefore.pglite.mjs                     # ALL PASS (migration 3x)

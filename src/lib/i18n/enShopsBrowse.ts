@@ -409,6 +409,7 @@ export const enShopsBrowse = {
   // SHO-258: a pending shop payout (true whether it waits on payout setup, an admin payout hold or a review), and one an admin is holding.
   "shb.payout.pending": "{amount} is owed to you{debt}. We send it to your payout account once it's set up and nothing is holding it.",
   "shb.payout.pendingReady": "{amount} is being sent to your payout account{debt}. Most banks show it in 2 to 5 business days.",
+  "shb.payout.pendingWait": "{amount} is yours{debt}. We send it {when}, once the buyer's time to report a problem is over.",
   "shb.payout.pendingNeedsSetup": "{amount} is waiting for you{debt}. Add your bank to get it.",
   "shb.payout.pendingChecking": "{amount} is waiting for you{debt}. Stripe is checking your bank, and we send it when that's done.",
   "shb.payout.pendingBlocked": "{amount} is waiting for you{debt}. It stays safe here until payouts open.",

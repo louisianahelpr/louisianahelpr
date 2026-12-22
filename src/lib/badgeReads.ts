@@ -34,7 +34,7 @@ export const shopRequestsKey = (uid: string): readonly unknown[] => ["shops", "r
  * DEC-465: "seller_asks" is a seller's questions, trade offers, bundle asks and buyer reports waiting (no old single
  * call). SHO-241: "shop_requests" is a shop's custom requests waiting for its answer (no old single call either).
  */
-export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks" | "shop_requests";
+export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks" | "shop_requests" | "schedule_asks";
 
 /** The React Query key each section is seeded into: the key its screens and the old single call use. */
 export function badgeSectionKey(section: BadgeSection, uid: string): readonly unknown[] {
@@ -53,6 +53,9 @@ export function badgeSectionKey(section: BadgeSection, uid: string): readonly un
       return ["shops", "shop-orders", uid];
     case "seller_asks":
       return sellerAsksKey(uid);
+    case "schedule_asks":
+      // JOB-206: the job ids the Posted / Working lists read (useActivityData).
+      return ["activity", "scheduleAsks", uid];
     case "shop_requests":
       return shopRequestsKey(uid);
   }

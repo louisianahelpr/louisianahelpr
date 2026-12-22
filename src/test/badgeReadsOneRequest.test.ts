@@ -37,7 +37,7 @@ const FREE = [
   { item_id: "f1", created_at: "2026-11-01T11:00:00Z", declutter_items: { title: "Patio chairs" } },
 ];
 const ORDER = { id: "so1", status: "held", accept_by: "2099-01-01T00:00:00Z", total_cents: 1240, shop_order_lines: [{ title: "Pecan pralines" }] };
-const ALL_SECTIONS = { cart: [], offers: [], refund_todos: [REFUND()], free_asks: FREE, backout: [], shop_orders: [ORDER], seller_asks: [] };
+const ALL_SECTIONS = { cart: [], offers: [], refund_todos: [REFUND()], free_asks: FREE, backout: [], shop_orders: [ORDER], seller_asks: [], schedule_asks: [] };
 
 vi.mock("@/hooks/useActivityData", () => ({
   CORE_STALE: 60_000,
@@ -79,7 +79,7 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 
 // SHO-230 (12-15): the shop's orders are two reads (the open ones, then the newest 100 finished ones).
-const OLD_CALLS = ["rpc:declutter_my_cart", "rpc:declutter_my_offers", "rpc:declutter_my_refund_todos", "from:declutter_free_requests", "from:backout_notices", "from:shop_orders", "from:shop_orders"];
+const OLD_CALLS = ["rpc:declutter_my_cart", "rpc:declutter_my_offers", "rpc:declutter_my_refund_todos", "from:declutter_free_requests", "from:backout_notices", "from:job_schedule_change_requests", "from:shop_orders", "from:shop_orders"];
 const WANT_TODOS = ["Answer a refund request", "Pick who gets Patio chairs"];
 
 let lastQc: QueryClient | null = null;
@@ -111,7 +111,7 @@ describe("the To-do badge's one read (my_badge_reads)", () => {
     await waitFor(() => expect(titles(result)).toEqual(expect.arrayContaining(WANT_TODOS)));
     expect(titles(result).some((t) => /Pecan pralines/.test(t))).toBe(true);
     await settle();
-    expect(rig.keys).toEqual([["backout", "cart", "delivery_online", "free_asks", "offers", "refund_todos", "seller_asks", "shop_orders", "shop_requests"]]); // DEC-465: seller_asks has no old call; SHO-241: nor shop_requests
+    expect(rig.keys).toEqual([["backout", "cart", "delivery_online", "free_asks", "offers", "refund_todos", "schedule_asks", "seller_asks", "shop_orders", "shop_requests"]]); // DEC-465: seller_asks has no old call; SHO-241: nor shop_requests
     expect(rig.calls).toEqual(["rpc:my_badge_reads"]);
     // Inventory floor: the read covers all six sections this guard counts.
     expect(rig.keys[0].length).toBeGreaterThan(5);

@@ -60,6 +60,8 @@ const shopOrdersApi = () => loadModule(() => import("@/lib/shops/orders"));
 const declutterApi = () => loadModule(() => import("@/lib/declutter/api"));
 // F363 (owner 11-11): open problems on my purchases (the Buying tab's own read and key, useOpenProblems).
 const declutterProblemsApi = () => loadModule(() => import("@/lib/declutter/handover"));
+// JOB-206: the date/time requests waiting on me (the lists' own read), only when the one badge read cannot answer.
+const scheduleChangeApi = () => loadModule(() => import("@/lib/scheduleChange"));
 // Blockers 7: the badge's ONE read for six sections (src/lib/badgeReads.ts, my_badge_reads).
 const badgeReadsApi = () => loadModule(() => import("@/lib/badgeReads"));
 
@@ -83,6 +85,7 @@ const EMPTY_FREE_ASKS: FreeAskToPick[] = [];
 const EMPTY_SELLER_ASKS: SellerAsk[] = [];
 const EMPTY_SHOP_REQUESTS: ShopRequestAwaiting[] = [];
 const EMPTY_PROBLEMS: import("@/lib/declutter/declutterTodos").TodoProblem[] = [];
+const EMPTY_ASKS: readonly string[] = [];
 const EMPTY_TODOS: TodoItem[] = [];
 const EMPTY_NAMES: Record<string, string> = {};
 
@@ -116,7 +119,8 @@ export function useNeedsYouTodos(
   // (the keys below, which every screen reads). Asked only once the switches have answered, with only the sections
   // whose switch is on, so a switched-off section is never read and the read is not made twice.
   const switchesSettled = shopsSwitch.settled && declutterSwitch.settled && refundsSwitch.settled;
-  const sections: BadgeSection[] = ["backout"];
+  // JOB-206: and the jobs whose new date or time waits on my answer (schedule_asks).
+  const sections: BadgeSection[] = ["backout", "schedule_asks"];
   // DEC-465: and the seller's questions, trade offers, bundle asks and buyer reports (seller_asks).
   if (declutterOn) sections.push("cart", "offers", "free_asks", "seller_asks");
   if (declutterOn && refundsOn) sections.push("refund_todos");
@@ -159,6 +163,14 @@ export function useNeedsYouTodos(
   const dRefunds = useQuery({ queryKey: ["declutter", "my-refund-todos"], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyRefundTodos() : untilReload())), enabled: !!uid && declutterOn && refundsOn && fallback("refund_todos"), staleTime: CORE_STALE });
   const dFreeAsks = useQuery({ queryKey: ["declutter", "free-asks-to-pick", uid], queryFn: () => declutterApi().then((m) => (m ? m.fetchFreeAsksToPick(uid) : untilReload())), enabled: !!uid && declutterOn && fallback("free_asks"), staleTime: CORE_STALE });
   const backout = useBackoutNotices(uid || null, { enabled: fallback("backout") });
+  // JOB-206: the key and read the Posted / Working lists use (useActivityData), so the badge, Home and the lists'
+  // Needs you count one request the same way.
+  const scheduleAsksQ = useQuery({
+    queryKey: ["activity", "scheduleAsks", uid],
+    queryFn: () => scheduleChangeApi().then((m) => (m ? m.fetchScheduleChangesAskedOf(uid) : untilReload())),
+    enabled: !!uid && fallback("schedule_asks"),
+    staleTime: CORE_STALE,
+  });
   // DEC-465: seeded by the one badge read only (no old single call: a failed read shows none of these, as before).
   // The key is badgeReads.ts sellerAsksKey (spelled out: that module loads lazily, Q178).
   const dSellerAsks = useQuery({ queryKey: ["declutter", "seller-asks", uid], queryFn: () => EMPTY_SELLER_ASKS, enabled: false, staleTime: CORE_STALE });
@@ -166,7 +178,7 @@ export function useNeedsYouTodos(
   const shopRequests = useQuery({ queryKey: ["shops", "requests-awaiting", uid], queryFn: () => EMPTY_SHOP_REQUESTS, enabled: false, staleTime: CORE_STALE });
   // The sections on their old call right now: the live refresh refetches those keys itself (see refresh below).
   const onOldCall = useRef(new Set<BadgeSection>());
-  onOldCall.current = new Set((["cart", "offers", "refund_todos", "free_asks", "backout", "shop_orders"] as BadgeSection[]).filter(fallback));
+  onOldCall.current = new Set((["cart", "offers", "refund_todos", "free_asks", "backout", "shop_orders", "schedule_asks"] as BadgeSection[]).filter(fallback));
 
   const live = !!opts.live;
   useEffect(() => {
@@ -183,6 +195,7 @@ export function useNeedsYouTodos(
       const old = onOldCall.current;
       const how = (sec: BadgeSection) => (old.has(sec) ? {} : { refetchType: "none" as const });
       queryClient.invalidateQueries({ queryKey: backoutNoticesKey(uid), ...how("backout") });
+      queryClient.invalidateQueries({ queryKey: ["activity", "scheduleAsks", uid], ...how("schedule_asks") });
       queryClient.invalidateQueries({ queryKey: ["shops", "shop-orders", uid], ...how("shop_orders") });
       // SHO-227: the open Shop dashboard reads its own key (shopDashboardOrdersKey) and the buyer's orders page its
       // own; the line above only marks the dashboard stale. These refetch only when a screen has them mounted.
@@ -235,7 +248,7 @@ export function useNeedsYouTodos(
     const isSection = (key: readonly unknown[]) =>
       (key[0] === "declutter" && (key[1] === "my-cart" || key[1] === "my-offers" || key[1] === "my-refund-todos" || key[1] === "free-asks-to-pick")) ||
       (key[0] === "shops" && key[1] === "shop-orders") ||
-      (key[0] === "activity" && key[1] === "backout");
+      (key[0] === "activity" && (key[1] === "backout" || key[1] === "scheduleAsks"));
     return queryClient.getQueryCache().subscribe((event) => {
       if (event.type !== "updated" || event.action.type !== "invalidate" || !isSection(event.query.queryKey)) return;
       // cancelRefetch false: several keys invalidated together (the live refresh below) make ONE read, not a restart each.
@@ -253,6 +266,7 @@ export function useNeedsYouTodos(
   const freeAskRows = (declutterOn ? dFreeAsks.data : undefined) ?? EMPTY_FREE_ASKS;
   const sellerAskRows = (declutterOn ? dSellerAsks.data : undefined) ?? EMPTY_SELLER_ASKS;
   const shopRequestRows = (shopsSwitch.on ? shopRequests.data : undefined) ?? EMPTY_SHOP_REQUESTS;
+  const scheduleAsks = scheduleAsksQ.data ?? EMPTY_ASKS;
   // F363 side effect (b) (owner 11-11): a seller's problem report puts the purchase under Needs you, here and on the
   // Buying tab alike. Same ids rule and key as the tab (buyerProblemOrderIds, useOpenProblems), so one read serves both.
   const problemIds = useMemo(() => buyerProblemOrderIds(cartLines), [cartLines]);
@@ -283,8 +297,8 @@ export function useNeedsYouTodos(
   const derive = useHomeDerive();
   const helperNames = opts.helperNames ?? EMPTY_NAMES;
   const todos = useMemo(
-    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, declutterSellerAsks: sellerAskRows, shopRequests: shopRequestRows, continueDays, helperNames }) : EMPTY_TODOS),
-    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, sellerAskRows, shopRequestRows, continueDays, helperNames],
+    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, declutterSellerAsks: sellerAskRows, shopRequests: shopRequestRows, continueDays, helperNames, scheduleAsks }) : EMPTY_TODOS),
+    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, sellerAskRows, shopRequestRows, continueDays, helperNames, scheduleAsks],
   );
   // onOldCall: whether a section is on its old single call right now. Home's own reads of the same keys
   // (useHomeSummary's cart and shop orders) wait on it too, so the badge's one read is not repeated on Home.

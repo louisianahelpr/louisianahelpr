@@ -14,6 +14,8 @@ export const enTodos = {
   "todo.answerRequest": "Answer a custom order request",
   "todo.answerRequestAction": "Answer request",
   "todo.reviewOne": "Review 1 applicant",
+  // JOB-206: a date/time request waiting on my answer.
+  "todo.answerNewTime": "Answer the new time",
   "todo.reviewN": "Review {n} applicants",
   "todo.youHired": "You hired",
   "todo.youPosted": "You posted",

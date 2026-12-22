@@ -9,6 +9,7 @@ export const esTodos: Record<keyof typeof enTodos, string> = {
   "todo.answerRequest": "Responda una solicitud de pedido personalizado",
   "todo.answerRequestAction": "Responder solicitud",
   "todo.reviewOne": "Revise 1 solicitante",
+  "todo.answerNewTime": "Responda a la nueva hora",
   "todo.reviewN": "Revise {n} solicitantes",
   "todo.youHired": "Usted contrató",
   "todo.youPosted": "Usted publicó",

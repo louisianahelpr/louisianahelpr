@@ -1,0 +1,1 @@
+var e=[25,50,75],t=`gift-cards`;export{t as n,e as t};

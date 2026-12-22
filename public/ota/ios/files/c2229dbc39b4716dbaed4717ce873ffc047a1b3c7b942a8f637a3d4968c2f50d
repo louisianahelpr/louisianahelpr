@@ -1,0 +1,1 @@
+import{l as e}from"./signed-in-late-DMofjwfX.js";import{n as t}from"./Footer-cWAcfZFi.js";import{r as n}from"./react-vendor-DBuF32qy.js";var r=n();function i(){let n=e(),i=t();return n?(0,r.jsxs)(`span`,{"data-how-id-line":``,children:[` `,i?.[`landing.how.work2Id`]??`The first time you’re hired, you verify your photo ID (once).`]}):null}export{i as default};

@@ -109,6 +109,9 @@ describe("DEC-569: a Declutter seller's payout hold shows on the payout screen a
     renderScreen();
     fireEvent.click(await screen.findByRole("button", { name: /^Deny$/ }));
     fireEvent.change(await screen.findByLabelText("Denial reason"), { target: { value: "Stolen item" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Continue$/ }));
+    // JOB-576: no job pay waits on a Declutter hold, so the confirm step says nothing is refunded.
+    expect(await screen.findByText(/nothing is refunded/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Deny Payout$/ }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("admin_deny_payout_hold", { p_helper_id: SELLER, p_reason: "Stolen item" }));
   });
@@ -119,7 +122,7 @@ describe("DEC-569: a Declutter seller's payout hold shows on the payout screen a
     fireEvent.click(await screen.findByRole("button", { name: /^Deny$/ }));
     const box = (await screen.findByLabelText("Denial reason")) as HTMLTextAreaElement;
     expect(box.value).toBe("");
-    expect(screen.getByRole("button", { name: /^Deny Payout$/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^Continue$/ })).toBeDisabled();
     expect(screen.getByText(/The Helpr gets a notice with this reason, word for word/)).toBeTruthy();
   });
 

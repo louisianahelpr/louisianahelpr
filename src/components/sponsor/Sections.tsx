@@ -467,11 +467,11 @@ export function Lineup({ shopLink = false }: { shopLink?: boolean } = {}) {
 
 /* ── J) SPONSOR WALL ─────────────────────────────────────────────────── */
 
-export function SponsorWall({ wall, logoUrl }: { wall: SponsorPublicState["wall"]; logoUrl: (id: string) => string }) {
+export function SponsorWall({ wall, logoUrl, title = C.sponsorWall.title }: { wall: SponsorPublicState["wall"]; logoUrl: (id: string) => string; title?: string }) {
   if (wall.length === 0) return null;
   return (
     <section className="lh25-section" aria-labelledby="lh25-wall">
-      <SectionTitle><span id="lh25-wall">{C.sponsorWall.title}</span></SectionTitle>
+      <SectionTitle><span id="lh25-wall">{title}</span></SectionTitle>
       <ul className="lh25-wall">
         {wall.map((s) => {
           const body = s.hasLogo ? (

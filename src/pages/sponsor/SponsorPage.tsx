@@ -202,7 +202,7 @@ export default function SponsorPage() {
   // Audit 12-1 #77: React Router matches /25Days and /25days/ too (case-insensitive, a trailing slash allowed); each must
   // draw the entrant page, not the brand one.
   if (is25days) {
-    return <EntrantPage enterUrl={enterUrl} wall={<SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />} />;
+    return <EntrantPage enterUrl={enterUrl} wall={<SponsorWall wall={state.wall} title={C.sponsorWall.entrantTitle} logoUrl={(id) => backend.logoUrl(id)} />} />;
   }
   return (
     <PlaceholderPreview.Provider value={preview}>

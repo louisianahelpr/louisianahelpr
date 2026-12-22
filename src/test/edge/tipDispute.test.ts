@@ -7,6 +7,8 @@
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (live?.status === "won") return true; | void live;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const back = Math.min(cents, Number(dispute.amount) | const back = Math.max(cents, Number(dispute.amount)
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!(await moveTip(supabase, tip.id, "paid", "disputed"))) return true; | await moveTip(supabase, tip.id, "paid", "disputed");
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | ? { amount_cents: cents } : {} | ? {} : {}
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | !!row.reversal_id; | true;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const owedAgain = !row.transfer_id | const owedAgain = false && !row.transfer_id
  * @mutate supabase/functions/_shared/heldTipRepay.ts | ${takenBack ? `-${takenBack}` : ""} | ${""}
  */
@@ -91,10 +93,12 @@ describe("a tip's chargeback (JOB-379)", () => {
 
   it("a tip sent a second time is taken back from its NEW transfer", async () => {
     const fn = await load();
-    dispute("charge.dispute.created", "needs_response"); tip();
+    dispute("charge.dispute.created", "needs_response", { amount: 500 }); tip();
     row({ status: "repaid", reversal_id: "trr_old", repay_transfer_id: "tr_2" });
     await post(fn);
     expect(stripeMock.transfers.createReversal.mock.calls[0][0]).toBe("tr_2");
+    // Only 500c came back, so only 500c can be sent again if we win.
+    expect(writes("tip_hold_redrives", "update")[0]).toMatchObject({ status: "cancelled", amount_cents: 500 });
   });
 
   it("an inquiry, and a late replay of a dispute we won, take nothing", async () => {
@@ -131,6 +135,17 @@ describe("a tip's chargeback (JOB-379)", () => {
     await post(fn);
     expect(writes("tips", "update")).toEqual([]);
     expect(writes("jobs", "update")).toEqual([]);
+  });
+
+  it("won: a tip never sent waits for the bank again; one Stripe would not take back is not sent twice", async () => {
+    const fn = await load();
+    dispute("charge.dispute.closed", "won"); tip("disputed"); row({ transfer_id: null });
+    await post(fn);
+    expect(writes("tip_hold_redrives", "update")[0]).toMatchObject({ status: "reversed" });
+    scenario.writes.length = 0;
+    tip("paid"); row({ transfer_id: "tr_1", reversal_id: null });
+    await post(fn);
+    expect(writes("tip_hold_redrives", "update")[0]).toMatchObject({ status: "kept" });
   });
 
   it("a tip refunded by hand while it waited is marked refunded and never sent", async () => {

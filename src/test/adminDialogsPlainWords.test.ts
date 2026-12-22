@@ -35,7 +35,7 @@ describe("JOB-591: admin dialogs in plain words", () => {
   });
 
   it("no admin confirm dialog shows the table name admin_audit_log", () => {
-    for (const f of ["src/components/admin/AdminPayoutBatches.tsx", "src/components/admin/adminJobs/StatusOverrideDialog.tsx", "src/components/admin/adminJobs/RefundJobDialog.tsx"]) {
+    for (const f of ["src/components/admin/AdminPayoutBatches.tsx", "src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx", "src/components/admin/adminJobs/StatusOverrideDialog.tsx", "src/components/admin/adminJobs/RefundJobDialog.tsx"]) {
       expect(blankComments(readFileSync(f, "utf8")), f).not.toContain("admin_audit_log");
     }
   });

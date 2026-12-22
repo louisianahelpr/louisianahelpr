@@ -1188,7 +1188,7 @@ describe("process-scheduled-payouts edge function", () => {
       expect(a?.message).toMatch(/NOT pay it by hand/);
     });
 
-    // @mutate supabase/functions/_shared/heldTipRepay.ts | t.metadata?.type === "tip_hold_repay" && t.metadata?.tip_id === r.tip_id && !t.reversed); | false);
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | transfer = repays.find((t) => !t.reversed); | transfer = undefined;
     it("Q1222: a re-pay Stripe already holds (a run died after the transfer) is adopted, never sent twice", async () => {
       seedNoJobs();
       scenario.reads.tip_hold_redrives = { rows: [heldTip({ status: "repaying" })] };

@@ -35,11 +35,14 @@ export function autoTipDollars(p: AutoTipProfile | null | undefined, budget: num
 /** auto_tip_candidates' window: a job is offered for 336 hours (14 days) after it was completed. */
 const AUTO_TIP_WINDOW_MS = 336 * 60 * 60 * 1000;
 
+/** A tip the bank took back or we refunded was still this poster's answer: never ask them twice (JOB-379). */
+const TIPPED: ReadonlySet<string> = new Set(["paid", "disputed", "refunded"]);
+
 export type PosterTipRow = { source: string | null; payment_status: string | null };
 
 /**
  * What a tip surface should do for (job, member), from the poster's own tips rows for that pair and their profile:
- *   'tipped'  a paid tip (any source), or an automatic tip being charged now (a pending auto row): ask nothing;
+ *   'tipped'  a paid tip (any source), one a bank took back or we refunded, or an automatic tip being charged now (a pending auto row): ask nothing;
  *   'auto'    automatic tipping covers this job and nothing has run yet: say so, ask nothing;
  *   'ask'     otherwise (an automatic tip that ended without charging, a 'failed' auto row, asks by hand again).
  */
@@ -49,7 +52,7 @@ export function posterTipState(
   job: { budget: number | null; completed_at: string | null },
   now: number = Date.now(),
 ): "tipped" | "auto" | "ask" {
-  if (rows.some((r) => r.payment_status === "paid" || (r.source === "auto" && r.payment_status === "pending"))) return "tipped";
+  if (rows.some((r) => TIPPED.has(r.payment_status ?? "") || (r.source === "auto" && r.payment_status === "pending"))) return "tipped";
   if (rows.some((r) => r.source === "auto")) return "ask";
   if (!profile || !profile.auto_tip_mode || profile.auto_tip_mode === "off" || !profile.auto_tip_enabled_at) return "ask";
   const enabledAt = Date.parse(profile.auto_tip_enabled_at);

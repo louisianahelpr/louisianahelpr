@@ -80,7 +80,14 @@ function cancelQuoteText(q: CancelQuote, order: ShopOrder): string {
   }
   // A late cancel of a Helpr delivery no Helpr has picked up yet gives the delivery back (refund_cents > 0).
   if ((q.refund_cents ?? 0) > 0) {
+    // SHO-321: the shop's own delivery fee goes back when no trip was made, and the line names it.
+    if (order.fulfillment === "shop_delivers") {
+      return tr("sho.cx.lateShopDelivery", { refund: formatCents(q.refund_cents ?? 0) });
+    }
     return tr("sho.cx.lateDelivery", { refund: formatCents(q.refund_cents ?? 0) });
+  }
+  if (order.fulfillment === "shop_delivers" && order.delivery_cents > 0) {
+    return tr("sho.cx.lateShopDelivered", { fee: formatCents(order.delivery_cents) });
   }
   return tr("sho.cx.late");
 }

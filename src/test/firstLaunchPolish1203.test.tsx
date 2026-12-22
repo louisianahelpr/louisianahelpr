@@ -78,9 +78,9 @@
  * Visual check 2 12-03 (one tap on Close search closes it, Spanish "Sell", the row's time ellipsis, the shell's empty
  * state, two facts on a phone, one rule above a capped list's How it works):
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | <SectionCreateFab section="declutter" text={t("decl.hv.sell")} round /> | <SectionCreateFab section="declutter" text={"Sell"} round />
- * @mutate src/components/dashboard/JobCard.tsx | <span className="font-sans truncate" data-meta-time-tail=""> | <span className="font-sans whitespace-nowrap" data-meta-time-tail="">
+ * @mutate src/components/dashboard/JobCard.tsx | <span className="-ml-1.5 flex-1 grow-[999] basis-0 min-w-0 max-w-max truncate font-sans" data-meta-time-tail=""> | <span className="font-sans whitespace-nowrap" data-meta-time-tail="">
  * @mutate src/components/dashboard/JobCard.tsx | overflow-hidden${row ? " shrink-[999]" : ""}`}> | overflow-hidden${""}`}>
- * @mutate src/lib/browseShellCards.mjs | <span class="font-sans truncate" data-meta-time-tail=""> | <span class="font-sans whitespace-nowrap" data-meta-time-tail="">
+ * @mutate src/lib/browseShellCards.mjs | <span class="-ml-1.5 flex-1 grow-[999] basis-0 min-w-0 max-w-max truncate font-sans" data-meta-time-tail=""> | <span class="font-sans whitespace-nowrap" data-meta-time-tail="">
  * @mutate src/components/sections/GuestListEnd.tsx | links={links} rule={card} /> | links={links} />
  * @mutate src/components/sections/GuestHowItWorks.tsx | className={`mt-2 ${rule ? "border-t border-border/60 " : ""}pt-4 pb-2`}> | className={`mt-2 border-t border-border/60 pt-4 pb-2`}>
  * @mutate src/components/sections/GuestHowItWorks.tsx | export function GuestHowItWorks({ at, links, oneLine = !links, rule = true } | export function GuestHowItWorks({ at, links, oneLine = true, rule = true }
@@ -621,15 +621,15 @@ describe("visual check 2 12-03", () => {
     expect(code("src/components/declutter/DeclutterGuestHome.tsx")).not.toMatch(/^const \w+ = \(\s*</m);
   });
 
-  it("3. a row's time keeps the clock whole and ends ' · Flexible' in an ellipsis; the town gives first (page and shell)", () => {
+  it("3. a row's time keeps the clock whole and ends ' · Flexible' in an ellipsis before the town gives (V-097; page and shell)", () => {
     const html = shellWhenHtml({ date_needed: "2032-12-05", start_time: "13:00", is_flexible_schedule: true });
     expect(html).toContain('<span data-meta-time="true" class="min-w-0 flex items-center gap-1">');
-    expect(html).toContain('<span class="font-sans whitespace-nowrap">1 PM</span><span class="font-sans truncate" data-meta-time-tail=""> · Flexible</span>');
+    expect(html).toContain('<span class="font-sans whitespace-nowrap">1 PM</span></span></span><span class="-ml-1.5 flex-1 grow-[999] basis-0 min-w-0 max-w-max truncate font-sans" data-meta-time-tail=""> · Flexible</span>');
     expect(html).toContain('<span class="inline-flex items-center min-w-0 gap-x-2.5">');
     // A time alone is one unbroken label, as before.
     expect(shellWhenHtml({ date_needed: "2032-12-05", start_time: "09:00" })).toContain('<span class="font-sans whitespace-nowrap">9 AM</span></span>');
     const card = code("src/components/dashboard/JobCard.tsx");
-    expect(card).toContain('<span className="font-sans truncate" data-meta-time-tail="">{rowTime.slice(rowTimeSplit)}</span>');
+    expect(card).toContain('<span className="-ml-1.5 flex-1 grow-[999] basis-0 min-w-0 max-w-max truncate font-sans" data-meta-time-tail="">{rowTime.slice(rowTimeSplit)}</span>');
     expect(card).toContain('<span className={`flex items-center gap-1 min-w-[3.625rem] overflow-hidden${row ? " shrink-[999]" : ""}`}>');
     const row = { id: "j1", title: "Wrap gifts", category: "errands", budget: 35, location: "Baton Rouge, LA", status: "open", created_at: "2026-12-02T00:00:00Z" };
     expect(browseShellHtml([row], Date.parse("2026-12-03T00:00:00Z"))).toContain('<span class="flex items-center gap-1 min-w-[3.625rem] overflow-hidden shrink-[999]">');

@@ -329,6 +329,7 @@ export function shellWhenHtml(job) {
   const dayHtml = (label) =>
     `<span class="flex items-center gap-1">${SHELL_CALENDAR_SVG}<span class="font-sans whitespace-nowrap sm:hidden">${escapeShellText(shellDayLabelShort(job))}</span><span class="font-sans whitespace-nowrap hidden sm:inline">${escapeShellText(label)}</span></span>`;
   let inner;
+  let tail = "";
   // JobCard's own test: no date_needed and no start_time (raw), whatever the Flexible tick says.
   if (!job.date_needed && !job.start_time) inner = `<span class="flex items-center gap-1">${SHELL_CALENDAR_SVG}<span class="font-sans">Flexible</span></span>`;
   else {
@@ -336,14 +337,14 @@ export function shellWhenHtml(job) {
     // Visual check 2 (12-03), as JobCard's row: the clock whole, a " · Flexible" after it ends in "…" when the line runs out.
     const t = time ? time.replace(/:00(?= [AP]M)/g, "") : "";
     const cut = t.indexOf(" · ");
-    const label = cut > 0
-      ? `<span class="font-sans whitespace-nowrap">${escapeShellText(t.slice(0, cut))}</span><span class="font-sans truncate" data-meta-time-tail="">${escapeShellText(t.slice(cut))}</span>`
-      : `<span class="font-sans whitespace-nowrap">${escapeShellText(t)}</span>`;
+    const label = `<span class="font-sans whitespace-nowrap">${escapeShellText(cut > 0 ? t.slice(0, cut) : t)}</span>`;
+    // V-097: the " · Flexible" is the line's own last item, so it gives before the town does (JobCard).
+    if (cut > 0) tail = `<span class="-ml-1.5 flex-1 grow-[999] basis-0 min-w-0 max-w-max truncate font-sans" data-meta-time-tail="">${escapeShellText(t.slice(cut))}</span>`;
     if (time) inner += `<span data-meta-time="true" class="min-w-0 flex items-center gap-1">${SHELL_CLOCK_SVG}${label}</span>`;
   }
   return (
     '<span aria-hidden="true" data-meta-break="true" class="hidden max-[359px]:block basis-full h-0.5"></span>' +
-    `<span class="inline-flex items-center min-w-0 gap-x-2.5">${inner}</span>`
+    `<span class="inline-flex items-center min-w-0 gap-x-2.5">${inner}</span>${tail}`
   );
 }
 

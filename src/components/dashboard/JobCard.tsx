@@ -459,19 +459,17 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
                       {/* A row says "9 AM" for 9:00 AM (owner 11-25, one meta line); the shell does the same. */}
                       {/* Phone polish C (11-25): a member's row shows the clock only and "Flexible time" rides the poster
                           line below (at 375 "1 PM · Flexible" was cut to "1 PM · Flexib" and the city to "Baton R…"). */}
-                      {rowTime && rowTimeSplit > 0 ? (
-                        <>
-                          <span className="font-sans whitespace-nowrap">{rowTime.slice(0, rowTimeSplit)}</span>
-                          <span className="font-sans truncate" data-meta-time-tail="">{rowTime.slice(rowTimeSplit)}</span>
-                        </>
-                      ) : (
-                        <span className="font-sans whitespace-nowrap">{rowTime ?? timeLabel}</span>
-                      )}
+                      <span className="font-sans whitespace-nowrap">{rowTime && rowTimeSplit > 0 ? rowTime.slice(0, rowTimeSplit) : (rowTime ?? timeLabel)}</span>
                     </span>
                   )}
                 </>
               )}
             </span>
+            {/* V-097 (visual audit 12-21): a guest row's " · Flexible" takes only the room the rest leaves (basis 0, up to
+                its own width), so it ends in "…" before the town gives a letter ("Baton …" at 375). Still one line. */}
+            {rowTime && rowTimeSplit > 0 && (
+              <span className="-ml-1.5 flex-1 grow-[999] basis-0 min-w-0 max-w-max truncate font-sans" data-meta-time-tail="">{rowTime.slice(rowTimeSplit)}</span>
+            )}
             {/* No poster "Verified" cue here (owner, 2026-08-25: "Verified
                 should not be here"). It competed with the meta a browsing
                 Helpr actually decides on — place, date, time, rating — and

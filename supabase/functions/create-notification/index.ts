@@ -429,6 +429,24 @@ serve(async (req) => {
         });
       }
       const out = tpl.build(facts);
+      // JOB-171: the database writes this notice (and its email) with the offer itself. An app build from before that
+      // still asks for it here a moment later, so an offer already told is a skip, never a second notice.
+      if (out && requestedTemplate === "job_offer") {
+        const { data: told, error: toldError } = await adminClient
+          .from("notifications")
+          .select("id")
+          .eq("user_id", user_id)
+          .eq("job_id", job.id)
+          .eq("title", out.title)
+          .gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString())
+          .limit(1);
+        if (toldError) console.error("offer notice check failed:", toldError);
+        else if (told?.length) {
+          return new Response(JSON.stringify({ success: true, skipped: true, reason: "already_told" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
       if (!out) {
         // The database does not show the event this template announces.
         return new Response(JSON.stringify({ error: "Nothing to notify: the event is not recorded" }), {

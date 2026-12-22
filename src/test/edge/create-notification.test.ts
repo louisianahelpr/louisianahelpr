@@ -322,7 +322,11 @@ describe("notification templates — every non-admin path is server-built", () =
     const clientSet = [...union![1].matchAll(/"(\w+)"/g)].map((m) => m[1]).sort();
     const serverSet = Object.keys(NOTIFICATION_TEMPLATES).sort();
     expect(serverSet.length).toBeGreaterThan(10);
-    expect(clientSet).toEqual(serverSet);
+    // Written by the database now, kept only for app builds that still ask for it here (JOB-171). Listed by name so a
+    // new template with no client cannot hide, and a client that starts sending one of these again fails.
+    const OLD_APP_BUILDS_ONLY = ["job_offer"];
+    expect(clientSet.filter((t) => OLD_APP_BUILDS_ONLY.includes(t))).toEqual([]);
+    expect([...clientSet, ...OLD_APP_BUILDS_ONLY].sort()).toEqual(serverSet);
   });
 });
 
@@ -635,6 +639,16 @@ describe("create-notification — job_offer on a crew job reads the member's own
     const message = String((ins[0].payload as { message?: unknown }).message);
     expect(message).toMatch(/Next: accept by \S+ \d{1,2}(:\d{2})?\s(AM|PM), or the offer expires\./);
     expect(message).not.toContain("accept soon");
+  });
+
+  // JOB-171: the database writes the offer's notice in the offer's transaction; an older app build still asks here.
+  // @mutate supabase/functions/create-notification/index.ts |         else if (told?.length) { |         else if (false) {
+  it("an offer the database already told the Helpr about is a skip, not a second notice (JOB-171)", async () => {
+    scenario.reads.notifications = { rows: [{ id: "n-1" }] };
+    const res = await offer(new Date(Date.now() + 6 * 3600_000).toISOString());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ skipped: true, reason: "already_told" });
+    expect(notificationInserts()).toHaveLength(0);
   });
 
   it("no slot row (a plain job with no deadline) still says accept soon", async () => {

@@ -89,6 +89,8 @@ export const HEART_GAP_PX = 8;
  */
 export const FAB_CLEAR_SELECTOR = "[data-card-heart], [data-fab-clear]";
 const HEART_SETTLE_MS = 160;
+/** The button's own 200ms fade and slide is over by then, so its measured box is where it rests (D-051). */
+const TEXT_SETTLE_MS = 120;
 type Box = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
 /** How far (px) the resting button moves up so no heart is under it or within HEART_GAP_PX of it; 0 when none is. */
 export function liftOverHearts(pill: Box, hearts: Box[]): number {
@@ -111,11 +113,16 @@ function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { 
   const [folded, setFolded] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
   const [lift, setLift] = useState(0);
+  const [tight, setTight] = useState(false); // no gap here fits the wide button (D-051)
   useEffect(() => {
     if (!on || typeof document === "undefined") return;
     const last = new WeakMap<EventTarget, number>();
     let lifted = 0;
     let settle: ReturnType<typeof setTimeout> | undefined;
+    let textSettle: ReturnType<typeof setTimeout> | undefined;
+    let gone = false;
+    let unwatch: (() => void) | undefined;
+    let watched: Element | null = null;
     // Walk 3 DB3-7: where the button rests (its box without the lift it wears now) against the hearts on screen.
     const clearHearts = () => {
       const el = pill();
@@ -123,6 +130,30 @@ function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { 
       const r = el.getBoundingClientRect();
       const rest = { left: r.left, right: r.right, top: r.top + lifted, bottom: r.bottom + lifted };
       lifted = liftOverHearts(rest, Array.from(document.querySelectorAll(FAB_CLEAR_SELECTOR), (h) => h.getBoundingClientRect()));
+      setLift(lifted);
+      clearTimeout(textSettle);
+      textSettle = setTimeout(() => void clearText(), TEXT_SETTLE_MS);
+    };
+    // D-051: then the words. Rises to the nearest spot with no text, icon or heart behind it, or the best one close by (fabClearsText.ts).
+    const clearText = async () => {
+      const mod = await import("./fabClearsText").catch(() => {
+        // Offline: the button keeps its heart lift.
+        return null;
+      });
+      const el = pill();
+      const root = scrollerUnderPill(el);
+      if (gone || !mod || !el || !root) return;
+      // The loading list is swapped for the real one, so the watch follows whichever list is under the button now.
+      if (watched !== root) {
+        unwatch?.();
+        watched = root;
+        unwatch = mod.watchSize(root, look);
+      }
+      const r = el.getBoundingClientRect();
+      const rest = { left: r.left, right: r.right, top: r.top + lifted, bottom: r.bottom + lifted };
+      const spot = mod.restingSpot(rest, mod.blocksIn(root, FAB_CLEAR_SELECTOR));
+      lifted = spot.lift;
+      if (spot.round) setTight(true);
       setLift(lifted);
     };
     const onScroll = (e: Event) => {
@@ -152,9 +183,12 @@ function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { 
       window.removeEventListener("resize", look);
       timers.forEach(clearTimeout);
       clearTimeout(settle);
+      clearTimeout(textSettle);
+      unwatch?.();
+      gone = true;
     };
   }, [on, pill]);
-  return { folded: folded || atEnd, away: folded, lift };
+  return { folded: folded || atEnd || tight, away: folded, lift };
 }
 
 /**

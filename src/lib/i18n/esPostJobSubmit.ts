@@ -16,7 +16,7 @@ export const esPostJobSubmit: Record<keyof typeof enPostJobSubmit, string> = {
   "pjs.needState": "Agregue un estado.",
   "pjs.needZip": "Agregue un código postal.",
   "pjs.needDate": "Elija una fecha para el trabajo.",
-  "pjs.needStart": "Falta la hora de inicio (o marque el horario como flexible).",
+  "pjs.needStart": "Elija una hora de inicio, o elija A cualquier hora ese día.",
   "pjs.needRepeatDay": "Elija al menos un día en que se repite este trabajo.",
   "pjs.cooldown": "Espere un poco antes de publicar otro trabajo. Acaba de enviar uno.",
   "pjs.signIn": "Inicie sesión para publicar un trabajo.",

@@ -79,7 +79,7 @@ function Host() {
 }
 
 const needItToday = () => screen.getByRole("button", { name: /Need it today/ });
-const stripCards = () => within(screen.getByRole("radiogroup", { name: /Date needed/ })).getAllByRole("radio");
+const stripCards = () => within(screen.getByRole("radiogroup", { name: /^Day/ })).getAllByRole("radio");
 
 beforeAll(() => {
   if (!Element.prototype.scrollTo) Element.prototype.scrollTo = function scrollTo() {};

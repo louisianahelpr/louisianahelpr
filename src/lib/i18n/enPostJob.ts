@@ -102,10 +102,8 @@ export const enPostJob = {
   "postJob.f.once": "One-time",
   "postJob.f.repeats": "Repeats",
   "postJob.f.group": "Crew (2+ Helprs)", // FTU-0305: "Group" read as a group event
-  "postJob.f.setTime": "A set time",
-  "postJob.f.anyWeek": "Any time this week",
+  "postJob.f.anyWeek": "Any day this week works",
   "postJob.f.needToday": "Need it today",
-  "postJob.f.dateNeeded": "Date needed",
   "postJob.f.startDate": "Start date",
   "postJob.f.moreDates": "More dates",
   "postJob.f.startTime": "Start time",
@@ -128,7 +126,6 @@ export const enPostJob = {
   "postJob.f.priceNext.price": "You set the price. Helprs apply at your price.",
   "postJob.f.priceNext.quotes": "No price yet. Helprs near you send theirs; you pick one and pay only when you book.",
   "postJob.f.quotesSoon": "Getting quotes from local pros is coming soon. For now, set your price.",
-  "postJob.f.noSetTime": "No set time",
   "postJob.f.otherTime": "Other time",
   "postJob.f.budgetLower": "Lower the budget by $5",
   "postJob.f.budgetAria": "Job budget in dollars",
@@ -242,8 +239,9 @@ export const enPostJob = {
   // JOB-072: a phone number or email in the materials or access notes.
   "postJob.removeContact": "Remove contact details to continue",
   "postJob.review": "Review",
-  "postJob.w.when": "When",
-  "postJob.w.flexible": "Flexible",
+  "postJob.w.day": "Day",
+  "postJob.w.time": "Time",
+  "postJob.w.flexible": "Any time that day",
   // JOB-088: the line under the Flexible chip (the chip label is board 45's).
   "postJob.w.flexibleNote": "Any time that day. The Helpr picks the time, or add a start time if you'd like one.",
   "postJob.w.weekNote": "Any day from {from} through {to}. Helprs say which day suits them, and hiring one books that day.",

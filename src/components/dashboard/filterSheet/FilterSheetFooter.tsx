@@ -52,14 +52,37 @@ export function FilterSheetFooter({
    *  the panel's own card tone (FilterDropdown). */
   compact?: boolean;
 }) {
+  const bar = compact
+          ? "sticky bottom-0 z-10 shrink-0 flex items-center justify-between gap-3 px-4 py-2.5 border-t border-[hsl(var(--bark)/0.10)] bg-[hsl(var(--popover))]"
+          : "sticky bottom-0 z-10 shrink-0 flex items-center justify-between gap-4 px-5 pt-3 pb-[max(0.75rem,var(--safe-area-bottom,0px))] border-t border-[hsl(var(--bark)/0.12)] bg-premium-page";
+  // D-054: "No jobs match" was the big green button's label, a status dressed as an action. At zero it is plain text
+  // beside an outlined Clear all (nothing to clear: the outlined button closes the sheet).
+  if (resultCount === 0) {
+    const clears = !!onClearAll && activeFilterCount > 0;
+    return (
+      <div data-testid="filter-sheet-footer" className={bar}>
+        <p role="status" className={`${compact ? "text-ds-13" : "text-ds-15"} min-w-0 text-foreground`}>
+          {filterResultsLabel(resultCount, resultNoun)}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size={compact ? "sm" : undefined}
+          onClick={() => {
+            hapticLight();
+            if (clears) onClearAll?.();
+            else onDone();
+          }}
+        >
+          {clears ? wordInLang("jh.f.clearAll", "Clear all") : wordInLang("jh.f.close", "Close")}
+        </Button>
+      </div>
+    );
+  }
   return (
     <div
       data-testid="filter-sheet-footer"
-      className={
-        compact
-          ? "sticky bottom-0 z-10 shrink-0 flex items-center justify-between gap-3 px-4 py-2.5 border-t border-[hsl(var(--bark)/0.10)] bg-[hsl(var(--popover))]"
-          : "sticky bottom-0 z-10 shrink-0 flex items-center justify-between gap-4 px-5 pt-3 pb-[max(0.75rem,var(--safe-area-bottom,0px))] border-t border-[hsl(var(--bark)/0.12)] bg-premium-page"
-      }
+      className={bar}
     >
       {/* Design audit r2 #50: 16px semibold olive (was 13px), so it reads as an action beside the 56px primary. */}
       {onClearAll ? (

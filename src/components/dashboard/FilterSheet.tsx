@@ -55,6 +55,12 @@ export interface FilterSheetSection {
   more?: boolean;
   /** This section holds a filter in effect: the "More filters" row starts open when any folded section does. */
   active?: boolean;
+  /**
+   * D-054 (design audit 12-21): the section is one closed row, its title and the choice in effect, that opens on tap.
+   * The sheet used to open on every pill at once (categories, sorts, a slider, distances).
+   * Guard: src/test/filterClosedRows1222.test.tsx.
+   */
+  row?: { value: ReactNode };
 }
 
 export interface FilterSheetProps {
@@ -110,6 +116,35 @@ function Section({ sectionKey, title, trailing, children }: { sectionKey?: strin
   );
 }
 
+/** D-054: one filter as a closed row: title, the choice in effect, a chevron. Tapping it opens the controls below. */
+function RowSection({ section }: { section: FilterSheetSection }) {
+  const [open, setOpen] = useState(false);
+  const id = `filter-row-${section.key}`;
+  return (
+    <div data-filter-section={section.key} className="border-t border-[hsl(var(--bark)/0.10)] first:border-t-0">
+      <div className="flex items-center gap-3">
+        <ListRow
+          data-filter-row=""
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((o) => !o)}
+          className="-mx-3 min-w-0 flex-1 text-ds-15 font-semibold text-foreground"
+          trailing={
+            <span className="ml-auto flex min-w-0 items-center gap-2">
+              <span className="truncate text-ds-13 font-normal text-muted-foreground" data-filter-row-value="">{section.row?.value}</span>
+              <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+            </span>
+          }
+        >
+          {section.title}
+        </ListRow>
+        {section.trailing}
+      </div>
+      {open && <div id={id} className="pb-2.5 pt-1">{section.content}</div>}
+    </div>
+  );
+}
+
 /** The panel's contents — the titled sections and the action rows.
  *  Shared by the phone sheet and the desktop modal so the two
  *  presentations cannot drift into two different filter sets. */
@@ -122,7 +157,7 @@ function FilterBody({
   const folded = sections.filter((s) => s.more);
   // M10: folded sections stay folded until asked for, unless one of them is already filtering the list.
   const [moreOpen, setMoreOpen] = useState(() => folded.some((s) => s.active));
-  const section = (s: FilterSheetSection) => (
+  const section = (s: FilterSheetSection) => s.row ? <RowSection key={s.key} section={s} /> : (
     <Section key={s.key} sectionKey={s.key} title={s.title} trailing={s.trailing}>
       {s.content}
     </Section>

@@ -14,7 +14,7 @@ import { categoryFilterLabel, isJobCategoryGroupId } from "@/lib/jobCategoryGrou
  * The chip's words for a category filter value: Post a job's group title, else the one category (a /search chip opens
  * /browse?cat=moving). Both read Spanish in Spanish (postJob.group.* / jc.*), so "Mudanzas" on /search is "Mudanzas ×" here.
  */
-function jobCategoryPillLabel(value: string): string {
+export function jobCategoryPillLabel(value: string): string {
   return wordInLang(isJobCategoryGroupId(value) ? `postJob.group.${value}` : `jc.${value}`, categoryFilterLabel(value));
 }
 

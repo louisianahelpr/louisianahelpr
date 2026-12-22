@@ -169,9 +169,8 @@ describe("the landing lets a guest browse Declutter (owner 11-04)", () => {
     expect(jobs).toBeGreaterThan(-1);
     expect(declutter).toBeGreaterThan(jobs);
     expect(login).toBeGreaterThan(declutter);
-    // Owner 11-19: below 480 the link is the sofa icon with "Declutter" as its sr-only name
-    // (navGiftGuidesOnPhone1118.test.tsx); owner 11-22: on the landing too (the plain-word branch is gone).
-    expect(nav.slice(declutter, login)).toMatch(/<span className="max-\[479px\]:sr-only">Declutter<\/span>\s*<\/Link>/);
+    // One plain word on every page, the landing too; under 480 the bar is logo + Join / Log in (phoneNavIcons1122.test.tsx).
+    expect(nav.slice(declutter, login)).toMatch(/>\s*Declutter\s*<\/Link>/);
     expect(nav.slice(declutter, login)).not.toMatch(/: "Declutter"\}/);
     const footer = read("src/components/Footer.tsx");
     expect(footer).toMatch(/<Link to="\/declutter" className=\{FOOTER_LINK\}>\s*Declutter\s*<\/Link>/);

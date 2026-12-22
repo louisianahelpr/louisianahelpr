@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useAuthReady } from "@/hooks/useAuthReady";
 import { loadModule } from "@/lib/loadModule";
 import { report } from "@/lib/errorLogger";
 import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
@@ -44,7 +44,7 @@ export function TopBarInbox() {
  * Guard: src/test/inboxBesideHelp1222.test.tsx.
  */
 export function HeaderInboxEntry() {
-  const { user } = useCurrentUser();
+  const { user } = useAuthReady();
   const { pathname } = useLocation();
   if (!user || pathname.startsWith("/admin")) return null;
   return <TopBarInbox />;

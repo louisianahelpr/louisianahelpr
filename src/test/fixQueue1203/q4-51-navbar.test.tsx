@@ -3,7 +3,7 @@
  * (a returning member who logged in from the header landed on /home and lost it). Other pages keep the plain links.
  *
  * @mutate src/components/Navbar.tsx |                 to={loginUrlFor(guestBack)} |                 to="/login"
- * @mutate src/components/Navbar.tsx |                 to={guestBack ? signupUrlFor(guestBack) : "/signup"} |                 to="/signup"
+ * @mutate src/components/Navbar.tsx | const joinTo = guestBack ? signupUrlFor(guestBack) : "/signup"; | const joinTo = "/signup";
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";

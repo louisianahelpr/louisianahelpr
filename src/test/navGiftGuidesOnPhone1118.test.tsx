@@ -3,24 +3,20 @@
  * to find the holiday guides here? Shouldn't it be on the top nav?" This overrides the 11-04 phone bar of only Jobs,
  * Declutter, Log in and Join free. Owner 11-19: "make sure the guides can be easily viewed and accessed when signed in
  * or out" (the signed-in half is src/test/giftGuidesSignedIn1119.test.tsx).
- *  - Below md the signed-out public bar has a short gift guides link with the gift icon to /gift-guides, named "Gift
- *    guides" (sr-only, so the visible word, from 480, is in the name: labelInName.test.tsx), before the auth button;
- *  - it shows at every phone width on EVERY public page (11-18 it was hidden below 640 everywhere but the landing);
- *  - from md up the full "Holiday gift guides" link shows instead (never both at once);
- *  - the bar makes room: below 480 Jobs, Declutter and the gift guides are their section icons (owner 11-22: "the icon
- *    is fine"), named by their sr-only words, each 44px wide; owner 11-22 ("On the landing there is no icon for job or
- *    declutter"): the landing's bar is the same bar (D021's landing-only hiding is gone);
+ *  - From 480 to md the signed-out public bar has a short gift guides link with the gift icon to /gift-guides, named
+ *    "Gift guides" (sr-only, so the visible word is in the name: labelInName.test.tsx), before the auth button, on
+ *    every public page; from md up the full "Holiday gift guides" link shows instead (never both at once);
+ *  - below 480 the bar is the logo and "Join / Log in" alone (round 4 D-002, owner's final DECISIONS.md 2026-12-22,
+ *    over the 11-18 to 11-22 icon row), and a phone's way to the guides is the landing's gift guides band;
  *  - the bar FITS at 320, 360, 375, 390 and every phone width up to 639: the widths each link's classes give at that
  *    width (padding, gaps, gutter, which of icon and word show), with the words' widths measured in headless Chrome
  *    with the app's own Montserrat (700, 13px, -0.01em), add up to no more than the screen;
- *  - index.html's prerendered landing bar (B100 shell) carries it, so the first paint has it too.
+ *  - index.html's prerendered landing bar (B100 shell) carries it, so the first paint matches.
  *
- * @mutate src/components/Navbar.tsx |           "max-[399px]:pl-[max(0.75rem,var(--safe-area-left,0px))] max-[399px]:pr-[max(0.75rem,var(--safe-area-right,0px))]", |           !landing && "max-[399px]:pl-[max(0.75rem,var(--safe-area-left,0px))] max-[399px]:pr-[max(0.75rem,var(--safe-area-right,0px))]",
  * @mutate src/components/Navbar.tsx |                 data-testid="nav-gift-guides-phone" |                 data-testid="nav-gift-guides-phone" hidden
  * @mutate src/components/Navbar.tsx |                 <span className="sr-only">{wordInLang("pub.giftGuides", "Gift guides")}</span> |
- * @mutate src/components/Navbar.tsx |                 <Sofa aria-hidden className="min-[480px]:hidden" />\n                <span aria-hidden className={NAV_ICON_CURRENT_BAR} />\n                <span className="max-[479px]:sr-only">Declutter</span> |                 <Sofa aria-hidden className="hidden" />\n                <span aria-hidden className={NAV_ICON_CURRENT_BAR} />\n                <span>Declutter</span>
- * @mutate src/components/Navbar.tsx | <span aria-hidden className="max-[479px]:hidden">{wordInLang("g.guidesShort", "Guides")}</span> | <span aria-hidden>{wordInLang("g.guidesShort", "Guides")}</span>
- * @mutate src/components/Navbar.tsx | "flex items-center gap-0 min-[480px]:gap-1 sm:gap-3" | "flex items-center gap-1 sm:gap-3"
+ * @mutate src/components/Navbar.tsx | "flex items-center gap-1 sm:gap-3" | "flex items-center gap-6 sm:gap-3"
+ * @mutate src/components/landing/GiftGuidesBand.tsx | data-testid="landing-gift-guides-link" | data-testid="landing-guides"
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -86,8 +82,12 @@ const ICON_PX = 18; // the shared Button's [&_svg]:size-[18px]
 const LOGO_PX = 46.6; // the H emblem, h-10 (40px) at its 256x220 aspect
 const BUTTON_GAP = 8; // the shared Button's gap-2, unless the link says otherwise
 
+/** The plain "Join / Log in" below 480 (15px at 320, 16px from 375; 100px measured 2026-12-22 in headless Chrome). */
+const TEXT_JOIN_PX = 100;
+
 /** One link's width at `w`: its padding plus what shows inside it (icon, words), with its gap between them. */
 function linkWidth(a: Element, w: number): number {
+  if (a.getAttribute("data-nav-join") === "text") return TEXT_JOIN_PX;
   const parts: number[] = [];
   for (const n of [...a.childNodes]) {
     if (n.nodeType === 3) { const t = n.textContent!.trim(); if (t) parts.push(WORD_PX[t] ?? NaN); continue; }
@@ -110,7 +110,7 @@ function barWidth(nav: Element, w: number): number {
 const PHONE_WIDTHS = [320, 360, 374, 375, 390, 399, 400, 414, 430, 479, 480, 520, 600, 639];
 
 describe("the public top bar has the gift guides on a phone (owner 11-18, 11-19)", () => {
-  it("the landing: a short gift guides link, named Gift guides, to /gift-guides, before the auth links, at every phone width", () => {
+  it("the landing: a short gift guides link, named Gift guides, to /gift-guides, before the auth links, from 480", () => {
     const { links, phone } = bar(true);
     expect(links.length).toBeGreaterThan(3);
     expect(phone.getAttribute("href")).toBe("/gift-guides");
@@ -120,11 +120,11 @@ describe("the public top bar has the gift guides on a phone (owner 11-18, 11-19)
     const visible = [...phone.children].filter((n) => !n.classList.contains("sr-only") && n.tagName !== "svg").map((n) => n.textContent).join("").trim();
     expect(visible).toBe("Guides");
     const word = [...phone.querySelectorAll("span")].find((n) => n.textContent === "Guides")!;
-    for (const w of PHONE_WIDTHS) expect(shown(word, w), `landing ${w}: the word Guides`).toBe(w >= 480);
+    for (const w of PHONE_WIDTHS) expect(shown(word, w), `landing ${w}: the word Guides`).toBe(true);
     expect(phone.querySelector("svg.lucide-gift")).toBeTruthy();
     expect(cls(phone)).toContain("md:hidden");
     expect(cls(phone)).not.toContain("hidden");
-    for (const w of PHONE_WIDTHS) expect(shown(phone, w), `landing ${w}`).toBe(true);
+    for (const w of PHONE_WIDTHS) expect(shown(phone, w), `landing ${w}`).toBe(w >= 480);
     const at = (el: Element) => links.indexOf(el as HTMLElement);
     expect(at(phone)).toBeLessThan(at(screen.getByRole("link", { name: "Log in" })));
     // Owner 11-22: on a phone the auth link is the one "Join / Log in" button (phoneJoinOrLogIn1122.test.tsx); Guides
@@ -132,13 +132,13 @@ describe("the public top bar has the gift guides on a phone (owner 11-18, 11-19)
     expect(at(phone)).toBeLessThan(links.findIndex((a) => a.getAttribute("href") === "/signup"));
   });
 
-  it("every other public page: 'Guides' shows at every phone width too, and the wide link only from md", () => {
+  it("every other public page: 'Guides' shows from 480 to md, and the wide link only from md", () => {
     for (const path of ["/browse", "/declutter", "/help", "/gift-guides"]) {
       const { r, phone, wide } = bar(false, path);
       expect(phone.getAttribute("href")).toBe("/gift-guides");
       expect(phone).toHaveAccessibleName("Gift guides");
       for (const w of PHONE_WIDTHS) {
-        expect(shown(phone, w), `${path} ${w}: Guides`).toBe(true);
+        expect(shown(phone, w), `${path} ${w}: Guides`).toBe(w >= 480);
         expect(shown(wide, w), `${path} ${w}: no wide link`).toBe(false);
         // The gift icon at every phone width (owner 11-22: below 480 it is the icon alone, like Jobs and Declutter).
         const gift = phone.querySelector("svg.lucide-gift")!;
@@ -151,17 +151,10 @@ describe("the public top bar has the gift guides on a phone (owner 11-18, 11-19)
     }
   });
 
-  it.each([false, true])("landing=%s: below 480 Jobs and Declutter are their icons, still named Jobs and Declutter", (landing) => {
-    bar(landing);
-    for (const [name, icon] of [["Jobs", "lucide-briefcase"], ["Declutter", "lucide-sofa"]] as const) {
-      const a = screen.getByRole("link", { name });
-      const svg = a.querySelector(`svg.${icon}`)!;
-      const word = [...a.querySelectorAll("span")].find((s) => s.textContent === name)!;
-      expect(svg, name).toBeTruthy();
-      expect(svg.getAttribute("aria-hidden")).toBe("true");
-      for (const w of [320, 375, 479]) { expect(shown(svg, w)).toBe(true); expect(srOnlyAt(word, w)).toBe(true); }
-      for (const w of [480, 639, 1024]) { expect(shown(svg, w)).toBe(false); expect(srOnlyAt(word, w)).toBe(false); }
-    }
+  it("a phone under 480 still reaches the guides from the landing", () => {
+    const landing = readFileSync(join(process.cwd(), "src/components/landing/GiftGuidesBand.tsx"), "utf8");
+    expect(landing).toContain('data-testid="landing-gift-guides-link"');
+    expect(landing).toContain("to={GIFT_GUIDES_PATH}");
   });
 
   it("the bar fits the screen at every phone width, on the landing and on the other pages", () => {
@@ -175,11 +168,10 @@ describe("the public top bar has the gift guides on a phone (owner 11-18, 11-19)
       }
       r.unmount();
     }
-    // The resolver is not vacuous: at 320 the bar needs nearly all of it (315.8 of 320 on 2026-11-19; owner 11-22: 309.5,
-    // three 44px icons and the one "Join / Log in" button, on the landing and every other page alike).
+    // The resolver is not vacuous: at 480, where every word returns, the bar needs most of the row.
     for (const landing of [true, false]) {
       const { r } = bar(landing);
-      expect(barWidth(r.container.querySelector('nav[aria-label="Primary"]')!, 320)).toBeGreaterThan(300);
+      expect(barWidth(r.container.querySelector('nav[aria-label="Primary"]')!, 480)).toBeGreaterThan(380);
       r.unmount();
     }
   });
@@ -192,6 +184,6 @@ describe("the public top bar has the gift guides on a phone (owner 11-18, 11-19)
   it("index.html's prerendered landing bar has it", () => {
     const html = readFileSync(join(process.cwd(), "index.html"), "utf8");
     expect(html).toContain('data-testid="nav-gift-guides-phone"');
-    expect(html).toContain('<span class="sr-only">Gift guides</span><span aria-hidden="true" class="max-[479px]:hidden">Guides</span></a>');
+    expect(html).toContain('<span class="sr-only">Gift guides</span><span aria-hidden="true">Guides</span></a>');
   });
 });

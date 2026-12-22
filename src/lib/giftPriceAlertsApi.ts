@@ -2,7 +2,8 @@
  * Saved-gift price alerts, the client half (owner approved in a pop-up, 2026-11-21: "Saved-list price alerts — opt-in
  * email when a saved gift drops in price, plus a reminder before Dec 15"). Every layer is listed in
  * supabase/functions/_shared/giftPriceAlerts.ts.
- *   gift_price_alert_subscribe(email, items, consent) -> {items}   anyone (no account needed)
+ *   gift_price_alert_subscribe(email, items, consent) -> {items, confirm}   anyone (no account needed)
+ *   confirm = true: nothing is watched until the link in the confirm email is pressed (FTU-1024)
  * The Supabase client loads only when the person presses the button (loadModule), never on page load.
  */
 import { loadModule } from "@/lib/loadModule";
@@ -79,8 +80,10 @@ const FAILED_WORDS = "We couldn't turn on alerts just now. Check your connection
 /** The function is not on the server yet (deployed before its migration): said plainly, never a fake success. */
 const NOT_READY_WORDS = "Price alerts aren't ready yet. Please try again tomorrow.";
 
-/** Turn alerts on for these gifts. Resolves with how many the server kept; throws PriceAlertError with words to show. */
-export async function subscribePriceAlerts(email: string, items: AlertItemIn[], consent: boolean): Promise<number> {
+/**
+ * Turn alerts on for these gifts. Resolves with how many the server kept and whether the address
+ * still has to confirm from its inbox; throws PriceAlertError with words to show. */
+export async function subscribePriceAlerts(email: string, items: AlertItemIn[], consent: boolean): Promise<{ count: number; confirm: boolean }> {
   const m = await loadModule(() => import("@/integrations/supabase/client"));
   if (!m) throw new PriceAlertError("client not loaded", FAILED_WORDS);
   const sb = m.supabase as unknown as { rpc: Rpc };
@@ -89,16 +92,17 @@ export async function subscribePriceAlerts(email: string, items: AlertItemIn[], 
     if (isMissingRpcNamed(error, "gift_price_alert_subscribe")) throw new PriceAlertError(error.message ?? "not found", NOT_READY_WORDS);
     throw new PriceAlertError(error.message ?? "failed", rpcErrorMessage("gift_price_alert_subscribe", error) ?? FAILED_WORDS);
   }
-  const d = data as { items?: unknown; was_unsubscribed?: unknown } | null;
+  const d = data as { items?: unknown; confirm?: unknown; was_unsubscribed?: unknown } | null;
   if (d?.was_unsubscribed === true) throw new PriceAlertError("was_unsubscribed", WAS_UNSUBSCRIBED_WORDS);
   const n = d?.items;
   if (typeof n !== "number" || n < 1) throw new PriceAlertError("bad answer", FAILED_WORDS);
-  return n;
+  return { count: n, confirm: d?.confirm === true };
 }
 
 /** This device remembers that alerts are on (for the card's "on" state only; the server is the record). */
 const ALERTS_DEVICE_KEY = "lh-gift-price-alerts";
-export interface AlertsOnDevice { email: string; count: number; at: number }
+/** `confirm`: this sign-up was waiting for the link in its confirm email (this device cannot see the tap). */
+export interface AlertsOnDevice { email: string; count: number; at: number; confirm?: boolean }
 
 /** The first moment after a sign-up's season: Feb 1 after it (the server deletes the subscription then). */
 function seasonEnd(at: number): number {
@@ -112,7 +116,7 @@ export function readAlertsOnDevice(now = Date.now()): AlertsOnDevice | null {
     const v = JSON.parse(window.localStorage.getItem(ALERTS_DEVICE_KEY) ?? "null") as Partial<AlertsOnDevice> | null;
     if (!v || typeof v.email !== "string" || typeof v.count !== "number" || typeof v.at !== "number") return null;
     // Last season's sign-up is gone from the server, so the card asks again.
-    return now < seasonEnd(v.at) ? { email: v.email, count: v.count, at: v.at } : null;
+    return now < seasonEnd(v.at) ? { email: v.email, count: v.count, at: v.at, ...(v.confirm === true ? { confirm: true } : {}) } : null;
   } catch {
     // Storage blocked or not ours: the card shows the sign-up form again.
     return null;
@@ -138,6 +142,11 @@ export const ALERT_WORDS = {
   sending: "Turning on...",
   none: "Save a gift from one of our guides and you can get an email when its price drops.",
   on: (email: string, n: number) => `Alerts are on for ${email} (${n} ${n === 1 ? "gift" : "gifts"}).`,
+  /** FTU-1024: shown instead of `on` until the inbox's owner confirms. */
+  confirmTitle: "Check your email to confirm.",
+  confirmLead: (email: string, n: number) => `We sent a link to ${email}. Tap Confirm price alerts in it and we'll watch your ${n === 1 ? "gift" : `${n} gifts`}.`,
+  confirmHelp: "Already confirmed? You're all set. No email? Check spam, or send it again below.",
+  confirmAgain: "Send it again or change my alerts",
   pastedNotWatched: "Gifts you pasted from other shops aren't watched.",
   update: "Update my alerts",
   changed: "You've saved more gifts since. Update your alerts to watch them too.",

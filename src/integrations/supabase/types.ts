@@ -3514,6 +3514,8 @@ export type Database = {
       }
       gift_price_alerts: {
         Row: {
+          confirm_sent_at: string | null
+          confirmed_at: string | null
           consent_at: string
           created_at: string
           email: string
@@ -3521,12 +3523,15 @@ export type Database = {
           is_seed: boolean
           items: NonNullable<Json>
           last_alert_at: string | null
+          pending_items: Json | null
           reminder_sent_at: string | null
           send_claimed_at: string | null
           unsubscribed_at: string | null
           updated_at: string
         }
         Insert: {
+          confirm_sent_at?: string | null
+          confirmed_at?: string | null
           consent_at: string
           created_at?: string
           email: string
@@ -3534,12 +3539,15 @@ export type Database = {
           is_seed?: boolean
           items: NonNullable<Json>
           last_alert_at?: string | null
+          pending_items?: Json | null
           reminder_sent_at?: string | null
           send_claimed_at?: string | null
           unsubscribed_at?: string | null
           updated_at?: string
         }
         Update: {
+          confirm_sent_at?: string | null
+          confirmed_at?: string | null
           consent_at?: string
           created_at?: string
           email?: string
@@ -3547,6 +3555,7 @@ export type Database = {
           is_seed?: boolean
           items?: NonNullable<Json>
           last_alert_at?: string | null
+          pending_items?: Json | null
           reminder_sent_at?: string | null
           send_claimed_at?: string | null
           unsubscribed_at?: string | null

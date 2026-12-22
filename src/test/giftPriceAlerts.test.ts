@@ -14,6 +14,7 @@
  * @mutate supabase/functions/_shared/giftPriceAlerts.ts |   return !(sy === y && sm === REMINDER_MONTH); |   return true;
  * @mutate supabase/functions/_shared/giftPriceAlerts.ts |   if (!isAmazonUrl(href)) return href; |   return href;
  * @mutate scripts/lib/giftGuidePriceFeed.mjs |       if (prev && prev.at >= p.priceAt) continue; |       if (prev) continue;
+ * @mutate supabase/functions/gift-price-alerts/index.ts |       .not("confirmed_at", "is", null) |       .not("email", "is", null)
  * @mutate src/lib/giftPriceAlertsApi.ts |       if (!i.href \|\| !/^https:\/\//.test(i.href) \|\| !i.guide \|\| seen.has(i.href) \|\| !i.name.trim()) continue; |       if (!i.href) continue;
  * @mutate src/pages/info/giftGuides/fun/PriceAlertsOptIn.tsx |   const [consent, setConsent] = useState(false); |   const [consent, setConsent] = useState(true);
  * @mutate supabase/functions/gift-price-alerts/index.ts |     q = onlyEmail ? q.eq("email", onlyEmail).eq("is_seed", true) : q.eq("is_seed", false); |     q = onlyEmail ? q.eq("email", onlyEmail) : q;
@@ -45,7 +46,7 @@ import {
   type AlertItem,
 } from "../../supabase/functions/_shared/giftPriceAlerts";
 import { buildPriceFeed } from "../../scripts/lib/giftGuidePriceFeed.mjs";
-import { alertItemsFromPlan, looksLikeEmail, ALERT_MAX_ITEMS } from "@/lib/giftPriceAlertsApi";
+import { alertItemsFromPlan, looksLikeEmail, ALERT_MAX_ITEMS, ALERT_WORDS } from "@/lib/giftPriceAlertsApi";
 import { parseUnsubscribeLink } from "@/lib/emailUnsubscribe";
 import type { GiftPlan } from "@/content/giftGuideFun1120";
 
@@ -235,9 +236,9 @@ describe("the sender never mails test data, and every email can be unsubscribed 
     expect(fn).toContain('buildUnsubscribeUrl(row.email, "gift_price_alerts")');
     expect(fn).toContain('unsubscribeHeaders(row.email, "gift_price_alerts")');
   });
-  it("both emails carry the marketing footer (unsubscribe + postal address)", () => {
+  it("all three emails carry the marketing footer (unsubscribe + postal address)", () => {
     const t = blankComments(read("supabase/functions/_shared/email-templates/giftPriceAlert.tsx"));
-    expect(t.match(/footer=\{<MarketingFooter unsubscribeUrl=\{unsubscribeUrl\}/g)?.length).toBe(2);
+    expect(t.match(/footer=\{<MarketingFooter unsubscribeUrl=\{unsubscribeUrl\}/g)?.length).toBe(3);
   });
   it("the gift_price_alerts link verifies only as that list and turns off only those emails", () => {
     const u = blankComments(read("supabase/functions/_shared/unsubscribe.ts"));
@@ -249,5 +250,24 @@ describe("the sender never mails test data, and every email can be unsubscribed 
     expect(branch).not.toMatch(/marketing_consent|email_promotions|suppressed_emails/);
     expect(parseUnsubscribeLink("?e=YQ&sig=b&list=gift_price_alerts")?.list).toBe("gift_price_alerts");
     expect(parseUnsubscribeLink("?e=YQ&sig=b&list=other")?.list).toBe("promotions");
+  });
+});
+
+// FTU-1024: a typo or someone else's address could be signed up and mailed for a year. Now the inbox owner says yes first.
+describe("alerts wait for a tap in the address's own inbox (FTU-1024)", () => {
+  const fn = blankComments(read("supabase/functions/gift-price-alerts/index.ts"));
+  it("the sender reads confirmed rows only", () => {
+    expect(fn).toContain('.not("confirmed_at", "is", null)');
+  });
+  it("the confirm link is signed for confirming only, and the page tells the two links apart", () => {
+    const u = blankComments(read("supabase/functions/_shared/unsubscribe.ts"));
+    expect(u).toContain("confirm.v1.gift_price_alerts");
+    expect(parseUnsubscribeLink("?e=YQ&sig=b&list=gift_price_alerts&confirm=1")?.list).toBe("gift_price_confirm");
+  });
+  it("the card says to check your email instead of claiming the alerts are on", () => {
+    expect(ALERT_WORDS.confirmLead("a@b.co", 3)).toBe("We sent a link to a@b.co. Tap Confirm price alerts in it and we'll watch your 3 gifts.");
+    const card = blankComments(read("src/pages/info/giftGuides/fun/PriceAlertsOptIn.tsx"));
+    expect(card.indexOf("if (onDevice.confirm)")).toBeGreaterThan(0);
+    expect(card.indexOf("if (onDevice.confirm)")).toBeLessThan(card.indexOf('data-price-alerts="on"'));
   });
 });

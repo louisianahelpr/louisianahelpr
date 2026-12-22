@@ -39341,6 +39341,20 @@
    ],
    "columnGrants": {},
    "columns": {
+    "confirm_sent_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "confirmed_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
     "consent_at": {
      "enum": null,
      "generated": false,
@@ -39389,6 +39403,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "timestamp with time zone"
+    },
+    "pending_items": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "jsonb"
     },
     "reminder_sent_at": {
      "enum": null,

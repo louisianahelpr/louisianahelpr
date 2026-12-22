@@ -86,6 +86,7 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   push_subscriptions: { by: ["user_id"] },
   saved_jobs: { by: ["user_id"] },
   saved_searches: { by: ["user_id"] },
+  saved_addresses: { by: ["user_id"] },
   saved_search_alert_queue: { by: ["user_id"] },
   job_match_queue: { by: ["user_id"] },
   match_digest_queue: { by: ["user_id"] },

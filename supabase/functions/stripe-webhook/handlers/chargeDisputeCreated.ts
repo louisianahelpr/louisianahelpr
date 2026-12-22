@@ -19,6 +19,7 @@ import {
   findInternalPayoutHold,
   holdReasons,
 } from "./_chargebackHold.ts";
+import { tipDisputeOpened } from "./_tipDispute.ts";
 import { giftDonationAlreadyReversed, revokeGiftCardForRefund } from "./_giftCardRefund.ts";
 import { clawBackReleasedPayout, HOLD_NOTICE_TITLE, notifyPayee, type ClawbackResult } from "../../_shared/chargebackClawback.ts";
 
@@ -126,6 +127,9 @@ async function applyCardDispute(
     // money-moving charge.dispute.created, only funds_withdrawn.
     await revokeGiftCardForRefund(supabase, disputePiId, "chargeback", logStep);
   }
+
+  // JOB-379: a tip is its own payment and never on a job row. It comes back from the Helpr here.
+  if (await tipDisputeOpened(dispute, disputePiId, { stripe, supabase, logStep })) return;
 
   // Set when the job already carried a dispute hold the chargeback left alone,
   // so the page tells ops the job has two things going on at once.

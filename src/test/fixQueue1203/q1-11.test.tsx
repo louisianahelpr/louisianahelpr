@@ -17,7 +17,7 @@
  * @mutate supabase/migrations/20261203200340_auto_tip_skips_manual_tip.sql |         AND mt.source <> 'auto' AND mt.payment_status = 'paid'\n    )\n  UNION ALL |         AND false\n    )\n  UNION ALL
  * @mutate supabase/functions/auto-tip-charge/index.ts |         if ((manualTips ?? []).length > 0) { |         if (false) {
  * @mutate supabase/functions/create-payment/index.ts |       if ((autoTips ?? []).length > 0) { |       if (false) {
- * @mutate src/lib/autoTipForJob.ts |   if (rows.some((r) => r.payment_status === "paid" \|\| (r.source === "auto" && r.payment_status === "pending"))) return "tipped"; |   if (false) return "tipped";
+ * @mutate src/lib/autoTipForJob.ts |   if (rows.some((r) => TIPPED.has(r.payment_status ?? "") \|\| (r.source === "auto" && r.payment_status === "pending"))) return "tipped"; |   if (false) return "tipped";
  * @mutate src/components/reviewPanel/ReviewForm.tsx |  && posterTip?.state === "ask") { | ) {
  * @mutate src/components/CompletionPrompts.tsx |   const offerTip = !isHelper && !alreadyTipped && tipState?.state === "ask"; |   const offerTip = !isHelper && !alreadyTipped;
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   const waitsOnBank = approved && job.payment_status === "payout_pending" && !!profile && !payoutAccountReady(profile); |   const waitsOnBank = false;

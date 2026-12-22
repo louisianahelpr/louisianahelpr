@@ -31,10 +31,10 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |    WHERE id = v_job_id\n     -- A refill of a booked crew (Q1378) leaves it booked, full or not.\n     AND v_job_status = 'open'; |    WHERE id = v_job_id;
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |                WHEN v_cjob.status = 'accepted' AND v_remaining > 0 |                WHEN false
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |        AND j.status IN ('open', 'accepted', 'in_progress')\n       AND g.helper_id IS NOT NULL |        AND j.status IN ('open', 'accepted')\n       AND g.helper_id IS NOT NULL
-// @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |   SELECT count(*) FILTER (WHERE g.helper_completed_at IS NULL AND g.helper_confirmed_at IS NOT NULL), |   SELECT count(*) FILTER (WHERE g.helper_completed_at IS NULL),
-// @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |         DELETE FROM public.group_job_helpers\n         WHERE job_id = _job_id\n           AND helper_confirmed_at IS NULL |         DELETE FROM public.group_job_helpers\n         WHERE false\n           AND helper_confirmed_at IS NULL
-// @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |       IF v_left > 0 THEN | IF false THEN
-// @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |          AND a.helper_id = ANY (COALESCE(v_gone, '{}'::uuid[])) |          AND a.helper_id IS NOT NULL
+// @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql |   SELECT count(*) FILTER (WHERE g.helper_completed_at IS NULL AND g.helper_confirmed_at IS NOT NULL), |   SELECT count(*) FILTER (WHERE g.helper_completed_at IS NULL),
+// @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql |         DELETE FROM public.group_job_helpers\n         WHERE job_id = _job_id\n           AND helper_confirmed_at IS NULL |         DELETE FROM public.group_job_helpers\n         WHERE false\n           AND helper_confirmed_at IS NULL
+// @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql |       IF v_left > 0 THEN | IF false THEN
+// @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql |          AND a.helper_id = ANY (COALESCE(v_gone, '{}'::uuid[])) |          AND a.helper_id IS NOT NULL
 // @mutate src/pages/posts/postedJobCard/crewRefill.ts |   return job.status === "open" \|\| crewSpotRefillable(job, roster, now, closedSpots); |   return job.status === "open";
 // @mutate src/pages/posts/postedJobCard/PostedJobApplicants.tsx |   if (!takesApplicants(job, crewRoster, undefined, closedSpots)) return null; |   if (job.status !== "open") return null;
 // @mutate supabase/migrations/20261111214523_crew_no_show_opens_30_minutes_after_start.sql | IF v_starts_at IS NULL OR v_now < v_opens_at THEN\n    RAISE EXCEPTION 'job_not_started' | IF v_starts_at IS NULL OR v_now < v_opens_at THEN\n    RAISE EXCEPTION 'job_not_begun'
@@ -56,8 +56,8 @@ const OFFER_WORDS = "20261222070202_ftu1456_add_your_bank_notice_words.sql";
 /** lh-money-escrow review of bc9ea3a47: the roll-up closes only what its DELETE removed, then re-counts. */
 const RACE = "20261006031350_crew_completion_rechecks_after_closing_spots.sql";
 /** JOB-497 / JOB-498 (fix queue Q1-29) restate the roll-up and helper_cancel_booking verbatim plus the poster's notices
- *  and the member's own-slot leave window; the roll-up and the rest-carry-on rule are unchanged. */
-const Q1_29 = "20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql";
+ *  and the member's own-slot leave window; JOB-508 adds the approve-by time to one notice. The roll-up and the rest-carry-on rule are unchanged. */
+const EARLY = "20261222200206_early_crew_member_approved_alone.sql";
 /** The migration each roster deleter is expected at (the newest that restates it). */
 const NEWEST: Record<string, string> = {
   helper_cancel_booking: "20261222200202_backout_closes_and_late_backout_after_start.sql", // JOBS-21, Q1-29, then JOB-505 (closes 2 h before); the crew rules hold there.
@@ -136,7 +136,7 @@ describe("Q1378: a booked crew a member leaves stays booked for the rest", () =>
     expect(crewPass).not.toMatch(/j\.status IN \('open', 'accepted'\)\s/);
     // The roll-up counts confirmed members only, and closes what is left unconfirmed when it completes.
     const done = body("rpc_group_member_mark_done");
-    expect(EFFECTIVE.get("rpc_group_member_mark_done")?.file).toBe(Q1_29);
+    expect(EFFECTIVE.get("rpc_group_member_mark_done")?.file).toBe(EARLY);
     expect(done).toMatch(/count\(\*\) FILTER \(WHERE g\.helper_completed_at IS NULL AND g\.helper_confirmed_at IS NOT NULL\),\s+count\(\*\) FILTER \(WHERE g\.helper_confirmed_at IS NOT NULL OR g\.helper_completed_at IS NOT NULL\)\s+INTO v_remaining, v_filled/);
     const start = done.indexOf("IF v_remaining = 0");
     const complete = done.slice(start, done.indexOf("v_job_complete := true;"));

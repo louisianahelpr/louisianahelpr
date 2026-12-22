@@ -408,7 +408,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your automatic tip is saved for {name}", "Su propina automática está guardada para {name}"],
   // JOB-379 (12-22): the customer's bank took a tip back, or decided it was fair.
   ["Your {amount} tip from {name} was taken back", "Se devolvió su propina de {amount} de {name}"],
-  ["Their bank reversed the payment, so the tip came back from your balance. If the bank decides it was fair, we send it to you again.", "Su banco revirtió el pago, así que la propina se descontó de su saldo. Si el banco decide que el pago era correcto, se la enviamos otra vez."],
+  ["The customer's bank reversed the payment, so the tip came back from your balance. If the bank decides it was fair, we send it to you again.", "El banco del cliente revirtió el pago, así que la propina se descontó de su saldo. Si el banco decide que el pago era correcto, se la enviamos otra vez."],
   ["You get your {amount} tip from {name} back", "Recupera su propina de {amount} de {name}"],
   ["The bank decided the payment was fair, so we are sending the tip to you again.", "El banco decidió que el pago era correcto, así que le estamos enviando la propina otra vez."],
   ["Your {amount} tip from {name} was sent", "Su propina de {amount} de {name} se envió"],

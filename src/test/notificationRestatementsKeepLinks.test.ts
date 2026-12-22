@@ -57,6 +57,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-389 (owner 12-22): a tip held because the Helpr has no working bank opens their payment settings, where they add
+  // one; every other tip still opens '/tips/<id>'.
+  "20261222200101_tip_waits_for_the_bank.sql::notify_helper_on_tip",
   // JOB-035 (audit 12-21): an hourly alert that covers several jobs opens Browse ('/jobs?tab=browse'); an alert for one
   // job still opens that job.
   "20261222070101_saved_search_hourly_rollup.sql::deliver_saved_search_alert",

@@ -18,6 +18,7 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { centsLabel, tipQuoteForDollars } from "@/components/TipCostBreakdown";
 import { GUARANTEE_ROW_ANCHOR } from "@/lib/guarantee/rules";
 import { AUTO_APPROVE_LABEL } from "@/lib/autoApproveLabel";
+import { autoTipDollarsEach } from "@/lib/autoTipForJob";
 
 type Mode = "off" | "percent" | "fixed";
 
@@ -225,6 +226,13 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const on = mode !== "off";
   // V-334 (audit 12-3): while the switch is off, it says what turning it on would tip (the mode it turns back on to and
   // the amount on screen, which toggleOn saves), so nobody agrees to an open-ended charge.
+  // JOB-392: a crew job tips each Helpr on their own part, so the customer sees the full total before turning it on.
+  const crewMode = on ? mode : lastOnMode.current;
+  const crewCap = crewMode === "percent" && numericCap !== null && Number.isFinite(numericCap) ? numericCap : null;
+  const crewEach = !Number.isFinite(numericValue) || numericValue <= 0 ? null : autoTipDollarsEach(
+    { auto_tip_mode: crewMode, auto_tip_value: numericValue, auto_tip_cap: crewCap, auto_tip_enabled_at: "on" }, 150, 3);
+  const crewEachLabel = `$${formatPriceExact(crewEach ?? 0)}`;
+  const crewTotalLabel = centsLabel(3 * tipQuoteForDollars(crewEach ?? 0).chargeCents);
   const offPreview = !Number.isFinite(numericValue) || numericValue <= 0 ? ""
     : lastOnMode.current === "percent"
       ? `Turned on, it tips ${numericValue}% of the job price ($${formatPriceExact(Math.round((150 * numericValue) / 100))} on a $150 job). You can pick another amount. `
@@ -395,6 +403,14 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                 haven't saved a card, we'll ask you to confirm the tip instead of charging it. To save one,
                 tick the "next time" box when you pay for your next job.
               </p>
+              {crewEach !== null && (
+                <p className={`${captionClass} mt-1.5`} data-auto-tip-crew="">
+                  {crewEach >= LIMITS.fixed.min
+                    ? wordInLang("aut.crewTotal", `On a crew job, each Helpr gets their own tip. On a $150 job with 3 Helprs that's ${crewEachLabel} each, and you pay ${crewTotalLabel} in total.`, { each: crewEachLabel, total: crewTotalLabel })
+                    : wordInLang("aut.crewUnderMin", "On a crew job, each Helpr gets their own tip. If it comes to less than $3 each, we don't charge it and ask you instead.")}
+                  {crewCap !== null && <> {wordInLang("aut.crewMax", "Your maximum covers the whole crew.")}</>}
+                </p>
+              )}
             </div>
             <Switch
               checked={on}

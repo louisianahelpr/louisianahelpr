@@ -14,6 +14,7 @@
  */
 import { helpIdOn } from "./helpIdViewer";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
+import { REVIEW_WINDOW_DAYS } from "@/lib/reviewWindow";
 import {
   APPROVAL_WINDOW_HOURS,
   REVISION_AND_DISPUTE_WINDOW_HOURS,
@@ -398,6 +399,10 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "¿Qué significa la tasa de cancelación en un perfil?",
         a: "Mostramos el historial de cancelaciones de un Helpr en su perfil cuando ha participado en 5 trabajos o más, contando los dos lados y cualquier resultado. Pocas cancelaciones es una buena señal de confianza.",
+      },
+      {
+        q: "¿Cuánto tiempo tengo para dejar una reseña?",
+        a: `Tiene ${REVIEW_WINDOW_DAYS} días después de que termina el trabajo. Su reseña queda oculta hasta que la otra persona deje la suya o pasen los ${REVIEW_WINDOW_DAYS} días, para que los dos puedan ser honestos.`,
       },
       {
         q: "¿Puedo reportar a la otra persona de un trabajo?",

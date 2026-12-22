@@ -181,7 +181,7 @@ function AppliedJobCardInner({
    *  shared row rather than a row of its own. See the notes at the call site. */
   const canLeaveReview =
     (job.payment_status === "released" || job.payment_status === "payout_pending") && !!posterId &&
-    // DH-003: past the 30-day window only "Reviewed" is left to show.
+    // DH-003: past the 14-day window only "Reviewed" is left to show.
     (helperReviewedJobIds.has(app.job_id) || reviewWindowOpen(job));
 
   const showDescription = !isMinimalCard && isExpanded && descriptionAddsToTitle(job);

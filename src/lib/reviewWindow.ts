@@ -1,10 +1,10 @@
 /**
  * DH-003: the reviews INSERT policy ("Users can create reviews for eligible
- * jobs") refuses a review once the job finished more than 30 days ago, or
+ * jobs") refuses a review once the job finished more than 14 days ago, or
  * while a dispute is open and unresolved. The Review chip mirrors it, so it is
  * never offered for a review the server will reject.
  */
-export const REVIEW_WINDOW_DAYS = 30;
+export const REVIEW_WINDOW_DAYS = 14;
 
 type ReviewWindowJob = {
   poster_completed_at?: string | null;

@@ -17,7 +17,7 @@
  * @mutate supabase/functions/gift-price-alerts/index.ts |       .not("confirmed_at", "is", null) |       .not("email", "is", null)
  * @mutate src/lib/giftPriceAlertsApi.ts |       if (!i.href \|\| !/^https:\/\//.test(i.href) \|\| !i.guide \|\| seen.has(i.href) \|\| !i.name.trim()) continue; |       if (!i.href) continue;
  * @mutate src/pages/info/giftGuides/fun/PriceAlertsOptIn.tsx |   const [consent, setConsent] = useState(false); |   const [consent, setConsent] = useState(true);
- * @mutate supabase/functions/gift-price-alerts/index.ts |     q = onlyEmail ? q.eq("email", onlyEmail).eq("is_seed", true) : q.eq("is_seed", false); |     q = onlyEmail ? q.eq("email", onlyEmail) : q;
+ * @mutate supabase/functions/gift-price-alerts/index.ts |       .limit(CAP);\n    q = onlyEmail ? q.eq("email", onlyEmail).eq("is_seed", true) : q.eq("is_seed", false); |       .limit(CAP);\n    q = onlyEmail ? q.eq("email", onlyEmail) : q;
  * @mutate supabase/functions/gift-price-alerts/index.ts |       if ((!onlyEmail && isTestAddress(row.email)) \|\| suppressed.has(row.email)) { |       if (suppressed.has(row.email)) {
  * @mutate supabase/functions/gift-price-alerts/index.ts |           if (!cur?.name) return []; |           if (!cur) return [];
  * @mutate supabase/functions/_shared/giftPriceAlerts.ts |     if (item.seen !== now) { |     if (false) {
@@ -25,7 +25,7 @@
  * @mutate supabase/functions/_shared/giftPriceAlerts.ts | const SUSPECT_DROP_PERCENT = 70; | const SUSPECT_DROP_PERCENT = 100;
  * @mutate supabase/functions/_shared/giftPriceAlerts.ts |     const d: Drop = { href: item.href, name: cur.name, | const d: Drop = { href: item.href, name: item.name,
  * @mutate supabase/functions/_shared/unsubscribe.ts |   return value === 'job_matches' \|\| value === 'gift_price_alerts' ? value : 'promotions' |   return value === 'job_matches' ? value : 'promotions'
- * @mutate supabase/functions/email-unsubscribe/index.ts |       .from('gift_price_alerts') |       .from('profiles')
+ * @mutate supabase/functions/email-unsubscribe/index.ts |       .from('gift_price_alerts')\n      .update({ |       .from('profiles')\n      .update({
  * @mutate supabase/migrations/20261121210818_gift_price_alerts.sql | REVOKE ALL ON FUNCTION public.gift_price_alert_subscribe(text, jsonb, boolean) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.gift_price_alert_subscribe(text, jsonb, boolean) FROM PUBLIC;
  * @mutate supabase/functions/_shared/email-templates/giftPriceAlert.tsx |     footer={<MarketingFooter unsubscribeUrl={unsubscribeUrl} reasonLine={C.reason} unsubscribeLabel={C.unsubscribe} />}\n  >\n    <Text className="e-text" style={textStyle}>{C.dropIntro(items.length)}</Text> |     footer={null}\n  >\n    <Text className="e-text" style={textStyle}>{C.dropIntro(items.length)}</Text>
  */

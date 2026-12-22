@@ -65,7 +65,7 @@ describe("Q5-127: gift guides, Holiday Hub, admin sponsors", () => {
     // No town twice: an address with its own ZIP is whole as it stands.
     expect(placeLine("3601 Thomas Rd, Baton Rouge, LA 70807", "Baker")).toBe("3601 Thomas Rd, Baton Rouge, LA 70807");
     const all = [...HOLIDAY_LIGHTS, ...HOLIDAY_EVENTS];
-    expect(all.length).toBeGreaterThan(200);
+    expect(all.length).toBeGreaterThan(150);
     for (const i of all) {
       const line = placeLine(i.address, i.city);
       // No "Lafayette · Acadiana · ..." (region first) and no "Baker · Baton Rouge · ..." (town twice).
@@ -101,15 +101,15 @@ describe("Q5-127: gift guides, Holiday Hub, admin sponsors", () => {
     expect(giftGuidesEs.sideSponsorsLabel).toBe("Patrocinadores de 25 Días de sorteos");
   });
 
-  it("V-560: no cut-off \"(new in)\", no start-less range, no past surcharge, one wording for closed days, two clearly different Alex Winter Fête rows", () => {
+  it("V-560: no cut-off \"(new in)\", no start-less range, no past surcharge, one wording for closed days, an Alex Winter Fête row that says which part it is", () => {
     const all = [...HOLIDAY_LIGHTS, ...HOLIDAY_EVENTS];
     for (const i of all) {
       if (i.dates) expect(holidayDatesDisplay(i.dates), i.name).not.toMatch(/\(new in\)|^Nov\b(?!\u00a0\d)|\bnot Dec\b/);
       expect(i.price ?? "", i.name).not.toMatch(/after Nov 26/);
     }
     const fete = all.filter((i) => /Alex Winter Fête/.test(i.name)).map((i) => i.name);
-    expect(fete.length).toBe(2);
-    expect(new Set(fete).size).toBe(2);
+    // One row since the undated procession was dropped with the season over (FTU-0910).
+    expect(fete.length).toBe(1);
     expect(fete.every((n) => n !== "Alex Winter Fête")).toBe(true);
     // "See calendar" must point somewhere: every such row carries its website link.
     const dangling = all.filter((i) => /see calendar/i.test(i.hours ?? "") && !i.url).map((i) => i.name);

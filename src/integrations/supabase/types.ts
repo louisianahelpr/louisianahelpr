@@ -18767,6 +18767,10 @@ export type Database = {
         }
         Returns: number
       }
+      block_quote: {
+        Args: { p_blocked: string }
+        Returns: Json
+      }
       block_user_and_settle: {
         Args: { p_blocked: string; p_reason?: string }
         Returns: Json

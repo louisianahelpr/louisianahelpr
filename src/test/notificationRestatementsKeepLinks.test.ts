@@ -125,6 +125,9 @@ const INTENDED_LINK_CHANGES = new Set([
   // Jobs audit 11-08 #1 (lead money review): a poster's block on a started single job no longer settles it; the admins get
   // a new "Block on a started job" alert linking '/admin?view=jobs&job=<id>' (the crew branch already wrote that link).
   "20261108200000_poster_cancel_refused_once_work_started.sql::block_user_and_settle",
+  // JOB-414 (12-21): a block before the Helpr accepted closes the offer and reopens the job. The Helpr's notice links
+  // '/jobs?job=<id>' and the poster's '/posts?job=<id>', each their own list. Proof: blockQuoteMatchesSettle.pglite.mjs.
+  "20261221203030_block_quote_and_unaccepted_offer_reopens.sql::block_user_and_settle",
   // Q2076: the poster's failed-bank-payment cancel notice links to the Repost prefill of the cancelled job,
   // '/post-job?rebook=<id>', instead of a blank '/post-job' (a 'failed' job is hidden from My Posts).
   "20261103010231_failed_bank_cancel_reposts_the_job.sql::cancel_job_after_failed_bank_payment",

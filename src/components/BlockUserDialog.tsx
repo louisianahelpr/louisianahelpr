@@ -25,6 +25,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { blockUser } from "@/lib/userBlocks";
+import { isCancelledEntry, readBlockQuote, type SettledJob } from "@/lib/blockQuote";
 import { report as reportError } from "@/lib/errorLogger";
 // The SAME ladder module the edge function charges from and CancellationDialog
 // quotes. Display-only here — the amount that actually moves is recomputed
@@ -36,6 +37,26 @@ import { BlockBuyerWaitingSales, BlockSellerWaitingNotice, useBlockWaitingSales 
 
 /** Who the sheet is about. `muteInstead` is set where a thread exists to mute (the chat), see F428. */
 export type BlockTarget = { id: string; name: string; muteInstead?: () => void };
+
+/** JOB-414: what the block does to a job it does NOT cancel, one plain line each (before the tap). */
+function quoteLine(s: SettledJob, name: string): string {
+  const title = s.title?.trim() || t("msg.blk.aJob");
+  if (s.action === "admin_review") return t("msg.blk.qReview", { title });
+  if (s.action === "offer_closed") return t(s.poster ? "msg.blk.qOfferPoster" : "msg.blk.qOfferHelpr", { title });
+  const strike = s.strike ? ` ${t("msg.blk.qStrike")}` : "";
+  if (!s.poster) return t("msg.blk.qCrewHelpr", { title }) + strike;
+  const fee = Number(s.block_fee ?? 0) || Number(s.fee_owed_by_hand ?? 0);
+  return t("msg.blk.qCrewPoster", { name, title }) + (fee > 0 ? ` ${t("msg.blk.qCrewFee", { amount: `$${formatPriceExact(fee)}` })}` : "") + strike;
+}
+
+/** The same jobs once the block landed: what happened, one line each. */
+function doneLine(s: SettledJob, name: string): string {
+  const title = s.title?.trim() || t("msg.blk.aJob");
+  if (isCancelledEntry(s)) return t("msg.blk.dCancelled", { title });
+  if (s.action === "admin_review") return t("msg.blk.dReview", { title });
+  if (s.action === "offer_closed") return t(s.poster ? "msg.blk.dOfferPoster" : "msg.blk.dOfferHelpr", { title });
+  return s.poster ? t("msg.blk.dCrewPoster", { name, title }) : t("msg.blk.dCrewHelpr", { title });
+}
 
 interface BlockUserDialogProps {
   open: boolean;
@@ -86,6 +107,8 @@ export function BlockUserDialog({
   const [lateCount, setLateCount] = useState(0);
   // F260i (whole-app audit 2026-11-10): ten titles were a wall; three show, the rest behind "Show all".
   const [showAllJobs, setShowAllJobs] = useState(false);
+  // JOB-414: the shared jobs the block does NOT cancel (work started, a crew spot, an offer nobody accepted yet).
+  const [others, setOthers] = useState<SettledJob[]>([]);
 
   // Look up active jobs between the two users so we can warn the user
   useEffect(() => {
@@ -93,9 +116,36 @@ export function BlockUserDialog({
     let cancelled = false;
     setShowAllJobs(false);
     setLookup("loading");
+    setOthers([]);
+    const showCancels = (priced: { title: string; fee: number }[]) => {
+      setEstimatedFee(priced.reduce((sum, j) => sum + j.fee, 0));
+      setLateCount(priced.filter((j) => j.fee > 0).length);
+      // Late jobs first, so the three that show are the ones the amount is for.
+      setJobs(
+        priced
+          .filter((j) => j.title)
+          .map((j) => ({ title: j.title, late: j.fee > 0 }))
+          .sort((a, b) => Number(b.late) - Number(a.late)),
+      );
+    };
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { if (!cancelled) setLookup("failed"); return; }
+      // JOB-414: the server says what the block will do, from the settle's own rules. The read below it is only for a
+      // database that does not have block_quote yet.
+      const quote = await readBlockQuote(blockedUserId);
+      if (cancelled) return;
+      if (quote === "failed") { setLookup("failed"); return; }
+      if (quote) {
+        const cancels = quote.filter(isCancelledEntry);
+        setActiveJobCount(cancels.length);
+        setIsPosterOnAny(cancels.some((s) => s.poster));
+        setIsHelprOnAny(cancels.some((s) => !s.poster));
+        showCancels(cancels.map((s) => ({ title: (s.title ?? "").trim(), fee: Number(s.cancellation_fee ?? 0) })));
+        setOthers(quote.filter((s) => !isCancelledEntry(s)));
+        setLookup("done");
+        return;
+      }
       const { data, error } = await supabase
         .from("jobs")
         .select("id, title, budget, date_needed, start_time, customer_id, helper_id, helper_confirmed_at")
@@ -139,15 +189,7 @@ export function BlockUserDialog({
                 helper_confirmed_at: r.helper_confirmed_at ?? null,
               }),
       }));
-      setEstimatedFee(priced.reduce((sum, j) => sum + j.fee, 0));
-      setLateCount(priced.filter((j) => j.fee > 0).length);
-      // Late jobs first, so the three that show are the ones the amount is for.
-      setJobs(
-        priced
-          .filter((j) => j.title)
-          .map((j) => ({ title: j.title, late: j.fee > 0 }))
-          .sort((a, b) => Number(b.late) - Number(a.late)),
-      );
+      showCancels(priced);
       setLookup("done");
     })();
     return () => {
@@ -174,6 +216,20 @@ export function BlockUserDialog({
       // The per-job notification is sent by block_user_and_settle, inside the
       // same transaction that cancels the job — so it says the real fee and
       // cannot be lost if this tab closes mid-gesture.
+
+      // JOB-414: a line per shared job, so "wasn't cancelled because work had started" is said, never left to be found.
+      if ((result.settled?.length ?? 0) > 0) {
+        toast(t("msg.blk.done", { name: blockedUserName }), {
+          description: (
+            <>
+              {result.settled.map((s) => (
+                <span key={`${s.job_id}-${s.action ?? ""}`} className="block">{doneLine(s, blockedUserName)}</span>
+              ))}
+            </>
+          ),
+          duration: 10_000,
+        });
+      }
 
       onBlocked?.(result.cancelledJobIds);
       onClose();
@@ -232,6 +288,13 @@ export function BlockUserDialog({
                       <> {t("msg.blk.hiredStrike")}</>
                     )}
                   </p>
+                  </div>
+                )}
+                {others.length > 0 && (
+                  <div role="alert" data-block-other-jobs="" className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/40">
+                    <ul className="space-y-1 font-sans text-ds-15 leading-snug text-foreground">
+                      {others.map((s) => <li key={`${s.job_id}-${s.action}`}>{quoteLine(s, blockedUserName)}</li>)}
+                    </ul>
                   </div>
                 )}
                 {/* DEC-501 review: a seller's waiting sale is a strike, so it reads in the amber notice too. */}

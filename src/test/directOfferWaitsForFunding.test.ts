@@ -126,6 +126,8 @@ describe("a direct offer waits for the money (owner, 2026-10-17)", () => {
       // a hired job's offer (status 'accepted'): funded when hired
       // (enforce_job_funded_before_award, user sessions); a payment that fails
       // later while still 'accepted' is Q1971's auto-cancel.
+      // JOB-414: the block closes the same hired job's offer the same way.
+      block_user_and_settle: "hired",
       decline_job_offer: "hired",
       expire_unanswered_offers: "hired",
     };

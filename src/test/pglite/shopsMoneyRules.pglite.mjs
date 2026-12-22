@@ -310,5 +310,49 @@ await section("SHO-301: an admin gives part of an order back, and the shop keeps
   check(w?.remaining_cents === 0 && w.waived_at, "and is not owed when that refund fails", w);
 });
 
+await section("SHO-363 SHO-477 a buyer keeps the files they paid for", async () => {
+  const mk = async () => {
+    const item = uuid();
+    const [f0, f1] = [uuid(), uuid()];
+    const path = (f) => `${SELLER}/${item}/${f}.pdf`;
+    await seed(async () => {
+      await insert("shop_items", { id: item, shop_id: SHOP, owner_id: SELLER, kind: "digital", subtype: "digital_file", title: "Beignet recipe", price_cents: 500, stock_count: null, lead_time_days: 0, status: "live" });
+      for (const [i, f] of [f0, f1].entries()) await insert("shop_item_files", { id: f, item_id: item, owner_id: SELLER, storage_path: path(f), file_name: `r${i}.pdf`, ext: "pdf", byte_size: 10, position: i, checked_at: new Date() });
+      for (const f of [f0, f1]) await db.query("INSERT INTO storage.objects (bucket_id, name, created_at) VALUES ('shop-digital', $1, now() - interval '3 days')", [path(f)]);
+    });
+    const id = await order({ items: 500, kind: "digital", is_digital: true, captured_at: null });
+    await seed(() => db.query("UPDATE public.shop_order_lines SET item_id = $1 WHERE order_id = $2", [item, id]));
+    return { item, id, f0, f1, path };
+  };
+  const dl = async (f, user) => (await one("SELECT public.shop_digital_download_path($1, $2) AS p", [f, user])).p;
+  const orphan = async (p) => (await rows("SELECT storage_path FROM public.shop_digital_orphans(1000)")).some((r) => r.storage_path === p);
+  const a = await mk();
+  check((await dl(a.f0, BUYER)) === null, "nothing before they pay");
+  await db.query("UPDATE public.shop_orders SET captured_at = now() WHERE id = $1", [a.id]);
+  const list = await as(BUYER, "SELECT * FROM public.shops_my_digital_files($1)", [a.id]);
+  check(list.length === 2 && list[0].file_name === "r0.pdf", "both files are theirs at payment", list);
+  const gone = await one("SELECT public.shop_digital_file_remove($1, $2) AS p", [a.f0, SELLER]);
+  check(gone.p === null, "removing a sold file leaves the stored bytes", gone);
+  check((await dl(a.f0, BUYER))?.storage_path === a.path(a.f0), "the buyer still downloads the removed file");
+  check((await dl(a.f0, SELLER)) === null, "the shop's own removed file is gone for the shop");
+  check((await dl(a.f0, ADMIN))?.file_name === "r0.pdf", "an admin can still check it");
+  check(!(await orphan(a.path(a.f0))), "the sweep leaves it");
+  const kept = (await one("SELECT public.shop_digital_sold_paths($1) AS p", [SELLER])).p;
+  check(kept.includes(a.path(a.f0)) && kept.includes(a.path(a.f1)), "closing the shop's account keeps them", kept);
+  await seed(async () => {
+    await db.query("DELETE FROM public.shop_item_files WHERE item_id = $1", [a.item]);
+    await db.query("UPDATE public.shop_orders SET status = 'handed_over', handed_over_at = now(), seller_id = NULL, shop_id = NULL WHERE id = $1", [a.id]);
+    await db.query("UPDATE public.shop_order_lines SET item_id = NULL WHERE order_id = $1", [a.id]);
+  });
+  check((await dl(a.f1, BUYER))?.file_name === "r1.pdf", "and the buyer still downloads after the shop is gone");
+  check((await as(SELLER, "SELECT * FROM public.shops_my_digital_files($1)", [a.id])).length === 0, "nobody else sees them");
+  await seed(() => db.query("UPDATE public.shop_orders SET status = 'refunded' WHERE id = $1", [a.id]));
+  check((await dl(a.f0, BUYER)) === null && (await orphan(a.path(a.f0))), "a refund ends it and the sweep takes the file");
+  const b = await mk();
+  const unsold = await one("SELECT public.shop_digital_file_remove($1, $2) AS p", [b.f0, SELLER]);
+  check(unsold.p === b.path(b.f0), "an unsold file is deleted as before", unsold);
+});
+
+
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);

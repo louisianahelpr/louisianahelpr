@@ -66,7 +66,19 @@ serve(async (req) => {
         removed += batch.length;
       }
     }
-    return cronResult(FN, { due: due.length, removed }, defects.defects, corsHeaders);
+    // SHO-477: stored Shops downloads that no listing has and no paid order names (a refund ended the last one, the
+    // buyer's account is gone, a seller's folder was kept for buyers). Through the Storage API too.
+    let downloads = 0;
+    const orphans = await admin.rpc("shop_digital_orphans", { p_limit: 200 });
+    if (orphans.error) defects.record(`shop-digital sweep read failed: ${orphans.error.message}`);
+    const stale = ((orphans.data ?? []) as { storage_path: string }[]).map((r) => r.storage_path);
+    for (let i = 0; i < stale.length; i += BATCH) {
+      const batch = stale.slice(i, i + BATCH);
+      const { error: rmError } = await admin.storage.from("shop-digital").remove(batch);
+      if (rmError) defects.record(`storage remove failed in shop-digital: ${rmError.message}`);
+      else downloads += batch.length;
+    }
+    return cronResult(FN, { due: due.length, removed, downloads }, defects.defects, corsHeaders);
   } catch (e) {
     return cronError(FN, caughtMessage(e), corsHeaders);
   }

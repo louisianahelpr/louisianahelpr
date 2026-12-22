@@ -321,7 +321,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.ie.liveCheck": "Las fotos nuevas pasan por nuestra revisión rápida. El artículo sigue en su tienda a menos que marque alguna, o que le hayan rechazado un artículo en los últimos 30 días.",
   "sed.ie.fileAdded": "Archivo agregado.",
   "sed.ie.filesTitle": "Archivos que descargan los compradores (de 1 a {max})",
-  "sed.ie.filesBody": "PDF, ZIP, PNG o JPG, de hasta 100 MB cada uno. Un ZIP no puede llevar programas, páginas web, archivos SVG ni otros ZIP. Los compradores los pueden descargar en cuanto pagan, mientras tengan su cuenta. Sus fotos de arriba son la muestra; los archivos se quedan privados. Se le paga 72 horas después de cada venta, a menos que el comprador reporte un problema con el archivo.",
+  "sed.ie.filesBody": "PDF, ZIP, PNG o JPG, de hasta 100 MB cada uno. Un ZIP no puede llevar programas, páginas web, archivos SVG ni otros ZIP. Los compradores los pueden descargar en cuanto pagan, mientras tengan su cuenta, aunque usted quite el archivo o cierre su tienda después. Sus fotos de arriba son la muestra; los archivos se quedan privados. Se le paga 72 horas después de cada venta, a menos que el comprador reporte un problema con el archivo.",
   "sed.ie.filesLoadFailed": "No pudimos cargar sus archivos.",
   "sed.ie.openFile": "Abrir",
   "sed.ie.notChecked": "Todavía sin revisar",

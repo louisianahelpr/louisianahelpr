@@ -100,7 +100,7 @@ describe("SHO-476 account deletion erases a seller's download files (shop-digita
     // The purge erases each identity bucket under <uid>/ (recursive listing), after checking it exists.
     const purge = blankComments(read("supabase/functions/_shared/accountPurge.ts"));
     expect(purge).toContain("const missing = await missingBuckets(admin, IDENTITY_BUCKETS);");
-    expect(purge).toContain("targets.push({ bucket, paths: await listAllObjects(admin, bucket, userId) });");
+    expect(purge).toContain("targets.push({ bucket, paths: kept(bucket, await listAllObjects(admin, bucket, userId)) });");
   });
 });
 

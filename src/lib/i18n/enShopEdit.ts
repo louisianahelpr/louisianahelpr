@@ -344,7 +344,7 @@ export const enShopEdit = {
   "sed.ie.liveCheck": "New photos get our quick photo check. The item stays on your shop unless it flags one, or an item of yours was turned down in the last 30 days.",
   "sed.ie.fileAdded": "File added.",
   "sed.ie.filesTitle": "Files buyers download (1 to {max})",
-  "sed.ie.filesBody": "PDF, ZIP, PNG or JPG, up to 100 MB each. A ZIP can't hold programs, web pages, SVG files or other ZIP files. Buyers can download them as soon as they pay, for as long as they have an account. Your photos above are the preview; the files stay private. You're paid 72 hours after each sale, unless the buyer reports a problem with the file.",
+  "sed.ie.filesBody": "PDF, ZIP, PNG or JPG, up to 100 MB each. A ZIP can't hold programs, web pages, SVG files or other ZIP files. Buyers can download them as soon as they pay, for as long as they have an account, even if you remove the file or close your shop later. Your photos above are the preview; the files stay private. You're paid 72 hours after each sale, unless the buyer reports a problem with the file.",
   "sed.ie.filesLoadFailed": "We couldn't load your files.",
   "sed.ie.openFile": "Open",
   "sed.ie.notChecked": "Not checked yet",

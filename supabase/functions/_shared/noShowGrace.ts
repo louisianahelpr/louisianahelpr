@@ -6,7 +6,7 @@
  *
  * Zero imports on purpose: the browser app reads this file too.
  */
-export const PICK_NEW_DATE_HOURS = 24;
+const PICK_NEW_DATE_HOURS = 24;
 
 export interface NoShowGraceRow {
   parent_job_id?: string | null;

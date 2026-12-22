@@ -17,6 +17,20 @@ type Shape = readonly [english: string, spanish: string];
 
 // Titles first, then messages. Kept as one list: a template either matches the whole text or it doesn't.
 export const NOTICE_SHAPES: readonly Shape[] = [
+  // JOB-503 (20261222200207): a poster takes a Helpr off a crew, free or as a late cancel.
+  ["Crew spot closed", "Lugar del equipo cerrado"],
+  ["You took a crew member off \"{q}\" close to the start. {amount} of that spot's {amount2} share is for their time, and the spot stays closed. The rest of that share comes back to you when the job is done.", "Usted quitó a alguien del equipo de \"{q}\" poco antes del inicio. {amount} de los {amount2} de ese lugar son por su tiempo, y el lugar queda cerrado. El resto vuelve a usted cuando termine el trabajo."],
+  ["You're no longer on this group job", "Ya no está en este trabajo en equipo"],
+  ["{name} is still putting the crew together for \"{q}\" and took you off it close to the start. {amount} of your share is yours for your time, less Helpr's fee. We send it when the job is settled.", "{name} todavía está armando el equipo para \"{q}\" y lo quitó poco antes del inicio. {amount} de su parte son suyos por su tiempo, menos la comisión de Helpr. Se lo enviamos cuando se cierre el trabajo."],
+  ["{name} is still putting the crew together for \"{q}\" and took you off it. You haven't been charged and nothing is owed.", "{name} todavía está armando el equipo para \"{q}\" y lo quitó de él. No se le cobró nada y no debe nada."],
+  ["Cancellation warning (1 of 2)", "Advertencia por cancelación (1 de 2)"],
+  ["A Helpr who had committed to your job was taken off it. This is a warning; a second one is a final warning.", "Usted quitó a un Helpr que ya se había comprometido con su trabajo. Esta es una advertencia; la segunda será la última."],
+  ["Final warning", "Última advertencia"],
+  ["That is your second cancellation after a Helpr committed. One more and your account is restricted for 7 days while an admin reviews it.", "Es su segunda cancelación después de que un Helpr se comprometió. Una más y su cuenta quedará restringida por 7 días mientras un administrador la revisa."],
+  ["Account restricted for 7 days", "Cuenta restringida por 7 días"],
+  ["Third cancellation after a Helpr committed. Your account is restricted for 7 days and an admin is reviewing it. If you think this is wrong, email admin@louisianahelpr.com.", "Tercera cancelación después de que un Helpr se comprometió. Su cuenta queda restringida por 7 días y un administrador la está revisando. Si cree que es un error, escriba a admin@louisianahelpr.com."],
+  ["No spots left on your job", "No quedan lugares en su trabajo"],
+  ["Every spot on \"{q}\" is closed, so nobody can take it now. Cancel the job to get the rest of your money back.", "Todos los lugares de \"{q}\" están cerrados, así que nadie puede tomarlo ahora. Cancele el trabajo para recuperar el resto de su dinero."],
   // JOB-508 (20261222200206): a crew member who finished early, approved on their own after 24 hours.
   ['{name} finished their part', '{name} terminó su parte'],
   ['{name}\'s part was approved', 'Se aprobó la parte de {name}'],
@@ -217,6 +231,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your card is on hold", "Su tarjeta tiene una retención"],
   ["Your card was not charged", "No se le cobró a su tarjeta"],
   ["Job cancelled", "Trabajo cancelado"],
+  // JOB-576: the Helpr's notice when support refunds the customer (a denied payout, or a refund by hand).
+  ["\"{q}\" was cancelled by support and refunded to the person who posted it.", "Soporte canceló \"{q}\" y le devolvió el dinero a la persona que lo publicó."],
+  ["\"{q}\" was cancelled by support and refunded to the person who posted it. Reason: our team checked this job and did not approve the payout", "Soporte canceló \"{q}\" y le devolvió el dinero a la persona que lo publicó. Motivo: nuestro equipo revisó este trabajo y no aprobó el pago"],
+  ["\"{q}\" was cancelled by support and refunded to the person who posted it. Reason: {any}", "Soporte canceló \"{q}\" y le devolvió el dinero a la persona que lo publicó. Motivo: {any}"],
   ["Payment secured", "Pago asegurado"],
   ["Payment secured in escrow", "Pago asegurado y retenido"],
   // JOB-115 / JOB-120 (20261217110410): the poster's card charged at the hire, and a bank payment arriving.

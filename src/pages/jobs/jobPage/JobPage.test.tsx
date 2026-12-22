@@ -103,6 +103,8 @@ const state = {
 };
 
 // JOB-159: the person cards read the member's reply speed (its own test: posterCardsAgree.test.tsx).
+// An open crew asks how many spots a late removal closed (JOB-503); this page's tests have none closed.
+vi.mock("@/pages/posts/postedJobCard/useCrewClosedSpots", () => ({ useCrewClosedSpots: () => 0 }));
 vi.mock("@/lib/trustLine", async (orig) => ({ ...(await orig<typeof import("@/lib/trustLine")>()), useReplySpeed: () => new Map() }));
 vi.mock("@/lib/cardHoldRead", async (orig) => ({ ...(await orig<typeof import("@/lib/cardHoldRead")>()), readCardReconfirmDue: async () => false }));
 vi.mock("@/hooks/useCrewSlot", () => ({ useCrewSlot: () => ({ data: state.crewSlot }) }));

@@ -34,9 +34,9 @@
  * @mutate src/lib/crewLifecycle.ts |   return job.start_time ? new Date(start.getTime() - ON_MY_WAY_LEAD_MS) : start; |   return null;
  * @mutate src/pages/jobs/jobPage/crewMemberFace.ts |       if (lock) return { label: "I'm on my way", tone: "primary", onClick: () => {}, disabled: true, note: lock }; |
  * @mutate src/lib/lifecycleErrorCopy.ts |     // JOB-498 (20261206175918): the single job's window, 2 hours before the start.\n    on_the_way_too_early: "I'm on my way turns on 2 hours before the job starts.", |
- * @mutate src/components/GroupJobHelpers.tsx |       await posterRemoveCrewMember(jobId, id); |       await supabase.from("group_job_helpers").delete().eq("id", id);
+ * @mutate src/components/GroupJobHelpers.tsx |       await posterRemoveCrewMember(jobId, id, feeCents); |       await supabase.from("group_job_helpers").delete().eq("id", id);
  * @mutate supabase/migrations/20261206175919_poster_remove_crew_member_tells_them.sql | DROP POLICY IF EXISTS "Job owner can remove group helpers while staffing" ON public.group_job_helpers; |
- * @mutate supabase/migrations/20261206175919_poster_remove_crew_member_tells_them.sql |   IF v_member IS NOT NULL THEN | IF false THEN
+ * @mutate supabase/migrations/20261222200207_removing_crew_member_late_is_a_late_cancel.sql |   IF v_member IS NOT NULL THEN | IF false THEN
  * @mutate src/lib/crewLifecycle.ts |   if (!d \|\| d.removed !== true \|\| d.slot_id !== slotId) { |   if (!d) {
  * @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |         \|\| CASE WHEN v_job.status::text = 'accepted' AND v_remaining > 0 |         \|\| CASE WHEN v_job.status::text IN ('accepted', 'in_progress') AND v_remaining > 0
  * @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql | THEN '". The rest of your crew is still on. If the spot stays empty, that spot''s share is refunded to you once the job is done.' | THEN '". The rest of your crew is still on. You can hire someone from your applicants for the open spot before it starts.'
@@ -320,7 +320,7 @@ describe("fix queue 12-03 Q1-29: crew jobs", () => {
     const roster = src("src/components/GroupJobHelpers.tsx");
     expect(roster).not.toMatch(/from\(\s*["']notifications["']\s*\)/);
     expect(roster).not.toMatch(/from\(\s*["']group_job_helpers["']\s*\)\s*\.delete\(/);
-    expect(roster).toContain("await posterRemoveCrewMember(jobId, id);");
+    expect(roster).toContain("await posterRemoveCrewMember(jobId, id, feeCents);");
 
     // The wrapper: right RPC and arguments; a body that does not name the slot is not proof the removal landed.
     mocks.rpc.mockResolvedValueOnce({ data: { removed: true, slot_id: "slot-1", member_told: true }, error: null });

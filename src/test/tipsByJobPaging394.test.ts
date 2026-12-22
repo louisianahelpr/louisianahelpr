@@ -1,5 +1,5 @@
 /**
- * JOB-394: the statement's tips are read page by page, so a tip past the first 1,000 rows still counts.
+ * JOB-394: the statement's tips are read page by page, so a tip past the first page still counts.
  * @mutate src/lib/otherEarnings.ts | if ((data ?? []).length < TIPS_PAGE) break; | break;
  */
 import { describe, expect, it, vi } from "vitest";

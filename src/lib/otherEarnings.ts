@@ -22,7 +22,7 @@ export async function fetchOtherEarnings(memberId: string, start: string, end: s
 /** JOB-394: this member's paid tips by job, in dollars, for the statement's Tip column (the same tips as its tip lines). */
 const TIPS_PAGE = 1000;
 export async function fetchTipsByJob(memberId: string, start: string, end: string): Promise<Map<string, number>> {
-  // A read stops at 1,000 rows, so it goes page by page: a short tax file would be a wrong one.
+  // The server caps how much one read returns, so this goes page by page: a short tax file would be a wrong one.
   const rows: { job_id: string; amount: number; created_at: string }[] = [];
   for (let from = 0; ; from += TIPS_PAGE) {
     const { data, error } = await supabase.from("tips").select("job_id, amount, created_at").eq("helper_id", memberId).eq("payment_status", "paid")

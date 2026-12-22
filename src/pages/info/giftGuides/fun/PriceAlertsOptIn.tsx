@@ -54,6 +54,20 @@ export function PriceAlertsOptIn() {
 
   if (onDevice && !editing) {
     const more = items.length > onDevice.count;
+    if (onDevice.confirm) {
+      return (
+        <div className="gg-fun-card gg-alerts" data-price-alerts="confirm">
+          <p className="gg-alerts-t">{W.title}</p>
+          <div role="status">
+            <p className="gg-alerts-lead"><strong>{W.confirmTitle}</strong></p>
+            <p className="gg-alerts-lead">{W.confirmLead(onDevice.email, onDevice.count)}</p>
+          </div>
+          {more && <p className="gg-alerts-lead">{W.changed}</p>}
+          <p className="gg-alerts-small">{W.confirmHelp}</p>
+          <Button type="button" variant="link" size="inline" className="gg-link" onClick={() => setEditing(true)} data-price-alerts-update="">{W.confirmAgain}</Button>
+        </div>
+      );
+    }
     return (
       <div className="gg-fun-card gg-alerts" data-price-alerts="on">
         <p className="gg-alerts-t">{W.title}</p>
@@ -73,13 +87,13 @@ export function PriceAlertsOptIn() {
     setErr(null);
     setBusy(true);
     try {
-      const count = await subscribePriceAlerts(typed, items, true);
-      const saved = { email: typed.trim().toLowerCase(), count, at: Date.now() };
+      const { count, confirm } = await subscribePriceAlerts(typed, items, true);
+      const saved = { email: typed.trim().toLowerCase(), count, at: Date.now(), ...(confirm ? { confirm } : {}) };
       saveAlertsOnDevice(saved);
       setOnDevice(saved);
       setEditing(false);
       setConsent(false);
-      track("gift_price_alerts_on", { gifts: count, signed_in: !!user });
+      track("gift_price_alerts_on", { gifts: count, signed_in: !!user, needs_confirm: confirm });
     } catch (x) {
       // A refusal with words (bad address, rate limited, not deployed yet) is shown to the person; anything else is
       // unexpected, so it is reported as well as shown.

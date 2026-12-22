@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { shareFileNative } from "@/lib/nativeShare";
 
@@ -166,8 +167,8 @@ export async function saveOrShareFile({
   source = "fileExport",
 }: SaveFileOptions): Promise<boolean> {
   if (isNativePlatform && blob.size > NATIVE_SHARE_MAX_BYTES) {
-    toast.error("That export is too large to share from the app", {
-      description: "Narrow the date range, or download it from Louisiana Helpr on the web.",
+    toast.error(wordInLang("mny.fx.tooLarge", "That export is too large to share from the app"), {
+      description: wordInLang("mny.fx.tooLargeBody", "Narrow the date range, or download it from Louisiana Helpr on the web."),
     });
     return false;
   }
@@ -178,7 +179,7 @@ export async function saveOrShareFile({
   } catch {
     // Reading our own freshly-built blob should not fail, but if it does the
     // user must hear about it — silence is the defect this module exists for.
-    toast.error(`Couldn't prepare ${label}`, { description: "Try again in a moment." });
+    toast.error(wordInLang("mny.fx.failed", `Couldn't prepare ${label}`, { label }), { description: wordInLang("mny.fx.failedBody", "Try again in a moment.") });
     return false;
   }
 
@@ -192,7 +193,7 @@ export async function saveOrShareFile({
     // `title` is NOT an activity item — SharePlugin.swift sets it as the
     // sheet's `subject` — so it is safe alongside `files`.
     title: filename,
-    dialogTitle: `Save ${label}`,
+    dialogTitle: wordInLang("mny.fx.save", `Save ${label}`, { label }),
     source,
   });
 

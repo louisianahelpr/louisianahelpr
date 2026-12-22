@@ -180,6 +180,8 @@ export const enJobPoster = {
   "jp.shareMyJobNote": "Post the link on Facebook or send it by text to reach more people.",
   "jp.noShowNote": "Report it and you can pick a new date or get a full refund.",
   // FTU-1713 / FTU-0258: the Boost sheet's third perk says what Boost does, not an outcome it can't promise.
+  "jp.boostAsk": "Not getting applicants? Boost for {price}",
+  "jp.boostAskFree": "Not getting applicants? Boost it",
   "jp.boostPerkSeen": "Shown to more Helprs near you for {hours} hours",
   // JOB-388 (fix queue 12-03 Q4-72): the tip sheets name the job price as the job's and say tips are final (Q781).
   "jp.tipForJob": "For \"{title}\" (${price} job). Tips are optional and final.",

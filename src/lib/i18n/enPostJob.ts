@@ -349,7 +349,14 @@ export const enPostJob = {
   "postJob.f.editRow": "Change {row}",
   // Fix queue 12-03 Q1-14 (JOB-049): back from Stripe's page without paying.
   "postJob.leftCheckout": "You left the payment page. Nothing was charged, and your job isn't posted yet.",
-  "postJob.draftLeftCheckout": "You left checkout before paying. Nothing was charged.",
+  "postJob.draftLeftCheckout": "You weren't charged. Tap to review it and pay.",
+  "postJob.draftUnpaidTitle": "“{job}” isn't posted yet",
+  "postJob.draftOpenCheckout": "We haven't received a payment for it. Tap to review it and pay.",
+  "postJob.draftUnnamed": "Your job",
+  "postJob.draftBankTitle": "“{job}” is almost posted",
+  "postJob.draftBankBody": "Your bank payment is on its way, so don't pay again. See it in Posts.",
+  "postJob.draftPostedTitle": "“{job}” is posted",
+  "postJob.draftPostedBody": "Your payment went through. See it in Posts.",
   // Fix queue 12-03 Q1-14 (FTU-0141): a guest's post opened in a browser that doesn't have it.
   "postJob.resumeNotHere": "We couldn't find your saved post in this browser. It's saved where you started it (for example inside Facebook). Open it there, or start again here.",
   // Review 12-06 (JOB-100): the save-card row names the automatic charges (one wallet, Q2143) instead of a vague clause.

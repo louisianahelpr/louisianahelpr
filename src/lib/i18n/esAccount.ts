@@ -710,4 +710,8 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.cards.why.shop": "Un pedido de tienda todavía tiene un saldo por pagar con esta tarjeta. Podrá quitarla cuando ese pedido esté pagado.",
   "acct.cards.why.member": "Su membresía se paga con esta tarjeta. Primero cambie la tarjeta de su membresía y luego quite esta.",
   "acct.cards.why.default": "Esta tarjeta se usa para los pagos automáticos. Primero elija otra tarjeta para esos pagos y luego quite esta.",
+  "ref.copyCodeFailed": "No se pudo copiar. Su código es {code}.",
+  "ref.shareDialog": "Comparta su invitación",
+  "ref.confirmCashOut": "Confirme el cobro de sus referidos",
+  "ref.cashOutFailed": "No se pudo cobrar. ¿Intentar de nuevo?",
 };

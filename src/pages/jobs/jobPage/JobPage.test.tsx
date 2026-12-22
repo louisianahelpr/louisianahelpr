@@ -68,6 +68,8 @@ const state = {
   applicantsError: false,
   owed: 0,
   myApplication: null as { status: string; closed_reason: string | null } | null,
+  /** FTU-1757: useJobPage's notOpenYet (posted, waiting on its payment). */
+  notOpenYet: false,
   /** #33: useJobPage's closedForMe (the Helpr's application on a job they can no longer read). */
   closedForMe: null as { label: { title: string | null; date_needed: string | null; date_window_end: string | null } | null; status: string } | null,
   cardHold: false,
@@ -117,6 +119,7 @@ vi.mock("./useJobPage", () => ({
     isPoster: !!state.job && state.job.customer_id === userId,
     myApplication: { data: state.myApplication },
     closedForMe: { isPending: false, data: state.closedForMe },
+    notOpenYet: { isPending: false, data: state.notOpenYet },
     tracking: { data: state.tracking },
     onCrew: state.onCrew,
     crewConfirmed: state.crewConfirmed,
@@ -387,6 +390,7 @@ beforeEach(() => {
   state.applicants = { total: 0, pending: 0 };
   state.myApplication = null;
   state.closedForMe = null;
+  state.notOpenYet = false;
   state.tracking = null;
   faceRequests.length = 0;
   flowCalls.length = 0;
@@ -425,6 +429,22 @@ describe("a job closed to a Helpr who applied (#33)", () => {
   it("a stranger (no application) still gets the plain 'isn't available' page", () => {
     renderPage();
     expect(screen.getByText("This job isn't available.")).toBeTruthy();
+  });
+});
+
+/**
+ * FTU-1757: a shared link to a posted job whose poster has not paid yet said it "may have been filled, expired or taken
+ * down". It opens once it is paid, so the page says that.
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | const waitsOnPayment = notOpenYet?.data === true; | const waitsOnPayment = false;
+ */
+describe("a posted job still waiting on its payment (FTU-1757)", () => {
+  it("says it isn't open yet, never filled or taken down", () => {
+    state.notOpenYet = true;
+    renderPage();
+    expect(screen.getByText("This job isn't open for applications yet.")).toBeTruthy();
+    expect(screen.getByText("Check back soon, or browse other jobs.")).toBeTruthy();
+    expect(document.body.textContent ?? "").not.toMatch(/taken down/i);
+    expect(screen.getByRole("button", { name: "Browse jobs" })).toBeTruthy();
   });
 });
 

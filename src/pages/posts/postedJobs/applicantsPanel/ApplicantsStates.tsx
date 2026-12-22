@@ -1,3 +1,4 @@
+import { boostIsDue } from "@/lib/boostOffer";
 import { ListRow } from "@/components/ui/ListRow";
 import { AlertCircle, CalendarClock, Pencil, Rocket, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -225,7 +226,8 @@ export function ApplicantsEmptyState({
 }: ApplicantsEmptyStateProps) {
   // Roadmap F5: no boost purchase inside the iPhone app (web only), so every
   // boost lever below reads as absent there, as it does without a handler.
-  const onBoost = boostPurchasePausedHere() ? undefined : onBoostProp;
+  // FTU-1713: nor before the job has been up 12 hours.
+  const onBoost = boostPurchasePausedHere() || !boostIsDue(selectedJob, 0) ? undefined : onBoostProp;
   const phase = applicantsEmptyPhase(selectedJob);
   const views = jobAnalytics?.viewCount ?? 0;
   const hours = hoursSincePosted(selectedJob);

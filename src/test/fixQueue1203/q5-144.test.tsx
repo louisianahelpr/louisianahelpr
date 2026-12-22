@@ -87,10 +87,10 @@ const presetLabels = () => [...document.querySelectorAll('[role="group"][aria-la
 beforeEach(() => { invoke.mockReset(); takesTips = null; owedRows = []; forecastRows = []; });
 
 describe("Q5-144", () => {
-  it("FTU-0697 FTU-1035: plain sentence-case export words, 'Name' not 'Helper', and 'Remove it' for one gift", () => {
+  it("FTU-0697 FTU-1035: plain sentence-case export words, 'Member' not 'Helper', and 'Remove it' for one gift", () => {
     const exp = src("src/components/EarningsExport.tsx");
     for (const s of ['>{t("mny.x.exRange")}</label>', '>{t("mny.x.exYtd")}<', '>{t("mny.x.exMonth")}<', '>{t("mny.x.exCustom")}<', "`${escape(t(\"mny.x.csvName\"))},${escape(helperName)}`",
-      "`${escape(t(\"mny.x.csvNote\"))},${escape(`${SALES_TAX_NOTE} ${t(\"mny.x.csvHasTips\")}`)}`"]) {
+      "`${escape(t(\"mny.x.csvNote\"))},${escape(`${SALES_TAX_NOTE} ${other ? t(\"mny.x.tipsListed\") : t(\"mny.x.csvNoTips\")}`)}`"]) {
       expect(exp).toContain(s);
     }
     // FTU-1369 (Q3-24) moved the dialog's words into enMoneyPages; the same sentence-case English, word for word.
@@ -100,8 +100,8 @@ describe("Q5-144", () => {
     // The PDF header: the full name, sentence case, no em dash.
     // Q4-71 review (JOB-345) moved the file's words into enMoneyPages too: the same English, word for word.
     expect(exp).toContain('doc.text(t("mny.x.pdfTitle"), 40, 50);');
-    expect([enMoneyPages["mny.x.pdfTitle"], enMoneyPages["mny.x.csvName"], enMoneyPages["mny.x.pdfName"], enMoneyPages["mny.x.csvHasTips"]])
-      .toEqual(["Louisiana Helpr earnings statement", "Name", "Name: {name}", "Net payout includes tips, cancellation pay and delivery pay, each on its own row."]);
+    expect([enMoneyPages["mny.x.pdfTitle"], enMoneyPages["mny.x.csvName"], enMoneyPages["mny.x.pdfName"], enMoneyPages["mny.x.csvNoTips"]])
+      .toEqual(["Louisiana Helpr: Earnings statement", "Member", "Member: {name}", "Net payout does not include tips."]);
     expect(exp).not.toContain("Earnings Statement");
     expect(Object.values(enMoneyPages).join("\n")).not.toMatch(/Earnings Statement|^Helper$|Helper: /m);
     expect(WISH.clearMissing(1)).toBe("Remove it");
@@ -303,15 +303,15 @@ describe("Q5-144", () => {
     const fresh = rtlRender(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={() => {}} onNavigatePayment={() => {}} hasExportable={false} />);
     await open();
     expect(screen.getByRole("menuitem", { name: /Payout settings/ })).toBeTruthy();
-    expect(screen.queryByRole("menuitem", { name: /Download for taxes/ })).toBeNull();
-    expect(screen.queryByRole("menuitem", { name: /Download payouts/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /Tax statement/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /Bank payouts/ })).toBeNull();
     fresh.unmount();
     rtlRender(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={() => {}} onNavigatePayment={() => {}} hasExportable />);
     await open();
-    expect(screen.getByRole("menuitem", { name: /Download for taxes \(PDF\)/ })).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: /Download payouts \(CSV\)/ })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: /Tax statement \(PDF or CSV\)/ })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: /Bank payouts list \(CSV\)/ })).toBeTruthy();
     const tab = src("src/components/profile/EarningsTab.tsx");
-    expect(tab).toContain("const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0 || otherEarnings.length > 0;");
+    expect(tab).toContain("const hasExportable = completedJobs.length > 0 || tips.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0 || otherEarnings.length > 0;");
     expect(tab).toContain("hasExportable={hasExportable}");
     // Right under the tax note (MoneyTaxNote since Q3-24 V-311, which still ends on its IRS link), only with something to download.
     expect(tab.indexOf("<MoneyTaxNote />")).toBeGreaterThan(0);

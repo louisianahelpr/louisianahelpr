@@ -13,7 +13,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { FileSpreadsheet, FileText, CalendarIcon, Loader2, Receipt } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
-import { fetchOtherEarnings, type OtherEarningKind } from "@/lib/otherEarnings";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -21,8 +20,10 @@ import { formatCategory } from "@/lib/format";
 import { saveOrShareFile } from "@/lib/fileExport";
 // jsPDF + jspdf-autotable are ~450KB combined; load only when user clicks PDF export.
 import type jsPDFType from "jspdf";
+import type { UserOptions } from "jspdf-autotable";
 import { userFacingError } from "@/lib/userFacingError";
 import { SALES_TAX_NOTE } from "@/lib/taxWords";
+import { fetchOtherEarnings, groupOtherEarnings, sumDollars, type OtherEarning } from "@/lib/otherEarnings";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enMoneyPages";
@@ -46,9 +47,7 @@ interface EarningsExportProps {
 }
 
 interface ExportRow {
-  /** JOB-336: what the money was for. A job payout, or one of the paid extras from get_helper_other_earnings. */
-  kind: "job" | OtherEarningKind;
-  job_id: string | null;
+  job_id: string;
   date_completed: string;
   job_title: string;
   category: string;
@@ -59,15 +58,6 @@ interface ExportRow {
   parish_tax_collected: number;
   net_payout: number;
 }
-
-/** The statement's "Type" words (enMoneyPages mny.x.kind.*). */
-const KIND_KEY = {
-  job: "mny.x.kindJob",
-  tip: "mny.x.kindTip",
-  cancellation_fee: "mny.x.kindCancelFee",
-  crew_block_fee: "mny.x.kindCrewFee",
-  delivery_pay: "mny.x.kindDelivery",
-} as const;
 
 type RangeMode = "lastYear" | "month" | "ytd" | "custom";
 
@@ -155,14 +145,11 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
   };
 
   const fetchRows = async (start: string, end: string): Promise<ExportRow[]> => {
-    const [{ data, error }, others] = await Promise.all([
-      supabase.rpc("get_helper_earnings_export", {
-        _helper_id: helperId,
-        _start_date: start,
-        _end_date: end,
-      }),
-      fetchOtherEarnings(helperId, start, end),
-    ]);
+    const { data, error } = await supabase.rpc("get_helper_earnings_export", {
+      _helper_id: helperId,
+      _start_date: start,
+      _end_date: end,
+    });
     if (error) {
       // The RPC ships in a migration that may not be pushed to production
       // yet (migrations don't auto-deploy). Surface a friendly message
@@ -172,13 +159,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
       }
       throw error;
     }
-    // JOB-336: a statement without the tips and fees would read less than the bank received, so it waits for both.
-    if (others === null) throw new Error(t("mny.x.exNotYet"));
-    const jobs = ((data ?? []) as Omit<ExportRow, "kind">[]).map((r): ExportRow => ({ ...r, kind: "job" }));
-    const extras = others.map((r): ExportRow => ({
-      ...r, job_title: r.job_title ?? "", category: r.category ?? "", parish: r.parish ?? "", tax_status: "", parish_tax_collected: 0,
-    }));
-    return [...jobs, ...extras].sort((a, b) => b.date_completed.localeCompare(a.date_completed));
+    return (data || []) as ExportRow[];
   };
 
   const handleExport = async (formatType: "csv" | "pdf") => {
@@ -186,15 +167,18 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     if (!range) return;
     setBusy(true);
     try {
-      const rows = await fetchRows(range.start, range.end);
-      if (!rows.length) {
+      const [rows, other] = await Promise.all([
+        fetchRows(range.start, range.end),
+        fetchOtherEarnings(helperId, range.start, range.end),
+      ]);
+      if (!rows.length && !other?.length) {
         // Say why nothing downloaded — a silent return here read as a
         // broken export button.
         toast(t("mny.x.exNone", { range: range.shown }));
         return;
       }
-      if (formatType === "csv") await downloadCSV(rows, range.label, range.shown);
-      else await downloadPDF(rows, range.label, range.shown);
+      if (formatType === "csv") await downloadCSV(rows, other, range.label, range.shown);
+      else await downloadPDF(rows, other, range.label, range.shown);
       setOpen(false);
     } catch (err: unknown) {
       toast.error(getErrorMessage(err));
@@ -204,16 +188,16 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
   };
 
   /** `label` names the file; `shown` is the period in the member's words, inside the file. */
-  const downloadCSV = async (rows: ExportRow[], label: string, shown: string) => {
+  const downloadCSV = async (rows: ExportRow[], other: OtherEarning[] | null, label: string, shown: string) => {
     const escape = (v: CSVValue) => {
       const s = v == null ? "" : String(v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     const headers = [
-      t("mny.x.csvDate"), t("mny.x.csvType"), t("mny.x.csvJobTitle"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.csvTaxStatus"),
+      t("mny.x.csvDate"), t("mny.x.csvJobTitle"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.csvTaxStatus"),
       t("mny.x.csvGross"), t("mny.x.csvTax"), t("mny.x.csvNet"),
     ].map(escape);
-    const lines = [headers.join(",")];
+    const lines = rows.length ? [headers.join(",")] : [];
     let totGross = 0, totTax = 0, totNet = 0;
     for (const r of rows) {
       totGross += Number(r.gross_budget);
@@ -221,7 +205,6 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
       totNet += Number(r.net_payout);
       lines.push([
         r.date_completed,
-        escape(t(KIND_KEY[r.kind])),
         escape(r.job_title),
         escape(r.category),
         escape(r.parish),
@@ -231,15 +214,30 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         Number(r.net_payout).toFixed(2),
       ].join(","));
     }
-    lines.push("");
-    lines.push(`${escape(t("mny.x.csvTotal"))},,,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)}`);
-    lines.push("");
+    if (rows.length) {
+      lines.push("");
+      lines.push(`${escape(t("mny.x.csvTotal"))},,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)}`);
+      lines.push("");
+    }
+    // FTU-1356 / FTU-0674: sales, deliveries, tips and referral cash-outs, then one total of everything paid.
+    if (other?.length) {
+      lines.push([t("mny.x.typeCol"), t("mny.x.csvDate"), t("mny.x.whatCol"), t("mny.x.amountCol")].map(escape).join(","));
+      const groups = groupOtherEarnings(other);
+      for (const g of groups) {
+        for (const r of g.rows) lines.push([escape(t(`mny.x.type.${r.kind}`)), r.date_paid, escape(r.title), r.amount.toFixed(2)].join(","));
+      }
+      lines.push("");
+      if (rows.length) lines.push(`${escape(t("mny.x.subtotal.job"))},,,${sumDollars([totNet]).toFixed(2)}`);
+      for (const g of groups) lines.push(`${escape(t(`mny.x.subtotal.${g.kind}`))},,,${g.total.toFixed(2)}`);
+      lines.push(`${escape(t("mny.x.allPaid"))},,,${sumDollars([totNet, ...groups.map((g) => g.total)]).toFixed(2)}`);
+      lines.push("");
+    }
     lines.push(`${escape(t("mny.x.csvName"))},${escape(helperName)}`);
     lines.push(`${escape(t("mny.x.csvPeriod"))},${escape(shown)}`);
     lines.push(`${escape(t("mny.x.csvGenerated"))},${new Date().toISOString()}`);
     // FTU-1340: one set of sales tax words for every export and Legal (src/lib/taxWords.ts). It stays the Legal
     // page's English in both languages (legal wording is the owner's); the tips line is the member's language.
-    lines.push(`${escape(t("mny.x.csvNote"))},${escape(`${SALES_TAX_NOTE} ${t("mny.x.csvHasTips")}`)}`);
+    lines.push(`${escape(t("mny.x.csvNote"))},${escape(`${SALES_TAX_NOTE} ${other ? t("mny.x.tipsListed") : t("mny.x.csvNoTips")}`)}`);
 
     // WAS `triggerDownload` (createObjectURL + <a download> + click), which is
     // a silent no-op in WKWebView — this button did nothing in the shipped app
@@ -253,7 +251,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     });
   };
 
-  const downloadPDF = async (rows: ExportRow[], label: string, shown: string) => {
+  const downloadPDF = async (rows: ExportRow[], other: OtherEarning[] | null, label: string, shown: string) => {
     const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
       import("jspdf"),
       import("jspdf-autotable"),
@@ -278,14 +276,19 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     doc.text(t("mny.x.pdfPeriod", { period: shown }), 40, 85);
     doc.text(t("mny.x.pdfGenerated", { date: new Date().toLocaleDateString(locale, { dateStyle: "long" }) }), 40, 100);
 
-    autoTable(doc, {
+    const tableLook: Pick<UserOptions, "styles" | "headStyles" | "footStyles"> = {
+      styles: { fontSize: 8, cellPadding: 4 },
+      headStyles: { fillColor: [40, 40, 40] },
+      footStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: "bold" },
+    };
+
+    if (rows.length) autoTable(doc, {
       startY: 120,
-      head: [[t("mny.x.csvDate"), t("mny.x.csvType"), t("mny.x.pdfColJob"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.pdfColTax"), t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet")]],
+      head: [[t("mny.x.csvDate"), t("mny.x.pdfColJob"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.pdfColTax"), t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet")]],
       body: rows.map((r) => [
         r.date_completed,
-        t(KIND_KEY[r.kind]),
         r.job_title.length > 28 ? r.job_title.slice(0, 26) + "…" : r.job_title,
-        r.category ? formatCategory(r.category) : "",
+        formatCategory(r.category),
         r.parish,
         r.tax_status,
         `$${Number(r.gross_budget).toFixed(2)}`,
@@ -293,24 +296,46 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         `$${Number(r.net_payout).toFixed(2)}`,
       ]),
       foot: [[
-        "", "", "", "", "", t("mny.x.csvTotal"),
+        "", "", "", "", t("mny.x.csvTotal"),
         `$${totals.gross.toFixed(2)}`,
         `$${totals.tax.toFixed(2)}`,
         `$${totals.net.toFixed(2)}`,
       ]],
-      styles: { fontSize: 8, cellPadding: 4 },
-      headStyles: { fillColor: [40, 40, 40] },
-      footStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: "bold" },
+      ...tableLook,
       columnStyles: {
-        6: { halign: "right" }, 7: { halign: "right" }, 8: { halign: "right" },
+        5: { halign: "right" }, 6: { halign: "right" }, 7: { halign: "right" },
       },
     });
 
-    const finalY = (doc as JsPDFWithAutoTable).lastAutoTable?.finalY || 200;
+    if (other?.length) {
+      const groups = groupOtherEarnings(other);
+      const summary: [string, number][] = [
+        ...(rows.length ? [[t("mny.x.subtotal.job"), sumDollars([totals.net])] as [string, number]] : []),
+        ...groups.map((g) => [t(`mny.x.subtotal.${g.kind}`), g.total] as [string, number]),
+        [t("mny.x.allPaid"), sumDollars([totals.net, ...groups.map((g) => g.total)])],
+      ];
+      autoTable(doc, {
+        startY: rows.length ? ((doc as JsPDFWithAutoTable).lastAutoTable?.finalY || 200) + 20 : 120,
+        head: [[t("mny.x.typeCol"), t("mny.x.csvDate"), t("mny.x.whatCol"), t("mny.x.amountCol")]],
+        body: groups.flatMap((g) => g.rows.map((r) => [t(`mny.x.type.${r.kind}`), r.date_paid, r.title ?? "", `$${r.amount.toFixed(2)}`])),
+        foot: summary.map(([label2, sum]) => ["", "", label2, `$${sum.toFixed(2)}`]),
+        // The totals once, at the end: a repeated foot on every page would read as page totals.
+        showFoot: "lastPage",
+        ...tableLook,
+        columnStyles: { 3: { halign: "right" } },
+      });
+    }
+
+    // With no room left under the last table the note goes on a page of its own, never off the sheet.
+    let finalY = (doc as JsPDFWithAutoTable).lastAutoTable?.finalY || 200;
+    if (finalY + 60 > 612) {
+      doc.addPage();
+      finalY = 20;
+    }
     doc.setFontSize(8);
     doc.setTextColor(100);
     doc.text(
-      `${SALES_TAX_NOTE} ${t("mny.x.pdfKeep")}`,
+      `${SALES_TAX_NOTE} ${other ? t("mny.x.pdfKeepAll") : t("mny.x.pdfKeep")}`,
       40,
       finalY + 24,
       { maxWidth: 720 }

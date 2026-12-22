@@ -3514,6 +3514,8 @@ export type Database = {
       }
       gift_price_alerts: {
         Row: {
+          confirm_sent_at: string | null
+          confirmed_at: string | null
           consent_at: string
           created_at: string
           email: string
@@ -3521,12 +3523,15 @@ export type Database = {
           is_seed: boolean
           items: NonNullable<Json>
           last_alert_at: string | null
+          pending_items: Json | null
           reminder_sent_at: string | null
           send_claimed_at: string | null
           unsubscribed_at: string | null
           updated_at: string
         }
         Insert: {
+          confirm_sent_at?: string | null
+          confirmed_at?: string | null
           consent_at: string
           created_at?: string
           email: string
@@ -3534,12 +3539,15 @@ export type Database = {
           is_seed?: boolean
           items: NonNullable<Json>
           last_alert_at?: string | null
+          pending_items?: Json | null
           reminder_sent_at?: string | null
           send_claimed_at?: string | null
           unsubscribed_at?: string | null
           updated_at?: string
         }
         Update: {
+          confirm_sent_at?: string | null
+          confirmed_at?: string | null
           consent_at?: string
           created_at?: string
           email?: string
@@ -3547,6 +3555,7 @@ export type Database = {
           is_seed?: boolean
           items?: NonNullable<Json>
           last_alert_at?: string | null
+          pending_items?: Json | null
           reminder_sent_at?: string | null
           send_claimed_at?: string | null
           unsubscribed_at?: string | null
@@ -20020,6 +20029,14 @@ export type Database = {
       sbs_service_logo_path: { Args: { p_any: boolean; p_id: string }; Returns: string }
       sbs_town_key: { Args: { p_town: string }; Returns: string }
       secret_santa_cancel: { Args: { p_code: string; p_tokens: string[] }; Returns: boolean }
+      get_other_earnings_export: {
+        Args: { _end_date: string; _member_id: string; _start_date: string }
+        Returns: { amount: number; date_paid: string; kind: string; title: string | null }[]
+      }
+      get_older_conversations: {
+        Args: { p_before: string; p_limit?: number }
+        Returns: Database["public"]["Tables"]["messages"]["Row"][]
+      }
       gift_price_alert_subscribe: { Args: { p_consent: boolean; p_email: string; p_items: Json }; Returns: Json }
       gift_price_alerts_expire: { Args: never; Returns: Json }
       secret_santa_create: { Args: { p_avoid?: number[]; p_budget?: number; p_exchange_on?: string; p_gives_to: number[]; p_names: string[] }; Returns: Json }
@@ -20338,7 +20355,9 @@ export type Database = {
           review_count: number
         }[]
       }
+      declutter_order_move_helpr_booked: { Args: { p_order_id: string }; Returns: boolean }
       declutter_job_origin: { Args: { p_job_id: string }; Returns: Json }
+      job_not_open_yet: { Args: { p_job_id: string }; Returns: boolean }
       declutter_guest_seller_first_name: {
         Args: { p_item_id: string }
         Returns: string
@@ -22368,21 +22387,6 @@ export type Database = {
         Returns: {
           on_time_percent: number
           user_id: string
-        }[]
-      }
-      get_helper_other_earnings: {
-        Args: { _end_date: string; _helper_id: string; _start_date: string }
-        Returns: {
-          category: string
-          date_completed: string
-          gross_budget: number
-          job_id: string
-          job_title: string
-          kind: string
-          net_payout: number
-          parish: string
-          platform_fee: number
-          source_id: string
         }[]
       }
       get_helper_repeat_hire_percents: {

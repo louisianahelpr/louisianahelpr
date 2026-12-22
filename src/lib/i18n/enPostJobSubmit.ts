@@ -86,7 +86,6 @@ export const enPostJobSubmit = {
   "pjs.aiTitle": "Try the AI job builder",
   "pjs.aiSub": "Describe your job and let AI fill the form.",
   "pjs.quoteWindow": "Choose how long Helprs near you can send quotes.",
-  "pjs.draftPaying": "You started paying for this one. If you finished, it will show in Posts shortly, so check there before paying again.",
   "pjs.today": "today",
   "pjs.yesterday": "yesterday",
   "pjs.daysAgo": "{n}d ago",

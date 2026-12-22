@@ -159,7 +159,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
      it until /payment-success), never to a server row to pay for. */
   // Q769: the kept draft's last checkout — paid hides "Load Draft", a live
   // session warns that the poster may already have paid.
-  const { state: draftCheckout, settled: draftCheckoutSettled } = useDraftCheckout(form.hasDraft);
+  const { state: draftCheckout, settled: draftCheckoutSettled, job: checkoutJob } = useDraftCheckout(form.hasDraft);
   // Quick-start templates pre-fill the form in one tap. We show the first
   // four by default and reveal the rest on "Show all" — the full set now
   // lives entirely on this entry step (the in-form template picker was
@@ -327,6 +327,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
   }
 
   // The shared first-step card (owner 2026-10-30: Declutter's "What do you want to sell?" uses the same one).
+  const draftName = form.draft?.title?.trim() || checkoutJob?.title || t("postJob.draftUnnamed");
   const startCard = (key: string, icon: ReactNode, title: string, line: string, onClick: () => void, extra?: ReactNode) => (
     <ChoiceCard key={key} icon={icon} title={title} line={line} onClick={onClick} extra={extra} />
   );
@@ -499,23 +500,41 @@ export function EntryChoice({ form }: EntryChoiceProps) {
         startCard(
           "draft",
           <FileText className="h-5 w-5" />,
-          t("postJob.draftTitle"),
-          // JOB-049: back from Stripe's page without paying, the page is closed (expire_checkout): say so plainly.
-          form.checkoutCancelled
+          // FTU-1707: a draft that went to the payment page is named, with whether money moved; a bank payment on its
+          // way is not payable again. "You weren't charged" is said only once Stripe's page is known to be closed.
+          draftCheckout === "bank"
+            ? t("postJob.draftBankTitle", { job: draftName })
+            : form.checkoutCancelled || draftCheckout === "open"
+            ? t("postJob.draftUnpaidTitle", { job: draftName })
+            : t("postJob.draftTitle"),
+          draftCheckout === "bank"
+            ? t("postJob.draftBankBody")
+            // JOB-049: back from Stripe's page without paying, the page is closed (expire_checkout): say so plainly.
+            : form.checkoutCancelled
             ? t("postJob.draftLeftCheckout")
             : draftCheckout === "open"
-            ? wordInLang("pjs.draftPaying", "You started paying for this one. If you finished, it will show in Posts shortly, so check there before paying again.")
+            ? t("postJob.draftOpenCheckout")
             // Audit 11-21 (P25): a guest cannot add a video, so their draft line asks only for the photos again.
             : draftCardLine(form.draft, t(form.isGuest ? "postJob.draftBodyGuest" : "postJob.draftBody")),
           capped(() => {
+            if (draftCheckout === "bank") return navigate("/posts");
+            if (form.checkoutCancelled || draftCheckout === "open") return form.openUnpaidPost(checkoutJob?.id ?? null);
             // F25: a draft with its category picked opens at Details, as a template does.
             if (form.loadDraftAndContinue()) form.setFormPage(2);
           }),
         )
       )}
+      {/* FTU-1707: the payment went through after all: say it is posted and where, with nothing to pay. */}
+      {draftCheckout === "paid" && checkoutJob?.posted && startCard(
+        "draft-posted",
+        <FileText className="h-5 w-5" />,
+        t("postJob.draftPostedTitle", { job: checkoutJob.title }),
+        t("postJob.draftPostedBody"),
+        () => navigate(`/posts?job=${encodeURIComponent(checkoutJob.id)}`),
+      )}
       {/* JOB-083: a draft the poster doesn't want can be thrown away (else it stays 7 days and the server sends
           "Finish your job post?" about it). Outside the card: the card is itself a button. */}
-      {form.hasDraft && draftCheckout !== "paid" && (
+      {form.hasDraft && draftCheckout !== "paid" && draftCheckout !== "bank" && (
         <Button
           type="button"
           variant="link"

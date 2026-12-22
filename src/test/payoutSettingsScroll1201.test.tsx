@@ -40,7 +40,7 @@ describe("12-1 #7: Payout settings scrolls after the Money tools menu closes", (
     render(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={onExportCsv} onNavigatePayment={onNavigatePayment} hasExportable />);
     const gear = screen.getByRole("button", { name: "Money tools" });
     await act(async () => { fireEvent.keyDown(gear, { key: "Enter" }); });
-    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: /Download payouts \(CSV\)/ })); });
+    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: /Bank payouts list \(CSV\)/ })); });
     expect(onExportCsv).toHaveBeenCalledTimes(1);
     expect(onNavigatePayment).not.toHaveBeenCalled();
   });

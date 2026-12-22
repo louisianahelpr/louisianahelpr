@@ -124,7 +124,7 @@ export const queryKeys = {
     all: ["stripe-payouts"] as const,
     byUser: (userId: string | undefined | null) => ["stripe-payouts", userId] as const,
   },
-  /** JOB-336: the Helpr's paid tips, cancellation fees and delivery pay (get_helper_other_earnings). */
+  /** JOB-336: what the member was paid besides jobs (get_other_earnings_export). */
   otherEarnings: {
     byHelper: (helperId: string | undefined | null) => ["other-earnings", helperId] as const,
   },

@@ -24,7 +24,7 @@
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx | import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch"; | import { Fragment as RefundsSwitchProvider } from "react";
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter( | ? null : work, ...helprMore.actions, sos.action].filter(
  * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx |   const canCancel = !job.helper_on_the_way_at && !hasJobStarted(job.date_needed, job.start_time); |   const canCancel = !hasJobStarted(job.date_needed, job.start_time);
- * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     canBoost && { key: "boost", label: t("jobPage.boost"), go: flows.boost, disabled: !flows.ready }, |     false,
+ * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     canBoost && { key: "boost", label: boostLabel, go: flows.boost, disabled: !flows.ready }, |     false,
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -163,8 +163,8 @@ describe("Q4-69: Jobs lists and the job page", () => {
 
   it("JOB-209: an open job's page offers Boost under OpenStep's rule, through the card's own boost dialog", () => {
     const actions = read("src/pages/jobs/jobPage/posterPageActions.tsx");
-    expect(actions).toMatch(/canBoost && \{ key: "boost", label: t\("jobPage\.boost"\), go: flows\.boost, disabled: !flows\.ready \}/);
-    expect(actions).toMatch(/const canBoost = !draft && status === "open" && flows\.canBoost;/);
+    expect(actions).toMatch(/canBoost && \{ key: "boost", label: boostLabel, go: flows\.boost, disabled: !flows\.ready \}/);
+    expect(actions).toMatch(/const canBoost = !draft && status === "open" && flows\.canBoost && total === 0 && pending === 0;/);
     const flows = read("src/pages/jobs/jobPage/usePosterPageFlows.tsx");
     expect(flows).toMatch(/boost: \(\) => setBoostJobId\(job\.id\)/);
     expect(flows).toMatch(/canBoost: job\.status === "open" && !\(job\.boost_expires_at && new Date\(job\.boost_expires_at\) > new Date\(\)\)/);

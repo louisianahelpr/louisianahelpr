@@ -82,7 +82,6 @@ export const esPostJobSubmit: Record<keyof typeof enPostJobSubmit, string> = {
   "pjs.aiTitle": "Pruebe el creador de trabajos con IA",
   "pjs.aiSub": "Describa su trabajo y deje que la IA llene el formulario.",
   "pjs.quoteWindow": "Elija cuánto tiempo pueden enviarle cotizaciones los Helprs cercanos.",
-  "pjs.draftPaying": "Empezó a pagar este. Si terminó, pronto aparecerá en Publicaciones; revise ahí antes de pagar de nuevo.",
   "pjs.today": "hoy",
   "pjs.yesterday": "ayer",
   "pjs.daysAgo": "hace {n} d",

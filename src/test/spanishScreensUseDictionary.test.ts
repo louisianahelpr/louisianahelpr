@@ -36,6 +36,8 @@
  * @mutate src/components/declutter/ManagerActForSeller.tsx | font-semibold">{t("dsl.mgr.draftsHead")}</h3> | font-semibold">Drafts</h3>
  * @mutate src/components/declutter/MeetupTimesCard.tsx | {save.isPending ? t("dsl.mt.saving") : t("dsl.mt.save")} | {save.isPending ? "Saving…" : "Save times"}
  * @mutate src/components/messages/ConversationListBody.tsx |                 {t("msg.noneMatch")}\n |                 No conversations match\n
+ * @mutate src/components/wallet/PayoutCelebration.tsx | {wordInLang("mny.pc.details", "View details")} | View details
+ * @mutate src/components/ReferralSection.tsx | dialogTitle: wordInLang("ref.shareDialog", "Share your referral") | dialogTitle: "Share your referral"
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
@@ -225,8 +227,6 @@ const CONVERTED = [
   // item sheet, Ask for a custom order, Downloads) and the open-a-shop / Edit my shop form with its sections and settings.
   // Still English and so not listed: the custom-order inbox and forms and the download files and orders
   // (ShopCustomRequestsList, ShopCustomOrderForm, ShopCustomQuoteForm, ShopDigitalFiles).
-  // SHO-365: ShopDigitalOrder (a download on an order card, both sides) reads the dictionary now.
-  "src/components/shops/ShopDigitalOrder.tsx",
   // SHO-135 (12-16): the item editor a Spanish owner opens from Productos reads every word through the dictionary
   // (wordInLang / t), so it is listed and stays that way.
   "src/components/shops/ShopItemEditor.tsx",
@@ -340,6 +340,22 @@ const CONVERTED = [
   "src/components/payouts/HiredPayoutSetupDialog.tsx",
   "src/components/identity/IdentityPromptCard.tsx",
   "src/components/job-card/PaymentHeldDialog.tsx",
+  // FTU-0689: the last English on the money screens (analytics, referrals, gift cards, the old plan's billing card,
+  // the payout celebration and the payouts CSV toasts).
+  "src/pages/profile/HelperAnalytics.tsx",
+  "src/components/analytics/NotEnoughYet.tsx",
+  "src/components/analytics/ApplicationsPanel.tsx",
+  "src/components/analytics/CategoryPanel.tsx",
+  "src/components/analytics/DemandPanel.tsx",
+  "src/components/analytics/EarningsFeePanel.tsx",
+  "src/components/profile/subscriptionTab/MembershipStillBilled.tsx",
+  "src/components/wallet/PayoutCelebration.tsx",
+  "src/components/profile/earningsTab/usePayoutsCsvExport.ts",
+  "src/components/ReferralSection.tsx",
+  "src/lib/fileExport.ts",
+  "src/pages/profile/giftCards/GiftCardPreview.tsx",
+  "src/pages/profile/giftCards/useGiftClaimAndReturn.ts",
+  "src/pages/profile/giftCards/useResendGiftEmail.ts",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
@@ -354,7 +370,7 @@ const ALLOWED: Record<string, string[]> = {
   ],
   "src/components/shops/ShopCustomRequestsList.tsx": ["America/Chicago", "ShopCustomRequestsList.load", "We couldn't load your custom requests."],
   "src/components/shops/ShopDigitalFiles.tsx": ["ShopDigitalFiles.list", "We couldn't load your files."],
-  "src/components/shops/ShopDigitalOrder.tsx": ["America/Chicago", "ShopDigitalOrder.files", "We couldn't load your download."],
+  "src/components/shops/ShopDigitalOrder.tsx": ["America/Chicago", "ShopDigitalOrder.files"],
   // SHO-135 (12-16): the item editor's English fallbacks built from a count (wordInLang with {n}: the Spanish key has
   // the same words), and the source name an error report carries (never shown).
   "src/components/shops/ShopItemEditor.tsx": [
@@ -392,8 +408,6 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/declutter/DeclutterGuest.tsx": ["Log in", "Join free"],
   // A report tag (ReportErrorScreen source), never shown.
   "src/components/shops/PublicShopView.tsx": ["PublicShopView.load"],
-  // SHO-365 (fix queue 12-15): the download card's error report tag, never shown.
-  "src/components/shops/ShopDigitalOrder.tsx": ["ShopDigitalOrder.files", "America/Chicago"],
   // Social pages (12-03, L2): the error report's source tag when the in-app browser sheet fails to open, never shown.
   "src/components/shops/ShopSocialRow.tsx": ["ShopSocialRow.openInApp"],
   // The keyboard key name the price box listens for; never shown.
@@ -445,6 +459,14 @@ const ALLOWED: Record<string, string[]> = {
   // the tests compare (the screen shows t("shb.soonBody")).
   // Q4-71 review: the error reports' source tags, never shown.
   "src/components/PayoutSetupForm.tsx": ["PayoutSetupForm.onboard", "PayoutSetupForm.completedTrack"],
+  // FTU-0689: the brand name, a font stack and the error reports' source tags, never translated.
+  "src/components/wallet/PayoutCelebration.tsx": ["Montserrat, system-ui, sans-serif"],
+  "src/components/ReferralSection.tsx": ["Louisiana Helpr"],
+  // An Error's own text for the report; the screen shows mny.fx.failed.
+  "src/lib/fileExport.ts": ["Could not read the generated file."],
+  "src/pages/profile/giftCards/GiftCardPreview.tsx": ["Louisiana Helpr"],
+  "src/pages/profile/giftCards/useGiftClaimAndReturn.ts": ["GiftCard.claim"],
+  "src/pages/profile/giftCards/useResendGiftEmail.ts": ["GiftCard.resend"],
   "src/components/shops/shopsUi.tsx": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
     "Local shops open here soon. Until then, hire help in Jobs or buy and sell in Declutter."],
 };

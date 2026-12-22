@@ -23,6 +23,7 @@
 // `container mx-auto px-5 lg:px-6 xl:px-6` > `page-measure mx-auto`, which is
 // why `Body` below carries only the column's gap.
 
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Navigate } from "react-router-dom";
@@ -37,7 +38,7 @@ import { tierFeePercent } from "@/lib/subscriptionTiers";
 import {
   ANALYTICS_RANGES,
   DEFAULT_ANALYTICS_RANGE,
-  RANGE_LABELS,
+  rangeLabel,
   isPendingDeploy,
   useHelperAnalytics,
   type AnalyticsRange,
@@ -70,9 +71,9 @@ function RangeToggle({
 }) {
   return (
     <SegmentedControl
-      ariaLabel="Time range"
+      ariaLabel={wordInLang("mny.an.range", "Time range")}
       className="w-fit"
-      options={ANALYTICS_RANGES.map((r) => ({ value: r, label: RANGE_LABELS[r] }))}
+      options={ANALYTICS_RANGES.map((r) => ({ value: r, label: rangeLabel(r) }))}
       value={value}
       onChange={onChange}
     />
@@ -103,7 +104,7 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
   // ship its own competing wrapper.
   const wrap = (inner: React.ReactNode) => (
     <ProfileTabBody>
-      <ProfileTabHeader title="Analytics" onBack={onBack} />
+      <ProfileTabHeader title={wordInLang("mny.an.title", "Analytics")} onBack={onBack} />
       <Body>{inner}</Body>
     </ProfileTabBody>
   );
@@ -125,8 +126,8 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
     return wrap(
       <ErrorState
         variant="inline"
-        title="We couldn't load your analytics."
-        body="Nothing is wrong with your earnings — we just couldn't reach the numbers. Tap Try again."
+        title={wordInLang("mny.an.loadFailed", "We couldn't load your analytics.")}
+        body={wordInLang("mny.an.loadFailedBody", "Nothing is wrong with your earnings. We just couldn't reach the numbers. Tap Try again.")}
         onRetry={() => void refetch()}
         retryDisabled={isFetching}
       />,
@@ -140,8 +141,8 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
       <EmptyState
         variant="inline"
         icon={BarChart3}
-        title="Analytics is coming online"
-        body="This page is being switched on right now. Give it a minute and refresh the page. Your earnings are unaffected."
+        title={wordInLang("mny.an.pending", "Analytics is coming online")}
+        body={wordInLang("mny.an.pendingBody", "This page is being switched on right now. Give it a minute and refresh the page. Your earnings are unaffected.")}
         action={
           <Button
             type="button"
@@ -149,7 +150,7 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
             size="sm"
             onClick={() => void refetch()}
           >
-            Try again
+            {wordInLang("crash.tryAgain", "Try again")}
           </Button>
         }
       />,
@@ -160,14 +161,14 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
     return wrap(
       <ErrorState
         variant="inline"
-        title="We couldn't load your analytics."
+        title={wordInLang("mny.an.loadFailed", "We couldn't load your analytics.")}
         onRetry={() => void refetch()}
         retryDisabled={isFetching}
       />,
     );
   }
 
-  const windowLabel = RANGE_LABELS[range];
+  const windowLabel = rangeLabel(range);
 
   // ENTITLEMENT COMES FROM THE SERVER, not from `profile.subscription_tier`.
   // The client copy of the tier is a convenience; `data.entitled` is the
@@ -183,8 +184,8 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
       return wrap(
         <ErrorState
           variant="inline"
-          title="We couldn't confirm your session."
-          body="Sign-in looks stale, so we can't tell you what your plan includes yet. Tap Try again."
+          title={wordInLang("mny.an.session", "We couldn't confirm your session.")}
+          body={wordInLang("mny.an.sessionBody", "Sign-in looks stale, so we can't tell you what your plan includes yet. Tap Try again.")}
           onRetry={() => void refetch()}
           retryDisabled={isFetching}
         />,
@@ -195,8 +196,8 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
     return wrap(
       <EmptyState
         icon={BarChart3}
-        title="Advanced analytics come with a plan"
-        body="Your earnings, jobs and payouts are all in Money."
+        title={wordInLang("mny.an.plan", "Advanced analytics come with a plan")}
+        body={wordInLang("mny.an.planBody", "Your earnings, jobs and payouts are all in Money.")}
       />,
     );
   }
@@ -215,7 +216,7 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
         <EmptyState
           variant="inline"
           icon={BarChart3}
-          title="Nothing to measure yet"
+          title={wordInLang("mny.an.empty", "Nothing to measure yet")}
           // The second sentence is CONDITIONAL, and that is the whole point.
           // The first draft always promised "the market panel below already
           // works" — and on prod today it does not, because the posting
@@ -223,8 +224,8 @@ export default function HelperAnalytics({ onBack }: { onBack?: () => void }) {
           // printing claims it cannot keep does not get to open with one.
           body={
             data.market?.demand
-              ? "Apply for a job and finish one, and this page starts answering where your money comes from. The posting clock below already works."
-              : "Apply for a job and finish one, and this page starts answering where your money comes from and when to be looking."
+              ? wordInLang("mny.an.emptyClock", "Apply for a job and finish one, and this page starts answering where your money comes from. The posting clock below already works.")
+              : wordInLang("mny.an.emptyBody", "Apply for a job and finish one, and this page starts answering where your money comes from and when to be looking.")
           }
         />
       )}

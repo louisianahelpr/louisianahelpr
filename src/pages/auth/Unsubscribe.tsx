@@ -49,6 +49,17 @@ const COPY = {
     back: "Price alerts are back on",
     backBody: (who: string) => `${who} will get an email again when a saved gift drops in price.`,
   },
+  // FTU-1024: the confirm email's link. Same page, opposite question: the button turns alerts ON.
+  gift_price_confirm: {
+    ask: "Turn on gift price alerts?",
+    askBody: (who: string) => `We’ll email ${who} when a saved gift drops in price.`,
+    confirm: "Confirm price alerts",
+    done: "Price alerts are off",
+    doneBody: (who: string) => `We won’t email ${who} about saved gifts any more.`,
+    undo: "Turn price alerts back on",
+    back: "Price alerts are on",
+    backBody: (who: string) => `We’ll email ${who} when a saved gift drops in price. To stop, use the Stop price alerts link in any of those emails.`,
+  },
   promotions: {
     ask: "Unsubscribe from promotional email?",
     askBody: (who: string) =>
@@ -73,7 +84,7 @@ const FAILURE: Record<Exclude<UnsubscribeOutcome, { ok: true }>["reason"], strin
   network: "We couldn’t reach Louisiana Helpr, so that may not have saved. Check your connection and try again.",
 };
 
-type Stage = "ask" | "unsubscribed" | "resubscribed";
+type Stage = "ask" | "unsubscribed" | "resubscribed" | "confirmed";
 
 const muted = { color: "hsl(var(--olivewood) / 0.8)" };
 
@@ -113,7 +124,7 @@ const Unsubscribe = () => {
     backBody: say("backBody", base.backBody(who)),
   };
 
-  const choose = async (action: "unsubscribe" | "resubscribe") => {
+  const choose = async (action: "unsubscribe" | "resubscribe" | "confirm") => {
     if (!link || busy) return;
     setBusy(true);
     setProblem(null);
@@ -160,7 +171,7 @@ const Unsubscribe = () => {
           <div className="space-y-3">
             {/* FTU-0577: after Resubscribe the button comes back, so a mis-tap can be undone here. */}
             {(stage === "ask" || stage === "resubscribed") && (
-              <Button variant="primary" type="button" size="lg" className="w-full" disabled={busy} onClick={() => choose("unsubscribe")}>
+              <Button variant="primary" type="button" size="lg" className="w-full" disabled={busy} onClick={() => choose(list === "gift_price_confirm" ? "confirm" : "unsubscribe")}>
                 {busy ? wl("fd.unsub.saving", "Saving…") : copy.confirm}
               </Button>
             )}

@@ -12,6 +12,7 @@ export const enNewMember = {
   "home.gs.sub": "One account to hire help, find work, and buy or sell with neighbors. Start with what you came for.",
   "home.gs.apply": "Apply to your first job",
   "home.gs.post": "Post your first job",
+  "home.gs.postFinish": "Finish your job post: {job}",
   "home.gs.list": "List your first item",
   "home.gs.save": "Save an item you like",
   "home.gs.photo": "Add a profile photo",

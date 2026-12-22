@@ -2,7 +2,7 @@ import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-quer
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { queryKeys } from "@/lib/queryKeys";
-import { fetchOtherEarnings, type OtherEarningRow } from "@/lib/otherEarnings";
+import { fetchOtherEarnings, type OtherEarning } from "@/lib/otherEarnings";
 import type { PayoutLedgerRow, StripePayoutData } from "./types";
 import { functionInvokeError, unwrap } from "@/lib/supabaseResult";
 import { earnedSalePayoutsKey, fetchMyEarnedSalePayouts, type SalePayout } from "@/lib/declutter/salePayouts";
@@ -110,7 +110,7 @@ export function useEarningsData(helperId: string) {
 
   // JOB-336: cancellation fees, crew block fees and delivery pay, which Earned left out. An app ahead of the database
   // reads none (null); a failed read is reported and adds nothing, and the rest of the figure still shows.
-  const other = useQuery<OtherEarningRow[]>({
+  const other = useQuery<OtherEarning[]>({
     queryKey: queryKeys.otherEarnings.byHelper(helperId),
     queryFn: async () => {
       try {

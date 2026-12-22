@@ -8953,6 +8953,17 @@
     "nargs": 1
    }
   ],
+  "declutter_order_move_helpr_booked": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_order_other_first_name": [
    {
     "anon": false,
@@ -13775,6 +13786,19 @@
     "nargs": 0
    }
   ],
+  "get_other_earnings_export": [
+   {
+    "anon": false,
+    "args": [
+     "_member_id",
+     "_start_date",
+     "_end_date"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
   "get_parish_activity": [
    {
     "anon": false,
@@ -15918,6 +15942,17 @@
      "_job_id"
     ],
     "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "job_not_open_yet": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id"
+    ],
+    "authenticated": true,
     "nargdefaults": 0,
     "nargs": 1
    }
@@ -39459,6 +39494,20 @@
    ],
    "columnGrants": {},
    "columns": {
+    "confirm_sent_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "confirmed_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
     "consent_at": {
      "enum": null,
      "generated": false,
@@ -39507,6 +39556,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "timestamp with time zone"
+    },
+    "pending_items": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "jsonb"
     },
     "reminder_sent_at": {
      "enum": null,

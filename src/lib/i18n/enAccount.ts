@@ -759,6 +759,10 @@ export const enAccount = {
   "acct.cards.why.shop": "A shop order still has a balance due on this card. You can remove it once that order is paid.",
   "acct.cards.why.member": "Your membership is paid with this card. Change the card on your membership first, then remove this one.",
   "acct.cards.why.default": "This card is used for automatic payments. Pick another card for those first, then remove this one.",
+  "ref.copyCodeFailed": "Couldn't copy. Your code is {code}.",
+  "ref.shareDialog": "Share your referral",
+  "ref.confirmCashOut": "Confirm your referral cash-out",
+  "ref.cashOutFailed": "Couldn't cash out. Try again?",
 } as const;
 
 addEnglish(enAccount);

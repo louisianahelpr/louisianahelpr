@@ -10,6 +10,8 @@ import type { PosterStepCtx } from "./posterStepContract";
 import { boostPurchasePausedHere } from "@/lib/storePurchasePause";
 import { hasJobStarted } from "@/lib/dateUtils";
 import { cardLocale, inLang } from "@/components/job-card/cardLineLang";
+import { boostIsDue } from "@/lib/boostOffer";
+import { useBoostLabel } from "@/hooks/useBoostQuote";
 
 /**
  * POSTER STEP 1 — open, nobody hired yet.
@@ -46,6 +48,7 @@ export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicant
   // JOB-188 (audit 12-03): a pending direct offer can be taken back from the card too, as on the job page.
   const offeredFirst = ((job.offered_to_helper_id && helperNames?.[job.offered_to_helper_id]) || "").trim().split(/\s+/)[0] || null;
   const withdrawOffer = useWithdrawOffer(job, offeredFirst, onActionComplete);
+  const boostLabel = useBoostLabel();
   // JOBS-5: past the start nobody can be hired (job_starts_too_soon), which is where a no-show report leaves a job, and
   // auto-expire-jobs cancels it when the listing runs out. The two real moves are a new date (Edit) or cancelling. A
   // booked crew cannot be edited (Q707) and a series parent's date is not one visit's, so they keep the normal row.
@@ -129,14 +132,17 @@ export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicant
           style={jobActionChipStyle("share")}
         />]),
         // Roadmap F5: no boost purchase inside the iPhone app (web only).
-        ...(boostPurchasePausedHere() || startPassed ? [] : [<JobActionChip
-          key="boost"
-          icon={Rocket}
-          label={isBoosted ? "Boosted" : "Boost"}
-          tone="boost"
-          disabled={isBoosted}
-          onClick={() => onBoost(job.id)}
-        />]),
+        // FTU-1713: offered after 12 hours with nobody applied, never on a job that just went up.
+        ...(boostPurchasePausedHere() || startPassed || !(isBoosted || boostIsDue(job, applicants?.count ?? 0))
+          ? []
+          : [<JobActionChip
+            key="boost"
+            icon={Rocket}
+            label={isBoosted ? "Boosted" : boostLabel}
+            tone="boost"
+            disabled={isBoosted}
+            onClick={() => onBoost(job.id)}
+          />]),
         // Q707 (owner, 2026-10-05): a crew stays open while it fills, but once a
         // member is hired its date and details change only through a request
         // the crew accepts (Q1254), and the server refuses a direct edit.

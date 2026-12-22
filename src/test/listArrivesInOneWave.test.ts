@@ -31,7 +31,7 @@
 // @mutate src/pages/post-job/EntryChoice.tsx | savedHelpersSettled && giftCardsSettled, | savedHelpersSettled,
 // @mutate src/pages/post-job/EntryChoice.tsx | form.draftLoaded && draftCheckoutSettled && recentPosted | recentPosted
 // @mutate src/pages/post-job/EntryChoice.tsx | savedHelpersSettled && giftCardsSettled,\n    true,\n | true,\n    savedHelpersSettled && giftCardsSettled,\n
-// @mutate src/pages/post-job/useDraftCheckoutState.ts | return { state, settled: !hasDraft \|\| answered }; | return { state, settled: true };
+// @mutate src/pages/post-job/useDraftCheckoutState.ts | return { state, settled: !hasDraft \|\| answered, job }; | return { state, settled: true, job };
 // @mutate src/hooks/useDraftJob.ts |       setDraftLoaded(true);\n    });\n |     });\n
 // @mutate src/components/NotificationPreferences.tsx |   if (!loaded) return <ProfileTabBodyReserve tab="notifications" />;\n |
 // @mutate src/components/profile/EarningsTab.tsx | {view === "earned" && !pageReady && <EarningsPageSkeleton | {view === "earned" && loading && <EarningsPageSkeleton
@@ -168,7 +168,7 @@ describe("each measured page waits in ONE placeholder and lands once (Q169)", ()
     // The draft is read in an effect; the flag says it has been.
     expect(read("hooks/useDraftJob.ts")).toMatch(/if \(found\) \{\s*setDraftLoaded\(true\);[\s\S]*readDraftFromAccount[\s\S]*setDraftLoaded\(true\);\n {4}\}\);/);
     const hook = read("pages/post-job/useDraftCheckoutState.ts");
-    expect(hook).toContain("return { state, settled: !hasDraft || answered };");
+    expect(hook).toContain("return { state, settled: !hasDraft || answered, job };");
     expect(hook).toMatch(/useState\(\(\) => !safeStorage\.getItem\(DRAFT_CHECKOUT_JOB_KEY\)\)/);
     expect(hook.match(/setAnswered\(true\);/g)?.length).toBe(3);
   });

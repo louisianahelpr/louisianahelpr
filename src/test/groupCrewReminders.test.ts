@@ -70,6 +70,7 @@ const SINGLE_HELPER_SELECT =
 
 const NOT_FOR_A_CREW: Record<string, string> = {
   close_moot_backout_notices: "back-out notices are one-Helpr only: record_backout_notice returns early for a crew job (is_group_job), so no crew notice exists to close (JOB-438)",
+  declutter_order_move_helpr_booked: "no reminder and no count: it tells a sale's seller whether the buyer's moving job has one hired Helpr. A crew move answers false, so its seller gets no line on the card (FTU-0986)",
   get_payout_batch_job_ids: "admin single-helper release batches (release-payout refuses a crew); a crew is paid only by process-scheduled-payouts' fan-out",
   get_payout_batches: "admin single-helper release batches (release-payout refuses a crew); a crew is paid only by process-scheduled-payouts' fan-out",
   sweep_job_continue_day_reminders: "one-Helpr jobs only: propose_job_continue_day refuses a crew job (is_group_job), so no continue day ever names a crew (20261101231015)",

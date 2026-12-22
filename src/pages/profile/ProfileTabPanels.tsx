@@ -481,7 +481,7 @@ export const ProfileTabPanels = ({
         <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
           <ProfileTabBody>
             <ProfileTabHeader
-              title="Referrals"
+              title={wordInLang("mny.referrals", "Referrals")}
               onBack={onBackFromTab}
             />
             <ReferralSection userId={user.id} />

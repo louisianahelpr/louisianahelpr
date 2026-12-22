@@ -8,6 +8,9 @@ import { addEnglish } from "./enRegistry";
 
 export const enJobWorking = {
   "jw.more": "More",
+  "jw.unfinished.title": "Finish your job post: {job}",
+  "jw.unfinished.body": "It isn't posted yet, so no Helpr can see it. Your answers are saved.",
+  "jw.unfinished.cta": "Finish posting",
   "jw.moreAria1": "More — 1 more action for this job",
   "jw.moreAriaN": "More — {n} more actions for this job",
   "jw.moreSheetAria": "More actions for this job",

@@ -16,6 +16,8 @@ import { ActivityOfferDialogs } from "@/components/job-card/ActivityOfferDialogs
 import { applicantsLinkJobId, failedHoldOpensItsPage, notOnPostedCopy, onPostedList, waitsOnPostsForBank, useFollowOpenCard, useManageDeepLink, useOpenWorkingDeepLink, useReviewApplicantsDeepLink } from "./useManageDeepLink";
 import { useToastClearance } from "@/hooks/useToastClearance";
 import { RecurringVisitPayments } from "@/pages/posts/postedJobs/RecurringVisitPayments";
+import { UnfinishedPostCard } from "@/components/job-card/UnfinishedPostCard";
+import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { PendingBankPayments } from "@/pages/posts/postedJobs/PendingBankPayments";
 import { type Tab } from "@/components/job-card/activityConstants";
 
@@ -418,6 +420,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
             {/* F280a (audit 11-10, offline on Working): a failed tab read already shows the page's one ErrorState below; the
                 quotes block's own inline error stacked a second box above it saying the same thing. */}
             {!loadError && <JobListQuotesSlot tab={tab} className="mt-3" postedEmpty={tab === "posted" && postedCounts.all === 0} />}
+            {/* FTU-1693: a job typed but never paid for is named here, not lost behind "Post your first job". */}
+            {tab === "posted" && user && !loadError && postedCounts.all === 0 && !searchQuery.trim() && !postedJobs.some(jobAwaitsBankPayment) && <UnfinishedPostCard className="mt-3" />}
             {/* Empty state — a liquid-glass card that fills the panel and bleeds beneath the
                 dock (flat bottom, no hard edge), matching the Dashboard / Messages pattern. */}
             <ActivityEmptyState

@@ -168,7 +168,7 @@ export const enJobWorking = {
   "jw.done.paidOut": "Paid out {amount} on {day}.",
   "jw.done.paidOutNoAmount": "Approved and paid out to you.",
   "jw.done.payGoesOut": "Approved. Your pay goes out {day}.",
-  "jw.done.payNext": "Approved. Your pay goes out with the next payout.",
+  "jw.done.payNext": "Approved. Your pay is sent 3 days after the job is approved and reaches your bank within 2 business days.",
   "jw.done.tippedNamed": "{name} tipped you {amount}",
   "jw.done.tipped": "You got a {amount} tip",
   // Fix queue 12-03 Q3-23 (FTU-0510): the confirmed card's link to the job day in Help.
@@ -368,7 +368,7 @@ export const enJobWorking = {
   "jw.dispute.askSupportCallout": "Use this when you and the person who posted it can't settle it between you.",
   "jw.dispute.askSupportSent": "Sent to our team. They'll look at it and decide.",
   "jw.dispute.askSupportFailed": "We couldn't send that to our team. Try again.",
-  "jw.dispute.posterPlatformOpened": "We opened this for you after your Helpr Guarantee request, or because the fix deadline passed. Our team decides. Add your side in What's been sent, or tap Ask support to decide now.",
+  "jw.dispute.posterPlatformOpened": "We opened this for you after your Helpr Guarantee request, or because the fix deadline passed. Our team decides. Add your side in See the dispute, or tap Ask support to decide now.",
   "jw.dispute.titleHelpr": "Report a problem",
   "jw.dispute.titlePoster": "Dispute this job",
   "jw.dispute.posterLede": "Our team looks at what happened and decides who gets the money. Tell us what went wrong.",

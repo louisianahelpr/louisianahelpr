@@ -1866,8 +1866,8 @@ describe("one row of buttons at every stage (B93)", () => {
     state.job = row(disputed);
     state.party = true;
     const r = renderPage();
-    // "See the case" leads (on the right), Message beside it (owner pick 11-08, JP2: the case is what happens next).
-    await waitFor(() => expect(rowLabels().slice(-1)[0]).toBe("See the case"));
+    // "See the dispute" leads (on the right), Message beside it (owner pick 11-08, JP2: the case is what happens next).
+    await waitFor(() => expect(rowLabels().slice(-1)[0]).toBe("See the dispute"));
     // Message beside it (the Helpr's name, once their profile has loaded).
     expect(rowLabels()[rowLabels().length - 2]).toMatch(/^Message /);
     expect(rowLabels()).not.toContain("Approve and release");
@@ -1875,7 +1875,7 @@ describe("one row of buttons at every stage (B93)", () => {
     // The complaint is already made: no second "Something's not right", no continue day.
     expect(pageActions()).not.toContain("Something's not right");
     expect(pageActions()).not.toContain("Not finished? Set a day");
-    pressAction("See the case");
+    pressAction("See the dispute");
     expect(await screen.findByTestId("dispute-case")).toBeTruthy();
     r.unmount();
     // The Helpr's side of the same job.
@@ -2127,13 +2127,13 @@ describe("job page: the booked job's clock, as its card shows it (JA-34)", () =>
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | label: t(isHired && job.has_active_dispute ? "jobPage.addYourSide" : "jobPage.seeCase") | label: t("jobPage.seeCase")
  */
 describe("job page, a disputed job (JA-30)", () => {
-  it("both parties get the case button (the Helpr's 'Add photos', the poster's 'See the case'), which opens the dispute's own case view", async () => {
+  it("both parties get the case button (the Helpr's 'Add photos', the poster's 'See the dispute'), which opens the dispute's own case view", async () => {
     for (const viewer of [ME, POSTER]) {
       state.job = row({ customer_id: POSTER, helper_id: ME, status: "disputed", payment_status: "escrow", has_active_dispute: true });
       state.party = true;
       renderPage(viewer);
       // Owner pick 11-08 (JP2): one of the bar's actions (the secondary, or in its "..." menu).
-      await pressWhenOffered(viewer === ME ? "Add photos" : "See the case");
+      await pressWhenOffered(viewer === ME ? "Add photos" : "See the dispute");
       expect((await screen.findByTestId("dispute-case")).getAttribute("data-job")).toBe(state.job.id);
       cleanup();
     }
@@ -2143,12 +2143,12 @@ describe("job page, a disputed job (JA-30)", () => {
     state.job = row({ customer_id: POSTER, helper_id: ME, status: "in_progress", payment_status: "escrow" });
     state.party = true;
     renderPage();
-    expect(pageActions()).not.toContain("See the case");
+    expect(pageActions()).not.toContain("See the dispute");
     cleanup();
     state.job = row({ customer_id: POSTER, helper_id: "someone-else", status: "disputed", has_active_dispute: true });
     state.party = false;
     renderPage();
-    expect(screen.queryByRole("button", { name: "See the case" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "See the dispute" })).toBeNull();
   });
 });
 

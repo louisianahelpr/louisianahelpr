@@ -13,7 +13,7 @@
  * @mutate src/components/dashboard/helprTakeHome.tsx |         {!fixedPay && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)} |         <span className="sr-only">Your pay </span>${formatPriceFloor(net)}
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyEarningsBreakdown.tsx |         ${formatPriceFloor(takeHome)} |         ${formatPriceFloor(takeHome)} after fees
  * @mutate src/components/messages/chatView/DealCard.tsx | {!isGiveawayFixedPayJob(job) && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)} | <span className="sr-only">Your pay </span>${formatPriceFloor(net)}
- * @mutate src/pages/tips/TipMoment.tsx | isGiveawayFixedPayJob(job) ? "Job" : "Job, you take home" | "Job, you take home"
+ * @mutate src/pages/tips/TipMoment.tsx | isGiveawayFixedPayJob(job) ? "Job" : "Your pay for the job" | "Your pay for the job"
  * @mutate src/components/dashboard/CompactJobCard.tsx | isNet && !isGiveawayFixedPayJob(job) ? "you earn " | isNet ? "you earn "
  * @mutate src/components/profile/schedule/ScheduleCard.tsx |   const amountTitle = isPosted ? "Your budget for this job" : fixedPay ? undefined : |   const amountTitle = isPosted ? "Your budget for this job" :
  */
@@ -92,7 +92,7 @@ describe("the giveaway shows $50 with no words; every other job keeps them", () 
     expect(deal).toContain('{!isGiveawayFixedPayJob(job) && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)}');
     expect(deal).not.toMatch(/you take home|held safely/i);
     const tip = blankComments(readFileSync(resolve(root, "src/pages/tips/TipMoment.tsx"), "utf8"));
-    expect(tip).toContain('isGiveawayFixedPayJob(job) ? "Job" : "Job, you take home"');
+    expect(tip).toContain('isGiveawayFixedPayJob(job) ? "Job" : "Your pay for the job"');
     const compact = blankComments(readFileSync(resolve(root, "src/components/dashboard/CompactJobCard.tsx"), "utf8"));
     expect(compact).toContain('isNet && !isGiveawayFixedPayJob(job) ? "you earn "');
     const schedule = blankComments(readFileSync(resolve(root, "src/components/profile/schedule/ScheduleCard.tsx"), "utf8"));

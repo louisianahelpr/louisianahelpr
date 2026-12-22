@@ -56,7 +56,7 @@
  *
  * @mutate src/components/messages/ConversationList.tsx |   const headerEl = phoneTopBar && !selectMode ? ( |   const headerEl = false ? (
  * @mutate src/components/messages/ConversationList.tsx | const headerMeta = isWebDesktop && !sectionEmpty ? <div id={INBOX_TABS_ID}>{inboxTabs}</div> : undefined; | const headerMeta = undefined;
- * @mutate src/lib/inboxDefault.ts | active: "Active", | active: "Unread",
+ * @mutate src/lib/inboxDefault.ts | active: "Hired & working", | active: "Unread",
  */
 import { describe, expect, it, afterEach, vi } from "vitest";
 import { render, screen, cleanup, within, fireEvent } from "@testing-library/react";
@@ -180,7 +180,7 @@ afterEach(() => {
  * preview in ConversationRow); and the list already scrolls to the first
  * unread thread on entry (028fe3837).
  */
-const EXPECTED_TABS = ["Any status", "Active"];
+const EXPECTED_TABS = ["Any status", "Hired & working"];
 
 /** The two widths the strip must be IDENTICAL at. */
 const WIDTHS: Array<[label: string, webDesktop: boolean]> = [

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
 import { ViolationDialog } from "@/components/richMessageInput/ViolationDialog";
 import { MessageSquare, TriangleAlert } from "lucide-react";
@@ -152,6 +153,9 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   const [picked, setHours] = useState<string | null>(null);
   const hours = picked && options.some((o) => o.value === picked) ? picked : defaultHours;
   const [message, setMessage] = useState("");
+  // FTU-0260 (audit 12-16): the optional message sits behind one link so Hire fits on a phone; words kept from a
+  // draft show the box at once.
+  const [messageOpen, setMessageOpen] = useState(false);
   // FTU-1701: back from the ID check (Stripe on the web leaves this page), the poster's words and window are still here.
   useEffect(() => {
     if (!open) return;
@@ -375,20 +379,35 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
           </div>
 
           {/* Optional message with offer */}
+          {!messageOpen && !message ? (
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="self-start px-0 font-sans text-ds-13 font-semibold text-[hsl(var(--bark))]"
+              onClick={() => setMessageOpen(true)}
+              data-offer-add-message=""
+            >
+              <MessageSquare className="w-4 h-4" aria-hidden />
+              {t("jp.hire.addMsg")}
+            </Button>
+          ) : (
           <div className="space-y-2">
             <div className="flex items-center gap-1.5 text-ds-13 font-medium text-foreground">
               <MessageSquare className="w-4 h-4" />
               {t("jp.hire.includeMsg")} <span className="text-muted-foreground font-normal">{t("jp.hire.optional")}</span>
             </div>
             <Textarea
+              autoFocus={messageOpen && !message}
               aria-label={t("jp.hire.msgAria")}
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => { setMessageOpen(true); setMessage(e.target.value); }}
               placeholder={t("jp.hire.msgPlaceholder", { name: them })}
               rows={3}
               className="resize-none"
             />
           </div>
+          )}
 
           {/* F16 (audit 2026-10-28): this was the Helpr strike ladder under "Denial policy", rules about
               the other person's account on the poster's money screen. What the poster needs is that an

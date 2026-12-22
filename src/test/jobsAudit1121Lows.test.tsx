@@ -88,7 +88,7 @@
  * @mutate src/pages/jobs/JobsSettings.tsx | <div className="space-y-4 pb-6 max-w-3xl" data-testid="jobs-settings"> | <div className="space-y-4 pb-6" data-testid="jobs-settings">
  *
  * S39: Post a job's first screen stretched 1152px at 1440.
- * @mutate src/pages/post-job/EntryChoice.tsx | const ENTRY_COLUMN = "flex flex-col gap-3 lg:max-w-3xl"; | const ENTRY_COLUMN = "flex flex-col gap-3";
+ * @mutate src/pages/post-job/EntryChoice.tsx | const ENTRY_COLUMN = "flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-3xl"; | const ENTRY_COLUMN = "flex flex-col gap-3";
  *
  * P30: /hire's two calls wrapped unevenly at 375 (the primary alone on row 2).
  * @mutate src/pages/info/HireTownPage.tsx | <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap" data-town-ctas=""> | <div className="flex flex-wrap gap-3" data-town-ctas="">
@@ -372,7 +372,8 @@ describe("L35: Jobs settings keeps a reading column on very wide screens", () =>
 describe("S39: Post a job's first screen keeps a reading column on desktop", () => {
   it("the entry and its loading bones share a 768px column", () => {
     const s = src("src/pages/post-job/EntryChoice.tsx");
-    expect(s).toContain('const ENTRY_COLUMN = "flex flex-col gap-3 lg:max-w-3xl";');
+    // FTU-0303: centred, like the steps after it.
+    expect(s).toContain('const ENTRY_COLUMN = "flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-3xl";');
     expect((s.match(/<div className=\{ENTRY_COLUMN\}>/g) ?? []).length).toBe(2);
   });
 });

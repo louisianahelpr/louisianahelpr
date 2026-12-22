@@ -5,7 +5,7 @@ import { unwrap } from "@/lib/supabaseResult";
 /**
  * F287 (audit 11-10): the hired Helpr's page for a paid job said only "Approved and paid out to you." with no amount
  * or date. This reads what was actually sent to them: their own paid payout_transfers rows for the job (the same read
- * as the tip page's "Job, paid to you", TipMoment.tsx), summed, and when the last one was paid (paid_at, else the
+ * as the tip page's "Your pay for the job", TipMoment.tsx), summed, and when the last one was paid (paid_at, else the
  * row's created_at). Null until known, when there is no paid row, and on a read error: the line then keeps its words
  * without a number (never a guessed amount). No arrival date: bank timing is Stripe's schedule.
  */

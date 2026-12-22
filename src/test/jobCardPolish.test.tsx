@@ -91,8 +91,8 @@ describe("job card polish (owner 2026-10-23)", () => {
     for (const w of ["overdue_unhired", "overdue_unconfirmed", "overdue_not_started", "overdue_not_arrived"] as const) {
       expect({ w, label: posterFaceAction(w, job({}), handlers()).label }).toEqual({ w, label: "Cancel job" });
     }
-    expect(posterFaceAction("dispute", job({}), handlers()).label).toBe("Open the dispute");
-    expect(helperFaceAction({ isMinimalCard: false, isOffered: false, owesReview: false, review: noop, manage: noop, wait: "dispute", viewDispute: noop })?.label).toBe("Open the dispute");
+    expect(posterFaceAction("dispute", job({}), handlers()).label).toBe("See the dispute");
+    expect(helperFaceAction({ isMinimalCard: false, isOffered: false, owesReview: false, review: noop, manage: noop, wait: "dispute", viewDispute: noop })?.label).toBe("See the dispute");
   });
 
   it("3: 'I'm on my way' on the face from 2 hours before the start (the server's window, FTU-1729), not a day early", () => {

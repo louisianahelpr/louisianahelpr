@@ -75,6 +75,17 @@ export interface LifecycleHandlersDeps extends OptimisticJobCache {
   navigate?: (to: string) => void;
 }
 
+/**
+ * FTU-0403 (audit 12-03): once the Helpr is on the way, the poster can't cancel, and the toast used to stop there.
+ * It now names who is coming and says what to do instead (Message, or Helpr support for the payment).
+ */
+export function cancelBlockedMessage(first: string | null, trackingStatus: string, crew = false): string {
+  const who = crew ? "Your crew" : first || "Your Helpr";
+  const them = crew ? "your crew" : first || "them";
+  const where = trackingStatus === "on_the_way" ? "already on the way" : "already there";
+  return `${who} is ${where}, so this job can't be cancelled here. Message ${them}, or tell Helpr support and we'll sort out the payment.`;
+}
+
 export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
   const {
     user,
@@ -135,7 +146,8 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
     const trackingStatus = tracking?.[0]?.status;
     if (trackingStatus && ["on_the_way", "arrived", "working", "done"].includes(trackingStatus)) {
       hapticError();
-      toast.error("This job can't be cancelled — the Helpr is already on the way or working.", { duration: 5000 });
+      const first = (!job.is_group_job && job.helper_id ? (helperNames[job.helper_id] ?? "") : "").trim().split(/\s+/)[0] || null;
+      toast.error(cancelBlockedMessage(first, trackingStatus, !!job.is_group_job), { duration: 8000 });
       return;
     }
     setCancelDialogJob(job);

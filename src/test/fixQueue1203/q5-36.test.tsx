@@ -41,8 +41,8 @@ describe("Q5-36", () => {
     }
     expect(t("dsl.wh.mineErr")).toBe("We couldn't load your Wanted posts.");
     expect(t("dsl.wh.mineLoading")).toBe("Loading your Wanted posts…");
-    expect(read("src/pages/u/PublicProfilePage.tsx")).toContain('title="Wanted"');
-    expect(read("src/components/profile/publicProfile/PublicProfileTabs.tsx")).toContain('label: "Wanted"');
+    expect(read("src/pages/u/PublicProfilePage.tsx")).toContain('title={wordInLang("yp.pp.wanted", "Wanted")}');
+    expect(read("src/components/profile/publicProfile/PublicProfileTabs.tsx")).toContain('label: wordInLang("yp.pp.wanted", "Wanted")');
   });
 
   it("FTU-0793 the empty-cart words name the real button, Buy now", () => {

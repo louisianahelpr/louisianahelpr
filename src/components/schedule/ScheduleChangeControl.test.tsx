@@ -8,7 +8,7 @@
  * @mutate src/components/schedule/ScheduleChangeControl.tsx |   const askedOfMe = !!pending && pending.responder_id === userId; |   const askedOfMe = !!pending;
  * @mutate src/pages/posts/PostedJobCard.tsx | <JobRequestRows job={job} userId={userId} viewer="poster" expanded={isExpanded} otherName={job.helper_id ? helperNames[job.helper_id] : null} feeFallbackPercent={null} /> | <span data-x />
  * @mutate src/pages/jobs/AppliedJobCard.tsx | <JobRequestRows job={job} userId={userId} viewer="helper" expanded={isExpanded} otherName={app.posterName} feeFallbackPercent={viewerFeePercent} /> | <span data-x />
- * @mutate src/components/series/JobSeriesCardControls.tsx |       <ScheduleChangeForJob job={job} userId={userId} viewer={viewer} expanded={expanded} hideAsk /> |       <span data-x />
+ * @mutate src/components/series/JobSeriesCardControls.tsx |       <ScheduleChangeForJob job={job} userId={userId} otherFirst={(otherName ?? "").trim().split(/\s+/)[0] \|\| null} viewer={viewer} expanded={expanded} hideAsk /> |       <span data-x />
  * @mutate src/components/series/JobSeriesCardControls.tsx |     <ScheduleChangeControl | <span data-x
  * @mutate src/components/schedule/ScheduleChangeControl.tsx | primaryDisabled={busy \|\| !date \|\| unchanged} | primaryDisabled={busy \|\| !date}
  * @mutate src/components/schedule/ScheduleChangeControl.tsx | const unchanged = date === dateNeeded && time === (startTime ?? "").slice(0, 5); | const unchanged = date === dateNeeded;
@@ -127,7 +127,7 @@ describe("ScheduleChangeControl", () => {
     // board 141 both cards render it through JobRequestRows (with the refund request below it).
     expect(readFileSync("src/pages/posts/PostedJobCard.tsx", "utf8")).toMatch(/<JobRequestRows job=\{job\} userId=\{userId\} viewer="poster"/);
     expect(readFileSync("src/pages/jobs/AppliedJobCard.tsx", "utf8")).toMatch(/<JobRequestRows job=\{job\} userId=\{userId\} viewer="helper"/);
-    expect(readFileSync("src/components/series/JobSeriesCardControls.tsx", "utf8")).toMatch(/<ScheduleChangeForJob job=\{job\} userId=\{userId\} viewer=\{viewer\} expanded=\{expanded\} hideAsk \/>/);
+    expect(readFileSync("src/components/series/JobSeriesCardControls.tsx", "utf8")).toMatch(/<ScheduleChangeForJob job=\{job\} userId=\{userId\} otherFirst=\{[^>]*\} viewer=\{viewer\} expanded=\{expanded\} hideAsk \/>/);
     expect(readFileSync("src/components/series/JobSeriesCardControls.tsx", "utf8")).toMatch(/<ScheduleChangeControl\s/);
   });
 });

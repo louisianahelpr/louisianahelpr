@@ -206,7 +206,9 @@ const CONVERTED = [
   // SHO-511 (fix queue 12-03, Q2-08): the rest of Shops a buyer reads (a shop's page, its policies, Report, a visitor's
   // item sheet, Ask for a custom order, Downloads) and the open-a-shop / Edit my shop form with its sections and settings.
   // Still English and so not listed: the custom-order inbox and forms and the download files and orders
-  // (ShopCustomRequestsList, ShopCustomOrderForm, ShopCustomQuoteForm, ShopDigitalFiles, ShopDigitalOrder).
+  // (ShopCustomRequestsList, ShopCustomOrderForm, ShopCustomQuoteForm, ShopDigitalFiles).
+  // SHO-365: ShopDigitalOrder (a download on an order card, both sides) reads the dictionary now.
+  "src/components/shops/ShopDigitalOrder.tsx",
   // SHO-135 (12-16): the item editor a Spanish owner opens from Productos reads every word through the dictionary
   // (wordInLang / t), so it is listed and stays that way.
   "src/components/shops/ShopItemEditor.tsx",
@@ -362,6 +364,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/declutter/DeclutterGuest.tsx": ["Log in", "Join free"],
   // A report tag (ReportErrorScreen source), never shown.
   "src/components/shops/PublicShopView.tsx": ["PublicShopView.load"],
+  // SHO-365 (fix queue 12-15): the download card's error report tag, never shown.
+  "src/components/shops/ShopDigitalOrder.tsx": ["ShopDigitalOrder.files", "America/Chicago"],
   // Social pages (12-03, L2): the error report's source tag when the in-app browser sheet fails to open, never shown.
   "src/components/shops/ShopSocialRow.tsx": ["ShopSocialRow.openInApp"],
   // The keyboard key name the price box listens for; never shown.

@@ -14501,6 +14501,7 @@ export type Database = {
           quote_note: string | null
           quoted_at: string | null
           ready_from: string | null
+          reopened_at: string | null
           shop_id: string
           statements: string[] | null
           statements_at: string | null
@@ -14524,6 +14525,7 @@ export type Database = {
           quote_note?: string | null
           quoted_at?: string | null
           ready_from?: string | null
+          reopened_at?: string | null
           shop_id: string
           statements?: string[] | null
           statements_at?: string | null
@@ -14547,6 +14549,7 @@ export type Database = {
           quote_note?: string | null
           quoted_at?: string | null
           ready_from?: string | null
+          reopened_at?: string | null
           shop_id?: string
           statements?: string[] | null
           statements_at?: string | null
@@ -22162,6 +22165,7 @@ export type Database = {
         Returns: {
           avatar_url: string
           full_name: string
+          handle: string
           is_id_verified: boolean
           parish: string
           skills: string

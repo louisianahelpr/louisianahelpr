@@ -1,7 +1,7 @@
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifPrefs";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { Loader2, Send } from "lucide-react";
 
 /** The Notifications tab's "Send a test" card (moved out of NotificationPreferences.tsx, Q806); the send is useSendTestPush. */

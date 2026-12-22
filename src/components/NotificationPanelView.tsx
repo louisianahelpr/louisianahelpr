@@ -346,7 +346,7 @@ export function NotificationPanelView({
                                         setOpen(false);
                                         navigate(a.href);
                                       }}
-                                      className="h-9 px-3 text-ds-11 font-sans font-semibold rounded-full border transition-all active:scale-[0.94]"
+                                      className="min-h-11 px-3 text-ds-12 font-sans font-semibold rounded-full border transition-all active:scale-[0.94]"
                                       style={{
                                         borderColor: "hsl(var(--bark) / 0.35)",
                                         color: "hsl(var(--bark))",

@@ -146,7 +146,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.w.g.scheduled": "Reservados",
   "jh.w.g.cancelled": "No elegidos",
   "jh.face.manage": "Administrar trabajo",
-  "jh.face.dispute": "Abrir la disputa",
+  "jh.face.dispute": "Ver la disputa",
   "jh.face.review": "Dejar una reseña",
   "jh.face.application": "Ver la postulación",
   "jh.face.confirm": "Confirmar",

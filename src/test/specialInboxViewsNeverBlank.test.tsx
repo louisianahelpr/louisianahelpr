@@ -37,7 +37,7 @@ vi.mock("@/components/sections/AppTopBar", () => ({
 
 afterEach(cleanup);
 
-function renderEmptyInbox() {
+function renderEmptyInbox(archivedView = false) {
   return render(
     <MemoryRouter>
       <ConversationList
@@ -50,6 +50,8 @@ function renderEmptyInbox() {
         openConvo={vi.fn()}
         setDeleteConvoConfirm={vi.fn()}
         onBatchArchive={vi.fn()}
+        archivedView={archivedView}
+        onArchivedViewChange={vi.fn()}
       />
     </MemoryRouter>,
   );
@@ -73,18 +75,25 @@ const VIEWS: Array<[string, RegExp]> = [
 ];
 
 describe("special inbox views are never a blank panel", () => {
-  it("the options menu offers exactly the views checked here (floor + two-way)", () => {
+  it("the options menu offers exactly the views checked here; Archived is the chip's alone (FTU-0457)", () => {
     renderEmptyInbox();
     openOptions();
     // The phone's more menu also carries the Active / All filter (Q2231);
     // those are the inbox's tabs, not special views, so they are set aside.
     const tabs = INBOX_TAB_ORDER.map((k) => INBOX_TAB_LABEL[k]);
     const offered = screen.getAllByRole("menuitem").map((m) => (m.textContent ?? "").trim()).filter((t) => !tabs.includes(t));
-    expect(offered.length).toBeGreaterThan(1);
-    expect(offered.sort()).toEqual(VIEWS.map(([v]) => v).sort());
+    expect(offered).toEqual(VIEWS.map(([v]) => v).filter((v) => v !== "Archived"));
   });
 
   it.each(VIEWS)("%s with zero conversations shows its own empty sentence", async (view, sentence) => {
+    if (view === "Archived") {
+      // The Archived chip opens this one through the page's ?section= (archivedView).
+      renderEmptyInbox(true);
+      expect(await screen.findByText(sentence)).toBeInTheDocument();
+      expect(screen.getByText("Nothing here right now")).toBeInTheDocument();
+      expect(screen.queryByText("No messages yet")).toBeNull();
+      return;
+    }
     renderEmptyInbox();
     // Before switching, the default inbox's empty state is up.
     expect(screen.getByText("No messages yet")).toBeInTheDocument();

@@ -320,7 +320,7 @@ describe("auto-tip-charge edge function", () => {
       // happened to them — a poster who configured an automatic tip and got
       // silence would reasonably believe their helper was tipped.
       const notify = scenario.writes.find((w) => w.table === "notifications");
-      expect((notify?.payload as { title: string }).title).toBe("Your tip didn't go through");
+      expect((notify?.payload as { title: string }).title).toBe("Your automatic tip didn't go through");
     });
 
     it("asks the give-up write for `id` — the column `tips` actually has", async () => {

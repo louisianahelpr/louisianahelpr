@@ -44,6 +44,7 @@ export const enJobPoster = {
   "jp.unpaid": "Not posted yet. Pay to post it so Helprs can see it.",
   "jp.heldLine": "Your card isn't charged until you hire a Helpr.",
   "jp.seeReceipt": "See your receipt",
+  "jp.seeReceiptAria": "See your receipt: what this job cost",
   // M8: the confirm before "Confirm" arrival on the Posted card.
   "jp.arriveTitle": "Did {name} arrive?",
   "jp.arriveTitleNoName": "Did your Helpr arrive?",
@@ -204,6 +205,7 @@ export const enJobPoster = {
   "jp.hire.cappedLine": "{name} has until {when}, when the job starts, to answer. If they don't, the offer ends and there won't be time to hire someone else.",
   "jp.hire.windowLine": "If they don't respond within {window}, the job will be reopened automatically.",
   "jp.hire.untilLine": "They have until {when} to answer. If they don't, your job reopens automatically.",
+  "jp.hire.addMsg": "+ Add a message (optional)", // FTU-0260: the box opens from this link
   "jp.hire.includeMsg": "Include a message",
   "jp.hire.optional": "(optional)",
   "jp.hire.msgAria": "Message to Helpr (optional)",

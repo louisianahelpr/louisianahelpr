@@ -85,7 +85,7 @@ async function renderInSelectMode() {
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: "mouse" });
   });
   act(() => {
-    fireEvent.click(screen.getByRole("menuitem", { name: /select messages/i }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /select conversations/i }));
   });
   for (const name of ["Neighbor 1", "Neighbor 2"]) {
     const row = screen.getAllByRole("button", { pressed: false }).find((b) => b.textContent?.includes(name));

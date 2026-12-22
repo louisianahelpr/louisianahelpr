@@ -101,7 +101,7 @@ export const enPostJob = {
   "postJob.f.jobType": "Job type",
   "postJob.f.once": "One-time",
   "postJob.f.repeats": "Repeats",
-  "postJob.f.group": "Group",
+  "postJob.f.group": "Crew (2+ Helprs)", // FTU-0305: "Group" read as a group event
   "postJob.f.setTime": "A set time",
   "postJob.f.anyWeek": "Any time this week",
   "postJob.f.needToday": "Need it today",
@@ -205,7 +205,7 @@ export const enPostJob = {
   // JOB-086: the 5-open-job cap, in calm words (an open job has no Helpr, so hiring or closing frees a slot).
   "postJob.limit.title": "You have {n} jobs waiting for a Helpr",
   "postJob.limit.body": "Hire someone for one, or close one you don't need, and you can post another.",
-  "postJob.limit.link": "See my posts",
+  "postJob.limit.link": "Go to Posts",
   // JOB-059: the address block (AddressBlock.tsx).
   "postJob.addr.location": "Location",
   "postJob.addr.change": "Change",

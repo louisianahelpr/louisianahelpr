@@ -108,7 +108,7 @@ describe("Fix queue 1203 Q5-118: public profile pages", () => {
     expect(getByTestId("pp-owner-edit").getAttribute("href")).toBe("/profile?tab=profile");
     expect(queryByTestId("pp-owner-copy")).toBeNull();
     expect(queryByRole("button", { name: /copy link/i })).toBeNull();
-    expect(pp).toContain('{isMe ? "Share my profile" :');
+    expect(pp).toContain('{isMe ? wordInLang("yp.pp.shareMine", "Share my profile") :');
   });
 
   it("FTU-0227: /u and /user both say 'Member since' with the shared memberSinceLabel", () => {

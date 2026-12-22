@@ -1,16 +1,20 @@
 /**
  * F265a, tip half (audit 11-10): Jobs settings > After a job. The "Tip automatically after each job" switch did not
  * say how much it tips (the worked example sat lower down, under the chips). While the tip is on, the switch's own
- * description now leads with the amount: "Tips 15% ($23 on a $150 job)." / "Tips $5 per job.". Off says nothing.
+ * description now leads with the amount: "Tips 15%, rounded to the dollar ($23 on a $150 job)." / "Tips $5 per job.". Off says nothing.
  *
- * @mutate src/pages/profile/AutoTip.tsx | {on && example != null ? (isPercent ? | {false && example != null ? (isPercent ?
- * @mutate src/pages/profile/AutoTip.tsx | on a $150 job${cappedByMax ? ", held to your max" : ""}). ` | on a $150 job). `
+ * @mutate src/pages/profile/AutoTip.tsx | {on ? (savedLine ?? "") : offPreview} | {false ? (savedLine ?? "") : offPreview}
+ * @mutate src/pages/profile/AutoTip.tsx | on a $150 job${savedCapped ? ", held to your max" : ""}). ` | on a $150 job). `
+ * @mutate src/pages/profile/AutoTip.tsx | const savedValue = saved.value ?? NaN; | const savedValue = numericValue;
+ *
+ * FTU-0419 (audit 12-03): the line is built from what is SAVED. A typed Other amount that waits for Save leaves it
+ * alone and says "Not saved yet" under the field.
  *
  * Lead, train D review: with a max set below the percent, the figure is the capped one, so the line says so
  * ("Tips 20% ($25 on a $150 job, held to your max).") instead of reading like broken arithmetic.
  */
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 let profileRow: Record<string, unknown> = {};
@@ -59,5 +63,15 @@ describe("F265a: the auto-tip switch says how much it tips", () => {
   it("percent: the worked example says the tip is rounded", async () => {
     await description({ auto_tip_mode: "percent", auto_tip_value: 15 });
     expect(document.body.textContent).toContain("you'd tip $23 (rounded to the nearest dollar)");
+  });
+
+  it("FTU-0419: a typed Other amount does not change the line until it is saved, and says Not saved yet", async () => {
+    const before = await description({ auto_tip_mode: "percent", auto_tip_value: 15 });
+    expect(before).toBe("Tips 15%, rounded to the dollar ($23 on a $150 job). Charged after the job is finished, never before.");
+    fireEvent.click(screen.getByRole("radio", { name: "Other" }));
+    fireEvent.change(document.getElementById("auto-tip-custom") as HTMLInputElement, { target: { value: "30" } });
+    const sw = screen.getByRole("switch", { name: /Tip automatically/ });
+    expect(document.getElementById(sw.getAttribute("aria-describedby") ?? "")?.textContent?.trim()).toBe(before);
+    expect(document.querySelector("[data-tip-not-saved]")?.textContent).toContain("Not saved yet");
   });
 });

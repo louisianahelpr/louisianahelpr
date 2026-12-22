@@ -9,7 +9,7 @@
  * default". The lead decided under it that the inbox lands on ALL, which
  * supersedes the 2026-09-19 open-on-Active rule. The landing tab is still a
  * CONSTANT (the 2026-08-30 complaint was a landing tab that moved with read
- * state), and All hides nothing, so the "N unread are hidden by the Active filter" bar never
+ * state), and All hides nothing, so the "N unread are hidden by the Hired & working filter" bar never
  * shows on arrival.
  *
  * THE CLASS is unchanged: **a view that conceals something the user has not
@@ -185,7 +185,7 @@ function openPhoneDisclosure() {
 }
 
 /** Pick a tab the way a reader does: the desktop strip, or the phone's "more" menu. */
-function chooseTab(label: "Any status" | "Active") {
+function chooseTab(label: "Any status" | "Hired & working") {
   const group = screen.queryByRole("group", { name: "Filter conversations" });
   if (group) {
     const btn = within(group)
@@ -242,8 +242,8 @@ describe("Messages opens on All, and Active (when chosen) says what it is hiding
     expect(selectedTabLabel()).toBe("Any status");
     // jsdom has no layout, so the TAB COUNTS prove the two slices differ:
     // 1 live thread out of 3, painted All first.
-    expect(tabCounts()).toEqual({ "Any status": 3, Active: 1 });
-    expect(Object.keys(tabCounts())).toEqual(["Any status", "Active"]);
+    expect(tabCounts()).toEqual({ "Any status": 3, "Hired & working": 1 });
+    expect(Object.keys(tabCounts())).toEqual(["Any status", "Hired & working"]);
   });
 
   it("seeds All on a phone too (the checked item in the more menu)", () => {
@@ -255,7 +255,7 @@ describe("Messages opens on All, and Active (when chosen) says what it is hiding
   it("arriving hides nothing: no bar, even with unread threads on open postings", () => {
     setWebDesktop(false);
     renderInbox(MIXED);
-    expect(screen.queryByText(/are hidden by the Active filter/i)).toBeNull();
+    expect(screen.queryByText(/are hidden by the Hired & working filter/i)).toBeNull();
     // ...and every unread row is in the list the reader landed on.
     const names = screen.getAllByTestId("row-name").map((n) => n.textContent);
     expect(names).toEqual(expect.arrayContaining(["Person open-1", "Person open-2", "Person live-1"]));
@@ -265,26 +265,26 @@ describe("Messages opens on All, and Active (when chosen) says what it is hiding
     setWebDesktop(false);
     localStorage.clear();
     renderInbox(MIXED);
-    chooseTab("Active");
+    chooseTab("Hired & working");
     // A settled Active view still records the count for this account...
     expect(localStorage.getItem("helpr_inbox_hidden_unread")).toBe("user-1:2");
     cleanup();
     // ...but the next visit loads on All, which hides nothing.
     const { container } = renderInbox([], true);
-    expect(container.textContent).not.toMatch(/are hidden by the Active filter/);
+    expect(container.textContent).not.toMatch(/are hidden by the Hired & working filter/);
     localStorage.clear();
   });
 
   it("once Active is chosen, it names the unread it is hiding, and the bar moves the reader to All", () => {
     setWebDesktop(false); // phone: the tab counts are behind the menu
     renderInbox(MIXED);
-    chooseTab("Active");
-    expect(selectedTabLabel()).toBe("Active");
+    chooseTab("Hired & working");
+    expect(selectedTabLabel()).toBe("Hired & working");
 
     // TWO unread THREADS are outside the live slice (open-1 and open-2):
     // threads, not messages (open-1 alone carries 2 unread messages).
     const banner = screen.getByRole("button", {
-      name: /2 unread conversations are hidden by the Active filter/i,
+      name: /2 unread conversations are hidden by the Hired & working filter/i,
     });
     // ON TOP of the rows (owner, 2026-09-26, MQ28).
     const liveRow = screen.getAllByTestId("row-name")[0];
@@ -295,49 +295,49 @@ describe("Messages opens on All, and Active (when chosen) says what it is hiding
     fireEvent.click(banner);
     openPhoneDisclosure();
     expect(selectedTabLabel()).toBe("Any status");
-    expect(screen.queryByText(/are hidden by the Active filter/i)).toBeNull();
+    expect(screen.queryByText(/are hidden by the Hired & working filter/i)).toBeNull();
   });
 
   it("the X hides the bar until a new unread lands outside Active", () => {
     setWebDesktop(false);
     localStorage.clear();
     renderInbox(MIXED);
-    chooseTab("Active");
+    chooseTab("Hired & working");
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-    expect(screen.queryByText(/are hidden by the Active filter/i)).toBeNull();
+    expect(screen.queryByText(/are hidden by the Hired & working filter/i)).toBeNull();
     cleanup();
     // Dismissed stays dismissed on the next visit to Active.
     renderInbox(MIXED);
-    chooseTab("Active");
-    expect(screen.queryByText(/are hidden by the Active filter/i)).toBeNull();
+    chooseTab("Hired & working");
+    expect(screen.queryByText(/are hidden by the Hired & working filter/i)).toBeNull();
     cleanup();
     // A third hidden unread is news: the bar is back, with the new count.
     const MORE = [...MIXED, convo({ jobId: "open-3", jobStatus: "open", unread: 1 })];
     renderInbox(MORE);
-    chooseTab("Active");
-    expect(screen.getByRole("button", { name: /3 unread conversations are hidden by the Active filter/i })).toBeTruthy();
+    chooseTab("Hired & working");
+    expect(screen.getByRole("button", { name: /3 unread conversations are hidden by the Hired & working filter/i })).toBeTruthy();
     cleanup();
     // Dismiss at 3, read one (2 hidden), then one more arrives (3 again):
     // the mark fell with the count, so the new one re-shows the bar.
     renderInbox(MORE);
-    chooseTab("Active");
+    chooseTab("Hired & working");
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     cleanup();
     renderInbox(MIXED);
-    chooseTab("Active");
-    expect(screen.queryByText(/are hidden by the Active filter/i)).toBeNull();
+    chooseTab("Hired & working");
+    expect(screen.queryByText(/are hidden by the Hired & working filter/i)).toBeNull();
     cleanup();
     renderInbox(MORE);
-    chooseTab("Active");
-    expect(screen.getByRole("button", { name: /3 unread conversations are hidden by the Active filter/i })).toBeTruthy();
+    chooseTab("Hired & working");
+    expect(screen.getByRole("button", { name: /3 unread conversations are hidden by the Hired & working filter/i })).toBeTruthy();
   });
 
   it("stays quiet when Active is hiding nothing unread", () => {
     setWebDesktop(false);
     renderInbox(ALL_LIVE);
-    chooseTab("Active");
+    chooseTab("Hired & working");
     // ALL_LIVE has an unread thread, but it is IN Active: nothing concealed.
-    expect(screen.queryByText(/are hidden by the Active filter/i)).toBeNull();
+    expect(screen.queryByText(/are hidden by the Hired & working filter/i)).toBeNull();
   });
 
   it("a user whose jobs are all finished, on Active, sees 'nothing running' and Show all widens", () => {
@@ -345,15 +345,15 @@ describe("Messages opens on All, and Active (when chosen) says what it is hiding
     renderInbox(ALL_FINISHED);
     // Arrival is All, so the finished threads are on screen at once.
     expect(screen.queryByText("Nothing here right now")).toBeNull();
-    chooseTab("Active");
+    chooseTab("Hired & working");
 
     expect(screen.getByText("Nothing here right now")).toBeTruthy();
     expect(
-      screen.getByText(/No conversations belong to a job that's still running\. Finished ones are under Any status\./),
+      screen.getByText(/No conversations about a job that's hired or underway\. The rest are under Any status\./),
     ).toBeTruthy();
 
     // The button must WIDEN the view.
-    const showAll = screen.getByRole("button", { name: /Show finished \(2\)/ });
+    const showAll = screen.getByRole("button", { name: /Show all \(2\)/ });
     fireEvent.click(showAll);
     expect(screen.queryByText("Nothing here right now")).toBeNull();
     openPhoneDisclosure();

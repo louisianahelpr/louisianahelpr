@@ -110,6 +110,26 @@ export const enYourPage = {
   // V-194 (fix queue 1203 Q3-28): your own public page says what it is and where to fill it in.
   "yp.own.previewNote": "This is what other members see.",
   "yp.own.fillIn": "Tap Edit to add a photo, a short intro and what you can help with.",
+  // FTU-0223: the badges on /u/<handle> say what they mean, like /user's.
+  "yp.badge.id": "ID verified",
+  "yp.badge.idWhat": "A government ID was checked and matched this member.",
+  "yp.badge.licensed": "Licensed",
+  "yp.badge.licensedWhat": "A trade licence is on file and has been checked by Helpr.",
+  "yp.badge.insured": "Insured",
+  "yp.badge.insuredWhat": "A certificate of insurance is on file and has been checked by Helpr.",
+  // FTU-0204: the rest of /u/<handle> in the reader's language.
+  "yp.pp.hireMe": "Hire me",
+  "yp.pp.shareMine": "Share my profile",
+  "yp.pp.shareThis": "Share this profile",
+  "yp.pp.shareOf": "Share {name}'s profile",
+  "yp.pp.skills": "Skills",
+  "yp.pp.forSale": "For sale",
+  "yp.pp.forSaleN": "For sale · {n}",
+  "yp.pp.jobsDone": "Jobs done",
+  "yp.pp.wanted": "Wanted",
+  "yp.pp.workPhotos": "Work photos",
+  "yp.pp.iHaveThis": "I have this",
+  "yp.pp.loadFailed": "We couldn't load this profile.",
 } as const;
 
 addEnglish(enYourPage);

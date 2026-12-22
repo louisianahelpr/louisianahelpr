@@ -88,6 +88,14 @@ const SILENT_PET_READ = "no message exists at this site: JobPetCareSheet's query
 
 /** Codes a client cannot reach from the place it calls the RPC. Each says why. */
 const UNREACHABLE: Allowlist = {
+  // JOB-583 (20261221203050): the admin nav's counts. fetchAdminQueueCounts shows no error words: a failed read leaves
+  // the badge unknown.
+  admin_queue_counts: Object.fromEntries(["account_restricted", "admin_only", "feature_disabled", "not_admin", "problem_not_found"]
+    .map((code) => [code, { reason: "no code's words at this site: the admin nav (adminRailBadges.ts) shows an unknown badge for any failed read" }])),
+  // JOB-414 (20261221203030): what a block would do. BlockUserDialog shows one fixed "could not check your jobs" state
+  // for any failed read (readBlockQuote returns "failed"); block_quote_rollback is caught inside the function itself.
+  block_quote: Object.fromEntries(["block_quote_rollback", "invalid_target", "job_not_cancelled", "job_not_found", "not_authenticated", "not_authorized"]
+    .map((code) => [code, { reason: "no code's words at this site: readBlockQuote turns any refusal into \"failed\" and BlockUserDialog shows its one fixed lookup-failed state" }])),
   // DEC-604 (20261213073124): the admin problems list calls declutter_admin_problem_case(p.id) for each row it is
   // already returning, after its own admin check, so that read's problem_not_found has no row to miss.
   declutter_admin_open_problems: { problem_not_found: { reason: "declutter_admin_problem_case is called only with the id of a problem row the list is returning, after the list's own admin check" } },

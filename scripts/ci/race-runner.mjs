@@ -162,12 +162,16 @@ async function fixture(admin, race) {
       // by enforce_job_funded_before_award(), which is not the guard under test.
       `INSERT INTO public.jobs (title, description, category, budget, location, parish, status,
                                 customer_id, helper_id, date_needed, created_at, payment_status, start_time,
-                                helper_confirmed_at, accepted_at)
+                                helper_confirmed_at, accepted_at, helper_on_the_way_at)
        VALUES ('[CI race] job', 'race-runner.mjs fixture', 'cleaning', 100, 'Test Address', 'Orleans',
-               $1::job_status, $2, $3, CURRENT_DATE + 7, now() - interval '30 days', 'escrow', '00:00',
-               CASE WHEN $4 THEN now() - interval '1 day' END, CASE WHEN $4 THEN now() - interval '1 day' END)
+               $1::job_status, $2, $3,
+               -- Race 4's arrival has to be a legal one: On the way, on the job's day (JOB-262).
+               CASE WHEN $5 THEN (now() AT TIME ZONE 'America/Chicago')::date ELSE CURRENT_DATE + 7 END,
+               now() - interval '30 days', 'escrow', '00:00',
+               CASE WHEN $4 THEN now() - interval '1 day' END, CASE WHEN $4 THEN now() - interval '1 day' END,
+               CASE WHEN $5 THEN now() - interval '30 minutes' END)
        RETURNING id`,
-      race === 1 ? ["open", poster, null, false] : ["accepted", poster, helper, race >= 3],
+      race === 1 ? ["open", poster, null, false, false] : ["accepted", poster, helper, race >= 3, race === 4],
     );
     return { poster, helper, job: rows[0].id };
   }

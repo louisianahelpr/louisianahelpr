@@ -32,21 +32,20 @@ BEGIN
   -- lookup that fails leaves its reports counted, as the screen does.
   FOR v_part IN
     SELECT * FROM (VALUES
-      (ARRAY['declutter_item'], 'declutter_admin_reported_items', 'item_id'),
-      (ARRAY['declutter_wanted'], 'declutter_admin_reported_wanted', 'wanted_id'),
-      (ARRAY['declutter_question', 'declutter_answer'], 'declutter_admin_reported_questions', 'question_id'),
-      (ARRAY['declutter_review'], 'declutter_admin_reported_reviews', 'review_id'),
-      (ARRAY['shop_review'], 'shops_admin_reported_reviews', 'review_id'),
-      (ARRAY['shop', 'shop_item', 'shop_talk_message'], 'shops_admin_reported', 'reported_id')
-    ) AS t(kinds, fn, id_col)
+      (ARRAY['declutter_item'], 'declutter_admin_reported_items', 'SELECT array_agg(x.item_id) FROM public.declutter_admin_reported_items($1) AS x WHERE x.is_seed'),
+      (ARRAY['declutter_wanted'], 'declutter_admin_reported_wanted', 'SELECT array_agg(x.wanted_id) FROM public.declutter_admin_reported_wanted($1) AS x WHERE x.is_seed'),
+      (ARRAY['declutter_question', 'declutter_answer'], 'declutter_admin_reported_questions', 'SELECT array_agg(x.question_id) FROM public.declutter_admin_reported_questions($1) AS x WHERE x.is_seed'),
+      (ARRAY['declutter_review'], 'declutter_admin_reported_reviews', 'SELECT array_agg(x.review_id) FROM public.declutter_admin_reported_reviews($1) AS x WHERE x.is_seed'),
+      (ARRAY['shop_review'], 'shops_admin_reported_reviews', 'SELECT array_agg(x.review_id) FROM public.shops_admin_reported_reviews($1) AS x WHERE x.is_seed'),
+      (ARRAY['shop', 'shop_item', 'shop_talk_message'], 'shops_admin_reported', 'SELECT array_agg(x.reported_id) FROM public.shops_admin_reported($1) AS x WHERE x.is_seed')
+    ) AS t(kinds, fn, sql)
   LOOP
     SELECT array_agg(DISTINCT r.reported_id) INTO v_ids
       FROM public.reports r
      WHERE r.reported_type = ANY (v_part.kinds) AND r.status IN ('pending', 'new', 'investigating');
     CONTINUE WHEN v_ids IS NULL;
     BEGIN
-      EXECUTE format('SELECT array_agg(x.%I) FROM public.%I($1) AS x WHERE x.is_seed', v_part.id_col, v_part.fn)
-        INTO v_found USING v_ids;
+      EXECUTE v_part.sql INTO v_found USING v_ids;
       v_test := v_test || COALESCE(v_found, '{}'::uuid[]);
     EXCEPTION WHEN OTHERS THEN
       RAISE WARNING 'admin_queue_counts: % could not be read: %', v_part.fn, SQLERRM;

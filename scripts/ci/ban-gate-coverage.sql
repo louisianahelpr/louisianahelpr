@@ -82,6 +82,7 @@ WITH table_exempt(tbl, op, why) AS (
   ('push_tokens', 'UPDATE', 'the same device registration, re-saved on every app boot'),
   ('favorite_helpers', 'DELETE', 'removing an own saved Helpr shrinks the account footprint'),
   ('saved_jobs', 'DELETE', 'removing an own saved job shrinks the account footprint'),
+  ('saved_addresses', 'DELETE', 'removing an own saved address shrinks the account footprint'),
   ('saved_searches', 'DELETE', 'removing an own saved search stops alert emails to a banned account'),
   ('pet_profiles', 'DELETE', 'removing own pet data shrinks the account footprint'),
   ('helper_availability', 'DELETE', 'clearing own weekly hours removes the account from availability, never adds it'),

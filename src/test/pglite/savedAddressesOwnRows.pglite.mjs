@@ -21,6 +21,11 @@ await db.exec(`
   begin
     v_out := v_out || v_t; v_t := jsonb_build_object('shop_item_variants', '[]'::jsonb);
     return v_out || v_t;
+  end $$;
+  create function public.enforce_ban_gate() returns trigger language plpgsql as $$
+  begin
+    if current_setting('test.banned', true) = '1' then raise exception 'account_banned'; end if;
+    return case when tg_op = 'DELETE' then old else new end;
   end $$;`);
 const sql = readMigration("20261222070201_saved_addresses.sql");
 for (let i = 0; i < 3; i++) await db.exec(sql);
@@ -53,8 +58,14 @@ r = await as(db, "authenticated", USERS.B, add(USERS.B, "7 Test Ln"));
 check("the limit is per member", r.ok, r.err);
 r = await as(db, "authenticated", USERS.A, "select public.export_my_data() as d");
 check("Download my data has the member's own four", r.ok && r.rows[0].d.saved_addresses.length === 4 && "shop_item_variants" in r.rows[0].d, r.err);
+await db.exec("select set_config('test.banned', '1', false)");
+r = await as(db, "authenticated", USERS.A, "update public.saved_addresses set city = 'Scott' where street = '5 Test Ln'");
+check("a banned member cannot edit one", !r.ok && /account_banned|permission denied/.test(r.err ?? ""), r.err);
 r = await as(db, "authenticated", USERS.A, "delete from public.saved_addresses where street = '5 Test Ln'");
-check("the member removes one", r.ok && (await rows()).length === 4, r.err);
+check("the member removes one, banned or not", r.ok && (await rows()).length === 4, r.err);
+r = await as(db, "authenticated", USERS.A, add(USERS.A, "8 Test Ln"));
+check("a banned member cannot save an address", !r.ok && /account_banned/.test(r.err ?? ""), r.err);
+await db.exec("select set_config('test.banned', '', false)");
 await db.exec(`delete from auth.users where id = '${USERS.A}'`);
 check("deleting the account deletes its addresses", (await rows()).join() === "7 Test Ln");
 console.log(failures() ? `${failures()} FAILED` : "ALL PASS");

@@ -52,6 +52,14 @@ DROP TRIGGER IF EXISTS saved_addresses_cap ON public.saved_addresses;
 CREATE TRIGGER saved_addresses_cap BEFORE INSERT ON public.saved_addresses
   FOR EACH ROW EXECUTE FUNCTION public.saved_addresses_cap();
 
+-- A banned account can't add or change one; it can still remove its own (scripts/ci/ban-gate-coverage.sql).
+DROP TRIGGER IF EXISTS trg_ban_gate_saved_addresses_insert ON public.saved_addresses;
+CREATE TRIGGER trg_ban_gate_saved_addresses_insert BEFORE INSERT ON public.saved_addresses
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_ban_gate();
+DROP TRIGGER IF EXISTS trg_ban_gate_saved_addresses_update ON public.saved_addresses;
+CREATE TRIGGER trg_ban_gate_saved_addresses_update BEFORE UPDATE ON public.saved_addresses
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_ban_gate();
+
 -- Every member table carries the same write gate.
 DO $do$
 BEGIN

@@ -38,6 +38,7 @@ export const enMoneyPages = {
   "mny.tipsByJob": "Tips by job",
   "mny.tipFrom": "Tip from {name} · {amount}",
   "mny.tipLine": "Tip · {amount}",
+  "mny.tipOtherJob": "Another job",
   "mny.tipsAll": "Show all {n} tips",
   "mny.inProgress": "In progress right now",
   "mny.loadFailed": "We couldn't load your payout data.",

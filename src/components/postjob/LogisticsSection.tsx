@@ -173,7 +173,7 @@ export function LogisticsSection({
   const [otherTime, setOtherTime] = useState(false);
   // FTU-0284: the time question has one answer: a start, "Any time that day" (no start), or "Other time" (the wheel).
   // is_flexible_schedule follows it, except in a week window, which always rides on the flexible start.
-  const anyTimePicked = useRef(isFlexibleSchedule);
+  const anyTimePicked = useRef(isFlexibleSchedule && !startTime.trim());
   const answerTime = (anyTime: boolean) => {
     anyTimePicked.current = anyTime;
     if (!weekWindow) setIsFlexibleSchedule(anyTime);

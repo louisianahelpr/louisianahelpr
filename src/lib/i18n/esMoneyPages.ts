@@ -30,6 +30,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.tipsByJob": "Propinas por trabajo",
   "mny.tipFrom": "Propina de {name} · {amount}",
   "mny.tipLine": "Propina · {amount}",
+  "mny.tipOtherJob": "Otro trabajo",
   "mny.tipsAll": "Ver las {n} propinas",
   "mny.inProgress": "En curso ahora",
   "mny.loadFailed": "No pudimos cargar sus datos de pagos.",

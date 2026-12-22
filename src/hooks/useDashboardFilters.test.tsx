@@ -670,7 +670,7 @@ describe("useDashboardFilters — viewer-local culls reach filteredJobs", () => 
 // @mutate src/hooks/useDashboardFilters.ts | allJobs.filter((j) => !!j.customer_id) | allJobs.filter(() => true)
 
 // JOB-251: a day marked off on Schedule leaves the "matches my availability" view.
-// @mutate src/hooks/useDashboardFilters.ts | if (matchAvailability && daysOff.includes(job.date_needed)) return false; |
+// @mutate src/hooks/useDashboardFilters.ts | if (matchAvailability && everyDayOff(job, daysOff)) return false; |
 describe("useDashboardFilters: days off (JOB-251)", () => {
   it("hides a job on a day off, only while the availability filter is on", () => {
     const job = makeJob({ id: "a" });

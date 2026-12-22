@@ -595,6 +595,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sch.dayOffSet": "No estoy disponible este día",
   "sch.dayOffUndo": "Estoy disponible este día",
   "sch.dayOffNote": "Marcó este día como no disponible. Su horario semanal no cambia.",
+  "sch.daysOffLoadFailed": "No pudimos cargar sus días libres. Revise su conexión y abra esta página otra vez.",
   "sch.dayOffFailed": "No pudimos guardar ese día. Inténtelo de nuevo.",
   "sch.showingNext": "Mostrando los próximos 10.",
   "sch.seeAll": "Ver todos",

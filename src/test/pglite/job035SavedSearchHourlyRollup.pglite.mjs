@@ -161,6 +161,8 @@ await sweep();
 check("a job a second, free search matched is sent at once", (await notices()).length === 3, JSON.stringify((await notices()).slice(2)));
 await post("Bag leaves");
 await post("Low hedge");
+// Ids are random, so pin the unlucky order: the job both searches matched has the LAST id, and must still go first.
+await q(`UPDATE public.saved_search_alert_queue q SET id = (CASE j.title WHEN 'Low hedge' THEN 'ffffffff' ELSE '00000000' END || substr(q.id::text, 9))::uuid FROM public.jobs j WHERE j.id = q.job_id`);
 await hourEnds();
 await sweep();
 got = await notices();

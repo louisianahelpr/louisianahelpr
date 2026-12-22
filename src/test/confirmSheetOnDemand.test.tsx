@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/ConfirmSheetOnDemand.tsx |   if (!used) return null;\n | \n
  */
 import { readFileSync } from "node:fs";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const loads = vi.hoisted(() => ({ n: 0 }));
@@ -46,6 +46,6 @@ describe("Declutter's confirm sheet is fetched on demand (Q178)", () => {
     expect(await screen.findByRole("button", { name: "End sale" })).toBeTruthy();
     expect(loads.n).toBe(1);
     view.rerender(sheet(false));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

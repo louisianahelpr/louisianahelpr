@@ -87,7 +87,7 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
   useEffect(() => {
     if (!confirmApplyJobId) return;
     void applyErrorCopy();
-    void lifecycleErrors().then((m) => m ?? untilReload()).then((m) => m.loadLifecycleErrorCopy());
+    void lifecycleErrors().then((m) => m ?? untilReload()).then((m) => m.loadLifecycleErrorCopy()).catch(noWords);
   }, [confirmApplyJobId]);
 
   useEffect(() => {

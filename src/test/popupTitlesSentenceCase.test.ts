@@ -297,7 +297,9 @@ describe("every pop-up title is sentence case", () => {
     // +1 (SHO-391, 12-21): "Remove this message?", the admin's confirm on a reported shop chat message.
     // +4 (audit train 12-22): "Payment methods" and "Remove this card?" (PaymentMethods), "How it works"
     // (GuestHowItWorksSheet) and the second form of HiredPayoutSetupDialog's "You're hired" title (one step or two).
-    expect(all.length).toBe(298);
+    // +4 (audit train 2026-12-22, FTU saved addresses): "Edit address", "Add an address", "Saved address" (the address popup's
+    // three titles) and "Remove this address?" (its confirm).
+    expect(all.length).toBe(302);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

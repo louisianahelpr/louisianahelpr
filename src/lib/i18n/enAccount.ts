@@ -639,6 +639,7 @@ export const enAccount = {
   "sch.dayOffSet": "I'm not available this day",
   "sch.dayOffUndo": "I'm available this day",
   "sch.dayOffNote": "You marked this day as not available. Your weekly hours stay the same.",
+  "sch.daysOffLoadFailed": "We couldn't load your days off. Check your connection and open this page again.",
   "sch.dayOffFailed": "We couldn't save that day. Please try again.",
   "sch.showingNext": "Showing the next 10.",
   "sch.seeAll": "See all",

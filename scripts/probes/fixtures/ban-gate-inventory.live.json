@@ -1,6 +1,6 @@
 {
  "captured": "2026-09-23T18:11:36.900Z",
- "amended": "2026-10-21 (lander 4): user_roles INSERT and UPDATE removed from writable; migration 20261021184118 revoked them, and prod information_schema.role_table_grants shows authenticated DELETE,SELECT only; 2026-11-02 (lander 44): member_section_prefs INSERT and UPDATE added (migration 20261102074244 grants them to authenticated; live db-deploy 41557553564 reported them); profiles INSERT removed from writable (migration 20261102082018 revoked every INSERT on profiles from anon and authenticated; the same live run reported the profiles INSERT exemption stale)",
+ "amended": "2026-10-21 (lander 4): user_roles INSERT and UPDATE removed from writable; migration 20261021184118 revoked them, and prod information_schema.role_table_grants shows authenticated DELETE,SELECT only; 2026-11-02 (lander 44): member_section_prefs INSERT and UPDATE added (migration 20261102074244 grants them to authenticated; live db-deploy 41557553564 reported them); profiles INSERT removed from writable (migration 20261102082018 revoked every INSERT on profiles from anon and authenticated; the same live run reported the profiles INSERT exemption stale); 2026-12-22: saved_addresses INSERT, UPDATE and DELETE added with its two gate triggers, from migration 20261222070201 (not yet read back from prod; the live check in db-deploy judges the applied table)",
  "source": "prod fncmgoasalhdgfwzhsqa, read-only catalog query; fixture for scripts/probes/ban-gate-coverage.probe.mjs",
  "writable": [
   {
@@ -345,6 +345,18 @@
   },
   {
    "op": "DELETE",
+   "tbl": "saved_addresses"
+  },
+  {
+   "op": "INSERT",
+   "tbl": "saved_addresses"
+  },
+  {
+   "op": "UPDATE",
+   "tbl": "saved_addresses"
+  },
+  {
+   "op": "DELETE",
    "tbl": "saved_jobs"
   },
   {
@@ -518,6 +530,18 @@
    "proname": "enforce_ban_gate",
    "tbl": "reviews",
    "tgname": "trg_ban_gate_reviews_update"
+  },
+  {
+   "op": "INSERT",
+   "proname": "enforce_ban_gate",
+   "tbl": "saved_addresses",
+   "tgname": "trg_ban_gate_saved_addresses_insert"
+  },
+  {
+   "op": "UPDATE",
+   "proname": "enforce_ban_gate",
+   "tbl": "saved_addresses",
+   "tgname": "trg_ban_gate_saved_addresses_update"
   }
  ],
  "rpcs": [

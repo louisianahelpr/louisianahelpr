@@ -16,6 +16,7 @@ import { caughtMessage } from "../../_shared/caughtMessage.ts";
 import { alertPartialGiftRefund, revokeGiftCardForRefund } from "./_giftCardRefund.ts";
 import { giftAtStake, payoutOnJob, restoreGiftForRefundedJob } from "./_giftCardRestore.ts";
 import { reverseVisitTaxForRefund } from "./_visitTaxReversal.ts";
+import { tipRefunded } from "./_tipDispute.ts";
 import { isDeclutterCharge, recordDeclutterHandRefunds } from "./declutterCheckout.ts";
 import { pathAnnouncesRefund, paymentMethodFromCharge, refundNoticeProblem, releasedCentsAlreadyTold, sendRefundNotice } from "../../_shared/refundNotice.ts";
 
@@ -321,6 +322,9 @@ export async function handleChargeRefunded(
       return;
     }
   }
+
+  // JOB-379: a tip refunded by hand is recorded on the tip, never sent down the jobs path.
+  if (await tipRefunded(charge, refundPiId ?? null, isFullRefund, { stripe, supabase, logStep })) return;
 
   // Q1655 / Q1782 (2): a taxed recurring visit's Stripe Tax transaction is
   // reversed once per live refund, keyed on the refund id, by the share of the

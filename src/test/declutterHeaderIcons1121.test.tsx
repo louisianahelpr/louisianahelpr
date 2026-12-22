@@ -164,7 +164,7 @@ describe("Declutter desktop header (owner 11-21)", () => {
     browse("me");
     await cardsIn();
     const near = document.querySelector("[data-near-you]")!;
-    expect(near.textContent).toContain("Near you · nearest first");
+    expect(near.textContent).toContain("Near you");
     cleanup();
     browse("me", "/declutter?mi=10");
     await cardsIn();

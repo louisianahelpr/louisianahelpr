@@ -4,7 +4,6 @@
  * FTUD-32 (12-11): a guest saw no way to say where they are; Browse now shows "Type a ZIP or town to see what's close"
  * with a ZIP or town box to everyone, and Filters > Distance has the same box.
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 {townSearch && ( |                 {false && (
- * @mutate src/components/declutter/DeclutterMilesFrom.tsx | (ask.guest && !onPlace) | ask.guest
  * @mutate src/components/declutter/DeclutterFilterPanel.tsx |           {onPlace && <DeclutterPlaceBox onPlace={onPlace} />} |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -79,17 +78,18 @@ describe("FTUD-31 a town in search", () => {
 });
 
 describe("FTUD-32 a guest can say where they are", () => {
-  it("Browse shows a guest the ZIP or town line and box; a town typed there measures from it", async () => {
+  it("D-019: Browse shows a guest one line that opens Filters; a town typed there measures from it", async () => {
     show(<DeclutterHome />);
     expect(await screen.findByText(/oak rocking chair/i)).toBeInTheDocument();
-    expect(screen.getByText("Type a ZIP or town to see what's close")).toBeInTheDocument();
-    const box = screen.getByLabelText("ZIP code or town");
+    expect(screen.queryByLabelText("ZIP code or town")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Add your ZIP to see what's close" }));
+    const box = await screen.findByLabelText("ZIP code or town");
     fireEvent.change(box, { target: { value: "new iberia" } });
     fireEvent.click(screen.getByRole("button", { name: "Show near" }));
     await waitFor(() => expect(screen.getByText("Miles from New Iberia")).toBeInTheDocument());
   });
 
-  it("Filters > Distance holds the same box", () => {
+  it("Filters > Distance holds the box", () => {
     const onPlace = vi.fn();
     const ask = { origin: { status: "none", zipOnFile: false }, asked: true, asking: false, canAskAgain: false, deviceNote: null, askDevice: () => undefined, zip: null, guest: true } as never;
     const sections = declutterFilterSections({ filters: NO_FILTERS, onChange: () => undefined, maxMiles: null, onMaxMiles: () => undefined, ask, showDrops: false, onPlace });

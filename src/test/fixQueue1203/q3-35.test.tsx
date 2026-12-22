@@ -77,6 +77,7 @@ describe("Q3-35", () => {
     const { SellHandoverChoices } = await import("@/components/declutter/SellHandoverChoices");
     const { container } = wrap(<SellHandoverChoices ways={["porch"]} setWays={() => {}} free sellerDeliveryOpen pickupDays={[]} />);
     const tiles = [...container.querySelectorAll("[data-handover-tile]")].map((e) => e.getAttribute("data-handover-tile"));
+    expect(tiles).toHaveLength(1);
     expect(tiles).toEqual(["porch"]);
   });
 

@@ -63,6 +63,7 @@ describe("the Jobs feed is hairline rows (design audit A J2/J3, 11-08)", () => {
     expect(badges(draw(job({ isBoosted: true } as Partial<EnrichedJob>)))).toEqual(["urgent", "boosted", "recommended"]);
     cleanup();
     const urgent = draw(job());
+    expect(urgent.querySelectorAll("[data-job-badge]")).toHaveLength(2);
     expect(badges(urgent)).toEqual(["urgent", "recommended"]);
     expect(urgent.querySelector("[data-job-row-meta]")?.textContent).toContain("· Urgent");
     cleanup();

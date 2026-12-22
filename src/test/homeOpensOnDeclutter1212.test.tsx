@@ -128,6 +128,7 @@ describe("2. one bottom row carries the add action, not the tab row and not a fl
     expect(how.textContent).toBe("How it works");
     expect(how).toHaveAttribute("aria-haspopup", "dialog");
     expect(add.compareDocumentPosition(how) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelectorAll("a, button")).toHaveLength(2);
     for (const el of [add, how]) expect(el.className).toMatch(/\bmin-h-11\b/);
   });
 });

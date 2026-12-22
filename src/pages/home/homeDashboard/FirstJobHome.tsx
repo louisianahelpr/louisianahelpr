@@ -14,6 +14,7 @@ import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
 import { formatShortDate } from "@/lib/format";
 import { hasDateWindow, jobDayLabel } from "@/lib/jobDateWindow";
 import { JobMetaLine } from "@/components/job/JobMetaLine";
+import { skillWords } from "@/lib/jobCategories";
 import { getCity } from "@/lib/locationUtils";
 import { ChecklistProgress } from "./ChecklistProgress";
 import { JobAlertsCard } from "./jobAlertsOnDemand";
@@ -148,7 +149,7 @@ export function FirstJobHome({ profile, alertsOff, withGuide = false }: {
   const navigate = useNavigate();
   const near = useJobsNearYou(!withGuide);
 
-  const skills = (profile?.skills ?? "").trim();
+  const skills = skillWords((profile?.skills ?? "").trim());
   // Owner ruling 2026-10-23: payout setup is paused while Stripe reviews our
   // account. An unfinished payout step leaves the checklist and the paused
   // notice sits under it instead.

@@ -38,7 +38,7 @@ export const SHELL_CATEGORY_LABELS = {
   handyman: "Handyman",
   moving: "Moving",
   errands: "Errands",
-  declutter_help: "Declutter help",
+  declutter_help: "Clearing out stuff",
   delivery: "Delivery",
   pet_care: "Pet care",
   assembly: "Assembly",

@@ -5,7 +5,7 @@ import { report } from "@/lib/errorLogger";
 import { hapticWarning, hapticSuccess } from "@/lib/haptics";
 import { formatName } from "@/lib/utils";
 import { toast } from "sonner";
-import { JOB_CATEGORY_LABELS, type JobCategory } from "@/lib/jobCategories";
+import { JOB_CATEGORY_LABELS, skillChipLabel, skillWords, type JobCategory } from "@/lib/jobCategories";
 import type { SavedHelper, SavedSort } from "./types";
 import { sortOptions } from "./types";
 
@@ -16,7 +16,9 @@ import { sortOptions } from "./types";
  */
 export function matchesSkillFilter(h: Pick<SavedHelper, "skills" | "job_categories">, category: JobCategory): boolean {
   if ((h.job_categories ?? []).includes(category)) return true;
-  return (h.skills || "").toLowerCase().includes(JOB_CATEGORY_LABELS[category].toLowerCase());
+  // V-171: a skill is saved in skillChipLabel's words, which can differ from the category's shown name.
+  const text = (h.skills || "").toLowerCase();
+  return [JOB_CATEGORY_LABELS[category], skillChipLabel(category)].some((s) => text.includes(s.toLowerCase()));
 }
 
 interface UseSavedHelpersArgs {
@@ -213,7 +215,8 @@ export function useSavedHelpers({ user }: UseSavedHelpersArgs) {
       const q = search.toLowerCase();
       return (
         (h.full_name || "").toLowerCase().includes(q) ||
-        (h.skills || "").toLowerCase().includes(q)
+        (h.skills || "").toLowerCase().includes(q) ||
+        skillWords(h.skills || "").toLowerCase().includes(q)
       );
     });
 

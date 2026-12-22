@@ -2,7 +2,12 @@
  * Final audit pass 12-21, lane v-1.
  *
  * V-051: the landing's jobs say who runs the app, right under the first real jobs.
+ * V-163: the first screenful of Helprs loads its photos with the page, not on scroll.
+ * V-171: "Declutter help" reads "Clearing out stuff" everywhere, while the saved skill keeps its old words.
  *
+ * @mutate src/components/UserAvatar.tsx | loading={eager ? "eager" : "lazy"} | loading="lazy"
+ * @mutate src/pages/helprs/FindHelprs.tsx | eager={i < HELPRS_PAGE} | eager={false}
+ * @mutate src/lib/jobCategories.ts | return saved.replace(/\bdeclutter help\b/gi, JOB_CATEGORY_LABELS.declutter_help); | return saved;
  * @mutate src/components/landing/LiveJobsSection.tsx | data-landing-built-here="" | data-x=""
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +18,10 @@ const rows = vi.hoisted(() => ({ data: [] as unknown[] }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: vi.fn(async () => ({ data: { session: null } })) } } }));
 vi.mock("@/lib/jobColumns", () => ({ readJobsAheadOfDb: () => Promise.resolve({ data: rows.data, error: null }) }));
 
+import { readFileSync } from "node:fs";
+import UserAvatar from "@/components/UserAvatar";
+import { matchesSkillFilter } from "@/components/profile/savedHelpersTab/useSavedHelpers";
+import { categoriesMatchingSearch, jobCategoryLabel, skillChipLabel, skillWords } from "@/lib/jobCategories";
 import { LiveJobsSection, forgetRecentLiveJobs } from "@/components/landing/LiveJobsSection";
 
 class SeeAll {
@@ -41,5 +50,30 @@ describe("V-051: the landing says it is built in Louisiana, by the jobs", () => 
     const line = document.querySelector("[data-landing-built-here]");
     expect(line?.textContent).toBe("Built and run in Delcambre, Louisiana.");
     expect(job.compareDocumentPosition(line as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+describe("V-163: a list's first photos load with the page", () => {
+  it("eager is off unless asked for", () => {
+    const { container, rerender } = render(<UserAvatar userId="u1" name="Ann B." src="https://example.com/a.jpg" />);
+    expect(container.querySelector("img")).toHaveAttribute("loading", "lazy");
+    rerender(<UserAvatar userId="u1" name="Ann B." src="https://example.com/a.jpg" eager />);
+    expect(container.querySelector("img")).toHaveAttribute("loading", "eager");
+  });
+  it("Find a Helpr asks for it on its first page of cards", () => {
+    expect(readFileSync("src/pages/helprs/FindHelprs.tsx", "utf8")).toContain("eager={i < HELPRS_PAGE}");
+  });
+});
+
+describe("V-171: Declutter help reads Clearing out stuff", () => {
+  it("shows the plain words, keeps the saved ones", () => {
+    expect(jobCategoryLabel("declutter_help")).toBe("Clearing out stuff");
+    expect(skillChipLabel("declutter_help")).toBe("Declutter help");
+    expect(skillWords("Yard work, Declutter help")).toBe("Yard work, Clearing out stuff");
+  });
+  it("both words find it", () => {
+    expect(categoriesMatchingSearch("declutter")).toContain("declutter_help");
+    expect(categoriesMatchingSearch("clearing")).toContain("declutter_help");
+    expect(matchesSkillFilter({ skills: "Declutter help", job_categories: [] }, "declutter_help")).toBe(true);
   });
 });

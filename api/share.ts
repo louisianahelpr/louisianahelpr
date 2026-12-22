@@ -1081,7 +1081,7 @@ function profileCardImage(handle: string, card: ProfileCard, name: string): Meta
 
 /** "Yard work, Handyman": the first three comma-separated skills, as the page's chips read them. */
 function profileSkillsLine(skills: string | null | undefined): string {
-  const parts = [...new Set(clean(skills, 200).split(/[,\n]/).map((x) => x.trim()).filter(Boolean))].slice(0, 3);
+  const parts = [...new Set(clean(skills, 200).split(/[,\n]/).map((x) => x.trim().replace(/^declutter help$/i, "Clearing out stuff")).filter(Boolean))].slice(0, 3);
   return parts.join(", ");
 }
 

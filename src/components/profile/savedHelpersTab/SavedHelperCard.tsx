@@ -9,6 +9,7 @@ import { jobsTogetherLine, lastJobLine } from "./lastJobLine";
 import type { SavedHelper } from "./types";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { Textarea } from "@/components/ui/textarea";
+import { skillWords } from "@/lib/jobCategories";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 
 interface SavedHelperCardProps {
@@ -173,7 +174,7 @@ export function SavedHelperCard({
           )}
           {h.skills && (
             <p className="font-sans mt-1.5 line-clamp-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {h.skills}
+              {skillWords(h.skills)}
             </p>
           )}
         </div>

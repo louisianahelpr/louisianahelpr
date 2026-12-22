@@ -45,7 +45,7 @@
  * @mutate src/pages/post-job/EntryChoice.tsx | helper={head.h} barAtEveryWidth /> | helper={head.h} />
  *
  * S33: /helprs at 1440: 25 chips in three rows, 30 cards with two buttons each (60) and no "more".
- * @mutate src/pages/helprs/FindHelprs.tsx | {q.data.helprs.slice(0, shownHelprs).map((h) => { | {q.data.helprs.map((h) => {
+ * @mutate src/pages/helprs/FindHelprs.tsx | {q.data.helprs.slice(0, shownHelprs).map((h, i) => { | {q.data.helprs.map((h, i) => {
  * @mutate src/pages/helprs/FindHelprs.tsx | const folded = !allSkills && i > SKILL_CHIPS_FIRST && !on; | const folded = false;
  *
  * G20 (poster): on a screen with no dock the toast sat flush on the bottom edge, over the pay button.
@@ -267,7 +267,7 @@ describe("S33: a calmer /helprs on desktop", () => {
   it("the list pages at 12, desktop folds the skills behind More skills, and a card has one button", () => {
     const s = src("src/pages/helprs/FindHelprs.tsx");
     expect(s).toContain("const HELPRS_PAGE = 12;");
-    expect(s).toContain("{q.data.helprs.slice(0, shownHelprs).map((h) => {");
+    expect(s).toContain("{q.data.helprs.slice(0, shownHelprs).map((h, i) => {");
     expect(s).toContain('data-more-helprs=""');
     expect(s).toMatch(/const folded = !allSkills && i > SKILL_CHIPS_FIRST && !on;/);
     expect(s).toContain('data-more-skills=""');

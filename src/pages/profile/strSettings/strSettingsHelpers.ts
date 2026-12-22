@@ -11,7 +11,8 @@ import type { AddFormState, StrConnection } from "./types";
  * once for it; its answer is `{ synced, results: [{ connection_id, turnovers_imported?, error? }] }`. A saved row
  * whose first read failed must not say a plain "Calendar connected" while the card below already reads
  * "Sync failed". `syncError` is that first result's error (null when the read worked, or when no answer came back:
- * the 6-hourly cron syncs it then, and the card shows the outcome).
+ * the 6-hourly cron syncs it then, and the card shows the outcome). It is safe to show: str-ical-sync only ever answers
+ * with sanitizeSyncError()'s own sentences (supabase/functions/str-ical-sync/syncError.ts), never the raw error.
  */
 export function connectedToastText(syncError: string | null): string {
   return syncError ? wordInLang("jt.str.calendarSavedButWeCouldnt", `Calendar saved, but we couldn't read it yet: ${syncError}`, { error: syncError }) : wordInLang("jt.str.calendarConnected", "Calendar connected");

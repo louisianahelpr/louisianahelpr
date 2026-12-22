@@ -1,4 +1,5 @@
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobCard"; // registers the card words t() reads here
 import { ListRow } from "@/components/ui/ListRow";
 import { formatDistanceToNow } from "date-fns";
 import { Star } from "lucide-react";

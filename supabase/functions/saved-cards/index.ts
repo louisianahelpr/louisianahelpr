@@ -19,6 +19,7 @@ import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { corsHeadersFull as corsHeaders } from "../_shared/cors.ts";
 import { stripeModeForParties, stripeModeRefusedResponse, StripeModeRefused, stripeSecretKeyFor } from "../_shared/stripeMode.ts";
+import { louisianaToday } from "../_shared/louisianaDate.ts";
 import { isMissingCustomerError, storedStripeCustomer } from "../_shared/stripeCustomer.ts";
 
 const json = (body: unknown, status = 200) =>
@@ -51,7 +52,7 @@ async function cardStillNeeded(admin: any, stripe: Stripe, userId: string, custo
   if (orders.error) throw new Error(`shop orders read failed: ${orders.error.message}`);
   if ((orders.data ?? []).length > 0) return "shop_order";
 
-  const since = new Date(Date.now() - SERIES_LOOKBACK_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const since = louisianaToday(new Date(Date.now() - SERIES_LOOKBACK_DAYS * 86_400_000));
   const series = await admin.from("jobs").select("id, stripe_payment_intent_id")
     .eq("customer_id", userId).not("recurrence_days", "is", null).is("parent_job_id", null)
     .is("series_ended_on", null).neq("status", "cancelled").gte("date_needed", since)

@@ -10,7 +10,7 @@
  * @mutate src/components/shops/ShopOrderSheet.tsx |           : orderablePreorders === orderable.length ? | : false ?
  * @mutate src/components/shops/ShopOrderSheet.tsx |       {struck ? null : (<> |       {false ? null : (<>
  * @mutate src/components/shops/ShopCustomRequestSheet.tsx |       {struck ? ( |       {false ? (
- * @mutate src/components/shops/ShopTalk.tsx |   if (mine.length === 0) return null;\n  const fresh | if (mine.length >= 0) return null;\n  const fresh
+ * @mutate src/components/shops/ShopTalk.tsx |   if (!counts.data?.shop_total) return null; |   if (counts.data) return null;
  * @mutate src/lib/i18n/enShopEdit.ts |   "sed.po.goalBy": "Reach the goal by", |   "sed.po.goalBy": "By",
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

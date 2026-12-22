@@ -4,7 +4,7 @@
  * src/test/pglite/shopsTalk.pglite.mjs (3x, Supabase's default anon execute grant emulated).
  *
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF v_owner = v_uid THEN\n    RAISE EXCEPTION 'own_shop' |   IF false THEN\n    RAISE EXCEPTION 'own_shop'
- * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |   IF public.are_users_blocked(t.buyer_id, s.owner_id) THEN\n    RAISE EXCEPTION 'talk_blocked' |   IF false THEN\n    RAISE EXCEPTION 'talk_blocked'
+ * @mutate supabase/migrations/20261221208020_sho390_sho391_sho400_shop_chat_about_remove_pages.sql |   IF public.are_users_blocked(t.buyer_id, s.owner_id) THEN\n    RAISE EXCEPTION 'talk_blocked' |   IF false THEN\n    RAISE EXCEPTION 'talk_blocked'
  * @mutate supabase/migrations/20261216121400_shops_talk_read_clears_notices_and_first_message_cap.sql | REVOKE ALL ON FUNCTION public.shops_send_talk_message(uuid, text) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_send_talk_message(uuid, text) FROM PUBLIC;
  * @mutate src/components/shops/ShopView.tsx | {!s.mine && <ShopMessageButton shopId={s.id} />} | <ShopMessageButton shopId={s.id} />
  * @mutate src/components/shops/ShopView.tsx |             {s.mine && <ShopTalksCard />}\n            <ShopTalkFromLink />\n |             {s.mine && <ShopTalksCard />}\n

@@ -3,20 +3,22 @@
  * address search and time wheel became the board's controls, on the SAME
  * form fields and the same jobs columns.
  *
- *   WHEN   "A set time" / "Flexible" chips  -> isFlexibleSchedule (jobs.is_flexible_schedule)
+ *   WHEN   two questions, Day then Time (FTU-0284)
  *          a day strip of the next days      -> dateNeeded (jobs.date_needed), Louisiana days
  *          "More dates"                      -> the existing inline calendar, same field
+ *          "Any time that day"               -> isFlexibleSchedule (jobs.is_flexible_schedule), no start time
  *          time chips + "Other time"         -> startTime (jobs.start_time); Other opens the existing wheel
  *   WHERE  saved address / "Somewhere else"  -> streetAddress, city, addrState, zipCode
  *
- * The board's third chip, "Any time this week", is built on jobs.date_window_end (Q2408, owner: BUILD,
+ * The board's "Any day this week works" toggle, is built on jobs.date_window_end (Q2408, owner: BUILD,
  * migration 20261104073000): shown only where the form can hold the window (the Host below passes it only
- * with `week`), so a form that cannot store it never offers it. Its tests: "Any time this week" below.
+ * with `week`), so a form that cannot store it never offers it. Its tests: "Any day this week works" below.
  *
  * The Louisiana-day half of the strip is proven in every device zone by
  * postJobDayStrip.tz.test.tsx.
  *
- * @mutate src/components/postjob/LogisticsSection.tsx | onClick={() => chooseWhen(true)} | onClick={() => chooseWhen(false)}
+ * @mutate src/components/postjob/LogisticsSection.tsx |     setStartTime("");\n    answerTime(true); |     setStartTime("");\n    answerTime(false);
+ * @mutate src/components/postjob/LogisticsSection.tsx |     setStartTime(v);\n    answerTime(false); |     setStartTime(v);
  * @mutate src/components/postjob/LogisticsSection.tsx | onClick={() => pickTime(t.value)} | onClick={() => pickTime("")}
  * @mutate src/components/postjob/LogisticsSection.tsx | onClick={() => pickDay(d.iso)} | onClick={() => pickDay(strip[0].iso)}
  * @mutate src/components/postjob/LogisticsSection.tsx | if (!streetAddress.trim() && !zipCode.trim() && !(aiTown && !sameTown(aiTown, savedAddress.city))) {\n      applySaved(savedAddress); | if (!streetAddress.trim() && !zipCode.trim() && !(aiTown && !sameTown(aiTown, savedAddress.city))) {\n      void 0;
@@ -33,13 +35,13 @@
  * @mutate src/pages/post-job/useSavedJobAddress.ts |     return { savedAddress: places[0] ?? null, otherSavedAddresses: places.slice(1) }; |     return { savedAddress: places[0] ?? null, otherSavedAddresses: [] };
  * JA-44 (audit 11-01): with today picked, the chips offer only the starts today allows.
  * @mutate src/components/postjob/whenChoices.ts |   if (dateIso !== todayIso) return TIME_CHIPS; |   return TIME_CHIPS;
- * Q2408 Any time this week:
+ * Q2408 Any day this week works:
  * @mutate src/components/postjob/LogisticsSection.tsx |     setIsFlexibleSchedule(true);\n    setDateWindowEnd(weekWindowEnd(firstDay)); |     setIsFlexibleSchedule(false);\n    setDateWindowEnd(weekWindowEnd(firstDay));
  * Walk 12-1 JP3-2 (the chip did nothing with no day picked):
  * @mutate src/components/postjob/LogisticsSection.tsx |     const firstDay = dateNeeded \|\| strip[1]?.iso; |     const firstDay = dateNeeded;
  * @mutate src/components/postjob/LogisticsSection.tsx |     if (!dateNeeded) pickDay(firstDay); |
  * @mutate src/components/postjob/LogisticsSection.tsx |   const dateLabel = isRecurring \|\| weekWindow ? | const dateLabel = isRecurring ?
- * @mutate src/components/postjob/LogisticsSection.tsx |     setDateWindowEnd?.(null);\n    if (isToday && strip[1]) pickDay(strip[1].iso);\n  };\n  // Q2408 | if (isToday && strip[1]) pickDay(strip[1].iso);\n  };\n  // Q2408
+ * @mutate src/components/postjob/LogisticsSection.tsx |     if (weekWindow) {\n      // Off again | if (false) {\n      // Off again
  * @mutate src/components/postjob/useWeekWindowFollowsDay.ts |     if (dateWindowEnd && dateNeeded && dateWindowEnd !== weekWindowEnd(dateNeeded)) setDateWindowEnd?.(weekWindowEnd(dateNeeded)); |
  * @mutate src/pages/post-job/jobSubmitHelpers.ts | dateWindowEnd && !isRecurring && !(GROUP_JOBS_ENABLED && isGroupJob) && firstVisit | dateWindowEnd && !(GROUP_JOBS_ENABLED && isGroupJob) && firstVisit
  * @mutate src/components/postjob/LogisticsSection.tsx | const windowOk = !isRecurring && windowAllowed && | const windowOk = !isRecurring && true &&
@@ -86,7 +88,7 @@ function Host(props: {
   others?: SavedAddress[];
   start?: Partial<{ street: string; city: string; zip: string; date: string; time: string; flexible: boolean; recurring: boolean }>;
   scheduleInPast?: boolean;
-  /** Q2408: hold the "Any time this week" window, as Post a job's form does. */
+  /** Q2408: hold the "Any day this week works" window, as Post a job's form does. */
   week?: boolean;
   /** Q2408 (lead review 11-04): the job asks for quotes, so no window (FormStep passes windowAllowed={!askingQuotes}). */
   quotes?: boolean;
@@ -141,6 +143,9 @@ function Host(props: {
 
 const radio = (group: string, name: string | RegExp) =>
   within(screen.getByRole("radiogroup", { name: group })).getByRole("radio", { name });
+/** "Any day this week works": a toggle under the day strip (FTU-0284). */
+const week = () => screen.getByRole("button", { name: "Any day this week works" });
+const pressed = (el: HTMLElement) => el.getAttribute("aria-pressed") === "true";
 const checked = (el: HTMLElement) => el.getAttribute("aria-checked") === "true";
 
 beforeAll(() => {
@@ -150,56 +155,57 @@ beforeAll(() => {
 afterEach(cleanup);
 
 describe("board 45 WHEN: the chips write the existing schedule fields", () => {
-  it("'A set time' and 'Flexible' write isFlexibleSchedule; there is no chip the columns cannot store", () => {
-    render(<Host />);
-    const group = screen.getByRole("radiogroup", { name: "When" });
-    expect(within(group).getAllByRole("radio").map((r) => r.textContent)).toEqual(["A set time", "Flexible"]);
-    expect(checked(radio("When", "A set time"))).toBe(true);
-    fireEvent.click(radio("When", "Flexible"));
-    expect(seen.isFlexibleSchedule).toBe(true);
-    expect(checked(radio("When", "Flexible"))).toBe(true);
-    fireEvent.click(radio("When", "A set time"));
+  it("FTU-0284: two questions, Day then Time; no third row of When pills", () => {
+    render(<Host week />);
+    expect(screen.getAllByRole("radiogroup").slice(0, 2).map((g) => g.getAttribute("aria-labelledby"))).toEqual(["date-label", "start-time-label"]);
+    expect(screen.queryByRole("radio", { name: "A set time" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Flexible" })).toBeNull();
+    // The week toggle answers Day: after the strip, before the Time choices.
+    const follows = (a: HTMLElement, b: HTMLElement) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(screen.getByRole("radiogroup", { name: "Day" }), week())).toBe(true);
+    expect(follows(week(), screen.getByRole("radiogroup", { name: "Time" }))).toBe(true);
+  });
+
+  it("'Any time that day' writes isFlexibleSchedule with no start; a start or 'Other time' takes it back", () => {
+    render(<Host start={{ time: "09:00" }} />);
+    fireEvent.click(radio("Time", "Any time that day"));
+    expect(seen).toMatchObject({ isFlexibleSchedule: true, startTime: "" });
+    expect(checked(radio("Time", "Any time that day"))).toBe(true);
+    fireEvent.click(radio("Time", "10:00 AM"));
+    expect(seen).toMatchObject({ isFlexibleSchedule: false, startTime: "10:00" });
+    expect(checked(radio("Time", "Any time that day"))).toBe(false);
+    fireEvent.click(radio("Time", "Any time that day"));
+    fireEvent.click(radio("Time", "Other time"));
     expect(seen.isFlexibleSchedule).toBe(false);
+    expect(checked(radio("Time", "Any time that day"))).toBe(false);
   });
 
   it("a time chip writes its 24-hour start_time; 'Other time' opens the existing wheel without picking", () => {
     render(<Host />);
     expect(TIME_CHIPS.length).toBeGreaterThanOrEqual(4);
     for (const t of TIME_CHIPS) {
-      fireEvent.click(radio("Start time", t.label));
+      fireEvent.click(radio("Time", t.label));
       expect(seen.startTime).toBe(t.value);
-      expect(checked(radio("Start time", t.label))).toBe(true);
+      expect(checked(radio("Time", t.label))).toBe(true);
     }
     expect(TIME_CHIPS.map((t) => t.value)).toEqual(["08:00", "09:00", "10:00", "13:00"]);
     expect(screen.queryByRole("listbox", { name: "Hour" })).toBeNull();
-    fireEvent.click(radio("Start time", "Other time"));
+    fireEvent.click(radio("Time", "Other time"));
     expect(screen.getByRole("listbox", { name: "Hour" })).toBeTruthy();
     expect(seen.startTime).toBe("13:00");
   });
 
   it("a stored time no chip names shows as 'Other time' with the wheel open", () => {
     render(<Host start={{ time: "15:30" }} />);
-    expect(checked(radio("Start time", "Other time"))).toBe(true);
+    expect(checked(radio("Time", "Other time"))).toBe(true);
     expect(screen.getByRole("listbox", { name: "Hour" })).toBeTruthy();
-  });
-
-  it("Flexible keeps the start time optional: 'No set time' clears it, a chip still sets one", () => {
-    render(<Host start={{ time: "09:00" }} />);
-    expect(screen.queryByRole("radio", { name: "No set time" })).toBeNull();
-    fireEvent.click(radio("When", "Flexible"));
-    expect(seen.startTime).toBe("09:00");
-    fireEvent.click(radio("Start time", "No set time"));
-    expect(seen.startTime).toBe("");
-    expect(checked(radio("Start time", "No set time"))).toBe(true);
-    fireEvent.click(radio("Start time", "10:00 AM"));
-    expect(seen.startTime).toBe("10:00");
   });
 
   it("the day strip offers the next Louisiana days and a tap writes that day", () => {
     render(<Host />);
     const strip = dayStrip(todayYmd());
     expect(strip).toHaveLength(DAY_STRIP_LENGTH);
-    const cards = within(screen.getByRole("radiogroup", { name: "Date needed" })).getAllByRole("radio");
+    const cards = within(screen.getByRole("radiogroup", { name: "Day" })).getAllByRole("radio");
     expect(cards).toHaveLength(DAY_STRIP_LENGTH);
     fireEvent.click(cards[2]);
     expect(seen.dateNeeded).toBe(strip[2].iso);
@@ -209,14 +215,14 @@ describe("board 45 WHEN: the chips write the existing schedule fields", () => {
 
   it("'More dates' opens the existing inline calendar on the same field; a later date keeps it open", () => {
     render(<Host />);
-    expect(screen.queryByRole("group", { name: "Date needed" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Day" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "More dates" }));
-    expect(screen.getByRole("group", { name: "Date needed" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Day" })).toBeTruthy();
     cleanup();
     const later = dayStrip(todayYmd(), 20)[19].iso;
     render(<Host start={{ date: later }} />);
-    expect(screen.getByRole("group", { name: "Date needed" })).toBeTruthy();
-    const cards = within(screen.getByRole("radiogroup", { name: "Date needed" })).getAllByRole("radio");
+    expect(screen.getByRole("group", { name: "Day" })).toBeTruthy();
+    const cards = within(screen.getByRole("radiogroup", { name: "Day" })).getAllByRole("radio");
     expect(cards.filter(checked)).toHaveLength(0);
   });
 
@@ -342,7 +348,7 @@ describe("board 45 keeps everything the screen already did", () => {
     // passes a prop and still turns the WHERE radio off for everyone.
     const fromForm = new Set([...call.matchAll(/\b(\w+)=\{form\.\w+\}/g)].map((m) => m[1]));
     // stepNumber is the one literal: the section's own number on this screen. windowAllowed is derived: no
-    // "Any time this week" on a job that asks for quotes (Q2408, lead review 11-04).
+    // "Any day this week works" on a job that asks for quotes (Q2408, lead review 11-04).
     expect(props.filter((p) => p !== "stepNumber" && p !== "windowAllowed" && !fromForm.has(p))).toEqual([]);
     expect(call).toMatch(/\bstepNumber=\{\d+\}/);
     expect(call).toMatch(/\bwindowAllowed=\{!askingQuotes\}/);
@@ -358,16 +364,16 @@ describe("JA-44 (audit 11-01): today offers only the start times it allows", () 
     const today = todayYmd();
     expect(today).toBe("2026-11-02");
     render(<Host start={{ date: today }} />);
-    const labels = within(screen.getByRole("radiogroup", { name: "Start time" })).getAllByRole("radio").map((r) => r.textContent);
+    const labels = within(screen.getByRole("radiogroup", { name: "Time" })).getAllByRole("radio").map((r) => r.textContent);
     expect(labels.length).toBeGreaterThan(2);
-    expect(labels).toEqual(["12:00 PM", "1:00 PM", "Other time"]);
-    fireEvent.click(radio("Start time", "12:00 PM"));
+    expect(labels).toEqual(["12:00 PM", "1:00 PM", "Any time that day", "Other time"]);
+    fireEvent.click(radio("Time", "12:00 PM"));
     expect(seen.startTime).toBe("12:00");
-    expect(checked(radio("Start time", "12:00 PM"))).toBe(true);
+    expect(checked(radio("Time", "12:00 PM"))).toBe(true);
     // Another day on the strip: the board's four chips again.
-    fireEvent.click(within(screen.getByRole("radiogroup", { name: "Date needed" })).getAllByRole("radio")[1]);
-    const next = within(screen.getByRole("radiogroup", { name: "Start time" })).getAllByRole("radio").map((r) => r.textContent);
-    expect(next).toEqual([...TIME_CHIPS.map((t) => t.label), "Other time"]);
+    fireEvent.click(within(screen.getByRole("radiogroup", { name: "Day" })).getAllByRole("radio")[1]);
+    const next = within(screen.getByRole("radiogroup", { name: "Time" })).getAllByRole("radio").map((r) => r.textContent);
+    expect(next).toEqual([...TIME_CHIPS.map((t) => t.label), "Any time that day", "Other time"]);
   });
 
   it("timeChipsFor: closed today offers none, an earliest that is a chip is not repeated, other days unchanged", () => {
@@ -379,47 +385,51 @@ describe("JA-44 (audit 11-01): today offers only the start times it allows", () 
   });
 });
 
-describe("Q2408 Any time this week", () => {
+describe("Q2408 Any day this week works", () => {
   const strip = () => dayStrip(todayYmd());
-  it("the chip sets a 7-day window from the picked day; any time of day; the other chips clear it", () => {
+  it("the chip sets a 7-day window from the picked day; any time of day; a second tap clears it", () => {
     const day = strip()[2].iso;
     render(<Host week start={{ date: day }} />);
-    const group = screen.getByRole("radiogroup", { name: "When" });
-    expect(within(group).getAllByRole("radio").map((r) => r.textContent)).toEqual(["A set time", "Any time this week", "Flexible"]);
-    fireEvent.click(radio("When", "Any time this week"));
+    expect(pressed(week())).toBe(false);
+    fireEvent.click(week());
     expect(seen.dateWindowEnd).toBe(weekWindowEnd(day));
     expect(seen.isFlexibleSchedule).toBe(true);
-    expect(checked(radio("When", "Any time this week"))).toBe(true);
-    expect(checked(radio("When", "Flexible"))).toBe(false);
+    expect(pressed(week())).toBe(true);
     expect(screen.getByTestId("week-window-note").textContent).toMatch(/^Any day from .+ through .+\./);
-    fireEvent.click(radio("When", "Flexible"));
+    fireEvent.click(week());
     expect(seen.dateWindowEnd).toBeNull();
+    expect(seen.isFlexibleSchedule).toBe(false);
+    // A start inside the week keeps the window; turning the week off leaves that start on the one day.
+    fireEvent.click(week());
+    fireEvent.click(radio("Time", "9:00 AM"));
+    expect(seen).toMatchObject({ dateWindowEnd: weekWindowEnd(day), isFlexibleSchedule: true, startTime: "09:00" });
+    fireEvent.click(week());
+    expect(seen).toMatchObject({ dateWindowEnd: null, isFlexibleSchedule: false, startTime: "09:00" });
   });
 
-  // Walk 12-1 JP3-2: the chips sit above the day strip, so the chip is the natural first tap. It used to do nothing.
+  // Walk 12-1 JP3-2: the toggle can be the first tap. It used to do nothing.
   it("with no day picked yet, the chip starts the week tomorrow instead of doing nothing", () => {
     render(<Host week />);
     expect(seen.dateNeeded).toBe("");
-    expect(screen.getByText("Date needed")).toBeTruthy();
-    fireEvent.click(radio("When", "Any time this week"));
+    expect(screen.getByText("Day")).toBeTruthy();
+    fireEvent.click(week());
     const tomorrow = strip()[1].iso;
     expect(seen.dateNeeded).toBe(tomorrow);
     expect(seen.dateWindowEnd).toBe(weekWindowEnd(tomorrow));
     expect(seen.isFlexibleSchedule).toBe(true);
-    expect(checked(radio("When", "Any time this week"))).toBe(true);
-    expect(checked(radio("When", "A set time"))).toBe(false);
+    expect(pressed(week())).toBe(true);
     expect(screen.getByTestId("week-window-note").textContent).toMatch(/^Any day from .+ through .+\./);
-    // The strip now picks the window's first day, so it no longer reads "Date needed".
-    expect(screen.queryByText("Date needed")).toBeNull();
+    // The strip now picks the window's first day, so it no longer reads "Day".
+    expect(screen.queryByText("Day")).toBeNull();
     expect(screen.getByText("Start date")).toBeTruthy();
     // Leaving the window puts the one-day label back.
-    fireEvent.click(radio("When", "A set time"));
-    expect(screen.getByText("Date needed")).toBeTruthy();
+    fireEvent.click(week());
+    expect(screen.getByText("Day")).toBeTruthy();
   });
 
   it("picking another day moves the whole window with it", () => {
     render(<Host week start={{ date: strip()[1].iso }} />);
-    fireEvent.click(radio("When", "Any time this week"));
+    fireEvent.click(week());
     const later = strip()[3];
     fireEvent.click(within(screen.getByRole("radiogroup", { name: /date|day|starts/i })).getByRole("radio", { name: later.long }));
     expect(seen.dateNeeded).toBe(later.iso);
@@ -428,16 +438,16 @@ describe("Q2408 Any time this week", () => {
 
   it("a repeating job never offers it", () => {
     render(<Host week start={{ recurring: true }} />);
-    expect(within(screen.getByRole("radiogroup", { name: "When" })).queryByRole("radio", { name: "Any time this week" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Any day this week works" })).toBeNull();
   });
 
   it("a quote job never offers it, and switching to quotes drops a window already picked", () => {
     const day = strip()[2].iso;
     const { rerender } = render(<Host week start={{ date: day }} />);
-    fireEvent.click(radio("When", "Any time this week"));
+    fireEvent.click(week());
     expect(seen.dateWindowEnd).toBe(weekWindowEnd(day));
     rerender(<Host week quotes start={{ date: day }} />);
-    expect(within(screen.getByRole("radiogroup", { name: "When" })).queryByRole("radio", { name: "Any time this week" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Any day this week works" })).toBeNull();
     expect(seen.dateWindowEnd).toBeNull();
   });
 

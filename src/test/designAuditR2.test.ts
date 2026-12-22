@@ -109,7 +109,7 @@ describe("design audit r2 #31: the You page follows the member's language", () =
  * #32 (High): Post a job steps 3-6 were English in Spanish except the questions. The field labels, tiers, photo-proof
  * toggle, When chips, review rows, "You pay", "Continue to payment" and the app bar now draw t(). Every key added has
  * real Spanish (not the English copied).
- * @mutate src/components/postjob/LogisticsSection.tsx | onClick={chooseWeek}>{tr("postJob.f.anyWeek")}</ChoicePill> | onClick={chooseWeek}>Any time this week</ChoicePill>
+ * @mutate src/components/postjob/LogisticsSection.tsx |             {tr("postJob.f.anyWeek")}\n |             Any day this week works\n
  * @mutate src/pages/post-job/CheckoutStepView.tsx | question={tr("postJob.f.lookGood")} | question="Look good?"
  */
 describe("design audit r2 #32: Post a job steps 3-6 follow the member's language", () => {
@@ -118,7 +118,7 @@ describe("design audit r2 #32: Post a job steps 3-6 follow the member's language
     "src/components/postjob/detailsSection/DescriptionField.tsx": [">Description <"],
     "src/components/postjob/detailsSection/CredentialTierSelector.tsx": [">Who can apply?<", "Require credentials for licensed trade work."],
     "src/components/postjob/detailsSection/PhotoProofToggle.tsx": ["Require before &amp; after photos", "\"Your Helpr has to upload"],
-    "src/components/postjob/LogisticsSection.tsx": [">Job type<", ">A set time<", ">Any time this week<", "Need it today\n", "More dates\n", "Start time\n", "\"Date needed\""],
+    "src/components/postjob/LogisticsSection.tsx": [">Job type<", ">Any time that day<", "Any day this week works\n", "Need it today\n", "More dates\n", "Start time\n", "\"Date needed\""],
     "src/components/postjob/CheckoutGlanceCard.tsx": ["Your post at a glance\n", ">Job<", ">Category<", ">Details<", "/>Location", "/>When"],
     "src/components/postjob/CheckoutPlainYouPay.tsx": [">You pay<"],
     "src/components/postjob/CheckoutStep.tsx": [": \"Continue to payment\""],
@@ -426,7 +426,7 @@ describe("design audit r2 #48: phone sponsors list", () => {
 
 /**
  * #32 (rest): the price step (minimum, cap, gift, urgent lines, the budget buttons' names), Set a price / Get quotes,
- * the day strip's weekday names and the No set time / Other time chips were English in Spanish.
+ * the day strip's weekday names and the Any time that day / Other time chips were English in Spanish.
  * @mutate src/components/postjob/whenChoices.ts |       weekday: at.toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }), |       weekday: at.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }),
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx |           { value: "price", label: tr("postJob.f.priceSet") }, |           { value: "price", label: "Set a price" },
  */
@@ -448,7 +448,7 @@ describe("design audit r2 #32: the price and when steps in Spanish", () => {
     expect(es["postJob.f.priceSet"]).toBe("Poner un precio");
     const where = blankComments(readFileSync("src/components/postjob/LogisticsSection.tsx", "utf8"));
     expect(where).toContain('dayStrip(todayYmd(), undefined, lang === "es" ? "es-US" : "en-US")');
-    expect(where).not.toMatch(/>(No set time|Other time)</);
+    expect(where).not.toMatch(/>(Any time that day|Other time)</);
   });
 });
 

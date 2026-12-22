@@ -145,7 +145,7 @@ export async function fillLogistics(page: Page, slot: Slot, allowReport: (messag
   await page.keyboard.press("Escape");
   allowReport(/ZIP 99999 resolved to no Louisiana parish/, "deliberate: keeps parish null so no real helper is notified");
   await page.getByRole("textbox", { name: "ZIP code" }).fill("99999");
-  await pickCalendarDay(page, slot.isoDay, { inline: /Date needed/i });
+  await pickCalendarDay(page, slot.isoDay, { inline: /^Day\b/i });
   await pickStartTime(page, slot);
   const next = page.getByRole("button", { name: "Continue", exact: true });
   await expect(next, "When and where's Continue never enabled").toBeEnabled({ timeout: 20_000 });

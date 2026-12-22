@@ -84,7 +84,7 @@ describe("Post a job's day strip is Louisiana's days in every device zone", () =
         vi.useFakeTimers({ toFake: ["Date"] });
         vi.setSystemTime(new Date(now));
         render(<Host />);
-        const cards = within(screen.getByRole("radiogroup", { name: "Date needed" })).getAllByRole("radio");
+        const cards = within(screen.getByRole("radiogroup", { name: "Day" })).getAllByRole("radio");
         expect(cards[0].textContent, `${tz} @ ${now}`).toBe(firstLabel);
         expect((cards[0] as HTMLButtonElement).disabled, `${tz} @ ${now} today closed`).toBe(todayClosed);
         for (let i = todayClosed ? 1 : 0; i < days.length; i++) {

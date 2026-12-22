@@ -177,8 +177,8 @@ export const SCENARIOS = {
       { tap: "button[aria-label='Go to the Next Month']" },
       { tap: "button[aria-label*=' 15th, ']" },
       { tap: "button[role=radio]:text-is('10:00 AM')" },
-      { tap: "button[role=radio]:text-is('Flexible')" },
-      { tap: "button[role=radio]:text-is('A set time')" },
+      { tap: "button[role=radio]:text-is('Any time that day')" },
+      { tap: "button[role=radio]:text-is('10:00 AM')" },
       // Review: the form's own submit renders the checkout step in place (no
       // write: the job is inserted only from the checkout step's Pay button,
       // which the lab never presses).

@@ -91,7 +91,7 @@ function Host(props: { date?: string; time?: string; scheduleInPast?: boolean })
 
 const needItToday = () => screen.getByRole("button", { name: /Need it today/ }) as HTMLButtonElement;
 const stripCards = () =>
-  within(screen.getByRole("radiogroup", { name: /Date needed/ })).getAllByRole("radio") as HTMLButtonElement[];
+  within(screen.getByRole("radiogroup", { name: /^Day/ })).getAllByRole("radio") as HTMLButtonElement[];
 
 beforeAll(() => {
   if (!Element.prototype.scrollTo) Element.prototype.scrollTo = function scrollTo() {};
@@ -133,7 +133,7 @@ describe("F19: once today is closed, step 6 says so everywhere", () => {
     const errs = screen.getAllByRole("alert").map((e) => e.textContent);
     expect(errs).toContain(TODAY_CLOSED_COPY);
     expect(errs).not.toContain(SCHEDULE_TOO_SOON_COPY);
-    expect(screen.getByRole("radiogroup", { name: /Date needed/ }).getAttribute("aria-describedby")).toBe("date-closed-error");
+    expect(screen.getByRole("radiogroup", { name: /^Day/ }).getAttribute("aria-describedby")).toBe("date-closed-error");
   });
 
   it("while today is open nothing changes: the button works and today can be picked", () => {

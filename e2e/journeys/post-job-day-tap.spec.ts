@@ -130,7 +130,7 @@ async function bottomRowNeverUnderTheBar(page: Page, where: string, touch: boole
   const bar = page.getByTestId("post-job-action-bar");
   // The case under test: the form is complete, so the bar floats.
   await expect(bar, `${where}: the action bar is not floating, so this check would prove nothing`).toHaveCSS("position", "sticky");
-  const calendar = page.getByRole("group", { name: /Date needed/ });
+  const calendar = page.getByRole("group", { name: /^Day/ });
   await expect(calendar.locator("td[data-day]").first(), `${where}: the More dates calendar never mounted`).toBeAttached({ timeout: 30_000 });
   const days = calendar.locator("tbody tr").last().locator("td[data-day]:not([data-outside]) button:not([disabled])");
   const n = await days.count();
@@ -182,7 +182,7 @@ test(title, async ({ browser, request, journey }) => {
   let tapped = 0;
 
   await test.step("every day card takes a finger tap", async () => {
-    const days = page.getByRole("radiogroup", { name: /Date needed/ }).getByRole("radio");
+    const days = page.getByRole("radiogroup", { name: /^Day/ }).getByRole("radio");
     const n = await days.count();
     expect(n, "the day strip has no days").toBeGreaterThan(3);
     for (let i = n - 1; i >= 0; i--) {
@@ -211,14 +211,8 @@ test(title, async ({ browser, request, journey }) => {
     await expect.poll(() => isOn(days.nth(n - 1)), { timeout: 5_000 }).toBe(true);
   });
 
-  await test.step("the When chips and every time chip take a finger tap", async () => {
-    for (const label of ["Flexible", "A set time"]) {
-      const chip = page.getByRole("radio", { name: label, exact: true });
-      await fingerTap(page, chip, `When "${label}"`);
-      await expect.poll(() => isOn(chip), { message: `When "${label}": the tap did not choose it`, timeout: 5_000 }).toBe(true);
-      tapped++;
-    }
-    const times = page.getByRole("radiogroup", { name: /Start time/ }).getByRole("radio");
+  await test.step('every time chip ("Any time that day" included) takes a finger tap', async () => {
+    const times = page.getByRole("radiogroup", { name: /^Time/ }).getByRole("radio");
     const n = await times.count();
     expect(n, "the time chips are missing").toBeGreaterThan(3);
     for (let i = 0; i < n; i++) {
@@ -229,7 +223,7 @@ test(title, async ({ browser, request, journey }) => {
       tapped++;
     }
     // Leave a common time chosen (Other time opened the wheel).
-    const nine = page.getByRole("radiogroup", { name: /Start time/ }).getByRole("radio", { name: "9:00 AM" });
+    const nine = page.getByRole("radiogroup", { name: /^Time/ }).getByRole("radio", { name: "9:00 AM" });
     await fingerTap(page, nine, "time chip 9:00 AM");
     await expect.poll(() => isOn(nine), { timeout: 5_000 }).toBe(true);
   });
@@ -252,7 +246,7 @@ test(title, async ({ browser, request, journey }) => {
     await fingerTap(page, page.getByRole("button", { name: "More dates" }), "More dates");
     tapped += await bottomRowNeverUnderTheBar(page, "375", true);
     // A day past the strip, next month, by finger.
-    const calendar = page.getByRole("group", { name: /Date needed/ });
+    const calendar = page.getByRole("group", { name: /^Day/ });
     await fingerTap(page, calendar.getByRole("button", { name: /Go to the Next Month/i }), "next month");
     const day = calendar.locator("td[data-day]:not([data-outside]) button:not([disabled])").nth(9);
     const iso = await day.evaluate((b) => b.closest("td")?.getAttribute("data-day") ?? "");
@@ -277,8 +271,8 @@ test(title, async ({ browser, request, journey }) => {
     const wide = await openWhenAndWhere(browser, session, true);
     const desk = journey.track("poster-1440", wide.page);
     await expect(desk.getByRole("radiogroup", { name: "Where" }), "no saved address at 1440").toBeVisible({ timeout: 20_000 });
-    await desk.getByRole("radiogroup", { name: /Date needed/ }).getByRole("radio").last().click();
-    await desk.getByRole("radiogroup", { name: /Start time/ }).getByRole("radio", { name: "1:00 PM" }).click();
+    await desk.getByRole("radiogroup", { name: /^Day/ }).getByRole("radio").last().click();
+    await desk.getByRole("radiogroup", { name: /^Time/ }).getByRole("radio", { name: "1:00 PM" }).click();
     await desk.getByRole("button", { name: "More dates" }).click();
     expect(await bottomRowNeverUnderTheBar(desk, "1440", false)).toBeGreaterThan(0);
     await journey.milestone(desk, "post-job-bottom-row-1440");

@@ -6,7 +6,7 @@
  *
  * @mutate src/components/declutter/OrderCardHead.tsx |       <OrderThumb path={order.lines.find((l) => l.photo_path)?.photo_path ?? undefined} />\n |
  * @mutate src/components/declutter/OrderCardHead.tsx | <OrderThumb path={order.lines.find((l) => l.photo_path)?.photo_path ?? undefined} /> | <OrderThumb path={undefined} />
- * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |            WHERE ph.item_id = c.item_id ORDER BY ph.position LIMIT 1) |            WHERE ph.item_id = c.item_id ORDER BY ph.position DESC LIMIT 1)
+ * @mutate supabase/migrations/20261221204001_ftu1150_my_cart_buyer_state.sql |            WHERE ph.item_id = c.item_id ORDER BY ph.position LIMIT 1) |            WHERE ph.item_id = c.item_id ORDER BY ph.position DESC LIMIT 1)
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "@testing-library/react";

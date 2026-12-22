@@ -4,9 +4,9 @@
  * (PAGE_LIFETIME_S, both Stripe pages that open a sale). If the page outlives the stretch, a 30-minute Buy now hold
  * goes back on sale while its page can still be paid. Reads the NEWEST definition (comments blanked).
  *
- * @mutate supabase/migrations/20261101030040_declutter_buy_now_30_minutes.sql |            LEAST(now() + interval '31 minutes', |            LEAST(now() + interval '25 minutes',
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |            LEAST(now() + interval '31 minutes', |            LEAST(now() + interval '25 minutes',
  * @mutate supabase/functions/declutter-checkout/index.ts | const PAGE_LIFETIME_S = 31 * 60; | const PAGE_LIFETIME_S = 45 * 60;
- * @mutate supabase/migrations/20261101030040_declutter_buy_now_30_minutes.sql |                  c.created_at + public.declutter_hold_length(c.price_cents, c.source) + interval '31 minutes')) |                  c.created_at + public.declutter_hold_length(c.price_cents, c.source) + interval '20 minutes'))
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |                  c.created_at + public.declutter_hold_length(c.price_cents, c.source) + interval '31 minutes')) |                  c.created_at + public.declutter_hold_length(c.price_cents, c.source) + interval '20 minutes'))
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const edge = blankComments(readFileSync(join(process.cwd(), "supabase/functions/
 describe("the hold covers the checkout page (BUY-1 race)", () => {
   it("the newest attach stretches every in-cart line by at least the page's lifetime", () => {
     const def = latestFunctionDefs(join(process.cwd(), "supabase/migrations")).get("declutter_attach_checkout_session");
-    expect(def?.file ?? "").toContain("20261101030040_declutter_buy_now_30_minutes.sql");
+    expect(def?.file ?? "").toContain("20261221204002_ftu1062_seller_told_when_payment_page_opens.sql");
     const body = (def?.body ?? "").replace(/\s+/g, " ");
     const page = /const PAGE_LIFETIME_S = (\d+) \* 60;/.exec(edge);
     expect(page, "PAGE_LIFETIME_S in declutter-checkout").not.toBeNull();

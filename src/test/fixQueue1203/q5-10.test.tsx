@@ -99,7 +99,7 @@ describe("Q5-10 offers", () => {
 describe("Q5-10 DEC-099 one seller notice for one auto-accept", () => {
   const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
   const flat = (n: string) => blankSqlComments(defs.get(n)?.stmt ?? "").replace(/\s+/g, " ");
-  const FILE = /20261211200400_q5_10_dec099_auto_accept_one_seller_notice\.sql$/;
+  const FILE = /20261221204002_ftu1062_seller_told_when_payment_page_opens\.sql$/; // FTU-1062 restated take_item
 
   it("the three functions are restated by the new migration (floor)", () => {
     for (const n of ["declutter_take_item", "declutter_make_offer", "declutter_respond_offer"]) {

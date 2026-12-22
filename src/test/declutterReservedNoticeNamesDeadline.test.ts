@@ -6,9 +6,9 @@
  * continue_day_label in America/Chicago, the house style every other dated notice uses.
  * Reads the NEWEST definition of declutter_take_item (effectiveDefs), comments blanked.
  *
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |   RETURNING id, checkout_by INTO v_line, v_by; |   RETURNING id INTO v_line; v_by := now();
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql | offer for "%s". Check out by %s to keep it: choose pickup or delivery | offer for "%s". Check out within 24 hours: choose pickup or delivery
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql | v_title, v_buyer_price, v_by_words) END, | v_title, v_buyer_price, 'soon') END,
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |   RETURNING id, checkout_by INTO v_line, v_by; |   RETURNING id INTO v_line; v_by := now();
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql | offer for "%s". Check out by %s to keep it: choose pickup or delivery | offer for "%s". Check out within 24 hours: choose pickup or delivery
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql | v_title, v_buyer_price, v_by_words) END, | v_title, v_buyer_price, 'soon') END,
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -43,7 +43,7 @@ describe("F481: the reserved notice names the checkout deadline", () => {
   it("the title the readers key on, the seller's notice and the other branches are unchanged", () => {
     expect(take).toContain("'Reserved for you: check out in 24 hours'");
     expect(take).toContain("They have 24 hours to check out and pay. We''ll tell you when they pay.");
-    expect(take).toContain("'Reserved: check out within 30 minutes'");
+    expect(take).not.toContain("'Reserved: check out within 30 minutes'"); // FTU-1062: a Buy now take sends nothing
     expect(take).toContain("'It''s yours: pick a pickup time'");
     expect(blankSqlComments(defs.get("declutter_notice_type")?.stmt ?? "")).toContain("'Reserved for you: check out in 24 hours'");
   });

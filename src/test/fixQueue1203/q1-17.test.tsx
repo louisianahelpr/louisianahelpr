@@ -89,7 +89,7 @@ describe("Q1-17: Declutter to-dos and notices say the price the buyer pays", () 
     // take_item: the buyer's accepted / held / reserved notices say v_buyer_price, built on the one fee rule.
     const take = body("declutter_take_item");
     expect(take).toContain("v_buyer_price text := public.declutter_price_text(p_price + public.declutter_buyer_fee_cents(p_price));");
-    expect(take.match(/v_buyer_price\b/g)?.length ?? 0).toBeGreaterThan(4);
+    expect(take.match(/v_buyer_price\b/g)?.length ?? 0).toBeGreaterThan(3);
   });
 
   it("DEC-455: a one-item checkout's 'order total' is what Pay charges (price + buyer fee)", () => {

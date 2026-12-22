@@ -6,11 +6,11 @@
  * (source 'offer') keeps its strike. The behaviour runs in src/test/pglite/declutterBuyNowNoStrike.pglite.mjs
  * (migration applied 3x; red with NEW_MIGRATION=skip); the screens in declutterTradeViews.test.tsx.
  *
- * @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql |       ELSIF v_line.source = 'buy' THEN |       ELSIF false THEN
- * @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql |     ELSIF r.source = 'buy' THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', 'Check out within 24 hours', |     ELSIF false THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', 'Check out within 24 hours',
- * @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql |     ELSIF r.source = 'buy' THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', '2 hours left to check out', |     ELSIF false THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', '2 hours left to check out',
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |   ELSIF p_source = 'buy' THEN |   ELSIF false THEN
- * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |          CASE WHEN c.swap_id IS NOT NULL THEN 'swap' ELSE c.source END,  -- DB-5; | NULL::text,  -- DB-5;
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |       ELSIF v_line.source = 'buy' THEN |       ELSIF false THEN
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |     ELSIF r.source = 'buy' THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', 'Check out within 24 hours', |     ELSIF false THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', 'Check out within 24 hours',
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |     ELSIF r.source = 'buy' THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', '2 hours left to check out', |     ELSIF false THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', '2 hours left to check out',
+ * @mutate supabase/migrations/20261221204002_ftu1062_seller_told_when_payment_page_opens.sql |   ELSIF p_source = 'buy' THEN |   ELSIF false THEN
+ * @mutate supabase/migrations/20261221204001_ftu1150_my_cart_buyer_state.sql |          CASE WHEN c.swap_id IS NOT NULL THEN 'swap' ELSE c.source END,  -- DB-5; | NULL::text,  -- DB-5;
  * @mutate src/lib/i18n/enDeclBuy.ts | "dbuy.heldUntil": "Held for you until {by}. Not ready? Remove it anytime, no strike.", | "dbuy.heldUntil": "Held for you until {by}. If you don't buy it in time, you get a strike.",
  */
 import { readFileSync } from "node:fs";
@@ -56,15 +56,15 @@ describe("Buy now gives no strike for not paying (DB-5)", () => {
     expect(sweep.match(/RETURNING c\.id, c\.buyer_id, c\.price_cents, c\.source,/g)?.length).toBe(2);
   });
 
-  it("the take notice tells a Buy now buyer there is no strike; an accepted offer's still warns", () => {
+  it("a Buy now take sends no notice at all, so no strike word either; an accepted offer's still warns", () => {
     const take = blankSqlComments(newestFunction("declutter_take_item").body);
     const at = take.indexOf("ELSIF p_source = 'buy' THEN");
     expect(at).toBeGreaterThan(0);
     // Q2731 (20261104124645): the notice block sits one level deeper, inside the bundle-take check.
     const buy = branchAt(take, at, "    ");
-    expect(buy.length).toBeGreaterThan(200);
-    expect(buy).not.toMatch(/strike/i);
-    expect(buy).toMatch(/goes back up for sale/);
+    // FTU-1062 (20261221204002): the buyer is on the checkout page already, and the seller is told when the pay page opens.
+    expect(buy).toMatch(/NULL;/);
+    expect(buy).not.toMatch(/declutter_notify|strike/i);
     expect(take.slice(at + buy.length)).toMatch(/counts as a strike/);
   });
 

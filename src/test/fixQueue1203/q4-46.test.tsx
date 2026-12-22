@@ -175,7 +175,7 @@ describe("Q4-46 SQL: the newest definitions", () => {
   });
 
   it("DEC-234: the full refund shown is computed as the refund sent (prorated fee, capped at the card part, setup share)", () => {
-    expect(defs.get("declutter_full_refund_cents")?.file).toBe(FIX);
+    expect(defs.get("declutter_full_refund_cents")?.file).toBe("20261222200400_v622_not_as_described_full_refund.sql"); // V-622 (owner 2026-12-22) restated it with one new arm
     const f = def("declutter_full_refund_cents");
     expect(f).toContain("public.declutter_card_fee_left(o.card_fee_cents, o.total_cents, public.declutter_delivery_reserved_cents(o.id))");
     expect(f).toContain("public.declutter_order_gift_net_cents(o.id)");

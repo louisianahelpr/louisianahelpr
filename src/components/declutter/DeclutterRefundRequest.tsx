@@ -79,6 +79,13 @@ const reasonWords = (r: RefundReason) => t(`drf.reason.${r}` as MsgKey);
  * it is what was paid for the item. Said the same way, still with no fee name or figure.
  */
 const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "drf.fullWhyItem" : "drf.fullWhy");
+/**
+ * V-622 (owner 2026-12-22): an item that is not as described gives the buyer everything back and the seller covers it.
+ * Read from the server's own two amounts, so the words always match what is sent: until the server's full refund is all
+ * they paid, the "less" sentence stays.
+ */
+const everythingBack = (v: RefundRequestView) => v.never_got_it_refund_cents != null && v.full_refund_cents >= v.never_got_it_refund_cents;
+const everythingWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "drf.everythingItem" : "drf.everything");
 // Audit 11-10 F367/F381/F395: every refund deadline with its date ("Sat, Nov 14, 12:31 PM", Central), never "Sat 12:31 PM".
 const at = orderWhen;
 
@@ -205,6 +212,8 @@ function DeclutterRefundBuyer({ v, who, problemOpen, tookBack }: { v: RefundRequ
       );
     }
     const id = `dcl-refund-${v.order_id}`;
+    // V-622: not as described gives back everything, the amount the server names never_got_it_refund_cents.
+    const notAsDescribed = reason === "not_as_described" && v.never_got_it_refund_cents != null;
     return (
       <fieldset className="space-y-2 rounded-xl border border-border p-3" data-refund-ask="" data-refund-ask-for={v.order_id}>
         <legend className="px-1 text-ds-13 font-semibold">{t("drf.ask")}</legend>
@@ -226,8 +235,8 @@ function DeclutterRefundBuyer({ v, who, problemOpen, tookBack }: { v: RefundRequ
         <div className="space-y-1 text-ds-13" data-refund-ask-facts="">
           <p>{t("drr.answerIn", { who: cap(who) })}</p>
           <p>
-          {t(v.delivery_kept_cents > 0 ? "drf.fullIsKept" : "drf.fullIs", { amount: refundDollars(reason === "not_received" ? v.never_got_it_refund_cents ?? v.full_refund_cents : v.full_refund_cents) })}
-          {reason === "not_received" ? "" : <> <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "}
+          {t(v.delivery_kept_cents > 0 ? "drf.fullIsKept" : "drf.fullIs", { amount: refundDollars(reason === "not_received" || notAsDescribed ? v.never_got_it_refund_cents ?? v.full_refund_cents : v.full_refund_cents) })}
+          {reason === "not_received" ? "" : <> <span data-full-refund-why="">{notAsDescribed ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "}
           {t(reason === "not_received" ? "drf.neverGotSent" : "drf.giveBackFirst", { who })}
           </p>
           <p>{t("drr.heldLine", { who: cap(who) })}</p>
@@ -300,7 +309,7 @@ function DeclutterRefundBuyer({ v, who, problemOpen, tookBack }: { v: RefundRequ
         <div className="space-y-2" data-refund-returning="">
           <NextStep value={returnStep(r, who)} />
           <p className="text-ds-13">
-            {t("drf.agreedYou", { who: cap(who), amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span>
+            {t("drf.agreedYou", { who: cap(who), amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{everythingBack(v) ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span>
             {r.return_way ? "" : ` ${t("drf.giveBackMsg", { who })}`} {t("drf.sentWhenConfirmed", { who })}
           </p>
           <DeclutterReturnBuyer v={v} who={who} />
@@ -381,6 +390,8 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
   const [askingSend, setAskingSend] = useState(false);
   const neverGotIt = v.request?.reason === "not_received";
   const neverGotItCents = v.never_got_it_refund_cents ?? v.full_refund_cents;
+  // V-622: the seller is told, before they answer and before they confirm, that they cover the card network's part.
+  const sellerCovers = v.request?.reason === "not_as_described" && everythingBack(v);
   const canDropOff = v.can_drop_off !== false;
   // Owner 2026-10-21: the amount starts EMPTY.
   const [amount, setAmount] = useState("");
@@ -437,7 +448,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
           onClose={() => setConfirmBack(false)}
           testId="refund-item-back"
         >
-          {t("drf.backBody", { amount: refundDollars(v.full_refund_cents), who })}
+          {t(sellerCovers ? "drf.backBodyCovers" : "drf.backBody", { amount: refundDollars(v.full_refund_cents), who })}
         </ConfirmSheet>
         {(r.return_deadline ?? r.return_by) && <p className="text-ds-12 text-muted-foreground">{t("drf.tapBy", { when: at(r.return_deadline ?? r.return_by ?? "") })}</p>}
       </div>
@@ -469,7 +480,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
             sub: neverGotIt
               ? t("drf.fullSubNever", { who: cap(who), amount: refundDollars(neverGotItCents) })
               // Area 06 L10 (11-18): copy only. "$41 on a $40 item" read as a mistake; the amount now says what it is.
-              : t(v.delivery_kept_cents > 0 ? "drf.fullSubItem" : "drf.fullSubAll", { who: cap(who), amount: refundDollars(v.full_refund_cents) }),
+              : t(sellerCovers ? (v.delivery_kept_cents > 0 ? "drf.fullSubItemCovers" : "drf.fullSubAllCovers") : v.delivery_kept_cents > 0 ? "drf.fullSubItem" : "drf.fullSubAll", { who: cap(who), amount: refundDollars(v.full_refund_cents) }),
           },
           { value: "part", label: t("drf.part"), sub: t("drf.partSub", { who: cap(who) }) },
           { value: "decline", label: t("drf.decline"), sub: t("drf.declineSub", { who: cap(who) }) },
@@ -505,7 +516,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
         testId="refund-answer"
       >
         {choice === "full"
-          ? (neverGotIt ? t("drf.bodyFullNever", { amount: refundDollars(neverGotItCents), who }) : t("drf.bodyFull", { who, amount: refundDollars(v.full_refund_cents) }))
+          ? (neverGotIt ? t("drf.bodyFullNever", { amount: refundDollars(neverGotItCents), who }) : t(sellerCovers ? "drf.bodyFullCovers" : "drf.bodyFull", { who, amount: refundDollars(v.full_refund_cents) }))
           : choice === "part" ? t("drf.bodyPart", { who: cap(who), amount: refundDollars(offerCents ?? 0) })
           : t("drf.bodyNo", { who: cap(who) })}
       </ConfirmSheet>

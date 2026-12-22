@@ -123,6 +123,14 @@ await section("SHO-201: the 5% is on the items plus the shop's own delivery fee"
   check(r[0].r?.premium_cents === 210, "the checkout is told the fee it must charge", r[0].r);
   const old = await refusal(() => order({ delivery: 800, feeOnDelivery: false }));
   check(old === null, "an order placed under the old rule still stands", old);
+  // A deposit alone holds half of every part: 3199 - 1599 = 1600, less 95 tax, 400 delivery and 20 (half of the 40-cent
+  // fee on the delivery) = 1085 (1000 of items + 85 of its fee).
+  const tax = { delivery: 800, tax_cents: 189, total_cents: 3199 };
+  const base = async (x) => (await one("SELECT taxed_base_cents AS b FROM public.shop_refund_amounts($1, 'buyer_cancelled')", [x])).b;
+  const dep = await base(await order({ ...tax, payment_plan: "deposit_50", deposit_cents: 1600, balance_cents: 1599 }));
+  check(dep === 1085, "a deposit's refund reads its tax on the deposit's own items and fee", dep);
+  const full = await base(await order(tax));
+  check(full === 2170, "a fully paid order's base is the items and their fee", full);
 });
 
 const HANDOVER_PHOTO = (id) => `${SELLER}/shops/handover/${id}/a.jpg`;

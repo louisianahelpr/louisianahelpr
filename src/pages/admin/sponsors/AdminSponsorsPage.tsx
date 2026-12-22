@@ -252,7 +252,7 @@ function SignupsView({ data, backend, run }: { data: SponsorAdminData; backend: 
       a.remove();
     } catch (e) {
       report(e, { tags: { area: "sponsor_25days", action: "logo_download" } });
-      errorToast("Couldn't get that logo", { description: userFacingError(e, "Try again in a moment.") });
+      errorToast("Couldn’t get that logo", { description: userFacingError(e, "Try again in a moment.") });
     }
   };
   return (
@@ -324,7 +324,7 @@ function LinksView({ data, run }: { data: SponsorAdminData; run: RunAsync }) {
       setCopied(text);
     } catch {
       // Clipboard blocked (no permission / insecure context): the link is shown on screen to copy by hand.
-      errorToast("Couldn't copy. Select the link and copy it by hand.");
+      errorToast("Couldn’t copy. Select the link and copy it by hand.");
     }
   };
   const add = async () => {

@@ -61,13 +61,13 @@ const AdminExport = () => {
     ]);
     if (error) {
       report(error, { tags: { source: "AdminExport.exportUsers.profiles" } });
-      toast.error(userFacingError(error, "Couldn't export that — try again."));
+      toast.error(userFacingError(error, "Couldn’t export that. Try again."));
       setExporting(null);
       return;
     }
     if (rolesError) {
       report(rolesError, { tags: { source: "AdminExport.exportUsers.roles" } });
-      toast.error(userFacingError(rolesError, "Couldn't export that — try again."));
+      toast.error(userFacingError(rolesError, "Couldn’t export that. Try again."));
       setExporting(null);
       return;
     }
@@ -122,7 +122,7 @@ const AdminExport = () => {
     }
     if (queryErr) {
       report(queryErr, { tags: { source: "AdminExport.exportJobs" } });
-      toast.error(userFacingError(queryErr, "Couldn't export that — try again."));
+      toast.error(userFacingError(queryErr, "Couldn’t export that. Try again."));
       setExporting(null);
       return;
     }
@@ -143,7 +143,7 @@ const AdminExport = () => {
     const { data, error } = await supabase.from("jobs").select("id, title, budget, platform_fee_amount, platform_fee_percent, helper_fee_percent, helper_fee_flat_cents, is_group_job, helpers_needed, helper_id, customer_id, status, updated_at, payment_status, urgent_fee, is_seed").eq("status", "completed");
     if (error) {
       report(error, { tags: { source: "AdminExport.exportEarnings" } });
-      toast.error(userFacingError(error, "Couldn't export that — try again."));
+      toast.error(userFacingError(error, "Couldn’t export that. Try again."));
       setExporting(null);
       return;
     }
@@ -194,12 +194,12 @@ const AdminExport = () => {
     const { data, error } = await supabase.rpc("admin_sales_tax_adjustments", { p_from: from, p_to: to });
     if (error) {
       report(error, { tags: { source: "AdminExport.exportTaxCorrections" } });
-      toast.error(userFacingError(error, "Couldn't export that — try again."));
+      toast.error(userFacingError(error, "Couldn’t export that. Try again."));
       setExporting(null);
       return;
     }
     const rows = (data ?? []) as SalesTaxCorrectionRow[];
-    if (!rows.length) { toast.error("No sales-tax corrections this year: Stripe's Tax report needs none."); setExporting(null); return; }
+    if (!rows.length) { toast.error("No sales-tax corrections this year: Stripe’s Tax report needs none."); setExporting(null); return; }
     await downloadCSV("sales-tax-corrections", SALES_TAX_CORRECTIONS_HEADER, salesTaxCorrectionLines(rows));
     setExporting(null);
   };

@@ -69,7 +69,7 @@ export function ManualVerifyDialog({ profile, onClose, onSuccess }: ManualVerify
       onSuccess?.();
       onClose();
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't verify that account — try again."));
+      toast.error(userFacingError(err, "Couldn’t verify that account. Try again."));
     } finally {
       inFlight.current = false;
       setBusy(false);

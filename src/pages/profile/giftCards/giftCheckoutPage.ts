@@ -1,7 +1,7 @@
 import { functionErrorMessage } from "@/lib/supabaseResult";
 import { checkoutPageFrom, type CheckoutPage } from "@/lib/payments/checkoutPage";
 
-const START_FAILED = "Couldn't start your gift card. Please try again.";
+const START_FAILED = "Couldn’t start your gift card. Try again.";
 
 /**
  * Read create-gift-card-checkout's answer into the gift's payment page: Stripe's hosted page (`{ url }`, always in the

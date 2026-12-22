@@ -39,7 +39,7 @@ export function DeclutterManagers({ userId }: { userId: string }) {
 
   const end = async (grantId: string) => {
     const why = note.trim();
-    if (!why) return void toast.error("Say why you're ending it first.");
+    if (!why) return void toast.error("Say why you’re ending it first.");
     setSaving(true);
     try {
       await endManagerGrant(grantId, why);

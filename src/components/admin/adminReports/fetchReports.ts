@@ -7,7 +7,7 @@ import type { ReportQueueFilter } from "@/components/admin/adminQueueKeys";
 import { hydrateReportedListings, listingCanComeDown, listingSaleCanStop, listingSubject, LISTING_REPORT } from "@/components/admin/adminReports/reportedListings";
 import { hydrateReportedWanted, wantedSubject, WANTED_REPORT } from "@/components/admin/adminReports/reportedWanted";
 import { hydrateReportedQuestions, isQuestionReport, questionAuthor, questionShopId, questionSubject } from "@/components/admin/adminReports/reportedQuestions";
-import { hydrateReportedShops, isShopReport, shopSubject } from "@/components/admin/adminReports/reportedShops";
+import { hydrateReportedShops, isShopReport, reportedShopFor, shopSubject } from "@/components/admin/adminReports/reportedShops";
 import { hydrateReportedHomes, homeSubject, HOME_LISTING_REPORT, HOME_TALK_MESSAGE_REPORT } from "@/components/admin/adminReports/reportedHomes";
 import { hydrateReportedJobWords, isJobWordsReport, jobWordsSubject } from "@/components/admin/adminReports/reportedJobWords";
 import type { Report } from "@/components/admin/adminReports/reportType";
@@ -102,7 +102,7 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       : r.reported_type === LISTING_REPORT ? listings.get(r.reported_id)?.seller_id ?? null
       : r.reported_type === WANTED_REPORT ? wantedPosts.get(r.reported_id)?.poster_id ?? null
       : isQuestionReport(r.reported_type) ? questionAuthor(r.reported_type, questions.get(r.reported_id))
-      : isShopReport(r.reported_type) ? shops.get(r.reported_id)?.owner_id ?? null
+      : isShopReport(r.reported_type) ? reportedShopFor(r, shops)?.owner_id ?? null
       : r.reported_type === HOME_LISTING_REPORT ? homes.get(r.reported_id)?.owner_id ?? null
       : isJobWordsReport(r.reported_type) ? jobWords.get(r.reported_id)?.author ?? null
       : r.reported_type === "job" ? jobPoster.get(r.reported_id) ?? null
@@ -169,7 +169,7 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       if (r.reported_type === LISTING_REPORT) return listingSubject(listings.get(r.reported_id), listingsFailed);
       if (r.reported_type === WANTED_REPORT) return wantedSubject(wantedPosts.get(r.reported_id), wantedFailed);
       if (isQuestionReport(r.reported_type)) return questionSubject(r.reported_type, questions.get(r.reported_id), questionsFailed);
-      if (isShopReport(r.reported_type)) return shopSubject(r.reported_type, shops.get(r.reported_id), shopsFailed);
+      if (isShopReport(r.reported_type)) return shopSubject(r.reported_type, reportedShopFor(r, shops), shopsFailed);
       if (r.reported_type === HOME_LISTING_REPORT) return homeSubject(homes.get(r.reported_id), homesFailed);
       if (r.reported_type === HOME_TALK_MESSAGE_REPORT) return "Homes message";
       if (isJobWordsReport(r.reported_type)) return jobWordsSubject(r.reported_type, jobWords.get(r.reported_id), jobWordsFailed, nameFor, (id) => (id ? jobTitles.get(id) : undefined));
@@ -184,7 +184,7 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       reported_wanted: r.reported_type === WANTED_REPORT ? wantedPosts.get(r.reported_id) : undefined,
       reported_question_gone: isQuestionReport(r.reported_type) && questions.get(r.reported_id)?.removed === true,
       reported_review_shop_id: questionShopId(r.reported_type, questions.get(r.reported_id)),
-      reported_shop: isShopReport(r.reported_type) ? shops.get(r.reported_id) : undefined,
+      reported_shop: isShopReport(r.reported_type) ? reportedShopFor(r, shops) : undefined,
       reported_home: r.reported_type === HOME_LISTING_REPORT ? homes.get(r.reported_id) : undefined,
       reported_name: subjectFor(r),
       // Deleted actors cannot receive a message — the notification would
@@ -208,7 +208,7 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
         || (r.reported_type === LISTING_REPORT && listings.get(r.reported_id)?.is_seed === true)
         || (r.reported_type === WANTED_REPORT && wantedPosts.get(r.reported_id)?.is_seed === true)
         || (isQuestionReport(r.reported_type) && questions.get(r.reported_id)?.is_seed === true)
-        || (isShopReport(r.reported_type) && shops.get(r.reported_id)?.is_seed === true)
+        || (isShopReport(r.reported_type) && reportedShopFor(r, shops)?.is_seed === true)
         // A Homes listing has no is_seed of its own: a test owner's listing is test data.
         || (r.reported_type === HOME_LISTING_REPORT && seedIds.has(homes.get(r.reported_id)?.owner_id ?? ""))
         || (r.reporter_id !== null && seedIds.has(r.reporter_id))

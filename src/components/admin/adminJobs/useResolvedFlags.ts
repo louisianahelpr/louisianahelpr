@@ -3,12 +3,15 @@
 // the audit row), so every admin and every device sees the same Flagged count and Resolved tab. It used to live in this
 // browser's localStorage only.
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
+import { flaggedJobCountKey } from "@/components/admin/adminRailBadges";
 import { rpcErrorMessage } from "@/components/admin/adminRpcErrorCopy";
 
 export function useResolvedFlags() {
+  const qc = useQueryClient();
   const [resolvedFlags, setResolvedFlags] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -19,7 +22,7 @@ export function useResolvedFlags() {
       if (error) {
         // Not blank-and-silent: the admin is told the Resolved marks could not be read (every flag then shows).
         report(error, { severity: "warning", tags: { source: "AdminJobs.resolvedFlags" } });
-        toast.error("Couldn't load which flags were reviewed. Every flag shows until you refresh.");
+        toast.error("Couldn’t load which flags were reviewed. Every flag shows until you refresh.");
         return;
       }
       setResolvedFlags(new Set((data ?? []).map((r) => r.job_id)));
@@ -37,8 +40,11 @@ export function useResolvedFlags() {
       report(error, { tags: { source: "AdminJobs.setFlagReview" }, context: { jobId, reviewed } });
       setResolvedFlags(before);
       toast.error(rpcErrorMessage("admin_set_job_flag_review", error)
-        ?? (reviewed ? "Couldn't mark that flag reviewed. Try again." : "Couldn't re-open that flag. Try again."));
+        ?? (reviewed ? "Couldn’t mark that flag reviewed. Try again." : "Couldn’t re-open that flag. Try again."));
+      return;
     }
+    // JOB-582: the Jobs number in the rail is this same list, so it moves with the tap.
+    void qc.invalidateQueries({ queryKey: flaggedJobCountKey });
   };
 
   const markFlagResolved = (jobId: string) => { void write(jobId, true); };

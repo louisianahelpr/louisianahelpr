@@ -87,7 +87,7 @@ const AdminSettings = () => {
       .maybeSingle();
     if (error) {
       console.error("[AdminSettings] loadSettings:", error);
-      toast.error("Couldn't load platform settings — refresh to retry.");
+      toast.error("Couldn’t load platform settings. Refresh to retry.");
     } else if (data) {
       const row = data as typeof data & { min_supported_build?: number | null };
       setCustomerFee(String(data.customer_fee_percent ?? 10));
@@ -137,9 +137,9 @@ const AdminSettings = () => {
     } catch (err: unknown) {
       setSavingMinBuild(false);
       if ((err as CaughtErr)?.code === "42703") {
-        toast.error("This setting isn't live yet — the latest database update is still deploying. Try again in a few minutes.");
+        toast.error("This setting isn’t live yet. The latest database update is still deploying. Try again in a few minutes.");
       } else {
-        toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn't save that setting — try again.")));
+        toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn’t save that setting. Try again.")));
       }
       return;
     }
@@ -199,9 +199,9 @@ const AdminSettings = () => {
     } catch (err: unknown) {
       setSavingCaps(false);
       if ((err as CaughtErr)?.code === "42703") {
-        toast.error("These settings aren't live yet — the latest database update is still deploying. Try again in a few minutes.");
+        toast.error("These settings aren’t live yet. The latest database update is still deploying. Try again in a few minutes.");
       } else {
-        toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn't save that setting — try again.")));
+        toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn’t save that setting. Try again.")));
       }
       return;
     }
@@ -241,7 +241,7 @@ const AdminSettings = () => {
       );
     } catch (err: unknown) {
       setSavingWebhook(false);
-      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn't save that setting — try again.")));
+      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn’t save that setting. Try again.")));
       return;
     }
     setSavingWebhook(false);
@@ -257,7 +257,7 @@ const AdminSettings = () => {
 
     if (rolesError) {
       console.error("[AdminSettings] loadAdmins roles:", rolesError);
-      toast.error("Couldn't load admin list — refresh to retry.");
+      toast.error("Couldn’t load admin list. Refresh to retry.");
       setAdminsLoading(false);
       return;
     }
@@ -301,7 +301,7 @@ const AdminSettings = () => {
 
     if (error) {
       console.error("[AdminSettings] searchUsers:", error);
-      toast.error(userFacingError(error, "Couldn't search users — try again."));
+      toast.error(userFacingError(error, "Couldn’t search users. Try again."));
       setSearching(false);
       return;
     }
@@ -337,7 +337,7 @@ const AdminSettings = () => {
         .json()
         .then((j: { error?: string }) => j?.error)
         .catch(() => undefined);
-      toast.error(detail || "Couldn't add the admin — try again.");
+      toast.error(detail || "Couldn’t add the admin. Try again.");
     } else {
       await loadAdmins();
       setSearchResults((prev) => prev.filter((p) => p.user_id !== profile.user_id));
@@ -349,7 +349,7 @@ const AdminSettings = () => {
     // Get current user to prevent self-removal
     const { data: { user } } = await supabase.auth.getUser();
     if (user?.id === admin.user_id) {
-      toast.error("You can't remove yourself as admin.");
+      toast.error("You can’t remove yourself as admin.");
       return;
     }
 
@@ -383,7 +383,7 @@ const AdminSettings = () => {
       await logAdminAction("remove_admin", "user", admin.user_id, { name: admin.name });
       await loadAdmins();
     } catch (err) {
-      toast.error(mutationErrorMessage(err, "Couldn't remove the admin — try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t remove the admin. Try again."));
     }
     setRemoving(null);
     setConfirmRemove(null);

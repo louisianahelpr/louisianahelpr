@@ -10,6 +10,7 @@
  */
 import { forwardRef, lazy, Suspense, useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { Info } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import type { Handover } from "@/lib/declutter/api";
 import { t, useLanguage } from "@/lib/i18n/language";
@@ -66,17 +67,22 @@ function InfoTip({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Line({ label, tip, value, data }: { label: string; tip: string; value: ReactNode; data: string }) {
+function Line({ label, tip, more, value, data }: { label: string; tip: string; more?: ReactNode; value: ReactNode; data: string }) {
   return (
     <div className="flex items-center justify-between gap-3" data-summary-line={data}>
       <dt className="flex min-w-0 items-center gap-0.5">
         <span>{label}</span>
-        <InfoTip label={label}>{tip}</InfoTip>
+        <InfoTip label={label}>{tip}{more}</InfoTip>
       </dt>
       <dd className="shrink-0 font-semibold tabular-nums text-foreground">{value}</dd>
     </div>
   );
 }
+
+/** FTU-0801 (audit 12-3): the fee tip ends with the way to the Fees page, where every fee is listed. */
+const FeesLink = () => (
+  <Link to="/fees" className="mt-1 flex min-h-11 items-center font-semibold text-foreground underline underline-offset-2" data-summary-fees-link="">{t("dbuy.tip.allFees")}</Link>
+);
 
 const PICKUP_WAYS: Handover[] = ["porch", "pickup_home", "meetup"];
 
@@ -107,7 +113,7 @@ export function CheckoutPriceSummary({
     <dl className="space-y-2.5" data-checkout-price-summary="">
       <Line data="items" label={itemCount > 1 ? t("dbuy.sum.items", { n: itemCount }) : t("dbuy.sum.item")} tip={tipWords("items")} value={exact(itemsCents)} />
       {discountCents > 0 && <Line data="discount" label={t("dbuy.sum.discount")} tip={tipWords("discount")} value={`−${exact(discountCents)}`} />}
-      <Line data="service-fee" label={t("dbuy.sum.serviceFee")} value={exact(serviceFeeCents)}
+      <Line data="service-fee" label={t("dbuy.sum.serviceFee")} value={exact(serviceFeeCents)} more={<FeesLink />}
         tip={way === "seller_delivery" ? tipWords("serviceFeeSellerDelivery") : way === "ship" ? tipWords("serviceFeeShip") : tipWords("serviceFee")} />
       {/* A delivery or postage not priced yet has no line: the Total says "+ delivery" until it is. */}
       {way && !unpriced && (

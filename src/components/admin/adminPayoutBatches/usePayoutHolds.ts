@@ -59,7 +59,7 @@ export function usePayoutHolds(adminId: string | undefined) {
       return true;
     } catch (err: unknown) {
       report(err, { tags: { source: `AdminPayoutBatches.${label}` } });
-      toast.error(copyFor(err) ?? userFacingError(err, "Couldn't update that payout hold — try again."));
+      toast.error(copyFor(err) ?? userFacingError(err, "Couldn’t update that payout hold. Try again."));
       return false;
     }
   };

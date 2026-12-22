@@ -115,7 +115,7 @@ export function AutoRestrictedRail({ onReview, onChange }: AutoRestrictedRailPro
         rejectedMessage: "The restriction wasn't reversed — this account is unchanged. Check your admin permissions and try again.",
       }));
     } catch (err) {
-      toast.error(mutationErrorMessage(err, "Couldn't reverse that restriction — try again."));
+      toast.error(mutationErrorMessage(err, "Couldn’t reverse that restriction. Try again."));
       setReversing(null);
       return;
     }

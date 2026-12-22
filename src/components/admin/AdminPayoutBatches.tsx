@@ -195,7 +195,7 @@ const AdminPayoutBatches = () => {
       qc.invalidateQueries({ queryKey });
     } catch (err: unknown) {
       report(err, { tags: { source: "AdminPayoutBatches.triggerPayout" } });
-      toast.error(userFacingError(err, "Couldn't trigger that payout — try again."));
+      toast.error(userFacingError(err, "Couldn’t trigger that payout. Try again."));
     } finally {
       setPaying(null);
     }
@@ -272,7 +272,7 @@ const AdminPayoutBatches = () => {
         sent.people += 1; sent.dollars += Number(batch.total_payout || 0);
       } catch (err: unknown) {
         report(err, { tags: { source: "AdminPayoutBatches.triggerBulkPayout" } });
-        toast.error(userFacingError(err, `Couldn't process the payout for ${batch.helper_name} — try again?`));
+        toast.error(userFacingError(err, `Couldn’t process the payout for ${batch.helper_name}. Try again.`));
       }
     }
     setBulkPaying(false);

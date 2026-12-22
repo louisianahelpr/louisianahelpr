@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowBigUp, Eye, EyeOff, Check, X } from "lucide-react";
 import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
+import { signupChoiceWaiting, takeOAuthRedirectError } from "@/lib/oauthRedirectError";
 import { OrRule } from "@/components/auth/OrRule";
 import { SOCIAL_SIGN_IN_ENABLED } from "@/lib/socialAuth";
 import { AuthModeTabs } from "@/components/auth/AuthModeTabs";
@@ -114,6 +115,11 @@ export function SignupStep1({
   // pointing them at the one thing they still have to do. `nudgeKey` re-mounts
   // the animation so repeated taps replay the shake.
   const { lang, t } = useLanguage();
+  // FTU-0004: an Apple/Google tap here that matched no account comes back here to be asked (ProtectedRoute sends it).
+  const [accountChoice] = useState(() => {
+    const back = signupChoiceWaiting() ? takeOAuthRedirectError() : null;
+    return back?.choice ? { ...back.choice, provider: back.provider } : null;
+  });
   const [nudgeKey, setNudgeKey] = useState(0);
   // Set once "Create account" is tapped — lets the email field surface a "required"
   // error even before the user has typed anything.
@@ -327,7 +333,12 @@ export function SignupStep1({
           )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="password" className={labelCls}>{t("login.password")}</Label>
+          {/* V-069 (visual audit 12-3): the one shared strength meter rides the label's row, so its reserved slot leaves
+              no blank line between the rules and the referral toggle. Nothing moves when the first key is typed. */}
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="password" className={labelCls}>{t("login.password")}</Label>
+            <div className="w-32 shrink-0" data-signup-strength=""><PasswordStrengthMeter password={password} /></div>
+          </div>
           <div className="relative">
             <Input ref={passwordRef} id="password" type={showPassword ? "text" : "password"} enterKeyHint="next" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={onPasswordKeyDown} onKeyUp={trackCaps} required minLength={PASSWORD_MIN_LENGTH} aria-invalid={passwordError} aria-describedby={passwordError ? "signup-password-error" : undefined}
               className={`${inputCls} pr-10 ${passwordError ? "!border-destructive focus-visible:!border-destructive" : ""}`} autoComplete="new-password" {...{ passwordrules: NEW_PASSWORD_RULES }} />
@@ -357,8 +368,6 @@ export function SignupStep1({
               unmet, each gone once met. Audit 11-30 #2: after "Create account" the red line points at the list ("Finish the
               password rules below.") instead of repeating a rule the list already shows. */}
           <PasswordRuleList password={password} />
-          {/* The one shared strength meter (also on Reset password). */}
-          <PasswordStrengthMeter password={password} />
         </div>
         {/* Collapsed by default so it costs nothing to the many who have none; open when a `?ref=` link brought one,
             so the person sees what will be sent. */}
@@ -466,7 +475,7 @@ export function SignupStep1({
       {SOCIAL_SIGN_IN_ENABLED && (
         <>
           <OrRule />
-          <SocialAuthButtons />
+          <SocialAuthButtons intent="signup" initialChoice={accountChoice} />
         </>
       )}
 

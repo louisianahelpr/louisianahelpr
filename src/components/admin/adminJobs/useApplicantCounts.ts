@@ -25,7 +25,7 @@ export function useApplicantCounts(jobIds: string[]): Map<string, number> | null
       const failed = results.find((r) => r.error);
       if (failed?.error) {
         console.error("[AdminJobs] applicant counts:", failed.error);
-        toast.error("Couldn't load applicant counts — refresh to retry.");
+        toast.error("Couldn’t load applicant counts. Refresh to retry.");
         return;
       }
       setCounts(new Map(ids.map((id, i) => [id, results[i].count ?? 0])));

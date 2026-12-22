@@ -76,7 +76,7 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
       setReason("");
       onClose();
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn't delete that account — try again."));
+      toast.error(userFacingError(err, "Couldn’t delete that account. Try again."));
     } finally {
       setDeleting(false);
     }

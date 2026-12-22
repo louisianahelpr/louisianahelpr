@@ -66,7 +66,7 @@ function Person({ label, id, name }: { label: string; id: string | null; name: s
 function OrderRow({ o, x }: { o: AdminDeclutterOrder; x?: AdminOrderExtras }) {
   const copy = async () => {
     if (await copyToClipboard(o.order_id)) toast("Order id copied.");
-    else toast.error("Couldn't copy. Select the id and copy it by hand.");
+    else toast.error("Couldn’t copy. Select the id and copy it by hand.");
   };
   const unfinished = UNFINISHED.has(o.status);
   return (

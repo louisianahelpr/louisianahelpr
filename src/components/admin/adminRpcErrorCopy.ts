@@ -112,6 +112,17 @@ export const ADMIN_RPC_ERROR_COPY = {
     shop_not_found: "This shop is gone. Refresh the reports list.",
     own_shop: "Another admin must act on your own shop.",
   },
+  // SHO-391: a reported shop chat message, read with the lines around it and removed.
+  shops_admin_talk_context: {
+    not_admin: "Only an admin can do that.",
+    account_restricted: "Your account is restricted, so this can't be done right now.",
+    message_not_reported: "This message is gone, or its report is. Refresh the reports list.",
+  },
+  shops_admin_remove_talk_message: {
+    not_admin: "Only an admin can do that.",
+    account_restricted: "Your account is restricted, so this can't be done right now.",
+    message_not_reported: "This message is gone, or its report is. Refresh the reports list.",
+  },
   shops_admin_set_hidden: {
     account_restricted: "Your account is restricted, so this can't be done right now.",
     feature_disabled: "Shops isn't on for your account, so shops can't be hidden.",

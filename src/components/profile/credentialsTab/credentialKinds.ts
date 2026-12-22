@@ -1,4 +1,5 @@
 /* Shared by CredentialsTab and its CredentialCard (moved out of CredentialsTab.tsx unchanged, Q806). */
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export type Kind = "license" | "insurance";
 
@@ -44,6 +45,8 @@ export const KIND_NOUN: Record<Kind, string> = {
   license: "license",
   insurance: "insurance",
 };
+/** FTU-0630: the same noun in the reader's language, for a line that names the document. */
+export const kindNoun = (kind: Kind) => wordInLang(`jt.cred.noun.${kind}`, KIND_NOUN[kind]);
 // Control-position nouns.
 export const KIND_NOUN_TITLE: Record<Kind, string> = {
   license: "License",

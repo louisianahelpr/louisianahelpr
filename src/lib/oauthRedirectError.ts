@@ -52,6 +52,8 @@ export type OAuthRedirectError = {
    * person chooses: an existing account, or a new one.
    */
   choice?: AccountChoiceRef;
+  /** FTU-0004: the tap was on Create account, so the question opens there, not on "Welcome back". */
+  intent?: "signup";
 };
 
 /** The pending choice the server recorded (public.social_signup_choices). */
@@ -192,12 +194,12 @@ export function socialAuthErrorCopy(
  * marker scoped by time alone captured an expired /reset-password link's
  * error in the same tab).
  */
-export function markOAuthPending(provider: OAuthProvider, path: string): void {
+export function markOAuthPending(provider: OAuthProvider, path: string, intent?: "signup"): void {
   try {
     // Fixed literals only (CodeQL js/clear-text-storage-of-sensitive-data): the
     // provider may have been read back from an OAuth error.
     const safeProvider: OAuthProvider = provider === "apple" ? "apple" : "google";
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ provider: safeProvider, path, at: Date.now() }));
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ provider: safeProvider, path, at: Date.now(), ...(intent === "signup" ? { intent: "signup" } : {}) }));
   } catch {
     // Silent by design: storage blocked (private mode, site data off). The
     // sign-in still proceeds; only the failure explanation is lost, and the
@@ -205,14 +207,14 @@ export function markOAuthPending(provider: OAuthProvider, path: string): void {
   }
 }
 
-function readPending(): { provider: OAuthProvider; path: string; at: number } | null {
+function readPending(): { provider: OAuthProvider; path: string; at: number; intent?: "signup" } | null {
   try {
     const raw = sessionStorage.getItem(PENDING_KEY);
     if (!raw) return null;
-    const v = JSON.parse(raw) as { provider?: unknown; path?: unknown; at?: unknown };
+    const v = JSON.parse(raw) as { provider?: unknown; path?: unknown; at?: unknown; intent?: unknown };
     if ((v.provider !== "apple" && v.provider !== "google") || typeof v.at !== "number") return null;
     if (typeof v.path !== "string" || !v.path.startsWith("/")) return null;
-    return { provider: v.provider, path: v.path, at: v.at };
+    return { provider: v.provider, path: v.path, at: v.at, ...(v.intent === "signup" ? { intent: "signup" as const } : {}) };
   } catch {
     // Silent by design: an unreadable or corrupt marker means "no web OAuth
     // attempt we can vouch for", which is the safe answer — capture skips.
@@ -270,7 +272,7 @@ export function captureOAuthRedirectError(loc: Location = window.location, hist:
   // Q446 first: GoTrue sends the hook's refusal as error=access_denied with
   // no error_code, which the generic map below reads as "declined".
   const choice = parseAccountChoice(description);
-  if (choice) return hold(loc, hist, query, hash, { provider: pending.provider, code: "account_choice", message: ACCOUNT_CHOICE_COPY, choice });
+  if (choice) return hold(loc, hist, query, hash, { provider: pending.provider, code: "account_choice", message: ACCOUNT_CHOICE_COPY, choice, ...(pending.intent ? { intent: pending.intent } : {}) });
   const code = get("error_code") || get("error") || "unspecified";
   const copy = socialAuthErrorCopy(pending.provider, code, description);
   const message = copy ?? `${label(pending.provider)} sign-in didn't work — give it another try?`;
@@ -348,6 +350,14 @@ export function takeOAuthRedirectError(): OAuthRedirectError | null {
   captured = null;
   if (out && Date.now() - capturedAt > CAPTURED_MAX_AGE_MS) return null;
   return out;
+}
+
+/**
+ * FTU-0004: is a "have you been here before?" question from a Create account tap waiting? Peek only (ProtectedRoute
+ * asks while it renders); SignupStep1 takes it.
+ */
+export function signupChoiceWaiting(): boolean {
+  return captured?.intent === "signup" && !!captured.choice && Date.now() - capturedAt <= CAPTURED_MAX_AGE_MS;
 }
 
 // Boot side effect: main.tsx imports this module for exactly this call.

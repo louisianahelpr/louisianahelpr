@@ -1,5 +1,6 @@
-import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { payoutNeedsAdmin, refundNeedsAdmin } from "@/components/admin/shopsQueueNeeds";
+import { useEffect, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
@@ -19,11 +20,11 @@ import { DOUBT_CHECK_KINDS } from "@/components/admin/banEvasionKinds";
  */
 export const ADMIN_QUEUE_IDS = [
   "idvreview", "credentials", "exceptions", "stalled",
-  "fraud", "banreview", "disputes", "reports", "support", "declutter", "shops",
+  "fraud", "banreview", "disputes", "reports", "support", "declutter", "shops", "payouts",
 ] as const;
 
 /** Every queue's open count (useAdminPendingCounts). Absent = not loaded / unreadable. */
-export type PendingCounts = { stalled?: number; disputes?: number; reports?: number; support?: number; declutter?: number; shops?: number } & QueueCounts;
+export type PendingCounts = { stalled?: number; disputes?: number; reports?: number; support?: number; declutter?: number; shops?: number; jobs?: number; payouts?: number } & QueueCounts;
 
 /**
  * The number on each admin rail row (mobile AdminSidebar, and the desktop left
@@ -31,7 +32,7 @@ export type PendingCounts = { stalled?: number; disputes?: number; reports?: num
  * src/test/adminNavPendingBadges.test.ts.
  *
  * A queue row shows its open count; any other row shows Admin.tsx's "new since
- * you last looked" number (Jobs, Referrals, Subscriptions).
+ * you last looked" number (Referrals, Subscriptions), except Jobs (JOB-582).
  */
 export function adminBadgeFor(
   id: string,
@@ -58,7 +59,12 @@ export function adminBadgeFor(
   if (id === "declutter" && (openQueues.declutter ?? 0) > 0) return openQueues.declutter;
   // SHO-459: the Shops view's waiting work: open problems, held items and paperwork to check (useShopsQueueCount).
   if (id === "shops" && (openQueues.shops ?? 0) > 0) return openQueues.shops;
+  // JOB-583: money held for a person to look at. It never pays itself.
+  if (id === "payouts" && (openQueues.payouts ?? 0) > 0) return openQueues.payouts;
   if ((ADMIN_QUEUE_IDS as readonly string[]).includes(id)) return undefined;
+  // JOB-582: live jobs with an unreviewed moderation flag, never "new since you looked". Jobs is a list, not a queue
+  // row, so it is not in ADMIN_QUEUE_IDS, but its number behaves like one: a visit does not clear it.
+  if (id === "jobs") return (openQueues.jobs ?? 0) > 0 ? openQueues.jobs : undefined;
   const uc = unreadCounts[id];
   if (uc && uc > 0) return uc;
   return undefined;
@@ -66,7 +72,7 @@ export function adminBadgeFor(
 
 /** The number on the collapsed "Admin" row: everything waiting, across every queue. */
 export function adminPendingTotal(openQueues: PendingCounts): number {
-  return ADMIN_QUEUE_IDS.reduce((sum, id) => sum + (openQueues[id] ?? 0), 0);
+  return ADMIN_QUEUE_IDS.reduce((sum, id) => sum + (openQueues[id] ?? 0), 0) + (openQueues.jobs ?? 0);
 }
 
 /**
@@ -322,13 +328,14 @@ function useDeclutterQueueCount(enabled: boolean) {
 }
 
 /**
- * SHO-459 (fix queue 12-03): the Shops row's number. Open problems (shops_admin_queue, the Problems card's read),
+ * SHO-459 (fix queue 12-03): the Shops row's number. Open problems plus (SHO-515) refunds and
+ * payouts a person has to decide (shops_admin_queue, the read under the Problems, Refunds and Payouts cards),
  * items waiting for a check (shops_admin_pending_items, the review card's read) and permits plus Secretary of State
  * numbers waiting (shops_admin_paperwork, the paperwork card's read), test rows left out as each card leaves them out.
  * Each key sits under its card's own prefix, so a decision there refreshes the badge. Every read is behind the
  * 'shops' switch, so with it off for this admin nothing is read and it counts as none. A failed read throws.
  */
-function useShopsQueueCount(enabled: boolean) {
+export function useShopsQueueCount(enabled: boolean) {
   const on = useFeature("shops") && enabled;
   const opts = { enabled: on, staleTime: 60_000 } as const;
   const notSeed = (r: { is_seed?: boolean | null }) => r.is_seed !== true;
@@ -337,7 +344,12 @@ function useShopsQueueCount(enabled: boolean) {
     queryKey: ["admin-shops-queue", "rail-count"],
     queryFn: async () => {
       const res = await supabase.rpc("shops_admin_queue");
-      let data: { problems?: { is_seed?: boolean | null }[] } | null;
+      type Seed = { is_seed?: boolean | null };
+      let data: {
+        problems?: Seed[];
+        refunds?: (Seed & { status: string; attempts: number })[];
+        payouts?: (Seed & { status: string; attempts: number; on_hold: boolean })[];
+      } | null;
       try {
         data = unwrap(res) as unknown as typeof data;
       } catch (thrown) {
@@ -347,7 +359,9 @@ function useShopsQueueCount(enabled: boolean) {
         if (words && thrown instanceof Error && Object.isExtensible(thrown)) Object.assign(thrown, { userMessage: words });
         throw thrown;
       }
-      return (data?.problems ?? []).filter(notSeed).length;
+      return (data?.problems ?? []).filter(notSeed).length
+        + (data?.refunds ?? []).filter((r) => notSeed(r) && refundNeedsAdmin(r)).length
+        + (data?.payouts ?? []).filter((p) => notSeed(p) && payoutNeedsAdmin(p)).length;
     },
   });
   const items = useQuery({
@@ -375,6 +389,86 @@ function useShopsQueueCount(enabled: boolean) {
   return { data, isError: on && (problems.isError || items.isError || paperwork.isError) };
 }
 
+/** JOB-583: what admin_queue_counts() answers. null = that one count could not be read (never 0). */
+type ServerCounts = Partial<Record<
+  | "stalled" | "banreview" | "credentials" | "exceptions" | "fraud" | "idvreview" | "disputes" | "support" | "reports"
+  | "payouts" | "jobs" | "declutter_problems" | "declutter_flagged" | "declutter_held" | "declutter_ship_claims" | "shops",
+  number | null
+>>;
+
+export const ADMIN_QUEUE_COUNTS_KEY = ["admin-queue-counts"] as const;
+
+/**
+ * JOB-583: every queue's count from ONE read (was 20+ on every page). null while the server does not have the function
+ * yet, and then each queue's own read below answers instead.
+ *
+ * Every screen refreshes the nav by invalidating its own queue's prefix. Those prefixes still hold the per-queue
+ * queries below (idle when the one read works), so an invalidation reaching any of them re-reads the counts.
+ */
+function useServerCounts(enabled: boolean) {
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (!enabled) return;
+    return qc.getQueryCache().subscribe((event) => {
+      if (event.type !== "updated" || event.action.type !== "invalidate") return;
+      const key = event.query.queryKey;
+      const railOnly = key[key.length - 1] === "rail-count" || key[key.length - 1] === "open-count" || key[key.length - 1] === "flagged-count";
+      const watched = railOnly || key[0] === "admin-support" || key[0] === "admin-reports"
+        || (key[0] === "admin" && (key[1] === "payouts-held-for-review" || key[1] === "job-payout-holds"));
+      if (!watched) return;
+      // An idle query stays "invalidated" and would never announce the next decision.
+      if (event.query.isDisabled()) event.query.setState({ ...event.query.state, isInvalidated: false });
+      void qc.invalidateQueries({ queryKey: ADMIN_QUEUE_COUNTS_KEY }, { cancelRefetch: false });
+    });
+  }, [qc, enabled]);
+  return useQuery({
+    queryKey: ADMIN_QUEUE_COUNTS_KEY,
+    queryFn: async (): Promise<ServerCounts | null> => {
+      const res = await supabase.rpc("admin_queue_counts");
+      if (isMissingRpcNamed(res.error, "admin_queue_counts")) return null;
+      return (unwrap(res) ?? null) as ServerCounts | null;
+    },
+    enabled,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+  });
+}
+
+/** The nav's numbers from the one read. A part that is switched off is not asked for, so it is not "unknown" either. */
+export function countsFromServer(c: ServerCounts, on: { declutter: boolean; shipping: boolean; shops: boolean }): { data: PendingCounts; isError: boolean } {
+  const n = (v: number | null | undefined) => v ?? undefined;
+  const declutterParts = [c.declutter_problems, c.declutter_flagged, ...(on.declutter ? [c.declutter_held] : []), ...(on.shipping ? [c.declutter_ship_claims] : [])];
+  const single = [c.stalled, c.banreview, c.credentials, c.exceptions, c.fraud, c.idvreview, c.disputes, c.support, c.reports, c.payouts, c.jobs];
+  return {
+    data: {
+      stalled: n(c.stalled), banreview: n(c.banreview), credentials: n(c.credentials), exceptions: n(c.exceptions), fraud: n(c.fraud),
+      idvreview: n(c.idvreview), disputes: n(c.disputes), support: n(c.support), reports: n(c.reports), payouts: n(c.payouts), jobs: n(c.jobs),
+      declutter: c.declutter_problems == null ? undefined : declutterParts.reduce<number>((sum, v) => sum + (v ?? 0), 0),
+      shops: on.shops ? n(c.shops) : 0,
+    },
+    isError: [...single, ...declutterParts, ...(on.shops ? [c.shops] : [])].some((v) => v == null),
+  };
+}
+
+/**
+ * JOB-582: the Jobs row's number, counted on the server (admin_flagged_job_count) so no jobs are downloaded for it. A
+ * job asking for payment off Helpr used to be flagged only in the browser, and only once Jobs was open. Marking a flag
+ * reviewed refreshes it (useResolvedFlags). Until 20261221201001 reaches the database the function is missing: no number.
+ */
+export const flaggedJobCountKey = ["admin-jobs", "flagged-count"] as const;
+function useFlaggedJobCount(enabled: boolean) {
+  return useQuery({
+    queryKey: flaggedJobCountKey,
+    queryFn: async () => {
+      const res = await supabase.rpc("admin_flagged_job_count");
+      if (res.error && isMissingRpcNamed(res.error, "admin_flagged_job_count")) return 0;
+      return unwrap(res) ?? 0;
+    },
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
 /**
  * EVERY admin queue's open count, for the left nav on every page (an admin
  * should see a waiting ticket from Home, not only inside /admin), the mobile
@@ -386,7 +480,11 @@ function useShopsQueueCount(enabled: boolean) {
  * load lazily, so their fetchers are imported on first use: nothing here puts
  * a screen into the nav's own bundle.
  */
-export function useAdminPendingCounts(enabled: boolean): { data: PendingCounts; isError: boolean } {
+export function useAdminPendingCounts(wanted: boolean): { data: PendingCounts; isError: boolean } {
+  const server = useServerCounts(wanted);
+  const on = { declutter: useFeature("declutter"), shipping: useFeature("declutter_shipping"), shops: useFeature("shops") };
+  // The reads below run only against a server that does not have admin_queue_counts yet.
+  const enabled = wanted && server.data === null;
   const opts = { enabled, staleTime: 60_000, gcTime: 5 * 60_000 } as const;
   const stalled = useStalledQueueCount(enabled);
   const queues = useOpenQueueCounts(enabled);
@@ -405,15 +503,22 @@ export function useAdminPendingCounts(enabled: boolean): { data: PendingCounts; 
   const disputes = useQuery({ ...opts, queryKey: ["admin-disputes", "open-count"], queryFn: fetchOpenDisputeCount });
   const declutter = useDeclutterQueueCount(enabled);
   const shops = useShopsQueueCount(enabled);
+  const jobs = useFlaggedJobCount(enabled);
   const supportN = support.data?.length;
   // Design audit area 10 #5: a test-marked report is never counted.
   const reportsN = reports.data ? reports.data.filter((r) => !r.test_marked).length : undefined;
-  const data = useMemo<PendingCounts>(
-    () => ({ ...queues.data, stalled: stalled.data, disputes: disputes.data, reports: reportsN, support: supportN, declutter: declutter.data, shops: shops.data }),
-    [queues.data, stalled.data, disputes.data, reportsN, supportN, declutter.data, shops.data],
+  const ownReads = useMemo<PendingCounts>(
+    () => ({ ...queues.data, stalled: stalled.data, disputes: disputes.data, reports: reportsN, support: supportN, declutter: declutter.data, shops: shops.data, jobs: jobs.data }),
+    [queues.data, stalled.data, disputes.data, reportsN, supportN, declutter.data, shops.data, jobs.data],
   );
+  const counts = server.data;
+  const fromServer = useMemo(
+    () => (counts ? countsFromServer(counts, { declutter: on.declutter, shipping: on.shipping, shops: on.shops }) : null),
+    [counts, on.declutter, on.shipping, on.shops],
+  );
+  if (fromServer) return { data: fromServer.data, isError: fromServer.isError || server.isError };
   return {
-    data,
-    isError: queues.isError || stalled.isError || disputes.isError || reports.isError || support.isError || declutter.isError || shops.isError,
+    data: ownReads,
+    isError: server.isError || queues.isError || stalled.isError || disputes.isError || reports.isError || support.isError || declutter.isError || shops.isError || jobs.isError,
   };
 }

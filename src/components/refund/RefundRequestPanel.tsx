@@ -17,6 +17,8 @@ import {
   withdrawRefundRequest,
   type RefundJob,
 } from "@/lib/refundRequests";
+import { refundAnswerDue } from "@/lib/refundRequests/cardRequest";
+import { queryKeys } from "@/lib/queryKeys";
 import { Money, answerByLabel, useRefundRequest } from "./refundParts";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 
@@ -50,8 +52,11 @@ export function RefundRequestPanel({
   const party = job.customer_id === userId || job.helper_id === userId;
   // Nothing below runs (no read, no query cache needed) unless the switch is
   // on for this viewer and the card is open on a job with a Helpr.
-  if (!on || !expanded || !party || !job.helper_id) return null;
-  return <RefundRequestPanelOpen job={job} userId={userId} otherName={otherName} feeFallbackPercent={feeFallbackPercent} />;
+  // JOB-468: folded, the Helpr asked still gets the Answer button (the card's line says what and by when), and only
+  // when the job already carries an open request, so no folded card reads anything for it.
+  const answerFolded = !expanded && job.helper_id === userId && !!refundAnswerDue(job);
+  if (!on || !(expanded || answerFolded) || !party || !job.helper_id) return null;
+  return <RefundRequestPanelOpen job={job} userId={userId} otherName={otherName} feeFallbackPercent={feeFallbackPercent} folded={!expanded} />;
 }
 
 function RefundRequestPanelOpen({
@@ -59,11 +64,14 @@ function RefundRequestPanelOpen({
   userId,
   otherName,
   feeFallbackPercent,
+  folded,
 }: {
   job: RefundJob & { title: string };
   userId: string;
   otherName: string | null | undefined;
   feeFallbackPercent: number | null;
+  /** The card is folded: only the Answer button (JOB-468). */
+  folded: boolean;
 }) {
   const { data: request } = useRefundRequest(job.id, true);
   // JOB-472 / JOB-464: an agreed request's money is the linked dispute's: held for our team, on its way, or moved.
@@ -83,13 +91,17 @@ function RefundRequestPanelOpen({
       await withdrawRefundRequest(request.id);
       toast("Withdrawn. Nothing changes on the payment.");
       try {
-        await queryClient.invalidateQueries({ queryKey: ["refund-request", job.id] });
+        // The list too: the card's line and tab read the open request from it (JOB-468).
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["refund-request", job.id] }),
+          queryClient.invalidateQueries({ queryKey: queryKeys.activity.posted(userId) }),
+        ]);
       } catch (refreshErr) {
         // The request IS withdrawn; a stale card is recoverable, a false failure is not.
         report(refreshErr, { tags: { source: "RefundRequestPanel.refresh" }, context: { jobId: job.id } });
       }
     } catch (err) {
-      toast.error(userFacingError(err, "We couldn't withdraw that. Check your connection and try again."));
+      toast.error(userFacingError(err, "Couldn’t withdraw that. Check your connection and try again."));
     } finally {
       setWithdrawing(false);
     }
@@ -135,8 +147,7 @@ function RefundRequestPanelOpen({
         {request.refund_scope === "all" ? (
           <>
             {other} agreed to refund all of it. Most of what you paid goes back to how you paid in the next few minutes (everything
-            except the card cost, and the one-time setup fee if this was your first job). Card refunds take 5-10 business days to
-            show. Your receipt shows the exact amount.
+            except the card cost). Card refunds take 5-10 business days to show. Your receipt shows the exact amount.
           </>
         ) : (
           <>
@@ -207,7 +218,7 @@ function RefundRequestPanelOpen({
     // JOB-485: a request the sweep closed no longer just vanishes from the asker's card.
     line = <>{refundClosedLine(request.closed_reason)}</>;
   }
-  if (!line) return null;
+  if (!line || (folded && !(askedOfMe && dueOpen))) return null;
   // A3-21 (audit 11-01): the shared next-step line on both sides, deadline split out, above the panel's own details.
   const named = otherName?.trim() ? other : null;
   const by = `by ${answerByLabel(request.answer_by)}`;
@@ -222,11 +233,15 @@ function RefundRequestPanelOpen({
 
   return (
     <div className="px-4 py-2 border-t border-border/20 space-y-2" data-refund-request="" onClick={(e) => e.stopPropagation()}>
-      <NextStep value={step} className="!text-ds-13" />
-      <p className="font-sans text-ds-12 leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>
-        <HandCoins className="inline w-3.5 h-3.5 mr-1 -mt-0.5" aria-hidden style={{ color: "hsl(var(--bark))" }} />
-        {line}
-      </p>
+      {!folded && (
+        <>
+          <NextStep value={step} className="!text-ds-13" />
+          <p className="font-sans text-ds-12 leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>
+            <HandCoins className="inline w-3.5 h-3.5 mr-1 -mt-0.5" aria-hidden style={{ color: "hsl(var(--bark))" }} />
+            {line}
+          </p>
+        </>
+      )}
       {canWithdraw && (
         <button
           type="button"
@@ -250,7 +265,7 @@ function RefundRequestPanelOpen({
             className="min-h-[44px] px-4 rounded-full font-sans text-ds-13 font-semibold border"
             style={{ color: "hsl(var(--primary))", borderColor: "hsl(var(--primary) / 0.35)" }}
           >
-            Answer
+            {folded ? "Answer the refund request" : "Answer"}
           </button>
           {answering && (
             <Suspense fallback={null}>

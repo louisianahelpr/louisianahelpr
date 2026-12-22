@@ -132,7 +132,7 @@ const AdminCredentialQueue = () => {
     setBusy(null);
     if (error) {
       report(error, { tags: { source: "AdminCredentialQueue.decide", decision, credential } });
-      toast.error(userFacingError(error, "Couldn't update that credential — try again."));
+      toast.error(userFacingError(error, "Couldn’t update that credential. Try again."));
       return;
     }
     qc.invalidateQueries({ queryKey });
@@ -182,7 +182,7 @@ const AdminCredentialQueue = () => {
     // Report the partial outcome honestly. A blanket "Approved" after two of
     // five succeeded is how a queue silently keeps stale rows.
     if (failures.length === 0) toast.success(`Approved ${ok} credential${ok === 1 ? "" : "s"}.`);
-    else if (ok === 0) toast.error(`None approved — ${failures.length} failed.`);
+    else if (ok === 0) toast.error(`None approved. ${failures.length} failed.`);
     else toast.warning(`Approved ${ok}, but ${failures.length} failed. The queue still shows them.`);
   };
 
@@ -467,7 +467,7 @@ function SignedOpenLink({ path }: { path: string }) {
       if (!isStorageObjectPath(path)) {
         const safe = safeDocumentUrl(path);
         if (safe) show(safe, "Credential document");
-        else toast.error("This document link isn't one we can open.");
+        else toast.error("This document link isn’t one we can open.");
         return;
       }
       setBusy(true);
@@ -481,7 +481,7 @@ function SignedOpenLink({ path }: { path: string }) {
     if (!isStorageObjectPath(path)) {
       const safe = openableDocumentUrl(path); // a data: document opens as blob: (Q295)
       if (safe) docs.show(safe, "Credential document");
-      else toast.error("This document link isn't one we can open.");
+      else toast.error("This document link isn’t one we can open.");
       return;
     }
     setBusy(true);

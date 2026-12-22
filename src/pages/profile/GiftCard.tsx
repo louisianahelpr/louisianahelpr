@@ -39,7 +39,7 @@
 
 import { useState } from "react";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Gift } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -55,7 +55,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
-import { AMOUNT_PRESETS } from "./giftCards/constants";
+import { AMOUNT_PRESETS, GIFT_CARDS_ROW_ANCHOR } from "./giftCards/constants";
 import { GIFT_OCCASIONS, DEFAULT_OCCASION } from "./giftCards/giftCardDesigns";
 import { OccasionChips } from "./giftCards/OccasionChips";
 import { GiftNoteField } from "./giftCards/GiftNoteField";
@@ -230,7 +230,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
     },
     onError: (e) => {
       report(e, { tags: { source: "GiftCard.donate" } });
-      errorToast(wordInLang("gc.sendFailed", "Couldn't send gift card"), { description: userFacingError(e, wordInLang("gc.pleaseTryAgain", "Please try again.")) });
+      errorToast(wordInLang("gc.sendFailed", "Couldn’t send gift card"), { description: userFacingError(e, wordInLang("gc.pleaseTryAgain", "Try again.")) });
     },
   });
 
@@ -462,7 +462,11 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                   {wordInLang("gc.range", `$${MIN_GIFT}–$${MAX_GIFT} per gift card. Never expires.`, { min: MIN_GIFT, max: MAX_GIFT })}
                   {/* Polish 12-02 #194: over the limit nothing can be bought, so only the limit error shows, no charge line. */}
                   {!amountTooLarge && <>{" "}{giftChargeSentence(giftTotalCents)}</>}
+                  {" "}{wordInLang("gc.unclaimed", "If it's never claimed, it keeps waiting and never expires. Sent it to the wrong email? Message us from Help.")}
                 </p>
+                <Link to={`/legal?tab=terms#${GIFT_CARDS_ROW_ANCHOR}`} className="link-standard tap-44 inline-block font-sans text-ds-12 font-semibold" data-gift-terms-link="">
+                  {wordInLang("gc.termsLink", "Gift card terms")}
+                </Link>
               </div>
 
               {/* Personal note */}

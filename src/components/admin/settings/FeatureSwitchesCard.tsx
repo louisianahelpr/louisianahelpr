@@ -85,7 +85,7 @@ export function FeatureSwitchesCard() {
     } catch (err) {
       toast.error(
         rpcErrorMessage("admin_set_feature_switch", err) ??
-          userFacingError(err, "Couldn't change that switch — nothing was changed. Try again."),
+          userFacingError(err, "Couldn’t change that switch. Nothing was changed. Try again."),
       );
     } finally {
       // Always re-read: the list must show what the server holds, not what we asked for.

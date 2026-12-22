@@ -194,7 +194,7 @@ export function HeldForReview() {
       if (err) {
         toast.error(
           (draft.action === "release" ? rpcErrorMessage("admin_payout_release", err) : rpcErrorMessage("admin_payout_settle_by_hand", err))
-            ?? "That didn't go through. Try again.",
+            ?? "That didn’t go through. Try again.",
         );
         return;
       }

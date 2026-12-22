@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Loader2, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { holdsPaidPlan, mayStillBeBilled } from "@/lib/subscriptionTiers";
@@ -17,12 +18,12 @@ export function MembershipStillBilled({ profile, onManage, loading }: { profile:
       <p className="text-ds-14 text-foreground">
         {/* No tier but a kept subscription link = the webhook saw past_due / unpaid. */}
         {!profile.subscription_tier && profile.stripe_subscription_id
-          ? "Your last membership payment didn't go through. Update your card or cancel here."
-          : "Your plan has ended. If you still see charges, you can manage or cancel billing here."}
+          ? wordInLang("mny.mb.failed", "Your last membership payment didn't go through. Update your card or cancel here.")
+          : wordInLang("mny.mb.ended", "Your plan has ended. If you still see charges, you can manage or cancel billing here.")}
       </p>
       <Button variant="outline" size="sm" onClick={onManage} disabled={loading}>
         {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Crown className="w-3.5 h-3.5" aria-hidden />}
-        Manage billing
+        {wordInLang("mny.mb.manage", "Manage billing")}
       </Button>
     </div>
   );

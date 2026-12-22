@@ -101,7 +101,7 @@ export default function ShopsPaperworkCard() {
       // A PDF permit opens in the app's own document viewer (owner 2026-11-15: "add the PDF viewer too").
       docs.show(await permitDocumentUrl(path), "Permit document");
     } catch (err) {
-      toast.error(`We couldn't open the document. ${shopsErrorMessage(err)}`);
+      toast.error(`Couldn’t open the document. ${shopsErrorMessage(err)}`);
     }
   };
 

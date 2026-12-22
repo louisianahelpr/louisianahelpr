@@ -51,10 +51,10 @@ export function bySoonestRestrictionEnd<T extends { restriction_ends_at: string 
 export function accountNoticeMissedToast(delivery: { emailSent: boolean; notified: boolean }): string | null {
   if (delivery.emailSent && delivery.notified) return null;
   if (!delivery.emailSent && !delivery.notified) {
-    return "The action is in place, but the member wasn't told. Their email and app notice both failed.";
+    return "The action is in place, but the member wasn’t told. Their email and app notice both failed.";
   }
   if (!delivery.emailSent) {
-    return "The action is in place, but their email didn't go out. They got the app notice only.";
+    return "The action is in place, but their email didn’t go out. They got the app notice only.";
   }
   return "The action is in place and their email went out, but the app notice failed.";
 }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -144,7 +145,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
     // indistinguishable from a dead button ("when I click save nothing
     // happens like it didn't work").
     if (!user?.id) {
-      toast.error("You're signed out — sign in again to change this.");
+      toast.error("You’re signed out. Sign in again to change this.");
       return;
     }
     if (!valueValid || !capValid) {
@@ -173,7 +174,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
     setSaving(false);
     if (error) {
       report(error, { tags: { source: "AutoTip.save" } });
-      toast.error("Couldn't save these settings — try again?");
+      toast.error("Couldn’t save these settings. Try again.");
       return;
     }
     if (!updated || updated.length === 0) {
@@ -182,8 +183,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
         context: { user_id: user.id, mode },
       });
       // Save persists only the tip amount and cap (the switches save on flip).
-      toast.error("Couldn't save your tip amount", {
-        description: "We couldn't reach your profile. Try again in a moment.",
+      toast.error("Couldn’t save your tip amount", {
+        description: "Couldn’t reach your profile. Try again in a moment.",
       });
       return;
     }
@@ -232,6 +233,17 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const captionClass = "font-sans text-ds-12 text-muted-foreground";
   const typedDiffers =
     mode !== saved.mode || numericValue !== saved.value || (isPercent && numericCap !== saved.cap);
+  // FTU-0419: the switch says what is SAVED, never a half-typed Other amount or maximum that waits for Save.
+  const savedValue = saved.value ?? NaN;
+  const savedUncapped = saved.mode === "percent" && Number.isFinite(savedValue) ? (150 * savedValue) / 100 : null;
+  const savedExample = savedUncapped != null
+    ? Math.min(Math.round(savedUncapped), saved.cap ?? Infinity)
+    : saved.mode === "fixed" && Number.isFinite(savedValue) ? savedValue : null;
+  const savedCapped = savedUncapped != null && savedExample != null && savedExample < Math.round(savedUncapped);
+  const savedLine = saved.mode === "off" || savedExample == null ? null
+    : saved.mode === "percent"
+      ? `Tips ${savedValue}%, rounded to the dollar ($${formatPriceExact(savedExample)} on a $150 job${savedCapped ? ", held to your max" : ""}). `
+      : `Tips $${formatPriceExact(savedValue)} per job. `;
 
   // JOB-384: a pill tap SAVES, the same way the switch does (it used to change only the screen, and the only Save
   // sat under the Instant release card). Optimistic, put back on failure; one write in flight.
@@ -289,7 +301,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   type SwitchPatch = { auto_tip_mode?: Mode; auto_tip_value?: number | null; auto_tip_cap?: number | null; auto_release_on_complete?: boolean };
   const writeNow = async (patch: SwitchPatch, source: string): Promise<boolean> => {
     if (!user?.id) {
-      toast.error("You're signed out — sign in again to change this.");
+      toast.error("You’re signed out. Sign in again to change this.");
       return false;
     }
     const { data: updated, error } = await supabase
@@ -299,7 +311,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
       .select("user_id");
     if (error || !updated || updated.length === 0) {
       report(error ?? new Error("AutoTip switch update matched no rows"), { tags: { source }, context: { user_id: user.id } });
-      toast.error("Couldn't save that change — try again?");
+      toast.error("Couldn’t save that change. Try again.");
       return false;
     }
     void refresh();
@@ -356,6 +368,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   return (
     <ProfileTabBody>
       <ProfileTabHeader title="Tips and approvals" onBack={onBack} />
+      <WhoItsFor tab="auto_tip" />
       {/* Profile.tsx owns the shell — AppShell plus the single centered content
           column. This tab contributes nothing but its own vertical rhythm. */}
       <div className="space-y-section">
@@ -371,7 +384,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               {/* F265a (audit 11-10): the switch said nothing about HOW MUCH it tips; the worked example sat below
                   the chips. While on, its first line names the amount on the same $150 job the example uses. */}
               <p id="auto-tip-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-                {on && example != null ? (isPercent ? `Tips ${numericValue}%, rounded to the dollar ($${formatPriceExact(example)} on a $150 job${cappedByMax ? ", held to your max" : ""}). ` : `Tips $${formatPriceExact(numericValue)} per job. `) : offPreview}
+                {on ? (savedLine ?? "") : offPreview}
                 Charged after the job is finished, never before.
               </p>
               {/* V-334: which card. auto-tip-charge charges only the wallet's DEFAULT card, the card saved most recently
@@ -379,7 +392,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                   V-335 (audit 12-16): inside this card, under its line, so it is not read as part of Instant release. */}
               <p className={`${captionClass} mt-1.5`} data-auto-tip-card="">
                 Your Helpr gets 100% of every tip. It goes on the card you saved most recently. If you
-                haven't saved a card, we'll ask you to confirm the tip instead of charging it.
+                haven't saved a card, we'll ask you to confirm the tip instead of charging it. To save one,
+                tick the "next time" box when you pay for your next job.
               </p>
             </div>
             <Switch
@@ -495,6 +509,11 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
 
               {/* JOB-384: Save sits right under the two typed fields (Other's amount, the maximum), above Instant
                   release, and shows only while what is typed differs from what is saved. Pills save on their own. */}
+              {!justSaved && (other || isPercent) && typedDiffers && (
+                <p data-tip-not-saved="" role="status" className="font-sans text-ds-12 font-semibold" style={{ color: "hsl(var(--amber-ink))" }}>
+                  Not saved yet. Tap Save tip amount to use it.
+                </p>
+              )}
               {(justSaved || ((other || isPercent) && typedDiffers)) && (
                 <Button
                   variant="primary"

@@ -101,8 +101,8 @@ export function DisputedSection({
         hapticError();
         toast.error(
           expected
-            ? (lifecycleErrorMessage(error) ?? "We couldn't withdraw that dispute — please try again.")
-            : "We couldn't withdraw that dispute — please try again.",
+            ? (lifecycleErrorMessage(error) ?? "Couldn’t withdraw that dispute. Try again.")
+            : "Couldn’t withdraw that dispute. Try again.",
         );
         return;
       }
@@ -291,7 +291,7 @@ export function DisputedSection({
                 maxLength={500}
                 className="text-ds-11"
               />
-              {/* JOB-456: photos for the side that did not file go to the dispute itself ("What's been sent"). */}
+              {/* JOB-456: photos for the side that did not file go to the dispute itself ("See the dispute"). */}
               <Button type="button" size="sm" variant="ghost" className="gap-1.5" onClick={() => onViewDispute(job)}>
                 <Camera className="w-4 h-4" aria-hidden /> {t("jw.dispute.addPhotos")}
               </Button>
@@ -339,7 +339,7 @@ export function DisputedSection({
                       ? { dispute_helper_response: disputeResponse.trim(), dispute_status: "helper_responded" }
                       : { dispute_helper_response: disputeResponse.trim() };
                   const { data: saved, error } = await supabase.from("jobs").update(patch).eq("id", app.job_id).select("id");
-                  if (error || !saved || saved.length === 0) { hapticError(); toast.error("We couldn't submit your response — please try again."); setSubmittingResponse(false); return; }
+                  if (error || !saved || saved.length === 0) { hapticError(); toast.error("Couldn’t submit your response. Try again."); setSubmittingResponse(false); return; }
                   // Server-built copy (Q223); it reads dispute_status for the
                   // "an admin is reviewing it" variant.
                   if (job.customer_id) await notifyJobParty({ user_id: job.customer_id, job_id: job.id, template: "dispute_response" });
@@ -477,8 +477,8 @@ export function DisputedSection({
           // but a four-word label in a three-up row is three lines of 11px
           // type — the label carries the same meaning at a third the width,
           // and the full phrasing survives in the spoken name below.
-          label="What's been sent"
-          ariaLabel="What's been sent — the dispute so far, and a place to add your proof"
+          label="See the dispute"
+          ariaLabel="See the dispute: the dispute so far, and a place to add your proof"
           tone="neutral"
           onClick={() => onViewDispute(job)}
         />,

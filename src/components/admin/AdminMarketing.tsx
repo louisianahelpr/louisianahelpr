@@ -99,7 +99,7 @@ const AdminMarketing = () => {
       if (error) throw await functionInvokeError(error);
       setLastResult({ sent: data?.sent ?? 0, failed: data?.failed ?? 0, total: data?.total ?? 0 });
     } catch (e: unknown) {
-      toast.error(userFacingError(e, "Couldn't send that — try again."));
+      toast.error(userFacingError(e, "Couldn’t send that. Try again."));
     } finally {
       setSending(false);
     }

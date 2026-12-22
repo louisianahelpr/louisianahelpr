@@ -27,7 +27,7 @@ export async function fetchDeniedJobs(helperId: string): Promise<DeniedJob[]> {
     id: j.id,
     title: j.title,
     budget: Number(j.budget),
-    crew: !!j.is_group_job && Number(j.helpers_needed ?? 1) > 1,
+    crew: !!j.is_group_job && Number(j.helpers_needed) > 1,
   }));
 }
 

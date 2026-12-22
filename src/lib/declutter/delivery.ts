@@ -24,8 +24,8 @@ export function deliveryPriceCents(sizes: readonly DeliverySize[]): number {
 
 /**
  * What the Helpr takes home from a delivery fee: jobs' flat fee 5% + 70c comes
- * out of it (row 42), then the payout is rounded DOWN to the whole dollar and
- * the platform keeps the cents (owner 2026-10-21, the Jobs rule Q236). Mirrors
+ * out of it (row 42), and the rest is paid to the exact cent (owner
+ * 2026-12-22, FTU-0805). Mirrors
  * helpr_payout_round_down_cents(pay - helpr_task_fee_cents(pay)) in SQL.
  */
 export function helprTakeHomeCents(payCents: number): number {

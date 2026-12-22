@@ -62,10 +62,9 @@ const CREDENTIAL_CATEGORY_PHRASE = (() => {
 // only; the Helpr pays 5% + 70c; a plan never changes it. (The tier ladder
 // that used to be quoted here, FEE_FLOOR, applies only to jobs paid for
 // before the change; the Terms read the same phrase since 2026-10-20.)
-// What a Helpr is really sent on a $100 job: every transfer is floored to the
-// whole dollar (roundPayoutDownCents, Q236), and the app's take-home figures
-// floor the same way (floorPayoutDollars). lh-money-escrow review of
-// 7166349cd #1: "$94.30" was the unrounded figure; the transfer is $94.
+// What a Helpr is really sent on a $100 job: every transfer is the exact cents
+// (roundPayoutDownCents, FTU-0805), and so are the app's take-home figures
+// (floorPayoutDollars).
 
 
 /**
@@ -490,7 +489,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // HelpCenter fills SETUP_FEE_PHRASE from it (withSetupFeeAmount, F236/F258).
         // FTU-0943: the taxed jobs are TAXABLE_CATEGORIES (auto, appliance repair) AND the TAXED_KINDS answer at posting
         // (item repair, fabric and clothes cleaning, alterations), _shared/salesTax.ts; the list named only the first.
-        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (repairing a movable item, like an appliance, a car or furniture, and cleaning or altering carpets, rugs, upholstery or clothes). If you choose to boost a job so more Helprs see it, the boost price shows before you pay.\n\nOn Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. Job payouts are rounded down to the whole dollar (tips are paid in full).\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
+        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (repairing a movable item, like an appliance, a car or furniture, and cleaning or altering carpets, rugs, upholstery or clothes). If you choose to boost a job so more Helprs see it, the boost price shows before you pay.\n\nOn Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. You are paid to the exact cent, and tips are paid in full.\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
       },
       // FTU-1549: the Terms "Gift cards" row (termsGiftCards.tsx), in plain words.
       {

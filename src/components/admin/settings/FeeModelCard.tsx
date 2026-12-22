@@ -65,7 +65,7 @@ export function FeeModelCard({ customerFee, helperFee }: { customerFee: string; 
         {/* Roadmap F3 (owner 2026-10-14/15). The ladder above prices only jobs
             funded before the change (each job carries its own stamp). */}
         <li>Poster pays: the job price (urgent bonus included) + sales tax on taxable categories; no service fee and no card-cost line</li>
-        <li>Helpr receives: job price − {HELPR_FLAT_FEE_PERCENT}% − ${(HELPR_FLAT_FEE_CENTS / 100).toFixed(2)}, rounded down to the whole dollar</li>
+        <li>Helpr receives: job price − {HELPR_FLAT_FEE_PERCENT}% − ${(HELPR_FLAT_FEE_CENTS / 100).toFixed(2)}, paid to the exact cent</li>
         <li>Platform keeps {HELPR_FLAT_FEE_PERCENT}% + ${(HELPR_FLAT_FEE_CENTS / 100).toFixed(2)} per Helpr payout; Stripe's card cost comes out of it</li>
         <li>Jobs funded before Oct 15, 2026 keep their old fees: the tier commission above and the poster's card-cost fee</li>
       </ul>

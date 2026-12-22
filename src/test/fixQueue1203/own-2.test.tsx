@@ -40,8 +40,8 @@ describe("OWN-5: the owner's price", () => {
     expect((["small", "large", "xl"] as const).map((z) => deliveryPriceCents([z]))).toEqual([500, 5000, 5000]);
     expect(deliveryPriceCents(["small", "small", "small"])).toBe(500);
     expect(deliveryPriceCents(["small", "large", "xl"])).toBe(5000);
-    // The fee rule is untouched: 5% + 70c, rounded down.
-    expect([500, 5000].map(helprTakeHomeCents)).toEqual([400, 4600]);
+    // The fee rule is untouched: 5% + 70c, to the cent (FTU-0805).
+    expect([500, 5000].map(helprTakeHomeCents)).toEqual([405, 4680]);
   });
 
   it("OWN-5: the server prices Declutter with it, all of it as the base, and Shops keeps its own numbers", () => {

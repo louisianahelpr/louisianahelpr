@@ -297,7 +297,7 @@ function HelprPayNote({ transfers, held, scheduledAt, viewerId }: {
   // the transfer differ from the job's take-home (lh-money-escrow review,
   // findings 2, 5, 7). No fee breakdown line either: the fee is charged on the
   // urgent share too and on a dispute split's share, and the transfer is
-  // floored and can carry the setup fee, so a "job · fee" line would not add
+  // net of the setup fee on a first payout, so a "job · fee" line would not add
   // up to the headline (re-review findings 1-2).
   const { cents, sent } = transferredCents(transfers);
   // Nothing sent yet and no payout account: say what to do (re-review #3).

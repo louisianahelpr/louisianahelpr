@@ -182,7 +182,7 @@ export async function payCrewBlockFees(
     const platformCut = isFlatFeeJob(job)
       ? helprFlatFeeCents(Math.round(feeDollars * 100), job) / 100
       : Math.round(feeDollars * (feeRead.percent / 100) * 100) / 100;
-    // Whole dollars, rounded DOWN; the platform keeps the cents (Q236).
+    // Exact cents (FTU-0805).
     const payoutCents = roundPayoutDownCents(Math.round((feeDollars - platformCut) * 100));
     const { data: prof, error: profErr } = await admin
       .from("profiles")

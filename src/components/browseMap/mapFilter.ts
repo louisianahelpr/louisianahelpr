@@ -141,7 +141,7 @@ export function buildMapJobFilter(f: MapJobFilterInput): (job: MapJob) => boolea
     // (A2-C22: "yard" finds "Yard work"). JOB-007: the map RPC returns the description now.
     // JOB-002: and the town and parish on the card ("Houma"), through the list's own helper (browseSearchMatches).
     if (q && !browseSearchMatches(job, q, searchCategories)) return false;
-    // JOB-016: the whole-dollar take-home the card prints, as the list (useDashboardFilters) compares it.
+    // JOB-016: the take-home on the card, in whole dollars like the slider, as the list (useDashboardFilters) compares it.
     if (min !== null || max !== null) {
       const pay = Math.floor(displayedPayDollars({ ...job, budget: Number(job.budget) }, f.effectiveFee ?? TIER_PERKS.free.platformFeePercent));
       if (min !== null && !Number.isNaN(min) && pay < min) return false;

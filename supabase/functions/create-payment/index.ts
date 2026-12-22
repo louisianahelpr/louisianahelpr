@@ -7195,7 +7195,7 @@ async function transferToHelper(
     if (giveawaySetupFeeCents > 0) await unclaimGiveawaySetupFee(supabaseAdmin, helperId);
   };
 
-  // Whole dollars, rounded DOWN; the platform keeps the cents (Q236). Then
+  // Exact cents (FTU-0805), then
   // the Helpr-fault debt off in exact cents (Q2165, owner 2026-10-19), so what
   // is withheld is exactly what is booked. The one figure both the transfer
   // and its ledger row carry.
@@ -7203,7 +7203,7 @@ async function transferToHelper(
   if (amountCents <= 0) {
     // No money moved: the caller hands its settlement claim back.
     await restoreHelprFault();
-    throw new PublicError("The helpr's share rounds down to $0 — nothing to transfer. Resolve this dispute by hand.");
+    throw new PublicError("The helpr's share comes to $0, so there is nothing to transfer. Resolve this dispute by hand.");
   }
 
   try {

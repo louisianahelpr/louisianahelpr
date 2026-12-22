@@ -128,14 +128,9 @@ export function JobPrice({
   // Bidding was removed (zero production usage), so a job's price is always the
   // poster's set budget: gross on guest/poster surfaces, net take-home otherwise.
   const amount = showBudget ? budget : netEarnings;
-  // TAKE-HOME IS FLOORED TO WHOLE DOLLARS (owner, 2026-08-19); the gross
-  // budget keeps ordinary rounding. See formatPriceFloor: rounding $83.60 to
-  // "$84" would promise 40c the helpr never receives, and a payout figure may
-  // never read higher than the payout. A gross budget is a number the poster
-  // typed, not money owed to anyone, so it rounds. Every headline take-home
-  // surface (this component, CompactJobCard, AppliedJobCard's title amount,
-  // the apply sheet's Take-home) uses the same floor; only breakdown LINE
-  // ITEMS keep exact cents, because those must visibly add up.
+  // TAKE-HOME SHOWS THE EXACT CENTS PAID (owner, 2026-12-22, FTU-0805), on
+  // every headline take-home surface alike; a gross budget is a number the
+  // poster typed, so it keeps ordinary rounding.
   const earnings = showBudget ? formatPrice(amount) : formatPriceFloor(amount);
 
   // ──────────────────────────────────────────────────────────────────────

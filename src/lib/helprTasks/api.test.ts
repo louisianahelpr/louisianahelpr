@@ -134,18 +134,18 @@ describe("delivery price mirror (row 29) agrees with the SQL", () => {
     expect(deliveryPriceCents([])).toBe(500);
   });
 
-  it("the Helpr keeps the fee minus jobs' flat 5% + 70c (same as helpr_task_fee_cents), rounded down to the dollar", () => {
+  it("the Helpr keeps the fee minus jobs' flat 5% + 70c (same as helpr_task_fee_cents), to the cent", () => {
     expect(FEE_SQL.length).toBeGreaterThan(50);
     expect(FEE_SQL).toContain("ELSE least(p_pay_cents, round(p_pay_cents * 5 / 100.0)::integer + 70) END;");
-    // Owner 2026-10-21: the payout is whole dollars, rounded DOWN (the platform keeps the cents).
-    expect(helprTakeHomeCents(1200)).toBe(1000); // 1200 - 60 - 70 = 1070
-    expect(helprTakeHomeCents(4000)).toBe(3700); // 4000 - 200 - 70 = 3730
-    expect(helprTakeHomeCents(4400)).toBe(4100); // 4400 - 220 - 70 = 4110
+    // Owner 2026-12-22 (FTU-0805): the payout is the exact cents.
+    expect(helprTakeHomeCents(1200)).toBe(1070); // 1200 - 60 - 70 = 1070
+    expect(helprTakeHomeCents(4000)).toBe(3730); // 4000 - 200 - 70 = 3730
+    expect(helprTakeHomeCents(4400)).toBe(4110); // 4400 - 220 - 70 = 4110
     expect(helprTakeHomeCents(50)).toBe(0);
     expect(helprTakeHomeCents(0)).toBe(0);
     // A half cent rounds UP in the fee in both (SQL round(numeric) and Math.round agree for positive cents):
-    // 1010 -> 50.5 -> 51 + 70 = 121, take-home 889 -> 800.
-    expect(helprTakeHomeCents(1010)).toBe(800);
+    // 1010 -> 50.5 -> 51 + 70 = 121, take-home 889.
+    expect(helprTakeHomeCents(1010)).toBe(889);
     expect(FEE_SQL).toContain("least(p_pay_cents, round(p_pay_cents * 5 / 100.0)::integer + 70)");
   });
 });

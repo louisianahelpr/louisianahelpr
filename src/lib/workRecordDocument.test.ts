@@ -307,7 +307,7 @@ describe("the record does not contradict the app about the same person", () => {
     // it reports transfers that already happened, and flooring printed $105.60
     // as "$105" to a reader holding the matching bank statement.
     expect(formatPriceExact(105.6)).toBe("105.60");
-    expect(formatPriceFloor(105.6)).toBe("105");
+    expect(formatPriceFloor(105.6)).toBe("105.60");
     for (const file of ["./workRecordDocument.ts", "../pages/profile/WorkRecord.tsx"] as const) {
       const text = src(file);
       expect(text).toMatch(/formatPriceExact\(\s*(input|data)\.totalEarnings\s*\)/);

@@ -66,10 +66,8 @@ export function CompactJobCard({
   const priceAmount = isNet
     ? computeNet(job.budget, effectiveFee, job.urgent_fee ?? 0, helpers, firstPayoutFee, job).netEarnings
     : job.budget;
-  // Take-home FLOORED to whole dollars, gross budget rounded — the same split
-  // JobPrice makes (owner, 2026-08-19): a payout figure may never read above
-  // the payout, so nets floor while a poster-typed budget keeps ordinary
-  // rounding. See JobPrice / formatPriceFloor for the full note.
+  // Take-home in exact cents, gross budget rounded: the same split JobPrice
+  // makes (see formatPriceFloor).
   const priceText = isNet ? formatPriceFloor(priceAmount) : formatPrice(priceAmount);
 
   return (

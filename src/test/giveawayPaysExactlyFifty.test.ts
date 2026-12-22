@@ -83,7 +83,6 @@ describe("the giveaway stamp pays $50 on every figure, setup fee owed or not", (
       const r = applyTakeHomeOf(giveaway as unknown as EnrichedJob, 12);
       expect(r.takeHome).toBe(50);
       expect(r.firstPayoutFee).toBe(0);
-      expect(r.droppedCents).toBe(0);
     });
 
     it(`helperTakeHomeDollars (applied card, schedule, receipts' history), every payment state: $50, ${label}`, () => {
@@ -104,22 +103,22 @@ describe("the giveaway stamp pays $50 on every figure, setup fee owed or not", (
     });
   }
 
-  it("ordinary jobs are unchanged: $56, or $54 while the setup fee is owed", () => {
+  it("ordinary jobs are unchanged: $56.30, or $54.30 while the setup fee is owed", () => {
     expect(computeNet(60, 12, 0, 1, 0, ORDINARY).netEarnings).toBeCloseTo(56.3);
     expect(computeNet(60, 12, 0, 1, SETUP_FEE, ORDINARY).netEarnings).toBeCloseTo(54.3);
     owed.cents = 200;
-    expect(applyTakeHomeOf({ ...giveaway, ...ORDINARY } as unknown as EnrichedJob, 12).takeHome).toBe(54);
+    expect(applyTakeHomeOf({ ...giveaway, ...ORDINARY } as unknown as EnrichedJob, 12).takeHome).toBeCloseTo(54.3);
     const waiting = { ...giveaway, ...ORDINARY, status: "completed", payment_status: "payout_pending" };
-    expect(helperTakeHomeDollars(waiting, 12, SETUP_FEE)).toBe(54);
+    expect(helperTakeHomeDollars(waiting, 12, SETUP_FEE)).toBeCloseTo(54.3);
     expect(firstPayoutFeeDueFrom([waiting], SETUP_FEE)).toBe(SETUP_FEE);
-    expect(comingToYou([waiting], 12, SETUP_FEE).cents).toBe(5400);
+    expect(comingToYou([waiting], 12, SETUP_FEE).cents).toBe(5430);
   });
 
   it("the fee still comes off once when an ordinary job waits beside the giveaway", () => {
     const a = { ...giveaway, status: "completed", payment_status: "payout_pending" };
     const b = { ...giveaway, ...ORDINARY, id: "other", status: "completed", payment_status: "payout_pending" };
     expect(firstPayoutFeeDueFrom([a, b], SETUP_FEE)).toBe(SETUP_FEE);
-    expect(comingToYou([a, b], 12, SETUP_FEE).cents).toBe(5000 + 5600 - 200);
+    expect(comingToYou([a, b], 12, SETUP_FEE).cents).toBe(5000 + 5630 - 200);
   });
 });
 

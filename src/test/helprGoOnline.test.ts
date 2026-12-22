@@ -9,8 +9,8 @@
  *   - members read only their own row and write none.
  * Backend proof, six planted defects each RED: src/test/pglite/helprGoOnline.pglite.mjs.
  *
- * @mutate supabase/migrations/20261217120020_delivery_offer_links_its_card.sql |      WHERE h.online_until > now() AND h.near_lat IS NOT NULL |      WHERE h.near_lat IS NOT NULL
- * @mutate supabase/migrations/20261217120020_delivery_offer_links_its_card.sql |        AND NOT public.are_users_blocked(h.user_id, NEW.customer_id)\n |        AND true\n
+ * @mutate supabase/migrations/20261222200103_helprs_are_paid_the_exact_cents.sql |      WHERE h.online_until > now() AND h.near_lat IS NOT NULL |      WHERE h.near_lat IS NOT NULL
+ * @mutate supabase/migrations/20261222200103_helprs_are_paid_the_exact_cents.sql |        AND NOT public.are_users_blocked(h.user_id, NEW.customer_id)\n |        AND true\n
  * @mutate supabase/migrations/20261027203030_helpr_go_online_for_deliveries.sql |     v_lat := round(p_lat, 2); |     v_lat := p_lat;
  * @mutate supabase/migrations/20261027203030_helpr_go_online_for_deliveries.sql |   v_uid := public.helpr_task_assert_helpr();\n  IF p_hours |   v_uid := (SELECT auth.uid());\n  IF p_hours
  */
@@ -53,7 +53,7 @@ describe("Go online for deliveries", () => {
     expect(t).toContain("WHERE h.online_until > now() AND h.near_lat IS NOT NULL");
     expect(t).toContain("round(NEW.pickup_lat, 2), round(NEW.pickup_lng, 2)) <= h.radius_miles * 1609.344");
     // Q5-154 FTU-1008 (20261203210000): the miles are the trip, not how far away it is.
-    expect(t).toMatch(/format\('\$%s for a %s-mile trip · pickup in %s', \(v_pay \/ 100\)::text, NEW\.trip_miles, NEW\.pickup_area\)/);
+    expect(t).toContain("format('$%s for a %s-mile trip · pickup in %s', CASE WHEN v_pay % 100 = 0 THEN (v_pay / 100)::text ELSE to_char(v_pay / 100.0, 'FM999990.00') END, NEW.trip_miles, NEW.pickup_area)");
     expect(t).not.toMatch(/pickup_address|dropoff_address|dropoff_area|_lat::text|fee_cents\)::text/);
     expect(t).toMatch(/EXCEPTION WHEN OTHERS THEN RAISE WARNING/);
     for (const clause of ["NOT public.member_under_18(h.user_id)", "public.declutter_active_strike_count(h.user_id) < 3", "'payout_setup' = ANY (public.helper_accept_missing(h.user_id))",

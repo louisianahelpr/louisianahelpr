@@ -9,8 +9,8 @@
 // raise part is the WHOLE raise: the Helpr's fee is charged on the original
 // pay only (owner 2026-10-22: the Helpr gets the whole raise, no 5% + 70c on
 // it), so the order part is the original pay minus its fee and is never
-// negative. Raises are whole dollars, so a payout rounded down to the dollar
-// keeps every raise part whole and only the order part rounds.
+// negative. A payout is the exact cents (FTU-0805), and the order part carries
+// them.
 // A payout with no raise is ONE part, the whole amount, from the order's
 // charge: exactly what declutter-money sent before raises existed.
 //
@@ -29,7 +29,7 @@ type TipPart = { tip_id: string; payment_intent_id: string; cents: number };
  * Held delivery tips (owner 2026-10-28, issue #3706; migration 20261028014848): a tip for a Helpr
  * with no payout account was charged on the platform and is paid WITH the delivery pay, each tip
  * as its own transfer of EXACTLY the tip from the tip's own charge. They are outside the payout's
- * amount_cents (the delivery pay, rounded down, with its fee): the Helpr gets every cent of a tip.
+ * amount_cents (the delivery pay, less its fee): the Helpr gets every cent of a tip.
  * Throws on a malformed part (a data defect: never paid by a guess).
  */
 export function heldTipParts(tipParts: unknown): PayoutPart[] {

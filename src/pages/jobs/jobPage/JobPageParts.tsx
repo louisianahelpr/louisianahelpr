@@ -224,7 +224,7 @@ function helprNoPayWords(job: JobPageRow, noShow = false): { title: string; line
     // the flat job's exact whole dollars; a legacy job's floor, "at least"). Guard: src/test/lateCancelByPosterSaysTheMoney.test.tsx.
     const share = cancellationHelperShare(fee, job);
     const line = share.helperPayout > 0
-      ? `${lateBy(job)}, so you get ${share.noFee || isFlatFeeJob(job) ? "" : "at least "}$${share.helperPayout} for your time.`
+      ? `${lateBy(job)}, so you get ${share.noFee || isFlatFeeJob(job) ? "" : "at least "}$${formatPriceFloor(share.helperPayout)} for your time.`
       : `${lateBy(job)}. Your part for your time comes to under $1, so there is no payment for it.`;
     return { title: "Cancelled late", line };
   }

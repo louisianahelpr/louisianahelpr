@@ -293,9 +293,8 @@ describe("execute-dispute-split edge function", () => {
 
       // Helper leg: $100 × 60% = $60 gross; commission is the SHARED
       // helperCommissionDollars(60, 12) = round(60 × 12)/100 = $7.20;
-      // $60 − $7.20 = $52.80, paid as $52 (Q236: whole dollars, rounded down;
-      // the platform keeps the 80 cents).
-      expect(body.helper_cents).toBe(5200);
+      // $60 − $7.20 = $52.80, paid to the cent (FTU-0805, owner 2026-12-22).
+      expect(body.helper_cents).toBe(5280);
       expect(body.platform_fee_cents).toBe(720);
 
       // Poster leg: 40% of ($110.00 captured − $3.49 Stripe) = 40% of $106.51.
@@ -317,7 +316,7 @@ describe("execute-dispute-split edge function", () => {
       const body = await json(await invoke(fn));
       // 40% of ($110.00 captured − $3.49 Stripe − $2.00 kept).
       expect(body.refund_cents).toBe(Math.round((CAPTURED_CENTS - STRIPE_COST_CENTS - 200) * 0.4));
-      expect(body.helper_cents).toBe(5200);
+      expect(body.helper_cents).toBe(5280);
       const note = scenario.writes.find(
         (w) => w.table === "notifications" && (w.payload as Record<string, unknown>).user_id === "poster-1",
       );
@@ -333,12 +332,12 @@ describe("execute-dispute-split edge function", () => {
     // Owner 2026-10-25: the notice names the Helpr's share and no fee, and states
     // no "kept" total (that total included the card cost).
     // @mutate supabase/functions/execute-dispute-split/index.ts | ? (agreement ? "the Helpr's share you agreed to" : "the Helpr's share under the dispute decision") | ? (agreement ? "the Helpr's share you agreed to" : "the Helpr's share under the dispute decision and the card processing fee")
-    it("the poster's refund notice keeps captured minus refunded ($67.40), not the Helpr's share plus commission ($59.20)", async () => {
+    it("the poster's refund notice keeps captured minus refunded ($67.40), not the Helpr's share plus commission ($60.00)", async () => {
       seedExecutable(scenario, { helperShare: 0.6 });
       const fn = await load();
       const body = await json(await invoke(fn));
       expect(body.refund_cents).toBe(4260);
-      expect(body.helper_cents + body.platform_fee_cents).toBe(5920);
+      expect(body.helper_cents + body.platform_fee_cents).toBe(6000);
       // The two figures this case exists to tell apart must differ here.
       expect(CAPTURED_CENTS - body.refund_cents).toBe(6740);
       const note = scenario.writes.find(
@@ -359,7 +358,7 @@ describe("execute-dispute-split edge function", () => {
 
       expect(stripeMock.transfers.create).toHaveBeenCalledTimes(1);
       const [params, opts] = stripeMock.transfers.create.mock.calls[0];
-      expect(params.amount).toBe(5200);
+      expect(params.amount).toBe(5280);
       expect(params.destination).toBe("acct_helper");
       // Ties the transfer to the funding charge so Stripe enforces the cap too.
       expect(params.source_transaction).toBe("ch_1");
@@ -389,17 +388,17 @@ describe("execute-dispute-split edge function", () => {
         job_id: "job-1",
         helper_id: "helper-1",
         stripe_transfer_id: "tr_1",
-        amount_cents: 5200,
+        amount_cents: 5280,
         platform_fee_cents: 720,
         status: "paid",
         initiated_by: "admin",
         initiated_by_user_id: ADMIN.id,
       });
       expect(payout.metadata).toMatchObject({ source: "execute_dispute_split", dispute_id: DISPUTE_ID });
-      // Q1520 (review of the export change): $52.80 owed, $52 sent, so the 80c
-      // rounded off is on the row for the earnings export.
+      // Q1520 (review of the export change): $52.80 owed and $52.80 sent, so the row
+      // says 0 was rounded off (the earnings export reads it).
       // @mutate supabase/functions/execute-dispute-split/index.ts |         ...payoutWithheldMetadata(unroundedHelperCents, 0, helperTransferCents, helprFaultFeeCents), |
-      expect(payout.metadata).toMatchObject({ onboarding_fee_cents: 0, rounding_remainder_cents: 80 });
+      expect(payout.metadata).toMatchObject({ onboarding_fee_cents: 0, rounding_remainder_cents: 0 });
 
       const refund = writeTo("payment_refunds", "insert");
       expect(refund).toMatchObject({
@@ -432,14 +431,13 @@ describe("execute-dispute-split edge function", () => {
         execution_status: "executed",
         execution_transfer_id: "tr_1",
         execution_refund_id: "re_1",
-        execution_helper_cents: 5200,
+        execution_helper_cents: 5280,
         execution_refund_cents: 4260,
       });
     });
 
-    it("notifies both parties, quoting whole dollars rounded DOWN", async () => {
-      // `formatPayoutDollars` floors on purpose: notification copy must never
-      // promise more than the amount that actually lands. $52.80 reads "$52".
+    it("notifies both parties, quoting the exact cents that land", async () => {
+      // Notification copy says exactly the amount that lands: $52.80 reads "$52.80".
       seedExecutable(scenario, { helperShare: 0.6 });
       const fn = await load();
       await invoke(fn);
@@ -448,7 +446,7 @@ describe("execute-dispute-split edge function", () => {
       expect(notes.map((n) => n.user_id)).toEqual(
         expect.arrayContaining(["helper-1", "poster-1"]),
       );
-      expect(notes.find((n) => n.user_id === "helper-1").message).toContain("$52");
+      expect(notes.find((n) => n.user_id === "helper-1").message).toContain("$52.80");
       expect(notes.find((n) => n.user_id === "helper-1").message).not.toContain("$53");
       expect(notes.find((n) => n.user_id === "poster-1").message).toContain("$42");
     });
@@ -486,7 +484,7 @@ describe("execute-dispute-split edge function", () => {
       seedExecutable(scenario, { dispute: { payout_split: { poster: 40, helper: 60 } } });
       const fn = await load();
       const body = await json(await invoke(fn));
-      expect(body.helper_cents).toBe(5200);
+      expect(body.helper_cents).toBe(5280);
       expect(body.refund_cents).toBe(4260);
     });
 
@@ -553,14 +551,14 @@ describe("execute-dispute-split edge function", () => {
 
     it("pays the Helpr their share of the urgent fee too", async () => {
       // $20 urgent fee, paid WHOLE (Q362: the poster paid its card fee on
-      // top); at 60% the Helpr's share is $12 → folded in before the rounding.
+      // top); at 60% the Helpr's share is $12 → folded in with their share of the price.
       seedExecutable(scenario, { helperShare: 0.6, job: { urgent_fee: 20 } });
       const fn = await load();
       const body = await json(await invoke(fn));
       const netUrgent = 20;
-      // $64.80 owed → $64 transferred (Q236 rounds every payout DOWN).
-      expect(body.helper_cents).toBe(Math.floor(Math.round((60 + netUrgent * 0.6 - 7.2) * 100) / 100) * 100);
-      expect(body.helper_cents).toBeGreaterThan(5200);
+      // $64.80 owed, $64.80 transferred.
+      expect(body.helper_cents).toBe(Math.round((60 + netUrgent * 0.6 - 7.2) * 100));
+      expect(body.helper_cents).toBeGreaterThan(5280);
     });
   });
 
@@ -840,7 +838,7 @@ describe("execute-dispute-split edge function", () => {
       // platform balance — no source_transaction, because there is no charge.
       expect(stripeMock.transfers.create).toHaveBeenCalled();
       const transferArgs = stripeMock.transfers.create.mock.calls[0][0];
-      expect(transferArgs.amount).toBe(5200);
+      expect(transferArgs.amount).toBe(5280);
       expect(transferArgs.source_transaction).toBeUndefined();
       // Poster's 40% of the $100 gift, back as a gift.
       expect(body.gift_restored_cents).toBe(4000);
@@ -1143,7 +1141,7 @@ describe("execute-dispute-split edge function", () => {
       const fn = await load();
       const body = await json(await invoke(fn));
 
-      expect(body.helper_cents).toBe(5000); // ledger, not the recomputed 5200
+      expect(body.helper_cents).toBe(5000); // ledger, not the recomputed 5280
       expect(body.platform_fee_cents).toBe(600); // ledger, not the recomputed 720
       expect(writesTo("disputes").pop()).toMatchObject({ execution_helper_cents: 5000 });
 
@@ -2043,31 +2041,31 @@ describe("execute-dispute-split: a Helpr-fault card fee comes out of the Helpr l
   const takes = () => (scenario.rpcCalls ?? []).filter((c) => c.name === "take_helpr_fault_fee");
   const restores = () => (scenario.rpcCalls ?? []).filter((c) => c.name === "restore_helpr_fault_fee");
 
-  it("no debt: the leg is untouched (5200)", async () => {
+  it("no debt: the leg is untouched (5280)", async () => {
     seedExecutable(scenario, { helperShare: 0.6 });
     const fn = await load();
     await invoke(fn);
-    expect(stripeMock.transfers.create.mock.calls[0][0].amount).toBe(5200);
+    expect(stripeMock.transfers.create.mock.calls[0][0].amount).toBe(5280);
     expect(takes()).toHaveLength(1);
   });
 
-  // Q2165 (owner 2026-10-19): the whole-dollar leg less the debt in EXACT cents.
-  // @mutate supabase/functions/execute-dispute-split/index.ts |     const helperTransferCents = roundPayoutDownCents(unroundedHelperCents) - helprFaultFeeCents; |     const helperTransferCents = roundPayoutDownCents(unroundedHelperCents - helprFaultFeeCents);
-  it("withholds the debt (capped so $1 stays) in exact cents from the whole-dollar leg, records it as its own line", async () => {
+  // Q2165 (owner 2026-10-19): the leg less the debt in EXACT cents.
+  // @mutate supabase/functions/execute-dispute-split/index.ts |     const helperTransferCents = roundPayoutDownCents(unroundedHelperCents) - helprFaultFeeCents; |     const helperTransferCents = roundPayoutDownCents(unroundedHelperCents);
+  it("withholds the debt (capped so $1 stays) in exact cents from the leg, records it as its own line", async () => {
     seedExecutable(scenario, { helperShare: 0.6 });
     scenario.rpc.take_helpr_fault_fee = 369;
     const fn = await load();
     const res = await invoke(fn);
     expect(res.status).toBe(200);
-    // $60 share less 12% = 5280 unrounded, 5200 whole; the cap keeps $1: 5100.
-    expect(takes()[0].args).toEqual({ p_helper_id: "helper-1", p_payout_ref: "job_payout_job-1", p_max_cents: 5100 });
-    // 5200 - 369 = 4831 (the old floor100(5280 - 369) sent 4900: 300 withheld, 369 booked).
-    expect(stripeMock.transfers.create.mock.calls[0][0].amount).toBe(4831);
+    // $60 share less 12% = 5280; the cap keeps $1: 5180.
+    expect(takes()[0].args).toEqual({ p_helper_id: "helper-1", p_payout_ref: "job_payout_job-1", p_max_cents: 5180 });
+    // 5280 - 369 = 4911: exactly what is booked is withheld.
+    expect(stripeMock.transfers.create.mock.calls[0][0].amount).toBe(4911);
     const row = writeTo("payout_transfers");
-    expect(row.amount_cents).toBe(4831);
-    expect(row.metadata).toEqual(expect.objectContaining({ helpr_fault_fee_cents: 369, rounding_remainder_cents: 80 }));
+    expect(row.amount_cents).toBe(4911);
+    expect(row.metadata).toEqual(expect.objectContaining({ helpr_fault_fee_cents: 369, rounding_remainder_cents: 0 }));
     const note = (scenario.writes ?? []).find((w) => w.table === "notifications" && JSON.stringify(w.payload).includes("your share was sent"));
-    expect(JSON.stringify(note?.payload)).toContain("$48.31, is on its way");
+    expect(JSON.stringify(note?.payload)).toContain("$49.11, is on its way");
     // Q2167: the Helpr is told the card fee came off this share.
     expect(String((note?.payload as { message?: string })?.message)).toContain(
       "is on its way to your bank ($3.69 owed from a job you were ruled at fault on deducted).",
@@ -2094,7 +2092,7 @@ describe("execute-dispute-split: a Helpr-fault card fee comes out of the Helpr l
       dispute: { execution_status: "failed", execution_transfer_id: "tr_prev" },
     });
     scenario.reads.payout_transfers = {
-      rows: [{ id: "pt-1", stripe_transfer_id: "tr_prev", status: "paid", amount_cents: 4831, metadata: { ...OWN_TRANSFER, helpr_fault_fee_cents: 369 } }],
+      rows: [{ id: "pt-1", stripe_transfer_id: "tr_prev", status: "paid", amount_cents: 4911, metadata: { ...OWN_TRANSFER, helpr_fault_fee_cents: 369 } }],
     };
     const fn = await load();
     const res = await invoke(fn);
@@ -2102,7 +2100,7 @@ describe("execute-dispute-split: a Helpr-fault card fee comes out of the Helpr l
     expect(stripeMock.transfers.create).not.toHaveBeenCalled();
     const note = (scenario.writes ?? []).find((w) => w.table === "notifications" && JSON.stringify(w.payload).includes("your share was sent"));
     expect(String((note?.payload as { message?: string })?.message)).toContain(
-      "$48.31, is on its way to your bank ($3.69 owed from a job you were ruled at fault on deducted).",
+      "$49.11, is on its way to your bank ($3.69 owed from a job you were ruled at fault on deducted).",
     );
   });
 

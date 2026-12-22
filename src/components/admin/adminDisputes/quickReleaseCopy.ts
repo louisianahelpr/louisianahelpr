@@ -7,7 +7,7 @@ const usd = (n: number) => "$" + formatPriceExact(n);
 
 /**
  * JOB-591: Quick Release's confirm said it "releases the escrowed $budget to <Helpr>", but the Helpr receives the
- * budget less the Helpr fee, floored to the dollar (helperTakeHomeDollars, the same figure the split panel and the
+ * budget less the Helpr fee, to the exact cent (helperTakeHomeDollars, the same figure the split panel and the
  * Helpr's own earnings show). The confirm now states both. A crew job keeps the plain sentence: its money is split
  * per member. Display only: what moves is decided by create-payment, unchanged.
  */

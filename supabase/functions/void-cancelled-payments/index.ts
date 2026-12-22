@@ -826,7 +826,7 @@ serve(async (req) => {
         platformCut = isFlatFeeJob(job)
           ? helprFlatFeeCents(Math.round(cancellationFee * 100), job) / 100
           : Math.round(cancellationFee * (commissionPercent / 100) * 100) / 100;
-        // Whole dollars, rounded DOWN; the platform keeps the cents (Q236).
+        // Exact cents (FTU-0805).
         helperPayout = roundPayoutDownCents(Math.round((cancellationFee - platformCut) * 100)) / 100;
       }
 
@@ -1458,7 +1458,7 @@ serve(async (req) => {
         const platformCut = isFlatFeeJob(job)
           ? helprFlatFeeCents(Math.round(shareAmount * 100), job) / 100
           : Math.round(shareAmount * (commissionPercent / 100) * 100) / 100;
-        // Whole dollars, rounded DOWN; the platform keeps the cents (Q236).
+        // Exact cents (FTU-0805).
         const memberPayout = roundPayoutDownCents(Math.round((shareAmount - platformCut) * 100)) / 100;
 
         const { data: memberProfile, error: memberProfileErr } = await supabaseAdmin

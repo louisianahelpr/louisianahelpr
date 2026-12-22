@@ -415,6 +415,8 @@ const EDGE_READERS: Record<string, Kind> = {
   "_shared/stripeTestIdScan.ts": "alerts",
   // Q1918 tax ledger: is_seed is copied onto the adjustment row and routes the not-recorded alert to the seed digest; it gates no money.
   "_shared/salesTaxAdjustment.ts": "alerts",
+  // SHO-518: Shops money against Stripe for money-reconciliation (read only, moves nothing).
+  "_shared/shopReconcile.ts": "alerts",
   "_shared/testRecipient.ts": "hides",
   "arrival-confirm-reminder/index.ts": "hides",
   "auto-release-payment/index.ts": "alerts",

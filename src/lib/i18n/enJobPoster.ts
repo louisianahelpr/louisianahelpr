@@ -11,7 +11,7 @@ export const enJobPoster = {
   "jp.g.waiting": "Waiting",
   "jp.g.scheduled": "Upcoming",
   "jp.g.done": "Done",
-  "jp.g.cancelled": "Cancelled",
+  "jp.g.cancelled": "Cancelled or expired",
   "jp.all": "All",
   "jp.seeAll": "See all {n}",
   "jp.showLess": "Show less",

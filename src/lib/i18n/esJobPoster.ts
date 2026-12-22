@@ -6,7 +6,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.g.waiting": "En espera",
   "jp.g.scheduled": "Próximos",
   "jp.g.done": "Hechos",
-  "jp.g.cancelled": "Cancelados",
+  "jp.g.cancelled": "Cancelados o vencidos",
   "jp.all": "Todos",
   "jp.seeAll": "Ver los {n}",
   "jp.showLess": "Ver menos",

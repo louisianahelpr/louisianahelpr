@@ -348,7 +348,7 @@ export const enMoneyPages = {
   "mny.ph.emptyStripe": "Stripe, the payment company we use, sends it to your bank.",
   "mny.ph.findJob": "Find a job",
   "mny.ph.sellDeclutter": "Sell on Declutter",
-  "mny.ph.needsHire": "You'll set up payouts once you're hired or make your first sale.",
+  "mny.ph.needsHire": "You'll set up payouts once you're hired or make your first sale. If you only hire, you can skip this.",
   // Fix queue 12-03 Q3-24 (FTU-0667 / FTU-1355): cards are kept for the next checkout, and removing one is a Help message.
   "mny.s.cardsKept": "Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To see or remove a saved card,",
   "mny.s.cardsHelp": "open Settings",

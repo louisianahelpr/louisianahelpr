@@ -474,7 +474,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, onBack, hideHea
                       Calendar's clear.
                     </p>
                     <p className="font-sans max-w-[260px] text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                      No upcoming jobs yet — book one and it'll show up here.
+                      {wordInLang("sch.emptyBody", "Jobs you post and jobs you're hired for show up here.")}
                     </p>
                   </div>
                   {/* Actionable empty state — Browse for helprs looking

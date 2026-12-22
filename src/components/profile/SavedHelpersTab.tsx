@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/popover";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import { SearchIconButton } from "@/components/ui/SearchIconButton";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -163,6 +164,7 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
           )
         }
       />
+      <WhoItsFor tab="saved_helpers" />
 
       <div className="space-y-3">
         {/* FTU-0631 (fix queue 12-3 Q3-28): what Offer a job does (it opens Post a job aimed at that one Helpr). */}

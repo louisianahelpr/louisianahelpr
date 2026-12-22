@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
+import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -356,6 +357,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   return (
     <ProfileTabBody>
       <ProfileTabHeader title="Tips and approvals" onBack={onBack} />
+      <WhoItsFor tab="auto_tip" />
       {/* Profile.tsx owns the shell — AppShell plus the single centered content
           column. This tab contributes nothing but its own vertical rhythm. */}
       <div className="space-y-section">

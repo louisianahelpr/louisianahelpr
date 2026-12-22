@@ -242,6 +242,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261216191700_shops_ready_tap_from_day_before.sql": ["ready_too_early"],
       // SHO-359: selling and buying downloads waits for its own switch.
       "20261222070302_sho359_downloads_wait_for_their_switch.sql": ["downloads_not_open"],
+      // SHO-263 / SHO-300 / SHO-364: the 24 h problem window and the 48 h no-show answer.
+      "20261222200302_sho263_300_364_problem_windows.sql": ["no_show_reported", "no_show_answer_closed", "problem_window_closed"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

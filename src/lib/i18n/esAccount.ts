@@ -642,7 +642,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "pef.discardBody": "Sus cambios no se han guardado. Si los descarta, su perfil queda como estaba.",
   "pef.photoBlank": "Esa foto llegó en blanco. Toque para escoger otra.",
   "pef.photoLoadError": "No pudimos cargar su foto. Toque para probar con otra.",
-  "pef.photoTap": "Toque su foto para cambiarla.",
+  "pef.photoTap": "Toque su foto para cambiarla. Una foto clara de su cara funciona mejor.",
   "pef.changePhoto": "Cambiar la foto de perfil",
   "pef.yourName": "Su nombre",
   "pef.publicName": "Los vecinos ven “{name}”. Su nombre completo queda privado.",

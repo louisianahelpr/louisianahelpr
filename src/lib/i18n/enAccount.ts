@@ -690,7 +690,7 @@ export const enAccount = {
   "pef.discardBody": "Your edits haven't been saved. Discarding keeps your profile as it was.",
   "pef.photoBlank": "That photo came through blank. Tap to pick another.",
   "pef.photoLoadError": "We couldn't load your photo. Tap to try another.",
-  "pef.photoTap": "Tap your photo to change it.",
+  "pef.photoTap": "Tap your photo to change it. A clear photo of your face works best.",
   "pef.changePhoto": "Change profile photo",
   "pef.yourName": "Your name",
   "pef.publicName": "Neighbors see “{name}” Your full name stays private.",

@@ -1,3 +1,4 @@
+import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { PopoverPillTrigger } from "@/components/ui/PopoverPillTrigger";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -394,9 +395,12 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                 </h3>
               </div>
               {daysOffFailed && !daysOff && selectedDate >= today && (
-                <p role="status" className="font-sans text-ds-14 text-muted-foreground">
-                  {wordInLang("sch.daysOffLoadFailed", "We couldn't load your days off. Check your connection and open this page again.")}
-                </p>
+                <>
+                  <p role="status" className="font-sans text-ds-14 text-muted-foreground">
+                    {wordInLang("sch.daysOffLoadFailed", "We couldn't load your days off. Check your connection and open this page again.")}
+                  </p>
+                  <ReportErrorScreen source="ScheduleTab" title={wordInLang("sch.daysOffLoadFailed", "We couldn't load your days off. Check your connection and open this page again.")} />
+                </>
               )}
               {daysOff && selectedDate >= today && (
                 <DayOffToggle key={selectedDate} userId={userId} date={selectedDate} isOff={daysOff.includes(selectedDate)} />

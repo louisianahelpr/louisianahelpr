@@ -265,12 +265,12 @@ export function LogisticsSection({
   }, [savedAddress]);
   useAiTownPlace({ aiTown, city, savedAddress, applySaved, setWhereElse, setStreetAddress, setZipCode, setCity }); // JOB-092
   // GROW-4: the newest place first, then the poster's other places (a rebook for another property is one tap).
-  const places = savedAddress ? [savedAddress, ...otherSavedAddresses] : NO_OTHER_PLACES;
+  const places = savedAddress ? [savedAddress, ...otherSavedAddresses] : otherSavedAddresses;
   const placeIndex = whereElse ? -1 : places.findIndex((p) => sameAddress({ streetAddress, city, zipCode }, p));
   const onSaved = placeIndex >= 0;
   const chooseWhere = (v: string) => {
-    if (!savedAddress) return;
-    const picked = v === "saved" ? savedAddress : /^saved-\d+$/.test(v) ? places[Number(v.slice(6))] : undefined;
+    if (places.length === 0) return;
+    const picked = v === "saved" ? places[0] : /^saved-\d+$/.test(v) ? places[Number(v.slice(6))] : undefined;
     if (picked) {
       setWhereElse(false);
       applySaved(picked);
@@ -444,19 +444,18 @@ export function LogisticsSection({
           address entry). No saved address: the entry alone, as before. */}
       <div className="space-y-3">
         <Label id="where-label">{tr("postJob.w.where")}</Label>
-        {savedAddress && (
+        {places.length > 0 && (
           <RadioCardList
             label={tr("postJob.w.where")}
             options={[
-              { value: "saved", label: savedAddress.streetAddress, sub: savedAddress.fromSettings ? tr("postJob.w.fromSettings", { city: savedAddress.city }) : tr("postJob.w.fromLast", { city: savedAddress.city }) },
-              ...otherSavedAddresses.map((p, i) => ({ value: `saved-${i + 1}`, label: p.streetAddress, sub: p.fromSettings ? tr("postJob.w.fromSettings", { city: p.city }) : tr("postJob.w.fromEarlier", { city: p.city }) })),
+              ...places.map((p, i) => ({ value: i === 0 ? "saved" : `saved-${i}`, label: p.streetAddress, sub: tr(p.fromSettings ? "postJob.w.fromSettings" : p === savedAddress ? "postJob.w.fromLast" : "postJob.w.fromEarlier", { city: p.city }) })),
               { value: "else", label: tr("postJob.w.elsewhere"), sub: !onSaved && streetAddress.trim() ? tr("postJob.w.addrBelow") : tr("postJob.w.addAddr") },
             ]}
             value={placeIndex === 0 ? "saved" : placeIndex > 0 ? `saved-${placeIndex}` : "else"}
             onChange={(v) => chooseWhere(v)}
           />
         )}
-        {(!savedAddress || !onSaved) && (
+        {!onSaved && (
           <AddressBlock
             streetAddress={streetAddress}
             setStreetAddress={setStreetAddress}

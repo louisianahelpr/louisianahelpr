@@ -75,6 +75,11 @@ async function swapReconfirmedHold(a: {
     // The new hold is recorded but already moved on (hired or released) before this delivery finished: the old
     // authorization still has to be let go, or it sits on the poster's card until the bank drops it.
     if (hold.state !== "authorized") {
+      // The job may still name the old hold: point it at the one that was used before letting the old one go.
+      const { error: movedErr } = await supabase.from("jobs")
+        .update({ stripe_payment_intent_id: pi.id, stripe_session_id: session.id })
+        .eq("id", jobId).eq("stripe_payment_intent_id", oldPi);
+      if (movedErr) throw new Error(`card-hold: job ${jobId} not pointed at its moved hold ${pi.id}: ${movedErr.message}`);
       await release(oldPi, "abandoned", `card-hold-renewed-${oldPi}`);
       return true;
     }
@@ -183,6 +188,7 @@ export async function settleCardHoldCheckout(
   // delivery may not have (the job's pointer, then the old hold, which would otherwise sit on the poster's card).
   const replacedPi = meta.card_hold_reconfirm;
   if (replacedPi && (pi.status === "succeeded" || pi.status === "canceled") && (await readHold(supabase, jobId))?.payment_intent_id === pi.id) {
+    // No row changed is fine: the job already names the new hold, or has moved on.
     const { error: pointErr } = await supabase.from("jobs").update({ stripe_payment_intent_id: pi.id, stripe_session_id: session.id })
       .eq("id", jobId).eq("stripe_payment_intent_id", replacedPi);
     if (pointErr) throw new Error(`card-hold: job ${jobId} not pointed at its moved hold ${pi.id}: ${pointErr.message}`);

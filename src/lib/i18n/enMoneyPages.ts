@@ -536,7 +536,7 @@ export const enMoneyPages = {
   "mny.x.pdfKeep": "Net payout shown before tips. Keep this statement for your taxes.",
   "mny.x.pdfFileLabel": "{period} earnings statement",
   // FTU-1356 / FTU-0674: everything paid that is not a job, listed by type under the jobs.
-  "mny.x.tipsListed": "Net payout on jobs does not include tips. Tips are in the Tip column, and again on their own lines, which is where the total counts them.",
+  "mny.x.tipsListed": "Net payout on jobs does not include tips. Tips are in the Tip column, and again on their own lines, which is where the total counts them. The column goes by the day a tip was paid, so it can differ from those lines when one came in outside your dates.",
   "mny.x.pdfKeepAll": "Net payout on jobs does not include tips. Tips are in the Tip column, and again on their own lines, which is where the total counts them. Keep this statement for your taxes.",
   "mny.x.typeCol": "Type",
   "mny.x.whatCol": "What it was for",

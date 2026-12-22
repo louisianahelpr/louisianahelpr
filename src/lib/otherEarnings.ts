@@ -20,11 +20,19 @@ export async function fetchOtherEarnings(memberId: string, start: string, end: s
 }
 
 /** JOB-394: this member's paid tips by job, in dollars, for the statement's Tip column (the same tips as its tip lines). */
+const TIPS_PAGE = 1000;
 export async function fetchTipsByJob(memberId: string, start: string, end: string): Promise<Map<string, number>> {
-  const { data, error } = await supabase.from("tips").select("job_id, amount, created_at").eq("helper_id", memberId).eq("payment_status", "paid");
-  if (error) throw error;
+  // A read stops at 1,000 rows, so it goes page by page: a short tax file would be a wrong one.
+  const rows: { job_id: string; amount: number; created_at: string }[] = [];
+  for (let from = 0; ; from += TIPS_PAGE) {
+    const { data, error } = await supabase.from("tips").select("job_id, amount, created_at").eq("helper_id", memberId).eq("payment_status", "paid")
+      .order("created_at").order("id").range(from, from + TIPS_PAGE - 1);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if ((data ?? []).length < TIPS_PAGE) break;
+  }
   const byJob = new Map<string, number>();
-  for (const r of data ?? []) {
+  for (const r of rows) {
     // Only tips paid in the chosen dates (Louisiana days), so the column agrees with the range on the page.
     const day = new Date(r.created_at).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
     if (day < start || day > end) continue;

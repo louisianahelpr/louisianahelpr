@@ -87,6 +87,19 @@ describe("photos on a custom request", () => {
     expect(sb.rpc.mock.calls.filter((c) => c[0] === "shops_send_custom_request")).toHaveLength(1);
   });
 
+  it("a photo whose check fails gives its place back too", async () => {
+    let failed = false;
+    sb.invoke.mockImplementation(async (_: string, { body }: { body: { action: string } }) => {
+      if (body.action === "confirm" && !failed) { failed = true; return { data: null, error: new Error("offline") }; }
+      return { data: body.action === "upload_url" ? { path: `path-${++n}`, token: "t" } : { ok: true }, error: null };
+    });
+    show(<ShopCustomRequestSheet shopId="sh1" />);
+    await ask([photo(1)]);
+    send();
+    await screen.findByText("The shop has your request, but 1 photo wasn't added.");
+    expect(actions()).toEqual(["upload_url", "confirm", "remove"]);
+  });
+
   const row = (over: Record<string, unknown>) => ({
     id: "r1", shop_id: "sh1", shop_name: "Test Bakes", role: "shop", description: "A blue cake", wanted_date: null, payment_plan: "full_hold",
     status: "requested", quote_cents: null, quote_note: null, quoted_at: null, expires_at: null, created_at: "2026-12-06T10:00:00Z", ...over,

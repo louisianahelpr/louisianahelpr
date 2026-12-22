@@ -1,22 +1,28 @@
 import { describe, it, expect } from "vitest";
 import { everyDayOff } from "@/lib/jobDateWindow";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 /**
  * JOB-251: "Match my availability" hides a job only when every day it can be done is marked off.
  * @mutate src/lib/jobDateWindow.ts | if (!daysOff.includes(d)) return false; | if (!daysOff.includes(d)) return true;
  */
 describe("a job with a date window and the member's days off", () => {
-  const days = { date_needed: "2026-12-30", date_window_end: "2027-01-01" };
+  const days = { date_needed: "2036-12-30", date_window_end: "2037-01-01" };
   it("still shows when one day of the window is free", () => {
-    expect(everyDayOff(days, ["2026-12-30", "2027-01-01"])).toBe(false);
+    expect(everyDayOff(days, ["2036-12-30", "2037-01-01"])).toBe(false);
   });
   it("is hidden when every day is marked off, across the new year", () => {
-    expect(everyDayOff(days, ["2026-12-30", "2026-12-31", "2027-01-01"])).toBe(true);
+    expect(everyDayOff(days, ["2036-12-30", "2036-12-31", "2037-01-01"])).toBe(true);
   });
   it("judges a one-day job by its day, and never hides one without a date", () => {
-    expect(everyDayOff({ date_needed: "2026-12-30", date_window_end: null }, ["2026-12-30"])).toBe(true);
-    expect(everyDayOff({ date_needed: "2026-12-30", date_window_end: null }, ["2026-12-31"])).toBe(false);
-    expect(everyDayOff({ date_needed: null, date_window_end: null }, ["2026-12-30"])).toBe(false);
+    expect(everyDayOff({ date_needed: "2036-12-30", date_window_end: null }, ["2036-12-30"])).toBe(true);
+    expect(everyDayOff({ date_needed: "2036-12-30", date_window_end: null }, ["2036-12-31"])).toBe(false);
+    expect(everyDayOff({ date_needed: null, date_window_end: null }, ["2036-12-30"])).toBe(false);
     expect(everyDayOff(days, [])).toBe(false);
+  });
+  it("counts only the days that are left once the window has begun", () => {
+    const begun = { date_needed: jobLocalDateISO(-1), date_window_end: jobLocalDateISO(1) };
+    expect(everyDayOff(begun, [jobLocalDateISO(0), jobLocalDateISO(1)])).toBe(true);
+    expect(everyDayOff(begun, [jobLocalDateISO(-1), jobLocalDateISO(1)])).toBe(false);
   });
 });

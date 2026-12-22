@@ -190,6 +190,7 @@ export const enShopWords = {
   "she.ready_date_too_far": "Pick a date in the next 90 days.",
   "she.shop_closed_that_day": "The shop doesn't fill orders on that day. Pick another day.",
   "she.day_full": "That day is full. Pick another day.",
+  "she.cottage_year_unconfirmed": "This home kitchen isn't taking home-food orders yet this year. Try again in a few days, or message the shop.",
   "she.cottage_limit_reached": "This home kitchen has reached its yearly sales limit, so home-kitchen food can't be ordered or accepted this year.",
   "she.shop_paused": "This shop is taking a break and isn't taking new orders right now.",
   "she.under_18_to_order": "You must be 18 or older to order from Shops.",
@@ -246,6 +247,16 @@ export const enShopWords = {
   "shw.you_hand_the_order_to_the_buyer_they_tap_i_got_it_or_you_tap_handed_ov": "You hand the order to the buyer. They tap \"I got it\", or you tap \"Handed over\" and you're paid 48 hours later unless they report a problem.",
   "shw.leave_it_out_with_a_photo": "Leave it out with a photo",
   "shw.you_leave_the_order_out_at_your_pickup_spot_and_take_a_photo_youre_pai": "You leave the order out at your pickup spot and take a photo. You're paid 48 hours after the photo, or after the ready day starts if that's later, unless the buyer reports a problem. No ready photo by 3 days after the ready date: the buyer is refunded in full, the card cost comes out of your next payout, and it counts as a Shops strike.",
+  "she.order_not_charged_yet": "The buyer's card isn't charged yet. Try again in a few minutes.",
+  "she.part_refund_two_payments": "This order was paid in two parts, so give the money back in Stripe and record it here.",
+  "she.order_already_refunded": "This order was already refunded.",
+  "she.part_refund_decide_by_hand": "The bank or our team is already looking at the money for this order. Settle that first.",
+  "she.part_refund_wait_for_handover": "This order isn't finished yet. Use the full refund, or wait until the buyer has it.",
+  "she.part_refund_too_big": "That is more than what is left of the item price. Pick a smaller amount.",
+  "she.part_already_refunded": "Part of this order was already given back. Give back more with Refund part instead of a full refund.",
+  "she.no_show_reported": 'The shop says you missed this order. If you were there, tap "I was there".',
+  "she.no_show_answer_closed": "The 48 hours to answer are over. If you were there, contact support.",
+  "she.problem_window_closed": "The 24 hours to report a problem are over. Contact support and we will help.",
 } as const;
 
 addEnglish(enShopWords);

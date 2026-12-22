@@ -28,7 +28,6 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { DenyPayoutDialog } from "@/components/admin/adminPayoutBatches/DenyPayoutDialog";
 import type { PayoutBatch, PayoutLedgerRow } from "./adminPayoutBatches/types";
 import { BatchRow } from "./adminPayoutBatches/BatchRow";
 import { LedgerList } from "./adminPayoutBatches/LedgerList";
@@ -39,6 +38,7 @@ import { userFacingError } from "@/lib/userFacingError";
 import { releaseBatchJobs } from "./adminPayoutBatches/releaseBatchJobs";
 import { usePayoutHolds } from "./adminPayoutBatches/usePayoutHolds";
 import { toastBulkPayoutSent, toastPayoutSent, withHoldFeedback } from "./adminPayoutBatches/payoutToasts";
+import { DenyPayoutDialog } from "./adminPayoutBatches/DenyPayoutDialog";
 import { HeldForReview } from "./adminPayoutBatches/HeldForReview";
 import { HoldsWithNoJobPay } from "./adminPayoutBatches/HoldsWithNoJobPay";
 import { JobPayoutHolds } from "./adminPayoutBatches/JobPayoutHolds";
@@ -56,8 +56,8 @@ const AdminPayoutBatches = () => {
   const [confirmBulk, setConfirmBulk] = useState(false);
   const [tab, setTab] = useState<"ready" | "hold">("ready");
   const [holdReasonDraft, setHoldReasonDraft] = useState<{ helperId: string; reason: string } | null>(null);
-  // Deny flow: a required reason, then a confirm step that refunds the customer (JOB-576, DenyPayoutDialog).
-  const [denyDraft, setDenyDraft] = useState<{ helperId: string; reason: string } | null>(null);
+  // JOB-576: whose payout is being denied (reason, then a confirm step, then the customers' refunds).
+  const [denyFor, setDenyFor] = useState<string | null>(null);
 
   const holdWrites = usePayoutHolds(adminId);
   const { holdRows, holds, holdsLoading, holdsError, refetchHolds } = holdWrites;
@@ -422,7 +422,7 @@ const AdminPayoutBatches = () => {
               onHold={(b) => setHoldReasonDraft({ helperId: b.helper_id, reason: "" })}
               onPay={(b) => setConfirmBatch(b)}
               onRelease={releaseHold}
-              onDeny={(b) => setDenyDraft({ helperId: b.helper_id, reason: "" })}
+              onDeny={(b) => setDenyFor(b.helper_id)}
             />
           ))}
         </div>
@@ -431,7 +431,7 @@ const AdminPayoutBatches = () => {
       {/* DEC-569: a hold with no job batch (a Declutter seller's sale check) shows and is lifted here. */}
       {!isInitialLoading && !isError && holdsKnown && (
       <HoldsWithNoJobPay holdRows={holdRows} batchHelperIds={new Set(batches.map((b) => b.helper_id))}
-        onRelease={releaseHold} onDeny={(id) => setDenyDraft({ helperId: id, reason: "" })} />
+        onRelease={releaseHold} onDeny={setDenyFor} />
       )}
       <JobPayoutHolds />{/* JOB-577: holds on one job (an underfunded gift difference), released here. */}
 
@@ -508,14 +508,10 @@ const AdminPayoutBatches = () => {
         </DialogContent>
       </Dialog>
 
-      {denyDraft && (
-        <DenyPayoutDialog
-          draft={denyDraft}
-          onChange={(reason) => setDenyDraft({ ...denyDraft, reason })}
-          onClose={() => setDenyDraft(null)}
-          denyHold={denyHold}
-          onSettled={() => { void qc.invalidateQueries({ queryKey }); refetchHolds(); }}
-        />
+      {denyFor && (
+        <DenyPayoutDialog key={denyFor} helperId={denyFor} denyHold={denyHold}
+          alreadyDenied={!!holdRows?.find((h) => h.helper_id === denyFor)?.denied_at}
+          onRefunded={() => void qc.invalidateQueries({ queryKey })} onClose={() => setDenyFor(null)} />
       )}
 
       <BrandConfirmDialog

@@ -9,7 +9,7 @@
  * "Nothing to send"; the hold's reason and any Release button were nowhere.
  *
  * @mutate src/components/admin/AdminPayoutBatches.tsx |       {!isInitialLoading && !isError && holdsKnown && ( |       {false && (
- * @mutate src/components/admin/AdminPayoutBatches.tsx | onDeny={(id) => setDenyDraft({ helperId: id, reason: "" })} | onDeny={(id) => setDenyDraft({ helperId: id, reason: "Compliance review failed" })}
+ * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx |   const [reason, setReason] = useState(""); |   const [reason, setReason] = useState("Compliance review failed");
  * @mutate src/components/admin/adminPayoutBatches/HoldsWithNoJobPay.tsx |   const rows = (holdRows ?? []).filter((h) => !batchHelperIds.has(h.helper_id)); |   const rows = (holdRows ?? []).filter(() => false);
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -109,9 +109,10 @@ describe("DEC-569: a Declutter seller's payout hold shows on the payout screen a
     renderScreen();
     fireEvent.click(await screen.findByRole("button", { name: /^Deny$/ }));
     fireEvent.change(await screen.findByLabelText("Denial reason"), { target: { value: "Stolen item" } });
-    fireEvent.click(screen.getByRole("button", { name: /^Continue$/ }));
-    // JOB-576: no job pay waits on a Declutter hold, so the confirm step says nothing is refunded.
-    expect(await screen.findByText(/nothing is refunded/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Deny Payout$/ }));
+    // JOB-576: a second step says who is refunded; this seller has no job payment waiting, so nobody is.
+    expect(await screen.findByText(/nobody is refunded here/)).toBeInTheDocument();
+    expect(rpcMock).not.toHaveBeenCalledWith("admin_deny_payout_hold", expect.anything());
     fireEvent.click(screen.getByRole("button", { name: /^Deny Payout$/ }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("admin_deny_payout_hold", { p_helper_id: SELLER, p_reason: "Stolen item" }));
   });
@@ -122,7 +123,7 @@ describe("DEC-569: a Declutter seller's payout hold shows on the payout screen a
     fireEvent.click(await screen.findByRole("button", { name: /^Deny$/ }));
     const box = (await screen.findByLabelText("Denial reason")) as HTMLTextAreaElement;
     expect(box.value).toBe("");
-    expect(screen.getByRole("button", { name: /^Continue$/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^Deny Payout$/ })).toBeDisabled();
     expect(screen.getByText(/The Helpr gets a notice with this reason, word for word/)).toBeTruthy();
   });
 

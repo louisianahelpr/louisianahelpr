@@ -38,6 +38,9 @@ function FeesOwedBody({ data, names }: { data: FeeOwed[]; names?: Record<string,
       // DEC-299: a seller debt says what it is for: the refund on the item, or the shipping label.
       : d.kind === "seller" && names?.[d.id]?.items ? t("mny.x.owedRefundOn", { items: names[d.id].items! })
       : d.kind === "seller" && names?.[d.id]?.kind?.startsWith("ship_") ? t("mny.x.owedShipLabel")
+      // SHO-301: a shop order our team refunded, in part or in full, after the shop was paid.
+      : d.kind === "seller" && names?.[d.id]?.kind === "shop_part_refund" ? t("mny.x.owedShopPart")
+      : d.kind === "seller" && names?.[d.id]?.kind === "shop_hand_refund" ? t("mny.x.owedShopRefund")
       : r.label;
   const rows: { label: string; when: string; items: typeof data }[] = [
     // FTU-1369: in the member's language.

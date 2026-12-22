@@ -975,6 +975,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // SHO-489 (20261221210904): these name the shop or the buyer and quote the item, {what} = '"Pralines"' or
   // '"Pralines" and 2 more'. {fee} is the optional setup-fee words and {next} the closing what-to-do-now sentence.
   ["{name} ordered {what} for {date} ({amount} for you). Accept or decline by {wd} {time}, or it's cancelled and the buyer isn't charged.", "{name} pidió {what} para el {date} ({amount} para usted). Acéptelo o rechácelo antes del {wd} a las {time}, o se cancela y no se le cobra al comprador."],
+  // SHO-301 (20261222200304): part of a shop order given back, and a hand refund after the shop was paid.
+  ["Part of your order refunded", "Parte de su pedido reembolsada"],
+  ["Part of an order refunded", "Parte de un pedido reembolsada"],
+  ["An order was refunded", "Se reembolsó un pedido"],
+  ["{name}: you get {amount} back for part of your order of {what}. Card refunds usually show up in 5 to 10 business days.", "{name}: recibe {amount} de vuelta por parte de su pedido de {what}. Los reembolsos a la tarjeta suelen verse en 5 a 10 días hábiles."],
+  ["Louisiana Helpr gave the buyer part of the price back for {what}. Your pay for this order is {amount} less.", "Louisiana Helpr le devolvió al comprador parte del precio de {what}. Su pago por este pedido es {amount} menos."],
+  ["Louisiana Helpr gave the buyer part of the price back for {what}. {amount} comes out of your next pay.", "Louisiana Helpr le devolvió al comprador parte del precio de {what}. {amount} se descuentan de su próximo pago."],
+  ["Louisiana Helpr refunded the buyer for {what} after you were paid. {amount} comes out of your next pay.", "Louisiana Helpr le reembolsó al comprador {what} después de que a usted le pagaron. {amount} se descuentan de su próximo pago."],
   ["{name} accepted your order of {what} for {day}. Your card was charged {amount}{fee}. {next}", "{name} aceptó su pedido de {what} para el {day}. Se cobró {amount} a su tarjeta{fee}. {next}"],
   ["{name} accepted your order of {what} for {day}. Your gift balance paid all {amount}. {next}", "{name} aceptó su pedido de {what} para el {day}. Su saldo de regalo pagó el total de {amount}. {next}"],
   ["{name} accepted your order of {what} for {day}. {amount} came from your gift balance and {amount2} was charged to your card{fee}. {next}", "{name} aceptó su pedido de {what} para el {day}. {amount} salieron de su saldo de regalo y se cobró {amount2} a su tarjeta{fee}. {next}"],

@@ -46,7 +46,7 @@ const SHOP_HAND_REFUND_PAGES: Record<string, string> = {
   closed_refunded: "The order is closed as refunded and the shop is not paid for it.",
   closed_partially_refunded: "Part of the payment was refunded: the order is closed as partly refunded and the shop's payout (if any) is held for review. Decide in admin > Payouts held for review.",
   recorded_row_already_settled: "The app's own refund for this order had ALREADY gone out: the buyer may have been refunded twice.",
-  recorded_after_payout: "The shop's payout for this order had ALREADY been sent: recover it from the shop by hand.",
+  recorded_after_payout: "The shop's payout for this order had ALREADY been sent: what it was paid now comes out of its next pay (SHO-301).",
   recorded_not_charged: "The app never recorded this order's charge as captured: the order is held (no refund or payout goes out on its own). Check the order.",
   not_shops: "No Shops order has this payment, so nothing was recorded. Record it in admin > Shops orders > Record a refund made in Stripe.",
 };

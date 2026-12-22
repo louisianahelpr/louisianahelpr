@@ -95,8 +95,10 @@ export async function reconcileShops(
   const refundCols = "id, order_id, is_seed, status, refund_cents, gift_refund_cents, stripe_refund_id";
   const refunds = await readMoney<Refund & { status: string }>("shop_refunds", refundCols);
   const deliveryRefunds = await readMoney<Refund & { status: string }>("shop_delivery_refunds", refundCols);
+  // SHO-301: part of the price given back by an admin.
+  const partRefunds = await readMoney<Refund & { status: string }>("shop_refund_parts", refundCols);
   out.scanned.payouts = payouts.rows.length;
-  out.scanned.refunds = refunds.rows.length + deliveryRefunds.rows.length;
+  out.scanned.refunds = refunds.rows.length + deliveryRefunds.rows.length + partRefunds.rows.length;
 
   const hit = (o: Order, rowId: string, extra: Record<string, unknown>): ShopHit =>
     ({ row_id: rowId, shop_order_id: o.id, is_seed: o.is_seed === true, ...extra });
@@ -183,7 +185,7 @@ export async function reconcileShops(
     });
   }
 
-  for (const [table, list] of [["shop_refunds", refunds.rows], ["shop_delivery_refunds", deliveryRefunds.rows]] as const) {
+  for (const [table, list] of [["shop_refunds", refunds.rows], ["shop_delivery_refunds", deliveryRefunds.rows], ["shop_refund_parts", partRefunds.rows]] as const) {
     for (const r of list) {
       const o = byId.get(r.order_id);
       if (!o || r.status !== "succeeded") continue;

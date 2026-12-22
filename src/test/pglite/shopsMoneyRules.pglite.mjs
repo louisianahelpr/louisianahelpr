@@ -236,5 +236,79 @@ await section("SHO-273: Mark ready works once an order is accepted, and says wha
   check(/after that the shop is paid\.$/.test(await readyNote(other)), "a rule the tap does not touch adds nothing", await readyNote(other));
 });
 
+await section("SHO-301: an admin gives part of an order back, and the shop keeps the rest", async () => {
+  const part = (id, cents, req = crypto.randomUUID()) =>
+    as(ADMIN, "SELECT public.shops_admin_refund_part($1, $2, 'damaged', 'One of two was broken', $3) AS r", [id, cents, req]).then((x) => x[0].r);
+  const owed = (id) => one("SELECT amount_cents, source_kind FROM public.declutter_seller_fee_debts WHERE source_ref = $1", [id]);
+
+  const early = await order({ readyInDays: 0 });
+  const no = await refusal(() => part(early, 500));
+  check(/part_refund_wait_for_handover/.test(no), "an order nobody reported is not split before the handover", no);
+
+  const got = await order({ readyInDays: 0 });
+  await rpcAs(BUYER, "shops_confirm_pickup", got);
+  const before = await payout(got);
+  const o = await orderRow(got);
+  const req = crypto.randomUUID();
+  const r = await part(got, 500, req);
+  const fee = Math.round((500 * o.premium_cents) / o.items_cents);
+  const tax = Math.round((o.tax_cents * (500 + fee)) / (o.items_cents + o.premium_cents));
+  check(r.refund_cents === 500 + fee + tax, "the buyer gets the part with its fee and its tax", [r, fee, tax]);
+  const after = await payout(got);
+  check(after.amount_cents === before.amount_cents - 500 && after.status === "pending", "the unsent pay is smaller by the part, and still automatic", [before.amount_cents, after.amount_cents, after.status]);
+  const again = await part(got, 500, req);
+  check(again.refund_id === r.refund_id && (await payout(got)).amount_cents === after.amount_cents, "the same press twice is one refund", again);
+  const due = await rows("SELECT * FROM public.shop_refund_parts_due(20) WHERE refund_id = $1", [r.refund_id]);
+  check(due.length === 1 && due[0].refund_cents === r.refund_cents, "it is in the send queue", due);
+  const all = await refusal(() => part(got, o.items_cents - 500));
+  check(/part_refund_too_big/.test(all), "the parts never add up to the whole price", all);
+  await one("SELECT public.shop_refund_part_executed($1, 're_part1', true, NULL)", [r.refund_id]);
+  const rec = await one("SELECT public.shop_order_refunds_recorded_cents($1) AS c", [got]);
+  check(rec.c === r.refund_cents, "a sent part counts as refunded, so the webhook sees no unknown money", rec);
+  const back = await one("SELECT public.shop_refund_part_reversed($1, 're_part1', 'failed') AS s", [r.refund_id]);
+  check(back.s === "reopened", "a refund Stripe later fails goes back in the queue", back);
+  const mine = await as(SELLER, "SELECT * FROM public.shops_my_order_refund_parts($1)", [got]);
+  check(mine.length === 1 && mine[0].items_cents === 500 && mine[0].refund_cents === null, "the shop reads its own share only", mine);
+  const notes = await rows("SELECT user_id, title, message FROM public.notifications WHERE title IN ('Part of your order refunded', 'Part of an order refunded') AND link LIKE '%' || $1", [got]);
+  check(notes.length === 2, "both sides are told once", notes);
+  const buyerTry = await refusal(() => as(BUYER, "SELECT public.shops_admin_refund_part($1, 100, 'late', 'x', $2)", [got, crypto.randomUUID()]));
+  check(/admin_only/.test(buyerTry), "only an admin", buyerTry);
+
+  // A problem reported after the part puts the order back; the pay made again is still less the part, and no whole refund.
+  await rpcAs(BUYER, "shops_report_problem_after_handover", got, "Also scratched");
+  const whole = await refusal(() =>
+    as(ADMIN, "SELECT public.shops_admin_refund_order($1, 'problem_shop_fault', 'All of it') AS r", [got]));
+  check(/part_already_refunded/.test(whole), "a whole refund on top of a part would pay the buyer twice", whole);
+  await as(ADMIN, "SELECT public.shops_admin_pay_shop($1, 'Looked into it') AS r", [got]);
+  check((await payout(got)).items_cents === before.items_cents - 500, "the pay made again is still less the part", await payout(got));
+
+  const paid = await order({ readyInDays: 0 });
+  await rpcAs(BUYER, "shops_confirm_pickup", paid);
+  const pp = await payout(paid);
+  await seed(() => insert("payout_send_marks", { payout_kind: "shop", payout_id: pp.id }));
+  const late = await part(paid, 300);
+  check(late.shop_share_from === "next_pay" && (await payout(paid)).amount_cents === pp.amount_cents, "pay already on its way is not touched", late);
+  const debt = await owed(late.refund_id);
+  check(debt?.amount_cents === 300 && debt.source_kind === "shop_part_refund", "the shop's share comes out of its next pay", debt);
+
+  const problem = await order({ readyInDays: 0 });
+  await rpcAs(BUYER, "shops_report_not_received", problem, "One is broken");
+  const settled = await part(problem, 400);
+  const row = await orderRow(problem);
+  const pay = await payout(problem);
+  check(settled.shop_share_from === "payout" && row.status === "handed_over" && pay.items_cents === row.items_cents - 400, "on a reported problem it decides the case: the order finishes and the shop is paid the rest", [row.status, pay]);
+
+  const hand = await order({ readyInDays: 0 });
+  await rpcAs(BUYER, "shops_confirm_pickup", hand);
+  await seed(() => db.query("UPDATE public.shop_payouts SET status = 'succeeded', stripe_transfer_id = 'tr_x' WHERE order_id = $1", [hand]));
+  const h = await orderRow(hand);
+  const out = await one("SELECT public.shop_record_hand_refund($1, 're_hand301', $2, false, 'webhook', NULL, NULL) AS s", [h.stripe_payment_intent_id, h.total_cents]);
+  const hd = await one("SELECT amount_cents, source_kind FROM public.declutter_seller_fee_debts WHERE source_ref = md5('re_hand301')::uuid");
+  check(out.s === "recorded_after_payout" && hd?.amount_cents === (await payout(hand)).items_cents, "a whole refund by hand after payout is owed back by the shop, up to what it was paid", [out, hd]);
+  await one("SELECT public.shop_hand_refund_failed('re_hand301')");
+  const w = await one("SELECT remaining_cents, waived_at FROM public.declutter_seller_fee_debts WHERE source_ref = md5('re_hand301')::uuid");
+  check(w?.remaining_cents === 0 && w.waived_at, "and is not owed when that refund fails", w);
+});
+
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);

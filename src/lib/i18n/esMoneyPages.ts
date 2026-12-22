@@ -347,6 +347,8 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.x.owedSeller": "Monto que debe por una venta reembolsada",
   "mny.x.owedRefundOn": "Del reembolso de {items}",
   "mny.x.owedShipLabel": "Costo de la etiqueta de envío",
+  "mny.x.owedShopPart": "Parte de un pedido de tienda devuelta al comprador",
+  "mny.x.owedShopRefund": "Un pedido de tienda reembolsado al comprador después de que le pagaron",
   "mny.x.owedSellerWhen": "Se descuenta de su próximo pago por una venta",
   "mny.x.owedNothing": "Por ahora no tiene que hacer nada.",
   "mny.x.owedNoSale": "Si no vuelve a vender, se queda en su cuenta, y su cuenta no se puede borrar mientras lo deba.",

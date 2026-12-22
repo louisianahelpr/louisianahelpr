@@ -37,6 +37,8 @@
  *   no_show      { order_id }  THE SHOP (O3): a late cancel + a buyer strike
  *           (no Stripe call: the shop is paid by the payout step).
  *   admin_refund { order_id, reason, note }  AN ADMIN (M4, L43/L75).
+ *   admin_partial_refund { order_id, items_cents, reason, note, request_id }  AN ADMIN (SHO-301): part of the price,
+ *           with its share of the fee and the tax; the shop keeps the rest. The same request_id is one refund.
  *   preorder_cancel { order_id }  THE BUYER of a preorder (20261108184654), before the shop marks it ready:
  *           shops_cancel_preorder decides (S2-019, 20261112220952: always a full refund, a claimed setup fee
  *           included, the card processing cost charged to the shop as fee debt), then the refund is sent as above. 'order' with preorder: true and ONE line
@@ -1576,6 +1578,41 @@ async function adminRefund(body: Record<string, unknown>, asAdmin: Db, admin: Db
   return json({ refunded: true, refund_cents: d?.refund_cents ?? 0, refund });
 }
 
+/** What shops_admin_refund_part answers: the refund row to send, as shop_refund_parts_due reads it, and its shares. */
+type PartRow = ShopRefundRow & { items_cents: number; status: string; shop_share_from: string };
+
+/** SHO-301: an admin gives part of the price back. The SQL sizes it and takes the shop's share; this only sends it. */
+async function adminPartialRefund(body: Record<string, unknown>, asAdmin: Db, admin: Db) {
+  const orderId = typeof body.order_id === "string" ? body.order_id : "";
+  if (!UUID_RE.test(orderId)) return json({ error: "order_not_found" }, 404);
+  const requestId = typeof body.request_id === "string" ? body.request_id : "";
+  const cents = body.items_cents;
+  if (!UUID_RE.test(requestId) || typeof cents !== "number" || !Number.isInteger(cents) || cents <= 0) return json({ error: "invalid_refund" }, 400);
+  // has_role(admin) is checked inside the RPC, as the caller.
+  const { data, error } = await asAdmin.rpc("shops_admin_refund_part", {
+    p_order_id: orderId, p_items_cents: cents,
+    p_reason: typeof body.reason === "string" ? body.reason : "",
+    p_note: typeof body.note === "string" ? body.note : "",
+    p_request_id: requestId,
+  });
+  if (error) return rpcRefusal(error);
+  const row = data as PartRow;
+  let refund: "sent" | "pending" = "sent";
+  // A second press of the same request finds the row already sent: nothing more goes to Stripe.
+  if (row.status !== "succeeded") {
+    try {
+      const o = await readOrder(admin, orderId);
+      if (!o) throw new Error("order vanished");
+      if (await sendShopRefund(await stripeForOrder(admin, o, "refund"), admin, row, "part") === "failed") refund = "pending";
+    } catch (e) {
+      // The row is committed and due: declutter-money sends it within 10 minutes, under the same key.
+      console.error(JSON.stringify({ event: "shop_part_refund_deferred", order: orderId, refund: row.refund_id, detail: caughtMessage(e, "send failed").slice(0, 200) }));
+      refund = "pending";
+    }
+  }
+  return json({ refunded: true, refund_cents: row.refund_cents, items_cents: row.items_cents, shop_share_from: row.shop_share_from, refund });
+}
+
 /**
  * Read one refund from Stripe. A bad id, one from the other mode or another account is
  * Stripe's resource_missing: null (the caller answers refund_not_found, 404, in plain
@@ -1732,6 +1769,7 @@ serve(async (req) => {
     if (body.action === "preorder_cancel") return await preorderCancel(body, asMember, admin);
     if (body.action === "no_show") return await noShow(body, asMember);
     if (body.action === "admin_refund") return await adminRefund(body, asMember, admin);
+    if (body.action === "admin_partial_refund") return await adminPartialRefund(body, asMember, admin);
     if (body.action === "admin_record_hand_refund") return await adminRecordHandRefund(body, user.id, admin);
     if (body.action === "admin_settle_held_refund") return await adminSettleHeldRefund(body, user.id, admin);
     return json({ error: "invalid_action" }, 400);

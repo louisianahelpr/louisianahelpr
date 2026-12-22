@@ -69,6 +69,36 @@ export function partialCaptureParams(amountCents: number): {
   };
 }
 
+/**
+ * JOB-112 (owner 12-22): a bank payment takes up to 4 business days to arrive, and the job is not live until it does,
+ * so bank is offered only when the job starts 7 or more days from now. A job with no date is never offered it.
+ */
+const BANK_PAY_MIN_LEAD_MS = 7 * DAY_MS;
+export function bankPayAllowed(dateNeeded: string | null | undefined, startTime: string | null | undefined, nowMs: number = Date.now()): boolean {
+  const start = dateNeeded && /^\d{4}-\d{2}-\d{2}/.test(dateNeeded) ? jobLocalStartMs(dateNeeded, startTime ?? null) : NaN;
+  return Number.isFinite(start) && start - nowMs >= BANK_PAY_MIN_LEAD_MS;
+}
+
+/** The methods a job checkout may offer for this job's date: bank only when bankPayAllowed. */
+export function methodsForJobDate<M extends string>(
+  methods: readonly M[], dateNeeded: string | null | undefined, startTime: string | null | undefined, nowMs: number = Date.now(),
+): M[] {
+  const bank = bankPayAllowed(dateNeeded, startTime, nowMs);
+  return methods.filter((m) => bank || m !== "us_bank_account");
+}
+
+/**
+ * Whether the job's payment page really shows bank, for the words around it. Bank needs the 7 days, and with card holds
+ * on, a far-out job under $300 and untaxed saves the card on a setup page that has no bank (create-payment's plan).
+ */
+export function bankPayShown(
+  i: { cardHoldOn: boolean; dateNeeded: string | null | undefined; startTime: string | null | undefined; amountCents: number; category: string | null | undefined; taxKind?: string | null },
+  nowMs: number = Date.now(),
+): boolean {
+  if (!bankPayAllowed(i.dateNeeded, i.startTime, nowMs)) return false;
+  return !(i.cardHoldOn && holdPlanFor(i.dateNeeded, i.startTime, nowMs).kind === "schedule" && offSessionAllowed(i.amountCents, i.category, i.taxKind).ok);
+}
+
 export type HoldPlan = { kind: "hold_now" } | { kind: "schedule"; placeAt: Date };
 
 /** Hold at posting, or save the card and hold it 4 days before the job's start (America/Chicago). */

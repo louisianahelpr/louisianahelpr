@@ -9,7 +9,8 @@ import { useContext, type ReactNode } from "react";
 import { QueryClientContext } from "@tanstack/react-query";
 import { petProfilesQueryKey } from "@/pages/profile/petProfiles/petProfilesQuery";
 import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
-import { wordInLang } from "@/lib/i18n/inLang";
+import { bankPayShown } from "../../../supabase/functions/_shared/cardHoldPlan";
+import { postPromiseChargeInLang } from "@/lib/postPromiseInLang";
 import type { usePostJobForm } from "./usePostJobForm";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
@@ -65,6 +66,8 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
   // the hire (create-payment). A bank payment cannot be held, so it is still
   // charged when the job posts.
   const cardHoldOn = form.cardHoldOn === true;
+  // JOB-112 (owner 12-22): bank is on the payment page only for a job 7 or more days out.
+  const bankShown = bankPayShown({ cardHoldOn, dateNeeded: form.dateNeeded, startTime: form.startTime, amountCents: Math.round(form.totalCharge * 100), category: form.category, taxKind: form.taxKind });
   // FTU-1436 / FTU-1701 (audit 12-03): a post that names a Helpr is a direct offer, and an unverified poster's offer is
   // refused for the ID check (identity_required_to_offer). They read one line here first, above the confirm box, not
   // only a refusal after Continue. Information only: the server still decides.
@@ -106,7 +109,7 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
               ? tr("postJob.m.checkJob", { rest: CARD_HOLD_COPY.giftRest })
               : cardHoldOn
               // FTU-0286 / JOB-114: when you're charged only; the hold is said once, by the pay card or the button's line.
-              ? tr("postJob.m.checkJob", { rest: wordInLang("postJob.m.postPromiseCharge", CARD_HOLD_COPY.postPromiseCharge) })
+              ? tr("postJob.m.checkJob", { rest: postPromiseChargeInLang(bankShown) })
               : tr("postJob.m.checkChargedAtPostReview")
             : tr("postJob.m.checkThenPost")
         }

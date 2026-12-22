@@ -103,7 +103,7 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.seeMore": "Ver {n} más",
   "home.fj.howPays": "Cómo funcionan los pagos",
   "home.fj.paysShort": "El dinero de un trabajo se guarda seguro y se paga solo cuando se aprueba el trabajo.",
-  "home.fj.hireBody": "Si contrata: si paga con tarjeta, solo se le cobra cuando contrata a un Helpr. Si paga con cuenta bancaria, se le cobra al publicar. De cualquier forma, el dinero se retiene hasta que usted apruebe el trabajo.",
+  "home.fj.hireBody": "Si contrata: solo se le cobra cuando contrata a un Helpr. El dinero se retiene hasta que usted apruebe el trabajo.",
   "home.boost.unconfirmed": "No pudimos confirmar que se destacó. Revise el trabajo en Trabajos › Publicados.",
   "home.boost.otherAccount": "Ese trabajo destacado es de otra cuenta.",
   "home.boost.switchingOn": "El pago se hizo. El destacado aparecerá en el trabajo en un minuto.",

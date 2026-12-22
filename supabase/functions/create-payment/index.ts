@@ -48,7 +48,7 @@ import {
   refundInstantBookingWith,
   releaseCardHold,
 } from "../_shared/cardHold.ts";
-import { holdPlanFor, offSessionAllowed, reconfirmDue } from "../_shared/cardHoldPlan.ts";
+import { bankPayAllowed, holdPlanFor, methodsForJobDate, offSessionAllowed, reconfirmDue } from "../_shared/cardHoldPlan.ts";
 import { endCapturedNotHired } from "../_shared/instantBookSweep.ts";
 
 /**
@@ -1243,7 +1243,8 @@ serve(async (req) => {
           mode: "payment",
           // Every job checkout names its methods (owner 2026-10-18) and
           // presents dollars only (no Adaptive Pricing conversion).
-          payment_method_types: [...JOB_CHECKOUT_PAYMENT_METHOD_TYPES],
+          // JOB-112: bank only when the job is 7 or more days out.
+          payment_method_types: methodsForJobDate(JOB_CHECKOUT_PAYMENT_METHOD_TYPES, job.date_needed, job.start_time),
           adaptive_pricing: { enabled: false },
           automatic_tax: { enabled: !giftJobTax },
           // 3D Secure from $300 (Q202): the hosted page runs the challenge.
@@ -1273,7 +1274,7 @@ serve(async (req) => {
             // default card (Q2139) only on a session marked so ("" = unset).
             wallet_save: saveDiff ? "1" : "" },
         }, {
-          idempotencyKey: `gift-card-diff-${jobId}${priceKey}${checkoutKeySuffix}${walletRetry ? ":new-wallet" : ""}${saveDiff === (saveCardForFuture === true) ? "" : ":nosave"}`,
+          idempotencyKey: `gift-card-diff-${jobId}${priceKey}${bankPayAllowed(job.date_needed, job.start_time) ? "-ach" : ""}${checkoutKeySuffix}${walletRetry ? ":new-wallet" : ""}${saveDiff === (saveCardForFuture === true) ? "" : ":nosave"}`,
         })), `gift shortfall ${jobId}`);
 
         // Record the session on the job, exactly as the full-escrow path below
@@ -1620,6 +1621,7 @@ serve(async (req) => {
       // tax" line); an untaxed job has none. This replaced Q1658's ceiling on
       // the labor's tax, which stood in while Checkout added the tax later.
       // No card options on a Pay-in-4 session (no card can be used there).
+      const bankOffered = !payInFour && bankPayAllowed(job.date_needed, job.start_time);
       const threeDSCents = payInFour ? 0 : lineItemsCents + (jobTax?.cents ?? 0);
       // Q1816: at Stripe's payment-method limit, retry once without saving the card (never for a series:
       // its later visits are charged to the card saved here, Q734); still refused = 409 TooManySavedCards.
@@ -1633,12 +1635,12 @@ serve(async (req) => {
         mode: "payment",
         // A card HOLD (Q2399) says so under Stripe's "Pay" button (audit 11-10 F299): the button alone reads as a
         // charge. The amount is the real hold: the line items plus the job-site tax when there is one.
-        ...(holdPlan ? { custom_text: { submit: { message: CARD_HOLD_COPY.checkout(threeDSCents, owesOnboardingFee ? onboardingFeeCents : 0) } } } : {}),
+        ...(holdPlan ? { custom_text: { submit: { message: CARD_HOLD_COPY.checkout(threeDSCents, owesOnboardingFee ? onboardingFeeCents : 0, bankOffered) } } } : {}),
         // JOB-113: Stripe's button read "Pay $52" right above "not charged"; a hold's button says "Book".
         ...(holdPlan ? { submit_type: "book" as const } : {}),
         // Explicit methods on every job checkout (owner 2026-10-18): card,
         // Link and ACH; Pay in 4 is its own session with Klarna/Afterpay only.
-        payment_method_types: payInFour ? payInFourMethods : [...JOB_CHECKOUT_PAYMENT_METHOD_TYPES],
+        payment_method_types: payInFour ? payInFourMethods : methodsForJobDate(JOB_CHECKOUT_PAYMENT_METHOD_TYPES, job.date_needed, job.start_time), // JOB-112: bank 7+ days out
         // Dollars only: Adaptive Pricing would add a 2-4% conversion to what
         // the poster pays, so the charge would not be the total the app showed.
         adaptive_pricing: { enabled: false },
@@ -1672,7 +1674,7 @@ serve(async (req) => {
         // The fee model and Pay-in-4 choice are part of the price (owner
         // 2026-10-18): a session opened on one model is never replayed for
         // a request on the other.
-        idempotencyKey: `escrow-${jobId}${priceKey}-m${feeModel}${payInFour ? "4" : ""}${holdPlan ? "-h" : ""}${checkoutKeySuffix}${walletRetry ? ":new-wallet" : ""}${save === savingCard ? "" : ":nosave"}`,
+        idempotencyKey: `escrow-${jobId}${priceKey}-m${feeModel}${payInFour ? "4" : ""}${bankOffered ? "-ach" : ""}${holdPlan ? "-h" : ""}${checkoutKeySuffix}${walletRetry ? ":new-wallet" : ""}${save === savingCard ? "" : ":nosave"}`,
         // Q2399: per-method capture on Checkout needs this API version (one call only).
         ...(holdPlan ? { apiVersion: CARD_HOLD_CHECKOUT_API_VERSION } : {}),
       } as Stripe.RequestOptions)), `escrow ${jobId}`);

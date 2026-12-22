@@ -263,7 +263,8 @@ export const enPostJob = {
   // JOB-077: the tags Browse shows on the card.
   "postJob.preview.crew": "Crew of {n}",
   "postJob.preview.repeats": "Repeats",
-  "postJob.m.postPromise": "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until you approve the work.",
+  "postJob.m.postPromise": "You're only charged when you hire a Helpr. The money is held until you approve the work.",
+  "postJob.m.postPromiseBank": "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post, and a refund is less the processing cost. Either way the money is held until you approve the work.",
   "postJob.m.chargedAtPost": "You're charged when you post. The money is held until you approve the work.",
   "postJob.m.checkJob": "Check your job. {rest}",
   "postJob.m.checkChargedAtPost": "Check your job. You're charged when you post, and the money is held until the job is done.",
@@ -276,6 +277,7 @@ export const enPostJob = {
   "postJob.m.saveCardRepeat": "A repeating job saves your card: each later visit is charged to it a few days ahead. It's also charged automatically where you turned on automatic charges.",
   "postJob.m.payNext": "Next: pay by {ways} or bank on a secure page.",
   // JOB-118: a card-hold job more than 6 days out (a saved card, held about 4 days before; no bank on that page).
+  "postJob.m.payNextNoBank": "Next: pay by {ways} or {last} on a secure page.",
   "postJob.m.payNextSaved": "Next: pay by {ways} or {last} on a secure page. Your card is saved now and held about 4 days before the job.",
   "postJob.m.card": "card",
   "postJob.tax.row": "Sales tax:",
@@ -434,7 +436,8 @@ export const enPostJob = {
   // FTU-0297 / JOB-105: the tax lookup failed though the ZIP is there.
   "postJob.tax.noteFailed": "{subject} is taxable in Louisiana. We couldn't get the exact tax just now, so you'll see it on the next page before you pay. Tax applies to the {what}.",
   // FTU-0286 / JOB-114: Review's header says when you're charged; the hold is said once, lower down.
-  "postJob.m.postPromiseCharge": "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post.",
+  "postJob.m.postPromiseCharge": "You're only charged when you hire a Helpr.",
+  "postJob.m.postPromiseChargeBank": "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post, and a refund is less the processing cost.",
   "postJob.m.checkChargedAtPostReview": "Check your job. You're charged when you post.",
   // FTU-0275: a direct offer, on Review.
   "postJob.f.row.offer": "Offered to",

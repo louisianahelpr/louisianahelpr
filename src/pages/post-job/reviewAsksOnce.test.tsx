@@ -76,10 +76,19 @@ describe("A3-96: Review breaks down only what has parts, and asks once", () => {
     expect(screen.getByText(/Next: pay by card, Apple Pay or Google Pay on a secure page\. Your card is saved now and held about 4 days before the job\./)).toBeTruthy();
     expect(screen.queryByText(/or bank on a secure page/)).toBeNull();
   });
-  it("control: a job this week still names bank", () => {
+  // JOB-112 (owner 12-22): bank only when the job is 7 or more days out.
+  // @mutate supabase/functions/_shared/cardHoldPlan.ts | start - nowMs >= BANK_PAY_MIN_LEAD_MS; | start - nowMs >= 0;
+  it("a job this week names no bank", () => {
     const soon = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
     render(<CheckoutStepView form={makeForm({ cardHoldOn: true, dateNeeded: soon })} />);
+    expect(screen.getByText(/Next: pay by card, Apple Pay or Google Pay on a secure page\./)).toBeTruthy();
+    expect(screen.queryByText(/bank/i)).toBeNull();
+  });
+  it("a job over $300 and 10 days out names bank, when it is charged and what a refund costs", () => {
+    const far = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+    render(<CheckoutStepView form={makeForm({ cardHoldOn: true, dateNeeded: far, totalCharge: 400 })} />);
     expect(screen.getByText(/or bank on a secure page/)).toBeTruthy();
+    expect(screen.getByText(/Pay by bank and it's charged when you post, and a refund is less the processing cost\./)).toBeTruthy();
   });
 
   // JOB-122 (audit 12-03): the $2 row is named like the Stripe line. The sub-line that said the fee "covers your ID

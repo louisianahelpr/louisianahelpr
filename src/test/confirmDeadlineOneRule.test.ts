@@ -25,10 +25,10 @@
  *      hours into its copy.
  *
  * @mutate supabase/functions/_shared/confirmDeadline.ts | export const CONFIRM_DEADLINE_HOURS_BEFORE_START = 2; | export const CONFIRM_DEADLINE_HOURS_BEFORE_START = 12;
- * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql | AND v_due < r.starts_at AND NOT v_late THEN | AND v_due < r.starts_at THEN
- * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql | GREATEST(r.starts_at - interval '2 hours', COALESCE(r.accepted_at + interval '1 hour' | GREATEST(r.starts_at - interval '3 hours', COALESCE(r.accepted_at + interval '1 hour'
- * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql | COALESCE(r.accepted_at + interval '1 hour', | COALESCE(r.accepted_at + interval '0 hours',
- * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql |       IF now() >= v_due AND v_due < r.starts_at AND NOT v_late THEN |       IF r.starts_at <= now() + interval '2 hours' AND NOT v_late THEN
+ * @mutate supabase/migrations/20261222070104_confirm_asks_in_waking_hours.sql | AND v_due < r.starts_at AND NOT v_late THEN | AND v_due < r.starts_at THEN
+ * @mutate supabase/migrations/20261222070104_confirm_asks_in_waking_hours.sql | GREATEST(r.starts_at - interval '2 hours', COALESCE(r.accepted_at + interval '1 hour' | GREATEST(r.starts_at - interval '3 hours', COALESCE(r.accepted_at + interval '1 hour'
+ * @mutate supabase/migrations/20261222070104_confirm_asks_in_waking_hours.sql | COALESCE(r.accepted_at + interval '1 hour', | COALESCE(r.accepted_at + interval '0 hours',
+ * @mutate supabase/migrations/20261222070104_confirm_asks_in_waking_hours.sql |       IF now() >= v_due AND v_due < r.starts_at AND NOT v_late THEN |       IF r.starts_at <= now() + interval '2 hours' AND NOT v_late THEN
  * @mutate supabase/functions/_shared/confirmDeadline.ts |   return Math.min(startMs, Math.max(ruleMs, hiredMs + CONFIRM_GRACE_AFTER_HIRE_MINUTES * 60_000)); |   return ruleMs;
  * @mutate src/components/JobConfirmation.tsx |   const deadlineMs = confirmDeadlineMs(dateNeeded, startTime, acceptedAt); |   const deadlineMs = jobDate.getTime() - 2 * 3_600_000;
  * @mutate src/components/job-card/confirmationOpensClock.ts | confirmByWhen(confirmDeadlineMs(dateNeeded, startTime), now.getTime()) | confirmByWhen(opensMs + 12 * 3_600_000, now.getTime())

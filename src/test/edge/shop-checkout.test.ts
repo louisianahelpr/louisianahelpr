@@ -16,9 +16,9 @@
  * @mutate supabase/functions/shop-checkout/index.ts |     { idempotencyKey: `shop-order-${o.id}${walletRetry ? ":new-wallet" : ""}` }, |     {},
  * @mutate supabase/functions/shop-checkout/index.ts |   if (session.amount_subtotal !== chargedCents - giftCents) { |   if (false) {
  * @mutate supabase/functions/shop-checkout/index.ts |   if (frozen.superseded_session_id) await expirePage(frozen.superseded_session_id); |
- * @mutate supabase/functions/shop-checkout/index.ts |     customerId = (await storedStripeCustomer(admin, user.id, mode)) ?? undefined; |     customerId = undefined;
+ * @mutate supabase/functions/shop-checkout/index.ts |   const customerId: string \| undefined = walletSettled.value ?? undefined; |     const customerId: string \| undefined = undefined;
  * @mutate supabase/functions/shop-checkout/index.ts | await withStoredWalletCustomer(admin, stripe, user, mode, customerId, (payer, walletRetry) => | await ((_a: unknown, _b: unknown, _c: unknown, _d: unknown, c: string \| undefined, f: (c: string \| undefined, r: boolean) => unknown) => f(c, false))(admin, stripe, user, mode, customerId, (payer, walletRetry) =>
- * @mutate supabase/functions/shop-checkout/index.ts |     return json({ error: TRY_AGAIN }, 503);\n  }\n\n  /** The order sheet's own name | }\n\n  /** The order sheet's own name
+ * @mutate supabase/functions/shop-checkout/index.ts |     await closeFrozen("the saved card read failed");\n    return json({ error: TRY_AGAIN }, 503);\n |     await closeFrozen("the saved card read failed");\n
  * @mutate supabase/functions/_shared/shopHolds.ts |       { idempotencyKey: shopCaptureKey(orderId, attempt) }); |       );
  * @mutate supabase/functions/shop-checkout/index.ts |        if (pg.stripe_checkout_session_id) await expirePage(pg.stripe_checkout_session_id); |        if (pg.stripe_checkout_session_id) void 0;
  * @mutate supabase/functions/_shared/shopHolds.ts | amountToCapture === null ? {} : { amount_to_capture: amountToCapture, metadata: { [SHOP_DEPOSIT_CAPTURE_KEY]: String(amountToCapture) } }, | {},
@@ -210,6 +210,29 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
       { title: "Couch cleaning at your home", kind: "service", tax_kind: "fabric_cleaning", at_buyer: true, unit_cents: 12000, quantity: 1, line_cents: 12000 },
     ] };
   }
+
+  // SHO-206: "Hold my card and send the order" read the same order row four times, one after another.
+  it("SHO-206: the frozen order is read once, the saved card is read while the tax is figured, and the steps are timed", async () => {
+    const fn = await load();
+    frozen();
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    let walletReadBeforeTaxAnswered = false;
+    stripeMock.tax.calculations.create.mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 5));
+      walletReadBeforeTaxAnswered = (scenario.readQueries ?? []).some((q) => q.table === "stripe_customers");
+      return { id: "taxcalc_shop", tax_amount_exclusive: 150 };
+    });
+    stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_shop", url: "https://checkout.stripe.test/shop", amount_subtotal: 6625 });
+    const res = await fn.fetch(ask(fn));
+    expect(res.status).toBe(200);
+    expect((scenario.readQueries ?? []).filter((q) => q.table === "shop_orders")).toHaveLength(1);
+    expect(walletReadBeforeTaxAnswered).toBe(true);
+    const steps = log.mock.calls.map(([l]) => String(l)).find((l) => l.includes("shop_checkout_steps"));
+    log.mockRestore();
+    const line = JSON.parse(steps ?? "{}");
+    expect(Object.keys(line).sort()).toEqual(["event", "ms", "order", "total_ms"]);
+    expect(Object.keys(line.ms)).toEqual(["gates", "before_freeze", "freeze", "delivery", "read_back", "wallet_and_tax", "payment_page", "attach"]);
+  });
 
   // SHO-353 follow-up: a shop that only works at the buyer's place (lawn care) has no pickup address and still takes
   // an at-home order, taxed at the service address. A line that froze as ordinary still needs the shop's address.

@@ -148,5 +148,75 @@ await section("SHO-321: the shop's delivery fee goes back on a late cancel when 
   check(r2.delivery_refund_cents === 0 && (await payout(left))?.items_cents === 2800, "left at the door: the trip was made, so the shop keeps it", [r2, await payout(left)]);
 });
 
+const rpcAs = async (user, fn, id, ...args) => (await as(user, `SELECT public.${fn}($1${args.map((_, i) => `, $${i + 2}`).join("")}) AS r`, [id, ...args]))[0].r;
+const strikes = async (id) => (await rows("SELECT * FROM public.shop_strikes WHERE order_id = $1", [id])).length;
+const ageNoShow = (id) => seed(() => db.query("UPDATE public.shop_handovers SET no_show_at = no_show_at - interval '49 hours' WHERE order_id = $1", [id]));
+
+await section("SHO-300/SHO-364: a reported no-show waits 48 hours for the buyer's answer", async () => {
+  const longAgo = new Date(Date.now() - 4 * 86400e3); // a no-show needs an order accepted before its ready day
+  for (const kind of ["made", "service"]) {
+    const id = await order({ readyInDays: -1, accepted_at: longAgo, captured_at: longAgo, kind });
+    await seed(() => insert("shop_handovers", { order_id: id, ready_at: new Date() }));
+    await rpcAs(SELLER, "shops_report_no_show", id);
+    check((await orderRow(id)).status === "accepted" && !(await payout(id)) && (await strikes(id)) === 0, `${kind}: nothing is paid and no strike is given yet`, (await orderRow(id)).status);
+    const cancel = await refusal(() => rpcAs(BUYER, "shops_buyer_cancel_order", id, "late"));
+    check(/no_show_reported/.test(cancel), "the buyer can't cancel around it", cancel);
+    await rows("SELECT public.shop_handover_sweep()");
+    check((await orderRow(id)).status === "accepted", "the hourly sweep leaves it alone inside 48 hours");
+    await ageNoShow(id);
+    await rows("SELECT public.shop_handover_sweep()");
+    await rows("SELECT public.shop_handover_sweep()");
+    const o = await orderRow(id);
+    check(o.status === "cancelled" && o.close_reason === "buyer_no_show" && (await payout(id))?.items_cents === 2000 && (await strikes(id)) === 1, "unanswered: closed, the shop paid once, one strike", o.status);
+  }
+  const id = await order({ readyInDays: -1, accepted_at: longAgo, captured_at: longAgo });
+  await seed(() => insert("shop_handovers", { order_id: id, ready_at: new Date() }));
+  await rpcAs(SELLER, "shops_report_no_show", id);
+  const stranger = await refusal(() => rpcAs(SELLER, "shops_contest_no_show", id));
+  check(/order_not_found/.test(stranger), "only the buyer answers", stranger);
+  await rpcAs(BUYER, "shops_contest_no_show", id, "I waited 20 minutes");
+  await rpcAs(BUYER, "shops_contest_no_show", id);
+  await ageNoShow(id);
+  await rows("SELECT public.shop_handover_sweep()");
+  check((await orderRow(id)).status === "accepted" && !(await payout(id)) && (await strikes(id)) === 0, "answered: the sweep never pays or strikes");
+  await rpcAs(ADMIN, "shops_admin_pay_shop", id, "Camera shows no visit");
+  check((await payout(id))?.items_cents === 2000 && (await strikes(id)) === 1, "an admin who sides with the shop pays it and the strike lands then", await strikes(id));
+});
+
+await section("SHO-263: the shop is paid 24 hours after the buyer's \"I got it\"", async () => {
+  const id = await order({ readyInDays: 0 });
+  await rpcAs(BUYER, "shops_confirm_pickup", id);
+  const due = () => rows("SELECT * FROM public.shop_payouts_due(50) d WHERE d.order_id = $1", [id]);
+  const hours = (await one("SELECT extract(epoch FROM next_attempt_at - now()) / 3600 AS h FROM public.shop_payouts WHERE order_id = $1", [id])).h;
+  check(Number(hours) > 23 && (await due()).length === 0, "the payout waits a day", hours);
+  await rpcAs(BUYER, "shops_report_problem_after_handover", id, "The handle is split");
+  await rpcAs(BUYER, "shops_report_problem_after_handover", id, "The handle is split");
+  const o = await orderRow(id);
+  check(o.status === "accepted" && !(await payout(id)), "a problem in time takes the payout back and opens the order", o.status);
+  await rpcAs(ADMIN, "shops_admin_pay_shop", id, "Looked fine in the photos");
+  check((await payout(id))?.status === "pending" && (await due()).length === 1, "an admin can still pay the shop, right away");
+
+  const late = await order({ readyInDays: 0 });
+  await rpcAs(BUYER, "shops_confirm_pickup", late);
+  await seed(() => db.query("UPDATE public.shop_orders SET handed_over_at = now() - interval '25 hours' WHERE id = $1", [late]));
+  const no = await refusal(() => rpcAs(BUYER, "shops_report_problem_after_handover", late, "Too late"));
+  check(/problem_window_closed/.test(no), "after 24 hours it is final", no);
+
+  const sent = await order({ readyInDays: 0 });
+  await rpcAs(BUYER, "shops_confirm_pickup", sent);
+  const p = await payout(sent);
+  await seed(() => insert("payout_send_marks", { payout_kind: "shop", payout_id: p.id }));
+  const paid = await refusal(() => rpcAs(BUYER, "shops_report_problem_after_handover", sent, "Broken"));
+  check(/problem_window_closed/.test(paid) && (await payout(sent))?.id === p.id, "money already on its way is never pulled back", paid);
+
+  const debt = await order({ readyInDays: 0 });
+  await seed(() => insert("declutter_seller_fee_debts", { source_kind: "ship_label", source_ref: crypto.randomUUID(), seller_id: SELLER, amount_cents: 150, remaining_cents: 150 }));
+  await rpcAs(BUYER, "shops_confirm_pickup", debt);
+  const took = await payout(debt);
+  await rpcAs(BUYER, "shops_report_problem_after_handover", debt, "Wrong color");
+  const left = await one("SELECT sum(remaining_cents)::int AS c FROM public.declutter_seller_fee_debts WHERE seller_id = $1", [SELLER]);
+  check(took.debt_cents === 150 && left.c === 150, "a card cost the payout had paid down is owed again", [took.debt_cents, left]);
+});
+
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);

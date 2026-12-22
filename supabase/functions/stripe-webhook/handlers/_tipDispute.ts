@@ -181,7 +181,9 @@ export async function tipDisputeClosed(dispute: Stripe.Dispute, piId: string | n
   const tip = await tipOf(supabase, piId);
   if (!tip) return false;
   logStep("Tip dispute closed", { tip: tip.id, dispute: dispute.id, status: dispute.status });
-  if (dispute.status === "won") {
+  // A tip already refunded to the customer is never sent, won or not: they have their money back.
+  const refunded = tip.payment_status === "refunded";
+  if (dispute.status === "won" && !refunded) {
     const row = await rowOf(supabase, tip.id);
     if (row?.status === "cancelled") {
       // Taken back, or never sent: the hourly re-drive sends it. A transfer Stripe refused to reverse is still theirs.
@@ -199,7 +201,7 @@ export async function tipDisputeClosed(dispute: Stripe.Dispute, piId: string | n
     await postSlackOpsAlert({
       kind: dispute.status === "won" ? "dispute_won" : "dispute_lost", severity: "info",
       title: `Tip chargeback ${dispute.status}`,
-      message: dispute.status === "won" ? `Tip ${tip.id} goes back to the Helpr by itself. Nothing to do.` : `Tip ${tip.id} stays taken back. Nothing to do.`,
+      message: refunded ? `Tip ${tip.id} was already refunded to the customer, so it is not sent to the Helpr. Nothing to do.` : dispute.status === "won" ? `Tip ${tip.id} goes back to the Helpr by itself. Nothing to do.` : `Tip ${tip.id} stays taken back. Nothing to do.`,
       fields: { "Dispute ID": dispute.id, tip_id: tip.id },
     });
   }

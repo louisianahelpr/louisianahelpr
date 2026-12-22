@@ -48,10 +48,12 @@ export type ShopRefundOutcome = "sent" | "reconciled" | "failed";
  * pickup), recorded with shop_delivery_refund_executed under key shop-delivery-refund-<id>. Both carry
  * metadata.kind "shop_refund", so stripe-webhook treats either as the app's own refund, never a hand refund.
  */
-export type ShopRefundTable = "order" | "delivery";
+// SHO-301 "part": a shop_refund_parts row (20261222200304: an admin gave part of the price back).
+export type ShopRefundTable = "order" | "delivery" | "part";
 const TABLE = {
   order: { rpc: "shop_refund_executed", meta: "shop_refund_id", key: "shop-refund" },
   delivery: { rpc: "shop_delivery_refund_executed", meta: "shop_delivery_refund_id", key: "shop-delivery-refund" },
+  part: { rpc: "shop_refund_part_executed", meta: "shop_refund_part_id", key: "shop-refund-part" },
 } as const;
 
 /** The most tries before the money step stops and ops refunds it by hand. */

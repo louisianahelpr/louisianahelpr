@@ -14742,6 +14742,86 @@ export type Database = {
           },
         ]
       }
+      shop_refund_parts: {
+        Row: {
+          attempts: number
+          created_at: string
+          executed_at: string | null
+          gift_refund_cents: number
+          id: string
+          is_seed: boolean
+          last_error: string | null
+          next_attempt_at: string
+          order_id: string
+          reason: string
+          refund_cents: number
+          status: string
+          stripe_payment_intent_id: string
+          stripe_refund_id: string | null
+          given_by: string | null
+          items_cents: number
+          note: string
+          premium_cents: number
+          request_id: string
+          shop_share_from: string
+          tax_cents: number
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          executed_at?: string | null
+          gift_refund_cents?: number
+          id?: string
+          is_seed?: boolean
+          last_error?: string | null
+          next_attempt_at?: string
+          order_id: string
+          reason: string
+          refund_cents: number
+          status?: string
+          stripe_payment_intent_id: string
+          stripe_refund_id?: string | null
+          given_by?: string | null
+          items_cents: number
+          note: string
+          premium_cents: number
+          request_id: string
+          shop_share_from: string
+          tax_cents?: number
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          executed_at?: string | null
+          gift_refund_cents?: number
+          id?: string
+          is_seed?: boolean
+          last_error?: string | null
+          next_attempt_at?: string
+          order_id?: string
+          reason?: string
+          refund_cents?: number
+          status?: string
+          stripe_payment_intent_id?: string
+          stripe_refund_id?: string | null
+          given_by?: string | null
+          items_cents?: number
+          note?: string
+          premium_cents?: number
+          request_id?: string
+          shop_share_from?: string
+          tax_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_refund_parts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "shop_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_faqs: {
         Row: {
           answer: string
@@ -25667,6 +25747,22 @@ export type Database = {
       shops_order_cancel_quote: { Args: { p_order_id: string }; Returns: Json }
       shops_admin_queue: { Args: never; Returns: Json }
       shops_admin_refund_preview: { Args: { p_order_id: string }; Returns: Json }
+      shops_admin_refund_part_preview: { Args: { p_items_cents: number; p_order_id: string }; Returns: Json }
+      shops_admin_refund_part: {
+        Args: { p_items_cents: number; p_note: string; p_order_id: string; p_reason: string; p_request_id: string }
+        Returns: Json
+      }
+      shops_my_order_refund_parts: {
+        Args: { p_order_id: string }
+        Returns: {
+          created_at: string
+          from_next_pay: boolean
+          id: string
+          items_cents: number
+          refund_cents: number
+          status: string
+        }[]
+      }
       shops_admin_directory: {
         Args: { p_hidden_only?: boolean; p_search?: string }
         Returns: Json

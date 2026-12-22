@@ -72,6 +72,31 @@ export async function handleChargeRefundUpdated(
     });
     return;
   }
+  // SHO-301 (20261222200304): part of the price (shop_refund_parts). Its tax share stands no more, then the row reopens.
+  if (meta.kind === "shop_refund" && meta.shop_refund_part_id) {
+    await undoVisitTaxForFailedRefund({
+      stripe, piId: typeof refund.payment_intent === "string" ? refund.payment_intent : refund.payment_intent?.id ?? null,
+      chargeId: typeof refund.charge === "string" ? refund.charge : refund.charge?.id ?? null,
+      refundId: refund.id, refundStatus: String(refund.status), amountCents: Number(refund.amount ?? 0), logStep,
+    });
+    const { data: reopened, error: spErr } = await supabase.rpc("shop_refund_part_reversed", {
+      p_id: meta.shop_refund_part_id,
+      p_stripe_refund_id: refund.id,
+      p_why: `${refund.status}: ${refund.failure_reason ?? "no reason given"}`,
+    });
+    if (spErr) throw new Error(`shop_refund_part_reversed failed for ${refund.status} refund ${refund.id}: ${spErr.message}`);
+    const lastTry = reopened === "gave_up";
+    await postSlackOpsAlert({
+      kind: "stripe_webhook_error",
+      severity: reopened === "reopened" || lastTry ? "critical" : "warning",
+      oncePerDayKey: `shop-part-refund-reversed-${refund.id}`,
+      title: lastTry ? "Shops part refund failed after Stripe took it: GAVE UP, refund it by hand"
+        : reopened === "reopened" ? "Shops part refund failed after Stripe took it: retrying" : "Shops part refund failed (row not reopened)",
+      message: `Stripe moved part refund ${refund.id} ($${(Number(refund.amount ?? 0) / 100).toFixed(2)}) to ${refund.status} (${refund.failure_reason ?? "no reason given"}). ${lastTry ? "The buyer has NOT been repaid and that was the last try. Refund it by hand." : reopened === "reopened" ? "The buyer has NOT been repaid; declutter-money sends a new refund within 10 minutes." : "The row did not record this refund: nothing changed."}`,
+      fields: { "Part refund row": meta.shop_refund_part_id, Order: meta.order_id ?? "?" },
+    });
+    return;
+  }
   if (meta.kind === "shop_refund" && meta.shop_refund_id) {
     // H6: the share of the order's pickup-address tax this refund reversed (charge.refunded) stands no more: the
     // money stayed. Undone before the row reopens (a re-sent refund then reverses its own share). Never throws.

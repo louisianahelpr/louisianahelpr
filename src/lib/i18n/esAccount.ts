@@ -242,7 +242,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.custom": "O escriba otra cantidad",
   "gc.tooLarge": "La tarjeta de regalo más grande es de ${max}.",
   "gc.totalLater": "Verá su total antes de pagar.",
-  "gc.chargedTotal": "Se le cobrará {amount} en total.",
+  "gc.chargedTotal": "Se le cobrará {amount} en total. Eso incluye un cargo único por el manejo de la tarjeta. La persona recibe el regalo completo.",
   "gc.aNeighbor": "un vecino",
   "gc.aFormerMember": "un exmiembro",
   "gc.yourRecipient": "su destinatario",

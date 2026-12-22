@@ -262,7 +262,7 @@ export const enAccount = {
   "gc.custom": "Or enter a custom amount",
   "gc.tooLarge": "The largest single gift card is ${max}.",
   "gc.totalLater": "Your total is shown before you pay.",
-  "gc.chargedTotal": "You'll be charged {amount} in total.",
+  "gc.chargedTotal": "You'll be charged {amount} in total. That includes a one-time card handling charge. They get the whole gift.",
   "gc.aNeighbor": "a neighbor",
   "gc.aFormerMember": "a former member",
   "gc.yourRecipient": "your recipient",

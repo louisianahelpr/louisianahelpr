@@ -611,7 +611,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/shops/ShopCustomRequestSheet.tsx` | textarea×1 |  |  | shop-custom-request · shop-custom-request-text · shop-custom-request-error · shop-custom-request-need-by · shop-custom-request-clear-date · shop-custom-request-need-by-hint |
+| `src/components/shops/ShopCustomRequestSheet.tsx` | textarea×1 |  |  | shop-custom-request · shop-custom-request-photos-unsent · shop-custom-request-text · shop-custom-request-error · shop-custom-request-need-by · shop-custom-request-clear-date · shop-custom-request-need-by-hint |
 | `src/components/shops/ShopDigitalBuy.tsx` | input×4 | text | 2, 5 | shop-digital-buy · shop-digital-owned · shop-digital-not-in-app · shop-digital-billing · shop-digital-billing-note · dl-line1 · dl-city · dl-state |
 | `src/components/shops/ShopFulfillmentFields.tsx` | input×7 | text | 5, 120, 60 | shop-order-delivery · shop-order-helpr-price · shop-order-service-address |
 | `src/components/shops/ShopOrderSheet.tsx` | textarea×1 |  |  | shop-order-sheet · shop-order-sheet-card · shop-order-hold-text · shop-order-empty · shop-order-date · shop-order-date-help · shop-order-note · shop-order-next |

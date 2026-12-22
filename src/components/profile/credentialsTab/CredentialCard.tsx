@@ -8,7 +8,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { getLang } from "@/lib/i18n/language";
 import { formatShortDate } from "@/lib/format";
 import { CREDENTIAL_REVIEW_WINDOW, CREDENTIAL_REVIEW_WINDOW_ES } from "@/lib/reviewSla";
-import { formatBytes, KIND_NOUN, KIND_NOUN_TITLE, type CredState, type Draft, type Kind } from "./credentialKinds";
+import { formatBytes, kindNoun, type CredState, type Draft, type Kind } from "./credentialKinds";
 
 /**
  * One credential's card on Licensed & Insured (license or insurance), moved out of CredentialsTab.tsx unchanged
@@ -46,7 +46,7 @@ export function CredentialCard({
   openDoc: (path: string) => void;
   setPullBack: (kind: Kind) => void;
 }) {
-const noun = KIND_NOUN[kind];
+  const noun = kindNoun(kind);
 
   return (
     <div className="rounded-[20px] liquid-glass p-card space-y-4">
@@ -56,7 +56,7 @@ const noun = KIND_NOUN[kind];
           className="font-sans font-bold leading-tight text-headline-card"
           style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
         >
-          {kind === "license" ? "Professional license" : "Insurance"}
+          {kind === "license" ? wordInLang("jt.cred.professionalLicense", "Professional license") : wordInLang("jt.cred.insurance", "Insurance")}
         </h3>
         <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-credential-state-line={state}>
           {/* FTU-0657 (fix queue 12-3 Q3-03): with no eyebrow, this line says where a SENT document stands. */}
@@ -111,7 +111,7 @@ const noun = KIND_NOUN[kind];
             onClick={() => addInputRefs.current[kind]?.click()}
           >
             <Upload className="w-4 h-4" />
-            {kind === "license" ? "Add license" : "Add insurance"}
+            {kind === "license" ? wordInLang("jt.cred.addLicense", "Add license") : wordInLang("jt.cred.addInsurance", "Add insurance")}
           </Button>
           <Input
             ref={(el) => { addInputRefs.current[kind] = el; }}
@@ -119,7 +119,7 @@ const noun = KIND_NOUN[kind];
             accept="image/*,application/pdf"
             className="hidden"
             data-credential-add={kind}
-            aria-label={kind === "license" ? "Choose your license document" : "Choose your insurance document"}
+            aria-label={kind === "license" ? wordInLang("jt.cred.chooseYourLicenseDocument", "Choose your license document") : wordInLang("jt.cred.chooseYourInsuranceDocument", "Choose your insurance document")}
             onChange={(e) => {
               const f = e.target.files?.[0];
               e.target.value = "";
@@ -146,7 +146,7 @@ const noun = KIND_NOUN[kind];
               {draft.previewUrl ? (
                 <img
                   src={draft.previewUrl}
-                  alt={`Preview of the ${noun} you attached`}
+                  alt={wordInLang("jt.cred.previewOfTheYouAttached", `Preview of the ${noun} you attached`, { noun })}
                   className="w-10 h-10 rounded-ds-sm object-cover shrink-0"
                   style={{ border: "0.5px solid hsl(var(--olivewood) / 0.16)" }}
                 />
@@ -156,14 +156,14 @@ const noun = KIND_NOUN[kind];
               <div className="flex-1 min-w-0">
                 <p className="text-ds-13 font-medium text-foreground truncate">{draft.file.name}</p>
                 <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  {formatBytes(draft.file.size)} · on this device only — not sent yet
+                  {formatBytes(draft.file.size)} {wordInLang("jt.cred.onThisDeviceOnlyNot", "· on this device only — not sent yet")}
                 </p>
               </div>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => discardDraft(kind)}
-                aria-label={`Remove the ${noun} you attached — it hasn't been sent`}
+                aria-label={wordInLang("jt.cred.removeTheYouAttachedIt", `Remove the ${noun} you attached — it hasn't been sent`, { noun })}
               >
                 <X className="w-4 h-4" />
               </Button>
@@ -176,7 +176,7 @@ const noun = KIND_NOUN[kind];
                 onClick={() => openDoc(url)}
                 className="flex-1 min-w-0 text-left text-ds-13 text-primary underline break-words"
               >
-                View the {KIND_NOUN_TITLE[kind].toLowerCase()} you sent
+                {wordInLang("jt.cred.viewTheYouSent", `View the ${noun} you sent`, { noun })}
               </InlineTextButton>
               <Button
                 variant="ghost"
@@ -185,10 +185,10 @@ const noun = KIND_NOUN[kind];
                 disabled={removing}
                 aria-label={
                   state === "review"
-                    ? `Take your ${noun} out of the review queue`
+                    ? wordInLang("jt.cred.takeYourOutOfThe", `Take your ${noun} out of the review queue`, { noun })
                     : state === "verified"
-                      ? `Remove your verified ${noun} and its badge`
-                      : `Remove the ${noun} we couldn't verify`
+                      ? wordInLang("jt.cred.removeYourVerifiedAndIts", `Remove your verified ${noun} and its badge`, { noun })
+                      : wordInLang("jt.cred.removeTheWeCouldntVerify", `Remove the ${noun} we couldn't verify`, { noun })
                 }
               >
                 <X className="w-4 h-4" />
@@ -204,8 +204,8 @@ const noun = KIND_NOUN[kind];
               <Upload className="w-5 h-5 text-muted-foreground" />
               <span className="text-ds-13 font-medium">
                 {state === "rejected"
-                  ? `Attach a new ${noun} (image or PDF)`
-                  : `Attach ${kind === "license" ? "license" : "insurance"} (image or PDF)`}
+                  ? wordInLang("jt.cred.attachANewImageOr", `Attach a new ${noun} (image or PDF)`, { noun })
+                  : wordInLang("jt.cred.attachImageOrPdf", `Attach ${noun} (image or PDF)`, { noun })}
               </span>
               <Input
                 type="file"

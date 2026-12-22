@@ -269,7 +269,7 @@ describe("Q4-41: You, profile, settings", () => {
     expect(nav.to).toEqual(["/jobs"]);
     expect(screen.queryByText(/Browse open Jobs/)).toBeNull();
     const record = read("src/pages/profile/WorkRecord.tsx");
-    expect(record).toMatch(/<BarkPillButton onClick=\{\(\) => navigate\("\/jobs"\)\} className="mt-1">\s*Browse jobs/);
+    expect(record).toMatch(/<BarkPillButton onClick=\{\(\) => navigate\("\/jobs"\)\} className="mt-1">\s*\{wordInLang\("[^"]+", "Browse jobs"\)\}/);
     expect(record).not.toMatch(/navigate\("\/home"\)/);
   });
 

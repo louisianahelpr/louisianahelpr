@@ -99,7 +99,7 @@ describe("V-354 V-355 V-356 V-357: My home's job history", () => {
   });
   it("V-356: the name says it is about your home's jobs", () => {
     expect(TAB_TITLES.home_history).toBe("My home's job history");
-    expect(src).toContain(`<ProfileTabHeader title="My home's job history"`);
+    expect(src).toContain(`<ProfileTabHeader title={wordInLang("jt.home.myHomesJobHistory", "My home's job history")}`);
     expect(JOBS_SETTINGS_GROUPS.flatMap((g) => g.items).find((i) => i.key === "home-history")?.label).toBe("My home's job history");
   });
 });

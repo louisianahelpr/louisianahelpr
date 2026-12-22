@@ -38,7 +38,7 @@ describe("profile chips are the shared Button (Q2709)", () => {
 
   it("the calendar trash is the outline Button, like Sync now", () => {
     const src = read("src/pages/profile/strSettings/ConnectionCard.tsx");
-    expect(src).toMatch(/<Button\s+type="button"\s+size="sm"\s+variant="outline"\s+aria-label="Remove calendar connection"/);
+    expect(src).toMatch(/<Button\s+type="button"\s+size="sm"\s+variant="outline"\s+aria-label=\{wordInLang\("[^"]+", "Remove calendar connection"\)\}/);
     expect(src).not.toMatch(/<button\b/);
   });
 
@@ -50,7 +50,7 @@ describe("profile chips are the shared Button (Q2709)", () => {
 
   it("a pet's species is one ChoicePill radio of a named radiogroup", () => {
     const src = read("src/pages/profile/petProfiles/PetForm.tsx");
-    expect(src).toMatch(/<p id="pet-species-label"[^>]*>Species<\/p>/);
+    expect(src).toMatch(/<p id="pet-species-label"[^>]*>\{wordInLang\("[^"]+", "Species"\)\}<\/p>/);
     expect(src).toMatch(/<div role="radiogroup" aria-labelledby="pet-species-label"/);
     expect(src).toMatch(/<ChoicePill\s+key=\{s\.value\}\s+selected=\{active\}\s+onClick=\{\(\) => set\("species", s\.value\)\}/);
     expect(src).not.toMatch(/aria-pressed/);

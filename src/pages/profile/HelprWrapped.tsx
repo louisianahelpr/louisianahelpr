@@ -322,20 +322,20 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     const earned = stats?.totalEarned ?? 0;
     const parts: string[] = [];
     // Audit 12-1 #75: jobsCompleted counts JOBS, not people (180 jobs for one poster read "180 neighbors").
-    if (helped > 0) parts.push(`finished ${helped} job${helped !== 1 ? "s" : ""}`);
-    if (posted > 0) parts.push(`posted ${posted} job${posted !== 1 ? "s" : ""}`);
+    if (helped > 0) parts.push(helped === 1 ? wordInLang("jt.wrapped.finishedOne", "finished 1 job") : wordInLang("jt.wrapped.finishedMany", `finished ${helped} jobs`, { n: helped }));
+    if (posted > 0) parts.push(posted === 1 ? wordInLang("jt.wrapped.postedOne", "posted 1 job") : wordInLang("jt.wrapped.postedMany", `posted ${posted} jobs`, { n: posted }));
     // `formatPriceFloor`, the SAME formatter the "earned" tile uses. This was
     // `earned.toLocaleString()`, which prints the raw take-home: a $382.50 year
     // read "$382" in the tile and "$382.5" in the message sent about the tile.
     // Two numbers for one figure, on the screen whose entire output is a
     // sentence about that figure.
-    if (earned > 0) parts.push(`earned $${formatPriceFloor(earned)}`);
+    if (earned > 0) parts.push(wordInLang("jt.wrapped.earned", `earned $${formatPriceFloor(earned)}`, { amount: formatPriceFloor(earned) }));
     const summary =
       parts.length === 0
-        ? "was part of the community"
+        ? wordInLang("jt.wrapped.wasPartOfTheCommunity", "was part of the community")
         : parts.length === 1
           ? parts[0]
-          : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+          : wordInLang("jt.wrapped.andLast", `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`, { list: parts.slice(0, -1).join(", "), last: parts[parts.length - 1] });
     // NO `url`. This passed `https://www.louisianahelpr.com` — the marketing
     // homepage — which is the identical defect to the Work Record bug: iOS
     // prefers a URL over text and renders ITS link preview, so the recipient
@@ -351,10 +351,10 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     // stack on the one it just showed. What this must NOT do is report success
     // it did not get, which is what ignoring the return value amounts to.
     const outcome = await shareNative({
-      title: `My ${YEAR} on Helpr`,
+      title: wordInLang("jt.wrapped.myOnHelpr", `My ${YEAR} on Helpr`, { year: YEAR }),
       // FTU-0647: the site is in the words (no `url`, see above), so a friend who sees it can find us.
-      text: `I ${summary} on Louisiana Helpr this year! 🎉 louisianahelpr.com`,
-      dialogTitle: SEASON.isYearEnd ? "Share your Helpr year in review" : "Share your Helpr year",
+      text: wordInLang("jt.wrapped.iOnLouisianaHelprThis", `I ${summary} on Louisiana Helpr this year! 🎉 louisianahelpr.com`, { summary }),
+      dialogTitle: SEASON.isYearEnd ? wordInLang("jt.wrapped.shareYourHelprYearIn", "Share your Helpr year in review") : wordInLang("jt.wrapped.shareYourHelprYear", "Share your Helpr year"),
     });
     if (outcome === "failed") {
       report(new Error("wrapped share failed on every tier"), {
@@ -375,14 +375,14 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     if (helpersHired > 0) {
       statCards.push({
         value: String(helpersHired),
-        label: helpersHired === 1 ? "job posted" : "jobs posted",
+        label: helpersHired === 1 ? wordInLang("jt.wrapped.jobPosted", "job posted") : wordInLang("jt.wrapped.jobsPosted", "jobs posted"),
       });
     }
     if (jobsDone > 0) {
       statCards.push({
         value: String(jobsDone),
         // Audit 12-1 #75: a count of jobs, not of people ("people worked with" is the people count).
-        label: jobsDone === 1 ? "job done" : "jobs done",
+        label: jobsDone === 1 ? wordInLang("jt.wrapped.jobDone", "job done") : wordInLang("jt.wrapped.jobsDone", "jobs done"),
       });
     }
     if (stats.totalEarned > 0) {
@@ -391,7 +391,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
         // stays on formatPrice: that is what a poster PAID, not a payout owed
         // to anyone, so ordinary rounding is right for it.
         value: `$${formatPriceFloor(stats.totalEarned)}`,
-        label: "earned",
+        label: wordInLang("acct.wrapped.earned", "earned"),
         money: true,
       });
     }
@@ -412,26 +412,26 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     if (stats.uniquePeople > 0) {
       statCards.push({
         value: String(stats.uniquePeople),
-        label: stats.uniquePeople === 1 ? "person worked with" : "people worked with",
+        label: stats.uniquePeople === 1 ? wordInLang("jt.wrapped.personWorkedWith", "person worked with") : wordInLang("jt.wrapped.peopleWorkedWith", "people worked with"),
       });
     }
     if (stats.topCategory) {
       statCards.push({
-        value: formatCategory(stats.topCategory),
-        label: "top category",
+        value: wordInLang(`jc.${stats.topCategory}`, formatCategory(stats.topCategory)),
+        label: wordInLang("jt.wrapped.topCategory", "top category"),
       });
     }
     if (stats.avgRating !== null && stats.avgRating > 0) {
       statCards.push({
         // One decimal, the same shape /profile prints ("5.0 · 1 review").
         value: stats.avgRating.toFixed(1),
-        label: "average rating",
+        label: wordInLang("jt.wrapped.averageRating", "average rating"),
       });
     }
     if (stats.reviewsReceived > 0) {
       statCards.push({
         value: String(stats.reviewsReceived),
-        label: stats.reviewsReceived === 1 ? "review received" : "reviews received",
+        label: stats.reviewsReceived === 1 ? wordInLang("jt.wrapped.reviewReceived", "review received") : wordInLang("jt.wrapped.reviewsReceived", "reviews received"),
       });
     }
     // Reviews WRITTEN. `reviewsGiven` was queried on every load of this page
@@ -444,7 +444,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     if (stats.reviewsGiven > 0) {
       statCards.push({
         value: String(stats.reviewsGiven),
-        label: stats.reviewsGiven === 1 ? "review written" : "reviews written",
+        label: stats.reviewsGiven === 1 ? wordInLang("jt.wrapped.reviewWritten", "review written") : wordInLang("jt.wrapped.reviewsWritten", "reviews written"),
       });
     }
   }
@@ -491,7 +491,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
               style={{ color: "hsl(var(--ink-deep))" }}
             >
               {/* Fix queue 1203 V-432: the celebration line only over real numbers. */}
-              {emptyYear ? wordInLang("acct.wrapped.emptyHead", "Your year in review will show up here") : "Here's how it added up."}
+              {emptyYear ? wordInLang("acct.wrapped.emptyHead", "Your year in review will show up here") : wordInLang("jt.wrapped.heresHowItAddedUp", "Here's how it added up.")}
             </h2>
           </div>
 
@@ -509,8 +509,8 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
               <div className="flex py-2">
                 <ErrorState
                   variant="inline"
-                  title={`Couldn't load your ${YEAR}.`}
-                  body="Your jobs, earnings and reviews are all still there — we just couldn't add them up right now. Tap Try again."
+                  title={wordInLang("jt.wrapped.couldntLoadYour", `Couldn't load your ${YEAR}.`, { year: YEAR })}
+                  body={wordInLang("jt.wrapped.yourJobsEarningsAndReviews", "Your jobs, earnings and reviews are all still there — we just couldn't add them up right now. Tap Try again.")}
                   onRetry={() => void refetch()}
                   retryDisabled={isFetching}
                 />
@@ -548,13 +548,13 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
                     className="text-center text-ds-11 font-sans"
                     style={{ color: "hsl(var(--accent-ink))" }}
                   >
-                    Some of your {YEAR} didn't load, so these numbers may be low.{" "}
+                    {wordInLang("jt.wrapped.someDidntLoad", `Some of your ${YEAR} didn't load, so these numbers may be low.`, { year: YEAR })}{" "}
                     <InlineTextButton
                       onClick={() => void refetch()}
                       disabled={isFetching}
                       className="underline underline-offset-2 disabled:opacity-60"
                     >
-                      Try again
+                      {wordInLang("jt.wrapped.tryAgain", "Try again")}
                     </InlineTextButton>
                   </p>
                 )}
@@ -579,10 +579,10 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
                   <Share2 className="w-4 h-4 mr-2" />
                 )}
                 {isSharing
-                  ? "Opening\u2026"
+                  ? wordInLang("jt.wrapped.opening", "Opening\u2026")
                   : SEASON.isYearEnd
-                    ? "Share your year in review"
-                    : "Share your year"}
+                    ? wordInLang("jt.wrapped.shareYourYearInReview", "Share your year in review")
+                    : wordInLang("jt.wrapped.shareYourYear", "Share your year")}
               </Button>
               {/* Polish audit 11-27 #134: no caption under the button ("Share it with the community" repeated "Share your
                   year" in other words; before that a dead "See yours" anchor sat here). */}

@@ -23,7 +23,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { JOB_CATEGORY_LABELS, type JobCategory } from "@/lib/jobCategories";
-import { sortOptions } from "@/components/profile/savedHelpersTab/types";
+import { savedSortWord, sortOptions } from "@/components/profile/savedHelpersTab/types";
 import type { SavedHelpersTabProps } from "@/components/profile/savedHelpersTab/types";
 import { useSavedHelpers } from "@/components/profile/savedHelpersTab/useSavedHelpers";
 import { SavedHelperCard } from "@/components/profile/savedHelpersTab/SavedHelperCard";
@@ -33,7 +33,9 @@ import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 
 /** Polish audit 11-27 #133: Filter and Sort show from this many saved Helprs (the audit's "hide under 6"). */
 const SAVED_TOOLS_FROM = 6;
-const CATEGORY_FILTER_OPTIONS =Object.entries(JOB_CATEGORY_LABELS) as [JobCategory, string][];
+const CATEGORY_FILTER_OPTIONS = Object.entries(JOB_CATEGORY_LABELS) as [JobCategory, string][];
+/** FTU-0630: the skill's name in the reader's language (the jobs' own `jc.*` words). */
+const skillWord = (cat: JobCategory) => wordInLang(`jc.${cat}`, JOB_CATEGORY_LABELS[cat]);
 
 export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
   // Closed by default — see the note on the header icon below.
@@ -101,8 +103,8 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
   // filter — so it belongs on their row, not on a fourth one.
   const countLabel =
     filtered.length === helpers.length
-      ? `${helpers.length} saved`
-      : `${filtered.length} of ${helpers.length} saved`;
+      ? wordInLang("jt.saved.saved", `${helpers.length} saved`, { n: helpers.length })
+      : wordInLang("jt.saved.ofSaved", `${filtered.length} of ${helpers.length} saved`, { n: filtered.length, total: helpers.length });
 
   return (
     // Canonical Profile tab body: <ProfileTabBody> under a ProfileTabHeader, with
@@ -129,7 +131,7 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
           permanent field also spent a row on a control most visits never
           touch. */}
       <ProfileTabHeader
-        title="Saved Helprs"
+        title={wordInLang("jt.saved.savedHelprs", "Saved Helprs")}
         onBack={onBack}
         rightSlot={
             /* THE MAGNIFIER OPENS; THE ✕ IN THE FIELD CLOSES (owner,
@@ -156,7 +158,7 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
               ref={searchTriggerRef}
               data-search-trigger
               onClick={() => setSearchOpen(true)}
-              label="Search saved Helprs"
+              label={wordInLang("jt.saved.searchSavedHelprs", "Search saved Helprs")}
             />
           ) : (
             <SearchTriggerSlot />
@@ -214,8 +216,8 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
               <input
                 autoFocus
                 type="search"
-                aria-label="Search saved Helprs"
-                placeholder="Search saved Helprs…"
+                aria-label={wordInLang("jt.saved.searchSavedHelprs", "Search saved Helprs")}
+                placeholder={wordInLang("jt.saved.searchSavedHelprs2", "Search saved Helprs…")}
                 enterKeyHint="search"
                 inputMode="search"
                 autoComplete="off"
@@ -246,7 +248,7 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
               <button
                 type="button"
                 onClick={closeSearch}
-                aria-label="Close search"
+                aria-label={wordInLang("jt.saved.closeSearch", "Close search")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 !min-h-0 !min-w-0 h-7 w-7 ctl-exit inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary/60 btn-press transition"
               >
                 <X className="w-4 h-4" />
@@ -268,17 +270,17 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
                 <PopoverTrigger asChild>
                   <PopoverPillTrigger
                     on={!!categoryFilter}
-                    aria-label={categoryFilter ? `Filter: ${JOB_CATEGORY_LABELS[categoryFilter]}` : "Filter by skill"}
+                    aria-label={categoryFilter ? wordInLang("jt.saved.filter", `Filter: ${skillWord(categoryFilter)}`, { skill: skillWord(categoryFilter) }) : wordInLang("jt.saved.filterBySkill", "Filter by skill")}
                   >
                     <ListFilter className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate max-w-[80px] sm:max-w-none">
-                      {categoryFilter ? JOB_CATEGORY_LABELS[categoryFilter] : "Filter"}
+                      {categoryFilter ? skillWord(categoryFilter) : wordInLang("jt.saved.filter2", "Filter")}
                     </span>
                   </PopoverPillTrigger>
                 </PopoverTrigger>
                 <PopoverContent
                   // role="dialog" with no name announces as bare "dialog".
-                  aria-label="Filter saved Helprs by skill"
+                  aria-label={wordInLang("jt.saved.filterSavedHelprsBySkill", "Filter saved Helprs by skill")}
                   // One row per job category (25 with "All Helprs", ~930px):
                   // taller than a phone. Unbounded, the rows past the bottom
                   // edge could not be reached (press-every-control 39014836855
@@ -289,7 +291,7 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
                   align="start"
                 >
                   <p className="text-ds-10 font-semibold text-muted-foreground uppercase tracking-widest px-2 pt-1 pb-1.5">
-                    Filter by skill
+                    {wordInLang("jt.saved.filterBySkill", "Filter by skill")}
                   </p>
                   {/* Selected row is glossy, exactly like the Sort menu's.
                       It used to be a flat `bg-primary` while its sibling
@@ -304,9 +306,9 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
                       categoryFilter === null ? "btn-grad-primary text-[hsl(var(--parchment))]" : "text-foreground hover:bg-secondary/70"
                     }`}
                   >
-                    All Helprs
+                    {wordInLang("jt.saved.allHelprs", "All Helprs")}
                   </button>
-                  {CATEGORY_FILTER_OPTIONS.map(([value, label]) => (
+                  {CATEGORY_FILTER_OPTIONS.map(([value]) => (
                     <button
                       aria-pressed={categoryFilter === value}
                       key={value}
@@ -316,14 +318,14 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
                         categoryFilter === value ? "btn-grad-primary text-[hsl(var(--parchment))]" : "text-foreground hover:bg-secondary/70"
                       }`}
                     >
-                      {label}
+                      {skillWord(value)}
                     </button>
                   ))}
                 </PopoverContent>
               </Popover>
               <Popover>
                 <PopoverTrigger asChild>
-                  <PopoverPillTrigger aria-label={`Sort: ${activeSortLabel}`}>
+                  <PopoverPillTrigger aria-label={wordInLang("jt.saved.sort", `Sort: ${activeSortLabel}`, { sort: activeSortLabel })}>
                     <ArrowUpDown className="w-3.5 h-3.5 shrink-0" />
                     {/* Truncate long label on SE (320 px) instead of hiding
                         it — the icon alone has no visible affordance for
@@ -335,12 +337,12 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
                 </PopoverTrigger>
                 <PopoverContent
                   // role="dialog" with no name announces as bare "dialog".
-                  aria-label="Sort saved Helprs"
+                  aria-label={wordInLang("jt.saved.sortSavedHelprs", "Sort saved Helprs")}
                   className="w-[min(92vw,220px)] rounded-2xl border border-border/40 shadow-2xl bg-card p-1.5"
                   align="start"
                 >
                   <p className="text-ds-10 font-semibold text-muted-foreground uppercase tracking-widest px-2 pt-1 pb-1.5">
-                    Sort by
+                    {wordInLang("jt.saved.sortBy", "Sort by")}
                   </p>
                   {sortOptions.map((opt) => {
                     const active = opt.value === sortBy;
@@ -354,7 +356,7 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
                           active ? "btn-grad-primary text-[hsl(var(--parchment))]" : "text-foreground hover:bg-secondary/70"
                         }`}
                       >
-                        {opt.label}
+                        {savedSortWord(opt.value)}
                       </button>
                     );
                   })}
@@ -388,13 +390,13 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
             variant="inline"
             title={
               wasOffline
-                ? "We can't reach the network."
-                : "We couldn't load your saved Helprs."
+                ? wordInLang("jt.saved.weCantReachTheNetwork", "We can't reach the network.")
+                : wordInLang("jt.saved.weCouldntLoadYourSaved", "We couldn't load your saved Helprs.")
             }
             body={
               wasOffline
-                ? "Check your connection and try again — your saved Helprs are safe."
-                : "Tap Try again. Your saved Helprs are safe — this is just a loading hiccup on our end."
+                ? wordInLang("jt.saved.checkYourConnectionAndTry", "Check your connection and try again — your saved Helprs are safe.")
+                : wordInLang("jt.saved.tapTryAgainYourSaved", "Tap Try again. Your saved Helprs are safe — this is just a loading hiccup on our end.")
             }
             onRetry={loadSavedHelpers}
             // `retrying`, NOT `loading`. This branch only renders when
@@ -405,7 +407,7 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
             // press is visibly acknowledged and the card stays put instead of
             // flashing back to the skeleton.
             retryDisabled={retrying}
-            retryLabel={retrying ? "Trying again…" : "Try again"}
+            retryLabel={retrying ? wordInLang("jt.saved.tryingAgain", "Trying again…") : wordInLang("jt.saved.tryAgain", "Try again")}
             // FTU-0634: only Try again. "Post a job instead" left this tab's empty state 2026-09-24 and had no
             // business on a load error.
           />
@@ -415,12 +417,12 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
             icon={Heart}
             // FTU-1142: the olive icon bubble every other empty state wears, and no period on the title.
             // FTU-0632: a skill filter with no matches (search empty) says so, and its button turns the filter off.
-            title={helpers.length === 0 ? "No saved Helprs yet" : categoryFilter && skillOnlyMiss ? noneForSkill(categoryFilter) : "Nothing matches that search."}
+            title={helpers.length === 0 ? wordInLang("jt.saved.noSavedHelprsYet", "No saved Helprs yet") : categoryFilter && skillOnlyMiss ? noneForSkill(categoryFilter) : wordInLang("jt.saved.nothingMatchesThatSearch", "Nothing matches that search.")}
             body={
               helpers.length === 0
                 // FTU-0631 (fix queue 12-3 Q3-28): any Helpr can be saved, and Offer a job sends them the job first.
                 ? wordInLang("sh.saved.emptyBody", "Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.")
-                : skillOnlyMiss ? wordInLang("sh.saved.noneForSkillBody", "Try another skill, or show everyone you saved.") : "Try a different search term — your saved list is intact."
+                : skillOnlyMiss ? wordInLang("sh.saved.noneForSkillBody", "Try another skill, or show everyone you saved.") : wordInLang("jt.saved.tryADifferentSearchTerm", "Try a different search term — your saved list is intact.")
             }
             // No Post a job on the never-saved state (owner, 2026-09-24: "Remove
             // post a job from this"). V-393: a quiet "How hiring works" link instead, so it is not a dead end;
@@ -437,7 +439,7 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
                   </BarkPillButton>
                 ) : (
                   <BarkPillButton onClick={() => setSearch("")}>
-                    Clear search
+                    {wordInLang("jt.saved.clearSearch", "Clear search")}
                   </BarkPillButton>
                 )
               )

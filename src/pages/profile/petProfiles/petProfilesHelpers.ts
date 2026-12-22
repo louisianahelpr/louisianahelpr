@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { PetInsert, PetProfile } from "./types";
 
 // Face emojis (audit #29, 2026-10-21): the full-body 🐕 read as a cat at avatar size.
@@ -10,6 +11,11 @@ export const SPECIES_OPTIONS = [
   { value: "other", emoji: "🐾", label: "Other" },
 ] as const;
 
+/** FTU-0630: the species in the reader's language (undefined for a value we don't know). */
+export const speciesWord = (species: string) => {
+  const known = SPECIES_OPTIONS.find((s) => s.value === species);
+  return known && wordInLang(`jt.pets.sp.${known.value}`, known.label);
+};
 export const speciesEmoji = (species: string) =>
   SPECIES_OPTIONS.find((s) => s.value === species)?.emoji ?? "🐾";
 
@@ -111,22 +117,22 @@ export function validatePetForm(form: PetFormValues): PetFormErrors {
   const age = form.age_years;
   if (age != null) {
     if (!Number.isFinite(age)) {
-      errors.age_years = "Enter age as a number, like 3.";
+      errors.age_years = wordInLang("jt.pets.enterAgeAsANumber", "Enter age as a number, like 3.");
     } else if (age < 0) {
-      errors.age_years = "Age can't be negative.";
+      errors.age_years = wordInLang("jt.pets.ageCantBeNegative", "Age can't be negative.");
     } else if (age > PET_AGE_MAX) {
-      errors.age_years = `Age can't be more than ${PET_AGE_MAX} years.`;
+      errors.age_years = wordInLang("jt.pets.ageCantBeMoreThan", `Age can't be more than ${PET_AGE_MAX} years.`, { n: PET_AGE_MAX });
     }
   }
 
   const weight = form.weight_lbs;
   if (weight != null) {
     if (!Number.isFinite(weight)) {
-      errors.weight_lbs = "Enter weight as a number, like 45.";
+      errors.weight_lbs = wordInLang("jt.pets.enterWeightAsANumber", "Enter weight as a number, like 45.");
     } else if (weight <= 0) {
-      errors.weight_lbs = "Weight must be more than 0 lbs.";
+      errors.weight_lbs = wordInLang("jt.pets.weightMustBeMoreThan", "Weight must be more than 0 lbs.");
     } else if (weight > PET_WEIGHT_MAX) {
-      errors.weight_lbs = `Weight can't be more than ${PET_WEIGHT_MAX} lbs.`;
+      errors.weight_lbs = wordInLang("jt.pets.weightCantBeMoreThan", `Weight can't be more than ${PET_WEIGHT_MAX} lbs.`, { n: PET_WEIGHT_MAX });
     }
   }
 
@@ -139,7 +145,7 @@ export function validatePetForm(form: PetFormValues): PetFormErrors {
     const plausible =
       digits.length === 10 || (digits.length === 11 && digits.startsWith("1"));
     if (!plausible) {
-      errors.vet_phone = "Enter a 10-digit phone number, like (504) 555-0100.";
+      errors.vet_phone = wordInLang("jt.pets.enterA10DigitPhone", "Enter a 10-digit phone number, like (504) 555-0100.");
     }
   }
 
@@ -151,7 +157,7 @@ export function validatePetForm(form: PetFormValues): PetFormErrors {
     const compact = chip.replace(/[\s-]/g, "");
     if (!/^[A-Za-z0-9]{9,15}$/.test(compact)) {
       errors.microchip_id =
-        "Microchip IDs are 9–15 letters or numbers (most are 15 digits).";
+        wordInLang("jt.pets.microchipIdsAre915", "Microchip IDs are 9–15 letters or numbers (most are 15 digits).");
     }
   }
 

@@ -42,7 +42,7 @@ describe("Work record waits in the shape of its document", () => {
     // Identity: the same label words the sheet prints, not the pill's wording + "by Stripe".
     expect(container.textContent).toContain(WORK_RECORD_ID_FIELD);
     expect(container.textContent).not.toMatch(/Stripe ID verified by Stripe/i);
-    expect(sheetSrc).toContain("{WORK_RECORD_ID_FIELD}");
+    expect(sheetSrc).toContain("{workRecordIdField()}");
     // Header: the mark's 44px link box (HelprMark min-h-11), and the date as a text-ds-12 line.
     expect(screen.getByTestId("work-record-reserve-mark").className).toContain("min-h-11");
     expect([...container.querySelectorAll("p.text-ds-12")].map((p) => p.textContent)).toContainEqual(

@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useQuery } from "@tanstack/react-query";
 import { Flame } from "lucide-react";
 import {
@@ -112,11 +113,11 @@ export function HelperStreakBadge({ helperId, className }: HelperStreakBadgeProp
   if (!streakShows(streak)) return null;
 
   const displayCount = streak >= MAX_DISPLAY ? `${MAX_DISPLAY}+` : String(streak);
-  const label = `${displayCount} 5-star streak`;
+  const label = wordInLang("jt.streak.5StarStreak", `${displayCount} 5-star streak`, { n: displayCount });
   const tooltipCopy =
     streak >= MAX_DISPLAY
-      ? `${MAX_DISPLAY}+ five-star reviews in a row — that's a track record.`
-      : `${streak} five-star review${streak === 1 ? "" : "s"} in a row. Nice run.`;
+      ? wordInLang("jt.streak.fiveStarReviewsInA", `${MAX_DISPLAY}+ five-star reviews in a row — that's a track record.`, { n: MAX_DISPLAY })
+      : wordInLang("jt.streak.niceRun", `${streak} five-star reviews in a row. Nice run.`, { n: streak });
 
   return (
     <Popover>
@@ -124,7 +125,7 @@ export function HelperStreakBadge({ helperId, className }: HelperStreakBadgeProp
         <button
           type="button"
           data-testid="helper-streak-badge"
-          aria-label={`${label}. Tap for details.`}
+          aria-label={wordInLang("jt.streak.tapForDetails", `${label}. Tap for details.`, { label })}
           className={[
             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1",
             "bg-[hsl(var(--gold-warm)/0.15)] text-[hsl(var(--bark))]",
@@ -144,7 +145,7 @@ export function HelperStreakBadge({ helperId, className }: HelperStreakBadgeProp
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        aria-label="5-star streak"
+        aria-label={wordInLang("jt.streak.5StarStreak2", "5-star streak")}
         className="w-64 text-ds-13 leading-relaxed font-sans"
       >
         <p className="font-semibold text-foreground mb-1 flex items-center gap-1.5">
@@ -153,7 +154,7 @@ export function HelperStreakBadge({ helperId, className }: HelperStreakBadgeProp
             style={{ color: "hsl(var(--gold-warm))" }}
             aria-hidden="true"
           />
-          5-star streak
+          {wordInLang("jt.streak.5StarStreak2", "5-star streak")}
         </p>
         <p className="text-muted-foreground">{tooltipCopy}</p>
       </PopoverContent>

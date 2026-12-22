@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
 import { ListRow } from "@/components/ui/ListRow";
 import {
@@ -6,7 +7,7 @@ import {
   UtensilsCrossed, Fingerprint,
 } from "lucide-react";
 import type { PetProfile } from "./types";
-import { SPECIES_OPTIONS, speciesEmoji } from "./petProfilesHelpers";
+import { speciesEmoji, speciesWord } from "./petProfilesHelpers";
 
 interface PetCardProps {
   pet: PetProfile;
@@ -45,9 +46,9 @@ export function PetCard({
         <div className="flex-1 min-w-0">
           <p className="text-ds-14 font-semibold text-foreground leading-tight">{pet.name}</p>
           <p className="text-ds-11 text-muted-foreground truncate">
-            {SPECIES_OPTIONS.find((s) => s.value === pet.species)?.label}
+            {speciesWord(pet.species)}
             {pet.breed ? ` · ${pet.breed}` : ""}
-            {pet.age_years != null ? ` · ${pet.age_years}yr` : ""}
+            {pet.age_years != null ? wordInLang("jt.pets.yr", ` · ${pet.age_years}yr`, { n: pet.age_years }) : ""}
           </p>
         </div>
         <ChevronDown
@@ -65,17 +66,17 @@ export function PetCard({
           <div className="flex flex-wrap gap-2">
             {pet.microchip_id && (
               <span className="inline-flex items-center gap-1 text-ds-10 font-semibold px-2 py-0.5 rounded-full" style={{ background: "hsl(var(--sage) / 0.12)", color: "hsl(var(--sage-ink))" }}>
-                <Fingerprint className="w-3 h-3" /> Microchipped
+                <Fingerprint className="w-3 h-3" /> {wordInLang("jt.pets.microchipped", "Microchipped")}
               </span>
             )}
             {pet.vet_name && (
               <span className="inline-flex items-center gap-1 text-ds-10 font-semibold px-2 py-0.5 rounded-full" style={{ background: "hsl(var(--bark) / 0.10)", color: "hsl(var(--bark))" }}>
-                <Stethoscope className="w-3 h-3" /> Vet on file
+                <Stethoscope className="w-3 h-3" /> {wordInLang("jt.pets.vetOnFile", "Vet on file")}
               </span>
             )}
             {pet.emergency_contact && (
               <span className="inline-flex items-center gap-1 text-ds-10 font-semibold px-2 py-0.5 rounded-full" style={{ background: "hsl(var(--burnt-sienna) / 0.10)", color: "hsl(var(--burnt-sienna))" }}>
-                <Phone className="w-3 h-3" /> Emergency contact
+                <Phone className="w-3 h-3" /> {wordInLang("jt.pets.emergencyContact", "Emergency contact")}
               </span>
             )}
           </div>
@@ -84,7 +85,7 @@ export function PetCard({
           {pet.medical_notes && (
             <div>
               <p className="text-ds-10 font-semibold text-muted-foreground uppercase tracking-wide mb-0.5 flex items-center gap-1">
-                <Stethoscope className="w-3 h-3" /> Medical notes
+                <Stethoscope className="w-3 h-3" /> {wordInLang("jt.pets.medicalNotes", "Medical notes")}
               </p>
               <p className="text-ds-13 text-foreground leading-snug">{pet.medical_notes}</p>
             </div>
@@ -94,7 +95,7 @@ export function PetCard({
           {pet.behavioral_notes && (
             <div>
               <p className="text-ds-10 font-semibold text-muted-foreground uppercase tracking-wide mb-0.5 flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" /> Behavior
+                <AlertTriangle className="w-3 h-3" /> {wordInLang("jt.pets.behavior", "Behavior")}
               </p>
               <p className="text-ds-13 text-foreground leading-snug">{pet.behavioral_notes}</p>
             </div>
@@ -104,7 +105,7 @@ export function PetCard({
           {pet.feeding_schedule && (
             <div>
               <p className="text-ds-10 font-semibold text-muted-foreground uppercase tracking-wide mb-0.5 flex items-center gap-1">
-                <UtensilsCrossed className="w-3 h-3" /> Feeding
+                <UtensilsCrossed className="w-3 h-3" /> {wordInLang("jt.pets.feeding", "Feeding")}
               </p>
               <p className="text-ds-13 text-foreground leading-snug">{pet.feeding_schedule}</p>
             </div>
@@ -114,7 +115,7 @@ export function PetCard({
           {(pet.vet_name || pet.vet_phone) && (
             <div>
               <p className="text-ds-10 font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">
-                Vet
+                {wordInLang("jt.pets.vet", "Vet")}
               </p>
               <p className="text-ds-13 text-foreground leading-snug">
                 {[pet.vet_name, pet.vet_phone].filter(Boolean).join(" · ")}
@@ -126,7 +127,7 @@ export function PetCard({
           {pet.microchip_id && (
             <div>
               <p className="text-ds-10 font-semibold text-muted-foreground uppercase tracking-wide mb-0.5 flex items-center gap-1">
-                <Fingerprint className="w-3 h-3" /> Microchip ID
+                <Fingerprint className="w-3 h-3" /> {wordInLang("jt.pets.microchipId", "Microchip ID")}
               </p>
               <p className="text-ds-13 text-foreground leading-snug">{pet.microchip_id}</p>
             </div>
@@ -136,7 +137,7 @@ export function PetCard({
           {pet.emergency_contact && (
             <div>
               <p className="text-ds-10 font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">
-                Emergency contact
+                {wordInLang("jt.pets.emergencyContact", "Emergency contact")}
               </p>
               <p className="text-ds-13 text-foreground leading-snug">{pet.emergency_contact}</p>
             </div>
@@ -151,7 +152,7 @@ export function PetCard({
               className="flex-1"
               onClick={() => onEdit(pet)}
             >
-              Edit
+              {wordInLang("jt.pets.edit", "Edit")}
             </Button>
             <Button
               size="sm"
@@ -160,7 +161,7 @@ export function PetCard({
               disabled={deletePending}
               onClick={() => onRequestDelete(pet)}
             >
-              Remove
+              {wordInLang("jt.pets.remove2", "Remove")}
             </Button>
           </div>
         </div>

@@ -59,13 +59,13 @@ export function ConnectionCard({ conn, onSync, onRequestRemove, onEdit, syncing,
               border: "0.5px solid hsl(var(--bark) / 0.3)",
             }}
           >
-            {PLATFORM_LABELS[conn.platform]}
+            {conn.platform === "other" ? wordInLang("jt.str.platformOther", PLATFORM_LABELS.other) : PLATFORM_LABELS[conn.platform]}
           </span>
           <p
             className="font-display font-semibold truncate text-ds-15"
             style={{ color: "hsl(var(--ink-deep))" }}
           >
-            {conn.property_name || "Unnamed property"}
+            {conn.property_name || wordInLang("jt.str.unnamedProperty", "Unnamed property")}
           </p>
         </div>
         {/* Sync status */}
@@ -127,13 +127,13 @@ export function ConnectionCard({ conn, onSync, onRequestRemove, onEdit, syncing,
         >
           <Home className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--bark))" }} />
           <span className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Drafts <strong style={{ color: "hsl(var(--ink-deep))" }}>cleaning jobs</strong>{" "}
+            {wordInLang("jt.str.drafts", "Drafts")} <strong style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("jt.str.cleaningJobs", "cleaning jobs")}</strong>{" "}
             {/* Null budget means the host never set one — say so instead of
                 fabricating an $80 figure Post a Job won't use. */}
             {conn.cleaning_budget != null ? (
-              <>at <strong style={{ color: "hsl(var(--ink-deep))" }}>${conn.cleaning_budget}</strong></>
+              <>{wordInLang("jt.str.at", "at")} <strong style={{ color: "hsl(var(--ink-deep))" }}>${conn.cleaning_budget}</strong></>
             ) : (
-              <>(budget not set)</>
+              <>{wordInLang("jt.str.budgetNotSet", "(budget not set)")}</>
             )}
           </span>
         </div>
@@ -165,7 +165,7 @@ export function ConnectionCard({ conn, onSync, onRequestRemove, onEdit, syncing,
           ) : (
             <RefreshCw className="w-3.5 h-3.5" />
           )}
-          {syncing ? "Syncing…" : "Sync now"}
+          {syncing ? wordInLang("jt.str.syncing", "Syncing…") : wordInLang("jt.str.syncNow", "Sync now")}
         </Button>
         <Button
           type="button"
@@ -183,7 +183,7 @@ export function ConnectionCard({ conn, onSync, onRequestRemove, onEdit, syncing,
           type="button"
           size="sm"
           variant="outline"
-          aria-label="Remove calendar connection"
+          aria-label={wordInLang("jt.str.removeCalendarConnection", "Remove calendar connection")}
           disabled={removing}
           className="w-11 shrink-0 px-0 text-[hsl(var(--burnt-sienna))]"
           style={{ height: 36 }}

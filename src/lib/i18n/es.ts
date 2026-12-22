@@ -51,6 +51,7 @@ import { esReferral } from "./esReferral";
 import { esFrontDoor } from "./esFrontDoor";
 import { esIdentity } from "./esIdentity";
 import { esJobsSettings } from "./esJobsSettings";
+import { esJobsTools } from "./esJobsTools";
 import { esJobWorking } from "./esJobWorking";
 import { esMoneyPages } from "./esMoneyPages";
 import { esAccount } from "./esAccount";
@@ -126,6 +127,7 @@ export const es: Record<MsgKey, string> = {
   ...esFrontDoor,
   ...esIdentity,
   ...esJobsSettings,
+  ...esJobsTools,
   ...esJobWorking,
   ...esMoneyPages,
   ...esAccount,

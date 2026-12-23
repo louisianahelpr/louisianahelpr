@@ -1579,7 +1579,7 @@ async function adminRefund(body: Record<string, unknown>, asAdmin: Db, admin: Db
 }
 
 /** What shops_admin_refund_part answers: the refund row to send, as shop_refund_parts_due reads it, and its shares. */
-type PartRow = ShopRefundRow & { items_cents: number; status: string; shop_share_from: string };
+type PartRow = ShopRefundRow & { items_cents: number; status: string; shop_share_from: string; repeat?: boolean };
 
 /** SHO-301: an admin gives part of the price back. The SQL sizes it and takes the shop's share; this only sends it. */
 async function adminPartialRefund(body: Record<string, unknown>, asAdmin: Db, admin: Db) {
@@ -1588,12 +1588,15 @@ async function adminPartialRefund(body: Record<string, unknown>, asAdmin: Db, ad
   const requestId = typeof body.request_id === "string" ? body.request_id : "";
   const cents = body.items_cents;
   if (!UUID_RE.test(requestId) || typeof cents !== "number" || !Number.isInteger(cents) || cents <= 0) return json({ error: "invalid_refund" }, 400);
+  // How many refunds of this same amount the admin saw and wants one more than. Absent = "I know of none".
+  const onTop = typeof body.on_top_of === "number" && Number.isInteger(body.on_top_of) && body.on_top_of > 0 ? body.on_top_of : 0;
   // has_role(admin) is checked inside the RPC, as the caller.
   const { data, error } = await asAdmin.rpc("shops_admin_refund_part", {
     p_order_id: orderId, p_items_cents: cents,
     p_reason: typeof body.reason === "string" ? body.reason : "",
     p_note: typeof body.note === "string" ? body.note : "",
     p_request_id: requestId,
+    ...(onTop ? { p_on_top_of: onTop } : {}),
   });
   if (error) return rpcRefusal(error);
   const row = data as PartRow;
@@ -1610,7 +1613,7 @@ async function adminPartialRefund(body: Record<string, unknown>, asAdmin: Db, ad
       refund = "pending";
     }
   }
-  return json({ refunded: true, refund_cents: row.refund_cents, items_cents: row.items_cents, shop_share_from: row.shop_share_from, refund });
+  return json({ refunded: true, refund_cents: row.refund_cents, items_cents: row.items_cents, shop_share_from: row.shop_share_from, refund, ...(row.repeat ? { already: true } : {}) });
 }
 
 /**

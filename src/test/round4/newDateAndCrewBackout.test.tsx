@@ -77,7 +77,7 @@ describe("JOB-505: leaving a crew closes 2 hours before the start", () => {
   it("the card's Leave crew reads the same moment, and the server's refusal has words", () => {
     const src = readFileSync(resolve(process.cwd(), "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx"), "utf8");
     expect(src).toContain("(confirmedMember ? !backoutClosesAt || Date.now() < backoutClosesAt.getTime() : !startPassed)");
-    expect(rpcErrorMessage("helper_cancel_booking", { message: "crew_backout_closed" } as never)).toMatch(/less than 2 hours before the start/);
+    expect(rpcErrorMessage("helper_cancel_booking", { message: "crew_backout_closed" } as never)).toMatch(/^Less than 2 hours to the start/);
   });
   it("reads in Spanish", async () => {
     await spanish();

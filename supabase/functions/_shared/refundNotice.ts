@@ -241,12 +241,13 @@ const METHOD_TYPES: Record<string, string> = {
 /** "your Visa ending in 4242", "Apple Pay (Visa ending in 4242)", or the fallback. */
 function describePaymentMethod(m: PaymentMethodLabel | null | undefined): string {
   if (!m) return "your original payment method";
+  // Before the card line below, which called a bank account "your card".
+  if (m.type === "us_bank_account" && m.last4) return `your bank account ending in ${m.last4}`;
   const brand = m.brand ? (BRANDS[m.brand] ?? m.brand.charAt(0).toUpperCase() + m.brand.slice(1)) : null;
   const card = m.last4 ? `${brand ?? "card"} ending in ${m.last4}` : brand;
   const wallet = m.wallet ? (WALLETS[m.wallet] ?? m.wallet.replace(/_/g, " ")) : null;
   if (wallet) return card ? `${wallet} (${card})` : wallet;
   if (card) return `your ${card}`;
-  if (m.type === "us_bank_account" && m.last4) return `your bank account ending in ${m.last4}`;
   // Never the raw type ("to link", review of Q1714 #4): a known name, or the fallback.
   if (m.type && METHOD_TYPES[m.type]) return METHOD_TYPES[m.type];
   return "your original payment method";
@@ -317,7 +318,7 @@ function keptSentence(keptCents: number, input: Pick<RefundNoticeInput, "keptRea
 }
 
 /** Title and body. Exported so the guard and the tests read the words the poster reads. */
-function refundNoticeCopy(input: RefundNoticeInput, job: JobRow | null, jobOwnsCharge = true): { title: string; message: string } {
+export function refundNoticeCopy(input: RefundNoticeInput, job: JobRow | null, jobOwnsCharge = true): { title: string; message: string } {
   const amount = refundDollars(input.amountCents);
   const what = job?.title ? ` for "${job.title}"` : "";
   const to = describePaymentMethod(input.method);

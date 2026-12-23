@@ -135,6 +135,7 @@ describe("Q4-74 one money-back sentence", () => {
   it("JOB-511: every crew and series surface reads crewMoneyCopy, none says the old words, and the start notice restates it", () => {
     const surfaces = [
       "src/components/GroupJobHelpers.tsx",
+      "src/components/job-card/CrewConfirmDialogs.tsx",
       "src/components/job-card/CrewHowItWorks.tsx",
       "src/components/postjob/GroupJobCard.tsx",
       "src/components/postjob/RecurringSchedulePicker.tsx",

@@ -20,6 +20,8 @@ import type { Job } from "../../components/job-card/activityConstants";
 
 const update = vi.fn();
 // Q1461: the Access & Parking note is a network read once a card opens; none here.
+// Its Photos row reads the query client; EditJobDialog.photos.test.tsx covers it.
+vi.mock("@/pages/posts/EditJobPhotos", () => ({ EditJobPhotos: () => null }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetchJobAccessNote: async () => null }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());

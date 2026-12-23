@@ -20,6 +20,8 @@ import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 import type { Job } from "../../components/job-card/activityConstants";
 
 const writes = vi.hoisted(() => [] as Record<string, unknown>[]);
+// Its Photos row reads the query client; EditJobDialog.photos.test.tsx covers it.
+vi.mock("@/pages/posts/EditJobPhotos", () => ({ EditJobPhotos: () => null }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetchJobAccessNote: async () => null }));
 vi.mock("@/lib/haptics", () => ({ hapticLight: () => {}, hapticSuccess: () => {}, hapticError: () => {} }));

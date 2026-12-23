@@ -22,6 +22,7 @@
 // @mutate supabase/functions/auto-expire-jobs/index.ts |       if (job.payment_status === "held") cancelQuery = cancelQuery.eq("payment_status", "held"); |
 // @mutate supabase/functions/auto-expire-jobs/index.ts |           .in("state", ["authorized", "scheduled", "needs_action", "failed"]); |           ;
 // @mutate supabase/functions/auto-expire-jobs/index.ts | if (canStillPickNewDate(job, Date.now())) continue; |
+// @mutate supabase/functions/auto-expire-jobs/index.ts | : job.payment_status === "escrow" ? " We'll send you a separate notice with the amount coming back to you." : "" | : ""
 import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { readdirSync } from "../helpers/trackedFiles";
@@ -30,6 +31,7 @@ import { loadEdgeFunction, type EdgeHarness } from "./harness";
 import { setEnv, resetEnv } from "./mocks/deno-runtime";
 import { scenario, resetSupabaseMock } from "./mocks/supabase";
 import { resetSharedMocks, notificationEmails, notificationEmailAnswer } from "./mocks/shared";
+import { noticeInSpanish } from "../../../supabase/functions/_shared/noticeEs";
 import { blankComments } from "../helpers/blankNonCode";
 
 const CRON_SECRET = "cron-secret-expire-email";
@@ -98,6 +100,25 @@ describe("auto-expire-jobs · Q1817: the auto-cancel notice is emailed to the po
   const funded = (over: Record<string, unknown> = {}) => ({
     id: "job-past", title: "Mow the lawn", customer_id: "poster-1", status: "open",
     payment_status: "escrow", date_needed: lastWeek, expires_at: null, is_group_job: false, ...over,
+  });
+
+  // FTU-0242: "expired" alone left a poster who had paid wondering about the money.
+  it("tells a poster who paid that the refund notice is coming, and a held-card poster that nothing was charged", async () => {
+    const message = async (payment_status: string) => {
+      resetSupabaseMock();
+      resetSharedMocks();
+      const fn = await load();
+      seedPastOpenJob(funded({ payment_status }));
+      await fn.fetch(cronRequest(fn));
+      const row = scenario.writes.find((w) => w.table === "notifications" && w.op === "insert")?.payload as Record<string, unknown>;
+      return String(row.message);
+    };
+    const paid = await message("escrow");
+    expect(paid).toContain("We'll send you a separate notice with the amount coming back to you.");
+    expect(noticeInSpanish(paid)).toMatch(/Le enviaremos otro aviso con el monto que se le devuelve\.$/);
+    const held = await message("held");
+    expect(held).toContain("Your card was not charged.");
+    expect(held).not.toContain("coming back to you");
   });
 
   // JOB-417 (owner 2026-12-22): after a no-show the poster has 24 hours to pick a new date.

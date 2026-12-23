@@ -9,7 +9,7 @@
  * @mutate src/components/mobileNav/mobileNavHelpers.ts |   "/25days", "/sponsor",\n | \n
  * @mutate src/lib/desktopNavRoutes.ts |   "/25days", "/sponsor", // FTU-1088 | // FTU-1088
  * @mutate src/components/QueryCacheHydrator.tsx |         if (!cancelled) markRestoredQueriesStale(queryClient, pageLoadedAt()); | void pageLoadedAt;
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {rows.length > 0 ? t("free.whoAskedN", { n: rows.length }) : t("free.whoAsked")} | {t("free.requests", { n: rows.length })}
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {rows.length > 0 ? t("free.whoAskedN", { n: rows.length }) : t("free.whoAsked")} | {t("free.whoAsked")}
  * @mutate src/components/rentals/listings/ListingEditor.tsx | return <PickAHomeFirst title={title} />; | return <ListingUnavailable />;
  * @mutate src/components/ErrorBoundary.tsx | {wordInLang("crash.tryAgain", "Try again")} | Try again
  * @mutate src/lib/posterIdAtOffer.ts |   return idCheckOn && !!profile && profile.is_seed !== true && !hasIdBadge(profile.idv_status); |   return false;

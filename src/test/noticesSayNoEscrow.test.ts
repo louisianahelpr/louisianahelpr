@@ -81,7 +81,7 @@ describe("the links a notice opens", () => {
     const src = fn("auto-expire-jobs/index.ts");
     const at = src.indexOf('title: "Your job expired"');
     expect(at).toBeGreaterThan(0);
-    const notice = src.slice(at, at + 900);
+    const notice = src.slice(at, at + 1100);
     expect(notice).toContain("link: `/post-job?rebook=${job.id}`");
     expect(notice).toContain("with no Helpr hired"); // owner 10-31: it expired, never "cancelled"
   });

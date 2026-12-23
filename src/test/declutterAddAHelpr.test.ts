@@ -37,7 +37,7 @@
  * @mutate scripts/ci/null-arg-validators.sql | links the caller''s own open job that is not paid yet or was paid in the last 2 hours (any category) | links the caller''s own open assembly/handyman job
  * @mutate src/integrations/supabase/types.ts |       declutter_order_jobs: {\n        Row: {\n          created_at: string\n          job_id: string\n |       declutter_order_jobs: {\n        Row: {\n          created_at: string\n
  * @mutate src/test/pglite/declutterAddAHelpr.pglite.mjs |   if (refs.length === 0 \|\| bad.length) { |   if (false) {
- * @mutate src/pages/post-job/useJobSubmit.ts |     description: result.why ?? wordInLang("pjs.findInPosts", "Find it under your posted jobs."), |     description: "Find it under your posted jobs.",
+ * @mutate src/pages/post-job/useJobSubmit.ts |     description: result.why ?? wordInLang("pjs.findInPosts", "Find it in Posts."), |     description: "Find it in Posts.",
  * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql | REVOKE ALL ON FUNCTION public.declutter_link_setup_job(uuid, uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_link_setup_job(uuid, uuid) FROM PUBLIC;
  * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql | VALUES ('declutter_add_helpr', 'testers', | VALUES ('declutter_add_helpr', 'off',
  * @mutate src/pages/post-job/usePostJobForm.ts |  \|\| searchParams.get("declutterOrder") \|\| |  \|\|
@@ -151,7 +151,7 @@ describe("Declutter Add a Helpr", () => {
     expect(Object.keys(copy).sort()).toEqual(all);
     // Q1942: the refusal's words are read in setupLinkPending (shared with PaymentSuccess's retry).
     expect(code("src/lib/declutter/setupLinkPending.ts")).toContain("const why = (err as { userMessage?: string } | null)?.userMessage;");
-    expect(code("src/pages/post-job/useJobSubmit.ts")).toContain('description: result.why ?? wordInLang("pjs.findInPosts", "Find it under your posted jobs."),');
+    expect(code("src/pages/post-job/useJobSubmit.ts")).toContain('description: result.why ?? wordInLang("pjs.findInPosts", "Find it in Posts."),');
   });
 
   it("the null-argument class check calls the link an action and says what it really links (C)", () => {

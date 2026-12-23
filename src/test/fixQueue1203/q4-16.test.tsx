@@ -33,6 +33,8 @@ const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"))
 const raw = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 
 const desktop = vi.hoisted(() => ({ on: true }));
+// Its Photos row reads the query client; EditJobDialog.photos.test.tsx covers it.
+vi.mock("@/pages/posts/EditJobPhotos", () => ({ EditJobPhotos: () => null }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => desktop.on }));
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a), success: vi.fn() }) }));

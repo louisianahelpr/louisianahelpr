@@ -271,7 +271,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.raise_not_found": "No se encontró ese aumento.",
   "de.invalid_session": "No se pudo registrar esa página de pago.",
   "de.raise_transfer_mismatch": "Ese aumento ya se le pagó a un Helpr con otra transferencia.",
-  "de.job_already_funded": "Este trabajo ya está pagado, así que no se puede agregar a su compra de Declutter. Está en sus trabajos publicados.",
+  "de.job_already_funded": "Este trabajo ya está pagado, así que no se puede agregar a su compra de Declutter. Está en Publicaciones.",
   "de.not_seller_fault": "Este reembolso no fue culpa del vendedor, así que el trabajo de instalación sigue las reglas normales de cancelación.",
   "de.order_gone": "Este pedido ya no existe, así que sus trabajos de instalación se tienen que resolver a mano.",
   "de.invalid_fee": "Esa cantidad no es válida.",

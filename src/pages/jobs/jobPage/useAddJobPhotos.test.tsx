@@ -1,5 +1,5 @@
 /**
- * Audit 11-21 (High): "Add a photo" on an open job with no applicants opened EditJobDialog, which has no photo field.
+ * Audit 11-21 (High): "Add a photo" on an open job with no applicants opened EditJobDialog, which had no photo field then.
  * useAddJobPhotos adds them in place. This proves the write: each picked photo is cleaned (compressImage), uploaded
  * under the job's own folder in job-photos, and APPENDED to jobs.photos (the existing ones kept), capped at 5, with
  * a zero-row write reported (unwrapMutation), never a silent success.
@@ -7,6 +7,8 @@
  * @mutate src/pages/jobs/jobPage/useAddJobPhotos.ts | .update({ photos: [...have, ...urls] }) | .update({ photos: urls })
  * @mutate src/pages/jobs/jobPage/useAddJobPhotos.ts | const room = MAX_JOB_PHOTOS - have.length; | const room = MAX_JOB_PHOTOS;
  * @mutate src/pages/jobs/jobPage/useAddJobPhotos.ts |         { action: "add these photos to your job" }, |         { action: "add these photos to your job", min: 0 },
+ * @mutate src/pages/jobs/jobPage/useAddJobPhotos.ts |       setSaved(left); |       void left;
+ * @mutate src/pages/jobs/jobPage/useAddJobPhotos.ts |         { action: "remove this photo from your job" }, |         { action: "remove this photo from your job", min: 0 },
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
@@ -86,5 +88,26 @@ describe("useAddJobPhotos: Add a photo on an open job really adds it", () => {
     expect(ok).toBe(false);
     expect(toasts.ok).toEqual([]);
     expect(toasts.err.length).toBe(1);
+  });
+
+  // FTU-0256: Edit job holds the job it opened with, so each change must build on the last one saved.
+  it("takes a photo off, and the next change builds on what was just saved", async () => {
+    const opened = ["https://cdn/1.jpg", "https://cdn/2.jpg"];
+    const { result } = renderHook(() => useAddJobPhotos("job-1", opened), { wrapper: wrap });
+    await act(async () => { expect(await result.current.remove("https://cdn/1.jpg")).toBe(true); });
+    expect(calls.updates[0]).toEqual({ patch: { photos: ["https://cdn/2.jpg"] }, id: "job-1" });
+    expect(result.current.photos).toEqual(["https://cdn/2.jpg"]);
+    await act(async () => { await result.current.add([img("a.png")]); });
+    const photos = (calls.updates[1].patch as { photos: string[] }).photos;
+    expect(photos).toHaveLength(2);
+    expect(photos, "the removed photo came back").not.toContain("https://cdn/1.jpg");
+  });
+
+  it("a remove that changed no row keeps the photo and says so", async () => {
+    calls.rows = [];
+    const { result } = renderHook(() => useAddJobPhotos("job-1", ["https://cdn/1.jpg"]), { wrapper: wrap });
+    await act(async () => { expect(await result.current.remove("https://cdn/1.jpg")).toBe(false); });
+    expect(result.current.photos).toEqual(["https://cdn/1.jpg"]);
+    expect(toasts.err).toHaveLength(1);
   });
 });

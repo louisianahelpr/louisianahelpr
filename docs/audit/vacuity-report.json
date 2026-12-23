@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-22T22:34:21.187Z",
-  "guards": 5743,
-  "registered": 5575,
+  "generated": "2026-12-23T08:30:25.186Z",
+  "guards": 5767,
+  "registered": 5599,
   "unregistered": [
     "src/components/CancellationDialog.audit1216.test.tsx",
     "src/components/disputeDialogFairUseLine.test.tsx",
@@ -195,6 +195,7 @@
     "src/test/authCardBackArrow1121.test.tsx",
     "src/test/autoResolveDisputesHourly.test.ts",
     "src/test/browseLeftoversInSpanish1216.test.tsx",
+    "src/test/buyersKeepPaidFiles.test.ts",
     "src/test/confirmLinePointsAtAButton1122.test.tsx",
     "src/test/confirmSheetOnDemand.test.tsx",
     "src/test/decOrders1213/dec267SiblingFormsOneLayout.test.ts",
@@ -260,8 +261,10 @@
     "src/test/groupJobsHeaderCurrent528.test.ts",
     "src/test/guestsReadNoJobPhotos.test.ts",
     "src/test/guideShell1130.test.ts",
+    "src/test/homeFoodYearConfirm.test.ts",
     "src/test/jobCardPartsInSpanish1201.test.tsx",
     "src/test/jobPageHeadKeepsLeftColumn.test.ts",
+    "src/test/lateCrewRemoval.test.tsx",
     "src/test/messagesWordingSlips554_559.test.ts",
     "src/test/nearMissNoticeNamesTheButton.test.ts",
     "src/test/nextStepKeepsNameCapital1122.test.ts",
@@ -273,6 +276,7 @@
     "src/test/releaseNoticesCarryJobId.test.ts",
     "src/test/reportIntakeIsRateLimited.test.ts",
     "src/test/reviewWindowIs14Days.test.ts",
+    "src/test/round4/newDateAndCrewBackout.test.tsx",
     "src/test/sellerMoveHelpr.test.tsx",
     "src/test/sellingToolsOnDemand.test.ts",
     "src/test/shopCustomOrderWhere.test.tsx",
@@ -421,6 +425,7 @@
       "tests": [
         "src/test/applyAndPostAskNoProfileDetails.test.tsx",
         "src/test/scopeVideoShown.test.tsx",
+        "src/test/round4/checkoutOpeningWords.test.tsx",
         "src/test/fixQueue1203/q1-01.test.tsx",
         "src/test/fixQueue1203/q1-09-checkout.test.tsx",
         "src/test/fixQueue1203/q1-12.offer.test.tsx",
@@ -461,6 +466,15 @@
         "src/test/priceContinueStopsOnWhenWhere.test.tsx",
         "src/test/fixQueue1203/q4-67.test.tsx",
         "src/components/quotes/postJobQuoteChoice.test.tsx"
+      ],
+      "parents": [
+        "src/pages/post-job/PostJob.tsx"
+      ]
+    },
+    {
+      "module": "src/pages/post-job/RedirectingOverlay.tsx",
+      "tests": [
+        "src/test/round4/checkoutOpeningWords.test.tsx"
       ],
       "parents": [
         "src/pages/post-job/PostJob.tsx"

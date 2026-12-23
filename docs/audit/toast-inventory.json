@@ -625,7 +625,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 130,
+      "line": 132,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -635,7 +635,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 212,
+      "line": 214,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -645,7 +645,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 222,
+      "line": 224,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -655,7 +655,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 275,
+      "line": 277,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
@@ -665,7 +665,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 285,
+      "line": 287,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -675,7 +675,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 315,
+      "line": 317,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -705,7 +705,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 331,
+      "line": 333,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -715,7 +715,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 373,
+      "line": 375,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -725,7 +725,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 384,
+      "line": 386,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -26767,7 +26767,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 149,
+      "line": 150,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26777,7 +26777,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 153,
+      "line": 154,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26787,7 +26787,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 178,
+      "line": 179,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26797,7 +26797,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 187,
+      "line": 188,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26811,7 +26811,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 312,
+      "line": 313,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26821,7 +26821,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 322,
+      "line": 323,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26831,7 +26831,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 348,
+      "line": 349,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

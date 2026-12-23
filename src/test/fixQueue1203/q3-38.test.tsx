@@ -482,7 +482,9 @@ describe("Q3-38 guests are told who posts and how pay works in How it works (own
   it("FTU-1688: no second line is added (the guest branch of SectionNewcomerLine and its cz.guest words are gone)", () => {
     const root = resolve(__dirname, "../../..");
     expect(readFileSync(resolve(root, "src/components/sections/SectionNewcomerLine.tsx"), "utf8")).not.toContain("data-section-guest-line");
-    expect(readFileSync(resolve(root, "src/components/declutter/DeclutterBrowseView.tsx"), "utf8")).toContain("const newcomer = member ? <SectionNewcomerSubtitle");
+    expect(readFileSync(resolve(root, "src/components/declutter/DeclutterBrowseView.tsx"), "utf8")).toContain('const newcomer = !member && lang === "es" ? <p');
+    // D-050: a member's one line is DeclutterMemberIntro's, so the bar's newcomer line is not on Browse either.
+    expect(readFileSync(resolve(root, "src/components/declutter/DeclutterBrowseView.tsx"), "utf8")).not.toContain("SectionNewcomerSubtitle");
     expect(readFileSync(resolve(root, "src/lib/i18n/enCreateSheets.ts"), "utf8")).not.toContain("cz.guest.");
   });
 });

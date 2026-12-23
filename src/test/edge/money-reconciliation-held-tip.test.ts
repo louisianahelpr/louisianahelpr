@@ -14,6 +14,7 @@
  * @mutate supabase/functions/money-reconciliation/index.ts | if (recorded.has(t.id)) continue; |
  * @mutate supabase/functions/money-reconciliation/index.ts | tipFailures.push(`${tip.id}: ${(e as { message?: string })?.message ?? String(e)}`); | void 0;
  * @mutate supabase/functions/money-reconciliation/index.ts | caps.push(`held-tip check: ${waitingCap}`); | void 0;
+ * @mutate supabase/functions/money-reconciliation/index.ts | refundedCents: charge?.amount_refunded ?? 0 | refundedCents: 0
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { loadEdgeFunction } from "./harness";
@@ -66,6 +67,13 @@ describe("money-reconciliation: a held tip with no waiting row (JOB-389)", () =>
     expect(b.scanned.stripe_tip_payment_intents).toBe(1);
     expect(res.status).toBe(500);
     expect(slackAlerts.some((a: any) => JSON.stringify(a.fields ?? {}).includes(CHECK))).toBe(true);
+  });
+
+  it("says how much the customer already got back, so a part refunded tip is not sent in full", async () => {
+    seed();
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(pi({ latest_charge: { id: "ch_tip", refunded: false, amount_refunded: 500 } }));
+    const { b } = await run();
+    expect(finding(b).sample[0]).toMatchObject({ amount: 12.5, refunded_to_customer: 5 });
   });
 
   it("stays silent once the waiting row exists", async () => {

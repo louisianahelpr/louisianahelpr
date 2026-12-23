@@ -9,6 +9,8 @@
  * @mutate src/components/admin/adminPayoutBatches/denyRefunds.ts |     if (answer?.refunded !== true) throw new Error("Couldn’t refund this job. Try again."); |
  * @mutate src/components/admin/adminPayoutBatches/denyRefunds.ts |     if (job?.payment_status === "refunded") return null; |
  * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | filter((j) => !j.crew && !done.has(j.id)) | filter((j) => !done.has(j.id))
+ * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | (denied ? "No refund to send" : "Deny with no refund?") | "Deny with no refund?"
+ * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | body={denied ? "The denial is saved. | body={!denied ? "The denial is saved.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -149,6 +151,18 @@ describe("JOB-576: Deny refunds the customer after a confirm step", () => {
     press(/^Deny Payout$/);
     expect(await screen.findByText(/Nothing was denied or refunded/)).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Deny/ })).toBeDisabled();
+  });
+
+  it("a payout already denied never asks to deny again, or says nothing was denied", async () => {
+    jobs = [];
+    const first = open(true);
+    expect(await screen.findByText("No refund to send")).toBeTruthy();
+    expect(screen.queryByText("Deny with no refund?")).toBeNull();
+    first.unmount();
+    jobIdsError = { message: "boom" };
+    open(true);
+    expect(await screen.findByText(/The denial is saved/)).toBeTruthy();
+    expect(screen.queryByText(/Nothing was denied/)).toBeNull();
   });
 
   it("the Helpr's cancelled notice reads in Spanish", () => {

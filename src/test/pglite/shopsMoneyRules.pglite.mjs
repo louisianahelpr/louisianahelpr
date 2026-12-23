@@ -380,6 +380,15 @@ await section("SHO-301-GAPS: a repeat is one refund, and what is left can go bac
   const sent = await payout(c);
   const late = await part(c, bo.items_cents - 500);
   check((await payout(c)).amount_cents === sent.amount_cents && (await debt(late.refund_id)).remaining_cents === bo.items_cents - 500, "pay already on its way is not touched", late);
+
+  // A refund made by hand in Stripe that nobody has matched: an unfinished part may be that money, so a person decides.
+  const d = await confirmed();
+  const open = await part(d, 333);
+  await seed(async () => insert("shop_hand_refunds", { stripe_refund_id: "re_handgap1", stripe_payment_intent_id: (await orderRow(d)).stripe_payment_intent_id ?? "pi_handgap1", order_id: d, amount_cents: 333, recorded_how: "webhook", outcome: "unmatched" }));
+  check(/part_refund_decide_by_hand/.test(await refusal(() => part(d, 333))) && (await sums(d)).n === 1, "a repeat of an unfinished part waits for a person while a hand refund is unmatched", await sums(d));
+  await seed(() => db.query("UPDATE public.shop_refund_parts SET status = 'succeeded', stripe_refund_id = 're_partgap1' WHERE order_id = $1", [d]));
+  const done = await part(d, 333);
+  check(done.repeat === true && done.refund_id === open.refund_id && (await sums(d)).n === 1, "a part that already went through is still answered", done);
 });
 
 await section("SHO-363 SHO-477 a buyer keeps the files they paid for", async () => {

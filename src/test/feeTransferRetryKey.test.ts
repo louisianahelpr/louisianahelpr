@@ -96,4 +96,15 @@ describe("fee transfer idempotency keys on retry (Q1381)", () => {
     expect((vcp.match(/if \(!isDefiniteStripeRefusal\(transferErr\)\) \{/g) ?? []).length).toBe(2);
     expect((blocks.match(/if \(!isDefiniteStripeRefusal\(e\)\) \{/g) ?? []).length).toBe(1);
   });
+
+  // A list cut off at 100 cannot say "never paid": every fee path stops instead of paying again.
+  // @mutate supabase/functions/_shared/crewBlockFees.ts | .has_more) throw new Error( | .has_more) console.warn(
+  it("every fee path refuses a transfer list that was cut off", () => {
+    const read = (p: string) => blankComments(readFileSync(resolve(__dirname, "../..", p), "utf8"));
+    for (const [file, lists] of [["supabase/functions/void-cancelled-payments/index.ts", 4], ["supabase/functions/_shared/crewBlockFees.ts", 1]] as const) {
+      const code = read(file);
+      expect((code.match(/stripe\.transfers\.list\(/g) ?? []).length, file).toBe(lists);
+      expect((code.match(/\.has_more\) throw new Error\(/g) ?? []).length, file).toBe(lists);
+    }
+  });
 });

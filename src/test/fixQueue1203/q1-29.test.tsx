@@ -23,8 +23,8 @@
  * @mutate supabase/migrations/20261217110540_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql |       'basis', 'already_verified',\n      'poster_confirmation_required', false,\n      'arrival_established', true |       'basis', 'already_verified',\n      'poster_confirmation_required', true,\n      'arrival_established', false
  * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |   IF v_row.helper_on_the_way_at IS NULL AND v_job.customer_id IS NOT NULL THEN |   IF false THEN
  * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |         v_name \|\| ' confirmed their spot', |         'Someone confirmed their spot',
- * @mutate supabase/migrations/20261223120000_crew_auto_approval_start_date.sql |         v_name \|\| ' finished their part', |         'A crew member finished their part',
- * @mutate supabase/migrations/20261223120000_crew_auto_approval_start_date.sql |         'Your crew finished', |         'Your Helpr marked the job complete',
+ * @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql |         v_name \|\| ' finished their part', |         'A crew member finished their part',
+ * @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql |         'Your crew finished', |         'Your Helpr marked the job complete',
  * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |       'You''re confirmed on site', |       'Arrival confirmed',
  * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |       RAISE EXCEPTION 'on_the_way_too_early' USING ERRCODE = '23514',\n        HINT = 'I''m on my way turns on 2 hours before the job starts.'; |       NULL;
  * @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |     IF v_job.status::text NOT IN ('open', 'accepted', 'in_progress') THEN |     IF v_job.status::text NOT IN ('open', 'accepted') THEN

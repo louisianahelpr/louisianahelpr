@@ -995,6 +995,19 @@ serve(async (req) => {
   // the first key and Stripe replayed the canceled transfer as if it had been sent.
   const failedTransferCount = (transferRows ?? []).filter((r) => r.status === "failed" || r.status === "canceled").length;
 
+  // Q2357 (lh-money-escrow review must-fix): a leg the ledger records as failed or canceled moved no money.
+  // The webhook re-opens the dispute for a re-run after such a transfer, so neither recovery source may adopt
+  // it as paid (that marked the split executed again with the Helpr unpaid).
+  const deadIds = new Set<string>(
+    (transferRows ?? [])
+      .filter((r) => (r.status === "failed" || r.status === "canceled") && isOwnRow(r) && r.stripe_transfer_id)
+      .map((r) => r.stripe_transfer_id as string),
+  );
+  /** A Stripe transfer of this split whose money still stands: not failed, canceled or taken back in full. */
+  const carriesThisSplit = (t: Stripe.Transfer) =>
+    t?.metadata?.dispute_id === disputeId && !deadIds.has(t.id) &&
+    !(Number(t.amount_reversed ?? 0) > 0 && Number(t.amount_reversed) >= Number(t.amount));
+
   // Last-resort cross-check for the TRANSFER leg, the exact mirror of the
   // refund heal below — and for the exact same reason.
   //
@@ -1013,14 +1026,6 @@ serve(async (req) => {
   //      on `metadata.dispute_id`, which every transfer here carries.
   // Kept off the first-attempt path, where there is nothing to find.
   if (!settledTransfer && isResume && helperCents > 0) {
-    // Q2357 (lh-money-escrow review must-fix): a leg the ledger records as failed or canceled moved no money.
-    // The webhook re-opens the dispute for a re-run after such a transfer, so neither recovery source may adopt
-    // it as paid (that marked the split executed again with the Helpr unpaid).
-    const deadIds = new Set<string>(
-      (transferRows ?? [])
-        .filter((r) => (r.status === "failed" || r.status === "canceled") && isOwnRow(r) && r.stripe_transfer_id)
-        .map((r) => r.stripe_transfer_id as string),
-    );
     let recovered: string | null = null;
     // What Stripe says the recovered transfer carried (lh-money-escrow
     // re-review of b1730c932 #1): the healed ledger row records THAT, never a
@@ -1031,11 +1036,7 @@ serve(async (req) => {
         transfer_group: `job_${job.id}`,
         limit: 100,
       });
-      const match = (priorTransfers?.data ?? []).find(
-        (t: Stripe.Transfer) =>
-          t?.metadata?.dispute_id === disputeId && !deadIds.has(t.id) &&
-          !(Number(t.amount_reversed ?? 0) > 0 && Number(t.amount_reversed) >= Number(t.amount)),
-      );
+      const match = (priorTransfers?.data ?? []).find(carriesThisSplit);
       if (match) {
         recovered = match.id;
         recoveredStripeCents = Number.isFinite(Number(match.amount)) ? Number(match.amount) : null;
@@ -1824,7 +1825,7 @@ serve(async (req) => {
         if (!isKeyUsedForAnotherRequest(first)) throw first;
         // A list that cannot be read is unsure too, never "nothing was paid".
         const earlier = await stripe.transfers.list({ transfer_group: `job_${job.id}`, limit: 100 }).catch(() => null);
-        if (!earlier || earlier.has_more || earlier.data.some((t: Stripe.Transfer) => t.metadata?.dispute_id === disputeId)) throw first;
+        if (!earlier || earlier.has_more || earlier.data.some(carriesThisSplit)) throw first;
         transfer = await stripe.transfers.create(transferParams, { idempotencyKey: `${transferKey}-a${helperTransferCents}` });
       }
     } catch (e) {

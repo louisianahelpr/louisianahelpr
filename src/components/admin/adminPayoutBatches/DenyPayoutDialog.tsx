@@ -80,7 +80,7 @@ export function DenyPayoutDialog({ helperId, alreadyDenied, denyHold, onRefunded
   return (
     <Dialog open onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
       <DialogContent>
-        <DialogHero title={step === "reason" ? "Deny this payout" : jobs && left.length === 0 ? (denied ? "No refund to send" : "Deny with no refund?") : "Refund the customer?"} />
+        <DialogHero title={step === "reason" ? "Deny this payout" : jobs && left.length === 0 ? !denied ? "Deny with no refund?" : byHand.length > 0 ? "Refund by hand" : "No refund to send" : "Refund the customer?"} />
         {step === "reason" ? (
           <div className="space-y-3">
             <DialogBody>

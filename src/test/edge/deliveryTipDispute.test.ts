@@ -4,7 +4,7 @@
  * Runs the real stripe-webhook. The table and its two functions: src/test/pglite/deliveryTipChargebacks.pglite.mjs.
  *
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | .eq("stripe_payment_intent_id", piId)\n    .maybeSingle();\n  if (dErr) | .eq("stripe_payment_intent_id", "")\n    .maybeSingle().then(() => ({ data: null, error: null }));\n  if (dErr)
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | ?? await heldTipTransfer(ctx, tip);\n  const { error } | ?? null;\n  const { error }
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | ?? await heldTipTransfer(ctx, tip);\n  // Never sent | ?? null;\n  // Never sent
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | row ? { held: false } : {}; | row ? {} : {};
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (row) row = await withLateTransfer(ctx, tip, row); | void 0;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (dispute.status === "lost" && tip.delivery?.held | if (false && tip.delivery?.held
@@ -31,8 +31,8 @@ const post = (fn: EdgeHarness) =>
   fn.fetch(fn.request({ rawBody: "{}", headers: { "stripe-signature": "t=1,v1=abc", "content-type": "application/json" } }));
 const event = (type: string, object: Record<string, unknown>) =>
   stripeMock.webhooks.constructEventAsync.mockResolvedValue({ id: `evt_${type}`, type, data: { object } });
-const dispute = (type: string, status: string) =>
-  event(type, { id: "dp_1", status, amount: 1580, reason: "fraudulent", payment_intent: "pi_tip", charge: "ch_tip" });
+const dispute = (type: string, status: string, over: Record<string, unknown> = {}) =>
+  event(type, { id: "dp_1", status, amount: 1580, reason: "fraudulent", payment_intent: "pi_tip", charge: "ch_tip", ...over });
 /** held: the Helpr had no bank, so it leaves later with the delivery pay. */
 const tip = (over: Record<string, unknown> = {}) => {
   scenario.reads.tips = { rows: [] };
@@ -150,6 +150,52 @@ describe("a delivery tip's chargeback (JOB-379)", () => {
     await post(fn);
     expect(stripeMock.transfers.createReversal.mock.calls.map((c) => c[0])).toEqual(["tr_tip"]);
     expect(states()).toEqual([]);
+  });
+
+  // The sales-tax step of the same event pages too; these are the tip's own.
+  const tipAlerts = () => alerts().filter((a) => a.title.startsWith("Tip "));
+  const titles = () => tipAlerts().map((a) => a.title);
+
+  it("part of it disputed before it was sent: the row holds the whole tip, so a win pays all of it", async () => {
+    const fn = await load();
+    dispute("charge.dispute.created", "needs_response", { amount: 500 }); tip({ held: true }); row(null);
+    await post(fn);
+    expect(writes("tip_hold_redrives", "insert")[0]).toMatchObject({ transfer_id: null, amount_cents: 1500 });
+  });
+
+  it("part of it disputed, never sent, and lost: ops is told to send the rest by hand; all of it disputed: nothing to do", async () => {
+    const fn = await load();
+    dispute("charge.dispute.closed", "lost", { amount: 500 }); tip({ held: true, payment_status: "disputed" }); row({ amount_cents: 1500 });
+    await post(fn);
+    expect(tipAlerts()).toEqual([expect.objectContaining({ severity: "critical", title: "Tip chargeback lost: the Helpr is still owed part of the tip", message: expect.stringContaining("other 1000c") })]);
+    slackAlerts.length = 0;
+    dispute("charge.dispute.closed", "lost");
+    await post(fn);
+    expect(titles()).toEqual(["Tip chargeback lost"]);
+  });
+
+  it("the loss arrives before the opening event: the opening event names the rest", async () => {
+    const fn = await load();
+    dispute("charge.dispute.closed", "lost", { amount: 500 }); tip(); row(null);
+    await post(fn);
+    expect(JSON.stringify(alerts())).toContain("opening event takes it back");
+    slackAlerts.length = 0;
+    stripeMock.disputes.list.mockResolvedValue({ data: [{ id: "dp_1", status: "lost" }] });
+    dispute("charge.dispute.created", "needs_response", { amount: 500 }); tip({ held: true }); row(null);
+    await post(fn);
+    expect(titles()).toContain("Tip chargeback lost: the Helpr is still owed part of the tip");
+  });
+
+  it("part of it disputed, and it had left after all: the row drops to the cents really taken", async () => {
+    const fn = await load();
+    dispute("charge.dispute.funds_withdrawn", "needs_response", { amount: 500 }); tip({ held: true, payment_status: "disputed" });
+    row({ amount_cents: 1500, failure_reason: "tip_dispute_told:dp_1" }); listed([sentTip()]);
+    expect((await post(fn)).status).toBe(200);
+    expect(stripeMock.transfers.createReversal.mock.calls[0][1].amount).toBe(500);
+    expect(writes("tip_hold_redrives", "update").filter((w) => "reversal_id" in w)).toEqual([expect.objectContaining({ reversal_id: "trr_1", amount_cents: 500 })]);
+    // Already told: the marker is not wiped and nobody hears twice.
+    expect(writes("tip_hold_redrives", "update").some((w) => "failure_reason" in w)).toBe(false);
+    expect(said()).toEqual([]);
   });
 
   it("refunded by hand before it was sent: recorded, and ops is told there is nothing to do", async () => {

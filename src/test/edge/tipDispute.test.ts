@@ -7,7 +7,19 @@
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefunded.ts |   await tipRefunded(charge | void (charge
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (live?.status === "won") return true; | void live;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const back = Math.min(cents, Number(dispute.amount) | const back = Math.max(cents, Number(dispute.amount)
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!left && !(await moveTip(supabase, tip, "paid", "disputed"))) return true; | if (!left) await moveTip(supabase, tip, "paid", "disputed");
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (row.failure_reason === `${TOLD}${dispute.id}`) return true; | void 0;
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!moved && (tip.payment_status === "paid" \|\| fresh)) { | if (!moved) {
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!moved && (tip.payment_status === "paid" \|\| fresh)) { | if (false) {
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | .update({ failure_reason: `${TOLD}${dispute.id}`, | .update({
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (row) row = await withHandReversal(ctx, row);\n    if (row?.status | if (row?.status
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | list.data.filter((r) => !r.source_refund) | list.data
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!Array.isArray(list?.data) \|\| list.has_more) throw | if (false) throw
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | { amount: cents - already, | { amount: cents,
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts |     if (already < cents) { | {
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | reversal_id: reversalId, amount_cents: Math.max(cents, already), updated_at | reversal_id: reversalId, updated_at
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | transferId ? cents : tipCents(tip); | cents;
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (await pageAfterLoss(ctx, tip, row, dispute)) return true; | void 0;
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (live?.status === "lost") await | if (false) await
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | ? { amount_cents: cents } : {} | ? {} : {}
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | !!row.reversal_id; | true;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const owedAgain = !row.transfer_id | const owedAgain = false && !row.transfer_id
@@ -81,7 +93,7 @@ describe("a tip's chargeback (JOB-379)", () => {
 
   it("a redelivery finds the reversal, does not reverse again and tells nobody twice", async () => {
     const fn = await load();
-    dispute("charge.dispute.funds_withdrawn", "needs_response"); tip("disputed"); row({ reversal_id: "trr_1" });
+    dispute("charge.dispute.funds_withdrawn", "needs_response"); tip("disputed"); row({ reversal_id: "trr_1", failure_reason: "tip_dispute_told:dp_1" });
     scenario.writeSelectRows["tips:update"] = [];
     expect((await post(fn)).status).toBe(200);
     expect(stripeMock.transfers.createReversal).not.toHaveBeenCalled();
@@ -160,6 +172,84 @@ describe("a tip's chargeback (JOB-379)", () => {
     tip("paid"); row({ transfer_id: "tr_1", reversal_id: null });
     await post(fn);
     expect(writes("tip_hold_redrives", "update")[0]).toMatchObject({ status: "kept" });
+  });
+
+  // The Dashboard's own reversal: no metadata. source_refund marks one a refund made.
+  const reversals = (data: unknown[], has_more = false) => stripeMock.transfers.listReversals.mockResolvedValue({ data, has_more });
+  const byHand = (amount: number, over: Record<string, unknown> = {}) => ({ id: "trr_hand", amount, metadata: {}, source_refund: null, ...over });
+
+  it("Stripe refused, a person reversed it, and we won: the Helpr is paid exactly what came back", async () => {
+    const fn = await load();
+    dispute("charge.dispute.closed", "won"); tip("paid"); row({ amount_cents: 1500 }); reversals([byHand(900), byHand(300, { id: "trr_hand2" })]);
+    expect((await post(fn)).status).toBe(200);
+    const [recorded, queued] = writes("tip_hold_redrives", "update");
+    expect(recorded).toMatchObject({ reversal_id: "trr_hand", amount_cents: 1200 });
+    expect(queued).toMatchObject({ status: "reversed" });
+    expect(stripeMock.transfers.createReversal).not.toHaveBeenCalled();
+  });
+
+  it("won with only a refund's reversal on the transfer: that money went to the customer, so nothing is sent", async () => {
+    const fn = await load();
+    dispute("charge.dispute.closed", "won"); tip("paid"); row({ amount_cents: 1500 }); reversals([byHand(1500, { source_refund: "re_1" })]);
+    await post(fn);
+    expect(writes("tip_hold_redrives", "update").map((w) => w.status)).toEqual(["kept"]);
+    expect(JSON.stringify(alerts())).toContain("Do not reverse it by hand now");
+  });
+
+  it.each([
+    ["does not answer", () => stripeMock.transfers.listReversals.mockRejectedValue(new Error("down"))],
+    ["has more than one page", () => reversals([], true)],
+    ["answers without a list", () => stripeMock.transfers.listReversals.mockResolvedValue({})],
+    ["gives no amount", () => reversals([{ id: "trr_x" }])],
+  ])("won, and Stripe %s about the reversals: nothing is decided and the event is retried", async (_why, broken) => {
+    const fn = await load();
+    dispute("charge.dispute.closed", "won"); tip("paid"); row({ amount_cents: 1500 }); broken();
+    expect((await post(fn)).status).toBeGreaterThanOrEqual(500);
+    expect(writes("tip_hold_redrives", "update")).toEqual([]);
+    expect(writes("tips", "update")).toEqual([]);
+  });
+
+  it("a repeat event after a person reversed it, all or part: only the rest is taken", async () => {
+    const fn = await load();
+    dispute("charge.dispute.funds_withdrawn", "needs_response"); tip("paid"); row({ amount_cents: 1500 }); reversals([byHand(1500)]);
+    await post(fn);
+    expect(stripeMock.transfers.createReversal).not.toHaveBeenCalled();
+    expect(writes("tip_hold_redrives", "update")[0]).toMatchObject({ reversal_id: "trr_hand", amount_cents: 1500 });
+    row({ amount_cents: 1500 }); reversals([byHand(600)]);
+    await post(fn);
+    expect(stripeMock.transfers.createReversal.mock.calls).toEqual([["tr_1", expect.objectContaining({ amount: 900 }), { idempotencyKey: "tip-dispute-reverse-tip-1-tr_1-after-600" }]]);
+  });
+
+  it("lost while the Helpr still has it: ops is told to reverse it; reversed by hand already: nothing to do", async () => {
+    const fn = await load();
+    dispute("charge.dispute.closed", "lost"); tip("paid"); row({ amount_cents: 1500 });
+    await post(fn);
+    expect(alerts().map((a) => a.title).filter((t) => /^Tip /.test(t))).toEqual(["Tip chargeback lost: the Helpr still has the tip"]);
+    slackAlerts.length = 0; reversals([byHand(1500)]);
+    await post(fn);
+    expect(alerts().map((a) => a.title).filter((t) => /^Tip /.test(t))).toEqual(["Tip chargeback lost"]);
+  });
+
+  it("a run that died before telling anyone is finished by the retry, once", async () => {
+    const fn = await load();
+    dispute("charge.dispute.created", "needs_response"); tip("disputed");
+    row({ reversal_id: "trr_1", failure_reason: "tip_dispute", updated_at: new Date(Date.now() - 300_000).toISOString() });
+    scenario.writeSelectRows["tips:update"] = [];
+    expect((await post(fn)).status).toBe(200);
+    expect(JSON.stringify(alerts())).toContain("Answer the dispute in Stripe");
+    expect(writes("notifications", "insert").flat()).toHaveLength(1);
+    expect(writes("tip_hold_redrives", "update")).toEqual([expect.objectContaining({ failure_reason: "tip_dispute_told:dp_1" })]);
+  });
+
+  it.each([
+    ["the other event of the pair is telling them this second", "disputed", new Date().toISOString()],
+    ["another run moved the tip after we read it", "paid", null],
+  ])("%s: this one says nothing and is retried", async (_why, state, updated_at) => {
+    const fn = await load();
+    dispute("charge.dispute.funds_withdrawn", "needs_response"); tip(state); row({ reversal_id: "trr_1", updated_at });
+    scenario.writeSelectRows["tips:update"] = [];
+    expect((await post(fn)).status).toBeGreaterThanOrEqual(500);
+    expect(writes("notifications", "insert")).toEqual([]);
   });
 
   it("a tip refunded by hand while it waited is marked refunded and never sent", async () => {

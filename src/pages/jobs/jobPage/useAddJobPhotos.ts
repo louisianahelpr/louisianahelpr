@@ -13,11 +13,34 @@ import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 export const MAX_JOB_PHOTOS = 5;
 
+/** The photos column as Postgres writes a text[], to ask "is it still exactly this?". */
+const arrayLiteral = (photos: string[]) => `{${photos.map((p) => JSON.stringify(p)).join(",")}}`;
+
+/**
+ * Change the job's photos on top of what is saved NOW, not what this device loaded: the customer can have the job open
+ * on a phone and a computer, and a whole-list write from one wiped the other's change. The write only lands if the list
+ * is still the one just read; if another device got in between, read again. The last try's zero rows go to
+ * unwrapMutation, so a write the database refuses is still an error.
+ */
+async function savePhotos(jobId: string, action: string, change: (now: string[]) => string[]): Promise<string[]> {
+  for (let tries = 1; ; tries++) {
+    const { data, error } = await supabase.from("jobs").select("photos").eq("id", jobId).maybeSingle();
+    if (error) throw error;
+    const now = data?.photos ?? null;
+    const next = change(now ?? []);
+    const write = supabase.from("jobs").update({ photos: next }).eq("id", jobId);
+    const result = await (now ? write.filter("photos", "eq", arrayLiteral(now)) : write.is("photos", null)).select("id");
+    if (!result.error && result.data?.length === 0 && tries < 3) continue;
+    unwrapMutation(result, { action });
+    return next;
+  }
+}
+
 /**
  * Audit 11-21 (High): the open job with no applicants offered "Add a photo", but it opened EditJobDialog, which had
  * no photo field then. This adds photos to the poster's open job in place: the same clean-up (compressImage re-encodes and
  * strips EXIF), the same job-photos bucket and `<jobId>/` path, and the same 5-photo cap as Post a job. The write is
- * the poster's own jobs row; enforce_poster_jobs_money_lock leaves `photos` open until a Helpr is booked.
+ * the poster's own jobs row (savePhotos); enforce_poster_jobs_money_lock leaves `photos` open until a Helpr is booked.
  *
  * FTU-0256: Edit job's Photos row (EditJobPhotos.tsx) uses it too, so it also takes a photo off. `photos` is what is
  * saved now: Edit job holds the job it was opened with, and a second change must not write over the first. A removed
@@ -59,14 +82,18 @@ export function useAddJobPhotos(jobId: string, existing: string[] | null | undef
         toast.error("Your photo didn’t upload. Check your connection and try again.");
         return false;
       }
-      unwrapMutation(
-        await supabase.from("jobs").update({ photos: [...have, ...urls] }).eq("id", jobId).select("id"),
-        { action: "add these photos to your job" },
-      );
-      setSaved([...have, ...urls]);
+      let kept = urls.length;
+      const next = await savePhotos(jobId, "add these photos to your job", (now) => {
+        const all = [...now, ...urls].slice(0, Math.max(now.length, MAX_JOB_PHOTOS));
+        kept = all.length - now.length;
+        return all;
+      });
+      setSaved(next);
+      // Another device filled the job up while these uploaded.
+      if (kept < urls.length) toast.error(`A job takes up to ${MAX_JOB_PHOTOS} photos.`);
       // The photos show on the job as soon as it refetches; a success toast with no action is never drawn (toast policy).
       await refresh();
-      return true;
+      return kept > 0;
     } catch (err) {
       report(err as Error, { tags: { source: "useAddJobPhotos.attach" } });
       toast.error(mutationErrorMessage(err, "Your photo didn’t save. Try again."));
@@ -76,13 +103,9 @@ export function useAddJobPhotos(jobId: string, existing: string[] | null | undef
     }
   };
   const remove = async (url: string) => {
-    const left = have.filter((p) => p !== url);
     setBusy(true);
     try {
-      unwrapMutation(
-        await supabase.from("jobs").update({ photos: left }).eq("id", jobId).select("id"),
-        { action: "remove this photo from your job" },
-      );
+      const left = await savePhotos(jobId, "remove this photo from your job", (now) => now.filter((p) => p !== url));
       setSaved(left);
       await refresh();
       return true;

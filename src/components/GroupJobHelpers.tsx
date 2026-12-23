@@ -8,6 +8,7 @@ import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { useQueryClient } from "@tanstack/react-query";
 import { MapPin } from "lucide-react";
 import { queryKeys } from "@/lib/queryKeys";
+import { useCrewPartApprovesAlone } from "@/hooks/useCrewPartApprovesAlone";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { JobActionChip } from "@/components/job-card/JobActionRow";
 import { CrewRowButton } from "@/components/job-card/CrewRowButton";
@@ -50,6 +51,7 @@ export function GroupJobHelpers({
   initialHelpers,
   dateNeeded,
   startTime,
+  createdAt,
   onCancelJob,
   onMessage,
 }: {
@@ -72,6 +74,8 @@ export function GroupJobHelpers({
    * per-mount fetch for callers outside the Activity surface.
    */
   initialHelpers?: GroupHelper[];
+  /** `jobs.created_at`: only a crew job posted since the 24-hour rule began says a part is approved on its own. */
+  createdAt?: string | null;
   /** `jobs.date_needed` / `jobs.start_time`: "Didn't show" is offered only once the start has passed (JOBS-3). */
   dateNeeded?: string | null;
   startTime?: string | null;
@@ -97,6 +101,7 @@ export function GroupJobHelpers({
   const [pendingArrival, setPendingArrival] = useState<GroupHelper | null>(null);
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const approvesAlone = useCrewPartApprovesAlone(createdAt);
   // JOB-513: the member's photo links to their profile wherever a router is mounted (every app screen is; a bare
   // render of this roster outside one keeps the photo without the link, as SosShareButton does).
   const inRouter = useInRouterContext();
@@ -254,7 +259,7 @@ export function GroupJobHelpers({
 
   /** JOB-508: when an early finisher's part is approved without the poster. The last one to finish has no such time. */
   const confirmByNote = (h: GroupHelper): string | null => {
-    if (!workConfirmable(h)) return null;
+    if (!approvesAlone || !workConfirmable(h)) return null;
     const crew = helpers.filter((x) => x.helper_id);
     const lastDone = crew.every((x) => x.helper_completed_at)
       ? crew.map((x) => x.helper_completed_at as string).sort((a, b) => Date.parse(a) - Date.parse(b)).pop() ?? null
@@ -514,7 +519,7 @@ export function GroupJobHelpers({
           (process-scheduled-payouts pays each group_job_helpers row its share_cents; no per-member confirm is read,
           lead trace 2026-10-29, audit A2-B10; the old line said "Each Helpr is paid on their own when you confirm"),
           and a dropped spot can be refilled from the applicants (the sentence below says how). */}
-      <CrewHowItWorks payoutDays={STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} />
+      <CrewHowItWorks payoutDays={STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} approvesAlone={approvesAlone} />
       {/* Not beside the nobody-left Cancel: with no one on the crew the whole budget comes back on the cancel. */}
       {remaining > 0 && !nobodyLeft && (
         <p className="text-ds-11 text-muted-foreground text-center">

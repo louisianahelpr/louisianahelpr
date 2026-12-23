@@ -42,6 +42,8 @@ export const queryKeys = {
     all: ["user-profile"] as const,
     byId: (userId: string | undefined | null) => ["user-profile", userId] as const,
   },
+  /** JOB-508: when crew parts began to be approved on their own (crew_auto_approval_since). The same for everyone. */
+  crewAutoApprovalSince: ["crew-auto-approval-since"] as const,
   jobs: {
     all: ["jobs"] as const,
     open: () => ["jobs", "open"] as const,

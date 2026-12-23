@@ -1464,6 +1464,25 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay with their readers */,
             },
+            // Five small rule files (budget limits, 3D Secure floor, refund rush, giveaway clock, no-show 24 hours),
+            // 2026-12-23, round four: shared-late took them, though only the job, payment and refund screens and the
+            // giveaway card read them, and guest /browse sat 0.15 KB over its critical-path budget. One chunk, one name.
+            {
+              name: "small-rules",
+              test: /[\\/]supabase[\\/]functions[\\/]_shared[\\/](jobBudgetLimits|threeDSecure|refundRush|giveawayClock|noShowGrace)\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay with their readers */,
+            },
+            // Two sign-in helpers only the sign-in screens read (the last sign-in method, the Google account-choice retry):
+            // the same reason. authErrors, turnstile and useCaptcha stay: /profile reads them too.
+            {
+              name: "sign-in-helpers",
+              test: /[\\/]src[\\/]lib[\\/](accountChoiceRetry|lastAuthMethod)\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay with their readers */,
+            },
             // the Declutter sell form and the address lookup.
             {
               name: "address-match",

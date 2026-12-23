@@ -142,7 +142,7 @@ describe("RPC calls", () => {
     const cases = [
       ["account_restricted", "42501", "Your account is restricted, so Declutter is not available right now."],
       ["feature_disabled", "42501", "Declutter isn't open for your account yet."],
-      ["job_already_funded", "55000", "This job is already paid for, so it can't be added to your Declutter purchase. It's under your posted jobs."],
+      ["job_already_funded", "55000", "This job is already paid for, so it can't be added to your Declutter purchase. It's in Posts."],
     ] as const;
     expect(cases.length).toBeGreaterThan(2);
     for (const [message, code, words] of cases) {

@@ -144,7 +144,7 @@ export function OfferToSavedHelpr({
               <EmptyState
                 variant="bare"
                 icon={Heart}
-                title={wordInLang("pjs.savedNone", "No saved Helprs yet.")}
+                title={wordInLang("pjs.savedNone", "No saved Helprs yet")}
                 body={wordInLang("sh.saved.emptyBody", "Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.")}
               />
             </div>

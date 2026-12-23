@@ -14,6 +14,8 @@ import type { Job } from "@/components/job-card/activityConstants";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 const h = vi.hoisted(() => ({ apps: [] as { status: string }[], update: vi.fn(), toastError: vi.fn() }));
+// Its Photos row reads the query client; EditJobDialog.photos.test.tsx covers it.
+vi.mock("@/pages/posts/EditJobPhotos", () => ({ EditJobPhotos: () => null }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetchJobAccessNote: async () => null }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => h.toastError(...a), success: vi.fn() }) }));

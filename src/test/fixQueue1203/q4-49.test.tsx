@@ -170,7 +170,7 @@ describe("DEC-539 PaymentSuccess tells the buyer their job is posted, not that i
     renderHook(() => useTellPendingSetupLink("10000000-0000-4000-8000-000000000001"));
     await waitFor(() => expect(toastWarn).toHaveBeenCalledTimes(1));
     expect(toastWarn.mock.calls[0][0]).toBe("Your Helpr job is posted");
-    expect(toastWarn.mock.calls[0][1]).toMatchObject({ description: "It isn’t showing on your Declutter order yet. Find it in your posted jobs." });
+    expect(toastWarn.mock.calls[0][1]).toMatchObject({ description: "It isn’t showing on your Declutter order yet. Find it in Posts." });
     expect(String(toastWarn.mock.calls[0][0])).not.toMatch(/isn't showing/);
   });
 

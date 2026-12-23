@@ -389,7 +389,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   invalid_session: "That payment page couldn't be recorded.",
   raise_transfer_mismatch: "That raise was already paid to a Helpr with another transfer.",
   // Add a Helpr (20261017073146): the link is for the job just posted, before its checkout.
-  job_already_funded: "This job is already paid for, so it can't be added to your Declutter purchase. It's under your posted jobs.",
+  job_already_funded: "This job is already paid for, so it can't be added to your Declutter purchase. It's in Posts.",
   // A10 (20261017073146): the seller-fault cancel's hand tool and the seller's fee debt (staff and server only).
   not_seller_fault: "This refund was not the seller's fault, so the setup job keeps the normal cancel rules.",
   order_gone: "This order no longer exists, so its setup jobs have to be settled by hand.",

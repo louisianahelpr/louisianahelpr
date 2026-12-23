@@ -508,7 +508,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.rungPosterCancel2": "última advertencia",
   "acct.rungPosterCancel3": "restricción de 7 días, un administrador revisa si se cierra la cuenta para siempre",
   "acct.rungNoShow1": "última advertencia",
-  "acct.rungNoShow2": "restricción de 7 días tras un 2.º reporte de otra persona, mientras un administrador lo revisa",
+  "acct.rungNoShow2": "restricción de 7 días tras un 2.º reporte de otra persona, mientras el equipo de ayuda de Helpr lo revisa",
   "acct.actRecorded": "Registrado",
   "acct.actWarning": "Advertencia",
   "acct.actFinalWarning": "Última advertencia",

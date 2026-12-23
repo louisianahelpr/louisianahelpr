@@ -24,7 +24,7 @@ describe("back-out banner and no-show sheet in Spanish (JOB-441)", () => {
     await ensureLangLoaded();
     expect(backoutBannerText({ backout_kind: "poster_cancelled", actor_name: "Sam" })).toBe("Sam canceló este trabajo. No vaya.");
     expect(backoutBannerText({ backout_kind: "helper_cancelled", actor_name: null })).toMatch(/^Su Helpr canceló y no va a venir/);
-    expect(backoutMoneyLine("helper_cancelled", true)).toBe("Su pago sigue retenido para la persona que contrate después.");
+    expect(backoutMoneyLine("helper_cancelled", true)).toBe("Su pago sigue retenido para la persona que contrate después, o puede cancelar y recibir un reembolso.");
     expect(noShowRefundLine(1500)).toBe("Si no elige una nueva fecha en 24 horas, recibe un reembolso completo de $15.");
   });
   it("every new key has both languages and no em dash", () => {

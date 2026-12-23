@@ -11,6 +11,8 @@ import { optionalLazy } from "@/lib/optionalLazy";
 
 /** FTU-0034: the ID sentence of the work side's step 2, asked for only when that side is open. */
 const HowWorkIdLine = optionalLazy(() => import("./HowWorkIdLine"), "HowWorkIdLine");
+/** FTU-0034: the same for the hire side's step 2, the poster's own ID at the first offer. */
+const HowHireIdLine = optionalLazy(() => import("./HowHireIdLine"), "HowHireIdLine");
 
 /**
  * How a job works (owner-approved landing redesign, 2026-10-20): heading and
@@ -42,7 +44,8 @@ const SIDE_OPTIONS: SegmentedOption<Side>[] = [
 //      accept_job_offer checks ID (helper_accept_block_reason), but the bodies
 //      of accept_application, accept_group_application,
 //      complete_direct_offer_accept, direct_accept_block_reason and
-//      book_accepted_quote name no identity check (prod, 2026-10-20);
+//      book_accepted_quote name no identity check (prod, 2026-10-20).
+//      FTU-0034: HowHireIdLine adds the poster's own ID check at the first offer (owner 11-20), while it is on;
 //   3. escrow is held until the poster approves; past the APPROVAL_WINDOW_HOURS
 //      window Helpr support steps in (owner 2026-10-23), stated in the money band below.
 // Helpr side is anchored to the real flow, not aspiration:
@@ -220,6 +223,7 @@ const HowItWorksSection = () => {
                 <p className="mt-2 font-sans text-ds-15 leading-relaxed" style={{ color: "var(--lp-body)" }}>
                   {w(`landing.how.${side}${i + 1}Desc`, step.desc)}
                   {side === "work" && i === 1 ? <Suspense fallback={null}><HowWorkIdLine /></Suspense> : null}
+                  {side === "hire" && i === 1 ? <Suspense fallback={null}><HowHireIdLine /></Suspense> : null}
                 </p>
               </div>
             </div>

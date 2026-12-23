@@ -33,7 +33,6 @@ export const esFree: Record<keyof typeof enFree, string> = {
   "free.picked": "Elegido. Ya le avisamos.",
   "free.whoAskedFailed": "No pudimos cargar quién lo pidió.",
   "free.whoAskedAria": "Quién pidió este artículo",
-  "free.requests": "Solicitudes ({n})",
   "free.nobodyYet": "Nadie lo ha pedido aún. Sigue publicado hasta que elija a alguien.",
   "free.pickWho": "Elija quién se lo lleva",
   "free.nAsked": "{n} lo pidieron",

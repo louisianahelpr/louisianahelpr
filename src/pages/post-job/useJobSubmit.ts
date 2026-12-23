@@ -311,7 +311,7 @@ async function linkSetupJobOrTell(orderId: string, jobId: string): Promise<void>
   // A refusal the server explains (banned, switch off, already paid)
   // carries its words in userMessage (setupHelpr.ts, RPC_ERROR_COPY).
   toast.error(wordInLang("pjs.notOnPurchase", "Your job posted, but it isn’t showing on your Declutter purchase"), {
-    description: result.why ?? wordInLang("pjs.findInPosts", "Find it under your posted jobs."),
+    description: result.why ?? wordInLang("pjs.findInPosts", "Find it in Posts."),
   });
 }
 

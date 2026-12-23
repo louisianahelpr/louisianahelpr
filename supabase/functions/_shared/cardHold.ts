@@ -52,7 +52,7 @@ type Db = any;
 
 export const CARD_HOLD_SWITCH = "card_hold_at_post";
 /** JOB-099: the gift card paying part of the job was gone at the hire. */
-export const GIFT_GONE = "gift_gone";
+const GIFT_GONE = "gift_gone";
 
 export type HoldState = "authorized" | "scheduled" | "capturing" | "needs_action" | "failed" | "captured" | "released";
 

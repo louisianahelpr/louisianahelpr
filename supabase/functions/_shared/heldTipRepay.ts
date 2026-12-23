@@ -254,7 +254,7 @@ async function reverseOwed(
 }
 
 /** JOB-389: the reason on a tip still waiting for the Helpr's bank (money-reconciliation skips it). */
-export const NO_BANK_REASON = "no_payout_account";
+const NO_BANK_REASON = "no_payout_account";
 
 /**
  * JOB-389 (owner 2026-12-22): a tip paid while the Helpr had no working bank. It was charged to the platform

@@ -17,7 +17,7 @@
  * Behaviour (the trigger, a block, the backfill, 3x replay): src/test/pglite/applicationNoticeNamesTheApplicant.pglite.mjs.
  *
  * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql | v_message := COALESCE(v_applicant, 'Someone') \|\| ' applied to "' | v_message := 'Someone applied to "'
- * @mutate supabase/migrations/20261108201000_jobs_notices_email.sql | v_title := COALESCE(v_tipper, 'Someone') \|\| ' tipped you ' \|\| v_amount; | v_title := 'Someone tipped you ' \|\| v_amount;
+ * @mutate supabase/migrations/20261222200101_tip_waits_for_the_bank.sql | v_title := COALESCE(v_tipper, 'Someone') \|\| ' tipped you ' \|\| v_amount; | v_title := 'Someone tipped you ' \|\| v_amount;
  * @mutate supabase/functions/_shared/heldTipNotice.ts | title: `${tipperName} tipped you${amt}`, | title: `Someone tipped you${amt}`,
  */
 import { describe, it, expect } from "vitest";
@@ -140,6 +140,8 @@ const sqlInv = sqlInventory();
 const tsInv = [
   ...edgeProducers(ROOT).map((k) => relative(ROOT, edgeFile(k)).replace(/\\/g, "/")),
   "supabase/functions/_shared/notification-templates.ts",
+  // The held-tip words heldTipRepay.ts inserts; it writes no row itself, so edgeProducers does not list it.
+  "supabase/functions/_shared/heldTipNotice.ts",
   ...clientWriters(),
 ].sort();
 const sqlBad = (name: string) => sqlSomeoneOffences(defs.get(name)!.stmt);

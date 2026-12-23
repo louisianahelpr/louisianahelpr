@@ -74,6 +74,7 @@ const NO_TEST_ROWS: Record<string, string> = {
   [`${A}useSupportReplies.ts`]: "replies on the one ticket the admin opened (the ticket list drops test reporters)",
   [`${A}AdminShopsHide.tsx`]: "writes only (shops_admin_set_hidden: Hide shop… / Show again on a shop row the admin already sees, whose list dropped test rows; SHO-444)",
   [`${A}AdminShopsRefundTools.tsx`]: "shops_admin_refund_preview for the one order the admin opened in Admin > Shops orders, whose list already dropped test rows (withoutTestRows on shops_admin_queue); it answers three refund amounts, never a row (SHO-298)",
+  [`${A}AdminShopsPartRefund.tsx`]: "shops_admin_refund_part_preview for the one order the admin opened in Admin > Shops orders or found in its search; it answers refund amounts, never a row (SHO-301)",
   [`${A}giftCardPaidJobIds.ts`]: "a set of job ids the Analytics read intersects with its own seed-filtered jobs",
   [`${A}AdminNotifications.tsx`]: "the signed-in admin's own notification preferences",
   [`${A}AdminSettings.tsx`]: "platform settings and the admin role list; no member rows",

@@ -43,6 +43,8 @@ const row = (over: Record<string, unknown> | null) => {
   scenario.reads.tip_hold_redrives = { rows: over ? [{ tip_id: "tip-1", status: "cancelled", transfer_id: "tr_1", reversal_id: null, repay_transfer_id: null, ...over }] : [] };
 };
 const writes = (table: string, op: string) => scenario.writes.filter((w) => w.table === table && w.op === op).map((w) => w.payload as Record<string, unknown>);
+/** The one write a tip gets when its state changes. */
+const tipTo = (payment_status: string) => [{ payment_status }];
 const alerts = () => slackAlerts as Array<{ severity?: string; title: string }>;
 
 describe("a tip's chargeback (JOB-379)", () => {
@@ -62,7 +64,7 @@ describe("a tip's chargeback (JOB-379)", () => {
     expect(stripeMock.transfers.createReversal).toHaveBeenCalledTimes(1);
     expect(stripeMock.transfers.createReversal).toHaveBeenCalledWith("tr_1",
       expect.objectContaining({ amount: 1500 }), { idempotencyKey: "tip-dispute-reverse-tip-1-tr_1" });
-    expect(writes("tips", "update")).toEqual([{ payment_status: "disputed" }]);
+    expect(writes("tips", "update")).toEqual(tipTo("disputed"));
     expect(writes("notifications", "insert").flat()).toContainEqual(expect.objectContaining({ user_id: "u-h", type: "financial_alerts" }));
     expect(writes("jobs", "update")).toEqual([]);
   });
@@ -89,7 +91,7 @@ describe("a tip's chargeback (JOB-379)", () => {
     await post(fn);
     expect(writes("tip_hold_redrives", "update")[0]).toMatchObject({ status: "cancelled" });
     expect(stripeMock.transfers.createReversal).not.toHaveBeenCalled();
-    expect(writes("tips", "update")).toEqual([{ payment_status: "disputed" }]);
+    expect(writes("tips", "update")).toEqual(tipTo("disputed"));
   });
 
   it("a tip sent a second time is taken back from its NEW transfer", async () => {

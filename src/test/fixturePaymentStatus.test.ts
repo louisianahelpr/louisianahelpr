@@ -87,7 +87,8 @@ describe("no fixture describes a job the database would reject", () => {
   // assertion allows any legal value from ANY of those columns rather than
   // claiming a violation on a row that is fine. The jobs constraint is the one
   // that had the real drift; this stays a net for it without false positives.
-  const OTHER_TABLE_VALUES = ["paid", "pending", "sent", "refunded"];
+  // "disputed" is legal on tips since 20261222200101 (JOB-379: the customer's bank took a tip back).
+  const OTHER_TABLE_VALUES = ["paid", "pending", "sent", "refunded", "disputed"];
 
   const files = [...walk(resolve(ROOT, "e2e")), ...walk(resolve(ROOT, "src/test"))]
     .filter((f) => !f.endsWith(".gen.ts"));

@@ -47,6 +47,9 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 
 // @two-way src/test/statAggregatesExcludeTestData.test.ts:Object.keys(ALLOWED).filter((n) => !inventory.has(n)
 const ALLOWED: Record<string, string> = {
+  // SHO-301 (20261223110909): the admin's part refund of one shop order.
+  shops_admin_refund_part: "SHO-301: adds up the earlier refunds of the ONE order being refunded, so a repeat or too much is refused, never a cross-member stat",
+  shops_admin_refund_part_preview: "SHO-301: adds up the earlier refunds of the ONE order the admin has open, never a cross-member stat",
   // JOB-503 (20261222200207): taking a crew member off late.
   rpc_poster_remove_crew_member: "JOB-503: the roster, spots and shares of the ONE crew job the caller posted, for that removal's fee, never a cross-member stat",
   // JOB-035 (20261222070101): the hourly saved-search alert.

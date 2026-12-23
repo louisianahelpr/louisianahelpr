@@ -875,6 +875,7 @@ serve(async (req) => {
       let groupTransfers: Stripe.Transfer[] = [];
       try {
         const priorFeeTransfers = await stripe.transfers.list({ transfer_group: feeGroup, limit: 100 });
+        if (priorFeeTransfers.has_more) throw new Error("more than 100 transfers in the group; the list is not complete");
         groupTransfers = priorFeeTransfers.data ?? [];
         // Q2356: a transfer this row remembers as failed or canceled is not a payment.
         const knownFailed = failedFeeTransferIds(feeRow);
@@ -1124,7 +1125,9 @@ serve(async (req) => {
       if ((refunded ?? []).length > 0) return true;
       let transfers: Stripe.Transfer[];
       try {
-        transfers = (await stripe.transfers.list({ transfer_group: `job_${job.id}`, limit: 100 })).data ?? [];
+        const listed = await stripe.transfers.list({ transfer_group: `job_${job.id}`, limit: 100 });
+        if (listed.has_more) throw new Error("more than 100 transfers in the group; the list is not complete");
+        transfers = listed.data ?? [];
       } catch (listErr) {
         defects.record(`crew fee share void ${job.id}: transfer list failed: ${caughtMessage(listErr)} — not settled`);
         return false;
@@ -1185,6 +1188,7 @@ serve(async (req) => {
       let linkedThisRun = 0;
       try {
         const prior = await stripe.transfers.list({ transfer_group: feeGroup, limit: 100 });
+        if (prior.has_more) throw new Error("more than 100 transfers in the group; the list is not complete");
         groupTransfers = prior.data ?? [];
         // Q2356: a transfer any of this job's shares remembers as failed or canceled is not a payment.
         const knownFailed = new Set<string>(shares.flatMap((sh) => [...failedFeeTransferIds(sh)]));
@@ -2222,6 +2226,7 @@ serve(async (req) => {
       let ghostTransfer: { id: string; amount?: number } | undefined;
       try {
         const grouped = await stripe.transfers.list({ transfer_group: `job_${job.id}`, limit: 100 });
+        if (grouped?.has_more) throw new Error("more than 100 transfers in the group; the list is not complete");
         ghostTransfer = ((grouped?.data ?? []) as Array<{ id: string; amount?: number; amount_reversed?: number; metadata?: { type?: string } }>)
           // Q1390 (lh-money-escrow review): a crew block fee is this loop's own too.
           .find((t) => Number(t.amount ?? 0) - Number(t.amount_reversed ?? 0) > 0 && t.metadata?.type !== "cancellation_fee" && t.metadata?.type !== "crew_block_fee");

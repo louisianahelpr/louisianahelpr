@@ -22,6 +22,36 @@ AS $function$ SELECT interval '24 hours' $function$;
 REVOKE ALL ON FUNCTION public.crew_member_approval_window() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.crew_member_approval_window() TO authenticated, service_role;
 
+-- The rule's start date. Without one, its first run would also have approved parts on crew jobs posted under the earlier
+-- Terms, where only the poster's approval released the pay. It is in this file, before the schedule at the end, so the
+-- sweep can never run without it.
+--
+-- It covers only crew jobs posted at or after the moment this migration was applied. jobs.created_at is the
+-- server's own (enforce_jobs_insert_column_lock stamps it, enforce_poster_jobs_money_lock holds it), so a poster cannot
+-- move a job across the line. An older crew job keeps what it had: the poster confirms each part, and the whole job's
+-- own approval and its 24-hour support step (auto-release-payment) are untouched.
+
+-- The moment, written into the function body once. A replay finds the function and leaves it alone, so the line never
+-- moves. To change it on purpose, replace the function by name in a new migration.
+DO $do$
+BEGIN
+  IF to_regprocedure('public.crew_auto_approval_since()') IS NULL THEN
+    EXECUTE format($create$
+CREATE FUNCTION public.crew_auto_approval_since()
+RETURNS timestamptz
+LANGUAGE sql
+STABLE
+SET search_path TO 'public', 'pg_temp'
+AS $fn$ SELECT %L::timestamptz $fn$
+$create$, now()::text);
+  END IF;
+END
+$do$;
+
+REVOKE ALL ON FUNCTION public.crew_auto_approval_since() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.crew_auto_approval_since() TO authenticated, service_role;
+
+-- The job's posting date is checked in the list AND in the read under the lock.
 CREATE OR REPLACE FUNCTION public.approve_early_crew_members()
 RETURNS integer
 LANGUAGE plpgsql
@@ -41,6 +71,7 @@ BEGIN
       FROM public.group_job_helpers g
       JOIN public.jobs j ON j.id = g.job_id
      WHERE j.is_group_job IS TRUE
+       AND j.created_at >= public.crew_auto_approval_since()
        AND j.status = 'in_progress'::job_status
        AND j.payment_status = 'escrow'
        AND g.helper_id IS NOT NULL
@@ -59,6 +90,7 @@ BEGIN
       SELECT j.id, j.customer_id, j.title INTO v_job
         FROM public.jobs j
        WHERE j.id = rec.job_id
+         AND j.created_at >= public.crew_auto_approval_since()
          AND j.status = 'in_progress'::job_status
          AND j.payment_status = 'escrow'
          AND j.disputed_at IS NULL
@@ -116,7 +148,8 @@ $function$;
 REVOKE ALL ON FUNCTION public.approve_early_crew_members() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.approve_early_crew_members() TO service_role;
 
--- Restated from 20261206175918; the one changed line is marked.
+-- Restated from 20261206175918. The only change: the poster's notice names the approve-by time when the rule covers the
+-- job.
 CREATE OR REPLACE FUNCTION public.rpc_group_member_mark_done(_job_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -277,7 +310,7 @@ BEGIN
   -- that says so, with the approve-by time the single job's notice gives (helper_completed_at + 24 hours, Louisiana
   -- time). A job that still carries a lead in jobs.helper_id already hears the roll-up from
   -- notify_poster_on_status_change, so it gets the member notice only.
-  SELECT j.title, j.customer_id, j.helper_id, j.helper_completed_at INTO v_job FROM public.jobs j WHERE j.id = _job_id;
+  SELECT j.title, j.customer_id, j.helper_id, j.helper_completed_at, j.created_at INTO v_job FROM public.jobs j WHERE j.id = _job_id;
   IF v_job.customer_id IS NOT NULL THEN
     SELECT public.member_display_name(p.full_name, 'A crew member') INTO v_name
       FROM public.profiles p WHERE p.user_id = v_uid;
@@ -300,9 +333,11 @@ BEGIN
       VALUES (
         v_job.customer_id,
         v_name || ' finished their part',
-        -- CHANGED 20261222200206 (JOB-508): the approve-by time, when this part is approved on its own after it.
+        -- JOB-508: the approve-by time, when this part is approved on its own after it. CHANGED 20261222200206: only on a
+        -- crew job posted since that rule began; an older one waits for the poster's own tap, so no time is promised.
         v_name || ' finished their part of "' || COALESCE(v_job.title, 'your job') || '". Next: confirm their work'
-          || CASE WHEN v_row.share_cents IS NOT NULL AND v_row.slot_no IS NOT NULL THEN
+          || CASE WHEN v_row.share_cents IS NOT NULL AND v_row.slot_no IS NOT NULL
+                    AND v_job.created_at >= public.crew_auto_approval_since() THEN
                ' by ' || to_char((v_now + public.crew_member_approval_window()) AT TIME ZONE 'America/Chicago',
                                  'Dy, Mon FMDD "at" FMHH12:MI AM')
                  || '. If you don''t, it''s approved on its own. If something is wrong, report a problem before then.'

@@ -166,6 +166,16 @@ describe("void-cancelled-payments — a crew's cancellation fee is split, one tr
     expect(ledgerFlips()[0]).toEqual(expect.objectContaining({ status: "paid", stripe_transfer_id: "tr_seen" }));
   });
 
+  it("sends nothing when Stripe's transfer list is cut off", async () => {
+    seedCancelledCrew();
+    stripeMock.transfers.list.mockResolvedValue({ data: [], has_more: true });
+    const h = await load();
+    await h.fetch(cronReq());
+    expect(stripeMock.transfers.list).toHaveBeenCalled();
+    expect(stripeMock.transfers.create).not.toHaveBeenCalled();
+    expect(ledgerFlips().filter((f) => (f as { status?: string }).status === "paid")).toHaveLength(0);
+  });
+
   // @mutate supabase/functions/void-cancelled-payments/index.ts | if (priced.mismatch) { | if (false) {
   it("a share that does not match its recomputation moves NO money and pages critical", async () => {
     seedCancelledCrew(MEMBERS.map((m, i) => ({

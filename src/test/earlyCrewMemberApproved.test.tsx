@@ -28,6 +28,19 @@ describe("JOB-508: an early finisher is approved on their own", () => {
     expect(def?.stmt).toContain(`interval '${APPROVAL_WINDOW_HOURS} hours'`);
   });
 
+  // A job scheduled before the start date exists would approve crew jobs posted under the old wording.
+  // @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql | PERFORM cron.schedule('approve-early-crew-members', | PERFORM cron.schedule('approve-early-crew-members-x',
+  // @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql | CREATE FUNCTION public.crew_auto_approval_since() | CREATE FUNCTION public.crew_auto_approval_since_x()
+  it("the start date and the approver exist before the timer is switched on", () => {
+    const sql = readFileSync("supabase/migrations/20261222200206_early_crew_member_approved_alone.sql", "utf8");
+    const since = sql.indexOf("CREATE FUNCTION public.crew_auto_approval_since()");
+    const approver = sql.indexOf("CREATE OR REPLACE FUNCTION public.approve_early_crew_members()");
+    const timer = sql.indexOf("cron.schedule('approve-early-crew-members',");
+    expect(since).toBeGreaterThan(-1);
+    expect(approver).toBeGreaterThan(since);
+    expect(timer).toBeGreaterThan(approver);
+  });
+
   it("names the day and time, 24 hours after their own Done, in both languages", async () => {
     expect(crewApprovedAloneBy(slot, { status: "in_progress" })).toBe("Sat, Jul 11 at 3:00 PM");
     expect(crewConfirmByNote("Sat, Jul 11 at 3:00 PM")).toMatch(/^Confirm their work by Sat, Jul 11 at 3:00 PM, or their part is approved on its own\./);

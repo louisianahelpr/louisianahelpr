@@ -39,6 +39,8 @@
  * @mutate supabase/functions/declutter-money/index.ts |          && (meta.raise_id ?? "") === (part.raiseId ?? "") && (meta.tip_id ?? "") === (part.tipId ?? ""); |          && (meta.raise_id ?? "") === (part.raiseId ?? "");
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |  if (answer.held === true && answer.attached === false) { |  if (false) {
  * @mutate supabase/functions/declutter-money/index.ts |            if (!part.tipId \|\| isTransientStripeError(e)) throw e; |            throw e;
+ * @mutate supabase/functions/declutter-money/index.ts | } else if (tipNow.payment_status !== "paid") { | } else if (false) {
+ * @mutate supabase/functions/declutter-money/index.ts | if (nowErr \|\| !tipNow) { | if (false) {
  * @mutate supabase/functions/declutter-money/index.ts |    const stranded = await admin.rpc("helpr_task_tips_stranded", {}); |    const stranded = { data: [], error: null };
  */
 import { describe, it, expect, beforeEach } from "vitest";
@@ -435,8 +437,9 @@ describe("declutter-money: a held delivery tip goes with the delivery pay (owner
     payment_intent_id: "pi_order1", transfer_group: `declutter_order_${ORDER}`, refunds_recorded_cents: 0, attempts: 0,
     raised_cents: 0, raise_parts: [], tip_parts: [{ tip_id: TIP, payment_intent_id: "pi_tip1", cents: 1000 }], ...over,
   });
-  async function run(rows: unknown[]) {
+  async function run(rows: unknown[], tipNow: Record<string, unknown> = { rows: [{ id: TIP, payment_status: "paid" }] }) {
     env();
+    scenario.reads.helpr_task_tips = tipNow as never;
     scenario.rpc.declutter_payouts_due = [];
     scenario.rpc.declutter_refunds_due = [];
     scenario.rpc.declutter_delivery_refunds_due = [];
@@ -469,6 +472,20 @@ describe("declutter-money: a held delivery tip goes with the delivery pay (owner
     expect(calls[1][1]).toEqual({ idempotencyKey: `helpr-task-payout-${PAYOUT}-tip-${TIP}` });
     expect(rpcs("helpr_task_tip_payout_sent")[0]?.args).toEqual({ p_tip_id: TIP, p_transfer_id: "tr_new2" });
     expect(rpcs("helpr_task_payout_executed")[0]?.args).toMatchObject({ p_payout_id: PAYOUT, p_transfer_id: "tr_new1", p_succeeded: true });
+    expect(titles().filter((x) => /payment was taken back/.test(x))).toEqual([]);
+  });
+
+  it.each([["refunded", "Reverse tr_new2 by hand"], ["disputed", "taken back by itself"]])("the tip was %s between the check and the send: it is recorded, and staff are told what to do", async (payment_status, words) => {
+    const { body } = await run([helprRow()], { rows: [{ id: TIP, payment_status }] });
+    expect(body.helpr_payouts_sent).toBe(1);
+    expect(rpcs("helpr_task_tip_payout_sent")).toHaveLength(1);
+    const page = (slackAlerts as Array<{ title: string; severity: string; message: string }>).find((a) => /payment was taken back/.test(a.title));
+    expect(page).toMatchObject({ severity: "critical", message: expect.stringContaining(words) });
+  });
+
+  it.each([["fails", { error: { message: "down" } }], ["finds nothing", { rows: [] }]])("reading the tip after its send %s: the payout is not closed, so the next run asks again", async (_why, tipNow) => {
+    await run([helprRow()], tipNow);
+    expect(rpcs("helpr_task_payout_executed").filter((c) => (c.args as { p_succeeded?: boolean }).p_succeeded)).toHaveLength(0);
   });
 
   it("a tip transfer Stripe already holds is adopted, never sent twice", async () => {

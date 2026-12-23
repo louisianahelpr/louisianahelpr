@@ -13,12 +13,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { hapticLight } from "@/lib/haptics";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { formatPrice, formatPriceExact } from "@/lib/format";
+import { formatPriceExact } from "@/lib/format";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { centsLabel, tipQuoteForDollars } from "@/components/TipCostBreakdown";
 import { GUARANTEE_ROW_ANCHOR } from "@/lib/guarantee/rules";
 import { AUTO_APPROVE_LABEL } from "@/lib/autoApproveLabel";
 import { autoTipDollarsEach } from "@/lib/autoTipForJob";
+import { AutoTipExample } from "./AutoTipExample";
 
 type Mode = "off" | "percent" | "fixed";
 
@@ -542,25 +543,14 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               )}
 
               {example != null && (
-                <div className="liquid-glass rounded-ds-md p-card">
-                  <p className="text-ds-13 font-sans text-foreground">
-                    On a <span className="font-semibold">$150</span> job you'd tip{" "}
-                    <span className="font-semibold">${formatPrice(example)}</span>
-                    {/* JOB-402: resolve_auto_tip rounds a percent tip to whole dollars; say so (15% of $150 is $22.50). */}
-                    {isPercent && !cappedByMax ? " (rounded to the nearest dollar)" : ""}
-                    {cappedByMax ? (
-                      <> — {numericValue}% would be ${formatPriceExact(uncapped!)}, held to your ${formatPrice(numericCap!)} maximum.</>
-                    ) : (
-                      "."
-                    )}
-                    {example > 0 && (
-                      <>
-                        {" "}Your Helpr receives all ${formatPriceExact(example)}; you pay{" "}
-                        <span className="font-semibold">{centsLabel(tipQuoteForDollars(example).chargeCents)}</span> in total.
-                      </>
-                    )}
-                  </p>
-                </div>
+                <AutoTipExample
+                  example={example}
+                  isPercent={isPercent}
+                  cappedByMax={cappedByMax}
+                  numericValue={numericValue}
+                  uncapped={uncapped}
+                  numericCap={numericCap}
+                />
               )}
             </div>
           )}

@@ -304,7 +304,8 @@ describe("every pop-up title is sentence case", () => {
     // 305: +1 "No refund to send", the same step when the payout is already denied and no job is left to refund.
     // 307: +2 the Shops handover problem sheet's two later states: "You were there?" (sho.ho.wasThereTitle) and
     // "What's wrong with the order?" (sho.ho.afterTitle).
-    expect(all.length).toBe(307);
+    // 308: +1 "Refund by hand", the title of that step when only crew jobs are left (DenyPayoutDialog).
+    expect(all.length).toBe(308);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

@@ -2005,6 +2005,24 @@ serve(async (req) => {
           if (tipErr || (tipRec !== "recorded" && tipRec !== "already")) {
             partsRecorded = false;
             defects.record(`helpr payout ${h.payout_id}: tip transfer ${(sent[i] as Stripe.Transfer).id} not recorded: ${tipErr?.message ?? String(tipRec)}`.slice(0, 200));
+            continue;
+          }
+          // A refund or dispute that landed between the charge check and the send: the Helpr was paid a tip the customer
+          // got back, after staff were told it would not be sent. Unreadable is asked again next run, never taken as fine.
+          const { data: tipNow, error: nowErr } = await admin.from("helpr_task_tips").select("payment_status").eq("id", part.tipId).maybeSingle();
+          if (nowErr || !tipNow) {
+            partsRecorded = false;
+            defects.record(`helpr payout ${h.payout_id}: tip ${part.tipId} not re-read after its send: ${nowErr?.message ?? "no row"}`.slice(0, 200));
+          } else if (tipNow.payment_status !== "paid") {
+            const tr = (sent[i] as Stripe.Transfer).id;
+            await postSlackOpsAlert({
+              kind: "money_at_risk", severity: "critical", oncePerDayKey: `delivery-tip-sent-not-paid-${part.tipId}`,
+              title: "A delivery tip was sent to the Helpr after the customer's payment was taken back",
+              message: `Held tip ${part.tipId} (${dollars(part.amountCents)}) is '${tipNow.payment_status}', but transfer ${tr} sent it to the Helpr. ${tipNow.payment_status === "disputed"
+                ? "If the bank decides against us it is taken back by itself; if we win the Helpr keeps it."
+                : `Reverse ${tr} by hand in Stripe, or the platform paid for it. This replaces any earlier message that it would not be sent.`}`,
+              fields: { "Transfer ID": tr, Payout: h.payout_id, tip_id: part.tipId },
+            });
           }
           continue;
         }

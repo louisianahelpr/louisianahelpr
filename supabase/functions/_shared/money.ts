@@ -85,7 +85,9 @@ const RETRY_KEY_BUCKET_MS = 60 * 60 * 1000;
  * Q1381: a Part A first attempt that timed out was retried by Part F seconds
  * later under the salted key). Beyond that, double pay is stopped where it
  * always was: the row is skipped once 'paid', and the job's transfer group is
- * listed (fail closed) before paying.
+ * listed (fail closed) before paying. That list is also why a key Stripe
+ * already used for another amount (isKeyUsedForAnotherRequest) may mark the row
+ * failed: the next attempt finds the earlier transfer, or sends under a new key.
  */
 export function feeTransferIdempotencyKey(base: string, isRetry: boolean, nowMs: number = Date.now()): string {
   return isRetry ? `${base}-h${Math.floor(nowMs / RETRY_KEY_BUCKET_MS)}` : base;
@@ -105,6 +107,20 @@ export function isDefiniteStripeRefusal(err: unknown): boolean {
     "StripePermissionError",
     "StripeAuthenticationError",
   ].includes(type);
+}
+
+/**
+ * Did Stripe refuse because this idempotency key was first used for a DIFFERENT
+ * request? That happens when a transfer was tried before its amount was priced
+ * another way (whole dollars, then exact cents: FTU-0805) and is tried again
+ * inside Stripe's ~24 h. This request made nothing, but the EARLIER one may
+ * have, so the caller must look for its transfer in Stripe before it sends
+ * under another key. Only Stripe's 400 counts: a 409 (the key is in use right
+ * now) means the first request is still running, which nobody can look up yet.
+ */
+export function isKeyUsedForAnotherRequest(err: unknown): boolean {
+  const e = err as { type?: unknown; code?: unknown; statusCode?: unknown } | null;
+  return e?.type === "StripeIdempotencyError" && e.statusCode === 400 && e.code !== "idempotency_key_in_use";
 }
 
 /**

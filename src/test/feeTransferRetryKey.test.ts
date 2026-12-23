@@ -24,7 +24,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { feeTransferIdempotencyKey, isDefiniteStripeRefusal } from "../../supabase/functions/_shared/money";
+import { feeTransferIdempotencyKey, isDefiniteStripeRefusal, isKeyUsedForAnotherRequest } from "../../supabase/functions/_shared/money";
 import { blankComments } from "./helpers/blankNonCode";
 
 const HOUR = 60 * 60 * 1000;
@@ -78,6 +78,15 @@ describe("fee transfer idempotency keys on retry (Q1381)", () => {
     }
     expect(isDefiniteStripeRefusal(new Error("socket hang up"))).toBe(false);
     expect(isDefiniteStripeRefusal(null)).toBe(false);
+  });
+
+  // @mutate supabase/functions/_shared/money.ts | && e.statusCode === 400 && e.code !== "idempotency_key_in_use"; | ;
+  it("only Stripe's 400 says a key was used for another request; a key in use right now does not", () => {
+    expect(isKeyUsedForAnotherRequest({ type: "StripeIdempotencyError", statusCode: 400 })).toBe(true);
+    expect(isKeyUsedForAnotherRequest({ type: "StripeIdempotencyError", statusCode: 409, code: "idempotency_key_in_use" })).toBe(false);
+    expect(isKeyUsedForAnotherRequest({ type: "StripeIdempotencyError" })).toBe(false);
+    expect(isKeyUsedForAnotherRequest({ type: "StripeInvalidRequestError", statusCode: 400 })).toBe(false);
+    expect(isKeyUsedForAnotherRequest(null)).toBe(false);
   });
 
   it("every fee-ledger catch marks a row failed only after a definite refusal", () => {

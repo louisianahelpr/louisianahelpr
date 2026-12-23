@@ -24,7 +24,7 @@ import { flatFeePercentOf, helprFlatFeeCents, isFlatFeeJob } from "../_shared/he
 import { checkIdentityHold, checkJobPayoutHold, checkPayoutHold, type JobPayoutHoldCheck } from "../_shared/payoutHold.ts";
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { insertNotifications } from "../_shared/insertNotifications.ts";
-import { feeTransferIdempotencyKey, formatPayoutDollars, isDefiniteStripeRefusal, roundPayoutDownCents, sourceChargeFor } from "../_shared/money.ts";
+import { feeTransferIdempotencyKey, formatPayoutDollars, isDefiniteStripeRefusal, isKeyUsedForAnotherRequest, roundPayoutDownCents, sourceChargeFor } from "../_shared/money.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { holdUnlessPayable } from "../_shared/livePayoutHold.ts";
 import type { LivePayoutGate } from "../_shared/livePayoutGate.ts";
@@ -260,6 +260,14 @@ export async function payCrewBlockFees(
     } catch (e) {
       allPaid = false;
       const msg = caughtMessage(e).slice(0, 200);
+      if (isKeyUsedForAnotherRequest(e)) {
+        // FTU-0805: tried before under this key with another amount. Marked
+        // failed so the next attempt takes a new key, after the transfer list
+        // above has looked for the first one (found = the row is repaired).
+        problems.push(`crew block fee transfer ${row.id}: its Stripe key was used for another amount; the next run looks for that transfer, then sends under a new key`);
+        if (row.status !== "failed") await mark(row, { status: "failed", failure_reason: msg }, "needs a new Stripe key");
+        continue;
+      }
       if (!isDefiniteStripeRefusal(e)) {
         // Q1381 review: the transfer may exist. The row keeps its status, so
         // the next attempt (Part F later in this run included) reuses this

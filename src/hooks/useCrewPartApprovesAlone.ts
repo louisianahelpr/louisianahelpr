@@ -12,7 +12,7 @@ export function crewPartApprovesAlone(createdAt: string | null | undefined, sinc
 
 /**
  * JOB-508: is an early crew member's part on this job approved on its own after 24 hours? Only on crew jobs posted
- * since the rule began (public.crew_auto_approval_since, 20261223120000). FALSE while loading, on any error, and while
+ * since the rule began (public.crew_auto_approval_since, 20261222200206). FALSE while loading, on any error, and while
  * the function is not deployed yet: a screen never promises an approval the server may not make.
  */
 export function useCrewPartApprovesAlone(createdAt: string | null | undefined): boolean {

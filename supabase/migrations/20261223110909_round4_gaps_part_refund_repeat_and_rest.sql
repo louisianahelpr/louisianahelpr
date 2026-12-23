@@ -142,6 +142,11 @@ BEGIN
        ORDER BY x.created_at DESC, x.id DESC LIMIT 1;
     END IF;
   END IF;
+  -- A part refund that never finished is not sent again once somebody refunded this order by hand in Stripe: that may
+  -- have been the same money. A person decides.
+  IF t.id IS NOT NULL AND t.status <> 'succeeded' AND public.shop_order_unaccounted_hand_refund(o.id) THEN
+    RAISE EXCEPTION 'part_refund_decide_by_hand' USING ERRCODE = '23514';
+  END IF;
   IF t.id IS NULL THEN
     v_block := public.shop_refund_part_block(o);
     IF v_block IS NOT NULL THEN

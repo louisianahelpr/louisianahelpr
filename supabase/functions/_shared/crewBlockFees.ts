@@ -72,6 +72,7 @@ export async function payCrewBlockFees(
   let linkedThisRun = 0;
   try {
     const listed = await stripe.transfers.list({ transfer_group: feeGroup, limit: 100 });
+    if (listed.has_more) throw new Error("more than 100 transfers in the group; the list is not complete");
     groupTransfers = listed.data ?? [];
     prior = new Map(
       listed.data

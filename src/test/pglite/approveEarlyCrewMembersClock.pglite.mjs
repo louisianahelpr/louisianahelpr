@@ -4,12 +4,12 @@
  *
  *   node src/test/pglite/approveEarlyCrewMembersClock.pglite.mjs
  *   EARLY_CREW_WINDOW="23 hours" node src/test/pglite/approveEarlyCrewMembersClock.pglite.mjs   # RED
- *   EARLY_CREW_NO_START_DATE=1 node src/test/pglite/approveEarlyCrewMembersClock.pglite.mjs     # RED: 20261222200206 as first written
+ *   EARLY_CREW_NO_START_DATE=1 node src/test/pglite/approveEarlyCrewMembersClock.pglite.mjs     # RED: no start date
  *
  * Checks: the edge, the Helpr who finished the crew is left to the whole job's approval, a reported problem / refund /
  * revision / unfunded job / unfrozen share is left alone, one approval and one notice each per member, the money list
  * (crew_members_due_early_payout) picks them up 3 days later, and no signed-in member can call it.
- * The start date (20261223120000): a crew job posted before it is never approved here, by the list or by the read under
+ * The start date (20261222200206): a crew job posted before it is never approved here, by the list or by the read under
  * the lock; one posted at or after it is; and applying the migration again never moves it.
  * Registered in src/test/clockFunctionsProven.test.ts.
  */
@@ -60,7 +60,7 @@ const DONE = Date.UTC(2026, 9, 31, 20, 0, 0);
 
 // The start date, from the migration's own DO block: written once, at the moment of the first apply.
 const SINCE = DONE - 48 * HOUR;
-const START_FILE = "20261223120000_crew_auto_approval_start_date.sql";
+const START_FILE = "20261222200206_early_crew_member_approved_alone.sql";
 const startSql = readFileSync(new URL(`../../../supabase/migrations/${START_FILE}`, import.meta.url), "utf8");
 const doBlock = /DO \$do\$[\s\S]*?\$do\$;/.exec(startSql)?.[0] ?? "";
 const since = async () => (await q("SELECT public.crew_auto_approval_since() AS t"))[0].t.toISOString();
@@ -72,9 +72,9 @@ check("applying the migration again never moves it", (await since()) === iso(SIN
 
 let { file, stmt } = newestFunction("approve_early_crew_members");
 if (process.env.EARLY_CREW_NO_START_DATE) {
-  file = "20261222200206_early_crew_member_approved_alone.sql";
-  const first = readFileSync(new URL(`../../../supabase/migrations/${file}`, import.meta.url), "utf8");
-  stmt = /CREATE OR REPLACE FUNCTION public\.approve_early_crew_members\(\)[\s\S]*?\$function\$[\s\S]*?\$function\$;/.exec(first)[0];
+  const cut = stmt.replaceAll(/^\s*AND [a-z_]+\.created_at >= public\.crew_auto_approval_since\(\)/gm, "");
+  if (cut === stmt || cut.includes("crew_auto_approval_since")) throw new Error("the start-date conditions moved: fix this RED mode");
+  stmt = cut;
 }
 const fixed = onFixedClock(stmt);
 check(`every clock read is on the fixed clock (${file})`, !/\bnow\s*\(\s*\)/i.test(fixed) && /_probe_now\(\)/.test(fixed));

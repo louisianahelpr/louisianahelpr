@@ -1000,7 +1000,7 @@ describe("execute-dispute-split edge function", () => {
 
     // Q2357 review must-fix: the RE-RUN after the webhook re-opened a split whose transfer failed. Neither
     // recovery source (Stripe's list, the dispute's stamped execution_transfer_id) may adopt the dead transfer.
-    // @mutate supabase/functions/execute-dispute-split/index.ts |           t?.metadata?.dispute_id === disputeId && !deadIds.has(t.id) && | t?.metadata?.dispute_id === disputeId &&
+    // @mutate supabase/functions/execute-dispute-split/index.ts |     t?.metadata?.dispute_id === disputeId && !deadIds.has(t.id) && |     t?.metadata?.dispute_id === disputeId &&
     // @mutate supabase/functions/execute-dispute-split/index.ts |     if (!recovered && dispute.execution_transfer_id && !deadIds.has(dispute.execution_transfer_id)) { |     if (!recovered && dispute.execution_transfer_id) {
     it("Q2357: a re-run after the split's transfer failed sends the Helpr's share again, never re-sends the refund", async () => {
       seedExecutable(scenario, { helperShare: 0.6, job: { payment_status: "released" }, dispute: { execution_status: "failed", execution_transfer_id: "tr_split" } });
@@ -1820,7 +1820,7 @@ describe("execute-dispute-split edge function", () => {
       expect(scenario.writes!.filter((w) => w.table === "payout_transfers" && w.op === "insert")).toHaveLength(1);
     });
 
-    // @mutate supabase/functions/execute-dispute-split/index.ts | if (!earlier \|\| earlier.has_more \|\| earlier.data.some((t: Stripe.Transfer) => t.metadata?.dispute_id === disputeId)) throw first; | if (!earlier) throw first;
+    // @mutate supabase/functions/execute-dispute-split/index.ts | if (!earlier \|\| earlier.has_more \|\| earlier.data.some(carriesThisSplit)) throw first; | if (!earlier) throw first;
     // @mutate supabase/functions/execute-dispute-split/index.ts | if (!earlier \|\| earlier.has_more | if (earlier?.has_more
     it("the same error sends nothing more when the earlier transfer exists, the list is cut off or unreadable, or the key is in use now", async () => {
       const cases: Array<[string, () => void]> = [
@@ -1842,6 +1842,20 @@ describe("execute-dispute-split edge function", () => {
         expect(transferCalls(), name).toHaveLength(1);
         expect(scenario.rpcCalls!.some((c) => c.name === "release_dispute_settlement_claim"), name).toBe(false);
       }
+    });
+
+    // @mutate supabase/functions/execute-dispute-split/index.ts | earlier.data.some(carriesThisSplit)) throw first; | earlier.data.some((t: Stripe.Transfer) => t.metadata?.dispute_id === disputeId)) throw first;
+    it("the same error pays once under a new key when the only earlier transfer was fully taken back", async () => {
+      seedExecutable(scenario, { helperShare: 0.6 });
+      stripeMock.transfers.list.mockResolvedValue({ data: [{ id: "tr_old", amount: 100, amount_reversed: 100, metadata: { dispute_id: DISPUTE_ID } }], has_more: false });
+      stripeMock.transfers.create.mockRejectedValueOnce(keyUsed());
+      const fn = await load();
+      const res = await invoke(fn);
+      expect(res.status).toBe(200);
+      expect(transferCalls()).toHaveLength(2);
+      const keys = stripeMock.transfers.create.mock.calls.map((c: unknown[]) => (c[1] as { idempotencyKey: string }).idempotencyKey);
+      expect(keys[1]).not.toBe(keys[0]);
+      expect(keys[1].startsWith(`${keys[0]}-a`)).toBe(true);
     });
 
     it("gives the claim back when Stripe DEFINITELY refused the transfer (round 5, MEDIUM-1)", async () => {

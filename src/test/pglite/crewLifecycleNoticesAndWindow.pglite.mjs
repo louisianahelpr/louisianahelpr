@@ -201,17 +201,21 @@ for (const fn of ["rpc_group_member_mark_arrival", "rpc_group_member_on_the_way"
   check(`${fn}: anon cannot execute, authenticated can`, !/\banon=/.test(acl) && /\bauthenticated=X/.test(acl), acl);
 }
 
-// ── JOB-508 (20261223120000): "approved on its own by <time>" only on a crew job the 24-hour rule covers ──────────
-// CREW_NOTICE_NO_START_DATE=1 runs 20261222200206's rpc_group_member_mark_done instead (expect a FAIL).
+// ── JOB-508 (20261222200206): "approved on its own by <time>" only on a crew job the 24-hour rule covers ──────────
+// CREW_NOTICE_NO_START_DATE=1 takes the posting-date condition out of rpc_group_member_mark_done (expect a FAIL).
 {
   const RULE = "20261222200206_early_crew_member_approved_alone.sql";
-  const START = "20261223120000_crew_auto_approval_start_date.sql";
   await db.exec(`ALTER TABLE public.jobs ADD COLUMN created_at timestamptz DEFAULT now();
     ALTER TABLE public.group_job_helpers ADD COLUMN IF NOT EXISTS share_cents integer DEFAULT 5000, ADD COLUMN IF NOT EXISTS slot_no integer DEFAULT 1;`);
-  await db.exec(newestBefore("crew_member_approval_window", START));
-  await db.exec(/DO \$do\$[\s\S]*?\$do\$;/.exec(readFileSync(`${dir}${START}`, "utf8"))[0]);
-  await db.exec(newestBefore("rpc_group_member_mark_done", process.env.CREW_NOTICE_NO_START_DATE ? START : "99999999999999"));
-  console.log(`rule ${RULE}, start date ${START}`);
+  await db.exec(newestBefore("crew_member_approval_window", "99999999999999"));
+  await db.exec(/DO \$do\$[\s\S]*?\$do\$;/.exec(readFileSync(`${dir}${RULE}`, "utf8"))[0]);
+  let markDone = newestBefore("rpc_group_member_mark_done", "99999999999999");
+  if (process.env.CREW_NOTICE_NO_START_DATE) {
+    const cut = markDone.replace(/\s+AND v_job\.created_at >= public\.crew_auto_approval_since\(\)/, "");
+    if (cut === markDone) throw new Error("the start-date condition moved: fix this RED mode");
+    markDone = cut;
+  }
+  await db.exec(markDone);
   for (const [id, posted, promised] of [
     ["00000000-0000-0000-0000-000000000005", "public.crew_auto_approval_since() - interval '1 second'", false],
     ["00000000-0000-0000-0000-000000000006", "public.crew_auto_approval_since()", true],

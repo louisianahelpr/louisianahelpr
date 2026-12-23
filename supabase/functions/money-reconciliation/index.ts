@@ -367,7 +367,7 @@ serve(async (req) => {
       heldTipNotRecorded: new Check(
         "held_tip_not_recorded",
         "critical",
-        `A paid tip's charge at Stripe sent nothing to the Helpr (no transfer destination, not refunded), and the tip has no tip_hold_redrives row, so nothing will ever send it: the customer was charged and the Helpr is owed the tip. Add the waiting row for this tips.id (held_for 'no_bank', status 'reversed', no transfer_id, amount_cents = the tip, tip_source 'job', stripe_mode of the charge); process-scheduled-payouts then sends it once the Helpr has a bank. Check Stripe first that no transfer was already made by hand.`,
+        `A paid tip's charge at Stripe sent nothing to the Helpr (no transfer destination, not refunded in full), and the tip has no tip_hold_redrives row, so nothing will ever send it: the customer was charged and the Helpr is owed the tip. Add the waiting row for this tips.id (held_for 'no_bank', status 'reversed', no transfer_id, amount_cents = the tip less refunded_to_customer, tip_source 'job', stripe_mode of the charge); process-scheduled-payouts then sends it once the Helpr has a bank. Check Stripe first that no transfer was already made by hand.`,
       ),
       cancellationFee: new Check(
         "cancellation_fee_mismatch",
@@ -1904,7 +1904,7 @@ serve(async (req) => {
         const tipBatch = paidTips.slice(0, MAX_TIP_STRIPE_READS);
         const tipStripe = new Stripe(tipStripeKey, { apiVersion: "2025-08-27.basil" });
         const tipFailures: string[] = [];
-        const platformHeld: PaidTip[] = [];
+        const platformHeld: Array<PaidTip & { refundedCents: number }> = [];
         const inspectTip = async (tip: PaidTip) => {
           const piId = tip.stripe_payment_intent_id as string;
           try {
@@ -1917,7 +1917,7 @@ serve(async (req) => {
             if (pi.status !== "succeeded" || pi.transfer_data?.destination) return;
             const charge = pi.latest_charge && typeof pi.latest_charge === "object" ? pi.latest_charge as Stripe.Charge : null;
             if (charge?.refunded) return;
-            platformHeld.push(tip);
+            platformHeld.push({ ...tip, refundedCents: charge?.amount_refunded ?? 0 });
           } catch (e) {
             if (isTestObjectUnderLiveKey(e)) {
               logTestObjectUnderLiveKey("money-reconciliation", { tip_id: tip.id, object: "payment_intent", id: piId, phase: "tips" });
@@ -1950,7 +1950,7 @@ serve(async (req) => {
               if (recorded.has(t.id)) continue;
               checks.heldTipNotRecorded.add({
                 tip_id: t.id, job_id: t.job_id, helper_id: t.helper_id,
-                amount: money(Number(t.amount ?? 0)), payment_intent: t.stripe_payment_intent_id,
+                amount: money(Number(t.amount ?? 0)), refunded_to_customer: money(t.refundedCents / 100), payment_intent: t.stripe_payment_intent_id,
               });
             }
           }

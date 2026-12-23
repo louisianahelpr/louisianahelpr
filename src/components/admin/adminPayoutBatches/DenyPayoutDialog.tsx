@@ -80,7 +80,7 @@ export function DenyPayoutDialog({ helperId, alreadyDenied, denyHold, onRefunded
   return (
     <Dialog open onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
       <DialogContent>
-        <DialogHero title={step === "reason" ? "Deny this payout" : jobs && left.length === 0 ? "Deny with no refund?" : "Refund the customer?"} />
+        <DialogHero title={step === "reason" ? "Deny this payout" : jobs && left.length === 0 ? (denied ? "No refund to send" : "Deny with no refund?") : "Refund the customer?"} />
         {step === "reason" ? (
           <div className="space-y-3">
             <DialogBody>
@@ -95,7 +95,7 @@ export function DenyPayoutDialog({ helperId, alreadyDenied, denyHold, onRefunded
             surfaceStyle={NESTED_EMPTY_SURFACE}
             variant="inline"
             title="Couldn't load the jobs to refund."
-            body="Nothing was denied or refunded. Tap Try again."
+            body={denied ? "The denial is saved. Nothing was refunded here. Tap Try again." : "Nothing was denied or refunded. Tap Try again."}
             onRetry={() => void refetch()}
           />
         ) : !jobs ? (
@@ -106,7 +106,7 @@ export function DenyPayoutDialog({ helperId, alreadyDenied, denyHold, onRefunded
               <>
                 <p>
                   {left.length === 1 ? "This job is cancelled" : "These jobs are cancelled"} and the person who posted gets back
-                  what they paid, less the card processing cost. This can't be undone.
+                  what they paid, less the card processing cost and any account setup fee. This can't be undone.
                 </p>
                 <ul className="mt-2 space-y-2" data-deny-refund-jobs="">
                   {left.map((j) => (

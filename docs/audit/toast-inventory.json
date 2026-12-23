@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1458,
+    "calls": 1459,
     "files": 441,
-    "rendering": 1388,
+    "rendering": 1389,
     "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 65,
       "errorToast": 14,
       "successToast": 9,
       "toast": 331,
-      "toast.error": 929,
+      "toast.error": 930,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 79,
@@ -18,7 +18,7 @@
     },
     "copyPiecesByForm": {
       "literal": 285,
-      "template": 67,
+      "template": 68,
       "dynamic": 1168,
       "jsx": 1
     }
@@ -691,7 +691,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 132,
+      "line": 137,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -701,7 +701,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 214,
+      "line": 219,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -711,7 +711,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 224,
+      "line": 229,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -721,7 +721,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 277,
+      "line": 282,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
@@ -731,7 +731,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 287,
+      "line": 292,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -741,7 +741,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 317,
+      "line": 322,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -771,7 +771,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 333,
+      "line": 338,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -781,7 +781,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 375,
+      "line": 380,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -791,7 +791,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 386,
+      "line": 391,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -3474,7 +3474,7 @@
     },
     {
       "file": "src/components/admin/AdminShopsPartRefund.tsx",
-      "line": 85,
+      "line": 103,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26112,7 +26112,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 181,
+      "line": 183,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -26122,7 +26122,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 182,
+      "line": 184,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -26132,7 +26132,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 194,
+      "line": 196,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26142,7 +26142,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 240,
+      "line": 242,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26152,7 +26152,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 250,
+      "line": 252,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -26441,7 +26441,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useAddJobPhotos.ts",
-      "line": 41,
+      "line": 64,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26451,7 +26451,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useAddJobPhotos.ts",
-      "line": 44,
+      "line": 67,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -26461,7 +26461,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useAddJobPhotos.ts",
-      "line": 59,
+      "line": 82,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26471,7 +26471,17 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useAddJobPhotos.ts",
-      "line": 72,
+      "line": 93,
+      "kind": "toast.error",
+      "title": {
+        "form": "template",
+        "text": "A job takes up to ${MAX_JOB_PHOTOS} photos."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/jobs/jobPage/useAddJobPhotos.ts",
+      "line": 99,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26481,7 +26491,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useAddJobPhotos.ts",
-      "line": 91,
+      "line": 114,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

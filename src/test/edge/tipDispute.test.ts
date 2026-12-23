@@ -11,6 +11,9 @@
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | ? { amount_cents: cents } : {} | ? {} : {}
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | !!row.reversal_id; | true;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const owedAgain = !row.transfer_id | const owedAgain = false && !row.transfer_id
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | message: row.transfer_id | message: true
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | title: row && !row.transfer_id | title: false
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | message: row && !row.transfer_id | message: false
  * @mutate supabase/functions/_shared/heldTipRepay.ts | ${takenBack ? `-${takenBack}` : ""} | ${""}
  */
 import { describe, it, expect, beforeEach } from "vitest";
@@ -65,7 +68,7 @@ describe("a tip's chargeback (JOB-379)", () => {
     expect(stripeMock.transfers.createReversal).toHaveBeenCalledWith("tr_1",
       expect.objectContaining({ amount: 1500 }), { idempotencyKey: "tip-dispute-reverse-tip-1-tr_1" });
     expect(writes("tips", "update")).toEqual(tipTo("disputed"));
-    expect(writes("notifications", "insert").flat()).toContainEqual(expect.objectContaining({ user_id: "u-h", type: "financial_alerts" }));
+    expect(writes("notifications", "insert").flat()).toContainEqual(expect.objectContaining({ user_id: "u-h", type: "financial_alerts", message: expect.stringContaining("so the tip came out of your balance") }));
     expect(writes("jobs", "update")).toEqual([]);
   });
 
@@ -92,6 +95,10 @@ describe("a tip's chargeback (JOB-379)", () => {
     expect(writes("tip_hold_redrives", "update")[0]).toMatchObject({ status: "cancelled" });
     expect(stripeMock.transfers.createReversal).not.toHaveBeenCalled();
     expect(writes("tips", "update")).toEqual(tipTo("disputed"));
+    // It was never in their balance, so the notice must not say it came out of it.
+    const said = String((writes("notifications", "insert").flat()[0] as { message?: string }).message);
+    expect(said).toContain("nothing came out of your balance");
+    expect(noticeInSpanish(said)).toContain("no se descontó nada de su saldo");
   });
 
   it("a tip sent a second time is taken back from its NEW transfer", async () => {
@@ -145,6 +152,10 @@ describe("a tip's chargeback (JOB-379)", () => {
     dispute("charge.dispute.closed", "won"); tip("disputed"); row({ transfer_id: null });
     await post(fn);
     expect(writes("tip_hold_redrives", "update")[0]).toMatchObject({ status: "reversed" });
+    const told = writes("notifications", "insert").flat()[0] as { title: string; message: string };
+    expect(told.title).toMatch(/^You still get your \$15\.00 tip from /);
+    expect(told.message).toBe("The bank decided the payment was fair, so we will send you the tip.");
+    for (const en of ["You still get your $15.00 tip from Sam", told.message]) expect(noticeInSpanish(en)).not.toBe(en);
     scenario.writes.length = 0;
     tip("paid"); row({ transfer_id: "tr_1", reversal_id: null });
     await post(fn);

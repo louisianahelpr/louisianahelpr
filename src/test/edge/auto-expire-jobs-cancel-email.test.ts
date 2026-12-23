@@ -22,7 +22,7 @@
 // @mutate supabase/functions/auto-expire-jobs/index.ts |       if (job.payment_status === "held") cancelQuery = cancelQuery.eq("payment_status", "held"); |
 // @mutate supabase/functions/auto-expire-jobs/index.ts |           .in("state", ["authorized", "scheduled", "needs_action", "failed"]); |           ;
 // @mutate supabase/functions/auto-expire-jobs/index.ts | if (canStillPickNewDate(job, Date.now())) continue; |
-// @mutate supabase/functions/auto-expire-jobs/index.ts | : job.payment_status === "escrow" ? " We'll send you a separate notice with the amount coming back to you." : "" | : ""
+// @mutate supabase/functions/auto-expire-jobs/index.ts | : job.payment_status === "escrow" ? " If money is owed back to you, we'll send you a separate notice with the amount." : "" | : ""
 import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { readdirSync } from "../helpers/trackedFiles";
@@ -114,11 +114,11 @@ describe("auto-expire-jobs · Q1817: the auto-cancel notice is emailed to the po
       return String(row.message);
     };
     const paid = await message("escrow");
-    expect(paid).toContain("We'll send you a separate notice with the amount coming back to you.");
-    expect(noticeInSpanish(paid)).toMatch(/Le enviaremos otro aviso con el monto que se le devuelve\.$/);
+    expect(paid).toContain("If money is owed back to you, we'll send you a separate notice with the amount.");
+    expect(noticeInSpanish(paid)).toMatch(/Si le corresponde dinero de vuelta, le enviaremos otro aviso con el monto\.$/);
     const held = await message("held");
     expect(held).toContain("Your card was not charged.");
-    expect(held).not.toContain("coming back to you");
+    expect(held).not.toContain("owed back to you");
   });
 
   // JOB-417 (owner 2026-12-22): after a no-show the poster has 24 hours to pick a new date.

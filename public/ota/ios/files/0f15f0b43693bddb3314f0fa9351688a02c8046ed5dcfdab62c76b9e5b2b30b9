@@ -1,0 +1,1 @@
+import{t as e}from"./EmptyState-DvdcGJjP.js";import{n as t}from"./react-vendor-DWF_4tOd.js";var n=t();function r({icon:t,title:r,children:i,action:a,...o}){return n.jsx(`div`,{"data-empty-card":``,...o,children:n.jsx(e,{variant:`compact`,icon:t,title:r,body:i,action:a})})}export{r as t};

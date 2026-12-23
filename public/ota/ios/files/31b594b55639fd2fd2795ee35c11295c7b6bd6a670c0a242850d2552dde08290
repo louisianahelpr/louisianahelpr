@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{i as t}from"./react-vendor-DWF_4tOd.js";var n=e(t(),1),r=`dock-yield`,i=0;function a(e){n.useEffect(()=>{if(e)return i+=1,document.documentElement.classList.add(r),()=>{(i=Math.max(0,i-1))===0&&document.documentElement.classList.remove(r)}},[e])}export{a as t};

@@ -1,0 +1,1 @@
+import{o as e}from"./tanstack-Bu4HcXrV.js";import{t}from"./decl-item-first-kVxYxYbj.js";function n(n,r){return e({queryKey:[`declutter`,`ended-put-back`,n],queryFn:t,enabled:!!n&&r})}export{n as t};

@@ -1,1 +1,0 @@
-import{r as e}from"./react-vendor-DBuF32qy.js";var t=e(),n=`min-h-[172px] sm:min-h-[136px]`;function r({name:e}){return(0,t.jsx)(`div`,{className:`${n} animate-pulse rounded-[20px] bg-muted/60`,"data-shop-tool-bones":e,"aria-hidden":!0})}export{r as n,n as t};

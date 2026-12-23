@@ -187,8 +187,7 @@ BEGIN
       'You''re no longer on this group job',
       v_name || ' is still putting the crew together for "' || COALESCE(v_job.title, 'this job')
         || CASE WHEN v_fee_cents > 0
-                THEN '" and took you off it close to the start. $' || to_char(v_fee_cents / 100.0, 'FM999999990.00')
-                     || ' of your share is yours for your time, less Helpr''s fee. We send it when the job is settled.'
+                THEN '" and took you off it close to the start, so you still get paid part of your share for your time. We send it when the job is settled.'
                 ELSE '" and took you off it. You haven''t been charged and nothing is owed.' END,
       CASE WHEN v_fee_cents > 0 THEN 'payment' ELSE 'job_updates' END,
       '/jobs?job=' || _job_id::text,

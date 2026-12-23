@@ -17,6 +17,8 @@ type Shape = readonly [english: string, spanish: string];
 
 // Titles first, then messages. Kept as one list: a template either matches the whole text or it doesn't.
 export const NOTICE_SHAPES: readonly Shape[] = [
+  // Round 4: a released card hold; its message is composed (refundNoticeInSpanish).
+  ["Payment hold released: {amount}", "Retención liberada: {amount}"],
   // JOB-503 (20261222200207): a poster takes a Helpr off a crew, free or as a late cancel.
   ["Crew spot closed", "Lugar del equipo cerrado"],
   ["You took a crew member off \"{q}\" close to the start. {amount} of that spot's {amount2} share is for their time, and the spot stays closed. The rest of that share comes back to you when the job is done.", "Usted quitó a alguien del equipo de \"{q}\" poco antes del inicio. {amount} de los {amount2} de ese lugar son por su tiempo, y el lugar queda cerrado. El resto vuelve a usted cuando termine el trabajo."],
@@ -1730,9 +1732,117 @@ function compile(): Compiled[] {
   return compiled;
 }
 
+/**
+ * Round 4: "We refunded $X …" / "We released the $X hold …" (_shared/refundNotice.ts refundNoticeCopy). That one notice is
+ * put together from optional pieces (the job, the card, why, what was kept, the caller's own sentence), so it can't be a
+ * whole-text shape: each piece is read off the front of the text in turn. One unknown piece and the whole notice stays
+ * English, so nobody reads half of each. Guard: src/test/refundNoticeInSpanish.test.ts.
+ */
+const REFUND_HEADS: readonly (readonly [RegExp, string])[] = [
+  [/^We refunded (\$[\d,.]+)(?: for "(.+)")? to (.+?) \(refund reference (\S+)\)\./, "Le reembolsamos $1{what} a {to} (referencia del reembolso: $4)."],
+  [/^We released the (\$[\d,.]+) hold(?: for "(.+)")? on (.+?) \(reference (\S+)\)\. You were not charged that amount; your bank usually removes the hold within 5-10 business days\./,
+    "Liberamos la retención de $1{what} en {to} (referencia: $4). No se le cobró esa cantidad; su banco suele quitar la retención en 5 a 10 días hábiles."],
+];
+/** The sentences that may follow, in any order. $1 $2 are carried over; a visit's date and the kept parts are re-written. */
+const REFUND_TAILS: readonly (readonly [RegExp, string])[] = [
+  [/^ It usually shows on your statement within 5-10 business days\./, " Suele aparecer en su estado de cuenta en 5 a 10 días hábiles."],
+  [/^ This was a second payment for a job that was already paid for \(or already closed\), so it went back in full\./, " Era un segundo pago por un trabajo que ya estaba pagado (o ya cerrado), así que se lo devolvimos completo."],
+  [/^ This refund doesn't include the part of the payment the dispute decision gave the Helpr\./, " Este reembolso no incluye la parte del pago que la decisión de la disputa le dio al Helpr."],
+  [/^ The other (\$[\d,.]+) of your payment was not part of this refund\. Contact support if you expected it back\./, " Los otros $1 de su pago no son parte de este reembolso. Comuníquese con soporte si esperaba que se los devolvieran."],
+  [/^ The dispute on "(.+)" was resolved in your favor\./, ' La disputa sobre "$1" se resolvió a su favor.'],
+  [/^ The dispute on "(.+)" is settled\./, ' La disputa sobre "$1" se resolvió.'],
+  [/^ The refund you and your Helpr agreed on "(.+)" is settled\./, ' El reembolso que usted y su Helpr acordaron por "$1" ya está hecho.'],
+  [/^ The Helpr was at fault, so all of your payment for the job comes back to you\./, " La culpa fue del Helpr, así que recibe de vuelta todo lo que pagó por el trabajo."],
+  [/^ The Helpr was at fault\./, " La culpa fue del Helpr."],
+  [/^ (?:The )?(\$[\d,.]+) (?:is also|your gift card paid is) back as a gift you can use on another job\./, " Los $1 de su tarjeta de regalo volvieron como un regalo que puede usar en otro trabajo."],
+  [/^ Tap to read our decision\./, " Toque para leer nuestra decisión."],
+  [/^ We couldn't book your Helpr, so you got every cent back\. Sorry about that!/, " No pudimos reservar a su Helpr, así que le devolvimos hasta el último centavo. ¡Lo sentimos!"],
+  [/^ This payment for the rest of your custom order was not needed, so all of it comes back\./, " Este pago por el resto de su pedido personalizado no hacía falta, así que se lo devolvimos completo."],
+  [/^ The visit(?: on ([^."]+?))? was already paid, so we refunded the second payment in full\./, " La visita{on} ya estaba pagada, así que le devolvimos completo el segundo pago."],
+  [/^ The visit(?: on ([^."]+?))? couldn't be booked, so we refunded what you paid for it(?: in full)?\./, " No se pudo reservar la visita{on}, así que le devolvimos lo que pagó por ella."],
+  [/^ The visit on ([^."]+?) wasn't booked because the series ended or the date changed hands after it was paid\./, " La visita{on} no se reservó porque la serie terminó o la fecha pasó a otra persona después del pago."],
+  [/^ The visit on ([^."]+?) wasn't booked because the series ended after it was charged\./, " La visita{on} no se reservó porque la serie terminó después del cobro."],
+  [/^ The visit on ([^."]+?) wasn't booked because the date changed hands after it was charged\./, " La visita{on} no se reservó porque la fecha pasó a otra persona después del cobro."],
+  // An admin's own words stay as written; the reason ends the notice, or the gift sentence follows it.
+  [/^ Reason: (.+?)\.(?=$| The \$[\d,.]+ your gift card paid )/, " Motivo: $1."],
+  // The unfilled crew spots, or a crew dispute decision, with the card's part and the gift card's part.
+  [/^ "(.+)" was finished by fewer Helprs than you paid for, so for the unfilled spots (?=\$)/, ' Menos Helprs de los que pagó terminaron "$1", así que por los lugares sin llenar '],
+  [/^ Following the dispute decision on "(.+)", (?=\$)/, ' Según la decisión de la disputa sobre "$1", '],
+  [/^(\$[\d,.]+) is being refunded to your card/, "se reembolsan $1 a su tarjeta"],
+  [/^(\$[\d,.]+) is back on your gift card balance/, "$1 vuelven al saldo de su tarjeta de regalo"],
+  [/^ and (?=\$)/, " y "],
+  [/^, including that share of the tax/, ", incluida esa parte del impuesto"],
+  [/^\.(?= |$)/, "."],
+];
+const REFUND_KEPT: readonly (readonly [RegExp, string])[] = [
+  [/^(\$[\d,.]+) for your Helpr's time/, "$1 por el tiempo de su Helpr"],
+  [/^(\$[\d,.]+) for the crew spots you closed close to the start/, "$1 por los lugares del equipo que cerró poco antes del comienzo"],
+  [/^the one-time (\$[\d,.]+) account setup fee, which is paid once and never refunded/, "el cargo único de $1 por configurar la cuenta, que se paga una sola vez y nunca se reembolsa"],
+  [/^the one-time (\$[\d,.]+) account setup fee, which is paid once: your next job won't charge it again/, "el cargo único de $1 por configurar la cuenta, que se paga una sola vez: su próximo trabajo no lo volverá a cobrar"],
+  [/^the rest of what you paid, the Helpr's pay you agreed to/, "el resto de lo que pagó, que es el pago del Helpr que usted aceptó"],
+  [/^the Helpr's share you agreed to/, "la parte del Helpr que usted aceptó"],
+  [/^the Helpr's share under the dispute decision/, "la parte del Helpr según la decisión de la disputa"],
+  [/^(?:, and | and )/, " y "],
+  [/^, /, ", "],
+];
+
+/** "your Visa ending in 4242" -> "su Visa que termina en 4242", "Apple Pay (card ending in 4242)" -> "Apple Pay (tarjeta …)". */
+function paidWithInSpanish(to: string): string {
+  return to
+    .replace("your original payment method", "su método de pago original")
+    .replace("your Link account", "su cuenta de Link")
+    .replace("your bank account", "su cuenta bancaria")
+    .replace(/^your /, "su ")
+    .replace(/(^su |\()card\b/, "$1tarjeta")
+    .replace(" ending in ", " que termina en ");
+}
+
+/** A refund notice's visit day: "Fri Dec 25", or the row's own "2026-12-25" (settleRecurringVisitCheckout). */
+function visitDayInSpanish(d: string): string {
+  const iso = d.match(/^\d{4}-(\d\d)-(\d\d)$/);
+  return iso ? `${Number(iso[2])} ${Object.values(MONTHS)[Number(iso[1]) - 1] ?? iso[1]}` : dateInSpanish(d);
+}
+
+/** Reads known pieces off the front of `text` until nothing is left; null as soon as one is unknown. */
+function piecesInSpanish(text: string, pieces: readonly (readonly [RegExp, string])[]): string | null {
+  let rest = text;
+  let out = "";
+  while (rest) {
+    // What was kept: its own list of parts, up to the full stop that ends the sentence ("$12.50" has one inside).
+    const kept = pieces === REFUND_TAILS ? rest.match(/^ This refund doesn't include (.+?)\.(?= |$)/) : null;
+    const parts = kept ? piecesInSpanish(kept[1], REFUND_KEPT) : null;
+    if (kept && parts) {
+      out += ` Este reembolso no incluye ${parts}.`;
+      rest = rest.slice(kept[0].length);
+      continue;
+    }
+    const hit = pieces.find(([re]) => re.test(rest));
+    const m = hit && rest.match(hit[0]);
+    if (!hit || !m) return null;
+    const on = m[1] ? ` del ${m[1].split(", ").map(visitDayInSpanish).join(", ")}` : "";
+    out += hit[1].replace(/\{on\}|\$1/g, (t) => (t === "$1" ? m[1] : on));
+    rest = rest.slice(m[0].length);
+  }
+  return out;
+}
+
+function refundNoticeInSpanish(text: string): string | null {
+  for (const [re, spanish] of REFUND_HEADS) {
+    const m = text.match(re);
+    if (!m) continue;
+    const tail = piecesInSpanish(text.slice(m[0].length), REFUND_TAILS);
+    if (tail === null) return null;
+    return spanish.replace(/\{what\}|\{to\}|\$1|\$4/g, (t) =>
+      t === "$1" ? m[1] : t === "$4" ? m[4] : t === "{to}" ? paidWithInSpanish(m[3]) : m[2] ? ` por "${m[2]}"` : "") + tail;
+  }
+  return null;
+}
+
 /** A server-written notice's title or message in Spanish, or the English unchanged when no known shape matches. */
 export function noticeInSpanish(text: string): string {
   if (!text) return text;
+  const refund = refundNoticeInSpanish(text);
+  if (refund !== null) return refund;
   for (const { re, tokens, spanish } of compile()) {
     const m = text.match(re);
     if (!m) continue;

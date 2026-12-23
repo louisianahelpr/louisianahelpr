@@ -101,6 +101,9 @@ const UNREACHABLE: Allowlist = {
   // for any failed read (readBlockQuote returns "failed"); block_quote_rollback is caught inside the function itself.
   block_quote: Object.fromEntries(["block_quote_rollback", "invalid_target", "job_not_cancelled", "job_not_found", "not_authenticated", "not_authorized"]
     .map((code) => [code, { reason: "no code's words at this site: readBlockQuote turns any refusal into \"failed\" and BlockUserDialog shows its one fixed lookup-failed state" }])),
+  // JOB-503 (20261222200207): what removing a crew member costs, read before the confirm step.
+  poster_remove_crew_member_quote: Object.fromEntries(["crew_already_booked", "crew_spot_already_settled", "job_not_found", "not_authenticated", "not_on_this_crew", "not_the_poster", "quote_changed", "quote_only"]
+    .map((code) => [code, { reason: "no code's words at this site: readCrewRemoveQuote turns any refusal into \"failed\" and the confirm step says it does not know the amount; quote_only is caught inside the function itself" }])),
   // DEC-604 (20261213073124): the admin problems list calls declutter_admin_problem_case(p.id) for each row it is
   // already returning, after its own admin check, so that read's problem_not_found has no row to miss.
   declutter_admin_open_problems: { problem_not_found: { reason: "declutter_admin_problem_case is called only with the id of a problem row the list is returning, after the list's own admin check" } },

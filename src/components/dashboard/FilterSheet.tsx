@@ -131,7 +131,7 @@ function RowSection({ section }: { section: FilterSheetSection }) {
           className="-mx-3 min-w-0 flex-1 text-ds-15 font-semibold text-foreground"
           trailing={
             <span className="ml-auto flex min-w-0 items-center gap-2">
-              <span className="truncate text-ds-13 font-normal text-muted-foreground" data-filter-row-value="">{section.row?.value}</span>
+              <span className="truncate text-ds-13 font-normal text-muted-foreground" title={section.row?.value} data-filter-row-value="">{section.row?.value}</span>
               <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
             </span>
           }

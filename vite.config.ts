@@ -1453,10 +1453,13 @@ export default defineConfig(({ mode, command }) => ({
               includeDependenciesRecursively: false /* deps stay with their readers */,
             },
             // supabase/functions/_shared/money.ts (src/lib/declutter/delivery.ts reads it) rides in price-words below.
-            // the post-job checkout and src/lib/cardHoldRead.ts.
+            // the post-job checkout and src/lib/cardHoldRead.ts. With it, the card-hold plan and the sales tax rules
+            // (2026-12-23, round four): shared-late took both (~27 KB raw), so guest /browse downloaded them for page
+            // meta it runs from the same chunk (291 KB gz, over its critical-path budget). Only the job checkout, the
+            // job forms and the Shops tax codes read them.
             {
               name: "card-hold-copy",
-              test: /[\\/]supabase[\\/]functions[\\/]_shared[\\/]cardHoldCopy\.ts$/,
+              test: /[\\/](supabase[\\/]functions[\\/]_shared[\\/](cardHoldCopy|cardHoldPlan|salesTax)|src[\\/]lib[\\/]salesTax)\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay with their readers */,

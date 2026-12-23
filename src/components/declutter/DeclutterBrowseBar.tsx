@@ -15,6 +15,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { ChevronRight } from "lucide-react";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
+import "@/lib/i18n/enDeclutter";
 
 export interface OriginAsk {
   origin: DeclutterOrigin;

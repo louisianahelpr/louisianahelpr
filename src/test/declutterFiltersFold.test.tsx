@@ -72,7 +72,7 @@ describe("M10: Declutter's Filters sheet opens short", () => {
   });
 
   it("a folded filter in effect opens the More filters row from the start", () => {
-    sheet({ ...NO_FILTERS, conditions: ["good"] });
+    sheet({ ...NO_FILTERS, conditions: [3] });
     expect(screen.getByRole("button", { name: "More filters" })).toHaveAttribute("aria-expanded", "true");
     expect(eyebrows()).toContain("condition");
   });

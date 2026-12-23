@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import HelpCenter, { LEGACY_TOPIC_ANCHORS, filterFaqSections } from "./HelpCenter";
 import { COMMON_PROBLEMS, FAQ_SECTIONS } from "./helpCenter/helpCenterContent";
@@ -41,9 +42,11 @@ beforeEach(() => {
 
 const renderHelp = () =>
   render(
-    <MemoryRouter initialEntries={["/help"]}>
-      <HelpCenter />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={["/help"]}>
+        <HelpCenter />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 
 // F033 (owner UI audit 11-09): the answers ran the full 1440px width (~1,250px a line). The FAQ column is capped at

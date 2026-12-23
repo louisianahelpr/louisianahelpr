@@ -201,7 +201,7 @@ describe("Stripe tax codes (ME-043)", () => {
   });
 
   // Live Stripe Tax, 2026-10-12, taxcalc_1UPcYUKp2H4b7tECOt3PgfHe ($100 lines,
-  // 314 Lynn St, Delcambre LA 70528): these came back standard_rated at 11.25%.
+  // an address in Delcambre LA 70528): these came back standard_rated at 11.25%.
   // General - Services (txcd_20030000), Installation of TPP (txcd_20020018)
   // and Repairs to Real Property (txcd_20080007) came back $0 product_exempt.
   const LA_TAXED_LABOR_CODES = new Set(["txcd_20080005", "txcd_20090006"]);

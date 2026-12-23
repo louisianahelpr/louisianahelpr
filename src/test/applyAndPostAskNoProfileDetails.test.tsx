@@ -92,7 +92,7 @@ function postForm(): ReturnType<typeof usePostJobForm> {
     categoryLabel: "Cleaning",
     category: "cleaning",
     imagePreviews: [],
-    streetAddress: "314 Lynn St",
+    streetAddress: "123 Example St",
     city: "Delcambre",
     addrState: "LA",
     zipCode: "70528",

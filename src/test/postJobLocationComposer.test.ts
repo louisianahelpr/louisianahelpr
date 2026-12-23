@@ -38,17 +38,17 @@ describe("post form location: one composer, no empty parts", () => {
   });
 
   it("a full address keeps the stored shape, ZIP cut to five digits", () => {
-    expect(composeLocationString(f("314 Lynn St", "Delcambre", "LA", "70528"))).toBe("314 Lynn St, Delcambre, LA 70528");
-    expect(composeLocationString(f("314 Lynn St", "Delcambre", "LA", "70528-1234"))).toBe("314 Lynn St, Delcambre, LA 70528");
+    expect(composeLocationString(f("123 Example St", "Delcambre", "LA", "70528"))).toBe("123 Example St, Delcambre, LA 70528");
+    expect(composeLocationString(f("123 Example St", "Delcambre", "LA", "70528-1234"))).toBe("123 Example St, Delcambre, LA 70528");
   });
 
   it("every shape it writes reads back into the same fields", () => {
     const shapes = [
-      f("314 Lynn St", "Delcambre", "LA", "70528"),
+      f("123 Example St", "Delcambre", "LA", "70528"),
       f("", "Delcambre", "LA", ""),
       f("", "Delcambre", "LA", "70528"),
-      f("314 Lynn St", "", "LA", "70528"),
-      f("314 Lynn St", "", "LA", ""),
+      f("123 Example St", "", "LA", "70528"),
+      f("123 Example St", "", "LA", ""),
     ];
     for (const s of shapes) {
       const back = parseLocationIntoFields(composeLocationString(s));

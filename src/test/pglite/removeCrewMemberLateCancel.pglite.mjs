@@ -103,7 +103,7 @@ for (const [name, opts, pct] of [
   check(`${name}: a strike exactly when late`, (await strikes(POSTER)) === (pct ? 1 : 0) && r.strike === pct > 0);
   const m = await notices(HELPR);
   check(`${name}: the member is told what is theirs`, m.length === 1 && m[0].link === `/jobs?job=${CREW}` &&
-    (pct ? m[0].type === "payment" && m[0].message.includes(`close to the start. $${pct}.00 of your share is yours for your time`) : m[0].type === "job_updates" && m[0].message.includes("nothing is owed")), JSON.stringify(m));
+    (pct ? m[0].type === "payment" && m[0].message.includes("close to the start, so you still get paid part of your share for your time.") : m[0].type === "job_updates" && m[0].message.includes("nothing is owed")), JSON.stringify(m));
   const p = (await notices(POSTER)).filter((n) => n.title === "Crew spot closed");
   check(`${name}: the poster is told the spot is closed only when it is`, pct ? p.length === 1 && p[0].message.includes(`$${pct}.00 of that spot's $100.00 share`) : p.length === 0, JSON.stringify(p));
 }

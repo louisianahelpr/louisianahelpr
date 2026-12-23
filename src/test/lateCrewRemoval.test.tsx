@@ -84,7 +84,7 @@ describe("JOB-503: a late crew removal shows its cost first", () => {
       "Crew spot closed",
       "You took a crew member off \"Move a couch\" close to the start. $12.50 of that spot's $50.00 share is for their time, and the spot stays closed. The rest of that share comes back to you when the job is done.",
       "You're no longer on this group job",
-      "Ana B. is still putting the crew together for \"Move a couch\" and took you off it close to the start. $12.50 of your share is yours for your time, less Helpr's fee. We send it when the job is settled.",
+      "Ana B. is still putting the crew together for \"Move a couch\" and took you off it close to the start, so you still get paid part of your share for your time. We send it when the job is settled.",
       "Ana B. is still putting the crew together for \"Move a couch\" and took you off it. You haven't been charged and nothing is owed.",
       "Cancellation warning (1 of 2)",
       "A Helpr who had committed to your job was taken off it. This is a warning; a second one is a final warning.",

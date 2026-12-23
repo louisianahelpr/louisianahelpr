@@ -8,8 +8,8 @@
  * @mutate src/components/declutter/SellAiDraft.tsx | CONDITION_LABEL[d.conditionStars] && wordInLang(`decl.cond.${d.conditionStars}`, CONDITION_LABEL[d.conditionStars]), | CONDITION_LABEL[d.conditionStars],
  * @mutate src/components/declutter/SellAiDraft.tsx | SIZE_LABEL[d.deliverySize] && wordInLang(`decl.size.${d.deliverySize}`, SIZE_LABEL[d.deliverySize]), | SIZE_LABEL[d.deliverySize],
  * @mutate src/components/declutter/SellAiDraft.tsx | {!oneScreen && <p className="text-ds-13 | {true && <p className="text-ds-13
- * @mutate src/lib/i18n/inLang.ts |   return w === key ? english : w; |   return english;
- * @mutate src/lib/i18n/inLang.ts |   return w === key ? english : w; |   return w;
+ * @mutate src/lib/i18n/inLang.ts |   return w === key ? fill(english, vars) : w; |   return fill(english, vars);
+ * @mutate src/lib/i18n/inLang.ts |   return w === key ? fill(english, vars) : w; |   return w;
  * @mutate src/lib/i18n/es.ts |   ...esAiDraft, |
  */
 import { afterEach, describe, expect, it } from "vitest";

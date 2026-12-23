@@ -75,7 +75,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/AdminShopsDirectory.tsx` | input×1, checkbox/switch/radio×1 | text | 100 | admin-shops-directory-shop · admin-shops-directory-hidden · admin-shops-directory-order |
 | `src/components/admin/AdminShopsHide.tsx` | textarea×1 |  | 500 |  |
 | `src/components/admin/AdminShopsOrders.tsx` | input×1, textarea×1 | radio | 500 | Loading the Shops queue · admin-shops-not-deployed · admin-shops-facilitator · admin-shops-intro · admin-shops-problem · admin-shops-problem-what · admin-shops-payout · admin-shops-payout-gave-up |
-| `src/components/admin/AdminShopsPartRefund.tsx` | input×1, textarea×1, select×1 | text | 500 | admin-shops-part-refund-sent · admin-shops-part-refund · admin-shops-part-refund-preview |
+| `src/components/admin/AdminShopsPartRefund.tsx` | input×1, textarea×1, select×1, checkbox/switch/radio×1 | text | 500 | admin-shops-part-refund-sent · admin-shops-part-refund · admin-shops-part-refund-preview · admin-shops-part-refund-again |
 | `src/components/admin/AdminShopsRefundTools.tsx` | input×3, textarea×1 | text | 500 | admin-shops-order-id · admin-shops-hand-refund |
 | `src/components/admin/AdminUserNotes.tsx` | textarea×2, select×2 |  |  | New admin note · Note category · Edit note · Delete note |
 | `src/components/admin/AdminUsers.tsx` | input×1, select×1 | search |  | Name, email, phone, job ID · Clear search · Sort by · admin-user-summaries-failed |

@@ -10,6 +10,7 @@
  * @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx | approvesAlone ? crewApprovedAloneBy(slot, job) : null | crewApprovedAloneBy(slot, job)
  * @mutate src/pages/posts/PostedJobCard.tsx | createdAt={job.created_at} | createdAt={undefined}
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | createdAt={job.created_at} | createdAt={undefined}
+ * @mutate src/pages/jobs/jobPage/useJobPage.ts | poster_completed_at, created_at, completed_at | poster_completed_at, completed_at
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -96,6 +97,9 @@ describe("JOB-508: the 24-hour approval is only promised on a crew job it covers
     for (const p of ["src/pages/posts/PostedJobCard.tsx", "src/pages/jobs/jobPage/JobPage.tsx"]) {
       expect(code(p), p).toMatch(/<GroupJobHelpers\b[^>]*createdAt=\{job\.created_at\}/);
     }
+    // The prop is empty unless the job page's party read asks for the column.
+    const party = /const PARTY_COLUMNS =\s*"([^"]+)"/.exec(code("src/pages/jobs/jobPage/useJobPage.ts"))?.[1].split(", ");
+    expect(party).toContain("created_at");
     const mine = code("src/pages/jobs/appliedJobCard/CrewMemberSection.tsx");
     expect(mine).toContain("const approvesAlone = useCrewPartApprovesAlone(job.created_at);");
     expect(mine).toContain("approvesAlone ? crewApprovedAloneBy(slot, job) : null");

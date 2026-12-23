@@ -113,7 +113,7 @@ describe("shops audit 11-08 #7: Shops emails its key events", () => {
     // The newest migration that creates the trigger, not the first one (SHO-284 added titles).
     const trig = readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort()
       .map((f) => flat(blankSqlComments(readFileSync(join(MIG_DIR, f), "utf8"))))
-      .filter((sql) => sql.includes("CREATE TRIGGER trg_email_shop_order_notice")).at(-1) ?? "";
+      .filter((sql) => sql.includes("CREATE TRIGGER trg_email_shop_order_notice")).slice(-1)[0] ?? "";
     expect(trig).toContain("CREATE TRIGGER trg_email_shop_order_notice AFTER INSERT ON public.notifications");
     expect(trig).toContain("WHEN (NEW.type = 'shops_orders' AND ( (NEW.title IN ('New order', 'New preorder', 'Payment sent') AND NEW.link LIKE '/shops/dashboard%')");
     expect(trig).toMatch(/OR \(NEW\.title IN \('Order accepted', 'Your order is ready', 'Order refunded', 'Order cancelled by the shop',[^)]*\) AND NEW\.link LIKE '\/shops\/orders%'\)/);

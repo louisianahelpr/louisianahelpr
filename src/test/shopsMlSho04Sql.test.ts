@@ -18,7 +18,7 @@ const body = (fn: string) => blankSqlComments(DEFS.get(fn)?.stmt ?? "");
 // The newest migration that creates the email trigger (comments blanked, so only a real CREATE counts).
 const MIG = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort()
   .map((f) => blankSqlComments(readFileSync(join(DIR, f), "utf8")))
-  .filter((sql) => sql.includes("CREATE TRIGGER trg_email_shop_order_notice")).at(-1) ?? "";
+  .filter((sql) => sql.includes("CREATE TRIGGER trg_email_shop_order_notice")).slice(-1)[0] ?? "";
 
 describe("SHO-311 (reverted in the landing train): the ban refusal stays on a buyer's cancel", () => {
   it("shops_buyer_cancel_order keeps its ban refusal and still checks the order is the caller's", () => {

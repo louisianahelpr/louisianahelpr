@@ -33,7 +33,7 @@ describe("the browse card keeps place, date and time; the countdown only fills s
     expect(time).not.toMatch(/\bhidden\b/);
     // Quiet list (owner 2026-12-21): the feed's row says it as plain words, in a line that wraps instead of cutting.
     const row = blankComments(readFileSync(join(process.cwd(), "src/components/dashboard/JobQuietRow.tsx"), "utf8"));
-    expect(row).toContain('node: <span data-meta-time="">{timeLabel}</span>');
+    expect(row).toContain('node: <span data-meta-time="">{rowPhrase(timeLabel)}</span>');
   });
 
   it("no materials on the browse card", () => {

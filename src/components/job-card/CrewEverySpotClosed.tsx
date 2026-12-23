@@ -9,7 +9,7 @@ export function CrewEverySpotClosed({ onCancelJob }: { onCancelJob?: () => void 
         {wordInLang("jw.crewAllClosed", "Every spot is closed, so nobody can take this job now. Cancel it to get the rest of your money back.")}
       </p>
       {onCancelJob && (
-        <Button variant="outline" size="lg" className="w-full rounded-full text-ds-15 text-destructive-ink" onClick={onCancelJob}>
+        <Button variant="outline" size="lg" className="w-full rounded-full text-destructive-ink" onClick={onCancelJob}>
           {wordInLang("jw.crewAllClosedCancel", "Cancel this job")}
         </Button>
       )}

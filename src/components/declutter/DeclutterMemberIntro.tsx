@@ -69,7 +69,7 @@ export function DeclutterMemberIntro() {
       {t("decl.memberIntro")}{" "}
       <Link to={DECLUTTER_HOW_IT_WORKS_PATH} className="link-standard font-semibold" data-declutter-how-link="">{t("decl.memberIntroHow")}</Link>
     </p>
-    <Button type="button" variant="ghost" size="icon" className="-mr-2 -mt-3 shrink-0 text-muted-foreground" aria-label={t("decl.memberIntroClose")} onClick={close}>
+    <Button type="button" variant="ghost" size="icon" className="ctl-exit -mr-2 -mt-3 shrink-0 text-muted-foreground" aria-label={t("decl.memberIntroClose")} onClick={close}>
       <X className="h-4 w-4" aria-hidden />
     </Button>
     </div>

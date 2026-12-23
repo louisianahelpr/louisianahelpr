@@ -36,5 +36,5 @@ export function useMyFinalWarningUntil(userId: string | null | undefined, enable
     };
   }, [ask, userId]);
 
-  return ask && got?.userId === userId ? got.until : null;
+  return ask && got && got.userId === userId ? got.until : null;
 }

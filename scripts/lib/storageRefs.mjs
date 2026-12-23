@@ -73,6 +73,7 @@ export const STORAGE_REFERENCE_COLUMNS = [
   { table: "shop_item_photos", column: "storage_path", array: false, bucket: "job-photos", writer: "src/lib/shops/items.ts addShopItemPhoto -> shops_add_item_photo RPC (path <uid>/shop-items/<item id>/<file>)" },
   // Shops digital downloads (20261108182917): the private shop-digital bucket; the row's path is written by SQL.
   { table: "shop_item_files", column: "storage_path", array: false, bucket: "shop-digital", writer: "supabase/functions/shop-digital upload_url -> shops_digital_file_begin RPC (path <uid>/<item id>/<file id>.<ext>)" },
+  { table: "shop_order_digital_files", column: "storage_path", array: false, bucket: "shop-digital", writer: "shop_order_keep_digital_files trigger (20261222200305), the file a buyer paid for, kept after the shop takes it off the item; once the order is refunded its file may be erased while the row stays, so a missing file on a refunded order is expected" },
   { table: "shop_custom_request_photos", column: "path", array: false, bucket: "shop-request-photos", writer: "shops_custom_request_photo_slot RPC (path <uid>/shop-requests/<request>/<uuid>, 20261222070303)" },
   { table: "maintenance_request_photos", column: "storage_path", array: false, bucket: "user-documents", writer: "rentals_file_request RPC (path <uid>/rentals/requests/<batch>/<file>; src/lib/rentals/api.ts uploads it)" },
   { table: "rental_properties", column: "ownership_proof_path", array: false, bucket: "user-documents", writer: "rentals_submit_ownership_proof RPC (path <uid>/rentals/<property>/<file>; src/lib/rentals/api.ts uploads it)" },
@@ -100,6 +101,8 @@ export const NOT_STORAGE_COLUMNS = {
   "wish_link_requests.url_key": "Santa wish links (20261121221514): a normalised text key of the pasted link (wish_link_url_key) used to dedupe requests, not a file reference",
   "shop_photo_byte_checks.storage_path": "Q1956 (20261112095000): a one-use stamp that the shop-photo-check edge function read this object's bytes; the photo itself is in shop_photos / shop_item_photos (checked above), the row is deleted at attach and a day-old one by the next stamp, so it never serves or keeps a file",
   "shop_item_files.file_name": "the name a buyer's download is saved as (Content-Disposition), not a storage path: the object is at shop_item_files.storage_path",
+  "shop_order_digital_files.file_name": "the name a buyer's download is saved as, copied from shop_item_files at the sale (20261222200305), not a storage path: the object is at shop_order_digital_files.storage_path",
+  "shop_order_digital_files.file_id": "the shop_item_files row id at the time of sale (20261222200305), a uuid key, not a file reference",
   "profile_job_photos.photo_path": "a copy of one path in jobs.proof_after_urls or group_job_helpers.proof_after_urls (both checked above): a Helpr's pick for their public page (20261105172514), shown only while it is still one of that job's after photos, so a missing file is already found through the job",
   "declutter_wanted.photo_added_at": "a timestamp: when the newest photo was added (20261030225143), not a file reference",
   "job_continue_days.done_without_new_photo_at": "a timestamp: when a continue day was marked done without a new after photo (20261108160000), not a file reference",

@@ -74,7 +74,7 @@ describe("Q4-68: paying to post, Review", () => {
 
   it("FTU-0280: still held while saving (the only greyed states are busy, gift loading, age, tiny gift tax)", () => {
     render(<CheckoutStepView form={makeForm({ ...plain, saving: true })} />);
-    expect(screen.getAllByRole("button").find((b) => /Processing/.test(b.textContent ?? ""))).toBeDisabled();
+    expect(screen.getAllByRole("button").find((b) => /Opening secure checkout/.test(b.textContent ?? ""))).toBeDisabled();
   });
 
   it("FTU-0286 / JOB-114: a first post's Review says the hold once, ending 'until you approve the work'", () => {

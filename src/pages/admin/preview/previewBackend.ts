@@ -39,7 +39,7 @@ export interface PreviewBackendOptions {
 }
 
 /** RPCs that only read. Everything else is treated as an action and never sent. */
-const READ_RPC = /^(get_|list_|fetch_|can_|is_|has_|count_|check_|search_)|_candidates$|_state$|_stats$/;
+const READ_RPC = /^(get_|list_|fetch_|can_|is_|has_|count_|check_|search_)|_candidates$|_state$|_stats$|_spot_count$/;
 const OWN_ROW_TABLES = new Set(["profiles", "user_roles"]);
 /** The admin's own feature switches: sent, so the page draws with the switches the app really has on. */
 const PASS_THROUGH_RPC = new Set(["feature_switches_for_me"]);
@@ -120,6 +120,9 @@ function rpcAnswer(name: string, body: Record<string, unknown>, s: PreviewSample
       // Job visits (owner 12-09): no sample stage has a visit asked, so the open job's visit panel reads none (the
       // Helpr's "Ask to see the job first" row, the poster's nothing).
       return [];
+    case "crew_closed_spot_count":
+      // JOB-503: no sample stage has a spot the customer closed. A read, though its name has no read prefix.
+      return 0;
     case "get_jobs_for_my_applications":
       return !s.party && s.applications.some((a) => a.helper_id === s.userId) ? [{ ...s.job }] : [];
     default:

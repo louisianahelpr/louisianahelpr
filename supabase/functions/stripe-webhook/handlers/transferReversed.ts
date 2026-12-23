@@ -44,6 +44,13 @@ export async function handleTransferReversed(
     return;
   }
 
+  // OUR OWN reversal of a delivery tip the customer's bank took back (_tipDispute.ts). Its transfer names the delivery's
+  // payout row, so the hold below would freeze the Helpr's whole delivery pay. A failed lookup answers false and holds.
+  if (transfer.metadata?.kind === "helpr_task_payout" && transfer.metadata?.tip_id && await isHeldTipReversal(supabase, transfer.id)) {
+    logStep("Transfer reversed by a delivery tip's chargeback", { transferId: transfer.id });
+    return;
+  }
+
   // DEC-283: a Declutter, Shops or delivery Helpr payout has no payout_transfers row. Hold its own row for review.
   if (await holdDeclutterTransfer(transfer, "reversed", { supabase, logStep })) return;
 

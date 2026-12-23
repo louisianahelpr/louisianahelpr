@@ -1706,6 +1706,50 @@ describe("process-scheduled-payouts: a payout is held, not attempted, unless Str
       expect(heldAlert()).toBeUndefined();
     });
 
+    // FTU-0805: an attempt made in whole dollars before the deploy, picked up
+    // in exact cents after it. This lane already recovers; these prove it.
+    it("a claim priced in whole dollars whose transfer went out is adopted at that amount, never re-sent in exact cents (FTU-0805)", async () => {
+      const amount = await cleanAmount();
+      const old = amount - 37;
+      seedPayableJob(scenario, { profile: { onboarding_fee_paid: true } });
+      stripeMock.accounts.retrieve.mockResolvedValue(PAYABLE_CONNECT_ACCOUNT);
+      scenario.reads.payout_transfers = { rows: [orphan(old)] };
+      stripeMock.transfers.list.mockResolvedValue({
+        data: [{ id: "tr_release", amount: old, amount_reversed: 0, destination: "acct_helper", metadata: { job_id: "job-1", helper_id: "helper-1" } }],
+      });
+      await run();
+      expect(stripeMock.transfers.create).not.toHaveBeenCalled();
+      const settle = scenario.writes.find((w) => w.table === "payout_transfers" && w.op === "update");
+      expect((settle?.payload as Record<string, unknown>)?.stripe_transfer_id).toBe("tr_release");
+    });
+
+    // @mutate supabase/functions/process-scheduled-payouts/index.ts |         const idempotencyKey = failedCount > 0 |         const idempotencyKey = failedCount > 99
+    it("a claim whose key was used for another amount is marked failed, and the next run pays once under a new key (FTU-0805)", async () => {
+      const amount = await cleanAmount();
+      const seed = (row: Record<string, unknown>) => {
+        seedPayableJob(scenario, { profile: { onboarding_fee_paid: true } });
+        stripeMock.accounts.retrieve.mockResolvedValue(PAYABLE_CONNECT_ACCOUNT);
+        scenario.reads.payout_transfers = { rows: [row] };
+        stripeMock.transfers.list.mockResolvedValue({ data: [] });
+      };
+      seed(orphan(amount - 37));
+      stripeMock.transfers.create.mockRejectedValueOnce(Object.assign(
+        new Error("Keys for idempotent requests can only be used with the same parameters"),
+        { type: "StripeIdempotencyError", statusCode: 400 },
+      ));
+      await run();
+      expect(stripeMock.transfers.create).toHaveBeenCalledTimes(1);
+      const firstKey = (stripeMock.transfers.create.mock.calls[0][1] as { idempotencyKey: string }).idempotencyKey;
+      expect(scenario.writes.some((w) => w.table === "payout_transfers" && (w.payload as Record<string, unknown>).status === "failed")).toBe(true);
+
+      resetSupabaseMock(); resetStripeMock(); resetSharedMocks();
+      seed({ ...orphan(amount - 37), status: "failed" });
+      await run();
+      expect(stripeMock.transfers.create).toHaveBeenCalledTimes(1);
+      expect(stripeMock.transfers.create.mock.calls[0][0].amount).toBe(amount);
+      expect((stripeMock.transfers.create.mock.calls[0][1] as { idempotencyKey: string }).idempotencyKey).toBe(`${firstKey}-r1`);
+    });
+
     it("a NON-matching unrecorded transfer is not adopted early: the gate still holds, nothing moves", async () => {
       const amount = await cleanAmount();
       seedPayableJob(scenario, { profile: { onboarding_fee_paid: true } });

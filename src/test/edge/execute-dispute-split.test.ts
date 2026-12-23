@@ -1801,6 +1801,49 @@ describe("execute-dispute-split edge function", () => {
       expect(writesTo("disputes").pop()).toMatchObject({ execution_status: "failed" });
     });
 
+    // FTU-0805: a split tried in whole dollars before the deploy and in exact
+    // cents after it is the same key with another amount.
+    const keyUsed = () => Object.assign(new Error("Keys for idempotent requests can only be used with the same parameters"), { type: "StripeIdempotencyError", statusCode: 400 });
+    const transferCalls = () => stripeMock.transfers.create.mock.calls as unknown as Array<[{ amount: number }, { idempotencyKey: string }]>;
+
+    // @mutate supabase/functions/execute-dispute-split/index.ts |         if (!isKeyUsedForAnotherRequest(first)) throw first; |         throw first;
+    it("a key Stripe already used for another amount, with no earlier transfer: pays once under a key naming the amount (FTU-0805)", async () => {
+      seedExecutable(scenario, { helperShare: 0.6 });
+      stripeMock.transfers.create.mockRejectedValueOnce(keyUsed());
+      const fn = await load();
+      const res = await invoke(fn);
+      expect(res.status).toBe(200);
+      expect(transferCalls()).toHaveLength(2);
+      const [first, second] = transferCalls();
+      expect(second[0]).toEqual(first[0]);
+      expect(second[1].idempotencyKey).toBe(`${first[1].idempotencyKey}-a${first[0].amount}`);
+      expect(scenario.writes!.filter((w) => w.table === "payout_transfers" && w.op === "insert")).toHaveLength(1);
+    });
+
+    // @mutate supabase/functions/execute-dispute-split/index.ts | if (!earlier \|\| earlier.has_more \|\| earlier.data.some((t: Stripe.Transfer) => t.metadata?.dispute_id === disputeId)) throw first; | if (!earlier) throw first;
+    // @mutate supabase/functions/execute-dispute-split/index.ts | if (!earlier \|\| earlier.has_more | if (earlier?.has_more
+    it("the same error sends nothing more when the earlier transfer exists, the list is cut off or unreadable, or the key is in use now", async () => {
+      const cases: Array<[string, () => void]> = [
+        ["exists", () => stripeMock.transfers.list.mockResolvedValue({ data: [{ id: "tr_old", amount: 100, metadata: { dispute_id: DISPUTE_ID } }], has_more: false })],
+        ["cut off", () => stripeMock.transfers.list.mockResolvedValue({ data: [], has_more: true })],
+        ["unreadable", () => stripeMock.transfers.list.mockResolvedValueOnce({ data: [] }).mockRejectedValue(Object.assign(new Error("no access"), { type: "StripePermissionError" }))],
+        ["in use", () => stripeMock.transfers.list.mockResolvedValue({ data: [], has_more: false })],
+      ];
+      for (const [name, arrange] of cases) {
+        resetSupabaseMock(); resetStripeMock(); resetSharedMocks();
+        seedExecutable(scenario, { helperShare: 0.6 });
+        arrange();
+        stripeMock.transfers.create.mockRejectedValueOnce(
+          name === "in use" ? Object.assign(new Error("in progress"), { type: "StripeIdempotencyError", statusCode: 409, code: "idempotency_key_in_use" }) : keyUsed(),
+        );
+        const fn = await load();
+        const res = await invoke(fn);
+        expect(res.status, name).toBe(502);
+        expect(transferCalls(), name).toHaveLength(1);
+        expect(scenario.rpcCalls!.some((c) => c.name === "release_dispute_settlement_claim"), name).toBe(false);
+      }
+    });
+
     it("gives the claim back when Stripe DEFINITELY refused the transfer (round 5, MEDIUM-1)", async () => {
       seedExecutable(scenario, { helperShare: 0.6 });
       stripeMock.transfers.create.mockRejectedValueOnce(Object.assign(new Error("insufficient funds"), { type: "StripeInvalidRequestError" }));

@@ -9,7 +9,8 @@
  * @mutate src/components/admin/adminPayoutBatches/denyRefunds.ts |     if (answer?.refunded !== true) throw new Error("Couldn’t refund this job. Try again."); |
  * @mutate src/components/admin/adminPayoutBatches/denyRefunds.ts |     if (job?.payment_status === "refunded") return null; |
  * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | filter((j) => !j.crew && !done.has(j.id)) | filter((j) => !done.has(j.id))
- * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | (denied ? "No refund to send" : "Deny with no refund?") | "Deny with no refund?"
+ * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | !denied ? "Deny with no refund?" : byHand | true ? "Deny with no refund?" : byHand
+ * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | byHand.length > 0 ? "Refund by hand" | byHand.length < 0 ? "Refund by hand"
  * @mutate src/components/admin/adminPayoutBatches/DenyPayoutDialog.tsx | body={denied ? "The denial is saved. | body={!denied ? "The denial is saved.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -159,6 +160,12 @@ describe("JOB-576: Deny refunds the customer after a confirm step", () => {
     expect(await screen.findByText("No refund to send")).toBeTruthy();
     expect(screen.queryByText("Deny with no refund?")).toBeNull();
     first.unmount();
+    // Only a crew job left: someone still has to refund it by hand, so the title never says there is nothing to send.
+    jobs = [{ ...job("j2", "Haul the brush"), is_group_job: true }];
+    const crew = open(true);
+    expect(await screen.findByText("Refund by hand")).toBeTruthy();
+    expect(screen.queryByText("No refund to send")).toBeNull();
+    crew.unmount();
     jobIdsError = { message: "boom" };
     open(true);
     expect(await screen.findByText(/The denial is saved/)).toBeTruthy();

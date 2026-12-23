@@ -367,7 +367,7 @@ serve(async (req) => {
       heldTipNotRecorded: new Check(
         "held_tip_not_recorded",
         "critical",
-        `A paid tip's charge at Stripe sent nothing to the Helpr (no transfer destination, not refunded in full), and the tip has no tip_hold_redrives row, so nothing will ever send it: the customer was charged and the Helpr is owed the tip. Add the waiting row for this tips.id (held_for 'no_bank', status 'reversed', no transfer_id, amount_cents = the tip less refunded_to_customer, tip_source 'job', stripe_mode of the charge); process-scheduled-payouts then sends it once the Helpr has a bank. Check Stripe first that no transfer was already made by hand.`,
+        `A paid tip's charge at Stripe sent nothing to the Helpr (no transfer destination, not refunded in full), and the tip has no tip_hold_redrives row, so nothing will ever send it: the customer was charged and the Helpr is owed the tip. Add the waiting row for this tips.id (held_for 'no_bank', status 'reversed', no transfer_id, amount_cents = the tip less any part of refunded_to_customer that came out of the tip and not the card fee the customer paid on top; add no row when nothing of the tip is left, tip_source 'job', stripe_mode of the charge); process-scheduled-payouts then sends it once the Helpr has a bank. Check Stripe first that no transfer was already made by hand.`,
       ),
       cancellationFee: new Check(
         "cancellation_fee_mismatch",

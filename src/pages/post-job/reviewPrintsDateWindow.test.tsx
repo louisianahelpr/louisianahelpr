@@ -33,7 +33,7 @@ vi.mock("@/hooks/useStripeSalesTax", () => ({
 function makeForm(over: Record<string, unknown> = {}): ReturnType<typeof usePostJobForm> {
   return {
     setStep: vi.fn(), title: "Clean my kitchen", description: "Counters, floor and the stove top.", categoryLabel: "Cleaning",
-    category: "cleaning", imagePreviews: [], streetAddress: "314 Lynn St", city: "Delcambre", addrState: "LA", zipCode: "70528",
+    category: "cleaning", imagePreviews: [], streetAddress: "123 Example St", city: "Delcambre", addrState: "LA", zipCode: "70528",
     dateNeeded: "2026-11-05", dateWindowEnd: null, startTime: "09:00", estimatedHours: "", isFlexibleSchedule: true, specialRequirements: "",
     isRecurring: false, recurrenceInterval: "", recurrenceEndDate: "", recurrenceDays: [], recurrenceWeeks: 0,
     isGroupJob: false, helpersNeeded: "2",

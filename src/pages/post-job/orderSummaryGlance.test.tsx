@@ -29,7 +29,7 @@ function makeForm(): ReturnType<typeof usePostJobForm> {
     categoryLabel: "Cleaning",
     category: "cleaning",
     imagePreviews: [],
-    streetAddress: "314 Lynn St",
+    streetAddress: "123 Example St",
     city: "Delcambre",
     addrState: "LA",
     zipCode: "70528",
@@ -124,7 +124,7 @@ describe("Order Summary review card (owner 2026-10-01)", () => {
     render(<CheckoutStepView form={makeForm()} />);
     const loc = glanceRows().find((r) => /Location/.test((r.children[0] as HTMLElement).textContent ?? ""));
     expect(loc).toBeDefined();
-    expect((loc!.children[1] as HTMLElement).textContent?.trim()).toBe("314 Lynn St, Delcambre, LA 70528");
+    expect((loc!.children[1] as HTMLElement).textContent?.trim()).toBe("123 Example St, Delcambre, LA 70528");
     for (const row of glanceRows()) expect(row.textContent).not.toMatch(/parish/i);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Owner 2026-11-01 (checkout screenshot): "Deliver to" was a plain box; "314 Lynn Street" + Get price said "We couldn't
+ * Owner 2026-11-01 (checkout screenshot): "Deliver to" was a plain box; "123 Example Street" + Get price said "We couldn't
  * find that address". It is now the app's shared address search (AddressAutocomplete, as SellerAddressField uses it),
  * and a pick hands the WHOLE address on at once, so the price is asked for an address Apple already found. Driven through
  * the real AddressAutocomplete with a stand-in for Apple's search (sellerAddressField.test.tsx's pattern).
@@ -18,12 +18,12 @@ vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: 
 
 import { DropoffAddressField, dropoffLine } from "./DropoffAddressField";
 
-const LYNN = {
-  displayLines: ["314 Lynn St", "New Iberia, LA"],
-  place: { subThoroughfare: "314", thoroughfare: "Lynn St", locality: "New Iberia", administrativeAreaCode: "LA", postCode: "70560", coordinate: { latitude: 30.0, longitude: -91.8 } },
+const PLACE = {
+  displayLines: ["123 Example St", "New Iberia, LA"],
+  place: { subThoroughfare: "123", thoroughfare: "Example St", locality: "New Iberia", administrativeAreaCode: "LA", postCode: "70560", coordinate: { latitude: 30.0, longitude: -91.8 } },
 };
 class FakeSearch {
-  autocomplete(_q: string, cb: (e: Error | null, d: { results: unknown[] }) => void) { cb(null, { results: [LYNN] }); }
+  autocomplete(_q: string, cb: (e: Error | null, d: { results: unknown[] }) => void) { cb(null, { results: [PLACE] }); }
   search(r: { place: Record<string, unknown> }, cb: (e: Error | null, d: { places: Record<string, unknown>[] }) => void) { cb(null, { places: [r.place] }); }
 }
 beforeEach(() => {
@@ -37,15 +37,15 @@ describe("Deliver to is the shared address search", () => {
     const picked = vi.fn();
     let value = "";
     const { rerender } = render(<DropoffAddressField id="d1" value={value} onTyped={(v) => { value = v; }} onPicked={picked} />);
-    fireEvent.change(screen.getByLabelText("Deliver to"), { target: { value: "314 Lynn" } });
+    fireEvent.change(screen.getByLabelText("Deliver to"), { target: { value: "123 Example" } });
     rerender(<DropoffAddressField id="d1" value={value} onTyped={(v) => { value = v; }} onPicked={picked} />);
-    fireEvent.click(await screen.findByText("314 Lynn St"));
-    await waitFor(() => expect(picked).toHaveBeenCalledWith("314 Lynn St, New Iberia, LA 70560"));
+    fireEvent.click(await screen.findByText("123 Example St"));
+    await waitFor(() => expect(picked).toHaveBeenCalledWith("123 Example St, New Iberia, LA 70560"));
     expect(screen.getByRole("button", { name: /use my current location/i })).toBeTruthy();
   });
 
   it("the line: whole, a town never twice, Louisiana as LA", () => {
-    expect(dropoffLine("314 Lynn St", "New Iberia", "Louisiana", "70560")).toBe("314 Lynn St, New Iberia, LA 70560");
+    expect(dropoffLine("123 Example St", "New Iberia", "Louisiana", "70560")).toBe("123 Example St, New Iberia, LA 70560");
     expect(dropoffLine("New Iberia", "New Iberia", "LA", "")).toBe("New Iberia, LA");
   });
 

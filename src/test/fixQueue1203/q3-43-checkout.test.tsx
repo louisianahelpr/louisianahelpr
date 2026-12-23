@@ -48,7 +48,7 @@ function picker(over: Partial<Parameters<typeof SellerDeliveryPicker>[0]> = {}) 
   return render(
     <QueryClientProvider client={qc}>
       <SellerDeliveryPicker sellerId="s1" offer={OFFER} state="pick" slot={null} onSlot={() => {}} onOffer={() => {}}
-        handoff={null} onHandoff={() => {}} checked="314 Lynn St, New Iberia, LA 70560" onChecked={() => {}} {...over} />
+        handoff={null} onHandoff={() => {}} checked="123 Example St, New Iberia, LA 70560" onChecked={() => {}} {...over} />
     </QueryClientProvider>,
   );
 }

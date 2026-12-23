@@ -33,7 +33,7 @@ const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i
 function makeForm(over: Record<string, unknown> = {}): ReturnType<typeof usePostJobForm> {
   return {
     setStep: vi.fn(), setFormPage: vi.fn(), setCategoryGroup: vi.fn(), title: "Fix a lawn mower", description: "Won't start.",
-    categoryLabel: "Auto repair", category: "auto_repair", imagePreviews: [], streetAddress: "314 Lynn St", city: "Delcambre",
+    categoryLabel: "Auto repair", category: "auto_repair", imagePreviews: [], streetAddress: "123 Example St", city: "Delcambre",
     addrState: "LA", zipCode: "70528", dateNeeded: "2026-12-10", startTime: "09:00", estimatedHours: "", isFlexibleSchedule: false,
     specialRequirements: "", isRecurring: false, recurrenceInterval: "", recurrenceEndDate: "", recurrenceDays: [], recurrenceWeeks: 0,
     isUrgent: false, urgentFeeNum: 0, budgetNum: 100, helprActivity: null, customerFeeAmount: 0, onboardingFeeAmount: 0,

@@ -1,8 +1,8 @@
 /**
- * "Deliver to" for Helpr delivery and seller delivery at checkout (owner 2026-11-01, screenshot: typing "314 Lynn
+ * "Deliver to" for Helpr delivery and seller delivery at checkout (owner 2026-11-01, screenshot: typing "123 Example
  * Street" and Get price said "We couldn't find that address"). The app's shared address search
  * (postjob/AddressAutocomplete, as SellerAddressField and Post a Job's AddressBlock use it) with "Use my current
- * location", so the buyer picks a whole address ("314 Lynn St, New Iberia, LA 70560") instead of free text. A pick
+ * location", so the buyer picks a whole address ("123 Example St, New Iberia, LA 70560") instead of free text. A pick
  * hands that whole address on at once (`onPicked`), so the caller prices it without another tap. The server still
  * geocodes the address itself (declutter-checkout delivery_quote): a buyer never sends the point the price is
  * measured from. While Apple's search can't be used, the same box takes a typed address, as before.
@@ -11,7 +11,7 @@ import { AddressAutocomplete } from "@/components/postjob/AddressAutocomplete";
 import { CurrentLocationPill } from "@/components/postjob/CurrentLocationPill";
 import { wordInLang } from "@/lib/i18n/inLang";
 
-/** "314 Lynn St, New Iberia, LA 70560": a pick's parts as one line, a town never said twice. */
+/** "123 Example St, New Iberia, LA 70560": a pick's parts as one line, a town never said twice. */
 export function dropoffLine(street: string, city: string, state: string, zip: string): string {
   const st = /^louisiana$/i.test(state.trim()) ? "LA" : state.trim();
   const stateZip = [st, zip.trim()].filter(Boolean).join(" ");

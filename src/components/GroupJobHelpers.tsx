@@ -4,7 +4,6 @@ import { formatName } from "@/lib/utils";
 import { CheckCircle2, MessageCircle, UserMinus, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { report } from "@/lib/errorLogger";
-import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { useQueryClient } from "@tanstack/react-query";
 import { MapPin } from "lucide-react";
@@ -22,6 +21,9 @@ import type { GroupHelper } from "./groupHelper";
 import UserAvatar from "@/components/UserAvatar";
 import { Link, useInRouterContext } from "react-router-dom";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { CrewNoShowConfirm, CrewWorkConfirm } from "@/components/job-card/CrewConfirmDialogs";
+import { CrewEverySpotClosed } from "@/components/job-card/CrewEverySpotClosed";
+import { CrewOpenSpotsRow } from "@/components/job-card/CrewOpenSpotsRow";
 import { CrewHowItWorks } from "@/components/job-card/CrewHowItWorks";
 import { crewNoShowShareBack, crewShareBack } from "@/lib/crewMoneyCopy";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -507,20 +509,7 @@ export function GroupJobHelpers({
         </div>
       )}
 
-      {/* JOB-534 (audit 1216): one row per unfilled seat put a wall of identical "Open spot" rows (about 560px for a
-          crew of 10) over the Applicants button. One row now: up to 4 overlapping dashed circles and the count. */}
-      {remaining > 0 && (
-        <div data-open-spots="" className="flex min-h-14 items-center gap-3 py-1">
-          <span aria-hidden className="flex shrink-0 -space-x-4">
-            {Array.from({ length: Math.min(remaining, 4) }, (_, i) => (
-              <span key={i} className="h-10 w-10 rounded-full border-2 border-dashed border-border bg-card" />
-            ))}
-          </span>
-          <span className="text-ds-15 font-semibold text-muted-foreground">
-            {remaining === 1 ? wordInLang("jw.crewOpenSpot", "1 open spot") : wordInLang("jw.crewOpenSpots", `${remaining} open spots`, { n: remaining })}
-          </span>
-        </div>
-      )}
+      <CrewOpenSpotsRow remaining={remaining} />
       {/* How a crew works, from the real rules: ONE Approve & Pay pays every member on the roster their frozen share
           (process-scheduled-payouts pays each group_job_helpers row its share_cents; no per-member confirm is read,
           lead trace 2026-10-29, audit A2-B10; the old line said "Each Helpr is paid on their own when you confirm"),
@@ -552,18 +541,7 @@ export function GroupJobHelpers({
         </div>
       )}
 
-      {everySpotClosed && (
-        <div data-crew-every-spot-closed="" className="space-y-2">
-          <p className="text-ds-13 text-muted-foreground">
-            {wordInLang("jw.crewAllClosed", "Every spot is closed, so nobody can take this job now. Cancel it to get the rest of your money back.")}
-          </p>
-          {onCancelJob && (
-            <Button variant="outline" size="lg" className="w-full rounded-full text-ds-15 text-destructive-ink" onClick={onCancelJob}>
-              {wordInLang("jw.crewAllClosedCancel", "Cancel this job")}
-            </Button>
-          )}
-        </div>
-      )}
+      {everySpotClosed && <CrewEverySpotClosed onCancelJob={onCancelJob} />}
 
       {pendingRemoval && (
         <Suspense fallback={null}>
@@ -582,23 +560,15 @@ export function GroupJobHelpers({
         </Suspense>
       )}
 
-      <BrandConfirmDialog
+      <CrewWorkConfirm
         open={pendingApproval !== null}
-        onOpenChange={(next) => { if (!next) setPendingApproval(null); }}
-        title="Confirm their work?"
-        description={
-          <>
-            {pendingApproval?.helperName || "This Helpr"} marked their part done. Confirm only if it is: they&apos;re paid
-            their share on their own {STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days from now, and it can&apos;t be taken back.
-          </>
-        }
-        primaryLabel="Confirm work"
+        name={pendingApproval?.helperName}
+        onClose={() => setPendingApproval(null)}
         onPrimary={() => {
           const target = pendingApproval;
           setPendingApproval(null);
           if (target) void approveWork(target);
         }}
-        secondaryLabel="Cancel"
       />
 
       <ArriveConfirm
@@ -612,25 +582,15 @@ export function GroupJobHelpers({
         }}
       />
 
-      <BrandConfirmDialog
+      <CrewNoShowConfirm
         open={pendingNoShow !== null}
-        onOpenChange={(next) => { if (!next) setPendingNoShow(null); }}
-        title="Report a no-show?"
-        description={
-          <>
-            {pendingNoShow?.helperName || "This Helpr"} will be taken off the crew, won't be paid, and gets a
-            no-show on their record. {crewNoShowShareBack()} The rest of your crew is paid as usual.
-          </>
-        }
-        primaryLabel="Report no-show"
-        primaryTone="sienna"
-        primaryHaptic="warning"
+        name={pendingNoShow?.helperName}
+        onClose={() => setPendingNoShow(null)}
         onPrimary={() => {
           const target = pendingNoShow;
           setPendingNoShow(null);
           if (target) void reportNoShow(target);
         }}
-        secondaryLabel="Cancel"
       />
     </div>
   );

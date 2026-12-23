@@ -11,8 +11,9 @@ export const CREW_HOW_SEEN_KEY = "helpr_crew_how_seen";
  * "approve" before "Confirm work", left out the arrival step and called the chip "Didn't show" while the owner kept
  * the Jobs button "No-show" (OWNER-DECISIONS 2026-12-01). Open the first time, then folded under its title.
  * `payoutDays` is STANDARD_PAYOUT_DAYS_AFTER_APPROVAL (the caller already imports it).
+ * `approvesAlone`: useCrewPartApprovesAlone. A crew job posted before that rule never reads about the 24 hours.
  */
-export function CrewHowItWorks({ payoutDays }: { payoutDays: number }) {
+export function CrewHowItWorks({ payoutDays, approvesAlone }: { payoutDays: number; approvesAlone: boolean }) {
   const [firstTime] = useState(() => safeStorage.getItem(CREW_HOW_SEEN_KEY) !== "1");
   useEffect(() => {
     safeStorage.setItem(CREW_HOW_SEEN_KEY, "1");
@@ -20,7 +21,9 @@ export function CrewHowItWorks({ payoutDays }: { payoutDays: number }) {
   const steps = [
     wordInLang("jw.crewHow1", "Each Helpr accepts their own spot."),
     wordInLang("jw.crewHow2", "On the day, tap Confirm they've arrived when each one gets there. You don't need to when their location already shows they're there."),
-    wordInLang("jw.crewHow3", `When a Helpr marks their part done, check it and tap Confirm work. They're paid ${payoutDays} days later. If you don't, their part is approved on its own after 24 hours.`, { days: payoutDays }),
+    approvesAlone
+      ? wordInLang("jw.crewHow3", `When a Helpr marks their part done, check it and tap Confirm work. They're paid ${payoutDays} days later. If you don't, their part is approved on its own after 24 hours.`, { days: payoutDays })
+      : wordInLang("jw.crewHow3Tap", `When a Helpr marks their part done, check it and tap Confirm work. They're paid ${payoutDays} days later.`, { days: payoutDays }),
     `${wordInLang("jw.crewHow4", "If someone doesn't come, tap No-show 30 minutes after the start. They aren't paid.")} ${crewNoShowShareBack()}`,
   ];
   return (

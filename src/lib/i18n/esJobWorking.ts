@@ -347,6 +347,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.crewHow1": "Cada Helpr acepta su propio lugar.",
   "jw.crewHow2": "Ese día, toque \"Confirm they've arrived\" cuando cada uno llegue. No hace falta si su ubicación ya muestra que está ahí.",
   "jw.crewHow3": "Cuando un Helpr marca su parte como hecha, revísela y toque \"Confirm work\". Se le paga {days} días después. Si no lo hace, su parte se aprueba sola después de 24 horas.",
+  "jw.crewHow3Tap": "Cuando un Helpr marca su parte como hecha, revísela y toque \"Confirm work\". Se le paga {days} días después.",
   "jw.crewConfirmBy": "Confirme su trabajo antes del {when}, o su parte se aprueba sola. Si algo está mal, reporte un problema antes.",
   "jw.crewDoneBy": "Su parte está hecha. Ahora la persona que publicó el trabajo confirma su trabajo. Si no lo hace antes del {when}, se aprueba solo.",
   "jw.crewDoneWait": "Su parte está hecha. Ahora la persona que publicó el trabajo confirma su trabajo.",

@@ -5,7 +5,7 @@
 // @mutate src/lib/crewLifecycle.ts | + APPROVAL_WINDOW_HOURS * 3_600_000 | + 72 * 3_600_000
 // @mutate src/lib/crewLifecycle.ts |   if (job.helper_completed_at && Date.parse(slot.helper_completed_at) >= Date.parse(job.helper_completed_at)) return null;\n | \n
 // @mutate src/components/GroupJobHelpers.tsx | {confirmByNote(h) && ( | {false && (
-// @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx |   const approvedAloneBy = crewApprovedAloneBy(slot, job); |   const approvedAloneBy = null as string \| null;
+// @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx |   const approvedAloneBy = approvesAlone ? crewApprovedAloneBy(slot, job) : null; |   const approvedAloneBy = null as string \| null;
 // @mutate supabase/functions/_shared/noticeEs.ts |   ['Your work was approved', 'Se aprobó su trabajo'],\n | \n
 import { afterEach, describe, expect, it } from "vitest";
 import { act } from "@testing-library/react";
@@ -48,7 +48,7 @@ describe("JOB-508: an early finisher is approved on their own", () => {
     const poster = blankComments(readFileSync("src/components/GroupJobHelpers.tsx", "utf8"));
     expect(poster).toContain("{confirmByNote(h) && (");
     const mine = blankComments(readFileSync("src/pages/jobs/appliedJobCard/CrewMemberSection.tsx", "utf8"));
-    expect(mine).toContain("const approvedAloneBy = crewApprovedAloneBy(slot, job);");
+    expect(mine).toContain("const approvedAloneBy = approvesAlone ? crewApprovedAloneBy(slot, job) : null;");
     expect(mine).toContain('wordInLang("jw.crewDoneBy"');
   });
 

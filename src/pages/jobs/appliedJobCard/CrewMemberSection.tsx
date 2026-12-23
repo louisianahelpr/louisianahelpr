@@ -16,6 +16,7 @@ import { hasRequiredProof } from "@/lib/photoProofPolicy";
 import { RELIABILITY_LADDER_SENTENCE } from "@/lib/reliabilityLadder";
 import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import { useCrewSlot } from "@/hooks/useCrewSlot";
+import { useCrewPartApprovesAlone } from "@/hooks/useCrewPartApprovesAlone";
 import {
   CrewActionError,
   confirmCrewSpot,
@@ -115,6 +116,7 @@ export function CrewMemberSection({
   onOpenDispute?: () => void;
 }) {
   const queryClient = useQueryClient();
+  const approvesAlone = useCrewPartApprovesAlone(job.created_at);
   const { request: requestPermission } = usePermissionRationale();
   // FTU-0743 (audit 12-03): Stripe Identity before heading out, said on the crew card ahead of time, as on a single job.
   const me = useMyIdentityProfile();
@@ -364,7 +366,7 @@ export function CrewMemberSection({
       <JobStepPrimaryButton icon={CheckCircle2} label="Part done" onClick={() => {}} disabled tone="done" />
     ) : null;
 
-  const approvedAloneBy = crewApprovedAloneBy(slot, job);
+  const approvedAloneBy = approvesAlone ? crewApprovedAloneBy(slot, job) : null;
   const STATUS: Record<CrewMemberStep, string> = {
     confirm: CREW_ACCEPT_COPY.hint,
     waiting_for_crew: CREW_ACCEPT_COPY.onCrewWaiting,

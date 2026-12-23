@@ -675,17 +675,20 @@ export async function adminRefundOrder(orderId: string, reason: AdminRefundReaso
 export type AdminPartReason = "damaged" | "missing" | "not_as_described" | "late" | "other";
 
 /** SHO-301: an admin gives part of the item price back; the server adds its share of the fee and the tax. The same
- * `requestId` is the same refund, so a retry never pays twice. */
+ * `requestId` is the same refund, and so is the same amount from a form opened again (`already`), unless `onTopOf`
+ * says how many refunds of that amount the admin saw and wants one more than. So a retry never pays twice. */
 export async function adminRefundPart(
-  orderId: string, itemsCents: number, reason: AdminPartReason, note: string, requestId: string,
-): Promise<{ refundCents: number; shopShareFrom: "payout" | "next_pay"; pending: boolean }> {
+  orderId: string, itemsCents: number, reason: AdminPartReason, note: string, requestId: string, onTopOf?: number,
+): Promise<{ refundCents: number; shopShareFrom: "payout" | "next_pay"; pending: boolean; already?: boolean }> {
   const data = await invokeShopCheckout({
     action: "admin_partial_refund", order_id: orderId, items_cents: itemsCents, reason, note, request_id: requestId,
+    ...(onTopOf ? { on_top_of: onTopOf } : {}),
   });
   return {
     refundCents: typeof data.refund_cents === "number" ? data.refund_cents : 0,
     shopShareFrom: data.shop_share_from === "next_pay" ? "next_pay" : "payout",
     pending: data.refund === "pending",
+    already: data.already === true,
   };
 }
 

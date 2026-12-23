@@ -25885,7 +25885,7 @@ export type Database = {
       shops_admin_refund_preview: { Args: { p_order_id: string }; Returns: Json }
       shops_admin_refund_part_preview: { Args: { p_items_cents: number; p_order_id: string }; Returns: Json }
       shops_admin_refund_part: {
-        Args: { p_items_cents: number; p_note: string; p_order_id: string; p_reason: string; p_request_id: string }
+        Args: { p_items_cents: number; p_note: string; p_on_top_of?: number; p_order_id: string; p_reason: string; p_request_id: string }
         Returns: Json
       }
       shops_my_order_refund_parts: {

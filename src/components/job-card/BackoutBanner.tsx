@@ -39,7 +39,7 @@ export function backoutMoneyLine(kind: BackoutNotice["backout_kind"], moneyHeld:
   if (fullRefund && newDateLine) return newDateLine;
   return fullRefund
     ? wordInLang("jw.bo.moneyFull", "If you don't hire someone else, the job is cancelled and you get every cent back, fees included.")
-    : wordInLang("jw.bo.moneyHeld", "Your payment stays held for whoever you hire next.");
+    : wordInLang("jw.bo.moneyHeld", "Your payment stays held for whoever you hire next, or cancel for a refund.");
 }
 
 function BackoutBannerBody({ notice, moneyHeld, fullRefund, visit, newDateLine }: { notice: BackoutNotice; moneyHeld: boolean; fullRefund: boolean; visit: boolean; newDateLine: string | null }) {

@@ -18,8 +18,8 @@ import "@/lib/i18n/enJobs";
  * poster can do today: share the link, and add a photo when there is none (picked and
  * added right here, useAddJobPhotos).
  *
- * Audit 11-21 (High): both rows used to open EditJobDialog, which has no photo field and
- * locks the price once paid, so "Add a photo" and "Change the price" led nowhere. Every
+ * Audit 11-21 (High): both rows used to open EditJobDialog, which had no photo field then
+ * (it has one now, FTU-0256: EditJobPhotos.tsx) and locks the price once paid, so "Add a photo" and "Change the price" led nowhere. Every
  * row here now does the thing it names; the price row is gone (a paid price cannot change).
  * Guard: JobPage.test.tsx. "Ask for quotes instead" is not offered: quotes are tester-only
  * (the 'quotes' switch).

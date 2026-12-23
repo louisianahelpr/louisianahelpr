@@ -5,6 +5,7 @@
  *
  * @mutate src/components/job-card/BackoutBanner.tsx | if (kind !== "helper_cancelled" \|\| !moneyHeld) return null; | if (kind !== "helper_cancelled") return null;
  * @mutate src/components/job-card/BackoutBanner.tsx |   return fullRefund\n | return false\n
+ * @mutate src/components/job-card/BackoutBanner.tsx | whoever you hire next, or cancel for a refund. | whoever you hire next.
  */
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
@@ -15,6 +16,8 @@ import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 describe("board 144: the backout banner's money line", () => {
   it("shows only for a Helpr cancel on a still-held payment", () => {
     expect(backoutMoneyLine("helper_cancelled", true)).toMatch(/stays held/);
+    // FTU-0404: the other way out, in the same line.
+    expect(backoutMoneyLine("helper_cancelled", true)).toMatch(/or cancel for a refund/);
     expect(backoutMoneyLine("helper_cancelled", false)).toBeNull();
     expect(backoutMoneyLine("poster_cancelled", true)).toBeNull();
     expect(backoutMoneyLine("offer_declined", true)).toBeNull();

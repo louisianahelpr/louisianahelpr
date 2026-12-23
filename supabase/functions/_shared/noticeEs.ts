@@ -695,6 +695,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['You got a {amount} counteroffer on "{q}". Accept, decline or counter within 48 hours.', 'Recibió una contraoferta de {amount} por "{q}". Acepte, rechace o haga una contraoferta en menos de 48 horas.'],
   ["An admin has manually verified your identity. You have full access to Helpr.", "Un administrador verificó su identidad a mano. Tiene acceso completo a Helpr."],
   ['"{q}" starts in under 12 hours and your Helpr hasn\'t confirmed they\'re still on. Message them — or line up a backup while there\'s time.', '"{q}" empieza en menos de 12 horas y su Helpr no ha confirmado que sigue en pie. Escríbale, o busque a otra persona mientras hay tiempo.'],
+  // FTU-0242: the paid job's version, and the plain one.
+  ['"{q}" expired: the scheduled time passed with no Helpr hired. You can repost anytime. We\'ll send you a separate notice with the amount coming back to you.', '"{q}" venció: pasó la hora programada sin contratar a un Helpr. Puede volver a publicarlo cuando quiera. Le enviaremos otro aviso con el monto que se le devuelve.'],
+  ['"{q}" expired: the scheduled time passed with no Helpr hired. You can repost anytime.', '"{q}" venció: pasó la hora programada sin contratar a un Helpr. Puede volver a publicarlo cuando quiera.'],
   ['"{q}" expired: the scheduled time passed with no Helpr hired. You can repost anytime. Your card was not charged.', '"{q}" venció: pasó la hora programada sin contratar a un Helpr. Puede volver a publicarlo cuando quiera. No se le cobró a su tarjeta.'],
   ['"{q}" expires in less than 24 hours with no helpr yet. Boost it to get more visibility!', '"{q}" vence en menos de 24 horas y todavía no tiene Helpr. ¡Destáquelo para que más gente lo vea!'],
   // FTU-0244 (audit 12-03): expiring-jobs-push asks for a share, never a Boost the iPhone app can't sell.

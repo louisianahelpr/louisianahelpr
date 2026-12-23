@@ -32,6 +32,7 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.how.hire1Desc": "Describa el trabajo y ponga su precio.",
   "landing.how.hire2Title": "Elija a su Helpr",
   "landing.how.hire2Desc": "Los Helprs son vecinos de la zona que aceptan trabajos. Vea quién se postuló y chatee antes de contratar.",
+  "landing.how.hire2Id": "Antes de enviar su primera oferta, verifica su identificación con foto (una sola vez).",
   "landing.how.hire3Title": "Pague de forma segura con Louisiana Helpr",
   "landing.how.hire3Desc": "Usted paga al contratar (con tarjeta) o al publicar (por banco). Louisiana Helpr guarda el dinero hasta que usted apruebe el trabajo.",
   "landing.how.work1Title": "Encuentre trabajo cerca",

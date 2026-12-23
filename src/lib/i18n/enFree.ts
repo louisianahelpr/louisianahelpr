@@ -37,7 +37,6 @@ export const enFree = {
   "free.picked": "Picked. We've told them.",
   "free.whoAskedFailed": "We couldn't load who asked.",
   "free.whoAskedAria": "Who asked for this item",
-  "free.requests": "Requests ({n})",
   "free.nobodyYet": "Nobody has asked yet. It stays up until you pick someone.",
   "free.pickWho": "Pick who gets it",
   "free.nAsked": "{n} asked",

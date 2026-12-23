@@ -25,6 +25,7 @@ import {
 // catches it. Same trap for Range / Selection / Notification / Image / Text.
 import { Lock } from "lucide-react";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { EditJobPhotos } from "./EditJobPhotos";
 import "@/lib/i18n/enEditJob";
 import { useLanguage } from "@/lib/i18n/language";
 import { AddressBlock } from "@/components/postjob/AddressBlock";
@@ -419,6 +420,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
                 </p>
               )}
             </div>
+            {!hasHelper && <EditJobPhotos jobId={job.id} existing={job.photos} />}
           </section>
 
           {/* ── When & where — the logistics ──────────────────────────── */}

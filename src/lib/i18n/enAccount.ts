@@ -546,7 +546,7 @@ export const enAccount = {
   "acct.rungPosterCancel2": "final warning",
   "acct.rungPosterCancel3": "7-day restriction, admin reviews for a permanent ban",
   "acct.rungNoShow1": "final warning",
-  "acct.rungNoShow2": "7-day restriction after a 2nd report from someone else, while an admin reviews it",
+  "acct.rungNoShow2": "7-day restriction after a 2nd report from someone else, while Helpr support reviews it",
   // Q3-03 (fix queue 12-3): the standing page's plain words, the edit-name fields, credential states and two-step help.
   "acct.actRecorded": "Recorded",
   "acct.actWarning": "Warning",

@@ -38,6 +38,7 @@ export const enLanding = {
   "landing.how.hire1Desc": "Describe the job and set your price.",
   "landing.how.hire2Title": "Pick your Helpr",
   "landing.how.hire2Desc": "Helprs are local neighbors who take jobs. See who applied and chat before you hire.",
+  "landing.how.hire2Id": "Before your first offer goes out, you verify your photo ID (once).",
   "landing.how.hire3Title": "Pay safely through Louisiana Helpr",
   "landing.how.hire3Desc": "You pay when you hire (by card) or when you post (by bank). Louisiana Helpr holds the money until you approve the work.",
   "landing.how.work1Title": "Find work nearby",

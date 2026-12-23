@@ -309,12 +309,12 @@ export const enPostJob = {
   "postJob.tax.kind.item_repair": "Fixing an item",
   // Fix queue 12-03 Q1-09 (JOB-097, FTU-0267, FTU-0268): the checkout return screen (PaymentSuccess).
   "postJob.ret.bankHeading": "Your bank payment is on its way",
-  "postJob.ret.bankBody": "Bank payments take up to 4 business days. Your job posts as soon as the money arrives, and until then you'll see it waiting in your posted jobs. Please don't pay again.",
+  "postJob.ret.bankBody": "Bank payments take up to 4 business days. Your job posts as soon as the money arrives, and until then you'll see it waiting in Posts. Please don't pay again.",
   "postJob.ret.notHeldBody": "This payment didn't go through, so the job isn't posted and nothing was charged. Tap Try again and your details are already filled in. If you think this is wrong, contact support.",
   "postJob.ret.tryAgain": "Try again",
   // JOB-104: a card hold released because nobody was hired; the job is posted again from its details.
   "postJob.ret.postAgain": "Post it again",
-  "postJob.ret.unknownNoRef": "We don't have a reference for this payment, so we can't tell you if it went through. Please don't pay again. Once a payment is confirmed, its job shows in your posted jobs. You can also contact support and we'll look it up for you.",
+  "postJob.ret.unknownNoRef": "We don't have a reference for this payment, so we can't tell you if it went through. Please don't pay again. Once a payment is confirmed, its job shows in Posts. You can also contact support and we'll look it up for you.",
   "postJob.ret.unknownNotFound": "We couldn't confirm this job on your account yet. That does not mean your payment failed. Please don't pay again. Check back in a few minutes, or contact support and we'll look it up for you.",
   "postJob.ret.unknownPending": "Stripe is still confirming your payment. This page updates by itself. Please don't pay again. Contact support if it still isn't confirmed in a few minutes.",
   "postJob.ret.unknownUnreachable": "We couldn't reach our records to check this payment. That does not mean it failed. We just can't tell you either way right now. Please don't pay again. Try again in a moment, or contact support if it still isn't clear.",

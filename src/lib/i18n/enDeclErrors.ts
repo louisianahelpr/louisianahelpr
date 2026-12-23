@@ -273,7 +273,7 @@ export const enDeclErrors = {
   "de.raise_not_found": "That raise couldn't be found.",
   "de.invalid_session": "That payment page couldn't be recorded.",
   "de.raise_transfer_mismatch": "That raise was already paid to a Helpr with another transfer.",
-  "de.job_already_funded": "This job is already paid for, so it can't be added to your Declutter purchase. It's under your posted jobs.",
+  "de.job_already_funded": "This job is already paid for, so it can't be added to your Declutter purchase. It's in Posts.",
   "de.not_seller_fault": "This refund was not the seller's fault, so the setup job keeps the normal cancel rules.",
   "de.order_gone": "This order no longer exists, so its setup jobs have to be settled by hand.",
   "de.invalid_fee": "That amount isn't valid.",

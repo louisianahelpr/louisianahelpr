@@ -15,6 +15,8 @@ import type { Job } from "../../components/job-card/activityConstants";
 
 const saveNote = vi.fn(async () => {});
 const refuse = { value: true };
+// Its Photos row reads the query client; EditJobDialog.photos.test.tsx covers it.
+vi.mock("@/pages/posts/EditJobPhotos", () => ({ EditJobPhotos: () => null }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => "Gate code 12", fetchJobAccessNote: async () => null }));
 vi.mock("@/lib/jobAccessNotes", async (orig) => ({ ...(await orig<object>()), saveJobAccessNote: (...a: unknown[]) => saveNote(...(a as [])) }));

@@ -486,5 +486,5 @@ export function crewApprovedAloneBy(
 
 /** The poster's line under a member whose part waits for them. */
 export function crewConfirmByNote(when: string): string {
-  return wordInLang("jw.crewConfirmBy", `Confirm by ${when}, or their part is approved on its own. If something is wrong, report a problem before then.`, { when });
+  return wordInLang("jw.crewConfirmBy", `Confirm their work by ${when}, or their part is approved on its own. If something is wrong, report a problem before then.`, { when });
 }

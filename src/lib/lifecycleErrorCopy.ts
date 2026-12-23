@@ -575,7 +575,7 @@ export const RPC_ERROR_COPY = {
   helper_cancel_booking: {
     // JOB-505: a crew member who took their spot can leave until 2 hours before the start.
     crew_backout_closed:
-      "It's less than 2 hours before the start, so you can't leave the crew here. Message the person who posted this job if something comes up.",
+      "Less than 2 hours to the start, so you can't leave the crew here. Message the person who posted this job if something comes up.",
     job_already_started:
       "The start time has passed, so this can't be cancelled here — message the person who posted this job, or contact support if you can't reach them.",
     not_cancellable:

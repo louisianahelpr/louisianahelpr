@@ -30,11 +30,11 @@ describe("JOB-508: an early finisher is approved on their own", () => {
 
   it("names the day and time, 24 hours after their own Done, in both languages", async () => {
     expect(crewApprovedAloneBy(slot, { status: "in_progress" })).toBe("Sat, Jul 11 at 3:00 PM");
-    expect(crewConfirmByNote("Sat, Jul 11 at 3:00 PM")).toMatch(/^Confirm by Sat, Jul 11 at 3:00 PM, or their part is approved on its own\./);
+    expect(crewConfirmByNote("Sat, Jul 11 at 3:00 PM")).toMatch(/^Confirm their work by Sat, Jul 11 at 3:00 PM, or their part is approved on its own\./);
     act(() => setLang("es"));
     await ensureLangLoaded();
     expect(crewApprovedAloneBy(slot, { status: "in_progress" })).toMatch(/11 de jul a las 3:00/);
-    expect(crewConfirmByNote("X")).toMatch(/^Confirme antes del X, o su parte se aprueba sola\./);
+    expect(crewConfirmByNote("X")).toMatch(/^Confirme su trabajo antes del X, o su parte se aprueba sola\./);
   });
 
   it("no deadline for a part already confirmed, a job not under way, or the Helpr who finished the crew", () => {

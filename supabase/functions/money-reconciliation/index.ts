@@ -197,6 +197,9 @@ const STRIPE_PHASE_BUDGET_MS = 20_000;
  */
 const MAX_FUNDED_STRIPE_READS = 300;
 const FUNDED_STRIPE_PHASE_BUDGET_MS = 8_000;
+/** JOB-389: the tips phase has its own cap and budget, for the same reason. */
+const MAX_TIP_STRIPE_READS = 300;
+const TIP_STRIPE_PHASE_BUDGET_MS = 5_000;
 /** Stripe PaymentIntent states that mean no money is held or arriving. */
 const FAILED_PI_STATUSES = new Set(["requires_payment_method", "canceled"]);
 
@@ -357,6 +360,14 @@ serve(async (req) => {
         "held_money_not_redriven",
         "critical",
         `Money a payout hold kept back is not moving: a tip_hold_redrives row Stripe refused ('failed' re-pay or 'not_reversed'), or a held tip / won-chargeback re-pay (chargeback_clawbacks.held_repay_owed_at) whose Helpr is no longer on hold and that is still unpaid ${HELD_REDRIVE_STUCK_HOURS}h after the re-drive first tried it (an 'owed' tip: ${HELD_REDRIVE_STUCK_HOURS}h after it was paid) (no payout account, a short balance, or a dead sweep). Read the row's failure_reason. A refused tip row is paid by hand and marked repaid with that transfer id. A row whose failure_reason starts with 'balance_insufficient:' waits on the platform balance (Q1291): top the balance up and do NOT pay it by hand (the re-drive would pay it again).`,
+      ),
+      // JOB-389: a tip for a Helpr with no working bank is charged to the platform, and only its tip_hold_redrives row
+      // ever sends it. auto-tip-charge writes that row after it marks the tip paid; stopping in between left the
+      // customer charged and the Helpr unpaid with nothing to say so.
+      heldTipNotRecorded: new Check(
+        "held_tip_not_recorded",
+        "critical",
+        `A paid tip's charge at Stripe sent nothing to the Helpr (no transfer destination, not refunded), and the tip has no tip_hold_redrives row, so nothing will ever send it: the customer was charged and the Helpr is owed the tip. Add the waiting row for this tips.id (held_for 'no_bank', status 'reversed', no transfer_id, amount_cents = the tip, tip_source 'job', stripe_mode of the charge); process-scheduled-payouts then sends it once the Helpr has a bank. Check Stripe first that no transfer was already made by hand.`,
       ),
       cancellationFee: new Check(
         "cancellation_fee_mismatch",
@@ -1865,6 +1876,88 @@ serve(async (req) => {
       }
     }
 
+    // ── Paid tips the platform still holds, with no waiting row (JOB-389) ────
+    // Our tips row does not say where the charge went, so Stripe is asked. The waiting rows are read AFTER Stripe, so a
+    // tip being recorded during this run is not reported. A seed tip's charge is a test-mode object, which the live key
+    // cannot read: skipped here (stripe_test_id_on_real_row covers a real row holding one). READ-ONLY.
+    let tipStripeReads = 0;
+    {
+      type PaidTip = { id: string; job_id: string | null; helper_id: string | null; amount: number | string | null; stripe_payment_intent_id: string | null; created_at: string | null };
+      const paidTipScan = await scanAll<PaidTip>("tips", (countOpt) =>
+        admin
+          .from("tips")
+          .select("id, job_id, helper_id, amount, stripe_payment_intent_id, created_at", countOpt)
+          .eq("payment_status", "paid")
+          .not("stripe_payment_intent_id", "is", null)
+          .gte("created_at", new Date(nowMs - STRIPE_LOOKBACK_MS).toISOString())
+          .order("id", { ascending: true }));
+      const paidTipCap = scanDefect("tips", paidTipScan);
+      if (paidTipCap) caps.push(`held-tip check: ${paidTipCap}`);
+      const paidTips = paidTipScan.rows.sort((a, b) => (ts(b.created_at) ?? 0) - (ts(a.created_at) ?? 0));
+      const tipStripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+      if (paidTips.length && !tipStripeKey) {
+        notes.push(`held-tip check skipped: STRIPE_SECRET_KEY not set (${paidTips.length} paid tip(s) unchecked)`);
+      } else if (paidTips.length && tipStripeKey) {
+        if (paidTips.length > MAX_TIP_STRIPE_READS) {
+          caps.push(`held-tip check: ${paidTips.length} paid tips in the last ${STRIPE_LOOKBACK_DAYS}d, only the newest ${MAX_TIP_STRIPE_READS} checked`);
+        }
+        const tipBatch = paidTips.slice(0, MAX_TIP_STRIPE_READS);
+        const tipStripe = new Stripe(tipStripeKey, { apiVersion: "2025-08-27.basil" });
+        const tipFailures: string[] = [];
+        const platformHeld: PaidTip[] = [];
+        const inspectTip = async (tip: PaidTip) => {
+          const piId = tip.stripe_payment_intent_id as string;
+          try {
+            const pi = await tipStripe.paymentIntents.retrieve(piId, { expand: ["latest_charge"] });
+            tipStripeReads++;
+            if (typeof pi?.status !== "string") {
+              tipFailures.push(`${tip.id}: PaymentIntent ${piId} came back with no status`);
+              return;
+            }
+            if (pi.status !== "succeeded" || pi.transfer_data?.destination) return;
+            const charge = pi.latest_charge && typeof pi.latest_charge === "object" ? pi.latest_charge as Stripe.Charge : null;
+            if (charge?.refunded) return;
+            platformHeld.push(tip);
+          } catch (e) {
+            if (isTestObjectUnderLiveKey(e)) {
+              logTestObjectUnderLiveKey("money-reconciliation", { tip_id: tip.id, object: "payment_intent", id: piId, phase: "tips" });
+              return;
+            }
+            tipFailures.push(`${tip.id}: ${(e as { message?: string })?.message ?? String(e)}`);
+          }
+        };
+        const tipStartedMs = Date.now();
+        for (let i = 0; i < tipBatch.length; i += STRIPE_READ_CONCURRENCY) {
+          if (Date.now() - tipStartedMs > TIP_STRIPE_PHASE_BUDGET_MS) {
+            caps.push(`held-tip check stopped at its ${Math.round(TIP_STRIPE_PHASE_BUDGET_MS / 1000)}s budget: ${i} of ${tipBatch.length} checked`);
+            break;
+          }
+          await Promise.all(tipBatch.slice(i, i + STRIPE_READ_CONCURRENCY).map(inspectTip));
+        }
+        if (tipFailures.length) {
+          notes.push(`held-tip check incomplete: ${tipFailures.length} of ${tipBatch.length} read(s) failed (${tipFailures.slice(0, 3).join(" | ")})`);
+        }
+        if (platformHeld.length) {
+          const waitingScan = await scanAllIn<{ tip_id: string }>("tip_hold_redrives (held tips)", platformHeld.map((t) => t.id), (chunk, countOpt) =>
+            admin.from("tip_hold_redrives").select("tip_id", countOpt).order("tip_id", { ascending: true }).in("tip_id", chunk));
+          const waitingCap = scanDefect("tip_hold_redrives (held tips)", waitingScan);
+          if (waitingCap) {
+            // A short read cannot say which rows are missing: a degraded run, neither a guess nor a clean pass.
+            caps.push(`held-tip check: ${waitingCap}`);
+          } else {
+            const recorded = new Set(waitingScan.rows.map((r) => r.tip_id));
+            for (const t of platformHeld) {
+              if (recorded.has(t.id)) continue;
+              checks.heldTipNotRecorded.add({
+                tip_id: t.id, job_id: t.job_id, helper_id: t.helper_id,
+                amount: money(Number(t.amount ?? 0)), payment_intent: t.stripe_payment_intent_id,
+              });
+            }
+          }
+        }
+      }
+    }
+
     // ── Settled jobs vs Stripe (docs/OPEN.md Q50) ────────────────────────────
     // WHY: on 2026-09-23 the DB showed 79 cancelled jobs with a PaymentIntent,
     // every one payment_status 'cancelled'/'refunded' — "no live holds". That
@@ -2570,6 +2663,7 @@ serve(async (req) => {
         // many were really asked about.
         stripe_payment_intents: stripeReads,
         stripe_funded_payment_intents: fundedStripeReads,
+        stripe_tip_payment_intents: tipStripeReads,
         // Q1909: rows read by the test-id check, and the marked ones that name no job left and no person (not reported).
         stripe_test_id_rows: stripeTestIdRowsRead,
         stripe_test_id_orphans: stripeTestIdOrphans,

@@ -9,6 +9,8 @@
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (row) row = await withLateTransfer(ctx, tip, row); | void 0;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (dispute.status === "lost" && tip.delivery?.held | if (false && tip.delivery?.held
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (left) await putBackInQueue(supabase, tip); | void left;
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | transferId ? cents : tipCents(tip); | cents;
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (live?.status === "lost") await | if (false) await
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (listed.has_more) throw | if (false) throw
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (tip.delivery?.held && !row) waiting = | if (false) waiting =
  * @mutate supabase/functions/stripe-webhook/handlers/transferReversed.ts | transfer.metadata?.tip_id && await isHeldTipReversal( | false && await isHeldTipReversal(

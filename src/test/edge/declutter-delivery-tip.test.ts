@@ -40,7 +40,7 @@
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |  if (answer.held === true && answer.attached === false) { |  if (false) {
  * @mutate supabase/functions/declutter-money/index.ts |            if (!part.tipId \|\| isTransientStripeError(e)) throw e; |            throw e;
  * @mutate supabase/functions/declutter-money/index.ts | } else if (tipNow.payment_status !== "paid") { | } else if (false) {
- * @mutate supabase/functions/declutter-money/index.ts | if (nowErr \|\| !tipNow) { | if (false) {
+ * @mutate supabase/functions/declutter-money/index.ts | partsRecorded = false;\n            defects.record(`helpr payout ${h.payout_id}: tip ${part.tipId} not re-read | void 0;\n            defects.record(`helpr payout ${h.payout_id}: tip ${part.tipId} not re-read
  * @mutate supabase/functions/declutter-money/index.ts |    const stranded = await admin.rpc("helpr_task_tips_stranded", {}); |    const stranded = { data: [], error: null };
  */
 import { describe, it, expect, beforeEach } from "vitest";

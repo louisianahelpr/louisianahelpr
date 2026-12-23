@@ -17,9 +17,7 @@
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | { amount: cents - already, | { amount: cents,
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts |     if (already < cents) { | {
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | reversal_id: reversalId, amount_cents: Math.max(cents, already), updated_at | reversal_id: reversalId, updated_at
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | transferId ? cents : tipCents(tip); | cents;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (await pageAfterLoss(ctx, tip, row, dispute)) return true; | void 0;
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (live?.status === "lost") await | if (false) await
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | ? { amount_cents: cents } : {} | ? {} : {}
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | !!row.reversal_id; | true;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const owedAgain = !row.transfer_id | const owedAgain = false && !row.transfer_id

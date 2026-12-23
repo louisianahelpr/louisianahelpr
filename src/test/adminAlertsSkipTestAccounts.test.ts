@@ -81,6 +81,7 @@ const ADMIN_NOTIFIERS: Record<string, Kind> = {
   rentals_submit_ownership_proof: "caller",
   report_continue_day_missed: "explicit", // 20261108214605 (owner #4): a missed continue day; is_seed on the job, is_test_subject and profiles.is_seed on poster and Helpr
   rpc_escalate_dispute: "link",
+  rpc_poster_remove_crew_member: "link", // 20261222200207: links /admin?view=jobs&job=<id>, so the notification gate drops test parties
   send_new_member_daily_summary: "explicit",
   settle_one_off_jobs_for_banned_account: "link",
   shop_refund_sweep: "explicit",

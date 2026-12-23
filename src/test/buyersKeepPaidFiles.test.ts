@@ -10,8 +10,16 @@
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { collectSoldDownloads, purgeIdentityStorage } from "../../supabase/functions/_shared/accountPurge";
 import { IDENTITY_BUCKETS } from "../../supabase/functions/_shared/purgeBuckets";
+
+type Step = { step: string; ok: boolean };
+/** Loaded at run time: accountPurge is server (Deno) code, which the app's type check does not compile. */
+const { collectSoldDownloads, purgeIdentityStorage } = (await import(
+  /* @vite-ignore */ new URL("../../supabase/functions/_shared/accountPurge.ts", import.meta.url).pathname
+)) as {
+  collectSoldDownloads: (admin: unknown, userId: string, steps: Step[]) => Promise<Set<string> | null>;
+  purgeIdentityStorage: (admin: unknown, userId: string, steps: Step[], paths: unknown[], skip: Set<string>, keep: Set<string> | null) => Promise<boolean>;
+};
 
 const PURGED = [...IDENTITY_BUCKETS, "job-photos", "shop-photos-held"];
 
@@ -41,15 +49,15 @@ function fake(files: Record<string, string[]>, rpc: { data: unknown; error: { co
       }),
     },
   };
-  return { admin: admin as unknown as Parameters<typeof collectSoldDownloads>[0], removed, files };
+  return { admin: admin as unknown, removed, files };
 }
 
 describe("a closed shop's paid downloads stay with their buyers", () => {
   it("erases the unsold file and keeps the sold one, and calls that clean", async () => {
     const f = fake({ "shop-digital": [sold, spare] }, { data: [sold], error: null });
-    const steps: { step: string; ok: boolean }[] = [];
-    const keep = await collectSoldDownloads(f.admin, U, steps as never);
-    const ok = await purgeIdentityStorage(f.admin, U, steps as never, [], new Set(), keep);
+    const steps: Step[] = [];
+    const keep = await collectSoldDownloads(f.admin, U, steps);
+    const ok = await purgeIdentityStorage(f.admin, U, steps, [], new Set(), keep);
     expect(f.files["shop-digital"]).toEqual([sold]);
     expect(f.removed).toEqual([spare]);
     expect(ok, JSON.stringify(steps)).toBe(true);
@@ -57,10 +65,10 @@ describe("a closed shop's paid downloads stay with their buyers", () => {
 
   it("when the paid list cannot be read, nothing in that bucket is erased and the deletion is retried", async () => {
     const f = fake({ "shop-digital": [sold, spare], avatars: [`${U}/a.jpg`] }, { data: null, error: { code: "57014", message: "timeout" } });
-    const steps: { step: string; ok: boolean }[] = [];
-    const keep = await collectSoldDownloads(f.admin, U, steps as never);
+    const steps: Step[] = [];
+    const keep = await collectSoldDownloads(f.admin, U, steps);
     expect(keep).toBeNull();
-    const ok = await purgeIdentityStorage(f.admin, U, steps as never, [], new Set(), keep);
+    const ok = await purgeIdentityStorage(f.admin, U, steps, [], new Set(), keep);
     expect(ok).toBe(false);
     expect(f.files["shop-digital"]).toEqual([sold, spare]);
     expect(f.files.avatars).toEqual([]);

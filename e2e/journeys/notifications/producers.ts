@@ -107,6 +107,9 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:apply_job_denial_consequence": { uncovered: STRIKE },
   "sql:apply_low_rating_flag": { uncovered: STRIKE },
   "sql:apply_message_scan_consequence": { uncovered: STRIKE },
+  "sql:approve_early_crew_members": {
+    uncovered: "needs a paid crew job whose member finished more than 24 hours ago; the journeys have no paid crew job (Stripe is live, no checkout is ever paid) and cannot move the clock, so the member's and the customer's notices, and that a second run tells nobody, are asserted in src/test/pglite/approveEarlyCrewMembersClock.pglite.mjs",
+  },
   "sql:auto_escalate_reports": {
     uncovered: "fires only when 3+ DISTINCT reporters have open reports on one account inside 90 days; the two shared accounts can supply one reporter against each other",
   },

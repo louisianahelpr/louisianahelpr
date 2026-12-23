@@ -1,12 +1,14 @@
 /**
  * SHO-301 (owner 2026-12-22): an admin gives part of a finished Shops order's price back. The sizes, the shop's share and
- * the rules are SQL (20261222200304), proven by src/test/pglite/shopsMoneyRules.pglite.mjs (ONLY=SHO-301). This file
+ * the rules are SQL (20261222200304, 20261223110909), proven by src/test/pglite/shopsMoneyRules.pglite.mjs (ONLY=SHO-301). This file
  * proves the edge side: the decision runs as the admin, then one Stripe refund under the part's own key; a repeat press
  * sends nothing; declutter-money sends what was left; a refund the bank turns away reopens the row.
  *
  * @mutate supabase/functions/shop-checkout/index.ts |   if (row.status !== "succeeded") { |   if (true) {
  * @mutate supabase/functions/shop-checkout/index.ts | !Number.isInteger(cents) \|\| cents <= 0) return json({ error: "invalid_refund" }, 400); | false) return json({ error: "invalid_refund" }, 400);
  * @mutate supabase/functions/shop-checkout/index.ts |   const { data, error } = await asAdmin.rpc("shops_admin_refund_part", { |   const { data, error } = await admin.rpc("shops_admin_refund_part", {
+ * @mutate supabase/functions/shop-checkout/index.ts |     ...(onTop ? { p_on_top_of: onTop } : {}), |
+ * @mutate supabase/functions/shop-checkout/index.ts | ...(row.repeat ? { already: true } : {}) | ...({})
  * @mutate supabase/functions/_shared/shopRefunds.ts | key: "shop-refund-part" }, | key: "shop-refund" },
  * @mutate supabase/functions/declutter-money/index.ts |         const done = await sendShopRefund(stripe, admin, r, "part"); |         const done = "sent" as string;
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefundUpdated.ts |   if (meta.kind === "shop_refund" && meta.shop_refund_part_id) { |   if (false) {
@@ -80,6 +82,24 @@ describe("shop-checkout admin_partial_refund", () => {
     scenario.rpc.shops_admin_refund_part = part({ status: "succeeded" });
     expect((await press()).body.refund).toBe("sent");
     expect(stripeMock.refunds.create).not.toHaveBeenCalled();
+  });
+
+  it("a form opened again gets the first refund back: nothing is sent, and it says so", async () => {
+    scenario.rpc.shops_admin_refund_part = { ...part({ status: "succeeded" }), repeat: true };
+    expect((await press({ request_id: "0000000c-0000-4000-8000-0000000000fc" })).body).toMatchObject({ already: true, refund_cents: 560, refund: "sent" });
+    expect(stripeMock.refunds.create).not.toHaveBeenCalled();
+  });
+
+  it("a first refund that never reached the bank goes out under its own key when the form is opened again", async () => {
+    scenario.rpc.shops_admin_refund_part = { ...part(), repeat: true };
+    expect((await press({ request_id: "0000000c-0000-4000-8000-0000000000fc" })).body.already).toBe(true);
+    expect(stripeMock.refunds.create.mock.calls.map((c) => c[1])).toEqual([{ idempotencyKey: `shop-refund-part-${PART}` }]);
+  });
+
+  it("one more refund of the same amount tells the SQL how many the admin saw", async () => {
+    scenario.rpc.shops_admin_refund_part = part();
+    await press({ on_top_of: 1 });
+    expect(rpcs("shops_admin_refund_part")[0].args).toMatchObject({ p_on_top_of: 1 });
   });
 
   it("a refund Stripe refuses stays due and says so", async () => {

@@ -10,7 +10,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { allMigrationsDb, MIGRATIONS_DIR } from "./lib/allMigrations.mjs";
 
 const FIRST = "20261222200300";
-const LAST = "20261222200359";
+const LAST = "20261223110909"; // the round 4 gaps (SHO-301 repeats and the rest)
 const SKIP = process.env.NEW_MIGRATION === "skip";
 const ONLY = process.env.ONLY;
 
@@ -268,8 +268,8 @@ await section("SHO-301: an admin gives part of an order back, and the shop keeps
   check(again.refund_id === r.refund_id && (await payout(got)).amount_cents === after.amount_cents, "the same press twice is one refund", again);
   const due = await rows("SELECT * FROM public.shop_refund_parts_due(20) WHERE refund_id = $1", [r.refund_id]);
   check(due.length === 1 && due[0].refund_cents === r.refund_cents, "it is in the send queue", due);
-  const all = await refusal(() => part(got, o.items_cents - 500));
-  check(/part_refund_too_big/.test(all), "the parts never add up to the whole price", all);
+  const all = await refusal(() => part(got, o.items_cents - 499));
+  check(/part_refund_too_big/.test(all), "the parts never add up to more than the whole price", all);
   await one("SELECT public.shop_refund_part_executed($1, 're_part1', true, NULL)", [r.refund_id]);
   const rec = await one("SELECT public.shop_order_refunds_recorded_cents($1) AS c", [got]);
   check(rec.c === r.refund_cents, "a sent part counts as refunded, so the webhook sees no unknown money", rec);
@@ -316,6 +316,70 @@ await section("SHO-301: an admin gives part of an order back, and the shop keeps
   await one("SELECT public.shop_hand_refund_failed('re_hand301')");
   const w = await one("SELECT remaining_cents, waived_at FROM public.declutter_seller_fee_debts WHERE source_ref = md5('re_hand301')::uuid");
   check(w?.remaining_cents === 0 && w.waived_at, "and is not owed when that refund fails", w);
+});
+
+await section("SHO-301-GAPS: a repeat is one refund, and what is left can go back", async () => {
+  const part = (id, cents, onTop = null) =>
+    as(ADMIN, `SELECT public.shops_admin_refund_part($1, $2, 'damaged', 'One of two was broken', $3${onTop === null ? "" : ", $4"}) AS r`, [id, cents, crypto.randomUUID(), ...(onTop === null ? [] : [onTop])]).then((x) => x[0].r);
+  const preview = (id, cents) => as(ADMIN, "SELECT public.shops_admin_refund_part_preview($1, $2) AS r", [id, cents]).then((x) => x[0].r);
+  const sums = (id) => one("SELECT count(*)::int AS n, sum(items_cents)::int AS items, sum(premium_cents)::int AS fee, sum(tax_cents)::int AS tax, sum(refund_cents)::int AS refund FROM public.shop_refund_parts WHERE order_id = $1", [id]);
+  const debt = (id) => one("SELECT amount_cents, remaining_cents FROM public.declutter_seller_fee_debts WHERE source_ref = $1", [id]);
+  const confirmed = async () => {
+    const id = await order({ readyInDays: 0 });
+    await rpcAs(BUYER, "shops_confirm_pickup", id);
+    return id;
+  };
+
+  // The dropped connection: the form was reopened, so the same refund comes with a new request id.
+  const a = await confirmed();
+  const first = await part(a, 333);
+  const pay = await payout(a);
+  const second = await part(a, 333);
+  check(second.refund_id === first.refund_id && second.repeat === true && first.repeat === false, "a new request for the same amount gets the first refund back", [first, second]);
+  check((await sums(a)).n === 1 && (await payout(a)).amount_cents === pay.amount_cents, "nothing more is refunded or taken from the shop", await sums(a));
+  const told = await rows("SELECT 1 FROM public.notifications WHERE title = 'Part of your order refunded' AND link LIKE '%' || $1", [a]);
+  check(told.length === 1, "and the buyer is told once", told.length);
+  const shown = await preview(a, 333);
+  check(shown.same_amount_count === 1 && shown.same_amount_at && shown.blocked === null, "the form is told about the earlier one", shown);
+  const other = await part(a, 334);
+  check(other.repeat === false && other.refund_id !== first.refund_id, "a different amount is a second refund", other);
+  const meant = await part(a, 333, 1);
+  check(meant.repeat === false && meant.refund_id !== first.refund_id && (await sums(a)).n === 3, "the same amount again, said to be on top, is a second refund", meant);
+  const meantTwice = await part(a, 333, 1);
+  check(meantTwice.repeat === true && meantTwice.refund_id === meant.refund_id && (await sums(a)).n === 3, "and that one repeated is still one", meantTwice);
+
+  // What is left: the odd cents too, never more.
+  const o = await orderRow(a);
+  const left = o.items_cents - 1000;
+  check(/part_refund_too_big/.test(await refusal(() => part(a, left + 1))), "one cent more than what is left is refused");
+  const seen = await preview(a, left);
+  check(seen.blocked === null && seen.items_left_cents === left, "the form may offer all that is left", seen);
+  const rest = await part(a, left);
+  const s = await sums(a);
+  check(s.items === o.items_cents && s.fee === o.premium_cents && s.tax === o.tax_cents && s.refund === o.items_cents + o.premium_cents + o.tax_cents, "all parts together are the price, the fee and the tax to the cent", [s, o.items_cents, o.premium_cents, o.tax_cents]);
+  check(rest.refund_cents === seen.refund_cents, "the preview showed that amount", [rest.refund_cents, seen.refund_cents]);
+  const none = await payout(a);
+  check(none.amount_cents === 0 && none.status === "nothing_due", "the unsent pay is stopped, not paid out and asked back", none);
+  check((await debt(rest.refund_id))?.remaining_cents === 0, "so the shop owes nothing more", await debt(rest.refund_id));
+  check(/part_refund_too_big/.test(await refusal(() => part(a, 1))), "nothing is left to give after that");
+  check(/part_refund_too_big/.test(await refusal(async () => part(await confirmed(), o.items_cents))), "a first part is still never the whole price");
+
+  // A problem reported after a part puts the order back; the rest can go back there as well.
+  const b = await confirmed();
+  await part(b, 500);
+  await rpcAs(BUYER, "shops_report_problem_after_handover", b, "All of it is broken");
+  const bo = await orderRow(b);
+  const last = await part(b, bo.items_cents - 500);
+  const bp = await payout(b);
+  check((await orderRow(b)).status === "handed_over" && bp.amount_cents === 0 && bp.status === "nothing_due" && (await debt(last.refund_id)).remaining_cents === 0, "on a put-back order the shop is paid nothing and owes nothing", [bp, last]);
+
+  // Pay already on its way: the shop's share of the rest comes out of its next pay.
+  const c = await confirmed();
+  await part(c, 500);
+  await seed(async () => insert("payout_send_marks", { payout_kind: "shop", payout_id: (await payout(c)).id }));
+  const sent = await payout(c);
+  const late = await part(c, bo.items_cents - 500);
+  check((await payout(c)).amount_cents === sent.amount_cents && (await debt(late.refund_id)).remaining_cents === bo.items_cents - 500, "pay already on its way is not touched", late);
 });
 
 await section("SHO-363 SHO-477 a buyer keeps the files they paid for", async () => {

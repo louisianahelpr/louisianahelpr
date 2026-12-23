@@ -93,7 +93,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   question_not_found: "That question isn't available anymore.",
   sale_mode_unavailable: "Bidding isn't available yet. Items sell by offers for now.",
   area_looks_like_address: "Use your neighborhood or town for the area, not a street address.",
-  not_admin: "Only an admin can do that.",
+  not_admin: "Only our team can do that.",
   invalid_decision: "Choose approve or reject.",
   review_note_required: "Say why the listing isn't approved, so the seller knows what to fix.",
   review_note_too_long: "Keep the reason under 500 characters.",

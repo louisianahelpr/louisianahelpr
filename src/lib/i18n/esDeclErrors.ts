@@ -50,7 +50,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.question_not_found": "Esa pregunta ya no está disponible.",
   "de.sale_mode_unavailable": "Las pujas aún no están disponibles. Por ahora los artículos se venden por ofertas.",
   "de.area_looks_like_address": "Para la zona, use su vecindario o pueblo, no una dirección.",
-  "de.not_admin": "Solo un administrador puede hacer eso.",
+  "de.not_admin": "Solo nuestro equipo puede hacer eso.",
   "de.invalid_decision": "Elija aprobar o rechazar.",
   "de.review_note_required": "Diga por qué no se aprueba el anuncio, para que el vendedor sepa qué corregir.",
   "de.review_note_too_long": "Mantenga el motivo en menos de 500 caracteres.",

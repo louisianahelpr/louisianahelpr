@@ -376,7 +376,7 @@ export const enJobWorking = {
   "jw.crewHow1": "Each Helpr accepts their own spot.",
   "jw.crewHow2": "On the day, tap Confirm they've arrived when each one gets there. You don't need to when their location already shows they're there.",
   "jw.crewHow3": "When a Helpr marks their part done, check it and tap Confirm work. They're paid {days} days later. If you don't, their part is approved on its own after 24 hours.",
-  "jw.crewConfirmBy": "Confirm by {when}, or their part is approved on its own. If something is wrong, report a problem before then.",
+  "jw.crewConfirmBy": "Confirm their work by {when}, or their part is approved on its own. If something is wrong, report a problem before then.",
   "jw.crewDoneBy": "Your part is done. The person who posted this job confirms your work next. If they don't by {when}, it's approved on its own.",
   "jw.crewDoneWait": "Your part is done. The person who posted this job confirms your work next.",
   "jw.crewHow4": "If someone doesn't come, tap No-show 30 minutes after the start. They aren't paid.",

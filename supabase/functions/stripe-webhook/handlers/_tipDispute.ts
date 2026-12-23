@@ -170,7 +170,10 @@ export async function tipDisputeOpened(dispute: Stripe.Dispute, piId: string | n
   });
   await tellHelpr(supabase, tip, (who, amount) => ({
     title: `Your ${amount} tip from ${who} was taken back`,
-    message: "The bank took the payment back, so the tip came out of your balance. If the bank decides it was fair, we send it to you again.",
+    // A tip still waiting for their bank details was never in their balance, so it cannot have come out of it.
+    message: row.transfer_id
+      ? "The bank took the payment back, so the tip came out of your balance. If the bank decides it was fair, we send it to you again."
+      : "The bank took the payment back before we sent you the tip, so nothing came out of your balance. If the bank decides it was fair, we send you the tip.",
   }));
   return true;
 }
@@ -192,8 +195,11 @@ export async function tipDisputeClosed(dispute: Stripe.Dispute, piId: string | n
     }
     if (await moveTip(supabase, tip.id, "disputed", "paid")) {
       await tellHelpr(supabase, tip, (who, amount) => ({
-        title: `You get your ${amount} tip from ${who} back`,
-        message: "The bank decided the payment was fair, so we are sending the tip to you again.",
+        // A tip that was never sent cannot come "back" (the opening notice said nothing left their balance).
+        title: row && !row.transfer_id ? `You still get your ${amount} tip from ${who}` : `You get your ${amount} tip from ${who} back`,
+        message: row && !row.transfer_id
+          ? "The bank decided the payment was fair, so we will send you the tip."
+          : "The bank decided the payment was fair, so we are sending the tip to you again.",
       }));
     }
   }

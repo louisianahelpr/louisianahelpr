@@ -455,7 +455,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // JOB-379 (12-22): the customer's bank took a tip back, or decided it was fair.
   ["Your {amount} tip from {name} was taken back", "Se devolvió su propina de {amount} de {name}"],
   ["The bank took the payment back, so the tip came out of your balance. If the bank decides it was fair, we send it to you again.", "El banco revirtió el pago, así que la propina se descontó de su saldo. Si el banco decide que el pago era correcto, se la enviamos otra vez."],
+  ["The bank took the payment back before we sent you the tip, so nothing came out of your balance. If the bank decides it was fair, we send you the tip.", "El banco revirtió el pago antes de que le enviáramos la propina, así que no se descontó nada de su saldo. Si el banco decide que el pago era correcto, le enviamos la propina."],
   ["You get your {amount} tip from {name} back", "Recupera su propina de {amount} de {name}"],
+  ["You still get your {amount} tip from {name}", "Todavía recibirá su propina de {amount} de {name}"],
+  ["The bank decided the payment was fair, so we will send you the tip.", "El banco decidió que el pago era correcto, así que le enviaremos la propina."],
   ["The bank decided the payment was fair, so we are sending the tip to you again.", "El banco decidió que el pago era correcto, así que le estamos enviando la propina otra vez."],
   ["Your {amount} tip from {name} was sent", "Su propina de {amount} de {name} se envió"],
   ["Buyer paid", "El comprador pagó"],
@@ -696,7 +699,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["An admin has manually verified your identity. You have full access to Helpr.", "Un administrador verificó su identidad a mano. Tiene acceso completo a Helpr."],
   ['"{q}" starts in under 12 hours and your Helpr hasn\'t confirmed they\'re still on. Message them — or line up a backup while there\'s time.', '"{q}" empieza en menos de 12 horas y su Helpr no ha confirmado que sigue en pie. Escríbale, o busque a otra persona mientras hay tiempo.'],
   // FTU-0242: the paid job's version, and the plain one.
-  ['"{q}" expired: the scheduled time passed with no Helpr hired. You can repost anytime. We\'ll send you a separate notice with the amount coming back to you.', '"{q}" venció: pasó la hora programada sin contratar a un Helpr. Puede volver a publicarlo cuando quiera. Le enviaremos otro aviso con el monto que se le devuelve.'],
+  ['"{q}" expired: the scheduled time passed with no Helpr hired. You can repost anytime. If money is owed back to you, we\'ll send you a separate notice with the amount.', '"{q}" venció: pasó la hora programada sin contratar a un Helpr. Puede volver a publicarlo cuando quiera. Si le corresponde dinero de vuelta, le enviaremos otro aviso con el monto.'],
   ['"{q}" expired: the scheduled time passed with no Helpr hired. You can repost anytime.', '"{q}" venció: pasó la hora programada sin contratar a un Helpr. Puede volver a publicarlo cuando quiera.'],
   ['"{q}" expired: the scheduled time passed with no Helpr hired. You can repost anytime. Your card was not charged.', '"{q}" venció: pasó la hora programada sin contratar a un Helpr. Puede volver a publicarlo cuando quiera. No se le cobró a su tarjeta.'],
   ['"{q}" expires in less than 24 hours with no helpr yet. Boost it to get more visibility!', '"{q}" vence en menos de 24 horas y todavía no tiene Helpr. ¡Destáquelo para que más gente lo vea!'],

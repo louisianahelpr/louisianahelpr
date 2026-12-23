@@ -445,8 +445,8 @@ serve(async (req) => {
         // Q2399: a held card was never charged; card-hold-sweep cancels the
         // hold and, told here already, does not say it a second time.
         // FTU-0242: a paid job's refund is void-cancelled-payments' (cancelled + escrow); it sends its own notice with
-        // the amount, so this one only says that is coming. It never says "to your card": credit goes back as credit.
-        message: `"${job.title}" expired: the scheduled time passed with no Helpr hired. You can repost anytime.${job.payment_status === "held" ? " Your card was not charged." : job.payment_status === "escrow" ? " We'll send you a separate notice with the amount coming back to you." : ""}`,
+        // the amount, so this one only points to it ("if": a gift whose donation was reversed gives nothing back and sends none). It never says "to your card": credit goes back as credit.
+        message: `"${job.title}" expired: the scheduled time passed with no Helpr hired. You can repost anytime.${job.payment_status === "held" ? " Your card was not charged." : job.payment_status === "escrow" ? " If money is owed back to you, we'll send you a separate notice with the amount." : ""}`,
         // 61 of the 71 prod rows under this title went to ordinary posters,
         // not admins — a job-lifecycle event, not a platform alert.
         type: "job_updates",

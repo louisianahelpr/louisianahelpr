@@ -73,6 +73,10 @@ describe("tips on Declutter deliveries (Q2453)", () => {
     expect(all).toContain("REVOKE ALL ON TABLE public.helpr_task_tips FROM PUBLIC, anon, authenticated; GRANT SELECT ON TABLE public.helpr_task_tips TO authenticated;");
     expect(all).toContain("CREATE POLICY \"helpr task tips: tipper and helpr read own\" ON public.helpr_task_tips FOR SELECT TO authenticated USING (tipper_id = (SELECT auth.uid()) OR helpr_id = (SELECT auth.uid()));");
     expect(all).toContain("REVOKE ALL ON FUNCTION public.helpr_task_tip_paid(uuid, text, text, integer) FROM PUBLIC, anon, authenticated; GRANT EXECUTE ON FUNCTION public.helpr_task_tip_paid(uuid, text, text, integer) TO service_role;");
+    // Restated in a later file (20261223130000): every copy shuts members out, so no single one can hide the others.
+    const shut = all.match(/REVOKE ALL ON FUNCTION public\.helpr_task_tip_paid\([^)]*\) FROM [^;]*;/g) ?? [];
+    expect(shut.length).toBeGreaterThan(1);
+    for (const r of shut) expect(r).toContain("FROM PUBLIC, anon, authenticated;");
     expect(all).toContain("REVOKE ALL ON FUNCTION public.helpr_task_tip_attach(uuid, text) FROM PUBLIC, anon, authenticated; GRANT EXECUTE ON FUNCTION public.helpr_task_tip_attach(uuid, text) TO service_role;");
     expect(all).toContain("REVOKE ALL ON FUNCTION public.helpr_task_tip_start(uuid, integer, uuid) FROM PUBLIC, anon;");
     expect(all).toMatch(/CREATE TRIGGER trg_helpr_task_tips_seed BEFORE INSERT ON public\.helpr_task_tips FOR EACH ROW EXECUTE FUNCTION public\.helpr_task_rows_seed\(\);/);

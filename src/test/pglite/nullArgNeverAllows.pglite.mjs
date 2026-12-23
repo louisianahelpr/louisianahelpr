@@ -176,6 +176,8 @@ CREATE TABLE public.feature_switches (key text PRIMARY KEY, audience text NOT NU
 CREATE TABLE public.feature_switch_members (key text NOT NULL, user_id uuid NOT NULL, note text, PRIMARY KEY (key, user_id));
 -- 20261101154236: the newest feature_enabled_for_user also lets the store review accounts into member switches.
 CREATE TABLE public.store_review_accounts (user_id uuid PRIMARY KEY, note text, created_at timestamptz NOT NULL DEFAULT now());
+-- 20261215232433: and only into the switches the owner granted them.
+CREATE TABLE public.store_review_switch_grants (key text PRIMARY KEY, granted_by uuid, created_at timestamptz NOT NULL DEFAULT now());
 -- job_announceable_to (newest body) also reads Q1401's cutoff (loaded verbatim as a HELPER below) and Q1411's ban
 -- review queue (created below as live).
 -- Declutter (20261015042253's two allow checks read the cart and the pickup windows; the class SQL's
@@ -305,7 +307,7 @@ CREATE TABLE public.ban_settlement_queue (id uuid PRIMARY KEY DEFAULT gen_random
 -- Shops slice 1 (20261017061155): the columns the shop visibility helpers and
 -- the class SQL's 'shop' fixture step touch; the strike count is stubbed at 0
 -- (its own table is not under test here).
-CREATE TABLE public.shops (id uuid PRIMARY KEY, owner_id uuid NOT NULL UNIQUE, name text, category text, area_label text,
+CREATE TABLE public.shops (id uuid PRIMARY KEY, owner_id uuid NOT NULL UNIQUE, helpr_delivery boolean NOT NULL DEFAULT false, name text, category text, area_label text,
   pin_lat numeric, pin_lng numeric, hidden_at timestamptz, is_seed boolean NOT NULL DEFAULT false,
   -- SH2b (20261019042744): shop_link_visible also reads paused.
   paused boolean NOT NULL DEFAULT false,
@@ -315,7 +317,7 @@ CREATE TABLE public.shops (id uuid PRIMARY KEY, owner_id uuid NOT NULL UNIQUE, n
   closed_at timestamptz);
 -- SHO-322: shop_takes_custom also needs a pickup address and an open day (columns the 'shop' fixture step writes).
 CREATE TABLE public.shop_pickup_addresses (shop_id uuid PRIMARY KEY, owner_id uuid NOT NULL, line1 text NOT NULL, city text NOT NULL,
-  postal_code text NOT NULL);
+  postal_code text NOT NULL, lat numeric, lng numeric, point_at timestamptz);
 -- SHO-353: the newest shop_takes_orders also counts a shop whose live items are all done at the buyer's place.
 CREATE TABLE public.shop_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), shop_id uuid NOT NULL, status text NOT NULL DEFAULT 'live',
   kind text NOT NULL DEFAULT 'good', at_buyer boolean);
@@ -332,12 +334,17 @@ CREATE TABLE public.shop_orders (id uuid PRIMARY KEY, buyer_id uuid, seller_id u
   -- Shops digital downloads (20261108182917): the columns shop_digital_access_ok reads and the fixture's order 0404 writes.
   is_digital boolean NOT NULL DEFAULT false, digital_access_revoked_at timestamptz,
   chargeback_at timestamptz); -- SHO-428 (20261204085809): shop_order_review_window_open also reads chargeback_at.
+-- SHO-404 (20261217022619): shop_talk_has_open_order reads the talk; the fixture's talk 0406.
+CREATE TABLE public.shop_talks (id uuid PRIMARY KEY, shop_id uuid, buyer_id uuid);
 -- S018 (20261112090512): shop_problem_photo_unattached reads the problem photo column (and the photo access helper's
 -- problem arm the ready column).
 -- SHO-428 (20261204071406): shop_order_review_window_open also reads confirmed_at (a settled problem).
 CREATE TABLE public.shop_handovers (order_id uuid PRIMARY KEY, ready_at timestamptz, problem_at timestamptz, problem_photo_path text,
   -- SHO-255: the newest shop_problem_photo_unattached also reads the shop's side photo.
   confirmed_at timestamptz, shop_side_photo_path text);
+-- SHO-070 (20261222200306): the yearly home-food confirmation the 'shop' fixture step writes.
+CREATE TABLE public.shop_cottage_confirmations (owner_id uuid NOT NULL, limit_year smallint NOT NULL, confirmed_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, limit_year));
 CREATE TABLE public.shop_hand_refunds (stripe_refund_id text PRIMARY KEY, order_id uuid NOT NULL, failed_at timestamptz);
 CREATE TABLE public.shop_reviews (id uuid PRIMARY KEY, order_id uuid NOT NULL, shop_id uuid NOT NULL, reviewer_id uuid, reviewee_id uuid,
   reviewer_side text NOT NULL, stars smallint NOT NULL, is_seed boolean NOT NULL DEFAULT false, removed_at timestamptz);
@@ -447,7 +454,9 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   // SHO-093 (20261216191530): can a buyer really pick Helpr delivery from this shop.
   "shops_helpr_delivery_ready",
   // SHO-404 (20261217022619): is this member a side of a shop talk with an open order.
-  "shop_talk_has_open_order"];
+  "shop_talk_has_open_order",
+  // SHO-070 (20261222200306): did this owner confirm this year's home-food limit.
+  "shop_cottage_confirmed"];
 // Loaded after the stubs below: their SQL bodies call seed_jobs_hidden_publicly(), a stubbed noarg
 // (shop_visible_to calls shop_publicly_visible, which calls shop_state_ok, as does shop_link_visible:
 // each comes after its callee).
@@ -462,7 +471,10 @@ const AFTER_STUBS = ["job_announceable_to", "shop_state_ok", "shop_publicly_visi
   "shop_state_ok_for"];
 // job_offer_cutoff (Q1784): called by the newest allow bodies; loaded verbatim
 // like the rest (SQL bodies are validated at CREATE, so it must exist first).
-const HELPERS = ["job_offer_cutoff", "job_legacy_completed_at", "job_messaging_closes_at", "is_caller_banned", "are_users_blocked", "is_off_job",
+const HELPERS = [
+  // SHO-070: shop_cottage_confirmed's SQL body calls it (validated at CREATE), and so does the 'shop' fixture step.
+  "shop_cottage_year",
+  "job_offer_cutoff", "job_legacy_completed_at", "job_messaging_closes_at", "is_caller_banned", "are_users_blocked", "is_off_job",
   // Q1929: declutter_delivery_raise_open's SQL body calls it (validated at CREATE).
   "helpr_task_source_held",
   // Board 141: a deny helper the window and final checks call (validated at CREATE).

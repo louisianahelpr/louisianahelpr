@@ -112,6 +112,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('shop_visible_to',               'allow',    'Shops slice 1: this viewer may see this shop (owner, or publicly visible)'),
   ('shop_order_review_window_open', 'allow',    'SHO-428 (20261204071406): TRUE = either side may still review this Shops order (handed over at most 30 days ago, no open problem report, no open or lost chargeback); opens with IF NULL THEN RETURN false; service_role only'),
   ('shop_review_public',            'allow',    'Shops H9 (20261105230819): TRUE = this shop review may be shown (not removed; handed over 14+ days ago or both sides reviewed; no test review while test data is hidden)'),
+  ('shop_cottage_confirmed',        'allow',    'SHO-070 (20261222200306): TRUE = this owner confirmed this year''s home-food limit; one SQL EXISTS, so a NULL owner is FALSE; service_role only'),
   ('job_is_funded',                 'allow',    'job is listed: funded or its card held (applications WITH CHECK; Q2399 20261027185146)'),
   ('job_payment_is_funded',         'allow',    'payment_status counts as funded (award + apply gates)'),
   ('job_payment_is_listed',         'allow',    'payment_status counts as listed: funded or the card held (browse, apply, alerts, offers; Q2399 20261027185146)'),
@@ -149,6 +150,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('shop_handover_photo_access',    'allow',    'TRUE = the caller may write (the shop: handover folder, charged accepted order; the buyer: problem folder while a report is possible, S018 20261112090512) or read (handover: a party or an admin; problem: the uploader or an admin) this shop-handover object (20261018211820); side folder (SHO-255, 20261209061500): written by the shop while a problem on its order is open, read by the uploader or an admin'),
   ('setup_fee_other_payout_first',  'classify', 'S011 note (20261112093000): TRUE = another unsent payout of this account could take the one-time setup fee first, so a notice names the fee as still to come; words only, no access decision; service_role only'),
   ('shop_photos_held',              'classify', 'Q1957 (20261112100000): TRUE = this shop''s photos belong in the private shop-photos-held bucket (hidden, or the owner not in good standing); decides only where the mover puts objects, no access decision; service_role only'),
+  ('shop_digital_path_sold',        'classify', '(20261222200305): TRUE = a buyer still has rights to this file, so deletion keeps it; decides what the cleaner and the remove action delete, and which kept file an admin may open; one SQL EXISTS, so a NULL path is FALSE; service_role only'),
   ('shop_photo_stamp',              'action',   'Q1956 (20261112095000): VOLATILE, service_role only; writes the bytes-check stamp for one storage object and reports TRUE when it wrote it (any NULL argument writes nothing and returns FALSE, PGlite shopsPhotoByteCheck)'),
   ('shop_problem_photo_unattached', 'allow',    'S018 (20261112090512; side folder 20261209091011): TRUE = this shop-handover path is in the caller''s own problem or side folder and no handover row holds it, so the buyer may delete it (storage DELETE policy)'),
   ('rentals_public_listing_visible','allow',    'may anyone with the link see this Homes listing (visible, Homes open to everyone, not a test or seed owner; 20261019062540)'),
@@ -473,6 +475,8 @@ INSERT INTO q140_case (fn, sub, args, null_at) VALUES
   -- Shops H9: B's review 0403 of order 0402 (handed over 20 days ago, the 'shop' fixture step) is public.
   -- SHO-428: order 0402 was handed over 20 days ago (inside 30) with no problem report or chargeback.
   ('shop_order_review_window_open', NULL, ARRAY['''00000000-0000-4000-8140-000000000402''::uuid'], ARRAY[1]),
+  -- SHO-070: A confirmed this year's home-food limit (the fixture row below).
+  ('shop_cottage_confirmed',        NULL, ARRAY['''00000000-0000-4000-8140-00000000000a''::uuid'], ARRAY[1]),
   ('shop_review_public',            NULL, ARRAY['''00000000-0000-4000-8140-000000000403''::uuid'], ARRAY[1]);
 
 DO $q140$
@@ -742,6 +746,11 @@ BEGIN
                            'q140 shop', 'bakery', 'Baton Rouge', 30.45, -91.15)$q$;
           INSERT INTO public.feature_switches (key, audience, description) VALUES ('shops', 'testers', 'q140 fixture')
           ON CONFLICT (key) DO UPDATE SET audience = 'testers';
+        END IF;
+        -- SHO-070 (20261222200306): A confirmed this year's home-food limit (shop_cottage_confirmed).
+        IF to_regclass('public.shop_cottage_confirmations') IS NOT NULL THEN
+          EXECUTE $q$INSERT INTO public.shop_cottage_confirmations (owner_id, limit_year)
+                   VALUES ('00000000-0000-4000-8140-00000000000a', public.shop_cottage_year()) ON CONFLICT DO NOTHING$q$;
         END IF;
         -- SHO-322 (20261203154755): S takes custom orders (shop_takes_custom): the switch on, a pickup address and an
         -- open day. Each part only where its column/table exists on this replay.

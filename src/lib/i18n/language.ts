@@ -106,7 +106,8 @@ export function setLang(next: Lang) {
     .then((m) => m.saveLanguage(next), (err: unknown) => console.warn("[i18n] language save skipped", err));
 }
 
-function fill(s: string, vars?: Record<string, string | number>): string {
+/** Fills each {name} in `s` from `vars`; one with no value stays as written. */
+export function fill(s: string, vars?: Record<string, string | number>): string {
   if (!vars) return s;
   return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }

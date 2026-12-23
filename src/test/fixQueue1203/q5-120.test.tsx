@@ -9,6 +9,7 @@
  * @mutate src/pages/profile/useInstantBookTabRedirect.ts |     navigate("/jobs/settings", { replace: true }); |     navigate("/profile?tab=settings", { replace: true });
  * @mutate src/pages/profile/BlockedPeopleTab.tsx | <ul className="liquid-glass overflow-hidden flex flex-col [&>*+*]:border-t [&>*+*]:border-[hsl(var(--sand))]" data-blocked-list=""> | <ul className="rounded-2xl overflow-hidden" data-blocked-list="">
  * @mutate src/pages/profile/HelprWrapped.tsx |     incomplete: coreErrors.length > 0 \|\| !!ledgerRes.error, |     incomplete: coreErrors.length > 0,
+ * @mutate src/lib/i18n/inLang.ts | if (getLang() !== "es") return fill(english, vars); | if (getLang() !== "es") return english;
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -50,6 +51,8 @@ const { enReport } = await import("@/lib/i18n/enReport");
 const { enPublic } = await import("@/lib/i18n/enPublic");
 const { enFrontDoor } = await import("@/lib/i18n/enFrontDoor");
 const { esFrontDoor } = await import("@/lib/i18n/esFrontDoor");
+const { wordInLang } = await import("@/lib/i18n/inLang");
+const { PetDetail } = await import("@/pages/profile/petProfiles/PetDetail");
 const { enAccount } = await import("@/lib/i18n/enAccount");
 const { esAccount } = await import("@/lib/i18n/esAccount");
 const { PUBLIC_PAGE_META, NOINDEX_PAGE_META } = await import("@/lib/publicPageMeta.mjs");
@@ -291,6 +294,20 @@ describe("Q5-117: You, profiles, settings", () => {
     expect(detail).not.toContain("Tap Edit");
     expect(enAccount["acct.pets.noCareDetails"]).toBe("No care details yet. Use the pencil next to {name} to add feeding, medical notes and a vet.");
     expect(esAccount["acct.pets.noCareDetails"]).toMatch(/\{name\}/);
+  });
+
+  it("FTU-0641, FTU-0642: an English reader sees the pet's own name, never a literal {name}", () => {
+    const pet = { id: "p1", name: "Biscuit", species: "dog" } as unknown as Parameters<typeof PetDetail>[0]["pet"];
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PetDetail pet={pet} ownerId="u1" onSaved={noop} onRequestDelete={noop} deletePending={false} editing={false} onEditingChange={noop} />
+      </QueryClientProvider>,
+    );
+    expect(container.textContent).toContain("Use the pencil next to Biscuit to add feeding");
+    expect(container.textContent).not.toContain("{name}");
+    expect(wordInLang("acct.pets.removeBody", enAccount["acct.pets.removeBody"], { name: "Biscuit" })).toBe(
+      "This can't be undone. Biscuit's care sheet is also removed from any job you attached it to.",
+    );
   });
 
   it("FTU-0637: Host automation asks for the street address on a full-width row, with Post a job's rule", () => {

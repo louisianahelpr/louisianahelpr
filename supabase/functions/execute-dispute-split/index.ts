@@ -71,7 +71,7 @@ import { setupFeeKeptCents, setupFeeKeptReason } from "../_shared/posterFees.ts"
 import { cardCostFeeCents, chargeTaxableCents, checkoutChargeTaxCents, flatRefundTaxBaseCents, flatRefundTaxKeptCents, jobSiteTaxableCents, jobSiteTaxed, priceRefundWithTaxCents, refundToPayerCents } from "../_shared/refundAmount.ts";
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { writeAdminAudit } from "../_shared/adminAuditLog.ts";
-import { formatExactDollars, formatPayoutDollars, payoutWithheldMetadata, roundPayoutDownCents } from "../_shared/money.ts";
+import { formatExactDollars, formatPayoutDollars, isKeyUsedForAnotherRequest, payoutWithheldMetadata, roundPayoutDownCents } from "../_shared/money.ts";
 import { helprFaultFeeCapCents, helprFaultFeeDeductedClause, ledgerHelprFaultFeeCents, restoreHelprFaultFee, takeHelprFaultFee } from "../_shared/helprFaultFee.ts";
 import { checkIdentityHold, checkPayoutHold, checkJobPayoutHold, PAYOUT_HELD_CODE, PAYOUT_HOLD_SPLIT_ERROR, PAYOUT_JOB_HOLD_SPLIT_ERROR } from "../_shared/payoutHold.ts";
 import { holdUnlessPayable } from "../_shared/livePayoutHold.ts";
@@ -1774,48 +1774,59 @@ serve(async (req) => {
       return await lostClaim("transfer");
     }
 
+    const transferParams: Stripe.TransferCreateParams = {
+      amount: helperTransferCents,
+      currency: "usd",
+      destination: helper.stripe_account_id,
+      // Ties the transfer to the exact charge that funded it, so Stripe
+      // enforces the "never over-draw the escrow" cap server-side even if
+      // the assertion above is ever bypassed. Null on any gift-funded job
+      // (pure OR mixed) — see `transferSourceChargeId` above; there the
+      // `escrowValueCents` cap is the guard.
+      ...(transferSourceChargeId ? { source_transaction: transferSourceChargeId } : {}),
+      transfer_group: `job_${job.id}`,
+      description: `Helpr dispute split for job ${job.id} — ${job.title}`,
+      metadata: {
+        job_id: job.id,
+        dispute_id: disputeId,
+        helper_id: job.helper_id ?? "",
+        customer_id: job.customer_id ?? "",
+        helper_share: String(helperShare),
+        initiated_by: agreementCaller ? "system" : "admin",
+        // As release-payout does: what this transfer withheld for a Helpr-fault card fee.
+        helpr_fault_fee_cents: String(helprFaultFeeCents),
+      },
+    };
+    // Deterministic in the dispute id, salted by prior FAILED attempts:
+    // Stripe replays the original response (failure included) for a
+    // reused key inside its ~24h window, so a genuine retry after a
+    // failed transfer needs a fresh key to be a new attempt.
+    //
+    // WINDOW CAVEAT: past ~24h the key stops protecting anything, so this
+    // is the WEAKER of the two transfer guards. The load-bearing one is
+    // the fail-closed `payout_transfers` read above, which is permanent
+    // and is why a lost ledger write is escalated as CRITICAL rather than
+    // left for a retry to sort out.
+    const transferKey = failedTransferCount > 0
+      ? `dispute-split-tr-${disputeId}-r${failedTransferCount}`
+      : `dispute-split-tr-${disputeId}`;
+
     let transfer: Stripe.Transfer;
     try {
-      transfer = await stripe.transfers.create(
-        {
-          amount: helperTransferCents,
-          currency: "usd",
-          destination: helper.stripe_account_id,
-          // Ties the transfer to the exact charge that funded it, so Stripe
-          // enforces the "never over-draw the escrow" cap server-side even if
-          // the assertion above is ever bypassed. Null on any gift-funded job
-          // (pure OR mixed) — see `transferSourceChargeId` above; there the
-          // `escrowValueCents` cap is the guard.
-          ...(transferSourceChargeId ? { source_transaction: transferSourceChargeId } : {}),
-          transfer_group: `job_${job.id}`,
-          description: `Helpr dispute split for job ${job.id} — ${job.title}`,
-          metadata: {
-            job_id: job.id,
-            dispute_id: disputeId,
-            helper_id: job.helper_id ?? "",
-            customer_id: job.customer_id ?? "",
-            helper_share: String(helperShare),
-            initiated_by: agreementCaller ? "system" : "admin",
-            // As release-payout does: what this transfer withheld for a Helpr-fault card fee.
-            helpr_fault_fee_cents: String(helprFaultFeeCents),
-          },
-        },
-        {
-          // Deterministic in the dispute id, salted by prior FAILED attempts:
-          // Stripe replays the original response (failure included) for a
-          // reused key inside its ~24h window, so a genuine retry after a
-          // failed transfer needs a fresh key to be a new attempt.
-          //
-          // WINDOW CAVEAT: past ~24h the key stops protecting anything, so this
-          // is the WEAKER of the two transfer guards. The load-bearing one is
-          // the fail-closed `payout_transfers` read above, which is permanent
-          // and is why a lost ledger write is escalated as CRITICAL rather than
-          // left for a retry to sort out.
-          idempotencyKey: failedTransferCount > 0
-            ? `dispute-split-tr-${disputeId}-r${failedTransferCount}`
-            : `dispute-split-tr-${disputeId}`,
-        },
-      );
+      try {
+        transfer = await stripe.transfers.create(transferParams, { idempotencyKey: transferKey });
+      } catch (first) {
+        // FTU-0805: this split was tried before under the same key with another
+        // amount (it was in whole dollars, or the card fee withheld differed).
+        // That earlier try may have paid, so ask Stripe: only when the job has
+        // no transfer of this dispute is it sent, once, under a key that names
+        // the amount. Anything unsure is refused below as before, claim kept.
+        if (!isKeyUsedForAnotherRequest(first)) throw first;
+        // A list that cannot be read is unsure too, never "nothing was paid".
+        const earlier = await stripe.transfers.list({ transfer_group: `job_${job.id}`, limit: 100 }).catch(() => null);
+        if (!earlier || earlier.has_more || earlier.data.some((t: Stripe.Transfer) => t.metadata?.dispute_id === disputeId)) throw first;
+        transfer = await stripe.transfers.create(transferParams, { idempotencyKey: `${transferKey}-a${helperTransferCents}` });
+      }
     } catch (e) {
       const err = e as Error & { type?: string; code?: string; statusCode?: number };
       console.error("[execute-dispute-split] stripe.transfers.create failed:", {

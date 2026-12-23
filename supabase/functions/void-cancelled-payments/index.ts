@@ -20,7 +20,7 @@ import { CAPTURED_NOT_HIRED } from "../_shared/cardHold.ts";
 import { isPosterFeeJob } from "../_shared/posterJobFee.ts";
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { loadAdminIds } from "../_shared/adminIds.ts";
-import { feeTransferIdempotencyKey, formatExactDollars, isDefiniteStripeRefusal, formatPayoutDollars, roundPayoutDownCents, sourceChargeFor } from "../_shared/money.ts";
+import { feeTransferIdempotencyKey, formatExactDollars, isDefiniteStripeRefusal, isKeyUsedForAnotherRequest, formatPayoutDollars, roundPayoutDownCents, sourceChargeFor } from "../_shared/money.ts";
 import { cronError, cronResult, defectTracker } from "../_shared/cron-result.ts";
 import { checkUnsettledDispute } from "../_shared/unsettledDispute.ts";
 import { insertNotifications } from "../_shared/insertNotifications.ts";
@@ -1536,6 +1536,14 @@ serve(async (req) => {
           });
         } catch (transferErr) {
           console.error(`Failed to transfer crew cancellation fee share ${share.id} to ${share.helper_id}:`, transferErr);
+          if (isKeyUsedForAnotherRequest(transferErr)) {
+            // FTU-0805: tried before under this key with another amount. Marked
+            // failed so the next run takes a new key, after its transfer list
+            // has looked for the first one (found = the share is repaired).
+            defects.record(`crew cancellation fee transfer ${share.id}: its Stripe key was used for another amount; the next run looks for that transfer, then sends under a new key`);
+            if (share.status !== "failed") await markShare(share, { status: "failed" }, "needs a new Stripe key");
+            continue;
+          }
           if (!isDefiniteStripeRefusal(transferErr)) {
             // Q1381 review: the transfer may exist. The share keeps its status,
             // so the next attempt reuses this same key and Stripe dedupes it.

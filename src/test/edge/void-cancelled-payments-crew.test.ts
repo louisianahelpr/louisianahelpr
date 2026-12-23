@@ -365,6 +365,54 @@ describe("void-cancelled-payments — a crew's cancellation fee is split, one tr
     expect(ledgerFlips().filter((p) => (p as Record<string, unknown>).status === "failed")).toHaveLength(0);
   });
 
+  // FTU-0805: a share tried in whole dollars before the deploy and in exact
+  // cents after it. The old key can never pay it; the row is marked failed, so
+  // the next run looks for the first transfer and then takes a new key.
+  // @mutate supabase/functions/void-cancelled-payments/index.ts |           if (isKeyUsedForAnotherRequest(transferErr)) { |           if (false) {
+  it("a crew share whose key was used for another amount is paid by the next run, once, and an earlier transfer is adopted", async () => {
+    const seed = (status: string) => {
+      scenario.reads.jobs = {
+        selectOverrides: [
+          { includes: "cancellation_fee,", result: { rows: [] } },
+          { includes: "cancellation_fee_status", result: { rows: [{ id: "job-crew", title: "Move a piano", helper_fee_percent: 10, payment_status: "refunded", cancellation_fee_status: "charged", stripe_payment_intent_id: "pi_crew" }] } },
+        ],
+        rows: [],
+      };
+      scenario.reads.crew_cancellation_fee_shares = {
+        rows: [{ id: "share-3", job_id: "job-crew", helper_id: "member-c", committed: true, share_basis_cents: 10000, share_amount: "50.00", status, stripe_transfer_id: null }],
+      };
+      scenario.reads.profiles = { rows: [{ stripe_account_id: "acct_member", subscription_tier: null }] };
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_crew", status: "succeeded", latest_charge: "ch_crew" });
+    };
+    seed("pending");
+    stripeMock.transfers.create.mockRejectedValue(Object.assign(new Error("Keys for idempotent requests can only be used with the same parameters"), { type: "StripeIdempotencyError", statusCode: 400 }));
+    let h = await load();
+    await h.fetch(cronReq());
+    expect(feeTransfers()).toHaveLength(1);
+    const statuses = ledgerFlips().map((p) => (p as Record<string, unknown>).status);
+    expect(statuses).toEqual(["failed"]);
+
+    // The next run reads the status this one wrote.
+    scenario.writes.length = 0;
+    stripeMock.transfers.create.mockReset();
+    stripeMock.transfers.create.mockResolvedValue({ id: "tr_member-c" });
+    seed(statuses[0] as string);
+    h = await load();
+    await h.fetch(cronReq());
+    expect(feeTransfers()).toHaveLength(1);
+    expect(feeTransfers()[0].key).toMatch(/^cancel-fee-job-crew-member-c-h\d+$/);
+    expect(ledgerFlips()[0]).toEqual(expect.objectContaining({ status: "paid", stripe_transfer_id: "tr_member-c" }));
+
+    // Had the first attempt paid after all, the next run finds it and sends nothing.
+    scenario.writes.length = 0;
+    stripeMock.transfers.create.mockClear();
+    stripeMock.transfers.list.mockResolvedValue({ data: [{ id: "tr_old", amount: 4300, amount_reversed: 0, reversed: false, metadata: { job_id: "job-crew", helper_id: "member-c", type: "cancellation_fee", share_id: "share-3" } }] });
+    h = await load();
+    await h.fetch(cronReq());
+    expect(feeTransfers()).toHaveLength(0);
+    expect(ledgerFlips()[0]).toEqual(expect.objectContaining({ status: "paid", stripe_transfer_id: "tr_old" }));
+  });
+
   it("Part D pays nothing on a crew job with a decided, unexecuted dispute (Q231)", async () => {
     scenario.reads.jobs = {
       selectOverrides: [
@@ -570,6 +618,20 @@ describe("void-cancelled-payments — a cancelled crew's block fee is paid befor
         .map((call) => (call[1] as { idempotencyKey: string }).idempotencyKey),
     );
     expect([...keys]).toEqual(["crew-block-fee-bf-1"]);
+  });
+
+  // FTU-0805: the same for a block fee.
+  // @mutate supabase/functions/_shared/crewBlockFees.ts |       if (isKeyUsedForAnotherRequest(e)) { |       if (false) {
+  it("a block fee whose key was used for another amount is marked failed, so its next attempt takes a new key", async () => {
+    seedWithBlockFee();
+    stripeMock.transfers.create.mockImplementation(async (params: { metadata: { helper_id: string; type?: string } }) => {
+      if (params.metadata.type === "crew_block_fee") throw Object.assign(new Error("Keys for idempotent requests can only be used with the same parameters"), { type: "StripeIdempotencyError", statusCode: 400 });
+      return { id: `tr_${params.metadata.helper_id}` };
+    });
+    const h = await load();
+    await h.fetch(cronReq());
+    expect(scenario.writes.filter((w) => w.table === "crew_block_fees").map((w) => (w.payload as Record<string, unknown>).status)).toContain("failed");
+    expect(scenario.writes.some((w) => w.table === "crew_block_fees" && (w.payload as Record<string, unknown>).status === "paid")).toBe(false);
   });
 
   // HIGH (lh-money-escrow review): a block fee already out is this loop's own

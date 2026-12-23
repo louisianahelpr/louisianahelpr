@@ -52,6 +52,9 @@ const pages = ["index.html", ...walk("public").filter((f) => f.endsWith(".html")
 // The async-CSS swap is injected by a Vite plugin, not written in any HTML.
 const swap = /const ASYNC_CSS_SWAP =\s*'([^']*)'/.exec(read("vite.config.ts"))?.[1] ?? null;
 
+// A private key, or a .p8 key file by name. Only the exact code form `...p8(` is let through.
+const ASKS_FOR_KEY = /BEGIN (?:[A-Z]+ )?PRIVATE KEY|(?<!\.\.)\.p8\b|\.p8\b(?!\()/i;
+
 describe("CSP script-src (Q13)", () => {
   // A-004: Vercel never reads public/_headers (a Netlify/Cloudflare file), so a
   // CSP there is inert and drifts; a hardening edit made in it changes nothing.
@@ -65,8 +68,16 @@ describe("CSP script-src (Q13)", () => {
     expect(existsSync("tools/apple-jwt.html")).toBe(true);
     // Images and fonts are binary: random bytes can spell ".p8", and a picture can't solicit a key. Scan text files only.
     const binary = /\.(webp|jpe?g|png|gif|avif|ico|woff2?|ttf|otf|mp4|webm|pdf)$/i;
-    const shipped = walk("public").filter((f) => !binary.test(f) && /BEGIN PRIVATE KEY|\.p8\b/i.test(read(f)));
+    const shipped = walk("public").filter((f) => !binary.test(f) && ASKS_FOR_KEY.test(read(f)));
     expect(shipped).toEqual([]);
+  });
+
+  it("the key pattern catches every way to name or hold a key, and not a minified spread", () => {
+    for (const text of ["-----BEGIN PRIVATE KEY-----", "-----BEGIN EC PRIVATE KEY-----", "AuthKey_ABC123.p8", "Paste your .p8 file", 'accept=".p8"', "Drop the key here...p8", "key.p8(required)"]) {
+      expect(ASKS_FOR_KEY.test(text), text).toBe(true);
+    }
+    // The minifier may name a function p8; spreading its result is not a file name.
+    expect(ASKS_FOR_KEY.test("var a=()=>({...p8(),attrs:{}})")).toBe(false);
   });
 
   it("every shipped policy exists", () => {

@@ -102,10 +102,11 @@ describe("Q4-74 crew roster (GroupJobHelpers)", () => {
     expect(box.open).toBe(true);
     expect(within(box).getByText("How crew jobs work")).toBeTruthy();
     const steps = [...box.querySelectorAll("ol > li")].map((li) => li.textContent);
+    // No post time here, so no 24-hour promise; a job posted since that rule reads it (crewPartApprovesAlone.test.tsx).
     expect(steps).toEqual([
       "Each Helpr accepts their own spot.",
       "On the day, tap Confirm they've arrived when each one gets there. You don't need to when their location already shows they're there.",
-      "When a Helpr marks their part done, check it and tap Confirm work. They're paid 3 days later. If you don't, their part is approved on its own after 24 hours.",
+      "When a Helpr marks their part done, check it and tap Confirm work. They're paid 3 days later.",
       `If someone doesn't come, tap No-show 30 minutes after the start. They aren't paid. ${CREW_NO_SHOW_SHARE_BACK}`,
     ]);
     expect(box.textContent).toContain("When the whole crew is done, Approve pays anyone you haven't confirmed yet.");

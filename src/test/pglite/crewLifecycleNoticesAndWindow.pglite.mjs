@@ -201,5 +201,32 @@ for (const fn of ["rpc_group_member_mark_arrival", "rpc_group_member_on_the_way"
   check(`${fn}: anon cannot execute, authenticated can`, !/\banon=/.test(acl) && /\bauthenticated=X/.test(acl), acl);
 }
 
+// ── JOB-508 (20261223120000): "approved on its own by <time>" only on a crew job the 24-hour rule covers ──────────
+// CREW_NOTICE_NO_START_DATE=1 runs 20261222200206's rpc_group_member_mark_done instead (expect a FAIL).
+{
+  const RULE = "20261222200206_early_crew_member_approved_alone.sql";
+  const START = "20261223120000_crew_auto_approval_start_date.sql";
+  await db.exec(`ALTER TABLE public.jobs ADD COLUMN created_at timestamptz DEFAULT now();
+    ALTER TABLE public.group_job_helpers ADD COLUMN IF NOT EXISTS share_cents integer DEFAULT 5000, ADD COLUMN IF NOT EXISTS slot_no integer DEFAULT 1;`);
+  await db.exec(newestBefore("crew_member_approval_window", START));
+  await db.exec(/DO \$do\$[\s\S]*?\$do\$;/.exec(readFileSync(`${dir}${START}`, "utf8"))[0]);
+  await db.exec(newestBefore("rpc_group_member_mark_done", process.env.CREW_NOTICE_NO_START_DATE ? START : "99999999999999"));
+  console.log(`rule ${RULE}, start date ${START}`);
+  for (const [id, posted, promised] of [
+    ["00000000-0000-0000-0000-000000000005", "public.crew_auto_approval_since() - interval '1 second'", false],
+    ["00000000-0000-0000-0000-000000000006", "public.crew_auto_approval_since()", true],
+  ]) {
+    await db.query(`INSERT INTO jobs (id, title, customer_id, status, helper_confirmed_at, created_at) VALUES ($1, 'Mow', $2, 'in_progress', now(), ${posted})`, [id, P]);
+    await db.query(`INSERT INTO group_job_helpers (job_id, helper_id, helper_confirmed_at, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, poster_confirmed_working_at)
+      SELECT $1, h, now(), now() - interval '2 hours', now() - interval '2 hours', now() - interval '2 hours', now() - interval '2 hours', now() - interval '2 hours' FROM unnest(ARRAY[$2, $3]::uuid[]) h`, [id, A, B]);
+    await as(A);
+    r = await call(`SELECT public.rpc_group_member_mark_done($1) AS v`, [id]);
+    n = await notices(P, id);
+    const said = /Next: confirm their work by .+ it's approved on its own/.test(n[0]?.message ?? "");
+    check(promised ? "JOB-508 posted since the start date: the notice names the time" : "JOB-508 posted before it: the notice asks for the poster's tap and promises no time",
+      n.length === 1 && (promised ? said : /Next: confirm their work\.$/.test(n[0].message)), r.err ?? n);
+  }
+}
+
 console.log(fails ? `\n${fails} FAIL` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

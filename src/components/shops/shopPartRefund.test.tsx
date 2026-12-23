@@ -2,6 +2,7 @@
  * SHO-301 (owner 2026-12-22): the admin's "Refund part…" form, and the line both sides read on the order afterwards.
  *
  * @mutate src/components/admin/AdminShopsPartRefund.tsx |   const ready = cents !== null && !!p && p.blocked === null && note.trim().length > 0; |   const ready = cents !== null;
+ * @mutate src/components/admin/AdminShopsPartRefund.tsx |         {sent && <p | {false && <p
  * @mutate src/components/admin/AdminShopsRefundTools.tsx |       <PartRefund orderId={orderId} /> |
  * @mutate src/components/shops/ShopOrderPartRefundLine.tsx |           {side === "buyer" |           {side !== "buyer"
  * @mutate src/components/shops/ShopOrderPartRefundLine.tsx |     enabled: !!order.handed_over_at, |     enabled: true,
@@ -46,7 +47,9 @@ describe("Admin: Refund part…", () => {
     type(/Note for our records/, "one jar broke");
     fireEvent.click(submit());
     await waitFor(() => expect(sendPart).toHaveBeenCalledWith(ORDER, 500, "damaged", "one jar broke", expect.stringMatching(/^[0-9a-f-]{36}$/)));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(expect.stringContaining("$5.60 to the buyer")));
+    expect(await screen.findByText(/Refund sent: \$5\.60 to the buyer\. The shop’s pay for this order is lower by its share\./)).toHaveAttribute("role", "status");
+    expect(screen.getByRole("button", { name: "Refund part…" })).toBeInTheDocument();
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it("an order that can't have a part back says why and can't be sent", async () => {

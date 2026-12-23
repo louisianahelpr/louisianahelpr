@@ -245,6 +245,7 @@ describe("fixture-job visibility — one switch, every surface", () => {
    * exist.
    */
   const NOT_A_PUBLIC_FEED = new Map<string, string>([
+    ["public.approve_early_crew_members", "service_role cron (20261222200206) that approves a finished crew member's part after 24 hours; reads in-progress jobs, never lists one to anyone"],
     // Mutations on ONE job the caller is already party to. They read
     // `status = 'open'` as a precondition, not as a feed filter.
     ["public.decline_job_offer", "single-job mutation; status is a precondition"],

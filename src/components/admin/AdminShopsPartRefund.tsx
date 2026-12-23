@@ -48,13 +48,20 @@ async function fetchPreview(orderId: string, itemsCents: number): Promise<PartPr
 
 export function PartRefund({ orderId, onDone }: { orderId: string; onDone?: () => void }) {
   const [open, setOpen] = useState(false);
+  // What the last part refund did, kept on the order until the form is opened again.
+  const [sent, setSent] = useState<string | null>(null);
   if (!open) {
-    return <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>Refund part…</Button>;
+    return (
+      <>
+        <Button type="button" size="sm" variant="outline" onClick={() => { setSent(null); setOpen(true); }}>Refund part…</Button>
+        {sent && <p className="w-full text-sm text-foreground" role="status" data-testid="admin-shops-part-refund-sent">{sent}</p>}
+      </>
+    );
   }
-  return <PartRefundForm orderId={orderId} onClose={() => setOpen(false)} onDone={onDone} />;
+  return <PartRefundForm orderId={orderId} onClose={() => setOpen(false)} onSent={(line) => { setSent(line); onDone?.(); setOpen(false); }} />;
 }
 
-function PartRefundForm({ orderId, onClose, onDone }: { orderId: string; onClose: () => void; onDone?: () => void }) {
+function PartRefundForm({ orderId, onClose, onSent }: { orderId: string; onClose: () => void; onSent: (line: string) => void }) {
   const ids = useId();
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState<AdminPartReason>("damaged");
@@ -73,9 +80,7 @@ function PartRefundForm({ orderId, onClose, onDone }: { orderId: string; onClose
     mutationFn: () => adminRefundPart(orderId, cents ?? 0, reason, note.trim(), requestId),
     onSuccess: (r) => {
       const from = r.shopShareFrom === "next_pay" ? " The shop’s share comes out of its next pay." : " The shop’s pay for this order is lower by its share.";
-      toast.success(`${r.pending ? "Saved. The card refund goes out in a few minutes" : "Refund sent"}: ${money(r.refundCents)} to the buyer.${from}`);
-      onDone?.();
-      onClose();
+      onSent(`${r.pending ? "Saved. The card refund goes out in a few minutes" : "Refund sent"}: ${money(r.refundCents)} to the buyer.${from}`);
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });

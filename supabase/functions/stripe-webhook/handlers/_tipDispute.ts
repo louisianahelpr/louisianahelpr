@@ -170,7 +170,7 @@ export async function tipDisputeOpened(dispute: Stripe.Dispute, piId: string | n
   });
   await tellHelpr(supabase, tip, (who, amount) => ({
     title: `Your ${amount} tip from ${who} was taken back`,
-    message: "The customer's bank reversed the payment, so the tip came back from your balance. If the bank decides it was fair, we send it to you again.",
+    message: "The bank took the payment back, so the tip came out of your balance. If the bank decides it was fair, we send it to you again.",
   }));
   return true;
 }

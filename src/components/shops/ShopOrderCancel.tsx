@@ -86,8 +86,9 @@ function cancelQuoteText(q: CancelQuote, order: ShopOrder): string {
     }
     return tr("sho.cx.lateDelivery", { refund: formatCents(q.refund_cents ?? 0) });
   }
-  if (order.fulfillment === "shop_delivers" && order.delivery_cents > 0) {
-    return tr("sho.cx.lateShopDelivered", { fee: formatCents(order.delivery_cents) });
+  const fee = order.delivery_cents ?? 0;
+  if (order.fulfillment === "shop_delivers" && fee > 0) {
+    return tr("sho.cx.lateShopDelivered", { fee: formatCents(fee) });
   }
   return tr("sho.cx.late");
 }

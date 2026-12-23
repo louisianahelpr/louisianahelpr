@@ -64,6 +64,8 @@ export const DB_ID_COLUMNS = {
     { table: "helpr_task_tips", column: "stripe_payment_intent_id" },
     { table: "shop_orders", column: "stripe_payment_intent_id" },
     { table: "shop_refunds", column: "stripe_payment_intent_id" },
+    // SHO-301 (20261222200304): a part of the item price sent back by an admin.
+    { table: "shop_refund_parts", column: "stripe_payment_intent_id" },
     { table: "shop_hand_refunds", column: "stripe_payment_intent_id", orderBy: "stripe_refund_id" },
     // Shops Helpr delivery (20261106194913, CHECK '^pi_'): a delivery-only refund from the order's own charge.
     { table: "shop_delivery_refunds", column: "stripe_payment_intent_id" },
@@ -107,6 +109,7 @@ export const DB_ID_COLUMNS = {
     { table: "declutter_hand_refunds", column: "stripe_refund_id", orderBy: "stripe_refund_id" },
     { table: "declutter_delivery_refunds", column: "stripe_refund_ref" },
     { table: "shop_refunds", column: "stripe_refund_id" },
+    { table: "shop_refund_parts", column: "stripe_refund_id" },
     { table: "shop_hand_refunds", column: "stripe_refund_id", orderBy: "stripe_refund_id" },
     // Shops Helpr delivery (20261106194913, CHECK '^(re|pyr)_').
     { table: "shop_delivery_refunds", column: "stripe_refund_id" },
@@ -154,6 +157,8 @@ export function collectDbIds(kind, valuesByColumn) {
  * with the reason. Two-way with types.ts in the test.
  */
 export const NOT_MATCHED = {
+  "shop_refund_parts.refund_cents": "SHO-301 (20261222200304): the cents of a part refund, an amount, not a Stripe id; the row's stripe_refund_id is the matched record",
+  "shop_refund_parts.gift_refund_cents": "SHO-301 (20261222200304): the gift-balance cents of a part refund, an amount, not a Stripe id",
   "profiles.stripe_payout_checking_at": "payout reminders (20261221210701): when Stripe started checking the member's payout details, a timestamp, not a Stripe id",
   "shop_refunds.gift_refund_cents": "Shops gift balance: the cents of a shop refund that go back to the buyer's gift balance (our own gift_cards rows), not a Stripe id",
   "shop_delivery_refunds.gift_refund_cents": "Shops gift balance: the same for a delivery-fee refund row, an amount, not a Stripe id",

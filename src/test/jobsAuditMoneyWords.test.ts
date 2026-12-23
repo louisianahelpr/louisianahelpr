@@ -40,6 +40,7 @@ const GONE: Array<[string, RegExp]> = [
   ["src/components/BlockUserDialog.tsx", /Any escrow held/],
   ["supabase/functions/charge-recurring-visits/index.ts", /booked and held in escrow/],
   ["src/components/GroupJobHelpers.tsx", /share is refunded/],
+  ["src/components/job-card/CrewConfirmDialogs.tsx", /share is refunded/],
 ];
 
 describe("Jobs audit money and dispute words", () => {

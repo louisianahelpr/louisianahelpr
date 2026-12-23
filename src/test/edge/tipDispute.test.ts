@@ -7,7 +7,7 @@
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefunded.ts |   await tipRefunded(charge | void (charge
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (live?.status === "won") return true; | void live;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const back = Math.min(cents, Number(dispute.amount) | const back = Math.max(cents, Number(dispute.amount)
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!(await moveTip(supabase, tip.id, "paid", "disputed"))) return true; | await moveTip(supabase, tip.id, "paid", "disputed");
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!left && !(await moveTip(supabase, tip, "paid", "disputed"))) return true; | if (!left) await moveTip(supabase, tip, "paid", "disputed");
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | ? { amount_cents: cents } : {} | ? {} : {}
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | !!row.reversal_id; | true;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const owedAgain = !row.transfer_id | const owedAgain = false && !row.transfer_id

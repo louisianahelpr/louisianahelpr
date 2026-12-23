@@ -9,6 +9,11 @@
  *   transfer_id empty                   -> never sent (the Helpr had no bank), nothing to take back
  * A WON dispute puts the row back to 'reversed', and the hourly redriveHeldTips sends it again behind the same
  * bank, ID and payout-hold checks as any other waiting tip.
+ *
+ * A DELIVERY tip (public.helpr_task_tips) goes the same way. One `held` for a Helpr with no bank was charged to the
+ * platform and leaves later in its own transfer, sent by declutter-money with the delivery pay, so the transfer to take
+ * back is that one, and a tip not sent yet first leaves declutter-money's queue ('disputed'). If the bank then decides
+ * for us it is paid from this row like the rest, never from that queue (`held` is cleared in the same write).
  */
 // seed-policy: money that moved (or could not move) in Stripe pages for a seed tip too, like the rest of the disputes.
 import type Stripe from "https://esm.sh/stripe@18.5.0";
@@ -19,7 +24,9 @@ import { memberDisplayNameOf } from "../../_shared/memberDisplayName.ts";
 import { caughtMessage } from "../../_shared/caughtMessage.ts";
 import { modeFromLivemode } from "../../_shared/stripeMode.ts";
 
-type Tip = { id: string; job_id: string | null; tipper_id: string | null; helper_id: string; payment_status: string; amount: number };
+type Tip = { id: string; job_id: string | null; tipper_id: string | null; helper_id: string; payment_status: string; amount: number; delivery?: Delivery };
+/** Only on a delivery tip. */
+type Delivery = { task_id: string; held: boolean; payout_transfer_id: string | null };
 type Row = { tip_id: string; status: string; transfer_id: string | null; reversal_id: string | null; repay_transfer_id: string | null };
 
 const nowIso = () => new Date().toISOString();
@@ -34,7 +41,52 @@ async function tipOf(supabase: WebhookContext["supabase"], piId: string | null):
     .eq("stripe_payment_intent_id", piId)
     .maybeSingle();
   if (error) throw new Error(`tip dispute: tip lookup failed: ${error.message}`);
-  return (data as Tip | null) ?? null;
+  if (data) return data as Tip;
+  const { data: d, error: dErr } = await supabase
+    .from("helpr_task_tips")
+    .select("id, task_id, tipper_id, helpr_id, tip_cents, payment_status, held, payout_transfer_id")
+    .eq("stripe_payment_intent_id", piId)
+    .maybeSingle();
+  if (dErr) throw new Error(`tip dispute: delivery tip lookup failed: ${dErr.message}`);
+  if (!d) return null;
+  return {
+    id: d.id, job_id: null, tipper_id: d.tipper_id, helper_id: d.helpr_id, amount: d.tip_cents / 100, payment_status: d.payment_status,
+    delivery: { task_id: d.task_id, held: d.held === true, payout_transfer_id: d.payout_transfer_id ?? null },
+  };
+}
+
+/**
+ * The transfer that carried a held delivery tip to the Helpr, or null when it has not been sent. Stripe is asked, so a
+ * transfer made a moment ago and not yet recorded is found too; it is then recorded on the tip. A failed read throws.
+ */
+async function heldTipTransfer({ stripe, supabase }: WebhookContext, tip: Tip): Promise<string | null> {
+  const d = tip.delivery;
+  if (!d?.held) return null;
+  if (d.payout_transfer_id) return d.payout_transfer_id;
+  const { data: task, error } = await supabase.from("helpr_tasks").select("source_kind, source_id").eq("id", d.task_id).maybeSingle();
+  // The group declutter-money sends in (helpr_task_payouts_due.transfer_group).
+  const kind = task?.source_kind === "declutter_delivery" ? "declutter" : task?.source_kind === "shop_delivery" ? "shop" : null;
+  if (error || !kind || !task?.source_id) throw new Error(`tip ${tip.id}: its delivery could not be read: ${error?.message ?? "no order"}`);
+  const listed = await stripe.transfers.list({ transfer_group: `${kind}_order_${task.source_id}`, limit: 100 });
+  const sent = listed.data.find((t) => t.metadata?.kind === "helpr_task_payout" && t.metadata?.tip_id === tip.id && !t.reversed);
+  if (!sent) {
+    if (listed.has_more) throw new Error(`tip ${tip.id}: more transfers than one page`);
+    return null;
+  }
+  const { error: recErr } = await supabase.from("helpr_task_tips").update({ payout_transfer_id: sent.id, paid_out_at: nowIso() })
+    .eq("id", tip.id).is("payout_transfer_id", null).select("id");
+  if (recErr) throw new Error(`tip ${tip.id}: its transfer ${sent.id} was not recorded: ${recErr.message}`);
+  d.payout_transfer_id = sent.id;
+  return sent.id;
+}
+
+/** A held delivery tip we had down as never sent: if its transfer turned up since, the row names it. */
+async function withLateTransfer(ctx: WebhookContext, tip: Tip, row: Row): Promise<Row> {
+  if (row.status !== "cancelled" || row.transfer_id) return row;
+  const sent = await heldTipTransfer(ctx, tip);
+  if (!sent) return row;
+  await moveRow(ctx.supabase, row, { transfer_id: sent, held_for: "payout_hold" });
+  return { ...row, transfer_id: sent };
 }
 
 async function rowOf(supabase: WebhookContext["supabase"], tipId: string): Promise<Row | null> {
@@ -59,7 +111,7 @@ async function stopTip(ctx: WebhookContext, tip: Tip, cents: number, piId: strin
   const { stripe, supabase } = ctx;
   const row = await rowOf(supabase, tip.id);
   if (row) {
-    if (row.status === "cancelled") return row;
+    if (row.status === "cancelled") return await withLateTransfer(ctx, tip, row);
     // A run is moving this tip's money this minute: let it finish, Stripe sends the event again.
     if (row.status === "owed" || row.status === "repaying") throw new Error(`tip ${tip.id} is mid-way ('${row.status}'); retry the dispute`);
     const next: Row = row.status === "repaid"
@@ -74,10 +126,10 @@ async function stopTip(ctx: WebhookContext, tip: Tip, cents: number, piId: strin
   }
   const pi = await stripe.paymentIntents.retrieve(piId, { expand: ["latest_charge"] });
   const sent = (pi.latest_charge as Stripe.Charge | null)?.transfer ?? null;
-  const transferId = typeof sent === "string" ? sent : sent?.id ?? null;
+  const transferId = (typeof sent === "string" ? sent : sent?.id ?? null) ?? await heldTipTransfer(ctx, tip);
   const { error } = await supabase.from("tip_hold_redrives").insert({
     tip_id: tip.id, helper_id: tip.helper_id, transfer_id: transferId, amount_cents: cents, status: "cancelled",
-    held_for: transferId ? "payout_hold" : "no_bank", tip_source: "job", stripe_mode: modeFromLivemode(pi.livemode),
+    held_for: transferId ? "payout_hold" : "no_bank", tip_source: tip.delivery ? "delivery" : "job", stripe_mode: modeFromLivemode(pi.livemode),
   });
   if (error) throw new Error(`tip ${tip.id}: the dispute was not recorded: ${error.message}`);
   return { tip_id: tip.id, status: "cancelled", transfer_id: transferId, reversal_id: null, repay_transfer_id: null };
@@ -117,10 +169,10 @@ async function takeBack({ stripe, supabase }: WebhookContext, tip: Tip, row: Row
 }
 
 /** Compare-and-set the tip's own state. True only for the one run that moved it, so everyone is told once. */
-async function moveTip(supabase: WebhookContext["supabase"], tipId: string, from: string, to: string): Promise<boolean> {
-  const { data, error } = await supabase.from("tips").update({ payment_status: to })
-    .eq("id", tipId).eq("payment_status", from).select("id");
-  if (error) throw new Error(`tip ${tipId} did not move to '${to}': ${error.message}`);
+async function moveTip(supabase: WebhookContext["supabase"], tip: Tip, from: string, to: string, over: Record<string, unknown> = {}): Promise<boolean> {
+  const { data, error } = await supabase.from(tip.delivery ? "helpr_task_tips" : "tips").update({ payment_status: to, ...over })
+    .eq("id", tip.id).eq("payment_status", from).select("id");
+  if (error) throw new Error(`tip ${tip.id} did not move to '${to}': ${error.message}`);
   return (data?.length ?? 0) > 0;
 }
 
@@ -130,8 +182,29 @@ async function tellHelpr(supabase: WebhookContext["supabase"], tip: Tip, words: 
   await insertNotifications(supabase, {
     user_id: tip.helper_id,
     ...(tip.job_id ? { job_id: tip.job_id } : {}),
-    title: notice.title, message: notice.message, type: "financial_alerts", link: "/profile?tab=payment",
+    title: notice.title, message: notice.message, type: "financial_alerts", link: tip.delivery ? "/declutter?view=deliver" : "/profile?tab=payment",
   });
+}
+
+/**
+ * Undo the first step of a dispute that failed half way, so the retry starts clean and tells the Helpr. Only a tip the
+ * delivery-pay queue cannot then send twice goes back: one already sent, or one with no hold row yet. The first error
+ * is the one thrown.
+ */
+async function putBackInQueue(supabase: WebhookContext["supabase"], tip: Tip): Promise<void> {
+  try {
+    if (tip.delivery?.payout_transfer_id || !(await rowOf(supabase, tip.id))) await moveTip(supabase, tip, "disputed", "paid");
+  } catch (err) {
+    // It stays 'disputed', which never pays. The retry finishes the money side; only the Helpr's notice is missed.
+    console.error(`[stripe-webhook] tip ${tip.id} was not put back: ${caughtMessage(err)}`);
+  }
+}
+
+/** A dispute of part of the charge takes back no more than the bank did. */
+function centsTheBankTook(tip: Tip, dispute: Stripe.Dispute): number {
+  const cents = Math.round(Number(tip.amount) * 100);
+  const back = Math.min(cents, Number(dispute.amount) || cents);
+  return back;
 }
 
 /** The customer's bank took a tip back. True when this payment was a tip (the job path must not run). */
@@ -156,12 +229,23 @@ export async function tipDisputeOpened(dispute: Stripe.Dispute, piId: string | n
     });
     return true;
   }
-  const cents = Math.round(Number(tip.amount) * 100);
-  // A dispute of part of the charge takes back no more than the bank did.
-  const back = Math.min(cents, Number(dispute.amount) || cents);
-  const row = await stopTip(ctx, tip, back, piId);
-  if (!(await takeBack(ctx, tip, row, back, dispute.id))) return true;
-  if (!(await moveTip(supabase, tip.id, "paid", "disputed"))) return true;
+  const back = centsTheBankTook(tip, dispute);
+  // A held delivery tip leaves the delivery-pay queue BEFORE Stripe is asked whether it was sent, so it cannot be sent
+  // after we looked. Anything that then fails puts it back, and Stripe sends the event again.
+  const queued = tip.delivery?.held === true && !tip.delivery.payout_transfer_id;
+  const left = queued && await moveTip(supabase, tip, "paid", "disputed");
+  let row: Row;
+  try {
+    row = await stopTip(ctx, tip, back, piId);
+    if (!(await takeBack(ctx, tip, row, back, dispute.id))) {
+      if (left) await moveTip(supabase, tip, "disputed", "paid");
+      return true;
+    }
+  } catch (err) {
+    if (left) await putBackInQueue(supabase, tip);
+    throw err;
+  }
+  if (!left && !(await moveTip(supabase, tip, "paid", "disputed"))) return true;
   await postSlackOpsAlert({
     kind: "money_at_risk", severity: "warning",
     title: "Tip chargeback: the tip was taken back from the Helpr",
@@ -182,18 +266,21 @@ export async function tipDisputeOpened(dispute: Stripe.Dispute, piId: string | n
 export async function tipDisputeClosed(dispute: Stripe.Dispute, piId: string | null, ctx: WebhookContext): Promise<boolean> {
   const { supabase, logStep } = ctx;
   const tip = await tipOf(supabase, piId);
-  if (!tip) return false;
+  if (!tip || !piId) return false;
   logStep("Tip dispute closed", { tip: tip.id, dispute: dispute.id, status: dispute.status });
   // A tip already refunded to the customer is never sent, won or not: they have their money back.
   const refunded = tip.payment_status === "refunded";
   if (dispute.status === "won" && !refunded) {
-    const row = await rowOf(supabase, tip.id);
+    let row = await rowOf(supabase, tip.id);
+    if (row) row = await withLateTransfer(ctx, tip, row);
     if (row?.status === "cancelled") {
       // Taken back, or never sent: the hourly re-drive sends it. A transfer Stripe refused to reverse is still theirs.
       const owedAgain = !row.transfer_id || !!row.reversal_id;
       await moveRow(supabase, row, owedAgain ? { status: "reversed", first_repay_attempt_at: null } : { status: "kept" });
     }
-    if (await moveTip(supabase, tip.id, "disputed", "paid")) {
+    // Paid from its hold row from here on, so it must not go back into the delivery-pay queue as well.
+    const fromRow = tip.delivery?.held && !tip.delivery.payout_transfer_id && row ? { held: false } : {};
+    if (await moveTip(supabase, tip, "disputed", "paid", fromRow)) {
       await tellHelpr(supabase, tip, (who, amount) => ({
         // A tip that was never sent cannot come "back" (the opening notice said nothing left their balance).
         title: row && !row.transfer_id ? `You still get your ${amount} tip from ${who}` : `You get your ${amount} tip from ${who} back`,
@@ -202,6 +289,11 @@ export async function tipDisputeClosed(dispute: Stripe.Dispute, piId: string | n
           : "The bank decided the payment was fair, so we are sending the tip to you again.",
       }));
     }
+  }
+  if (dispute.status === "lost" && tip.delivery?.held && tip.payment_status === "disputed") {
+    // Its transfer may have left in the same moment as the dispute: then it still comes back.
+    const back = centsTheBankTook(tip, dispute);
+    if (!(await takeBack(ctx, tip, await stopTip(ctx, tip, back, piId), back, dispute.id))) return true;
   }
   if (dispute.status === "won" || dispute.status === "lost") {
     await postSlackOpsAlert({
@@ -231,13 +323,15 @@ export async function tipRefunded(charge: Stripe.Charge, piId: string | null, fu
       await moveRow(supabase, row, { status: "cancelled" });
       waiting = true;
     }
-    if (!(await moveTip(supabase, tip.id, "paid", "refunded")) && !waiting) return;
+    if (!(await moveTip(supabase, tip, "paid", "refunded")) && !waiting) return;
+    // A held delivery tip is out of the delivery-pay queue now. Was it sent? Not known reads as sent: ops is asked to check.
+    if (tip.delivery?.held && !row) waiting = !(await heldTipTransfer(ctx, tip).catch(() => "unknown"));
   }
   await postSlackOpsAlert({
     kind: "custom", severity: waiting ? "info" : "warning",
     title: full ? "A tip was refunded" : "Part of a tip was refunded",
     message: waiting
-      ? `Tip ${tip.id} was refunded while it waited for the Helpr's bank. It will not be sent. Nothing to do.`
+      ? `Tip ${tip.id} was refunded before it was sent to the Helpr. It will not be sent. Nothing to do.`
       : `Tip ${tip.id} was refunded in Stripe. Check that the Helpr's transfer was reversed too (refund with "reverse transfer"), or the platform paid for it.`,
     fields: { tip_id: tip.id, helper_id: tip.helper_id, "Charge ID": charge.id },
     oncePerDayKey: `tip-refunded:${charge.id}:${charge.amount_refunded}`,

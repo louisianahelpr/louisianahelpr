@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{i as t,n}from"./react-vendor-DWF_4tOd.js";var r=e(t(),1),i=n(),a=r.forwardRef(({peer:e=!1,...t},n)=>i.jsx(`input`,{ref:n,type:`file`,className:e?`peer sr-only`:`sr-only`,...t}));a.displayName=`HiddenFileInput`;export{a as t};

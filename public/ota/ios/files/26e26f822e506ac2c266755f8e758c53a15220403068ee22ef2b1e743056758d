@@ -1,0 +1,1 @@
+function e(e){let t=e/100;return Number.isInteger(t)?`$${t}`:`$${t.toFixed(2)}`}function t(e){return Number.isFinite(e)?Math.round(e):0}export{e as n,t};

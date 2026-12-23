@@ -30,7 +30,7 @@ const REQUEST = "0000000c-0000-4000-8000-0000000000fb";
 const rpcs = (name: string) => (scenario.rpcCalls ?? []).filter((c) => c.name === name);
 const part = (over: Record<string, unknown> = {}) => ({
   refund_id: PART, order_id: ORDER, buyer_id: BUYER, seller_id: MAKER, payment_intent_id: "pi_shop", refund_cents: 560,
-  livemode: true, checkout_session_id: "cs_live_shop", attempts: 0, status: "queued", items_cents: 500, shop_share_from: "payout", ...over,
+  livemode: true, checkout_session_id: "cs_live_shop", attempts: 0, status: "pending", items_cents: 500, shop_share_from: "payout", ...over,
 });
 
 beforeEach(() => {
@@ -58,14 +58,14 @@ async function press(over: Record<string, unknown> = {}) {
   const res = await fn.fetch(fn.request({ headers: { Authorization: "Bearer member-jwt" }, body: {
     action: "admin_partial_refund", order_id: ORDER, items_cents: 500, reason: "damaged", note: "one jar broke", request_id: REQUEST, ...over,
   } }));
-  return { status: res.status, body: JSON.parse(await res.text()) as Record<string, unknown> };
+  return { http: res.status, body: JSON.parse(await res.text()) as Record<string, unknown> };
 }
 
 describe("shop-checkout admin_partial_refund", () => {
   it("decides as the caller, then sends one refund under the part's own key", async () => {
     scenario.rpc.shops_admin_refund_part = part();
     const r = await press();
-    expect(r).toEqual({ status: 200, body: { refunded: true, refund_cents: 560, items_cents: 500, shop_share_from: "payout", refund: "sent" } });
+    expect(r).toEqual({ http: 200, body: { refunded: true, refund_cents: 560, items_cents: 500, shop_share_from: "payout", refund: "sent" } });
     const call = rpcs("shops_admin_refund_part")[0];
     expect(scenario.clients?.[call.client ?? -1]?.key).toBe("anon-key");
     expect(call.args).toEqual({ p_order_id: ORDER, p_items_cents: 500, p_reason: "damaged", p_note: "one jar broke", p_request_id: REQUEST });
@@ -91,7 +91,7 @@ describe("shop-checkout admin_partial_refund", () => {
 
   it.each([0, -5, 12.5, "500", undefined])("refuses %s as an amount before any decision", async (items_cents) => {
     scenario.rpc.shops_admin_refund_part = part();
-    expect(await press({ items_cents })).toEqual({ status: 400, body: { error: "invalid_refund" } });
+    expect(await press({ items_cents })).toEqual({ http: 400, body: { error: "invalid_refund" } });
     expect(rpcs("shops_admin_refund_part")).toHaveLength(0);
   });
 });

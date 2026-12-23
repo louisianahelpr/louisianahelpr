@@ -77,7 +77,7 @@ describe("money-reconciliation: a held tip with no waiting row (JOB-389)", () =>
   });
 
   it("stays silent once the waiting row exists", async () => {
-    seed([tip()], [{ tip_id: "tip-1", helper_id: "helper-1", status: "paid", transfer_id: "tr_1", amount_cents: 1250, created_at: tip().created_at }]);
+    seed([tip()], [{ tip_id: "tip-1", helper_id: "helper-1", status: "repaid", transfer_id: "tr_1", amount_cents: 1250, created_at: tip().created_at }]);
     stripeMock.paymentIntents.retrieve.mockResolvedValue(pi());
     const { b } = await run();
     expect(b.scanned.stripe_tip_payment_intents).toBe(1);

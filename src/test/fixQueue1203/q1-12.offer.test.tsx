@@ -104,7 +104,7 @@ const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 20
 function makeForm(over: Record<string, unknown> = {}): ReturnType<typeof usePostJobForm> {
   return {
     setStep: vi.fn(), title: "Mow my lawn", description: "Front and back.", categoryLabel: "Yard work",
-    category: "yard_work", imagePreviews: [], streetAddress: "314 Lynn St", city: "Delcambre", addrState: "LA", zipCode: "70528",
+    category: "yard_work", imagePreviews: [], streetAddress: "123 Example St", city: "Delcambre", addrState: "LA", zipCode: "70528",
     dateNeeded: "2026-12-10", startTime: "09:00", estimatedHours: "", isFlexibleSchedule: false, specialRequirements: "",
     isRecurring: false, recurrenceInterval: "", recurrenceEndDate: "", recurrenceDays: [], recurrenceWeeks: 0,
     isGroupJob: false, helpersNeeded: "2", isUrgent: false, urgentFeeNum: 0, budgetNum: 40, helprActivity: null,

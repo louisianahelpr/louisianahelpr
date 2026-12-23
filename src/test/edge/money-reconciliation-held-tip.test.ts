@@ -14,6 +14,7 @@
  * @mutate supabase/functions/money-reconciliation/index.ts | if (recorded.has(t.id)) continue; |
  * @mutate supabase/functions/money-reconciliation/index.ts | tipFailures.push(`${tip.id}: ${(e as { message?: string })?.message ?? String(e)}`); | void 0;
  * @mutate supabase/functions/money-reconciliation/index.ts | caps.push(`held-tip check: ${waitingCap}`); | void 0;
+ * @mutate supabase/functions/money-reconciliation/index.ts | of refunded_to_customer that came out of the tip and not the card fee the customer paid on top; | of refunded_to_customer;
  * @mutate supabase/functions/money-reconciliation/index.ts | refundedCents: charge?.amount_refunded ?? 0 | refundedCents: 0
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
@@ -74,6 +75,15 @@ describe("money-reconciliation: a held tip with no waiting row (JOB-389)", () =>
     stripeMock.paymentIntents.retrieve.mockResolvedValue(pi({ latest_charge: { id: "ch_tip", refunded: false, amount_refunded: 500 } }));
     const { b } = await run();
     expect(finding(b).sample[0]).toMatchObject({ amount: 12.5, refunded_to_customer: 5 });
+  });
+
+  it("the repair steps say a refund of the card fee is not taken off the Helpr's tip", async () => {
+    seed();
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(pi());
+    const { b } = await run();
+    expect(JSON.stringify(finding(b))).toContain(
+      "any part of refunded_to_customer that came out of the tip and not the card fee the customer paid on top",
+    );
   });
 
   it("stays silent once the waiting row exists", async () => {

@@ -339,7 +339,7 @@ BEGIN
   END IF;
 
   IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
-    PERFORM cron.schedule('approve-early-crew-members', '9-59/15 * * * *',
+    PERFORM cron.schedule('approve-early-crew-members', '10-59/15 * * * *',
                           $c$SELECT public.cron_record_work('approve-early-crew-members', to_jsonb(public.approve_early_crew_members()));$c$);
   END IF;
 END

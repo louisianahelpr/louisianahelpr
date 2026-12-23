@@ -19,7 +19,7 @@
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |  IF NOT FOUND OR t.customer_id IS DISTINCT FROM v_uid THEN |  IF NOT FOUND THEN
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |  IF t.status <> 'confirmed' THEN |  IF t.status = 'cancelled' THEN
  * @mutate supabase/migrations/20261028014848_helpr_task_tips.sql | USING (tipper_id = (SELECT auth.uid()) OR helpr_id = (SELECT auth.uid())); | USING (true);
- * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |  IF r.payment_status = 'paid' THEN\n    RETURN jsonb_build_object('result', 'already' |  IF false THEN\n    RETURN jsonb_build_object('result', 'already'
+ * @mutate supabase/migrations/20261223130000_delivery_tip_chargebacks.sql |  IF r.payment_status IN ('paid', 'disputed', 'refunded') THEN\n    RETURN jsonb_build_object('result', 'already' |  IF false THEN\n    RETURN jsonb_build_object('result', 'already'
  * @mutate supabase/migrations/20261028014848_helpr_task_tips.sql | REVOKE ALL ON FUNCTION public.helpr_task_tip_paid(uuid, text, text, integer) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.helpr_task_tip_paid(uuid, text, text, integer) FROM PUBLIC, anon;
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {side === "buyer" && v.status === "confirmed" && <HelprThanksCard | {side === "buyer" && <HelprThanksCard
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | tipCents={tips.data?.get(t.task_id) ?? 0} | tipCents={0}
@@ -82,7 +82,7 @@ describe("tips on Declutter deliveries (Q2453)", () => {
     expect(flat("helpr_task_tip_attach")).toContain("WHERE id = p_tip_id AND payment_status = 'pending' AND stripe_session_id IS NULL;");
     const p = flat("helpr_task_tip_paid");
     expect(p).toContain("SELECT * INTO r FROM public.helpr_task_tips WHERE id = p_tip_id FOR UPDATE;");
-    expect(p.indexOf("IF r.payment_status = 'paid' THEN RETURN jsonb_build_object('result', 'already'")).toBeGreaterThan(0);
+    expect(p.indexOf("IF r.payment_status IN ('paid', 'disputed', 'refunded') THEN RETURN jsonb_build_object('result', 'already'")).toBeGreaterThan(0);
     expect(p.indexOf("'already'")).toBeLessThan(p.indexOf("PERFORM public.declutter_notify("));
     expect(p).toContain("'You received a tip!'");
     expect(p).toMatch(/format\('%s tipped you \$%s for a delivery\. Thanks for the great work!'/);
@@ -130,7 +130,7 @@ describe("tips on Declutter deliveries (Q2453)", () => {
     expect(st).toContain("IF v_held AND NOT EXISTS (SELECT 1 FROM public.helpr_task_payouts p WHERE p.task_id = t.id AND p.status IN ('pending', 'failed', 'held_for_review')) THEN RAISE EXCEPTION 'tip_unavailable'");
     const due = flat("helpr_task_payouts_due");
     expect(due).toContain("WHERE x.task_id = t.id AND x.held AND x.payment_status = 'paid' AND x.payout_transfer_id IS NULL), '[]'::jsonb)");
-    expect(flat("helpr_task_tip_payout_sent")).toContain("IF NOT FOUND OR NOT r.held OR r.payment_status <> 'paid' THEN RETURN 'mismatch';");
+    expect(flat("helpr_task_tip_payout_sent")).toContain("IF NOT FOUND OR NOT r.held OR r.payment_status = 'pending' THEN RETURN 'mismatch';");
     expect(all).toContain("REVOKE ALL ON FUNCTION public.helpr_task_tip_payout_sent(uuid, text) FROM PUBLIC, anon, authenticated;");
     const money = src("supabase/functions/declutter-money/index.ts");
     expect(money).toContain('parts = [...helprPayoutParts(h.amount_cents, h.payment_intent_id ?? "", h.raised_cents, h.raise_parts), ...heldTipParts(h.tip_parts)];');

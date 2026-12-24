@@ -736,7 +736,7 @@ export const enShopsBrowse = {
   // The words name no fee (membersSeeNoFeeWords, owner 2026-10-25: Shops has no service-fee exception); the card cost
   // is said as the shop's cancel notices say it (sho.refund.shopFee).
   "shb.dash.welcomeKeep": "Free to open, and you keep the full price you set.",
-  "shb.dash.welcomeSetupFee": "A one-time {fee} setup fee comes out of your first payout.",
+  "shb.dash.welcomeSetupFee": "A one-time {fee} account setup fee comes out of your first payout.",
   "shb.dash.welcomeCardFee": "If you cancel an order after you accept it, the card cost comes out of your next payout.",
   "shb.dash.welcomePaid": "We send your money to your bank after the buyer gets their order. You add your bank once in Settings.",
   "shb.dash.welcomePaidPaused": "We send your money to your bank after the buyer gets their order. Adding a bank is paused for now, and we'll let you know when it's back.",

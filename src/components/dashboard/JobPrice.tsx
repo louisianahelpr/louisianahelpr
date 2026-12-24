@@ -172,7 +172,7 @@ export function JobPrice({
             2026-08-30: no fee math on the card). */}
         {!showBudget && firstPayoutFee > 0 && (
           <span className="sr-only">
-            {` take-home after the one-time $${formatPrice(firstPayoutFee)} setup fee taken from your first payout`}
+            {` take-home after the one-time $${formatPrice(firstPayoutFee)} account setup fee taken from your first payout`}
           </span>
         )}
       </div>

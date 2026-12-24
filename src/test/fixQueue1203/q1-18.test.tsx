@@ -142,7 +142,7 @@ describe("DEC-200 / FTU-0972 / FTU-1261: delivery pay says what the first payout
     state.feeCents = 200;
     const first = show(<ul><OpenTaskRow t={OPEN} /></ul>);
     expect(document.querySelector("[data-delivery-take-home]")?.textContent).toContain("$10");
-    expect(document.querySelector("[data-delivery-setup-fee]")?.textContent).toBe("After the one-time $2 setup fee, taken from your first payout only.");
+    expect(document.querySelector("[data-delivery-setup-fee]")?.textContent).toBe("After the one-time $2 account setup fee, taken from your first payout only.");
     first.unmount();
     state.feeCents = 0;
     show(<ul><OpenTaskRow t={OPEN} /></ul>);
@@ -164,14 +164,14 @@ describe("DEC-200 / FTU-0972 / FTU-1261: delivery pay says what the first payout
     await screen.findByText("Desk");
     const notes = document.querySelectorAll("[data-delivery-setup-fee]");
     expect(notes).toHaveLength(1);
-    expect(notes[0].textContent).toBe("The one-time $2 setup fee comes out of your first payout only.");
+    expect(notes[0].textContent).toBe("The one-time $2 account setup fee comes out of your first payout only.");
     expect(screen.getByText(/\$12 for you/)).toBeInTheDocument();
   });
 
   it("DEC-200: the explainer's example says the first one pays the fee less", () => {
     state.feeCents = 200;
     const a = show(<DeliverExplainer />);
-    expect(document.querySelector("[data-deliver-pay-fee]")?.textContent).toBe("Your first delivery pays $2 less, for the one-time setup fee.");
+    expect(document.querySelector("[data-deliver-pay-fee]")?.textContent).toBe("Your first delivery pays $2 less, for the one-time account setup fee.");
     a.unmount();
     state.feeCents = 0;
     show(<DeliverExplainer />);
@@ -179,8 +179,8 @@ describe("DEC-200 / FTU-0972 / FTU-1261: delivery pay says what the first payout
   });
 
   it("DEC-200: the example names the delivery, never reads as the first tip (Spanish agrees with entrega, not propinas)", () => {
-    expect(enDeliverFee["ddv.q118.feeExample"]).toBe("Your first delivery pays {fee} less, for the one-time setup fee.");
-    expect(esDeliverFee["ddv.q118.feeExample"]).toBe("Su primera entrega le paga {fee} menos, por la tarifa única de configuración.");
+    expect(enDeliverFee["ddv.q118.feeExample"]).toBe("Your first delivery pays {fee} less, for the one-time account setup fee.");
+    expect(esDeliverFee["ddv.q118.feeExample"]).toBe("Su primera entrega le paga {fee} menos, por la tarifa única de configuración de la cuenta.");
     expect(esDeliverFee["ddv.q118.feeExample"]).not.toMatch(/^La primera/);
   });
 

@@ -496,6 +496,6 @@ describe("Q3-18 review follow-ups", () => {
     guest.on = true;
     guest.fee = { data: 250, isSuccess: true };
     show(<DeliverExplainer />);
-    expect(document.querySelector("[data-deliver-pay-fee]")?.textContent).toBe("Your first delivery pays $2.50 less, for the one-time setup fee.");
+    expect(document.querySelector("[data-deliver-pay-fee]")?.textContent).toBe("Your first delivery pays $2.50 less, for the one-time account setup fee.");
   });
 });

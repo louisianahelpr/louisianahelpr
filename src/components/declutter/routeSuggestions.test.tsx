@@ -82,7 +82,7 @@ describe("On your way", () => {
     expect(screen.queryByText("+$27 pay")).toBeNull();
     const notes = document.querySelectorAll("[data-suggestion-setup-fee]");
     expect(notes).toHaveLength(2);
-    expect(notes[0].textContent).toBe("After the one-time $2 setup fee, taken from your first payout only.");
+    expect(notes[0].textContent).toBe("After the one-time $2 account setup fee, taken from your first payout only.");
   });
 
   it("DEC-200 (Q1-18): no pay figure until the fee is known (never a flash $2 too high)", async () => {

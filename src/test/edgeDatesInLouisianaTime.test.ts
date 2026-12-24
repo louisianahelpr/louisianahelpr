@@ -2,13 +2,13 @@
  * Every date or time an edge function writes for a member is in Louisiana time (owner's message review 11-09, F183).
  * The suspension email and push built the restore date with `toLocaleDateString()` on the server, which runs in UTC:
  * a strike given after 6 PM Central showed the next day's date, written "11/16/2026" unlike every other message.
- * The weekly Helpr report did the same.
+ * The weekly Helpr report (removed 2026-12-24) did the same.
  *
  * The class, from the source: every `toLocaleDateString(` / `toLocaleTimeString(` call under supabase/functions
  * (comments blanked) names a `timeZone`; and the shared label is "Mon, Nov 16 at 7:42 PM" in America/Chicago.
  *
  * @mutate supabase/functions/admin-user-actions/index.ts |         const restoreLabel = centralDateTimeLabel(suspendUntil) |         const restoreLabel = suspendUntil.toLocaleDateString()
- * @mutate supabase/functions/weekly-helper-report/index.ts | (${centralDayLabel(weekAgo)} – ${centralDayLabel(now)}) | (${weekAgo.toLocaleDateString()} – ${now.toLocaleDateString()})
+ * @mutate supabase/functions/engagement-automations/index.ts | ${centralDayLabel(first)} – ${centralDayLabel(last)} | ${first.toLocaleDateString()} – ${last.toLocaleDateString()}
  * @mutate supabase/functions/_shared/centralDateTime.ts | const MEMBER_TIMEZONE = "America/Chicago"; | const MEMBER_TIMEZONE = "UTC";
  */
 import { describe, expect, it } from "vitest";

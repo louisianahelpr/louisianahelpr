@@ -403,7 +403,7 @@ const HelpCenter = () => {
   // Shipping answers show only where Declutter shipping is on (switch declutter_shipping); elsewhere "Shipping isn't
   // offered." stays, and stays true (declutterShippingCopy.ts).
   const shippingOn = useFeature("declutter_shipping");
-  // F236/F258 (audit 11-10): the setup fee's amount, read live (the number pay-onboarding-fee charges).
+  // F236/F258 (audit 11-10): the setup fee's amount, read live (the number the checkouts and payouts charge).
   const setupFeeLabel = formatFeeLabel(useOnboardingFeeCents());
   const allSections: FaqSection[] = es
     ? es.withSetupFeeAmountEs(shippingOn ? es.withDeclutterShippingEs(es.FAQ_SECTIONS_ES) : es.FAQ_SECTIONS_ES, setupFeeLabel)

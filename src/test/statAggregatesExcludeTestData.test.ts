@@ -20,7 +20,6 @@
  * @mutate supabase/migrations/20261030015205_test_data_never_counts.sql | AND NOT public.is_test_member(jv.viewer_id) | AND true
  * @mutate supabase/migrations/20261030015205_test_data_never_counts.sql |              AND NOT public.is_test_member(q.user_id)); |              );
  * @mutate src/hooks/useProfileTabData.ts | .eq("customer_id", id).eq("is_seed", false), | .eq("customer_id", id),
- * @mutate supabase/functions/weekly-helper-report/index.ts | .eq("jobs.is_seed", false)\n          .gte("created_at", weekAgoISO), | .gte("created_at", weekAgoISO),
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -366,17 +365,5 @@ describe("client-side job totals a member reads drop test jobs", () => {
     const counts = code.split("\n").filter((l) => /from\("jobs"\)/.test(l) && /count: "exact"/.test(l));
     expect(counts.length).toBe(2);
     for (const l of counts) expect(l).toContain('.eq("is_seed", false)');
-  });
-});
-
-describe("the weekly Helpr report email counts no test data", () => {
-  // The four reads each carry the exclusion (the header @mutate drops the applications one).
-  it("jobs, earnings, reviews and applications all filter jobs.is_seed", () => {
-    const code = blankComments(readFileSync(resolve(__dirname, "../../supabase/functions/weekly-helper-report/index.ts"), "utf8"));
-    const i = code.indexOf("const [jobsRes, reviewsRes, earningsRes, appsRes] = await Promise.all([");
-    expect(i).toBeGreaterThan(0);
-    const block = code.slice(i, code.indexOf("]);", i));
-    expect(block.match(/\.eq\("is_seed", false\)/g)?.length).toBe(2);
-    expect(block.match(/\.eq\("jobs\.is_seed", false\)/g)?.length).toBe(2);
   });
 });

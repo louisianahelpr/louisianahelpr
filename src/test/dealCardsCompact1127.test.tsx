@@ -24,13 +24,12 @@
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | className="gg-card-sale">{offerOnly(x.offer)}</GiftOut> | className="gg-card-sale">{x.offer}</GiftOut>
  */
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import DEALS from "@/content/giftGuideDeals.json";
 import { dealDay, isSteal, type Deal } from "@/content/giftGuideDeals.mjs";
 import { DEAL_TEXT_MAX, buildDeals, dealTextProblem, type SourceDeal } from "../../scripts/gift-guide-deals.mjs";
-vi.mock("@/lib/sbsFeaturedApi", () => ({ listFeaturedLocal: async () => [], sbsLogoUrl: () => "" }));
 import { GiftGuideDeals } from "@/pages/info/giftGuides/GiftGuideDeals";
 import { offerOnly } from "@/lib/giftGuideOfferCopy.mjs";
 

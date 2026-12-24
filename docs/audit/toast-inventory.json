@@ -1,14 +1,14 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1459,
-    "files": 441,
-    "rendering": 1389,
+    "calls": 1457,
+    "files": 440,
+    "rendering": 1387,
     "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 65,
-      "errorToast": 14,
-      "successToast": 9,
+      "errorToast": 13,
+      "successToast": 8,
       "toast": 331,
       "toast.error": 930,
       "toast.loading": 1,
@@ -17,9 +17,9 @@
       "toast.warning": 29
     },
     "copyPiecesByForm": {
-      "literal": 285,
+      "literal": 284,
       "template": 68,
-      "dynamic": 1168,
+      "dynamic": 1166,
       "jsx": 1
     }
   },
@@ -24191,7 +24191,7 @@
     },
     {
       "file": "src/pages/admin/sponsors/AdminSponsorsPage.tsx",
-      "line": 117,
+      "line": 116,
       "kind": "errorToast",
       "title": {
         "form": "literal",
@@ -24205,7 +24205,7 @@
     },
     {
       "file": "src/pages/admin/sponsors/AdminSponsorsPage.tsx",
-      "line": 255,
+      "line": 252,
       "kind": "errorToast",
       "title": {
         "form": "literal",
@@ -24219,7 +24219,7 @@
     },
     {
       "file": "src/pages/admin/sponsors/AdminSponsorsPage.tsx",
-      "line": 327,
+      "line": 324,
       "kind": "errorToast",
       "title": {
         "form": "literal",
@@ -24229,45 +24229,11 @@
     },
     {
       "file": "src/pages/admin/sponsors/AdminSponsorsPage.tsx",
-      "line": 488,
+      "line": 485,
       "kind": "errorToast",
       "title": {
         "form": "literal",
         "text": "That photo is over 5 MB."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/admin/sponsors/SbsReviewPanel.tsx",
-      "line": 109,
-      "kind": "successToast",
-      "title": {
-        "form": "dynamic",
-        "text": "v.status === \"approved\" ? `${v.name ?? \"The listing\"} was approved` : `${v.name ?? \"The listing\"} was rejected`",
-        "branches": [
-          {
-            "form": "template",
-            "text": "${v.name ?? \"The listing\"} was approved"
-          },
-          {
-            "form": "template",
-            "text": "${v.name ?? \"The listing\"} was rejected"
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/admin/sponsors/SbsReviewPanel.tsx",
-      "line": 113,
-      "kind": "errorToast",
-      "title": {
-        "form": "literal",
-        "text": "That change was not saved"
-      },
-      "description": {
-        "form": "dynamic",
-        "text": "userFacingError(e, \"Try again in a moment.\")"
       },
       "renders": true
     },

@@ -8,7 +8,8 @@ import { insertNotifications } from "../../_shared/insertNotifications.ts";
  * of the "you'll never be charged twice" promise in the Terms.
  *
  * Extracted 2026-08-27 when `pay-onboarding-fee` became a third way to settle
- * the fee (alongside the first job post and the first payout). The guarantee is
+ * the fee (alongside the first job post and the first payout). That page was removed
+ * 2026-12-24; its past payments still settle here. The guarantee is
  * a race, not a check: several checkouts can each legitimately carry the $2 if
  * they were all created before the first one's webhook fired. So the flag flip
  * is a CONDITIONAL update that exactly one writer can win, and the losers get
@@ -47,7 +48,7 @@ async function jobIsSeed(
  * $2): record on the JOB the setup fee its checkout kept, so posterSpend /
  * posterJobCost can add it. Called only by the WINNER of the claim above (a
  * losing checkout's fee is refunded, so stamping it would count money that
- * came back). The standalone pay-onboarding-fee checkout carries no job_id and
+ * came back). A payment from the retired pay-onboarding-fee page carries no job_id and
  * stamps nothing.
  *
  * Never throws: the fee is already collected and the claim already won, so a

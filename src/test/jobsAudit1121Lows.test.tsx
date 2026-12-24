@@ -198,13 +198,11 @@ describe("P16: one load-error card on every discovery page", () => {
 });
 
 describe("P20: one rule for a member's initials", () => {
-  // Shop names (a logo square from a business name's first two words) are not a person's initials.
-  const SHOP_LOGO_FILE = "src/pages/info/giftGuides/SmallBizLocal.tsx";
   it("no screen builds initials by hand; avatarInitials is the one rule (first and last word)", () => {
     const files = execFileSync("git", ["ls-files", "src/**/*.ts", "src/**/*.tsx"], { encoding: "utf8" }).split("\n")
       .filter((f) => f && !/\.test\.tsx?$/.test(f) && !f.startsWith("src/test/"));
     expect(files.length).toBeGreaterThan(500);
-    const handRolled = files.filter((f) => f !== SHOP_LOGO_FILE && existsSync(f) && /\.map\(\(?\w+\)? => \w+\[0\]\)\s*\.join\(""\)\s*\.toUpperCase\(\)/.test(src(f)));
+    const handRolled = files.filter((f) => existsSync(f) && /\.map\(\(?\w+\)? => \w+\[0\]\)\s*\.join\(""\)\s*\.toUpperCase\(\)/.test(src(f)));
     expect(handRolled).toEqual([]);
     expect(avatarInitials("Eli Tester Hart")).toBe("EH");
     for (const f of ["src/pages/user/UserProfile.tsx", "src/pages/profile/Profile.tsx", "src/components/ChatPresence.tsx", "src/components/dashboard/JobPosterCard.tsx", "src/pages/posts/postedJobs/applicantsPanel/applicantsPanelHelpers.ts"]) {

@@ -39,9 +39,6 @@ export const DEFAULT_URGENT_FEE_DOLLARS = 5;
 /** Preset chips shown in the urgent-fee picker; first entry MUST equal the floor. */
 export const URGENT_FEE_PRESETS = [5, 10, 15, 20] as const;
 
-/** One-time platform onboarding fee charged on a poster's first job. */
-export const ONBOARDING_FEE_CENTS = 200;
-
 // The late-cancel ladder (25% under 24h, 50% under 2h) lives with the server
 // rule (cancellationFee.ts); members never see its percentages (owner
 // 2026-10-25), so no copy constant is kept here.

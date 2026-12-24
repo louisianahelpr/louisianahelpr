@@ -22,12 +22,6 @@ vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireAllowed:
 // tests never reach Supabase. The read itself: src/test/guestIdWordingFollowsTheSwitch.test.tsx unmocks it.
 vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => null, readGuestIdCheckAnswer: async () => null }));
 
-// Owner 2026-11-22 ("add the count to small business saturday too"): every gift guides page's menu counts the approved
-// "Featured local" businesses once (src/lib/sbsFeaturedCount.ts, from the menu's lazy chunk). Tests not ABOUT that
-// count get 0 here, so the guide page tests never reach Supabase. The count itself:
-// src/test/giftGuideRailCounts1122.test.tsx unmocks it.
-vi.mock("@/lib/sbsFeaturedCount", () => ({ featuredLocalCount: async () => 0 }));
-
 // VD-7 (owner 12-11): the sell form's price field reads the seller's bundle discount (src/lib/declutter/sellBundlePct.ts).
 // Tests not ABOUT that get "off" (null), so the test files that render the sell screen never reach Supabase for it;
 // src/test/vintedVsDeclutter1211.test.tsx loads the real one.

@@ -242,7 +242,6 @@ const NO_SEED_SUBJECT: Record<string, string> = {
   "ts:supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts#1": "own background check started",
   "ts:supabase/functions/stripe-webhook/handlers/settleOnboardingFee.ts#1": "own duplicate fee refunded",
   "ts:supabase/functions/stripe-webhook/handlers/payoutFailed.ts#1": "own bank payout failed (board 143): the member's own connected account, no job or other person in it",
-  "ts:supabase/functions/weekly-helper-report/index.ts#1": "own weekly stats",
   "ts:src/components/admin/adminusers/useAdminUserActions.ts#1": "own ban lifted (admin actor, never seed)",
   "sql:admin_activity_notice#1": "the admin bell's activity notice (20261112061000): returns before any insert when the actor or the other party is a test subject (is_test_subject), and every trigger caller skips rows marked is_seed",
   "sql:shop_items_tell_followers#1": "a notice to a shop's followers that it listed something new (20261112070000): returns before any insert when the item or the shop is is_seed or the owner is a test subject (is_test_subject)",

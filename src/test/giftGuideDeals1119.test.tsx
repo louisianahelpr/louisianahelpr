@@ -53,8 +53,6 @@ import { DEAL_CODES } from "@/content/giftGuidePicks";
 import { cleanCodes } from "@/lib/giftGuideOfferCopy.mjs";
 import { activeCodes, discountCodes } from "@/content/giftGuides";
 import { buildDeals, type SourceDeal } from "../../scripts/gift-guide-deals.mjs";
-// The Small Business Saturday page reads the free approved listings (SmallBizLocal); never the network in a unit test.
-vi.mock("@/lib/sbsFeaturedApi", () => ({ listFeaturedLocal: async () => [], sbsLogoUrl: () => "" }));
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));

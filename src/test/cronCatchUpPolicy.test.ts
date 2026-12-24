@@ -83,7 +83,7 @@ const CATCH_UP_SAFE = [
   "sweep-old-email-send-log",
   "sweep-old-error-logs",
   "sweep-old-notifications",
-  "weekly-helper-report",
+  // weekly-helper-report left with the report itself (20261224230807): memberships are retired.
 ];
 
 /** Names that move money, change entitlements or delete accounts: never catch-up-safe. */
@@ -135,7 +135,9 @@ describe("missed daily/weekly cron slots: catch-up policy (Q30)", () => {
     // 23 daily/weekly jobs on 2026-09-23 (equal to live cron.job that day).
     expect(dailyWeekly.size).toBeGreaterThan(20);
     expect(dailyWeekly.get("ops-daily-digest")).toBe("40 14 * * *");
-    expect(dailyWeekly.get("weekly-helper-report")).toBe("19 14 * * 1");
+    expect(dailyWeekly.get("sweep-daily-job-digest")).toBeTruthy();
+    // Unscheduled by 20261224230807: the parse follows an unschedule too.
+    expect(dailyWeekly.has("weekly-helper-report")).toBe(false);
     // Re-timed by cron.alter_job, not cron.schedule: the parse follows it.
     expect(schedules.get("payment-confirm-reminder")).toBe("15 */6 * * *");
     expect(dailyWeekly.has("payment-confirm-reminder")).toBe(false);

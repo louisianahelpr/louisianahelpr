@@ -15,12 +15,6 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn(), AhaEvent: new Proxy({}, { get: (_t, k) => String(k) }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null }) }));
-vi.mock("@/lib/sbsFeaturedApi", () => ({
-  listFeaturedLocal: vi.fn(async () => []),
-  sbsLogoUrl: (id: string) => `https://x.invalid/logo?${id}`,
-  sbsDeviceId: () => "test-device-0001",
-  submitFeaturedLocal: vi.fn(async () => ({ ok: true })),
-}));
 
 import GiftGuides from "@/pages/info/GiftGuides";
 

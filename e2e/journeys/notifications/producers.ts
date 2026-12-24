@@ -402,7 +402,6 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
     uncovered: "fires on the one-time onboarding-fee checkout; both shared accounts paid it long ago",
   },
   "edge:void-cancelled-payments": { uncovered: SCHEDULED_EDGE },
-  "edge:weekly-helper-report": { uncovered: SCHEDULED_EDGE },
 
   // ── create-notification templates (named by the client) ─────────────────
   "template:application_declined": { uncovered: GAP("the poster declining the helper's application") },

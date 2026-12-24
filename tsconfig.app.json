@@ -129,7 +129,6 @@
     "supabase/functions/_shared/sponsorSignup.ts",
     "supabase/functions/_shared/giveawayClock.ts",
     "supabase/functions/_shared/idCheckDoneNext.ts",
-    "supabase/functions/_shared/sbsSubmission.ts",
     "supabase/functions/_shared/addressMatch.ts",
     "supabase/functions/_shared/geocodeAddressPoint.ts",
     "supabase/functions/_shared/declutterCheckoutName.ts",
@@ -226,7 +225,6 @@
     // is `composite`, which means every file it compiles has to be listed.
     "supabase/functions/_shared/stalledCompletion.ts",
     "supabase/functions/_shared/productTiers.ts",
-    "supabase/functions/_shared/helperEarnings.ts",
     "supabase/functions/_shared/money.ts",
     // The approval notice's figure and the late payout notice, read by their own tests.
     "supabase/functions/_shared/payoutPromise.ts",

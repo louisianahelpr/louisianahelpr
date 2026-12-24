@@ -5,7 +5,6 @@ import { stripeProcessingCostCents } from "./stripeFees";
 import { jobHelprCommissionDollars, helperCommissionDollars } from "../../supabase/functions/_shared/helperFees";
 import { roundPayoutDownCents } from "../../supabase/functions/_shared/money";
 import * as clientEarnings from "./helperEarnings";
-import * as edgeEarnings from "../../supabase/functions/_shared/helperEarnings";
 
 // Roadmap F3 (owner, 2026-10-14/15; 10% from 2026-10-25 on new jobs): the Helpr pays a flat 5% + $0.70 out of
 // their pay; the poster pays exactly the job price; the card cost comes out of
@@ -84,14 +83,12 @@ describe("Helpr flat fee (F3): edge and client agree, and match the owner's numb
   });
 
   // @mutate src/lib/helperEarnings.ts | if (isFlatFeeJob(job)) return flatFeePercentOf(job) ?? feeFallbackPercent; | if (false) return 0;
-  it("take-home display (web and edge): a flat job shows 5% and the exact cents whatever the viewer's tier", () => {
+  it("take-home display: a flat job shows 5% and the exact cents whatever the viewer's tier", () => {
     const job = { budget: 100, urgent_fee: 20, helper_fee_flat_cents: 70, helper_fee_percent: 5, payment_status: "escrow", platform_fee_amount: null };
-    for (const m of [clientEarnings, edgeEarnings]) {
-      expect(m.helperDisplayFeePercent(job, 12)).toBe(5);
-      expect(m.helperPlatformFeeDollars(job, 12)).toBe(6.7);
-      expect(m.helperTakeHomeDollars(job, 12)).toBe(113.3);
-    }
+    expect(clientEarnings.helperDisplayFeePercent(job, 12)).toBe(5);
+    expect(clientEarnings.helperPlatformFeeDollars(job, 12)).toBe(6.7);
+    expect(clientEarnings.helperTakeHomeDollars(job, 12)).toBe(113.3);
     const legacy = { budget: 100, helper_fee_percent: 12, payment_status: "released", platform_fee_amount: 12 };
-    for (const m of [clientEarnings, edgeEarnings]) expect(m.helperTakeHomeDollars(legacy, 12)).toBe(88);
+    expect(clientEarnings.helperTakeHomeDollars(legacy, 12)).toBe(88);
   });
 });

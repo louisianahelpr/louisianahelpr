@@ -39,12 +39,6 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
-vi.mock("@/lib/sbsFeaturedApi", () => ({
-  listFeaturedLocal: vi.fn(async () => []),
-  sbsLogoUrl: (id: string) => `https://x.invalid/logo?${id}`,
-  sbsDeviceId: () => "test-device-0001",
-  submitFeaturedLocal: vi.fn(async () => ({ ok: true })),
-}));
 
 import GiftGuides from "@/pages/info/GiftGuides";
 import Printables from "@/pages/info/giftGuides/printables/Printables";

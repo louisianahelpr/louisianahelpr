@@ -26,9 +26,6 @@
  * @mutate src/content/giftGuideSmallBiz.json | "name":"Bake & Brush", | "name":"Bake & Brush (Holli M. Landry)",
  * @mutate src/content/giftGuideSmallBiz.json | "name":"Breads and Sweets by Babs","town":"Acadiana" | "name":"Breads and Sweets by Babs","town":"Acadiana (337)"
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | [data-gift-guide="25-days-sponsors"] .gg-nm-name{-webkit-line-clamp:3} | [data-gift-guide="25-days-sponsors"] .gg-nm-name{}
- * @mutate src/pages/info/giftGuides/SmallBizFeatureCta.tsx |     requestAnimationFrame(() => openButton.current?.focus()); |     void 0;
- * @mutate src/pages/info/giftGuides/SmallBizFeatureCta.tsx |       {Form && <div hidden={!open} data-gift-sbs-form-wrap=""><Form onClose={close} /></div>} |       {Form && open && <div data-gift-sbs-form-wrap=""><Form onClose={close} /></div>}
- * @mutate src/pages/info/giftGuides/SmallBizSubmitForm.tsx | .gg-sbs-cta p.gg-sbs-err{color:hsl(var(--destructive-ink));margin:0} | .gg-sbs-cta p.gg-sbs-x{}
  * @mutate src/content/giftGuideFun1120.ts |   finderWho("her", "Her", ["her"], "Her"), |   { id: "her", label: "Her", guides: finderGuides("her"), forName: "Her" },
  * @mutate scripts/gift-guide-small-biz.mjs | export const shipsFor = (b) => (VISIT_CATEGORIES.has(b.category) \|\| VENUE_SLUGS.has(b.slug) ? "local" : shipsOf(b.shipping)); | export const shipsFor = (b) => shipsOf(b.shipping);
  */
@@ -48,21 +45,11 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
-// /shop-small's free listings read the live table; none in a unit test (sbs_public_featured held 0 on 2026-11-21).
-vi.mock("@/lib/sbsFeaturedApi", () => ({
-  listFeaturedLocal: vi.fn(async () => []),
-  sbsLogoUrl: (id: string) => `https://x.invalid/logo?${id}`,
-  sbsDeviceId: () => "test-device-0001",
-  submitFeaturedLocal: vi.fn(async () => ({ ok: true })),
-}));
 import GiftGuides from "@/pages/info/GiftGuides";
 import SwipeGifts from "@/pages/info/giftGuides/fun/SwipeGifts";
 import { FunBody } from "@/pages/info/giftGuides/fun/FunPage";
 import { GiftOut } from "@/pages/info/giftGuides/GiftOut";
 import { GiftGuideTools } from "@/pages/info/giftGuides/GiftGuideShare";
-import { GiftGuideDeals } from "@/pages/info/giftGuides/GiftGuideDeals";
-import { dealDay } from "@/content/giftGuideDeals.mjs";
-import { SBS_WORDS } from "@/content/sbsFeaturedLocal";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
 import { readFileSync } from "node:fs";
 import { blankComments } from "./helpers/blankNonCode";
@@ -231,37 +218,6 @@ describe("sponsor names keep their meaningful end (holiday audit 1121 #67)", () 
   it("the sponsors page lets a row name run to three lines (the show or product comes last)", () => {
     const rule = GIFT_GUIDES_CSS.match(/\[data-gift-guide="25-days-sponsors"\] \.gg-nm-name\{([^}]*)\}/);
     expect(rule?.[1]).toContain("-webkit-line-clamp:3");
-  });
-});
-
-describe("the Small Business Saturday sign-up form (holiday audit 1121 #76)", () => {
-  it("Close hands focus back to the open button, and reopening keeps what was typed", async () => {
-    const { container } = render(<MemoryRouter><GiftGuideDeals day={dealDay("small-business-saturday")!} now={new Date("2026-11-21T18:00:00Z")} /></MemoryRouter>);
-    // The sign-up card is swapped for the listings module once it loads; wait for that so the click lands on the final card.
-    await waitFor(() => expect([...container.querySelectorAll("style")].some((st) => st.textContent?.includes(".gg-sbs-local"))).toBe(true), { timeout: 5000 });
-    await waitFor(() => expect(container.querySelector("[data-gift-sbs-open]")).not.toBeNull(), { timeout: 5000 });
-    fireEvent.click(container.querySelector("[data-gift-sbs-open]")!);
-    await waitFor(() => expect(container.querySelector("[data-gift-sbs-form] input")).not.toBeNull(), { timeout: 5000 });
-    const name = container.querySelector<HTMLInputElement>("[data-gift-sbs-form] input")!;
-    expect(name.getAttribute("autocapitalize")).toBe("words");
-    fireEvent.change(name, { target: { value: "Bayou Candle Co" } });
-    const close = [...container.querySelectorAll<HTMLButtonElement>("[data-gift-sbs-form] button")].find((b) => b.textContent === SBS_WORDS.cancel)!;
-    fireEvent.click(close);
-    await waitFor(() => expect(document.activeElement?.hasAttribute("data-gift-sbs-open")).toBe(true));
-    fireEvent.click(container.querySelector("[data-gift-sbs-open]")!);
-    expect(container.querySelector<HTMLInputElement>("[data-gift-sbs-form] input")!.value).toBe("Bayou Candle Co");
-  });
-  it("the form's problem line is red like the field errors (the card's own p colour won), and the link example reads as an example", async () => {
-    const { container } = render(<MemoryRouter><GiftGuideDeals day={dealDay("small-business-saturday")!} now={new Date("2026-11-21T18:00:00Z")} /></MemoryRouter>);
-    // The sign-up card is swapped for the listings module once it loads; wait for that so the click lands on the final card.
-    await waitFor(() => expect([...container.querySelectorAll("style")].some((st) => st.textContent?.includes(".gg-sbs-local"))).toBe(true), { timeout: 5000 });
-    await waitFor(() => expect(container.querySelector("[data-gift-sbs-open]")).not.toBeNull(), { timeout: 5000 });
-    fireEvent.click(container.querySelector("[data-gift-sbs-open]")!);
-    await waitFor(() => expect(container.querySelector("[data-gift-sbs-form] style")).not.toBeNull(), { timeout: 5000 });
-    const css = container.querySelector("[data-gift-sbs-form] style")!.textContent!;
-    expect(css).toMatch(/\.gg-sbs-cta p\.gg-sbs-err\{color:hsl\(var\(--destructive-ink\)\)/);
-    expect(css).toMatch(/\[aria-invalid="true"\]\{border-color:hsl\(var\(--destructive-ink\)\)/);
-    expect(container.querySelector('[data-gift-sbs-form] input[type="url"]')?.getAttribute("placeholder")).toMatch(/^e\.g\. /);
   });
 });
 

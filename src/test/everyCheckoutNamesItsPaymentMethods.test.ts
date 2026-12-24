@@ -11,7 +11,7 @@
  *   - every file that opens a Checkout Session names payment_method_types at
  *     least once per session it opens, and none ever offers Affirm, Cash App
  *     or Amazon Pay;
- *   - the five older checkouts are card only (Apple Pay and Google Pay ride on
+ *   - the four older checkouts are card only (Apple Pay and Google Pay ride on
  *     card) with Adaptive Pricing off (Pro: on its one-time purchase only; a
  *     subscription session with it is not proven in Stripe TEST mode).
  * The file inventory is read from the source and exact both ways.
@@ -20,8 +20,8 @@
  * @mutate supabase/functions/create-gift-card-checkout/index.ts |       adaptive_pricing: { enabled: false }, |
  * @mutate supabase/functions/create-bgc-payment/index.ts |       payment_method_types: ["card"], |
  * @mutate supabase/functions/create-boost-payment/index.ts |       payment_method_types: ["card"], |       payment_method_types: ["card", "affirm"],
- * @mutate supabase/functions/pay-onboarding-fee/index.ts |         payment_method_types: ["card"], |
- * @mutate supabase/functions/pay-onboarding-fee/index.ts |         adaptive_pricing: { enabled: false }, |
+ * @mutate supabase/functions/create-boost-payment/index.ts |       adaptive_pricing: { enabled: false }, |
+ * @mutate supabase/functions/create-bgc-payment/index.ts |       adaptive_pricing: { enabled: false }, |
  * @mutate supabase/functions/create-pro-checkout/index.ts |       payment_method_types: ["card"], |
  * @mutate supabase/functions/create-pro-checkout/index.ts |     if (isOneTime) sessionParams.adaptive_pricing = { enabled: false }; |
  */
@@ -50,18 +50,16 @@ const SESSION_OPENERS: Record<string, number> = {
   "supabase/functions/create-pro-checkout/index.ts": 1,
   "supabase/functions/declutter-card/index.ts": 1,
   "supabase/functions/declutter-checkout/index.ts": 4, // 4: + the seller's Bump page (VD-10, 20261212044505), payment_method_types ["card"]
-  "supabase/functions/pay-onboarding-fee/index.ts": 1,
   "supabase/functions/wallet-cards/index.ts": 1,
   "supabase/functions/shop-checkout/index.ts": 3, // 2: + the pay-the-rest Checkout of a 50% deposit order (Shops custom orders 2b); 3: + a digital download's page (buy_digital, 20261108185110), payment_method_types ["card"]
 };
 
-/** The five older checkouts (Q2084): card only, dollars only. */
+/** The older checkouts (Q2084; the setup fee page was removed 2026-12-24): card only, dollars only. */
 const CARD_ONLY = [
   "supabase/functions/create-bgc-payment/index.ts",
   "supabase/functions/create-boost-payment/index.ts",
   "supabase/functions/create-gift-card-checkout/index.ts",
   "supabase/functions/create-pro-checkout/index.ts",
-  "supabase/functions/pay-onboarding-fee/index.ts",
 ];
 
 describe("Q2084: every Checkout Session names its payment methods", () => {
@@ -81,7 +79,7 @@ describe("Q2084: every Checkout Session names its payment methods", () => {
     }
   });
 
-  it("the five older checkouts are card only with Adaptive Pricing off", () => {
+  it("the four older checkouts are card only with Adaptive Pricing off", () => {
     for (const f of CARD_ONLY) {
       const src = code(f);
       expect(src, f).toMatch(/\bpayment_method_types:\s*\["card"\],/);

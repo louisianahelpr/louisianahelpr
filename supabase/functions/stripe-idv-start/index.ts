@@ -306,7 +306,7 @@ serve(async (req) => {
           // The one refusal with a way out, so it says so explicitly and the
           // client turns `needsOnboardingFee` into a pay-now button. The amount
           // is read from platform_settings like every other path that quotes
-          // it (pay-onboarding-fee, the Terms page) — this string carried a
+          // it (the checkouts, the Terms page) — this string carried a
           // hard-coded "$2" that would have gone stale the day the setting
           // changed. Read failure just drops the number; the refusal stands.
           const { data: feeRow } = await supabaseAdmin

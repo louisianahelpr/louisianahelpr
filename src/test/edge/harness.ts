@@ -240,13 +240,6 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/sponsorSignup.ts";`,
   );
 
-  // Small Business Saturday "Featured local" (owner 2026-11-20): `_shared/sbsSubmission.ts` has ZERO imports (the one
-  // validator the page and the sbs-featured function share), so the REAL module serves.
-  out = out.replace(
-    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/sbsSubmission\.ts["'];?/g,
-    `import {$1} from "../../../supabase/functions/_shared/sbsSubmission.ts";`,
-  );
-
   // "First L." (Q2292): `_shared/memberDisplayName.ts` has ZERO imports, so
   // point at the REAL module and the name rule stays under test.
   out = out.replace(
@@ -1121,17 +1114,6 @@ function rewriteExternalImports(src: string): string {
   out = out.replace(
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/paginate\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/paginate.ts";`,
-  );
-
-  // Helper take-home: `_shared/helperEarnings.ts` is pure TypeScript (its only
-  // import is a sibling `_shared` constant module, which vitest resolves from
-  // disk once this specifier points at the real file). It is the arithmetic
-  // behind the dollar figure `weekly-helper-report` emails a helper about
-  // their own week — including the group-job roster split that used to mail a
-  // 3-person job's FULL budget to each of them — so it stays under test.
-  out = out.replace(
-    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/helperEarnings\.ts["'];?/g,
-    `import {$1} from "../../../supabase/functions/_shared/helperEarnings.ts";`,
   );
 
   // Cancellation ladder: `_shared/cancellationFee.ts` has ZERO imports and is

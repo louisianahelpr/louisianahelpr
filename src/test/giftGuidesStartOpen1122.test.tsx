@@ -26,8 +26,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { readdirSync } from "./helpers/trackedFiles";
 import { blankComments } from "./helpers/blankNonCode";
 
-// The Small Business Saturday page reads the free approved listings (SmallBizLocal); never the network in a unit test.
-vi.mock("@/lib/sbsFeaturedApi", () => ({ listFeaturedLocal: async () => [], sbsLogoUrl: () => "" }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null }) }));
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,

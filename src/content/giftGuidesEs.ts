@@ -5,7 +5,7 @@
  * Voice: usted, like the rest of the app's Spanish (esFrontDoor.ts).
  */
 import { checkedDays, type GiftGuidesWords } from "./giftGuides";
-import { bitsEs, dealCardsEs, dealNamesEs, dealsEs, samsEs, sbsEs, sbsSaysEs, smallBizEs } from "./giftGuidesEsDeals";
+import { bitsEs, dealCardsEs, dealNamesEs, dealsEs, samsEs, sbsEs, smallBizEs } from "./giftGuidesEsDeals";
 import { qaEs } from "./giftGuidesEsQa";
 import { hubEs } from "./giftGuidesEsHub";
 import { alertErrorsEs, alertsEs, dupeEs, finderEs, funEs } from "./giftGuidesEsFun";
@@ -74,7 +74,6 @@ const tablesEs = {
   smallBiz: smallBizEs,
   sams: samsEs,
   sbs: sbsEs,
-  sbsSays: sbsSaysEs,
 };
 
 export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Twin<HintWords> } = {

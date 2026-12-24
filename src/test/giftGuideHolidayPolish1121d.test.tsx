@@ -31,7 +31,6 @@
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       {/* Polish audit 1122 #30: no jump-chip row | <nav data-gift-deal-jump="" />{/* Polish audit 1122 #30: no jump-chip row
  * @mutate src/pages/info/giftGuides/smallBizCardStyles.ts | .gg-sb .gg-sb-name-link{display:inline-block;padding:12px 0;margin:-12px 0; | .gg-sb .gg-sb-name-link{display:inline-block;padding:9px 0;margin:-9px 0;
  * @mutate src/pages/info/giftGuides/GiftGuideSmallBiz.tsx |             <Out href={b.href} className="gg-sb-name-link"> |             <Out href={b.href} className="gg-sb-name-link rounded-full border">
- * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |   return Local ? <Local sponsors={[]} /> : <FeatureCta />; |   return null;
  * @mutate src/content/giftGuideDeals.mjs | : start && end ? `${shortDay(start)} – ${shortDay(end)}` | : false ? `${shortDay(start)} – ${shortDay(end)}`
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | const when = DEALS_WORDS.whenShown(c.starts, c.expires, today); | const when = DEALS_WORDS.whenShown(null, c.expires, today);
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <style>{DEALS_CSS + CARD_CSS}</style> |       <style>{DEALS_CSS + CARD_CSS}</style><p data-gift-deal-day="">{day[eventPhase(day, today)]}</p>
@@ -42,11 +41,9 @@
  * @mutate src/content/printables.ts |       { label: "Download 12x18 (JPG)", href: "/printables/merry-christmas-red-stripe/merry-christmas-red-stripe-banner-12x18.jpg" },\n |
  * @mutate src/components/giftGuides/PickPrice.tsx | {pick.priceFrom ? G.priceFrom(shownDollars(pick.price)) : G.priceApprox(shownDollars(pick.price))} | {G.priceApprox(shownDollars(pick.price))}
  * @mutate src/content/giftGuideCatalog.ts | ...(p.priceFrom ? { priceFrom: p.priceFrom } : {}) |
- * @mutate src/pages/info/giftGuides/SmallBizFeatureCta.tsx |     window.dispatchEvent(new Event(OPEN_EVENT)); |     void OPEN_EVENT;
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | <SmallBizGrid arrange={bizOrder === "category" ? undefined : byName(bizOrder)} /> | <SmallBizGrid />
- * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | @media (max-width:767px){.gg-sbs-row .gg-sbs-toplink{font-size:12px; | @media (max-width:767px){.gg-sbs-row .gg-sbs-toplink{font-size:14px;
+ * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | @media (min-width:768px){.gg-sbs-row .gg-mylist-icon{display:none}} | @media (min-width:768px){.gg-sbs-row .gg-mylist-icon{display:flex}}
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |               <MyListIcon />\n |
- * @mutate src/pages/info/giftGuides/SmallBizFeatureCta.tsx | <span className="whitespace-nowrap">{goWords}&nbsp;›</span> | {goWords}&nbsp;›
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
@@ -63,8 +60,6 @@ import { DEALS_WORDS, dealDay } from "@/content/giftGuideDeals.mjs";
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));
-vi.mock("@/lib/sbsFeaturedApi", () => ({ listFeaturedLocal: async () => [], sbsLogoUrl: () => "" }));
-vi.mock("@/pages/info/giftGuides/SmallBizSubmitForm", () => ({ SmallBizSubmitForm: () => <form data-test-sbs-form="" /> }));
 import { GiftGuideDeals } from "@/pages/info/giftGuides/GiftGuideDeals";
 import Printables from "@/pages/info/giftGuides/printables/Printables";
 import { GiftGuidesSidebar } from "@/pages/info/giftGuides/GiftGuidesSidebar";
@@ -258,56 +253,29 @@ describe("owner 11-21: Small Business Saturday cards and the sign-up card", () =
     expect(rule).toMatch(/padding:12px 0;margin:-12px 0/);
     expect(SB_CARD_CSS).toMatch(/\.gg-sb-logo\{[^}]*width:72px;height:72px/);
   });
-  it("the day page: a top line that opens the sign-up card's form, the card at the bottom", async () => {
-    window.HTMLElement.prototype.scrollIntoView = vi.fn();
-    for (const page of ["day"] as const) {
-      const { container } = render(<MemoryRouter><GiftGuideDeals day={dealDay("small-business-saturday")!} now={new Date("2026-11-21T18:00:00Z")} /></MemoryRouter>);
-      await waitFor(() => expect(container.querySelectorAll("[data-gift-sb]").length).toBeGreaterThan(20));
-      const top = container.querySelector<HTMLButtonElement>("[data-gift-sbs-toplink]");
-      const card = container.querySelector("[data-gift-sbs-cta]");
-      expect(top, page).not.toBeNull();
-      expect(card, page).not.toBeNull();
-      // The link comes before every business card; the card after all of them.
-      const sbs = [...container.querySelectorAll("[data-gift-sb]")];
-      expect(top!.compareDocumentPosition(sbs[0]) & Node.DOCUMENT_POSITION_FOLLOWING, page).toBeTruthy();
-      expect(sbs[sbs.length - 1].compareDocumentPosition(card!) & Node.DOCUMENT_POSITION_FOLLOWING, page).toBeTruthy();
-      await act(async () => { fireEvent.click(top!); });
-      await waitFor(() => expect(container.querySelector("[data-test-sbs-form]"), page).not.toBeNull());
-      expect(container.querySelectorAll("[data-gift-sbs-cta]").length, page).toBe(1);
-      cleanup();
-    }
-  });
 });
 
 /**
  * Owner 2026-11-22 (iPhone, Small Business Saturday): "Let them filter z-a and a-z move the heart and filter on the same
- * line as own a business. Make that sentence smaller so it will al fit". One row: the "Get featured free" link (12px on
- * a phone, "Get featured free ›" kept whole on its line), the sort (the list's own order, A to Z, Z to A) and the My
- * Wish List heart (from 768px the head row holds the heart, so the row's is hidden there).
+ * line". One row: the sort (the list's own order, A to Z, Z to A) and the My Wish List heart (from 768px the head row
+ * holds the heart, so the row's is hidden there). The sign-up link that shared the row went with the form (owner 12-24).
  */
-describe("Small Business Saturday: the top link, the sort and the heart on one row (owner 11-22)", () => {
+describe("Small Business Saturday: the sort and the heart on one row (owner 11-22)", () => {
   const slugs = (c: HTMLElement) => [...c.querySelectorAll("[data-gift-sb]")].map((e) => e.getAttribute("data-gift-sb"));
-  it("one row in order (link, sort, heart); smaller words on a phone; the sort reorders the businesses A to Z and Z to A", async () => {
+  it("one row in order (sort, heart); the sort reorders the businesses A to Z and Z to A", async () => {
     const file = (await import("@/content/giftGuideSmallBiz.json")).default as { slug: string; name: string }[];
     const { container } = render(<MemoryRouter><GiftGuideDeals day={dealDay("small-business-saturday")!} now={new Date("2026-11-21T18:00:00Z")} /></MemoryRouter>);
     await waitFor(() => expect(container.querySelectorAll("[data-gift-sb]").length).toBeGreaterThan(20));
     const row = container.querySelector("[data-gift-sbs-row]")!;
     expect(row).not.toBeNull();
-    const top = row.querySelector("[data-gift-sbs-toplink]")!;
     const sort = row.querySelector<HTMLButtonElement>("[data-gift-sort-button]")!;
     const heart = row.querySelector("[data-gift-my-list-link]")!;
-    for (const x of [top, sort, heart]) expect(x).not.toBeNull();
-    expect(top.compareDocumentPosition(sort) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const x of [sort, heart]) expect(x).not.toBeNull();
     expect(sort.compareDocumentPosition(heart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // Her words, unchanged; "Get featured free ›" never splits.
-    expect(top.textContent).toBe("Own a Louisiana small business? Get featured free\u00a0›");
-    expect(top.querySelector(".whitespace-nowrap")?.textContent).toBe("Get featured free\u00a0›");
     // The same sliders icon as the guides' sort and filter.
     expect(sort.querySelector("path")?.getAttribute("d")).toBe("M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4");
     const css = [...container.querySelectorAll("style")].map((x) => x.textContent ?? "").join("\n");
     expect(css).toContain(".gg-sbs-row{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 0 6px}");
-    expect(css).toContain(".gg-sbs-row .gg-sbs-toplink{flex:1 1 auto;min-width:0;margin:0}");
-    expect(css).toContain("@media (max-width:767px){.gg-sbs-row .gg-sbs-toplink{font-size:12px;line-height:1.35}}");
     expect(css).toContain("@media (min-width:768px){.gg-sbs-row .gg-mylist-icon{display:none}}");
     // The list's own order first (by category), then A to Z and Z to A by name.
     expect(slugs(container)).toEqual(file.map((b) => b.slug));

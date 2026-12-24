@@ -39,7 +39,6 @@ import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));
-vi.mock("@/lib/sbsFeaturedApi", () => ({ listFeaturedLocal: async () => [], sbsLogoUrl: () => "" }));
 
 const ROOT = resolve(__dirname, "..", "..");
 const ORIGIN = "https://www.louisianahelpr.com";

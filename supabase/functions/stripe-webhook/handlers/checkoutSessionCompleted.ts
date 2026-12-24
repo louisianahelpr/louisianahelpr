@@ -422,8 +422,8 @@ async function settleCheckoutSession(
   // that payment captured. Created from create-boost-payment.
   const kind = (session.metadata as any)?.kind;
   // Every metadata.kind a checkout writer sets (create-boost-payment,
-  // pay-onboarding-fee, create-bgc-payment, create-gift-card-checkout, and
-  // create-payment action "recurring_visit", settled at the top). A paid
+  // create-bgc-payment, create-gift-card-checkout, the retired
+  // pay-onboarding-fee, and create-payment action "recurring_visit", settled at the top). A paid
   // session carrying any other kind matches no branch below and would be
   // skipped silently — money in, nothing delivered. Alert instead.
   const KNOWN_CHECKOUT_KINDS = new Set(["job_boost", "onboarding_fee", "background_check", "gift_card_purchase", "recurring_visit"]);
@@ -508,7 +508,8 @@ async function settleCheckoutSession(
     }
   }
 
-  // Standalone account-setup-fee checkout (from pay-onboarding-fee). It has no
+  // Standalone account-setup-fee checkout (from pay-onboarding-fee, removed
+  // 2026-12-24; kept so a past payment's event still settles). It has no
   // job and no escrow, so it never reaches the job-scoped settlement below —
   // hence its own branch, calling the same claim-or-refund.
   if (kind === "onboarding_fee") {
@@ -1652,8 +1653,8 @@ async function settleCheckoutSession(
     }
 
     // Collect the one-time setup fee this session carried, exactly once.
-    // Claim-or-refund lives in settleOnboardingFee so the standalone
-    // `pay-onboarding-fee` checkout shares one implementation of the
+    // Claim-or-refund lives in settleOnboardingFee so the retired standalone
+    // `pay-onboarding-fee` checkout's past payments share one implementation of the
     // "never charged twice" guarantee rather than a second copy of it.
     // Q1975: a bank (ACH) checkout completes "unpaid": the debit has only
     // started and can still bounce days later. Marking the setup fee paid now

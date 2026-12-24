@@ -555,13 +555,13 @@ export async function testEventScope(
   return { ok: real === 0, people: everyone.length, real };
 }
 
-/** The metadata.kind of every checkout a mode-routed function creates. */
+/** The metadata.kind of every checkout a mode-routed function creates, or once created (onboarding_fee: the retired $2 setup fee page's past payments). */
 const ROUTED_TEST_CHECKOUT_KINDS = new Set(["job_boost", "onboarding_fee", "background_check", "recurring_visit", "declutter_order", "declutter_raise", "declutter_delivery_tip", "declutter_bump", "gift_card_purchase", "shop_order"]);
 
 /**
  * True when a Checkout Session came from a function that decides its Stripe
  * mode (create-payment escrow / tip / recurring visit, create-boost-payment,
- * pay-onboarding-fee, create-bgc-payment, declutter-checkout, declutter-card, shop-checkout,
+ * create-bgc-payment, declutter-checkout, declutter-card, shop-checkout,
  * create-gift-card-checkout), so a TEST-mode event about it may run. Anything
  * else is refused: a subscription or Pro pass (metadata.tier, billing_cycle),
  * or a kind nobody routes. A gift card must ALSO pass testGiftIsTestToTest.

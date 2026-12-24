@@ -13,7 +13,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const sw = vi.hoisted(() => ({ value: { on: false, settled: true, lastAnswer: null as boolean | null, failed: true, tryAgain: vi.fn() } }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => sw.value }));
 vi.mock("@/pages/admin/sponsors/sponsorAdminApi", () => ({ sponsorAdminBackend: async () => ({ overview: async () => ({}) }) }));
-vi.mock("@/pages/admin/sponsors/SbsReviewPanel", () => ({ SbsReviewPanel: () => null }));
 import AdminSponsorsPage from "@/pages/admin/sponsors/AdminSponsorsPage";
 
 afterEach(cleanup);

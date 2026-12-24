@@ -84,7 +84,6 @@ const ROUTED = [
   "declutter-money/index.ts",
   "execute-dispute-split/index.ts",
   "instant-payout/index.ts",
-  "pay-onboarding-fee/index.ts",
   "payout-hold-stripe-sync/index.ts",
   "process-scheduled-payouts/index.ts",
   "recheck-pending-accepts/index.ts",

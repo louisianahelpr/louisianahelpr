@@ -6,8 +6,9 @@
  *    current on any guide;
  *  - on a phone (no rail, and the public bar is for guests), You (where the top bar's photo leads) has a "Holiday Gift
  *    Guides" row, a real link to /gift-guides;
- *  - the desktop photo menu keeps its "Holiday gift guides" item and Home keeps the closable promo card
- *    (GiftGuidesPromo, src/test/giftGuidesPromo.test.tsx);
+ *  - the desktop photo menu does NOT repeat them (FTU-0189: the guides showed twice on desktop). The rail shows at
+ *    every width the photo menu does, so no width loses its way in;
+ *  - Home keeps the closable promo card (GiftGuidesPromo, src/test/giftGuidesPromo.test.tsx);
  *  - /gift-guides and /gift-guides/<slug> are open routes: no MarketingRedirect, SignedInRedirect or ProtectedRoute
  *    wraps them, and a signed-in member who opens a guide stays on it (it is not sent to /home).
  *
@@ -15,6 +16,8 @@
  * @mutate src/components/DesktopSidebarNav.tsx |     { path: "/gift-guides", icon: Gift, label: "Holiday gift guides", nested: true }, |
  * @mutate src/components/DesktopSidebarNav.tsx | (sec.key === "jobs" \|\| sec.key === "declutter" ? i + 1 : at) | (at)
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |             to="/gift-guides"\n            data-testid="you-gift-guides" |             to="/profile"\n            data-testid="you-gift-guides"
+ * @mutate src/components/DesktopTopNav.tsx |               <DropdownMenuItem onSelect={() => go("/profile?tab=settings")}> |               <DropdownMenuItem onSelect={() => go("/gift-guides")} />\n              <DropdownMenuItem onSelect={() => go("/profile?tab=settings")}>
+ * @mutate tailwind.config.ts | lg: "900px" | lg: "1024px"
  * @mutate src/App.tsx | <Route path="/gift-guides/:slug" element={<RouteErrorBoundary>{routeEl(<PageTransition><GiftGuides /></PageTransition>)}</RouteErrorBoundary>} /> | <Route path="/gift-guides/:slug" element={<RouteErrorBoundary><MarketingRedirect>{routeEl(<PageTransition><GiftGuides /></PageTransition>)}</MarketingRedirect></RouteErrorBoundary>} />
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -69,16 +72,14 @@ const wrap = (ui: ReactNode, path: string) => {
 const src = (p: string) => blankComments(readFileSync(resolve(__dirname, "..", p), "utf8"));
 
 describe("signed in, the Holiday gift guides are one tap away (owner 11-19)", () => {
-  // Round 2 (12-01, audit 11-30 #8 rest): in Spanish the rail row and the desktop photo menu item read Spanish.
-  it("in Spanish the rail row reads Guías de regalos (V-037: short, one line), and the photo menu item goes through the dictionary", async () => {
+  // Round 2 (12-01, audit 11-30 #8 rest): in Spanish the rail row reads Spanish.
+  it("in Spanish the rail row reads Guías de regalos (V-037: short, one line)", async () => {
     setLang("es");
     await ensureLangLoaded();
     try {
       wrap(<DesktopSidebarNav />, "/home");
       const row = document.querySelector('[data-sidebar-item="/gift-guides"]') as HTMLAnchorElement;
       expect(row).toHaveAccessibleName("Guías de regalos");
-      expect(src("components/DesktopTopNav.tsx")).toContain('wordInLang("landing.giftGuides.title", "Holiday gift guides")');
-      expect(src("components/DesktopTopNav.tsx")).not.toMatch(/aria-hidden \/> Holiday gift guides/);
     } finally {
       __resetLangForTests();
     }
@@ -119,8 +120,19 @@ describe("signed in, the Holiday gift guides are one tap away (owner 11-19)", ()
     expect(row.querySelector("svg.lucide-gift")).toBeTruthy();
   });
 
-  it("the desktop photo menu and Home's closable promo card still lead there", () => {
-    expect(src("components/DesktopTopNav.tsx")).toContain('go("/gift-guides")');
+  // FTU-0189: signed in on desktop the guides showed twice, on the rail and again in the photo menu beside it.
+  it("the desktop photo menu does not repeat them, and the rail shows at every width that menu does", () => {
+    const top = src("components/DesktopTopNav.tsx");
+    expect((top.match(/<DropdownMenuItem\b/g) ?? []).length).toBeGreaterThan(2); // the menu is still read here
+    expect(top).not.toMatch(/gift-?guides/i);
+    // The menu's width gate (useIsWebDesktop) and the rail's CSS gate (hidden lg:flex) are the same 900px, so where
+    // the menu shows, the rail row is there too.
+    expect(src("hooks/useIsWebDesktop.ts")).toContain('const WEB_DESKTOP_QUERY = "(min-width: 900px)";');
+    expect(src("../tailwind.config.ts")).toMatch(/\blg: "900px"/);
+    expect(src("components/DesktopSidebarNav.tsx")).toMatch(/\bhidden lg:flex\b/);
+  });
+
+  it("Home's closable promo card still leads there", () => {
     const home = src("pages/home/HomeDashboard.tsx");
     expect(home).toContain('import("@/components/GiftGuidesPromo")');
     expect(home).toContain('<GiftGuidesPromo where="home" giveawayLink={!giveawayShows && giveawayLinkShows(isNativePlatform)} />');

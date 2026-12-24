@@ -19,7 +19,7 @@ describe("JOB-342: the setup card says what Stripe asks and the one-time fee", (
   it("names the fee when one is due", () => {
     h.cents = 200;
     render(<ul><SetupFeeStartLine /></ul>);
-    expect(screen.getByText("A one-time $2.00 setup fee comes out of your first payout.")).toBeTruthy();
+    expect(screen.getByText("A one-time $2.00 account setup fee comes out of your first payout.")).toBeTruthy();
   });
 
   it("says nothing once it is paid (or unknown)", () => {

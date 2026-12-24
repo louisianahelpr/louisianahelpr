@@ -245,7 +245,7 @@ export const esJobsTools: Record<keyof typeof enJobsTools, string> = {
   "jt.sched.show.posted": "Publicados",
   "jt.sched.show.working": "Por hacer",
   "jt.sched.filterIs": "Filtro: {show}",
-  "jt.sched.yourTakeHomeAfterSetup": "Lo que recibes después del cargo único de configuración de ${fee} de tu primer pago",
+  "jt.sched.yourTakeHomeAfterSetup": "Lo que recibe después de la tarifa única de configuración de la cuenta, de ${fee}, de su primer pago",
   "jt.sched.yourTakeHome": "Lo que recibes",
   "jt.sched.openPosted": "{title}: tú lo publicaste, {status}. Abre este trabajo.",
   "jt.sched.openHelping": "{title}: tú ayudas, {status}. Abre este trabajo.",

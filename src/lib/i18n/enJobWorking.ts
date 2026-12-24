@@ -419,7 +419,7 @@ export const enJobWorking = {
   "jw.dispute.posterRefundBullet": "Our team can refund some or all of the job price. The card cost isn't refunded.",
   "jw.dispute.refunded": "Refunded",
   "jw.dispute.refundedNote": "Everything except the card cost.",
-  "jw.dispute.refundedNoteSetupFee": "Everything except the card cost and the one-time setup fee.",
+  "jw.dispute.refundedNoteSetupFee": "Everything except the card cost and the one-time account setup fee.",
   "jw.dispute.openTitle": "Dispute open",
   "jw.dispute.decidingTitle": "Our team is deciding",
   "jw.dispute.settleBy": "You both have until {time} to settle it. After that, our team decides.",

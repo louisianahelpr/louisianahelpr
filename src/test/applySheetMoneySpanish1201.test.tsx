@@ -51,7 +51,7 @@ describe("the apply sheet's pay lines in Spanish (audit 11-30 #4, money part)", 
     draw();
     expect(screen.getByText("$88")).toBeTruthy();
     expect(document.querySelector("[data-apply-paid-when]")!.textContent).toBe("Se le paga 3 días después de que se apruebe el trabajo.");
-    expect(screen.getByTestId("apply-setup-fee-line").textContent).toBe("Incluye el cargo único de configuración de la cuenta de $2, descontado de su primer pago.");
+    expect(screen.getByTestId("apply-setup-fee-line").textContent).toBe("Incluye la tarifa única de configuración de la cuenta, de $2, descontada de su primer pago.");
     expect(document.body.textContent).not.toMatch(/Paid|Includes|setup fee/);
   });
 

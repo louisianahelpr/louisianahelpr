@@ -26,7 +26,7 @@ export const esChatEvents: Record<keyof typeof enChatEvents, string> = {
   "ce.job": "Trabajo",
   "ce.urgent": "Bono por urgencia",
   "ce.tax": "Impuesto",
-  "ce.setupFee": "Cargo único de configuración de la cuenta",
+  "ce.setupFee": "Tarifa de configuración de la cuenta",
   "ce.tip": "Propina",
   "ce.receipt": "Recibo",
   "ce.total": "Total",

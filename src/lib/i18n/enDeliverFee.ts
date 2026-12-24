@@ -10,9 +10,9 @@
 import { addEnglish } from "./enRegistry";
 
 export const enDeliverFee = {
-  "ddv.q118.feeOpen": "After the one-time {fee} setup fee, taken from your first payout only.",
-  "ddv.q118.feeMine": "The one-time {fee} setup fee comes out of your first payout only.",
-  "ddv.q118.feeExample": "Your first delivery pays {fee} less, for the one-time setup fee.",
+  "ddv.q118.feeOpen": "After the one-time {fee} account setup fee, taken from your first payout only.",
+  "ddv.q118.feeMine": "The one-time {fee} account setup fee comes out of your first payout only.",
+  "ddv.q118.feeExample": "Your first delivery pays {fee} less, for the one-time account setup fee.",
 } as const;
 
 addEnglish(enDeliverFee);

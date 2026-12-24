@@ -183,7 +183,7 @@ describe("Q3-26 no-shop dashboard", () => {
     mount("/shops/dashboard", "/shops/dashboard", <ShopDashboardView embedded={false} />);
     const feeNodes = await screen.findAllByTestId("shop-welcome-fees");
     const fees = feeNodes[feeNodes.length - 1];
-    expect(fees.textContent).toContain("A one-time $2.50 setup fee comes out of your first payout.");
+    expect(fees.textContent).toContain("A one-time $2.50 account setup fee comes out of your first payout.");
     expect(fees.textContent).toContain("you keep the full price you set");
     expect(fees.textContent).toContain("the card cost comes out of your next payout");
     // Members never read a fee name (membersSeeNoFeeWords, owner 2026-10-25); Shops has no service-fee exception.

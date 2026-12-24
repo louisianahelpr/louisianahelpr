@@ -292,12 +292,12 @@ function HelprPayNote({ transfers, held, scheduledAt, viewerId }: {
   viewerId: string;
 }) {
   // THE NUMBER IS THE TRANSFER. Before a transfer row exists no headline
-  // amount is shown: account-level deductions (the one-time setup fee, a
+  // amount is shown: account-level deductions (the one-time account setup fee, a
   // Helpr-fault fee debt), a missing payout account or a freeze can all make
   // the transfer differ from the job's take-home (lh-money-escrow review,
   // findings 2, 5, 7). No fee breakdown line either: the fee is charged on the
   // urgent share too and on a dispute split's share, and the transfer is
-  // net of the setup fee on a first payout, so a "job · fee" line would not add
+  // net of the account setup fee on a first payout, so a "job · fee" line would not add
   // up to the headline (re-review findings 1-2).
   const { cents, sent } = transferredCents(transfers);
   // Nothing sent yet and no payout account: say what to do (re-review #3).

@@ -104,7 +104,7 @@ describe("the Shop tab, lane 02", () => {
     // SHO-239 (12-16): the ready date is named, never "the date".
     expect(text).toContain("Only accept if you can have it ready by Wed, December 23.");
     expect(text).not.toMatch(/ready on the date|you're paid/);
-    expect(text).toContain("A one-time $2 setup fee comes out of your first payout.");
+    expect(text).toContain("A one-time $2 account setup fee comes out of your first payout.");
     expect(text).toContain("If you owe a card cost from an earlier cancel, it comes out first.");
     expect(text).toContain("To get this money, add your bank afterward.");
   });

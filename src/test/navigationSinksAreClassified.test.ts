@@ -222,7 +222,6 @@ const CLASSIFIED: Record<string, string> = {
   "hooks/useStartPayoutSetup.ts::data.url": STRIPE_EDGE_URL,
   // Q2453: startDeliveryTip() returns declutter-checkout delivery_tip's Stripe page url (server-built).
   "components/identity/IdentityCheckSheet.tsx::data.url": STRIPE_EDGE_URL,
-  "components/JobBoostDialog.tsx::data.url": STRIPE_EDGE_URL,
   "components/PayoutSetupForm.tsx::data.url": STRIPE_EDGE_URL,
   "components/profile/BackgroundCheckCard.tsx::data.url": STRIPE_EDGE_URL,
   "components/profile/SubscriptionTab.tsx::data.url": STRIPE_EDGE_URL,

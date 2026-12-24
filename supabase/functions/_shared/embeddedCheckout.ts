@@ -63,6 +63,22 @@ export async function checkoutSurface(
 }
 
 /**
+ * Whether this caller could also have an EMBEDDED page open for the same payment, for a flow that must close the other
+ * kind before making its own. Always for an embedded request; for a hosted one (the app, the sheet's "Pay on Stripe's
+ * page") only while the switch covers the caller and a key exists. False means the flow runs exactly as it did before
+ * embedded pages existed.
+ */
+export async function mayHaveBothKinds(
+  client: FeatureSwitchClient,
+  user: VerifiedUser,
+  mode: StripeMode,
+  surface: CheckoutSurface,
+): Promise<boolean> {
+  if (surface === "embedded") return true;
+  return publishableKeyFor(mode) !== null && (await featureEnabledForUser(client, EMBEDDED_CHECKOUT_SWITCH, user));
+}
+
+/**
  * The redirect half of `checkout.sessions.create`'s params. Embedded: Stripe sends the buyer's tab to `return_url`
  * (our own page, never tagged native: only the website mounts it) once paid; there is no cancel page, the sheet's
  * own close button is the way back. Hosted: exactly today's pair.

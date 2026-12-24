@@ -11,6 +11,7 @@ import { boostRefusal } from "../_shared/boostEligibility.ts";
 import { TIER_DISPLAY_NAMES, tierDisplayName } from "../_shared/tierNames.ts";
 import { hasPerk, monthlyFreeBoostAllowance } from "../_shared/tierPerks.ts";
 import { featureEnabledForUser } from "../_shared/featureSwitch.ts";
+import { checkoutSurface, closeOtherKindOpenPages, mayHaveBothKinds, openLivePage, pageAnswer, surfaceKeySuffix, surfaceRedirects } from "../_shared/embeddedCheckout.ts";
 import { boostRefusal as boostVisibleRefusal } from "../_shared/boostable.ts";
 import { stripeModeForParties, stripeModeRefusedResponse, StripeModeRefused, stripeSecretKeyFor } from "../_shared/stripeMode.ts";
 import { withWalletCustomer, StripeCustomerUnavailable } from "../_shared/stripeCustomer.ts";
@@ -389,7 +390,11 @@ serve(async (req) => {
     // one Stripe customer for this mode (_shared/stripeCustomer.ts), never a customer
     // found by email (an address can belong to someone else's old customer).
     // Q2140: a wallet customer Stripe no longer has is replaced once and the session retried (withWalletCustomer).
-    const session = await withWalletCustomer(supabaseAdmin, stripe, user, stripeMode, async (customerId) => {
+    // JOB-109: on the website, for the people the embedded_checkout switch covers, Stripe's form opens in our own sheet.
+    // Only how the page is shown differs.
+    const surface = await checkoutSurface(supabaseAdmin, user, rawBody, stripeMode);
+    const bothKinds = await mayHaveBothKinds(supabaseAdmin, user, stripeMode, surface);
+    const opened = await withWalletCustomer(supabaseAdmin, stripe, user, stripeMode, async (customerId) => {
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       customer: customerId,
       // automatic_tax needs a tax location. An existing Stripe Customer with no
@@ -430,8 +435,10 @@ serve(async (req) => {
           duration_hours: String(BOOST_DURATION_HOURS),
         },
       },
-      success_url: buildRedirectUrl(`/home?boosted=${job_id}`, isNative),
-      cancel_url: buildRedirectUrl(`/home?boost_cancelled=${job_id}`, isNative),
+      ...surfaceRedirects(surface, {
+        success_url: buildRedirectUrl(`/home?boosted=${job_id}`, isNative),
+        cancel_url: buildRedirectUrl(`/home?boost_cancelled=${job_id}`, isNative),
+      }, buildRedirectUrl(`/home?boosted=${job_id}`, false)),
       metadata: {
         kind: "job_boost",
         job_id,
@@ -449,12 +456,27 @@ serve(async (req) => {
       new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(sessionParams)))),
       (b) => b.toString(16).padStart(2, "0"),
     ).join("").slice(0, 16);
-    return await stripe.checkout.sessions.create(sessionParams, {
-      idempotencyKey: `boost:${user.id}:${job_id}:${paramsDigest}`,
+    const openBoostPage = (keyExtra: string) => stripe.checkout.sessions.create(sessionParams, {
+      idempotencyKey: `boost:${user.id}:${job_id}:${paramsDigest}${surfaceKeySuffix(surface)}${keyExtra}`,
     });
+    if (!bothKinds) return { kind: "open" as const, session: await openBoostPage("") };
+    // A boost keeps no page pointer on its job, so this customer's open pages for this job are read from Stripe and one
+    // of the other kind is closed first: a boost never has two payable pages. A closed page's key replays it as "open",
+    // so the new page's live status decides (openLivePage).
+    const openPages = await stripe.checkout.sessions.list({ customer: customerId, status: "open", limit: 100 });
+    const ids = openPages.data
+      .filter((page) => page.metadata?.kind === "job_boost" && page.metadata?.job_id === job_id)
+      .map((page) => page.id);
+    const closed = await closeOtherKindOpenPages(stripe.checkout.sessions, ids, stripeMode, surface, "boost_page");
+    if (closed !== "go") return { kind: closed };
+    return await openLivePage(stripe.checkout.sessions, openBoostPage, "boost_page");
     }, { adoptTagged: true });
 
-    return new Response(JSON.stringify({ url: session.url }), {
+    if (opened.kind === "paid") return fail(409, "This boost payment already went through. Give it a minute to show on your job.");
+    const page = opened.kind === "open" ? pageAnswer(opened.session, surface) : null;
+    if (!page) return fail(503, "We couldn't start your boost just now. Nothing was charged. Please try again in a minute.");
+
+    return new Response(JSON.stringify(page), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
     });

@@ -17,7 +17,9 @@ import { hapticSuccess, hapticError } from "@/lib/haptics";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { BOOST_DISCOUNT_PCT, BOOST_DURATION_HOURS, boostPriceForTier, formatFeeUsd } from "@/lib/productPrices";
 import { monthlyFreeBoostAllowance, monthlyFreeBoostsRemaining, tierDisplayName } from "@/lib/subscriptionTiers";
-import { openExternalUrl } from "@/lib/openExternalUrl";
+import { useFeature } from "@/hooks/useFeature";
+import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
+import { asksForEmbeddedCheckout, checkoutPageFrom, CheckoutRefusedError, type CheckoutPage } from "@/lib/payments/checkoutPage";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
 import { userFacingError } from "@/lib/userFacingError";
@@ -38,6 +40,10 @@ export function JobBoostDialog({ jobId, open, onClose, onBoosted }: JobBoostDial
   // the hidden memberships switch is on for this viewer.
   const membershipsOn = useMembershipsOn();
   const [boosting, setBoosting] = useState(false);
+  // JOB-109: on the website, Stripe's form opens in our own sheet for the people the embedded_checkout switch covers;
+  // the app keeps Stripe's hosted page.
+  const embedded = asksForEmbeddedCheckout(useFeature("embedded_checkout"));
+  const checkoutPage = useCheckoutPage();
   const { profile, refresh: refreshProfile } = useCurrentUser();
   // Price comes from the SAME rule the edge function charges by
   // (`boostPriceForTier`, mirroring create-boost-payment). This dialog used to
@@ -77,12 +83,23 @@ export function JobBoostDialog({ jobId, open, onClose, onBoosted }: JobBoostDial
   const BOOST_PRICE = isSubscriber ? "" : formatFeeUsd(price.cents);
   const isDiscounted = !isSubscriber && price.discounted;
 
+  /** The same boost on Stripe's own page, for when our sheet cannot load Stripe's form. */
+  const hostedBoostPage = async (): Promise<CheckoutPage> => {
+    const { data, error } = await supabase.functions.invoke("create-boost-payment", {
+      body: { job_id: jobId, native: isNativePlatform, platform: runtimePlatform() },
+    });
+    if (error) throw new CheckoutRefusedError(await functionErrorMessage(error, "We couldn't start your boost. Please try again."));
+    const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
+    if (page?.kind !== "hosted") throw new Error("No checkout URL returned");
+    return page;
+  };
+
   const handleBoost = async () => {
     setBoosting(true);
     try {
       const { data, error } = await supabase.functions.invoke("create-boost-payment", {
         // `platform` (F5): the server refuses a paid boost from the iOS app.
-        body: { job_id: jobId, native: isNativePlatform, platform: runtimePlatform() },
+        body: { job_id: jobId, native: isNativePlatform, platform: runtimePlatform(), ...(embedded ? { embedded: true } : {}) },
       });
       // A non-2xx makes the SDK return a FunctionsHttpError whose message is
       // the unhelpful "Edge Function returned a non-2xx status code". The real,
@@ -106,11 +123,12 @@ export function JobBoostDialog({ jobId, open, onClose, onBoosted }: JobBoostDial
         onClose();
         return;
       }
-      if (!data?.url) throw new Error("No checkout URL returned");
-      // Redirect to Stripe Checkout. The webhook will flip the boost flags
+      const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
+      if (!page) throw new Error("No checkout URL returned");
+      // Open Stripe Checkout. The webhook will flip the boost flags
       // on the job once payment captures, so we don't update the DB here.
       hapticSuccess();
-      await openExternalUrl(data.url, () => { setBoosting(false); onBoosted?.(); onClose(); });
+      await checkoutPage.open(page, () => { setBoosting(false); onBoosted?.(); onClose(); }, embedded ? hostedBoostPage : undefined);
     } catch (err: unknown) {
       hapticError();
       toast.error(userFacingError(err, "Couldn’t start your boost. Try again."));
@@ -119,6 +137,7 @@ export function JobBoostDialog({ jobId, open, onClose, onBoosted }: JobBoostDial
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent>
         <DialogHero
@@ -256,5 +275,7 @@ export function JobBoostDialog({ jobId, open, onClose, onBoosted }: JobBoostDial
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    {checkoutPage.sheet}
+    </>
   );
 }

@@ -39,10 +39,20 @@ export function volatilityOf(stmt: string): Volatility {
   return m ? (m[1].toLowerCase() as Volatility) : "volatile";
 }
 
-/** name -> volatility, for every function the migrations leave defined. */
-export function rpcVolatility(dir = join(process.cwd(), "supabase", "migrations")): Map<string, Volatility> {
+/** The real tree's answer, worked out once per process: replaying every migration takes seconds. */
+let realTree: ReadonlyMap<string, Volatility> | undefined;
+
+/**
+ * name -> volatility, for every function the migrations leave defined. Only the
+ * default (the real tree) is remembered; a directory passed in is read each time.
+ */
+export function rpcVolatility(dir?: string): ReadonlyMap<string, Volatility> {
+  if (dir === undefined && realTree) return realTree;
   const out = new Map<string, Volatility>();
-  for (const [name, def] of effectiveDefs(dir)) out.set(name, volatilityOf(def.stmt));
+  for (const [name, def] of effectiveDefs(dir ?? join(process.cwd(), "supabase", "migrations"))) {
+    out.set(name, volatilityOf(def.stmt));
+  }
+  if (dir === undefined) realTree = out;
   return out;
 }
 

@@ -32,16 +32,17 @@
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | else if (cents < (row.amount_cents ?? Infinity)) await moveRow( | else if (false) await moveRow(
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | await moveRow(supabase, row, { amount_cents: cents }, row.updated_at); | await moveRow(supabase, row, { amount_cents: cents });
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (row?.status === "repaying" \|\| row?.status === "owed") throw new Error(`tip ${tip.id} is mid-way ('${row.status}'); retry the refund`); | void 0;
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!charge \|\| typeof charge !== "object") throw | if (false) throw
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (left >= tipCents(tip)) return stored; | if (false) return stored;
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const cents = await leftToSend(ctx, tip, row, piId);\n        nothingLeft | const cents = row.amount_cents ?? 0;\n        nothingLeft
+ * @mutate supabase/functions/_shared/tipLeftToSend.ts | if (!charge \|\| typeof charge !== "object") throw | if (false) throw
+ * @mutate supabase/functions/_shared/tipLeftToSend.ts | if (tipLeft >= tip.cents) return | if (false) return
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const { send: cents, tipLeft } = await leftToSend(ctx, tip, row, piId); | const cents = row.amount_cents ?? 0, tipLeft = cents;
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | told = Math.min(tipLeft, cents); | void tipLeft;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | { amount_cents: cents } : {}) }, seen); | { amount_cents: cents } : {}) });
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | nothingLeft = cents <= 0; | nothingLeft = false;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | "paid", fromRow) && !nothingLeft) { | "paid", fromRow)) {
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | new Set([own, row.transfer_id, | new Set([row.transfer_id,
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | new Set([own, row.transfer_id, | new Set([own,
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | (t.amount_reversed ?? 0) - feeOurs | (t.amount_reversed ?? 0)
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | (charge.application_fee_amount ?? 0) - (fee?.amount_refunded ?? 0) | (charge.application_fee_amount ?? 0)
+ * @mutate supabase/functions/_shared/tipLeftToSend.ts | new Set([own, ... | new Set([...
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | transferIds: [row.transfer_id,  | transferIds: [
+ * @mutate supabase/functions/_shared/tipLeftToSend.ts | (t.amount_reversed ?? 0) - feeOurs | (t.amount_reversed ?? 0)
+ * @mutate supabase/functions/_shared/tipLeftToSend.ts | (charge.application_fee_amount ?? 0) - (fee?.amount_refunded ?? 0) | (charge.application_fee_amount ?? 0)
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | await moveRow(supabase, now, {}); | void now;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | \|\| await moveTip(supabase, tip, "disputed", "refunded"); | ;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!moved && (tip.payment_status === "paid" \|\| tip.payment_status === "disputed")) throw | if (false) throw
@@ -377,11 +378,12 @@ describe("a tip's chargeback (JOB-379)", () => {
   });
 
   it.each([
-    ["taken back by a payout hold, then part refunded: less is sent", 1500, 400, 1500, 0, 1180],
-    ["the fee we kept is not money the Helpr holds", 1500, 80, 1500, 0, undefined],
-    ["the fee was given back to them, so they do hold it", 1500, 400, 1500, 80, 1100],
-    ["only part was taken back: what they kept counts", 700, 500, 700, 0, 280],
-  ])("won after a part refund: %s", async (_why, stored, refunded, amount_reversed, feeBack, sent) => {
+    ["taken back by a payout hold, then part refunded: less is sent", 1500, 400, 1500, 0, 1180, 1180],
+    ["the whole transfer came back, our fee with it: the fee is theirs again", 1580, 400, 1580, 0, 1260, 1180],
+    ["the fee we kept is not money the Helpr holds", 1500, 80, 1500, 0, undefined, 1500],
+    ["the fee was given back to them, so they do hold it", 1500, 400, 1500, 80, 1100, 1100],
+    ["only part was taken back: what they kept counts", 700, 500, 700, 0, 280, 280],
+  ])("won after a part refund: %s", async (_why, stored, refunded, amount_reversed, feeBack, sent, told) => {
     const fn = await load();
     paidCharge(refunded, { transfer: "tr_1", application_fee_amount: 80, application_fee: { id: "fee_1", amount_refunded: feeBack } });
     stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_1", amount: 1580, amount_reversed });
@@ -390,6 +392,8 @@ describe("a tip's chargeback (JOB-379)", () => {
     const [move] = rowMoves();
     expect(move.payload).toMatchObject({ status: "reversed" });
     expect((move.payload as Record<string, unknown>).amount_cents).toBe(sent);
+    // The Helpr is told what they get, not the tip as it once was.
+    expect(JSON.stringify(writes("notifications", "insert"))).toContain(`$${(told / 100).toFixed(2)} tip`);
     // A refund that lands between the look at Stripe and this write touches the row, so the win is retried.
     expect(move.filters).toContainEqual(expect.objectContaining({ column: "updated_at", value: T0 }));
   });

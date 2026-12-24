@@ -1,3 +1,4 @@
+// @mutate src/pages/info/helpCenter/helpCenterContent.ts | , and verify a photo ID and a selfie before you head out." : "One short | ." : "One short
 // FTU-1440: Help says a delivery Helpr verifies a photo ID at the first delivery, and what a hired Helpr needs
 // (the bank step and what Stripe asks for, and the ID step while the check is on). Spanish twins too.
 import { afterEach, describe, expect, it } from "vitest";

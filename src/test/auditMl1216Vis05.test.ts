@@ -1,6 +1,7 @@
 /**
  * Audit 12-16 (lane vis-05): first-time-user visual findings on You > Account and security, Help, the Work record and
  * the Shops pages. Each case reads the real source or dictionary the screen draws from.
+ * @mutate src/components/shops/ShopView.tsx | s.follower_count > 0 ? | s.follower_count >= 0 ?
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

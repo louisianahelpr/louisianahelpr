@@ -80,9 +80,11 @@ function MemberForward({ me, userId, members }: { me: string; userId: string | u
   // Q1695: the wait draws /user's own loading frame, not a blank page (UserProfileForwardWait).
   const wait = <UserProfileForwardWait own={self} />;
   if (!self && UUID.test(userId ?? "")) {
-    if (blocked.isPending) return wait;
+    // Only the FIRST check waits here. After a failure /user is mounted, and its own useBlockedByMe refetches, which
+    // puts this shared query back to pending: waiting again unmounted /user and asked forever (nightly #4733).
+    if (blocked.isPending && blocked.errorUpdateCount === 0) return wait;
     // A failed block check keeps /user, whose own check shows the error and Retry.
-    if (blocked.isError || blocked.data) return <>{members}</>;
+    if (blocked.isPending || blocked.isError || blocked.data) return <>{members}</>;
   }
   return <PublicProfileForward userId={userId} none={members} notDeployed={members} wait={wait} />;
 }
@@ -114,5 +116,5 @@ export function BookHelprRoute({ children }: { children: ReactNode }) {
   );
   // "Which Helpr brought this poster" (B59): a visitor from a Book me link is remembered, so Hire me on the /u page
   // records it on Post a job exactly as "Book <First>" did (recordBookingSourceFor matches the offered Helpr).
-  return <PublicProfileForward userId={userId} none={unavailable} notDeployed={children} onForward={rememberBookingSource} />;
+  return <PublicProfileForward userId={userId} none={unavailable} notDeployed={children} onForward={rememberBookingSource} wait={<RouteSuspenseFallback heading={w("pub.bookTitle", "Book a Helpr")} />} />;
 }

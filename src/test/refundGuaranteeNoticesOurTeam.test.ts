@@ -3,6 +3,8 @@
  * never "Helpr" (reads as the member's own Helpr), "a real person at Helpr" or "an admin".
  * 20261217110440 rewrites the LIVE bodies in place (rpc_answer_refund_request differs from the repo).
  * The effective definitions replay that rewrite; before it, the old words are there (the test can fail).
+ *
+ * @mutate supabase/migrations/20261217110440_refund_guarantee_notices_our_team.sql | $q$Your refund request goes to our team$q$ | $q$Your refund request goes to Helpr$q$
  */
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";

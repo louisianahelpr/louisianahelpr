@@ -1,6 +1,7 @@
 /**
  * Audit 12-16 lane job-09: copy fixes from the Jobs deep audit (1203), each
  * checked against the words a member actually reads.
+ * @mutate src/lib/i18n/enMoneyPages.ts | This usually takes a few minutes, sometimes a day. | This usually takes a minute.
  */
 import { describe, it, expect } from "vitest";
 import { en } from "@/lib/i18n/en";

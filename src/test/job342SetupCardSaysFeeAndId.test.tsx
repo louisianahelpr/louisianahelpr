@@ -1,6 +1,8 @@
 /**
  * JOB-342: the payout setup card says, before the tap, that Stripe may ask for a photo of the ID, and that the
  * one-time setup fee (owner 11-20) comes out of the first payout. Hidden once the fee is paid.
+ *
+ * @mutate src/components/payouts/payoutSourcesLine.ts | , and sometimes a photo of your ID. | .
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

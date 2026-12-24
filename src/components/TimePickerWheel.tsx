@@ -109,6 +109,10 @@ function Wheel({ options, value, onChange, ariaLabel, disabled }: WheelProps) {
     }, 120);
   };
 
+  // A wheel still coming to rest when the poster taps Continue must not fire after it is gone: a removed element reads
+  // scrollTop 0, so the late timer set the FIRST row (an 8:50 AM pick became 8:00 AM; e2e-journeys, 2026-12-22).
+  useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
+
   // Mouse wheel / trackpad: one row per notch, slow swipes add up (useWheelStep).
   const currentIndex = () => {
     const known = lastEmitted.current ?? (value == null ? null : String(value));

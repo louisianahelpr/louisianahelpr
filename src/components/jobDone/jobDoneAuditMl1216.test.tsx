@@ -3,6 +3,7 @@
  *  - JOB-312: a reversal-held payout says why it is held, in the notice's words.
  *  - JOB-315: the progress row reads Approved · Sent · To your bank (no "Confirmed").
  *  - JOB-316: the poster's line names the payout DAY in Louisiana time, never an exact minute.
+ * @mutate src/components/jobDone/JobDoneSummary.tsx | { label: "To your bank", done: false }, | { label: "In your bank", done: false },
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";

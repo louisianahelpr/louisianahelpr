@@ -1011,7 +1011,7 @@ test.describe("full money loop against production", () => {
        job's OWN coordinates, read back here: the backfill-job-geocode cron can
        geocode "Baton Rouge, LA" while the row exists, and a fixed point could
        then sit past 500 ft. With no coordinates on the job the RPC has nothing
-       to measure against and accepts any real fix. */
+       to measure against and records the arrival as a claim. */
     // `select=id` with the representation: bare `return=representation` is
     // `RETURNING *`, refused since 20260915045110.
     const onTheWay = await request.patch(`${SUPABASE_URL}/rest/v1/jobs?id=eq.${job.id}&select=id`, {
@@ -1031,7 +1031,17 @@ test.describe("full money loop against production", () => {
       data: { p_job_id: job.id, p_lat: Number(latitude ?? 30.4515), p_lng: Number(longitude ?? -91.1871) },
     });
     expect(arrived.ok(), `arrival failed: ${arrived.status()} ${await arrived.text()}`).toBe(true);
-    expect(((await arrived.json()) as { verified?: boolean }).verified, "arrival was not verified").toBe(true);
+    const verdict = (await arrived.json()) as { verified?: boolean; basis?: string; poster_confirmation_required?: boolean };
+    if (latitude === null || longitude === null) {
+      // Nothing to measure against: a claim, which the poster's tap below establishes (JOB-253, 20261203220648).
+      expect(verdict, "arrival on a job with no coordinates must be a claim the poster confirms").toMatchObject({
+        verified: false,
+        basis: "no_job_coordinates",
+        poster_confirmation_required: true,
+      });
+    } else {
+      expect(verdict, "arrival at the job's own coordinates was not verified").toMatchObject({ verified: true });
+    }
 
     const arrivalConfirmed = await request.patch(`${SUPABASE_URL}/rest/v1/jobs?id=eq.${job.id}&select=id`, {
       headers: { ...rest(poster), Prefer: "return=representation" },

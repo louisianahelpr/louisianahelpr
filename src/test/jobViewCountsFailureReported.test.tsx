@@ -1,6 +1,8 @@
 /**
  * JOB-032: a get_job_view_counts failure (other than the RPC not existing) returned {} with no report, so every
  * posted job read "Seen by 0" and nothing was logged. It now reports a warning before falling back.
+ *
+ * @mutate src/pages/posts/postedJobs/useJobAnalytics.ts | report(error, { severity: "warning", tags: { source: "useJobAnalytics.viewCounts" } }); |
  */
 import { describe, expect, it, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";

@@ -18,6 +18,10 @@
  * non-volatile function"). So the migrations, the repo's own source for what
  * exists, say which RPCs read.
  *
+ * That covers the function's OWN statements only: a STABLE function may still
+ * CALL a VOLATILE one that writes. No read the app calls does (measured from
+ * the migrations 2026-12-23; prodAuditFirewallsPassDeclaredReads.test.ts).
+ *
  * Fail closed: a name counts as a read only when EVERY `CREATE FUNCTION` of it
  * in every migration declares STABLE or IMMUTABLE. One VOLATILE (or
  * undeclared, which is VOLATILE) definition anywhere, an older overload

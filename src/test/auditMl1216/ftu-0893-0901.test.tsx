@@ -2,6 +2,7 @@
  * FTU-0893 / FTU-0901: while a closed section's switch loads, its frame is the settled "Coming soon" header (no
  * search bone, no tabs bone, no "+ Add"), so the header never changes shape. A section already known open (the
  * member's switch read on, or open to everyone) keeps the open section's frame with its bones.
+ * @mutate src/components/sections/SectionGateFrame.tsx | globalSearch={false} search={null} showAdd={false} | globalSearch={false} showAdd={false}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";

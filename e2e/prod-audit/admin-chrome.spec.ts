@@ -23,11 +23,12 @@
 import { expect, test, type Browser, type APIRequestContext, type Page } from "../prodTest";
 import { READ_RPC } from "../adminRpcClassification";
 import { isStorageSignPath } from "../readRpc";
+import { isDeclaredReadRpcPath } from "../../scripts/audit/declaredReadRpcs.mjs";
 import { isConsentAcceptance, newUserContext, sessionFor, settle, SUPABASE_URL } from "./harness";
 
 const TITLE_VIEWS: [string, string][] = [
   ["support", "Support"], ["reports", "Reports"], ["disputes", "Disputes"],
-  ["stalled", "Stuck jobs"], ["subscriptions", "Subscriptions"], ["people", "Users"],
+  ["stalled", "Stuck jobs"], ["people", "Users"],
 ];
 
 async function adminPage(browser: Browser, request: APIRequestContext, width: number): Promise<{ page: Page; blocked: string[]; close: () => Promise<void> }> {
@@ -37,7 +38,7 @@ async function adminPage(browser: Browser, request: APIRequestContext, width: nu
   await ctx.route(`${SUPABASE_URL}/**`, async (route) => {
     const req = route.request();
     const m = req.method();
-    if (m === "GET" || m === "HEAD" || m === "OPTIONS" || READ_RPC.test(req.url()) || isStorageSignPath(new URL(req.url()).pathname) || /\/auth\/v1\/(token|user)/.test(req.url())) return route.continue();
+    if (m === "GET" || m === "HEAD" || m === "OPTIONS" || READ_RPC.test(req.url()) || isDeclaredReadRpcPath(new URL(req.url()).pathname) || isStorageSignPath(new URL(req.url()).pathname) || /\/auth\/v1\/(token|user)/.test(req.url())) return route.continue();
     if (isConsentAcceptance(m, new URL(req.url()).pathname, req.postData())) return route.continue();
     blocked.push(`${m} ${req.url().replace(SUPABASE_URL, "")}`);
     await route.abort("blockedbyclient").catch(() => {});
@@ -52,7 +53,8 @@ function titleGeometry() {
   const visible = (el: Element) => el.getBoundingClientRect().height > 0;
   const h1 = [...document.querySelectorAll("h1")].find(visible);
   const bar = [...document.querySelectorAll("header")].find((h) => visible(h) && getComputedStyle(h).position === "fixed");
-  const bell = bar?.querySelector('[aria-label^="Notifications"]');
+  // InboxButton took the bell's place in the desktop bar and is named "Inbox"; the test id is the button's own.
+  const bell = bar?.querySelector('[data-testid="top-bar-inbox"], [aria-label^="Notifications"]');
   const r = (el: Element | null | undefined) => (el ? el.getBoundingClientRect() : null);
   const [t, b, n] = [r(h1), r(bar), r(bell)];
   return {
@@ -129,8 +131,7 @@ test("pills carry counts, and the nav badges, pills and Priority Alerts are one 
     await page.screenshot({ path: info.outputPath("support-1440.png") });
     const reports = await (async () => { await page.goto("/admin?view=reports"); await settle(page, 1500); return pillCounts(page, "Filter reports by status"); })();
     const stalled = await (async () => { await page.goto("/admin?view=stalled"); await settle(page, 1500); return pillCounts(page, "Which stuck jobs to show"); })();
-    const subs = await (async () => { await page.goto("/admin?view=subscriptions"); await settle(page, 1500); return pillCounts(page, "Filter by subscription status"); })();
-    for (const [name, counts] of Object.entries({ support, reports, stalled, subs })) {
+    for (const [name, counts] of Object.entries({ support, reports, stalled })) {
       expect(Object.keys(counts).length, name).toBeGreaterThan(1);
       for (const [label, n] of Object.entries(counts)) expect(n, `${name} pill "${label}" shows no count`).not.toBeNull();
     }

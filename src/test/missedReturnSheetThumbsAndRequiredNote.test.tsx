@@ -1,6 +1,7 @@
 /**
  * JOB-284: the missed-return sheet showed picked photos as file names ("IMG_4821.HEIC"), and the Helpr's note,
  * which Send requires, was labelled just "Note".
+ * @mutate src/components/jobs/MissedReturnSheet.tsx | "Why you can't come back (required)" | "Note"
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

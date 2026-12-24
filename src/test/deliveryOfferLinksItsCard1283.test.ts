@@ -1,3 +1,4 @@
+// @mutate src/components/declutter/DeliverOpenTaskRow.tsx | get("task") === t.task_id | get("id") === t.task_id
 // FTU-1283: "New delivery near you" links that delivery's own card (/declutter?tab=deliver&task=<id>), which
 // DeliverOpenTaskRow (OWN-6) scrolls into view, instead of the top of the Deliver tab.
 import { describe, expect, it } from "vitest";

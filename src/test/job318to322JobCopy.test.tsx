@@ -4,6 +4,7 @@
  *  - JOB-322: the Helpr's "Mark it done" busy label is words, not a bare "…".
  *  - JOB-318 / 320 / 321: the source no longer carries "Review" / "Re-Post", "continue day", "Approve and pay" or
  *    "Awaiting a human" (rendered checks live in jobStepOneRow, q4-49.origin, JobPage and adminApprovalEscalations).
+ * @mutate src/pages/jobs/appliedJobCard/steps/PayoutPrimary.tsx | label={busy ? "Marking done…" : "Mark it done"} | label={busy ? "…" : "Mark it done"}
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

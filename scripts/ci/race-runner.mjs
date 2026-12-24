@@ -42,8 +42,10 @@
  *   race 4  arrival vs cancel (arrival first). A = mark_helper_arrival (holds
  *           the row); B = poster_cancel_job, queued behind it. Since
  *           20261108200000 a cancel is refused with work_started once the Helpr
- *           is on site (job_work_started() reads helper_arrived_at), and it
- *           reads that under its own FOR UPDATE, so the arrival that committed
+ *           is on site, and since 20261206163413 only a VERIFIED arrival counts
+ *           (job_work_started() reads helper_arrival_verified_at: a bare "I'm
+ *           here" leaves the poster their Cancel on purpose), so the Helpr
+ *           checks in from the job's own map pin. The cancel reads that under its own FOR UPDATE, so the arrival that committed
  *           first must be seen. BAD = a cancelled job carrying an arrival stamp
  *           (a started job cancelled on the start-time fee ladder).
  *           Red proof: exclude_migrations=20261108200000.
@@ -123,6 +125,9 @@ async function asService(client) {
   await client.query("SET LOCAL ROLE service_role");
 }
 
+/** Races 3-4: where the job is, and where its Helpr checks in from. */
+const JOB_PIN = { lat: 29.95, lng: -90.07 };
+
 /** Superuser fixture: poster + helper and one job. auth.uid() is NULL here, so the state triggers stand aside. */
 async function fixture(admin, race) {
   const poster = randomUUID();
@@ -153,8 +158,8 @@ async function fixture(admin, race) {
   // Races 3-4 (arrival vs cancel) use race 2's booked job with the Helpr's
   // accept already stamped: enforce_helper_award_gate refuses an arrival on an
   // unaccepted offer with accept_required (CI run 43110156076). Nobody is on
-  // site yet and the job is a week out (no late-cancel fee), so both the
-  // arrival and the cancel land when run alone.
+  // site yet, the job is today and the Helpr is On the way (an arrival is refused
+  // before both, JOB-262), so the arrival and the cancel each land when run alone.
   if (race <= 4) {
     // seed-policy: not prod — the throwaway localhost Postgres race-runner.yml boots (this file refuses a non-localhost PGHOST)
     const { rows } = await admin.query(
@@ -162,16 +167,17 @@ async function fixture(admin, race) {
       // by enforce_job_funded_before_award(), which is not the guard under test.
       `INSERT INTO public.jobs (title, description, category, budget, location, parish, status,
                                 customer_id, helper_id, date_needed, created_at, payment_status, start_time,
-                                helper_confirmed_at, accepted_at, helper_on_the_way_at)
+                                helper_confirmed_at, accepted_at, helper_on_the_way_at, latitude, longitude)
        VALUES ('[CI race] job', 'race-runner.mjs fixture', 'cleaning', 100, 'Test Address', 'Orleans',
                $1::job_status, $2, $3,
-               -- Race 4's arrival has to be a legal one: On the way, on the job's day (JOB-262).
+               -- Races 3-4: the arrival has to be a legal one: On the way, on the job's day (JOB-262).
                CASE WHEN $5 THEN (now() AT TIME ZONE 'America/Chicago')::date ELSE CURRENT_DATE + 7 END,
                now() - interval '30 days', 'escrow', '00:00',
                CASE WHEN $4 THEN now() - interval '1 day' END, CASE WHEN $4 THEN now() - interval '1 day' END,
-               CASE WHEN $5 THEN now() - interval '30 minutes' END)
+               CASE WHEN $5 THEN now() - interval '30 minutes' END,
+               CASE WHEN $5 THEN ${JOB_PIN.lat} END, CASE WHEN $5 THEN ${JOB_PIN.lng} END)
        RETURNING id`,
-      race === 1 ? ["open", poster, null, false, false] : ["accepted", poster, helper, race >= 3, race === 4],
+      race === 1 ? ["open", poster, null, false, false] : ["accepted", poster, helper, race >= 3, race >= 3],
     );
     return { poster, helper, job: rows[0].id };
   }
@@ -312,8 +318,11 @@ const CANCEL = { as: "poster", run: (c, f) => c.query("SELECT public.poster_canc
  * clock or error.
  */
 const DONE = { as: "helper", run: (c, f) => c.query("SELECT public.rpc_helper_mark_done($1)", [f.job]) };
-/** The Helpr's "I'm here", as the app calls it with no location fix (recorded, not verified). */
-const ARRIVE = { as: "helper", run: (c, f) => c.query("SELECT public.mark_helper_arrival($1)", [f.job]) };
+/** The Helpr's "I'm here" from the job's own pin: a GPS-verified arrival, the kind that ends the poster's Cancel. */
+const ARRIVE = {
+  as: "helper",
+  run: (c, f) => c.query("SELECT public.mark_helper_arrival($1, $2, $3)", [f.job, JOB_PIN.lat, JOB_PIN.lng]),
+};
 /** create-payment release completing a job both sides confirmed (service role, conditional as in index.ts). */
 const RELEASE = {
   as: "service",

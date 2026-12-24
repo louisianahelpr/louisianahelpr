@@ -153,6 +153,7 @@ describe("JOB-388: the tip sheets say the price is the job's, and that tips are 
   it("JOB-388: both sheets use it, and the old 'Optional. title · $price' line is gone", () => {
     for (const f of ["src/components/TipDialog.tsx", "src/components/CompletionPrompts.tsx"]) {
       const code = src(f);
+      expect(code.length, f).toBeGreaterThan(5000);
       expect(code, f).toContain("{tipForJobLine(tipJob)}");
       expect(code, f).not.toMatch(/Optional\.\{tipJob/);
     }

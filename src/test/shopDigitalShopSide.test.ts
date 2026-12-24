@@ -1,6 +1,7 @@
 /**
  * SHO-367 / SHO-368 (Shops deep audit 12-03, lane sho-05): a download's shop reads the day it is paid (not "Paid out"
  * before anything is), and a sold download is not counted under "To make".
+ * @mutate src/components/shops/ShopDashboardView.tsx | return o.status === "accepted" && !o.is_digital ? "make" : "earlier"; | return o.status === "accepted" ? "make" : "earlier";
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

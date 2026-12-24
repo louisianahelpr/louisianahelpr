@@ -3,6 +3,8 @@
  * "Remove" chip like the other crew actions now.
  * JOB-534 (audit 1216): each unfilled seat was its own 56px "Open spot" row (a crew of 10 was a wall of them); one
  * row now says "{n} open spots" with up to 4 dashed circles.
+ *
+ * @mutate src/components/job-card/CrewOpenSpotsRow.tsx | Math.min(remaining, 4) | remaining
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

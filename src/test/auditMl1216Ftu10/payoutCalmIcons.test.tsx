@@ -2,6 +2,8 @@
  * FTU-1460 (first-time user audit 12-3): the first-time payout states ("Finish setting up" on You, "Where should we
  * send your money?" on Money) are unfinished, not wrong, so they wear a bank icon in bark, not an alarm in sienna.
  * The status-check FAILURE keeps its alarm.
+ *
+ * @mutate src/components/profile/profileLanding/PayoutStatusRow.tsx | <Landmark data-payout-setup-icon="" className="w-4 h-4 shrink-0" | <AlertTriangle data-payout-setup-icon="" className="w-4 h-4 shrink-0"
  */
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";

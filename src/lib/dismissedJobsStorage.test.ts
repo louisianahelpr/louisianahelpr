@@ -56,7 +56,9 @@ describe("FTU-0374: dismissed jobs belong to one account", () => {
       "src/pages/home/homeDashboard/sectionNearCounts.ts",
       "src/components/completionPrompts/moreJobsExclusions.ts",
     ]) {
-      expect(blankComments(readFileSync(join(process.cwd(), f), "utf8")), f).not.toContain('"helpr_dismissed_jobs"');
+      const src = blankComments(readFileSync(join(process.cwd(), f), "utf8"));
+      expect(src.length, f).toBeGreaterThan(1000);
+      expect(src, f).not.toContain('"helpr_dismissed_jobs"');
     }
   });
 });

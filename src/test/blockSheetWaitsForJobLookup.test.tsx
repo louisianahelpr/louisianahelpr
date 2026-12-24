@@ -2,6 +2,7 @@
  * JOB-422: the block sheet's shared-job read decides the cost warning. While it loads Block is off; when it fails the
  * sheet says it couldn't check (role=alert, Try again) and Block stays off, never a blank "safe" sheet.
  * JOB-448: the dismiss reads "Don't block" (block sheet) and "Not now" (no-show sheet), never "Cancel".
+ * @mutate src/components/BlockUserDialog.tsx | disabled={submitting \|\| lookup !== "done"} | disabled={submitting}
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, within, fireEvent } from "@testing-library/react";

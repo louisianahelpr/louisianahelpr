@@ -1,5 +1,7 @@
 /**
  * Fix queue 1203 Q5-25 (Declutter: listing an item). One test per finding, named with its id.
+ *
+ * @mutate src/components/declutter/sellForm.ts | title.trim() !== "" && title !== writerTitle; | title.trim() !== "";
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -76,6 +78,7 @@ describe("Q5-25", () => {
 
   it("FTU-0860: 'suggest one below' shows only when the Suggest link does", () => {
     const src = code("src/components/declutter/CategoryDrillDown.tsx");
+    expect(src.length).toBeGreaterThan(5000);
     for (const f of ["DeclutterEditListing", "SellSummaryCard"]) expect(code(`src/components/declutter/${f}.tsx`)).toContain("suggestBelow={suggestOn}");
     expect(src).toContain('suggestBelow ? "sf.catNoMatch" : "sf.catNoMatchPlain"');
     expect(enSellForm["sf.catNoMatchPlain"]).not.toContain("suggest");

@@ -1,5 +1,5 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
-import { BUCKET_LABEL } from "../../src/lib/activityBuckets";
+import { BUCKET_LABEL, type ActivityBucket, type WorkingChip } from "../../src/lib/activityBuckets";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from "@playwright/test";
@@ -175,6 +175,11 @@ async function readJob(api: APIRequestContext, session: Session, id: string) {
 }
 
 
+/** Working has its own chips (F107): the chip a Posted-style bucket lives under there. */
+const WORKING_CHIP_OF: Record<Exclude<ActivityBucket, "cancelled">, WorkingChip> = {
+  needs_you: "needs_you", waiting: "applied", scheduled: "active", done: "completed",
+};
+
 /** My Posts / My Jobs status tabs: a group of buttons behind a disclosure on phones. */
 async function openStatusTab(page: Page, name: "Needs You" | "Scheduled" | "Waiting" | "Done" | "Cancelled") {
   // Jobs > Posted / Working (2026-10-19, Q2205): four STATUS BOXES filter the list (tap = only that group). The
@@ -186,7 +191,8 @@ async function openStatusTab(page: Page, name: "Needs You" | "Scheduled" | "Wait
     await page.goto(u.pathname + u.search);
     return;
   }
-  const box = page.locator(`[data-status-box="${bucket}"]`);
+  const working = new URL(page.url()).searchParams.get("tab") === "working";
+  const box = page.locator(`[data-status-box="${working ? WORKING_CHIP_OF[bucket] : bucket}"]`);
   await expect(box, "the status boxes never rendered").toBeVisible({ timeout: 30_000 });
   if ((await box.getAttribute("aria-pressed")) !== "true") await box.click();
   await expect(box).toHaveAttribute("aria-pressed", "true");
@@ -648,7 +654,8 @@ test.describe.serial("marketplace chain", () => {
       await pp.locator("input[type=file]").first().setInputFiles(join(S.fileDir, "attachment.png"));
       await expect(pp.getByRole("button", { name: "Remove attachment" })).toBeVisible({ timeout: 20_000 });
       await box.fill(`Poster hello ${RUN}`);
-      await box.press("Enter");
+      // On a phone the return key adds a line; only Send sends (ComposerField, FTU-0459).
+      await pp.getByRole("button", { name: "Send message", exact: true }).click();
       await expect(pp.getByText(`Poster hello ${RUN}`).first()).toBeVisible({ timeout: 30_000 });
       await expect(pp.locator("img[src*='message-attachments'], img[alt*='attachment' i]").first(), "the attachment did not render in the thread").toBeVisible({ timeout: 30_000 });
       await assertHealthy(pp, "poster thread");
@@ -661,7 +668,7 @@ test.describe.serial("marketplace chain", () => {
       await expect(hp.getByText(`Poster hello ${RUN}`).first()).toBeVisible({ timeout: 30_000 });
       const box = hp.getByRole("textbox", { name: "Type a message" });
       await box.fill(`Helper reply ${RUN}`);
-      await box.press("Enter");
+      await hp.getByRole("button", { name: "Send message", exact: true }).click();
       await expect(hp.getByText(`Helper reply ${RUN}`).first()).toBeVisible({ timeout: 30_000 });
       const bubble = hp.locator("[data-msg-id]").filter({ hasText: `Poster hello ${RUN}` }).first().locator(":scope > div").first();
       // Long-press opens the message action sheet (useLongPress).

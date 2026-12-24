@@ -3,6 +3,7 @@
  * fetcher threw it, so the form said "we just couldn't reach Stripe" with a Retry that got the same 403 forever.
  * Now the 403 carries code payout_account_blocked, the fetcher returns it as a blocked status, and the form shows the
  * real sentence with Help and no Retry (rendered in PayoutSetupForm.test.tsx).
+ * @mutate src/lib/payoutSetupQueries.ts | return (await functionErrorBody(err))?.code === "payout_account_blocked"; | return true;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

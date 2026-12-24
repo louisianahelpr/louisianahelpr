@@ -110,7 +110,9 @@ describe("Q4-40", () => {
       "src/components/DeclutterRouteSkeleton.tsx", "src/components/LoginRouteSkeleton.tsx",
     ];
     for (const f of files) expect(code(f), f).toMatch(/<RouteWaitNotice\b/);
-    expect(code("src/components/DashboardRouteSkeleton.tsx")).not.toContain("home.stuckBody");
+    const dashboard = code("src/components/DashboardRouteSkeleton.tsx");
+    expect(dashboard.length).toBeGreaterThan(5000);
+    expect(dashboard).not.toContain("home.stuckBody");
   });
 
   it("FTU-0258 (wording half of FTU-1713 only) Boost names what it does, not 'More applicants'", () => {

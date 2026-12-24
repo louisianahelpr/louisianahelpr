@@ -159,7 +159,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sec.waiting": "Esperando a que confirme {email}.",
   "sec.password": "Contraseña",
   "sec.pwBody": "Le enviaremos un enlace seguro por correo para crear una nueva.",
-  "sec.pwAria": "Envíenme un enlace para cambiar la contraseña",
+  "sec.pwAria": "Cambiar contraseña: envíenme un enlace",
   "sec.pwFailed": "No pudimos enviar el enlace. Inténtelo de nuevo.",
   "sec.pwSent": "Enlace enviado a {email}.",
   "sec.reset": "Cambiar",

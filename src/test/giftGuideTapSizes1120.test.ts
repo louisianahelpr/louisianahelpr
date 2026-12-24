@@ -21,11 +21,11 @@ const tagsWith = (src: string, attr: string) =>
 
 describe("gift guide code Copy controls are 44px tap targets (holiday audit D M6)", () => {
   it("every data-gift-code-copy element's class sets min-height 44px or more", () => {
-    let n = 0;
+    const seen: string[] = [];
     for (const f of FILES) {
       const raw = readFileSync(join(ROOT, f), "utf8");
       for (const tag of tagsWith(blankComments(raw), "data-gift-code-copy")) {
-        n++;
+        seen.push(tag);
         const cls = /className="([^"]+)"/.exec(tag)?.[1]?.split(/\s+/)[0];
         expect(cls, tag).toBeTruthy();
         const rule = raw.match(new RegExp(`\\.${cls}\\{[^}]*\\}`))?.[0] ?? "";
@@ -33,6 +33,6 @@ describe("gift guide code Copy controls are 44px tap targets (holiday audit D M6
         expect(h, `${f} .${cls}: ${rule.slice(0, 120)}`).toBeGreaterThanOrEqual(44);
       }
     }
-    expect(n).toBeGreaterThan(0);
+    expect(seen.length).toBeGreaterThan(0);
   });
 });

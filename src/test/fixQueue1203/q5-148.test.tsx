@@ -13,7 +13,7 @@
  * @mutate src/hooks/useHelprActivity.ts |         if (!auth.session) { |         if (false) {
  * @mutate src/components/declutter/DeclutterMineViews.tsx |       {chipsHoldSomething && <StatusChips |       {true && <StatusChips
  * @mutate src/components/declutter/DeclutterMineViews.tsx | <div className={`grid gap-3 ${pricedLive ? "sm:grid-cols-2" : ""}`} data-shop-tools=""> | <div className="grid gap-3 sm:grid-cols-2" data-shop-tools="">
- * @mutate src/lib/declutter/timeLeft.ts |   return new Date(iso).toLocaleTimeString(locale(), { timeZone: CENTRAL, hour: "numeric", minute: "2-digit" }); |   return new Date(iso).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
+ * @mutate src/lib/declutter/timeLeft.ts |   return new Date(iso).toLocaleTimeString(locale(), { timeZone: CENTRAL, hour: "numeric", minute: "2-digit" }); |   return new Date(iso).toLocaleTimeString(locale(), { timeZone: "UTC", hour: "numeric", minute: "2-digit" });
  * @mutate src/components/declutter/DeliveryOnlinePill.tsx |     <Link to="/declutter?tab=deliver" className={pill} |     <Link to="/declutter?view=deliver" className={pill}
  * @mutate src/components/declutter/SellMeetupSpots.tsx |   const here = place ? { lat: Number(place.lat), lng: Number(place.lng) } |   const here = false ? { lat: Number(place.lat), lng: Number(place.lng) }
  * @mutate src/components/declutter/DeclutterPriceNudge.tsx |   if (hidden \|\| due.length === 0) return null; |   if (due.length === 0) return null;

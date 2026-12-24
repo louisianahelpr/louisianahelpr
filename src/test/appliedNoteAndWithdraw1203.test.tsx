@@ -69,6 +69,7 @@ describe("JOB-138: the withdraw sheet asks nothing it throws away", () => {
     expect(tab).toContain('wordInLang("jw.withdrawWhat"');
   });
   it("every new line has its Spanish twin", () => {
+    expect((tab.match(/wordInLang\("jw\./g) ?? []).length).toBeGreaterThan(5);
     for (const k of ["jw.noteWithheld", "jw.withdrawn", "jw.withdrawWhat", "jw.withdrawReasonOptional"] as const) {
       expect((enJobWorking as Record<string, string>)[k]).toBeTruthy();
       expect((esJobWorking as Record<string, string>)[k]).toBeTruthy();

@@ -92,7 +92,10 @@ const state = {
   },
 };
 
-vi.mock("@/hooks/useFeature", () => ({ useFeature: () => state.feature }));
+vi.mock("@/hooks/useFeature", () => ({
+  useFeature: () => state.feature,
+  useFeatureStatus: () => ({ on: state.feature, settled: true, failed: false, lastAnswer: null, tryAgain: () => {} }),
+}));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
 vi.mock("@/hooks/useAgeGate", () => ({

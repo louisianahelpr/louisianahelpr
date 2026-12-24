@@ -1,6 +1,7 @@
 /**
  * JOB-305: the fix tips told the Helpr to put the after photo in chat, where the approve sheet never looks
  * (it reads jobs.proof_after_urls), and to "mark complete". They now name the row's real controls.
+ * @mutate src/pages/jobs/HelperRevisionCard.tsx | `When it's fixed, tap Mark fix done. | `When it's fixed, mark complete.
  */
 import { describe, expect, it, vi } from "vitest";
 

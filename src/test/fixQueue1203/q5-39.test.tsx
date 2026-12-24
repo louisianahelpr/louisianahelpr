@@ -3,6 +3,7 @@
  * DEC-509 (no Report on your own review), DEC-510 (See more on a profile's reviews), DEC-511 (no form for a deleted
  * account), DEC-512 / FTU-0439 / FTU-0823 (chips fit the sale), DEC-513 (a failed strikes read says so), DEC-514 (a block
  * keeps the pickup), DEC-515 (tag counts in words), FTU-0827 (the review sheet is in both languages).
+ * @mutate src/components/declutter/DeclutterProfileSection.tsx | x.count === 1 ? "dcr.profile.tagCount1" | x.count === 0 ? "dcr.profile.tagCount1"
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

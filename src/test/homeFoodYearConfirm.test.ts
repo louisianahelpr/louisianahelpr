@@ -15,7 +15,9 @@ import { describe, expect, it } from "vitest";
 const DIR = "supabase/migrations";
 const newest = (fn: string): string => {
   let body = "";
-  for (const f of readdirSync(DIR).filter((n) => n.endsWith(".sql")).sort()) {
+  const files = readdirSync(DIR).filter((n) => n.endsWith(".sql")).sort();
+  expect(files.length).toBeGreaterThan(2443);
+  for (const f of files) {
     const sql = readFileSync(`${DIR}/${f}`, "utf8");
     const at = sql.lastIndexOf(`CREATE OR REPLACE FUNCTION public.${fn}(`);
     if (at < 0) continue;

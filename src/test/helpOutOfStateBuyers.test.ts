@@ -1,6 +1,7 @@
 /**
  * FTU-1560: "Is Louisiana Helpr available everywhere in Louisiana?" said nothing to someone outside Louisiana (25 Days
  * followers, sponsors). It now says what the Terms say: jobs and items are in Louisiana, buyers may live anywhere.
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | , but you can live anywhere and still buy on Declutter |
  */
 import { describe, expect, it } from "vitest";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";

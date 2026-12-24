@@ -2,6 +2,7 @@
  * FTU-0024 / FTU-0124 (audit 12-16 lane ftu-01): Account banned, Under-13 and both profile steps are the same auth card
  * as Log in and Sign up: the H mark row, the sm column, the frameless-on-phone .auth-card, no web chrome; the details
  * form has the 16px head and the language switch; Continue on the Terms step is always tappable.
+ * @mutate src/components/auth/Under13Blocked.tsx | maxWidth="sm" noWebChrome | maxWidth="md"
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

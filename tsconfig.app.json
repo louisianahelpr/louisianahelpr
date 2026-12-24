@@ -67,6 +67,12 @@
     "e2e/prod-audit/fundedOpenJobPlan.ts",
     // src/test/messyInputApplicantNames.test.ts (#2245) imports the applicant sweeps' names.
     "e2e/prod-audit/applicantCardNames.ts",
+    // src/test/adminTestRowsReachTheSweep1223.test.ts (#2353) runs the sweep's admin queue filters.
+    "e2e/prod-audit/adminTestRows.ts",
+    // src/test/prodAuditFirewallsPassDeclaredReads.test.ts (#2245) ties the search selector to the app.
+    "e2e/prod-audit/searchTrigger.ts",
+    // src/test/errorStateExcuse1223.test.ts imports the error-state sweep's one excuse.
+    "e2e/happy-path/errorStateExcuse.ts",
     // src/test/consentFirewallLetsEventThrough.test.ts runs the prod-audit consent exception.
     "e2e/prod-audit/consentAcceptance.ts",
     // src/test/slowNetworkCoversEverySteps.test.ts (Q68) imports the step list.

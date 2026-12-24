@@ -63,6 +63,7 @@ describe("OWN-5: the owner's price", () => {
       esDeclPanels["dbuy.tip.delivery"], esDeclPanels["dp.note"], esDeclPanels["pb.deliveryPriced"],
       esDeclutter["decl.item.deliveredAlone"], esDeclSell["ddv.payA"], esDeclSell["ddv.payLarge"],
     ];
+    expect(price.filter(Boolean).length).toBeGreaterThan(11);
     expect(price.filter((w) => !w || /\bmiles?\b|\bmillas?\b/i.test(w))).toEqual([]);
     for (const tip of [SUMMARY_TIPS.delivery, enDeclBuy["dbuy.tip.delivery"], esDeclPanels["dbuy.tip.delivery"]]) {
       expect(tip.match(/\$\d+/g)).toEqual([formatPrice(small), formatPrice(large)]);

@@ -8,7 +8,7 @@
  * @mutate src/pages/admin/preview/DeclutterPreviewPage.tsx | backTo="/admin?view=declutter" | backTo="/admin?tab=settings"
  * @mutate src/components/admin/settings/DeclutterProblemTalk.tsx | Chat before payment | Chat
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -40,6 +40,8 @@ describe("Q5-43", () => {
       "src/components/admin/settings/DeclutterFunnelCard.tsx": 'title="Buyers, step by step (last 7 days)"',
       "src/components/admin/settings/DeclutterPreviewCard.tsx": 'title="See what buyers and sellers see (practice data)"', // FTUD-294..304 (L11) renamed it
     };
+    const cards = readdirSync(resolve(__dirname, "../../../src/components/admin/settings")).filter((f) => f.endsWith("Card.tsx") && read(`src/components/admin/settings/${f}`).includes('title="'));
+    expect(cards.length).toBeGreaterThan(17);
     for (const [file, text] of Object.entries(want)) expect(read(file), file).toContain(text);
     expect(read("src/components/admin/settings/DeclutterReviewCard.tsx")).toMatch(/Show test accounts\s*<Switch/);
     // FTUD-218 (M13): on the Declutter page one page-level switch drives every card.

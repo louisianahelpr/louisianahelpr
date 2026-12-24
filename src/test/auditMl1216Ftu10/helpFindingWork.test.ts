@@ -2,6 +2,8 @@
  * FTU-1534 (first-time user audit 12-3): Help's "Finding Work" now says where jobs are and how to apply, what happens
  * after the hire (the ID check only while that switch is on, then payout setup, pay held until it's done), and that
  * the first payout waits for payout setup. English and Spanish.
+ *
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Your first payout also waits until you add your bank with Stripe. |
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";

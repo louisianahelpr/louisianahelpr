@@ -103,6 +103,7 @@ describe("Q5-07", () => {
     expect(enItemPage["ip.rows.similarNear"]).toBe("More from this category near you");
     expect(esItemPage["ip.rows.similar"]).toBe("Más de esta categoría");
     expect(src("src/components/declutter/DeclutterItemRows.tsx")).not.toContain("Similar items");
+    expect(Object.keys(enItemPage).filter((k) => k in esItemPage).length).toBeGreaterThan(104);
     for (const k of ["ip.youPaid", "ip.pickedUp", "ip.orderProblem"] as const) expect(esItemPage[k]).toBeTruthy();
   });
 });

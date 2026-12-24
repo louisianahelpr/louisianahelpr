@@ -66,8 +66,10 @@ describe("FTU-0054: the Declutter strip and the landing's loose English speak Sp
     expect(document.body.textContent).toContain("Free");
   });
   it("FTU-0054: the Apple toast, the hero form name and the job eyebrow read the Spanish words", () => {
-    expect(src("src/components/landing/LandingAppleButton.tsx")).toContain('es?.["landing.appleFailed"]');
-    expect(src("src/components/landing/LandingAppleButton.tsx")).not.toMatch(/toast\.error\("Apple/);
+    const apple = src("src/components/landing/LandingAppleButton.tsx");
+    expect(apple.length).toBeGreaterThan(1500);
+    expect(apple).toContain('es?.["landing.appleFailed"]');
+    expect(apple).not.toMatch(/toast\.error\("Apple/);
     expect(src("src/components/landing/HeroSection.tsx")).toContain('aria-label={es ? es.searchLabel : "Search Helpr"}');
     expect(src("src/components/landing/LiveJobsSection.tsx")).toContain("w(`jc.${j.category}`, jobCategoryLabel(j.category))");
   });

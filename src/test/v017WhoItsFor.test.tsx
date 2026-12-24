@@ -45,6 +45,7 @@ describe("V-017: one-sided screens say who they are for", () => {
       availability: "work", credentials: "work", work_record: "work", instant_book: "work",
       auto_tip: "hire", saved_helpers: "hire",
     });
+    expect(Object.keys(FILES).length).toBeGreaterThan(5);
     expect(Object.keys(FILES).sort()).toEqual(Object.keys(TAB_SIDE).sort());
   });
 

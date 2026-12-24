@@ -18,6 +18,7 @@ function jpegSize(buf: Buffer): [number, number] {
 describe("App Store pictures say what the app does", () => {
   it("the folder holds exactly the captioned set", () => {
     const want = Object.keys(DEVICES).flatMap((d) => FRAMES.map((f) => `${d}-${f.out}.jpg`)).sort();
+    expect(want.length).toBeGreaterThan(12);
     expect(readdirSync(DIR).filter((f) => /\.(jpe?g|png)$/.test(f)).sort()).toEqual(want);
     expect(FRAMES.every((f) => f.caption.trim().length > 0)).toBe(true);
   });

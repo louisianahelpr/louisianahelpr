@@ -30,6 +30,7 @@ const FIRST_SCREEN = [
 describe("Declutter's confirm sheet is fetched on demand (Q178)", () => {
   it.each(FIRST_SCREEN)("%s takes it from ConfirmSheetOnDemand", (name) => {
     const src = blankComments(readFileSync(`src/components/declutter/${name}.tsx`, "utf8"));
+    expect(src.length, name).toBeGreaterThan(4000);
     expect(src).toContain('from "./ConfirmSheetOnDemand"');
     expect(src).not.toMatch(/from "\.\/DeclutterConfirmSheet"/);
   });

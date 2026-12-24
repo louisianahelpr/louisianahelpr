@@ -1,3 +1,4 @@
+// @mutate src/components/profile/EarningsTab.tsx | next.delete("export"); |
 // FTU-1366: Receipts' tax row links /profile?tab=earnings&export=1, which opens the earnings statement dialog once.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

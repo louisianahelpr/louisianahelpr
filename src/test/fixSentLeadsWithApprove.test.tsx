@@ -2,6 +2,7 @@
  * JOB-292: "Lexi sent the fix, check it" showed "Message Lexi" as the card's one button; it now leads with
  * Approve and release (the same decision as the first approval), on the card and the job page.
  * JOB-301: while the release runs the buttons say "Releasing…" and the approve sheet stays open until it finishes.
+ * @mutate src/pages/jobs/jobPage/posterPageActions.tsx | const approveWait = posterWait === "approve" \|\| posterWait === "revision_fixed"; | const approveWait = posterWait === "approve";
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";

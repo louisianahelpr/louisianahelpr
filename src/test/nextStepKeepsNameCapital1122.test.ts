@@ -21,7 +21,7 @@ const NAMES = ["Hallie", "Hallie H.", "Hallie Hart", " Hallie H. "];
 const LINES = ["Hallie didn't show up", "Hallie's work is ready to approve", "Hallie is 20 min late and hasn't set out"];
 
 describe("a step line that starts with the other person's name keeps its capital", () => {
-  let checked = 0;
+  const checked: string[] = [];
   for (const otherFirst of NAMES) {
     for (const line of LINES) {
       it(`${JSON.stringify(otherFirst)}: ${line}`, () => {
@@ -30,11 +30,11 @@ describe("a step line that starts with the other person's name keeps its capital
         const words = nextStepWords(step!);
         expect(words, `"${words}" lowercased the name`).toMatch(/\bHallie/);
         expect(words).not.toMatch(/\bhallie/);
-        checked++;
+        checked.push(words);
       });
     }
   }
-  it("covers every name form", () => expect(checked).toBeGreaterThan(10));
+  it("covers every name form", () => expect(checked.length).toBeGreaterThan(11));
 
   it("the job page's no-show line goes through youStep, never a hand-built 'you' step", () => {
     const code = readFileSync("src/pages/jobs/jobPage/JobPage.tsx", "utf8");

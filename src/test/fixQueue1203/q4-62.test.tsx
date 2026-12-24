@@ -129,16 +129,16 @@ describe("Q4-62: Helpr delivery and seller delivers (part 2)", () => {
       [enDeclDeliver, esDeclDeliver, "ddw.q462."],
       [enGuest, esGuest, "g.q462."],
     ];
-    let n = 0;
+    const read: string[] = [];
     for (const [en, es, prefix] of pairs) {
       for (const k of Object.keys(en).filter((x) => x.startsWith(prefix))) {
-        n++;
+        read.push(k);
         expect(es[k], k).toBeTruthy();
         expect(es[k], k).not.toBe(en[k]);
         expect(`${en[k]} ${es[k]}`, k).not.toMatch(/—|!|seamless|effortless/i);
         expect((en[k].match(/\{\w+\}/g) ?? []).sort(), k).toEqual((es[k].match(/\{\w+\}/g) ?? []).sort());
       }
     }
-    expect(n).toBeGreaterThan(10);
+    expect(read.length).toBeGreaterThan(10);
   });
 });

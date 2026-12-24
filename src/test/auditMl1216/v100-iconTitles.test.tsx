@@ -1,6 +1,8 @@
 /**
  * V-100 (visual audit 12-03): the magnifier and sliders above the job list had no words, not even on hover. Each says
  * what it is on hover (title), as the map toggle and the labelled gear beside them do.
+ *
+ * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx | title={name} |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";

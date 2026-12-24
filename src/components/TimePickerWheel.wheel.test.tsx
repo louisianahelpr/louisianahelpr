@@ -7,8 +7,8 @@
  * small deltas add up, and at either end the page scrolls on instead.
  */
 import { useState } from "react";
-import { beforeAll, describe, expect, it } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { TimePickerWheel } from "./TimePickerWheel";
 
 function Harness({ initial }: { initial: string }) {
@@ -62,5 +62,40 @@ describe("TimePickerWheel mouse wheel", () => {
   });
 });
 
+describe("TimePickerWheel leaving the screen", () => {
+  // e2e-journeys 2026-12-22: 8:50 AM picked, Continue tapped 75 ms later while the minute column was still moving; the
+  // job read 8:00 AM. A removed element's scrollTop is 0, so the settle timer picked row 0.
+  it("a column still moving when the step closes never changes the time that was picked", () => {
+    vi.useFakeTimers();
+    try {
+      const onChange = vi.fn();
+      const { unmount } = render(<TimePickerWheel value="08:50" onChange={onChange} variant="wheels" />);
+      const minute = screen.getByRole("listbox", { name: "Minute" });
+      fireEvent.pointerDown(minute);
+      fireEvent.scroll(minute);
+      unmount();
+      vi.advanceTimersByTime(1_000);
+      expect(onChange).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("the same column left on screen does commit once it rests", () => {
+    vi.useFakeTimers();
+    try {
+      const onChange = vi.fn();
+      render(<TimePickerWheel value="08:50" onChange={onChange} variant="wheels" />);
+      const minute = screen.getByRole("listbox", { name: "Minute" });
+      fireEvent.pointerDown(minute);
+      fireEvent.scroll(minute);
+      vi.advanceTimersByTime(1_000);
+      expect(onChange).toHaveBeenCalledWith("08:00");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+// @mutate src/components/TimePickerWheel.tsx |   useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []); |
 // @mutate src/hooks/useWheelStep.ts |       if (Math.abs(px) >= WHEEL_NOTCH_PX) { acc = 0; step(dir); return; } |
 // @mutate src/hooks/useWheelStep.ts |       if (!can(dir)) { acc = 0; return; } |

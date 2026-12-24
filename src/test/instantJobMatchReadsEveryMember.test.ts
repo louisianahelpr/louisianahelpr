@@ -2,6 +2,8 @@
  * JOB-036 (audit 12-03, re-read 2026-12-16): instant-job-match read its candidates with one unpaged `from("profiles")` call, which PostgREST caps at
  * 1000 rows, so past 1000 verified members candidates were cut arbitrarily before ranking. The read now goes through
  * _shared/paginate.ts scanAll (ordered, paged, checked against the exact count) and a short read is an error.
+ *
+ * @mutate supabase/functions/instant-job-match/index.ts | if (helperDefect) throw new Error(helperDefect); |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

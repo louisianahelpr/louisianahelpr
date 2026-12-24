@@ -5,6 +5,8 @@
  *  - 1481: warm and thankful first, two short sentences instead of a numbered receipt, and a 25 Days header band
  *    (hunter green, antique gold rule, serif).
  * The template imports npm: specifiers (Deno), so it is read as text here, like sponsor25days.test.tsx.
+ *
+ * @mutate supabase/functions/_shared/email-templates/sponsor-25days.tsx | <Detail label="Day(s) you asked for"> | <Detail label="Your day(s)">
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

@@ -216,6 +216,7 @@ describe("Q4-03: the Job done prompt after a review (CompletionPrompts)", () => 
     const callers = execSync("git grep -l -e onHelperReview -- 'src/**/*.ts' 'src/**/*.tsx'", { encoding: "utf8" })
       .split("\n").filter((f) => f && !/\.test\.tsx?$/.test(f));
     expect(callers).toEqual(expect.arrayContaining(["src/pages/jobs/AppliedJobCard.tsx", "src/pages/jobs/appliedJobCard/HelperDoneBands.tsx"]));
+    expect(callers.length).toBeGreaterThan(3);
     for (const f of callers) {
       const src = blankComments(readFileSync(f, "utf8"));
       expect(src, f).not.toMatch(/onHelperReview\([^\n]*"(the person who posted this job|your Helpr|the poster)"/);

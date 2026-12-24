@@ -73,6 +73,7 @@ describe("Q4-114", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove listing" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Remove it" }));
     await waitFor(() => expect(st.declined).toEqual(["i1"]));
+    expect(st.declined).toHaveLength(1);
   });
 
   it("DEC-528: the Helpr's listings panel shows a retryable error, and Add listing waits for a good read", async () => {

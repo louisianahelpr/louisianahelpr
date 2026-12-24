@@ -3,6 +3,8 @@
  * src/test/pglite/backoutAcceptRehireAckAll.pglite.mjs, red on the old state):
  * the newest record_backout_notice cancel branch needs an accepted Helpr, close_moot_backout_notices closes the
  * "open again" kinds once the job has a Helpr (with a trigger on helper_id), and ack_backout_notice clears the job.
+ *
+ * @mutate supabase/migrations/20261217110520_backout_notices_accept_rehire_ack_all.sql | AND j.helper_id IS NOT NULL)); | ));
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";

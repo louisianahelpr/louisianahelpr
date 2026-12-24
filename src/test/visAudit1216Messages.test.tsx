@@ -2,6 +2,8 @@
  * Visual audit 12-3 (lane vis-02, 12-16): Messages fixes.
  *   V-263: the filter icon's corner dot is not shown under the Archived chip (the chip already shows the view).
  *   V-265: the Pinned chip is a plain grey pin, not a filled disc that reads as a count badge.
+ *
+ * @mutate src/components/messages/ConversationList.tsx | isDefaultFilter={isDefaultInboxFilter \|\| archivedView} | isDefaultFilter={isDefaultInboxFilter}
  */
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";

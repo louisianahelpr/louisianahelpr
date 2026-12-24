@@ -1,6 +1,7 @@
 /**
  * JOB-591: admin confirm dialogs named the internal table ("Logged to admin_audit_log") and Quick Release said it
  * released the whole escrowed budget "to <Helpr>", when the Helpr receives it less the Helpr fee.
+ * @mutate src/components/admin/adminDisputes/quickReleaseCopy.ts | receives ${usd(takeHome)} after | receives ${usd(budget)} after
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

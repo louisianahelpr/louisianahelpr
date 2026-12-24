@@ -128,7 +128,7 @@ test(guestTitle, async ({ browser, request, journey }) => {
     await test.step("guest opens Browse and sees the empty marketplace", async () => {
       await page.goto("/browse");
       await expect(page.getByRole("heading", { name: "Jobs", exact: true, level: 1 })).toBeVisible({ timeout: 45_000 });
-      await expect(page.getByText("Nothing today, neighbor.")).toBeVisible({ timeout: 45_000 });
+      await expect(page.getByText("No open jobs right now.")).toBeVisible({ timeout: 45_000 });
       await assertHealthy(page, "guest /browse (empty before launch)");
       await journey.milestone(page, "guest-browse-empty");
     });
@@ -143,7 +143,8 @@ test(guestTitle, async ({ browser, request, journey }) => {
     await expect(cards.first()).toBeVisible({ timeout: 45_000 });
     expect(await cards.count(), `open_jobs_browse served ${floor} row(s) but guest Browse rendered none — the CLIENT dropped rows the database returned`).toBeGreaterThan(0);
     await assertHealthy(page, "guest /browse");
-    expect(await page.getByRole("button", { name: "Filters" }).count(), "guest web Browse is designed without a filter button").toBe(0);
+    // Owner 12-21 (quiet list): a guest gets the filter button too: "Filter" on the phone's tab row, "Filters" on the desktop title row (BrowseFiltersButton short).
+    await expect(page.getByRole("button", { name: /^Filters?( \(|$)/ }).first(), "guest Browse has no Filter button").toBeVisible();
     await journey.milestone(page, "guest-browse");
   });
 

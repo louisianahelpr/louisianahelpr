@@ -2,6 +2,7 @@
  * JOB-024: pressing Search (Enter) on the phone keyboard opened the Filters sheet. The Filters button sits inside
  * SectionSearchBar's <form role="search"> and had no type, so it was the form's default submit and Enter clicked it.
  * Enter now leaves the sheet shut and drops the keyboard (the field blurs), keeping the results.
+ * @mutate src/components/dashboard/browseTasksToolbar/BrowseTasksActions.tsx | type="button"\n      ref={filtersButtonRef} | ref={filtersButtonRef}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";

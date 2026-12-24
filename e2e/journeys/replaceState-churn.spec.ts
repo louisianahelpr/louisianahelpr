@@ -59,7 +59,9 @@ const ERROR_BOUNDARY_TEXT = /We couldn’t load this page/i;
  */
 async function expectExploreUp(page: Page, opts?: { timeout?: number }): Promise<void> {
   await expect(page.getByTestId("app-top-bar").getByRole("heading", { level: 1, name: "Jobs" })).toBeVisible(opts);
-  await expect(page.getByTestId("section-create-fab")).toHaveAttribute("aria-label", "Post a job");
+  // An empty feed draws its own "Post a job" button and the floating pill steps aside (EmptyFeedActions.tsx), and
+  // whether the feed is empty is the live board's business: one of the two must be on screen, named the same.
+  await expect(page.getByTestId("section-create-fab").or(page.getByRole("main").getByRole("button", { name: "Post a job", exact: true })).filter({ visible: true }).first()).toHaveAccessibleName("Post a job", opts);
 }
 
 /** Attach console/page-error collectors before any navigation. */

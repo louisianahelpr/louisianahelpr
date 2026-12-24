@@ -24,6 +24,10 @@
 // @mutate scripts/e2e/seatStripeAccounts.mjs |   return ageMin >= -5 && ageMin <= PROOF_RUN_WINDOW_MINUTES; |   return ageMin >= -5;
 // @mutate scripts/e2e/declutterPayoutProof.mjs |   if (o.status === "paid") { |   if (false) {
 // @mutate scripts/e2e/declutterPayoutProof.mjs |   const acct = await c.stripe("GET", `/v1/accounts/${state.accountId}`).catch((err) => { |   const acct = await c.stripe("GET", `/v1/accounts/${state.accountId}`).then((a) => a, (err) => { throw err;
+// #5337: the payout is held 24 h 10 min after hand-over, so the proof ages ITS OWN sale, and nobody else's.
+// @mutate scripts/e2e/declutterPayoutProof.mjs | export const AGE_HANDOVER_MS = (24 * 60 + 15) * 60_000; | export const AGE_HANDOVER_MS = 24 * 60 * 60_000;
+// @mutate scripts/e2e/declutterPayoutProof.mjs |   if (row.is_seed !== true) return `order | if (false) return `order
+// @mutate scripts/e2e/declutterPayoutProof.mjs |   if (!row?.id \|\| !state.orderId \|\| row.id !== state.orderId) return | if (false) return
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -31,7 +35,9 @@ import { parse } from "yaml";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { PROOF_SELLER_EMAIL, proofRunInFlight, stripeSeatViolations } from "../../scripts/e2e/seatStripeAccounts.mjs";
 import {
+  AGE_HANDOVER_MS,
   accountRefusal,
+  ageOrderRefusal,
   buyerFeeCents,
   closeAfterFailure,
   restoreVerdict,
@@ -373,5 +379,21 @@ describe("DEC-605: porch photo, I got it, payout, reviews", () => {
     expect(reviewRowProblems([ok[0], { ...ok[1], reviewee_id: seller }], { buyer, seller, ids: ["r1", "r2"] })).toEqual(["the seller review is s -> s"]);
     expect(reviewRowProblems(ok, { buyer, seller, ids: ["r1"] })).toEqual(["the seller review r2 is not one the run left"]);
     expect(reviewRowProblems(null, { buyer, seller, ids: [] })).toEqual(["no review rows"]);
+  });
+
+  it("ages only this run's own seed sale, and past the 24 h 10 min payout hold (#5337)", () => {
+    expect(AGE_HANDOVER_MS).toBeGreaterThan((24 * 60 + 10) * 60_000);
+    const state = { runId: "r1", accountId: null, orderId: "o1", users: { buyer: "b", seller: "s" } };
+    const row = { id: "o1", buyer_id: "b", seller_id: "s", is_seed: true, status: "handed_over", handed_over_at: "2026-12-23T00:00:00Z" };
+    expect(ageOrderRefusal(row, state)).toBeNull();
+    expect(ageOrderRefusal(null, state)).toMatch(/not this run's order/);
+    expect(ageOrderRefusal({ ...row, id: "o2" }, state)).toMatch(/not this run's order/);
+    expect(ageOrderRefusal(row, { ...state, orderId: null })).toMatch(/not this run's order/);
+    expect(ageOrderRefusal(row, { ...state, users: { buyer: "b" } })).toMatch(/no buyer or seller/);
+    expect(ageOrderRefusal({ ...row, seller_id: "x" }, state)).toMatch(/two accounts/);
+    expect(ageOrderRefusal({ ...row, buyer_id: "x" }, state)).toMatch(/two accounts/);
+    expect(ageOrderRefusal({ ...row, is_seed: false }, state)).toMatch(/not is_seed/);
+    expect(ageOrderRefusal({ ...row, status: "paid" }, state)).toMatch(/not handed over/);
+    expect(ageOrderRefusal({ ...row, handed_over_at: null }, state)).toMatch(/not handed over/);
   });
 });

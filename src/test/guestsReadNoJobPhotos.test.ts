@@ -25,7 +25,9 @@ const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 /** The newest statement that starts with `head`, up to the end of its body. */
 function newest(head: RegExp, end: RegExp): string {
   let found = "";
-  for (const f of readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort()) {
+  const files = readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort();
+  expect(files.length).toBeGreaterThan(2443);
+  for (const f of files) {
     const sql = blankSqlComments(readFileSync(resolve(MIG, f), "utf8"));
     for (const m of sql.matchAll(head)) {
       const rest = sql.slice(m.index);

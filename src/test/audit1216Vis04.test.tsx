@@ -147,6 +147,7 @@ describe("V-399 V-400 V-401: Schedule", () => {
     const row = document.querySelector("[data-schedule-empty-actions]") as HTMLElement;
     const buttons = [...row.querySelectorAll("button")];
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(["Post a job", "Browse jobs"]);
+    expect(buttons).toHaveLength(2);
     for (const b of buttons) expect(b.className).toContain("w-full");
   });
 });

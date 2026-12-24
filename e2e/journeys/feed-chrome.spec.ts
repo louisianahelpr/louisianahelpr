@@ -125,12 +125,12 @@ for (const [i, variant] of [
         await expect(bar.getByTestId("top-bar-create"), `no + on the bar @ ${variant.tag}`).toHaveCount(0);
       }
       await expect(page.getByTestId("section-add"), `the section + on desktop only @ ${variant.tag}`).toHaveCount(isDesktopWeb ? 1 : 0);
-      const anchor = isDesktopWeb ? (await bar.getByRole("heading", { level: 1 }).boundingBox())! : (await bar.getByTestId("top-bar-bell").boundingBox())!;
+      const anchor = isDesktopWeb ? (await bar.getByRole("heading", { level: 1 }).boundingBox())! : (await bar.getByTestId("top-bar-inbox").boundingBox())!;
       // Desktop website (Q2221): the bar keeps the title; the bell lives in the desktop
       // header and Profile in the rail, so neither repeats here.
       let barBottom = anchor.y + anchor.height;
       if (isDesktopWeb) {
-        await expect(bar.getByTestId("top-bar-bell"), `no second bell @ ${variant.tag}`).toHaveCount(0);
+        await expect(bar.getByTestId("top-bar-inbox"), `no second Inbox @ ${variant.tag}`).toHaveCount(0);
         await expect(bar.getByTestId("top-bar-profile"), `no avatar in the bar @ ${variant.tag}`).toHaveCount(0);
         // ONE row: the title and the header's photo share a line.
         const photo = (await page.getByTestId("desktop-top-profile").boundingBox())!;
@@ -140,11 +140,11 @@ for (const [i, variant] of [
         expect(add.x + add.width, `the + sits left of the photo @ ${variant.tag}`).toBeLessThanOrEqual(photo.x);
         barBottom = Math.max(barBottom, photo.y + photo.height);
       } else {
-        const bellBox = (await bar.getByTestId("top-bar-bell").boundingBox())!;
+        const bellBox = (await bar.getByTestId("top-bar-inbox").boundingBox())!;
         const profile = (await bar.getByTestId("top-bar-profile").boundingBox())!;
         // F148: the bell, then You, at the right end.
-        expect(bellBox.x + bellBox.width, `the bell sits left of You @ ${variant.tag}`).toBeLessThanOrEqual(profile.x + 1);
-        expect(Math.abs(profile.y + profile.height / 2 - (bellBox.y + bellBox.height / 2)), "the profile shares the bar with the bell").toBeLessThan(6);
+        expect(bellBox.x + bellBox.width, `the Inbox sits left of You @ ${variant.tag}`).toBeLessThanOrEqual(profile.x + 1);
+        expect(Math.abs(profile.y + profile.height / 2 - (bellBox.y + bellBox.height / 2)), "the profile shares the bar with the Inbox").toBeLessThan(6);
         barBottom = bellBox.y + bellBox.height;
       }
 
@@ -157,7 +157,7 @@ for (const [i, variant] of [
       // --- the tabs: Browse leftmost and selected -------------------------
       const tabs = page.getByRole("tablist", { name: "Jobs & Posts" });
       // Desktop: Browse carries its job count beside its label (owner 2026-10-28: "move the 1 next to browse").
-      await expect(tabs.getByRole("tab")).toHaveText([isDesktopWeb ? /^Browse\d*$/ : "Browse", "Posted", "Working"]);
+      await expect(tabs.getByRole("tab")).toHaveText([isDesktopWeb ? /^Browse\d*$/ : "Browse", /^Posted\d*( to do)?$/, /^Working\d*( to do)?$/]);
       await expect(tabs.getByRole("tab", { name: "Browse" })).toHaveAttribute("aria-selected", "true");
       const tabsBox = (await tabs.boundingBox())!;
       expect(tabsBox.y, "the tabs sit under the top bar").toBeGreaterThanOrEqual(barBottom - 1);
@@ -319,15 +319,17 @@ for (const [i, width] of [320, 375, 1440].entries()) {
       // (src/test/phoneJoinOrLogIn1122.test.tsx). Exact names, scoped to the bar: "Log in" is a substring of the phone name.
       const primary = page.getByRole("navigation", { name: "Primary" });
       if (width < 768) {
-        await expect(primary.getByRole("link", { name: "Join / Log in", exact: true })).toBeVisible();
-        await expect(primary.getByRole("link", { name: "Log in", exact: true })).toHaveCount(0);
+        // The phone's guest screen has the app's own top bar, not the marketing Navbar (GuestAuthActions.tsx).
+        const phoneBar = page.getByTestId("app-top-bar");
+        await expect(phoneBar.getByRole("link", { name: "Join / Log in", exact: true })).toBeVisible();
+        await expect(phoneBar.getByRole("link", { name: "Log in", exact: true })).toHaveCount(0);
       } else {
         await expect(primary.getByRole("link", { name: "Log in", exact: true })).toBeVisible();
         await expect(primary.getByRole("link", { name: "Join free", exact: true })).toBeVisible();
       }
 
-      // NO Search and NO Filters on the guest surface. This assertion has now
-      // been flipped twice, so the history matters more than the assertion:
+      // Search and Filters ARE on the guest surface. This assertion has now
+      // been flipped three times, so the history matters more than the assertion:
       //
       //   Aug 2026  — pulled from the guest surface (owner: they "take up too
       //               much space at the top").
@@ -339,14 +341,17 @@ for (const [i, width] of [320, 375, 1440].entries()) {
       //               Owner CONFIRMED this directly when asked, choosing "keep
       //               them off, update the test" over restoring them. That ruling
       //               SUPERSEDES 2026-09-07.
+      //   2026-12-21 — owner's quiet-list decision (D-002, cited in AppTopBar.tsx): one
+      //               "Jobs" row with the search and Filters icons at its end, at every width. SUPERSEDES 2026-09-11.
+      //               Held by src/test/guestBrowseWebHeaderRow.test.tsx and src/test/quietJobRows1221.test.tsx.
       //
-      // So do not flip this back on the strength of the c7bce404e commit message
-      // alone — it is the older decision. Ask first.
-      for (const name of ACTION_ICON_NAMES) {
+      // Do not flip this back on an older commit message alone. Ask first.
+      // "Filter" on the phone's tab row, "Filters" on the desktop title row (BrowseFiltersButton short).
+      for (const name of [/^Filters?( \(|$)/]) {
         await expect(
           page.getByRole("button", { name }).first(),
-          `guest brand row must NOT carry ${name} @ ${width} — removed 2026-09-11, owner-confirmed`,
-        ).toBeHidden();
+          `guest header row must carry ${name} @ ${width} (owner 2026-12-21)`,
+        ).toBeVisible();
       }
 
       // The inline List/Map toggle is GONE, and that is deliberate (owner,

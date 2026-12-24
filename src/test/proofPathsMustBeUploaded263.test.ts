@@ -1,6 +1,7 @@
 /**
  * JOB-263 (Jobs deep audit 12-03): a client may only add a proof path that is this job's own photo of the right kind
  * and is in the proof-photos bucket. Behaviour proof: src/test/pglite/proofPathsMustBeUploaded.pglite.mjs.
+ * @mutate supabase/migrations/20261217110350_proof_paths_must_be_uploaded_photos.sql | RAISE EXCEPTION 'proof_photo_not_uploaded' | RAISE NOTICE 'proof_photo_not_uploaded'
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

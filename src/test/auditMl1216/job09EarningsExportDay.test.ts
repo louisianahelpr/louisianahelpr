@@ -1,3 +1,4 @@
+// @mutate supabase/migrations/20261217110710_earnings_export_louisiana_day.sql | (j.updated_at AT TIME ZONE 'America/Chicago')::date) AS date_completed | j.updated_at::date) AS date_completed
 /** JOB-356: the earnings export dates a job by its Louisiana day, not UTC, so Dec 31 evenings stay in their tax year. */
 import { describe, it, expect } from "vitest";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";

@@ -2,6 +2,8 @@
  * FTU-1495 (first-time user audit 12-3): on a small phone the /25days entry button sat at the fold. Under 640px the
  * hero logo shrinks to 56px with a 14px gap and the entrant eyebrow is hidden (the subhead already gives the dates).
  * jsdom lays nothing out, so this pins the rule and the class it targets; the eyebrow stays for wider screens.
+ *
+ * @mutate src/pages/sponsor/sponsor.css | .lh25-eyebrow-entrant { display: none; } |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

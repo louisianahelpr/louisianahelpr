@@ -14,6 +14,7 @@ import {
   POPUP_SHEET_CLS,
 } from "@/components/ui/popupFooter";
 import { SHEET_HERO_TITLE_CLASS, SHEET_HERO_TITLE_STYLE } from "./sheetHeroTitle";
+import { PopupCorner } from "@/components/ui/PopupCorner";
 import { PopupDismissCtx } from "@/components/ui/popupDismiss";
 
 const Sheet = SheetPrimitive.Root;
@@ -127,6 +128,10 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
         : "calc(var(--safe-area-top, 0px) + 1rem)";
     const closeRight = "calc(var(--safe-area-right, 0px) + 1rem)";
 
+    // A bottom sheet is its own scroller, so its X needs PopupCorner to stay put. A caller that lays the card out as a
+    // grid or column scrolls a box INSIDE it instead: the X is already still, and one more child would add a row gap.
+    const cardScrolls = side === "bottom" && !/(^|\s)(flex|grid)(\s|$)/.test(className ?? "");
+
     return (
       <SheetPortal>
         <SheetOverlay className={isFloor ? "sheet-floor-scrim" : undefined} />
@@ -155,7 +160,9 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
         >
           {/* LEAD-SHEET-X-ONLY (owner 10-31): no drag bar or grab handle; a sheet closes with its X or a tap outside. */}
           <PopupDismissCtx.Provider value={null}>{children}</PopupDismissCtx.Provider>
+          <PopupCorner on={cardScrolls} lift={16} cover="h-16 w-[calc(var(--safe-area-right,0px)+62px)]">
           <SheetCloseButton top={closeTop} right={closeRight} />
+          </PopupCorner>
         </SheetPrimitive.Content>
       </SheetPortal>
     );

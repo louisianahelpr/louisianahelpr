@@ -20,7 +20,8 @@ const guide = (picks: Pick[]) => () => picks;
 
 describe("gift guide covers show only their own guide's products", () => {
   it("every product on every cover is in that guide, with the guide's photo, and is not an Amazon photo", () => {
-    expect(Object.values(manifest).reduce((n, c) => n + c.items.length, 0)).toBeGreaterThan(100);
+    const items = Object.values(manifest).flatMap((c) => c.items);
+    expect(items.length).toBeGreaterThan(100);
     expect(coverStrays(manifest)).toEqual([]);
   });
 

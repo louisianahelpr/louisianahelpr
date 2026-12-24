@@ -87,7 +87,10 @@ export function openFaceName(title: string): RegExp {
 /**
  * OPEN a Posted card in place, and prove it opened: the open card carries its "Close <title>" chevron (MineJobFace
  * onCollapse) and its meta row and step row. The title no longer expands it (the face links to /jobs/:id, owner
- * 2026-10-31); the face's "More options" button does (posterFaceAction: POSTER_CONTROLS_LABEL, manage = toggle).
+ * 2026-10-31); the face's "More options" button does (posterFaceAction: POSTER_CONTROLS_LABEL).
+ * That one press also opens the card's "More actions for this job" sheet (setMoreRequest, JobActionRow), and a modal sheet
+ * hides the whole page from role lookups, the "Close <title>" chevron included (e2e-journeys 51059397757). So the sheet is
+ * closed again before the chevron is looked for; findChip reopens it when a chip lives there.
  * Returns false when the face offers no "More options" at all (its one button is the stage's own move, such as
  * "Cancel job" or "Report no-show"): the caller decides whether that is allowed. Never a silent pass: a caller that
  * needs the open card asserts the true.
@@ -100,6 +103,12 @@ export async function openPostedCard(page: Page, title: string, timeout = 30_000
   const more = card.getByRole("button", { name: "More options", exact: true }).filter({ visible: true }).first();
   if (!(await more.isVisible().catch(() => false))) return false;
   await more.click();
+  // Drawn by an effect just after the card opens, and only when the card has actions parked in it.
+  const sheet = page.locator("[data-job-step-overflow-panel]");
+  if (await sheet.waitFor({ state: "visible", timeout: 3_000 }).then(() => true, () => false)) {
+    await page.keyboard.press("Escape");
+    await expect(sheet, `${title}'s More sheet did not close on Escape`).toBeHidden({ timeout: 10_000 });
+  }
   await expect(close, `${title}'s card did not open when its "More options" was pressed`).toBeVisible({ timeout });
   return true;
 }

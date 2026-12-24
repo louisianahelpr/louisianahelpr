@@ -1,6 +1,7 @@
 /**
  * R5 receipts on the web: the receipt is handed over as a .txt download named as asked, the member is told it
  * downloaded, and a failure is told and reported instead of passing silently.
+ * @mutate src/lib/rentals/rentReceipt.ts | document.body.removeChild(a); |
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -7,6 +7,7 @@
  *   SHO-410  a sheet opened by a push closes by going back, so Back afterwards leaves the page.
  *   SHO-413  the quote line comes from i18n, the box is focused with the cursor at the end, and a sent quote says
  *            where the answer comes.
+ * @mutate src/lib/i18n/enMessages.ts | "msg.shop.shopLast": "The shop wrote last" | "msg.shop.shopLast": "New"
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";

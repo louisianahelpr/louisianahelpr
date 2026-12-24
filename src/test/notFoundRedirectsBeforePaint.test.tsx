@@ -2,6 +2,7 @@
  * FTU-1618: a mangled sponsor or giveaway link ("/sponsor.", "/sponsor&source=gmail…") flashed "Page not found" before
  * opening the right page, because the redirect ran in an effect after paint. NotFound now returns <Navigate> during
  * render, so the 404 heading is never drawn for those links.
+ * @mutate src/pages/info/NotFound.tsx | if (meant !== null) { | if (meant === undefined) {
  */
 import { describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";

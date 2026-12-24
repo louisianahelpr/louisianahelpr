@@ -1,3 +1,4 @@
+// @mutate src/hooks/useContinueDays.ts | refetchInterval: CONTINUE_DAY_REFRESH_MS, |
 /** JOB-278: an open card re-reads its job's continue day, so the other side's proposal or answer shows without a remount. */
 import { describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";

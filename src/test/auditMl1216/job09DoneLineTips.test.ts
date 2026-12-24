@@ -1,3 +1,4 @@
+// @mutate src/components/job-card/jobStatusLine.ts | const tipOpen = !completion.tipped && !completion.tipsBlocked; | const tipOpen = !completion.tipped;
 /** JOB-398: the Done line never sits on a tip that can't reach the Helpr, and reads without an em dash. */
 import { describe, it, expect } from "vitest";
 import { derivePosterWait, posterStatusLine } from "@/components/job-card/jobStatusLine";

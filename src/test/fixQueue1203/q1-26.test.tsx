@@ -179,7 +179,9 @@ describe("Q1-26: Declutter selling and Wanted posts", () => {
     // The click re-renders at once (fireEvent runs inside act): Oak crib is picked, and no warning shows.
     expect(document.querySelector("[data-reply-under-floor]")).toBeNull();
     // Every new string has its Spanish (DEC-413).
-    for (const k of Object.keys(enSellForm).filter((k) => k.startsWith("sf.wa."))) expect(esSellForm[k as keyof typeof esSellForm], k).toMatch(/\S/);
+    const waKeys = Object.keys(enSellForm).filter((k) => k.startsWith("sf.wa."));
+    expect(waKeys.length).toBeGreaterThan(12);
+    for (const k of waKeys) expect(esSellForm[k as keyof typeof esSellForm], k).toMatch(/\S/);
     expect(esSellForm["sf.wa.underFloor"]).toBe("Eso es menos que su precio más bajo de {floor}. Envíelo solo si está de acuerdo en vender por eso.");
   });
 

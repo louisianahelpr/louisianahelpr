@@ -46,6 +46,7 @@ describe("FTUD L3: buy, checkout and cart polish", () => {
   });
 
   it("316: the item and service fee tips say the seller keeps the price after any bundle discount (EN + ES)", () => {
+    expect(Object.keys(enDeclBuy).filter((k) => k.startsWith("dbuy.tip.")).length).toBeGreaterThan(11);
     for (const k of ["dbuy.tip.items", "dbuy.tip.serviceFee", "dbuy.tip.serviceFeeSellerDelivery", "dbuy.tip.serviceFeeShip"] as const) {
       expect(enDeclBuy[k], k).toMatch(/after any bundle discount\.$/);
       expect(esDeclPanels[k], k).toMatch(/después de cualquier descuento por paquete\.$/);

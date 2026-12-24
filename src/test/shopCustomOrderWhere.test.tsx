@@ -100,6 +100,7 @@ describe("where a custom order is done or brought", () => {
     const money = (s: string | null) => Math.round(Number((s ?? "").replace(/[^0-9.]/g, "")) * 100);
     expect(money(screen.getByTestId("shop-custom-order-total").textContent) - money(before)).toBe(735); // SHO-201: the $7.00 fee plus 5% of it
     const f = screen.getByTestId("shop-order-delivery").querySelectorAll("input");
+    expect(f.length).toBeGreaterThan(3);
     ["5 Elm St", "", "Baton Rouge", "70808"].forEach((v, i) => fireEvent.change(f[i], { target: { value: v } }));
     await waitFor(() => expect(pay().disabled).toBe(false));
     fireEvent.click(pay());

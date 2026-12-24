@@ -5,6 +5,8 @@
  *    tells its parent so the closing "Donate a prize" banner goes away.
  *  - FTU-1486: "Explore the site" stays in this tab (a router link to /), not a new tab to our own site.
  *  - FTU-1496: the "How do people enter?" answer links the Facebook page.
+ *
+ * @mutate src/pages/sponsor/SponsorPage.tsx | {signedUp ? null : <FinalCta />} | <FinalCta />
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";

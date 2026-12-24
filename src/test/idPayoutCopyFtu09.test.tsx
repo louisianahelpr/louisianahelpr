@@ -1,3 +1,4 @@
+// @mutate src/components/profile/IdVerifiedPill.tsx | It's asked once: when someone first sends an offer, gets hired or takes a delivery. | Members verify it in Profile.
 // Audit 12-16 lane ftu-09: ID and payout copy says what really happens, in the member's language.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";

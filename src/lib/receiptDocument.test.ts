@@ -1,3 +1,4 @@
+// @mutate src/lib/receiptDocument.ts | .normalize("NFKD") |
 // FTU-1365: the receipt PDF builds (real jsPDF) and its words fold to what the standard fonts draw.
 import { describe, expect, it } from "vitest";
 import { asciiForPdf, buildReceiptPdf, receiptFileName } from "./receiptDocument";

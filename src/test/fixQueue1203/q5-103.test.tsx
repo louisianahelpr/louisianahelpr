@@ -55,7 +55,9 @@ describe("SHO-334 / SHO-346 / SHO-412 / SHO-338 / SHO-350: the custom request ca
     const msg = within(card).getByRole("button", { name: "Message the buyer" });
     const row = send.parentElement as HTMLElement;
     expect(row.contains(msg)).toBe(true);
-    for (const b of within(row).getAllByRole("button")) expect(b.className).toContain("rounded-full");
+    const buttons = within(row).getAllByRole("button");
+    expect(buttons.length).toBeGreaterThan(1);
+    for (const b of buttons) expect(b.className).toContain("rounded-full");
   });
   it("SHO-338: a priced request is turned down, not withdrawn, and the dialog says so", async () => {
     state.requests = [req({ id: "a", role: "buyer", status: "quoted", quote_cents: 4000, quoted_at: "2026-11-10T15:00:00Z", expires_at: "2026-11-17T15:00:00Z" })];

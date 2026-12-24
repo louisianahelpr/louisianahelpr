@@ -2,6 +2,7 @@
  * JOB-557 (audit 1216): every /posts and /jobs push carried Message / View (JOB_ACCEPTED), including "Your card was
  * not charged", "Refund issued: $5", "Application withdrawn" and "Job cancelled". The category now follows the notice
  * type (thread_id on a fanned-out push), and money, cancel and application notices carry none.
+ * @mutate supabase/functions/send-push-notification/category.ts | if (NOT_LIVE_TITLE.test(title ?? '')) return undefined |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

@@ -78,6 +78,9 @@ describe("FTUD L8 copy", () => {
   it("no em dash in any changed line", () => {
     const lines = [enChatParts["cp.ot.rule"], esChatParts["cp.ot.rule"], enChatParts["cp.ot.helpLink"], esChatParts["cp.ot.helpLink"],
       enGuest["g.trades"], esGuest["g.trades"], enDeclBuy["dbk.remindTrade"], esDeclPanels["dbk.remindTrade"]];
-    for (const l of lines) expect(l).not.toMatch(/—/);
+    for (const l of lines) {
+      expect(l.length, l).toBeGreaterThan(8);
+      expect(l).not.toMatch(/—/);
+    }
   });
 });

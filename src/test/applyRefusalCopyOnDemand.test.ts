@@ -13,6 +13,7 @@ const src = blankComments(readFileSync("src/pages/home/useApplyFlow.ts", "utf8")
 
 describe("the refused-application words load with the apply sheet (Q178)", () => {
   it.each(["./applyErrorCopy", "@/lib/lifecycleErrors"])("%s is imported on demand only", (mod) => {
+    expect(src.length).toBeGreaterThan(10000);
     expect(src).toContain(`import("${mod}")`);
     expect(src).not.toContain(`from "${mod}"`);
   });

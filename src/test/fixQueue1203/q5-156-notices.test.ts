@@ -5,6 +5,7 @@
  * ban review dismiss, the auto-restrict reverse, the unban button and the expiry sweep (SQL restated in
  * 20261204003000_account_reopened_one_notice.sql; PGlite proof: node src/test/pglite/accountReopenedNotice.pglite.mjs).
  * FTU-1668: those notices say "our team" and "Louisiana Helpr", never "an admin" / "administrator" / "from Admin".
+ * @mutate supabase/functions/_shared/accountReopenedNotice.ts | ACCOUNT_REOPENED_TITLE = 'Your account is open again' | ACCOUNT_REOPENED_TITLE = 'Ban lifted'
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -28,6 +29,7 @@ const code = (p: string) => blankComments(read(p));
 function newestSweep(): string {
   const dir = join(ROOT, "supabase", "migrations");
   const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort().reverse();
+  expect(files.length).toBeGreaterThan(2443);
   for (const f of files) {
     const sql = readFileSync(join(dir, f), "utf8");
     const at = sql.search(/create\s+or\s+replace\s+function\s+public\.sweep_expired_auto_bans\s*\(/i);

@@ -2,6 +2,8 @@
  * JOB-034: the daily job-match roundup email said "near you" and "yesterday" for a count that is neither (the alerts
  * go statewide; the count is everything since the last email). The newest send_job_match_roundups says
  * "N more new jobs were posted since our last email." and links to Browse.
+ *
+ * @mutate supabase/migrations/20261217110230_job_match_roundup_says_since_last_email.sql | ' more new jobs were posted since our last email.' | ' more new jobs near you were posted yesterday.'
  */
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";

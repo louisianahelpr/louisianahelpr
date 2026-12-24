@@ -93,6 +93,15 @@ ROUTES.forEach((route, i) => {
       await page.goto(route.path);
       await assertHealthy(page, `${route.path} @ ${DESKTOP_WIDTH}`);
 
+      // The page's own content, not its loading frame: skeleton cards match nothing below, so a reading taken before
+      // the lazy route draws found 0 candidates (webkit /posts, run 51059397757).
+      await expect
+        .poll(() => page.evaluate(() =>
+          (document.querySelector("main, #main-content") || document.body)
+            .querySelectorAll("h1, h2, .container, [class*='max-w-'], article, section").length,
+        ), { message: `${route.path}: no content element to measure`, timeout: 30_000 })
+        .toBeGreaterThan(0);
+
       const m = await page.evaluate(() => {
         const vw = window.innerWidth;
         const main = document.querySelector("main, #main-content") || document.body;

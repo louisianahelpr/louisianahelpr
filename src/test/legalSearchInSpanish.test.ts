@@ -1,6 +1,7 @@
 /**
  * FTU-1555: the Legal page's tabs and footer were translated (audit 11-30), but its search field and no-results text
  * stayed English for a Spanish reader. They now go through the dictionary (legal.search*, legal.noMatches*, enPublic/esPublic; train merge with FTU-0955).
+ * @mutate src/pages/info/Legal.tsx | placeholder={t("legal.searchAll")} | placeholder="Search"
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

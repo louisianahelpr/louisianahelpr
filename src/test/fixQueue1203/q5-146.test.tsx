@@ -1,3 +1,4 @@
+// @mutate src/components/MarketingRedirect.tsx | window.location.hash === "#declutter" ? "/declutter" : "/home" | "/home"
 // Fix queue 1203, packet Q5-146 (App, AppLockGate, DesktopSidebarNav and neighbours).
 // One test per finding, each named with its id; the style-only findings share one.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -131,6 +132,7 @@ describe("Q5-146", () => {
   it("FTU-1582: lock and update covers use the light H in dark mode and read every word from i18n (en + es)", () => {
     for (const f of ["src/components/AppLockGate.tsx", "src/components/ForceUpdateGate.tsx"]) {
       const code = blankComments(read(f));
+      expect(code.length, f).toBeGreaterThan(5000);
       expect(code, f).toMatch(/darkTheme \? "\/boot-h-dark\.webp" : "\/helpr-splash-icon\.png"/);
     }
     const lock = blankComments(read("src/components/AppLockGate.tsx"));

@@ -1,6 +1,7 @@
 /**
  * FTU-0300 / FTU-0301 (audit 12-16 lane ftu-02): the 5-open-job notice names the page "Posts" like the nav, is a
  * neutral card (a limit, not an error) with a 44px link, and every other way to start brings it back at the cap.
+ * @mutate src/pages/post-job/EntryChoice.tsx | (atOpenJobLimit ? showLimitNotice() : open()) | open()
  */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";

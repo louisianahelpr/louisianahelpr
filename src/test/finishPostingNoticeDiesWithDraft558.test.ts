@@ -2,6 +2,7 @@
  * JOB-558 (audit 1216): an unread "Finish posting your job" nudge outlived its purged draft as an untappable row that
  * still said "Open it...". notifications_unlink_deleted_jobs now deletes it with its job; a backfill clears the ones
  * already stranded. Behaviour: src/test/pglite/finishPostingNoticeDiesWithDraft.pglite.mjs (RED without the migration).
+ * @mutate supabase/migrations/20261217110720_finish_posting_notice_dies_with_its_draft.sql | AND n.read IS NOT TRUE |
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

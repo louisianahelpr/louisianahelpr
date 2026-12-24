@@ -45,7 +45,9 @@ const norm = (s: string) => s.replace(/\s+/g, " ").replace(/\(\s+/g, "(").replac
 /** Replay every migration: CREATE POLICY sets, DROP POLICY removes, ALTER POLICY is recorded. */
 function jobsPolicies() {
   const policies = new Map<string, { file: string; stmt: string; altered: string[] }>();
-  for (const f of readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort()) {
+  const files = readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort();
+  expect(files.length).toBeGreaterThan(2000);
+  for (const f of files) {
     const code = blankSqlComments(readFileSync(join(MIG, f), "utf8"));
     // Quoted or bare policy names, and a quoted or bare schema (lh-authz-rls
     // review of 9a2314d66, should-fix 5: an unquoted name was invisible).

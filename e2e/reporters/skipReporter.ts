@@ -5,7 +5,10 @@
  * green"). On 2026-09-23 the nightly prod-audit skipped 17 tests for missing
  * prod fixtures and reported green.
  *
- * Additive: it prints nothing per test, so run it NEXT TO the normal reporter:
+ * It also prints each FAILURE's reason as it happens. `list` keeps them all for the end, so a leg killed by its step
+ * limit (prod-audit legs 1-3, #2245) left only a row of crosses and no reason in the log.
+ *
+ * Additive: it prints nothing for a passing test, so run it NEXT TO the normal reporter:
  *   npx playwright test … --reporter=list,./e2e/reporters/skipReporter.ts
  * A `--reporter` flag REPLACES the config's reporters, so every CI invocation
  * must name this one too; src/test/e2eSkipsAreJustified.test.ts checks that.
@@ -18,7 +21,7 @@
  * skip annotation (serial-mode tests after an earlier failure, or a run cut
  * short by maxFailures) is also a failure: it did not run.
  */
-import type { FullConfig, FullResult, Reporter, Suite, TestCase } from "@playwright/test/reporter";
+import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestResult } from "@playwright/test/reporter";
 import { appendFileSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,12 +69,33 @@ export function judgeSkip(
   return { where, reason, verdict: entries[0].verdict, why: entries[0].why };
 }
 
+/** Why one attempt failed, short enough to read in a CI log; null for a pass, a skip or an expected failure. */
+export function failureNote(
+  test: { expectedStatus: string; titlePath: () => string[] },
+  result: { status: string; retry: number; errors: { message?: string; value?: string }[] },
+): string | null {
+  if (result.status === "skipped" || result.status === test.expectedStatus) return null;
+  const why = result.errors
+    // eslint-disable-next-line no-control-regex
+    .map((e) => (e.message ?? e.value ?? "").replace(/\u001b\[[0-9;]*m/g, "").trim())
+    .filter(Boolean)
+    .map((m) => (m.length > 700 ? `${m.slice(0, 700)}...` : m))
+    .join("\n");
+  const title = test.titlePath().filter(Boolean).join(" > ");
+  return `[failed now] ${title}${result.retry ? ` (retry ${result.retry})` : ""}\n${(why || `no error text; status ${result.status}`).replace(/^/gm, "    ")}`;
+}
+
 export default class SkipReporter implements Reporter {
   private root?: Suite;
   private cache = new Map<string, SkipSite[]>();
 
   onBegin(_config: FullConfig, suite: Suite) {
     this.root = suite;
+  }
+
+  onTestEnd(test: TestCase, result: TestResult) {
+    const note = failureNote(test, result);
+    if (note) console.log(note);
   }
 
   private sitesOf = (file: string): SkipSite[] => {

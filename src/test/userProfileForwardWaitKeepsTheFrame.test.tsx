@@ -8,7 +8,7 @@
  * Parity with UserProfile's own loading branch is read from source: the same wrapper class, the same two header bones,
  * the same titles and the same body component, so the two frames cannot drift.
  *
- * @mutate src/components/profile/PublicProfileForward.tsx |     if (blocked.isPending) return wait; |     if (blocked.isPending) return <RouteSuspenseFallback />;
+ * @mutate src/components/profile/PublicProfileForward.tsx |     if (blocked.isPending && blocked.errorUpdateCount === 0) return wait; |     if (blocked.isPending && blocked.errorUpdateCount === 0) return <RouteSuspenseFallback />;
  * @mutate src/components/profile/PublicProfileForward.tsx |  notDeployed={members} wait={wait} /> |  notDeployed={members} />
  * @mutate src/pages/user/UserProfileLoadingBody.tsx |       <UserProfileLoadingBody /> |
  */

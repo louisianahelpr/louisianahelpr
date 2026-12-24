@@ -3,6 +3,8 @@
  * label keeps its full width (Q2306), so it became "Alerts and email". FTU-0604 (audit ml-1216): the row is "Notification
  * settings" now (it shared its name with the bell), the name says what it opens, and no caption sits beside it, so
  * nothing is cut and the screen is not described a third way.
+ *
+ * @mutate src/components/profile/profileLanding/YouMenu.tsx | { key: "notifications", label: "Notification settings" } | { key: "notifications", label: "Notifications" }
  */
 import { describe, it, expect } from "vitest";
 import { YOU_ROWS, YOU_STATIC_CAPTIONS, youStaticCaptions } from "./YouMenu";

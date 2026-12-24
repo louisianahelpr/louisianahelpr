@@ -22,6 +22,7 @@ const MIGRATIONS = join(ROOT, "supabase", "migrations");
 /** The days in the newest statement that starts with `head`, up to `end`. */
 function newestDays(head: RegExp, end: string): string[] {
   const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort().reverse();
+  expect(files.length).toBeGreaterThan(2000);
   for (const f of files) {
     const sql = blankSqlComments(readFileSync(join(MIGRATIONS, f), "utf8"));
     const at = sql.search(head);

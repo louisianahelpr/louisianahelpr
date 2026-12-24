@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findErrorScreen, readScreenText } from "../errorScreens";
 import { isReadRpcPath, isStorageSignPath } from "../readRpc";
+import { isDeclaredReadRpcPath } from "../../scripts/audit/declaredReadRpcs.mjs";
 import { isConsentAcceptance } from "./consentAcceptance";
 import { measureLayout } from "../happy-path/auditRoutes";
 import { srFetch } from "../serviceRoleFetch";
@@ -107,7 +108,9 @@ export const SKIP_BUTTON = /back to|^back$|^close$|^×$|dismiss|skip|not now|tog
  * every POST/PATCH/DELETE to Supabase (REST, functions, storage) is refused at
  * the wire and logged, because an indiscriminate presser on PROD must not be
  * able to cancel a job, ban a user or send an email by pressing the wrong
- * "Confirm". Token refresh passes, and so do the read RPCs `../readRpc.ts` classifies. Edge
+ * "Confirm". Token refresh passes, and so do the read RPCs `../readRpc.ts` classifies and every RPC the
+ * migrations declare STABLE or IMMUTABLE (declaredReadRpcs.mjs, the press gate's rule): the name list alone
+ * refused 19 screen reads on 2026-12 (nightly #2245), so healthy pages sat on skeletons and read as broken. Edge
  * functions are NEVER passed — `stripe-payouts` reads, `create-payment` moves
  * money, and one POST body does not tell them apart. Targeted specs never use
  * this: they make real writes on test-owned rows and clean them up.
@@ -119,7 +122,7 @@ export async function writeFirewall(ctx: BrowserContext): Promise<string[]> {
     const m = req.method();
     const { pathname } = new URL(req.url());
     if (m === "GET" || m === "HEAD" || m === "OPTIONS" || /\/auth\/v1\/(token|user|logout)/.test(req.url())) return route.continue();
-    if (m === "POST" && (isReadRpcPath(pathname) || isStorageSignPath(pathname))) return route.continue();
+    if (m === "POST" && (isReadRpcPath(pathname) || isStorageSignPath(pathname) || isDeclaredReadRpcPath(pathname))) return route.continue();
     if (isConsentAcceptance(req.method(), pathname, req.postData())) return route.continue();
     blocked.push(`${m} ${pathname} ${(req.postData() ?? "").slice(0, 300)}`);
     await route.abort("blockedbyclient").catch(() => {});

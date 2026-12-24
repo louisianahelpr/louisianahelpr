@@ -2,6 +2,7 @@
  * FTU-1479 (first-time user audit 12-3): /25days drew only a spinner until the sponsor on/off read answered, though its
  * hero and lineup come from the bundled content. It now draws them at once (a pending read counts as on); /sponsor
  * keeps its sign-up form behind the read, and an answer of off still swaps /25days for the ended state.
+ * @mutate src/pages/sponsor/SponsorPage.tsx | if (is25days && (!backend \|\| stateQ.isPending)) { | if (false) {
  */
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

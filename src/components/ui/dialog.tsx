@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { POPUP_DIALOG_CLS, POPUP_FOOTER_ROW, POPUP_SHEET_CLS } from "@/components/ui/popupFooter";
 import { PopupDismissCtx, usePopupDismissPresence } from "@/components/ui/popupDismiss";
+import { PopupCorner, PopupCornerCover } from "@/components/ui/PopupCorner";
 import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import type { DialogContentOwnProps } from "@/components/ui/dialogContentProps";
 // The footer actions and the confirm context they read live in dialogActions.tsx
@@ -216,6 +217,7 @@ const DialogContent = React.forwardRef<
         // the card scrolled sideways, while documentElement stayed 375 wide.
         // A 0 floor keeps every child inside the card.
         "glass-modal z-50 grid grid-cols-[minmax(0,1fr)] overflow-y-auto gap-3 duration-300 focus:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+        "!gap-x-0 [&>:not(.absolute)]:col-start-1 [&>.contents>*]:col-start-1", // PopupCorner has a zero-width second column to itself
         POPUP_SHEET_CLS, POPUP_DIALOG_CLS, // phone sheet / 480px desktop dialog (spec v2 §3; popupFooter.ts)
         // See `stepped` above. Placed AFTER the base string and BEFORE
         // `className` so tailwind-merge resolves `top-*` and the arbitrary
@@ -279,6 +281,7 @@ const DialogContent = React.forwardRef<
           icon returns the CLOSE BUTTON. The dialog then closes when the user
           meant to Share. Verified 2026-09-02 by elementFromPoint at all four
           corners of every icon in the row. */}
+      <PopupCorner on={!!topRightSlot || ((keepClose || !hasDismiss) && !closeDisabled)} cover="h-[52px] w-[52px]">
       {topRightSlot && (
         <div
           // `h-11` — THE ROW IS THE SAME HEIGHT AS THE X, WHICH IS WHY IT LINES
@@ -311,8 +314,9 @@ const DialogContent = React.forwardRef<
           // transparent hit area, and elementFromPoint on the last icon would
           // return the CLOSE button — the dialog closing when the user meant to
           // Share. That trap is documented above and was verified once already.
-          className="absolute right-[56px] top-2 z-10 flex h-11 items-center gap-2"
+          className="absolute right-[56px] top-2 z-10 flex h-11 items-center gap-2" data-corner-row=""
         >
+          <PopupCornerCover className="-left-1 -right-14 -top-2 h-[52px]" />
           {topRightSlot}
         </div>
       )}
@@ -367,12 +371,7 @@ const DialogContent = React.forwardRef<
           change, it does not need widening. If the X grows again, this is the
           number that runs out first.)
 
-          There is no opt-out. A `compactClose` prop used to shrink this to
-          32x32 at `right-3`; it was removed on 2026-09-02 having never
-          been passed by anything — its own doc comment recorded that.
-          32x32 is below the 44x44 HIG floor, so the prop's only possible
-          effect was to make the one control every dialog shares harder to hit.
-
+          No opt-out: 32x32 is below the HIG floor.
           MUST BE `position: absolute` (not a flex child): the apply-dialog-fit
           e2e spec detects frame-chrome buttons via
           `getComputedStyle(btn).position === "absolute"` and exempts them from
@@ -448,6 +447,7 @@ const DialogContent = React.forwardRef<
         <span className="sr-only">{wordInLang("forgot.close", "Close")}</span>
       </DialogPrimitive.Close>
       )}
+      </PopupCorner>
     </DialogPrimitive.Content>
   </DialogPortal>
   );

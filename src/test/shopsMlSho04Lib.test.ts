@@ -1,6 +1,8 @@
 /**
  * Lane ml-sho-04 (12-16): SHO-308 the card's cancel line follows the shop's ready tap the way the server reads it
  * (shop_order_free_cancel_until), and SHO-312 the order_not_open words fit a cancel race too.
+ *
+ * @mutate src/lib/shops/orders.ts | if (rule === "ends_at_tap") return Math.min(readyStart, tap); | if (rule === "ends_at_tap") return readyStart;
  */
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));

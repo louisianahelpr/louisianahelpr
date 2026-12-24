@@ -107,6 +107,7 @@ describe("FTU-0776: the Declutter checkout's seller delivery picker in Spanish",
   });
 
   it("FTU-0776: every new English key has its Spanish, and no new line is written like AI copy", () => {
+    expect(Object.keys(enCheckoutLang).length).toBeGreaterThan(30);
     expect(Object.keys(esCheckoutLang).sort()).toEqual(Object.keys(enCheckoutLang).sort());
     for (const [k, v] of Object.entries(esCheckoutLang)) expect(v.trim(), k).not.toBe("");
     // The two page titles keep the app's existing "X — Helpr" title shape; no other line has a dash or an exclamation.
@@ -118,7 +119,10 @@ describe("FTU-0776: the Declutter checkout's seller delivery picker in Spanish",
     for (const lit of ['aria-label="Loading items"', 'title="Item"', '>Loading the form<', 'usePageTitle(notFound ? "Not found', '>Loading your settings<', 'aria-label="Loading your listings"']) {
       expect(sk, lit).not.toContain(lit);
     }
-    expect(code("src/components/declutter/DeclutterGallery.tsx")).not.toContain("aria-label={`Open photo");
+    const gallery = code("src/components/declutter/DeclutterGallery.tsx");
+    expect(gallery).not.toContain("aria-label={`");
+    expect(gallery).toContain('aria-label={wordInLang("dck.gal.photosOf",');
+    expect(gallery).toContain('aria-label={wordInLang("dck.gal.openPhoto",');
     expect(code("src/components/declutter/DeclutterItemView.tsx")).toContain('{wordInLang("nav.declutter", "Declutter")}');
     const guard = code("src/test/spanishScreensUseDictionary.test.ts");
     for (const f of ["DeclutterYourOffer", "OfferSuggestion", "DeclutterItemRows", "DeclutterMeetup", "SellerDeliveryChoice", "DropoffAddressField", "BoughtWhatNext", "DeclutterPaySettling", "DeclutterSkeletons", "DeclutterGallery", "DeclutterGuest", "DeclutterItemView"]) {

@@ -1,6 +1,7 @@
 /**
  * JOB-314: sending a fix request uploaded up to 3 photos one after another and then closed the sheet with only a
  * haptic. Now the photos upload together and the poster is told who got it and that the money stays held.
+ * @mutate src/pages/posts/CompletionChoiceSheet.tsx | : "Sent to your crew. Your money stays held while they fix it."; | : "Sent.";
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

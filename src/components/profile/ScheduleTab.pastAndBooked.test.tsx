@@ -1,3 +1,4 @@
+// @mutate src/components/profile/ScheduleTab.tsx | const upcomingAll = upcomingSource.filter((j) => j.date_needed >= today && j.status !== "completed") | const upcomingAll = upcomingSource.filter((j) => j.date_needed >= today)
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

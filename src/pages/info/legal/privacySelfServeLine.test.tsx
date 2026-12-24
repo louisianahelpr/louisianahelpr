@@ -2,6 +2,7 @@
  * FTU-1546: the Privacy short version said you delete your account "from the Download your data card", but that card
  * only downloads (deletion is You › Settings › Delete account) and is hidden signed out (DataExportCard, owner 11-21).
  * The line now names the right place for each reader, in English and in the Spanish summary.
+ * @mutate src/pages/info/legal/PrivacySection.tsx | and delete your account in You › Settings › Delete account. No waiting on support. | and delete your account there too. No waiting on support.
  */
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";

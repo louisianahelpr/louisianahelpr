@@ -46,12 +46,15 @@ describe("Post a job has no cards inside cards (polish 11-27 #10)", () => {
   it("the step shell and each named group are flat: no border box, card fill or tint", () => {
     const found: string[] = [];
     const boxed: string[] = [];
+    const read: string[] = [];
     for (const f of FILES) {
       const classes = groupClasses(f);
+      read.push(...classes);
       if (classes.length === 0) found.push(`${f}: no marked group`);
       for (const c of classes) if (BOX.test(c)) boxed.push(`${f}: ${c}`);
     }
     expect(found).toEqual([]);
+    expect(read.length).toBeGreaterThan(4);
     expect(boxed).toEqual([]);
   });
 

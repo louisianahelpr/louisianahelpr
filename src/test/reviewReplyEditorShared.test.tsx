@@ -1,6 +1,7 @@
 /**
  * JOB-403: the review reply editor on your own profile uses the shared Button (not hand-made pills), says the reply
  * is public with a character count, and the opener reads "Reply publicly".
+ * @mutate src/pages/user/ReviewsSection.tsx | Reply publicly | Reply
  */
 import { describe, expect, it, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";

@@ -2,6 +2,7 @@
  * Fix queue 1203 Q5-33 (Declutter: Wanted posts, part 1). One test per finding, named by its id.
  * Already fixed on the train, confirmed here: DEC-433 / FTU-0733 (every Wanted word is a dsl.* key), DEC-441's label,
  * FTU-0730's profile link.
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | useCloseOnBack(open, onClose) |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

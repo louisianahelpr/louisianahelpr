@@ -46,6 +46,7 @@ describe("Q?giftclose: a gift-only Declutter order can be cancelled and refunded
     const offenders: string[] = [];
     const seen: string[] = [];
     let paired = 0;
+    expect(defs.size).toBeGreaterThan(2097);
     for (const [name, def] of defs) {
       if (!name.startsWith("declutter_")) continue;
       const body = blankSqlComments(def.stmt).replace(/\s+/g, " ");

@@ -19,6 +19,7 @@ const lastSchedule = (() => {
 
 describe("JOB-592: stalled reminders run hourly in daytime", () => {
   it("the newest schedule is hourly, 13-23 and 0-2 UTC (7:46am-8:46pm CST)", () => {
+    expect(files.length).toBeGreaterThan(2443);
     expect(lastSchedule).toBe("46 13-23,0-2 * * *");
   });
   it("the function header no longer says a daily run is deliberate", () => {

@@ -2,6 +2,7 @@
  * Audit ml-1216 lane ftu-05: notice and email words.
  * FTU-0545: the no-show warning says what it means (the next rung) as well as how to dispute it, in the app template
  * and in the server-written row, word for word (suppress_exact_duplicate_notification matches on the text).
+ * @mutate supabase/functions/_shared/greetingFirstName.ts | .split(/\s+/)[0] ?? "" |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

@@ -17,6 +17,7 @@
  *   SHO-299 the Shops no-show and cancel notices read in Spanish.
  *   SHO-302 the cancel dialog counts the setup fee the card paid.
  *   SHO-304 the refund deadline is a date on its own line.
+ * @mutate src/lib/shops/handoverWords.ts | : `the end of ${day}`; | : day;
  */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -93,6 +93,7 @@ describe("Q3-45", () => {
       cleanup();
     }
     const pdf = code("src/lib/workRecordDocument.ts");
+    expect(pdf.length).toBeGreaterThan(15000);
     expect(pdf).not.toContain("labor marketplace");
     expect(pdf).toContain("Stripe, our secure payment partner");
     for (const k of ["acct.wr.footMade", "acct.wr.footIdChecked", "acct.wr.footIdNot", "acct.wr.footAbout"] as const) {

@@ -77,6 +77,7 @@ describe("deep audit 11-22 #139: a refused pin tells the inbox", () => {
 
   it("the inbox listens: bumps its pin nonce and toasts unless gone", () => {
     const hook = blankComments(readFileSync(join(process.cwd(), "src/components/messages/useConversationListState.ts"), "utf8"));
+    expect(hook.length).toBeGreaterThan(25000);
     const at = hook.indexOf("const onPinRolledBack = (e: Event) => {");
     expect(at).toBeGreaterThan(0);
     const body = hook.slice(at, at + 600);

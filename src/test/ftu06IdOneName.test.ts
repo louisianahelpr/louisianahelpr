@@ -2,6 +2,7 @@
  * Audit ml lane ftu-06 (2026-12-16): FTU-0620, FTU-0762, FTU-0763. One ID check, one set of words:
  * Settings and trust marks say "ID check", the You card and applicant compare say "ID verified",
  * and the Settings row gives a time frame for each wait.
+ * @mutate src/components/profile/SettingsTab.tsx | <Row testId="id" label="ID check" | <Row testId="id" label="Identity"
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -48,6 +48,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); state.problem = null; state.row
 
 describe("FTUD-67: what Stripe asks for, before and after the sale", () => {
   it("the sell form says it before posting, and the payout prompts say why and who gets it", () => {
+    expect(Object.values(enDeclPayout).filter((v) => v.includes("The law requires this")).length).toBeGreaterThan(1);
     expect(enSellForm["sf.howPaid"]).toContain("Stripe will ask for your name, birthday, address, last 4 of your SSN, your phone and your bank. About 5 minutes, once.");
     expect(esSellForm["sf.howPaid"]).toContain("Seguro Social, su teléfono y su banco");
     for (const k of ["dpo.whatSetupAsks", "dpo.hiredDelivery.body"] as const) {

@@ -176,6 +176,7 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     await title();
     expect(st.questionProps?.offers).toBe(true);
     const panel = SRC("src/components/declutter/DeclutterOfferPanel.tsx");
+    expect(panel.length).toBeGreaterThan(20000);
     expect(panel).toMatch(/if \(askSignal === 0 \|\| offersOff \|\| item\.status !== "live" \|\| underAge\) return;/);
   });
 

@@ -29,7 +29,8 @@ describe("test-marked admin rows (design audit area 10 #5)", () => {
     for (const t of test) expect(mentionsTestMarker(t), JSON.stringify(t)).toBe(true);
     const real = ["He kept asking to pay outside the app", "seed money for the garden", "Spam listing", null, { reason: "harassment" }];
     for (const t of real) expect(mentionsTestMarker(t), JSON.stringify(t)).toBe(false);
-    expect(test.length + real.length).toBeGreaterThan(5);
+    expect(test.length).toBeGreaterThan(3);
+    expect(real.length).toBeGreaterThan(4);
   });
 
   it("the Audit log and Reports hide them behind \"Show test rows\", and counts skip them", () => {

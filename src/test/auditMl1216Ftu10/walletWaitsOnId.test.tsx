@@ -2,6 +2,7 @@
  * FTU-1464 (first-time user audit 12-3): the server holds a payout until the one-time ID check
  * (payout_waits_on_identity), and only a notification said so. The Money wallet now says why, in words only (no
  * verify button on Money without the owner's OK); EarningsTab reads the server's answer through useTipWaitsOnId.
+ * @mutate src/components/profile/earningsTab/WalletCard.tsx | {waitsOnId && ( | {!waitsOnId && (
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

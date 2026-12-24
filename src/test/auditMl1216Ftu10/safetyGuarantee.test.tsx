@@ -2,6 +2,7 @@
  * FTU-1543 (first-time user audit 12-3): /safety already says who is ID checked and when (all three moments), to pay
  * only in the app, 911 first and where to report; it now also names the Helpr Guarantee, with GUARANTEE_RULES' hours,
  * in English and Spanish.
+ * @mutate src/pages/info/Safety.tsx | { hours: GUARANTEE_RULES.claimWindowHours } | { hours: 1 }
  */
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";

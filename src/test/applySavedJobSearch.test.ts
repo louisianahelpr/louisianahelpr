@@ -1,6 +1,7 @@
 /**
  * JOB-030: applying a saved Jobs search left When / Urgent / Boosted / hours on and never cleared its "N new".
  * applySavedJobSearch clears every filter first, sets the search's own, and marks it seen.
+ * @mutate src/components/dashboard/applySavedJobSearch.ts | filters.clearFilters(); |
  */
 import { describe, expect, it, vi } from "vitest";
 

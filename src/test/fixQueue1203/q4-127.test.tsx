@@ -87,6 +87,7 @@ describe("DEC-278 every payout status has words", () => {
   });
   it("DEC-278: the fetch can read the attempts column", () => {
     const src = readFileSync(resolve(__dirname, "../../lib/declutter/managerMode.ts"), "utf8");
+    expect(src.length).toBeGreaterThan(10000);
     expect(src).toMatch(/order_id, amount_cents, status, attempts/);
     const mig = readFileSync(resolve(__dirname, "../../../supabase/migrations/20261211200200_q4_127_helpr_listings_get_handovers_on_approval.sql"), "utf8");
     expect(mig).toMatch(/GRANT SELECT \(attempts\) ON TABLE public\.declutter_manager_payouts TO authenticated/);

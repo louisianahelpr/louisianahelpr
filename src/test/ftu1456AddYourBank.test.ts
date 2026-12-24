@@ -47,7 +47,9 @@ function walk(dir: string, out: string[] = []): string[] {
 
 describe("FTU-1456: the payout step is called 'Add your bank' everywhere", () => {
   it("no member-facing string says set up payouts or payout setup, in English or Spanish", () => {
-    const hits = [...walk("src"), ...walk("supabase/functions")].filter((f) => OLD.test(blankComments(readFileSync(join(ROOT, f), "utf8"))));
+    const files = [...walk("src"), ...walk("supabase/functions")];
+    expect(files.length).toBeGreaterThan(3680);
+    const hits = files.filter((f) => OLD.test(blankComments(readFileSync(join(ROOT, f), "utf8"))));
     expect(hits.sort()).toEqual(Object.keys(KEPT).sort());
   });
 

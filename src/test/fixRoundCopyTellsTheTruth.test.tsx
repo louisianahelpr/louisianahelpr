@@ -2,6 +2,8 @@
  * JOB-294: at revision_deadline the platform opens the dispute itself (auto-release-payment) and Helpr support
  * decides; the screens said "they can file a dispute" / "can respond before the job closes".
  * JOB-309: while a fix is owed the approve sheet said "<who> says it's done".
+ *
+ * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | fixOwed={workIsBackWithHelper(job)} | fixOwed={false}
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

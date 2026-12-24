@@ -95,6 +95,7 @@ describe("Q4-98 DEC-475: a paid pickup with no time booked", () => {
     expect(r.due).toBe(NOW + 30 * 3_600_000);
   });
   it("DEC-475 the seller has no to-do until the buyer books", () => {
+    expect(rows([line({ pickup_booked: false, book_by: inHours(30) })], [], NOW)).toHaveLength(1);
     expect(rows([line({ my_side: "seller", pickup_booked: false, book_by: inHours(30) })], [], NOW)).toEqual([]);
   });
   it("DEC-475 a booked pickup keeps Pick up / Hand over with the booked time as its by", () => {

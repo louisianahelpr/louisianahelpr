@@ -72,7 +72,9 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
           // enabled-but-inert without one (the handler early-returned in
           // silence), which reads as a broken button.
           disabled={!email || resettingPassword}
-          aria-label={socialOnly ? t("sec.emailLinkAria") : t("sec.pwAria")}
+          // The name starts with the words on the button, so voice control finds it (WCAG 2.5.3; nightly #4733), and
+          // steps aside while the button says "Sending…".
+          aria-label={resettingPassword ? undefined : socialOnly ? t("sec.emailLinkAria") : t("sec.pwAria")}
           onClick={async () => {
             if (!email || resettingPassword) return;
             setResettingPassword(true);

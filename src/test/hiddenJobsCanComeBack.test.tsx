@@ -2,6 +2,8 @@
  * JOB-042: hidden ("Not interested") jobs could not be found again once the Undo toast went. Filters › Show only
  * now shows "Hidden jobs (N)" with "Show them again", which clears this account's hidden list (FTU-0374: the list is
  * stored per account, dismissedJobsStorage.ts).
+ *
+ * @mutate src/pages/home/useDismissJob.ts | writeDismissedJobIds(userId, []); |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, renderHook, screen, act } from "@testing-library/react";

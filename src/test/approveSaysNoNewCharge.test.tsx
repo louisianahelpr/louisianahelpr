@@ -1,6 +1,8 @@
 /**
  * JOB-299 (Jobs deep audit 12-03): a dollar amount on the release button read as a new charge. Both release sheets
  * now say the money was paid at booking, that releasing charges nothing new, and the day the pay goes out.
+ *
+ * @mutate src/components/jobs/PosterFinishSheet.tsx | This doesn't charge your card again: it releases | This releases
  */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";

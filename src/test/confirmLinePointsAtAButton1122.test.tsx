@@ -99,13 +99,13 @@ describe("'Tap Confirm below' shows only while the confirm button is there", () 
 
   it("every Helpr confirm window reads the one shared rule, never a hand-copied hour count", () => {
     const users = ["src/components/JobTrackingView.tsx", "src/components/JobConfirmation.tsx", "src/pages/jobs/appliedJobCard/HelperTrackerPanel.tsx"];
-    let n = 0;
+    const reads: string[] = [];
     for (const f of users) {
       const code = blankComments(readFileSync(f, "utf8"));
       expect(code, `${f} reads helprConfirmClosed`).toMatch(/helprConfirmClosed\(/);
       expect(code, `${f} hand-copies the Helpr window as hoursUntilJob > -24`).not.toMatch(/hoursUntilJob\s*>\s*-24/);
-      n++;
+      reads.push(...(code.match(/helprConfirmClosed\(/g) ?? []));
     }
-    expect(n).toBeGreaterThan(2);
+    expect(reads.length).toBeGreaterThan(2);
   });
 });

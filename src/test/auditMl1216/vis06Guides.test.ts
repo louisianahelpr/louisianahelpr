@@ -1,5 +1,7 @@
 /**
  * Audit 12-16 lane vis-06: gift guide fixes (V-489, V-506, V-508, V-510, V-511).
+ *
+ * @mutate src/pages/info/giftGuides/notMonsterJam.ts | /\b(?:men\|women\|adult\|adults)['’]?s?\b/i.test(name) | /\b(?:adult\|adults)\b/i.test(name)
  */
 import { describe, expect, it } from "vitest";
 import { catalogGuideQa, shortName } from "@/lib/guideQa.mjs";

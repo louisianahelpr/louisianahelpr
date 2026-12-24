@@ -1,6 +1,8 @@
 /**
  * JOB-277: the "Access notes updated" notice goes only to people can_read_job_access_notes lets read them, and an
  * open card re-reads the note (a gate code changed on the job day).
+ *
+ * @mutate supabase/migrations/20261217110450_access_notes_notice_only_to_readers.sql | CASE WHEN v_helper_confirmed IS NOT NULL THEN v_helper END AS uid | v_helper AS uid
  */
 import { describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";

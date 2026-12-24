@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 /**
  * Per-route Suspense fallback. Rendered while a lazy() route chunk is
  * resolving — see `lazyRoute()` in `src/App.tsx`.
@@ -12,9 +13,11 @@
  * - No fill: the region is transparent so the shell and page ground show.
  * - min-h keeps the footer where the page will be, so nothing jumps.
  * - `aria-busy` + a sr-only "Loading…" still announce the wait.
+ *
+ * `heading`: a route that waits on its own data (/explore, /book/<id>) names itself here, as an sr-only h1, so a
+ * screen reader hears which page is opening. A chunk wait passes none: the page behind it brings its own h1.
  */
-import { wordInLang } from "@/lib/i18n/inLang";
-export const RouteSuspenseFallback = () => (
+export const RouteSuspenseFallback = ({ heading }: { heading?: string } = {}) => (
   <div
     role="status"
     aria-live="polite"
@@ -22,6 +25,7 @@ export const RouteSuspenseFallback = () => (
     className="w-full min-h-[60vh]"
     data-testid="route-suspense-fallback"
   >
+    {heading && <h1 className="sr-only">{heading}</h1>}
     <span className="sr-only">{wordInLang("home.loading", "Loading…")}</span>
   </div>
 );

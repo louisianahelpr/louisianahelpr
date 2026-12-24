@@ -176,7 +176,7 @@ export const enAccount = {
   "sec.waiting": "Waiting for you to confirm {email}.",
   "sec.password": "Password",
   "sec.pwBody": "We'll email you a secure link to set a new one.",
-  "sec.pwAria": "Email me a password reset link",
+  "sec.pwAria": "Change password: email me a link",
   "sec.pwFailed": "Couldn’t send the reset link. Try again.",
   "sec.pwSent": "Reset link sent to {email}.",
   "sec.reset": "Reset",

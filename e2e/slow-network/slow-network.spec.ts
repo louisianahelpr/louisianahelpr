@@ -293,13 +293,22 @@ test(stepTitle("sign-in", "drop"), async ({ browser, journey }) => {
 
 // ─── browse ───────────────────────────────────────────────────────────────────
 
+/**
+ * The list answered: a job card (its title is an h2, JobQuietRow), or the empty state's own words. Never "any h2" alone:
+ * with no open jobs the only h2 was the lazy "How it works" under the empty state, so the wait ran on after the answer
+ * was already on screen (51001544987, 2026-12-22: "job cards: waited 1695ms ... progress=never"), and today's empty
+ * page has no h2 at all.
+ */
+const jobsAnswered = (page: Page) =>
+  page.getByRole("heading", { level: 2 }).or(page.getByText("No open jobs right now.", { exact: true })).first();
+
 test(stepTitle("browse", "3g"), async ({ browser, journey }) => {
   const ctx = await newUserContext(browser, null);
   const page = journey.track("guest", await ctx.newPage());
   await throttle3g(ctx, page);
   const heading = page.getByRole("heading", { name: "Jobs", exact: true, level: 1 });
   await waitShowsProgress(page, "cold load /browse", () => page.goto("/browse", { waitUntil: "commit" }), visible(heading), { coldLoad: true });
-  await waitShowsProgress(page, "job cards", async () => {}, visible(page.getByRole("heading", { level: 2 })));
+  await waitShowsProgress(page, "job cards", async () => {}, visible(jobsAnswered(page)));
   await assertHealthy(page, "browse on 3G", { settleMs: 60_000 });
   await journey.milestone(page, "browse-3g");
   await ctx.close();
@@ -309,14 +318,14 @@ test(stepTitle("browse", "drop"), async ({ browser, journey }) => {
   const ctx = await newUserContext(browser, null);
   const page = journey.track("guest", await ctx.newPage());
   await page.goto("/browse");
-  await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible({ timeout: 45_000 });
+  await expect(jobsAnswered(page)).toBeVisible({ timeout: 45_000 });
   await ctx.setOffline(true);
   await expectOfflineSaid(page, "Browse after the connection dropped");
   await journey.milestone(page, "browse-offline");
   await ctx.setOffline(false);
   await expect(page.getByText(OFFLINE_COPY).first(), "the offline notice stayed after the connection came back").toBeHidden({ timeout: 30_000 });
   await page.reload();
-  await expect(page.getByRole("heading", { level: 2 }).first(), "Browse did not recover once back online").toBeVisible({ timeout: 45_000 });
+  await expect(jobsAnswered(page), "Browse did not recover once back online").toBeVisible({ timeout: 45_000 });
   await assertHealthy(page, "browse recovered");
   await ctx.close();
 
@@ -337,10 +346,10 @@ test(stepTitle("browse", "drop"), async ({ browser, journey }) => {
     await expect(p.getByText(/Open jobs will load here as soon as you.re back online/), "cold offline /browse: no offline state").toBeVisible({ timeout: 10_000 });
     await p.waitForTimeout(5_000);
     expect(await p.locator('[aria-busy="true"]').count(), "cold offline /browse: a skeleton is still waiting for nothing").toBe(0);
-    await expect(p.getByText(/Nothing today, neighbor/), "cold offline /browse: claimed there are no jobs").toHaveCount(0);
+    await expect(p.getByText(/No open jobs right now/), "cold offline /browse: claimed there are no jobs").toHaveCount(0);
     await journey.milestone(p, "browse-offline-cold");
     await cold.setOffline(false);
-    await expect(p.getByRole("heading", { level: 2 }).first(), "cold /browse did not load once back online").toBeVisible({ timeout: 45_000 });
+    await expect(jobsAnswered(p), "cold /browse did not load once back online").toBeVisible({ timeout: 45_000 });
     await cold.close();
   });
 });
@@ -393,7 +402,13 @@ test(stepTitle("post", "drop"), async ({ browser, request, journey }) => {
     // harness did not, and its click retries kept the pointer over a toast, which pauses Sonner's timer, so they never
     // left: slow-network 44194371146 (2026-11-17) timed out 60 s on "Continue to payment" under two toasts.
     const closeToast = page.getByRole("button", { name: "Close toast" });
-    for (let i = 0; i < 5 && (await closeToast.count()) > 0; i++) await closeToast.first().click({ timeout: 5_000 });
+    // A toast may leave by itself while its X is being tapped (51001544987: "element was detached from the DOM", then no
+    // toast left). That is the state wanted, so a failed tap only counts when a toast is still there to tap.
+    for (let i = 0; i < 5 && (await closeToast.count()) > 0; i++) {
+      await closeToast.first().click({ timeout: 5_000 }).catch(async (e: unknown) => {
+        if ((await closeToast.count()) > 0) throw e;
+      });
+    }
     await expect(page.locator("[data-sonner-toast][data-type=error]"), "the error toasts close when their X is tapped").toHaveCount(0, { timeout: 10_000 });
     await submit.click();
     await expectExactlyOnce(request, poster, q, "jobs row");
@@ -453,7 +468,7 @@ test(stepTitle("apply", "drop"), async ({ browser, request, journey }) => {
   journey.cleanup("withdraw the dropped application", withdrawApplication(request, helper, job.id));
   const ctx = await newUserContext(browser, helper);
   const page = journey.track("helper", await ctx.newPage());
-  const apply = await openApplyDialog(page, job.title);
+  let apply = await openApplyDialog(page, job.title);
   const q = `applications?job_id=eq.${job.id}&helper_id=eq.${helper.user.id}&select=id`;
 
   await test.step("offline when pressing: says so, writes nothing", async () => {
@@ -465,6 +480,11 @@ test(stepTitle("apply", "drop"), async ({ browser, request, journey }) => {
   });
   await test.step("RPC response lost, user presses again: exactly one application", async () => {
     journey.allowReport(/appl|fetch|network|failed/i, "deliberate: the apply response is dropped on the wire");
+    // An offline press before the app has confirmed it is offline goes out, fails, and takes the sheet down (Dashboard-
+    // Dialogs: "Submitting takes the whole sheet down"); pressing again then means opening the job again. When the app
+    // already knew, the sheet stays up and is pressed where it is.
+    const sheetGone = await apply.waitFor({ state: "hidden", timeout: 3_000 }).then(() => true, () => false);
+    if (sheetGone) apply = await openApplyDialog(page, job.title);
     const lost = await loseNextResponse(page, `${SUPABASE_URL}/rest/v1/rpc/apply_to_job**`);
     await apply.click();
     // The offline step's own "Couldn't send" toast (and its Retry) may still be
@@ -506,7 +526,9 @@ async function posterThread(browser: Browser, request: APIRequestContext) {
   await page.goto(`/messages?jobId=${job.id}&userId=${helper.user.id}`);
   const box = page.getByRole("textbox", { name: "Type a message" });
   await expect(box, "the poster ↔ applicant thread did not open").toBeVisible({ timeout: 60_000 });
-  return { poster, helper, job, ctx, page, box };
+  // On a phone the return key adds a line and only Send sends (ComposerField, FTU-0459).
+  const send = page.getByRole("button", { name: "Send message", exact: true });
+  return { poster, helper, job, ctx, page, box, send };
 }
 
 test(stepTitle("message", "3g"), async ({ browser, request, journey }) => {
@@ -518,7 +540,7 @@ test(stepTitle("message", "3g"), async ({ browser, request, journey }) => {
   const text = `3G hello ${RUN}`;
   await t.box.fill(text);
   const q = `messages?job_id=eq.${t.job.id}&sender_id=eq.${t.poster.user.id}&content=eq.${encodeURIComponent(text)}&select=id`;
-  await waitShowsProgress(t.page, "Send message", () => t.box.press("Enter"), async () => (await count(request, t.poster, q)) > 0);
+  await waitShowsProgress(t.page, "Send message", () => t.send.click(), async () => (await count(request, t.poster, q)) > 0);
   await expect(t.page.getByText(text).first()).toBeVisible();
   await journey.milestone(t.page, "message-3g");
   await t.ctx.close();
@@ -535,7 +557,7 @@ test(stepTitle("message", "drop"), async ({ browser, request, journey }) => {
   await test.step("offline when sending: says so, writes nothing", async () => {
     await t.ctx.setOffline(true);
     await t.box.fill(text);
-    await t.box.press("Enter");
+    await t.send.click();
     await expectOfflineSaid(t.page, "Send while offline");
     await t.ctx.setOffline(false);
     expect(await count(request, t.poster, q), "a message was written while offline").toBe(0);
@@ -544,7 +566,7 @@ test(stepTitle("message", "drop"), async ({ browser, request, journey }) => {
     journey.allowReport(/message|fetch|network|failed/i, "deliberate: the message insert response is dropped on the wire");
     await loseNextResponse(t.page, `${SUPABASE_URL}/rest/v1/messages**`);
     if (!(await t.box.inputValue())) await t.box.fill(text);
-    await t.box.press("Enter");
+    await t.send.click();
     const retry = t.page.getByRole("button", { name: /Retry sending|tap to retry/i }).first();
     await expect(retry, "a lost send left no retry affordance (silent)").toBeVisible({ timeout: 60_000 });
     await retry.click();

@@ -1,6 +1,7 @@
 /**
  * V-038 (visual audit 12-03, Low): a computer showed phone words ("Swipe right or tap Save", "Press and hold one",
  * "Press and hold to copy", "Match phone"). The desktop website reads click words; a phone keeps its own.
+ * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | webDesktop ? W.swipeHelpDesktop : W.swipeHelp | W.swipeHelp
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

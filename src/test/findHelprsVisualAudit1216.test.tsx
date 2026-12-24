@@ -3,6 +3,8 @@
  *   V-164: the card's Offer a job is an outline button, the photo 56px and the name larger, so the person leads;
  *   V-167: "New" says "No reviews yet", and a one-line key says what ID verified means;
  *   V-168: skill tags are 13px with a darker border, and "+N more" is a chip like them.
+ *
+ * @mutate src/pages/helprs/FindHelprs.tsx | w("pub.helprs.noReviews", "No reviews yet") | w("pub.helprs.noReviews", "New")
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";

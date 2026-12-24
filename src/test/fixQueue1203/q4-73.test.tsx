@@ -266,16 +266,16 @@ describe("fix queue 12-03 Q4-73", () => {
       "src/lib/refundRequests/errorCopy.ts",
       "supabase/functions/_shared/refundRequestHold.ts",
     ];
-    let scanned = 0;
+    const scanned: string[] = [];
     const bad: string[] = [];
     for (const f of surfaces) {
       for (const s of visibleStrings(f)) {
-        scanned++;
+        scanned.push(s);
         if (/\ban admin\b|Helpr decides|let Helpr decide|Helpr support (decides|is deciding|is reviewing|will look)|escalate to an admin|Send to an admin|— Helpr\b/i.test(s)) bad.push(`${f}: "${s.slice(0, 100)}"`);
       }
     }
     expect(bad, bad.join("\n")).toEqual([]);
-    expect(scanned).toBeGreaterThan(150);
+    expect(scanned.length).toBeGreaterThan(459);
     const dialog = readFileSync(resolve(ROOT, "src/components/DisputeDialog.tsx"), "utf8");
     expect(dialog).toContain("Our team reads this to decide.");
     // JOB-490: the Guarantee panel's words moved to enJobs gu.* (with Spanish).

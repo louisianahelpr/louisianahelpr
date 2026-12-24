@@ -207,6 +207,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       "@/components/money/payoutProblems": sales,
       "@/lib/declutter/managerMode": sales,
     };
+    expect((`${money}\n${sales}`.match(/\bimport\("/g) ?? []).length).toBeGreaterThan(6);
     for (const [m, code] of Object.entries(where)) {
       expect(code).toContain(`import("${m}")`);
       for (const file of [money, sales]) expect(file).not.toMatch(new RegExp(`^import (?!type )[^\\n]*from "${m.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")}"`, "m"));

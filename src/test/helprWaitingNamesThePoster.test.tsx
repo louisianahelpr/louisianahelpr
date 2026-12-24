@@ -1,6 +1,8 @@
 /**
  * JOB-306: the Helpr's waiting copy names who approves, is readable size, and says the payout's bank leg
  * (payoutTiming STANDARD_PAYOUT_WINDOW) so nobody expects cash on the send day.
+ *
+ * @mutate src/components/whatNext/HelperDoneWhatNext.tsx | who ? `${who} can now check the work and approve it.` : "The person who posted it can now check the work and approve it." | "The person who posted it can now check the work and approve it."
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

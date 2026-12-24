@@ -39,15 +39,15 @@ function fieldClasses(src: string): string[] {
 
 describe("problem, side and refund form fields are 16px or larger (iOS does not zoom on focus)", () => {
   it("every Input / Textarea / select class in the five forms is at least text-ds-15", () => {
-    let n = 0;
+    const read: string[] = [];
     for (const f of FILES) {
       const classes = fieldClasses(blankComments(readFileSync(resolve(process.cwd(), f), "utf8")));
       for (const c of classes) {
-        n++;
+        read.push(c);
         expect(c, `${f}: ${c}`).not.toMatch(SMALL);
         expect(c, `${f}: ${c}`).toMatch(/\btext-(ds-1[5-9]|ds-[2-9]\d|base|lg|xl)\b/);
       }
     }
-    expect(n).toBeGreaterThan(6);
+    expect(read.length).toBeGreaterThan(6);
   });
 });

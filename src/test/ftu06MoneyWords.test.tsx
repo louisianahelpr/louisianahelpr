@@ -1,6 +1,8 @@
 /**
  * Audit ml lane ftu-06 (2026-12-16): FTU-0684 (the $2 fee has one name, payout setup one label) and FTU-0691 (the
  * not-hired note draws no box inside the Money tab's card).
+ *
+ * @mutate src/components/payouts/PayoutSetupPausedNotice.tsx | ${bare ? "" : "rounded-2xl px-4 py-3 "} | rounded-2xl px-4 py-3
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";

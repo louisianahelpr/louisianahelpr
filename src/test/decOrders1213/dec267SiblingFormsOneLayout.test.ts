@@ -26,14 +26,14 @@ const PROBLEM_FIELD = "w-full rounded-lg border border-input bg-background px-3 
 
 describe("DEC-267: sibling problem, side and refund forms share one layout and one field look", () => {
   it("no hand-made text <input> is left in the refund ask or the return form (radios and checkboxes aside)", () => {
-    let checked = 0;
+    const fields: string[] = [];
     for (const f of [FORMS.request, FORMS.ret]) {
       const src = read(f);
       const raw = [...src.matchAll(/<input\b[^>]*>/g)].map((m) => m[0]).filter((tag) => !/type="(radio|checkbox|hidden)"/.test(tag));
       expect(raw, f).toEqual([]);
-      checked += (src.match(/<Input\b/g) ?? []).length;
+      fields.push(...(src.match(/<Input\b/g) ?? []));
     }
-    expect(checked).toBeGreaterThan(2);
+    expect(fields.length).toBeGreaterThan(2);
   });
 
   it("the no-show answer textarea uses the problem form's field look, at 16px so iOS does not zoom on focus", () => {

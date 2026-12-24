@@ -88,6 +88,7 @@ describe("site polish A1 + owner 11-21: a way home from Declutter Browse, left o
 
   it("Browse passes it for a guest only", () => {
     const browse = blankComments(readFileSync("src/components/declutter/DeclutterBrowseView.tsx", "utf8"));
+    expect(browse.length).toBeGreaterThan(30000);
     expect(browse).toContain("homeBack={!member}>");
   });
 

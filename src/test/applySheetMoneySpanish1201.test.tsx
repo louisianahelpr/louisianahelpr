@@ -79,6 +79,7 @@ describe("after the apply sheet, in Spanish (JOB-157)", () => {
     const lifecycle = readFileSync("src/lib/lifecycleErrorCopy.ts", "utf8");
     for (const line of RATE_LIMIT_COPY) expect(lifecycle, line).toContain(line);
     const all = [...m.allApplySentences(), ...RATE_LIMIT_COPY];
+    expect(all.length).toBeGreaterThan(25);
     __resetLangForTests();
     expect(all.filter((x) => m.applySentenceInLang(x) !== x)).toEqual([]);
     expect(m.resolveApplyErrorCopy("job_expired")).toBe("This posting has expired.");

@@ -1,3 +1,4 @@
+// @mutate src/components/declutter/DeclutterWantedViews.tsx | {noPostsYet && nearSection} | {!noPostsYet && nearSection}
 /** Fix queue 1203 Q5-34 (Declutter: Wanted posts, part 2). FTU-1328: order of the two Wanted sections. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

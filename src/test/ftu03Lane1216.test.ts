@@ -31,6 +31,8 @@ describe("FTU-0335: withdrawing says it worked and who is told", () => {
     const tab = src("src/pages/jobs/AppliedJobsTab.tsx");
     expect(tab).toContain('wordInLang("jw.withdrawWhatNamed", `${withdrawTarget.posterFirst} gets a notice that you withdrew. You can apply again while the job is open.`, { name: withdrawTarget.posterFirst })');
     expect(tab).toContain('wordInLang("jw.withdrawWhat", "The person who posted it gets a notice that you withdrew.');
+    // The named line shows whenever the name is known; the other line is only the fallback.
+    expect(tab.replace(/\s+/g, " ")).toContain('{withdrawTarget?.posterFirst ? wordInLang("jw.withdrawWhatNamed",');
     expect(src("src/pages/jobs/appliedJobCard/HelperPendingActions.tsx")).toContain('posterFirst: (app.posterName ?? "").split(" ")[0] || null');
   });
 });
@@ -71,6 +73,7 @@ describe("FTU-0360: series pay says its unit", () => {
 describe("FTU-0331: the hired ID notice says the 24-hour deadline", () => {
   it("hired and before-start notices name the consequence; the money notice does not", async () => {
     const { identityReminderCopy } = await import("../../supabase/functions/_shared/payoutSetupReminder");
+    expect(new Set((["hired", "day1", "money"] as const).map((stage) => identityReminderCopy(stage, "Rake leaves").message)).size).toBeGreaterThan(1);
     for (const stage of ["hired", "day1"] as const) {
       expect(identityReminderCopy(stage, "Rake leaves").message).toContain("If it isn't done 24 hours ahead of the start, the person who posted it is told and can book someone else.");
     }

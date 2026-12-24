@@ -1,6 +1,8 @@
 /**
  * JOB-075: the scope video uploads ONCE on the way to checkout (uploadAndAttachPhotos used to upload it, then
  * uploadAndAttachScopeVideo uploaded it again). JOB-056: uploadAndAttachPhotos says how many photos did not make it.
+ *
+ * @mutate src/pages/post-job/useJobMediaUpload.ts | let missing = imageFiles.length - photoUrls.length; | let missing = 0;
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";

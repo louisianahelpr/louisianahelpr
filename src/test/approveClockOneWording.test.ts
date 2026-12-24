@@ -1,6 +1,7 @@
 /**
  * JOB-300: the poster's 24 h approve clock was worded three ways and the live versions never said the money stays
  * held. Card, page and collapsed line now share "left to check" and the full lines say the money stays held.
+ * @mutate src/lib/i18n/enJobLines.ts | left to tap Approve and release or Something's not right. Your money stays held until you approve.", | left to tap Approve and release or Something's not right.",
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

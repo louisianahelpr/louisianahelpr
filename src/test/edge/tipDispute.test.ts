@@ -7,7 +7,10 @@
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefunded.ts |   await tipRefunded(charge | void (charge
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (live?.status === "won") return true; | void live;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const back = Math.min(cents, Number(dispute.amount) | const back = Math.max(cents, Number(dispute.amount)
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (row.failure_reason === `${TOLD}${dispute.id}`) return true; | void 0;
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (row.failure_reason === `${TOLD}${dispute.id}`) { | if (false) {
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | the page's own key keeps it to one.\n    if (live?.status === "lost") await | the page's own key keeps it to one.\n    if (false) await
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | open that transfer's reversals in Stripe first, and reverse by hand only what is still missing of the ${bankTook}c. | Reverse the other ${bankTook - here}c by hand in Stripe.
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | // A win that landed first closed the row ('kept'), and the retry then stops at "won": nobody else would notice.\n    await postSlackOpsAlert({ | void ({
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!moved && (tip.payment_status === "paid" \|\| fresh)) { | if (!moved) {
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (!moved && (tip.payment_status === "paid" \|\| fresh)) { | if (false) {
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | .update({ failure_reason: `${TOLD}${dispute.id}`, | .update({
@@ -18,7 +21,7 @@
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts |     if (already < cents) { | {
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | reversal_id: reversalId, amount_cents: Math.max(cents, already), updated_at | reversal_id: reversalId, updated_at
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (await pageAfterLoss(ctx, tip, row, dispute)) return true; | void 0;
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | ? { amount_cents: cents } : {} | ? {} : {}
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (row.status === "repaid") next.amount_cents = cents; | if (row.status === "repaid") void 0;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | !!row.reversal_id; | true;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | const owedAgain = !row.transfer_id | const owedAgain = false && !row.transfer_id
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | message: row.transfer_id | message: true
@@ -226,6 +229,41 @@ describe("a tip's chargeback (JOB-379)", () => {
     slackAlerts.length = 0; reversals([byHand(1500)]);
     await post(fn);
     expect(alerts().map((a) => a.title).filter((t) => /^Tip /.test(t))).toEqual(["Tip chargeback lost"]);
+  });
+
+  it("lost while our own take-back may still be retrying: ops is told to look at the reversals first, not to reverse a set amount", async () => {
+    const fn = await load();
+    dispute("charge.dispute.closed", "lost"); tip("paid"); row({ amount_cents: 1500 }); reversals([byHand(500)]);
+    await post(fn);
+    const page = (slackAlerts as Array<{ title: string; message: string }>).find((a) => a.title === "Tip chargeback lost: the Helpr still has the tip");
+    expect(page?.message).toContain("only 500c came back from the Helpr's transfer tr_1 when we looked");
+    expect(page?.message).toContain("open that transfer's reversals in Stripe first, and reverse by hand only what is still missing of the 1500c");
+  });
+
+  it("the run that told the Helpr died before its page about the loss: the retry pages, and tells nobody twice", async () => {
+    const fn = await load();
+    stripeMock.disputes.list.mockResolvedValue({ data: [{ id: "dp_1", status: "lost" }] });
+    dispute("charge.dispute.created", "needs_response", { amount: 500 }); tip("disputed");
+    row({ status: "cancelled", transfer_id: null, amount_cents: 1500, failure_reason: "tip_dispute_told:dp_1" });
+    scenario.writeSelectRows["tips:update"] = [];
+    expect((await post(fn)).status).toBe(200);
+    expect(alerts().map((a) => a.title).filter((t) => /^Tip /.test(t))).toEqual(["Tip chargeback lost: the Helpr is still owed part of the tip"]);
+    expect(writes("notifications", "insert")).toEqual([]);
+  });
+
+  it.each([
+    ["a win closed the row first", { rows: [] }, "matched 0 rows"],
+    ["the write failed", { error: { message: "db down" } }, "db down"],
+  ])("taken back but not recorded (%s): ops is told which tip, transfer, reversal and cents, and the event is retried", async (_why, result, words) => {
+    const fn = await load();
+    dispute("charge.dispute.created", "needs_response"); tip(); row(null);
+    scenario.writeOverrides = [{ table: "tip_hold_redrives", op: "update", when: (p) => "reversal_id" in p, ...result }];
+    expect((await post(fn)).status).toBe(500);
+    const page = (slackAlerts as Array<{ title: string }>).find((a) => a.title === "Tip chargeback: the tip was taken back but that was not recorded");
+    expect(page).toMatchObject({
+      severity: "critical", message: expect.stringContaining(words),
+      fields: { tip_id: "tip-1", "Transfer ID": "tr_1", "Reversal ID": "trr_1", amount_cents: 1500 },
+    });
   });
 
   it("a run that died before telling anyone is finished by the retry, once", async () => {

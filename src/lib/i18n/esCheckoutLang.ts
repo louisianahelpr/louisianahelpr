@@ -35,4 +35,6 @@ export const esCheckoutLang: Record<keyof typeof enCheckoutLang, string> = {
   "dck.ec.body": "Stripe procesa su tarjeta. Usted se queda en Louisiana Helpr.",
   "dck.ec.loadFail": "No pudimos cargar el formulario de pago.",
   "dck.ec.notCharged": "No se le cobró nada.",
+  "dck.ec.useHosted": "Pagar en la página de Stripe",
+  "dck.ec.hostedFail": "No pudimos abrir la página de Stripe. Inténtelo de nuevo.",
 };

@@ -41,6 +41,8 @@ export const enCheckoutLang = {
   "dck.ec.body": "Your card is handled by Stripe. You stay on Louisiana Helpr.",
   "dck.ec.loadFail": "We couldn't load the payment form.",
   "dck.ec.notCharged": "You have not been charged.",
+  "dck.ec.useHosted": "Pay on Stripe's page",
+  "dck.ec.hostedFail": "We couldn't open Stripe's page. Try again.",
 } as const;
 
 addEnglish(enCheckoutLang);

@@ -17,6 +17,17 @@ export type CheckoutPage =
   | { kind: "hosted"; url: string }
   | { kind: "embedded"; clientSecret: string; publishableKey: string };
 
+/** A refusal while opening a payment page, carrying the server's own sentence. */
+export class CheckoutRefusedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CheckoutRefusedError";
+  }
+}
+
+/** Opens a page. `hostedInstead` asks the server again for Stripe's hosted page, for when our own sheet cannot load. */
+export type OpenCheckoutPage = (page: CheckoutPage, onClose?: () => void, hostedInstead?: () => Promise<CheckoutPage>) => Promise<void>;
+
 /**
  * Whether to ask for an embedded page. Never in the native app: a genuine native capability, not a layout branch
  * (CLAUDE.md "Phone web == native app"). The app's WKWebView carries the Capacitor bridge, which turns off Apple Pay

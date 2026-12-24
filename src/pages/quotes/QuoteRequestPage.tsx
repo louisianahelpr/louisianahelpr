@@ -17,7 +17,7 @@
  *    switched to the poster's own price (status 'closed'): unpaid jobs are
  *    hidden from Activity and Posts, so this screen is the only way back.
  */
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { formatName } from "@/lib/utils";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -43,7 +43,7 @@ import {
   type RequestQuote,
 } from "@/lib/quotes/api";
 import { quoteErrorMessage } from "@/lib/quotes/errors";
-import { openEscrowCheckout } from "@/lib/escrowCheckout";
+import { useEscrowPay, type EscrowPay } from "@/components/payments/useEscrowPay";
 import { useFeature } from "@/hooks/useFeature";
 import { buildFeeQuote, type JobFeeQuote } from "@/lib/jobCheckout";
 
@@ -113,7 +113,7 @@ function QuoteCard({ quote, requestOpen, requestId }: { quote: RequestQuote; req
 /** Q1862: a cancelled quote checkout comes back to its request page, not an empty Post a Job. */
 const requestReturnPath = (requestId: string) => `/quotes/request/${requestId}`;
 
-function SetMyOwnPrice({ request }: { request: MyQuoteRequest }) {
+function SetMyOwnPrice({ request, pay }: { request: MyQuoteRequest; pay: EscrowPay }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [price, setPrice] = useState("");
@@ -123,7 +123,7 @@ function SetMyOwnPrice({ request }: { request: MyQuoteRequest }) {
     mutationFn: async () => {
       const jobId = await switchToSetPrice(request.id, budget ?? 0);
       void qc.invalidateQueries({ queryKey: ["quotes"] });
-      await openEscrowCheckout(jobId, { feeQuote, returnPath: requestReturnPath(request.id) });
+      await pay(jobId, { feeQuote, returnPath: requestReturnPath(request.id) });
     },
     onError: (err) => toast.error(quoteErrorMessage(err)),
   });
@@ -180,7 +180,7 @@ const BOOKED_NOTICE_BODY: Partial<Record<BookedJobPayment, string>> = {
   disputed: "This job's payment is being disputed with the card's bank.",
 };
 
-function RequestView({ id }: { id: string }) {
+function RequestView({ id, pay }: { id: string; pay: EscrowPay }) {
   const qc = useQueryClient();
   const reqs = useQuery({ queryKey: ["quotes", "my-requests"], queryFn: fetchMyQuoteRequests });
   const quotes = useQuery({ queryKey: ["quotes", "request", id], queryFn: () => fetchQuotesForRequest(id) });
@@ -200,12 +200,12 @@ function RequestView({ id }: { id: string }) {
     mutationFn: async () => {
       const jobId = await bookAcceptedQuote(id);
       void qc.invalidateQueries({ queryKey: ["quotes"] });
-      await openEscrowCheckout(jobId, { feeQuote, returnPath: requestReturnPath(id) });
+      await pay(jobId, { feeQuote, returnPath: requestReturnPath(id) });
     },
     onError: (err) => toast.error(quoteErrorMessage(err)),
   });
   const payJob = useMutation({
-    mutationFn: () => openEscrowCheckout(bookedJobId as string, { feeQuote, returnPath: requestReturnPath(id) }),
+    mutationFn: () => pay(bookedJobId as string, { feeQuote, returnPath: requestReturnPath(id) }),
     onError: (err) => toast.error(quoteErrorMessage(err)),
   });
   const cancel = useMutation({
@@ -300,7 +300,7 @@ function RequestView({ id }: { id: string }) {
         </ul>
         </>
       )}
-      {open && <SetMyOwnPrice request={request} />}
+      {open && <SetMyOwnPrice request={request} pay={pay} />}
       {/* An agreed request whose job was never paid can still be cancelled: cancel_quote_request
           (20261018155222) allows it and deletes the unpaid job; a live checkout is refused there
           with its own words (Q2158, sentry review on PR #3173). */}
@@ -315,11 +315,14 @@ function RequestView({ id }: { id: string }) {
 
 export default function QuoteRequestPage() {
   const { id = "" } = useParams<{ id: string }>();
+  const qc = useQueryClient();
+  const { pay, sheet } = useEscrowPay(useCallback(() => { void qc.invalidateQueries({ queryKey: ["quotes"] }); }, [qc]));
   return (
     <QuotesGate title={TITLE} backTo={QUOTE_HOMES.myRequests} label="Loading the request">
       {/* wrapTitle: "Quotes for your job" was cut to "Quotes for you..." at 375 (AUD31-64). */}
       <AppPage title={TITLE} backTo={QUOTE_HOMES.myRequests} wrapTitle>
-        <RequestView id={id} />
+        <RequestView id={id} pay={pay} />
+        {sheet}
       </AppPage>
     </QuotesGate>
   );

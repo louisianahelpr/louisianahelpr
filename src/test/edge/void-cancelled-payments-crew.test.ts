@@ -587,7 +587,7 @@ describe("void-cancelled-payments — a cancelled crew's block fee is paid befor
   // PLUS the block fees, and the job row is stamped with the cancellation fee
   // alone (Spent adds the block fees from poster_crew_block_fee_cents), so
   // stamp == (captured - blockCents) / 100.
-  // @mutate supabase/functions/void-cancelled-payments/index.ts | const feeCents = Math.round(cancellationFee * 100) + blockCents; | const feeCents = Math.round(cancellationFee * 100);
+  // @mutate supabase/functions/void-cancelled-payments/index.ts | cancellationFeeCents: Math.round(cancellationFee * 100), blockFeeCents: blockCents, | cancellationFeeCents: Math.round(cancellationFee * 100), blockFeeCents: 0,
   it("an uncaptured crew hold captures the fee plus the block fee, and stamps the fee alone (Q1736)", async () => {
     seedWithBlockFee();
     stripeMock.paymentIntents.retrieve.mockResolvedValue({
@@ -817,7 +817,6 @@ describe("void-cancelled-payments: a fully gift-funded crew's block fee is kept 
     expect(restoreCalls()).toEqual([{ p_job_id: "job-crew" }]);
   });
 
-  // @mutate supabase/functions/void-cancelled-payments/index.ts |         if (dryErr) { |         if (false) {
   it("a dry run that fails leaves the job in escrow for the next run (fails closed)", async () => {
     seedGiftCrew([BLOCK]);
     scenario.rpcErrors = { restore_gift_card_for_job: { message: "boom" } };
@@ -826,6 +825,21 @@ describe("void-cancelled-payments: a fully gift-funded crew's block fee is kept 
     expect(scenario.writes.some((w) => w.table === "jobs" && (w.payload as Record<string, unknown>).payment_status === "cancelled")).toBe(false);
     // Never falls through to restoring the WHOLE gift.
     expect(restoreCalls().filter((c) => !c.p_dry_run)).toEqual([]);
+  });
+
+  // @mutate supabase/functions/void-cancelled-payments/index.ts |         if (dryErr) { |         if (false) {
+  it("a dry run that fails only when the gift is about to go back never gives the WHOLE gift back", async () => {
+    seedGiftCrew([BLOCK]);
+    // The first read (what the gift paid) answers; every later one fails.
+    scenario.rpcErrors = Object.defineProperty({}, "restore_gift_card_for_job", {
+      enumerable: true, configurable: true,
+      get: () => (restoreCalls().length > 1 ? { message: "boom" } : undefined),
+    }) as typeof scenario.rpcErrors;
+    const h = await load();
+    await h.fetch(cronReq());
+    expect(restoreCalls().filter((c) => c.p_dry_run).length).toBeGreaterThan(1);
+    expect(restoreCalls().filter((c) => !c.p_dry_run)).toEqual([]);
+    expect(scenario.writes.some((w) => w.table === "jobs" && (w.payload as Record<string, unknown>).payment_status === "cancelled")).toBe(false);
   });
 });
 

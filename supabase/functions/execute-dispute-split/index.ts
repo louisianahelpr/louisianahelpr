@@ -1814,19 +1814,23 @@ serve(async (req) => {
 
     let transfer: Stripe.Transfer;
     try {
-      try {
-        transfer = await stripe.transfers.create(transferParams, { idempotencyKey: transferKey });
-      } catch (first) {
-        // FTU-0805: this split was tried before under the same key with another
-        // amount (it was in whole dollars, or the card fee withheld differed).
-        // That earlier try may have paid, so ask Stripe: only when the job has
-        // no transfer of this dispute is it sent, once, under a key that names
-        // the amount. Anything unsure is refused below as before, claim kept.
-        if (!isKeyUsedForAnotherRequest(first)) throw first;
-        // A list that cannot be read is unsure too, never "nothing was paid".
-        const earlier = await stripe.transfers.list({ transfer_group: `job_${job.id}`, limit: 100 }).catch(() => null);
-        if (!earlier || earlier.has_more || earlier.data.some(carriesThisSplit)) throw first;
-        transfer = await stripe.transfers.create(transferParams, { idempotencyKey: `${transferKey}-a${helperTransferCents}` });
+      let key = transferKey;
+      for (;;) {
+        try {
+          transfer = await stripe.transfers.create(transferParams, { idempotencyKey: key });
+          break;
+        } catch (refused) {
+          // FTU-0805: this split was tried before under the same key with another
+          // amount (it was in whole dollars, or the card fee withheld differed).
+          // That earlier try may have paid, so ask Stripe: only when the job has
+          // no transfer of this dispute is it sent, once, under a key that names
+          // the amount. Anything unsure is refused below as before, claim kept.
+          if (key !== transferKey || !isKeyUsedForAnotherRequest(refused)) throw refused;
+          // A list that cannot be read is unsure too, never "nothing was paid".
+          const earlier = await stripe.transfers.list({ transfer_group: `job_${job.id}`, limit: 100 }).catch(() => null);
+          if (!earlier || earlier.has_more || earlier.data.some(carriesThisSplit)) throw refused;
+          key = `${transferKey}-a${helperTransferCents}`;
+        }
       }
     } catch (e) {
       const err = e as Error & { type?: string; code?: string; statusCode?: number };

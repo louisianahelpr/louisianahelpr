@@ -9,7 +9,7 @@
  *
  * @mutate src/pages/auth/ResetPassword.tsx | fail(wl("fd.reset.noMatchStop", "Passwords don’t match.")); | fail(wl("fd.reset.noMatchStop", "Passwords don't match."));
  * @mutate src/pages/info/legal/TermsSection.tsx | We connect people. We don’t do the work. | We connect people — we don’t do the work.
- * @mutate src/pages/info/legal/PrivacySection.tsx | <li><strong className="text-foreground">Sentry</strong>: crash | <li><strong className="text-foreground">Sentry</strong> — crash
+ * @mutate src/pages/info/legal/PrivacySection.tsx | <li><strong className="text-foreground">Sentry</strong>: tells | <li><strong className="text-foreground">Sentry</strong> — tells
  * @mutate src/pages/auth/Unsubscribe.tsx | "You’re unsubscribed" | "You're unsubscribed"
  * @mutate src/pages/info/legal/TermsSection.tsx | We don’t give tax advice; | We don&apos;t give tax advice;
  * @mutate src/components/ErrorBoundary.tsx | "Reload Helpr to keep going. We’ve logged it." | "Reload Helpr to keep going. We've logged it."

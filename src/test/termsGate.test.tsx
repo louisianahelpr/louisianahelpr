@@ -177,13 +177,13 @@ describe("the re-agree dialog answers a server refusal", () => {
     acceptedVersion = "Sep 2026";
     render(<MemoryRouter><TermsReconsentMount /></MemoryRouter>);
     // The mount's own profile read says current: nothing shown yet.
-    expect(screen.queryByText(/Please take a moment to re-agree/)).toBeNull();
+    expect(screen.queryByText(/Our Terms have changed/)).toBeNull();
     const { impl, calls } = queueFetch([() => resp(403, PGRST_REFUSAL), () => resp(201, '[{"id":"j-1"}]')]);
     let res: Response | null = null;
     await act(async () => {
       void termsGateFetch(impl)("https://x/rest/v1/jobs", POST).then((r) => (res = r));
     });
-    expect(await screen.findByText(/Please take a moment to re-agree/)).toBeTruthy();
+    expect(await screen.findByText(/Our Terms have changed/)).toBeTruthy();
     expect(calls.length).toBe(1);
     fireEvent.click(screen.getByRole("button", { name: "I agree" }));
     await waitFor(() => expect(res).not.toBeNull());
@@ -203,6 +203,6 @@ describe("the re-agree dialog answers a server refusal", () => {
     await waitFor(() => expect(res).not.toBeNull(), { timeout: 3000 });
     expect(res!.status).toBe(403);
     expect(calls.length).toBe(1);
-    expect(screen.queryByText(/Please take a moment to re-agree/)).toBeNull();
+    expect(screen.queryByText(/Our Terms have changed/)).toBeNull();
   });
 });

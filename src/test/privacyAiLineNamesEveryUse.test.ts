@@ -7,11 +7,11 @@
  * from supabase/functions, comments blanked, never a hand list): each must have its words in the line, and a new
  * caller fails here until the line covers it.
  *
- * @mutate src/pages/info/legal/PrivacySection.tsx | , and the photos and words of a Declutter listing (and room photos when you’re moving out), to draft and check the listing, and | , and
- * @mutate src/pages/info/legal/PrivacySection.tsx | , and a buyer’s question about a Declutter listing with that listing’s photos and words, to suggest the seller’s answer, and the subject | , and the subject
- * @mutate src/pages/info/legal/PrivacySection.tsx | , and the subject and message of a support request (with email addresses, phone and card numbers and links removed), to suggest an answer from our Help Center and Terms and to draft our team’s reply.</li> | .</li>
- * @mutate src/pages/info/legal/PrivacySection.tsx | to suggest a seller’s lowest price or a buyer’s offer, | to suggest a seller’s lowest price,
- * @mutate src/pages/info/legal/PrivacySection.tsx | the job details you give the AI job builder, to draft your post, | the details you give us,
+ * @mutate src/pages/info/legal/PrivacySection.tsx | <li>the photos and words of a Declutter listing (and room photos when you’re moving out), to draft and check the listing.</li> | 
+ * @mutate src/pages/info/legal/PrivacySection.tsx | <li>a buyer’s question about a Declutter listing with that listing’s photos and words, to suggest the seller’s answer.</li> | 
+ * @mutate src/pages/info/legal/PrivacySection.tsx | to suggest an answer from our Help Center and Terms and to draft our team’s reply.</li> | to answer it.</li>
+ * @mutate src/pages/info/legal/PrivacySection.tsx | to suggest a seller’s lowest price or a buyer’s offer. | to suggest a seller’s lowest price.
+ * @mutate src/pages/info/legal/PrivacySection.tsx | the job details you give the AI job builder, to draft your post. | the details you give us.
  */
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -62,7 +62,9 @@ describe("the Privacy tab's AI line covers every use of the AI provider", () => 
     ),
   ].sort();
   const privacy = readFileSync(join(ROOT, "src/pages/info/legal/PrivacySection.tsx"), "utf8");
-  const line = privacy.split("\n").find((l) => l.includes(">Anthropic<")) ?? "";
+  // The Anthropic entry: its name down to the end of its own list (V-633 made the one long sentence a list).
+  const at = privacy.indexOf(">Anthropic<");
+  const line = at < 0 ? "" : privacy.slice(at, privacy.indexOf("</ul>", at));
 
   it("finds the AI callers and the line", () => {
     expect(callers.length).toBeGreaterThan(1);

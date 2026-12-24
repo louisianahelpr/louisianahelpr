@@ -7,11 +7,12 @@
  */
 export const LEGAL_HEADS_ES: Readonly<Record<string, readonly [title: string, subtitle: string]>> = {
   // Terms
-  "Eligibility & accounts": ["Requisitos y cuentas", "Quién puede usar Helpr y cómo funcionan las cuentas"],
+  "Eligibility & accounts": ["Requisitos y cuentas", "Quién puede usar Louisiana Helpr y cómo funcionan las cuentas"],
   "Payment, escrow & fees": ["Pagos, depósito en garantía y tarifas", "Guardamos el dinero hasta que se aprueba el trabajo y luego le pagamos al Helpr"],
   "Photos from jobs": ["Fotos de los trabajos", "Cuándo podemos compartir fotos de trabajos (nunca su dirección) y cómo decir que no"],
   Declutter: ["Declutter", "Comprar y vender artículos usados del hogar"],
-  "Disclaimers & limitation of liability": ["Avisos y límite de responsabilidad", "Helpr es el mercado, no una parte de su trabajo"],
+  "Disclaimers & limitation of liability": ["Avisos y límite de responsabilidad", "Conectamos a las personas; no somos parte de su trabajo"],
+  Shops: ["Tiendas", "Comprar en una tienda local y vender como tienda"],
   "Tax responsibilities": ["Responsabilidades de impuestos", "Quién se encarga de los impuestos: nosotros, quienes contratan y los Helprs"],
   // Privacy
   "Information we collect": ["Información que recopilamos", "Cuenta, identificación, ubicación, pagos y mensajes"],
@@ -36,5 +37,8 @@ const MONTHS_ES: Record<string, string> = {
   Jul: "jul.", Aug: "ago.", Sep: "sept.", Oct: "oct.", Nov: "nov.", Dec: "dic.",
 };
 export function policyDateEs(date: string): string {
+  // A full date reads day first: "Dec 24, 2026" -> "24 dic. 2026".
+  const full = /^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(date);
+  if (full && MONTHS_ES[full[1]]) return `${full[2]} ${MONTHS_ES[full[1]]} ${full[3]}`;
   return date.replace(/^([A-Z][a-z]{2})\b/, (m) => MONTHS_ES[m] ?? m);
 }

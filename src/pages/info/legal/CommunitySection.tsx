@@ -6,7 +6,7 @@ import {
 import { PolicyDocHrefContext, PolicyRowItem, PolicySection, type PolicyDoc } from "@/components/policy/CollapsedPolicy";
 import { useContext, type ComponentProps } from "react";
 import { HideOnSearch, TldrCard, PolicyFooter, TaxGuidanceLine } from "./LegalChrome";
-import { LAST_UPDATED } from "./legalSections";
+import { LAST_EDITED } from "./legalSections";
 // The reliability ladder is stated ONCE, in reliabilityLadder.ts, which
 // reliabilityLadder.parity.test.ts pins to the SQL that enforces it. This page
 // used to restate it as its own three-bullet list ending in an automatic
@@ -23,7 +23,7 @@ import { RELIABILITY_LADDER_RUNGS, NO_SHOW_LADDER_SENTENCE, CANCELLATION_LADDER_
 // These are the platform's binding promises about when money moves, so they
 // must follow the config the cron enforces (guarded by escrowTiming.parity.test).
 // Owner 2026-10-23: nothing is paid without the poster's approval; past the
-// approval window Helpr support steps in, and the payout is sent
+// approval window our team steps in, and the payout is sent
 // STANDARD_PAYOUT_PHRASE. NOTE: the 72h figures in the DISPUTE steps below are a
 // DIFFERENT deadline (dispute_deadline / revision_acceptance_deadline).
 import {
@@ -116,12 +116,12 @@ export const CommunityContent = () => (
     >
       <PolicyRowItem
         icon={Shield}
-        title="What every user owes the platform"
+        title="What we ask of everyone"
         body={
           <>
             <p><strong className="text-foreground">Respect:</strong> Treat every user with professionalism.</p>
             <p><strong className="text-foreground">Honesty:</strong> Accurate profiles and job descriptions only.</p>
-            <p><strong className="text-foreground">Safety:</strong> Never share home addresses or financial details through messages.</p>
+            <p><strong className="text-foreground">Safety:</strong> Don’t type your address or payment details in messages. The app gives your address to the Helpr you hired, or the buyer who paid, when it’s time.</p>
             <p><strong className="text-foreground">Reporting:</strong> Use the report button for anything suspicious.</p>
           </>
         }
@@ -153,7 +153,7 @@ export const CommunityContent = () => (
       <PolicyRowItem
         icon={XCircle}
         title="Editing: after a Helpr is selected"
-        body={<p>Jobs cannot be edited once a Helpr accepts. This protects Helprs from unexpected scope or budget changes. If adjustments are needed, cancel and repost.</p>}
+        body={<p>Once a Helpr accepts, the price and the description are locked, so nobody gets a surprise. On a one-time job with one Helpr, you can still use “Change date or time” until the Helpr is on the way or the start time comes. For anything else, cancel and post again. Cancelling less than 24 hours before the start means part of the money goes to the Helpr.</p>}
       />
     </PolicySection>
 
@@ -241,14 +241,14 @@ export const CommunityContent = () => (
       />
       <PolicyRowItem
         icon={CheckCircle}
-        title={`No answer in ${APPROVAL_WINDOW_HOURS} hours: Helpr support steps in`}
-        body={<p>If the person who posted neither approves nor requests a revision within {APPROVAL_WINDOW_HOURS} hours, Helpr support reaches out and decides. The payment stays held; on a job with one Helpr, nothing is released on a timer. On a crew job, a Helpr who finishes before the rest is approved on their own after {APPROVAL_WINDOW_HOURS} hours, unless the person who posted reports a problem or asks for a change first.</p>}
+        title={`No answer in ${APPROVAL_WINDOW_HOURS} hours: our team steps in`}
+        body={<p>If the person who posted neither approves nor requests a revision within {APPROVAL_WINDOW_HOURS} hours, our team reaches out and decides. The payment stays held; on a job with one Helpr, nothing is released on a timer. On a crew job, a Helpr who finishes before the rest is approved on their own after {APPROVAL_WINDOW_HOURS} hours, unless the person who posted reports a problem or asks for a change first.</p>}
       />
       <PolicyRowItem
         icon={FileText}
         title="Completion requirements"
         body={
-          <p>Helprs must upload before/after photos. A minimum <strong className="text-foreground">30-minute job duration</strong> is required before marking complete.</p>
+          <p>Helprs add before and after photos, unless the person who posted turned photos off for that job. A job can be marked done <strong className="text-foreground">30 minutes after the Helpr arrives</strong> or later.</p>
         }
       />
     </PolicySection>
@@ -270,7 +270,7 @@ export const CommunityContent = () => (
             <ul className="list-disc pl-4 space-y-0.5">
               <li>Helpr has <strong className="text-foreground">72h</strong> to address and mark fixed</li>
               <li>You then have <strong className="text-foreground">72h</strong> to accept or dispute</li>
-              <li>No response in 72h → Helpr support steps in; the payment stays held</li>
+              <li>No response in 72h → our team steps in; the payment stays held</li>
               <li>Helpr doesn’t fix in 72h → mark complete or file dispute</li>
             </ul>
           </>
@@ -287,7 +287,7 @@ export const CommunityContent = () => (
               <li>Photo evidence or documentation</li>
               <li>Description of what went wrong</li>
             </ul>
-            <p className="pt-1">Then you have 72h to either Mark Resolved or Escalate to Admin. If nobody settles it, Helpr support decides, and the payment stays on hold until then.</p>
+            <p className="pt-1">Then you have 72h to either Mark Resolved or Escalate to Admin. If nobody settles it, our team decides, and the payment stays on hold until then.</p>
           </>
         }
       />
@@ -307,7 +307,7 @@ export const CommunityContent = () => (
           <ul className="list-disc pl-4 space-y-0.5">
             <li>False or frivolous disputes go straight to an admin, who can ban the account</li>
             <li>3+ disputes in 30 days flags your account</li>
-            <li>Miss the 72h deadline → Helpr support decides; the payment stays held until then</li>
+            <li>Miss the 72h deadline → our team decides; the payment stays held until then</li>
           </ul>
         }
         warning
@@ -369,7 +369,7 @@ export const CommunityContent = () => (
             <li className="!list-none pl-0 pb-1 text-muted-foreground">These skip the strikes and go straight to an admin, who can ban the account for good. A ban is never automatic. A no-show follows its own ladder above.</li>
             <li><strong className="text-foreground">Fraud.</strong> Fake profiles, falsified completion photos, payment manipulation.</li>
             <li><strong className="text-foreground">Harassment or threats.</strong> Abusive language or intimidation.</li>
-            <li><strong className="text-foreground">Off-platform payments.</strong> Arranging payment outside Helpr.</li>
+            <li><strong className="text-foreground">Off-platform payments.</strong> Arranging payment outside the app.</li>
             <li><strong className="text-foreground">Identity fraud.</strong> Using someone else’s identity or fake ID.</li>
             <li><strong className="text-foreground">Dispute abuse.</strong> Filing false disputes to avoid paying.</li>
           </ul>
@@ -415,7 +415,7 @@ export const CommunityContent = () => (
         title="How we detect violations"
         body={
           <>
-            <p><strong className="text-foreground">GPS proximity check-in:</strong> Within 500 ft of the job location.</p>
+            <p><strong className="text-foreground">Arrival check:</strong> The app checks that the Helpr is within 500 ft of the job, or the person who posted confirms they arrived.</p>
             <p><strong className="text-foreground">In-app chat scanning:</strong> Real-time detection of off-platform payment attempts (Venmo, CashApp, phone numbers, etc.).</p>
             <p><strong className="text-foreground">Automated flags:</strong> Jobs completed under 15 min, missing GPS check-ins, repeated disputes on a single account.</p>
           </>
@@ -432,13 +432,11 @@ export const CommunityContent = () => (
     >
       <PolicyRowItem
         icon={Receipt}
-        title="Helpr (the platform)"
+        title="How taxes work here"
         body={
           <>
-            <p><strong className="text-foreground">1099-K (2025 and later):</strong> Federal threshold is {form1099kGrossLabel()} AND {FORM_1099K_TRANSACTION_THRESHOLD}+ transactions, restored by the One Big Beautiful Bill, which repealed the planned $2,500 and $600 step-downs. Louisiana follows federal.</p>
-            <p><strong className="text-foreground">1099-NEC (2026):</strong> Threshold raised from $600 to $2,000.</p>
-            <p><strong className="text-foreground">Marketplace facilitator:</strong> Above $100,000 LA gross revenue, Helpr collects and remits sales tax as the marketplace facilitator. Louisiana taxes only the services its law lists in La. R.S. 47:301.3 (such as repairing a movable item, and cleaning carpets, rugs, furniture or clothes), so tax applies to the job’s labor line on those jobs only. Most jobs are not taxed (house cleaning, yard work, moving, errands, pet care and delivery are not on the list).</p>
-            <p><strong className="text-foreground">LDR e-filing mandate:</strong> All LA withholding and sales tax returns filed electronically as of Jan 1, 2026.</p>
+            <p><strong className="text-foreground">1099-K:</strong> Stripe sends you this tax form if you are paid more than {form1099kGrossLabel()} and get more than {FORM_1099K_TRANSACTION_THRESHOLD} payments in a year.</p>
+            <p><strong className="text-foreground">Sales tax:</strong> Above $100,000 in Louisiana sales, Louisiana Helpr collects and pays the sales tax, as state law asks. The rate depends on where the job is. Louisiana taxes only the services its law lists in La. R.S. 47:301.3 (such as repairing a movable item, and cleaning carpets, rugs, furniture or clothes), so tax applies to the job’s labor line on those jobs only. Most jobs are not taxed (house cleaning, yard work, moving, errands, pet care and delivery are not on the list).</p>
             <p><strong className="text-foreground">Worker classification:</strong> Helprs qualify as independent contractors under the Economic Reality Test.</p>
           </>
         }
@@ -448,7 +446,7 @@ export const CommunityContent = () => (
         title="Job posters"
         body={
           <>
-            <p><strong className="text-foreground">Sales tax:</strong> Helpr collects on your behalf and remits to the state.</p>
+            <p><strong className="text-foreground">Sales tax:</strong> Most jobs have none. If yours does, you see it before you pay, and we send it to the state for you.</p>
             <p><strong className="text-foreground">No payroll obligations:</strong> Workers are independent contractors. No withholding required.</p>
           </>
         }
@@ -458,17 +456,12 @@ export const CommunityContent = () => (
         title="Helprs (workers)"
         body={
           <>
-            <p><strong className="text-foreground">Self-employment tax:</strong> Full 15.3% (Social Security + Medicare) on Helpr earnings.</p>
-            <p><strong className="text-foreground">Income tax:</strong> Report all Helpr income on state and federal returns.</p>
-            <p><strong className="text-foreground">Quarterly estimates:</strong> Significant earnings may require quarterly estimated payments to IRS and LDR.</p>
+            <p><strong className="text-foreground">Self-employment tax:</strong> Full 15.3% (Social Security + Medicare) on what you earn from jobs.</p>
+            <p><strong className="text-foreground">Income tax:</strong> Report all your job income on state and federal returns.</p>
+            <p><strong className="text-foreground">Quarterly estimates:</strong> Significant earnings may require quarterly estimated payments to the IRS and the state.</p>
           </>
         }
         warning
-      />
-      <PolicyRowItem
-        icon={Receipt}
-        title="Louisiana parish rates"
-        body={<p>LA parishes collect their own sales taxes. Helpr applies the correct rate based on job location.</p>}
       />
       <PolicyRowItem
         icon={AlertTriangle}
@@ -478,7 +471,7 @@ export const CommunityContent = () => (
     </PolicySection>
 
     <HideOnSearch>
-      <PolicyFooter updated={LAST_UPDATED.community} />
+      <PolicyFooter updated={LAST_EDITED.community} />
     </HideOnSearch>
   </div>
 );

@@ -17,7 +17,7 @@
  * - DB2: the seller-delivery "Do you have it?" says the seller is paid after the 24-hour refund window, like porch/door.
  *
  * @mutate src/pages/info/legal/CommunitySection.tsx | <li>False or frivolous disputes go straight to an admin, who can ban the account</li> | <li>False or frivolous disputes = immediate ban</li>
- * @mutate src/pages/info/legal/CommunitySection.tsx | <li>Miss the 72h deadline → Helpr support decides; the payment stays held until then</li> | <li>Ignore the 72h deadline → payment releases, no exceptions</li>
+ * @mutate src/pages/info/legal/CommunitySection.tsx | <li>Miss the 72h deadline → our team decides; the payment stays held until then</li> | <li>Ignore the 72h deadline → payment releases, no exceptions</li>
  * @mutate src/pages/info/legal/CommunitySection.tsx | title="Straight to an admin (skip the ladder)" | title="Immediate ban offenses (skip the ladder)"
  * @mutate src/pages/info/legal/CommunitySection.tsx |             <li><strong className="text-foreground">Fraud.</strong> |             <li><strong className="text-foreground">No-show.</strong> Accepting a job and not showing up.</li><li><strong className="text-foreground">Fraud.</strong>
  * @mutate src/pages/info/legal/TermsSection.tsx | Missed the 24-hour checkout on an accepted offer: | Missed the 48-hour checkout:

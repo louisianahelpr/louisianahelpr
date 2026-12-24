@@ -291,10 +291,10 @@ export const enFrontDoor = {
   // Walk 12-1 #23: the public header's logo link
   "fd.nav.helprHome": "Louisiana Helpr home",
   // Walk 12-1 #74: one-time dialogs in Spanish (TermsReconsentDialog, BirthdayPopup, SmsPhonePromptDialog).
-  "fd.terms.title": "Please take a moment to re-agree",
-  "fd.terms.bodyLead": "We’ve made a material update to our",
+  "fd.terms.title": "Our Terms have changed",
+  "fd.terms.bodyLead": "We changed our",
   "fd.terms.tos": "Terms of Service",
-  "fd.terms.bodyTail": ". Tap I agree to continue using Helpr.",
+  "fd.terms.bodyTail": ". Please read them. To keep using Louisiana Helpr, choose I agree.",
   "fd.terms.agree": "I agree",
   "fd.terms.saving": "Saving…",
   "fd.terms.failed": "Couldn’t record your acceptance. Try again.",

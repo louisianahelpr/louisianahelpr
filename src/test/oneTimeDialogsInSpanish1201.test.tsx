@@ -1,5 +1,5 @@
 /**
- * Audit 12-1 Medium #74 (dialogs half): in Español the Terms re-consent gate ("Please take a moment to re-agree",
+ * Audit 12-1 Medium #74 (dialogs half): in Español the Terms re-consent gate ("Our Terms have changed",
  * "I agree", its failure toasts), the birthday card ("Happy birthday, Hallie", "Thank you") and the text-alerts ask
  * ("Turn on texts so you don't miss updates", its line, "Not now") were English. Each reads enFrontDoor/esFrontDoor
  * ("fd.terms.*", "fd.bday.*", "fd.sms.*") through wordInLang; English members read the old words. (Train walk2 12-1
@@ -8,7 +8,7 @@
  * main.tsx). AccountChoiceDialog is Spanish on main already (round-2 train).
  *
  * @mutate src/components/BirthdayPopup.tsx | wl("fd.bday.title", `Happy birthday, ${firstName}`, { name: firstName }) | `Happy birthday, ${firstName}`
- * @mutate src/components/TermsReconsentDialog.tsx |           title={wl("fd.terms.title", "Please take a moment to re-agree")} |           title="Please take a moment to re-agree"
+ * @mutate src/components/TermsReconsentDialog.tsx |           title={wl("fd.terms.title", "Our Terms have changed")} |           title="Our Terms have changed"
  * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx | wl("fd.sms.notNow", "Not now") | "Not now"
  */
 import { afterEach, describe, expect, it } from "vitest";

@@ -233,6 +233,12 @@ const EXPECTED_LANDING: Record<string, string> = {
   // (edc5d2df81): DeclutterMovePage forwards to Sell a bunch in moving mode
   // (/declutter/sell?mode=moving). UI sweep 41866118018 flagged the bounce.
   "/declutter/move": "/declutter/sell",
+
+  // Instant book is off for everyone (switch 'instant_book', owner 11-01), so
+  // its old tab link forwards to Jobs settings instead of a blank tab (Q2647,
+  // FTU-1603, useInstantBookTabRedirect). Keyed on the full URL so every other
+  // /profile tab is still held to /profile. UI sweep 51666491851 flagged it.
+  "/profile?tab=instant_book": "/jobs/settings",
 };
 
 /**

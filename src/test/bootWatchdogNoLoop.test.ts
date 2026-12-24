@@ -19,6 +19,7 @@
 // @mutate index.html |           if (typeof location.pathname !== "string") return; |           void 0;
 // @mutate index.html |           if (count >= SCHEDULE.length) return -1; |           if (false) return -1;
 // @mutate index.html |            if (!writeAttempt(st.count + 1) && (st.count > 0 \|\| recentRecoveryReload())) { |            if (!writeAttempt(st.count + 1) && false) {
+// @mutate index.html |           noteFailed(u.pathname);\n          if (fired) return; |           if (fired) return;
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -112,5 +113,28 @@ describe("index.html boot watchdog: no reload loop", () => {
     expect(rows().length).toBeGreaterThan(0);
     expect(rows()[0].tags.kind).toBe("boot-stall");
     expect(rows()[0].url).toBe("/sponsor");
+  });
+
+  it("every boot file failed: Try again refetches all of them, not only the first", async () => {
+    // e2e-journeys 51059397757, webkit /login and /home: seven files failed, one was refetched, and WebKit replayed
+    // its remembered failure for the other six, so Try again brought the same card back.
+    sessionStorage.setItem("helpr_chunk_reload_at", String(Date.now()));
+    sessionStorage.setItem("helpr_chunk_reload_count", "4");
+    const files = ["/assets/index-stuck.js", "/assets/react-vendor-a.js", "/assets/app-shared-b.js"];
+    document.head.insertAdjacentHTML(
+      "beforeend",
+      files.slice(1).map((f) => `<link rel="modulepreload" href="${f}" />`).join("") +
+        '<link rel="modulepreload" href="/assets/page-c.js" data-lh-page-preload />',
+    );
+    new Function(watchdog.body)();
+    const els = [...document.head.querySelectorAll("script[src], link[rel=modulepreload]")];
+    expect(els).toHaveLength(4);
+    els.forEach((el) => el.dispatchEvent(new Event("error")));
+    els.forEach((el) => el.dispatchEvent(new Event("error")));
+    const refetched = () =>
+      fetchMock.mock.calls.filter(([, init]) => (init as RequestInit)?.cache === "reload").map(([url]) => String(url));
+    expect(refetched(), "nothing before the tap").toEqual([]);
+    document.getElementById("boot-retry")!.click();
+    expect(refetched().sort()).toEqual([...files].sort());
   });
 });

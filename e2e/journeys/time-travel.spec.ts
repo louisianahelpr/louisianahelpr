@@ -223,20 +223,20 @@ test.describe("time travel · deployed app, real backend, moved browser clock", 
     const today = centralDate(0);
     const cases: Array<[string, string, Date, RegExp]> = [
       ["ct-1659", CT, ct(today, "16:59"), /free until 5:00 PM/],
-      ["ct-1700", CT, ct(today, "17:00"), /Today's hours ended at 5:00 PM/],
+      ["ct-1700", CT, ct(today, "17:00"), /Your hours ended at 5:00 PM/],
       // 2:59 PM in Los Angeles is 4:59 PM in Louisiana: still inside today's hours.
       ["pt-1459", PT, ct(today, "16:59"), /free until 5:00 PM/],
-      ["pt-1500", PT, ct(today, "17:00"), /Today's hours ended at 5:00 PM/],
+      ["pt-1500", PT, ct(today, "17:00"), /Your hours ended at 5:00 PM/],
       // 11:30 PM in LA is 1:30 AM the NEXT day in Louisiana: still "ready", not "ended".
       // (Every day of this grid ends at 17:00, so this proves the zone, not the weekday.)
       // Area 04 #7 (2026-11-18): before the grid's start the row says when today's hours start, not "free until".
       ["pt-2330-previous-day", PT, ct(centralDate(1), "01:30"), /Your hours today start at 9:00 AM/],
       // Fall-back Sunday (clocks 2→1 AM): 5 PM is 23:00Z, not 22:00Z.
       ["dst-fall-1659", CT, new Date("2026-11-01T22:59:00Z"), /free until 5:00 PM/],
-      ["dst-fall-1700", CT, new Date("2026-11-01T23:00:00Z"), /Today's hours ended at 5:00 PM/],
+      ["dst-fall-1700", CT, new Date("2026-11-01T23:00:00Z"), /Your hours ended at 5:00 PM/],
       // Spring-forward Sunday 2027-03-14: 5 PM CDT is 22:00Z.
       ["dst-spring-1659", CT, new Date("2027-03-14T21:59:00Z"), /free until 5:00 PM/],
-      ["dst-spring-1700", CT, new Date("2027-03-14T22:00:00Z"), /Today's hours ended at 5:00 PM/],
+      ["dst-spring-1700", CT, new Date("2027-03-14T22:00:00Z"), /Your hours ended at 5:00 PM/],
     ];
     for (const [name, tz, at, want] of cases) {
       const { ctx, page } = await openAt(browser, request, tz, at);
@@ -684,11 +684,11 @@ test.describe("time travel · deployed app, real backend, moved browser clock", 
     // a narrow no-break space before "AM", hence \s.
     const opensDay = new Intl.DateTimeFormat("en-US", { timeZone: CT, weekday: "short" }).format(ct(dayBefore, "12:00"));
     await helperAt(CT, new Date(ct(dayBefore, "00:00").getTime() - 4 * 3_600_000), new RegExp(`Confirm opens at the start of ${opensDay}\\.`), false, "before-open"); // the clock panel since Q1399 (#2609)
-    await helperAt(CT, openMorning, new RegExp(`Confirm by .* 8:00 AM \\(${hoursLeft(openMorning)}h left\\)`), true, "open-morning");
-    await helperAt(CT, dayOf, new RegExp(`Confirm by .* 8:00 AM \\(${hoursLeft(dayOf)}h left\\)`), true, "day-of");
+    await helperAt(CT, openMorning, new RegExp(`Confirm by .* 8:00 AM \\(${hoursLeft(openMorning)}h 0m left\\)`), true, "open-morning");
+    await helperAt(CT, dayOf, new RegExp(`Confirm by .* 8:00 AM \\(${hoursLeft(dayOf)}h 0m left\\)`), true, "day-of");
     await helperAt(CT, ct(date, "08:30"), /Confirmation is past due/, true, "past-deadline");
     // An instant, not a wall clock: 9:00 AM Central is 7:00 AM in Los Angeles.
-    await helperAt(PT, openMorning, new RegExp(`\\(${hoursLeft(openMorning)}h left\\)`), true, "pt-open-morning");
+    await helperAt(PT, openMorning, new RegExp(`\\(${hoursLeft(openMorning)}h 0m left\\)`), true, "pt-open-morning");
   });
 
   test("membership: a leftover Pro row never brings the retired plans back, before or after its end", async ({

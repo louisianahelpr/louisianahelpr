@@ -154,6 +154,7 @@ describe("Q4-95 Declutter: after payment, order status and handover", () => {
     wrap(<ProblemPhotos paths={["u1/declutter/problem/o1/0.jpg"]} />);
     expect(await screen.findByText(enDeclSell["dpr.photosErr"])).toBeInTheDocument();
     const views = readFileSync(join(root, "src/components/declutter/DeclutterHandoverViews.tsx"), "utf8");
+    expect(views.length).toBeGreaterThan(30000);
     expect(views).toContain("<DeclutterProblemDecided orderId={order.orderId} side={order.side} errorShownBelow={body} />");
     for (const k of ["dpr.loadErr", "dpr.photosErr"] as const) expect(esDeclSell[k]).not.toBe(enDeclSell[k]);
     expect(esDeclPanels["dns.loadErr"]).not.toBe(enDeclBuy["dns.loadErr"]);

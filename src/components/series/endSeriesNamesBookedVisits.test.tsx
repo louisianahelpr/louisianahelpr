@@ -1,6 +1,7 @@
 /**
  * JOB-533 (audit 1216): the poster's End series confirm said "Visits already booked stay on the calendar"; how many
  * were already paid came only in the toast AFTER ending. The confirm names them first.
+ * @mutate src/components/series/EndSeriesControl.tsx | .eq("parent_job_id", jobId) | .eq("id", jobId)
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

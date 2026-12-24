@@ -68,7 +68,9 @@ describe("the guide's first screen in the HTML (audit 11-30 #9)", () => {
     expect(imgs.slice(0, GUIDE_SHELL_PRELOADS).every((i) => i.getAttribute("loading") === "eager")).toBe(true);
     expect(out!.preloads.map((p) => p.href)).toEqual(["/p0.webp", "/p1.webp", "/p2.webp", "/p3.webp"]);
     const empty = rendered(0);
-    for (const li of [...empty.querySelectorAll("[data-gift-pick]")]) li.remove();
+    const picks = [...empty.querySelectorAll("[data-gift-pick]")];
+    expect(picks).toHaveLength(1);
+    for (const li of picks) li.remove();
     expect(trimGuideMarkup(empty)).toBeNull();
   });
 

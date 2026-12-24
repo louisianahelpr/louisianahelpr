@@ -2,6 +2,7 @@
  * Fix queue 12-03, Q4-45 + Q4-92 (Declutter cart and checkout, order chats in Messages, the full legal text).
  * One test per finding, named with its id. PGlite proofs for the two migrations:
  *   src/test/pglite/q4-45CardSavedNotice.pglite.mjs (DEC-150), src/test/pglite/q4-45FirstScreenLeavesOutOwn.pglite.mjs (DEC-013).
+ * @mutate src/lib/declutter/tabs.ts | for (const [k, lines] of groupCartLines(waiting).bySeller) checkouts.set(k, lines); | for (const l of waiting) checkouts.set(l.seller_id ?? l.line_id, [l]);
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";

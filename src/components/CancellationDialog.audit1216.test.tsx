@@ -7,6 +7,7 @@
  * - JOB-444: a crew's refund-in-the-notice is not worded like an error; no "escrow".
  * - JOB-445: the "told and paid" line never starts with "the Helpr" and is plural for a crew.
  * - JOB-446: an offer out to a named Helpr says their offer is taken back, under "Before Lexi accepts".
+ * @mutate src/components/cancellationDialog/CancelDialogNotices.tsx | return "After the start time"; | return "Within 2 hours of the start";
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, waitFor, cleanup } from "@testing-library/react";

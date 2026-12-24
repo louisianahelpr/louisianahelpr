@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { test, expect, assertHealthy, getSession, newUserContext, sessionsAvailable } from "./fixtures";
 import { clearJobPostDraft } from "./jobPostDraft";
-import { fillJobDetails } from "./postJobForm";
+import { fillJobDetails, openFold } from "./postJobForm";
 import { filteredOut, rotationFor, scenarioTitle } from "./scenarios";
 
 /**
@@ -37,6 +37,7 @@ const rotation = rotationFor(9);
 const title = scenarioTitle({ journey: "recurring-picker", persona: "poster-only", state: "approved", rotation, outcome: "smooth" });
 
 async function checkPicker(page: Page, width: number) {
+  await openFold(page, "post-job-more-options");
   const repeats = page.getByRole("radio", { name: "Repeats", exact: true });
   await repeats.waitFor({ timeout: 20_000 });
   await repeats.click();

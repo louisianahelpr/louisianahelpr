@@ -122,6 +122,7 @@ describe("Q4-06 share price", () => {
   ];
   it("JOB-150 FTU-0251 FTU-0364: the share text price is the link preview's take-home, with the town", () => {
     expect(TIER_PERKS.free.platformFeePercent).toBe(12);
+    expect(new Set(cases.map(([, job]) => shellTakeHomeDollars(job as never))).size).toBeGreaterThan(4);
     for (const [name, job] of cases) {
       const net = shellTakeHomeDollars(job as never);
       expect(shareTakeHomeDollars(job), name).toBe(net);

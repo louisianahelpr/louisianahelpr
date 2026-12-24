@@ -1,5 +1,7 @@
 /**
  * Jobs deep audit 12-03, lane job-02 (audit-ml-1216): small copy and logic guards. Each block names its finding.
+ *
+ * @mutate src/lib/i18n/enJobsHelpr.ts | Pays extra to get it done fast. The price you see includes it. | Pays extra on top of the price to get it done fast.
  */
 import { describe, it, expect, vi } from "vitest";
 import { enJobsHelpr as en } from "@/lib/i18n/enJobsHelpr";

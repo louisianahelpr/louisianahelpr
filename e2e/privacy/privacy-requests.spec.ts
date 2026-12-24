@@ -338,7 +338,7 @@ test("privacy requests: create -> export -> delete -> purged, on a disposable se
     await page.goto("/profile");
     await assertHealthy(page, "profile landing");
     await page.getByRole("button", { name: "Delete account" }).click();
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Continue" }).click();
     await page.getByRole("textbox", { name: /Type DELETE to confirm account deletion/ }).fill("DELETE");
     // A3-I5 (owner 2026-10-29): the delete asks for the password first.
     const reauth = countDeletePasswordAsReauth(page);
@@ -481,7 +481,9 @@ test("privacy requests: an INCOMPLETE profile deletes itself from /complete-prof
         });
         await test.step("delete from /complete-profile: Delete account -> Continue -> DELETE -> Delete my account", async () => {
           await page.getByRole("button", { name: "Delete account" }).click();
-          await page.getByRole("button", { name: "Continue" }).click();
+          // In the dialog: the consent form behind it has its own Continue, disabled until its boxes are ticked. The
+          // dialog loads lazily, so an unscoped lookup took that one and waited on it (run 46988347527, 2026-12-02).
+          await page.getByRole("alertdialog").getByRole("button", { name: "Continue" }).click();
           await page.getByRole("textbox", { name: /Type DELETE to confirm account deletion/ }).fill("DELETE");
           const reauth = countDeletePasswordAsReauth(page);
           await page.getByLabel("Your password").fill(PASSWORD);

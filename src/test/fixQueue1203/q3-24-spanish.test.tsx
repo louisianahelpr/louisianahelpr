@@ -73,10 +73,10 @@ describe("Q3-24 FTU-1369: the money pages in Spanish", () => {
       [enMoneyPages, esMoneyPages, "mny.x."],
       [enAccount, esAccount, "gc.x."],
     ];
-    let n = 0;
+    const read: string[] = [];
     for (const [en, esPart, prefix] of pairs) {
       for (const k of Object.keys(en).filter((key) => key.startsWith(prefix))) {
-        n++;
+        read.push(k);
         expect((es as Record<string, string>)[k], k).toBe(esPart[k]);
         expect(esPart[k], `${k} still English`).not.toBe(en[k]);
         expect(placeholders(esPart[k]), k).toEqual(placeholders(en[k]));
@@ -85,7 +85,7 @@ describe("Q3-24 FTU-1369: the money pages in Spanish", () => {
         expect(esPart[k], k).not.toContain("—");
       }
     }
-    expect(n).toBeGreaterThan(80);
+    expect(read.length).toBeGreaterThan(136);
   });
 
   it("FTU-1369: the owed line reads Spanish", async () => {
@@ -194,6 +194,9 @@ describe("Q3-24 FTU-1369: the money pages in Spanish", () => {
     // A job someone titled "Payment" is their words, not ours.
     expect(w("job", "Payment")).toBe("Payment");
     expect(payoutLineWord("other", "Payment", "en")).toBe("Payment");
-    expect(src("src/pages/profile/PayoutHistory.tsx")).toContain("{payoutLineWord(l.kind, l.label, lang)}");
+    // The line with a link (its text and its title) and the line without one: all three, and no bare English label.
+    const page = src("src/pages/profile/PayoutHistory.tsx");
+    expect(page.split("{payoutLineWord(l.kind, l.label, lang)}")).toHaveLength(4);
+    expect(page).not.toContain("{l.label}");
   });
 });

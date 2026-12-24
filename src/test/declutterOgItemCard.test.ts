@@ -48,6 +48,7 @@ describe("site polish E: a Declutter item's link image is safe at 1:1 and 1.91:1
     expect(r.headers.get("vercel-cdn-cache-control")).toBe("public, s-maxage=600, stale-while-revalidate=600");
     expect(r.body.subarray(1, 4).toString("latin1")).toBe("PNG");
     expect([r.body.readUInt32BE(16), r.body.readUInt32BE(20)]).toEqual([1200, 630]);
+    expect(r.fetched).toHaveLength(2);
     expect(r.fetched).toEqual([`${SB}/rest/v1/rpc/declutter_public_item_card`, `${SB}/functions/v1/shop-photo?id=${PHOTO}&kind=declutter&w=640`]);
   }, 60_000);
 
@@ -87,5 +88,14 @@ describe("site polish E: a Declutter item's link image is safe at 1:1 and 1.91:1
     expect(src).toMatch(/objectFit: "cover", opacity: 0\.25 \}/);
     expect(ogItemImageUrl("https://x", "nope", PHOTO)).toBeNull();
     expect(ogItemPhotoUrl(SB, "nope")).toBeNull();
+  });
+
+  it("api/share.ts points the item page at this card, not at shop-photo's cover crop", () => {
+    const share = blankComments(readFileSync(resolve("api/share.ts"), "utf8"));
+    const start = share.indexOf("function itemImage(");
+    expect(start).toBeGreaterThan(-1);
+    const fn = share.slice(start, share.indexOf("\n}", start));
+    expect(fn).toContain("const url = ogItemImageUrl(SITE_ORIGIN, itemId, id);");
+    expect(fn).not.toContain("shop-photo");
   });
 });

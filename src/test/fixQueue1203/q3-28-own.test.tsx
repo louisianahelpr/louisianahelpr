@@ -33,6 +33,7 @@ describe("V-194: own public page says what it is and how to fill it in (Q3-28)",
 
   it("V-194: the note sits only on your own page, and both lines have Spanish with no em dash", () => {
     const src = readFileSync(join(__dirname, "../../pages/user/UserProfile.tsx"), "utf8");
+    expect(src.length).toBeGreaterThan(20000);
     expect(src).toContain("{isOwnProfile && profile && <OwnProfilePreviewNote");
     for (const k of ["yp.own.previewNote", "yp.own.fillIn"] as const) {
       expect(esYourPage[k]).toBeTruthy();

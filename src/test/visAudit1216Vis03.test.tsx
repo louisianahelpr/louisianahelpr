@@ -1,6 +1,7 @@
 /**
  * Visual audit 12-3, lane vis-03 (fix run 12-16): Inbox notifications, the chat thread, the payment return page, the
  * tip page, You and Money. One guard per finding id.
+ * @mutate src/lib/i18n/enNotifications.ts | "notif.more": "Read more" | "notif.more": "More"
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

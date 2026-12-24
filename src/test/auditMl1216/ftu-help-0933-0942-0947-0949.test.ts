@@ -5,6 +5,8 @@
  *   FTU-0947: a new Helpr learns what happens after the hire (address, ID and payout setup, arrival confirmation).
  *   FTU-0949: a no-show refund is full, every cent (posterCancelSplit.ts noShowFullRefund), in both no-show answers.
  * Spanish twins carry the same answers.
+ *
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | repairing a movable item, like an appliance | auto and appliance repair, like an appliance
  */
 import { describe, expect, it } from "vitest";
 import { COMMON_PROBLEMS, FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";

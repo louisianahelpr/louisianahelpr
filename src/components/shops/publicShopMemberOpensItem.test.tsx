@@ -2,6 +2,8 @@
  * FTU-1599: on a public shop page a signed-out guest could tap an item to read its photos and description, but a
  * signed-in member Shops isn't open to got static cards. Everyone can open the item sheet now; a member's footer says
  * ordering opens soon, with no sign-up button.
+ *
+ * @mutate src/components/shops/PublicShopItemSheet.tsx | {t("shb.pub.opensSoon")} | {t("shb.pub.signUp")}
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

@@ -94,6 +94,7 @@ describe("Q5-128", () => {
     const isPlayer = (name: string) => /player|toniebox 2 starter/i.test(name);
     const addOns = picks.filter((p) => /\btonies?\b|yoto/i.test(p.name) && !isPlayer(p.name));
     expect(addOns.map((p) => p.name).sort()).toEqual(["Yoto Sing with Numberblocks Audio Card", "tonies Numberblocks Pocket Tonies", "tonies Numberblocks Tonieplay Game (needs Toniebox 2)"]);
+    expect(addOns).toHaveLength(3);
     for (const p of addOns) expect(row(p, "numberblocks").needs, p.name).toMatch(/^Needs .+ \(sold separately\)$/);
     const byName = (n: string) => picks.find((p) => p.name === n)!;
     expect(row(byName("tonies Numberblocks Pocket Tonies"), "numberblocks").needs).toBe("Needs a Toniebox (sold separately)");

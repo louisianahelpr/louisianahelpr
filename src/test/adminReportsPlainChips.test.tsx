@@ -1,6 +1,7 @@
 /**
  * JOB-593: the Reports queue chip said "23h to SLA" / "2d overdue", review reports wore a Clock, and Jobs, Declutter,
  * Shops and Homes reports could not be told apart. JOB-595: the dispute card's over-5-days badge said "Chargeback risk".
+ * @mutate src/components/admin/adminReports/reportRowBits.tsx | label: `Answer within ${ | label: `SLA in ${
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";

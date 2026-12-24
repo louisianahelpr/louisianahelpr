@@ -309,6 +309,7 @@ describe("fix queue 12-03 Q1-11 (money doors)", () => {
     expect(moneyCalls()).toBe(0);
     const sent = heldNotices();
     expect(sent.map((r) => r.user_id).sort()).toEqual([POSTER, HELPR].sort());
+    expect(sent).toHaveLength(2);
     for (const r of sent) {
       expect(r.message).toBe("Our team is finishing this refund. The payment stays on hold until then.");
       expect(r.job_id).toBe(JOB);

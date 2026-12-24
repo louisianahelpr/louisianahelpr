@@ -86,6 +86,7 @@ describe("SHO-353: any service can be done at the buyer's place, and the address
     const MIGS = resolve(ROOT, "supabase/migrations");
     const withCheck = readdirSync(MIGS).filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /shop_order_lines_at_buyer_(?:fabric|service)/.test(blankSqlComments(readFileSync(resolve(MIGS, f), "utf8"))));
+    expect(withCheck.length).toBeGreaterThan(1);
     const sql = blankSqlComments(readFileSync(resolve(MIGS, withCheck[withCheck.length - 1]), "utf8"));
     expect(sql).toMatch(/DROP CONSTRAINT IF EXISTS shop_order_lines_at_buyer_fabric;/);
     expect(sql).toMatch(/ADD CONSTRAINT shop_order_lines_at_buyer_service\s+CHECK \(NOT at_buyer OR kind = 'service'\);/);

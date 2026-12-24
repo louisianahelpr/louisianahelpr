@@ -1,3 +1,4 @@
+// @mutate src/pages/user/RatingBreakdown.tsx | count: counts ? counts[star as 1 \| 2 \| 3 \| 4 \| 5] : reviews | count: reviews
 /** JOB-397: the rating breakdown counts every counted review (the server's histogram), not the first page of 20. */
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";

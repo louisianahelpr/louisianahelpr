@@ -20,6 +20,7 @@ const chunks = readdirSync(DIR).filter((f) => f.endsWith(".json")).map((f) => ({
 
 describe("budget sections hold no pick over their cap (gg-live-1120)", () => {
   it("every priced pick in a budget section, on every guide, costs at most the section's cap", () => {
+    expect(chunks.length).toBeGreaterThan(57);
     let checked = 0;
     const over: string[] = [];
     for (const { slug, picks } of chunks) for (const p of picks) {

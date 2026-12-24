@@ -1,6 +1,8 @@
 /**
  * JOB-484: auto-resolve-disputes runs hourly, so stuck settlements reach an admin within about an hour (its own
  * STUCK_SPLIT_MINUTES) and the 72-hour clock escalates on time. The newest schedule for the job wins.
+ *
+ * @mutate supabase/migrations/20261217110610_auto_resolve_disputes_hourly.sql | schedule := '53 * * * *'); | schedule := '53 3 * * *');
  */
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
@@ -11,7 +13,9 @@ const DIR = resolve(__dirname, "../../supabase/migrations");
 describe("JOB-484 auto-resolve-disputes cadence", () => {
   it("the newest migration that schedules it runs it every hour", () => {
     let newest: { file: string; schedule: string } | null = null;
-    for (const f of readdirSync(DIR).filter((x) => x.endsWith(".sql")).sort()) {
+    const files = readdirSync(DIR).filter((x) => x.endsWith(".sql")).sort();
+    expect(files.length).toBeGreaterThan(2000);
+    for (const f of files) {
       const sql = readFileSync(resolve(DIR, f), "utf8");
       if (!sql.includes("auto-resolve-disputes")) continue;
       const m =

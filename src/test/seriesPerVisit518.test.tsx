@@ -3,6 +3,7 @@
  * - The feed row says it repeats at every width (the chip was `hidden` below 400px).
  * - The money chip tells a screen reader " a visit" (the figure stays alone on screen, owner 2026-11-27).
  * - The job sheet says "for each visit · N visits" under the Helpr's pay.
+ * @mutate src/components/dashboard/JobPrice.tsx | {perVisit && <span className="sr-only" data-per-visit=""> | {<span className="sr-only" data-per-visit="">
  */
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";

@@ -17,6 +17,7 @@ describe("SHO-100: custom-order words match the one choice that exists", () => {
     for (const k of ["shb.edit.quotesHint", "shb.edit.quotesServicesHint"] as const) {
       expect(enShopsBrowse[k], k).toMatch(/pay in full when they accept it/);
       expect(enShopsBrowse[k], k).not.toMatch(/Shop tab/);
+      expect(esShopsBrowse[k].length, k).toBeGreaterThan(100);
       expect(esShopsBrowse[k], k).not.toMatch(/pestaña Tienda/);
     }
   });

@@ -1,3 +1,4 @@
+// @mutate src/components/dashboard/JobCard.tsx | { precise: false }, |
 /** JOB-022: the feed card asks useDrivingTime for the heuristic only, so 25 cards never load MapKit or route. */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

@@ -379,12 +379,13 @@ test.describe("Messages thread — fit, a11y and tap targets", () => {
   test(`${titleFor("tap-targets")} · every tap target in an open thread clears 44px`, poster("tap-targets", async ({ page, t }) => {
     await gotoMessages(page);
     await openFirstThread(page, t);
-    // The card's tracker draws once the job read lands: wait for a step tip, so the sweep below measures them too.
-    await expect(page.locator("[data-step-tip]").first()).toBeVisible();
-
-    // F308: a thread with messages folds the deal card to its title row; open the tracker before measuring its tips.
-    const showProgress = page.locator('[data-testid="deal-card"] [data-deal-expand]');
+    // The card's tracker draws once the job read lands. F308: a thread with messages folds the deal card to its title
+    // row, where no step tip is drawn, so wait for either, open the folded card, then require the tips the sweep measures.
+    const tip = page.locator("[data-step-tip]").filter({ visible: true }).first();
+    const showProgress = page.locator('[data-testid="deal-card"] [data-deal-expand]').filter({ visible: true }).first();
+    await expect(tip.or(showProgress).first()).toBeVisible();
     if (await showProgress.isVisible()) await showProgress.click();
+    await expect(tip, "the deal card's tracker drew no step tip").toBeVisible();
     const sweep = await page.evaluate(() => {
       const out: string[] = [];
       const stepTipsExcepted: string[] = [];

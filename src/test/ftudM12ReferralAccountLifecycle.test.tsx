@@ -126,6 +126,8 @@ describe("FTUD-198: Help's delete-account answer", () => {
   const en = FAQ_SECTIONS.flatMap((s) => s.items).find((i) => i.q === "Can I delete my account?")!.a;
   const es = FAQ_SECTIONS_ES.flatMap((s) => s.items).find((i) => i.q === "¿Puedo eliminar mi cuenta?")!.a;
   it("names the real place and covers Declutter and Shops", () => {
+    expect(FAQ_SECTIONS.flatMap((s) => s.items).length).toBeGreaterThan(45);
+    expect(FAQ_SECTIONS_ES.flatMap((s) => s.items).length).toBeGreaterThan(45);
     expect(en).toContain("below Log out");
     expect(en).not.toContain("under Your account");
     expect(en).toMatch(/Declutter sale or purchase/);

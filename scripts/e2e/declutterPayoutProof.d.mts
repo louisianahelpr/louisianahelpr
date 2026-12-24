@@ -46,3 +46,10 @@ export function restoreVerdict(
 ): { problems: string[]; others: string[] };
 export function closeAfterFailure(c: unknown, state: ProofState): Promise<void>;
 export function unlinkRun(c: unknown, state: ProofState): Promise<void>;
+/** How far back an owned order's hand-over is moved so the real release job picks it up. */
+export const AGE_HANDOVER_MS: number;
+/** Why this order's hand-over must not be moved back, or null when the run owns it. */
+export function ageOrderRefusal(
+  row: { id?: string; buyer_id?: string; seller_id?: string; is_seed?: boolean | null; status?: string; handed_over_at?: string | null; [k: string]: unknown } | null | undefined,
+  state: ProofState,
+): string | null;

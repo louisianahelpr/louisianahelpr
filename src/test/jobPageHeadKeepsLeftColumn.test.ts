@@ -29,6 +29,7 @@ describe("the job page is two real columns at computer size (F274a, Jobs audit 1
 
   it("the head, Details, the steps and the main parts are column 1; none spans both columns", () => {
     const left = ["data-job-head", "data-job-details", "data-job-steps", "data-job-main"];
+    expect((page.match(/\blg:col-start-1\b/g) ?? []).length).toBeGreaterThan(3);
     for (const m of left) {
       expect(classOf(m).split(/\s+/), m).toContain("lg:col-start-1");
       expect(classOf(m), m).not.toMatch(/col-span-2/);

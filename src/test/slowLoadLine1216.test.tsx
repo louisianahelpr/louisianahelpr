@@ -1,6 +1,7 @@
 /**
  * JOB-041: up to ~16 s of bones with no words on a slow connection. After 5 s still loading, a visible status line
  * says the connection looks slow; before that, nothing.
+ * @mutate src/pages/home/DashboardLoadingBody.tsx | setTimeout(() => setSlow(true), SLOW_LOAD_MS) | setTimeout(() => setSlow(true), 0)
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";

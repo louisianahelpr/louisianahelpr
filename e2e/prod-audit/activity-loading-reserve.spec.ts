@@ -83,6 +83,7 @@
 import { test, expect, type Browser, type Page, type TestInfo } from "../prodTest";
 import { getSession, type Session } from "./harness";
 import { AUTH_STORAGE_KEY } from "../journeys/fixtures";
+import { WORKING_CHIPS } from "../../src/lib/activityBuckets";
 
 /**
  * How far a placeholder row may differ from the row that replaces it.
@@ -155,8 +156,8 @@ interface Surface {
    * (`tabRowOpens`). Asserted on the loaded page, so the surface cannot go
    * quietly vacuous if the header stops opening the row.
    */
-  /** The loaded page must show the status boxes (Jobs > Posted / Working, 2026-10-19; five since the chip row: All and the
-   *  four buckets a list shows), whose bones the placeholder reserves. */
+  /** The loaded page must show the status boxes (Jobs > Posted / Working, 2026-10-19; one per WORKING_CHIPS; All carries
+   *  data-status-all instead), whose bones the placeholder reserves. */
   statusBoxes?: boolean;
   /**
    * A MEASURED row jump this surface is knowingly over ROW_BUDGET by, with the
@@ -425,7 +426,7 @@ for (const surface of SURFACES) {
           page.locator("[data-status-box]"),
           `${surface.name}: the loaded header shows no status boxes on ${surface.url} — ` +
             `this surface exists to measure their reservation, and measured nothing`,
-        ).toHaveCount(5);
+        ).toHaveCount(WORKING_CHIPS.length);
       }
 
       // VACUITY FLOOR, both frames. An empty set passes every comparison

@@ -1,6 +1,8 @@
 /**
  * JOB-400: a tapped tag is a pill, never typed into the "A few words" box, and a tag tapped BEFORE typing is still
  * saved as a tag (the card hands its caller "words, Tag", tags trailing, which reviewSubmitFields splits).
+ *
+ * @mutate src/components/reviewPanel/ReviewQuestionCard.tsx | onFeedback(composeReviewFeedback(e.target.value, picked)); | onFeedback(e.target.value);
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";

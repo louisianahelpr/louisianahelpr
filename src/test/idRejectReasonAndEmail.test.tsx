@@ -3,6 +3,7 @@
  * reason the admin must type was stored but never shown in the ID sheet. Now idv_reject emails the member with the
  * reason and a "Write to us" button, and the sheet's failed view shows the reason under its title (never the
  * ban-match line the IDV webhook writes).
+ * @mutate src/components/identity/IdentityCheckSheet.tsx | failNote && failNote !== ID_BAN_MATCH_REASON ? failNote : "" | failNote ?? ""
  */
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";

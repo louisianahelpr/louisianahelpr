@@ -19,6 +19,7 @@ describe("dispute evidence photos", () => {
     const big = sized("camera.jpg", 9 * 1024 * 1024);
     const small = sized("camera.jpg", 600_000);
     const { ready, tooBig } = await shrinkDisputePhotos([big], async () => small);
+    expect(ready).toHaveLength(1);
     expect(ready).toEqual([small]);
     expect(tooBig).toEqual([]);
   });

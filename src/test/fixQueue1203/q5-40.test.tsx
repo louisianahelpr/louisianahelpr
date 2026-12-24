@@ -3,6 +3,8 @@
  * DEC-564 V-190 V-191 DEC-552 DEC-549 DEC-555 DEC-560 DEC-558 DEC-553 (FTU-1723 skipped: too big).
  * DEC-553 and the DEC-549 trigger are proven in PGlite: src/test/pglite/declutterMoveReminderAddons.pglite.mjs
  * (NEW_MIGRATION=skip is red; 33 PASS with the migration). Here the migration text is pinned.
+ *
+ * @mutate src/components/declutter/MovingSaleBanner.tsx | movingSaleShareText(saleData.saleName, saleData.moveOutOn) | movingSaleShareText(null, saleData.moveOutOn)
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";

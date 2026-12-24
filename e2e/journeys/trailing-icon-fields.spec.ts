@@ -121,10 +121,10 @@ test(incompleteTitle, async ({ browser, request, journey }) => {
     await expect(addMore, "City, ZIP and About start behind Add more on the empty seed").toBeVisible();
     await addMore.click();
     await expect(page.locator("#zipCode")).toBeVisible({ timeout: 10_000 });
-    // First/last name are asked only when a provider gave no full name (owner
-    // 2026-10-26, CompleteProfile.tsx providerGaveName). The seed is an email
-    // sign-up WITH a full name (prod-seed.mjs), so the names block is absent.
-    await expect(page.getByTestId("complete-profile-names"), "the seed has a full name; Complete Profile must not ask it again").toHaveCount(0);
+    // The seed has no name (prod-seed.mjs), the one thing this form requires, so both name fields join the sweep.
+    await expect(page.getByTestId("complete-profile-names"), "the seed has no name; Complete Profile must ask for it").toBeVisible();
+    await page.locator("#firstName").fill("Seed");
+    await page.locator("#lastName").fill("Tester");
     await page.locator("#zipCode").fill("70528");
     await page.locator("#zipCode").blur();
     // The ZIP's ✓ draws only once the parish read answers, which on the "slow" rotation outlasted

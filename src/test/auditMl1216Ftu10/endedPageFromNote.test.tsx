@@ -2,6 +2,7 @@
  * FTU-1512 (first-time user audit 12-3): an old Black Friday / Small Business Saturday link lands on another page
  * (vercel.json, ENDED_PAGES_1129). The redirect now carries ?from=, and the page it opens says why in one dismissible
  * line under the banner. Without ?from, nothing is drawn.
+ * @mutate src/pages/info/GiftGuides.tsx | {endedFromText && !endedFromShut && ( | {endedFromText && (
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

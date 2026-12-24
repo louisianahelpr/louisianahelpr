@@ -2,6 +2,8 @@
  * JOB-588: in a member's admin Jobs tab, rows did not open the job, and a cancelled or refunded job showed money as
  * earned or spent ("+$90.00"). Each row now opens /admin?view=jobs&job=<id>, and only a completed job whose pay went
  * out (or is going out) carries a signed amount, and counts toward Earned.
+ *
+ * @mutate src/components/admin/userDetail/JobsTab.tsx | j.status === "completed" && ["released", "payout_pending"].includes(j.payment_status ?? ""); | j.status === "completed";
  */
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

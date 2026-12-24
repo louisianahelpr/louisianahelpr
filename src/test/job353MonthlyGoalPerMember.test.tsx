@@ -2,6 +2,8 @@
  * JOB-353: the monthly goal sat in raw localStorage under one global key: lost when iOS WebKit evicts localStorage,
  * and shared by every account on the device. It now lives in safeStorage under the member's own key, and the old
  * global value is adopted once (then removed) so it never shows on a second account.
+ *
+ * @mutate src/components/profile/MonthlyGoalCard.tsx | (userId ? `helpr_earnings_goal_${userId}` : LEGACY_GOAL_KEY) | LEGACY_GOAL_KEY
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

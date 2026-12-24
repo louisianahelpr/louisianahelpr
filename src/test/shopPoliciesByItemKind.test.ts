@@ -53,6 +53,7 @@ describe("SHO-160: the policy lines follow what the shop sells", () => {
 
   it("the newest shops_shop_policies returns the three flags; shop_extras_readable lets a member see a paused shop's", () => {
     const defs = effectiveDefs(join(process.cwd(), "supabase/migrations"));
+    expect(defs.size).toBeGreaterThan(2000);
     const pol = blankSqlComments(defs.get("shops_shop_policies")?.stmt ?? "");
     for (const k of ["has_dated_items", "has_preorders", "has_downloads"]) expect(pol, k).toContain(`'${k}'`);
     const ext = blankSqlComments(defs.get("shop_extras_readable")?.stmt ?? "");

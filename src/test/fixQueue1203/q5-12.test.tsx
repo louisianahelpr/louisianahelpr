@@ -156,6 +156,8 @@ describe("Q5-12", () => {
     for (const k of ["dof.cwBody", "dof.keepBundle", "dof.st.letGo.buyer", "dof.st.tookDown.seller"] as const) {
       expect([...esOfferCards[k].matchAll(/\{\w+\}/g)].map((m) => m[0]).sort()).toEqual([...enOfferCards[k].matchAll(/\{\w+\}/g)].map((m) => m[0]).sort());
     }
-    expect(Object.values({ ...enDeclOffers, ...enOfferCards }).join(" ")).not.toMatch(/—/);
+    const words = Object.values({ ...enDeclOffers, ...enOfferCards });
+    expect(words.length).toBeGreaterThan(200);
+    expect(words.join(" ")).not.toMatch(/—/);
   });
 });

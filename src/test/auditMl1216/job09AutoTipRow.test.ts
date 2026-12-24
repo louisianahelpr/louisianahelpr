@@ -1,3 +1,4 @@
+// @mutate src/pages/jobs/JobsSettings.tsx | "jset.auto-tip.releaseOn" : "jset.auto-tip.releaseOff" | "jset.auto-tip.releaseOff" : "jset.auto-tip.releaseOn"
 /** JOB-393: the Jobs settings "After a job" row says what is set, from the cached own profile. */
 import { describe, it, expect } from "vitest";
 import { autoTipRowDesc } from "@/pages/jobs/JobsSettings";

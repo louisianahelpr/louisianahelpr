@@ -10,6 +10,7 @@ import { PayoutSlot } from "./profileLanding/PayoutSlot";
 import { YourActivity } from "./profileLanding/YourActivity";
 import { YourPageLink } from "./YourPageLink";
 import { useMyPageHidden } from "./useMyPageHidden";
+import { ProfileSectionError } from "./ProfileSectionError";
 
 export function ProfileLanding({
   profile,
@@ -20,6 +21,8 @@ export function ProfileLanding({
   onSelectTab,
   onRequestDelete,
   onRequestLogout,
+  statsError = false,
+  onRetryStats,
 }: ProfileLandingProps) {
   useLanguage();
   const pageHidden = useMyPageHidden(profile?.handle);
@@ -41,6 +44,8 @@ export function ProfileLanding({
         reviewCount={reviewCount}
         pageHidden={pageHidden}
       />
+      {/* A failed ratings read left the card with no stars and no word about it, as if the member had no reviews. */}
+      {statsError && <ProfileSectionError section="your rating and reviews" onRetry={() => onRetryStats?.()} />}
 
       {/* ── Getting-started slot ─────────────────────────────────────
           The one thing that stands between a member and being hired: can we

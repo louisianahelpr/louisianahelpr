@@ -416,13 +416,15 @@ const ProfilePage = () => {
         {tab === "landing" ? (
           /* Landing scrolls inside a PullToRefreshWrapper so swiping
              down re-syncs the profile, Stripe status, stats + reviews. */
+          /* -mx-0.5 gives back the 2px side room the wrapper keeps for card edges, so the landing's
+             column starts where every other You tab's does. */
           <PullToRefreshWrapper
             ref={containerRef}
             pullDistance={pullDistance}
             refreshing={refreshing}
             isPulling={isPulling}
             canTrigger={canTrigger}
-            className="w-full page-measure mx-auto flex-1 min-h-0 flex flex-col gap-3 lg:gap-4 pb-safe-nav"
+            className="page-measure w-[calc(100%+4px)] -mx-0.5 flex-1 min-h-0 flex flex-col gap-3 lg:gap-4 pb-safe-nav"
           >
             <div className={`${PAGE_COLUMN} shrink-0 flex flex-col gap-3 lg:gap-4`}>
             <ProfileLanding

@@ -190,6 +190,7 @@ describe("SHO-352, SHO-354, SHO-355: the new words are in English and Spanish an
   const es: Record<string, string> = { ...esShopOrders, ...esShopsBrowse };
   const keys = ["sho.dl.openFailed", "sho.dl.reportedBuyer", "sho.dl.reportedShop", "shb.err.serviceNoDelivery", "shb.err.alreadyReported"];
   it("SHO-352, SHO-354, SHO-355: every new key has both languages, no em dash, no exclamation mark", () => {
+    expect(Object.keys(en).length).toBeGreaterThan(1141);
     for (const k of keys) {
       expect(en[k], k).toBeTruthy();
       expect(es[k], k).toBeTruthy();

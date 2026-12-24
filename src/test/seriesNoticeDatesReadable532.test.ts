@@ -2,6 +2,8 @@
  * JOB-532 (audit 1216): charge-recurring-visits told posters and Helprs '"Lawn care" on 2026-12-05 wasn't booked...'.
  * Every member-facing notice in the file names a visit through listVisitDates ("Sat Dec 5"), never the raw date.
  * Ops alerts (Slack, for us) keep the ISO date on purpose.
+ *
+ * @mutate supabase/functions/charge-recurring-visits/index.ts | const day = listVisitDates([visitDate]); | const day = visitDate;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

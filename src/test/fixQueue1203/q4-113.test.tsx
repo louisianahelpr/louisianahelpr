@@ -7,6 +7,8 @@
  *   V-222   the empty lists give an example and a way to what is for sale
  *   V-223   the phone tab row fades both edges (earlier packet; confirmed here)
  * Server proof: src/test/pglite/q4113WantedDealAndPhotos.pglite.mjs.
+ *
+ * @mutate src/lib/i18n/enDeclSell.ts | "dsl.wv.dealMissed": "Not paid in time", | "dsl.wv.dealMissed": "Accepted",
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";

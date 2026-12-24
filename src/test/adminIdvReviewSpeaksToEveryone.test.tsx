@@ -3,6 +3,8 @@
  *   JOB-584: the ID review copy contradicted the ID rules ("They can now send offers and get paid"), and bulk Approve
  *   approved everyone ticked in one tap with no confirm (the single Approve asks first).
  *   JOB-587: the screen spoke only to Helprs, but posters land in it too since ID moved to the offer.
+ *
+ * @mutate src/components/admin/AdminIDVReview.tsx | onClick={() => setBulkConfirm(true)} | onClick={() => void approveSelected()}
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

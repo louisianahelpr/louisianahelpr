@@ -2,6 +2,8 @@
  * JOB-317: the one-time Instant Release offer sat in completeJob's !bothDone branch, which a poster's normal approval
  * never reaches (it answers bothDone), and its button reloaded the whole app. It now runs on the poster's completing
  * approval, its label is sentence case, and the button moves in the app without a reload.
+ *
+ * @mutate src/components/job-card/activityActions/useLifecycleHandlers.ts | await offerInstantRelease(jobId); |
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 

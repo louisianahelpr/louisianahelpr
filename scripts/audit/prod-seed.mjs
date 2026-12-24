@@ -288,13 +288,14 @@ const OWNED = {
   denied: { email: "helpr-seed-denied-0912@mailinator.com", full_name: "Seed Denied Tester", ban_status: "active", profile: { idv_status: "manual_review" } },
   banned: { email: "helpr-seed-banned-0912@mailinator.com", full_name: "Seed Banned Tester", ban_status: "permanently_banned" },
   restricted: { email: "helpr-seed-restricted-0912@mailinator.com", full_name: "Seed Restricted Tester", ban_status: "temp_banned" },
-  // Profile deliberately INCOMPLETE (no city, not legacy) so /complete-profile
-  // actually renders for the sweep instead of redirecting to the dashboard.
-  // The gate (isProfileComplete, src/components/ProtectedRoute.tsx) is
-  // full_name + location for an email sign-up: "no avatar" stopped counting
-  // when the avatar left it (2943847db, owner 2026-10-09), and phone left it
-  // in c34c5fee5, so the missing field is the city. No avatar is kept too.
-  incomplete: { email: "helpr-seed-incomplete-0912@mailinator.com", full_name: "Seed Incomplete Tester", ban_status: "active", profile: { avatar_url: null, location: null, is_legacy_user: false } },
+  // Profile deliberately INCOMPLETE (no name, not legacy) so the Complete Profile
+  // form renders for the sweep instead of redirecting to the dashboard. The gate
+  // (isProfileComplete, src/components/ProtectedRoute.tsx) is a full name plus a
+  // consent record. The patch below writes the consent (terms_accepted_at and a
+  // birthday), so the name is the one missing half: with a name this account was
+  // complete, and e2e-journeys 51059397757 waited 60 s for the form on another
+  // page. No city, ZIP or bio either: any of the three opens "Add more" itself.
+  incomplete: { email: "helpr-seed-incomplete-0912@mailinator.com", full_name: "Seed Incomplete Tester", ban_status: "active", profile: { full_name: null, bio: null, avatar_url: null, location: null, is_legacy_user: false } },
   // Admin role (one user_roles row, upserted on --apply, deleted on --teardown)
   // so the admin screens can be swept on prod. Owner-approved 2026-09-12.
   admin: { email: "helpr-seed-admin-0912@louisianahelpr.com", full_name: "Seed Admin Tester", ban_status: "active", role: "admin" },
@@ -1301,7 +1302,7 @@ async function verify() {
   for (const [k, spec] of Object.entries({ pending: OWNED.pending, denied: OWNED.denied, banned: OWNED.banned, restricted: OWNED.restricted })) {
     await check(`account ${k} (is_seed)`, `profiles?email=eq.${encodeURIComponent(spec.email)}&is_seed=eq.true&ban_status=eq.${spec.ban_status}&select=user_id`, 1);
   }
-  await check("account incomplete profile (seed, not legacy, no city, no first consent)", `profiles?email=eq.${encodeURIComponent(OWNED.incomplete.email)}&is_seed=eq.true&avatar_url=is.null&location=is.null&accepted_terms_at=is.null&is_legacy_user=eq.false&select=user_id`, 1);
+  await check("account incomplete profile (seed, not legacy, no name, consent on record, no city or bio)", `profiles?email=eq.${encodeURIComponent(OWNED.incomplete.email)}&is_seed=eq.true&avatar_url=is.null&full_name=is.null&terms_accepted_at=not.is.null&date_of_birth=not.is.null&location=is.null&bio=is.null&is_legacy_user=eq.false&select=user_id`, 1);
   // By (user_id, role), not by the seed id: a role granted at another id is
   // kept by --apply (dropRowsHeldByAnotherWriter) and is still the admin role.
   const adminAccount = await profileByEmail(OWNED.admin.email);

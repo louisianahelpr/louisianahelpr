@@ -86,7 +86,7 @@
 // 320-414px, and "it fits" is worthless if the words are gone. Blanking them
 // reds "a tab button painted no word at all".
 // RE-POINTED 2026-10-19 (Q2205): My Posts / My Jobs and their folding tab row
-// were retired; Jobs > Posted / Working filter with four STATUS BOXES that are
+// were retired; Jobs > Posted / Working filter with STATUS BOXES that are
 // always up. Same claim — this screen's navigation is on the screen without a
 // press, every word painted and WHOLE — measured on the boxes: a box that
 // paints no word, or cuts it ("Needs y…"), goes red.
@@ -107,7 +107,8 @@ import { INBOX_TAB_LABEL, INBOX_TAB_ORDER } from "../../src/lib/inboxDefault";
 import {
   BUCKET_ORDER,
   POSTED_GROUP_LABEL,
-  WORKING_GROUP_LABEL,
+  WORKING_CHIPS,
+  WORKING_CHIP_LABEL,
 } from "../../src/lib/activityBuckets";
 
 const SHOTS = process.env.LH_TABS_SHOTS;
@@ -129,12 +130,12 @@ const INBOX_WORDS = INBOX_TAB_ORDER.map((k) => INBOX_TAB_LABEL[k]);
  * added, which is the point.
  */
 const ROUTES = [
-  { name: "posted", url: "/jobs?tab=posted", labels: POSTED_GROUP_LABEL },
-  { name: "working", url: "/jobs?tab=working", labels: WORKING_GROUP_LABEL },
+  // The chips EmbeddedActivityHeader draws: Posted's are its five buckets ("cancelled" joined 2026-10-28), Working's are
+  // WORKING_CHIPS (F107, 2026-11-09). Guard: src/test/prodAuditReadsTheAppsOwnChips.test.ts.
+  { name: "posted", url: "/jobs?tab=posted", boxes: BUCKET_ORDER as readonly string[], labels: POSTED_GROUP_LABEL as Record<string, string> },
+  { name: "working", url: "/jobs?tab=working", boxes: WORKING_CHIPS as readonly string[], labels: WORKING_CHIP_LABEL as Record<string, string> },
 ] as const;
-
-/** The four boxes (EmbeddedActivityHeader's BOX_BUCKETS): every bucket but the terminal "cancelled". */
-const BOXES = BUCKET_ORDER.filter((k) => k !== "cancelled");
+type ActivityRoute = (typeof ROUTES)[number];
 
 type TabShot = {
   /** The group's box. `null` when the row is not rendered at all. */
@@ -295,12 +296,12 @@ async function readBoxes(page: Page): Promise<BoxShot> {
   }, GROUP);
 }
 
-/** THE CLAIM, at one width on one screen: four boxes on screen, each word painted, whole, and the app's own. */
-function assertBoxes(shot: BoxShot, tag: string, labels: Record<string, string>) {
+/** THE CLAIM, at one width on one screen: every one of its boxes on screen, each word painted, whole, and the app's own. */
+function assertBoxes(shot: BoxShot, tag: string, { boxes, labels }: Pick<ActivityRoute, "boxes" | "labels">) {
   expect(shot.collapsedBy, `${tag}: the status filter is behind a closed disclosure ("${shot.collapsedBy}")`).toBeNull();
   expect(shot.group, `${tag}: no status boxes in the DOM at all`).not.toBeNull();
   expect(shot.group!.w * shot.group!.h, `${tag}: the boxes are in the DOM with a ZERO box`).toBeGreaterThan(0);
-  expect(shot.boxes.map((b) => b.key), `${tag}: the boxes, in order`).toEqual(BOXES);
+  expect(shot.boxes.map((b) => b.key), `${tag}: the boxes, in order`).toEqual([...boxes]);
   for (const b of shot.boxes) {
     expect(b.word, `${tag}: the ${b.key} box painted no word at all`).not.toBe("");
     expect(b.word, `${tag}: the ${b.key} box's word is not the app's own`).toBe(labels[b.key]);
@@ -312,7 +313,7 @@ function assertBoxes(shot: BoxShot, tag: string, labels: Record<string, string>)
 // ── 1. ON ARRIVAL, NO PRESS: every box, every word, whole ──────────────────
 for (const vw of [320, 375, 414, 1440] as const) {
   for (const route of ROUTES) {
-    test(`${route.name}: the four status boxes are on the screen, words whole @${vw}`, async ({ browser }, info) => {
+    test(`${route.name}: the status boxes are on the screen, words whole @${vw}`, async ({ browser }, info) => {
       const ctx = await authedContext(browser, vw, info.project.use.baseURL);
       const page = await ctx.newPage();
       try {
@@ -324,7 +325,7 @@ for (const vw of [320, 375, 414, 1440] as const) {
             `box=${shot.group ? `${shot.group.w}×${shot.group.h}` : "none"}`,
         );
         if (SHOTS) await page.screenshot({ path: join(SHOTS, `${route.name}-${vw}-${SCHEME}-default.png`) });
-        assertBoxes(shot, `${route.name}@${vw}`, route.labels);
+        assertBoxes(shot, `${route.name}@${vw}`, route);
       } finally {
         await ctx.close();
       }
@@ -347,14 +348,14 @@ test("every box on Posted and Working keeps the boxes up, empty or full @375", a
     let sawEmpty = 0;
     let sawFull = 0;
     for (const route of ROUTES) {
-      for (const key of BOXES) {
+      for (const key of route.boxes) {
         await openActivity(page, `${route.url}&filter=${key}`);
         const shot = await readBoxes(page);
         const live = shot.boxes.find((b) => b.key === key);
         if ((live?.count ?? 0) > 0) sawFull++;
         else sawEmpty++;
         note(info, `${route.name}&filter=${key} @375 count=${live?.count ?? "?"} box=${shot.group ? `${shot.group.w}×${shot.group.h}` : "none"}`);
-        assertBoxes(shot, `${route.name}&filter=${key}@375`, route.labels);
+        assertBoxes(shot, `${route.name}&filter=${key}@375`, route);
       }
     }
     expect(sawEmpty, "no EMPTY box was exercised — the claim is untested").toBeGreaterThan(0);
@@ -458,17 +459,20 @@ for (const vw of INBOX_WIDTHS) {
     try {
       await openInbox(page);
       // PHONE (Q2231, owner 2026-10-19): Active/All moved off the screen into
-      // the slim search row's one "more" menu; the search field is always on
-      // the screen. The claim on a phone is that both are reachable on an
-      // EMPTY inbox: the field is painted, and the menu lists the inbox's own
+      // the slim search row's one "more" menu, beside the search icon. The claim on a phone is that both are reachable on an
+      // EMPTY inbox: the icon opens the field, and the menu lists the inbox's own
       // words. Board 38 (owner 2026-10-20): the two-pane desktop list (TWO_PANE_MIN_WIDTH = 1140 in
       // src/pages/messages/useTwoPane.ts) wears the same header, so 1440 is this branch too; only the
       // one-pane desktop band (900-1139) keeps the inline strip asserted below. Q1816 (2026-11-06): the menu
       // is "Inbox views and options" (chat.inboxOptions); the old "More conversation options" name and the
       // desktop strip at 1440 made every width red.
       if (vw < 900 || vw >= 1140) {
+        // The search is an ICON that opens the field in place (owner 11-21, MessagesSearchRow): press it, the field shows.
+        const trigger = page.getByRole("button", { name: "Search conversations" });
+        await expect(trigger, `messages EMPTY@${vw}: no search icon on an empty inbox`).toBeVisible();
+        await trigger.click();
         const field = page.getByRole("searchbox", { name: "Search conversations" });
-        await expect(field, `messages EMPTY@${vw}: no search field on an empty inbox`).toBeVisible();
+        await expect(field, `messages EMPTY@${vw}: the search icon opened no field on an empty inbox`).toBeVisible();
         const more = page.getByRole("button", { name: "Inbox views and options" });
         await expect(more, `messages EMPTY@${vw}: no "more" menu on an empty inbox`).toBeVisible();
         await more.click();

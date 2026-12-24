@@ -1,6 +1,8 @@
 /**
  * FTUD-299..304 (Declutter first-time-user audit 12-11, admin wording): the small admin words and links a new admin
  * tripped on. 294-298 are checked in the cards' own tests (q5-16, q1-16, DeclutterProblemsCard, q4-55, q1-05.orderLookup).
+ *
+ * @mutate src/pages/admin/preview/DeclutterPreviewPage.tsx | backTo="/admin?view=declutter" | backTo="/admin?tab=settings"
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

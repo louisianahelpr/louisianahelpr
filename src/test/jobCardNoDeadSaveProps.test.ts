@@ -1,6 +1,8 @@
 /**
  * JOB-033: JobCard took isSaved and onToggleSave and ignored both, and its comment promised a double-tap-to-save that
  * no handler implements (saving lives in the job sheet). The props are gone and the comment says what is true.
+ *
+ * @mutate src/components/dashboard/jobCardProps.ts | export interface JobCardProps { | export interface JobCardProps { isSaved?: boolean;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

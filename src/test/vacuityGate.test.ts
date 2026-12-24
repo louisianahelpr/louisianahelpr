@@ -16,6 +16,8 @@
  * @mutate scripts/vacuity/run.mjs | if (!only.length) errors.push("--only was given no guard file"); | ;
  * @mutate scripts/vacuity/run.mjs | errors.push(`--only names ${g}, which registers no @mutate line`); | ;
  * @mutate scripts/vacuity/run.mjs | scoped: mutations.filter((m) => only.includes(m.guard)), | scoped: mutations,
+ * @mutate scripts/vacuity/scan.mjs | arr.elements.length > 0 && arr.elements.every( | arr.elements.length > 0 && arr.elements.some(
+ * @mutate scripts/vacuity/scan.mjs | !listsAppValuesOnly(init, appNames, rel) | true
  */
 import { beforeAll, describe, it, expect } from "vitest";
 import { mkdirSync, rmSync, writeFileSync, readFileSync } from "node:fs";
@@ -77,6 +79,20 @@ it("covers the registry", () => {
 });
 `;
 
+// Every member is the app's own words, so the loop fails when the app's words change: not a registry (#2894).
+const APP_WORDS = `
+import { readFileSync } from "node:fs";
+import { enSellForm } from "@/lib/i18n/enSellForm";
+const src = (p: string) => readFileSync(p, "utf8");
+it("no dash in the app's words", async () => {
+  const { COPY } = await import("@/lib/copy");
+  const lines = [enSellForm["sf.photosSub"], COPY.held(2500), src("src/lib/copy.ts")];
+  for (const l of lines) expect(l).not.toMatch(/x/);
+});
+`;
+// The same list with members nobody reads from the app.
+const appWordsWith = (last: string) => APP_WORDS.replace('src("src/lib/copy.ts")]', `${last}]`);
+
 // The one place the planted-fixture directory is named: the SURVIVED case and
 // the Tailwind-exclusion case below must agree on it.
 const fixtureDir = (runId: string) => join(process.cwd(), "src", "test", "fixtures", `vacuitySelfTest-${runId}`);
@@ -90,6 +106,16 @@ describe("the vacuity gate can itself fail", () => {
   it("flags a list that is both input and oracle (class d)", () => {
     expect(scanGuard("planted.test.ts", SELF_REFERENTIAL).classD).toBe(true);
     expect(scanGuard("planted.test.ts", SOUND_WITH_FLOOR).classD).toBe(false);
+  });
+
+  it("clears a list made only of the app's own values, and flags it again for one typed-in member (class d)", () => {
+    const flagged = (src: string) => scanGuard("src/test/planted.test.ts", src).classD;
+    expect(flagged(APP_WORDS)).toBe(false);
+    for (const typed of ['"a typed line"', "typed.enSellForm", "`typed`", "{ COPY: 1 }"]) expect(flagged(appWordsWith(typed)), typed).toBe(true);
+    // Values from a package, a type, or another test file are not the app's.
+    for (const from of ['"vitest"', '"./fixtures"', '"@/test/words"'])
+      expect(flagged(APP_WORDS.replace('"@/lib/i18n/enSellForm"', from)), from).toBe(true);
+    expect(flagged(APP_WORDS.replace("import { enSellForm }", "import type { enSellForm }"))).toBe(true);
   });
 
   it("rejects a registration that cannot actually mutate anything", () => {

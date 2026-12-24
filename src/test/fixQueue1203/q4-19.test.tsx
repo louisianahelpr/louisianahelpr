@@ -229,6 +229,7 @@ describe("JOB-546: the empty inbox says how a chat starts", () => {
     );
     expect(mainInboxEmptyBody(true)).toMatch(/Chats about Declutter items show up here too\.$/);
     expect(mainInboxEmptyBody(false)).not.toMatch(/accept a Helpr's offer/);
+    expect(Object.keys(enScreens).filter((k) => k.startsWith("chat.")).length).toBeGreaterThan(39);
     for (const k of ["chat.emptyBody", "chat.emptyBodyDeclutter", "chat.postJob"] as const) {
       expect(enScreens[k]).toBeTruthy();
       expect((es as Record<string, string>)[k]).toBeTruthy();

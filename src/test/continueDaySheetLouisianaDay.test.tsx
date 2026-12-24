@@ -1,6 +1,8 @@
 /**
  * JOB-283: the continue-day sheet's Send was grey with no reason; "Later today" kept the 9:00 AM default the server
  * refuses after 9 AM; and the day strip and the 10 PM cutoff used the phone's zone, not Louisiana's.
+ *
+ * @mutate src/components/jobs/ContinueDaySheet.tsx | new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", hourCycle: "h23" }) | new Intl.DateTimeFormat("en-US", { timeZone: "UTC", hour: "numeric", hourCycle: "h23" })
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

@@ -1,6 +1,7 @@
 /**
  * Fix queue 12-03 Q3-49: App Store words, iOS permission prompts and the shared-link preview image.
  * Every check reads the real shipped file (fastlane metadata, Info.plist, i18n, index.html, the PNG).
+ * @mutate fastlane/metadata/en-US/subtitle.txt | Hire help, find work, buy/sell | Find work, buy/sell
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

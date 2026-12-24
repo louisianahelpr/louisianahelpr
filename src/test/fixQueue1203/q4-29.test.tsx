@@ -29,7 +29,10 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 
 const st = vi.hoisted(() => ({ rentals: false, desktop: true }));
 
-vi.mock("@/hooks/useFeature", () => ({ useFeature: () => st.rentals }));
+vi.mock("@/hooks/useFeature", () => ({
+  useFeature: () => st.rentals,
+  useFeatureStatus: () => ({ on: st.rentals, settled: true, failed: false, lastAnswer: null, tryAgain: () => {} }),
+}));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => st.desktop }));
 vi.mock("@/hooks/useCurrentUser", () => ({
@@ -91,6 +94,12 @@ describe("Q4-29: Homes while it is closed to the member", () => {
       const { unmount } = wrap(<SectionGateFrame section={section} label={`Loading ${title}`} />);
       expect(document.querySelector(`[data-section-screen="${title}"]`)?.getAttribute("data-show-add"), section).toBe("false");
       unmount();
+      // The frame of a section already known open is drawn by a second branch, so it needs its own look.
+      const qc = new QueryClient();
+      qc.setQueryData(["features-open-to-everyone"], ["rentals", "shops"]);
+      const open = render(<QueryClientProvider client={qc}><MemoryRouter><SectionGateFrame section={section} label={`Loading ${title}`} /></MemoryRouter></QueryClientProvider>);
+      expect(document.querySelector(`[data-section-screen="${title}"]`)?.getAttribute("data-show-add"), `${section}, known open`).toBe("false");
+      open.unmount();
     }
   });
 

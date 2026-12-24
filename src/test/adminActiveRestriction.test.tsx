@@ -2,6 +2,7 @@
  * JOB-579: an admin could not see or lift an application restriction (helper_shadowbans). User detail > Actions now
  * shows the active one (end date, reason, who set it) and End restriction, behind a confirm, calls
  * admin_lift_helper_restriction; nothing shows when none is active.
+ * @mutate src/components/admin/userDetail/ActiveRestriction.tsx | .gt("expires_at", new Date().toISOString()) |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

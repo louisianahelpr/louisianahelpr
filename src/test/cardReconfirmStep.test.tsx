@@ -1,3 +1,4 @@
+// @mutate src/pages/jobs/jobPage/useCardReconfirm.tsx | const held = isPoster && job?.payment_status === "held"; | const held = job?.payment_status === "held";
 /** JOB-110: the poster's job page leads with "Confirm your card" only in a renew-on-Checkout hold's last two days. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";

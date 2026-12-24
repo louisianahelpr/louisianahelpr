@@ -1,6 +1,7 @@
 /**
  * JOB-449: auto-expire-jobs' poster notice is titled "Your job expired" (an expired listing is not a cancellation).
  * The bell's Post again pill and sms_kind_for take the new title and keep the old one for rows already written.
+ * @mutate supabase/functions/auto-expire-jobs/index.ts | title: "Your job expired", | title: "Job auto-cancelled",
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";

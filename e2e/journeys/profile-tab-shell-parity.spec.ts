@@ -75,7 +75,9 @@ const measure = (page: Page) =>
       document.querySelector(".animate-ds-page-in") ?? document.querySelector(".page-measure");
     // The tab's own root inside that panel — this is the element a tab
     // component can give a padding or a max-width of its own.
-    const root = (panel?.firstElementChild as HTMLElement | null) ?? (panel as HTMLElement | null);
+    // First DRAWN child: the landing panel opens with pull-to-refresh's hidden marker, which measures 0/0.
+    const drawn = Array.from(panel?.children ?? []).find((c) => c.getBoundingClientRect().width > 0);
+    const root = (drawn as HTMLElement | undefined) ?? (panel as HTMLElement | null);
     const rr = root?.getBoundingClientRect() ?? null;
     const cs = root ? getComputedStyle(root) : null;
     const padL = cs ? parseFloat(cs.paddingLeft) || 0 : 0;

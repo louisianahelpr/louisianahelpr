@@ -1,6 +1,7 @@
 /**
  * JOB-311 (Jobs deep audit 12-03): "Resolve & pay" / Close and release always toasted "payment released" even when
  * create-payment only recorded the poster's half (bothDone false). Harness: q4-67-dispute.test.tsx.
+ * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx | releaseData?.bothDone === false ? t("jp.disputeClosedWaitsForHelprDone") : t("jp.disputeResolvedReleased") | t("jp.disputeResolvedReleased")
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";

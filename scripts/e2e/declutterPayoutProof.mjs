@@ -25,7 +25,11 @@
  *      (service role on the run's own item, see approveOwnListing), the
  *      buyer's card page (4242), Buy now, the porch checkout page (4242),
  *      book a pickup, the seller's porch photo (DEC-605), the buyer's "I got it";
- *   5. the declutter-money cron (every 10 min) sends the transfer; the run
+ *   5. the payout is still waiting inside the buyer's 24-hour window
+ *      (declutter_sale_final); the run then moves its OWN order's
+ *      handed_over_at back past that window (ageOrderRefusal), because a
+ *      25-minute wait can never see a 24-hour hold end;
+ *      the declutter-money cron (every 10 min) sends the transfer; the run
  *      waits for declutter_payouts.stripe_transfer_id and checks it at Stripe
  *      (destination, exact cents, metadata, source charge, the payment it
  *      made on the connected account);
@@ -43,7 +47,8 @@
  *     vars.E2E_STRIPE_MODE: that is the whole platform's mode (live since
  *     2026-09-28), not a test account's (test since 2026-10-12).
  *   - Only rows this run created are written: a user id the run made, whose
- *     email is this run's address, is_seed, and (after step 1) enrolled; and
+ *     email is this run's address, is_seed, and (after step 1) enrolled; the
+ *     one order between those two users (its handed_over_at only); and
  *     only the Stripe account this run made (metadata lh_proof_run = run id).
  *   - A platform without Custom accounts enabled is REPORTED (exit 3), never
  *     worked around.
@@ -160,6 +165,19 @@ export function reviewRowProblems(rows, { buyer, seller, ids }) {
     if (!ids.includes(r.id)) out.push(`the ${side} review ${r.id} is not one the run left`);
   }
   return out;
+}
+
+/** How far back the run moves its own hand-over: past declutter_sale_final's 24 hours + 10 minutes. */
+export const AGE_HANDOVER_MS = (24 * 60 + 15) * 60_000;
+
+/** Why this order may NOT have its hand-over time moved back: only this run's own seed sale, just handed over. */
+export function ageOrderRefusal(row, state) {
+  if (!row?.id || !state.orderId || row.id !== state.orderId) return `order ${row?.id ?? "none"} is not this run's order`;
+  if (!state.users?.buyer || !state.users?.seller) return "this run has no buyer or seller";
+  if (row.buyer_id !== state.users.buyer || row.seller_id !== state.users.seller) return `order ${row.id} is not between this run's two accounts`;
+  if (row.is_seed !== true) return `order ${row.id} is not is_seed`;
+  if (row.status !== "handed_over" || !row.handed_over_at) return `order ${row.id} is ${row.status}, not handed over`;
+  return null;
 }
 
 /** Every way `transfer` differs from the payout it should be (empty = exact). */
@@ -743,6 +761,18 @@ async function run(stateFile, priceCents) {
       throw new Error(`payout row: ${JSON.stringify(payout0)}`);
     }
     step("7 handed over", { booked: booked?.result, payout: payout0.id, amount: payout0.amount_cents, status: payout0.status });
+
+    // 7b. The payout waits out the buyer's 24-hour window (declutter_sale_final). Check it is still
+    // unsent, then move this run's own hand-over back past the window so step 8 can see it paid.
+    const [own] = await c.rest("GET", `declutter_orders?id=eq.${order.id}&select=id,buyer_id,seller_id,is_seed,status,handed_over_at`);
+    const ageWhy = ageOrderRefusal(own, state);
+    if (ageWhy) throw new Error(`age the hand-over: ${ageWhy}`);
+    const isFinal = () => c.rest("POST", "rpc/declutter_sale_final", { p_order_id: order.id });
+    if ((await isFinal()) !== false) throw new Error(`order ${order.id} is final right after the hand-over; the 24-hour window is not holding the payout`);
+    const agedTo = new Date(Date.parse(own.handed_over_at) - AGE_HANDOVER_MS).toISOString();
+    await c.rest("PATCH", `declutter_orders?id=eq.${order.id}&is_seed=is.true&status=eq.handed_over`, { handed_over_at: agedTo });
+    if ((await isFinal()) !== true) throw new Error(`order ${order.id} is still not final with handed_over_at ${agedTo}`);
+    step("7b window held, then aged", { handed_over_at: own.handed_over_at, aged_to: agedTo });
 
     // 8. The scheduled declutter-money run sends the transfer (every 10 min).
     let seen = "";

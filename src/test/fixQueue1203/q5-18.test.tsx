@@ -4,9 +4,9 @@
  *
  * @mutate src/components/declutter/deliveryEndLine.ts |   if (t.status === "cancelled") return tl("ddw.q518.endCancelled"); |   if (false) return tl("ddw.q518.endCancelled");
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {explainerFolded === true ? <DeliverExplainer collapsed /> : intro} | {setUp ? <DeliverExplainer collapsed /> : intro}
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {inHand && showMine && yourDeliveries} | {inHand && yourDeliveries}
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {inHand && showMine && yourDeliveries} | {yourDeliveries}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {!inHand && showMine && yourDeliveries} | {!inHand && yourDeliveries}
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | data-pay-failed-link="" | data-pay-failed-x=""
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <Link to="/profile?tab=payment" className="underline font-semibold" data-pay-failed-link=""> | <Link to="/profile" className="underline font-semibold" data-pay-failed-link="">
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx | variant="primary" size="md" className="w-full sm:w-auto" | variant="primary" size="md" className="w-full"
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -162,15 +162,15 @@ describe("Q5-18 Deliver tab", () => {
 
 describe("Q5-18 words and list", () => {
   it("DEC-223: every key the Deliver cards use is in English and Spanish", () => {
-    let n = 0;
+    const read: string[] = [];
     for (const f of ["DeclutterDeliveryViews.tsx", "DeliverOpenTaskRow.tsx", "GoOnlineCard.tsx"]) {
       for (const m of src(`src/components/declutter/${f}`).matchAll(/\b(?:tr|tl)\("([a-zA-Z0-9.]+)"/g)) {
-        n++;
+        read.push(m[1]);
         expect(en, m[1]).toHaveProperty([m[1]]);
         expect(es, m[1]).toHaveProperty([m[1]]);
       }
     }
-    expect(n).toBeGreaterThan(80);
+    expect(read.length).toBeGreaterThan(135);
   });
 
   it("V-035: the App Store link sits under Get the app, not under Follow", () => {

@@ -45,6 +45,7 @@ describe("FTU-0986: the seller's card names the Helpr picking the item up", () =
 
   it("is drawn on the seller's card only", () => {
     const src = readFileSync("src/components/declutter/DeclutterHandoverViews.tsx", "utf8");
+    expect(src.length).toBeGreaterThan(30000);
     expect(src).toContain('order.side === "seller" && !problem && !noShowWaiting && <SellerMoveHelpr orderId={order.orderId} />');
   });
 });

@@ -1,3 +1,4 @@
+// @mutate src/components/profile/MonthlyGoalCard.tsx | safeStorage.removeItem(LEGACY_GOAL_KEY); |
 // FTU-1381: the monthly goal is saved per account, not per device. On the merged jobs train the card takes the member's
 // id as a prop and keeps JOB-353's key (helpr_earnings_goal_<id>); this lane's checks read it through the card.
 import { afterEach, describe, expect, it, vi } from "vitest";

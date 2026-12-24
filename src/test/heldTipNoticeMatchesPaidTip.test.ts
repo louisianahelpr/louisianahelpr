@@ -1,6 +1,7 @@
 /**
  * JOB-399: a tip held during a payout hold and paid later tells the Helpr with the SAME words and link as the
  * normal paid tip (trg_notify_helper_tip): "<Name> tipped you $X", "All of it is yours, for "<job>".", /tips/<id>.
+ * @mutate supabase/functions/_shared/heldTipNotice.ts | title: `${tipperName} tipped you${amt}`, | title: "You received a tip!",
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

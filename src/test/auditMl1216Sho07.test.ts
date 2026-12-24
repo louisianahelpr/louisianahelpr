@@ -1,5 +1,7 @@
 /**
  * Audit fix lane sho-07 (Shops deep audit 12-03, re-run 12-16). One describe per finding id.
+ *
+ * @mutate src/components/shops/ShopView.tsx | toast.success(t("shv.followToast", { name: shop.data.name }), { | toast.success(t("shv.followed"), {
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

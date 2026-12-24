@@ -1,6 +1,7 @@
 /**
  * JOB-043: the landing's live jobs named "East Baton Rouge Parish" while Browse names the same job "Baton Rouge".
  * The town leads; the parish only when there is no town. The landing read selects `location` for it.
+ * @mutate src/components/landing/LiveJobsSection.tsx | return getCity(j.location ?? "") \|\| (j.parish | return (j.parish
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

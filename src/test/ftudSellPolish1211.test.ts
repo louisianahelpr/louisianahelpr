@@ -47,6 +47,7 @@ describe("FTUD sell form polish", () => {
   it("no em dashes in the new words", () => {
     for (const k of ["sf.gu.keepNote", "sf.priceHint", "sf.fs.porchMeans", "sf.fs.porchMeansShort", "sf.fs.porchMeansSaved"] as const) {
       expect(enSellForm[k]).not.toMatch(/—/);
+      expect(es[k].length, k).toBeGreaterThan(4);
       expect(es[k]).not.toMatch(/—/);
     }
   });

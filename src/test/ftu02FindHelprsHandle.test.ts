@@ -1,3 +1,4 @@
+// @mutate src/pages/helprs/findHelprsModel.ts | return h.handle ? `/u/${encodeURIComponent(h.handle)}` : fallback(h.user_id); | return fallback(h.user_id);
 /** FTU-0231 / FTU-0206 (audit 12-16 lane ftu-02): Find a Helpr links straight to /u/<handle> and never says "near you". */
 import { describe, expect, it } from "vitest";
 import { directoryProfilePath } from "@/pages/helprs/findHelprsModel";

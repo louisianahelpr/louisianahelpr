@@ -5,6 +5,7 @@
  *
  * Red on the old code: open_jobs_browse was not asked until the jobs read answered, and myApplication's enabled
  * line needed job.data.
+ * @mutate src/pages/jobs/jobPage/useJobPage.ts | enabled: !!id && !isPoster && !!userId, | enabled: !!job.data && !isPoster && !!userId,
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";

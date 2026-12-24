@@ -189,7 +189,7 @@ test.beforeAll(async ({ request, browser }) => {
   }
   // Q132: the disputedJob explores need a disputed job between the two
   // accounts; prod-audit run 35844514386 found none and skipped both.
-  if (!SCOPE_RE || ["explore: disputedJob-poster", "explore: disputedJob-helper"].some((t) => SCOPE_RE.test(t))) {
+  if (!SCOPE_RE || ["explore: disputedJob-poster", "explore: disputedJob-helper", "sweep: admin-dispute-decide"].some((t) => SCOPE_RE.test(t))) {
     const disputed = await unlessLivePay(() => ensureDisputedJob(request, browser, sessions.get("poster")!, sessions.get("helper")!));
     livePay.disputedJob = disputed.livePay;
     console.log(`[messy-input] dispute fixture: ${disputed.value?.log.join("; ") ?? `not funded: ${disputed.livePay}`}`);
@@ -239,9 +239,10 @@ test.afterAll(async ({ playwright }) => {
   }
 });
 
-async function open(browser: Browser, f: { url: string; as: Account | null; prepare?: (p: Page) => Promise<void> }): Promise<{ ctx: BrowserContext; page: Page }> {
+async function open(browser: Browser, f: { url: string; as: Account | null; beforeOpen?: (p: Page) => Promise<void>; prepare?: (p: Page) => Promise<void> }): Promise<{ ctx: BrowserContext; page: Page }> {
   const ctx = await newUserContext(browser, f.as ? sessions.get(f.as)! : null);
   const page = await ctx.newPage();
+  if (f.beforeOpen) await f.beforeOpen(page);
   await page.goto(f.url);
   await settle(page);
   if (f.prepare) await f.prepare(page);
@@ -258,12 +259,13 @@ if (legHas("sweep")) test.describe("sweep every field on every form", () => {
     scoped(`sweep: ${f.name}`, async ({ browser }, info) => {
       if (APPLICANT_SWEEPS.includes(f.name)) skipWhenUnfundedLive(runtime.applicantJob, livePay.applicant, `sweep ${f.name} opens the funded applicant fixture`);
       if (PENDING_APPLICANT_SWEEPS.includes(f.name)) skipWhenUnfundedLive(fx.jobWithPendingApplicant, livePay.applicant, `sweep ${f.name} opens a funded job with a pending application`);
+      if (f.name === "admin-dispute-decide") skipWhenUnfundedLive(fx.disputedJob, livePay.disputedJob, `sweep ${f.name} opens the disputed test job`);
       const { ctx, page } = await open(browser, f);
       // Nothing the sweep types may be saved: it is not a submit, and a sweep
       // that could write would be a sweep that could store 5,000 chars of Lorem
       // in a real profile.
       const blocked = await writeFirewall(ctx);
-      const base = await health(page, `${f.name} on load`, { layout: true });
+      const base = await health(page, `${f.name} on load`, { layout: true, allow: f.allow ?? [] });
       expect(base, `${f.name} broken before any input`).toEqual([]);
       const baseline = await baselineOf(page);
       const fields = page.locator(TEXTLIKE).filter({ visible: true });
@@ -380,7 +382,7 @@ if (legHas("targeted")) test.describe("targeted rules", () => {
   // 8d44b5aab). A Google/Apple sign-up ticks the 18+ box here instead; the
   // incomplete seed account is an email sign-up, which ticked it on step 1, so
   // the box is not shown to it (CompleteProfile.tsx ageBoxShown).
-  scoped("complete-profile: asks no birthday or phone; no name fields for a named account; 4-digit ZIP refused; no profile write", async ({ browser }, info) => {
+  scoped("complete-profile: asks no birthday or phone; a nameless account is asked its name; 4-digit ZIP refused; no profile write", async ({ browser }, info) => {
     const { ctx, page } = await open(browser, FORMS.find((x) => x.name === "complete-profile")!);
     // This is the SHARED `incomplete` seed account: a save that slipped past
     // the client checks would complete it on prod and turn every Journeys leg
@@ -389,12 +391,12 @@ if (legHas("targeted")) test.describe("targeted rules", () => {
     // still sees a refused request, so the assertion below is unchanged.
     await writeFirewall(ctx);
     const writes = watchWrites(page, /\/rest\/v1\/(profiles|rpc\/complete_profile)/);
-    // NO NAME FIELDS for this account: the seed has full_name "Seed Incomplete Tester", and Complete Profile hides
-    // the names block when the profile already has a full name (CompleteProfile.tsx providerGaveName, owner
-    // 2026-10-26). So there is no whitespace name to type: the screen is City, ZIP, About you, the policies box and
-    // (for a non-email sign-up only) the 18+ box. Wait on the ZIP, and assert the names block is not asked.
+    // The seed has no name (prod-seed.mjs), so the form asks for one. handleSubmit checks the names before the ZIP:
+    // fill them, so the refusal below is the ZIP's own.
     await expect(page.locator("#zipCode"), "complete-profile did not render for the incomplete seed account").toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("complete-profile-names"), "Complete Profile asks a named account for its name again").toHaveCount(0);
+    await expect(page.getByTestId("complete-profile-names"), "Complete Profile must ask a nameless account for its name").toBeVisible();
+    await page.locator("#firstName").fill("Seed");
+    await page.locator("#lastName").fill("Tester");
     await expect(page.locator("#dob, #phone"), "Complete Profile asks a birthday or phone again (owner, 2026-10-14)").toHaveCount(0);
     // handleSubmit checks names, then the 18+ box, then the ZIP: tick the 18+ box if this sign-up is asked it (a
     // local checkbox, no write), so the refusal below is the ZIP's own.

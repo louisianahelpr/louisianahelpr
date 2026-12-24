@@ -351,14 +351,14 @@ test.describe.serial("gift card journey against production", () => {
           async () => {
             const r = await request.get(
               `${SUPABASE_URL}/rest/v1/notifications?user_id=eq.${recipient.user.id}&created_at=gte.${startedAt}` +
-                `&link=eq.${encodeURIComponent(`/profile?tab=gift_card&user=${donor.user.id}`)}&select=id,title`,
+                `&link=eq.${encodeURIComponent(`/profile?tab=gift_card&show=received&user=${donor.user.id}`)}&select=id,title`,
               { headers: rest(recipient) },
             );
             return r.ok() ? ((await r.json()) as { title: string }[]).map((n) => n.title) : [`HTTP ${r.status()}`];
           },
           { timeout: 30_000, message: "the recipient was never notified in-app of the gift" },
         )
-        .toContain("You received a Helpr credit!");
+        .toContain("You received a Louisiana Helpr gift card");
     } else {
       announceUncovered(
         "Gift card in-app delivery not exercised",

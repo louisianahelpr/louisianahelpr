@@ -154,6 +154,8 @@ describe("FTU-1426: the delete refusal has no escrow jargon", () => {
     const src = readFileSync(resolve(process.cwd(), "supabase/functions/delete-own-account/index.ts"), "utf8");
     expect(src).toContain('"You have an open job or money held for a job. Finish or cancel it and let the payment settle before you delete your account."');
     // No string literal on any line mentions escrow (the comments may: they are for developers).
-    expect(src.split("\n").filter((l) => /"[^"\n]*\bescrow\b[^"\n]*"/.test(l))).toEqual([]);
+    const lines = src.split("\n");
+    expect(lines.length).toBeGreaterThan(200);
+    expect(lines.filter((l) => /"[^"\n]*\bescrow\b[^"\n]*"/.test(l))).toEqual([]);
   });
 });

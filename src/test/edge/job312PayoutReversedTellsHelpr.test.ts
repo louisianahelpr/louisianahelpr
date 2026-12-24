@@ -2,6 +2,8 @@
  * JOB-312: a job payout reversed outside a card dispute froze the job and told
  * only Slack. The Helpr now gets an in-app notice that says why their pay is on
  * hold. Runs the REAL handler source via the edge harness.
+ *
+ * @mutate supabase/functions/stripe-webhook/handlers/_payoutReversedNotice.ts | title: `Your pay for "${t}" is on hold`, | title: `Payout reversed for "${t}"`,
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction, type EdgeHarness } from "./harness";

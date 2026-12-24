@@ -2,6 +2,8 @@
  * FTU-0912: the guides landing keeps its server-drawn screen only until the Top 10's OWN guides load: the guides its
  * spots name (all three only once a spot may auto-replace), not a fixed Her + Him + Kids. A failed load drops the shell
  * at once.
+ *
+ * @mutate src/content/giftGuideTop10.ts | if (kept.some((s) => s.autoReplace)) return TOP10_GUIDES; |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

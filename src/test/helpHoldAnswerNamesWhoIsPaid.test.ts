@@ -1,6 +1,8 @@
 /**
  * FTU-1561: "How does Louisiana Helpr hold my payment?" is the poster's question, but it ended "you're paid 3 days
  * after...", which is the Helpr. It now says the Helpr is paid, so "you" stays the poster (Spanish too).
+ *
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | until you approve the work. The Helpr is paid ${STANDARD_PAYOUT_PHRASE}. | until you approve the work, and you're paid ${STANDARD_PAYOUT_PHRASE}.
  */
 import { describe, expect, it } from "vitest";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";

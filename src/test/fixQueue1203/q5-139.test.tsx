@@ -1,6 +1,8 @@
 /**
  * Fix queue 12-03, Q5-139 (Declutter) + Q5-136 (Jobs): Low polish findings. One test per finding, named by its id;
  * copy-only ones share a test.
+ *
+ * @mutate src/pages/jobs/appliedJobCard/crewLeaveCopy.ts | return turningDown ? `${base} ${wordInLang("jw.crewDeclineNoStrike", "Turning it down isn't a strike.")}` : base; | return base;
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

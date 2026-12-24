@@ -1,6 +1,8 @@
 /**
  * FTU-0204 (audit 12-16 lane ftu-02): a Spanish reader's Find a Helpr card words and public-profile tabs are Spanish;
  * an English reader's are unchanged.
+ *
+ * @mutate src/pages/u/PublicProfilePage.tsx | {wordInLang("yp.pp.hireMe", "Hire me")} | Hire me
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";

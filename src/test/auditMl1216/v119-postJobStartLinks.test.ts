@@ -1,6 +1,7 @@
 /**
  * V-119 / V-121 (visual audit 12-03): on Post a job's first screen, "Describe it in your own words" (the easiest way in
  * for someone unsure of the category) came last, and "Use a template" meant nothing to a first-time poster.
+ * @mutate src/lib/i18n/enPostJob.ts | "postJob.useTemplate": "Start from a common job", | "postJob.useTemplate": "Use a template",
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

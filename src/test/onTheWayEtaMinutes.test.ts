@@ -1,3 +1,4 @@
+// @mutate src/components/TrackingStatusLine.tsx | tracking?.status === "on_the_way" && tracking.eta_minutes != null | tracking?.eta_minutes != null
 /** JOB-274: job_tracking.eta_minutes has a server writer, so the "~N min" on the tracker can show. */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

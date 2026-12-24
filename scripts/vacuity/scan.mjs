@@ -77,6 +77,76 @@ function num(n) {
 const isSizeRead = (n) =>
   n && ts.isPropertyAccessExpression(n) && (n.name.text === "length" || n.name.text === "size");
 
+/** Does this module specifier name app code (not a package, not another test file)? */
+function isAppModule(spec, rel) {
+  let p = spec;
+  if (p.startsWith("@/")) p = "src/" + p.slice(2);
+  else if (p.startsWith(".")) p = path.posix.normalize(path.posix.join(path.posix.dirname(rel), p));
+  else return false;
+  return !p.startsWith("src/test/") && !/\.(test|spec)$/.test(p.replace(/\.[cm]?[jt]sx?$/, ""));
+}
+
+/**
+ * Names in a test file whose value comes from the app: imported from app code, read from disk, or worked out from
+ * one of those. Follows declarations until nothing new is found.
+ */
+function appValueNames(sf, rel) {
+  const names = new Set();
+  const decls = []; // [bound names, the node their value comes from]
+  const bound = (b, out = []) => {
+    if (ts.isIdentifier(b)) out.push(b.text);
+    else for (const e of b.elements) if (!ts.isOmittedExpression(e)) bound(e.name, out);
+    return out;
+  };
+  walk(sf, (n) => {
+    if (ts.isImportDeclaration(n) && n.importClause && !n.importClause.isTypeOnly && isAppModule(n.moduleSpecifier.text, rel)) {
+      const { name: def, namedBindings: nb } = n.importClause;
+      if (def) names.add(def.text);
+      if (nb && ts.isNamespaceImport(nb)) names.add(nb.name.text);
+      if (nb && ts.isNamedImports(nb)) for (const e of nb.elements) if (!e.isTypeOnly) names.add(e.name.text);
+    }
+    if (ts.isVariableDeclaration(n) && n.initializer) decls.push([bound(n.name), n.initializer]);
+    if (ts.isFunctionDeclaration(n) && n.name && n.body) decls.push([[n.name.text], n.body]);
+  });
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const [ids, from] of decls) {
+      if (ids.every((i) => names.has(i)) || !readsApp(from, names, rel)) continue;
+      for (const i of ids) names.add(i);
+      grew = true;
+    }
+  }
+  return names;
+}
+
+/** Does this expression use an app value, read a file, or import app code? Property names and object keys do not count. */
+function readsApp(node, names, rel) {
+  let hit = false;
+  const visit = (n) => {
+    if (hit) return;
+    if (ts.isIdentifier(n)) {
+      const p = n.parent;
+      const isLabel = (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n);
+      if (!isLabel && names.has(n.text)) hit = true;
+    } else if (ts.isCallExpression(n)) {
+      if (WORLD.has(name(n.expression))) hit = true;
+      const a = n.arguments[0];
+      if (n.expression.kind === ts.SyntaxKind.ImportKeyword && a && ts.isStringLiteralLike(a) && isAppModule(a.text, rel)) hit = true;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(node);
+  return hit;
+}
+
+/**
+ * `[enSellForm["sf.photosSub"], CARD_HOLD_COPY.held(2500)]` is not a hand-written registry: every member is the app's
+ * own value, so an assertion about the list alone fails when the app changes. ONE typed-in member and it is a registry.
+ */
+function listsAppValuesOnly(arr, names, rel) {
+  return arr.elements.length > 0 && arr.elements.every((e) => readsApp(e, names, rel));
+}
+
 /** `src` overrides the on-disk text — used by the gate's own self-test. */
 export function scanGuard(rel, src) {
   const sf = parse(rel, src);
@@ -90,6 +160,7 @@ export function scanGuard(rel, src) {
     literalBindings: new Map(), // name -> declared-in-test array/object literal
   };
 
+  const appNames = appValueNames(sf, rel);
   walk(sf, (n) => {
     if (ts.isCallExpression(n) && WORLD.has(name(n.expression))) res.worldReads++;
 
@@ -102,7 +173,7 @@ export function scanGuard(rel, src) {
     // literal registries declared in the test itself
     if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
       const init = n.initializer;
-      if (ts.isArrayLiteralExpression(init) || ts.isObjectLiteralExpression(init))
+      if ((ts.isArrayLiteralExpression(init) && !listsAppValuesOnly(init, appNames, rel)) || ts.isObjectLiteralExpression(init))
         res.literalBindings.set(n.name.text, init.getStart(sf));
     }
 

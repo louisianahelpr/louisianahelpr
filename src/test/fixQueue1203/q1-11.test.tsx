@@ -155,6 +155,7 @@ afterEach(() => {
 
 describe("fix queue 12-03 Q1-11", () => {
   it("JOB-365 the 'new review' notice counts a review as revealed only when the PAIR is complete (a crew has many reviews of the poster)", () => {
+    expect(DEFS.size).toBeGreaterThan(2097);
     const def = DEFS.get("notify_user_on_review");
     expect(def?.file).toBe("20261203200338_review_notice_pairs_the_reciprocal.sql");
     const body = flat("notify_user_on_review");

@@ -2,6 +2,8 @@
  * JOB-281 (Jobs deep audit 12-03): instructions name buttons by the words on screen. The near-miss notice the poster
  * gets from mark_helper_arrival said "tap Confirm They Arrived"; the button is "Confirm they've arrived". The before
  * photo refusal said 'Tap "Before photo"'; the row's primary is "Take before photo".
+ *
+ * @mutate supabase/migrations/20261221203110_arrival_and_done_follow_the_step_order.sql | tap Confirm they''ve arrived. | tap Confirm They Arrived.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -13,6 +15,7 @@ const dir = resolve(__dirname, "../../supabase/migrations");
 
 function newestDefinition(fn: string): string {
   const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+  expect(files.length).toBeGreaterThan(2000);
   let body = "";
   for (const f of files) {
     const sql = readFileSync(resolve(dir, f), "utf8");

@@ -133,7 +133,7 @@ describe("Block and Report are reachable from every profile path", () => {
     expect(user).toContain("<BlockUserDialog");
     const fwd = read("src/components/profile/PublicProfileForward.tsx");
     expect(fwd).toContain("return <PublicProfileForward userId={userId} none={members} notDeployed={members} />;\n}\n\n");
-    expect(fwd).toContain("if (blocked.isError || blocked.data) return <>{members}</>;");
+    expect(fwd).toContain("if (blocked.isPending || blocked.isError || blocked.data) return <>{members}</>;");
   });
 });
 

@@ -106,8 +106,10 @@ describe("V-514 / V-518: the search pages answer their search", () => {
   it("the page and its raw HTML give the same answers, and each page has its own questions", async () => {
     await loadAllGuidePicks();
     const seo = await buildSeoData();
+    expect(SEARCH_PAGES.length).toBeGreaterThan(30);
     for (const sp of SEARCH_PAGES) {
       const picks = searchPagePicks(sp, (s) => guideBySlug(s)?.picks ?? [], (kidTags as unknown as { tags: KidTags }).tags);
+      expect(picks.length, sp.slug).toBeGreaterThan(5);
       const today = newestPriceDay(picks) ?? "2026-12-21";
       const drawn = catalogGuideQa(sp.slug, picks.map((p) => toStoreQaPick(p, STORES[p.store]?.name)), today);
       expect(catalogGuideQa(sp.slug, seoRowsToQaPicks(seo.searchPages?.[sp.slug]), today), sp.slug).toEqual(drawn);

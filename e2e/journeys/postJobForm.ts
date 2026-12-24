@@ -29,6 +29,14 @@ export function slotAhead(minutesAhead: number) {
 
 export type Slot = ReturnType<typeof slotAhead>;
 
+/** The Post form's optional fields start folded (OptionalExtras.tsx): open one fold by its test id, once. */
+export async function openFold(page: Page, testId: "post-job-extras" | "post-job-more-options") {
+  const header = page.getByTestId(testId).locator(":scope > button");
+  await expect(header, `the ${testId} fold is not on screen`).toBeVisible({ timeout: 30_000 });
+  if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
+  await expect(header, `the ${testId} fold did not open`).toHaveAttribute("aria-expanded", "true");
+}
+
 /** Louisiana wall-clock minutes since midnight, written out here rather than imported from the app. */
 export function louisianaMinutesNow(now: Date = new Date()): number {
   const p = Object.fromEntries(

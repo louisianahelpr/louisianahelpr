@@ -133,6 +133,7 @@ describe("FTUD-282: Face ID for a first bank", () => {
     expect(enMoneyPages["mny.ps.bioFirstBank"]).toBe("Confirm it's you to add your bank");
     expect(esMoneyPages["mny.ps.bioFirstBank"]).toBeTruthy();
     const hook = readFileSync("src/hooks/useStartPayoutSetup.ts", "utf8");
+    expect(hook.length).toBeGreaterThan(3000);
     expect(hook).toContain('requireBiometric(wordInLang("mny.ps.bioFirstBank", "Confirm it\'s you to add your bank"))');
   });
 });

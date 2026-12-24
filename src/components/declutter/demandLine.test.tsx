@@ -40,6 +40,7 @@ describe("Declutter top 5 #3: in demand", () => {
     const d = newestFunction("declutter_item_demand");
     expect(d.file).toContain("20261212021000"); // restated by the shop sale (#4), the uuid views fix (42804), #56, DEC-025, then FTUD-131
     const b = flat(d.body);
+    expect(b.length).toBeGreaterThan(2000);
     for (const part of [
       "IF NOT public.declutter_open_to_guests() THEN RETURN;",
       "AND NOT (i.seller_id = ANY (COALESCE((SELECT public.declutter_my_block_partners()), '{}'::uuid[])))",

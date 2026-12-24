@@ -4,6 +4,8 @@
  * JOB-559: wording slips in Messages: "Load earlier Messages", "1 New Message" (Title Case), "Replying to yourself",
  * and a load-failed line that blamed us even when the phone was offline. (The bell's own words already go through t()
  * and say "You're offline" when it is: FTU-0502 / FTU-0504, NotificationListStates.tsx.)
+ *
+ * @mutate src/pages/messages/Messages.tsx | otherUserName={activeConvo?.otherUserName} | otherUserName={undefined}
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -18,8 +20,10 @@ describe("JOB-554: Delete says it is for everyone", () => {
     expect(esMessages["msg.deleteBody"]).toContain("{name}");
     // The confirm moved to DeleteMessageConfirm.tsx (size limit); Messages hands it the other person's name.
     const page = blankComments(readFileSync("src/pages/messages/Messages.tsx", "utf8"));
+    expect(page.length).toBeGreaterThan(20000);
     expect(page).toContain("otherUserName={activeConvo?.otherUserName}");
     const dialog = blankComments(readFileSync("src/pages/messages/DeleteMessageConfirm.tsx", "utf8"));
+    expect(dialog.length).toBeGreaterThan(700);
     expect(dialog).toMatch(/description=\{t\("msg\.deleteBody", \{ name: \(otherUserName \|\| t\("msg\.thisPerson"\)\)\.replace\(/);
   });
 });

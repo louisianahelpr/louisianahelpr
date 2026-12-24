@@ -1,3 +1,4 @@
+// @mutate src/components/sponsor/ClaimSection.tsx | <a href="/privacy" target="_blank" | <a href="/terms" target="_blank"
 // FTU-1119: the /sponsor form says what the contact details are for, under the button, with the Privacy Policy linked.
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

@@ -1,6 +1,8 @@
 /**
  * Fix queue 12-03, packet Q5-156 (Admin: AdminRoute, ban review, ban evasion, marketing, stage previews, dashboard,
  * admin sign-out, guest support reply). One test per finding, each named with its id.
+ *
+ * @mutate src/components/AdminRoute.tsx | w("adm.gate.loadFail", "We couldn’t open this page.") | w("adm.gate.loadFail", "We couldn’t check your admin role.")
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync, statSync } from "node:fs";

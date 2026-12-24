@@ -2,6 +2,8 @@
  * Audit ml-1216 lane ftu-05, FTU-0524 / FTU-0525: the revision step has one name for its done action ("Mark fix done")
  * on the card, the job page, the toast, the step line and the notice; the card no longer presumes the fix is "small",
  * and its busy label is "Saving…", not "Acknowledged…".
+ *
+ * @mutate supabase/functions/_shared/notification-templates.ts | Next: fix it, then tap Mark fix done. | Next: fix it, then mark the job done again.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

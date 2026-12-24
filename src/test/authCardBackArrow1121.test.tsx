@@ -13,7 +13,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { blankComments } from "./helpers/blankNonCode";
 import { AuthCardHead } from "@/components/auth/AuthCardHead";
 
@@ -54,6 +54,8 @@ describe("auth cards: a back arrow at the card's top-left, beside the H that lin
   it("every auth card head uses the one row: Log in, Create account step 1, and AuthCardHead", () => {
     const files = ["src/pages/auth/Login.tsx", "src/pages/auth/signup/SignupStep1.tsx", "src/components/auth/AuthCardHead.tsx"];
     for (const f of files) expect(blankComments(readFileSync(f, "utf8")), f).toContain("<AuthCardMarkRow />");
+    const heads = readdirSync("src/pages/auth").filter((f) => f.endsWith(".tsx") && !f.includes(".test.") && /<AuthCardHead\b/.test(blankComments(readFileSync(`src/pages/auth/${f}`, "utf8"))));
+    expect(heads.length).toBeGreaterThan(3);
     const users = ["src/pages/auth/ForgotPassword.tsx", "src/pages/auth/ResetPassword.tsx", "src/pages/auth/SignupPending.tsx"];
     for (const f of users) expect(blankComments(readFileSync(f, "utf8")), f).toMatch(/<AuthCardHead\b/);
     // No platform branch in the row.

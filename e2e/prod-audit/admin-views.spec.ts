@@ -21,6 +21,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findErrorScreen, readScreenText } from "../errorScreens";
 import { isStorageSignPath } from "../readRpc";
+import { isDeclaredReadRpcPath } from "../../scripts/audit/declaredReadRpcs.mjs";
 import { READ_RPC, WRITE_RPC, adminRpcNames } from "../adminRpcClassification";
 import { isConsentAcceptance, newUserContext, sessionFor, settle, SUPABASE_URL } from "./harness";
 import { CRUSHED_MIN_PX, readCrushedText } from "./crushedText";
@@ -109,12 +110,15 @@ test("every RPC the admin surface calls is classified read or write", () => {
 });
 
 /**
- * SEEN POPULATED (Q238, 2026-10-13). An admin queue that renders "nothing
- * waiting" passes the error-screen check whether its list works or not, and the
- * IDV review, ban review, exception (and, until 2026-11-04, expired-subscription) views had never
+ * SEEDED ROWS STAY HIDDEN. Until 2026-12-23 this asserted the opposite (Q238, 2026-10-13: the queue must show the
+ * seeded name). The owner's rule since is that no test account shows on an admin screen (seedRows.ts), so that check
+ * could only fail. What is LOST: these three queues are not seen populated on prod by any test; the populated render
+ * is covered on fixtures only (src/test/adminViewsPopulated.test.tsx).
+ *
+ * The IDV review, ban review, exception (and, until 2026-11-04, expired-subscription) views had never
  * shown a row on prod. scripts/audit/prod-seed.mjs --apply (run before this
  * suite in every prod-audit leg) puts one row in each, on an account it owns;
- * each view must show that account's name. The names are the seeder's own
+ * no view may show that account's name. The names are the seeder's own
  * OWNED full names, read from its source so the two cannot drift.
  */
 const seedSrc = readFileSync(join(process.cwd(), "scripts/audit/prod-seed.mjs"), "utf8");
@@ -130,6 +134,11 @@ const POPULATED_BY_SEED: Record<string, string> = {
   // subscriptions left 2026-11-04 with AdminSubscriptions (memberships retired; `type View` in Admin.tsx no longer
   // has it), so this test went red at baseline on "expected VIEWS to contain subscriptions" (prod-audit 42088200102).
 };
+
+/** Views Admin.tsx sends to a page of their own; the redirect is the screen, so that page is what gets judged. */
+const MOVED_VIEWS: Record<string, string> = Object.fromEntries(
+  [...readFileSync(join(process.cwd(), "src/pages/admin/Admin.tsx"), "utf8").matchAll(/case "([a-z_]+)": return <Navigate to="(\/admin\/[a-z-]+)" replace \/>/g)].map((m) => [m[1], m[2]]),
+);
 
 test("every seeded admin queue names a view that exists and a seeded account", () => {
   for (const [view, name] of Object.entries(POPULATED_BY_SEED)) {
@@ -147,7 +156,7 @@ for (const view of VIEWS) {
     await ctx.route(`${SUPABASE_URL}/**`, async (route) => {
       const req = route.request();
       const m = req.method();
-      if (m === "GET" || m === "HEAD" || m === "OPTIONS" || READ_RPC.test(req.url()) || READ_STORAGE.test(req.url()) || /\/auth\/v1\/(token|user)/.test(req.url())) return route.continue();
+      if (m === "GET" || m === "HEAD" || m === "OPTIONS" || READ_RPC.test(req.url()) || isDeclaredReadRpcPath(new URL(req.url()).pathname) || READ_STORAGE.test(req.url()) || /\/auth\/v1\/(token|user)/.test(req.url())) return route.continue();
       // The terms re-consent acceptance, and nothing else — see
       // `isConsentAcceptance` in harness.ts. This firewall is armed before the
       // first goto, so without the exception the gate it raises can never be
@@ -187,7 +196,7 @@ for (const view of VIEWS) {
     expect(
       landed,
       `admin-e2e was bounced off /admin (view=${view}) to ${landed}${why}\nsigned in as: ${admin.user.email ?? admin.user.id}`,
-    ).toBe("/admin");
+    ).toBe(MOVED_VIEWS[view] ?? "/admin");
     // Not body innerText: /admin?view=health lists stored alert titles such as
     // "Error screen shown: We couldn't load your account." inside
     // [data-quoted-log]; readScreenText lets findErrorScreen skip them (Q101).
@@ -199,28 +208,15 @@ for (const view of VIEWS) {
     ).toBeNull();
     const seeded = POPULATED_BY_SEED[view];
     if (seeded) {
-      // A row that is in the DOM but "hidden" needs its box in the message:
-      // 2026-10-15 (run 38689259675) idvreview found the name's <span> 24
-      // times, hidden every time, and said nothing about why.
-      const box = await page
-        .getByText(seeded, { exact: false })
-        .first()
-        .evaluate((el) => {
-          const out: string[] = [];
-          for (let a: Element | null = el; a && out.length < 5; a = a.parentElement) {
-            const r = a.getBoundingClientRect();
-            out.push(`${a.tagName.toLowerCase()}.${String(a.getAttribute("class") ?? "").split(/\s+/).slice(0, 3).join(".")} ${Math.round(r.width)}x${Math.round(r.height)}`);
-          }
-          return out.join(" < ");
-        }, undefined, { timeout: 5_000 })
-        .catch(() => "not in the DOM");
+      // Owner 2026-10-25, 2026-10-27, 2026-11-04 (seedRows.ts): no test account ever shows on an admin screen. The seeder
+      // puts a real queue row on this account, so its absence is a measurement, not an empty queue.
+      // The list must have finished loading first: a skeleton holds no name either.
+      await expect(page.locator("[data-skeleton]").filter({ visible: true }), `/admin?view=${view} is still loading`).toHaveCount(0, { timeout: 15_000 });
       await expect(
-        page.getByText(seeded, { exact: false }).first(),
-        `/admin?view=${view} does not show the seeded row (${seeded}); prod-seed --apply puts one there (Q238). Its box: ${box}`,
-      ).toBeVisible({ timeout: 10_000 });
-      await page.screenshot({ path: info.outputPath(`admin-${view}-populated.png`), fullPage: true });
+        page.getByText(seeded, { exact: false }),
+        `/admin?view=${view} shows a test account (${seeded}); admin screens drop every test row (seedRows.ts)`,
+      ).toHaveCount(0);
     }
-    // After the seeded row is in (the IDV row is where this was found).
     const crushed = await page.evaluate(readCrushedText, CRUSHED_MIN_PX);
     expect(
       crushed,

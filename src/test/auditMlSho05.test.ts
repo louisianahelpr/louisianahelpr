@@ -1,6 +1,8 @@
 /**
  * Shops deep audit lane sho-05 (20261217021244): the SQL side is proven by src/test/pglite/auditMlSho05.pglite.mjs.
  * Here: the new price notice reads in Spanish (SHO-348), and the migration keeps its pieces.
+ *
+ * @mutate supabase/migrations/20261217021244_shops_audit_ml_sho05.sql | CREATE UNIQUE INDEX IF NOT EXISTS shop_orders_one_awaiting_hold_per_pair | CREATE INDEX IF NOT EXISTS shop_orders_one_awaiting_hold_per_pair
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

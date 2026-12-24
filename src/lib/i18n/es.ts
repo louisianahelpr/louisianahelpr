@@ -1072,6 +1072,8 @@ export const es: Record<MsgKey, string> = {
   "home.seeSaved": "Ver guardados",
   "homes.gate.inviteTitle": "Únase a su alquiler",
   "homes.gate.inviteBody": "Su arrendador lo invitó a Casas, que todavía no está abierto en su cuenta. Cuando abra, pídale a su arrendador un enlace nuevo. Mientras tanto, contrate ayuda en Trabajos o compre y venda en Declutter.",
+  "homes.gate.failedTitle": "No pudimos revisar Casas en este momento",
+  "homes.gate.failedBody": "Toque Intentar de nuevo. Si sigue pasando, vuelva en unos minutos.",
   "homes.soon.body": "En Casas va a encontrar una casa o un apartamento para alquilar directamente a su dueño local, o publicar el suyo. Abre muy pronto. Mientras tanto, contrate ayuda en Trabajos o compre y venda en Declutter.",
   "homes.soon.browseJobs": "Ver Trabajos",
   "homes.soon.browseDeclutter": "Ver Declutter",

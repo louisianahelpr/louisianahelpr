@@ -49,10 +49,14 @@ import { DesktopTopBarPending } from "@/components/header/DesktopTopBarFrame";
 // src/components/RoutePageTransition.tsx; its gesture chunk loads once the page has settled, here.
 whenPageSettled(() => {
   // B53: index.html holds the landing hero's Bodoni preloads back off "/" (no other first screen draws Bodoni, and
-  // they took Home's bandwidth); warm them now, so a later Bodoni heading finds them cached.
-  document.querySelectorAll<HTMLLinkElement>("link[data-lh-hero-font]").forEach((link) => {
-    link.media = "all";
-  });
+  // they took Home's bandwidth); warm the two faces now, so a later Bodoni heading finds them cached. Through the font
+  // loader, not by switching the preload links on: a preload no page draws made Chrome warn twice on every screen
+  // (all 406 console findings of ui-sweep #4733, 12-23).
+  for (const face of ['400 1em "Bodoni Moda"', 'italic 700 1em "Bodoni Moda"']) {
+    void document.fonts?.load(face).catch(() => {
+      /* offline: the heading's own @font-face fetch tries again */
+    });
+  }
   void loadAnimatedPageTransition().catch(() => {
     /* the swipe-back is a convenience: without it pages still render, and the back button still works */
   });

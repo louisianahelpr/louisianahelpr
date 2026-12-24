@@ -66,7 +66,7 @@ async function resolvingUrl(request: Parameters<typeof getSession>[0], url: stri
 
 /**
  * Where each account screen is reached after the You redesign (board 18 / 52,
- * nightly-red #2436): the You landing lists sections, Money, Notifications, Settings
+ * nightly-red #2436): the You landing lists sections, Money, Notification settings, Settings
  * and Help; "Edit profile" and the notification settings are rows in Settings,
  * and the Jobs screens (Availability, Saved Helprs) are rows in Jobs settings
  * (/jobs/settings, JOBS_SETTINGS_GROUPS). The journey taps through each, as a
@@ -74,7 +74,7 @@ async function resolvingUrl(request: Parameters<typeof getSession>[0], url: stri
  */
 const SCREEN_ROUTE: Record<string, { from: "settings" | "jobs-settings" }> = {
   "Edit Profile": { from: "settings" },
-  Notifications: { from: "settings" },
+  "Notification settings": { from: "settings" },
   Availability: { from: "jobs-settings" },
   "Saved Helprs": { from: "jobs-settings" },
 };
@@ -185,7 +185,7 @@ test(j7, async ({ browser, request, journey }) => {
     // The bio is on the member's public profile (the You landing is a menu
     // since board 18): open it the way a member does, from the You card.
     await hp.goto("/profile");
-    await hp.getByRole("button", { name: "Public profile", exact: true }).filter({ visible: true }).first().click();
+    await hp.getByRole("button", { name: /^(Public|Your) profile$/ }).filter({ visible: true }).first().click();
     await expect(hp, "Public profile did not open the public profile").toHaveURL(new RegExp(`/user/${helper.user.id}`), { timeout: 30_000 });
     await expect(hp.getByText(`Journey ${RUN}.`), "the edited bio is not on the profile").toBeVisible({ timeout: 30_000 });
     await assertHealthy(hp, "profile after edit");
@@ -315,7 +315,7 @@ test(j7, async ({ browser, request, journey }) => {
   });
 
   await test.step("a notification toggle persists, then restore", async () => {
-    await openFromProfile(hp, /^Notifications/, "Notifications");
+    await openFromProfile(hp, /^Notification settings/, "Notification settings");
 
     /**
      * ESTABLISH THE PRECONDITION. "Saved Helpr availability nudges" is a
@@ -492,21 +492,20 @@ test(j8, async ({ browser, request, journey }) => {
   const ctx = await newUserContext(browser, helper, { rotation });
   const page = journey.track("helper", await ctx.newPage());
 
-  // Board 18 (2026-10-20): the You tab lists Money · Notifications · Settings ·
+  // Board 18 (2026-10-20): the You tab lists Money · Notification settings · Settings ·
   // Contact support (YouMenu.tsx; renamed from "Alerts" in a97beb6631, 2026-10-21); the
   // account rows live one level down in You › Settings (board 52). Each row is
   // opened from the screen it now sits on. On /profile the row is found inside
-  // the You menu (section "You"): the top bar's bell is ALSO a button named
-  // "Notifications" and comes first in the page.
+  // the You menu (section "You"): the top bar has its own inbox button.
   for (const [from, button, heading] of [
     ["/profile", /^Money/, "Money"],
-    ["/profile", /^Notifications/, "Notifications"],
+    ["/profile", /^Notification settings/, "Notification settings"],
     ["/profile", /^Contact support/, "Contact support"],
     ["/profile", /^Settings/, "Settings"],
-    ["/profile?tab=settings", /^Account and security/, "Account Security"],
+    ["/profile?tab=settings", /^Account and security/, "Account and security"],
     ["/profile?tab=settings", /^Color and text/, "Color and text"],
-    ["/profile?tab=settings", /^Legal/, "Legal"],
-    ["/profile?tab=settings", /^Account standing/, "Warnings"],
+    ["/profile?tab=settings", /^Legal and policies/, "Legal and policies"],
+    ["/profile?tab=settings", /^Account standing/, "Account standing"],
   ] as const) {
     await test.step(`${heading} opens`, async () => {
       await page.goto(from);

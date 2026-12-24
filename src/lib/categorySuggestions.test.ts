@@ -1,6 +1,8 @@
 /**
  * "Suggest a category" (I1): the form refuses the same drafts the server refuses, the three calls send the trimmed
  * values under the server's argument names, and a refusal carries plain words for the member.
+ *
+ * @mutate src/lib/categorySuggestions.ts | p_suggestion: suggestion.trim() | p_suggestion: suggestion
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

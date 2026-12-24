@@ -311,7 +311,8 @@ test(`${scrollName("tab-order", "poster")} · a hidden dock is taken out of the 
   // inbox case above already makes for the same reason.
   await boot(page, "/jobs?tab=posted&filter=all");
 
-  await wheel(page, 120, 8);
+  // Short of the end, where the dock comes back by design (see downSteps' other caller).
+  await wheel(page, 120, downSteps((await scrollState(page)).max));
   await expectDock(page, "hidden", "dock hidden");
 
   // `aria-hidden` on a bar of buttons that are still tabbable is an
@@ -376,8 +377,8 @@ for (const width of [320, 375]) {
         .sort((a, b) => a.left - b.left);
       return { tabs, navLeft: navBox?.left ?? 0, navRight: navBox?.right ?? 0, vw: innerWidth };
     });
-    // The shown name: the count badge's number and a preview tab's ", Soon" tag are not the tab's own words.
-    const shownName = (name: string) => name.replace(/^\d+\+? /, "").replace(/, Soon$/, "");
+    // The shown name: the count badge's number and its " to do" and a preview tab's ", Soon" tag are not the tab's own words.
+    const shownName = (name: string) => name.replace(/^\d+\+? /, "").replace(/, Soon$/, "").replace(/ to do$/, "");
     const names = m.tabs.map((t) => shownName(t.name));
     // Inventory floor: the three open sections are always there; Shops and Homes follow only as a preview.
     expect(names.length, `tabs=${JSON.stringify(names)}`).toBeGreaterThan(2);

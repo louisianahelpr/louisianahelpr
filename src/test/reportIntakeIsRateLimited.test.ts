@@ -36,7 +36,9 @@ describe("report intake is rate limited (TS-012)", () => {
   });
 
   it("every client insert into reports maps the refusal to copy", () => {
-    const inserters = walk("src").filter((f) => /from\("reports"\)\s*\.insert\(/.test(readFileSync(f, "utf8")));
+    const files = walk("src");
+    expect(files.length).toBeGreaterThan(3000);
+    const inserters = files.filter((f) => /from\("reports"\)\s*\.insert\(/.test(readFileSync(f, "utf8")));
     // FTU-0926 (12-21): the support form sends through contact-support now, so ReportDialog is the one client insert.
     expect(inserters).toContain("src/components/ReportDialog.tsx");
     expect(inserters.filter((f) => !readFileSync(f, "utf8").includes("reportSubmitError(error"))).toEqual([]);

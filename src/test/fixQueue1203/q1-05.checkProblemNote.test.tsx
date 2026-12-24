@@ -107,6 +107,7 @@ describe("DEC-569: the buyer and seller view of a sale sent to Problems after it
 
   it("the admin Problems card heading reads the same opening words", () => {
     const problems = blankComments(readFileSync("src/components/admin/settings/DeclutterProblemsCard.tsx", "utf8"));
+    expect(problems.length).toBeGreaterThan(20000);
     expect(problems).toContain('return isCheckProblem({ reporter_side: "system", note }) ?');
     expect(problems).not.toContain("Our automatic check flagged");
     // Deciding a check problem never lifts the check's payout hold by itself: the card says where the flag is, that

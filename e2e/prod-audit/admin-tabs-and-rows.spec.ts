@@ -24,6 +24,7 @@ import { test, expect, webkit, type Browser, type Page } from "../prodTest";
 import { newUserContext, sessionFor, SUPABASE_URL, type Session } from "./harness";
 import { isConsentAcceptance } from "./harness";
 import { isStorageSignPath } from "../readRpc";
+import { isDeclaredReadRpcPath } from "../../scripts/audit/declaredReadRpcs.mjs";
 
 /** The gap between two consecutive user rows, in px: `itemClassName="pb-1"`
  *  on AdminUsers' VirtualList. Every gap must be this, within 1px. */
@@ -93,7 +94,7 @@ for (const { width, engine } of RUNS) {
       await ctx.route(`${SUPABASE_URL}/**`, async (route) => {
         const req = route.request();
         const m = req.method();
-        if (m === "GET" || m === "HEAD" || m === "OPTIONS" || READ_RPC.test(req.url()) || /\/auth\/v1\/(token|user)/.test(req.url())) return route.continue();
+        if (m === "GET" || m === "HEAD" || m === "OPTIONS" || READ_RPC.test(req.url()) || isDeclaredReadRpcPath(new URL(req.url()).pathname) || /\/auth\/v1\/(token|user)/.test(req.url())) return route.continue();
         // Signing mints a read link (the shared rule); list is a read too.
         const path = new URL(req.url()).pathname;
         if (isStorageSignPath(path) || /^\/storage\/v1\/object\/list\//.test(path)) return route.continue();

@@ -27,6 +27,7 @@ describe("referral copy states the both-finished rule everywhere", () => {
     expect(src).not.toMatch(/(once you finish|on|when|Once) (your|their) first job/);
   });
   it("sign-up help says it in English and Spanish", () => {
+    expect(Object.values(en as Record<string, string>).filter((v) => typeof v === "string" && v.includes(RULE)).length).toBeGreaterThan(7);
     expect((en as Record<string, string>)["signup.referralHelp"]).toContain(RULE);
     expect((es as Record<string, string>)["signup.referralHelp"]).toContain("cuando los dos hayan terminado un trabajo o una venta o compra en Declutter");
     for (const k of ["referral.lineOne", "referral.lineMany", "referral.recorded"]) {

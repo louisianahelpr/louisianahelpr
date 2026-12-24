@@ -61,6 +61,7 @@ describe("Q1-10 (12-08)", () => {
   it("FTU-0048: its words are enLanding's, have Spanish, and read like a person (no em dash)", async () => {
     const src = blankComments(readFileSync("src/components/landing/AboutSection.tsx", "utf8"));
     const pairs = [...src.matchAll(/\bw\("([\w.]+)", "([^"]+)"\)/g)].map((m) => [m[1], m[2]] as const);
+    expect(pairs.length).toBeGreaterThan(3);
     expect(pairs.map(([k]) => k)).toEqual([...ABOUT_KEYS]);
     for (const [k, english] of pairs) expect(enLanding[k as keyof typeof enLanding], k).toBe(english);
     for (const k of ABOUT_KEYS) {

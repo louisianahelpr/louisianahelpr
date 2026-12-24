@@ -1,3 +1,4 @@
+// @mutate supabase/functions/_shared/stalledCompletion.ts | return first ? `Waiting on ${first} to mark it done` : STALLED_APPROVE_DISABLED_LABEL; | return STALLED_APPROVE_DISABLED_LABEL;
 /** JOB-282: the stalled box names the Helpr, and the dialog title is the chip's words in sentence case. */
 import { describe, expect, it } from "vitest";
 import {

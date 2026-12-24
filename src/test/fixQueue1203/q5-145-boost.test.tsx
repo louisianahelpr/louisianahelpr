@@ -2,6 +2,7 @@
  * Q5-145 FTU-0257: Stripe's boost return lands on /home. The poster is taken on
  * to the job in Jobs › Posted, the toasts no longer name "My Posts", and a
  * deliberate cancel at Stripe gets a neutral toast, not a red error.
+ * @mutate src/pages/home/useBoostReturn.ts | if (goToJob) navigate(`/posts?job=${jobId}`, { replace: true }); |
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";

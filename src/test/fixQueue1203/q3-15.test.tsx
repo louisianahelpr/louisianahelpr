@@ -184,6 +184,7 @@ describe("Q3-15", () => {
     expect(esGuest["g.want.wantedPost"]).toBe("¿Busca algo? Únase gratis y publique lo que quiere");
     expect(enCreateSheets["cs.postWanted"]).toBe("Post what you're looking for");
     const lines = [enDeclSell["dsl.wh.post"], enDeclSell["dsl.wr.freeNote"], enGuest["g.want.wantedPost"], enCreateSheets["cs.postWanted"], enSellForm["sf.t.freeNoWanted"]];
+    expect(lines.filter(Boolean).length).toBeGreaterThan(4);
     for (const line of lines) expect(line, line).not.toMatch(/\b(a|your) Wanted(?! post)/i);
     expect(`${esGuest["g.want.wantedPost"]} ${esSellForm["sf.t.freeNoWanted"]}`).not.toMatch(/un (Wanted|Se busca)/);
   });

@@ -1,6 +1,8 @@
 /**
  * JOB-555 (audit 1216): the Mute sheet showed only a title and four times. It now says what muting does on a live job:
  * no alerts for this person's new messages here, messages still arrive, job alerts still come.
+ *
+ * @mutate src/components/messages/MuteSheet.tsx | about this job. Messages still arrive here, and job alerts like starting soon or cancelled still reach you. | about this job.
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

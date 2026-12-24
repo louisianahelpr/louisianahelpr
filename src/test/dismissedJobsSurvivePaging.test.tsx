@@ -3,6 +3,7 @@
  * The prune that drops dismissed ids no longer in the feed ran against the
  * loaded pages only, so it deleted every dismissal that wasn't on them.
  * It now waits until the whole feed is loaded (hasNextPage false).
+ * @mutate src/pages/home/useDashboardSideQueries.ts | if (hasNextPage \|\| allJobs.length === 0 | if (allJobs.length === 0
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";

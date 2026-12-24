@@ -42,6 +42,7 @@ const NOT_A_PAGE_HEADER: Record<string, string> = {
   "src/components/ErrorBoundary.tsx": "the crash screen drawn in place of the app (or a section) that threw; one crash voice with the route card (Q4-28): a heading for what happened, not a title row",
   "src/components/RouteErrorBoundary.tsx": "the route crash card drawn in place of a page that threw; its h1 takes focus so a screen reader hears what happened (FTU-1621), not a title row",
   "src/components/JobsSectionSkeleton.tsx": "sr-only heading of a loading skeleton",
+  "src/components/RouteSuspenseFallback.tsx": "sr-only name of a route waiting on its own data (/explore, /book/<id>)",
   "src/components/LoginRouteSkeleton.tsx": "the sign-in screen's loading skeleton (signed out)",
   "src/components/MessagesRouteSkeleton.tsx": "sr-only heading of a loading skeleton (Messages, only while the title is not in the desktop bar)",
   "src/components/admin/dashboard/DashboardHome.tsx": "the admin Dashboard's greeting plate (with its range picker), not a back+title row; every other admin view's row is AdminSectionHeader",

@@ -3,7 +3,8 @@
  * One test per finding, named by its id. Copy findings read the source files, so a change to the words is caught
  * whichever chunk loads them.
  *
- * @mutate src/pages/explore/Explore.tsx |   if (user && !switchesSettled) return null; |
+ * @mutate src/pages/explore/Explore.tsx |   if (user && !switchesSettled) return <RouteSuspenseFallback heading={wordInLang("nav.explore", "Explore")} />; |
+ * @mutate src/components/RouteSuspenseFallback.tsx |     {heading && <h1 className="sr-only">{heading}</h1>} |
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -109,9 +110,12 @@ describe("Q5-150 /explore", () => {
   it("FTU-0188: a cold load waits for the switches instead of sending a Declutter member to Jobs", () => {
     sw.settled = false;
     sw.on = new Set(["declutter"]);
-    const { queryByTestId, getByTestId, rerender, container } = renderExplore();
+    const { queryByTestId, getByTestId, getByRole, rerender, container } = renderExplore();
     expect(queryByTestId("where")).toBeNull();
-    expect(container.textContent).toBe("");
+    // Nothing is drawn, but the wait is announced: the page's name and "Loading…" (nightly #4733: no h1, blank main).
+    expect(getByRole("status").textContent).toBe("ExploreLoading…");
+    expect(getByRole("heading", { level: 1 }).className).toBe("sr-only");
+    expect([...container.querySelectorAll("h1, span")].every((el) => el.className === "sr-only")).toBe(true);
     // The switch answers: Explore opens Declutter, never Jobs.
     sw.settled = true;
     rerender(

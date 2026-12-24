@@ -1,6 +1,8 @@
 /**
  * Audit ml lane ftu-06 (2026-12-16): FTU-0638 (a refused calendar link gets one plain sentence, no network jargon,
  * and the link field shows an example) and FTU-0639 (the "ready to post" notice reads "Fri, Dec 5").
+ *
+ * @mutate supabase/functions/str-ical-sync/index.ts | on ${checkoutDayLabel(checkoutDate)}. Tap | on ${checkoutDateStr}. Tap
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

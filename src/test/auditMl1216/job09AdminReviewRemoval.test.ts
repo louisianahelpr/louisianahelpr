@@ -1,3 +1,4 @@
+// @mutate supabase/migrations/20261217110700_admin_review_removal_is_soft.sql | UPDATE public.reviews SET status = 'removed' WHERE id = _review_id; | DELETE FROM public.reviews WHERE id = _review_id;
 /** JOB-373: admin Remove Review hides the row (status 'removed') instead of deleting it, and tells the reviewer. */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

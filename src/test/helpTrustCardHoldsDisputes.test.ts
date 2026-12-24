@@ -2,6 +2,7 @@
  * FTU-1551: the Trust & Safety blurb promises "Disputes, reporting, and ID checks", but "What if there's a dispute?"
  * sat under Payments. It now lives under Trust & Safety (Spanish twin too, same order), next to the ID answer
  * ("How are Helprs verified?") and the Helpr Guarantee, so the blurb is true.
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Disputes, reporting, and ID checks. | Reporting and ID checks.
  */
 import { describe, expect, it } from "vitest";
 import { FAQ_SECTIONS, TOPICS } from "@/pages/info/helpCenter/helpCenterContent";

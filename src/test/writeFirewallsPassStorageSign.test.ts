@@ -8,7 +8,7 @@
  * healthy screen the harness itself broke. The class: a firewall added or
  * edited without the shared `isStorageSignPath` rule.
  *
- * @mutate e2e/prod-audit/harness.ts | (isReadRpcPath(pathname) \|\| isStorageSignPath(pathname)) | isReadRpcPath(pathname)
+ * @mutate e2e/prod-audit/harness.ts | isStorageSignPath(pathname) \|\| isDeclaredReadRpcPath(pathname) | isDeclaredReadRpcPath(pathname)
  * @mutate e2e/prod-audit/admin-views.spec.ts | const READ_STORAGE = { test: (url: string) => isStorageSignPath(new URL(url).pathname) }; | const READ_STORAGE = { test: (_url: string) => false };
  * @mutate e2e/readRpc.ts | return /^\/storage\/v1\/object\/sign\//.test(pathname); | return /^\/storage\/v1\/object\//.test(pathname);
  */

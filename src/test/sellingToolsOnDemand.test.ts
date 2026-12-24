@@ -19,6 +19,7 @@ describe("the Selling tab's tools load beside its first screen (Q178)", () => {
   });
 
   it("the two cards hold their place while their code arrives", () => {
+    expect((src.match(/\bimport\("\.\//g) ?? []).length).toBeGreaterThan(4);
     expect(src).toContain('<ShopToolBones name="sale" />');
     expect(src).toContain('<Suspense fallback={<ShopToolBones name="away" />}>');
   });

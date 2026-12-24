@@ -3,6 +3,7 @@ import { test, expect, assertHealthy, getSession, newUserContext, sessionsAvaila
 import { fitJobTitle } from "../../scripts/lib/jobTextBounds.mjs";
 import { COMPLETE_PROFILE_FORM, expectGateSendsToCompleteProfile } from "./incompleteAccount";
 import { clearJobPostDraft } from "./jobPostDraft";
+import { openFold } from "./postJobForm";
 import { filteredOut, rotationFor, scenarioTitle } from "./scenarios";
 import { defaultInboxTab } from "../../src/lib/inboxDefault";
 
@@ -114,8 +115,7 @@ test(guestTitle, async ({ browser, request, journey }) => {
     // 44101977703 (2026-11-17) waited 60 s for #zipCode on Home. So the leg arrives the way the app sends them:
     // headed to Post a job (src/lib/profileGateRoutes.ts isCommitmentPath).
     await page.goto(COMPLETE_PROFILE_FORM);
-    // First/last name are asked only when a provider gave no full name (owner
-    // 2026-10-26, CompleteProfile.tsx providerGaveName); the seed carries one.
+    // The seed has no name (prod-seed.mjs), so First and Last name are in the walk.
     // City, ZIP and About sit behind "Add more (optional)" (FTU-0114) while all
     // three are empty, as they are on the seed (prod-seed.mjs: location null).
     // So the form is walked twice: closed (Add more and Finish are keyboard
@@ -304,6 +304,7 @@ test(authedTitle, async ({ browser, request, journey }) => {
     // then a category. Scoped to <main>: at 1440 the sidebar also has "Home".
     await page.getByRole("main").getByRole("button", { name: /^Home/ }).first().click({ timeout: 60_000 });
     await page.getByRole("button", { name: "Cleaning", exact: true }).click();
+    await openFold(page, "post-job-extras");
     await expect(page.locator("#require-photo-proof")).toBeVisible({ timeout: 30_000 });
     const controls = page.getByRole("switch").or(page.getByRole("checkbox")).or(page.getByRole("button"));
     const n = await controls.count();

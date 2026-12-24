@@ -2,6 +2,7 @@
  * FTU-1535 (first-time user audit 12-3): Help search, run with the real rule (helpSearchTerms + filterFaqSections)
  * over the real Help text: "verify", "background check", "scam", "contact", "guarantee" find answers; "id" no longer
  * matches "paid" or "inside"; Spanish works with ¿ and accents.
+ * @mutate src/pages/info/helpCenter/helpSearchWords.ts | .normalize("NFD") |
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

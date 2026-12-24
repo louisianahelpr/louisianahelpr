@@ -1,6 +1,8 @@
 /**
  * JOB-313: the approved lifecycle contract still said "Pays out automatically in 23h" and put Dispute in step 10's
  * More, against the owner's 2026-10-23 rule (escrowTiming THE RULE: nothing releases on a timer) and VN-28.
+ *
+ * @mutate docs/JOB-LIFECYCLE.md | Dispute appears only after a requested fix's deadline | More: Request a Fix, Dispute
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

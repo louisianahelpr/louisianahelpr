@@ -100,6 +100,7 @@ describe("FINDINGS.md:235: the Browse empty state speaks Spanish in Spanish", ()
       browseFilteredEmptyCopy({ ...base, searchQuery: "", activeFilterCount: 1, nearbyActive: true, currentMiles: 5, nextMiles: 10 }),
       browseFilteredEmptyCopy({ ...base, searchQuery: "", activeFilterCount: 1 }),
     ].flatMap((c) => [c.title, c.body, c.clearLabel]);
+    expect(all.filter(Boolean).length).toBeGreaterThan(8);
     for (const line of all) expect(line).not.toMatch(/\b(No jobs|Try|Clear|filters)\b/);
   });
 });

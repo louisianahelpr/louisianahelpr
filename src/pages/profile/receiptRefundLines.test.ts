@@ -63,6 +63,7 @@ describe("a job receipt says what its total is made of (FTU-0666)", () => {
     const lines = jobReceiptLines({ job: job({ sales_tax_amount: 4.73 }), cents: 5873, tipCents: 0, refundedCents: 0 })!;
     expect(lines.map((l) => l.label)).toEqual(["Job", "Tax"]);
     expect(sum(lines)).toBe(5873);
+    expect(lines).toHaveLength(2);
     for (const l of lines) expect(l.label).not.toMatch(/service|platform|processing|card|helpr/i); // membersSeeNoFeeWords scans the source too
   });
 

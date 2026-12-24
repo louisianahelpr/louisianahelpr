@@ -3,6 +3,8 @@
  * FTU-0745 (why, and who sees the ID), FTU-0751 (the badge names no Profile step), FTU-0752 (the Help center's ID
  * answer), FTU-0753 (a direct offer says the ID comes first), FTU-0756 (a failed check says what still works),
  * FTU-0758 (applicants verify after they accept), FTU-0760 (reminder emails name the action), FTU-0766 (no Shops reason).
+ *
+ * @mutate src/components/identity/IdentityCheckSheet.tsx | <span>{t("idv.privacy")}</span> | <span>{t("idv.needStripe")}</span>
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -105,7 +107,9 @@ describe("FTU-0760: ID reminder emails name the action", () => {
 
 describe("FTU-0766: no Shops reason", () => {
   it("the reason type and dictionary drop shop_buy / shop_list; accept reads head out", () => {
-    expect(read("src/lib/identityCheck.ts")).not.toMatch(/"shop_buy"|"shop_list"/);
+    const reasons = read("src/lib/identityCheck.ts");
+    expect(reasons.length).toBeGreaterThan(8000);
+    expect(reasons).not.toMatch(/"shop_buy"|"shop_list"/);
     expect(Object.keys(enIdentity).some((k) => k.startsWith("idv.lead.shop"))).toBe(false);
     expect(enIdentity["idv.lead.accept"]).toBe("Before you head out on your first job, Stripe checks a photo ID and a selfie.");
   });

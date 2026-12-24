@@ -1,3 +1,4 @@
+// @mutate src/components/reviewPanel/ReviewQuestionCard.tsx | const REVIEW_TEXT_MAX = 1000; | const REVIEW_TEXT_MAX = 5000;
 /** JOB-396: review text has a length cap, on the box and on the server. */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

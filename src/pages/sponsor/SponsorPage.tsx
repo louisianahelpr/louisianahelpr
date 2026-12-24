@@ -155,10 +155,10 @@ export default function SponsorPage() {
         <SponsorChrome />
         {/* FTU-1116 (audit 12-3): the hero is static, so a slow phone sees the green band, the logo and the title at
             once (no buttons until the state is in), not a lone spinner. */}
-        <header className="lh25-hero" data-sponsor-skeleton="" aria-hidden="true">
+        <header className="lh25-hero" data-sponsor-skeleton="">
           <div className="lh25-hero-inner">
             <img className="lh25-logo" src="/helpr-logo-transparent-192.png" width={84} height={84} alt="" />
-            <div className="lh25-h1"><span className="lh25-h1-main">{C.hero.headline}</span></div>
+            <h1 className="lh25-h1"><span className="lh25-h1-main">{C.hero.headline}</span></h1>
           </div>
         </header>
         <div className="lh25-loading" role="status" aria-live="polite"><span className="lh25-spinner" aria-hidden="true" /> {wordInLang("acct.sponsorLoading", "Loading…")}</div>
@@ -171,7 +171,8 @@ export default function SponsorPage() {
         <SponsorChrome />
         <div className="lh25-loading" role="alert">
           <ReportErrorScreen source="SponsorPage" title="We couldn't load this page" />
-          <p>We couldn't load this page. Check your connection and try again.</p>
+          <h1 className="text-ds-24">We couldn't load this page</h1>
+          <p>Check your connection and try again.</p>
           <Button type="button" variant="ghost" className="lh25-btn lh25-btn-primary" onClick={() => void stateQ.refetch()}>Try again</Button>
           {/* Flow audit 1123 C8: the full-page error had no way out but an email; it links home like the 404 page. */}
           <p><Link to="/" data-sponsor-error-home="">Go home</Link></p>

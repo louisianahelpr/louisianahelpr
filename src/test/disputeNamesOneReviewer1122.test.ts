@@ -42,16 +42,16 @@ function visibleStrings(file: string): string[] {
 
 describe("the dispute surfaces name the reviewer one way: Helpr support", () => {
   it("no visible string says 'admin', 'a real person' or 'response box'", () => {
-    let scanned = 0;
+    const scanned: string[] = [];
     const bad: string[] = [];
     for (const f of SURFACES) {
       for (const s of visibleStrings(f)) {
-        scanned++;
+        scanned.push(s);
         if (/\badmins?\b|real person|response box/i.test(s)) bad.push(`${f}: "${s.slice(0, 90)}"`);
       }
     }
     expect(bad, `the reviewer is "Helpr support" on every dispute surface:\n${bad.join("\n")}`).toEqual([]);
-    expect(scanned).toBeGreaterThan(100);
+    expect(scanned.length).toBeGreaterThan(100);
   });
 
   it("the Helpr's escalated-dispute button says what it does: Add your side", () => {

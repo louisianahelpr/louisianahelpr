@@ -1,3 +1,4 @@
+// @mutate src/components/profile/earningsTab/MoneyBalances.tsx | if (giftCents <= 0 && creditCents <= 0) return null; |
 // FTU-1367: Money lists a spendable gift card balance and referral credit, only when above $0.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";

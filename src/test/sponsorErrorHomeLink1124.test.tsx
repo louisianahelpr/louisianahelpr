@@ -3,6 +3,7 @@
  * was an email address. It now links home (2026-11-24, like the 404 page's "Go home").
  *
  * @mutate src/pages/sponsor/SponsorPage.tsx |           <p><Link to="/" data-sponsor-error-home="">Go home</Link></p> |
+ * @mutate src/pages/sponsor/SponsorPage.tsx | <h1 className="text-ds-24">We couldn't load this page</h1> | <p>We couldn't load this page</p>
  */
 import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -33,7 +34,9 @@ describe("/25days and /sponsor: the load error links home", () => {
           </MemoryRouter>
         </QueryClientProvider>,
       );
-      expect(await screen.findByText("We couldn't load this page. Check your connection and try again.")).toBeTruthy();
+      // The page's one h1 (nightly #4733: an error state with no heading).
+      expect(await screen.findByText("Check your connection and try again.")).toBeTruthy();
+      expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["We couldn't load this page"]);
       const home = screen.getByRole("link", { name: "Go home" });
       expect(home.getAttribute("href")).toBe("/");
       home.click();

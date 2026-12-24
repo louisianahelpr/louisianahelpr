@@ -2,6 +2,8 @@
  * JOB-529 (audit 1216): the failed-bank-payment job notices went out as type 'warning' (System alerts), outside the
  * Jobs notification switches. The poster's are 'payment' now and the Helpr's / crew's 'job_updates', in SQL
  * (cancel_job_after_failed_bank_payment) and in the stripe-webhook handler; sms_kind_for still texts them as before.
+ *
+ * @mutate supabase/migrations/20261217110640_failed_bank_job_notices_off_warning.sql | 'payment',  -- CHANGED 20261217110640 (JOB-529): was System alerts | 'warning',
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

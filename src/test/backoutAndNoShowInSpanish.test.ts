@@ -1,6 +1,7 @@
 /**
  * JOB-441: the red back-out banner and the no-show sheet read in Spanish for a Spanish-mode member (they used to stay
  * English inside a Spanish card). English is unchanged.
+ * @mutate src/lib/backoutBannerText.ts | w("jw.bo.posterCancelled", "{name} cancelled this job. Don't go." | w("jw.bo.visitPosterCancelled", "{name} cancelled this job. Don't go."
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

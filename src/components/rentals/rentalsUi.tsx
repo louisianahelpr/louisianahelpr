@@ -1,7 +1,7 @@
 import { t } from "@/lib/i18n/language";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { useFeature } from "@/hooks/useFeature";
+import { useFeature, useFeatureStatus } from "@/hooks/useFeature";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { featureSwitchSettled } from "@/lib/featureSwitchQuery";
 import { Link } from "react-router-dom";
@@ -11,6 +11,7 @@ import "@/lib/i18n/enSections";
 import { enRentalsGate } from "@/lib/i18n/enRentalsGate";
 import { Button } from "@/components/ui/button";
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { SectionScreen } from "@/components/sections/SectionScreen";
 
 /**
@@ -30,11 +31,16 @@ export function RentalsGate({ children, skeleton, sectionRoot = false, title = "
   invite?: boolean;
 }) {
   const enabled = useFeature("rentals");
+  // #4733 (the SHO-006 rule): a switch read that failed after its retry is "couldn't check", never "Coming soon".
+  const { failed, tryAgain } = useFeatureStatus("rentals");
   const { user, isReady } = useAuthReady();
   const qc = useQueryClient();
   if (enabled) return <>{children}</>;
   const settled = isReady && (!user || featureSwitchSettled(qc, "rentals", user.id));
   if (!settled) return <>{skeleton}</>;
+  if (failed) {
+    return <HomesCheckFailed title={invite ? t("homes.gate.inviteTitle") : title} backTo={backTo} sectionRoot={sectionRoot} onRetry={tryAgain} />;
+  }
   if (sectionRoot) return <HomesOpensSoon />;
   // FTU-0899 (first-time user audit 12-03): an invite, listing or repair link opened by a member Homes is closed to
   // keeps the page's own title and back link over the same "Coming soon", never a bare "Page not found" that says
@@ -43,6 +49,21 @@ export function RentalsGate({ children, skeleton, sectionRoot = false, title = "
     <AppPage title={invite ? t("homes.gate.inviteTitle") : title} backTo={backTo}>
       <HomesComingSoon body={invite ? t("homes.gate.inviteBody") : t("homes.soon.body")} />
     </AppPage>
+  );
+}
+
+/** The 'rentals' switch read failed, so we don't know whether Homes is open to this member: say so and offer Try again. */
+function HomesCheckFailed({ title, backTo, sectionRoot, onRetry }: { title: string; backTo: string; sectionRoot: boolean; onRetry: () => void }) {
+  const body = (
+    <div className="flex">
+      <ErrorState variant="inline" title={t("homes.gate.failedTitle")} body={t("homes.gate.failedBody")} onRetry={onRetry} retryLabel={t("core.tryAgain")} />
+    </div>
+  );
+  if (!sectionRoot) return <AppPage title={title} backTo={backTo}>{body}</AppPage>;
+  return (
+    <SectionScreen section="homes" title={t("nav.homes")} showAdd={false} globalSearch={false} search={null}>
+      {body}
+    </SectionScreen>
   );
 }
 

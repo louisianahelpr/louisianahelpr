@@ -1,5 +1,6 @@
 /**
  * Audit 12-16 lane vis-06: /25days and /sponsor copy and layout (V-573, V-574, V-578, V-580, V-587, V-592).
+ * @mutate src/lib/sponsor/prizeText.ts | .replace(/~\s*(?=\d)/g, "") |
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -25,6 +26,7 @@ describe("vis-06 /25days + /sponsor", () => {
     expect(prizeForEntrant("Everyday Dose", "Coffee+ 15-serving + ~12 Matcha+ samples")).toBe("Coffee+ 15-serving + 12 Matcha+ samples");
     expect(prizeForEntrant("GentleStyle", "GentleStyle Brush")).toBe("Brush");
     const all = publicPartners().flatMap((p) => p.prizes);
+    expect(all.length).toBeGreaterThan(131);
     expect(all.filter((x) => /per winner|~\d/i.test(x))).toEqual([]);
   });
 

@@ -36,6 +36,7 @@ describe("JOB-121: fee comments describe the live model", () => {
 
   it("create-payment's Helpr-fee comments no longer say 5% + 70c", () => {
     const src = readFileSync("supabase/functions/create-payment/index.ts", "utf8");
+    expect(src.split("\n").filter((l) => /\/\/.*Helpr/.test(l)).length).toBeGreaterThan(120);
     const helprFiveLines = src.split("\n").filter((l) => /\/\/.*Helpr.*\b5% \+ (\$0\.)?70c?\b/.test(l) && !/poster/i.test(l));
     expect(helprFiveLines).toEqual([]);
   });

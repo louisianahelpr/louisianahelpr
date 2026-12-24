@@ -22,6 +22,7 @@ const KEYS = ["day", "time", "flexible", "weekNote", "today", "todayAt", "soones
 
 describe("audit 12-1 #4 (2): When and where reads the member's language", () => {
   it("none of the step's English sentences is a literal in the section any more", () => {
+    expect(src.length).toBeGreaterThan(20000);
     for (const english of ["Jobs need 2 hours' notice", ">Day<", ">Time<", ">Where<", "· from your last job", '"Somewhere else"', "Access &amp; parking notes", "Gate codes, where to park", "Helprs say which day suits them", ">Any time that day<"]) {
       expect(src, english).not.toContain(english);
     }

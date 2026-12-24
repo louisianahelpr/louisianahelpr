@@ -2,6 +2,7 @@
  * JOB-577: job payout holds (job_payout_holds) had no admin screen, yet payout errors told the admin to release them.
  * Admin > Payouts now lists them (admin_job_payout_holds) and releases one behind a confirm
  * (admin_release_job_payout_hold). Test jobs' holds stay hidden.
+ * @mutate src/components/admin/adminPayoutBatches/JobPayoutHolds.tsx | .filter((h) => !h.is_seed) |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

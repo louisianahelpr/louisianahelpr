@@ -119,6 +119,7 @@ describe("SHO-385: the shop chat sheet stays open under Unread", () => {
     const page = blankComments(readFileSync(resolve(__dirname, "../../pages/messages/Messages.tsx"), "utf8"));
     expect(page).toContain("{inbox.talkSheet");
     const rows = blankComments(readFileSync(resolve(__dirname, "../../components/messages/ShopTalkInbox.tsx"), "utf8"));
+    expect(rows.length).toBeGreaterThan(5000);
     expect(rows).not.toContain("<ShopTalkFromLink");
   });
 });

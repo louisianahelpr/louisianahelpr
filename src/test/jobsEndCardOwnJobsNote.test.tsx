@@ -2,6 +2,7 @@
  * JOB-018: a new poster who opens Browse to check their job went live scrolls the whole feed, never finds it (Browse
  * leaves out the viewer's own jobs) and may post again. The end of the list now carries OwnOpenJobsNote, which says
  * where it is ("Your own open job doesn't show here. See it under Posted") and hides at 0.
+ * @mutate src/components/dashboard/OwnOpenJobsNote.tsx | if (count <= 0) return null; |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -45,6 +46,6 @@ describe("the Jobs end card points a poster to their own open job (JOB-018)", ()
     own.count = 0;
     show();
     await new Promise((r) => setTimeout(r, 20));
-    expect(screen.queryByText(/doesn't show here/)).toBeNull();
+    expect(screen.queryByText(/show here/)).toBeNull();
   });
 });

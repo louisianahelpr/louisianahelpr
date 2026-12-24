@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { MoneyHelp } from "@/components/money/MoneyHelp";
-import { useFeature } from "@/hooks/useFeature";
+import { useFeatureStatus } from "@/hooks/useFeature";
 import type { User } from "@supabase/supabase-js";
 import { useQueryClient, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { loadModule, untilReload } from "@/lib/loadModule";
@@ -210,7 +210,7 @@ export const ProfileTabPanels = ({
   // Money's payout reads start beside EarningsTab's chunk, not after it runs.
   const qc = useQueryClient();
   // Instant book is off for everyone (owner 11-01, switch 'instant_book'): its settings tab draws nothing.
-  const instantBookOn = useFeature("instant_book");
+  const { on: instantBookOn, settled: instantBookSettled } = useFeatureStatus("instant_book");
   const moneyFor = (tab === "earnings" || tab === "payment") && user ? user.id : null;
   // V-007 (Q3-04): Settings leaves out "Book me on Helpr" while your /u page is hidden (the notice's own read and key).
   const pageHidden = useMyPageHidden(tab === "settings" ? profile?.handle : null);
@@ -368,6 +368,9 @@ export const ProfileTabPanels = ({
           <BlockedPeopleTab onBack={onBackFromTab} />
         </Suspense>
       )}
+
+      {/* Until the switch answers, the tab's own loading frame, not a blank page (nightly #4733); off = useInstantBookTabRedirect. */}
+      {tab === "instant_book" && !instantBookOn && !instantBookSettled && <TabFallback tab={tab} onBack={onBackFromTab} />}
 
       {tab === "instant_book" && instantBookOn && (
         <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>

@@ -97,6 +97,7 @@ import { homedir } from "node:os";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { AXE_TAGS } from "./axeTags";
+import { onlyShellSwitchReadFailed } from "./errorStateExcuse";
 import {
   test,
   expect,
@@ -234,6 +235,8 @@ interface ScreenResult {
   findings: string[];
   /** How many injected 500s this screen actually received. 0 ⇒ nothing to fail. */
   injectedFailures: number;
+  /** Which reads those were ("feature_switches x3"), so a finding names the read to handle. */
+  failedReads?: Record<string, number>;
   layout?: LayoutReport;
   probe?: RenderProbe;
   axe?: AxeSummary[];
@@ -332,7 +335,8 @@ async function probeRender(page: Page): Promise<RenderProbe> {
       return /shimmer|pulse/i.test(after);
     };
 
-    const text = (main?.innerText ?? "").replace(/\s+/g, " ").trim();
+    // The copy uses a typographic apostrophe ("Couldn’t load"); the words below are typed with a straight one.
+    const text = (main?.innerText ?? "").replace(/’/g, "'").replace(/\s+/g, " ").trim();
     const controls = Array.from(
       scope.querySelectorAll("button, a[href], [role=button]"),
     ).filter(vis);
@@ -341,7 +345,7 @@ async function probeRender(page: Page): Promise<RenderProbe> {
       mainNodeCount: all.length,
       skeletonCount: all.filter(isSkeleton).length,
       hasErrorVocabulary:
-        /(couldn'?t|could not|unable to|failed to|went wrong|try again|retry|problem|error|unavailable|not available|offline|refresh)/i.test(
+        /(couldn'?t|could not|unable to|failed to|went wrong|try again|retry|problem|error|unavailable|not available|isn't working|offline|refresh)/i.test(
           text,
         ),
       hasRecoveryControl: controls.some((c) =>
@@ -366,7 +370,7 @@ async function auditFailingScreen(
   gate: { released: boolean },
   extraSetup?: (page: Page) => Promise<void>,
 ): Promise<ScreenResult> {
-  const result: ScreenResult = { ...meta, status: "ok", findings: [], injectedFailures: 0 };
+  const result: ScreenResult = { ...meta, status: "ok", findings: [], injectedFailures: 0, failedReads: {} };
 
   const consoleIssues: string[] = [];
   page.on("console", (m) => {
@@ -382,7 +386,10 @@ async function auditFailingScreen(
     consoleIssues.push(`uncaught: ${msg.slice(0, 140)}`);
   });
   page.on("response", (r) => {
-    if (r.status() === 500 && r.url().includes("/rest/v1/")) result.injectedFailures += 1;
+    if (r.status() !== 500 || !r.url().includes("/rest/v1/")) return;
+    result.injectedFailures += 1;
+    const read = new URL(r.url()).pathname.replace("/rest/v1/", "");
+    result.failedReads![read] = (result.failedReads![read] ?? 0) + 1;
   });
   // In loading mode nothing ever 500s, so count what is still in flight
   // instead — a screen with zero pending requests is not actually testing a
@@ -584,7 +591,12 @@ async function auditFailingScreen(
               : "") +
             ` — sample: "${layout.mainTextSample}"`,
         );
-      } else if (result.injectedFailures > 0 && !probe.hasErrorVocabulary && !probe.hasRecoveryControl) {
+      } else if (
+        result.injectedFailures > 0 &&
+        !probe.hasErrorVocabulary &&
+        !probe.hasRecoveryControl &&
+        !onlyShellSwitchReadFailed(meta.name, result.failedReads)
+      ) {
         // Content rendered, but nothing on it names the failure and there is no
         // way out. That is the "silent empty state" case: the screen quietly
         // claims the user has no data when in truth the fetch died.
@@ -592,6 +604,7 @@ async function auditFailingScreen(
           `SILENT_FAILURE: ${result.injectedFailures} request(s) failed but <main> shows no ` +
             `failure wording and no retry/reload control` +
             (probe.skeletonCount ? ` (${probe.skeletonCount} skeleton node(s) still shimmering)` : "") +
+            ` — failed reads: ${Object.entries(result.failedReads ?? {}).map(([k, n]) => `${k} x${n}`).join(", ")}` +
             ` — sample: "${layout.mainTextSample}"`,
         );
       }

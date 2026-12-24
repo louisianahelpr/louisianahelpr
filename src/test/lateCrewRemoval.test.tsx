@@ -95,6 +95,7 @@ describe("JOB-503: a late crew removal shows its cost first", () => {
       "No spots left on your job",
       "Every spot on \"Move a couch\" is closed, so nobody can take it now. Cancel the job to get the rest of your money back.",
     ];
+    expect(sent.length).toBeGreaterThan(10);
     for (const text of sent) {
       const es = noticeInSpanish(text);
       expect(es, text).toBeTruthy();

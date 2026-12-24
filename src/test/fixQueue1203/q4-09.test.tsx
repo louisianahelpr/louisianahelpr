@@ -23,6 +23,7 @@
  * @mutate src/components/profile/ProfileEditForm.tsx |     if (leaveTo) {\n      setLeaveTo(null);\n      navigate(leaveTo);\n    } else onBack(); |     onBack();
  * @mutate src/components/ReferralSection.tsx |           {wordInLang("ref.howItWorks", "How it works")} |           {null}
  * @mutate src/components/profile/ProfileEditForm.tsx | data-skills-heading="" className="text-ds-16 font-bold block" | data-skills-heading="" className="text-ds-11 block"
+ * @mutate src/lib/i18n/enAccount.ts | "sec.pwAria": "Change password: email me a link" | "sec.pwAria": "Email me a password reset link"
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { forwardRef, useState, type FormEvent } from "react";
@@ -354,7 +355,12 @@ describe("fix queue 12-3 Q4-09", () => {
       </QueryClientProvider>,
     );
     expect(screen.getByRole("heading", { name: "Password" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Email me a password reset link" })).toHaveTextContent("Change password"); // V-402 (Q4-07): the pill says what it does.
+    expect(screen.getByRole("button", { name: "Change password: email me a link" })).toHaveTextContent("Change password"); // V-402 (Q4-07): the pill says what it does.
+    // Nightly #4733: the spoken name contains the words on the button, in both languages and both states.
+    for (const [en, aria] of [["sec.changePassword", "sec.pwAria"], ["sec.emailLink", "sec.emailLinkAria"]] as const) {
+      expect(enAccount[aria]).toContain(enAccount[en]);
+      expect(esAccount[aria]).toContain(esAccount[en]);
+    }
     expect(screen.getByText("We'll email you a secure link to set a new one.")).toBeInTheDocument();
     const pwRow = screen.getByText("Email and password").closest("li")!;
     expect(pwRow.textContent).toContain("Connected");

@@ -1,3 +1,4 @@
+// @mutate supabase/migrations/20261217110630_review_fraud_flag_real_signals.sql | IF v_pair_fives >= 3 AND NOT EXISTS ( | IF v_pair_fives >= 30 AND budget < 20 AND NOT EXISTS (
 /** JOB-395: flag_suspicious_review flags signals a completed job can actually show. */
 import { describe, it, expect } from "vitest";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";

@@ -1,3 +1,4 @@
+// @mutate supabase/migrations/20261217110500_review_reply_rules_and_notice.sql | IF char_length(v_text) > 500 THEN | IF char_length(v_text) > 50000 THEN
 /** JOB-378: a refused review reply says why; the server caps replies, needs the review shown, and tells the reviewer once. */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
@@ -31,7 +32,7 @@ describe("JOB-378: respond_to_review on the server", () => {
     expect(def?.file).toMatch(/^20261217110500_/);
   });
   it("refuses an empty or over-500 reply and an unrevealed review, as check_violation", () => {
-    expect(body).toMatch(/char_length\(v_text\) > 500/);
+    expect(body).toMatch(/char_length\(v_text\) > 500 THEN/);
     expect(body).toContain("'Replies can be up to 500 characters.' USING ERRCODE = 'check_violation'");
     expect(body).toMatch(/feedback_visible_at IS NULL OR v_review\.feedback_visible_at > now\(\)/);
   });

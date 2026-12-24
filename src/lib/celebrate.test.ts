@@ -1,6 +1,7 @@
 /**
  * The celebration confetti: it fires only the first few times per event (the count is kept on the device), its
  * canvas is hidden from assistive tech and removed when the burst ends (Q212), and a failure never breaks the flow.
+ * @mutate src/lib/celebrate.ts | if (current >= limit) return; | if (current > limit) return;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

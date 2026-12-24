@@ -11,12 +11,16 @@
  *   (b) index.html's inline script turns them on for "/" and the two 25 Days hero pages, /sponsor and /25days, whose H1
  *       sets both faces (page settle 11-15: the swap re-wrapped it, CLS 0.060 at 375; sponsorHeroFontDoesNotShift.test.ts),
  *       and nowhere else (run here on "/", "/sponsor", "/25days/", "/25days/rules", "/home", "/declutter/");
- *   (c) the app warms them once the page has settled, so a later Bodoni heading finds them cached.
+ *   (c) the app warms both faces once the page has settled, so a later Bodoni heading finds them cached, and does it
+ *       through document.fonts.load: switching the preload links on there made Chrome log "preloaded using link preload
+ *       but not used" twice on every screen without a Bodoni heading (ui-sweep #4733, 12-23; one-page Chromium check:
+ *       links 2 warnings, font loader 0, same two files fetched).
  *
  * @mutate index.html |       href="/fonts/bodoni-moda-italic-latin.woff2"\n      crossorigin\n      data-lh-hero-font\n      media="not all" |       href="/fonts/bodoni-moda-italic-latin.woff2"\n      crossorigin\n      data-lh-hero-font
  * @mutate index.html |         if (path !== "/") { |         if (false) {
  * @mutate index.html |           if (path !== "/sponsor" && path !== "/25days") return; |           if (path !== "/sponsor") return;
- * @mutate src/App.tsx |     link.media = "all"; |     void link;
+ * @mutate src/App.tsx |     void document.fonts?.load(face).catch(() => { |     void Promise.resolve(face).catch(() => {
+ * @mutate src/App.tsx | 'italic 700 1em "Bodoni Moda"' | 'italic 700 1em "Montserrat"'
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -69,11 +73,19 @@ describe("the landing hero's Bodoni preloads start only on the landing", () => {
     expect(mediaAfter("/declutter/")).toEqual(["not all", "not all"]);
   });
 
-  it("(c) the app warms them once the page has settled", () => {
+  it("(c) the app warms both faces once the page has settled, without switching a preload link on", () => {
     const at = app.indexOf("whenPageSettled(() => {");
     expect(at).toBeGreaterThan(-1);
-    const body = app.slice(at, app.indexOf("});", app.indexOf('link[data-lh-hero-font]', at)) + 3);
-    expect(body).toContain('document.querySelectorAll<HTMLLinkElement>("link[data-lh-hero-font]")');
-    expect(body).toContain('link.media = "all";');
+    const body = app.slice(at, app.indexOf("const PageTransition", at));
+    expect(body).toContain('document.fonts?.load(face)');
+    // Each face named here is one src/index.css declares over the preloaded file.
+    const faces = [...body.matchAll(/'((?:italic )?)(\d{3}) 1em "Bodoni Moda"'/g)].map((m) => ({ style: m[1].trim() || "normal", weight: m[2] }));
+    expect(faces.map((f) => f.style).sort()).toEqual(["italic", "normal"]);
+    const declared = [...readFileSync(resolve("src/index.css"), "utf8").matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => m[0]);
+    for (const f of faces) {
+      const hit = declared.filter((d) => d.includes('"Bodoni Moda"') && d.includes(`font-style: ${f.style};`) && d.includes(`font-weight: ${f.weight};`));
+      expect(hit.some((d) => d.includes(`/fonts/bodoni-moda-${f.style}-latin.woff2`)), JSON.stringify(f)).toBe(true);
+    }
+    expect(app, "a preload no page draws logs a console warning on every screen").not.toContain("lh-hero-font");
   });
 });

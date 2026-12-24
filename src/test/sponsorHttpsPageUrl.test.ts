@@ -2,6 +2,8 @@
  * The 25 Days lineup's business links pass through httpsPageUrl (src/lib/sponsor/placeholders.ts), the page's own
  * import-free copy of safeDocumentUrl's https rule (12-7: keeps storagePath.ts, signed-in code, off /sponsor).
  * It must refuse everything safeDocumentUrl refuses, and never pass a data: value either.
+ *
+ * @mutate src/lib/sponsor/placeholders.ts | if (!/^https:\/\/[^\s]+$/i.test(v)) return null; | if (!v) return null;
  */
 import { describe, it, expect } from "vitest";
 import { httpsPageUrl } from "@/lib/sponsor/placeholders";
@@ -27,6 +29,7 @@ describe("httpsPageUrl (the lineup's business links)", () => {
       "//example.com",
       "blob:https://example.com/x",
       "https://exa mple.com",
+      "https://example.com/a b", // parses as a URL, so only the shape check refuses it
       "https://",
       "[Facebook link]",
     ]) {

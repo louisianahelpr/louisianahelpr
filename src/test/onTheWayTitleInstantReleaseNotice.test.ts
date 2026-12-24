@@ -3,6 +3,7 @@
  * JOB-293: a poster with Instant Release on is told it is approved for them within 30 minutes, not "approve by".
  * Reads the EFFECTIVE definition. Behaviour (real Postgres): src/test/pglite/onTheWayTitleInstantReleaseNotice.pglite.mjs
  * (8 PASS; 3 FAIL with NEW_MIGRATION=skip).
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | v_title := COALESCE(v_title \|\| ': ', '') \|\| v_helper_name \|\| ' is on the way'; | v_title := v_helper_name \|\| ' is on the way';
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

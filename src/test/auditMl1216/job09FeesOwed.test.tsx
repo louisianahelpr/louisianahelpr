@@ -1,3 +1,4 @@
+// @mutate src/components/money/FeesOwedLine.tsx | d.kind === "fault" && d.jobId && inRouter | false
 /** JOB-361: the "owed from your next payout" line says who decided, in plain words, and opens the job. */
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";

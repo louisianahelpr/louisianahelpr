@@ -33,7 +33,7 @@ function incompleteOwnProfile(): MockRule {
     match: (url, method) => method === "GET" && url.pathname === "/rest/v1/profiles" && !!own(url),
     handle: (url) => ({
       status: 200,
-      body: [{ ...buildFakeProfile(own(url)!), avatar_url: null, is_legacy_user: false }],
+      body: [{ ...buildFakeProfile(own(url)!), full_name: null, avatar_url: null, terms_accepted_at: "2026-01-01T00:00:00Z", is_legacy_user: false }],
     }),
   };
 }
@@ -298,8 +298,9 @@ export const AUTHED_SCREENS: ScreenSpec[] = [
   // redirects to /home and the sweep never saw the gate itself. Both
   // owner-found bugs of 2026-09-12 (missing ZIP check, Enter App vs Sign out
   // heights) lived on that unswept screen. This one serves the signed-in
-  // user's own profile with no photo and no legacy bypass, so the gate renders.
-  { name: "complete-profile-incomplete", url: "/complete-profile", rules: [incompleteOwnProfile()] },
+  // user's own profile with no name and no legacy bypass, so the gate renders.
+  // It is drawn only on the way to a commitment route (CompleteProfile.tsx alreadyComplete).
+  { name: "complete-profile-incomplete", url: `/complete-profile?next=${encodeURIComponent("/post-job")}`, rules: [incompleteOwnProfile()] },
   { name: "user-profile", url: `/user/${FAKE_HELPER.id}` },
   // "Book me on Helpr" (B59): a Helpr's public booking page; an unknown id renders "This Helpr isn't available".
   { name: "book-helpr-missing", url: "/book/10000000-0000-4000-8000-00000000dead" },

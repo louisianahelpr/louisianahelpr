@@ -11,6 +11,7 @@
  * ChatView.layout.test.tsx). The action sheet stub exposes an Edit button, the
  * confirm dialog stub renders its body and a Save button, and the violation
  * dialog stub shows what it was given.
+ * @mutate src/components/messages/ChatView.tsx | if (violations.length > 0) { setEditViolations(violations); return; } |
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";

@@ -5,9 +5,11 @@
  * credits everything it reaches from real seeded records; the coverage test
  * fails on any inventory file with neither a credit nor a reason here.
  */
-import type { Page } from "@playwright/test";
+import type { Page, Response } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { TEXTLIKE, runtime, settle, type Account } from "./harness";
+import { showCredentialRowsOf, showTestDisputes } from "./adminTestRows";
+import { SEARCH_TRIGGER } from "./searchTrigger";
 import { APPLICANT_MORE_BUTTON, APPLICANTS_PRIMARY, CANCEL_JOB_CHIP, DECLINE_BUTTON, EDIT_JOB_CHIP, MORE_BUTTON, MORE_PANEL, PRIVATE_NOTE_BUTTON } from "./applicantCardNames";
 
 export interface FormSpec {
@@ -15,11 +17,17 @@ export interface FormSpec {
   url: string;
   /** null = signed out */
   as: Account | null;
+  /** Set up this page's routes before its first request (adminTestRows.ts). */
+  beforeOpen?: (page: Page) => Promise<void>;
   /** Get from the URL to the form itself (e.g. press "Start from scratch"). */
   prepare?: (page: Page) => Promise<void>;
+  /** Error screens this address SHOULD show (errorScreens.ts names): only a page that is itself an error page. */
+  allow?: string[];
   /** Inventory files this form exercises. */
   covers: string[];
 }
+
+const showTestCredentialRows = (page: Page) => showCredentialRowsOf(page, () => runtime.userId.helper);
 
 const pressIfPresent = async (page: Page, name: RegExp) => {
   const b = page.getByRole("button", { name }).first();
@@ -88,7 +96,10 @@ const recoverAdminGate = async (page: Page, budgetMs = 30_000) => {
  * fails the field floor loudly instead of silently sweeping nothing.
  */
 const openSearch = async (page: Page) => {
-  const trigger = page.locator("[data-search-trigger]").first();
+  // SEARCH_TRIGGER: a page's own trigger, or the shared SearchIconButton (owner 11-21: every search is an icon).
+  // Waited for, because the icon mounts with the page's data; a page whose field is already open just times out here.
+  const trigger = page.locator(SEARCH_TRIGGER).filter({ visible: true }).first();
+  await trigger.waitFor({ timeout: 10_000 }).catch(() => {});
   if (await trigger.isVisible().catch(() => false)) await trigger.click();
   // The field mounts and animates open, so the sweep must not race it. Waited
   // for by TEXTLIKE — the sweep's OWN definition of a field — rather than a
@@ -191,21 +202,11 @@ const openMessageThread = (other: Account) => async (page: Page) => {
   await page.getByRole("textbox", { name: /type a message/i }).waitFor({ timeout: 20_000 });
 };
 
-/** /home's Filters sheet folds "Saved Searches" into its last section (BrowseTasksToolbar.tsx) — open the sheet, then the row. */
-const openSavedSearches = async (page: Page) => {
-  await page.getByRole("button", { name: /^filters/i }).first().click();
-  const row = page.getByRole("button", { name: /saved searches/i }).first();
-  await row.waitFor({ timeout: 10_000 });
-  await row.click();
-};
-
 /**
  * /user/:id's "More options" menu holds Report user (UserProfile.tsx). The
- * dialog OPENS ON A REASON PICKER, not a text box (ReportDialog.tsx `step`:
- * reason → details → confirmation) — the description field only exists once
- * a reason is chosen, which is why the sweep found "no text-like field" on a
- * dialog that had opened perfectly (prod, 2026-09-23). "Something else" is the
- * one reason every report context offers.
+ * dialog is ONE screen (Board 157 / 54): the reasons are a RadioCardList, the
+ * details box sits under them. "Something else" is the one reason every report
+ * context offers.
  */
 const openReportDialog = (target: Account) => async (page: Page) => {
   await page.goto(`/user/${idFor(target)}`);
@@ -213,7 +214,7 @@ const openReportDialog = (target: Account) => async (page: Page) => {
   await page.getByRole("button", { name: /more options/i }).first().click();
   await page.getByRole("menuitem", { name: /report user/i }).first().click();
   const dialog = page.getByRole("dialog").filter({ visible: true }).last();
-  await dialog.getByRole("button", { name: /something else/i }).first().click();
+  await dialog.getByRole("radio", { name: /something else/i }).first().click();
   await dialog.locator("textarea").first().waitFor({ timeout: 10_000 });
 };
 
@@ -299,24 +300,31 @@ const openPendingApplicationEdit = async (page: Page) => {
 const SEED_BANNED_EMAIL = "helpr-seed-banned-0912@mailinator.com";
 
 /**
- * Search /admin?view=people (tab=all, so approval/ban status can never hide
- * the target; test=show, because every account this harness targets is a test
- * account and the list hides those by default, owner 2026-10-09) for one
- * account by email and open its detail dialog, which
- * opens on Overview (design audit area 10 #13), so this then picks the Actions tab — where AdminUserNotes and
- * UserAuditLog render
- * unconditionally, and Ban/Deny/Formal-Warning/Restrict-Applications are one
- * more click away.
+ * /admin?view=people opens an account's profile dialog from `?user=<user_id>` (AdminUsers.tsx, the deep link admin
+ * notifications use). Not the search box: the list hides test accounts (owner rule, adminTestRows.test.ts) and every
+ * account here is one. The id is read from the page's own `profiles` answers, so any seeded account resolves by email.
  */
 const openAdminUserByEmail = (email: string) => async (page: Page) => {
+  const found: { userId?: string } = {};
+  const onResponse = async (res: Response) => {
+    if (found.userId || !new URL(res.url()).pathname.endsWith("/rest/v1/profiles") || res.request().method() !== "GET") return;
+    const rows: unknown = await res.json().catch(() => null);
+    if (!Array.isArray(rows)) return;
+    const hit = rows.find((r: { email?: string; user_id?: string }) => r?.email === email && r?.user_id);
+    if (hit) found.userId = hit.user_id;
+  };
+  page.on("response", onResponse);
+  try {
+    await page.goto("/admin?view=people");
+    await recoverAdminGate(page);
+    const until = Date.now() + 30_000;
+    while (!found.userId && Date.now() < until) await page.waitForTimeout(250);
+  } finally {
+    page.off("response", onResponse);
+  }
+  if (!found.userId) throw new Error("the admin users list never returned the account this form needs (is it seeded?)");
+  await page.goto(`/admin?view=people&user=${found.userId}`);
   await recoverAdminGate(page);
-  const search = page.getByPlaceholder(/search name, email, phone or job id/i);
-  await search.waitFor({ timeout: 20_000 });
-  await search.fill(email);
-  await page.waitForTimeout(600);
-  const row = page.locator('[role="button"][tabindex="0"]').first();
-  await row.waitFor({ state: "visible", timeout: 15_000 });
-  await row.click();
   await page.getByRole("tab", { name: "Actions" }).first().click();
 };
 
@@ -392,9 +400,9 @@ export const FORMS: FormSpec[] = [
   { name: "support", url: "/support", as: null, covers: ["src/pages/info/Support.tsx", "src/components/support/SupportForm.tsx", "src/components/support/supportDraft.ts", "src/pages/info/support/SupportFormParts.tsx", "src/lib/supportTopics.ts"] },
   { name: "legal-search", url: "/legal", as: null, prepare: openSearch, covers: ["src/pages/info/Legal.tsx"] },
   // F034 (owner UI audit, 11-09): the Help center's permanent "Search help" field.
-  { name: "help-search", url: "/help", as: null, covers: ["src/pages/info/HelpCenter.tsx"] },
+  { name: "help-search", url: "/help", as: null, prepare: openSearch, covers: ["src/pages/info/HelpCenter.tsx"] },
   // FTU-1617 (fix queue 2026-12-03 Q4-05): the 404 page carries the landing's search box; any unknown path draws it.
-  { name: "not-found-search", url: "/no-such-page-messy-input", as: null, covers: ["src/pages/info/NotFound.tsx"] },
+  { name: "not-found-search", url: "/no-such-page-messy-input", as: null, allow: ["404 on a real route"], covers: ["src/pages/info/NotFound.tsx"] },
   {
     // SIGNED IN, not signed out. /reset-password renders its two password
     // fields on three conditions (ResetPassword.tsx): a `#type=recovery` hash,
@@ -427,15 +435,16 @@ export const FORMS: FormSpec[] = [
   // Board 89: /search, the one search across the sections (its field is always open).
   { name: "search-page", url: "/search", as: "helper", prepare: openSearch, covers: ["src/pages/search/SearchPage.tsx"] },
   // Q2437: Find a Helpr's town box (find_helprs matches it literally and refuses over 60 characters).
-  { name: "find-helprs", url: "/helprs", as: "helper", covers: ["src/pages/helprs/FindHelprs.tsx"] },
+  { name: "find-helprs", url: "/helprs", as: "helper", prepare: openSearch, covers: ["src/pages/helprs/FindHelprs.tsx"] },
   // Declutter > Browse (2026-10-19): the same shared SectionSearchRow as Jobs > Browse (every test account is a tester).
   // Owner 11-08 (the Vinted header): on a phone Browse's field is the top bar's "Search Declutter" (SectionSearchBar,
   // shared with Jobs; Shops and Homes portal their SectionSearchRow into the same bar).
   { name: "declutter-search", url: "/declutter", as: "helper", prepare: openSearch, covers: ["src/components/sections/SectionSearchRow.tsx", "src/components/declutter/DeclutterBrowseBar.tsx", "src/components/sections/SectionSearchBar.tsx"] },
   // FTU-0114: City, ZIP and About sit behind "Add more (optional)" until opened (or until one holds a value), so the
   // sweep opens it first; otherwise CityAutocomplete, which this entry covers, is never on screen to judge.
+  // The form is drawn only on the way to a commitment route; a bare /complete-profile goes to /home (owner 11-14).
   {
-    name: "complete-profile", url: "/complete-profile", as: "incomplete",
+    name: "complete-profile", url: `/complete-profile?next=${encodeURIComponent("/post-job")}`, as: "incomplete",
     prepare: async (page) => {
       const more = page.locator("[data-profile-add-more]").first();
       if (await more.isVisible().catch(() => false)) await more.click();
@@ -516,7 +525,6 @@ export const FORMS: FormSpec[] = [
     // FTU-0459 (Q4-16): the composer's text box is ComposerField, drawn by RichMessageInput in the same thread.
     covers: ["src/components/RichMessageInput.tsx", "src/components/messages/ChatView.tsx", "src/components/richMessageInput/ComposerField.tsx"],
   },
-  { name: "saved-searches-dialog", url: "/jobs", as: "poster", prepare: openSavedSearches, covers: ["src/components/SavedSearches.tsx"] },
   { name: "report-user-dialog", url: "/home", as: "poster", prepare: openReportDialog("helper"), covers: ["src/components/ReportDialog.tsx"] },
   // Covers DisputeDialog.tsx, the file that renders the fields. The old entry
   // named ActivityDialogs.tsx, which only mounts it and is not in the form
@@ -536,8 +544,12 @@ export const FORMS: FormSpec[] = [
     // sure at least one open report exists.
     prepare: async (page) => {
       await recoverAdminGate(page);
-      const all = page.locator("button[aria-pressed]").filter({ hasText: /^all$/i }).first();
+      const all = page.locator("button[aria-pressed]").filter({ hasText: /^all\b/i }).first();
       await all.waitFor({ timeout: 20_000 });
+      // The report ensureMessyInputState files is between test accounts, which this view hides behind its own switch.
+      const showTest = page.locator("#reports-show-test");
+      await showTest.waitFor({ timeout: 10_000 });
+      if ((await showTest.getAttribute("aria-checked")) !== "true") await showTest.click();
       await all.click();
       // Enabled only: a report whose subject was deleted renders a DISABLED
       // "Message Reported" first (measured on prod 2026-09-23).
@@ -561,6 +573,7 @@ export const FORMS: FormSpec[] = [
     // one to the helper's own pending credential for the run — prod's only
     // queue row on 2026-09-23 had none, so the row rendered with no actions.
     name: "admin-credential-reject", url: "/admin?view=credentials", as: "admin",
+    beforeOpen: showTestCredentialRows,
     prepare: async (page) => {
       await recoverAdminGate(page);
       const reject = page.getByRole("button", { name: /^reject$/i }).first();
@@ -572,6 +585,7 @@ export const FORMS: FormSpec[] = [
   },
   {
     name: "admin-dispute-decide", url: "/admin?view=disputes", as: "admin",
+    beforeOpen: showTestDisputes,
     prepare: async (page) => {
       await recoverAdminGate(page);
       const decide = page.getByRole("button", { name: /decide outcome/i }).first();
@@ -726,10 +740,10 @@ export const FORMS: FormSpec[] = [
     covers: ["src/components/profile/CredentialsTab.tsx", "src/components/profile/credentialsTab/CredentialCard.tsx"],
   },
   {
-    // The AI builder opens from the first screen's "Describe it with AI" link (EntryChoice.tsx, JA-41).
+    // The AI builder opens from the first screen's "Describe it in your own words" link (EntryChoice.tsx, JA-41).
     name: "ai-job-builder", url: "/post-job", as: "poster",
     prepare: async (page) => {
-      const card = page.getByRole("button", { name: /^describe it with ai/i });
+      const card = page.getByRole("button", { name: /^describe it in your own words/i });
       await card.waitFor({ timeout: 20_000 });
       await card.click();
       await page.getByRole("textbox", { name: /^describe your job$/i }).waitFor({ timeout: 10_000 });
@@ -793,7 +807,8 @@ export const FORMS: FormSpec[] = [
     prepare: async (page) => {
       await page.locator("#sell-files").waitFor({ state: "attached", timeout: 20_000 });
       await page.setInputFiles("#sell-files", { name: "sweep.png", mimeType: "image/png", buffer: Buffer.from("89504e470d0a1a0a", "hex") });
-      await page.getByRole("button", { name: /^(Add|Edit) title$/ }).click();
+      // One photo in, the seller picks who fills the listing in; "Fill it in myself" opens the text fields.
+      await page.getByRole("button", { name: /^fill it in myself$/i }).click();
       await page.locator("#sell-title").waitFor({ timeout: 20_000 });
     },
     covers: ["src/components/declutter/DeclutterSellPhotos.tsx", "src/components/declutter/DeclutterPickupTimes.tsx",

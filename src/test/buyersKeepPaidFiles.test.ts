@@ -71,6 +71,7 @@ describe("a closed shop's paid downloads stay with their buyers", () => {
     const ok = await purgeIdentityStorage(f.admin, U, steps, [], new Set(), keep);
     expect(ok).toBe(false);
     expect(f.files["shop-digital"]).toEqual([sold, spare]);
+    expect(f.files["shop-digital"]).toHaveLength(2);
     expect(f.files.avatars).toEqual([]);
   });
 

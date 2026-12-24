@@ -2,6 +2,8 @@
  * JOB-029 / JOB-031 / JOB-019 / JOB-040 (audit 12-03): Browse's last English-only words. The member feed's load
  * error now uses the guest board's title (one outage, one wording), and the saved-only states, the own-jobs note,
  * the map overlays, the distance line and the saved-filter hint read the member's language.
+ *
+ * @mutate src/components/dashboard/JobFilters.tsx | wordInLang("jh.f.approxArea", "Measured from the middle of your parish. Allow location for an exact distance.") | "Measured from the middle of your parish. Allow location for an exact distance."
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -31,7 +33,7 @@ describe("Browse leftovers in Spanish", () => {
 
   it("every new key has a Spanish twin that is not the English", () => {
     for (const k of ["jh.f.within", "jh.f.approxArea", "jh.f.howToSave", "jh.saved.nothingTitle", "jh.own.one", "jh.dismissed", "jh.map.unavailable", "jh.feed.offline"] as const) {
-      expect(esJobsHelpr[k]).toBeTruthy();
+      expect(esJobsHelpr[k].length, k).toBeGreaterThan(15);
       expect(esJobsHelpr[k]).not.toBe(enJobsHelpr[k]);
     }
   });

@@ -22,7 +22,7 @@ describe("FTU-0120 welcome items heading", () => {
     for (const lang of ["en", "es"] as const) {
       for (const step of [1, 3] as const) {
         const far = WELCOME_COPY[lang][step].itemsHeadingFar;
-        expect(far).toBeTruthy();
+        expect(far.length).toBeGreaterThan(15);
         expect(far).not.toMatch(/near|cerca/i);
       }
     }

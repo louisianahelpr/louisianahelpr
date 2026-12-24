@@ -292,6 +292,7 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
   it("V-421: the work record says what it is and who would read it, and its loading card holds that line", () => {
     const what = "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.";
     const page = read("src/pages/profile/WorkRecord.tsx");
+    expect(page.length).toBeGreaterThan(20000);
     expect(page).toMatch(/>\{wordInLang\("[^"]+", "Work and earnings record"\)\}<\/h2>[\s{}]*<p data-work-record-what=""[^>]*>\{wordInLang\("acct\.workRecordWhat", WORK_RECORD_WHAT\)\}<\/p>/);
     render(<WorkRecordReserve />);
     expect(screen.getByText(what)).toBeTruthy();

@@ -1,3 +1,4 @@
+// @mutate src/lib/workRecordDocument.ts | const identity = input.identityShown === false | const identity = false
 // FTU-1400: while the ID check is off nobody can verify, so the work record leaves the ID line out instead of
 // printing "Not verified" about the Helpr (screen footer and PDF footer).
 import { describe, expect, it } from "vitest";

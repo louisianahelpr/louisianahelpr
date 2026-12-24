@@ -151,6 +151,7 @@ describe("SHO-045: what buyers can do", () => {
     // SHO-100: the hint says how buyers pay (in full) instead of pointing at a payment choice the Shop tab no longer has.
     expect(screen.getByText(enShopsBrowse["shb.edit.quotesServicesHint"]).textContent).toContain("pay in full when they accept");
     const { SHOPS_ERROR_COPY } = await import("@/lib/shops/errors");
+    expect(Object.values(SHOPS_ERROR_COPY).length).toBeGreaterThan(200);
     expect(Object.values(SHOPS_ERROR_COPY).filter((m) => m.includes("What your shop offers"))).toEqual([]);
     expect(SHOPS_ERROR_COPY.shop_not_selling).toBe("Turn on 'Buy from your price list' for your shop first (Edit my shop, What buyers can do).");
     expect(SHOPS_ERROR_COPY.offers_required).toBe("Choose at least one: a price list, custom requests, or both.");

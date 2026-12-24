@@ -2,6 +2,7 @@
  * JOB-330: update_onboarding with no account on file (a cached "connected" screen after the server cleared a dead
  * account) threw "No account connected" into the generic 500 and wrote a connect-500 row. It now takes the onboard
  * path and hands back a fresh setup link. The 409 copy names a button that exists ("Add your bank", FTU-0339 on the ftu train).
+ * @mutate supabase/functions/stripe-connect/index.ts | if (!onFile?.stripe_account_id) noAccountYet = true; |
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -45,6 +46,7 @@ describe("JOB-330: update_onboarding with no account on file", () => {
   afterEach(() => resetEnv());
 
   it("answers 200 with a fresh setup link instead of a 500", async () => {
+    expect(HELPR_WORK_SOURCES.length).toBeGreaterThan(4);
     const res = await call({ action: "update_onboarding", return_url: "https://louisianahelpr.com/profile" });
     const body = await res.json();
     expect(res.status, JSON.stringify(body)).toBe(200);

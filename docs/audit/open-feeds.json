@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-22T23:56Z",
+  "measured_at": "2026-12-23T23:51Z",
   "issues": {
     "readable": true,
     "open": [
@@ -22,7 +22,7 @@
         "number": 2353,
         "title": "nightly-red: press-every-control",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50780616981",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51303077494",
         "runTruncated": false
       },
       {
@@ -36,7 +36,7 @@
         "number": 2375,
         "title": "nightly-red: a11y-webkit-prod",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50874115158",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51382883944",
         "runTruncated": false
       },
       {
@@ -64,7 +64,7 @@
         "number": 3784,
         "title": "nightly-red: staleness-watch",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51130513003",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51400610058",
         "runTruncated": false
       },
       {
@@ -78,14 +78,14 @@
         "number": 4253,
         "title": "nightly-red: loading-states-refresh",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51180611911",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51447446913",
         "runTruncated": false
       },
       {
         "number": 4733,
         "title": "nightly-red: ui-sweep",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50279838161",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51325835834",
         "runTruncated": false
       },
       {
@@ -106,7 +106,7 @@
         "number": 5167,
         "title": "nightly-red: race-runner",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51186886368",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51375126705",
         "runTruncated": false
       },
       {
@@ -125,7 +125,7 @@
         "number": 5191,
         "title": "nightly-red: schedule-heartbeat",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51130008663",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51400310663",
         "runTruncated": false
       },
       {
@@ -139,7 +139,7 @@
         "number": 5281,
         "title": "nightly-red: code-scanning-alerts",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51083920514",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51354005617",
         "runTruncated": false
       },
       {
@@ -153,7 +153,7 @@
         "number": 5338,
         "title": "nightly-red: db-drift-detect",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51154655949",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51420283218",
         "runTruncated": false
       },
       {
@@ -164,10 +164,10 @@
         "runTruncated": false
       },
       {
-        "number": 5359,
-        "title": "nightly-red: main: Supabase DB Deploy",
+        "number": 5362,
+        "title": "nightly-red: main: Vitest",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51186886593",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51265244187",
         "runTruncated": false
       }
     ]
@@ -197,7 +197,7 @@
         "source": "nightly-red",
         "status": "open",
         "title": "nightly-red: main: vitest",
-        "issue": 5353
+        "issue": 5362
       },
       {
         "fingerprint": "db0fb15c4ec3c26e3384fa0ff595f797",
@@ -432,14 +432,6 @@
         "issue": 5185
       },
       {
-        "fingerprint": "34e050b1bba0bd78b7a440360b6a0787",
-        "source_kind": "user-error-screen",
-        "source": "user-error-screen",
-        "status": "open",
-        "title": "/declutter · error screen shown: we couldn't check your haul-aways.",
-        "issue": null
-      },
-      {
         "fingerprint": "b757f9393658386f1d245a1055db0291",
         "source_kind": "user-error-screen",
         "source": "user-error-screen",
@@ -525,14 +517,6 @@
         "source": "sentry:assets/NotFound",
         "status": "open",
         "title": "error: 404 — non-existent route: /declutter/<id>",
-        "issue": null
-      },
-      {
-        "fingerprint": "f11ad0a2ad6e414635d6a218805e17a6",
-        "source_kind": "user-error-screen",
-        "source": "user-error-screen",
-        "status": "open",
-        "title": "/declutter · error screen shown: we couldn't load your account.",
         "issue": null
       },
       {
@@ -635,7 +619,7 @@
     "issue #5337": "Q1816",
     "issue #5338": "Q1816",
     "issue #5344": "Q1816",
-    "issue #5359": "Q1816",
+    "issue #5362": "Q1816",
     "ledger 0411d219f410": "Q1810",
     "ledger 043150ec3a63": "Q2853",
     "ledger 07e2a58f38a2": "Q2502",

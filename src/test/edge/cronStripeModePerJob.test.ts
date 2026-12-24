@@ -152,7 +152,8 @@ describe("money crons choose each job's Stripe client by its mode (owner 2026-10
       scenario.reads.tip_hold_redrives = { rows: [] };
       scenario.reads.payout_holds = { rows: [] };
       scenario.reads.group_job_helpers = { rows: [] };
-      scenario.reads.tips = { rows: [{ job_id: TIP_JOB }] };
+      scenario.reads.tips = { rows: [{ job_id: TIP_JOB, amount: 15, stripe_payment_intent_id: "pi_tip" }] };
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: { id: "ch_tip", amount: 1580, amount_refunded: 0 } });
       scenario.reads.profiles = { ...(scenario.reads.profiles ?? {}), rows: [{ stripe_account_id: "acct_helper" }] };
       stripeMock.transfers.list.mockResolvedValue({ data: [] });
       stripeMock.transfers.create.mockResolvedValue({ id: "tr_repay" });
@@ -275,7 +276,8 @@ describe("money crons choose each job's Stripe client by its mode (owner 2026-10
       scenario.reads.tip_hold_redrives = { rows: [] };
       scenario.reads.payout_holds = { rows: [] };
       scenario.reads.group_job_helpers = { rows: [] };
-      scenario.reads.tips = { rows: [{ job_id: GIFT_JOB }] };
+      scenario.reads.tips = { rows: [{ job_id: GIFT_JOB, amount: 15, stripe_payment_intent_id: "pi_tip" }] };
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: { id: "ch_tip", amount: 1580, amount_refunded: 0 } });
       scenario.reads.profiles = { ...(scenario.reads.profiles ?? {}), rows: [{ stripe_account_id: "acct_helper" }] };
       stripeMock.transfers.list.mockResolvedValue({ data: [] });
       stripeMock.transfers.create.mockResolvedValue({ id: "tr_repay" });

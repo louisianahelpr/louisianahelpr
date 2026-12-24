@@ -170,6 +170,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/noticeEs.ts";`,
   );
 
+  // JOB-379: `_shared/tipLeftToSend.ts` has only a type import (it reads through the Stripe client it is handed),
+  // so it points at the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/tipLeftToSend\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/tipLeftToSend.ts";`,
+  );
   // FTU-0747: `_shared/idCheckDoneNext.ts` has ZERO imports (it reads through the
   // supabase client it is handed), so point at the REAL module.
   out = out.replace(

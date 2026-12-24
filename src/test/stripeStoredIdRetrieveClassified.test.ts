@@ -170,6 +170,8 @@ const ABSENT =
   "swallow-to-absent by design: an unreadable prior object is replaced by a fresh one; no money moves on it";
 const EVENT =
   "an id taken from a Stripe webhook event, and stripe-webhook/index.ts hands each handler the client of the event's own mode (a live-endpoint event of the other mode is refused; a test-endpoint event runs on the test key, 2026-10-12), so it is of this key's mode";
+const TIP_ROW_MODE =
+  "read on the client of the tip's own mode: the webhook event's, or in the hourly re-pay the row's stripe_mode (the PaymentIntent's livemode; an older row without one uses its job's mode). An id of the other mode throws: the row goes back to waiting with a defect and no money moves";
 /** Boards 66/172 slice 2: cancel_quote only shows a number; its local catch answers "unreadable" (no number), and the cancel's money moves later in void-cancelled-payments, whose retrieves are classified above. */
 const READ_ONLY_QUOTE =
   "a read-only cancel quote: a test-mode id under the live key throws into the quote's own catch, which answers unreadable (no number shown); no money moves here (the cancel's refund runs in void-cancelled-payments, classified above)";
@@ -326,6 +328,9 @@ const EXEMPT: Record<string, string> = {
   // PaymentIntent is the event session's, the transfer that charge's.
   "_shared/heldTipRepay.ts::stripe.paymentIntents.retrieve(args.paymentIntentId)": EVENT,
   "_shared/heldTipRepay.ts::stripe.transfers.retrieve(transferId)": EVENT,
+  // Two callers: _tipDispute.ts (webhook, the event's own client) and heldTipRepay.ts's hourly re-pay (the client of the row's stored mode).
+  "_shared/tipLeftToSend.ts::stripe.paymentIntents.retrieve(tip.piId)": TIP_ROW_MODE,
+  "_shared/tipLeftToSend.ts::stripe.transfers.retrieve(id)": TIP_ROW_MODE,
   // Review of 9c498193ff #2: the fee transfer whose reversals listReversals just read under the same key.
   "_shared/instantPayoutFeeReturn.ts::stripe.transfers.retrieve(transferId)": REREAD,
   // Q1918: recordLostDisputeTax's only caller is stripe-webhook's charge.dispute.closed handler; the charge id is the dispute event's own, and the whole write sits in a never-throw try.
@@ -336,6 +341,7 @@ const EXEMPT: Record<string, string> = {
   "stripe-webhook/handlers/_walletDefaultCard.ts::stripe.customers.retrieve(stored)": "the member's stored wallet customer, keyed by the event's mode and read on that mode's client; minted after the live switch",
   "stripe-webhook/handlers/_checkoutCardFingerprint.ts::stripe.subscriptions.retrieve(session.subscription)": EVENT,
   "stripe-webhook/handlers/_tipDispute.ts::stripe.paymentIntents.retrieve(piId)": EVENT,
+  "stripe-webhook/handlers/_tipDispute.ts::stripe.paymentIntents.retrieve(piId)#2": EVENT,
   "stripe-webhook/handlers/chargeDisputeClosed.ts::stripe.charges.retrieve(chargeId)": EVENT,
   "stripe-webhook/handlers/chargeRefundUpdated.ts::stripe.charges.retrieve(chargeId)": EVENT,
   "stripe-webhook/handlers/_visitTaxReversal.ts::stripe.paymentIntents.retrieve(piId)": EVENT,

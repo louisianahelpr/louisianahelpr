@@ -17,10 +17,10 @@
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (listed.has_more) throw | if (false) throw
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (tip.delivery?.held && !row) waiting = | if (false) waiting =
  * @mutate supabase/functions/stripe-webhook/handlers/transferReversed.ts | transfer.metadata?.tip_id && await isHeldTipReversal( | false && await isHeldTipReversal(
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | - (charge?.amount_refunded ?? 0) | - 0
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | (charge?.amount ?? cents) - | cents -
+ * @mutate supabase/functions/_shared/tipLeftToSend.ts | - (charge?.amount_refunded ?? 0) | - 0
+ * @mutate supabase/functions/_shared/tipLeftToSend.ts | (charge?.amount ?? cents) - | cents -
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | return Math.max(1, leftAfterRefunds( | return Math.max(0, leftAfterRefunds(
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | return Math.min(cents, (charge?.amount | return Math.max(0, (charge?.amount
+ * @mutate supabase/functions/_shared/tipLeftToSend.ts | return Math.min(cents, (charge?.amount | return Math.max(0, (charge?.amount
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction, type EdgeHarness } from "./harness";

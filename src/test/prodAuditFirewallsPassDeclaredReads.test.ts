@@ -1,8 +1,8 @@
 /**
  * The prod-audit write firewalls let the app's own READS through, and only reads.
  *
- * PostgREST answers every `supabase.rpc()` with a POST, so a firewall that knows reads by name prefix refused 19 screen
- * reads (nightly #2245, 2026-12): healthy pages sat on skeletons and were filed as broken. The press gate's rule
+ * PostgREST answers every `supabase.rpc()` with a POST, so a firewall that knows reads by name prefix refused reads
+ * that screens need (nightly #2245, 2026-12): healthy pages sat on skeletons and were filed as broken. The press gate's rule
  * (scripts/audit/declaredReadRpcs.mjs: every definition STABLE or IMMUTABLE) is now shared by every firewall.
  *
  * A STABLE function may still CALL a VOLATILE one that writes, so the declaration alone is not proof. The third test

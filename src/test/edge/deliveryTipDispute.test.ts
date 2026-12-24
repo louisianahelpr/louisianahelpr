@@ -60,7 +60,7 @@ const alerts = () => slackAlerts as Array<{ severity?: string; title: string; me
 describe("a delivery tip's chargeback (JOB-379)", () => {
   beforeEach(() => {
     resetEnv(); resetStripeMock(); resetSupabaseMock(); resetSharedMocks();
-    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: { id: "ch_tip", transfer: null } });
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", livemode: false, latest_charge: { id: "ch_tip", transfer: null } });
     stripeMock.transfers.createReversal.mockResolvedValue({ id: "trr_1" });
     listed([]);
     scenario.reads.helpr_tasks = { rows: [{ source_kind: "declutter_delivery", source_id: "order-1" }] };
@@ -70,7 +70,7 @@ describe("a delivery tip's chargeback (JOB-379)", () => {
 
   it("one already in the Helpr's bank is taken back once, recorded, and the Helpr is told", async () => {
     const fn = await load();
-    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: { id: "ch_tip", transfer: "tr_dest" } });
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", livemode: false, latest_charge: { id: "ch_tip", transfer: "tr_dest" } });
     dispute("charge.dispute.created", "needs_response"); tip(); row(null);
     expect((await post(fn)).status).toBe(200);
     expect(stripeMock.transfers.createReversal.mock.calls).toEqual([["tr_dest", expect.objectContaining({ amount: 1500 }), { idempotencyKey: "tip-dispute-reverse-tip-1-tr_dest" }]]);
@@ -174,7 +174,7 @@ describe("a delivery tip's chargeback (JOB-379)", () => {
 
   it("part of it refunded before it was sent, then disputed: a win pays only what the refund left, and the refund uses up the fee first", async () => {
     const fn = await load();
-    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: { id: "ch_tip", transfer: null, amount: 1580, amount_refunded: 400 } });
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", livemode: false, latest_charge: { id: "ch_tip", transfer: null, amount: 1580, amount_refunded: 400 } });
     // 1580 charged for a 1500 tip, 400 refunded: the bank can take at most the other 1180.
     dispute("charge.dispute.created", "needs_response", { amount: 1180 }); tip({ held: true }); row(null);
     expect((await post(fn)).status).toBe(200);
@@ -202,7 +202,7 @@ describe("a delivery tip's chargeback (JOB-379)", () => {
     ["the charge does not say its size: the fee is unknown, so the refund comes off the tip", { amount_refunded: 400 }, 1100],
   ])("disputed before it was sent; %s", async (_why, charge, owed) => {
     const fn = await load();
-    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: { id: "ch_tip", transfer: null, ...charge } });
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", livemode: false, latest_charge: { id: "ch_tip", transfer: null, ...charge } });
     dispute("charge.dispute.created", "needs_response", { amount: 80 }); tip({ held: true }); row(null);
     expect((await post(fn)).status).toBe(200);
     expect(writes("tip_hold_redrives", "insert")[0]).toMatchObject({ amount_cents: owed });
@@ -213,7 +213,7 @@ describe("a delivery tip's chargeback (JOB-379)", () => {
     ["a row that already says less is never raised", 700, 0, 700],
   ])("a tip already waiting for a bank is disputed; %s", async (_why, was, amount_refunded, owed) => {
     const fn = await load();
-    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: { id: "ch_tip", transfer: null, amount: 1580, amount_refunded } });
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", livemode: false, latest_charge: { id: "ch_tip", transfer: null, amount: 1580, amount_refunded } });
     dispute("charge.dispute.created", "needs_response", { amount: 1180 }); tip(); row({ status: "reversed", amount_cents: was });
     expect((await post(fn)).status).toBe(200);
     const [stop] = writes("tip_hold_redrives", "update");

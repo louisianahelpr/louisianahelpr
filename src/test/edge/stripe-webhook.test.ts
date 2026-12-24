@@ -1430,7 +1430,7 @@ describe("stripe-webhook edge function", () => {
         scenario.reads.tips = { rows: [{ id: "tip-1" }] };
         scenario.reads.tip_hold_redrives = { rows: [] };
         scenario.writeSelectRows.tips = [{ id: "tip-1" }];
-        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
+        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
         stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_tip", amount: 1500 });
         stripeMock.transfers.createReversal.mockResolvedValue({ id: "trr_tip" });
         heldTipEvent("evt_tip_held");
@@ -1462,7 +1462,7 @@ describe("stripe-webhook edge function", () => {
         scenario.reads.tips = { rows: [{ id: "tip-1" }] };
         scenario.reads.tip_hold_redrives = { rows: [] };
         scenario.writeSelectRows.tips = [{ id: "tip-1" }];
-        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode, latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
+        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", livemode, latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
         stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_tip", amount: 1500 });
         stripeMock.transfers.createReversal.mockResolvedValue({ id: "trr_tip" });
         heldTipEvent("evt_tip_held_mode");
@@ -1480,7 +1480,7 @@ describe("stripe-webhook edge function", () => {
         scenario.reads.tip_hold_redrives = { rows: [] };
         scenario.writeSelectRows.tips = [{ id: "tip-1" }];
         // Everything a reversal would need is there: only the unreadable hold stops it.
-        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
+        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
         stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_tip", amount: 1500 });
         stripeMock.transfers.createReversal.mockResolvedValue({ id: "trr_tip" });
         heldTipEvent("evt_tip_holdread");
@@ -1508,7 +1508,7 @@ describe("stripe-webhook edge function", () => {
         scenario.reads.tips = { rows: [{ id: "tip-1" }] };
         scenario.reads.tip_hold_redrives = { rows: [] };
         scenario.writeSelectRows.tips = [{ id: "tip-1" }];
-        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
+        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
         stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_tip", amount: 1500 });
         stripeMock.transfers.createReversal.mockRejectedValue(Object.assign(new Error("socket hang up"), { type: "StripeConnectionError" }));
         heldTipEvent("evt_tip_transient");
@@ -1523,7 +1523,7 @@ describe("stripe-webhook edge function", () => {
         scenario.reads.tips = { rows: [{ id: "tip-1" }] };
         scenario.reads.tip_hold_redrives = { rows: [] };
         scenario.writeSelectRows.tips = [{ id: "tip-1" }];
-        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
+        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
         stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_tip", amount: 1500 });
         stripeMock.transfers.createReversal.mockRejectedValue(Object.assign(new Error("insufficient funds"), { type: "StripeInvalidRequestError" }));
         heldTipEvent("evt_tip_refused");
@@ -1563,7 +1563,7 @@ describe("stripe-webhook edge function", () => {
         scenario.reads.tip_hold_redrives = { rows: [] };
         scenario.writeSelectRows.tips = [{ id: "tip-1" }];
         scenario.writeSelectRows["tip_hold_redrives:update"] = [];
-        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
+        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", latest_charge: { id: "ch_tip", transfer: "tr_tip" } });
         stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_tip", amount: 1500 });
         stripeMock.transfers.createReversal.mockResolvedValue({ id: "trr_tip" });
         heldTipEvent("evt_tip_zero");

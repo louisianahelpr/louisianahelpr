@@ -183,8 +183,11 @@ describe("every escrow payout path refuses an unsucceeded charge (C)", () => {
     "release-payout/index.ts",
     "void-cancelled-payments/index.ts",
   ];
+  // Pays a held TIP from the tip's own PaymentIntent, whose status is read one call away, in tipLeftToSend (proved below).
+  const TIP_REPAY = "_shared/heldTipRepay.ts";
   const files = edgeSources()
     .filter((f) => {
+      if (rel(f) === TIP_REPAY) return false;
       const s = code(f);
       return /\.transfers\.create\(/.test(s) && /stripe_payment_intent_id/.test(s);
     })
@@ -194,6 +197,16 @@ describe("every escrow payout path refuses an unsucceeded charge (C)", () => {
   it("the inventory is exact", () => {
     expect(files.length).toBeGreaterThan(3);
     expect(files).toEqual(PAYOUT_FROM_JOB_PI);
+  });
+
+  // @mutate supabase/functions/_shared/tipLeftToSend.ts | if (pi?.status !== "succeeded") throw | if (false) throw
+  it("the held tip re-pay asks tipLeftToSend, which refuses an unsettled payment, before its transfer", () => {
+    const repay = code(join(FUNCTIONS, TIP_REPAY));
+    const asked = repay.indexOf("await tipLeftToSend(stripe");
+    expect(asked).toBeGreaterThan(-1);
+    expect(repay.match(/\.transfers\.create\(/g)).toHaveLength(1);
+    expect(repay.indexOf(".transfers.create(")).toBeGreaterThan(asked);
+    expect(code(join(FUNCTIONS, "_shared/tipLeftToSend.ts"))).toMatch(/if \(pi\?\.status !== "succeeded"\) throw/);
   });
 
   for (const f of PAYOUT_FROM_JOB_PI) {

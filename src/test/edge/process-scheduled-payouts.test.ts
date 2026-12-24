@@ -1048,6 +1048,7 @@ describe("process-scheduled-payouts edge function", () => {
     const tipPayment = (amount_refunded: number, feeBack = 0) => {
       stripeMock.paymentIntents.retrieve.mockResolvedValue({
         id: "pi_tip",
+        status: "succeeded",
         latest_charge: { id: "ch_tip", amount: 1580, amount_refunded, transfer: "tr_tip", application_fee_amount: 80, application_fee: { id: "fee_1", amount_refunded: feeBack } },
       });
       stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_tip", amount: 1580, amount_reversed: 1580 });
@@ -1172,7 +1173,8 @@ describe("process-scheduled-payouts edge function", () => {
     // @mutate supabase/functions/_shared/heldTipRepay.ts | if (typeof piId !== "string" \|\| !piId \|\| !(cents > 0)) throw | if (false) throw
     it.each([
       ["Stripe cannot be asked", () => stripeMock.paymentIntents.retrieve.mockRejectedValue(new Error("no such payment"))],
-      ["Stripe shows no charge", () => stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: null })],
+      ["Stripe shows no charge", () => stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", latest_charge: null })],
+      ["the payment has not settled", () => stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "processing", latest_charge: { id: "ch_tip", amount: 1580, amount_refunded: 0, transfer: "tr_tip", application_fee_amount: 80 } })],
       ["the tip names no payment", () => { scenario.reads.tips = { rows: [{ job_id: "job-1", amount: 15, stripe_payment_intent_id: null }] }; }],
     ])("a held tip whose payment cannot be read waits, and nobody is asked to pay it by hand: %s", async (_why, arrange) => {
       seedNoJobs();
@@ -1206,7 +1208,7 @@ describe("process-scheduled-payouts edge function", () => {
       scenario.reads.tip_hold_redrives = { rows: [heldTip({ tip_source: "delivery", transfer_id: "tr_r1" })] };
       repayReady();
       scenario.reads.helpr_task_tips = { rows: [{ tip_cents: 1500, stripe_payment_intent_id: "pi_tip", payout_transfer_id: "tr_paid" }] };
-      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: { id: "ch_tip", amount: 1580, amount_refunded: 380, transfer: null } });
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", latest_charge: { id: "ch_tip", amount: 1580, amount_refunded: 380, transfer: null } });
       stripeMock.transfers.retrieve.mockImplementation(async (id: string) => id === "tr_paid" ? { id, amount: 1500, amount_reversed: 500 } : { id, amount: 500, amount_reversed: 500 });
       stripeMock.transfers.create.mockResolvedValue({ id: "tr_repay", amount: 200 });
       await runCron();

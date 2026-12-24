@@ -84,7 +84,7 @@ const alerts = () => slackAlerts as Array<{ severity?: string; title: string }>;
 describe("a tip's chargeback (JOB-379)", () => {
   beforeEach(() => {
     resetEnv(); resetStripeMock(); resetSupabaseMock(); resetSharedMocks();
-    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: { id: "ch_tip", transfer: "tr_1" } });
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", livemode: false, latest_charge: { id: "ch_tip", transfer: "tr_1" } });
     stripeMock.transfers.createReversal.mockResolvedValue({ id: "trr_1" });
     scenario.writeSelectRows["tips:update"] = [{ id: "tip-1" }];
     scenario.writeSelectRows["tip_hold_redrives:update"] = [{ tip_id: "tip-1" }];
@@ -329,7 +329,7 @@ describe("a tip's chargeback (JOB-379)", () => {
 
   // Gaps 1-5 (round 4): never more to the Helpr than what refunds leave. 1580 charged for a 1500 tip; a refund uses up the 80 fee first.
   const paidCharge = (amount_refunded: number, over: Record<string, unknown> = {}) =>
-    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: { id: "ch_tip", transfer: null, amount: 1580, amount_refunded, ...over } });
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", livemode: false, latest_charge: { id: "ch_tip", transfer: null, amount: 1580, amount_refunded, ...over } });
   const refund = (cents: number, full = false) => stripeMock.webhooks.constructEventAsync.mockResolvedValue({
     id: `evt_r_${cents}`, type: "charge.refunded",
     data: { object: { id: "ch_tip", payment_intent: "pi_tip", amount: 1580, amount_refunded: cents, refunded: full, livemode: false, refunds: { data: [{ id: "re_1", status: "succeeded", amount: cents }] } } },
@@ -371,7 +371,7 @@ describe("a tip's chargeback (JOB-379)", () => {
 
   it("a part refund that Stripe will not confirm is retried, never guessed", async () => {
     const fn = await load();
-    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: null });
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", livemode: false, latest_charge: null });
     refund(400); tip(); row({ status: "reversed", transfer_id: null, amount_cents: 1500 });
     expect((await post(fn)).status).toBe(500);
     expect(rowMoves()).toEqual([]);
@@ -433,7 +433,7 @@ describe("a tip's chargeback (JOB-379)", () => {
     scenario.writeOverrides = [{ table: "tips", op: "update", when: (_p, f) => f.some((x) => x.column === "payment_status" && x.value === "paid"), rows: [] }];
     paidCharge(1580); refund(1580, true); tip("disputed"); row({ transfer_id: null, amount_cents: 1500 });
     expect((await post(fn)).status).toBe(200);
-    expect(scenario.writes.filter((w) => w.table === "tips").at(-1)).toMatchObject({
+    expect(scenario.writes.filter((w) => w.table === "tips").slice(-1)[0]).toMatchObject({
       payload: { payment_status: "refunded" }, filters: expect.arrayContaining([expect.objectContaining({ column: "payment_status", value: "disputed" })]) });
     expect(writes("tip_hold_redrives", "update")).toEqual([{ updated_at: expect.any(String) }]);
     expect(alerts()).toEqual([expect.objectContaining({ severity: "info", title: "A tip was refunded" })]);

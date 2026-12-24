@@ -68,10 +68,15 @@ const DEADLINE_COPY = /(\$\{[^}]*\}|\d+)\s*(?:hours?|hrs?)\s+before\s+(?:it\s+)?
 /**
  * "N hours before the start" in a CANCEL line is the late-cancel strike window (24 h, is_late_cancellation) or how
  * late a cancel came ("less than 3 hours before the start"), not this confirm deadline: those lines are not readers.
- * Their clause starts at the word "cancel" in the same string, within the 80 characters before the match.
+ * Their clause starts at the word "cancel" in the same string, within the 80 characters before the match, or the
+ * same sentence goes straight on to say it "counts as a late cancel" (the Community rules' crew removal line).
  */
 const CANCEL_CLAUSE = /cancel[^"`'\n]{0,80}$/i;
-const confirmCopy = (c: string) => [...c.matchAll(DEADLINE_COPY)].filter((m) => !CANCEL_CLAUSE.test(c.slice(Math.max(0, (m.index ?? 0) - 80), m.index)));
+const LATE_CANCEL_NEXT = /^,? counts as a late cancel\b/i;
+const confirmCopy = (c: string) => [...c.matchAll(DEADLINE_COPY)].filter((m) => {
+  const at = m.index ?? 0;
+  return !CANCEL_CLAUSE.test(c.slice(Math.max(0, at - 80), at)) && !LATE_CANCEL_NEXT.test(c.slice(at + m[0].length));
+});
 const CALLS_SHARED = /\b(confirmDeadlineMs|confirmOpensMs)\s*\(/;
 // "Confirm window passed" in jobStatusLine is the OFFER's answer clock
 // (response_deadline, owned by expire_unanswered_offers), not this one.

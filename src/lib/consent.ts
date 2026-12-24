@@ -16,7 +16,7 @@
 // Always "Mon YYYY", the month it is published, and only ever later than the
 // last one: the database ranks it that way and refuses an acceptance of an
 // older or a future month (tr_keep_newest_terms_acceptance).
-export const LATEST_TERMS_VERSION = "Oct 2026";
+export const LATEST_TERMS_VERSION = "Dec 2026";
 
 // The Privacy Policy is versioned on its own (Q289): legal_acceptances records
 // both, and a Terms-only bump must not claim a Privacy version that never existed.

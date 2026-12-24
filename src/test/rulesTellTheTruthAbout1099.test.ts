@@ -20,6 +20,6 @@ describe("the Rules page tells the truth about the 1099", () => {
     expect(rules).not.toMatch(/We send 1099/);
   });
   it("its Updated date is the month of this change", () => {
-    expect(LAST_UPDATED.community).toBe("Oct 2026");
+    expect(LAST_UPDATED.community).toBe("Dec 2026");
   });
 });

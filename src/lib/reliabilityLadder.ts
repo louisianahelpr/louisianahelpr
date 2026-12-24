@@ -102,3 +102,7 @@ export const NO_SHOW_LADDER_SENTENCE =
 /** FTU-0956: the Community rules row "No-show: final warning, then admin review" (in "What you owe each other"), so a
  *  link can open that row itself. /rules#no-show opens the section and the row. */
 export const NO_SHOW_ROW_ANCHOR = "no-show";
+
+/** FTU-1652 (owner 2026-12-22): final_warning_ends_at() in 20261222200200. Strikes stay on record; an open ban review holds the warning. */
+export const FINAL_WARNING_ENDS =
+  "A final warning ends after 90 days with no new strike, unless our team is still reviewing your account. Earlier strikes still count toward the next step.";

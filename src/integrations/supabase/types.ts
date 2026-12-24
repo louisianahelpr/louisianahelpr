@@ -15756,6 +15756,7 @@ export type Database = {
           shop_order_deposit_shop_cents: number | null
           shop_order_shop_cents: number | null
           shop_order_two_charges: boolean | null
+          shop_refund_part_block: string | null
         }
         Insert: {
           accept_by?: string | null

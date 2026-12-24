@@ -23,7 +23,9 @@ export async function tipLeftToSend(
   tip: { id: string; cents: number; stored: number; piId: string; transferIds: Array<string | null | undefined> },
 ): Promise<{ send: number; tipLeft: number }> {
   const pi = await stripe.paymentIntents.retrieve(tip.piId, { expand: ["latest_charge.application_fee"] });
-  const charge = pi?.latest_charge as Stripe.Charge | null;
+  // Money leaves only on a payment that cleared (a refund or a dispute leaves the status at succeeded).
+  if (pi?.status !== "succeeded") throw new Error(`tip ${tip.id}: its payment is not settled`);
+  const charge = pi.latest_charge as Stripe.Charge | null;
   if (!charge || typeof charge !== "object") throw new Error(`tip ${tip.id}: its charge could not be read`);
   const tipLeft = leftAfterRefunds(tip.cents, charge);
   if (tipLeft >= tip.cents) return { send: tip.stored, tipLeft };

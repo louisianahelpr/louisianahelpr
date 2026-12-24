@@ -358,7 +358,7 @@ describe("stripe-webhook: a delivery tip page completed", () => {
   const pullBackReady = () => {
     scenario.reads.payout_holds = { rows: [HELD] };
     scenario.reads.tip_hold_redrives = { rows: [] };
-    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: { id: "ch_tip", transfer: "tr_dtip" } });
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", status: "succeeded", latest_charge: { id: "ch_tip", transfer: "tr_dtip" } });
     stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_dtip", amount: 1000 });
     stripeMock.transfers.createReversal.mockResolvedValue({ id: "trr_dtip" });
   };

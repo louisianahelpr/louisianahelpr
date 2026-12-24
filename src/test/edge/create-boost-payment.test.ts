@@ -33,10 +33,10 @@
 //   request spend two free credits; (2) dropping the Checkout idempotency key
 //   lets a double-tap mint two sessions, i.e. two real charges.
 // @mutate supabase/functions/create-boost-payment/index.ts |         .or(`boost_expires_at.is.null,boost_expires_at.lte.${flipAt}`) | 
-// @mutate supabase/functions/create-boost-payment/index.ts | create(sessionParams, {\n      idempotencyKey: `boost:${user.id}:${job_id}:${paramsDigest}`,\n    }); | create(sessionParams);
+// @mutate supabase/functions/create-boost-payment/index.ts | create(sessionParams, {\n      idempotencyKey: `boost:${user.id}:${job_id}:${paramsDigest}${surfaceKeySuffix(surface)}${keyExtra}`,\n    }); | create(sessionParams);
 //   (3) ME-017 #8: a key that ignores the params makes a retry after a plan
 //   change hit Stripe's idempotency-mismatch error.
-// @mutate supabase/functions/create-boost-payment/index.ts | idempotencyKey: `boost:${user.id}:${job_id}:${paramsDigest}`, | idempotencyKey: `boost:${user.id}:${job_id}`,
+// @mutate supabase/functions/create-boost-payment/index.ts | idempotencyKey: `boost:${user.id}:${job_id}:${paramsDigest}${surfaceKeySuffix(surface)}${keyExtra}`, | idempotencyKey: `boost:${user.id}:${job_id}`,
 // Q2139 one wallet + Q2084 card only:
 // @mutate supabase/functions/create-boost-payment/index.ts | withWalletCustomer(supabaseAdmin, stripe, user, stripeMode, async (customerId) => | ((_a: unknown, _b: unknown, _c: unknown, _d: unknown, f: (c: string, r: boolean) => unknown) => stripe.customers.list({ email: user.email, limit: 1 }).then((l: { data: Array<{ id: string }> }) => f(l.data[0]?.id ?? "cus_byemail", false)))(supabaseAdmin, stripe, user, stripeMode, async (customerId) =>
 // @mutate supabase/functions/create-boost-payment/index.ts |     if (error instanceof StripeCustomerUnavailable) { |     if (false) {

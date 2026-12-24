@@ -976,7 +976,7 @@
     },
     {
       "file": "src/components/JobBoostDialog.tsx",
-      "line": 104,
+      "line": 121,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -999,7 +999,7 @@
     },
     {
       "file": "src/components/JobBoostDialog.tsx",
-      "line": 116,
+      "line": 134,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

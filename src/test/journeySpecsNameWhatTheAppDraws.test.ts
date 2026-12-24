@@ -14,7 +14,7 @@
  * @mutate e2e/journeys/03-account.spec.ts | ["/profile", /^Notification settings/, "Notification settings"] | ["/profile", /^Notifications/, "Notifications"]
  * @mutate e2e/privacy/privacy-requests.spec.ts | await page.getByRole("alertdialog").getByRole("button", { name: "Continue" }).click();\n    await page | await page.getByRole("button", { name: "Continue" }).click();\n    await page
  * @mutate src/components/inbox/InboxButton.tsx | data-testid="top-bar-inbox" | data-testid="top-bar-messages"
- * @mutate src/components/postJob/DetailsSection.tsx | testId="post-job-extras" | testId="post-job-optional"
+ * @mutate src/components/postjob/DetailsSection.tsx | testId="post-job-extras" | testId="post-job-optional"
  * @mutate scripts/audit/prod-seed.mjs | profile: { full_name: null, bio: null | profile: { bio: null
  * @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts | tab=gift_card&show=received&user=${donorId} | tab=gift_card&user=${donorId}
  * @mutate e2e/prod-gift-card.spec.ts | .toContain("You received a Louisiana Helpr gift card") | .toContain("You received a Helpr credit!")
@@ -40,7 +40,7 @@ import { blankComments } from "./helpers/blankNonCode";
 const ROOT = join(__dirname, "..", "..");
 const read = (p: string) => blankComments(readFileSync(join(ROOT, p), "utf8"));
 const word = (file: string, key: string): string => {
-  const m = new RegExp(`"${key.replace(/\./g, "\\.")}": "([^"]+)"`).exec(read(file));
+  const m = new RegExp(`"${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}": "([^"]+)"`).exec(read(file));
   expect(m, `${key} is not in ${file}`).not.toBeNull();
   return m![1];
 };
@@ -96,7 +96,7 @@ describe("journeys name what the app draws", () => {
     expect(read("src/components/inbox/InboxButton.tsx")).toContain('data-testid="top-bar-inbox"');
     const folds = /openFold\(page: Page, testId: ([^)]+)\)/.exec(read("e2e/journeys/postJobForm.ts"))![1].match(/post-job-[a-z-]+/g)!;
     expect(folds.length).toBeGreaterThanOrEqual(2);
-    const form = read("src/components/postJob/DetailsSection.tsx") + read("src/components/postJob/LogisticsSection.tsx");
+    const form = read("src/components/postjob/DetailsSection.tsx") + read("src/components/postjob/LogisticsSection.tsx");
     for (const id of folds) expect(form, `no fold is named ${id}`).toContain(`testId="${id}"`);
   });
 

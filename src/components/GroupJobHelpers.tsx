@@ -1,12 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatName } from "@/lib/utils";
-import { CheckCircle2, MessageCircle, UserMinus, XCircle } from "lucide-react";
+import { CheckCircle2, MapPin, MessageCircle, UserMinus, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { report } from "@/lib/errorLogger";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { useQueryClient } from "@tanstack/react-query";
-import { MapPin } from "lucide-react";
 import { queryKeys } from "@/lib/queryKeys";
 import { useCrewPartApprovesAlone } from "@/hooks/useCrewPartApprovesAlone";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
@@ -394,9 +393,8 @@ export function GroupJobHelpers({
     void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
   };
 
-  // `status === "accepted"` is the roster's DEFAULT, so every row counts unless
-  // something has explicitly moved it. `helpersNeeded` is poster-supplied and
-  // has been null/0 on legacy rows: guard the divisor or the progress bar's
+  // `status === "accepted"` is the roster's DEFAULT, so every row counts unless something has explicitly moved it.
+  // `helpersNeeded` is poster-supplied and has been null/0 on legacy rows: guard the divisor or the progress bar's
   // width becomes `Infinity%`/`NaN%` and the caption reads "-1 more Helprs".
   const slotTotal = Math.max(1, Math.floor(helpersNeeded) || 1);
   const filledSlots = helpers.filter((h) => h.status === "accepted").length;

@@ -17,7 +17,8 @@ import { queryClient } from "@/lib/queryClient";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { QuietBoundary } from "@/components/QuietBoundary"; // FTU-1605: one piece of chrome crashes alone, draws nothing
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
-import RouteSuspenseFallback from "@/components/RouteSuspenseFallback";
+import RouteSuspenseFallback, { RedirectWait } from "@/components/RouteSuspenseFallback";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { COLD_GUIDE_PAGE, COLD_HUB_PAGE, preloadColdPatternPage, preloadColdRoute } from "@/boot/coldPatternPages";
 // Per-route Suspense fallbacks, on demand (Q178): src/lib/skeletonOnDemand.tsx.
 import { skeletonOnDemand } from "@/lib/skeletonOnDemand";
@@ -250,7 +251,7 @@ const AnimatedRoutes = forwardRef<HTMLDivElement>((_props, _ref) => {
       <Route path="/profile" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute fallback={<ProfileRouteSkeleton />}><Profile /></ProtectedRoute>, <ProfileRouteSkeleton />)}</RouteErrorBoundary>} />
       <Route path="/post-job" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute fullProfile allowGuest><PostJob /></ProtectedRoute>)}</RouteErrorBoundary>} />{/* Owner 11-20: a guest can start a post (src/lib/guestPostDraft.ts) */}
       <Route path="/jobs" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute fallback={<JobsSectionSkeleton />}><JobsPage /></ProtectedRoute>, <JobsSectionSkeleton />)}</RouteErrorBoundary>} />
-      <Route path="/explore" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute allowGuest><ExploreRedirect /></ProtectedRoute>)}</RouteErrorBoundary>} />
+      <Route path="/explore" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute allowGuest><RedirectWait heading={wordInLang("nav.explore", "Explore")}><ExploreRedirect /></RedirectWait></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/posts" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute fallback={<JobsSectionSkeleton />}><PostsPage /></ProtectedRoute>, <JobsSectionSkeleton />)}</RouteErrorBoundary>} />
       <Route path="/payment-success" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><PaymentSuccess /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/user/:userId" element={<RouteErrorBoundary>{routeEl(<UserProfileRoute><UserProfile /></UserProfileRoute>)}</RouteErrorBoundary>} />

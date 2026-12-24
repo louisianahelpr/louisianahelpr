@@ -44,6 +44,9 @@ import { resetFirstHeartForTests } from "@/pages/info/giftGuides/GiftGuideHints"
 await loadAllGuidePicks();
 
 beforeEach(() => {
+  // The prices were read in late November and go stale after 30 days (PRICE_MAX_AGE_DAYS): read them on a day they are fresh.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
   window.localStorage.clear();
   resetPlanStoreForTests();
   resetGiftListForTests();
@@ -51,7 +54,10 @@ beforeEach(() => {
   resetFirstHeartForTests();
   setPlanViewer(null);
 });
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe("Q4-39: Save for someone on a fast first tap", () => {
   it("FTU-1016 FTU-0906: before the picker has mounted, an empty heart saves to My Wish List and a filled one opens the sheet for that gift", async () => {

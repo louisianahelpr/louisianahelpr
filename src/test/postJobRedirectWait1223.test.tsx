@@ -1,5 +1,5 @@
 /**
- * The page a poster is on when Stripe opens really puts up the full-screen wait (vacuity nightly #2894, class b): the
+ * The page a poster is on when Stripe opens really puts up the full-screen wait (vacuity weekly #2894, class b): the
  * overlay had tests of its own, and nothing proved Post a job still mounts it, so a second tap could have come back.
  *
  * @mutate src/pages/post-job/PostJob.tsx | {form.redirecting && <RedirectingOverlay />} | {null}

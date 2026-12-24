@@ -8,7 +8,8 @@
  * @mutate src/pages/admin/preview/DeclutterPreviewPage.tsx | backTo="/admin?view=declutter" | backTo="/admin?tab=settings"
  * @mutate src/components/admin/settings/DeclutterProblemTalk.tsx | Chat before payment | Chat
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

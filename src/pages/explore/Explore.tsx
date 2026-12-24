@@ -5,8 +5,6 @@ import { useSectionIsListed, useSectionIsOn } from "@/components/sections/Explor
 import { readLastSection } from "@/components/sections/lastSection";
 import { sectionByKey } from "@/components/sections/sectionsConfig";
 import { useFeatureStatus } from "@/hooks/useFeature";
-import { RouteSuspenseFallback } from "@/components/RouteSuspenseFallback";
-import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * /explore (the bottom bar's Explore tab, owner 2026-10-20): opens the section
@@ -21,8 +19,8 @@ export default function Explore() {
   const last = readLastSection(user?.id);
   const isListed = useSectionIsListed();
   // FTU-0188: useSectionIsOn reads useFeature, which is false while the switch read is out, so a cold /explore sent a
-  // member last in Declutter to Jobs before the answer came. Draw the route
-  // fallback (plain background, "Loading…" and the page's name for a screen reader) until every switch is in, so /explore stays a forward with no screen of its own.
+  // member last in Declutter to Jobs before the answer came. Draw nothing
+  // until every switch is in: the route itself (RedirectWait, App.tsx) announces the wait, so this module stays a pure forward.
   const declutterStatus = useFeatureStatus("declutter");
   const shopsStatus = useFeatureStatus("shops");
   const rentalsStatus = useFeatureStatus("rentals");
@@ -35,6 +33,6 @@ export default function Explore() {
   // public face of a section: Jobs is the guest job board (/browse), Declutter is open to guests as it is.
   // Owner 12-12: Declutter first unless this device picked Jobs (guestHomePath).
   if (!user) return <Navigate replace to={last === "jobs" ? "/browse" : "/declutter"} />;
-  if (user && !switchesSettled) return <RouteSuspenseFallback heading={wordInLang("nav.explore", "Explore")} />;
+  if (user && !switchesSettled) return null;
   return <Navigate replace to={target.path} />;
 }

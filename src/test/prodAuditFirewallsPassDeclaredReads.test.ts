@@ -19,7 +19,8 @@
  * @mutate src/components/ui/SearchIconButton.tsx | data-search-icon="" | data-find-icon=""
  */
 import { describe, expect, it } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { join, resolve } from "node:path";
 import { declaredReadRpcSet, isDeclaredReadRpcPath } from "../../scripts/audit/declaredReadRpcs.mjs";
 import { enPostJob } from "@/lib/i18n/enPostJob";

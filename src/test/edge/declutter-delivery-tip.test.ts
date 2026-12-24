@@ -40,7 +40,8 @@
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |  if (answer.held === true && answer.attached === false) { |  if (false) {
  * @mutate supabase/functions/declutter-money/index.ts |            if (!part.tipId \|\| isTransientStripeError(e)) throw e; |            throw e;
  * @mutate supabase/functions/declutter-money/index.ts | } else if (tipNow.payment_status !== "paid") { | } else if (false) {
- * @mutate supabase/functions/declutter-money/index.ts | partsRecorded = false;\n            defects.record(`helpr payout ${h.payout_id}: tip ${part.tipId} not re-read | void 0;\n            defects.record(`helpr payout ${h.payout_id}: tip ${part.tipId} not re-read
+ * @mutate supabase/functions/declutter-money/index.ts | if (nowErr \|\| !tipNow) ({ data: tipNow, error: nowErr } = await readTip()); | void 0;
+ * @mutate supabase/functions/declutter-money/index.ts | if (nowErr \|\| !tipNow) {\n            const tr | if (false) {\n            const tr
  * @mutate supabase/functions/declutter-money/index.ts |    const stranded = await admin.rpc("helpr_task_tips_stranded", {}); |    const stranded = { data: [], error: null };
  */
 import { describe, it, expect, beforeEach } from "vitest";
@@ -483,9 +484,25 @@ describe("declutter-money: a held delivery tip goes with the delivery pay (owner
     expect(page).toMatchObject({ severity: "critical", message: expect.stringContaining(words) });
   });
 
-  it.each([["fails", { error: { message: "down" } }], ["finds nothing", { rows: [] }]])("reading the tip after its send %s: the payout is not closed, so the next run asks again", async (_why, tipNow) => {
-    await run([helprRow()], tipNow);
-    expect(rpcs("helpr_task_payout_executed").filter((c) => (c.args as { p_succeeded?: boolean }).p_succeeded)).toHaveLength(0);
+  const unread = () => (slackAlerts as Array<{ title: string; severity: string; message: string }>).filter((a) => /could not check the customer's payment after/.test(a.title));
+
+  it.each([["fails", { error: { message: "down" } }], ["finds nothing", { rows: [] }]])("reading the tip after its send %s twice: staff are told to check it, since no later run looks again", async (_why, tipNow) => {
+    const { body } = await run([helprRow()], tipNow);
+    expect(unread()).toEqual([expect.objectContaining({ severity: "critical", message: expect.stringMatching(new RegExp(`tr_new2.*${TIP}`)) })]);
+    // Every transfer is recorded by then, so the payout itself is finished.
+    expect(body.helpr_payouts_sent).toBe(1);
+  });
+
+  it("reading the tip after its send fails once: the second read still finds the refund", async () => {
+    let reads = 0;
+    await run([helprRow()], {
+      get selectOverrides() { reads++; return undefined; },
+      get error() { return reads === 1 ? { message: "down" } : undefined; },
+      rows: [{ id: TIP, payment_status: "refunded" }],
+    });
+    expect(reads).toBe(2);
+    expect(titles().filter((x) => /payment was taken back/.test(x))).toHaveLength(1);
+    expect(unread()).toEqual([]);
   });
 
   it("a tip transfer Stripe already holds is adopted, never sent twice", async () => {

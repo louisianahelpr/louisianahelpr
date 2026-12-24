@@ -9,8 +9,13 @@
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (row) row = await withLateTransfer(ctx, tip, row); | void 0;
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (dispute.status === "lost" && tip.delivery?.held | if (false && tip.delivery?.held
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (left) await putBackInQueue(supabase, tip); | void left;
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | transferId ? cents : tipCents(tip); | cents;
- * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (live?.status === "lost") await | if (false) await
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | transferId ? cents : owedUnsent(tip, charge); | cents;
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | tipCents(tip) - (charge?.amount_refunded ?? 0) | tipCents(tip)
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | return Math.max(1, tipCents(tip) | return Math.max(0, tipCents(tip)
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | else if (!row.transfer_id) { | else if (false) {
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | Math.min(row.amount_cents ?? tipCents(tip), owedUnsent( | (owedUnsent(
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | \|\| (!row.transfer_id && here < bankTook)) return false; | ) return false;
+ * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | what is left to do.\n  if (live?.status === "lost") await | what is left to do.\n  if (false) await
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (listed.has_more) throw | if (false) throw
  * @mutate supabase/functions/stripe-webhook/handlers/_tipDispute.ts | if (tip.delivery?.held && !row) waiting = | if (false) waiting =
  * @mutate supabase/functions/stripe-webhook/handlers/transferReversed.ts | transfer.metadata?.tip_id && await isHeldTipReversal( | false && await isHeldTipReversal(
@@ -163,6 +168,48 @@ describe("a delivery tip's chargeback (JOB-379)", () => {
     dispute("charge.dispute.created", "needs_response", { amount: 500 }); tip({ held: true }); row(null);
     await post(fn);
     expect(writes("tip_hold_redrives", "insert")[0]).toMatchObject({ transfer_id: null, amount_cents: 1500 });
+  });
+
+  it("part of it refunded before it was sent, then disputed: a win pays only the rest of the tip, never the fee or the refund", async () => {
+    const fn = await load();
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: { id: "ch_tip", transfer: null, amount_refunded: 400 } });
+    // 1580 charged for a 1500 tip, 400 refunded: the bank can take at most the other 1180.
+    dispute("charge.dispute.created", "needs_response", { amount: 1180 }); tip({ held: true }); row(null);
+    expect((await post(fn)).status).toBe(200);
+    const kept = writes("tip_hold_redrives", "insert")[0];
+    expect(kept).toMatchObject({ transfer_id: null, amount_cents: 1100 });
+    const before = writes("tip_hold_redrives", "update").length;
+    dispute("charge.dispute.closed", "won", { amount: 1180 }); tip({ held: true, payment_status: "disputed" }); row(kept);
+    expect((await post(fn)).status).toBe(200);
+    const after = writes("tip_hold_redrives", "update").slice(before);
+    expect(after).toContainEqual(expect.objectContaining({ status: "reversed" }));
+    expect(after.some((w) => "amount_cents" in w)).toBe(false);
+    // Lost instead: the Helpr never had it, so nobody is told to reverse anything.
+    slackAlerts.length = 0;
+    dispute("charge.dispute.closed", "lost", { amount: 1180 });
+    await post(fn);
+    expect(titles()).toEqual(["Tip chargeback lost"]);
+  });
+
+  it("the whole tip refunded and only the fee disputed: the row keeps the 1c it must hold, not the tip", async () => {
+    const fn = await load();
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: { id: "ch_tip", transfer: null, amount_refunded: 1500 } });
+    dispute("charge.dispute.created", "needs_response", { amount: 80 }); tip({ held: true }); row(null);
+    expect((await post(fn)).status).toBe(200);
+    expect(writes("tip_hold_redrives", "insert")[0]).toMatchObject({ amount_cents: 1 });
+  });
+
+  it.each([
+    ["part refunded: the row drops to what is left", 1500, 400, 1100],
+    ["a row that already says less is never raised", 700, 0, 700],
+  ])("a tip already waiting for a bank is disputed; %s", async (_why, was, amount_refunded, owed) => {
+    const fn = await load();
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", livemode: false, latest_charge: { id: "ch_tip", transfer: null, amount_refunded } });
+    dispute("charge.dispute.created", "needs_response", { amount: 1180 }); tip(); row({ status: "reversed", amount_cents: was });
+    expect((await post(fn)).status).toBe(200);
+    const [stop] = writes("tip_hold_redrives", "update");
+    expect(stop.status).toBe("cancelled");
+    expect(stop.amount_cents ?? was).toBe(owed);
   });
 
   it("part of it disputed, never sent, and lost: ops is told to send the rest by hand; all of it disputed: nothing to do", async () => {

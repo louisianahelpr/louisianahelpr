@@ -134,6 +134,14 @@ async function withHandReversal({ stripe, supabase }: WebhookContext, row: Row):
 }
 
 /**
+ * What a tip we never sent still owes the Helpr: all of it (even when the bank took only part of the payment), less what
+ * was refunded to the customer. The row cannot hold 0, so 1c stands for a tip refunded in full (only the fee disputed).
+ */
+function owedUnsent(tip: Tip, charge: Stripe.Charge | null): number {
+  return Math.max(1, tipCents(tip) - (charge?.amount_refunded ?? 0));
+}
+
+/**
  * Stop the tip from ever being paid (again), and leave the row naming the transfer to take back, if there is one.
  * Runs BEFORE the Stripe reversal, so the hourly re-drive can never pay while this is mid-way.
  */
@@ -147,20 +155,26 @@ async function stopTip(ctx: WebhookContext, tip: Tip, cents: number, piId: strin
     const next: Row = row.status === "repaid"
       ? { ...row, status: "cancelled", transfer_id: row.repay_transfer_id, reversal_id: null, repay_transfer_id: null }
       : { ...row, status: "cancelled" };
+    // A won dispute sends back what this one takes, never more.
+    if (row.status === "repaid") next.amount_cents = cents;
+    // A tip still waiting to be sent does not hear of a part refund, so its row can say too much.
+    else if (!row.transfer_id) {
+      const { latest_charge } = await stripe.paymentIntents.retrieve(piId, { expand: ["latest_charge"] });
+      next.amount_cents = Math.min(row.amount_cents ?? tipCents(tip), owedUnsent(tip, latest_charge as Stripe.Charge | null));
+    }
     next.updated_at = null; // This run moved it, so no other run is telling anyone.
     await moveRow(supabase, row, {
       status: "cancelled", transfer_id: next.transfer_id, reversal_id: next.reversal_id, repay_transfer_id: next.repay_transfer_id,
-      // A won dispute sends back what this one takes, never more.
-      ...(row.status === "repaid" ? { amount_cents: cents } : {}),
+      ...(next.amount_cents === row.amount_cents ? {} : { amount_cents: next.amount_cents }),
     });
-    if (row.status === "repaid") next.amount_cents = cents;
     return next;
   }
   const pi = await stripe.paymentIntents.retrieve(piId, { expand: ["latest_charge"] });
-  const sent = (pi.latest_charge as Stripe.Charge | null)?.transfer ?? null;
+  const charge = pi.latest_charge as Stripe.Charge | null;
+  const sent = charge?.transfer ?? null;
   const transferId = (typeof sent === "string" ? sent : sent?.id ?? null) ?? await heldTipTransfer(ctx, tip);
-  // Never sent: the Helpr is owed the whole tip, even when the bank took only part of the payment.
-  const owedCents = transferId ? cents : tipCents(tip);
+  // Never sent: owed by the tip, not by the part the bank took.
+  const owedCents = transferId ? cents : owedUnsent(tip, charge);
   const { error } = await supabase.from("tip_hold_redrives").insert({
     tip_id: tip.id, helper_id: tip.helper_id, transfer_id: transferId, amount_cents: owedCents, status: "cancelled",
     held_for: transferId ? "payout_hold" : "no_bank", tip_source: tip.delivery ? "delivery" : "job", stripe_mode: modeFromLivemode(pi.livemode),
@@ -208,7 +222,18 @@ async function takeBack({ stripe, supabase }: WebhookContext, tip: Tip, row: Row
       ...(row.failure_reason?.startsWith(TOLD) ? {} : { failure_reason: "tip_dispute" }),
     })
     .eq("tip_id", tip.id).eq("status", "cancelled").select("tip_id");
-  if (error || !data?.length) throw new Error(`tip ${tip.id} was taken back (${reversalId}) but not recorded: ${error?.message ?? "matched 0 rows"}`);
+  if (error || !data?.length) {
+    const why = error?.message ?? "matched 0 rows";
+    // A win that landed first closed the row ('kept'), and the retry then stops at "won": nobody else would notice.
+    await postSlackOpsAlert({
+      kind: "money_at_risk", severity: "critical",
+      title: "Tip chargeback: the tip was taken back but that was not recorded",
+      message: `${Math.max(cents, already)}c of tip ${tip.id} came back from the Helpr's transfer ${row.transfer_id} (reversal ${reversalId}), but its hold row was not updated: ${why.slice(0, 200)}. Stripe sends the event again and that normally finishes it. Check the dispute and the tip's tip_hold_redrives row: if we won and the row has no reversal_id, send the Helpr those cents by hand.`,
+      fields: { "Dispute ID": disputeId, tip_id: tip.id, helper_id: tip.helper_id, "Transfer ID": row.transfer_id, "Reversal ID": reversalId, amount_cents: Math.max(cents, already) },
+      oncePerDayKey: `tip-dispute-unrecorded:${disputeId}`,
+    });
+    throw new Error(`tip ${tip.id} was taken back (${reversalId}) but not recorded: ${why}`);
+  }
   row.reversal_id = reversalId;
   row.amount_cents = Math.max(cents, already);
   return true;
@@ -293,7 +318,11 @@ export async function tipDisputeOpened(dispute: Stripe.Dispute, piId: string | n
   }
   const moved = left || await moveTip(supabase, tip, "paid", "disputed");
   // Told once per dispute, from the row: a run that died after the tip moved is finished by the retry.
-  if (row.failure_reason === `${TOLD}${dispute.id}`) return true;
+  if (row.failure_reason === `${TOLD}${dispute.id}`) {
+    // The run that told them can have died before its page about the loss; the page's own key keeps it to one.
+    if (live?.status === "lost") await pageAfterLoss(ctx, tip, row, dispute);
+    return true;
+  }
   const fresh = !!row.updated_at && Date.now() - Date.parse(row.updated_at) < TELLING_MS;
   if (!moved && (tip.payment_status === "paid" || fresh)) {
     throw new Error(`tip ${tip.id}: another run may be telling the Helpr; retry the dispute`);
@@ -328,14 +357,15 @@ async function pageAfterLoss(ctx: WebhookContext, tip: Tip, known: Row | null, d
   if (row?.status !== "cancelled") return false;
   const bankTook = centsTheBankTook(tip, dispute);
   const here = !row.transfer_id || row.reversal_id ? row.amount_cents ?? bankTook : 0;
-  if (here === bankTook) return false;
+  // Never sent and less than the bank took: part was refunded, so the Helpr has nothing to give back.
+  if (here === bankTook || (!row.transfer_id && here < bankTook)) return false;
   const owed = here > bankTook;
   await postSlackOpsAlert({
     kind: "money_at_risk", severity: "critical",
     title: owed ? "Tip chargeback lost: the Helpr is still owed part of the tip" : "Tip chargeback lost: the Helpr still has the tip",
     message: owed
       ? `The bank took only ${bankTook}c of tip ${tip.id}. The other ${here - bankTook}c is still ours and belongs to the Helpr. Check it was not refunded to the customer, then send it by hand.`
-      : `The bank kept ${bankTook}c of tip ${tip.id} and only ${here}c came back from the Helpr's transfer ${row.transfer_id}. Reverse the other ${bankTook - here}c by hand in Stripe.`,
+      : `The bank kept ${bankTook}c of tip ${tip.id} and only ${here}c came back from the Helpr's transfer ${row.transfer_id} when we looked. Our own take-back may still be retrying: open that transfer's reversals in Stripe first, and reverse by hand only what is still missing of the ${bankTook}c.`,
     fields: { "Dispute ID": dispute.id, tip_id: tip.id, helper_id: tip.helper_id, amount_cents: Math.abs(here - bankTook) },
     oncePerDayKey: `tip-dispute-lost-by-hand:${dispute.id}`,
   });

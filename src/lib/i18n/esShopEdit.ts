@@ -50,7 +50,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.introAddress": "Su dirección se mantiene privada hasta que acepte un pedido.",
   "sed.introLive": "Su tienda se muestra a los miembros en cuanto toque Abrir mi tienda. Después agrega fotos y su primer artículo.",
   "sed.introPayouts": "Usted agrega los datos de su banco cuando haga su primera venta.",
-  "sed.introPayoutsFee": "Usted agrega los datos de su banco cuando haga su primera venta, y un cargo único de {fee} por abrir la cuenta sale de su primer pago.",
+  "sed.introPayoutsFee": "Usted agrega los datos de su banco cuando haga su primera venta, y la tarifa única de configuración de la cuenta, de {fee}, sale de su primer pago.",
   "sed.more": "Más",
   "sed.chooseCategory": "Elija otra categoría",
   "sed.hours": "Días y horario",

@@ -245,7 +245,7 @@ export const enJobsTools = {
   "jt.sched.show.posted": "Posted",
   "jt.sched.show.working": "Working",
   "jt.sched.filterIs": "Filter: {show}",
-  "jt.sched.yourTakeHomeAfterSetup": "Your take-home after the one-time ${fee} setup fee from your first payout",
+  "jt.sched.yourTakeHomeAfterSetup": "Your take-home after the one-time ${fee} account setup fee from your first payout",
   "jt.sched.yourTakeHome": "Your take-home",
   "jt.sched.openPosted": "{title} — you posted this, {status}. Opens this job.",
   "jt.sched.openHelping": "{title} — you're helping, {status}. Opens this job.",

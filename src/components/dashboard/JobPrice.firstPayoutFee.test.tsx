@@ -53,7 +53,7 @@ describe("first-payout fee on the price surfaces (Q753)", () => {
     profileMock.mockReturnValue({ onboarding_fee_paid: false });
     feeCentsMock.mockReturnValue(200);
     const { container } = render(<JobPrice budget={100} effectiveFee={10} />);
-    expect(container.querySelector(".sr-only")?.textContent).toMatch(/one-time \$2 setup fee taken from your first payout/);
+    expect(container.querySelector(".sr-only")?.textContent).toMatch(/one-time \$2 account setup fee taken from your first payout/);
   });
 
   it("Q1272 (3): a disputed job never shows the setup fee taken (the split never takes it)", () => {

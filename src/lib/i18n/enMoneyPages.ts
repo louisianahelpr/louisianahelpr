@@ -209,7 +209,7 @@ export const enMoneyPages = {
   "mny.ph.checkBank": "Check your bank details",
   "mny.ph.eachLine": "Each line opens the job or sale with its own breakdown.",
   // Payout account status read failed (PayoutSetupForm)
-  "mny.ps.setupFee": "A one-time {amount} setup fee comes out of your first payout.",
+  "mny.ps.setupFee": "A one-time {amount} account setup fee comes out of your first payout.",
   "mny.ps.pt1": "Stripe may ask for your name, birthday, home address, the last 4 of your Social Security number and your bank, and sometimes a photo of your ID. Banking rules require it for anyone paid online. About 5 minutes.",
   "mny.ps.pt2": "Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login",
   "mny.ps.pt3": "Paid 3 days after the job is approved. Your bank shows it within 2 business days.",
@@ -404,7 +404,7 @@ export const enMoneyPages = {
   "mny.x.chEmpty": "Nothing to chart yet. Once a job or a sale pays you, this shows where your money comes from, by category and month.",
   "mny.x.chTitle": "Where your money comes from",
   "mny.x.chByCat": "Take-home by job category",
-  "mny.x.chSetupFee": "One-time setup fee, from your next payout",
+  "mny.x.chSetupFee": "One-time account setup fee, from your next payout",
   "mny.x.chEarnedAll": "Earned, all time",
   "mny.x.chVs": "{year} vs {prior}, running total",
   "mny.x.chRunning": "{year}, running total",

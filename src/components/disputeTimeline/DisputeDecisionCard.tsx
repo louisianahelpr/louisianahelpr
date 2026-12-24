@@ -52,7 +52,7 @@ export function outcomeHeadline(
 
 const REFUNDED_HEADLINE = "Refunded";
 export const REFUNDED_NOTE = "Everything except the card cost.";
-export const REFUNDED_NOTE_SETUP_FEE = "Everything except the card cost and the one-time setup fee.";
+export const REFUNDED_NOTE_SETUP_FEE = "Everything except the card cost and the one-time account setup fee.";
 
 /**
  * JOB-476 review: what "Refunded" kept. execute-dispute-split keeps the card cost on every refund and, on a poster's

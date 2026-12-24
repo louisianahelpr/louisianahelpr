@@ -39,7 +39,8 @@ import {
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { isOwnPaymentReturnUrl } from "./ownPaymentReturn";
 import { usePageRestored } from "@/hooks/usePageRestored";
-import { requestEscrowCheckout } from "@/lib/escrowCheckout";
+import { hostedEscrowPage, requestEscrowCheckout, type EscrowCheckoutOptions } from "@/lib/escrowCheckout";
+import { checkoutPageFrom, type OpenCheckoutPage } from "@/lib/payments/checkoutPage";
 import { buildFeeQuote } from "@/lib/jobCheckout";
 import { removeJobPhotos } from "@/lib/storageCleanup";
 import { functionErrorMessage } from "@/lib/supabaseResult";
@@ -347,6 +348,8 @@ async function findJobByKey(userId: string, key: string): Promise<string | null>
  * truth — this hook only reads that state and drives the submit behavior.
  */
 export interface UseJobSubmitParams {
+  /** JOB-109: opens Stripe's form in our own sheet (useCheckoutPage). Given only when that is asked for. */
+  openEmbeddedCheckout?: OpenCheckoutPage;
   // Overlay / status setters (parent-owned)
   saving: boolean;
   setSaving: (v: boolean) => void;
@@ -1193,7 +1196,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // decline, so the poster would book a 12-week series and silently get
       // one visit (the checkout screen says so before they pay). A gift card
       // makes create-payment settle the gift instead of the full escrow.
-      const { data: paymentData, error: paymentError } = await requestEscrowCheckout(jobId, {
+      const checkoutOptions: EscrowCheckoutOptions = {
         saveCardForFuture: saveCardForFuture || isRecurring,
         giftCardId,
         // The fee this screen showed (useJobDerived makes the same decision),
@@ -1202,15 +1205,19 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           switchOn: posterFeeOn,
           jobPriceCents: Math.round(((parseFloat(budget) || 0) + (isUrgent ? parseFloat(urgentFee) || 0 : 0)) * 100),
         }),
-      });
-
-
+        embedded: !!params.openEmbeddedCheckout,
+      };
+      const { data: paymentData, error: paymentError } = await requestEscrowCheckout(jobId, checkoutOptions);
 
       setSaving(false);
 
       // supabase.functions.invoke wraps errors in `data.error` sometimes
-      const paymentUrl = paymentData?.url;
-      const hasError = paymentError || paymentData?.error || !paymentUrl;
+      const answered = paymentData ? checkoutPageFrom(paymentData) : null;
+      const { openEmbeddedCheckout } = params;
+      // An embedded page is only usable by a caller that can show the sheet.
+      const page = answered?.kind === "embedded" && !openEmbeddedCheckout ? null : answered;
+      const paymentUrl = page?.kind === "hosted" ? page.url : "";
+      const hasError = paymentError || paymentData?.error || !page;
 
       if (hasError) {
         // Q267: failed ON THE WIRE, so we never heard the answer. create-payment
@@ -1326,6 +1333,25 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         attemptRef.current = null;
         handedOffRef.current = null;
         goToPaidJob(jobId);
+        return;
+      }
+      // JOB-109: Stripe's form in our own sheet. Same hand-off bookkeeping as the hosted page below; the overlay covers
+      // only the sheet's download, and stays when that failed and the tab is leaving for Stripe's page instead.
+      if (page?.kind === "embedded" && openEmbeddedCheckout) {
+        setRedirecting(true);
+        handedOffRef.current = attemptRef.current;
+        let closed = false;
+        let leaving = false;
+        await openEmbeddedCheckout(page, () => {
+          closed = true;
+          onCheckoutSheetClosed(jobId);
+        }, async () => {
+          const hosted = await hostedEscrowPage(jobId, checkoutOptions);
+          leaving = true;
+          return hosted;
+        });
+        if (!leaving) setRedirecting(false);
+        if (!closed) attemptRef.current = null;
         return;
       }
       // Show the blocking overlay before the redirect so the user can't

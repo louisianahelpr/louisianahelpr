@@ -2,6 +2,8 @@ import { FINISH_POST_PARAM, isFinishLink, useOpenReviewWhenFinishLoaded } from "
 import { endPrefillFirstMount, wasPrefilled } from "./prefillOnce";
 import { zipBlocks, zipProblem, zipProblemWords } from "./zipCheck";
 import { useFeature } from "@/hooks/useFeature";
+import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
+import { asksForEmbeddedCheckout } from "@/lib/payments/checkoutPage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { notesContactLeak } from "@/lib/contactLeakField";
@@ -623,7 +625,11 @@ export function usePostJobForm() {
   // guest signs up before anything is paid, so they get the members' promise. Copy only: no payment path reads this.
   const cardHoldSwitch = useFeature("card_hold_at_post");
   const cardHoldOn = cardHoldSwitch || isGuest;
+  // JOB-109: pay inside the site, for the people the embedded_checkout switch covers (the server decides again).
+  const embeddedCheckoutOn = useFeature("embedded_checkout");
+  const checkoutPage = useCheckoutPage();
   const { handleReview, handleSubmit } = useJobSubmit({
+    openEmbeddedCheckout: asksForEmbeddedCheckout(embeddedCheckoutOn) ? checkoutPage.open : undefined,
     zipNotFound,
     posterFeeOn,
     // JOB-096: a paid checkout sheet's helpr:// bounce closes the sheet (which lands here too) and opens
@@ -1031,5 +1037,6 @@ export function usePostJobForm() {
     // handlers
     handleReview,
     handleSubmit,
+    checkoutSheet: checkoutPage.sheet,
   };
 }

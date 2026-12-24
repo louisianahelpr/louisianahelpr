@@ -131,6 +131,8 @@ const VAGUE_MAPPER_FALLBACK_KNOWN = new Set<string>([]);
  */
 // @two-way src/test/toastCopy.test.ts:stale RAW_ERROR_EXEMPT entry
 const RAW_ERROR_EXEMPT: Record<string, string> = {
+  "src/components/payments/useCheckoutPage.tsx: err.message":
+    "JOB-109: only a CheckoutRefusedError's message, which its callers build from functionErrorMessage or the payment function's own refusal sentence; any other error gets the hook's own line.",
   "src/components/JobBoostDialog.tsx: data.message":
     "JOB-222 (audit 12-03): a success toast, not an error. create-boost-payment's included-boost answer, whose message is only ever its own two sentences (\"Job boosted. It's included with …\" and the credits-left line).",
   "src/pages/post-job/useJobSubmit.ts: notesLeak.message":

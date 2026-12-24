@@ -23,7 +23,7 @@
  * @mutate src/components/quotes/QuoteAnswerControls.tsx |   return n >= MIN_QUOTE_DOLLARS && n <= MAX_QUOTE_DOLLARS ? n : null; |   return n;
  * @mutate src/pages/quotes/SendQuotePage.tsx |   const ready = dollarsTyped != null && note.trim().length > 0 && when.trim().length > 0 && !uploading; |   const ready = !uploading;
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |   const bookedJobId = request && (request.status === "agreed" \|\| request.status === "closed") ? request.job_id : null; |   const bookedJobId = request?.status === "agreed" ? request.job_id : null;
- * @mutate src/pages/quotes/QuoteRequestPage.tsx |     mutationFn: () => openEscrowCheckout(bookedJobId as string, { feeQuote, returnPath: requestReturnPath(id) }), |     mutationFn: () => bookAcceptedQuote(id),
+ * @mutate src/pages/quotes/QuoteRequestPage.tsx |     mutationFn: () => pay(bookedJobId as string, { feeQuote, returnPath: requestReturnPath(id) }), |     mutationFn: () => bookAcceptedQuote(id),
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |             Book and pay\n |             Book and pay {dollars(accepted.price_cents)}\n
  * @mutate src/components/quotes/MyQuoteCard.tsx |   const myTurn = pending && quote.last_offer_side === "poster"; |   const myTurn = pending;
  * @mutate src/components/quotes/quotesUi.tsx |   return settled ? <NotFound /> : <QuotesGateFrame title={title} backTo={backTo} label={label} />; |   return settled ? <NotFound /> : null;
@@ -64,7 +64,8 @@ const state = {
 // 'jobs_poster_fee' is off on prod (2026-10-21): a booked quote is on the flat Helpr fee model.
 vi.mock("@/hooks/useFeature", async (orig) => ({
   ...(await orig<typeof import("@/hooks/useFeature")>()),
-  useFeature: (key: string) => (key === "jobs_poster_fee" ? state.posterFee : state.feature),
+  // 'embedded_checkout' is testers only: these screens pay on Stripe's page (escrowEmbeddedCheckoutUi.test.tsx has the sheet).
+  useFeature: (key: string) => (key === "jobs_poster_fee" ? state.posterFee : key !== "embedded_checkout" && state.feature),
   useFeatureStatus: (key: string) => ({ on: key === "jobs_poster_fee" ? state.posterFee : state.feature, settled: state.switchSettled, lastAnswer: null }),
 }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeKnown: () => state.feeKnown }));

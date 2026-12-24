@@ -835,6 +835,22 @@ serve(async (req) => {
       const checkoutBucketSec = Math.floor(Date.now() / 1000 / 600) * 600;
       const checkoutExpiresAt = checkoutBucketSec + 60 * 60;
       const checkoutKeySuffix = `${remintKeySuffix}-b${checkoutBucketSec}`;
+      // JOB-109: Stripe's hosted page, or the same session inside our own sheet on the website (switch
+      // embedded_checkout). Only the presentation differs: amounts, metadata, capture and expiry are built once below.
+      // Pay in 4 stays hosted: Klarna and Afterpay leave for their own site, and an embedded page has no cancel_url, so
+      // backing out there would land the poster on the payment-success page of an unpaid job.
+      const surface = payInFour ? "hosted" as const : await checkoutSurface(supabaseAdmin, user, body, stripeMode);
+      const embeddedReturnUrl = buildRedirectUrl(`/payment-success?job_id=${jobId}`, false);
+      // The session is already stamped on the job, so a page that cannot be shown is retired by the next Pay.
+      const escrowPageAnswer = (page: { id: string; url: string | null; client_secret?: string | null }) => {
+        if (surface === "hosted") return { url: page.url };
+        const answer = pageAnswer(page, surface);
+        if (!answer) {
+          console.error(JSON.stringify({ event: "escrow_page_unshowable", session: page.id, surface }));
+          throw new PublicError("Could not open the payment form — please try again");
+        }
+        return answer;
+      };
       // Q1846 (lh-money-escrow review of 91927c016, #1): the price the session
       // is built for is part of its idempotency key. A stamp refused because
       // the poster edited the pay leaves a session at the OLD amount under the
@@ -1285,23 +1301,25 @@ serve(async (req) => {
             // card is never attached to the customer and every visit declines.
             ...(saveDiff ? { setup_future_usage: "off_session" as const } : {}),
           },
-          success_url: buildRedirectUrl(`/payment-success?job_id=${jobId}`, isNative),
-          // Carry the credit back with them. A bare `/post-job` cancel_url
-          // dropped the `gift_card` query param that PostJob reads
-          // (usePostJobForm: searchParams.get("gift_card")), so a recipient
-          // who backed out of the shortfall checkout landed on a plain
-          // post-a-task form — and their next submit created a SECOND job at
-          // FULL price while the gift sat 'reserved' against the abandoned
-          // one, unusable on anything else until the session expired.
-          // JOB-049: plus the cancelled-checkout return, as the plain escrow page has.
-          cancel_url: buildRedirectUrl(`/post-job?gift_card=${encodeURIComponent(giftCardId)}&checkout=cancelled&left_job=${encodeURIComponent(jobId)}`, isNative),
+          ...surfaceRedirects(surface, {
+            success_url: buildRedirectUrl(`/payment-success?job_id=${jobId}`, isNative),
+            // Carry the credit back with them. A bare `/post-job` cancel_url
+            // dropped the `gift_card` query param that PostJob reads
+            // (usePostJobForm: searchParams.get("gift_card")), so a recipient
+            // who backed out of the shortfall checkout landed on a plain
+            // post-a-task form — and their next submit created a SECOND job at
+            // FULL price while the gift sat 'reserved' against the abandoned
+            // one, unusable on anything else until the session expired.
+            // JOB-049: plus the cancelled-checkout return, as the plain escrow page has.
+            cancel_url: buildRedirectUrl(`/post-job?gift_card=${encodeURIComponent(giftCardId)}&checkout=cancelled&left_job=${encodeURIComponent(jobId)}`, isNative),
+          }, embeddedReturnUrl),
           expires_at: checkoutExpiresAt,
           metadata: { job_id: jobId, customer_id: user.id, gift_card_id: giftCardId, card_hold: giftHold ? "1" : "", ...giftTaxMetadata,
             // wallet_save "1": stripe-webhook makes the saved card the wallet's
             // default card (Q2139) only on a session marked so ("" = unset).
             wallet_save: saveDiff ? "1" : "" },
         }, {
-          idempotencyKey: `gift-card-diff-${jobId}${priceKey}${giftBankOffered ? "-ach" : ""}${giftHold ? "-h" : ""}${checkoutKeySuffix}${walletRetry ? ":new-wallet" : ""}${saveDiff === (saveCardForFuture === true) ? "" : ":nosave"}`,
+          idempotencyKey: `gift-card-diff-${jobId}${priceKey}${giftBankOffered ? "-ach" : ""}${giftHold ? "-h" : ""}${checkoutKeySuffix}${surfaceKeySuffix(surface)}${walletRetry ? ":new-wallet" : ""}${saveDiff === (saveCardForFuture === true) ? "" : ":nosave"}`,
           ...(giftHold ? { apiVersion: CARD_HOLD_CHECKOUT_API_VERSION } : {}),
         } as Stripe.RequestOptions)), `gift shortfall ${jobId}`);
 
@@ -1329,7 +1347,7 @@ serve(async (req) => {
           throw new PublicError("Could not record the payment session — please try again");
         }
 
-        return new Response(JSON.stringify({ url: diffSession.url, ...(giftHold ? { cardHold: "hold" } : {}) }), {
+        return new Response(JSON.stringify({ ...escrowPageAnswer(diffSession), ...(giftHold ? { cardHold: "hold" } : {}) }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
         });
       }
@@ -1580,8 +1598,7 @@ serve(async (req) => {
           billing_address_collection: "required",
           setup_intent_data: { metadata: { job_id: jobId, customer_id: user.id, card_hold: "1" } },
           custom_text: { submit: { message: CARD_HOLD_COPY.scheduled(lineItemsCents, owesOnboardingFee ? onboardingFeeCents : 0) } },
-          success_url: successUrl,
-          cancel_url: cancelUrl,
+          ...surfaceRedirects(surface, { success_url: successUrl, cancel_url: cancelUrl }, embeddedReturnUrl),
           expires_at: checkoutExpiresAt,
           metadata: {
             job_id: jobId, customer_id: user.id, card_hold: "1", card_hold_plan: "schedule",
@@ -1592,14 +1609,14 @@ serve(async (req) => {
             wallet_save: saveCardForFuture === true ? "1" : "",
           },
         }, {
-          idempotencyKey: `escrow-${jobId}${priceKey}-m${feeModel}-hs${checkoutKeySuffix}${walletRetry ? ":new-wallet" : ""}`,
+          idempotencyKey: `escrow-${jobId}${priceKey}-m${feeModel}-hs${checkoutKeySuffix}${surfaceKeySuffix(surface)}${walletRetry ? ":new-wallet" : ""}`,
         }));
         const setupStamp = await stampSession(setupSession.id, escrowModelStamp);
         if (!setupStamp.ok) {
           console.error(`[create-payment] card-hold setup session ${setupSession.id} created for job ${jobId} but jobs.update failed:`, setupStamp.reason);
           throw new PublicError("Could not record the payment session — please try again");
         }
-        return new Response(JSON.stringify({ url: setupSession.url, cardHold: "scheduled" }), {
+        return new Response(JSON.stringify({ ...escrowPageAnswer(setupSession), cardHold: "scheduled" }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
         });
       }
@@ -1664,8 +1681,7 @@ serve(async (req) => {
         // A card HOLD (Q2399) carries the same 3D Secure rule plus manual capture.
         payment_method_options: holdPlan ? holdCheckoutPaymentMethodOptions(threeDSecureOptions(threeDSCents)) : threeDSecureOptions(threeDSCents),
         payment_intent_data: save ? paymentIntentExtras : withoutSave(paymentIntentExtras),
-        success_url: successUrl,
-        cancel_url: cancelUrl,
+        ...surfaceRedirects(surface, { success_url: successUrl, cancel_url: cancelUrl }, embeddedReturnUrl),
         expires_at: checkoutExpiresAt,
         metadata: { job_id: jobId, customer_id: user.id, onboarding_fee_charged: owesOnboardingFee ? "true" : "false", onboarding_fee_cents: String(onboardingFeeCents),
           // card_hold "1": stripe-webhook settles this session as a card HOLD (Q2399); "" = unset, as wallet_save.
@@ -1683,7 +1699,7 @@ serve(async (req) => {
         // The fee model and Pay-in-4 choice are part of the price (owner
         // 2026-10-18): a session opened on one model is never replayed for
         // a request on the other.
-        idempotencyKey: `escrow-${jobId}${priceKey}-m${feeModel}${payInFour ? "4" : ""}${bankOffered ? "-ach" : ""}${holdPlan ? "-h" : ""}${checkoutKeySuffix}${walletRetry ? ":new-wallet" : ""}${save === savingCard ? "" : ":nosave"}`,
+        idempotencyKey: `escrow-${jobId}${priceKey}-m${feeModel}${payInFour ? "4" : ""}${bankOffered ? "-ach" : ""}${holdPlan ? "-h" : ""}${checkoutKeySuffix}${surfaceKeySuffix(surface)}${walletRetry ? ":new-wallet" : ""}${save === savingCard ? "" : ":nosave"}`,
         // Q2399: per-method capture on Checkout needs this API version (one call only).
         ...(holdPlan ? { apiVersion: CARD_HOLD_CHECKOUT_API_VERSION } : {}),
       } as Stripe.RequestOptions)), `escrow ${jobId}`);
@@ -1702,7 +1718,7 @@ serve(async (req) => {
         throw new PublicError("Could not record the payment session — please try again");
       }
 
-      return new Response(JSON.stringify({ url: session.url, ...(holdPlan ? { cardHold: "hold" } : {}) }), {
+      return new Response(JSON.stringify({ ...escrowPageAnswer(session), ...(holdPlan ? { cardHold: "hold" } : {}) }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
       });
     }

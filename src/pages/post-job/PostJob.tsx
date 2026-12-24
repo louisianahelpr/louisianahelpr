@@ -94,6 +94,7 @@ const PostJob = () => {
     // D-002 (12-21): a guest's first screen has nothing behind it, so only the later steps show the back arrow.
     <AppPage title={header.title} onBack={form.handlePostJobBack} focusedFlow stickyHeader topLevelForGuests={form.step === "entry" && !form.entryPanel}>
       {form.redirecting && <RedirectingOverlay />}
+      {form.checkoutSheet}
       {form.step === "entry" ? (
         <div className="space-y-section">
           <EntryChoice form={form} />

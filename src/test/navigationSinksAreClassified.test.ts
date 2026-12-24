@@ -257,7 +257,7 @@ const CLASSIFIED: Record<string, string> = {
   // job tip (TipDialog, CompletionPrompts) open it through here now.
   "components/payments/useCheckoutPage.tsx::page.url": STRIPE_EDGE_URL,
   "pages/post-job/useJobSubmit.ts::paymentUrl": STRIPE_EDGE_URL,
-  "lib/escrowCheckout.ts::url": STRIPE_EDGE_URL + " (create-payment action escrow, the quote screens' booking)",
+  "lib/escrowCheckout.ts::page.url": STRIPE_EDGE_URL + " (create-payment action escrow, the quote screens' booking)",
   // --- not a navigation: a <link rel="preload" as="image"> the boot script adds to <head> (B96/B100) ---
   "boot/pathPageRoute.ts::sized(256)": "preloadFirstPhotos(): a fixed https://www.louisianahelpr.com/_vercel/image?url= + an encoded /gift-guides/cutouts/ path matched by CUTOUT (an image preload, never navigated)",
   "boot/pathPageRoute.ts::image": "preloadFirstPhotos(): a pick photo URL from the build-time guide picks JSON, on a <link rel=preload as=image> (an image preload, never navigated)",

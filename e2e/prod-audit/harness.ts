@@ -110,7 +110,7 @@ export const SKIP_BUTTON = /back to|^back$|^close$|^×$|dismiss|skip|not now|tog
  * able to cancel a job, ban a user or send an email by pressing the wrong
  * "Confirm". Token refresh passes, and so do the read RPCs `../readRpc.ts` classifies and every RPC the
  * migrations declare STABLE or IMMUTABLE (declaredReadRpcs.mjs, the press gate's rule): the name list alone
- * refused 19 screen reads on 2026-12 (nightly #2245), so healthy pages sat on skeletons and read as broken. Edge
+ * refused reads that screens need (nightly #2245, 2026-12), so healthy pages sat on skeletons and read as broken. Edge
  * functions are NEVER passed — `stripe-payouts` reads, `create-payment` moves
  * money, and one POST body does not tell them apart. Targeted specs never use
  * this: they make real writes on test-owned rows and clean them up.

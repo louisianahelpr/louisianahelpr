@@ -42,7 +42,7 @@ describe("F086: the desktop top bar's photo opens Profile / Settings / Log out",
     mount();
     expect(screen.getByTestId("where").textContent).toBe("/home");
     await openMenu();
-    expect(screen.getAllByRole("menuitem").map((m) => m.textContent?.trim())).toEqual(["You", "Settings", "Holiday gift guides", "Log out"]); // FTU-0171: one name for /profile, You // owner 2026-11-18: the gift guides for signed-in members
+    expect(screen.getAllByRole("menuitem").map((m) => m.textContent?.trim())).toEqual(["You", "Settings", "Log out"]); // FTU-0171: one name for /profile, You // FTU-0189: the gift guides are on the rail beside it, not here too
     expect(screen.getByTestId("where").textContent).toBe("/home");
   });
 

@@ -94,6 +94,10 @@ describe("Round 4: the poster's refund notice in Spanish", () => {
     expect(es({ metadata: { source: "duplicate_funding" } })).toContain("Era un segundo pago");
   });
 
+  it("covers every caller's sentence, so an emptied list cannot pass", () => {
+    expect(EXTRAS.length).toBeGreaterThanOrEqual(16);
+  });
+
   it.each(EXTRAS)("a caller's own sentence reads in Spanish: %s", (extra, file, inSource) => {
     // The caller still writes these words; if they change, noticeEs.ts has to follow.
     expect(readFileSync(`supabase/functions/${file}`, "utf8")).toContain(inSource);

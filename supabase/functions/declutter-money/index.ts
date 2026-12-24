@@ -2008,10 +2008,19 @@ serve(async (req) => {
             continue;
           }
           // A refund or dispute that landed between the charge check and the send: the Helpr was paid a tip the customer
-          // got back, after staff were told it would not be sent. Unreadable is asked again next run, never taken as fine.
-          const { data: tipNow, error: nowErr } = await admin.from("helpr_task_tips").select("payment_status").eq("id", part.tipId).maybeSingle();
+          // got back, after staff were told it would not be sent. No later run looks again (a sent tip leaves the queue), so
+          // an unreadable tip is read once more, then handed to staff.
+          const readTip = () => admin.from("helpr_task_tips").select("payment_status").eq("id", part.tipId).maybeSingle();
+          let { data: tipNow, error: nowErr } = await readTip();
+          if (nowErr || !tipNow) ({ data: tipNow, error: nowErr } = await readTip());
           if (nowErr || !tipNow) {
-            partsRecorded = false;
+            const tr = (sent[i] as Stripe.Transfer).id;
+            await postSlackOpsAlert({
+              kind: "money_at_risk", severity: "critical", oncePerDayKey: `delivery-tip-sent-not-reread-${part.tipId}`,
+              title: "A delivery tip was sent, but we could not check the customer's payment after",
+              message: `Transfer ${tr} sent held tip ${part.tipId} (${dollars(part.amountCents)}) to the Helpr, and the tip could not be read after. Nothing checks it again. Look at the tip's payment in Stripe: if it was refunded, reverse ${tr} by hand.`,
+              fields: { "Transfer ID": tr, Payout: h.payout_id, tip_id: part.tipId },
+            });
             defects.record(`helpr payout ${h.payout_id}: tip ${part.tipId} not re-read after its send: ${nowErr?.message ?? "no row"}`.slice(0, 200));
           } else if (tipNow.payment_status !== "paid") {
             const tr = (sent[i] as Stripe.Transfer).id;

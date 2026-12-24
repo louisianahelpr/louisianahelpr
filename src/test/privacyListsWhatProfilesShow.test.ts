@@ -38,7 +38,6 @@ const SHOWN: Record<string, RegExp> = {
   is_payout_ready: /payouts set up/,
   license_status: /license or insurance/,
   business_name: /business name/,
-  subscription_tier: /membership/,
 };
 
 describe("A3-C18: the privacy policy says what profiles show", () => {

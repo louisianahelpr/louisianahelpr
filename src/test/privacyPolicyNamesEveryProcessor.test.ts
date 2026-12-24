@@ -10,7 +10,7 @@
  * the three FCM hosts left DISCLOSED and the policy names APNs only; the legal
  * version was NOT bumped (owner: removing an unused processor needs none).
  *
- * @mutate src/pages/info/legal/PrivacySection.tsx | push-notification delivery (APNs). | push-notification delivery (APNs / FCM).
+ * @mutate src/pages/info/legal/PrivacySection.tsx | (push-notification delivery, APNs). | (push-notification delivery, APNs / FCM).
  * @mutate src/pages/info/legal/PrivacySection.tsx | <strong className="text-foreground">Resend</strong> | <strong className="text-foreground">Mailer</strong>
  * @mutate src/pages/info/legal/PrivacySection.tsx | <strong className="text-foreground">Anthropic</strong> | <strong className="text-foreground">An AI model</strong>
  * @mutate src/pages/info/legal/PrivacySection.tsx | <strong className="text-foreground">Cloudflare (Turnstile)</strong> | <strong className="text-foreground">A bot check</strong>
@@ -148,8 +148,8 @@ for (const f of files) {
   }
 }
 const policy = readFileSync("src/pages/info/legal/PrivacySection.tsx", "utf8");
-// The vendor list itself: the <ul> under "Service providers we rely on".
-const vendorList = policy.slice(policy.indexOf('title="Service providers we rely on"')).match(/<ul[\s\S]*?<\/ul>/)?.[0] ?? "";
+// The vendor list itself: the row "Service providers we rely on" up to its closing tag (the AI entry holds a list of its own).
+const vendorList = policy.slice(policy.indexOf('title="Service providers we rely on"')).match(/<ul[\s\S]*?<\/ul>(?=\s*(?!<\/li>)\S)/)?.[0] ?? "";
 
 describe("the privacy policy names every data processor (CS-002)", () => {
   it("the inventory is real", () => {

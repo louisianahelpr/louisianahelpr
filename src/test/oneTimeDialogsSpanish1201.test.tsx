@@ -3,7 +3,7 @@
  * English: the Terms re-consent dialog, the birthday greeting, the SMS ask, and every /login refusal notice.
  * (AccountChoiceDialog was already Spanish on main.)
  *
- * @mutate src/components/TermsReconsentDialog.tsx |           title={wl("fd.terms.title", "Please take a moment to re-agree")} |           title="Please take a moment to re-agree"
+ * @mutate src/components/TermsReconsentDialog.tsx |           title={wl("fd.terms.title", "Our Terms have changed")} |           title="Our Terms have changed"
  * @mutate src/components/TermsReconsentDialog.tsx | {submitting ? wl("fd.terms.saving", "Saving…") : wl("fd.terms.agree", "I agree")} | {submitting ? "Saving…" : "I agree"}
  * @mutate src/components/BirthdayPopup.tsx | <DialogHero title={firstName ? wl("fd.bday.title", `Happy birthday, ${firstName}`, { name: firstName }) : wl("fd.bday.titleNoName", "Happy birthday")} /> | <DialogHero title={firstName ? `Happy birthday, ${firstName}` : "Happy birthday"} />
  * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx | {!allSet && <p>{wl("fd.sms.line", SMS_PROMPT_LINE)}</p>} | {!allSet && <p>{SMS_PROMPT_LINE}</p>}
@@ -65,12 +65,12 @@ const CODES = [
 describe("walk 12-1 #74: one-time dialogs and sign-in refusals in Spanish", () => {
   it("the Terms re-consent dialog", async () => {
     render(<MemoryRouter><TermsReconsentDialog /></MemoryRouter>);
-    await screen.findByText(/Please take a moment to re-agree/);
+    await screen.findByText(/Our Terms have changed/);
     await spanish();
     expect(screen.getByText(es["fd.terms.title"])).toBeTruthy();
     expect(screen.getByRole("button", { name: es["fd.terms.agree"] })).toBeTruthy();
     expect(screen.getByRole("link", { name: es["fd.terms.tos"] })).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/Please take a moment|I agree|material update/);
+    expect(document.body.textContent).not.toMatch(/Our Terms have changed|I agree|We changed our/);
   });
 
   it("the birthday greeting", async () => {

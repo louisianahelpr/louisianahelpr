@@ -1,9 +1,10 @@
 import { ID_ONCE_PER_ACCOUNT, useIdCheckOnForViewer } from "@/lib/useIdCheckOnForViewer";
 import { Link } from "react-router-dom";
+import { useFeature } from "@/hooks/useFeature";
 import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
 import {
   Database, Eye, Shield, Lock, Trash2, Cookie, Users, Wallet, Scale,
-  CheckCircle, FileText, ShieldCheck, Camera, MessageSquareText } from "lucide-react";
+  CheckCircle, FileText, ShieldCheck, Camera, MessageSquareText, Store } from "lucide-react";
 import { useContext, type ReactNode } from "react";
 import {
   PolicyRowItem,
@@ -17,7 +18,8 @@ import { PrivacySummaryEs } from "./PrivacySummaryEs";
 import { useLanguage } from "@/lib/i18n/language";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
-import { LAST_UPDATED } from "./legalSections";
+import { LAST_EDITED } from "./legalSections";
+import { SHOPS_PRIVACY_BODY } from "./shopsLegal";
 import { DataExportCard, DATA_EXPORT_ANCHOR } from "./DataExportCard";
 import { PROFILE_NEVER_SHOWS, PROFILE_SHOWS } from "./profileVisibility";
 
@@ -42,7 +44,7 @@ const PORTABILITY_ROW_BODY = (
         in-page hash link, not a route, so it works on the public
         /privacy page and in the Profile Legal tab's Privacy panel
         alike without bouncing a signed-in reader out of the app. */}
-    <p><strong className="text-foreground">Data portability:</strong> Download a copy of your data (profile, jobs, applications, reviews, messages, payments and more) as a machine-readable JSON file with <a href={`#${DATA_EXPORT_ANCHOR}`} className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>Download your data</a> below. It leaves out our internal safety and moderation records (fraud and ID-check reviews, flags, staff notes, admin alerts and error logs), as California&rsquo;s privacy rules allow where sharing them would put accounts or our systems at risk (Cal. Code Regs. tit. 11, &sect; 7024(d)).</p>
+    <p><strong className="text-foreground">Data portability:</strong> Download a copy of your data (profile, jobs, applications, reviews, messages, payments and more) as a file you can save and open in other apps (JSON format) with <a href={`#${DATA_EXPORT_ANCHOR}`} className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>Download your data</a> below. It leaves out our internal safety and moderation records (fraud and ID-check reviews, flags, staff notes, admin alerts and error logs), as California&rsquo;s privacy rules allow where sharing them would put accounts or our systems at risk (Cal. Code Regs. tit. 11, &sect; 7024(d)).</p>
   </>
 );
 const EXPORT_CARD_SEARCH_TEXT = `${PORTABILITY_ROW_TITLE} ${policyNodeText(PORTABILITY_ROW_BODY)} Download your data data portability export JSON`;
@@ -59,7 +61,7 @@ const ExportCardOnSearch = ({ children }: { children: ReactNode }) => {
  */
 // V-615/V-617 (first-time audit 12-16): the first bullet was one 40-word run-on (a list, two colons and the ID rule).
 // The ID rule is its own bullet now, right above the Stripe reassurance, and "usage data" says what it means.
-const COLLECT_LINE = "We collect only what we need to match jobs and process payments: name, email, phone, location and usage data (how you use the site)";
+const COLLECT_LINE = "We collect what we need to run jobs, Declutter and payments: name, email, phone, location, photos, messages and usage data (how you use the site)";
 const PrivacyShortVersion = () => {
   const idCheckOn = useIdCheckOnForViewer();
   const { user, isReady } = useAuthReady();
@@ -74,6 +76,11 @@ const PrivacyShortVersion = () => {
         // (stripe-idv-webhook reads the report, never the files; no bucket or table holds them).
         "Your photo ID is checked by Stripe and never shown to other members.",
         "Stripe handles payments. We never store full card numbers.",
+        // V-630: the uses of your data a reader would want to hear about first.
+        `We may share before and after photos from jobs, only when both people allow it. To say no, turn off “${SHARE_JOB_PHOTOS_LABEL}” in Settings.`,
+        "Our system checks messages for phone numbers and other contact details, to keep payments safe in the app.",
+        "We use an AI service (Anthropic) to help write posts and Declutter listings and to help answer support questions.",
+        "Our website (not our app) uses a tracker from Meta, the company behind Facebook, to measure visits and show ads. “Meta Pixel” below says how to turn it off.",
         // V-616 (audit 12-16): signed in, the words jump to the card; signed out, they open Your rights.
         // FTU-1546: the card only downloads; deleting the account is You › Settings › Delete account.
         signedIn ? (
@@ -111,7 +118,9 @@ const NeverSellWords = () => {
   );
 };
 
-export const PrivacyContent = () => (
+export const PrivacyContent = () => {
+  const shopsOn = useFeature("shops"); // SHO-509: the Shops lines, only where Shops is on.
+  return (
   <div className="space-y-3">
     <PrivacyShortVersion />
 
@@ -149,7 +158,7 @@ export const PrivacyContent = () => (
         title="Payments & communications"
         body={
           <>
-            <p><strong className="text-foreground">Payment information:</strong> Processed securely by Stripe. Helpr does not store full card numbers.</p>
+            <p><strong className="text-foreground">Payment information:</strong> Processed securely by Stripe. We do not store full card numbers.</p>
             <p><strong className="text-foreground">Communications:</strong> In-app messages are stored for coordination and dispute resolution.</p>
           </>
         }
@@ -216,10 +225,11 @@ export const PrivacyContent = () => (
             <ul className="list-disc pl-5 space-y-1">
               {PROFILE_SHOWS.map((item) => <li key={item}>{item}</li>)}
             </ul>
-            <p>{PROFILE_NEVER_SHOWS} Full contact details are only shared after a job is confirmed.</p>
+            <p>{PROFILE_NEVER_SHOWS} Your street address goes only to the people who need it: the Helpr you hired, once they accept, or, after a Declutter buyer pays, the people doing that pickup, delivery or shipment.</p>
           </>
         }
       />
+      {shopsOn && <PolicyRowItem icon={Store} title="Shops" body={SHOPS_PRIVACY_BODY} />}
       <PolicyRowItem
         icon={Wallet}
         title="Payment processors"
@@ -230,20 +240,29 @@ export const PrivacyContent = () => (
         title="Service providers we rely on"
         body={
           <>
-            <p>We use a small set of trusted vendors to run Helpr. Each only receives the data it needs for its function, under its own privacy policy:</p>
+            <p>We use a small set of trusted vendors to run Louisiana Helpr. Each only receives the data it needs for its function, under its own privacy policy:</p>
             <ul className="mt-2 list-disc pl-5 space-y-1">
-              <li><strong className="text-foreground">Supabase</strong>: database, authentication, and file storage.</li>
+              <li><strong className="text-foreground">Supabase</strong>: stores our data and files, and signs you in.</li>
               <li><strong className="text-foreground">Stripe</strong>: payments, payouts, and identity verification.</li>
-              <li><strong className="text-foreground">Apple</strong>: push-notification delivery (APNs).</li>
-              <li><strong className="text-foreground">Apple Maps (MapKit JS)</strong>: address search and maps: the address text you type and the location you share.</li>
+              <li><strong className="text-foreground">Apple</strong>: sends notifications to your phone (push-notification delivery, APNs).</li>
+              <li><strong className="text-foreground">Apple Maps (MapKit JS)</strong>: shows maps and finds addresses: the address text you type and the location you share.</li>
               <li><strong className="text-foreground">OpenStreetMap (Nominatim)</strong>: turning an address or your current location into map coordinates.</li>
-              <li><strong className="text-foreground">Anthropic</strong>: the job details you give the AI job builder, to draft your post, and the photos and words of a Declutter listing (and room photos when you’re moving out), to draft and check the listing, and a Declutter listing’s words and price, to suggest a seller’s lowest price or a buyer’s offer, and a buyer’s question about a Declutter listing with that listing’s photos and words, to suggest the seller’s answer, and the subject and message of a support request (with email addresses, phone and card numbers and links removed), to suggest an answer from our Help Center and Terms and to draft our team’s reply.</li>
+              <li><strong className="text-foreground">Anthropic</strong>: our AI assistant. It gets:
+                <ul className="mt-1 list-disc pl-5 space-y-1">
+                  <li>the job details you give the AI job builder, to draft your post.</li>
+                  <li>the photos and words of a Declutter listing (and room photos when you’re moving out), to draft and check the listing.</li>
+                  <li>a Declutter listing’s words and price, to suggest a seller’s lowest price or a buyer’s offer.</li>
+                  <li>a buyer’s question about a Declutter listing with that listing’s photos and words, to suggest the seller’s answer.</li>
+                  <li>the subject and message of a support request (with email addresses, phone and card numbers and links removed), to suggest an answer from our Help Center and Terms and to draft our team’s reply.</li>
+                  {shopsOn && <li>the photos and words of an item a shop adds, to draft and check that item.</li>}
+                </ul>
+              </li>
               <li><strong className="text-foreground">Resend</strong>: email delivery: your email address and the content of the emails we send you.</li>
               <li><strong className="text-foreground">Twilio</strong>: text-message delivery, only if you turn on text alerts: your mobile number and the alert text.</li>
-              <li><strong className="text-foreground">PostHog</strong>: privacy-respecting product analytics.</li>
+              <li><strong className="text-foreground">PostHog</strong>: shows us how people use the site and app (analytics).</li>
               <li><strong className="text-foreground">Meta</strong>: the Meta Pixel on our website (not in our app), to measure visits from Facebook and Instagram and show relevant ads. See &ldquo;Meta Pixel&rdquo; under Cookies &amp; tracking.</li>
-              <li><strong className="text-foreground">Sentry</strong>: crash and error monitoring.</li>
-              <li><strong className="text-foreground">Cloudflare (Turnstile)</strong>: bot protection on sign-up, sign-in and password reset; sees browser and IP signals.</li>
+              <li><strong className="text-foreground">Sentry</strong>: tells us when the app crashes or something breaks.</li>
+              <li><strong className="text-foreground">Cloudflare (Turnstile)</strong>: blocks robots on sign-up, sign-in and password reset; it sees details about your browser and your internet (IP) address.</li>
             </ul>
           </>
         }
@@ -280,9 +299,9 @@ export const PrivacyContent = () => (
         title="Encryption & access controls"
         body={
           <>
-            <p>We use industry-standard security measures including encryption in transit (TLS) and at rest, secure authentication, and role-based access controls.</p>
+            <p>Your data is scrambled (encrypted) while it travels and while it is stored. You sign in to see your account, and our staff can open only what their job needs.</p>
             <p>We do not hold ID documents: Stripe Identity keeps them, and we keep only the result of the check.</p>
-            <p>In-app messages are monitored to prevent sharing of personal contact information to keep transactions safe on the platform.</p>
+            <p>Our system checks messages in the app for phone numbers and other contact details, to keep payments safe in the app.</p>
           </>
         }
       />
@@ -395,7 +414,8 @@ export const PrivacyContent = () => (
     <PrivacySpanishSummary />
 
     <HideOnSearch>
-      <PolicyFooter updated={LAST_UPDATED.privacy} />
+      <PolicyFooter updated={LAST_EDITED.privacy} />
     </HideOnSearch>
   </div>
-);
+  );
+};

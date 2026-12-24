@@ -121,7 +121,7 @@ describe("the Helpr Guarantee promise matches the terms", () => {
     expect(GUARANTEE_PROMISE_BODY).not.toMatch(/money back|refund|fee/i);
     const terms = read("src/pages/info/legal/TermsSection.tsx");
     expect(terms).toContain("If a one-Helpr job wasn’t done right");
-    expect(terms).toContain("it becomes a dispute that Helpr decides");
+    expect(terms).toContain("it becomes a dispute that our team decides");
   });
 });
 

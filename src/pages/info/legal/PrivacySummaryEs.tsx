@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { ChevronDown, Languages } from "lucide-react";
+import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
 import { PolicySearchContext } from "@/components/policy/CollapsedPolicy";
 
 /**
@@ -14,13 +15,17 @@ const PRIVACY_COURTESY_NOTE_ES = "Traducción de cortesía. La versión en ingl�
 
 function privacySummaryEsItems(idOn: boolean, signedIn: boolean): string[] {
   return [
-    `Solo recopilamos lo que necesitamos para conectar trabajos y procesar pagos: nombre, correo electrónico, teléfono, ubicación, datos de uso y ${
+    `Recopilamos lo que necesitamos para los trabajos, Declutter y los pagos: nombre, correo electrónico, teléfono, ubicación, fotos, mensajes, datos de uso (cómo usa el sitio) y ${
       idOn
         ? "una identificación con foto, verificada una sola vez por cuenta: la primera vez que envía una oferta a un Helpr, lo contratan o hace una entrega"
         : "su identificación, si decide verificarla"
     }.`,
     "Stripe verifica su identificación con foto, y nunca se muestra a otros miembros.",
     "Stripe procesa los pagos. Nunca guardamos números completos de tarjetas.",
+    `Podemos compartir fotos de antes y después de los trabajos, solo cuando las dos personas lo permiten. Para decir que no, apague “${SHARE_JOB_PHOTOS_LABEL}” en Settings (Ajustes).`,
+    "Nuestro sistema revisa los mensajes en busca de números de teléfono y otros datos de contacto, para mantener los pagos seguros en la app.",
+    "Usamos un servicio de inteligencia artificial (Anthropic) para ayudar a escribir publicaciones y anuncios de Declutter y a responder preguntas de soporte.",
+    "Nuestro sitio web (no la app) usa un rastreador de Meta, la empresa de Facebook, para medir visitas y mostrar anuncios. “Meta Pixel”, más abajo, dice cómo apagarlo.",
     // FTU-1546: the card only downloads and is hidden signed out; deletion is You > Settings > Delete account.
     signedIn
       ? "Descargue sus datos con la tarjeta Download your data (Descargar sus datos) más abajo, y elimine su cuenta en You › Settings › Delete account. No tiene que esperar a soporte."

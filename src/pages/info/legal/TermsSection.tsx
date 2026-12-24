@@ -18,7 +18,10 @@ import { useLanguage } from "@/lib/i18n/language";
 // F236/F258 (audit 11-10): the Declutter buyer's fee, from the numbers checkoutAmounts charges (never retyped).
 import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
 import { GIFT_CARD_HANDLING_FEE_CAP_CENTS } from "@/lib/posterFees"; // La. R.S. 51:1423(B)(2) $1 gift card handling fee (guard: giftCardFeeLouisianaCap)
-import { LAST_UPDATED } from "./legalSections";
+import { LAST_EDITED } from "./legalSections";
+import { TERMS_WORDS_BODY } from "./termsWords";
+import { ShopsTermsSection } from "./shopsLegal";
+import { BOOST_DURATION_HOURS, BOOST_FEE_CENTS, formatFeeUsd } from "@/lib/productPrices";
 import { CommunityRulesLink } from "./CommunityRulesLink";
 import { useFeature } from "@/hooks/useFeature";
 import { TERMS_SHIPPING_GET_ITEM, TERMS_SHIPPING_PARAGRAPHS } from "../declutterShippingCopy";
@@ -52,7 +55,7 @@ export const TermsContent = () => {
     <TldrCard
       items={[
         `You must be 18+. Every account verifies its email address before it can post or take jobs.${idOn ? ` You also verify ${ID_ONCE_PER_ACCOUNT}.` : ""}`,
-        "Helpr is a marketplace. We don’t perform jobs ourselves and aren’t liable for the work delivered.",
+        "Louisiana Helpr connects people. We don’t do the jobs ourselves, and we’re not responsible for how the work turns out.",
         `${POSTER_PAYS_SHORT}`,
         "Doing jobs: Louisiana Helpr keeps a service fee from each Helpr payout; a Helpr always sees what they will take home before they apply.",
         // F236 (audit 11-10): the short version names the amounts (the buyer's fee from checkout's numbers). The one-time
@@ -61,16 +64,22 @@ export const TermsContent = () => {
         // V-608 (audit 12-16): the tab at the top is labelled "Rules", so the bullet names it that way and opens it; FTU-0954: one name, "Community rules".
         <>Cancellations, disputes, and behavior rules live in <Link to={docHref("community")} className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }} data-tldr-rules-link="">our Community rules (the Rules tab)</Link>. They’re part of this agreement.</>,
         "Helprs are independent contractors, not employees.",
-        "You use Helpr at your own risk. We’re the marketplace, not a party to any job. We’re not liable for loss, theft, property damage, or injury, and you agree to indemnify us.",
+        "You use Louisiana Helpr at your own risk. We’re not responsible for loss, theft, damage or injuries.",
+        "If someone makes a claim against us because of your jobs or something you did, you agree to cover our costs.",
+        // V-601: what we do to help, next to the at-your-own-risk line. Each part is in the app today.
+        "To help keep you safe, we hold the money while a job is being done, hide messages that use threatening language, and let you report or block anyone.",
+        // V-623: the photo permission is in the short version, with the way to say no.
+        `We may share before and after photos from jobs, never your address, and only when both people allow it. To say no, turn off “${SHARE_JOB_PHOTOS_LABEL}” in Settings.`,
       ]}
     />
 
     <PolicySection
       icon={Building2}
       title="Eligibility & accounts"
-      subtitle="Who can use Helpr and how accounts work"
+      subtitle="Who can use Louisiana Helpr and how accounts work"
       anchorId="eligibility"
     >
+      <PolicyRowItem icon={Building2} title="Words we use" body={TERMS_WORDS_BODY} />
       <PolicyRowItem
         icon={FileText}
         title="Eligibility"
@@ -98,10 +107,10 @@ export const TermsContent = () => {
         body={
           <>
             <p><strong className="text-foreground">Prohibited:</strong> Illegal activities, harassment, fraud, discrimination, off-platform payment solicitation, or any conduct that violates the rights of others.</p>
-            <p><strong className="text-foreground">Zero tolerance for objectionable content:</strong> Helpr has zero tolerance for objectionable content or abusive users. Messages with hateful, sexual or threatening language are hidden from the other person automatically, and any member can report or block another member from their profile or a conversation. Louisiana Helpr reviews every report and removes the content and the account that posted it when the report holds up.</p>
-            <p><strong className="text-foreground">Termination:</strong> Helpr reserves the right to suspend or terminate accounts at its sole discretion. Specific behavior, strike, and ban rules are detailed in the <CommunityRulesLink>Community rules</CommunityRulesLink>.</p>
-            <p><strong className="text-foreground">Intellectual property:</strong> All content, branding, and technology are owned by Helpr. No copying, modifying, or redistributing without permission.</p>
-            <p><strong className="text-foreground">Liability:</strong> Helpr is a marketplace and is not responsible for the quality, safety, or legality of jobs performed.</p>
+            <p><strong className="text-foreground">Zero tolerance for objectionable content:</strong> Louisiana Helpr has zero tolerance for objectionable content or abusive users. Messages with hateful, sexual or threatening language are hidden from the other person automatically, and any member can report or block another member from their profile or a conversation. Louisiana Helpr reviews every report and removes the content and the account that posted it when the report holds up.</p>
+            <p><strong className="text-foreground">Closing accounts:</strong> We may suspend or close accounts at our sole discretion. Specific behavior, strike, and ban rules are detailed in the <CommunityRulesLink>Community rules</CommunityRulesLink>.</p>
+            <p><strong className="text-foreground">Intellectual property:</strong> All content, branding, and technology are owned by Louisiana Helpr. No copying, modifying, or redistributing without permission.</p>
+            <p><strong className="text-foreground">Liability:</strong> Louisiana Helpr connects people and is not responsible for the quality, safety, or legality of jobs performed.</p>
           </>
         }
       />
@@ -128,7 +137,7 @@ export const TermsContent = () => {
         body={
           <>
             <p><strong className="text-foreground">Held, then charged:</strong> A card is held or saved when the job is posted and charged through Stripe when a Helpr accepts the offer; a bank payment or gift is paid when the job is posted. You can pay from your bank only when the job starts 7 or more days away. If a gift covers part of the price, the gift pays first, and a card for the rest is charged only when a Helpr accepts. Louisiana Helpr holds that money until the person who posted the job approves the work.</p>
-            <p><strong className="text-foreground">When the Helpr is paid:</strong> On a job with one Helpr, payment is never released on a timer. If the person who posted has not approved the work or asked for a change within {APPROVAL_WINDOW_HOURS} hours of the Helpr marking it done, Helpr support steps in to resolve it, and the payment stays held until then. On a crew job, a Helpr who finishes before the rest of the crew is approved on their own {APPROVAL_WINDOW_HOURS} hours after marking their part done, unless the person who posted reports a problem or asks for a change first. The last Helpr to finish is never approved on a timer. Once the work is approved, the Helpr’s payout is sent {STANDARD_PAYOUT_PHRASE}.</p>
+            <p><strong className="text-foreground">When the Helpr is paid:</strong> On a job with one Helpr, payment is never released on a timer. If the person who posted has not approved the work or asked for a change within {APPROVAL_WINDOW_HOURS} hours of the Helpr marking it done, our team steps in to resolve it, and the payment stays held until then. On a crew job, a Helpr who finishes before the rest of the crew is approved on their own {APPROVAL_WINDOW_HOURS} hours after marking their part done, unless the person who posted reports a problem or asks for a change first. The last Helpr to finish is never approved on a timer. Once the work is approved, the Helpr’s payout is sent {STANDARD_PAYOUT_PHRASE}.</p>
             <p><strong className="text-foreground">Refunds:</strong> On a one-time job with one Helpr, the person who posted can ask the Helpr for all or part of the money back before approving the work. The Helpr has 2 days to answer. If they agree, the money goes back. If they say no or don’t answer, our team decides. Other refunds are decided case by case through the dispute process. If our team decides the Helpr should not be paid, the job is cancelled and the person who posted is refunded. A full refund is what was paid, less the card or bank processing cost, unless these Terms or the Community rules say everything comes back or the mistake was ours. See <CommunityRulesLink>Community rules → When something goes wrong</CommunityRulesLink>.</p>
           </>
         }
@@ -139,7 +148,7 @@ export const TermsContent = () => {
         body={
           <>
             <p><strong className="text-foreground">Redo first:</strong> If a one-Helpr job wasn’t done right, the person who posted it can say so in the app within 48 hours of the job being done, with a note and photos, while the Helpr’s pay has not been sent. The Helpr has 48 hours to pick a day to fix it (within 3 days) or say they can’t. The Helpr’s pay for that job is held while the request is open.</p>
-            <p><strong className="text-foreground">Then settled:</strong> When the Helpr marks it fixed, the person who posted has {GUARANTEE_RULES.posterAnswerHours} hours to confirm; no answer counts as fixed, and the Helpr is paid on the usual schedule. If the Helpr can’t fix it, doesn’t answer, doesn’t fix it by the day after the day they picked, or the fix doesn’t solve it, it becomes a dispute that Helpr decides.</p>
+            <p><strong className="text-foreground">Then settled:</strong> When the Helpr marks it fixed, the person who posted has {GUARANTEE_RULES.posterAnswerHours} hours to confirm; no answer counts as fixed, and the Helpr is paid on the usual schedule. If the Helpr can’t fix it, doesn’t answer, doesn’t fix it by the day after the day they picked, or the fix doesn’t solve it, it becomes a dispute that our team decides.</p>
             <p><strong className="text-foreground">Refunds:</strong> A refund under the Helpr Guarantee is of the job price only; fees are not refunded. The guarantee can be used once per job.</p>
           </>
         }
@@ -151,12 +160,13 @@ export const TermsContent = () => {
           <>
             <p><strong className="text-foreground">Posting a job:</strong> {POSTER_PAYS_SENTENCE}</p>
             <p><strong className="text-foreground">Service fee:</strong> Louisiana Helpr keeps a service fee from each Helpr’s pay, deducted from the payout; it covers card processing. Every job shows the Helpr the amount they will take home before they apply, and a job keeps the fee in force when it was paid for. Every payout to a Helpr, for a job or a delivery, is paid to the exact cent. Tips are paid in full, and a card fee you owe for a refund you were at fault for comes off your payout, to the cent.</p>
-            <p><strong className="text-foreground">Total platform take:</strong> the service fee above.</p>
+            <p><strong className="text-foreground">What we keep from a Helpr’s pay:</strong> only the service fee above.</p>
+            <p><strong className="text-foreground">Other things we charge for:</strong> the buyer’s service fee on Declutter, a job boost if the person who posts buys one, and the gift card handling fee. You see each one before you pay.</p>
             <p><strong className="text-foreground">Urgent job fee:</strong> {formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS)} minimum bonus, added by the poster for priority placement. It is part of the job price the poster pays and goes to the Helpr (split among the crew on a group job), with the service fee above taken from each Helpr’s share of the job price, bonus included.</p>
             {/* Job Boost and Tipping moved here verbatim from the Profile → Legal tab's "Platform Fees" row,
                 which was a paraphrase of this section. They were the only two fee statements that lived
                 ONLY there, so they were promoted into the canonical Terms rather than dropped. */}
-            <p><strong className="text-foreground">Job boost:</strong> Optional paid boost to increase visibility of your listing.</p>
+            <p><strong className="text-foreground">Job boost:</strong> the person who posts can pay {formatFeeUsd(BOOST_FEE_CENTS)} to show their job at the top of the feed for {BOOST_DURATION_HOURS} hours. It is optional.</p>
             <p><strong className="text-foreground">Tipping:</strong> 100% of tips go to the Helpr. The person tipping sees the total they pay before they pay; nothing is taken from the Helpr’s tip. If the Helpr can’t be paid yet because they have no bank added or their ID check isn’t finished, we hold the tip and send it in full once they can. With automatic tips on a crew job, a set amount goes to each Helpr, a percent is worked out on each Helpr’s part, and your maximum covers the whole crew. If the tipper’s bank takes a tip back, that amount comes out of the Helpr’s balance; if the bank then decides the tip was fair, we send it again.</p>
             <p><strong className="text-foreground">Gift cards:</strong> the buyer pays the gift card amount plus a one-time handling fee of at most {formatDollarsWhole(GIFT_CARD_HANDLING_FEE_CAP_CENTS / 100)}, shown in the total before they pay. There are no other gift card fees, and nothing is taken from the card’s value.</p>
           </>
@@ -164,11 +174,11 @@ export const TermsContent = () => {
       />
       <PolicyRowItem
         icon={Clock}
-        title="Payouts & Stripe Connect"
+        title="Payouts"
         body={
           <>
             <p><strong className="text-foreground">Payout schedule:</strong> Standard payouts are sent {STANDARD_PAYOUT_PHRASE}.</p>
-            <p><strong className="text-foreground">Stripe Connect:</strong> Helprs must link a Stripe Connect Express account before accepting offers or receiving payouts.</p>
+            <p><strong className="text-foreground">Setting up payouts:</strong> A Helpr can accept a job before adding a bank. To get paid, they set up payouts with Stripe, our payments partner. Until then we hold their pay for them.</p>
           </>
         }
       />
@@ -184,10 +194,10 @@ export const TermsContent = () => {
         body={
           idOn ? <>
             <p><strong className="text-foreground">We ask for a photo ID and a selfie through Stripe Identity once per person:</strong> when you send a Helpr an offer; when you’re hired, and before you head out; or when you take a Declutter delivery. You only do it once. We never ask at sign-up or when you apply. Until it’s done, your pay waits safely. Payout setup is separate: when you set up payouts, Stripe verifies your payment details.</p>
-            <p><strong className="text-foreground">If Stripe can’t confirm your ID automatically</strong>, our team reviews it by hand, usually within 24 hours. There is no self-service retry, so make sure your photos are clear, well lit, and show all four corners of the ID.</p>
+            <p><strong className="text-foreground">If Stripe can’t confirm your ID automatically</strong>, you may be asked to try again in the app, or our team reviews it by hand, usually within 24 hours. Clear, well-lit photos that show all four corners of the ID work best.</p>
             <p>Once verified (by Stripe or by our team), you’re set for the life of your account.</p>
           </> : <>
-            <p><strong className="text-foreground">Helpr does not check members&apos; IDs right now.</strong> No photo ID is asked for to post, accept or start a job, and no member is shown as ID-verified unless their ID was checked earlier. We will update these Terms before an ID check starts again. Payout setup is separate: when you set up payouts, our payments partner verifies your payment details.</p>
+            <p><strong className="text-foreground">Louisiana Helpr does not check members&apos; IDs right now.</strong> No photo ID is asked for to post, accept or start a job, and no member is shown as ID-verified unless their ID was checked earlier. We will update these Terms before an ID check starts again. Payout setup is separate: when you set up payouts, our payments partner verifies your payment details.</p>
           </>
         }
       />
@@ -209,7 +219,7 @@ export const TermsContent = () => {
             <p data-terms-job-photos>
               When you upload before and after photos for a job, you give Louisiana Helpr permission to use them to show
               what Helprs do: on our website, on social media and in ads, for free and without paying you, for as long as
-              Helpr runs. We crop or blur faces, house numbers, street signs, license plates and anything else that shows
+              Louisiana Helpr runs. We crop or blur faces, house numbers, street signs, license plates and anything else that shows
               where you live, and we never name you or your Helpr without asking first.
             </p>
             <p>A job’s photos are only used when BOTH the poster and the Helpr allow it.</p>
@@ -461,16 +471,16 @@ export const TermsContent = () => {
     <PolicySection
       icon={ShieldAlert}
       title="Disclaimers & limitation of liability"
-      subtitle="Helpr is the marketplace, not a party to your job"
+      subtitle="We connect people; we are not a party to your job"
       anchorId="liability"
     >
       <PolicyRowItem
         icon={ShieldAlert}
-        title="Helpr is only the marketplace"
+        title="We only connect people"
         body={
           <>
-            <p><strong className="text-foreground">We connect people. We don’t do the work.</strong> Helpr provides the platform that lets posters and Helprs find each other. We do not perform, supervise, direct, inspect, schedule, or control any job.</p>
-            <p>Every job is a <strong className="text-foreground">direct agreement between the two users.</strong> Helpr is not a party to that agreement, is not your employer or agent, and does not act on your behalf.</p>
+            <p><strong className="text-foreground">We connect people. We don’t do the work.</strong> Louisiana Helpr provides the platform that lets posters and Helprs find each other. We do not perform, supervise, direct, inspect, schedule, or control any job.</p>
+            <p>Every job is a <strong className="text-foreground">direct agreement between the two users.</strong> Louisiana Helpr is not a party to that agreement, is not your employer or agent, and does not act on your behalf.</p>
           </>
         }
       />
@@ -479,14 +489,14 @@ export const TermsContent = () => {
         title="No liability for what happens during a job"
         body={
           <>
-            <p><strong className="text-foreground">To the fullest extent permitted by law, Helpr is not responsible or liable</strong> for any loss, theft, or damage to property, or for any personal injury, illness, death, or other harm, arising out of or related to a job, a user’s conduct, or anything that happens before, during, or after a job, whether at the job site or anywhere else.</p>
+            <p><strong className="text-foreground">To the fullest extent permitted by law, Louisiana Helpr is not responsible or liable</strong> for any loss, theft, or damage to property, or for any personal injury, illness, death, or other harm, arising out of or related to a job, a user’s conduct, or anything that happens before, during, or after a job, whether at the job site or anywhere else.</p>
             <p>This includes the acts, omissions, honesty, qualifications, or safety of any other user. <strong className="text-foreground">You meet and deal with other users at your own risk.</strong></p>
           </>
         }
       />
       <PolicyRowItem
         icon={Scale}
-        title={'Provided "as is": no warranties'}
+        title={'No promises about the app or other users ("as is")'}
         body={
           <>
             <p><strong className="text-foreground">The platform and all services are provided "as is" and "as available,"</strong> without warranties of any kind, express or implied.</p>
@@ -496,29 +506,29 @@ export const TermsContent = () => {
       />
       <PolicyRowItem
         icon={Handshake}
-        title="You assume the risk & release Helpr"
+        title="You take the risk and release us from claims"
         body={
           <>
             <p><strong className="text-foreground">You are solely responsible</strong> for vetting the people you hire or work for, for your own safety, and for your belongings and property.</p>
-            <p>You release Helpr, its owners, and its staff from any and all claims, demands, and damages arising from your use of the platform or your dealings with other users.</p>
+            <p>You release Louisiana Helpr, its owners, and its staff from any and all claims, demands, and damages arising from your use of the platform or your dealings with other users.</p>
           </>
         }
       />
       <PolicyRowItem
         icon={Siren}
-        title="Limitation of liability"
+        title="The most we would owe you (limitation of liability)"
         body={
           <>
-            <p>To the maximum extent allowed by law, <strong className="text-foreground">Helpr’s total liability for any claim is limited to the greater of the platform fees you paid us on the transaction at issue, or $100.</strong></p>
-            <p>Helpr is never liable for indirect, incidental, special, consequential, or punitive damages, or for lost profits or lost data, even if we were advised such damages were possible.</p>
+            <p>To the maximum extent allowed by law, <strong className="text-foreground">Louisiana Helpr’s total liability for any claim is limited to the greater of the platform fees you paid us on the transaction at issue, or $100.</strong></p>
+            <p>Louisiana Helpr is never liable for indirect, incidental, special, consequential, or punitive damages, or for lost profits or lost data, even if we were advised such damages were possible.</p>
           </>
         }
       />
       <PolicyRowItem
         icon={ShieldCheck}
-        title="Indemnification"
+        title="Covering our costs (indemnification)"
         body={
-          <p>You agree to <strong className="text-foreground">defend, indemnify, and hold Helpr harmless</strong> from any claims, losses, liabilities, and expenses (including reasonable attorneys' fees) arising from your jobs, your conduct, your content, your violation of these Terms, or your violation of any law or the rights of another person.</p>
+          <p>You agree to <strong className="text-foreground">defend, indemnify, and hold Louisiana Helpr harmless</strong> from any claims, losses, liabilities, and expenses (including reasonable attorneys' fees) arising from your jobs, your conduct, your content, your violation of these Terms, or your violation of any law or the rights of another person.</p>
         }
       />
       <PolicyRowItem
@@ -526,8 +536,8 @@ export const TermsContent = () => {
         title="No insurance; disputes between users"
         body={
           <>
-            <p><strong className="text-foreground">Helpr does not provide insurance</strong> for posters or Helprs. Any protection or guarantee program we may offer is governed by its own separate terms.</p>
-            <p>Disputes between users are handled through the dispute process in the <CommunityRulesLink>Community rules</CommunityRulesLink>. Helpr’s role is limited to facilitating that process and is not a guarantor of any outcome.</p>
+            <p><strong className="text-foreground">Louisiana Helpr does not provide insurance</strong> for posters or Helprs. Any protection or guarantee program we may offer is governed by its own separate terms.</p>
+            <p>Disputes between users are handled through the dispute process in the <CommunityRulesLink>Community rules</CommunityRulesLink>. Our role is limited to running that process, and we don’t guarantee any outcome.</p>
           </>
         }
       />
@@ -541,9 +551,9 @@ export const TermsContent = () => {
     >
       <PolicyRowItem
         icon={Receipt}
-        title="Platform (Helpr, LLC)"
+        title="What we do about taxes"
         body={
-          <p>Stripe issues <strong className="text-foreground">Form 1099-K</strong> when federal thresholds are met: {form1099kGrossLabel()} AND {FORM_1099K_TRANSACTION_THRESHOLD}+ transactions, for 2025 and later. (The One Big Beautiful Bill repealed the planned $2,500 and $600 step-downs, so this threshold does not drop in 2026.) The 1099-NEC threshold rises to $2,000 on Jan 1, 2026. Once Helpr exceeds $100k in gross Louisiana revenue, we collect and remit state and parish sales tax. All Louisiana returns are filed electronically through the LDR portal.</p>
+          <p>Stripe issues <strong className="text-foreground">Form 1099-K</strong> when federal thresholds are met: more than {form1099kGrossLabel()} and more than {FORM_1099K_TRANSACTION_THRESHOLD} payments in a year. Where a job has sales tax, we collect it at checkout and send it to the state.</p>
         }
       />
       <PolicyRowItem
@@ -557,7 +567,7 @@ export const TermsContent = () => {
         icon={Users}
         title="Job posters"
         body={
-          <p>You pay the agreed job price plus any applicable sales tax. Louisiana taxes only the services its law lists (La. R.S. 47:301.3), such as repairing a movable item and cleaning carpets, rugs, furniture or clothes, so most jobs carry no sales tax at all; where it does apply it is charged on the labor line only, never on Helpr’s fees. Workers are <strong className="text-foreground">independent contractors</strong>: no payroll, withholding, or employer tax obligations.</p>
+          <p>You pay the agreed job price plus any applicable sales tax. Louisiana taxes only the services its law lists (La. R.S. 47:301.3), such as repairing a movable item and cleaning carpets, rugs, furniture or clothes, so most jobs carry no sales tax at all. Where it does apply, the rate depends on where the job is, you see the tax before you pay, and it is charged on the labor line only, never on our fees. Workers are <strong className="text-foreground">independent contractors</strong>: no payroll, withholding, or employer tax obligations.</p>
         }
       />
       <PolicyRowItem
@@ -568,23 +578,21 @@ export const TermsContent = () => {
         }
       />
       <PolicyRowItem
-        icon={Receipt}
-        title="Louisiana parish sales tax"
-        body={<p>Parish rates vary by job location. Helpr applies the correct rate automatically.</p>}
-      />
-      <PolicyRowItem
         icon={AlertTriangle}
         title="General guidance only"
         body={<TaxGuidanceLine />}
       />
     </PolicySection>
 
+    {/* SHO-503: the Shops rules, only where the Shops switch is on for this viewer. */}
+    <ShopsTermsSection />
+
     {/* F260r (owner 11-11): the Spanish summary, a courtesy translation; open when Spanish is chosen. Owner 11-21 ("move
         to bottom or above questions?"): the last thing before the Questions footer, no longer above the short version. */}
     <TermsSummaryEs open={lang === "es"} idOn={idOn} posterPaysNothing={POSTER_FEE_ON_DEFAULT_CENTS === 0} />
 
     <HideOnSearch>
-      <PolicyFooter updated={LAST_UPDATED.terms} />
+      <PolicyFooter updated={LAST_EDITED.terms} />
     </HideOnSearch>
   </div>
   );

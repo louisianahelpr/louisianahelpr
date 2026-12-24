@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { ChevronDown, Languages } from "lucide-react";
 import { PolicySearchContext } from "@/components/policy/CollapsedPolicy";
+import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
 import { DECLUTTER_BUYER_FEE_PERCENT, DECLUTTER_BUYER_FEE_FIXED_CENTS } from "@/lib/declutter/money";
 
 /**
@@ -25,7 +26,7 @@ function termsSummaryEsItems({ idOn, posterPaysNothing }: { idOn: boolean; poste
         ? " También verifica una identificación con foto, una sola vez por cuenta: la primera vez que envía una oferta a un Helpr, lo contratan o hace una entrega."
         : ""
     }`,
-    "Helpr es un mercado: no hacemos los trabajos nosotros mismos y no somos responsables del trabajo entregado.",
+    "Louisiana Helpr conecta a las personas. No hacemos los trabajos nosotros mismos y no somos responsables de cómo quede el trabajo.",
     // V-597 (audit 12-3): split like the English short version, one point for hiring and one for doing jobs.
     posterPaysNothing
       ? "Contratar: publicar un trabajo no tiene cargo por trabajo. Si contrata, paga el precio del trabajo, cualquier bono de urgencia que decida agregar para un sí más rápido, y el impuesto sobre las ventas donde aplique. No se agrega nada más."
@@ -34,7 +35,10 @@ function termsSummaryEsItems({ idOn, posterPaysNothing }: { idOn: boolean; poste
     `En Declutter, el comprador paga una tarifa de servicio de ${buyerFeeEs}, una vez por compra; el vendedor recibe el precio completo del artículo.`,
     "Las cancelaciones, las disputas y las reglas de conducta están en la pestaña Community Rules (Reglas de la comunidad) y forman parte de este acuerdo.",
     "Los Helprs son contratistas independientes, no empleados.",
-    "Usted usa Helpr bajo su propio riesgo. Somos el mercado, no una parte de ningún trabajo: no somos responsables de pérdidas, robos, daños a la propiedad ni lesiones, y usted acepta indemnizarnos.",
+    "Usted usa Louisiana Helpr bajo su propio riesgo. No somos responsables de pérdidas, robos, daños ni lesiones.",
+    "Si alguien presenta un reclamo contra nosotros por sus trabajos o por algo que usted hizo, usted acepta cubrir nuestros costos.",
+    "Para ayudar a protegerlo, guardamos el dinero mientras se hace un trabajo, ocultamos los mensajes con amenazas y le permitimos reportar o bloquear a cualquier persona.",
+    `Podemos compartir fotos de antes y después de los trabajos, nunca su dirección, y solo cuando las dos personas lo permiten. Para decir que no, apague “${SHARE_JOB_PHOTOS_LABEL}” en Settings (Ajustes).`,
   ];
 }
 

@@ -85,7 +85,7 @@ import { TourReplayHost } from "@/components/tour/TourReplayHost";
 import { LATEST_TERMS_VERSION } from "@/lib/consent";
 
 const ROOT = resolve(__dirname, "../..");
-const TITLE = /Please take a moment to re-agree/;
+const TITLE = /Our Terms have changed/;
 /** Any full-screen layer Home could draw by itself: the old picker or tour, or the tour today. */
 const OVERLAY = '[data-first-run], [data-tour="coach"]';
 

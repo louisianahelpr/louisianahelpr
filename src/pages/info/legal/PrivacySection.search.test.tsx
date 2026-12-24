@@ -14,6 +14,7 @@ import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { PolicySearchContext } from "@/components/policy/CollapsedPolicy";
 
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
 // A guest's ID wording reads the switches open to everyone (L003); none here.
 vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: new Set<string>(), settled: true, failed: false }) }));
@@ -59,7 +60,7 @@ describe("Privacy Policy: the in-policy export link always has a target", () => 
   });
 
   it("LT-3: a word only in the row's body keeps the row AND its link target", () => {
-    const { container } = renderWithQuery("machine-readable");
+    const { container } = renderWithQuery("moderation records");
     expect(container.querySelector(`a[href="#${DATA_EXPORT_ANCHOR}"]`)).not.toBeNull();
     expect(container.querySelector(`#${DATA_EXPORT_ANCHOR}`)).not.toBeNull();
   });

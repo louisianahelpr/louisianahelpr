@@ -188,7 +188,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
     <Dialog open={open}>
       <DialogContent role="alertdialog" closeDisabled>
         <DialogHero
-          title={wl("fd.terms.title", "Please take a moment to re-agree")}
+          title={wl("fd.terms.title", "Our Terms have changed")}
         />
         {/* The dialog has to SAY what is being agreed to. The 2026-07-25
             subtitle sweep stripped this text along with 41 decorative
@@ -200,11 +200,11 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
             the page BEHIND the scrim and leave the user reading a blur. */}
         <DialogBody>
           <p>
-            {wl("fd.terms.bodyLead", "We’ve made a material update to our")}{" "}
+            {wl("fd.terms.bodyLead", "We changed our")}{" "}
             <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>
               {wl("fd.terms.tos", "Terms of Service")}
             </a>
-            {wl("fd.terms.bodyTail", ". Tap I agree to continue using Helpr.")}
+            {wl("fd.terms.bodyTail", ". Please read them. To keep using Louisiana Helpr, choose I agree.")}
           </p>
         </DialogBody>
         <DialogFooter>

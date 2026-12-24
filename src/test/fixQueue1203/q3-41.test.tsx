@@ -270,7 +270,7 @@ describe("Q3-41 email opt-in on Get started", () => {
     expect(db.writes.map((w) => w.table)).toEqual(["notification_preferences"]);
     db.prefsUpsertRows = [{ user_id: "u1" }];
     // The proof that both claims now read Promotions on as consent, with the explicit-off guards kept.
-    for (const f of ["20261209141741_welcome_claim_promotions_on_is_consent.sql", "20261209141742_come_back_claim_promotions_on_is_consent.sql"]) {
+    for (const f of ["20261224230713_one_track_welcome_claim.sql", "20261224230714_one_track_come_back_claim.sql"]) {
       const sql = code(`supabase/migrations/${f}`);
       expect(sql, f).toMatch(/AND \(p\.marketing_consent IS TRUE\s+OR EXISTS \(SELECT 1 FROM public\.notification_preferences np_on\s+WHERE np_on\.user_id = p\.user_id AND np_on\.email_promotions IS TRUE\)\)/);
       expect(sql, f).toContain("AND (np.email_promotions IS FALSE OR np.email_enabled IS FALSE))");

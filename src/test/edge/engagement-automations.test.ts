@@ -29,7 +29,12 @@
  * `_shared/paginate.ts` and `_shared/cron-result.ts`.
  */
 // @mutate supabase/functions/engagement-automations/index.ts |         .filter((p) => p.email_promotions === false \|\| p.email_enabled === false) |         .filter((p) => p.email_promotions !== true \|\| p.email_enabled === false)
-// @mutate supabase/functions/engagement-automations/index.ts |       if (comeBackRecently.has(user.user_id)) continue\n\n      const signupDate |       const signupDate
+// @mutate supabase/functions/engagement-automations/index.ts |       if (comeBackRecently.has(user.user_id)) continue\n      if (notBackYet |       if (notBackYet
+// @mutate supabase/functions/engagement-automations/index.ts |       if (notBackYet.has(user.user_id)) continue\n | 
+// @mutate supabase/functions/engagement-automations/index.ts |       if (gotLastNote.has(user.user_id)) continue\n\n      const signupDate |       const signupDate
+// @mutate supabase/functions/engagement-automations/index.ts |     const tipsRows = lastNoteDefect \|\| notBackDefect ? [] : dripScan.rows |     const tipsRows = lastNoteDefect ? [] : dripScan.rows
+// @mutate supabase/functions/engagement-automations/index.ts |     const tipsRows = lastNoteDefect \|\| notBackDefect ? [] : dripScan.rows |     const tipsRows = notBackDefect ? [] : dripScan.rows
+// @mutate supabase/functions/engagement-automations/index.ts |       if (error \|\| !Array.isArray(data)) { |       if (error) {
 // @mutate supabase/functions/engagement-automations/index.ts |       if (comeBackRecently.has(user.user_id)) continue\n      if (gotLastNote.has(user.user_id)) continue |       if (gotLastNote.has(user.user_id)) continue
 // @mutate supabase/functions/engagement-automations/index.ts |     if (comeBackScan.error \|\| !comeBackScan.complete) { |     if (false) {
 // @mutate supabase/functions/engagement-automations/index.ts |           .gte('claimed_at', comeBackSince) |           .gte('claimed_at', new Date(0).toISOString())
@@ -82,6 +87,8 @@ const EIGHT_DAYS_AGO = new Date(Date.now() - 8 * 86_400_000).toISOString();
  * consent lists readable and empty.
  */
 function seedOneDripRecipient(dripCount?: number) {
+  // Everyone has come back since sign-up, unless a test says otherwise (FTU-0118).
+  scenario.rpc.newcomers_not_back_yet = [];
   scenario.reads.suppressed_emails = { rows: [] };
   scenario.reads.notification_preferences = { rows: [] };
   // The store resolves reads by TABLE NAME, and this function reads `profiles`
@@ -287,7 +294,7 @@ describe("engagement-automations edge function", () => {
   it("does not drip a member claimed for a come-back email in the last 20 hours (never two the same day)", async () => {
     const fn = await loadConfigured();
     seedOneDripRecipient();
-    scenario.reads.come_back_email_sends = { rows: [{ user_id: "user-1" }] };
+    scenario.reads.come_back_email_sends = { rows: [{ user_id: "user-1" }], eqOverrides: [{ column: "email_step", value: 2, result: { rows: [] } }] };
 
     const res = await fn.fetch(cronRequest(fn));
     const b = await body(res);
@@ -325,6 +332,53 @@ describe("engagement-automations edge function", () => {
     }
   });
 
+  it("FTU-0118: the day 7 tips skip a member who has not come back yet, and are sent to one who has", async () => {
+    const fn = await loadConfigured();
+    seedOneDripRecipient();
+    scenario.rpc.newcomers_not_back_yet = ["user-1"];
+    let b = await body(await fn.fetch(cronRequest(fn)));
+    expect(b.drip).toBe(0);
+    expect(queued()).toHaveLength(0);
+    expect((scenario.rpcCalls ?? []).find((c) => c.name === "newcomers_not_back_yet")?.args).toEqual({ p_user_ids: ["user-1"] });
+
+    scenario.rpc.newcomers_not_back_yet = [];
+    b = await body(await fn.fetch(cronRequest(fn)));
+    expect(b.drip).toBe(1);
+  });
+
+  it("FTU-0118: nothing after the last note: a member who got come-back step 2 gets no day 7 tips", async () => {
+    const fn = await loadConfigured();
+    seedOneDripRecipient();
+    scenario.reads.come_back_email_sends = {
+      rows: [],
+      eqOverrides: [{ column: "email_step", value: 2, result: { rows: [{ user_id: "user-1" }] } }],
+    };
+    const b = await body(await fn.fetch(cronRequest(fn)));
+    expect(b.drip).toBe(0);
+    expect(queued()).toHaveLength(0);
+  });
+
+  it("FTU-0118: no tips, and a recorded defect, when either answer is missing (never both emails on a guess)", async () => {
+    const fn = await loadConfigured();
+    const run = async () => {
+      const res = await fn.fetch(cronRequest(fn));
+      expect(queued()).toHaveLength(0);
+      return JSON.stringify(await body(res));
+    };
+    seedOneDripRecipient();
+    scenario.rpcErrors = { newcomers_not_back_yet: { message: "statement timeout" } };
+    expect(await run()).toContain("not-back-yet check failed");
+    scenario.rpcErrors = {};
+    scenario.rpc.newcomers_not_back_yet = null;
+    expect(await run()).toContain("not-back-yet check failed");
+    scenario.rpc.newcomers_not_back_yet = [];
+    scenario.reads.come_back_email_sends = {
+      rows: [],
+      eqOverrides: [{ column: "email_step", value: 2, result: { error: { message: "permission denied" } } }],
+    };
+    expect(await run()).toContain("come-back last-note query");
+  });
+
   it("does not send the win-back to a member claimed for a come-back email in the last 20 hours", async () => {
     const fn = await loadConfigured();
     seedOneDripRecipient();
@@ -334,7 +388,7 @@ describe("engagement-automations edge function", () => {
       includes: "email, last_drip_at",
       result: { rows: [{ user_id: "user-2", full_name: "Lee", email: "lee@example.com", last_drip_at: null }] },
     });
-    scenario.reads.come_back_email_sends = { rows: [{ user_id: "user-2" }] };
+    scenario.reads.come_back_email_sends = { rows: [{ user_id: "user-2" }], eqOverrides: [{ column: "email_step", value: 2, result: { rows: [] } }] };
 
     let res = await fn.fetch(cronRequest(fn));
     let b = await body(res);

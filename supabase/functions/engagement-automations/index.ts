@@ -774,10 +774,45 @@ serve(async (_req) => {
     const dripDefect = scanDefect('drip recipient query', dripScan)
     if (dripDefect) results.errors.push(dripDefect)
 
-    for (const user of dripScan.rows) {
+    // FTU-0117: come-back step 2 is signed "This is my last note, I promise." A member who got it never gets the
+    // win-back or the day 7 tips after it, ever. Fails closed: a failed or short read sends neither this run.
+    const lastNoteScan = await scanAll<{ user_id: string }>('come-back last notes', (countOpt) =>
+      supabase
+        .from('come_back_email_sends')
+        .select('user_id', countOpt)
+        .eq('email_step', 2)
+        .order('user_id', { ascending: true }),
+    )
+    const lastNoteDefect = scanDefect('come-back last-note query', lastNoteScan)
+    if (lastNoteDefect) results.errors.push(lastNoteDefect)
+    const gotLastNote = new Set(lastNoteScan.rows.map((r) => r.user_id))
+
+    // FTU-0118: one track. A member who has not come back since sign-up is on the come-back emails, so the day 7 tips
+    // skip them; the day 3 welcome email skips the same members inside its claim. Asked only for members who reached
+    // day 7. Fails closed: no answer, no tips this run (the next daily run sends them).
+    const sevenDaysAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000
+    const tipsDueIds = dripScan.rows
+      .filter((u) => new Date(u.created_at).getTime() <= sevenDaysAgo)
+      .map((u) => u.user_id)
+    const notBackYet = new Set<string>()
+    let notBackDefect: string | null = null
+    for (let i = 0; i < tipsDueIds.length && !notBackDefect; i += 500) {
+      const { data, error } = await supabase.rpc('newcomers_not_back_yet', { p_user_ids: tipsDueIds.slice(i, i + 500) })
+      if (error || !Array.isArray(data)) {
+        notBackDefect = `not-back-yet check failed, no day 7 tips sent this run: ${error?.message ?? 'no list returned'}`
+      } else {
+        for (const id of data as string[]) notBackYet.add(id)
+      }
+    }
+    if (notBackDefect) results.errors.push(notBackDefect)
+    const tipsRows = lastNoteDefect || notBackDefect ? [] : dripScan.rows
+
+    for (const user of tipsRows) {
       if (suppressedSet.has((user.email || '').toLowerCase())) continue
       if (promoOptedOut.has(user.user_id)) continue
       if (comeBackRecently.has(user.user_id)) continue
+      if (notBackYet.has(user.user_id)) continue
+      if (gotLastNote.has(user.user_id)) continue
 
       const signupDate = new Date(user.created_at)
       const daysSinceSignup = (now.getTime() - signupDate.getTime()) / (1000 * 60 * 60 * 24)
@@ -876,18 +911,6 @@ serve(async (_req) => {
     const inactiveDefect = scanDefect('win-back recipient query', inactiveScan)
     if (inactiveDefect) results.errors.push(inactiveDefect)
 
-    // FTU-0117: come-back step 2 is signed "This is my last note, I promise." A member who got it never gets the
-    // win-back after it, ever. Fails closed: a failed or short read sends no win-back this run.
-    const lastNoteScan = await scanAll<{ user_id: string }>('come-back last notes', (countOpt) =>
-      supabase
-        .from('come_back_email_sends')
-        .select('user_id', countOpt)
-        .eq('email_step', 2)
-        .order('user_id', { ascending: true }),
-    )
-    const lastNoteDefect = scanDefect('come-back last-note query', lastNoteScan)
-    if (lastNoteDefect) results.errors.push(lastNoteDefect)
-    const gotLastNote = new Set(lastNoteScan.rows.map((r) => r.user_id))
     const winBackRows = lastNoteDefect ? [] : inactiveScan.rows
 
     for (const user of winBackRows) {

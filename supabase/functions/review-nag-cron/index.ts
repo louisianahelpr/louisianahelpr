@@ -347,8 +347,8 @@ serve(async (req) => {
         const link = `${party.surface}?job=${job.id}`;
 
         // `.select("id")` + a zero-row branch. A null `error` does NOT mean the
-        // row exists, and `nags_sent++` below asserts that it does — the same
-        // guard `weekly-helper-report` carries, for the same reason. `id` is a
+        // row exists, and `nags_sent++` below asserts that it does — so a
+        // blocked insert must not be counted as sent. `id` is a
         // real `notifications` column (id, user_id, title, message, type, read,
         // link, created_at); a reflexive `.select("id")` on a table without one
         // is a hard 400.

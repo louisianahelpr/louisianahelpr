@@ -41,7 +41,6 @@ import { join, resolve } from "node:path";
 import { THREE_D_SECURE_MIN_CENTS, threeDSecureOptions } from "../../supabase/functions/_shared/threeDSecure";
 import { BOOST_FEE_CENTS, BGC_FEE_CENTS } from "../../supabase/functions/_shared/productPrices";
 import { PRO_RECURRING_AMOUNT_CENTS } from "../../supabase/functions/_shared/proTiers";
-import { ONBOARDING_FEE_CENTS } from "@/lib/moneyLimits";
 import { blankComments } from "./helpers/blankNonCode";
 import { loadEdgeFunction } from "./edge/harness";
 import { setEnv, resetEnv } from "./edge/mocks/deno-runtime";
@@ -62,7 +61,6 @@ const EXEMPT: Record<string, { maxCents: number; why: string }> = {
     maxCents: Math.max(...Object.values(PRO_RECURRING_AMOUNT_CENTS).flatMap((t) => Object.values(t))),
     why: "membership prices, largest is the annual top tier",
   },
-  "pay-onboarding-fee": { maxCents: ONBOARDING_FEE_CENTS, why: "one-time $2 onboarding fee" },
 };
 
 /** Functions whose `mode: "setup"` Checkout saves a card and charges nothing (exact both ways). */

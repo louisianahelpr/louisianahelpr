@@ -20,7 +20,7 @@
  * @mutate src/lib/guideQa.mjs | const qa = day.holiday ? [] : | const qa = false ? [] :
  */
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import DEALS from "@/content/giftGuideDeals.json";
@@ -30,7 +30,6 @@ import { offerOnly } from "@/lib/giftGuideOfferCopy.mjs";
 import { dealDayPageMeta } from "@/lib/giftGuidePageMeta.mjs";
 import { giftGuides as G } from "@/content/giftGuides";
 import { dealsDayQa } from "@/lib/guideQa.mjs";
-vi.mock("@/lib/sbsFeaturedApi", () => ({ listFeaturedLocal: async () => [], sbsLogoUrl: () => "" }));
 import { GiftGuideDeals } from "@/pages/info/giftGuides/GiftGuideDeals";
 
 const ID = "cyber-monday";

@@ -65,7 +65,6 @@ import { PickRow } from "@/pages/info/giftGuides/GiftGuideView";
 import { guideBySlug, loadAllGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
 
 vi.mock("@/pages/info/giftGuides/GiftGuideShare", () => ({ GiftGuideTools: () => null, MyListIcon: () => null }));
-vi.mock("@/lib/sbsFeaturedApi", () => ({ listFeaturedLocal: async () => [], sbsLogoUrl: () => "" }));
 
 afterEach(cleanup);
 await loadAllGuidePicks();

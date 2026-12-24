@@ -25,7 +25,6 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null }
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));
-vi.mock("@/lib/sbsFeaturedApi", () => ({ listFeaturedLocal: async () => [], sbsLogoUrl: () => "" }));
 
 import GiftGuides from "@/pages/info/GiftGuides";
 import { DEAL_THEME_TITLES_1125, KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124, isDealTheme, isKidsTheme, themeTitle } from "@/content/giftGuideLive.mjs";

@@ -15,11 +15,9 @@ import { usePlan } from "./fun/plannerStore";
 import { CARD_CSS, CodeCards, CodeChip, codeCardCount, SaleCards, codesOn, salesOn } from "./GiftGuideDealCards";
 import { STORE_CODES, codeOnACard, dealDayParts, setStoreCodes, shownCodeKeys } from "@/content/giftGuideDealCounts";
 import { SmallBizGrid } from "./GiftGuideSmallBiz";
-import { FeatureCta, FeatureCtaLink } from "./SmallBizFeatureCta";
 import { GiftGuideSort, MyListIcon, type SortChoice } from "./GiftGuideShare";
 import { SBS_WORDS as SBS } from "@/content/sbsFeaturedLocal";
 import type { SmallBiz } from "@/content/giftGuideSmallBiz.mjs";
-import { report } from "@/lib/errorLogger";
 import { isLiveCodes, isLiveDeals, liveCopy, onLiveUpdate } from "@/lib/liveGuideData";
 import { GiftGuideLoadError } from "./GiftGuideLoadError";
 import { LazyGuideQa } from "./LazyGuideQa";
@@ -37,7 +35,7 @@ import { SamsBlackFridayFeature } from "./SamsClubParts";
  * affiliate link. Never a price. The order is the generator's (our commission, high to low;
  * scripts/gift-guide-deals.mjs). A deal past its end day is hidden at view time (dealShows). The Small Business
  * Saturday page is the confirmed Louisiana 25 Days sponsors only (GiftGuideSmallBiz.tsx SmallBizGrid), no codes box
- * (none of the store codes is a sponsor's), and a link to /shop-small. Deals live on the day pages only, never inside
+ * (none of the store codes is a sponsor's). Deals live on the day pages only, never inside
  * Her, Him or Kids (owner 11-21). The data files load only when a day page opens.
  * Guard: src/test/giftGuideDeals1119.test.tsx.
  */
@@ -72,9 +70,7 @@ const DEALS_CSS = `
 .gg-deals-feature span{display:block;font-size:13px;color:var(--gg-muted);margin-top:2px}
 .gg-deals-feature i{display:inline-flex;align-items:center;min-height:36px;margin-top:6px;padding:0 14px;border-radius:999px;background:hsl(var(--bark));color:#fff;font-style:normal;font-weight:700;font-size:13px}
 .gg-sbs-row{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 0 6px}
-.gg-sbs-row .gg-sbs-toplink{flex:1 1 auto;min-width:0;margin:0}
 .gg-sbs-row-icons{display:flex;align-items:center;flex:none;margin-left:auto}
-@media (max-width:767px){.gg-sbs-row .gg-sbs-toplink{font-size:12px;line-height:1.35}}
 @media (min-width:768px){.gg-sbs-row .gg-mylist-icon{display:none}}
 `;
 
@@ -142,31 +138,6 @@ function DealGrid({ list, today, labelledBy, data }: { list: Deal[]; today: stri
 }
 
 /**
- * The free approved "Featured local" listings and the sign-up card under the sponsors (guides lane 11-21: /shop-small
- * now opens this page, so nothing it showed is lost). Their reader (the Supabase client) loads in its own chunk after
- * the page draws; until it is in, or if it fails (reported), the sign-up card shows on its own, so the top link always
- * has its card.
- */
-const loadLocal = () => loadModule(() => import("./SmallBizLocal"));
-type LocalModule = typeof import("./SmallBizLocal");
-function LazyLocalListings() {
-  const [Local, setLocal] = useState<LocalModule["SmallBizLocal"] | null>(null);
-  useEffect(() => {
-    let live = true;
-    void loadLocal().then(
-      (m) => {
-        if (m && live) setLocal(() => (m as LocalModule).SmallBizLocal);
-      },
-      (e) => report(e as Error, { tags: { source: "GiftGuideDeals.loadLocal" } }),
-    );
-    return () => {
-      live = false;
-    };
-  }, []);
-  return Local ? <Local sponsors={[]} /> : <FeatureCta />;
-}
-
-/**
  * A deals day's content in subsections by type (owner 2026-11-21: "it just needs to be cleaned up ... more organized"):
  * Top deals (the deal cards), Discount codes and Sales, each only when it has something on `day` (codesDay), each a
  * guide section: the same shaded header band as Her's price sections (GuideSectionHead, owner 2026-11-22) with its
@@ -216,7 +187,7 @@ function DealSections({ day, today, deals, dealCount, steals, shownCodes }: { da
 
 /**
  * The Small Business Saturday sort (owner 2026-11-22, iPhone: "Let them filter z-a and a-z move the heart and filter
- * on the same line as own a business"): the list's own order (by category) first, then A to Z and Z to A by name.
+ * on the same line"): the list's own order (by category) first, then A to Z and Z to A by name.
  */
 type BizOrder = "category" | "az" | "za";
 /** Read as the page draws, so the choices follow the reader's language. */
@@ -307,20 +278,15 @@ export function GiftGuideDeals({ day, now }: { day: DealEvent; now?: Date }) {
         />
       ) : (
         <div className="gg-deals-list">
-          {/* Owner 2026-11-21 ("add this to the top or bottom of the shop small business"): a one-line link at the top,
-              the full "Get your business featured" card (the same admin-reviewed sign-up as /shop-small) at the bottom.
-              Owner 2026-11-22 (iPhone): that link, in smaller words, shares one row with the sort (A to Z, Z to A) and
-              the My Wish List heart; from 768px the head row already holds the heart, so this row shows only the sort. */}
+          {/* Owner 2026-11-22 (iPhone): one row with the sort (A to Z, Z to A) and the My Wish List heart; from 768px the
+              head row already holds the heart, so this row shows only the sort. */}
           <div className="gg-sbs-row" data-gift-sbs-row="">
-            <FeatureCtaLink />
             <span className="gg-sbs-row-icons">
               <GiftGuideSort order={bizOrder} onChange={setBizOrder} choices={bizOrders()} label={SBS.sortLabel} activeLabel={SBS.sortLabelActive} />
               <MyListIcon />
             </span>
           </div>
           <SmallBizGrid arrange={bizOrder === "category" ? undefined : byName(bizOrder)} />
-          {/* No "more on Shop Small" link: /shop-small now opens this page (guides lane 11-21). */}
-          <LazyLocalListings />
           <LazyGuideQa kind="small-biz" page={day.id} />
         </div>
       )}

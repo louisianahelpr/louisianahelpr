@@ -26,7 +26,7 @@
 //      next cold start", which is not a ceiling.
 //
 // These sit in front of `create-payment`, `instant-payout`, `cash-out-credits`,
-// `create-bgc-payment`, `pay-onboarding-fee`, `stripe-idv-start` and
+// `create-bgc-payment`, `stripe-idv-start` and
 // `ai-job-builder` — endpoints that spend money, Stripe quota or Gemini quota
 // on every call.
 //

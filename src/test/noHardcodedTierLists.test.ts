@@ -47,5 +47,6 @@ describe("tier gates are derived from the perk matrix", () => {
 // The original 2026-09-14 defect, restored: the weekly Pro+ report filtering by
 // a hand-typed tier array instead of the perk matrix, which is what dropped
 // Plus members from the report their perk promises.
-// @mutate supabase/functions/weekly-helper-report/index.ts | .in("subscription_tier", [...REPORT_TIERS]) | .in("subscription_tier", ["pro", "elite"])
+// The report was removed 2026-12-24 (memberships are retired); the same defect put into a live tier query.
+// @mutate supabase/functions/expire-subscriptions/index.ts | .select("user_id, email, subscription_tier")\n      .not("subscription_tier", "is", null) | .select("user_id, email, subscription_tier")\n      .in("subscription_tier", ["pro", "elite"])
 

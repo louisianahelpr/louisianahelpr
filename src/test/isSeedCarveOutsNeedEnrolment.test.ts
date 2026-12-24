@@ -463,8 +463,6 @@ const EDGE_READERS: Record<string, Kind> = {
   "stripe-webhook/handlers/settleOnboardingFee.ts": "alerts",
   "subscription-reconciliation/index.ts": "alerts",
   "void-cancelled-payments/index.ts": "alerts",
-  // b62 (owner rule: test data never counts): the weekly email's totals drop test jobs.
-  "weekly-helper-report/index.ts": "hides",
 };
 
 const sqlReaders = new Map<string, string>();

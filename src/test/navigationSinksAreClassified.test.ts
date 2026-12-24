@@ -144,7 +144,6 @@ const CLASSIFIED: Record<string, string> = {
   "pages/info/giftGuides/GiftGuideSmallBiz.tsx::b.website": "Out's prop (a sponsor's website from our generated content file); Out forces the https:// scheme",
   "pages/info/giftGuides/GiftGuideSmallBiz.tsx::b.facebook": "Out's prop (a sponsor's Facebook Page from our generated content file); Out forces the https:// scheme",
   "pages/info/giftGuides/GiftGuideSmallBiz.tsx::b.instagram": "Out's prop (a sponsor's Instagram from our generated content file); Out forces the https:// scheme",
-  "pages/info/giftGuides/SmallBizLocal.tsx::href": "safeDocumentUrl(b.link) (src/lib/storagePath.ts): an approved Featured local listing's link, https:// only (also the sbs_featured_submissions CHECK link ~ '^https://' and the shared validator cleanLink); the anchor renders only when it is non-null; rel noopener nofollow ugc",
   "pages/info/giftGuides/GiftGuideGiveawayCard.tsx::LOUISIANA_HELPR_FACEBOOK": "a fixed https://www.facebook.com/... constant in src/content/giftGuideConstants.ts (the 25 Days card's follow link; sponsorPage.ts reads the same one)",
   // 25 Days sponsor page (owner 2026-11-09).
   "pages/admin/sponsors/AdminSponsorsPage.tsx::url": `${OBJECT_URL}: the CSV export, and the logo file the admin-only sponsor-25days function sent back (logoDownloadUrl)`,
@@ -219,7 +218,6 @@ const CLASSIFIED: Record<string, string> = {
   "components/declutter/ReturnLabelPanel.tsx::url": "the EasyPost return-label URL the return-label worker stored (declutter_ship_return_label_bought), served only to the order's buyer by declutter_my_return_label (20261103212046)",
   // --- openExternalUrl callers: edge-function-returned Stripe URLs ---
   "components/AwardGateDialog.tsx::data.url": STRIPE_EDGE_URL,
-  // Q2352: the one-time setup fee page (pay-onboarding-fee) for a refused first Declutter listing.
   // Owner 2026-10-25: "Finish with Stripe" (the hired prompt and the job card) opens stripe-connect's onboard link.
   "hooks/useStartPayoutSetup.ts::data.url": STRIPE_EDGE_URL,
   // Q2453: startDeliveryTip() returns declutter-checkout delivery_tip's Stripe page url (server-built).

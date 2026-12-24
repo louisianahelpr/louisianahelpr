@@ -1,8 +1,7 @@
 /**
  * The small business card's look (logo well, name, town, one line; the logo and the name are the links since owner
- * 2026-11-22 "remove visit, they can click the picture or title to visit"), shared by the Small Business Saturday page's
- * sponsor cards (GiftGuideSmallBiz.tsx) and the free "Featured local" cards (SmallBizLocal.tsx), which also show on
- * /shop-small without the sponsor page around them. Scoped under the guides' .gg tokens.
+ * 2026-11-22 "remove visit, they can click the picture or title to visit"), used by the Small Business Saturday sponsor
+ * cards (GiftGuideSmallBiz.tsx). Scoped under the guides' .gg tokens.
  */
 export const SB_CARD_CSS = `
 .gg-sb-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:12px}

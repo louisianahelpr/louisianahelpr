@@ -6,8 +6,9 @@ import { unwrap } from "@/lib/supabaseResult";
 /**
  * The one-time account setup fee, in cents, as the platform actually charges it.
  *
- * `platform_settings.onboarding_fee_cents` is an admin-editable number (200
- * today) that `pay-onboarding-fee` reads at checkout time. Any copy quoting a
+ * `platform_settings.onboarding_fee_cents` is an admin-editable number (0
+ * today, so nothing is charged) that every checkout and payout path reads when
+ * it collects the fee. Any copy quoting a
  * hard-coded "$2" is a price that can silently stop being true — the same
  * failure mode as the live Stripe price drift in CLAUDE.md, where the guard
  * compared code against our own UI instead of the charging authority.

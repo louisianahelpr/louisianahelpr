@@ -7,8 +7,6 @@
  * @mutate src/pages/info/holidays/holidayParts.tsx |       <div className="min-w-0 pt-1"> |       <div className="mt-auto min-w-0 pt-1">
  * @mutate src/pages/info/holidays/holidayParts.tsx |   const linkSep = "\u00a0·\u00a0"; |   const linkSep = "\u00a0· ";
  * @mutate src/lib/guideQa.mjs |   const out = []; |   return items.slice(0, n); const out = [];
- * @mutate src/pages/admin/sponsors/SbsReviewPanel.tsx | Shop Small is over. Approved listings no longer show on the site. | Approved ones show on 25 Days sponsors, Louisiana shops.
- * @mutate src/pages/admin/sponsors/SbsReviewPanel.tsx | `${v.name ?? "The listing"} was approved` | `${v.name ?? "The listing"} is on Shop Small`
  * @mutate src/content/holidayHub/lights.mjs | "format":"drive-through","url":"https://themerriestmile.com/" | "format":"drive-through","url":null
  * @mutate src/components/admin/adminPayoutBatches/HeldForReview.tsx | <div className="space-y-0.5 text-ds-11 text-muted-foreground" data-testid="held-howto"> | <div className="space-y-0.5 text-xs text-muted-foreground" data-testid="held-howto">
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | text-[hsl(var(--amber-ink))] | text-amber-700
@@ -134,7 +132,6 @@ describe("Q5-127: gift guides, Holiday Hub, admin sponsors", () => {
   it("FTU-1669: admin sponsors, Held for review and the Declutter problem cards use the app's confirm and the ds type scale", () => {
     const files = [
       "src/pages/admin/sponsors/AdminSponsorsPage.tsx",
-      "src/pages/admin/sponsors/SbsReviewPanel.tsx",
       "src/components/admin/adminPayoutBatches/HeldForReview.tsx",
       "src/components/admin/settings/DeclutterProblemsCard.tsx",
       "src/components/admin/settings/DeclutterProblemCase.tsx",
@@ -151,13 +148,5 @@ describe("Q5-127: gift guides, Holiday Hub, admin sponsors", () => {
     const page = code("src/pages/admin/sponsors/AdminSponsorsPage.tsx");
     expect(page).toContain('title="Delete this link?"');
     expect(page).toContain('primaryLabel="Delete link" primaryTone="sienna"');
-  });
-
-  it("FTU-1494: the Shop Small panel says Shop Small is over, names no page, and hides with nothing waiting", () => {
-    const panel = code("src/pages/admin/sponsors/SbsReviewPanel.tsx");
-    expect(panel).not.toContain('href="/gift-guides/small-business-saturday"');
-    expect(panel).not.toContain("/gift-guides/25-days-sponsors");
-    expect(panel).toContain("Shop Small is over. Approved listings no longer show on the site.");
-    expect(panel).not.toContain("is on Shop Small");
   });
 });

@@ -372,7 +372,6 @@ describe("VN-44 owner decision, stated once", () => {
 // @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |           AND public.feature_enabled_for_user('memberships', p_helper)) |           AND true)
 // @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql |             WHEN NOT public.feature_enabled_for_user('memberships', j.customer_id) THEN 0 |             WHEN false THEN 0
 // @mutate supabase/migrations/20261021062609_memberships_off_paid_perks.sql |         WHEN NOT public.feature_enabled_for_user('memberships', r.reporter_id) THEN 'free' |         WHEN false THEN 'free'
-// @mutate supabase/functions/weekly-helper-report/index.ts |       if (await featureEnabledForUser(supabase, "memberships", { id: h.user_id })) activeHelpers.push(h); |       activeHelpers.push(h);
 // @mutate supabase/functions/check-pro-subscription/index.ts | if (hasPerk(tier, "referralUpgradeBonus") && (await featureEnabledForUser(supabaseAdmin, "memberships", { id: user.id }))) { | if (hasPerk(tier, "referralUpgradeBonus")) {
 const BILLING_ONLY: Record<string, string> = {
   "apple-app-store-notifications": "applies Apple's billing notices to the profile's tier; grants no perk",
@@ -382,7 +381,7 @@ const BILLING_ONLY: Record<string, string> = {
   "money-reconciliation": "grades a legacy job's stamped fee against the tier ladder it was paid at; an audit, grants nothing",
 };
 // @two-way src/test/perkEnforcementParity.test.ts:asks the switch now, drop it from the exemption lists
-// Empty since Q1848 (owner 2026-10-21): weekly-helper-report and check-pro-subscription ask the switch.
+// Empty since Q1848 (owner 2026-10-21): check-pro-subscription asks the switch (the weekly Helpr report, the other one, was removed 2026-12-24).
 const KNOWN_UNGATED: Record<string, string> = {};
 
 describe("Memberships switch (F4a) — every edge function that reads a tier asks the switch, or is listed", () => {

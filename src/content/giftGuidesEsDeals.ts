@@ -6,7 +6,7 @@ import { DEALS_WORDS as EN } from "./giftGuideDeals.mjs";
 import { louisianaDay } from "./giftGuideDeals.mjs";
 import type { SMALL_BIZ_WORDS } from "./giftGuideSmallBiz.mjs";
 import type { SamsWords } from "./samsClubBlackFriday1125";
-import type { SbsSays, SbsWords } from "./sbsFeaturedLocal";
+import type { SbsWords } from "./sbsFeaturedLocal";
 import type { CardWords, DealNames, GuideBitsWords } from "./giftGuideDealsWords";
 import type { Twin } from "./giftGuidesTwin";
 
@@ -73,7 +73,7 @@ const NAMES: Record<string, string> = {
   "Shoes & Boots": "Zapatos y botas",
   "Small Business Saturday: Shop Small Louisiana": "Small Business Saturday: compre en pequeños negocios de Luisiana",
   "Shop Small Louisiana": "Compre en pequeños negocios de Luisiana",
-  // The small businesses' categories (SBS_CATEGORIES).
+  // The small businesses' categories.
   "Food & Sweets": "Comida y dulces",
   "Home & Decor": "Hogar y decoración",
   "Art & Gifts": "Arte y regalos",
@@ -130,84 +130,11 @@ export const samsEs: Twin<SamsWords> = {
   featureTitle: "Ofertas de Black Friday en Sam's Club",
 };
 
-/** SBS_WORDS (sbsFeaturedLocal.ts): the free local listings and their sign-up form. */
+/** SBS_WORDS (sbsFeaturedLocal.ts): the small business list's sort. */
 export const sbsEs: Twin<SbsWords> = {
-  localLoading: "Cargando pequeños negocios de Luisiana…",
-  localEmptyBefore: "Las tiendas locales aparecen aquí cuando las aprobamos. Vuelva antes del Small Business Saturday, el 28 de noviembre.",
-  localEmptyAfter: "Las tiendas locales aparecen aquí cuando las aprobamos.",
-  localFailed: "Las tiendas locales no cargaron. Revise su conexión y actualice la página.",
-  landingLink: "¿Tiene un pequeño negocio en Luisiana? Aparezca gratis",
-  sectionTitle: "Negocios locales destacados",
-  sectionIntro: "Más pequeños negocios de Luisiana que participan en el Small Business Saturday, el 28 de noviembre.",
-  badge: "Local destacado",
-  dealLabel: "Oferta del sábado:",
-  ctaTitle: "Destaque su negocio",
-  ctaLine: "Gratis para los pequeños negocios de Luisiana que participan en el Small Business Saturday, el 28 de noviembre. Lo revisamos y lo agregamos en un día.",
-  ctaButton: "Aparecer gratis",
-  ctaTopLink: "¿Tiene un pequeño negocio en Luisiana? Aparezca gratis",
   sortLabel: "Ordenar",
   sortLabelActive: (order: string) => `Ordenar, ${order}`,
   sortCategory: "Por categoría",
   sortAz: "Nombre: de la A a la Z",
   sortZa: "Nombre: de la Z a la A",
-  loadingForm: "Cargando el formulario…",
-  formFailed: "El formulario no cargó. Revise su conexión e intente de nuevo.",
-  formRetry: "Intentar de nuevo",
-  fields: {
-    businessName: "Nombre del negocio",
-    town: "Ciudad",
-    townHint: "Su ciudad en Luisiana",
-    category: "Categoría",
-    categoryPick: "Elija una",
-    link: "Enlace de su sitio web, Facebook o Instagram",
-    linkHint: "Dónde lo encuentran los compradores",
-    linkPlaceholder: "p. ej. https://sutienda.com",
-    deal: "Su oferta o nota para el Small Business Saturday (opcional)",
-    dealHint: "Como \"20% de descuento en todas las velas, solo el sábado\"",
-    logo: "Logotipo (opcional)",
-    logoHint: "PNG, JPG o WebP, de menos de 2 MB",
-    logoChoose: "Elegir logotipo",
-    logoChange: "Cambiar logotipo",
-    logoRemove: "Quitar",
-    email: "Correo de contacto",
-    emailHint: "Privado: solo lo ve nuestro equipo y nunca aparece en la página.",
-    participating: "Participamos en el Small Business Saturday.",
-  },
-  submit: "Enviar para revisión",
-  sending: "Enviando…",
-  cancel: "Cerrar",
-  done: "¡Gracias! Revisaremos su negocio y lo agregaremos en un día.",
-  doneAgain: "Agregar otro negocio",
-  duplicate: "Ese negocio ya está en revisión o en la lista. ¡Gracias!",
-  rateLimited: "Son muchos registros a la vez. Intente de nuevo en unos minutos.",
-  server: "No se envió. Revise su conexión e intente de nuevo.",
-};
-
-/** SBS_SAYS (sbsFeaturedLocal.ts): the words after the day, and the form's errors. */
-export const sbsSaysEs: Twin<SbsSays> = {
-  past: {
-    sectionIntro: "Más pequeños negocios de Luisiana, abiertos toda la temporada.",
-    ctaLine: "Gratis para los pequeños negocios de Luisiana. Lo revisamos y lo agregamos en un día.",
-    dealLabel: "Oferta:",
-    deal: "Su oferta o nota de las fiestas (opcional)",
-    dealHint: "Como \"20% de descuento en todas las velas hasta Navidad\"",
-    participating: "Somos un pequeño negocio de Luisiana.",
-    participatingError: "Marque esta casilla para confirmar que es un pequeño negocio de Luisiana.",
-  },
-  errors: {
-    participating: "Marque esta casilla para confirmar que participa en el Small Business Saturday.",
-    required: "Llene este campo.",
-    category: "Elija una categoría.",
-    tooLong: "Es un poco largo. Acórtelo, por favor.",
-    email: "Escriba un correo electrónico que funcione.",
-    url: "Escriba el enlace de su sitio web, Facebook o Instagram (sin enlaces cortos).",
-    dead: "No pudimos abrir ese enlace. Revíselo e intente de nuevo.",
-    profanity: "Use palabras aptas para toda la familia.",
-    spam: "No ponga enlaces en este campo. Su enlace va en el campo del enlace.",
-    lodging: "Lo sentimos, no podemos incluir moteles ni posadas en esta página.",
-    town: "Elija una ciudad de Luisiana de la lista.",
-    logoType: "El logotipo debe ser una imagen PNG, JPG o WebP.",
-    logoSize: "El logotipo debe pesar menos de 2 MB.",
-    other: "Revise este campo.",
-  },
 };

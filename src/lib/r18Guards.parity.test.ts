@@ -165,69 +165,30 @@ describe("R18 — money duplications that had no guard", () => {
     ).toEqual([]);
   });
 
-  // ── 6. helper take-home: the edge copy added for the weekly report ─────
+  // ── 6. helper take-home on an unsettled job ────────────────────────────
   //
-  // weekly-helper-report summed the FULL budget with no roster split, emailing
-  // a 3-person group helper 3.4x what they were transferred. Fixing it needed
-  // the take-home math on the edge side, which means a new duplicate — so it
-  // is guarded here from birth rather than joining the unguarded pile.
-  it("edge and client helper take-home agree on the cases that differ", async () => {
-    const edge = await import("../../supabase/functions/_shared/helperEarnings");
+  // There was an edge copy of this math for the weekly Helpr report. The report
+  // and its copy were removed on 2026-12-24 (memberships are retired), so the
+  // rules it broke are pinned on the one copy left: a group job is split by the
+  // roster (the report mailed a 3-person job's full budget to each Helpr), and
+  // the escrow-time 10% stamp counts only once the job is paid out.
+  it("helper take-home splits a group job and trusts the stamp only after payout", async () => {
     const client = await import("@/lib/helperEarnings");
-
-    const cases = [
-      // the group job that exposed the bug
-      { budget: 300, is_group_job: true, helpers_needed: 3, helper_fee_percent: 12, urgent_fee: 10 },
-      // solo job with a stamped fee amount (stamped wins on a solo row)
-      { budget: 120, is_group_job: false, platform_fee_amount: 14.4, urgent_fee: 0 },
-      // bad roster values must degrade to "one helper", never divide by zero
-      { budget: 100, is_group_job: true, helpers_needed: 0, helper_fee_percent: 10 },
-      { budget: 100, is_group_job: true, helpers_needed: null, helper_fee_percent: 10 },
-      // ── the isSettledForDisplay guard ──────────────────────────────────
-      // The edge copy shipped WITHOUT this guard, so weekly-helper-report
-      // emailed a helper the escrow-time global stamp (10%) for a job still
-      // inside the 24-hour payout window instead of their real tier rate — an
-      // Elite helper's $120 job read $108.00 against a $110.40 transfer. These
-      // rows only distinguish the two modules if BOTH honour the guard, which
-      // is exactly what makes them worth pinning here.
-      { budget: 120, platform_fee_amount: 12, helper_fee_percent: 10, payment_status: "payout_pending" },
-      { budget: 120, platform_fee_amount: 12, helper_fee_percent: 10, payment_status: "released" },
-      { budget: 120, platform_fee_amount: 12, helper_fee_percent: 10, payment_status: "escrow" },
-      // group + unsettled: the roster split and the guard must compose
-      { budget: 300, is_group_job: true, helpers_needed: 3, helper_fee_percent: 10, payment_status: "payout_pending" },
-    ];
-
-    for (const job of cases) {
-      expect(edge.helperShareCount(job)).toBe(client.helperShareCount(job));
-      expect(edge.isSettledForDisplay(job)).toBe(client.isSettledForDisplay(job));
-      expect(edge.helperDisplayFeePercent(job, 8)).toBe(
-        client.helperDisplayFeePercent(job, 8),
-      );
-      expect(edge.helperPlatformFeeDollars(job, 8)).toBeCloseTo(
-        client.helperPlatformFeeDollars(job, 8),
-        10,
-      );
-      expect(edge.helperTakeHomeDollars(job, 12)).toBeCloseTo(
-        client.helperTakeHomeDollars(job, 12),
-        10,
-      );
-    }
-
-    // The guard must actually BITE on these rows, or the assertions above pass
-    // vacuously on two modules that both ignore payment_status.
     const unsettled = { budget: 120, platform_fee_amount: 12, helper_fee_percent: 10, payment_status: "payout_pending" };
     const settled = { ...unsettled, payment_status: "released" };
     // Elite helper (8%): unsettled follows the live tier, settled honours the stamp.
-    expect(edge.helperTakeHomeDollars(unsettled, 8)).toBeCloseTo(110.4, 10);
-    expect(edge.helperTakeHomeDollars(settled, 8)).toBeCloseTo(108, 10);
-    // An omitted payment_status still means "already paid out" on BOTH sides.
-    expect(edge.isSettledForDisplay({ budget: 120 })).toBe(true);
-    expect(edge.sumHelperTakeHomeDollars(cases, 12)).toBeCloseTo(
-      client.sumHelperTakeHomeDollars(cases, 12),
-      10,
-    );
-    // and the group case must be a THIRD of the naive gross, not the gross
-    expect(edge.helperTakeHomeDollars(cases[0], 12)).toBeLessThan(120);
+    expect(client.helperTakeHomeDollars(unsettled, 8)).toBeCloseTo(110.4, 10);
+    expect(client.helperTakeHomeDollars(settled, 8)).toBeCloseTo(108, 10);
+    // An omitted payment_status means "already paid out".
+    expect(client.isSettledForDisplay({ budget: 120 })).toBe(true);
+    // The group case is a THIRD of the naive gross, not the gross.
+    const group = { budget: 300, is_group_job: true, helpers_needed: 3, helper_fee_percent: 12, urgent_fee: 10 };
+    expect(client.helperShareCount(group)).toBe(3);
+    expect(client.helperTakeHomeDollars(group, 12)).toBeLessThan(120);
+    // Bad roster values degrade to "one helper", never divide by zero.
+    for (const helpers_needed of [0, null]) {
+      expect(client.helperShareCount({ budget: 100, is_group_job: true, helpers_needed, helper_fee_percent: 10 })).toBe(1);
+    }
   });
 
   // ── 7. the boost discount the dialog has to quote ──────────────────────
@@ -253,7 +214,7 @@ describe("R18 — money duplications that had no guard", () => {
   });
 });
 
-// Proof this guard can fail: make the edge copy treat every row as settled —
-// the shape weekly-helper-report shipped with, which emailed an Elite helper
-// the escrow-time 10% stamp instead of their 8% tier rate.
-// @mutate supabase/functions/_shared/helperEarnings.ts | return job.payment_status === "released"; | return true;
+// Proof this guard can fail: treat every row as settled, the shape the weekly
+// report shipped with, which emailed an Elite helper the escrow-time 10% stamp
+// instead of their 8% tier rate.
+// @mutate src/lib/helperEarnings.ts | return job.payment_status === "released"; | return true;

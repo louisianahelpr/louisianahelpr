@@ -70,7 +70,7 @@ const CREDENTIAL_CATEGORY_PHRASE = (() => {
 /**
  * F236/F258 (audit 11-10, lead confirmed live: Help showed no fee amounts). Every answer that names the one-time setup
  * fee says SETUP_FEE_PHRASE; HelpCenter swaps in the amount read live from platform_settings (useOnboardingFeeCents, the
- * number pay-onboarding-fee charges) through withSetupFeeAmount. Never a literal: the setting is admin-editable.
+ * number the checkouts and payouts charge) through withSetupFeeAmount. Never a literal: the setting is admin-editable.
  */
 export const SETUP_FEE_PHRASE = "a one-time account setup fee";
 

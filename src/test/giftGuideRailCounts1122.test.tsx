@@ -13,9 +13,7 @@
  *   5. The Holiday Hub: the generated schedule (src/content/giftGuideRailCounts.json) is current, and at every day of the
  *      window (4 times a day) and either side of every leaving minute it equals what /holidays lists with no filter
  *      (filterHolidayItems minus endedEarlierToday, the page's own count).
- *   6. Small Business Saturday (owner 8:36 PM: "add the count to small business saturday too"): with the same approved
- *      "Featured local" read on both sides, the menu's number equals the businesses the page draws (sponsor cards +
- *      featured local cards); a failed read gives the sponsors alone; the sponsors' count in the generated file is current.
+ *   6. Small Business Saturday: the sponsors' count in the generated file is current.
  * The menu loads none of the pick data (CHUNK_PICK_COUNTS, printables.ts and a lazy chunk only): the critical-path budget
  * (scripts/perf/critical-path.mjs) holds that.
  *
@@ -25,13 +23,11 @@
  * @mutate src/content/giftGuideDealCounts.ts | codes: codesOn(on, today).filter((c) => !codeOnACard(shown, c)), | codes: codesOn(on, today),
  * @mutate src/pages/info/giftGuides/railCounts.ts | return hub.stay + hub.gone.filter((g) => g > at).length; | return hub.stay + hub.gone.filter((g) => g >= at).length;
  * @mutate scripts/gift-guide-rail-counts.mjs | else if (item.start === days[d]) | else if (false)
- * @mutate src/pages/info/giftGuides/railCounts.ts | return RAIL.smallBiz + (await featuredLocalCount()); | return RAIL.smallBiz;
- * @mutate src/pages/info/giftGuides/railCounts.ts | return RAIL.smallBiz; | return RAIL.smallBiz + 1;
  * @mutate src/pages/info/giftGuides/railCounts.ts | import { dealDayParts } from "@/content/giftGuideDealCounts"; | import { dealDayParts } from "@/content/giftGuideDealCounts"; import "./GiftGuideDealCards";
- * @mutate vite.config.ts |               name: "sbs-featured-reads", |               name: "sbs-featured-reads-off",
+ * @mutate src/content/giftGuideRailCounts.json | "smallBiz": | "smallBiz": 1, "was":
  * @mutate src/content/giftGuideCatalog.ts | import { loadModule, untilReload } from "@/lib/loadModule"; | import { loadModule, untilReload } from "@/lib/loadModule"; import "@/content/giftGuideSponsorGiftTypes";
  */
-import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import RAIL from "@/content/giftGuideRailCounts.json";
@@ -50,21 +46,10 @@ import { buildHub, buildRailCounts } from "../../scripts/gift-guide-rail-counts.
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));
-/** The approved "Featured local" read, the same one for the page and the menu: two listings, or a failed read. */
-const featured = vi.hoisted(() => ({ fail: false, rows: [1, 2].map((i) => ({ id: `t${i}`, name: `Test Local ${i}`, town: "Lafayette", category: "Food & Sweets", link: `https://example.com/${i}`, deal: null, has_logo: false })) }));
-// The real count (src/test/setup.ts gives every other test 0), over the mocked read below.
-vi.unmock("@/lib/sbsFeaturedCount");
-vi.mock("@/lib/sbsFeaturedApi", () => ({
-  listFeaturedLocal: async () => {
-    if (featured.fail) throw new Error("read failed");
-    return featured.rows;
-  },
-  sbsLogoUrl: () => "",
-}));
 import { GiftGuidesMenu } from "@/pages/info/giftGuides/GiftGuidesSidebar";
 import { GiftGuideDeals } from "@/pages/info/giftGuides/GiftGuideDeals";
 import Printables from "@/pages/info/giftGuides/printables/Printables";
-import { dealDayCount, hubCountAt, smallBizCount } from "@/pages/info/giftGuides/railCounts";
+import { dealDayCount, hubCountAt } from "@/pages/info/giftGuides/railCounts";
 import SMALL_BIZ from "@/content/giftGuideSmallBiz.json";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -166,27 +151,13 @@ describe("gift guides menu numbers (owner 11-22: Number on the right)", () => {
     expect(checked).toBeGreaterThan(12);
   }, 60_000);
 
-  it("Small Business Saturday: the number is the businesses the page draws, sponsors + featured local; a failed read gives the sponsors", async () => {
+  it("Small Business Saturday: the generated count is the businesses the page draws", async () => {
     expect(RAIL).toEqual(buildRailCounts());
     expect(RAIL.smallBiz).toBe(SMALL_BIZ.length);
     expect(RAIL.smallBiz).toBeGreaterThan(10);
     const day = DEAL_EVENTS.find((e) => e.kind === "small-biz")!;
-    const drawn = async () => {
-      const { container } = render(<MemoryRouter><GiftGuideDeals day={day} now={new Date("2026-11-22T18:00:00Z")} /></MemoryRouter>);
-      await waitFor(() => expect(container.querySelectorAll("li[data-gift-sb]").length).toBeGreaterThan(0));
-      // The featured-local cards arrive with their own chunk and read.
-      await waitFor(() => expect(container.querySelectorAll("li[data-gift-sbs-local]").length).toBe(featured.rows.length));
-      const n = container.querySelectorAll("li[data-gift-sb]").length + container.querySelectorAll("li[data-gift-sbs-local]").length;
-      cleanup();
-      return n;
-    };
-    featured.fail = false;
-    const both = await drawn();
-    expect(both).toBe(SMALL_BIZ.length + featured.rows.length);
-    expect(await smallBizCount()).toBe(both);
-    featured.fail = true;
-    onTestFinished(() => void (featured.fail = false));
-    expect(await smallBizCount()).toBe(RAIL.smallBiz);
+    const { container } = render(<MemoryRouter><GiftGuideDeals day={day} now={new Date("2026-11-22T18:00:00Z")} /></MemoryRouter>);
+    await waitFor(() => expect(container.querySelectorAll("li[data-gift-sb]").length).toBe(RAIL.smallBiz));
   });
 
   it("the Holiday Hub's schedule is current and equals what /holidays lists, at every day and every leaving minute", () => {
@@ -212,7 +183,7 @@ describe("gift guides menu numbers (owner 11-22: Number on the right)", () => {
 /**
  * What the menu's numbers cost (lead 11-22): the lazy railCounts chunk reaches only counting rules (no React, no cards,
  * heart or wish list: those were ~14 KB gz after the menu drew), and every signed-in-only module it reaches is won by a
- * public group (sbs-featured-reads: in signed-in-deep the Featured local read pulled ~310 KB gz after the menu drew).
+ * public group.
  * The 25 Days sponsors' gift-type table (~1.9 KB gz) loads with that guide's picks, never on a guide page's first paint.
  */
 describe("the menu's numbers stay off the guide pages' load (lead 11-22)", () => {
@@ -224,14 +195,12 @@ describe("the menu's numbers stay off the guide pages' load (lead 11-22)", () =>
   it("railCounts reaches no React file and no signed-in-only module a public group does not win", () => {
     const reach = [...staticReach(ROOT, [resolve(ROOT, "src/pages/info/giftGuides/railCounts.ts")])].map(rel);
     expect(reach).toContain("src/content/giftGuideDealCounts.ts");
-    expect(reach).toContain("src/lib/sbsFeaturedApi.ts");
     expect(reach.length).toBeGreaterThan(8);
     expect(reach.filter((f) => f.endsWith(".tsx"))).toEqual([]);
     const { signedInOnly } = signedInOnlyModules(ROOT);
-    const won = [groupTest("public-page-reads"), groupTest("sbs-featured-reads")];
+    const won = [groupTest("public-page-reads")];
     const loose = reach.filter((f) => signedInOnly.has(resolve(ROOT, f).split("\\").join("/")) && !won.some((t) => t.test(`/x/${f}`)));
     expect(loose).toEqual([]);
-    expect(won[1].test("/x/src/lib/sbsFeaturedCount.ts")).toBe(true);
   });
 
   it("the sponsors' gift-type table is not on any guide page's first paint", () => {

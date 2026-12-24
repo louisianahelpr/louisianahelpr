@@ -43,10 +43,6 @@ import {
   floorPayoutDollars as clientFloor,
   helperTakeHomeDollars as clientTakeHome,
 } from "@/lib/helperEarnings";
-import {
-  floorPayoutDollars as edgeFloor,
-  helperTakeHomeDollars as edgeTakeHome,
-} from "../../supabase/functions/_shared/helperEarnings";
 
 type PayoutSite =
   | { kind: "var"; name: string }
@@ -104,7 +100,6 @@ const PAYOUT_FORMAT_ARGS: Record<string, string[]> = {
   "supabase/functions/execute-dispute-split/index.ts": ["helperDollars"],
   "supabase/functions/process-scheduled-payouts/index.ts": ["helperPayout", "helperPayout", "helperPayout"],
   "supabase/functions/void-cancelled-payments/index.ts": ["helperPayout", "memberPayout"],
-  "supabase/functions/weekly-helper-report/index.ts": ["weeklyEarnings"],
 };
 
 function edgeFiles(): string[] {
@@ -223,22 +218,19 @@ describe("Helpr payouts are the exact cents (FTU-0805)", () => {
     expect(roundPayoutDownCents(Number.NaN)).toBe(0);
   });
 
-  it("every payout display says the same cents, on both sides", () => {
+  it("every payout display says the same cents", () => {
     // 410 ÷ 3 at 10% = 122.99999999999999 in floats: that is $123, not $122.
     const noisy = 122.99999999999999;
     expect(formatPayoutDollars(noisy)).toBe("123");
     expect(formatPriceFloor(noisy)).toBe("123");
     expect(clientFloor(noisy)).toBe(123);
-    expect(edgeFloor(noisy)).toBe(123);
     expect(formatPayoutDollars(41.87)).toBe("41.87");
     expect(formatPriceFloor(41.87)).toBe("41.87");
     expect(clientFloor(41.87)).toBe(41.87);
-    expect(edgeFloor(41.87)).toBe(41.87);
 
-    // Take-home: $46.52 at 10% = $41.868 owed, $41.87 paid, on both sides.
+    // Take-home: $46.52 at 10% = $41.868 owed, $41.87 paid.
     const job = { budget: 46.52, helper_fee_percent: 10 };
     expect(clientTakeHome(job, 10)).toBe(41.87);
-    expect(edgeTakeHome(job, 10)).toBe(41.87);
     expect(Math.round(clientTakeHome(job, 10) * 100)).toBe(roundPayoutDownCents(Math.round(41.868 * 100)));
   });
 

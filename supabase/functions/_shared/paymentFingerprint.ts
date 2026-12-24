@@ -49,8 +49,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 /**
  * The checkout metadata keys our own edge functions stamp with the PAYING
  * account's id (always the authenticated caller, never user input):
- * create-payment (customer_id, tipper_id, payer_id), create-boost-payment and
- * pay-onboarding-fee (customer_id), create-bgc-payment and create-pro-checkout
+ * create-payment (customer_id, tipper_id, payer_id), create-boost-payment
+ * (customer_id), create-bgc-payment and create-pro-checkout
  * (user_id), create-gift-card-checkout (donor_id). `client_reference_id` is
  * the fallback create-pro-checkout also sets.
  */

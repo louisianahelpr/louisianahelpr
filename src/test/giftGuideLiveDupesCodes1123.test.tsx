@@ -27,7 +27,6 @@ import { join, resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
-vi.mock("@/lib/sbsFeaturedApi", () => ({ listFeaturedLocal: async () => [], sbsLogoUrl: () => "" }));
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));

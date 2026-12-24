@@ -1069,13 +1069,26 @@ describe("process-scheduled-payouts edge function", () => {
       expect(stripeMock.transfers.list).toHaveBeenCalledWith(expect.objectContaining({ transfer_group: "tip_tip-1" }));
       expect(stripeMock.transfers.create).toHaveBeenCalledWith(
         expect.objectContaining({ amount: 1500, destination: "acct_helper", transfer_group: "tip_tip-1", metadata: expect.objectContaining({ tip_id: "tip-1" }) }),
-        { idempotencyKey: "tip-hold-repay-tip-1" },
+        { idempotencyKey: "tip-hold-repay-tip-1-1500c" },
       );
       const updates = tipUpdates().map((w) => w.payload as Record<string, unknown>);
       expect(updates[0]).toMatchObject({ status: "repaying" });
       expect(updates[updates.length - 1]).toMatchObject({ status: "repaid", repay_transfer_id: "tr_repay" });
       expect(scenario.writes.some((w) => w.table === "notifications" && (w.payload as Record<string, unknown>).user_id === "helper-1")).toBe(true);
       expect((await json(res)).heldRedrive).toMatchObject({ tips_repaid: 1 });
+    });
+
+    // A part refund lowers the row (stripe-webhook) after this run read it: the claim must miss, or the old amount is sent.
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | \n        .eq("amount_cents", r.amount_cents); | ;
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | }-${r.amount_cents}c` | }`
+    it("a re-pay only claims a tip whose amount is still the one it read", async () => {
+      seedNoJobs();
+      scenario.reads.tip_hold_redrives = { rows: [heldTip()] };
+      repayReady();
+      stripeMock.transfers.create.mockResolvedValue({ id: "tr_repay" });
+      await runCron();
+      const claim = scenario.writes.find((w) => w.table === "tip_hold_redrives" && (w.payload as Record<string, unknown>).status === "repaying");
+      expect(claim?.filters).toContainEqual(expect.objectContaining({ op: "eq", column: "amount_cents", value: 1500 }));
     });
 
     // Q2459: a Declutter delivery tip (helpr_task_tips, tip_source 'delivery') rides the same ledger. It has
@@ -1094,7 +1107,7 @@ describe("process-scheduled-payouts edge function", () => {
       expect(res.status).toBe(200);
       expect(stripeMock.transfers.create).toHaveBeenCalledWith(
         expect.objectContaining({ amount: 1500, destination: "acct_helper", transfer_group: "tip_tip-1", metadata: expect.objectContaining({ tip_id: "tip-1" }) }),
-        { idempotencyKey: "tip-hold-repay-tip-1" },
+        { idempotencyKey: "tip-hold-repay-tip-1-1500c" },
       );
       const updates = tipUpdates().map((w) => w.payload as Record<string, unknown>);
       expect(updates[updates.length - 1]).toMatchObject({ status: "repaid", repay_transfer_id: "tr_repay" });

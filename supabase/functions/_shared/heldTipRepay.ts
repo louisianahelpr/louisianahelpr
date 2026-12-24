@@ -392,7 +392,9 @@ export async function redriveHeldTips(
         // first_repay_attempt_at: the clock money-reconciliation measures a
         // stuck re-pay from (updated_at moves on every hourly attempt).
         .update({ status: "repaying", updated_at: nowIso(), first_repay_attempt_at: r.first_repay_attempt_at ?? nowIso() })
-        .eq("tip_id", r.tip_id).eq("status", r.status);
+        .eq("tip_id", r.tip_id).eq("status", r.status)
+        // A part refund (stripe-webhook) can have lowered it since we read it: the old amount is never sent.
+        .eq("amount_cents", r.amount_cents);
       if (r.status === "repaying") claimQ = claimQ.eq("updated_at", r.updated_at);
       const { data: claimed, error: claimErr } = await claimQ.select("tip_id");
       if (claimErr) { out.defects.push(`tip ${r.tip_id} claim: ${claimErr.message}`); continue; }
@@ -503,6 +505,8 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
         return false;
       }
     }
+    // The amount is in the key: a try Stripe refused (no balance) is followed by a smaller one after a part refund, and
+    // Stripe refuses one key with two amounts. It cannot change while the row is 'repaying'.
     transfer ??= await stripe.transfers.create(
       {
         amount: r.amount_cents,
@@ -511,7 +515,7 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
         transfer_group: group,
         metadata: { type: "tip_hold_repay", tip_id: r.tip_id },
       },
-      { idempotencyKey: `tip-hold-repay-${r.tip_id}${takenBack ? `-${takenBack}` : ""}` },
+      { idempotencyKey: `tip-hold-repay-${r.tip_id}${takenBack ? `-${takenBack}` : ""}-${r.amount_cents}c` },
     );
   } catch (err) {
     if (isTransient(err)) {

@@ -23796,6 +23796,10 @@ export type Database = {
       normalize_name_for_ban: { Args: { p_name: string }; Returns: string }
       normalize_phone7_for_ban: { Args: { p_phone: string }; Returns: string }
       normalize_phone_for_ban: { Args: { p_phone: string }; Returns: string }
+      newcomers_not_back_yet: {
+        Args: { p_user_ids: string[] }
+        Returns: string[]
+      }
       note_failed_fee_transfer: {
         Args: { p_kind: string; p_reason: string; p_row: string; p_transfer: string }
         Returns: string

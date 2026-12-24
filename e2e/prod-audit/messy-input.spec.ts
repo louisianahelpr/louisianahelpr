@@ -189,7 +189,7 @@ test.beforeAll(async ({ request, browser }) => {
   }
   // Q132: the disputedJob explores need a disputed job between the two
   // accounts; prod-audit run 35844514386 found none and skipped both.
-  if (!SCOPE_RE || ["explore: disputedJob-poster", "explore: disputedJob-helper", "sweep: admin-dispute-decide"].some((t) => SCOPE_RE.test(t))) {
+  if (!SCOPE_RE || ["explore: disputedJob-poster", "explore: disputedJob-helper"].some((t) => SCOPE_RE.test(t))) {
     const disputed = await unlessLivePay(() => ensureDisputedJob(request, browser, sessions.get("poster")!, sessions.get("helper")!));
     livePay.disputedJob = disputed.livePay;
     console.log(`[messy-input] dispute fixture: ${disputed.value?.log.join("; ") ?? `not funded: ${disputed.livePay}`}`);
@@ -208,7 +208,7 @@ test.beforeAll(async ({ request, browser }) => {
     runtime.userId[a] = s.user.id;
     if (s.user.email) runtime.email[a] = s.user.email;
   }
-  // The admin-reports and admin-credential-reject sweeps open a dialog FROM a
+  // The admin-reports sweep opens a dialog FROM a
   // queue row; make sure each queue holds one (test-owned, undone in afterAll).
   adminState = await ensureMessyInputState(request, {
     poster: sessions.get("poster")!, helper: sessions.get("helper")!, admin: sessions.get("admin")!,
@@ -239,10 +239,9 @@ test.afterAll(async ({ playwright }) => {
   }
 });
 
-async function open(browser: Browser, f: { url: string; as: Account | null; beforeOpen?: (p: Page) => Promise<void>; prepare?: (p: Page) => Promise<void> }): Promise<{ ctx: BrowserContext; page: Page }> {
+async function open(browser: Browser, f: { url: string; as: Account | null; prepare?: (p: Page) => Promise<void> }): Promise<{ ctx: BrowserContext; page: Page }> {
   const ctx = await newUserContext(browser, f.as ? sessions.get(f.as)! : null);
   const page = await ctx.newPage();
-  if (f.beforeOpen) await f.beforeOpen(page);
   await page.goto(f.url);
   await settle(page);
   if (f.prepare) await f.prepare(page);
@@ -259,7 +258,6 @@ if (legHas("sweep")) test.describe("sweep every field on every form", () => {
     scoped(`sweep: ${f.name}`, async ({ browser }, info) => {
       if (APPLICANT_SWEEPS.includes(f.name)) skipWhenUnfundedLive(runtime.applicantJob, livePay.applicant, `sweep ${f.name} opens the funded applicant fixture`);
       if (PENDING_APPLICANT_SWEEPS.includes(f.name)) skipWhenUnfundedLive(fx.jobWithPendingApplicant, livePay.applicant, `sweep ${f.name} opens a funded job with a pending application`);
-      if (f.name === "admin-dispute-decide") skipWhenUnfundedLive(fx.disputedJob, livePay.disputedJob, `sweep ${f.name} opens the disputed test job`);
       const { ctx, page } = await open(browser, f);
       // Nothing the sweep types may be saved: it is not a submit, and a sweep
       // that could write would be a sweep that could store 5,000 chars of Lorem

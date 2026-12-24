@@ -1,5 +1,5 @@
 /**
- * EVERY WAIT NAMES ITS PAGE (nightly ui-sweep #4733, run 51325835834: 0 h1 while loading).
+ * EVERY WAIT NAMES ITS PAGE (weekly ui-sweep #4733, run 51325835834: 0 h1 while loading).
  *
  *   - /book/<id> held on handle_for_user, and /sponsor held on its public state, had no h1 at all;
  *   - /profile?tab=instant_book held on the switch read drew an empty main: no title, no Back, no bones.

@@ -84,7 +84,7 @@ const EXPECTED_TRANSFER_CALLS: Record<string, number> = {
   "supabase/functions/cash-out-credits/index.ts": 1,
   "supabase/functions/create-payment/index.ts": 1,
   "supabase/functions/declutter-money/index.ts": 5, // + Shops M2 shop payouts (20261018211820); + the Declutter manager's share (20261101230509, owner 11-01 manager mode); + the rest leg of a Shops 50% deposit order paid in two charges (20261107162454)
-  "supabase/functions/execute-dispute-split/index.ts": 2, // the second is the same transfer sent once under a new key, after Stripe was asked and had none (FTU-0805)
+  "supabase/functions/execute-dispute-split/index.ts": 1, // one call in a retry loop: the second try uses a new key, after Stripe was asked and had none (FTU-0805)
   "supabase/functions/process-scheduled-payouts/index.ts": 1,
   "supabase/functions/release-payout/index.ts": 1,
   "supabase/functions/_shared/chargebackClawback.ts": 1,
@@ -124,7 +124,7 @@ describe("Helpr payouts are the exact cents (FTU-0805)", () => {
       if (n > 0) found[f] = n;
     }
     expect(found).toEqual(EXPECTED_TRANSFER_CALLS);
-    expect(Object.values(found).reduce((a, b) => a + b, 0)).toBe(17); // 17: + the dispute split's new-key retry (FTU-0805); 16: + the bank-transfer fee (bankTransferSend, OWN-8, owner 2026-12-11); 15: instant-payout moves no fee any more (bank only, owner 2026-12-11); 16: + the rest leg of a Shops deposit order paid in two charges (20261107162454); 15: + the Declutter manager's share (20261101230509)
+    expect(Object.values(found).reduce((a, b) => a + b, 0)).toBe(16); // 16: + the bank-transfer fee (bankTransferSend, OWN-8, owner 2026-12-11); 15: instant-payout moves no fee any more (bank only, owner 2026-12-11); 16: + the rest leg of a Shops deposit order paid in two charges (20261107162454); 15: + the Declutter manager's share (20261101230509)
     // Every file is classified exactly once.
     for (const f of Object.keys(found)) {
       const classes = [f in HELPR_PAYOUT_SITES, f in NOT_A_JOB_PAYOUT].filter(Boolean).length;

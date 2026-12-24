@@ -1,5 +1,5 @@
 /**
- * Three pieces that had tests of their own, while nothing proved the app still mounts them (vacuity nightly #2894,
+ * Three pieces that had tests of their own, while nothing proved the app still mounts them (vacuity weekly #2894,
  * class b): the Meta Pixel's route listener, the on-the-way location watcher and the kids guides' theme covers in the
  * prerendered page. Each parent is rendered for real here; only the leaf's own work is replaced where it would reach
  * the network or the phone's location.

@@ -154,9 +154,15 @@ const fresh = () => {
   getMyWishList.mockResolvedValue(null);
   auth.user = null;
 };
-beforeEach(fresh);
+beforeEach(() => {
+  // The prices were read in late November and go stale after 30 days (PRICE_MAX_AGE_DAYS): read them on a day they are fresh.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
+  fresh();
+});
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   fresh();
 });
 

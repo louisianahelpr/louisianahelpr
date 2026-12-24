@@ -8,7 +8,6 @@
 import type { Page, Response } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { TEXTLIKE, runtime, settle, type Account } from "./harness";
-import { showCredentialRowsOf, showTestDisputes } from "./adminTestRows";
 import { SEARCH_TRIGGER } from "./searchTrigger";
 import { APPLICANT_MORE_BUTTON, APPLICANTS_PRIMARY, CANCEL_JOB_CHIP, DECLINE_BUTTON, EDIT_JOB_CHIP, MORE_BUTTON, MORE_PANEL, PRIVATE_NOTE_BUTTON } from "./applicantCardNames";
 
@@ -17,8 +16,6 @@ export interface FormSpec {
   url: string;
   /** null = signed out */
   as: Account | null;
-  /** Set up this page's routes before its first request (adminTestRows.ts). */
-  beforeOpen?: (page: Page) => Promise<void>;
   /** Get from the URL to the form itself (e.g. press "Start from scratch"). */
   prepare?: (page: Page) => Promise<void>;
   /** Error screens this address SHOULD show (errorScreens.ts names): only a page that is itself an error page. */
@@ -26,8 +23,6 @@ export interface FormSpec {
   /** Inventory files this form exercises. */
   covers: string[];
 }
-
-const showTestCredentialRows = (page: Page) => showCredentialRowsOf(page, () => runtime.userId.helper);
 
 const pressIfPresent = async (page: Page, name: RegExp) => {
   const b = page.getByRole("button", { name }).first();
@@ -301,7 +296,7 @@ const SEED_BANNED_EMAIL = "helpr-seed-banned-0912@mailinator.com";
 
 /**
  * /admin?view=people opens an account's profile dialog from `?user=<user_id>` (AdminUsers.tsx, the deep link admin
- * notifications use). Not the search box: the list hides test accounts (owner rule, adminTestRows.test.ts) and every
+ * notifications use). Not the search box: the list hides test accounts (owner rule) and every
  * account here is one. The id is read from the page's own `profiles` answers, so any seeded account resolves by email.
  */
 const openAdminUserByEmail = (email: string) => async (page: Page) => {
@@ -566,33 +561,6 @@ export const FORMS: FormSpec[] = [
     name: "admin-user-notes", url: "/admin?view=people&tab=all&test=show", as: "admin",
     prepare: async (page) => { await openAdminUserByEmail(emailFor("poster"))(page); },
     covers: ["src/components/admin/AdminUserNotes.tsx"],
-  },
-  {
-    // Reject renders only on a pending credential WITH a document
-    // (AdminCredentialQueue.tsx). ensureMessyInputState (harness.ts) attaches
-    // one to the helper's own pending credential for the run — prod's only
-    // queue row on 2026-09-23 had none, so the row rendered with no actions.
-    name: "admin-credential-reject", url: "/admin?view=credentials", as: "admin",
-    beforeOpen: showTestCredentialRows,
-    prepare: async (page) => {
-      await recoverAdminGate(page);
-      const reject = page.getByRole("button", { name: /^reject$/i }).first();
-      await reject.waitFor({ timeout: 20_000 });
-      await reject.click();
-      await page.getByRole("textbox", { name: /credential rejection reason/i }).waitFor({ timeout: 10_000 });
-    },
-    covers: ["src/components/admin/AdminCredentialQueue.tsx", "src/components/admin/credentialQueue/ExpiryField.tsx"],
-  },
-  {
-    name: "admin-dispute-decide", url: "/admin?view=disputes", as: "admin",
-    beforeOpen: showTestDisputes,
-    prepare: async (page) => {
-      await recoverAdminGate(page);
-      const decide = page.getByRole("button", { name: /decide outcome/i }).first();
-      await decide.waitFor({ timeout: 15_000 });
-      await decide.click();
-    },
-    covers: ["src/components/admin/adminDisputes/DisputeCard.tsx"],
   },
   {
     // Only a profile carrying a real user_violations row shows "Reverse this
@@ -1064,6 +1032,10 @@ export const GAPS: Record<string, string> = {
   // contact-leak trigger on title/description) as pinned by src/test/pglite/shopsItems.pglite.mjs.
   "src/components/shops/ShopItemEditor.tsx": "behind the 'shops' switch (off); field rules pinned by src/test/pglite/shopsItems.pglite.mjs; FORMS sweep owed once on for testers",
   "src/components/shops/ShopItemOptionsEditor.tsx": "behind the 'shops' switch (testers only); option names and choices, prices (the shop item price range) and stock (0-9999) pinned by src/test/pglite/shopsItemVariants.pglite.mjs and src/components/shops/shopVariantsScreens.test.tsx; FORMS sweep owed once on for testers",
+  // Admin queues: test rows never show to an admin (owner rule), so no sweep can reach these forms.
+  "src/components/admin/AdminCredentialQueue.tsx": "the admin queue hides every test account's row by owner rule, so the sweep has no row to open and must not touch a real one (#2353 stays open for this form)",
+  "src/components/admin/credentialQueue/ExpiryField.tsx": "the admin queue hides every test account's row by owner rule, so the sweep has no row to open and must not touch a real one (#2353 stays open for this form)",
+  "src/components/admin/adminDisputes/DisputeCard.tsx": "the admin queue hides every test account's row by owner rule, so the sweep has no row to open and must not touch a real one (#2353 stays open for this form)",
   // Custom orders (20261106202917 / 20261106205852): the request sheet and the shop's price form.
   "src/components/shops/ShopDigitalBuy.tsx": "behind the 'shops' switch (testers only); the billing address (street 3-120, city 2-60, a US state, a 5-digit ZIP) is refused by shop-checkout buy_digital (parseBillingAddress), pinned by src/test/edge/shop-checkout-digital.test.ts; FORMS sweep owed once on for testers",
   "src/components/shops/ShopDigitalOrder.tsx": "behind the 'shops' switch (testers only); the problem report (broken / not as described, a note of 1-500 characters, contact-leak check) is refused by shops_report_digital_problem, pinned by src/test/pglite/shopsDigitalCheckout.pglite.mjs; FORMS sweep owed once on for testers",

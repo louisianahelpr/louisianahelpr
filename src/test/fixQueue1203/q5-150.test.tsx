@@ -3,13 +3,16 @@
  * One test per finding, named by its id. Copy findings read the source files, so a change to the words is caught
  * whichever chunk loads them.
  *
- * @mutate src/pages/explore/Explore.tsx |   if (user && !switchesSettled) return <RouteSuspenseFallback heading={wordInLang("nav.explore", "Explore")} />; |
+ * @mutate src/pages/explore/Explore.tsx |   if (user && !switchesSettled) return null; |
+ * @mutate src/components/RouteSuspenseFallback.tsx |     <RouteSuspenseFallback heading={heading} /> |
+ * @mutate src/App.tsx | <RedirectWait heading={wordInLang("nav.explore", "Explore")}><ExploreRedirect /></RedirectWait> | <ExploreRedirect />
  * @mutate src/components/RouteSuspenseFallback.tsx |     {heading && <h1 className="sr-only">{heading}</h1>} |
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { render, cleanup } from "@testing-library/react";
+import { RedirectWait } from "@/components/RouteSuspenseFallback";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 const read = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8");
@@ -43,7 +46,7 @@ function renderExplore() {
   return render(
     <MemoryRouter initialEntries={["/explore"]}>
       <Routes>
-        <Route path="/explore" element={<Explore />} />
+        <Route path="/explore" element={<RedirectWait heading="Explore"><Explore /></RedirectWait>} />
         <Route path="*" element={<Where />} />
       </Routes>
     </MemoryRouter>,
@@ -116,12 +119,16 @@ describe("Q5-150 /explore", () => {
     expect(getByRole("status").textContent).toBe("ExploreLoading…");
     expect(getByRole("heading", { level: 1 }).className).toBe("sr-only");
     expect([...container.querySelectorAll("h1, span")].every((el) => el.className === "sr-only")).toBe(true);
+    // The real route draws that wait beside the forward.
+    expect(readFileSync(path.resolve(process.cwd(), "src/App.tsx"), "utf8")).toContain(
+      '<RedirectWait heading={wordInLang("nav.explore", "Explore")}><ExploreRedirect /></RedirectWait>',
+    );
     // The switch answers: Explore opens Declutter, never Jobs.
     sw.settled = true;
     rerender(
       <MemoryRouter initialEntries={["/explore"]}>
         <Routes>
-          <Route path="/explore" element={<Explore />} />
+          <Route path="/explore" element={<RedirectWait heading="Explore"><Explore /></RedirectWait>} />
           <Route path="*" element={<Where />} />
         </Routes>
       </MemoryRouter>,

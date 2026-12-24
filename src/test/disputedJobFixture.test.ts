@@ -95,7 +95,7 @@ describe("messy-input builds the dispute fixture before reading fixtures", () =>
     const resolveAt = spec.indexOf("fx = await resolveFixtures(");
     expect(ensure).toBeGreaterThan(-1);
     expect(resolveAt).toBeGreaterThan(ensure);
-    expect(spec).toContain('["explore: disputedJob-poster", "explore: disputedJob-helper", "sweep: admin-dispute-decide"]');
+    expect(spec).toContain('["explore: disputedJob-poster", "explore: disputedJob-helper"]');
   });
   it("the explores it feeds are still generated (floor)", () => {
     expect(spec).toContain('["disputedJob", "poster"]');

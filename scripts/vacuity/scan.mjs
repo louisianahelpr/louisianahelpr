@@ -342,7 +342,8 @@ function dynamicLocalImports(rel) {
   return out;
 }
 
-export function scanMountWiring() {
+/** `rendered` stands in for "every module a test renders": the guard passes one to prove the scan of the real tree still finds a gap. */
+export function scanMountWiring({ rendered } = {}) {
   const all = srcFiles();
   const tests = all.filter(isTest);
   const prod = all.filter((f) => !isTest(f));
@@ -396,7 +397,7 @@ export function scanMountWiring() {
     }
   }
 
-  return findMountGaps(mountedBy, renderedByTests);
+  return findMountGaps(mountedBy, rendered ?? renderedByTests);
 }
 
 /**

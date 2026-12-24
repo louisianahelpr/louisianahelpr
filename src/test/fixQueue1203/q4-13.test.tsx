@@ -86,6 +86,9 @@ const read = (f: string) => readFileSync(resolve(ROOT, f), "utf8");
 const AMAZON = "https://www.amazon.com/dp/B000000009?tag=louisianahelpr-20";
 
 beforeEach(() => {
+  // The prices were read in late November and go stale after 30 days (PRICE_MAX_AGE_DAYS): read them on a day they are fresh.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
   window.localStorage.clear();
   resetGiftListForTests();
   resetHintsForTests();
@@ -96,7 +99,10 @@ beforeEach(() => {
   fail.n = 0;
   fail.calls = 0;
 });
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const mine = () => render(<MemoryRouter><GiftGuideMyList /></MemoryRouter>);
 

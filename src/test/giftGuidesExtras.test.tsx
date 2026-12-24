@@ -19,7 +19,7 @@
  * @mutate src/content/giftGuideCatalog.ts |     loaded.set(slug, { picks: picks.map(toPick).map(typed).map(withDupe), | loaded.set(slug, { picks: [],
  */
 import { KIDS_THEME_GUIDES_1124, isLiveGuide } from "@/content/giftGuideLive.mjs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { PickChunk } from "@/content/giftGuidePicks";
@@ -60,7 +60,15 @@ const tapHeart = async (heart: Element) => {
 };
 
 
-afterEach(cleanup);
+beforeEach(() => {
+  // The prices were read in late November and go stale after 30 days (PRICE_MAX_AGE_DAYS): read them on a day they are fresh.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 /** Each guide's researched chunk, as generated (PERF split 11-18: one lazy file per guide), and every chunk loaded. */
 const RESEARCHED_PICKS: Record<string, PickChunk["picks"]> = Object.fromEntries(

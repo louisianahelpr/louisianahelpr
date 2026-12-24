@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { wordInLang } from "@/lib/i18n/inLang";
 /**
  * Per-route Suspense fallback. Rendered while a lazy() route chunk is
@@ -28,6 +29,18 @@ export const RouteSuspenseFallback = ({ heading }: { heading?: string } = {}) =>
     {heading && <h1 className="sr-only">{heading}</h1>}
     <span className="sr-only">{wordInLang("home.loading", "Loading…")}</span>
   </div>
+);
+
+/**
+ * A route that only forwards (/explore) but must first wait for an answer: the forward draws nothing, and this draws the
+ * named wait beside it until the forward leaves the route. The route table reads through it (parseAppRoutes), so the
+ * page inside still has to be a pure <Navigate>.
+ */
+export const RedirectWait = ({ heading, children }: { heading: string; children: ReactNode }) => (
+  <>
+    {children}
+    <RouteSuspenseFallback heading={heading} />
+  </>
 );
 
 export default RouteSuspenseFallback;

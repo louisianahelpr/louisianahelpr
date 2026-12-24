@@ -57,6 +57,7 @@ const NOT_FROM_A_REVIEW: Record<string, string> = {
   Q2805: "Builder 2's own prod measurement of export_my_data (11-14); \"lh-authz-rls review\" names the review its rebuild needs, not a filed finding",
   Q2792: "check:changed a11y-prod sweep 11-10 (lead); \"Review\" is the completed job page's card button whose axe label mismatches, not a filed review finding",
   Q2759: "owner requests 11-05 and the share-profile audit (tagged auditor@71bf37a714 by letter); \"review\" is the profile's member reviews (hide one between a person's own accounts), not a filed review finding",
+  Q2906: "the nightly sweep causes read from the red runs' logs (2026-12-23); \"profile-review-reply\" and \"review-public-response\" are the names of sweep forms, not a filed review finding",
   Q2760: "share-profile audit 2026-11-05 M2 M3 L3 L4 L6 L8 (Builder 2); \"reviews\" is the public profile's member reviews section, not a filed review finding",
   Q2742: "Builder 3's own prod measurement of get_jobs_for_my_applications (11-05); \"lh-authz-rls review\" names the review its fix needed before queueing, not a filed finding",
   Q2707: "the audit's POST-SPEED2 speed item (lead 10-30); \"content-review cards\" is the admin screen whose photos keep their originals, not a filed finding",

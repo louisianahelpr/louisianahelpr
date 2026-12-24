@@ -183,6 +183,8 @@ export function parseAppRoutes(appSrc = readFileSync(resolve(REPO, "src/App.tsx"
       .replace(/^routeEl\(([\s\S]*)\)$/, "$1")
       // F071 (owner 11-09): /explore is open to guests too (<ProtectedRoute allowGuest>); still the same redirect.
       .replace(/^<ProtectedRoute(?:\s+(?:allowGuest|fullProfile))*>([\s\S]*)<\/ProtectedRoute>$/, "$1")
+      // The named wait beside a forward: it draws words for a screen reader only, and the page inside must still be a pure redirect.
+      .replace(/^<RedirectWait heading=\{[^{}]*\}>([\s\S]*)<\/RedirectWait>$/, "$1")
       .trim();
     // Q2258: a page component is a redirect only when its module renders nothing but a <Navigate>.
     const only = /^<(\w+)\s*\/>$/.exec(page);

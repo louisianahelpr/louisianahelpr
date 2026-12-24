@@ -39,7 +39,7 @@ const url = (f: string) => pathToFileURL(join(process.cwd(), "scripts", "vacuity
 type Gap = { module: string; parents: string[] };
 type Graph = Map<string, Set<string>>;
 let findMountGaps: (mountedBy: Graph, renderedByTests: Graph, depth?: number, roots?: Set<string>) => Gap[];
-let scanMountWiring: () => Gap[];
+let scanMountWiring: (opts?: { rendered?: Graph }) => Gap[];
 
 beforeAll(async () => {
   ({ findMountGaps, scanMountWiring } = await import(/* @vite-ignore */ url("scan.mjs")));
@@ -109,11 +109,18 @@ describe("mount-wiring depth", () => {
     const gaps = real().map((g) => g.module);
     for (const mod of ["SignedInChrome", "AppLockGate", "ErrorBoundary", "ForceUpdateGate", "RouteErrorBoundary"])
       expect(gaps).not.toContain(`src/components/${mod}.tsx`);
+    // Other tests may cover those five by rendering a parent, so also ask with one of them the only module a test
+    // renders: then nothing but the real APP_ROOTS list can clear it.
+    const mod = "src/components/SignedInChrome.tsx";
+    expect(scanMountWiring({ rendered: new Map([[mod, new Set(["t"])]]) }).map((g) => g.module)).toEqual([]);
   }, 120_000);
 
-  it("on the real tree SellItForMe is not a gap, and the scan still finds gaps", () => {
+  it("on the real tree SellItForMe is not a gap, and the scan reads the real tree", () => {
     const gaps = real();
-    expect(gaps.length).toBeGreaterThan(2); // 3 on 2026-11-05 (the 3 baselined), once lazy and hook edges counted and DashboardGuest is rendered
+    // The tree can honestly hold no gap, so an empty list proves nothing: with SellItForMe the only module a test
+    // renders, the same scan of the same tree must report it (none of its real parents is covered).
+    const mod = "src/components/declutter/SellItForMe.tsx";
+    expect(scanMountWiring({ rendered: new Map([[mod, new Set(["t"])]]) }).map((g) => g.module)).toEqual([mod]);
     expect(gaps.map((g) => g.module)).not.toContain("src/components/declutter/SellItForMe.tsx");
   }, 120_000);
 

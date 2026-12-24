@@ -44,6 +44,7 @@ import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { holdUnlessPayable } from "../_shared/livePayoutHold.ts";
 import { modeFromLivemode, storedStripeMode, type StripeMode } from "../_shared/stripeMode.ts";
 import { keptTipNotice } from "./heldTipNotice.ts";
+import { tipLeftToSend } from "./tipLeftToSend.ts";
 // seed-policy: the only jobs read here (JOB-399) names the job in the Helpr's tip notice; every alert in this file is a
 // Stripe transfer vs tip_hold_redrives mismatch that needs the same hand fix for a test tip as for a real one.
 
@@ -123,11 +124,12 @@ async function markReversed(supabase: Db, tipId: string, reversalId: string): Pr
   });
 }
 
-async function notifyKept(supabase: Db, helperId: string, jobId: string | null, tipperId: string | null, tipId: string, wasWaitingForBank = false): Promise<void> {
+async function notifyKept(supabase: Db, helperId: string, jobId: string | null, tipperId: string | null, tipId: string, wasWaitingForBank = false, sentCents?: number): Promise<void> {
   const tipperName = await memberDisplayNameOf(supabase, tipperId, helperId, "Someone");
   const { data: tip } = await supabase.from("tips").select("amount").eq("id", tipId).maybeSingle();
   const { data: job } = jobId ? await supabase.from("jobs").select("title").eq("id", jobId).maybeSingle() : { data: null };
-  const amount = tip?.amount == null ? null : Number(tip.amount);
+  // Refunds or an earlier part re-pay can leave less than the tip: the Helpr is told what they get.
+  const amount = tip?.amount == null ? null : Math.min(Number(tip.amount), (sentCents ?? Infinity) / 100);
   const notice = keptTipNotice(tipperName, tipId, amount, (job?.title as string | undefined) ?? null, wasWaitingForBank);
   await insertNotifications(supabase, {
     user_id: helperId,
@@ -432,6 +434,50 @@ async function backToWaiting(supabase: Db, tipId: string, reason?: string, clear
     .eq("tip_id", tipId).eq("status", "repaying").select("tip_id");
 }
 
+/**
+ * A tip can be part refunded after it was sent and before the hold took it back: no refund event comes later to lower its
+ * row. So every NEW transfer asks Stripe first, and a lower amount is on the row before any money moves. Returns what is
+ * left of the tip itself (for the notice), or null when nothing may be sent now.
+ */
+async function lowerToWhatIsLeft(
+  stripe: Stripe, supabase: Db, r: RedriveRow,
+  jobTip: { amount?: unknown; stripe_payment_intent_id?: unknown } | null, repayIds: string[], out: RedriveResult,
+): Promise<number | null> {
+  let left: { send: number; tipLeft: number };
+  try {
+    let cents = Math.round(Number(jobTip?.amount) * 100);
+    let piId = jobTip?.stripe_payment_intent_id;
+    let paidOut: string | null = null;
+    if (r.tip_source === "delivery") {
+      const { data, error } = await supabase.from("helpr_task_tips").select("tip_cents, stripe_payment_intent_id, payout_transfer_id").eq("id", r.tip_id).maybeSingle();
+      if (error) throw new Error(error.message);
+      cents = Number(data?.tip_cents);
+      piId = data?.stripe_payment_intent_id;
+      paidOut = (data?.payout_transfer_id as string | null | undefined) ?? null;
+    }
+    if (typeof piId !== "string" || !piId || !(cents > 0)) throw new Error("its payment or amount is not on the tip");
+    left = await tipLeftToSend(stripe, { id: r.tip_id, cents, stored: r.amount_cents, piId, transferIds: [r.transfer_id, paidOut, ...repayIds] });
+  } catch (err) {
+    // No money moved and nothing was refused: it waits, and nobody is asked to pay it by hand.
+    await backToWaiting(supabase, r.tip_id, `refunds_unread: ${message(err)}`);
+    out.defects.push(`tip ${r.tip_id}: what refunds left of it could not be read: ${message(err)}`);
+    return null;
+  }
+  if (left.send >= r.amount_cents) return left.tipLeft;
+  const none = left.send <= 0;
+  const { data: lowered, error: lowerErr } = await supabase.from("tip_hold_redrives")
+    .update({ ...(none ? { status: "cancelled", failure_reason: "refunded" } : { amount_cents: left.send }), updated_at: nowIso() })
+    .eq("tip_id", r.tip_id).eq("status", "repaying").eq("amount_cents", r.amount_cents).select("tip_id");
+  if (lowerErr || !lowered?.length) {
+    // Left 'repaying': the next run takes it over and works it out again.
+    out.defects.push(`tip ${r.tip_id}: refunds leave ${left.send}c of its ${r.amount_cents}c, not recorded: ${lowerErr?.message ?? "matched 0 rows"}`);
+    return null;
+  }
+  if (none) return null;
+  r.amount_cents = left.send;
+  return left.tipLeft;
+}
+
 async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: RedriveResult, now: number): Promise<boolean> {
   // Re-checked under the claim: a hold placed since the read stops it.
   const hold = await checkPayoutHold(supabase, r.helper_id);
@@ -457,13 +503,16 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
   const isDelivery = r.tip_source === "delivery";
   const { data: tipRow } = isDelivery
     ? { data: null }
-    : await supabase.from("tips").select("job_id, tipper_id").eq("id", r.tip_id).maybeSingle();
+    : await supabase.from("tips").select("job_id, tipper_id, amount, stripe_payment_intent_id").eq("id", r.tip_id).maybeSingle();
   const group = `tip_${r.tip_id}`;
   let transfer: Stripe.Transfer | undefined;
+  let tipLeft = Infinity;
   try {
     const prior = await stripe.transfers.list({ transfer_group: group, limit: 10 });
     const repays = (prior?.data ?? []).filter((t) => t.metadata?.type === "tip_hold_repay" && t.metadata?.tip_id === r.tip_id);
-    transfer = repays.find((t) => !t.reversed);
+    // Only the newest (Stripe lists newest first) can be this claim's own unrecorded one. The one the row names is the
+    // transfer the money came back FROM: a part dispute leaves it "not reversed", and it is not a new payment.
+    transfer = repays.slice(0, 1).find((t) => !t.reversed && t.id !== r.transfer_id);
     // JOB-379: a re-payment a chargeback took back, then won, is sent again on a NEW key (the old one would replay it).
     const takenBack = repays.length;
     if (!transfer) {
@@ -504,9 +553,12 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
         else out.waiting++;
         return false;
       }
+      const left = await lowerToWhatIsLeft(stripe, supabase, r, tipRow, repays.map((t) => t.id), out);
+      if (left === null) return false;
+      tipLeft = left;
     }
     // The amount is in the key: a try Stripe refused (no balance) is followed by a smaller one after a part refund, and
-    // Stripe refuses one key with two amounts. It cannot change while the row is 'repaying'.
+    // Stripe refuses one key with two amounts. While the row is 'repaying' only lowerToWhatIsLeft changes it, just above.
     transfer ??= await stripe.transfers.create(
       {
         amount: r.amount_cents,
@@ -565,7 +617,7 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
   }
   // The same notice as a kept tip (it was insertNotifications with the same row, inline). A delivery tip's
   // Helpr was told when it was paid (helpr_task_tip_paid).
-  if (!isDelivery) await notifyKept(supabase, r.helper_id, (tipRow?.job_id as string | undefined) ?? null, (tipRow?.tipper_id as string | undefined) ?? null, r.tip_id, r.held_for === "no_bank");
+  if (!isDelivery) await notifyKept(supabase, r.helper_id, (tipRow?.job_id as string | undefined) ?? null, (tipRow?.tipper_id as string | undefined) ?? null, r.tip_id, r.held_for === "no_bank", Math.min(tipLeft, transfer.amount ?? Infinity));
   return true;
 }
 

@@ -1041,6 +1041,16 @@ describe("process-scheduled-payouts edge function", () => {
       scenario.reads.chargeback_clawbacks = { rows: [] };
       scenario.reads.tip_hold_redrives = { rows: [] };
       scenario.reads.payout_holds = { rows: [] };
+      scenario.reads.helpr_task_tips = { rows: [{ tip_cents: 1500, stripe_payment_intent_id: "pi_tip", payout_transfer_id: null }] };
+      tipPayment(0);
+    };
+    // A $15.00 tip with an 80c card fee, sent whole to the Helpr as tr_tip; the hold then took all of tr_tip back.
+    const tipPayment = (amount_refunded: number, feeBack = 0) => {
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({
+        id: "pi_tip",
+        latest_charge: { id: "ch_tip", amount: 1580, amount_refunded, transfer: "tr_tip", application_fee_amount: 80, application_fee: { id: "fee_1", amount_refunded: feeBack } },
+      });
+      stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_tip", amount: 1580, amount_reversed: 1580 });
     };
     const heldTip = (over: Record<string, unknown> = {}) => ({
       tip_id: "tip-1", helper_id: "helper-1", transfer_id: "tr_tip", amount_cents: 1500, status: "reversed",
@@ -1051,7 +1061,7 @@ describe("process-scheduled-payouts edge function", () => {
     const alerts = () => slackAlerts as Array<{ severity?: string; title: string; message: string }>;
     const repayReady = () => {
       scenario.reads.profiles = { rows: [{ stripe_account_id: "acct_helper" }] };
-      scenario.reads.tips = { rows: [{ job_id: "job-1" }] };
+      scenario.reads.tips = { rows: [{ job_id: "job-1", amount: 15, stripe_payment_intent_id: "pi_tip" }] };
       stripeMock.transfers.list.mockResolvedValue({ data: [] });
     };
 
@@ -1089,6 +1099,137 @@ describe("process-scheduled-payouts edge function", () => {
       await runCron();
       const claim = scenario.writes.find((w) => w.table === "tip_hold_redrives" && (w.payload as Record<string, unknown>).status === "repaying");
       expect(claim?.filters).toContainEqual(expect.objectContaining({ op: "eq", column: "amount_cents", value: 1500 }));
+    });
+
+    // A tip already sent, part refunded, and only then taken back by a hold: no refund event comes after the hold to
+    // lower its row, so the re-pay itself asks Stripe what the refunds leave (plus our card fee, which Stripe collects
+    // from the Helpr's own transfer and which the full reversal took from them a second time).
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | r.amount_cents = left.send; | void 0;
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | if (left.send >= r.amount_cents) return left.tipLeft; | if (left) return left.tipLeft;
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | paidOut, ...repayIds] | paidOut]
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | (sentCents ?? Infinity) / 100 | Infinity
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | Math.min(tipLeft, transfer.amount ?? Infinity) | transfer.amount
+    // @mutate supabase/functions/_shared/tipLeftToSend.ts | left -= t.amount - (t.amount_reversed ?? 0) - feeOurs; | left -= Math.max(0, t.amount - (t.amount_reversed ?? 0) - feeOurs);
+    it.each([
+      ["nothing refunded: all of it", "job", 0, 0, 1580, 1500],
+      ["the refund only used up the card fee", "job", 80, 0, 1580, 1500],
+      ["400 refunded: 1180 of the tip is left", "job", 400, 0, 1260, 1180],
+      ["400 refunded and the fee given back to them", "job", 400, 80, 1180, 1180],
+      ["a delivery tip, 400 refunded", "delivery", 400, 0, 1260, null],
+    ])("a held tip that was part refunded before the hold is re-paid only what is left: %s", async (_why, tip_source, refunded, feeBack, sent, told) => {
+      seedNoJobs();
+      scenario.reads.tip_hold_redrives = { rows: [heldTip({ tip_source, amount_cents: 1580 })] };
+      repayReady();
+      tipPayment(refunded, feeBack);
+      stripeMock.transfers.create.mockResolvedValue({ id: "tr_repay", amount: sent });
+      await runCron();
+      expect(stripeMock.transfers.create).toHaveBeenCalledTimes(1);
+      expect(stripeMock.transfers.create).toHaveBeenCalledWith(expect.objectContaining({ amount: sent }), { idempotencyKey: `tip-hold-repay-tip-1-${sent}c` });
+      // The row says it first, pinned to the claim and to the amount it was read at.
+      const lowered = tipUpdates().filter((w) => "amount_cents" in (w.payload as Record<string, unknown>));
+      expect(lowered.map((w) => (w.payload as Record<string, unknown>).amount_cents)).toEqual(sent === 1580 ? [] : [sent]);
+      for (const w of lowered) {
+        expect(w.filters).toContainEqual(expect.objectContaining({ column: "status", value: "repaying" }));
+        expect(w.filters).toContainEqual(expect.objectContaining({ column: "amount_cents", value: 1580 }));
+      }
+      expect(tipUpdates().pop()?.payload).toMatchObject({ status: "repaid", repay_transfer_id: "tr_repay" });
+      const notices = scenario.writes.filter((w) => w.table === "notifications").map((w) => JSON.stringify(w.payload));
+      expect(notices).toHaveLength(told === null ? 0 : 1);
+      if (told !== null) expect(notices[0]).toContain(`tipped you $${(told / 100).toFixed(2)}"`);
+    });
+
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | if (none) return null; | void 0;
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | none ? { status: "cancelled", failure_reason: "refunded" } | none ? { status: "reversed" }
+    // @mutate supabase/functions/_shared/tipLeftToSend.ts | if (tipLeft <= 0) return { send: 0, tipLeft: 0 }; | void 0;
+    it.each([
+      ["nothing of the payment is left", () => tipPayment(1580)],
+      ["the Helpr already holds more than what is left", () => {
+        tipPayment(1000);
+        stripeMock.transfers.retrieve.mockResolvedValue({ id: "tr_tip", amount: 1580, amount_reversed: 500 });
+      }],
+      ["an earlier re-pay they still hold uses it up", () => {
+        tipPayment(1000);
+        stripeMock.transfers.retrieve.mockImplementation(async (id: string) => id === "tr_r1" ? { id, amount: 700, amount_reversed: 0 }
+          : id === "tr_r2" ? { id, amount: 100, amount_reversed: 100 } : { id, amount: 1580, amount_reversed: 1580 });
+        stripeMock.transfers.list.mockResolvedValue({ data: [
+          { id: "tr_r2", amount: 100, amount_reversed: 100, reversed: true, metadata: { type: "tip_hold_repay", tip_id: "tip-1" } },
+          { id: "tr_r1", amount: 700, amount_reversed: 0, reversed: false, metadata: { type: "tip_hold_repay", tip_id: "tip-1" } },
+        ] });
+      }],
+    ])("a held tip with nothing left to send is closed, never sent: %s", async (_why, arrange) => {
+      seedNoJobs();
+      scenario.reads.tip_hold_redrives = { rows: [heldTip({ amount_cents: 1580 })] };
+      repayReady();
+      arrange();
+      stripeMock.transfers.create.mockResolvedValue({ id: "tr_repay" });
+      await runCron();
+      expect(stripeMock.transfers.create).not.toHaveBeenCalled();
+      expect(tipUpdates().pop()?.payload).toMatchObject({ status: "cancelled" });
+      expect(scenario.writes.some((w) => w.table === "notifications")).toBe(false);
+    });
+
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | await backToWaiting(supabase, r.tip_id, `refunds_unread: ${message(err)}`);\n    out.defects.push(`tip ${r.tip_id}: what refunds left of it could not be read: ${message(err)}`);\n    return null; | return Infinity;
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | if (typeof piId !== "string" \|\| !piId \|\| !(cents > 0)) throw | if (false) throw
+    it.each([
+      ["Stripe cannot be asked", () => stripeMock.paymentIntents.retrieve.mockRejectedValue(new Error("no such payment"))],
+      ["Stripe shows no charge", () => stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: null })],
+      ["the tip names no payment", () => { scenario.reads.tips = { rows: [{ job_id: "job-1", amount: 15, stripe_payment_intent_id: null }] }; }],
+    ])("a held tip whose payment cannot be read waits, and nobody is asked to pay it by hand: %s", async (_why, arrange) => {
+      seedNoJobs();
+      scenario.reads.tip_hold_redrives = { rows: [heldTip()] };
+      repayReady();
+      arrange();
+      stripeMock.transfers.create.mockResolvedValue({ id: "tr_repay" });
+      const res = await runCron();
+      expect(stripeMock.transfers.create).not.toHaveBeenCalled();
+      expect(tipUpdates().pop()?.payload).toMatchObject({ status: "reversed" });
+      expect(alerts().some((a) => /could not be re-paid/.test(a.title))).toBe(false);
+      expect(JSON.stringify(await json(res))).toContain("what refunds left of it");
+    });
+
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | if (lowerErr \|\| !lowered?.length) { | if (false) {
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | .eq("amount_cents", r.amount_cents).select("tip_id"); | .select("tip_id");
+    it("a held tip whose lowered amount is not recorded is not sent", async () => {
+      seedNoJobs();
+      scenario.reads.tip_hold_redrives = { rows: [heldTip({ amount_cents: 1580 })] };
+      repayReady();
+      tipPayment(400);
+      scenario.writeOverrides = [{ table: "tip_hold_redrives", op: "update", when: (p) => "amount_cents" in p, rows: [] }];
+      stripeMock.transfers.create.mockResolvedValue({ id: "tr_repay" });
+      await runCron();
+      expect(stripeMock.transfers.create).not.toHaveBeenCalled();
+    });
+
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | (data?.payout_transfer_id as string \| null \| undefined) ?? null | null
+    it("a delivery tip counts what the Helpr still holds of its first payout, which the row no longer names", async () => {
+      seedNoJobs();
+      scenario.reads.tip_hold_redrives = { rows: [heldTip({ tip_source: "delivery", transfer_id: "tr_r1" })] };
+      repayReady();
+      scenario.reads.helpr_task_tips = { rows: [{ tip_cents: 1500, stripe_payment_intent_id: "pi_tip", payout_transfer_id: "tr_paid" }] };
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_tip", latest_charge: { id: "ch_tip", amount: 1580, amount_refunded: 380, transfer: null } });
+      stripeMock.transfers.retrieve.mockImplementation(async (id: string) => id === "tr_paid" ? { id, amount: 1500, amount_reversed: 500 } : { id, amount: 500, amount_reversed: 500 });
+      stripeMock.transfers.create.mockResolvedValue({ id: "tr_repay", amount: 200 });
+      await runCron();
+      // 1200 of the tip is left and they hold 1000 of it.
+      expect(stripeMock.transfers.create).toHaveBeenCalledWith(expect.objectContaining({ amount: 200 }), expect.anything());
+    });
+
+    // A second dispute took back only 500c of an earlier re-pay and we won it: Stripe still lists that re-pay as not
+    // (fully) reversed, but the row names it as the transfer the money came back from, so the 500c is sent anew.
+    // @mutate supabase/functions/_shared/heldTipRepay.ts |  && t.id !== r.transfer_id); | );
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | repays.slice(0, 1).find( | repays.find(
+    it("a re-pay the row already took money back from is never mistaken for the new one", async () => {
+      seedNoJobs();
+      scenario.reads.tip_hold_redrives = { rows: [heldTip({ transfer_id: "tr_r1", amount_cents: 500 })] };
+      repayReady();
+      stripeMock.transfers.list.mockResolvedValue({ data: [
+        { id: "tr_r1", amount: 1500, amount_reversed: 500, reversed: false, metadata: { type: "tip_hold_repay", tip_id: "tip-1" } },
+      ] });
+      stripeMock.transfers.create.mockResolvedValue({ id: "tr_r2", amount: 500 });
+      await runCron();
+      expect(stripeMock.transfers.create).toHaveBeenCalledWith(expect.objectContaining({ amount: 500 }), { idempotencyKey: "tip-hold-repay-tip-1-1-500c" });
+      expect(tipUpdates().pop()?.payload).toMatchObject({ status: "repaid", repay_transfer_id: "tr_r2" });
+      expect(JSON.stringify(scenario.writes.find((w) => w.table === "notifications")?.payload)).toContain("tipped you $5.00");
     });
 
     // Q2459: a Declutter delivery tip (helpr_task_tips, tip_source 'delivery') rides the same ledger. It has
@@ -1201,7 +1342,7 @@ describe("process-scheduled-payouts edge function", () => {
       expect(a?.message).toMatch(/NOT pay it by hand/);
     });
 
-    // @mutate supabase/functions/_shared/heldTipRepay.ts | transfer = repays.find((t) => !t.reversed); | transfer = undefined;
+    // @mutate supabase/functions/_shared/heldTipRepay.ts | transfer = repays.slice(0, 1).find((t) => !t.reversed && t.id !== r.transfer_id); | transfer = undefined;
     it("Q1222: a re-pay Stripe already holds (a run died after the transfer) is adopted, never sent twice", async () => {
       seedNoJobs();
       scenario.reads.tip_hold_redrives = { rows: [heldTip({ status: "repaying" })] };

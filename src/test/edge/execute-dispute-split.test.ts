@@ -1806,7 +1806,7 @@ describe("execute-dispute-split edge function", () => {
     const keyUsed = () => Object.assign(new Error("Keys for idempotent requests can only be used with the same parameters"), { type: "StripeIdempotencyError", statusCode: 400 });
     const transferCalls = () => stripeMock.transfers.create.mock.calls as unknown as Array<[{ amount: number }, { idempotencyKey: string }]>;
 
-    // @mutate supabase/functions/execute-dispute-split/index.ts |         if (!isKeyUsedForAnotherRequest(first)) throw first; |         throw first;
+    // @mutate supabase/functions/execute-dispute-split/index.ts | if (key !== transferKey \|\| !isKeyUsedForAnotherRequest(refused)) throw refused; | throw refused;
     it("a key Stripe already used for another amount, with no earlier transfer: pays once under a key naming the amount (FTU-0805)", async () => {
       seedExecutable(scenario, { helperShare: 0.6 });
       stripeMock.transfers.create.mockRejectedValueOnce(keyUsed());
@@ -1820,8 +1820,19 @@ describe("execute-dispute-split edge function", () => {
       expect(scenario.writes!.filter((w) => w.table === "payout_transfers" && w.op === "insert")).toHaveLength(1);
     });
 
-    // @mutate supabase/functions/execute-dispute-split/index.ts | if (!earlier \|\| earlier.has_more \|\| earlier.data.some(carriesThisSplit)) throw first; | if (!earlier) throw first;
-    // @mutate supabase/functions/execute-dispute-split/index.ts | if (!earlier \|\| earlier.has_more | if (earlier?.has_more
+    // @mutate supabase/functions/execute-dispute-split/index.ts | if (key !== transferKey \|\| !isKeyUsedForAnotherRequest(refused)) throw refused; | if (!isKeyUsedForAnotherRequest(refused)) throw refused;
+    it("a second refusal under the new key stops there: two tries, claim kept (FTU-0805)", async () => {
+      seedExecutable(scenario, { helperShare: 0.6 });
+      stripeMock.transfers.create.mockRejectedValueOnce(keyUsed()).mockRejectedValueOnce(keyUsed());
+      const fn = await load();
+      const res = await invoke(fn);
+      expect(res.status).toBe(502);
+      expect(transferCalls()).toHaveLength(2);
+      expect(scenario.rpcCalls!.some((c) => c.name === "release_dispute_settlement_claim")).toBe(false);
+    });
+
+    // @mutate supabase/functions/execute-dispute-split/index.ts | if (!earlier \|\| earlier.has_more \|\| earlier.data.some(carriesThisSplit)) throw refused; | if (!earlier) throw refused;
+    // @mutate supabase/functions/execute-dispute-split/index.ts | limit: 100 }).catch(() => null); | limit: 100 }).catch(() => ({ data: [] as Stripe.Transfer[], has_more: false }));
     it("the same error sends nothing more when the earlier transfer exists, the list is cut off or unreadable, or the key is in use now", async () => {
       const cases: Array<[string, () => void]> = [
         ["exists", () => stripeMock.transfers.list.mockResolvedValue({ data: [{ id: "tr_old", amount: 100, metadata: { dispute_id: DISPUTE_ID } }], has_more: false })],
@@ -1844,7 +1855,7 @@ describe("execute-dispute-split edge function", () => {
       }
     });
 
-    // @mutate supabase/functions/execute-dispute-split/index.ts | earlier.data.some(carriesThisSplit)) throw first; | earlier.data.some((t: Stripe.Transfer) => t.metadata?.dispute_id === disputeId)) throw first;
+    // @mutate supabase/functions/execute-dispute-split/index.ts | earlier.data.some(carriesThisSplit)) throw refused; | earlier.data.some((t: Stripe.Transfer) => t.metadata?.dispute_id === disputeId)) throw refused;
     it("the same error pays once under a new key when the only earlier transfer was fully taken back", async () => {
       seedExecutable(scenario, { helperShare: 0.6 });
       stripeMock.transfers.list.mockResolvedValue({ data: [{ id: "tr_old", amount: 100, amount_reversed: 100, metadata: { dispute_id: DISPUTE_ID } }], has_more: false });

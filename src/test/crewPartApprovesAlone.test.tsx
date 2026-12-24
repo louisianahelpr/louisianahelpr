@@ -75,6 +75,8 @@ describe("JOB-508: the 24-hour approval is only promised on a crew job it covers
   it("a job posted since the start reads it in the steps and on the finished member's row", async () => {
     roster(NEW);
     await waitFor(() => expect(document.querySelector("[data-crew-how]")?.textContent).toContain("approved on its own after 24 hours"));
+    // Both members are on screen, so the finished one below is really a row and not an empty list.
+    expect(document.querySelectorAll("[data-crew-member]").length).toBe(2);
     expect(document.querySelectorAll("[data-crew-member]")[0].textContent).toMatch(PROMISE);
   });
 

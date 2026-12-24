@@ -20,12 +20,12 @@
  *   4. the app's Supabase client goes through termsGateFetch, which opens the
  *      dialog and retries (behaviour: src/test/termsGate.test.tsx).
  *
- * @mutate supabase/migrations/20261108154435_terms_accepted_before_commitments.sql |   SELECT 'Oct 2026'::text |   SELECT 'Sep 2026'::text
+ * @mutate supabase/migrations/20261223111226_terms_version_dec_2026.sql |   SELECT 'Dec 2026'::text |   SELECT 'Sep 2026'::text
  * @mutate supabase/migrations/20261108154435_terms_accepted_before_commitments.sql |   BEFORE INSERT ON public.shop_orders |   BEFORE UPDATE ON public.shop_orders
  * @mutate supabase/migrations/20261108154435_terms_accepted_before_commitments.sql |   WHEN (NEW.status::text = 'accepted' AND OLD.status::text IS DISTINCT FROM 'accepted') |   WHEN (NEW.status::text = 'rejected')
  * @mutate supabase/migrations/20261108154435_terms_accepted_before_commitments.sql |   IF NOT public.terms_accepted_is_current(v_uid) THEN |   IF false THEN
  * @mutate supabase/functions/declutter-checkout/index.ts |       const staleTerms = await refuseStaleTerms(admin, user, corsHeaders); |       const staleTerms = null;
- * @mutate supabase/migrations/20261108154435_terms_accepted_before_commitments.sql | RETURNS text\nLANGUAGE sql\nSTABLE | RETURNS text\nLANGUAGE sql\nIMMUTABLE
+ * @mutate supabase/migrations/20261223111226_terms_version_dec_2026.sql | RETURNS text\nLANGUAGE sql\nSTABLE | RETURNS text\nLANGUAGE sql\nIMMUTABLE
  * @mutate supabase/functions/shop-checkout/index.ts |     if (body.action === "order" \|\| body.action === "accept") { |     if (body.action === "order" \|\| body.action === "accept" \|\| body.action === "pay_balance") {
  * @mutate supabase/functions/create-payment/index.ts | new Set(["escrow", "capture_hold", "reconfirm_card_hold", "tip", "recurring_visit"]) | new Set(["capture_hold", "reconfirm_card_hold", "tip", "recurring_visit"])
  * @mutate src/integrations/supabase/client.ts |     fetch: termsGateFetch(guardSignedInRequests({ |     fetch: ((f: typeof fetch) => f)(guardSignedInRequests({

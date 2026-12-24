@@ -18,7 +18,7 @@ import { LAST_UPDATED } from "./legalSections";
 // doubly false since 20260831183302 moved the second report onto the shared
 // reviewable rung. Binding copy in a legal document is the LAST place a
 // restated consequence should live.
-import { RELIABILITY_LADDER_RUNGS, NO_SHOW_LADDER_SENTENCE, CANCELLATION_LADDER_RUNGS, NO_SHOW_ROW_ANCHOR } from "@/lib/reliabilityLadder";
+import { RELIABILITY_LADDER_RUNGS, NO_SHOW_LADDER_SENTENCE, CANCELLATION_LADDER_RUNGS, FINAL_WARNING_ENDS, NO_SHOW_ROW_ANCHOR } from "@/lib/reliabilityLadder";
 // Derive the approval and payout schedule instead of restating it in prose.
 // These are the platform's binding promises about when money moves, so they
 // must follow the config the cron enforces (guarded by escrowTiming.parity.test).
@@ -86,7 +86,7 @@ export const CommunityContent = () => (
         // V-609 (12-9): plain words, grouped by who the rule is for (no "Inside 24h", "ladder", "off-platform",
         // "admin"). Same facts as before: free cancel 24+ hours ahead, late fee shown before confirming, no payout
         // before approval, no-show ladder (NO_SHOW_LADDER_SENTENCE), Stripe sends the 1099-K, no automatic ban.
-        <><strong className="font-semibold">If you hire someone:</strong> Cancel for free up to <strong className="font-semibold">24 hours</strong> before the job starts. After that, part of the price goes to the Helpr for their time, and you see how much before you confirm. The Helpr isn’t paid until you approve the finished work. If you haven’t answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it’s marked done, our team steps in.</>,
+        <><strong className="font-semibold">If you hire someone:</strong> Cancel for free up to <strong className="font-semibold">24 hours</strong> before the job starts. After that, part of the price goes to the Helpr for their time, and you see how much before you confirm. The Helpr isn’t paid until you approve the finished work. If you haven’t answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it’s marked done, our team steps in. On a crew job, a Helpr who finishes before the rest is approved on their own after that time.</>,
         <><strong className="font-semibold">If you do the work:</strong> You’re your own boss (an independent contractor), not an employee, so taxes are on you. Our payment partner Stripe sends you a 1099-K tax form if you earn enough to need one. Don’t show up for a job and the first report is a final warning. A second one, from a different person, pauses your account for 7 days while our team decides what happens next.</>,
         <><strong className="font-semibold">If something goes wrong:</strong> <FixTimeline /></>,
         // WAS "Three strikes = ban." (and later "Strikes ladder up to a 7-day restriction while an admin reviews"):
@@ -185,7 +185,7 @@ export const CommunityContent = () => (
         title="No-show: final warning, then admin review"
         anchorId={NO_SHOW_ROW_ANCHOR}
         body={
-          <p>If a Helpr accepts a job and fails to show without prior cancellation, {NO_SHOW_LADDER_SENTENCE}. The person who posted the job gets most of their money back. <strong className="text-foreground">Even a late cancellation is better than a no-show.</strong></p>
+          <p>If a Helpr accepts a job and fails to show without prior cancellation, {NO_SHOW_LADDER_SENTENCE}. If a one-time job is left with no Helpr, the person who posted has 24 hours to pick a new date; if they don’t, the job is cancelled and they get everything they paid back. On a repeat visit, they get most of their money back if nobody else takes it. On a crew job, the rest of the crew carries on, and the missing Helpr’s share comes back once the job is done. <strong className="text-foreground">Even a late cancellation is better than a no-show.</strong></p>
         }
         warning
       />
@@ -242,7 +242,7 @@ export const CommunityContent = () => (
       <PolicyRowItem
         icon={CheckCircle}
         title={`No answer in ${APPROVAL_WINDOW_HOURS} hours: Helpr support steps in`}
-        body={<p>If the person who posted neither approves nor requests a revision within {APPROVAL_WINDOW_HOURS} hours, Helpr support reaches out and decides. The payment stays held; nothing is released on a timer.</p>}
+        body={<p>If the person who posted neither approves nor requests a revision within {APPROVAL_WINDOW_HOURS} hours, Helpr support reaches out and decides. The payment stays held; on a job with one Helpr, nothing is released on a timer. On a crew job, a Helpr who finishes before the rest is approved on their own after {APPROVAL_WINDOW_HOURS} hours, unless the person who posted reports a problem or asks for a change first.</p>}
       />
       <PolicyRowItem
         icon={FileText}
@@ -338,6 +338,8 @@ export const CommunityContent = () => (
             ))}
             <li>Cancelling a job <em>before</em> a Helpr is assigned does <strong>not</strong> count toward strikes (the timing rules above still apply).</li>
             <li>Cancelling 24 or more hours before the start does <strong>not</strong> count toward strikes. Inside 24 hours, or after the start, it does.</li>
+            <li>Removing a Helpr who already accepted from a crew that is still filling, less than 24 hours before the start, counts as a late cancel. Part of that Helpr’s share goes to them, and a larger part inside 2 hours. You see the amount before you confirm.</li>
+            <li>{FINAL_WARNING_ENDS}</li>
           </ul>
         }
       />
@@ -351,6 +353,8 @@ export const CommunityContent = () => (
             ))}
             <li>Withdrawing your application <em>before</em> being selected does not count.</li>
             <li>Declining an offer, or letting one expire, does not count. Only backing out <em>after</em> you accept does.</li>
+            <li>If you haven’t set out, you can still back out after the start time, but it counts as a late cancel. On a crew job, you can back out until 2 hours before the start.</li>
+            <li>{FINAL_WARNING_ENDS}</li>
           </ul>
         }
       />

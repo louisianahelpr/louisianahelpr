@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { shopWords } from "./shopWords";
 
+export { SHOP_STRIKE_LIMIT } from "./strikeLimit";
+
 export interface MyShopStrike {
   id: string;
   offender_side: "buyer" | "shop";
@@ -15,9 +17,6 @@ export interface MyShopStrike {
   /** SHO-418 (20261206202741): an admin strike's note, which is its reason. Null for every other strike. */
   member_note?: string | null;
 }
-
-/** Shops pauses a member at this many active strikes (shop_active_strike_count(...) < 3 in every Shops gate). */
-export const SHOP_STRIKE_LIMIT = 3;
 
 export async function fetchMyShopStrikes(): Promise<MyShopStrike[]> {
   // SHO-418: never anything but a list, so the side note can't break the page it sits on (My orders mounts it too).

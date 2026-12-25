@@ -2,7 +2,7 @@ import { Store } from "lucide-react";
 import { PolicyRowItem, PolicySection } from "@/components/policy/CollapsedPolicy";
 import { useFeature } from "@/hooks/useFeature";
 import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
-import { SHOP_STRIKE_LIMIT } from "@/lib/shops/strikes";
+import { SHOP_STRIKE_LIMIT } from "@/lib/shops/strikeLimit";
 
 /**
  * SHO-503 / SHO-509 (2026-12-24): what the Terms and Privacy Policy say about Shops. Shops has not launched, so both

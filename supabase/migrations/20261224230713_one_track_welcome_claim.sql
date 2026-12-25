@@ -27,13 +27,16 @@
 -- The four signs of use are the come-back claim's own, word for word (src/test/newcomerEmailTrack.test.ts keeps them
 -- equal), and so is its switch: with come_back_emails off for a member, no come-back email is coming, so they are not
 -- on that track and get the welcome emails as before.
+-- plpgsql, not sql: a sql body is resolved when it is created, and CI's replay database has no auth.sessions.
 CREATE OR REPLACE FUNCTION public.newcomers_not_back_yet(p_user_ids uuid[])
 RETURNS SETOF uuid
-LANGUAGE sql
+LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $fn$
+BEGIN
+  RETURN QUERY
     SELECT p.user_id
       FROM public.profiles p
       JOIN auth.users u ON u.id = p.user_id
@@ -50,6 +53,7 @@ AS $fn$
          SELECT 1 FROM public.analytics_events ae
           WHERE ae.user_id = p.user_id AND ae.created_at >= p.created_at + interval '24 hours')
        AND public.feature_enabled_for_user('come_back_emails', p.user_id);
+END;
 $fn$;
 REVOKE ALL ON FUNCTION public.newcomers_not_back_yet(uuid[]) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.newcomers_not_back_yet(uuid[]) TO service_role;

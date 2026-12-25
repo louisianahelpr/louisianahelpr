@@ -15,6 +15,7 @@
  * @mutate src/lib/sponsor/prizeText.ts | \b(?!\s+(honey\|vanilla\| | \b(?!\s+(vanilla\|
  * @mutate src/content/sponsorPage.ts |           { brand: "David Rabalais", prize: "The Fois t-shirt (winner size) + koozie + toy Magnalite pot + roux spoon + Roundhouse Ya Maw Maw seasoning" }, |           { brand: "Mary Kay · Crystal Fakier", prize: "The Fois t-shirt (winner size) + koozie + toy Magnalite pot + roux spoon + Roundhouse Ya Maw Maw seasoning" },
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -40,6 +41,8 @@ const REMOVED = ["Peigneur", "GlassWorks", "Minky", "Alice Lane", "Floral Cottag
 const PEOPLE = ["Holli", "Crystal Fakier", "Brandi", "Lexi"];
 /** Owner 2026-11-19: the only sponsors shown by a person's name (exact card names; scripts/check-25days-lineup.mjs PUBLIC_NAMES). */
 const NAMED_SPONSORS = ["David Rabalais", "Tevin Lewis, District 2 Alderman", "Haylie Rudisill · Custom wreath sashes"];
+
+freezeSponsorSeason();
 
 describe("25 Days public pages: no sponsor day, no entry steps, no removed sponsor, no person's name", () => {
   it("the lineup shows no date or weekday for any sponsor", () => {

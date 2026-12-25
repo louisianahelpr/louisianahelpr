@@ -46,7 +46,7 @@ export function sentenceCaseProblems(text: string): string[] {
       if (bad.length || word === "" || word.split("\u0001").join("") !== "" || !first) start = false;
     } else if (start) {
       start = false;
-    } else if (/^[A-Z]/.test(word) && !PROPER.has(word) && !ACRONYM.test(word)) {
+    } else if (/^[A-Z]/.test(word) && !PROPER.has(word) && !PROPER.has(word.replace(/['’]s$/, "")) && !ACRONYM.test(word)) {
       bad.push(word);
     }
     if (/[.?!:]["'”)]*$/.test(token)) start = true;

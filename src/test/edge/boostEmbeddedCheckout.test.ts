@@ -131,7 +131,7 @@ describe("create-boost-payment: embedded page on the website (JOB-109)", () => {
 
   it("a key that replays a closed page makes a new one instead of handing out a dead page", async () => {
     const pages = seed({ open: [] });
-    const make = stripeMock.checkout.sessions.create.getMockImplementation()!;
+    const make = stripeMock.checkout.sessions.create.getMockImplementation() as (...a: unknown[]) => Promise<{ id: string }>;
     stripeMock.checkout.sessions.create.mockImplementationOnce(async (p: unknown) => {
       const made = await make(p);
       pages.get(made.id)!.status = "expired";

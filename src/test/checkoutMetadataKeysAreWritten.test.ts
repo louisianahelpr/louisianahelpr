@@ -246,6 +246,11 @@ function creatorFiles(): string[] {
   return out.sort();
 }
 
+/** Values whose creator is gone but whose past sessions can still reach the handler, each with the reason. */
+const RETIRED_VALUES: Record<string, string> = {
+  "kind=onboarding_fee": "pay-onboarding-fee was removed 2026-12-24; a past payment's event must still settle",
+};
+
 describe("Q343: checkout metadata the webhook reads is metadata a creator writes", () => {
   const creators = creatorFiles();
   const written = new Set<string>();
@@ -319,8 +324,17 @@ describe("Q343: checkout metadata the webhook reads is metadata a creator writes
         const vs = sessionWritten.get(key);
         return !vs || !(vs.has(value) || vs.has("*"));
       })
-      .map(({ key, value }) => `${key}=${value}`);
+      .map(({ key, value }) => `${key}=${value}`)
+      .filter((kv) => !(kv in RETIRED_VALUES));
     expect(unwritten, `branched on by ${HANDLER} but no creator writes that value into session metadata`).toEqual([]);
+  });
+
+  it("every retired value is still handled and no longer written (exact both ways)", () => {
+    for (const kv of Object.keys(RETIRED_VALUES)) {
+      const [key, value] = kv.split("=");
+      expect(compared, `${kv}: the handler no longer branches on it, remove it here`).toContainEqual({ key, value });
+      expect(sessionWritten.get(key)?.has(value) ?? false, `${kv}: a creator writes it again, remove it here`).toBe(false);
+    }
   });
 
   it("the session-level parsers are not vacuous", () => {

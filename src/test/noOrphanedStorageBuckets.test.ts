@@ -52,8 +52,10 @@ const EXTERNALLY_USED: Record<string, string> = {};
  * (delete it here) or once feature code uses it again (then it is not retired).
  */
 // @two-way src/test/noOrphanedStorageBuckets.test.ts:retired bucket dropped or used again
-// Empty since Q196 (2026-09-23): id-documents was dropped by 20260923165718.
-const RETIRED_PENDING_DROP: Record<string, string> = {};
+const RETIRED_PENDING_DROP: Record<string, string> = {
+  // 2026-12-24: 0 files on prod and no storage policy names it. sbs-featured, its only writer, left the repo the same day.
+  "sbs-logos": "Small Business Saturday sign-up was retired; drop once sbs-featured is deleted from prod",
+};
 
 const BUCKETS = declaredBuckets();
 

@@ -11,6 +11,7 @@
  * @mutate src/pages/info/holidays/HolidayHub.tsx | data-holiday-region-row="" | data-holiday-region-gone=""
  * @mutate src/content/printables.ts | { label: "Download free PDF (21 pages)", href: "/printables/coloring-book/christmas-coloring-book-girls.pdf" | { label: "Download", href: "/printables/coloring-book/christmas-coloring-book-girls.pdf"
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -73,6 +74,8 @@ afterEach(() => {
   vi.useRealTimers();
   window.localStorage.clear();
 });
+
+freezeSponsorSeason();
 
 describe("Q3-14: /25days says what Louisiana Helpr is", () => {
   it("FTU-1085 FTU-1467 FTU-1685: the entrant page links into the app (/signup, /browse, /declutter, /gift-guides) and the hero logo goes home", async () => {

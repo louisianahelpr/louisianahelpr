@@ -10,6 +10,7 @@
  *  #12 today and every earlier December day can't be picked on the sign-up calendar (they say "Done"), and the
  *      sponsor-25days function refuses them too, with the same rule (closedGiveawayDays, Louisiana time).
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { render, screen } from "@testing-library/react";
 import fs from "node:fs";
 import path from "node:path";
@@ -31,6 +32,8 @@ function renderAt(nowMs: number) {
   return render(<ClaimSection state={ST} greetingBrand={null} refCode={null} onSubmit={async () => ({ ok: false, kind: "error" })} />);
 }
 const tile = (d: number) => screen.getByRole("button", { name: new RegExp(`^December ${d},`) }) as HTMLButtonElement;
+
+freezeSponsorSeason();
 
 describe("audit 12-1 #12: past days and today are closed", () => {
   it("today and earlier are closed (Day 1 from Louisiana midnight) and the year matches the page", () => {

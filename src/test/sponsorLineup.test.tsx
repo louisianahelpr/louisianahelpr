@@ -21,6 +21,7 @@
  *  - the lineup carries brand names and prizes only, never an email or phone number;
  *  - a day the lineup lists never reads "Open" on the sign-up calendar.
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -99,6 +100,8 @@ const FINAL: Record<number, string[]> = {
 
 
 const NO_DB: SponsorPublicState = { on: true, greetingBrand: null, dayCounts: {}, maxPerDay: null, wall: [], testimonials: [], stats: {}, hasFounderPhoto: false };
+
+freezeSponsorSeason();
 
 describe("the final lineup", () => {
   it("lists every day 1-25 with exactly the owner's brands, in order (inventory floor)", () => {

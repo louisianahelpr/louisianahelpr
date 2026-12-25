@@ -8,9 +8,9 @@
  *
  * @mutate src/pages/info/legal/shopsLegal.tsx | from "@/lib/shops/strikeLimit"; | from "@/lib/shops/strikes";
  */
-import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { readdirSync } from "./helpers/trackedFiles";
 import { staticReach } from "../../scripts/perf/bootReach.mjs";
 
 const ROOT = resolve(__dirname, "../..");

@@ -22,6 +22,7 @@
  * @mutate src/components/sponsor/ClaimSection.tsx | <Textarea className="min-h-12" id={ID.prize} | <Textarea id={ID.prize}
  * @mutate src/components/sponsor/ClaimSection.tsx | <span className="lh25-tile-day">{d}</span>{" "} | <span className="lh25-tile-day">{d}</span>
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -39,6 +40,8 @@ function rulesFor(cls: RegExp): Array<[string, string]> {
 }
 
 const NO_DB: SponsorPublicState = { on: true, greetingBrand: null, dayCounts: {}, maxPerDay: null, wall: [], testimonials: [], stats: {}, hasFounderPhoto: false };
+
+freezeSponsorSeason();
 
 describe("/sponsor buttons render the height their class asks for", () => {
   it("the shared Button's default size is h-14 (56px), the height the hero buttons carry", () => {

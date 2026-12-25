@@ -15,6 +15,7 @@
  * @mutate src/pages/auth/completeProfile/StillNeededList.tsx | {checklist.filter((c) => !c.done).length > 1 && <ProfileNextStep checklist={checklist} t={t} />} | {null}
  * @mutate src/pages/auth/loginNotice.ts |   if (redirect && reason && DECLUTTER_ITEM_REASON_LINES[reason] && | if (false &&
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -84,6 +85,8 @@ import { es } from "@/lib/i18n/es";
 const code = (f: string) => blankComments(readFileSync(f, "utf8"));
 
 afterEach(() => cleanup());
+
+freezeSponsorSeason();
 
 describe("Q5-124 gift guides + 25 Days", () => {
   beforeEach(() => localStorage.clear());

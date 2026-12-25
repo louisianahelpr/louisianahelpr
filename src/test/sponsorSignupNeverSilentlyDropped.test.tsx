@@ -13,6 +13,7 @@
 // @mutate supabase/functions/sponsor-25days/index.ts |       tags: { source: 'sponsor-25days', origin: 'server', reason }, |       tags: { source: 'sponsor-25days', origin: 'server' },
 // @mutate src/components/sponsor/ClaimSection.tsx |           <label htmlFor="lh25-hp-check">Leave this empty</label> |           <label htmlFor="lh25-hp-check">Company fax</label>
 // @mutate src/components/sponsor/ClaimSection.tsx |       report(e, { severity: "warning", tags: { source: "sponsor-signup", kind: "threw" } }); |       return;
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -48,6 +49,8 @@ function returnsWithLeadIn(body: string): { stmt: string; before: string }[] {
 }
 
 const LOGGED = /(?:logNotCreated\(|await alertNotCreated\((?:admin|serviceClient\(\)), )'([a-z_]+)'/;
+
+freezeSponsorSeason();
 
 describe("sponsor-25days: every sign-up outcome that saves nothing is non-2xx and logged", () => {
   const body = signupBody();

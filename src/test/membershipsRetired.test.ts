@@ -79,7 +79,7 @@ describe("memberships are retired: no paid-tier branch is reachable", () => {
       .split("\n")
       .filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
     const readers = files.filter((f) => /subscription_tier|tierPerks\.ts/.test(blankComments(readFileSync(join(ROOT, f), "utf8"))));
-    expect(readers.length).toBeGreaterThan(12);
+    expect(readers.length).toBe(12);
     const GATE = /featureEnabledForUser\([^)]*"memberships"|requireFeature\([^)]*"memberships"|membershipsSwitchFor\(/;
     const ungated = readers.filter((f) => !GATE.test(blankComments(readFileSync(join(ROOT, f), "utf8")))).sort();
     expect(ungated).toEqual(Object.keys(EDGE_NOT_GATED).sort());

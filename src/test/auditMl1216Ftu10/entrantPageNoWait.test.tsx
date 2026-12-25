@@ -4,6 +4,7 @@
  * keeps its sign-up form behind the read, and an answer of off still swaps /25days for the ended state.
  * @mutate src/pages/sponsor/SponsorPage.tsx | if (is25days && (!backend \|\| stateQ.isPending)) { | if (false) {
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -44,6 +45,8 @@ function at(path: string) {
     </QueryClientProvider>,
   );
 }
+
+freezeSponsorSeason();
 
 describe("FTU-1479: /25days draws its words before the on/off read answers", () => {
   it("while the read is out, the entrant hero and lineup are on screen with no spinner", () => {

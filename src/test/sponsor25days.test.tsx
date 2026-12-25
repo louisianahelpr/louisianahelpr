@@ -31,6 +31,7 @@
  * The server half (cap under a lock, anon cannot read sign-ups, the switch) is
  * src/test/pglite/sponsor25days.pglite.mjs.
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -51,6 +52,8 @@ const good = {
   brandName: "Cajun Candle Co", contactName: "Ann", email: "Ann@Example.com", prizeDescription: "Candle trio",
   prizeValue: "$60", days: [12, 3, 3], anyDay: false, agree: true, showOnWall: true, ref: "Cajun-Candle-Co",
 };
+
+freezeSponsorSeason();
 
 describe("sign-up validator (page and server)", () => {
   it("accepts a good sign-up and cleans it", () => {

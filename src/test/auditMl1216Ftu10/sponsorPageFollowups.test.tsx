@@ -8,6 +8,7 @@
  *
  * @mutate src/pages/sponsor/SponsorPage.tsx | {signedUp ? null : <FinalCta />} | <FinalCta />
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -18,6 +19,8 @@ import { About, Faq } from "@/components/sponsor/Sections";
 import type { SponsorPublicState } from "@/lib/sponsor/types";
 
 const ST: SponsorPublicState = { on: true, greetingBrand: null, dayCounts: {}, maxPerDay: null, wall: [], testimonials: [], stats: {}, hasFounderPhoto: false };
+
+freezeSponsorSeason();
 
 describe("FTU-1483: the prize hint", () => {
   it("names no specific gift and says the prize is free", () => {

@@ -14,6 +14,7 @@
  * @mutate src/components/giftGuidesPromoGate.ts |   if (native \|\| !joinedAt) return false; |   if (!joinedAt) return false;
  * @mutate src/pages/home/HomeDashboard.tsx | <GiftGuidesPromo where="home" kind="giveaway" /> | <GiftGuidesPromo where="home" />
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import fs from "node:fs";
 import path from "node:path";
@@ -38,6 +39,8 @@ function at(nowMs: number) {
   vi.setSystemTime(nowMs);
   onTestFinished(() => { vi.useRealTimers(); });
 }
+
+freezeSponsorSeason();
 
 describe("Q4-04: /25days", () => {
   it("FTU-1089: the /25days hero says it is hosted by Louisiana Helpr", () => {

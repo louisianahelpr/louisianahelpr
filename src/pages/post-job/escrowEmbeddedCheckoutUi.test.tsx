@@ -123,7 +123,7 @@ describe("Post a Job: Stripe's form in our own sheet", () => {
     expect(state.bodies[0]).toMatchObject({ action: "escrow", jobId: "job-1", embedded: true });
     expect(openExternalUrl).not.toHaveBeenCalled();
     // The overlay would cover the sheet.
-    expect(vi.mocked(p.setRedirecting).mock.calls.at(-1)).toEqual([false]);
+    expect(p.setRedirecting).toHaveBeenLastCalledWith(false);
   });
 
   it("closing the sheet lets the poster press Pay again", async () => {
@@ -145,7 +145,7 @@ describe("Post a Job: Stripe's form in our own sheet", () => {
     const { embedded, ...first } = state.bodies[0];
     expect(embedded).toBe(true);
     expect(state.bodies[1]).toEqual(first);
-    expect(vi.mocked(p.setRedirecting).mock.calls.at(-1)).toEqual([true]);
+    expect(p.setRedirecting).toHaveBeenLastCalledWith(true);
   });
 
   it("without the opener (switch off, the app): today's request and Stripe's page", async () => {

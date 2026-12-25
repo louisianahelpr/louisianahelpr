@@ -150,7 +150,7 @@ describe("create-payment escrow: embedded page on the website (JOB-109)", () => 
     const order: string[] = [];
     stripeMock.checkout.sessions.retrieve.mockImplementation(async (id: string) => ({ id, status: "open", payment_status: "unpaid" }));
     stripeMock.checkout.sessions.expire.mockImplementation(async (id: string) => { order.push(`expire:${id}`); return { id, status: "expired" }; });
-    const make = stripeMock.checkout.sessions.create.getMockImplementation()!;
+    const make = stripeMock.checkout.sessions.create.getMockImplementation() as (...a: unknown[]) => Promise<{ id: string }>;
     stripeMock.checkout.sessions.create.mockImplementation(async (...a: unknown[]) => { order.push("create"); return make(...a); });
     const res = await pay(shape, body);
     expect(res.status).toBe(200);

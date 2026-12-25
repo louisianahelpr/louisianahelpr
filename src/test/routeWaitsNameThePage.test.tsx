@@ -10,6 +10,7 @@
  * @mutate src/pages/sponsor/SponsorPage.tsx | data-sponsor-skeleton=""> | data-sponsor-skeleton="" aria-hidden="true">
  * @mutate src/pages/profile/ProfileTabPanels.tsx |       {tab === "instant_book" && !instantBookOn && !instantBookSettled && <TabFallback tab={tab} onBack={onBackFromTab} />} |
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import type { ComponentProps, ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -37,6 +38,8 @@ const wrap = (path: string, route: string, el: ReactNode) =>
   );
 
 afterEach(() => { cleanup(); sw.on = false; sw.settled = false; });
+
+freezeSponsorSeason();
 
 describe("a page that is still waiting says which page it is", () => {
   it("/book/<id> while the handle read is out", () => {

@@ -5,6 +5,7 @@
  * @mutate src/pages/sponsor/SponsorPage.tsx |           <p><Link to="/" data-sponsor-error-home="">Go home</Link></p> |
  * @mutate src/pages/sponsor/SponsorPage.tsx | <h1 className="text-ds-24">We couldn't load this page</h1> | <p>We couldn't load this page</p>
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -19,6 +20,8 @@ vi.mock("@/lib/sponsor/api", async (orig) => {
 import SponsorPage from "@/pages/sponsor/SponsorPage";
 
 afterEach(() => cleanup());
+
+freezeSponsorSeason();
 
 describe("/25days and /sponsor: the load error links home", () => {
   for (const path of ["/25days", "/sponsor"]) {

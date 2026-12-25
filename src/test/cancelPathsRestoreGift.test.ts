@@ -136,7 +136,7 @@ describe("every path that cancels or refunds a job gives its gift card back", ()
     expect(hold).toBeGreaterThan(gift);
     const branch = pay.slice(gift, hold);
     expect(branch, "a fully gift-funded job returns before the hold").toMatch(/if \(redeem\?\.outcome === "settled"\) \{\s+return new Response/);
-    expect(branch, "a part-gift job returns its own shortfall checkout before the hold").toMatch(/return new Response\(JSON\.stringify\(\{ url: diffSession\.url/);
+    expect(branch, "a part-gift job returns its own shortfall checkout before the hold").toMatch(/return new Response\(JSON\.stringify\(\{ \.\.\.escrowPageAnswer\(diffSession\)/);
     const sweep = blankComments(readSource(resolve(FUNCTIONS, "void-cancelled-payments/index.ts")) ?? "");
     const from = sweep.indexOf("let giftsUnfrozen = 0;");
     expect(from).toBeGreaterThan(-1);

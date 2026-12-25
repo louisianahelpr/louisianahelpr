@@ -92,7 +92,7 @@ function titles(src: string): string[] {
 }
 
 /** Proper nouns a title may capitalise mid-sentence. */
-const PROPER = new Set(["Helpr", "Louisiana", "Stripe", "Apple", "Google", "Pay", "ID"]);
+const PROPER = new Set(["Helpr", "Louisiana", "Stripe", "Apple", "Google", "Pay", "ID", "Terms"]);
 /** An acronym or code: two or more capitals/digits, hyphens allowed (W-9, 2FA, SMS). */
 const ACRONYM = /^[A-Z0-9][A-Z0-9-]*[A-Z0-9]$/;
 

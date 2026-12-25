@@ -164,5 +164,9 @@ describe("buttons, links, tabs and headings are sentence case (owner 2026-10-21)
     expect(sentenceCaseProblems("Set Up Payouts with Stripe")).toEqual(["Up", "Payouts"]);
     expect(sentenceCaseProblems("Pay with Apple Pay")).toEqual([]);
     expect(sentenceCaseProblems("Verify your ID")).toEqual([]);
+    // A name keeps its capital in the possessive; the ordinary word after it does not.
+    expect(sentenceCaseProblems("Pay on Stripe's page")).toEqual([]);
+    expect(sentenceCaseProblems("Pay on Stripe's Page")).toEqual(["Page"]);
+    expect(sentenceCaseProblems("See the Neighbor's page")).toEqual(["Neighbor's"]);
   });
 });

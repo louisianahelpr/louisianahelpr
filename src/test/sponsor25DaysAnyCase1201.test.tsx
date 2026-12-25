@@ -10,6 +10,7 @@
  * @mutate src/pages/sponsor/SponsorPage.tsx |   const is25days = pathname.toLowerCase().replace(/\/+$/, "") === "/25days"; |   const is25days = pathname.toLowerCase() === "/25days";
  * @mutate src/pages/sponsor/SponsorPage.tsx |   const is25days = pathname.toLowerCase().replace(/\/+$/, "") === "/25days"; |   const is25days = pathname === "/25days";
  */
+import { freezeSponsorSeason } from "@/test/helpers/sponsorSeason";
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -47,6 +48,8 @@ function at(path: string) {
     </QueryClientProvider>,
   );
 }
+
+freezeSponsorSeason();
 
 describe("#77: /25Days and /25days/ draw the entrant page", () => {
   it.each(["/25days", "/25Days", "/25DAYS", "/25days/", "/25Days/"])("%s: the entrant hero, no sign-up form", async (path) => {

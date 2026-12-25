@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { queryKeys } from "@/lib/queryKeys";
 import { unwrap } from "@/lib/supabaseResult";
-import { todayLocalISO } from "@/lib/dateUtils";
+import { todayYmd } from "@/lib/jobDate";
 
 /**
  * JOB-251: the days (YYYY-MM-DD, today onward) the member marked "I'm not available this day" on Schedule
@@ -21,7 +21,7 @@ export function useDaysOff(userId: string | undefined | null, enabled = true) {
         .select("specific_date")
         .eq("helper_id", userId!)
         .eq("is_available", false)
-        .gte("specific_date", todayLocalISO())
+        .gte("specific_date", todayYmd())
         .order("specific_date")
         .limit(400);
       if (res.error) report(res.error, { severity: "warning", tags: { source: "useDaysOff" } });

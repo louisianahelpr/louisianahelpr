@@ -3,7 +3,8 @@
  * jobs.date_window_end its last (at most 6 days later; NULL = a one-day job). Every place that prints a job's day
  * uses jobDayLabel so a window never shows as one specific day.
  */
-import { formatJobDate, formatJobDateShort, todayLocalISO } from "@/lib/dateUtils";
+import { formatJobDate, formatJobDateShort } from "@/lib/dateUtils";
+import { todayYmd } from "@/lib/jobDate";
 
 /** The longest window: the first day plus 6 more (7 days in all). Mirrors jobs_date_window_end_in_a_week. */
 export const DATE_WINDOW_EXTRA_DAYS = 6;
@@ -60,8 +61,9 @@ export function jobLastDay(job: JobDays): string | null {
 export function everyDayOff(job: JobDays, daysOff: readonly string[]): boolean {
   const last = jobLastDay(job);
   if (!last || !job?.date_needed || daysOff.length === 0) return false;
-  // Days already gone can't be worked, so only today onward counts.
-  const today = todayLocalISO();
+  // Days already gone can't be worked, so only today onward counts. "Today" is Louisiana's day (the calendar
+  // date_needed is written in), not the phone's.
+  const today = todayYmd();
   const start = job.date_needed > today ? job.date_needed : today;
   if (start > last) return false;
   for (let d = start; d <= last; d = addDaysYmd(d, 1)) if (!daysOff.includes(d)) return false;

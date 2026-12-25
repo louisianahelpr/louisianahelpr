@@ -83,8 +83,8 @@ describe("Q3-20", () => {
     const exp = src("src/components/EarningsExport.tsx");
     expect(exp.match(/\$\{SALES_TAX_NOTE\}/g)?.length).toBe(2);
     expect(exp).not.toMatch(/Parish tax is collected|collects and pays the parish sales tax/);
-    expect(SALES_TAX_NOTE).toMatch(/Above \$100,000/);
-    expect(src("src/pages/info/legal/CommunitySection.tsx")).toMatch(/Above \$100,000 in Louisiana sales, Louisiana Helpr collects and pays the sales tax/);
+    expect(SALES_TAX_NOTE).toMatch(/When a job is taxed, Louisiana Helpr collects the sales tax at checkout and sends it to the state/);
+    expect(src("src/pages/info/legal/CommunitySection.tsx")).toMatch(/When a job is taxed, Louisiana Helpr collects the sales tax at checkout and sends it to the state/);
   });
 
   it("FTU-0665: one pending Declutter sale and no jobs reads 'On its way $40.00', not nothing", () => {

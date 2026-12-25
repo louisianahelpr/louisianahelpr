@@ -69,7 +69,7 @@ export const TermsContent = () => {
         // V-601: what we do to help, next to the at-your-own-risk line. Each part is in the app today.
         "To help keep you safe, we hold the money while a job is being done, hide messages that use threatening language, and let you report or block anyone.",
         // V-623: the photo permission is in the short version, with the way to say no.
-        `We may share before and after photos from jobs, never your address, and only when both people allow it. To say no, turn off “${SHARE_JOB_PHOTOS_LABEL}” in Settings.`,
+        `We may share before and after photos from jobs, never your address, and only while both people have sharing on. It starts on. To say no, turn off “${SHARE_JOB_PHOTOS_LABEL}” in Settings.`,
       ]}
     />
 
@@ -160,8 +160,8 @@ export const TermsContent = () => {
           <>
             <p><strong className="text-foreground">Posting a job:</strong> {POSTER_PAYS_SENTENCE}</p>
             <p><strong className="text-foreground">Service fee:</strong> Louisiana Helpr keeps a service fee from each Helpr’s pay, deducted from the payout; it covers card processing. Every job shows the Helpr the amount they will take home before they apply, and a job keeps the fee in force when it was paid for. Every payout to a Helpr, for a job or a delivery, is paid to the exact cent. Tips are paid in full, and a card fee you owe for a refund you were at fault for comes off your payout, to the cent.</p>
-            <p><strong className="text-foreground">What we keep from a Helpr’s pay:</strong> only the service fee above.</p>
-            <p><strong className="text-foreground">Other things we charge for:</strong> the buyer’s service fee on Declutter, a job boost if the person who posts buys one, and the gift card handling fee. You see each one before you pay.</p>
+            <p><strong className="text-foreground">What we keep from a Helpr’s pay:</strong> only the service fee above, plus a card fee you owe for a refund you were at fault for.</p>
+            <p><strong className="text-foreground">Other things we charge for:</strong> the buyer’s service fee on Declutter, Declutter delivery, a job boost if the person who posts buys one, the card cost added on top of a tip, and the gift card handling fee. You see each one before you pay.</p>
             <p><strong className="text-foreground">Urgent job fee:</strong> {formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS)} minimum bonus, added by the poster for priority placement. It is part of the job price the poster pays and goes to the Helpr (split among the crew on a group job), with the service fee above taken from each Helpr’s share of the job price, bonus included.</p>
             {/* Job Boost and Tipping moved here verbatim from the Profile → Legal tab's "Platform Fees" row,
                 which was a paraphrase of this section. They were the only two fee statements that lived

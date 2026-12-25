@@ -11,7 +11,7 @@
  * @mutate src/pages/info/legal/PrivacySection.tsx | <li>a buyer’s question about a Declutter listing with that listing’s photos and words, to suggest the seller’s answer.</li> | 
  * @mutate src/pages/info/legal/PrivacySection.tsx | to suggest an answer from our Help Center and Terms and to draft our team’s reply.</li> | to answer it.</li>
  * @mutate src/pages/info/legal/PrivacySection.tsx | to suggest a seller’s lowest price or a buyer’s offer. | to suggest a seller’s lowest price.
- * @mutate src/pages/info/legal/PrivacySection.tsx | the job details you give the AI job builder, to draft your post. | the details you give us.
+ * @mutate src/pages/info/legal/PrivacySection.tsx | the job details you give the AI job builder, and a photo if you add one, to draft your post. | the details you give us.
  */
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";

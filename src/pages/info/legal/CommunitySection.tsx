@@ -436,7 +436,7 @@ export const CommunityContent = () => (
         body={
           <>
             <p><strong className="text-foreground">1099-K:</strong> Stripe sends you this tax form if you are paid more than {form1099kGrossLabel()} and get more than {FORM_1099K_TRANSACTION_THRESHOLD} payments in a year.</p>
-            <p><strong className="text-foreground">Sales tax:</strong> Above $100,000 in Louisiana sales, Louisiana Helpr collects and pays the sales tax, as state law asks. The rate depends on where the job is. Louisiana taxes only the services its law lists in La. R.S. 47:301.3 (such as repairing a movable item, and cleaning carpets, rugs, furniture or clothes), so tax applies to the job’s labor line on those jobs only. Most jobs are not taxed (house cleaning, yard work, moving, errands, pet care and delivery are not on the list).</p>
+            <p><strong className="text-foreground">Sales tax:</strong> When a job is taxed, Louisiana Helpr collects the sales tax at checkout and sends it to the state. The rate depends on where the job is. Louisiana taxes only the services its law lists in La. R.S. 47:301.3 (such as repairing a movable item, and cleaning carpets, rugs, furniture or clothes), so tax applies to the job’s labor line on those jobs only. Most jobs are not taxed (house cleaning, yard work, moving, errands, pet care and delivery are not on the list).</p>
             <p><strong className="text-foreground">Worker classification:</strong> Helprs qualify as independent contractors under the Economic Reality Test.</p>
           </>
         }

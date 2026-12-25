@@ -23,7 +23,7 @@
  * @mutate src/pages/info/legal/TermsSection.tsx | <p>Stripe issues <strong className="text-foreground">Form 1099-K</strong> | <p>Helpr issues <strong className="text-foreground">Form 1099-K</strong>
  * @mutate src/pages/info/legal/TermsSection.tsx | <p><strong className="text-foreground">What we keep from a Helpr’s pay:</strong> | <p><strong className="text-foreground">One-time account setup fee:</strong> once per account. A Helpr pays it out of their first payout.</p>\n            <p><strong className="text-foreground">What we keep from a Helpr’s pay:</strong>
  * @mutate src/pages/info/legal/TermsSection.tsx | <p><strong className="text-foreground">Urgent job fee:</strong> | <p>Setup: $2, once per account.</p>\n            <p><strong className="text-foreground">Urgent job fee:</strong>
- * @mutate src/pages/info/legal/TermsSection.tsx | <strong className="text-foreground">What we keep from a Helpr’s pay:</strong> only the service fee above. | <strong className="text-foreground">What we keep from a Helpr’s pay:</strong> the one-time account setup fee and the service fee above.
+ * @mutate src/pages/info/legal/TermsSection.tsx | <strong className="text-foreground">What we keep from a Helpr’s pay:</strong> only the service fee above, plus a card fee you owe for a refund you were at fault for. | <strong className="text-foreground">What we keep from a Helpr’s pay:</strong> the one-time account setup fee and the service fee above.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -75,7 +75,7 @@ describe("the Terms name no setup fee: it is retired (owner 2026-12-15, audit V-
     const row = feeModelRow();
     const paras = row.match(/<p>/g) ?? [];
     expect(paras.length).toBeGreaterThan(3);
-    expect(row).toContain('<strong className="text-foreground">What we keep from a Helpr’s pay:</strong> only the service fee above.</p>');
+    expect(row).toContain('<strong className="text-foreground">What we keep from a Helpr’s pay:</strong> only the service fee above, plus a card fee you owe for a refund you were at fault for.</p>');
     expect(row).not.toMatch(/setup fee/i);
     expect(row).not.toMatch(/\$\d/);
   });

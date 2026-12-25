@@ -77,7 +77,7 @@ const PrivacyShortVersion = () => {
         "Your photo ID is checked by Stripe and never shown to other members.",
         "Stripe handles payments. We never store full card numbers.",
         // V-630: the uses of your data a reader would want to hear about first.
-        `We may share before and after photos from jobs, only when both people allow it. To say no, turn off “${SHARE_JOB_PHOTOS_LABEL}” in Settings.`,
+        `We may share before and after photos from jobs, only while both people have sharing on. It starts on. To say no, turn off “${SHARE_JOB_PHOTOS_LABEL}” in Settings.`,
         "Our system checks messages for phone numbers and other contact details, to keep payments safe in the app.",
         "We use an AI service (Anthropic) to help write posts and Declutter listings and to help answer support questions.",
         "Our website (not our app) uses a tracker from Meta, the company behind Facebook, to measure visits and show ads. “Meta Pixel” below says how to turn it off.",
@@ -249,7 +249,7 @@ export const PrivacyContent = () => {
               <li><strong className="text-foreground">OpenStreetMap (Nominatim)</strong>: turning an address or your current location into map coordinates.</li>
               <li><strong className="text-foreground">Anthropic</strong>: our AI assistant. It gets:
                 <ul className="mt-1 list-disc pl-5 space-y-1">
-                  <li>the job details you give the AI job builder, to draft your post.</li>
+                  <li>the job details you give the AI job builder, and a photo if you add one, to draft your post.</li>
                   <li>the photos and words of a Declutter listing (and room photos when you’re moving out), to draft and check the listing.</li>
                   <li>a Declutter listing’s words and price, to suggest a seller’s lowest price or a buyer’s offer.</li>
                   <li>a buyer’s question about a Declutter listing with that listing’s photos and words, to suggest the seller’s answer.</li>

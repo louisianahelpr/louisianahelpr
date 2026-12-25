@@ -38,7 +38,7 @@ function termsSummaryEsItems({ idOn, posterPaysNothing }: { idOn: boolean; poste
     "Usted usa Louisiana Helpr bajo su propio riesgo. No somos responsables de pérdidas, robos, daños ni lesiones.",
     "Si alguien presenta un reclamo contra nosotros por sus trabajos o por algo que usted hizo, usted acepta cubrir nuestros costos.",
     "Para ayudar a protegerlo, guardamos el dinero mientras se hace un trabajo, ocultamos los mensajes con amenazas y le permitimos reportar o bloquear a cualquier persona.",
-    `Podemos compartir fotos de antes y después de los trabajos, nunca su dirección, y solo cuando las dos personas lo permiten. Para decir que no, apague “${SHARE_JOB_PHOTOS_LABEL}” en Settings (Ajustes).`,
+    `Podemos compartir fotos de antes y después de los trabajos, nunca su dirección, y solo mientras las dos personas tengan activada esta opción. Viene activada. Para decir que no, apague “${SHARE_JOB_PHOTOS_LABEL}” en Settings (Ajustes).`,
   ];
 }
 

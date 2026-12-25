@@ -22,7 +22,7 @@ function privacySummaryEsItems(idOn: boolean, signedIn: boolean): string[] {
     }.`,
     "Stripe verifica su identificación con foto, y nunca se muestra a otros miembros.",
     "Stripe procesa los pagos. Nunca guardamos números completos de tarjetas.",
-    `Podemos compartir fotos de antes y después de los trabajos, solo cuando las dos personas lo permiten. Para decir que no, apague “${SHARE_JOB_PHOTOS_LABEL}” en Settings (Ajustes).`,
+    `Podemos compartir fotos de antes y después de los trabajos, solo mientras las dos personas tengan activada esta opción. Viene activada. Para decir que no, apague “${SHARE_JOB_PHOTOS_LABEL}” en Settings (Ajustes).`,
     "Nuestro sistema revisa los mensajes en busca de números de teléfono y otros datos de contacto, para mantener los pagos seguros en la app.",
     "Usamos un servicio de inteligencia artificial (Anthropic) para ayudar a escribir publicaciones y anuncios de Declutter y a responder preguntas de soporte.",
     "Nuestro sitio web (no la app) usa un rastreador de Meta, la empresa de Facebook, para medir visitas y mostrar anuncios. “Meta Pixel”, más abajo, dice cómo apagarlo.",

@@ -73,7 +73,7 @@ async function main() {
   const { notDeployed, notInRepo } = compareFunctions(repo, deployed);
   console.log(`deployed ${deployed.length}, repo ${repo.length}`);
   for (const f of notDeployed) console.log(`::error title=function not deployed::${f} is in supabase/functions/ but prod does not have it (deleted or vanished; Q164). Redeploy through functions-deploy.yml.`);
-  for (const f of notInRepo) console.log(`::error title=function not in repo::${f} is deployed on prod but not in supabase/functions/ (a leftover temporary function, or a deploy from outside functions-deploy.yml). Delete it with \`supabase functions delete ${f}\` once nothing uses it.`);
+  for (const f of notInRepo) console.log(`::error title=function not in repo::${f} is deployed on prod but not in supabase/functions/ (a leftover temporary function, or a deploy from outside functions-deploy.yml). Once nothing uses it and the owner approves, add it to supabase/retired-functions.json (with neverInRepo and a reason if it never had source here); retired-functions.yml deletes it.`);
   return notDeployed.length || notInRepo.length ? 1 : 0;
 }
 

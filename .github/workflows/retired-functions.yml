@@ -1,0 +1,48 @@
+name: Delete Retired Edge Functions
+
+# Removes from prod the functions listed in supabase/retired-functions.json
+# (#5338). functions-deploy.yml only ever adds or updates one. The script
+# refuses any name that still has source in supabase/functions/. Before that, the
+# wait step holds until the migrations are on prod (one may unschedule the cron
+# job that calls a listed function) and no older functions-deploy is running.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/retired-functions.json"
+      - "scripts/delete-retired-functions.mjs"
+      - "scripts/ci/wait-retired-functions-ready.mjs"
+      - "scripts/lib/apiBase.mjs"
+      - ".github/workflows/retired-functions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read # the wait step reads the deploy runs
+
+# Its own group: sharing functions-deploy-prod could cancel a waiting deploy
+# (GitHub keeps one pending run per group). The wait step covers the overlap.
+concurrency:
+  group: retired-functions
+  cancel-in-progress: false
+
+jobs:
+  delete:
+    name: Delete listed functions from prod
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60 # the wait step gives up at 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the wait step looks up the newest migration commit
+      - name: Wait for the migrations and any older functions-deploy
+        run: node scripts/ci/wait-retired-functions-ready.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Delete the listed functions
+        run: node scripts/delete-retired-functions.mjs
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}

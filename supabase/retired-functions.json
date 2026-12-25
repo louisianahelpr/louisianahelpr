@@ -1,0 +1,7 @@
+{
+  "retired": [
+    { "name": "weekly-helper-report", "removedIn": "bb415bad0e", "approved": "owner, 2026-12-25" },
+    { "name": "pay-onboarding-fee", "removedIn": "bb415bad0e", "approved": "owner, 2026-12-25" },
+    { "name": "sbs-featured", "removedIn": "bb415bad0e", "approved": "owner, 2026-12-25" }
+  ]
+}

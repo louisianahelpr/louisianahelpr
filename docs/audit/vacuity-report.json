@@ -1,10 +1,11 @@
 {
-  "generated": "2026-12-24T21:09:50.061Z",
-  "guards": 5784,
-  "registered": 5784,
+  "generated": "2026-12-25T02:01:35.935Z",
+  "guards": 5789,
+  "registered": 5789,
   "unregistered": [],
   "classA_noInventoryFloor": [
-    "e2e/happy-path/state-matrix/state-sweep.spec.ts"
+    "e2e/happy-path/state-matrix/state-sweep.spec.ts",
+    "src/test/legalPagesStayLight.test.ts"
   ],
   "classD_selfReferential": [
     {

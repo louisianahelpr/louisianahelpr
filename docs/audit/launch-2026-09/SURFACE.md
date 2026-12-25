@@ -20,17 +20,17 @@ reports coverage against THIS file, not against the route list.
 | `?view=` variants | variant | 30 |
 | Overlay surfaces | **instance** | 299 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
-| Toast messages | **call site** | 1459 (across 441 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
-| Multi-step flows — confirmed | flow | 72 |
+| Toast messages | **call site** | 1458 (across 441 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
+| Multi-step flows — confirmed | flow | 71 |
 | Multi-step flows — probable | flow | 45 |
 | Back/next navigation only | flow | 77 |
-| Forms (submittable) | form | 170 |
+| Forms (submittable) | form | 169 |
 | Admin components (components/admin + pages/admin/Admin*) | **file** | 243 |
 | Email templates | **exported template** | 31 |
 | Notification types (defined in notification_type_pref_map) | type | 33 |
-| **Navigable surfaces** (places a person can stand) | mixed | **1062** |
-| **Copy surfaces** (strings a person may read) | mixed | **1523** |
-| **Total auditable surface** | mixed | **2585** |
+| **Navigable surfaces** (places a person can stand) | mixed | **1060** |
+| **Copy surfaces** (strings a person may read) | mixed | **1522** |
+| **Total auditable surface** | mixed | **2582** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -71,8 +71,8 @@ they differ, the reason is understood:
 | Redirect-only routes | 10 | 14 | agree |
 | Admin `?view=` | 30 | 24 | agree |
 | Overlay surfaces | 299 | 130 | agree within method (script counts every menu instance) |
-| Forms | 170 | ~38 | agree |
-| Confirmed multi-step flows | 72 | 9 | agree; the agent excluded section routers this script still counts |
+| Forms | 169 | ~38 | agree |
+| Confirmed multi-step flows | 71 | 9 | agree; the agent excluded section routers this script still counts |
 | Toast messages | 517 | "21 files, not itemised" | **script wins** — the agent undercounted by ~6x |
 
 **The remaining known floor is notification types** — the count below is from
@@ -570,7 +570,6 @@ A strong signal fired (switch on a step variable, an explicit step comparison, a
 | `src/pages/home/DashboardGuest.tsx` | compare |
 | `src/pages/home/homeDashboard/PosterFirstJobCard.tsx` | step-array |
 | `src/pages/info/giftGuides/GiftGuideFinder.tsx` | compare, nav-handler |
-| `src/pages/info/giftGuides/SmallBizLocal.tsx` | compare, nav-handler, union-state |
 | `src/pages/info/helpCenter/helpCenterContent.ts` | step-array |
 | `src/pages/info/helpCenter/helpCenterContentEs.ts` | step-array |
 | `src/pages/jobs/appliedJobCard/ActiveJobSection.tsx` | switch, union-state |
@@ -883,7 +882,6 @@ testing, validation-message quality, and interrupted-submit behaviour.
 - [ ] `src/pages/info/giftGuides/fun/SecretSanta.tsx` (form tag)
 - [ ] `src/pages/info/giftGuides/ManageList.tsx` (form tag)
 - [ ] `src/pages/info/giftGuides/SaveForSomeone.tsx` (form tag)
-- [ ] `src/pages/info/giftGuides/SmallBizSubmitForm.tsx` (form tag)
 - [ ] `src/pages/info/NotFound.tsx` (form tag)
 - [ ] `src/pages/jobs/appliedJobCard/ActiveJobSection.tsx` (dialog/mutation)
 - [ ] `src/pages/jobs/appliedJobCard/DisputedSection.tsx` (dialog/mutation)

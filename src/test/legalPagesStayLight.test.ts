@@ -21,6 +21,7 @@ describe("legal words stay light", () => {
   const files = readdirSync(resolve(ROOT, LEGAL)).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
 
   it("finds the legal files, and the walk follows their imports", () => {
+    expect(files.length).toBeGreaterThan(3);
     expect(files).toContain("shopsLegal.tsx");
     const reach = [...(staticReach(ROOT, [`${LEGAL}/shopsLegal.tsx`]) as Set<string>)];
     expect(reach.some((f) => f.endsWith("src/lib/shops/strikeLimit.ts"))).toBe(true);

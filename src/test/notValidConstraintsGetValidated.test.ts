@@ -74,7 +74,7 @@ describe("a constraint added NOT VALID is validated by a migration", () => {
     const bug = "20261222200101_tip_waits_for_the_bank.sql";
     // Only up to the bug, so a later migration may redo this constraint.
     const upTo = files.filter((f) => f.name <= bug);
-    expect(upTo.at(-1)?.name).toBe(bug);
+    expect(upTo[upTo.length - 1]?.name).toBe(bug);
     expect(leftNotValid(upTo).get("tips_payment_status_valid")).toBe(bug);
   });
 

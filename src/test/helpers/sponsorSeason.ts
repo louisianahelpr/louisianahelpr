@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, vi } from "vitest";
 
 /** Noon UTC on November 30: every December giveaway day is still open. */
-export const SPONSOR_SEASON_NOW = Date.UTC(2026, 10, 30, 12);
+const SPONSOR_SEASON_NOW = Date.UTC(2026, 10, 30, 12);
 
 /**
  * The sponsor form changes with the calendar: a day tile closes with its pick, and from the Day 25 post (about 7 PM on

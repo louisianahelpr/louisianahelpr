@@ -138,7 +138,7 @@ describe("the RPC allow-list is the STABLE/IMMUTABLE set, from the newest defini
     const ro = readOnlyRpcNames();
     expect(ro.size).toBeGreaterThan(400);
     for (const n of ro) expect(vol.get(n), n).not.toBe("volatile");
-    // Replays every migration once (~2,700 files): seconds, more on a busy runner.
+    // Replays every migration once: seconds, more on a busy runner.
   }, 60_000);
 
   it("no migration changes volatility with ALTER FUNCTION (the parser reads only CREATE)", () => {

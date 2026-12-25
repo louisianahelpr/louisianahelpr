@@ -60,7 +60,12 @@ async function backup(outdir) {
     mkdirSync(dirname(p), { recursive: true });
     writeFileSync(p, bytes);
   };
-  const { manifest, errors } = await backupObjects({ objects, download, write });
+  // Progress lines, so a run cut off part-way shows how far it got and how fast.
+  const started = Date.now();
+  const onProgress = (done, total) => {
+    if (done % 200 === 0 || done === total) console.log(`copied ${done} of ${total} files in ${Math.round((Date.now() - started) / 1000)}s`);
+  };
+  const { manifest, errors } = await backupObjects({ objects, download, write, onProgress });
   writeFileSync(join(outdir, "manifest.json"), JSON.stringify({ takenAt: new Date().toISOString(), listed: objects.length, ...manifest }, null, 1));
   const bytes = manifest.files.reduce((n, f) => n + f.size, 0);
   console.log(`storage.objects listed: ${objects.length}; files written: ${manifest.files.length} (${bytes} bytes)`);

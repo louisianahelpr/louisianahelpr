@@ -75,14 +75,21 @@ export function httpError(status, retryAfter) {
 }
 
 /**
+ * How many files are copied at once. One at a time let a slow evening on the
+ * storage side run past the job's time limit (2026-12-24, #5369).
+ */
+export const DOWNLOADS_AT_ONCE = 6;
+
+/**
  * Download every non-excluded object. Any failed download or size mismatch is
  * a FAILED backup (never a partial one reported as whole).
  * @param {{ objects: {bucket_id:string, name:string, size:number|string}[],
  *   download: (bucket:string, name:string) => Promise<Uint8Array>,
- *   write: (rel:string, bytes:Uint8Array) => Promise<void> | void }} io
+ *   write: (rel:string, bytes:Uint8Array) => Promise<void> | void,
+ *   concurrency?: number, onProgress?: (done:number, total:number) => void }} io
  */
-export async function backupObjects({ objects, download, write }) {
-  const files = [];
+export async function backupObjects({ objects, download, write, concurrency = DOWNLOADS_AT_ONCE, onProgress }) {
+  const wanted = [];
   const skipped = {};
   const errors = [];
   for (const o of objects) {
@@ -92,17 +99,31 @@ export async function backupObjects({ objects, download, write }) {
     }
     // A folder placeholder has no bytes to keep.
     if (o.name.endsWith("/.emptyFolderPlaceholder")) continue;
+    wanted.push(o);
+  }
+  // Results are kept by position, so the manifest order never depends on timing.
+  const saved = new Array(wanted.length);
+  let next = 0;
+  let done = 0;
+  const copyOne = async (i) => {
+    const o = wanted[i];
     try {
       const rel = safeRelPath(o.bucket_id, o.name);
       const bytes = await download(o.bucket_id, o.name);
       const want = Number(o.size);
       if (want >= 0 && bytes.byteLength !== want) throw new Error(`size ${bytes.byteLength}, storage.objects says ${want}`);
       await write(rel, bytes);
-      files.push({ bucket: o.bucket_id, name: o.name, size: bytes.byteLength, sha256: sha256(bytes) });
+      saved[i] = { bucket: o.bucket_id, name: o.name, size: bytes.byteLength, sha256: sha256(bytes) };
     } catch (e) {
       errors.push(`${o.bucket_id}/${o.name}: ${e instanceof Error ? e.message : String(e)}`);
     }
-  }
+    onProgress?.(++done, wanted.length);
+  };
+  const worker = async () => {
+    while (next < wanted.length) await copyOne(next++);
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, wanted.length) }, worker));
+  const files = saved.filter(Boolean);
   const byBucket = {};
   for (const f of files) byBucket[f.bucket] = (byBucket[f.bucket] ?? 0) + 1;
   return { manifest: { files, byBucket, skipped, excluded: EXCLUDED_BUCKETS }, errors };

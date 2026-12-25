@@ -137,7 +137,8 @@ jobs:
   backup:
     needs: prod-load-turn
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The dump alone has taken 13 minutes; 30 cut the 2026-12-24 run off (#5369).
+    timeout-minutes: 60
     steps:
       - name: Fail fast on missing secrets
         env:

@@ -13,13 +13,15 @@
  * @mutate scripts/lib/storageBackup.mjs | if (!byKey.has(`${r.bucket_id}/${r.name}`)) problems.push | if (false) problems.push
  * @mutate scripts/lib/storageBackup.mjs | const transient = status === 429 \|\| | const transient = false \|\|
  * @mutate scripts/storage-backup.mjs | const download = (bucket, name) => withTransientRetry(async () => { | const download = (bucket, name) => (async () => {
+ * @mutate scripts/lib/storageBackup.mjs | Array.from({ length: Math.min(concurrency, wanted.length) }, worker) | [worker()]
+ * @mutate scripts/lib/storageBackup.mjs | saved[i] = { | saved[saved.findIndex((x) => !x)] = {
  * @mutate .github/workflows/db-backup.yml | node scripts/storage-backup.mjs backup out/storage | echo skipped
  * @mutate .github/workflows/db-restore-drill.yml | node scripts/storage-backup.mjs verify | echo
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { EXCLUDED_BUCKETS, backupObjects, verifyRestore, safeRelPath, sha256, withTransientRetry, httpError } from "../../scripts/lib/storageBackup.mjs";
+import { EXCLUDED_BUCKETS, backupObjects, verifyRestore, safeRelPath, sha256, withTransientRetry, httpError, DOWNLOADS_AT_ONCE } from "../../scripts/lib/storageBackup.mjs";
 import { declaredBuckets } from "@/test/helpers/declaredBuckets";
 
 const ROOT = resolve(__dirname, "..", "..");
@@ -74,6 +76,29 @@ describe("storage file backup (Q147)", () => {
   it("a failed download or a size mismatch is a FAILED backup", async () => {
     expect((await run({ "proof-photos/job-1/a.jpg": new Error("HTTP 500") })).errors).toHaveLength(1);
     expect((await run({ "proof-photos/job-1/a.jpg": "abcd" })).errors[0]).toMatch(/size 4, storage.objects says 3/);
+  });
+
+  it("copies several files at once, never more than the cap, in listed order (#5369)", async () => {
+    const objects = Array.from({ length: 20 }, (_, i) => ({ bucket_id: "proof-photos", name: `${i}.jpg`, size: 1 }));
+    let inFlight = 0, most = 0;
+    const progress: number[] = [];
+    const { manifest, errors } = await backupObjects({
+      objects,
+      download: async (_b, n) => {
+        most = Math.max(most, ++inFlight);
+        // Later files finish sooner, so timing order is not listed order.
+        await new Promise((r) => setTimeout(r, 25 - parseInt(n, 10)));
+        inFlight--;
+        return bytes("x");
+      },
+      write: () => {},
+      onProgress: (done) => { progress.push(done); },
+    });
+    expect(errors).toEqual([]);
+    expect(most).toBe(DOWNLOADS_AT_ONCE);
+    expect(DOWNLOADS_AT_ONCE).toBeGreaterThan(1);
+    expect(manifest.files.map((f) => f.name)).toEqual(objects.map((o) => o.name));
+    expect(progress).toEqual(objects.map((_, i) => i + 1));
   });
 
   it("a storage 429/5xx is retried with backoff, then still fails; a 404 is never retried (nightly 43981987678)", async () => {

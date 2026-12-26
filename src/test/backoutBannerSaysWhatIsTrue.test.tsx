@@ -6,7 +6,7 @@
  * two to the same states, order and minutes, and their words to the same next step, in both languages.
  *
  * @mutate src/lib/backoutBannerText.ts |   if (job.payment_status === "failed") return "unpaid"; | 
- * @mutate src/lib/backoutBannerText.ts | nowMs + OFFER_MIN_LEAD_MINUTES * 60_000 ? "late" | nowMs ? "late"
+ * @mutate src/lib/backoutBannerText.ts | cutoff.getTime() <= nowMs + OFFER_MIN_LEAD_MINUTES * 60_000; | cutoff.getTime() <= nowMs;
  * @mutate src/lib/backoutBannerText.ts |   if (state !== "open") { |   if (false) {
  * @mutate src/components/job-card/BackoutBanner.tsx | state={j ? jobReopenState(j) : "open"} | state="open"
  */

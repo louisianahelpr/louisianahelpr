@@ -70,6 +70,7 @@ import { CHUNK_SLUGS, PICK_CHUNKS } from "@/content/giftGuidePicks";
 import { DEAL_DAY_SLUGS, DEALS_SLUG, dealDay } from "@/content/giftGuideDeals.mjs";
 import { shownPrintables } from "@/content/printables";
 import { lastMinuteOn } from "@/content/giftGuideShipping";
+import { giveawayDayClosesUtc } from "../../supabase/functions/_shared/giveawayClock";
 import { buildSeoData } from "@/prerender/seoData";
 import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
 
@@ -230,7 +231,8 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
     // Owner 11-22 11:40 PM: the phone's one-line menu tip sits between the greeting and the tiles (giftGuideMenuHint1122).
     // Audit 11-30 #56: the Cyber Monday row (through Cyber Monday only) sits under the tiles.
     // Lead 2026-12-21: Dec 15-25 the last-minute card leads the hub, above the greeting (giftGuideLastMinutePage1215).
-    expect(kinds(container).filter((k) => k !== "top10" && k !== "cm-row")).toEqual([...(lastMinuteOn(new Date()) ? ["last-minute"] : []), "greeting", "menu-hint", "tiles", "giveaways"]);
+    // The 25 Days card leaves at 7 PM Central on Dec 25, when the last day closes (Q4-39).
+    expect(kinds(container).filter((k) => k !== "top10" && k !== "cm-row")).toEqual([...(lastMinuteOn(new Date()) ? ["last-minute"] : []), "greeting", "menu-hint", "tiles", ...(Date.now() < giveawayDayClosesUtc(25) ? ["giveaways"] : [])]);
     // Owner 11-21: "only the section I click in the left panel should be displayed, nothing else": the finder view is
     // the finder alone, and the menu marks it (not All guides).
     for (const url of ["/gift-guides#gift-finder", "/gift-guides?who=her&budget=50&vibe=cozy"]) {

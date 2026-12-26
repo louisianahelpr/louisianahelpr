@@ -233,7 +233,9 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // shop_specials section (the caller's own shop) before shop_item_variants, over 20261217024427's body.
     // (2026-12-22: still 14, same function.) V-324 (20261222070201, saved addresses) adds the member's saved addresses to export_my_data in
     // place, right before its shop_item_variants section.
-    expect(rewritten.length).toBe(14);
+    // (2026-12-26: 37.) Audit 12-25 rewrites 23 more functions in place (20261226052717 to 20261226052723): notice words
+    // with no em dash, the back-out words (respond_to_direct_offer's too), the email list, the payment text kind and the crew payout notice.
+    expect(rewritten.length).toBe(37);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });
@@ -271,7 +273,9 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // 20261031013445 re-creates it from that body (a Helpr who cancelled reads so).
     // 20261206175918 (Q1-29, JOB-498) restates that body verbatim plus the crew member's own-slot leave rule;
     // 20261222200202 (JOB-417, JOB-505) restates it with the 2-hour crew close and the late back-out.
-    expect(e.version).toBe("20261222200202");
+    // 20261226052717 (audit 12-25) takes the em dash out of its "scheduled start has passed" hint in place.
+    expect(e.version).toBe("20261226052717");
+    expect(e.body).toContain("The scheduled start has passed. Contact the person who posted it or support.");
     expect(e.body).toContain("If nobody takes it, most of what you paid comes back to your card.");
     expect(e.body).not.toContain("refunded less the card processing fee");
     expect(e.body).toContain("Message the person who posted it or open a dispute.");

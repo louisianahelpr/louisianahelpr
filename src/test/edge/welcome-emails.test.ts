@@ -12,7 +12,7 @@
  * @mutate supabase/functions/welcome-emails/index.ts |           p_include_seed: false, |           p_include_seed: true,
  * @mutate supabase/functions/welcome-emails/index.ts |       .eq("is_seed", false) |       .neq("status", "x")
  * @mutate supabase/functions/welcome-emails/index.ts |       items = items.filter((i) => !test.has(i.seller_id)); |       void test;
- * @mutate supabase/functions/welcome-emails/index.ts |   const mine = items.filter((i) => i.seller_id !== m.user_id); |   const mine = items;
+ * @mutate supabase/functions/welcome-emails/index.ts |   const mine = items.filter((i) => i.seller_id !== memberId); |   const mine = items;
  * @mutate supabase/functions/welcome-emails/index.ts |         .sort((a, b) => a.d - b.d) |         .sort(() => 0)
  * @mutate supabase/functions/welcome-emails/index.ts |         const lang = welcomeLang(m.language); |         const lang = welcomeLang(null);
  * @mutate supabase/functions/welcome-emails/index.ts |             .update({ last_drip_at: now }) |             .update({})
@@ -29,7 +29,7 @@
  * @mutate supabase/functions/welcome-emails/index.ts |             return !!poster && poster !== m.user_id && !testSet.has(poster) && !blockedWith.has(poster); |             return !!poster;
  * @mutate supabase/functions/welcome-emails/index.ts |             return !!poster && poster !== m.user_id && !testSet.has(poster) && !blockedWith.has(poster); |             return !!poster && !testSet.has(poster) && !blockedWith.has(poster);
  * @mutate supabase/functions/welcome-emails/index.ts |  && !testSet.has(poster) && !blockedWith.has(poster); |  && !testSet.has(poster);
- * @mutate supabase/functions/welcome-emails/index.ts | itemsNear(items.filter((i) => !blockedWith.has(i.seller_id)), m, | itemsNear(items, m,
+ * @mutate supabase/functions/welcome-emails/index.ts | itemsNear(items.filter((i) => !blockedWith.has(i.seller_id)), m.user_id, | itemsNear(items, m.user_id,
  * @mutate supabase/functions/welcome-emails/index.ts |           else if (b.blocked_id === m.user_id) blockedWith.add(b.blocker_id); |
  * @mutate supabase/functions/welcome-emails/index.ts | ${blocksErr.message}`);\n          await release(m.user_id, step);\n          continue; | ${blocksErr.message}`);
  * @mutate supabase/functions/welcome-emails/index.ts | .or(`blocker_id.eq.${m.user_id},blocked_id.eq.${m.user_id}`) | .or(`blocker_id.eq.${m.user_id}`)
@@ -37,6 +37,9 @@
  * @mutate supabase/functions/welcome-emails/index.ts |             .update({ message_id: SKIPPED_TEST }) |             .update({})
  * @mutate supabase/functions/welcome-emails/index.ts | j.id && j.title && !maskedForGuest(j.title) | j.id && j.title
  * @mutate supabase/functions/welcome-emails/index.ts | "[email hidden]", "[phone hidden]", "[address hidden]" | "[email hidden]", "[address hidden]"
+ * @mutate supabase/functions/welcome-emails/index.ts |         .filter((x) => x.d <= WELCOME_NEAR_MILES)\n |
+ * @mutate supabase/functions/welcome-emails/index.ts |               ...(placeKnown \|\| placeReadFailed ? {} : | ...(placeReadFailed ? {} :
+ * @mutate supabase/functions/welcome-emails/index.ts |     const band = miles && j.distance_band ? ( |     const band = j.distance_band ? (
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -119,7 +122,7 @@ describe("welcome-emails: claimed first, one email per claim, real listings near
     expect(rpcs("claim_welcome_emails").map((c) => c.args)).toEqual([{ p_step: 1, p_limit: 25 }, { p_step: 3, p_limit: 25 }]);
     const p = sent();
     expect(p.map((x) => x.to)).toEqual(["pat@gmail.com", "ana@yahoo.com", "lee@gmail.com"]);
-    expect(p.map((x) => x.subject)).toEqual([WELCOME_COPY.en[1].subject, WELCOME_COPY.es[1].subject, WELCOME_COPY.en[3].subject]);
+    expect(p.map((x) => x.subject)).toEqual([WELCOME_COPY.en[1].subject, WELCOME_COPY.es[1].far.subject, WELCOME_COPY.en[3].subject]);
     expect(p.map((x) => x.label)).toEqual(["welcome_day_1", "welcome_day_1", "welcome_day_3"]);
     for (const x of p) {
       expect(x.purpose).toBe("commercial");
@@ -143,7 +146,7 @@ describe("welcome-emails: claimed first, one email per claim, real listings near
     const jobs = renders()[0].props.jobs as { title: string; detail: string; url: string }[];
     expect(jobs).toEqual([{ title: "Rake leaves", detail: "Baton Rouge · Under 5 mi", url: expect.stringMatching(/\/jobs\/j-1$/) }]);
     expect((renders()[1].props.jobs as { title: string }[]).map((j) => j.title)).toEqual(["Rake leaves", "My own job"]);
-    expect((renders()[1].props.jobs as { detail: string }[])[0].detail).toBe("Baton Rouge · A menos de 5 mi");
+    expect((renders()[1].props.jobs as { detail: string }[])[0].detail).toBe("Baton Rouge");
   });
 
   it("items: real live ones only, nearest first, never the member's own or a test account's", async () => {
@@ -155,14 +158,57 @@ describe("welcome-emails: claimed first, one email per claim, real listings near
       expect.objectContaining({ op: "eq", column: "seller_hidden", value: false }),
     ]));
     const near = renders()[0].props.items as { title: string; detail: string; url: string }[];
-    expect(near.map((i) => i.title)).toEqual(["Oak rocking chair", "Free firewood", "Bike"]);
-    expect(near.map((i) => i.detail)).toEqual(["$40 · Mid City", "Free · Denham Springs", "$12.50 · Lafayette"]);
+    // MSG-08: within 30 miles only; Lafayette and Shreveport are not "near you".
+    expect(near.map((i) => i.title)).toEqual(["Oak rocking chair", "Free firewood"]);
+    expect(near.map((i) => i.detail)).toEqual(["$40 · Mid City", "Free · Denham Springs"]);
+    expect(renders()[0].props.itemsNear).toBe(true);
     expect(near[0].url).toMatch(/\/declutter\/item\/i-near$/);
     // No saved position: the newest, in Spanish words.
     const es = renders()[1].props.items as { title: string; detail: string }[];
     expect(es.map((i) => i.title)).toEqual(["Shreveport desk", "Oak rocking chair", "My own lamp"]);
     expect(renders().flatMap((e) => (e.props.items as { title: string }[]).map((i) => i.title))).not.toContain("Test fixture item");
     expect((renders()[0].props.items as { title: string }[]).map((i) => i.title)).not.toContain("My own lamp");
+  });
+
+  it("MSG-08: a ZIP or parish is a place; with none, or nothing close, the email never says near you, and only the first asks for a town", async () => {
+    // A ZIP in Baton Rouge: no position, so member_places answers.
+    scenario.rpc.member_places = [{ user_id: "u-2", latitude: 30.4583, longitude: -91.1403, exact: false, parish: "East Baton Rouge" }];
+    await cron();
+    expect(rpcs("member_places").map((c) => c.args)).toEqual([{ p_user_ids: ["u-2"] }]);
+    expect(rpcs("get_ranked_open_jobs")[1].args).toMatchObject({ p_lat: 30.4583, p_lng: -91.1403 });
+    let es = renders()[1].props;
+    expect(sent()[1].subject).toBe(WELCOME_COPY.es[1].subject);
+    expect([es.itemsNear, es.townUrl]).toEqual([true, undefined]);
+    // The middle of a parish is not a distance to quote.
+    expect((es.jobs as { detail: string }[])[0].detail).toBe("Baton Rouge");
+
+    // Nobody knows where they are: ask, and say nothing is near.
+    resetEmailMocks();
+    scenario.rpcCalls = [];
+    scenario.rpc.member_places = [];
+    await cron();
+    es = renders()[1].props;
+    expect(es.itemsNear).toBe(false);
+    expect(es.townUrl).toMatch(/\/profile\?tab=profile$/);
+    expect(sent()[1].subject).toBe(WELCOME_COPY.es[1].far.subject);
+
+    // A known place with nothing close: no "near you", and no question about a town we have.
+    resetEmailMocks();
+    scenario.rpcCalls = [];
+    scenario.rpc.member_places = [{ user_id: "u-2", latitude: 32.8, longitude: -91.2, exact: false, parish: "East Carroll" }];
+    scenario.rpc.get_ranked_open_jobs = [];
+    await cron();
+    es = renders()[1].props;
+    expect([es.itemsNear, es.townUrl]).toEqual([false, undefined]);
+    expect((es.items as unknown[]).length).toBe(3);
+    expect(sent()[1].subject).toBe(WELCOME_COPY.es[1].far.subject);
+
+    // A failed read is reported, and does not ask for a town we may have.
+    resetEmailMocks();
+    scenario.rpcErrors = { member_places: { message: "place down" } };
+    const res = await cron();
+    expect(res.status).toBe(500);
+    expect(renders()[1].props.townUrl).toBeUndefined();
   });
 
   it("stamps the claim's queued_at and the member's last_drip_at for each queued email", async () => {
@@ -278,7 +324,7 @@ describe("welcome-emails: claimed first, one email per claim, real listings near
     ]);
     const [pat, lee] = renders();
     expect((pat.props.jobs as { title: string }[]).map((j) => j.title)).toEqual(["Rake leaves"]);
-    expect((pat.props.items as { title: string }[]).map((i) => i.title)).toEqual(["Free firewood", "Bike", "Shreveport desk"]);
+    expect((pat.props.items as { title: string }[]).map((i) => i.title)).toEqual(["Free firewood"]);
     // Lee is in no block: the blocker's job and the rocking chair both reach Lee.
     expect((lee.props.jobs as { title: string }[]).map((j) => j.title)).toEqual(["Rake leaves", "My own job", "Blocker's job"]);
     expect((lee.props.items as { title: string }[]).map((i) => i.title)).toContain("Oak rocking chair");

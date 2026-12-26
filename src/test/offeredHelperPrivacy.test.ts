@@ -216,6 +216,8 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     "function:cancel_job_after_failed_bank_payment": "no-return",
     // Q1575: reads OLD.offered_to_helper_id to name who declined, for the POSTER's own notice; returns nothing.
     "function:record_backout_notice": "no-return",
+    // Audit 12-25 MSG-02: skips a job offered to one Helpr when it asks if any job is open near a quiet member; returns members only.
+    "function:win_back_recipients": "no-return",
     // Q1185: read the offeree to judge or clear a pending direct accept; none returns it.
     "function:direct_accept_block_reason": "no-return",
     "function:complete_pending_accepts_on_setup": "no-return",

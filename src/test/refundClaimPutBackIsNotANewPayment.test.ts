@@ -22,7 +22,7 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
  * PGlite by src/test/pglite/refundClaimPutBackIsNotANewPayment.pglite.mjs.
  *
  * @mutate supabase/migrations/20261217110410_poster_card_charged_and_bank_arrived_notices.sql | AND OLD.payment_status IS DISTINCT FROM 'chargeback'\n     AND OLD.payment_status IS DISTINCT FROM 'cancelling'\n     AND COALESCE | AND OLD.payment_status IS DISTINCT FROM 'chargeback'\n     AND COALESCE
- * @mutate supabase/migrations/20261217110410_poster_card_charged_and_bank_arrived_notices.sql | AND OLD.payment_status IS DISTINCT FROM 'cancelling' THEN\n    IF true THEN | THEN\n    IF true THEN
+ * @mutate supabase/migrations/20261226052723_crew_payout_notice_once.sql |      AND OLD.payment_status IS DISTINCT FROM 'cancelling'\n     -- ADDED 20261226052723 (MSG-05) |      -- ADDED 20261226052723 (MSG-05)
  * @mutate supabase/migrations/20261217110410_poster_card_charged_and_bank_arrived_notices.sql | AND OLD.payment_status IS DISTINCT FROM 'cancelling' THEN\n    FOR v_member IN | THEN\n    FOR v_member IN
  */
 

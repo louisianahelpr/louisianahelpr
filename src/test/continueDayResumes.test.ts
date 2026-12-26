@@ -14,7 +14,7 @@
  *
  * @mutate supabase/migrations/20261108160000_continue_day_resumes_checks_in_and_new_photos.sql |           'Your Helpr hasn''t confirmed today', 'Did you finish today?', 'Not marked done yet')) |           'Your Helpr hasn''t confirmed today', 'Did you finish today?'))
  * @mutate supabase/migrations/20261108160000_continue_day_resumes_checks_in_and_new_photos.sql |     UPDATE public.job_continue_days SET done_without_new_photo_at = NEW.helper_completed_at WHERE id = v_id; |     NULL;
- * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |       v_msg := 'No new photos from ' \|\| to_char(v_moved_day, 'FMDy FMMM/FMDD') \|\| ' — check the work before approving. ' \|\| v_msg; |       NULL;
+ * @mutate supabase/migrations/20261226052717_member_notices_without_dashes.sql | $q$'. Check the work before approving. '$q$ | $q$'. '$q$
  * @mutate supabase/migrations/20261108160000_continue_day_resumes_checks_in_and_new_photos.sql |   IF NEW.helper_completed_at IS NULL OR OLD.helper_completed_at IS NOT NULL THEN\n    RETURN NEW;\n  END IF;\n  SELECT c.id, c.new_date | \n  IF public.is_server_context() OR NEW.helper_completed_at IS NULL OR OLD.helper_completed_at IS NOT NULL THEN\n    RETURN NEW;\n  END IF;\n  SELECT c.id, c.new_date
  * @mutate supabase/functions/auto-release-payment/index.ts |       if (instantIds.has(job.id) && !job.poster_completed_at && (!noNewPhoto.ok \|\| noNewPhoto.jobs.has(job.id))) { |       if (false) {
  * @mutate src/lib/jobProgressIndex.ts |   const helperArrivedAt = onContinueDay ? null : arrivedStamp; |   const helperArrivedAt = arrivedStamp;
@@ -93,7 +93,7 @@ describe("Q2: Mark done on a set day asks for a photo from that day", () => {
     expect(r).toContain("IF NEW.helper_completed_at IS NULL OR OLD.helper_completed_at IS NOT NULL THEN RETURN NEW; END IF;");
     expect(r).not.toMatch(/is_server_context\(\) OR NEW\.helper_completed_at IS NULL/);
     expect(r).toContain("IF NOT public.is_server_context() AND v_day IS NOT NULL AND");
-    expect(flat(body("notify_poster_on_status_change"))).toContain("v_msg := 'No new photos from ' || to_char(v_moved_day, 'FMDy FMMM/FMDD') || ' — check the work before approving. ' || v_msg;");
+    expect(flat(body("notify_poster_on_status_change"))).toContain("v_msg := 'No new photos from ' || to_char(v_moved_day, 'FMDy FMMM/FMDD') || '. Check the work before approving. ' || v_msg;");
   });
   it("the client owes the photo only on a set day, only when photos are needed, only when the server says none yet", () => {
     expect(continueDayOwesAfterPhoto({ status: "set", new_after_photo_at: null }, true)).toBe(true);

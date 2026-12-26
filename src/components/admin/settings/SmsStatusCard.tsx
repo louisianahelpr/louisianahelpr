@@ -73,7 +73,8 @@ const KIND: Record<string, string> = {
   reschedule: "Date/time change",
   dispute: "Problem reported",
   job_cancelled: "Job cancelled",
-  money_problem: "Payment or payout problem",
+  money_problem: "Payout problem",
+  payment_problem: "Job payment failed",
   job_update: "Job update",
   confirm: "Confirmation (reply YES)",
 };

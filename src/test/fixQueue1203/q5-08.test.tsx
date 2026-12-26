@@ -9,7 +9,7 @@
 // @mutate src/components/declutter/DeclutterOfferPanel.tsx | enabled: item.status === "live" \|\| item.status === "reserved" }); | enabled: item.status === "live" });
 // @mutate src/components/declutter/DeclutterOfferPanel.tsx | <span>{t("offer.chipLabel")}</span> | <span>{t("offer.pctOff", { pct })}</span>
 // @mutate src/components/declutter/DeclutterOfferPanel.tsx | {slowCard ? t("offer.stillConfirming") : t("offer.checkingCard")} | {t("offer.checkingCard")}
-// @mutate supabase/migrations/20261211200100_q5_08_declutter_answer_reminders.sql | AND o.respond_by > now() AND o.respond_by <= now() + interval '12 hours' | AND o.respond_by > now() AND o.respond_by <= now() + interval '48 hours'
+// @mutate supabase/migrations/20261226052722_declutter_answer_reminders_bundles_only.sql | AND b.respond_by > now() AND b.respond_by <= now() + interval '12 hours' | AND b.respond_by > now() AND b.respond_by <= now() + interval '48 hours'
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -122,6 +122,8 @@ describe("Q5-08", () => {
     expect(sql).toContain("cron.schedule('declutter-answer-reminders'");
     const def = effectiveDefs(dir).get("declutter_answer_reminders")?.stmt ?? "";
     expect(def.length).toBeGreaterThan(500);
+    // MSG-07 (audit 12-25): only the bundle half is left here; sweep_needs_you_reminders reminds about a cash offer.
+    expect(def).toContain("AND b.respond_by > now() AND b.respond_by <= now() + interval '12 hours'");
     expect(readdirSync(resolve(__dirname, "../pglite"))).toContain("declutterAnswerRemindersClock.pglite.mjs");
   });
 

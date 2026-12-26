@@ -3,7 +3,7 @@
  * are headed "Just listed in Louisiana", never "For sale near you" (the jobs list already follows FTU-1740).
  *
  * @mutate supabase/functions/_shared/email-templates/welcome.tsx | heading={itemsNear ? copy.itemsHeading : copy.itemsHeadingFar} | heading={copy.itemsHeading}
- * @mutate supabase/functions/welcome-emails/index.ts |               itemsNear: m.latitude != null && m.longitude != null,\n |
+ * @mutate supabase/functions/welcome-emails/index.ts |               itemsNear: itemList.near,\n |
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -13,9 +13,9 @@ import { WELCOME_COPY } from "../../../supabase/functions/_shared/welcomeEmail";
 const src = (f: string) => blankComments(readFileSync(f, "utf8"));
 
 describe("FTU-0120 welcome items heading", () => {
-  it("the template heads the items by whether the place is known, and the run passes it", () => {
+  it("the template heads the items by whether they are near a known place, and the run passes it", () => {
     expect(src("supabase/functions/_shared/email-templates/welcome.tsx")).toContain("heading={itemsNear ? copy.itemsHeading : copy.itemsHeadingFar}");
-    expect(src("supabase/functions/welcome-emails/index.ts")).toMatch(/itemsNear: m\.latitude != null && m\.longitude != null,/);
+    expect(src("supabase/functions/welcome-emails/index.ts")).toMatch(/itemsNear: itemList\.near,/);
   });
 
   it("both languages and both steps say it without 'near'", () => {

@@ -569,7 +569,17 @@ serve(async (req) => {
     };
     let emailResult: ChannelResult = { status: "failed", reason: "unknown" };
 
-    try {
+    // Some notices are emailed by the database as soon as the row lands (trg_email_jobs_notice: "Dispute resolved" since
+    // 20261226052720). Emailing those here too was two emails. Asked of the same list the trigger reads; no answer sends.
+    let databaseEmails = false;
+    if (requestedTemplate) {
+      const { data: listedAs, error: listError } = await adminClient.rpc("jobs_notice_email_type", { p_type: type, p_title: title });
+      if (listError) console.error("email list check failed (sending the email here):", listError);
+      else databaseEmails = typeof listedAs === "string" && listedAs.length > 0;
+    }
+
+    if (databaseEmails) emailResult = { status: "skipped", reason: "emailed_by_database" };
+    else try {
       const emailRes = await fetchFunction(`${supabaseUrl}/functions/v1/send-notification-email`, {
         method: "POST",
         headers: {

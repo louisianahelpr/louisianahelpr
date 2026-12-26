@@ -303,7 +303,8 @@ export const plainNoticeWords = (text: string): string =>
 export const plainNoticeTitle = (title: string, message: string): string =>
   title === "Checkout closed" && /\bdidn't pay for .* (in time|within \d+ hours)/.test(message)
     ? "Time ran out to pay"
-    // V-278: "Warning — keep it on Helpr" said neither what happened nor which warning it was.
-    : title === "Warning — keep it on Helpr"
+    // V-278: "Warning: keep it on Helpr" said neither what happened nor which warning it was. Rows written before
+    // 12-26 (MSG-11) have the dash.
+    : title === "Warning: keep it on Helpr" || title === "Warning — keep it on Helpr"
     ? /\bhidden from the other person\b/.test(message) ? "We hid a message (first warning)" : "We blocked a message (first warning)"
     : plainNoticeWords(title);

@@ -201,8 +201,9 @@ export const ReEngagementEmail = ({
       See what's open near you
     </Heading>
     <Text className="e-text" style={textStyle}>
-      Hi {greetingName || 'there'}, there's work to pick up, help to hire, and things to buy or sell near you on
-      Louisiana Helpr.
+      {/* MSG-02 (audit 12-25): sent only while a job is open near the member (win_back_recipients), so it says so. */}
+      Hi {greetingName || 'there'}, someone near you is looking for help right now on Louisiana Helpr. Have a look and see
+      if it's a job you'd like.
     </Text>
     {/* F495 (audit 11-10): the app's own words, no "feed"; the button names where it goes. */}
     <BrandButton href={dashboardUrl} label="See open jobs" widthPx={200} />
@@ -226,28 +227,28 @@ export const TipsEmailEs = ({ greetingName, dashboardUrl, unsubscribeUrl }: Comm
     }
   >
     <Heading className="e-h1" style={{ ...h1, fontSize: '22px' }}>
-      Cuatro consejos para tu primer trabajo o venta
+      Cuatro consejos para su primer trabajo o venta
     </Heading>
     <Text className="e-text" style={textStyle}>
       {greetingName ? `Hola, ${greetingName}.` : 'Hola.'} Cuatro cosas para que cada trabajo y cada venta salgan bien:
     </Text>
     <ol className="e-text" style={listStyle}>
       <li>
-        <Bold>Da detalles:</Bold> una descripción clara y fotos atraen a las personas correctas
+        <Bold>Dé detalles:</Bold> una descripción clara y fotos atraen a las personas correctas
       </li>
       <li>
-        <Bold>Responde rápido:</Bold> así se reservan los trabajos y se venden los artículos
+        <Bold>Responda rápido:</Bold> así se reservan los trabajos y se venden los artículos
       </li>
       <li>
-        <Bold>Deja reseñas:</Bold> ayudan a los vecinos a saber en quién confiar
+        <Bold>Deje reseñas:</Bold> ayudan a los vecinos a saber en quién confiar
       </li>
       <li>
-        <Bold>Cuídate:</Bold> mantén los mensajes y los pagos en la app
+        <Bold>Cuídese:</Bold> mantenga los mensajes y los pagos en la app
       </li>
     </ol>
     <BrandButton href={dashboardUrl} label="Abrir Louisiana Helpr" widthPx={240} />
     <Text className="e-text" style={textStyle}>
-      ¿Preguntas? Escríbenos a admin@louisianahelpr.com. - Louisiana Helpr
+      ¿Preguntas? Escríbanos a admin@louisianahelpr.com. - Louisiana Helpr
     </Text>
   </BaseLayout>
 )
@@ -256,7 +257,7 @@ export const TipsEmailEs = ({ greetingName, dashboardUrl, unsubscribeUrl }: Comm
 export const WinBackEmailEs = ({ greetingName, dashboardUrl, unsubscribeUrl }: CommercialEmailProps) => (
   <BaseLayout
     lang="es"
-    preheader="Mira lo que hay cerca de ti en Louisiana Helpr"
+    preheader="Mire lo que hay cerca de usted en Louisiana Helpr"
     footer={
       <MarketingFooter
         unsubscribeUrl={unsubscribeUrl}
@@ -266,15 +267,15 @@ export const WinBackEmailEs = ({ greetingName, dashboardUrl, unsubscribeUrl }: C
     }
   >
     <Heading className="e-h1" style={{ ...h1, fontSize: '22px' }}>
-      Mira lo que hay cerca de ti
+      Mire lo que hay cerca de usted
     </Heading>
     <Text className="e-text" style={textStyle}>
-      {greetingName ? `Hola, ${greetingName}.` : 'Hola.'} Cerca de ti hay trabajos para hacer, ayuda para contratar y
-      cosas para comprar o vender en Louisiana Helpr.
+      {greetingName ? `Hola, ${greetingName}.` : 'Hola.'} Alguien cerca de usted busca ayuda ahora mismo en Louisiana
+      Helpr. Mire si es un trabajo que le gustaría.
     </Text>
     <BrandButton href={dashboardUrl} label="Ver trabajos abiertos" widthPx={230} />
     <Text className="e-text" style={textStyle}>
-      Abre la app cuando quieras. - Louisiana Helpr
+      Abra la app cuando quiera. - Louisiana Helpr
     </Text>
   </BaseLayout>
 )

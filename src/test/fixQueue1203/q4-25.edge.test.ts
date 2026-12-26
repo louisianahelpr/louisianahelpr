@@ -18,8 +18,8 @@
  * @mutate supabase/functions/send-notification-email/index.ts |     const jobMatchStopUrl = isJobMatch |     const jobMatchStopUrl = true
  * @mutate supabase/functions/cash-out-credits/index.ts | "Add your bank in You › Money first." | "You need to connect a Stripe account before cashing out. Go to your Profile to set this up."
  * @mutate supabase/functions/cash-out-credits/index.ts | Open You › Money to set it up again. | Open Payment settings to set it up again.
- * @mutate supabase/functions/engagement-automations/index.ts |       if (gotLastNote.has(user.user_id)) continue\n\n      // Only send re-engagement |       // Only send re-engagement
- * @mutate supabase/functions/engagement-automations/index.ts |     const winBackRows = lastNoteDefect ? [] : inactiveScan.rows |     const winBackRows = inactiveScan.rows
+ * @mutate supabase/functions/engagement-automations/index.ts |       if (gotLastNote.has(user.user_id)) continue\n\n      const failure = await queueCommercial( |       const failure = await queueCommercial(
+ * @mutate supabase/functions/engagement-automations/index.ts |     if (!lastNoteDefect) { |     if (lastNoteDefect !== undefined) {
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -179,9 +179,9 @@ describe("FTU-0117: no win-back after the founder's last note", () => {
       selectOverrides: [
         { includes: "drip_step", result: { rows: [] } },
         { includes: "approval_email_count", result: { rows: [] } },
-        { includes: "email, last_drip_at", result: { rows: [{ user_id: "user-2", full_name: "Lee", email: "lee@example.com", last_drip_at: null }] } },
       ],
     };
+    scenario.rpc.win_back_recipients = [{ user_id: "user-2", full_name: "Lee", email: "lee@example.com", language: "en" }];
     // No come-back claim in the last 20 hours (the base read); step 2 answered per test (eqOverrides on email_step). As of 2026-12-03.
     scenario.reads.come_back_email_sends = { rows: [] };
   });

@@ -25,6 +25,7 @@ import {
   type WelcomeLang,
   type WelcomeStep,
   welcomeGreeting,
+  welcomeWords,
 } from '../welcomeEmail.ts'
 
 /** One row of a list: what it is, where, and the page it opens. */
@@ -72,6 +73,7 @@ export const WelcomeEmail = ({
   jobsNear = true,
   items,
   itemsNear = true,
+  townUrl,
   appUrl,
   unsubscribeUrl,
 }: {
@@ -84,18 +86,22 @@ export const WelcomeEmail = ({
   jobsNear?: boolean
   /** Up to three live Declutter items near the member (may be empty). */
   items: WelcomeListing[]
-  /** FTU-0120: the member's place is known, so the items are the nearest; false heads them "Just listed in Louisiana". */
+  /** FTU-0120, MSG-08: the items are within 30 miles of a known place; false heads them "Just listed in Louisiana". */
   itemsNear?: boolean
+  /** MSG-08: Edit profile, passed only for a member whose place we don't know: the email asks for their town. */
+  townUrl?: string
   /** Where the button goes (the member's Home). */
   appUrl: string
   /** The recipient's signed one-click unsubscribe URL. Always pass it. */
   unsubscribeUrl: string
 }) => {
   const copy = WELCOME_COPY[lang][step]
+  // MSG-08: "near you" only when something in this email is.
+  const words = welcomeWords(step, lang, (jobsNear && jobs.length > 0) || (itemsNear && items.length > 0))
   return (
     <BaseLayout
       lang={lang}
-      preheader={copy.preheader}
+      preheader={words.preheader}
       footer={
         <MarketingFooter
           unsubscribeUrl={unsubscribeUrl}
@@ -105,12 +111,12 @@ export const WelcomeEmail = ({
       }
     >
       <Heading className="e-h1" style={{ ...h1, fontSize: '22px' }}>
-        {copy.heading}
+        {words.heading}
       </Heading>
       <Text className="e-text" style={textStyle}>
         {welcomeGreeting(fullName, lang)}
       </Text>
-      {copy.intro.map((p) => (
+      {words.intro.map((p) => (
         <Text key={p} className="e-text" style={textStyle}>
           {p}
         </Text>
@@ -125,7 +131,15 @@ export const WelcomeEmail = ({
           <Listings heading={itemsNear ? copy.itemsHeading : copy.itemsHeadingFar} rows={items} />
         </>
       )}
-      <BrandButton href={appUrl} label={copy.button} widthPx={240} />
+      {townUrl ? (
+        <Text className="e-text" style={textStyle}>
+          {copy.askTown}{' '}
+          <Link href={townUrl} style={rowTitle}>
+            {copy.askTownLink}
+          </Link>
+        </Text>
+      ) : null}
+      <BrandButton href={appUrl} label={words.button} widthPx={240} />
       <Text className="e-text" style={textStyle}>
         {copy.closing}
       </Text>

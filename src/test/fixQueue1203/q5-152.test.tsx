@@ -90,7 +90,7 @@ describe("Q5-152 emails", () => {
     for (const w of [MAGIC_LINK_WORDS.en.body, MAGIC_LINK_WORDS.es.body]) expect(w).not.toMatch(/in the app|en la app/);
   });
 
-  it("FTU-0131, FTU-0132, FTU-0133: day 7 claims no neighbor tips, win-back's button opens Jobs and names buying, the lead reminder promises nothing it can't keep", () => {
+  it("FTU-0131, FTU-0132, FTU-0133: day 7 claims no neighbor tips, win-back's button opens Jobs, the lead reminder promises nothing it can't keep", () => {
     const drip = src("supabase/functions/_shared/email-templates/drip.tsx");
     const fn = src("supabase/functions/engagement-automations/index.ts");
     // FTU-0131
@@ -103,7 +103,7 @@ describe("Q5-152 emails", () => {
     // FTU-0132
     const winBack = component(drip, "ReEngagementEmail");
     expect(winBack).toContain('label="See open jobs"');
-    expect(winBack.replace(/\s+/g, " ")).toContain("there's work to pick up, help to hire, and things to buy or sell near you on Louisiana Helpr.");
+    expect(winBack.replace(/\s+/g, " ")).toContain("someone near you is looking for help right now on Louisiana Helpr.");
     expect(winBack).not.toMatch(/whether you/i);
     const reEngage = fn.slice(fn.indexOf("React.createElement(user.language === 'es' ? WinBackEmailEs : ReEngagementEmail"), fn.indexOf("'re_engagement',"));
     expect(reEngage).toContain("dashboardUrl: `${getAppUrl()}/jobs`,");

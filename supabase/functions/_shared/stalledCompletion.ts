@@ -270,7 +270,7 @@ export function stalledApproveDisabledLabel(helperFirstName?: string | null): st
  * step moved to {@link STALLED_APPROVE_DISABLED_DETAIL}, behind one tap.
  */
 export const STALLED_APPROVE_DISABLED_REASON =
-  "Your Helpr hasn't marked this job done yet — we've reminded them, and your payment stays on hold.";
+  "Your Helpr hasn't marked this job done yet, but we've reminded them and your payment stays on hold.";
 
 /** Heading over the detail, wherever a surface puts it behind a tap. */
 /** Same words as the chip that opens it, in sentence case (JOB-282). */
@@ -301,13 +301,13 @@ export const stalledNudgeBodyPosted = (title: string, second: boolean): string =
 export const STALLED_NUDGE_TITLE_WORKING = "Did you finish this job?";
 export const stalledNudgeBodyWorking = (title: string, second: boolean): string =>
   second
-    ? `"${title}" — you still haven't marked it done, so you haven't been paid. Tap Mark it done, or report a problem if you couldn't finish.`
-    : `"${title}" — its scheduled time has passed. Tap Mark it done so your payment can be released.`;
+    ? `"${title}": you still haven't marked it done, so you haven't been paid. Tap Mark it done, or report a problem if you couldn't finish.`
+    : `"${title}": its scheduled time has passed. Tap Mark it done so your payment can be released.`;
 
 /** What both parties are told when it goes to a human. */
 export const STALLED_ESCALATED_TITLE = "We've asked support to step in";
 export const stalledEscalatedBody = (title: string): string =>
-  `"${title}" — nobody marked this job done, so our team is reviewing it. The payment stays on hold until a person decides; nothing has been released or refunded.`;
+  `"${title}": nobody marked this job done, so our team is reviewing it. The payment stays on hold until a person decides; nothing has been released or refunded.`;
 
 /**
  * The admin queue item's headline and body. Admin-only, so it may name the two

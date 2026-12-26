@@ -104,6 +104,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   owner_daily_summary_stats: "hides", // OPS-1 review (20261031224638): the owner's daily counts leave out seed rows and test subjects
   check_push_token_health: "alerts",
   claim_come_back_emails: "hides",
+  // the quiet-member email (20261226052724, audit 12-25): a seed account is never mailed, a seed job never counts
+  win_back_recipients: "hides",
   // welcome emails (20261114234041, owner 11-14): a seed account is never mailed
   claim_welcome_emails: "hides",
   // saved-gift price alerts (owner 11-21): a sign-up by a test account or for a seed profile's address is marked is_seed

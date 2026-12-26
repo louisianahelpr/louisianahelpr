@@ -3,7 +3,7 @@
  *
  * The fold (pure) decides which dates a viewer holds, which are taken, which
  * were given up ("released") and which are open. The panel shows a Helpr on
- * the series "A date opened up — pick it up" for a date someone else gave up,
+ * the series "A date opened up: pick it up" for a date someone else gave up,
  * never for their own; the person who posted it can offer open dates to
  * someone who applied; nothing renders while the database lacks the tables.
  *
@@ -146,7 +146,7 @@ describe("SeriesDatesPanel", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it("a Helpr on the series sees a date someone else gave up: 'A date opened up — pick it up', and picking calls claim_series_dates", async () => {
+  it("a Helpr on the series sees a date someone else gave up: 'A date opened up: pick it up', and picking calls claim_series_dates", async () => {
     tables.value = {
       series_visit_holds: { data: [{ visit_date: "2054-09-09", helper_id: ME }], error: null },
       recurring_visit_releases: { data: [{ visit_date: "2054-09-16", helper_id: OTHER }], error: null },
@@ -155,7 +155,7 @@ describe("SeriesDatesPanel", () => {
     };
     rpc.mockResolvedValue({ data: { claimed: ["2054-09-16"], taken: [], refused: [] }, error: null });
     renderPanel();
-    const toggle = await screen.findByRole("button", { name: /A date opened up — pick it up/ });
+    const toggle = await screen.findByRole("button", { name: /A date opened up: pick it up/ });
     fireEvent.click(toggle);
     fireEvent.click(screen.getByRole("checkbox", { name: "Wed, Sep 16" }));
     fireEvent.click(screen.getByRole("button", { name: /Pick 1 date/ }));
@@ -172,7 +172,7 @@ describe("SeriesDatesPanel", () => {
     };
     rpc.mockResolvedValue({ data: { claimed: [], taken: [], refused: [], already_yours: ["2054-09-16"] }, error: null });
     renderPanel();
-    fireEvent.click(await screen.findByRole("button", { name: /A date opened up — pick it up/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /A date opened up: pick it up/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Wed, Sep 16" }));
     fireEvent.click(screen.getByRole("button", { name: /Pick 1 date/ }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith("That date is already yours."));

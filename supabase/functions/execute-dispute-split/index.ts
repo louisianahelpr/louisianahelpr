@@ -2233,7 +2233,7 @@ serve(async (req) => {
       job_id: job.id,
       // Board 141: an agreement is told as what it was, not a "dispute". It is
       // the Helpr's pay notice; the poster's refund notice is the one below.
-      title: agreement ? "Settled as you agreed — your share was sent" : "Dispute settled — your share was sent",
+      title: agreement ? "Settled as agreed: your share was sent" : "Dispute settled: your share was sent",
       // JOBS2-33 (Jobs audit 10-30): the dollars, never "a 50% share": the share is of the award, and the Helpr's
       // commission comes off it, so a percent never matched the money that arrives.
       message: agreement
@@ -2328,7 +2328,7 @@ serve(async (req) => {
       // Gift only: no card refund, so no refund notice; the gift is the news.
       const { error: posterNoteErr } = await supabaseAdmin.from("notifications").insert({
         user_id: job.customer_id,
-        title: agreement ? "Settled as you agreed — your gift is back" : "Dispute settled — your gift is back",
+        title: agreement ? "Settled as agreed: your gift is back" : "Dispute settled: your gift is back",
         message: `${settled} ${posterHow}${agreement ? "" : READ_OUR_DECISION}`,
         type: "payment",
         // The settled job. A resolved dispute leaves the job completed or
@@ -2341,6 +2341,20 @@ serve(async (req) => {
           posterNoteErr,
         );
       }
+    }
+  } else if (job.customer_id && !agreement) {
+    // Nothing went back, and nothing said so: the poster's only word was "a decision has been made", before the money
+    // moved. The twin of the Helpr's $0 notice above; the outcome is told (and emailed) here, once.
+    const { error: posterZeroErr } = await supabaseAdmin.from("notifications").insert({
+      user_id: job.customer_id,
+      job_id: job.id,
+      title: "Dispute settled",
+      message: `The dispute on "${job.title}" is settled with no refund to you for this job.${READ_OUR_DECISION}`,
+      type: "payment",
+      link: disputeDecisionLink(job.id),
+    });
+    if (posterZeroErr) {
+      console.error(`[execute-dispute-split] poster notification insert failed for dispute ${disputeId}:`, posterZeroErr);
     }
   }
 

@@ -131,6 +131,7 @@ import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 import { testModeUnderLiveKey, captureTestModeSkips } from "../helpers/testModeUnderLiveKey";
 import { posterCardCostFeeCents } from "../../../supabase/functions/_shared/posterFees";
 import { TIER_FEE_PERCENT } from "../../../supabase/functions/_shared/helperFees";
+import { noticeInSpanish } from "../../../supabase/functions/_shared/noticeEs";
 
 /**
  * What the default $100 visit charges: the budget plus the poster's service
@@ -1431,6 +1432,77 @@ describe("charge-recurring-visits edge function", () => {
     // The rows are still offered to the trigger, which decides.
     expect(scenario.writes.find((w) => w.table === "notifications")).toBeDefined();
     expect(b.funded).toBe(1);
+  });
+
+  // Review of the 12-25 message fixes: a declined card is tried on three nightly runs, and each wrote (and now emails)
+  // the same two notices.
+  // @mutate supabase/functions/charge-recurring-visits/index.ts |   return (data ?? []).length > 0;\n}\n\n/**\n * A declined card | return false;\n}\n\n/**\n * A declined card
+  // @mutate supabase/functions/charge-recurring-visits/index.ts |     .eq("message", n.message)\n    .limit(1); |     .limit(1);
+  it("a visit that fails again the next night tells nobody the same thing twice", async () => {
+    const told = () => scenario.writes
+      .filter((w) => w.table === "notifications" && w.op === "insert")
+      .map((w) => w.payload as Record<string, unknown>);
+    const night = async (ymd: string, already: Array<{ user: string }>) => {
+      resetSupabaseMock();
+      const fn = await loadConfigured();
+      seedHappyPath();
+      seriesPiRetrieve.mockResolvedValue(seriesCheckoutIntent({ setup_future_usage: null }));
+      scenario.reads.notifications = {
+        rows: [],
+        eqOverrides: already.map((a) => ({ column: "user_id", value: a.user, result: { rows: [{ id: "n-old" }] } })),
+      };
+      const b = await body(await runOn(fn, ymd));
+      expect(b.declined, ymd).toBe(1);
+      expect(b.ok, ymd).toBe(true);
+      return told();
+    };
+
+    const first = await night("2026-09-01", []);
+    expect(first.map((n) => n.user_id)).toEqual([POSTER_ID, HELPER_ID]);
+    // Asked of the same person, job, title and words it is about to write.
+    const asked = scenario.readQueries.filter((q) => q.table === "notifications")
+      .map((q) => Object.fromEntries(q.filters.map((f) => [f.column, f.value])));
+    for (const n of first) {
+      expect(asked).toContainEqual({ user_id: n.user_id, job_id: n.job_id, title: n.title, message: n.message });
+    }
+
+    expect(await night("2026-09-02", [{ user: POSTER_ID }, { user: HELPER_ID }])).toEqual([]);
+    // The words are the same the next night, so the check finds them.
+    expect(await night("2026-09-02", [])).toEqual(first);
+    // Each person is asked about on their own: a Helpr who was never told still is.
+    expect((await night("2026-09-02", [{ user: POSTER_ID }])).map((n) => n.user_id)).toEqual([HELPER_ID]);
+  });
+
+  // @mutate supabase/functions/charge-recurring-visits/index.ts |           newCardLast4 = card.last4;\n |
+  it("a decline on a newly picked card is new words, so the poster hears about that card too", async () => {
+    const declinedOn = async (chosenAt: number) => {
+      resetStripeMock(); resetSupabaseMock(); resetSharedMocks();
+      const fn = await loadConfigured();
+      seedHappyPath();
+      seriesPiRetrieve.mockResolvedValue(seriesCheckoutIntent({ customer: "cus_series", payment_method: "pm_series", created: 1_760_000_100 }));
+      stripeMock.customers.retrieve.mockResolvedValue({
+        id: "cus_series", metadata: { wallet_chosen_at: String(chosenAt) },
+        invoice_settings: { default_payment_method: { id: "pm_picked", type: "card", customer: "cus_series", card: { last4: "4242" } } },
+      });
+      stripeMock.paymentIntents.create.mockRejectedValue(Object.assign(new Error("Your card was declined."), { type: "StripeCardError", code: "card_declined" }));
+      expect((await body(await runOn(fn, "2026-09-01"))).declined).toBe(1);
+      return scenario.writes.filter((w) => w.table === "notifications" && w.op === "insert")
+        .map((w) => w.payload as Record<string, unknown>).find((n) => n.user_id === POSTER_ID)?.message as string;
+    };
+    const old = await declinedOn(1_760_000_000);
+    const picked = await declinedOn(1_760_000_500);
+    expect(old).toContain("because the payment didn't go through.");
+    expect(picked).toContain("because the payment on your card ending in 4242 didn't go through.");
+    expect(noticeInSpanish(picked)).toContain("con su tarjeta que termina en 4242");
+  });
+
+  it("an earlier-notice read that fails still tells both people", async () => {
+    const fn = await loadConfigured();
+    seedHappyPath();
+    seriesPiRetrieve.mockResolvedValue(seriesCheckoutIntent({ setup_future_usage: null }));
+    scenario.reads.notifications = { error: { message: "connection reset", code: "08006" } };
+    await runOn(fn, "2026-09-01");
+    expect(scenario.writes.filter((w) => w.table === "notifications" && w.op === "insert")).toHaveLength(2);
   });
 
   it("records a defect when the poster/helper decline notice itself fails to write", async () => {

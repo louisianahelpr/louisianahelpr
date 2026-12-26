@@ -658,7 +658,7 @@ async function completeSignup(req: Request, claim: NoSessionClaim): Promise<Resp
     if (unsupportedDocs.length > 0) {
       return new Response(
         JSON.stringify({
-          error: `That file type isn't supported for your ${unsupportedDocs.join(" or ")} — use PDF, JPG, PNG, WebP or HEIC.`,
+          error: `That file type isn't supported for your ${unsupportedDocs.join(" or ")}. Use PDF, JPG, PNG, WebP or HEIC.`,
         }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );

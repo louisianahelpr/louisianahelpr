@@ -248,7 +248,7 @@ export async function settleOnboardingFee(
           type: "payment",
           title: "Duplicate fee refunded",
           message:
-            "We caught a duplicate $2 onboarding fee on your account and refunded it. The fee is one-time only — you won't see it again.",
+            "We caught a duplicate $2 onboarding fee on your account and refunded it. The fee is one-time only, so you won't see it again.",
           // The refund shows on Earnings & Payouts; the landing tab doesn't
           // mention money at all.
           link: "/profile?tab=earnings",

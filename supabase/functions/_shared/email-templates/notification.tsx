@@ -215,7 +215,7 @@ export const NotificationEmail = ({
     </Text>
     <BrandButton href={actionUrl} label={actionLabel ?? w.open} widthPx={230} />
     <Text className="e-text" style={{ ...textStyle, fontSize: '14px', margin: '28px 0 4px' }}>
-      — {SIGNOFF}
+      - {SIGNOFF}
     </Text>
   </BaseLayout>
   )

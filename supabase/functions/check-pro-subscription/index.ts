@@ -234,7 +234,7 @@ serve(async (req) => {
                     .insert({
                       user_id: referral.referrer_id,
                       title: "Bonus credit earned",
-                      message: `Someone you referred upgraded to ${tierDisplayName(tier)} — you earned $10.`,
+                      message: `Someone you referred upgraded to ${tierDisplayName(tier)}, so you earned $10.`,
                       type: "payment",
                       // `&user=` names the SUBJECT, the referred account (Q139):
                       // the Q137 seed boundary reads it, so a seed account's

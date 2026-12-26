@@ -448,6 +448,13 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261221210909_shop_specials.sql",
       // Not links: a member's saved addresses join the member export (V-324).
       "20261222070201_saved_addresses.sql",
+      // Audit 12-25, not links: words with no em dash; the back-out email's words and its one-email rule; the email list;
+      // the poster's payment text kind; who the crew payout notice goes to.
+      "20261226052717_member_notices_without_dashes.sql",
+      "20261226052718_backout_email_says_what_is_true.sql",
+      "20261226052720_must_act_notices_are_emailed.sql",
+      "20261226052721_poster_payment_text_opens_the_job.sql",
+      "20261226052723_crew_payout_notice_once.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

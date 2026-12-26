@@ -478,6 +478,30 @@ describe("execute-dispute-split edge function", () => {
       expect(helperNotes[0].message).toMatch(/is settled with no pay to you for this job\. Tap to read our decision\.$/);
     });
 
+    // Review of the 12-25 message fixes: a poster who got nothing back was told only that "a decision has been made".
+    // @mutate supabase/functions/execute-dispute-split/index.ts |   } else if (job.customer_id && !agreement) { |   } else if (false) {
+    it("each side hears how it ended exactly once, at 100/0, 60/40 and 0/100", async () => {
+      for (const helperShare of [1, 0.6, 0]) {
+        resetSupabaseMock();
+        resetStripeMock();
+        seedExecutable(scenario, { helperShare });
+        const fn = await load();
+        const moved = await json(await invoke(fn));
+        expect(moved.success, String(helperShare)).toBe(true);
+        const notes = scenario.writes.filter((w) => w.table === "notifications" && w.op === "insert").map((w) => w.payload as any);
+        expect(notes.map((n) => n.user_id).sort(), String(helperShare)).toEqual(["helper-1", "poster-1"]);
+        if (helperShare === 1) {
+          expect(moved.poster_returned_cents).toBe(0);
+          expect(notes.find((n) => n.user_id === "poster-1")).toMatchObject({
+            title: "Dispute settled",
+            message: 'The dispute on "Mow the lawn" is settled with no refund to you for this job. Tap to read our decision.',
+            type: "payment",
+            link: "/jobs/job-1?case=1",
+          });
+        }
+      }
+    });
+
     it("accepts a split recorded in 0–100 percent form", async () => {
       // rpc_decide_dispute normalises percents, but it also ACCEPTS them, so a
       // historical row can hold either shape.

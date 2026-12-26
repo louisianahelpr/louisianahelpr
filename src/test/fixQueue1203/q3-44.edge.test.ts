@@ -26,6 +26,8 @@ import { loadEdgeFunction } from "../edge/harness";
 import { resetEnv, setEnv } from "../edge/mocks/deno-runtime";
 import { resetSupabaseMock, scenario } from "../edge/mocks/supabase";
 import { resetSharedMocks } from "../edge/mocks/shared";
+import { queuedEmails, resetEmailMocks } from "../edge/mocks/email";
+import { noticeEmailBranches } from "../helpers/noticeEmailList";
 
 const CRON_SECRET = "cron-secret-arrival";
 const HOUR = 3_600_000;
@@ -162,5 +164,23 @@ describe("Q3-44 team strike push (FTU-1650)", () => {
     expect(third.message).toMatch(/^Your account is paused until .+\. Reason: No-shows\. Your open job applications were withdrawn\. Tap to see your record\.$/);
     expect(third.message).not.toMatch(/Strikes from our team|Automatic flags/);
     expect(third.link).toBe("/profile?tab=warnings");
+  });
+
+  // Review of the 12-25 message fixes: the 3rd strike's bell title joined the database's email list while this action
+  // still queued its own email, so the member got two.
+  // @mutate supabase/functions/admin-user-actions/index.ts |         notifTitle = 'Your account is paused for 7 days' |         notifTitle = 'Account suspended for 7 days'
+  it("each team strike is one email: this action's own, never a second from the bell notice", async () => {
+    const branches = noticeEmailBranches();
+    expect(branches.length).toBeGreaterThan(20);
+    const databaseEmails = (t: string) => branches.some((b) => b.titles.includes(t) || b.likes.some((re) => re.test(t)));
+    expect(databaseEmails("Account suspended for 7 days"), "the automatic rules' title is on the list").toBe(true);
+    for (const prior of [0, 1, 2]) {
+      resetSupabaseMock();
+      resetEmailMocks();
+      const push = await warn(prior, "No-shows");
+      expect(queuedEmails, `strike ${prior + 1}`).toHaveLength(1);
+      expect(databaseEmails(push.title), `strike ${prior + 1}: "${push.title}"`).toBe(false);
+    }
+    expect(queuedEmails[0].subject).toBe("Louisiana Helpr: your account is paused for 7 days");
   });
 });

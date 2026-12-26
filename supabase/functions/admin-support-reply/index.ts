@@ -297,7 +297,7 @@ serve(async (req) => {
             footerNote: formReply
               ? 'Questions? Use the button above to write back. It notes your ticket for us.'
               : 'Questions? Use the button above to reply in the app.',
-            signOff: '— Louisiana Helpr Team',
+            signOff: '- Louisiana Helpr Team',
           }),
         )
         const emailResult = await queueEmail(admin, {

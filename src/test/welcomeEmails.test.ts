@@ -20,6 +20,9 @@
  * @mutate supabase/functions/_shared/welcomeEmail.ts |       subject: "New near you on Louisiana Helpr", |       subject: "New Near You on Louisiana Helpr!",
  * @mutate supabase/functions/_shared/welcomeEmail.ts |       button: "Ver lo que hay cerca", |       button: "See what's near you",
  * @mutate supabase/functions/_shared/email-templates/welcome.tsx |           unsubscribeLabel={WELCOME_UNSUBSCRIBE[lang]} |           unsubscribeLabel={undefined}
+ * @mutate supabase/functions/_shared/welcomeEmail.ts |   return anythingNear ? copy : copy.far; |   return copy;
+ * @mutate supabase/functions/_shared/welcomeEmail.ts |         subject: "New this week on Louisiana Helpr", |         subject: "New near you on Louisiana Helpr",
+ * @mutate supabase/functions/_shared/comeBackEmail.ts |     subject: "¿Le ayudo a empezar?", |     subject: "¿Te ayudo a empezar?",
  * @mutate supabase/config.toml |   [functions.welcome-emails]\n    verify_jwt = false |
  */
 import { describe, it, expect } from "vitest";
@@ -35,7 +38,9 @@ import {
   welcomeLang,
   welcomePriceLabel,
   welcomeTemplateName,
+  welcomeWords,
 } from "../../supabase/functions/_shared/welcomeEmail";
+import { COME_BACK_REASON_BY_LANG, comeBackCopy } from "../../supabase/functions/_shared/comeBackEmail";
 
 const ROOT = resolve(__dirname, "../..");
 const MIG = join(ROOT, "supabase", "migrations");
@@ -122,7 +127,8 @@ describe("welcome emails: the copy", () => {
     for (const lang of langs) {
       for (const step of steps) {
         const c = WELCOME_COPY[lang][step];
-        const words = [c.subject, c.preheader, c.heading, ...c.intro, c.jobsHeading, c.itemsHeading, c.nothingNear, c.button, c.closing];
+        const words = [c.subject, c.preheader, c.heading, ...c.intro, c.jobsHeading, c.itemsHeading, c.nothingNear, c.button, c.closing,
+          c.far.subject, c.far.preheader, c.far.heading, ...c.far.intro, c.far.button, c.askTown, c.askTownLink];
         for (const w of words) {
           n++;
           expect(w.trim().length, `${lang} ${step}`).toBeGreaterThan(0);
@@ -131,19 +137,45 @@ describe("welcome emails: the copy", () => {
         }
       }
     }
-    expect(n).toBe(40);
+    expect(n).toBe(72);
   });
 
   it("subjects are sentence case and Spanish is really Spanish", () => {
     expect(WELCOME_COPY.en[3].subject).toBe("New near you on Louisiana Helpr");
     expect(WELCOME_COPY.en[1].subject).toBe("Welcome to Louisiana Helpr. Here's what's near you.");
     for (const step of steps) {
-      expect(WELCOME_COPY.es[step].jobsHeading).toBe("Trabajos cerca de ti");
+      expect(WELCOME_COPY.es[step].jobsHeading).toBe("Trabajos cerca de usted");
       expect(WELCOME_COPY.es[step].subject).not.toBe(WELCOME_COPY.en[step].subject);
     }
     expect(WELCOME_COPY.es[3].button).toBe("Ver lo que hay cerca");
     expect(WELCOME_REASON.es).not.toBe(WELCOME_REASON.en);
     expect(WELCOME_UNSUBSCRIBE.es).toBe("Cancelar la suscripción a estos correos");
+  });
+
+  it("MSG-08: with nothing near the member, no word of the email says near you, in either language", () => {
+    for (const lang of langs) {
+      for (const step of steps) {
+        const near = welcomeWords(step, lang, true);
+        const far = welcomeWords(step, lang, false);
+        expect(near.subject, `${lang} ${step}`).toMatch(/near you|cerca de usted/);
+        const c = WELCOME_COPY[lang][step];
+        for (const w of [far.subject, far.preheader, far.heading, ...far.intro, far.button, c.jobsHeadingFar, c.itemsHeadingFar, c.nothingNear]) {
+          expect(w, `${lang} ${step}`).not.toMatch(/\bnear\b|\bcerca\b/i);
+        }
+      }
+    }
+  });
+
+  it("MSG-14: Spanish emails say usted, like every notice, never t\u00fa", () => {
+    const TU = /(^|[^\p{L}])(tu|tus|ti|te|t\u00fa|tienes|puedes|quieres|publica|responde|mira|abre|recibes|necesitas|buscas|cu\u00eddate)(?=$|[^\p{L}])/iu;
+    const all = [
+      ...steps.flatMap((step) => { const c = WELCOME_COPY.es[step]; return [c, c.far].flatMap((w) => [w.subject, w.preheader, w.heading, ...w.intro, w.button]).concat(c.jobsHeading, c.itemsHeading, c.nothingNear, c.askTown, c.askTownLink, c.closing); }),
+      WELCOME_REASON.es, COME_BACK_REASON_BY_LANG.es,
+      ...([1, 2] as const).flatMap((step) => { const c = comeBackCopy(step, "es"); return [c.subject, c.preheader, ...c.intro, ...c.bullets.flat(), c.button, c.closing]; }),
+      ...[...blankComments(read("supabase/functions/_shared/email-templates/drip.tsx")).matchAll(/export const (?:TipsEmailEs|WinBackEmailEs)[\s\S]*?\n\)\n/g)].map((m) => m[0]),
+    ];
+    expect(all.length).toBeGreaterThan(40);
+    expect(all.filter((w) => TU.test(w))).toEqual([]);
   });
 
   it("greeting, language, price and template names", () => {

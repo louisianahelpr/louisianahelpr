@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ackBackoutNotice, type BackoutNotice } from "@/lib/backoutNotices";
-import { backoutBannerText } from "@/lib/backoutBannerText";
+import { backoutBannerText, jobReopenState, type JobReopenState } from "@/lib/backoutBannerText";
 import { userFacingError } from "@/lib/userFacingError";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobWorking";
@@ -19,7 +19,7 @@ import { hasJobStarted } from "@/lib/dateUtils";
 export function BackoutBanner({ job }: { job: object | null | undefined }) {
   const j = job as { backout_notice?: BackoutNotice; payment_status?: string | null; no_show_reported_at?: string | null; parent_job_id?: string | null; date_needed?: string | null; start_time?: string | null } | null;
   const notice = j?.backout_notice;
-  return notice ? <BackoutBannerBody notice={notice} moneyHeld={j?.payment_status === "escrow"} fullRefund={!!j?.no_show_reported_at} visit={!!j?.parent_job_id} newDateLine={j && hasJobStarted(j.date_needed, j.start_time) ? pickNewDateLine(j) : null} /> : null;
+  return notice ? <BackoutBannerBody notice={notice} moneyHeld={j?.payment_status === "escrow"} fullRefund={!!j?.no_show_reported_at} visit={!!j?.parent_job_id} state={j ? jobReopenState(j) : "open"} newDateLine={j && hasJobStarted(j.date_needed, j.start_time) ? pickNewDateLine(j) : null} /> : null;
 }
 
 /**
@@ -42,7 +42,7 @@ export function backoutMoneyLine(kind: BackoutNotice["backout_kind"], moneyHeld:
     : wordInLang("jw.bo.moneyHeld", "Your payment stays held for whoever you hire next, or cancel for a refund.");
 }
 
-function BackoutBannerBody({ notice, moneyHeld, fullRefund, visit, newDateLine }: { notice: BackoutNotice; moneyHeld: boolean; fullRefund: boolean; visit: boolean; newDateLine: string | null }) {
+function BackoutBannerBody({ notice, moneyHeld, fullRefund, visit, state, newDateLine }: { notice: BackoutNotice; moneyHeld: boolean; fullRefund: boolean; visit: boolean; state: JobReopenState; newDateLine: string | null }) {
   const moneyLine = backoutMoneyLine(notice.backout_kind, moneyHeld, fullRefund, newDateLine);
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -56,7 +56,7 @@ function BackoutBannerBody({ notice, moneyHeld, fullRefund, visit, newDateLine }
     >
       <AlertTriangle className="h-4 w-4 shrink-0" style={{ color: "hsl(var(--destructive-ink))" }} aria-hidden />
       <p className="flex-1 min-w-0 text-ds-12 font-semibold" style={{ color: "hsl(var(--destructive-ink))" }}>
-        {backoutBannerText(notice, visit)}
+        {backoutBannerText(notice, visit, state, !!newDateLine && moneyLine === newDateLine)}
         {moneyLine ? (
           <span className="block mt-0.5 font-medium" style={{ color: "hsl(var(--accent-ink))" }}>{moneyLine}</span>
         ) : null}

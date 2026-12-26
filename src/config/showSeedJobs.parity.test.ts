@@ -249,6 +249,8 @@ describe("fixture-job visibility — one switch, every surface", () => {
     // Mutations on ONE job the caller is already party to. They read
     // `status = 'open'` as a precondition, not as a feed filter.
     ["public.decline_job_offer", "single-job mutation; status is a precondition"],
+    // Audit 12-25 MSG-02 (20261226052724): who gets the quiet-member email; returns members, never a job.
+    ["public.win_back_recipients", "service_role only: asks whether a real open job is near each quiet member and returns the member, never the job; always drops is_seed jobs and test posters"],
     // JOB-156 (20261217110400): the applicant roundup recounts pending applicants on the POSTER's own open jobs.
     ["public.send_application_roundups", "counts applicants on the recipient poster's own open jobs (j.customer_id = the poster); a count in their own email, not a feed"],
     // Profile link (20261101041833): one member's own open jobs on their /u page; always drops is_seed jobs and test

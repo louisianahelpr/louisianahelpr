@@ -3,6 +3,7 @@
  * switch). A live listing only. The seller picks 1 day for $1 or 7 days for $5 and pays on Stripe's page (the same
  * useCheckoutPage the delivery tip uses); while bumped it says "Bumped until <date>" and still offers more time (a
  * new bump stacks on the running one, declutter_bump_paid). The amount is SQL's; the webhook is the only "paid".
+ * Not in the iPhone app: paid boosts sell on the website only (roadmap F5, Apple's rules; IOS-04, MON-01).
  */
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +11,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
 import { asksForEmbeddedCheckout } from "@/lib/payments/checkoutPage";
+import { boostPurchasePausedHere } from "@/lib/storePurchasePause";
 import { useFeature } from "@/hooks/useFeature";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { BUMP_CHOICES, bumpUntilText, fetchBumpedUntil, isBumped, startBump, type BumpDays } from "@/lib/declutter/bump";
@@ -20,7 +22,7 @@ export function BumpRow({ item, rowClassName }: { item: { id: string; status: st
   useLanguage();
   const qc = useQueryClient();
   // This listing's running bump, its own read (the Selling list reads leave bumped_until out).
-  const bump = useQuery({ queryKey: ["declutter", "bumped", item.id], queryFn: () => fetchBumpedUntil({ itemId: item.id }), enabled: item.status === "live" });
+  const bump = useQuery({ queryKey: ["declutter", "bumped", item.id], queryFn: () => fetchBumpedUntil({ itemId: item.id }), enabled: item.status === "live" && !boostPurchasePausedHere() });
   const until = bump.data?.get(item.id) ?? null;
   const embeddedOn = useFeature("embedded_checkout");
   const checkoutPage = useCheckoutPage();
@@ -50,7 +52,7 @@ export function BumpRow({ item, rowClassName }: { item: { id: string; status: st
       toast.error(declutterErrorMessage(err));
     },
   });
-  if (item.status !== "live") return null;
+  if (item.status !== "live" || boostPurchasePausedHere()) return null;
   const bumped = isBumped({ bumped_until: until });
   const busy = send.isPending || opening;
   return (

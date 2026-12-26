@@ -38,7 +38,7 @@ const HEADER_H1: Record<string, string> = {
 /** Files with an h1 that is not a signed-in page's header row. EXACT. */
 const NOT_A_PAGE_HEADER: Record<string, string> = {
   "src/components/AppLockGate.tsx": "the app-lock screen (Face ID), shown before any page",
-  "src/components/ForceUpdateGate.tsx": "the update-required screen, outside the router",
+  "src/components/ForceUpdateScreen.tsx": "the update-required screen, outside the router",
   "src/components/ErrorBoundary.tsx": "the crash screen drawn in place of the app (or a section) that threw; one crash voice with the route card (Q4-28): a heading for what happened, not a title row",
   "src/components/RouteErrorBoundary.tsx": "the route crash card drawn in place of a page that threw; its h1 takes focus so a screen reader hears what happened (FTU-1621), not a title row",
   "src/components/JobsSectionSkeleton.tsx": "sr-only heading of a loading skeleton",

@@ -24,11 +24,11 @@ export const isPermissionDenied = (err: unknown): boolean => {
 /** Fired (on window) whenever a permission-denied error is reported. */
 export const PERMISSION_DENIED_EVENT = "helpr:permission-denied";
 
-/** Announce a permission-denied error. Never throws. */
+/** Announce a permission-denied error (the event's `detail`). Never throws. */
 export function announcePermissionDenied(err: unknown): void {
   if (!isPermissionDenied(err)) return;
   try {
-    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(PERMISSION_DENIED_EVENT));
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(PERMISSION_DENIED_EVENT, { detail: err }));
   } catch {
     /* CustomEvent unavailable (very old engine): the focus/resume checks still run. */
   }

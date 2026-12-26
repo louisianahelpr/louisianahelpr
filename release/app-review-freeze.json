@@ -4,7 +4,7 @@
   "build": 9301,
   "buildSha": "11bf71b3a89bfb855782cd0c9081a0c2c3d1c794",
   "since": "2026-12-11",
-  "liveClientCompatFloor": 3,
+  "liveClientCompatFloor": 4,
   "liveMinSupportedBuild": 7117,
   "scanFrom": "20261001000000",
   "why": "Nothing is in Apple review: 1.0.7 (build 9301, sha 11bf71b3a8, ios-beta run 93) went live on the App Store on 2026-12-11 14:29 UTC (public iTunes lookup for 6754470134, read 2026-12-21), after 1.0.5 (8801) and 1.0.6 (9101); no newer store build has been cut since. This file still named 1.0.4 (7601) as in review, which held floor and privilege migrations for a build Apple decided weeks ago. The release session or the lead sets frozen to true for the next build when it is submitted, with its build, sha and date. While frozen: raising client_compat_floor() or min_supported_build shows the reviewer 'Update Helpr', and narrowing a privilege the client uses breaks it; src/test/appReviewFreeze.test.ts enforces it."

@@ -1,3 +1,4 @@
+import { timeoutSignal } from "@/lib/timeoutSignal";
 import { useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { LocateFixed, Loader2 } from "lucide-react";
@@ -172,7 +173,7 @@ export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
       // it to recover — the same failure the MapKit timeout above prevents.
       const res = await fetch(url.toString(), {
         headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(NOMINATIM_TIMEOUT_MS),
+        signal: timeoutSignal(NOMINATIM_TIMEOUT_MS),
       });
       if (!res.ok) return null;
       const body = (await res.json()) as { address?: Record<string, string | undefined> } | null;

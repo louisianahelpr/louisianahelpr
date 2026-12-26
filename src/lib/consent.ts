@@ -32,6 +32,17 @@ export function termsVersionRank(v: string | null | undefined): number | null {
 }
 
 /**
+ * The version this member must accept: this build's own, or the one the server named when that is newer. On 2026-12-24
+ * the Terms became "Dec 2026" on the server while every iPhone still ran a build that knew only "Oct 2026": the app
+ * read Oct = Oct, showed nothing, and every post, application and purchase was refused (IOS-01). Anything that is not
+ * "Mon YYYY" is ignored.
+ */
+export function requiredTermsVersion(fromServer: string): string {
+  const asked = termsVersionRank(fromServer);
+  return asked !== null && asked > (termsVersionRank(LATEST_TERMS_VERSION) ?? 0) ? fromServer.trim() : LATEST_TERMS_VERSION;
+}
+
+/**
  * Has this account accepted the current Terms, or NEWER ones? A build older
  * than the member's last acceptance (an iPhone not yet updated, a stale
  * checkout's script) must not call a newer acceptance stale: with `!==` it

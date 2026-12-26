@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { invokeDeclutter } from "@/lib/declutter/api";
 import { checkoutPageFrom, type CheckoutPage } from "@/lib/payments/checkoutPage";
+import { runtimePlatform } from "@/lib/storePurchasePause";
 import { getLang } from "@/lib/i18n/language";
 
 export type BumpDays = 1 | 7;
@@ -32,9 +33,9 @@ export function bumpUntilText(untilIso: string): string {
   });
 }
 
-/** Open the bump's payment page. `attemptId` is one per tap of a choice: a retry of it is the same page. */
+/** Open the bump's payment page (website only: declutter-checkout refuses `platform` "ios"). `attemptId` is one per tap of a choice: a retry of it is the same page. */
 export async function startBump(itemId: string, days: BumpDays, attemptId: string, embedded = false): Promise<CheckoutPage> {
-  const data = await invokeDeclutter("declutter-checkout", { action: "bump", item_id: itemId, days, bump_attempt_id: attemptId,
+  const data = await invokeDeclutter("declutter-checkout", { action: "bump", item_id: itemId, days, bump_attempt_id: attemptId, platform: runtimePlatform(),
     ...(embedded ? { embedded: true } : {}) });
   const page = checkoutPageFrom(data);
   if (!page) throw new Error("payment_unavailable");

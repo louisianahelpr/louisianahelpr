@@ -13,8 +13,9 @@
  * @mutate src/lib/declutter/browseFilters.ts |     return Number.isFinite(at) && at > nowMs ? 1 : 0; |     return Number.isFinite(at) ? 1 : 0;
  * @mutate src/lib/declutter/browseFilters.ts |     if (i.status === "reserved" \|\| !i.bumped_until) return 0; |     if (!i.bumped_until) return 0;
  * @mutate src/components/declutter/DeclutterManageListing.tsx |               <BumpRow item={item} rowClassName={ROW} /> | 
- * @mutate src/components/declutter/BumpRow.tsx |   if (item.status !== "live") return null; | 
- * @mutate src/lib/declutter/bump.ts |   const data = await invokeDeclutter("declutter-checkout", { action: "bump", item_id: itemId, days, bump_attempt_id: attemptId, |   const data = await invokeDeclutter("declutter-checkout", { action: "bump", item_id: itemId, days, cents: days * 100, bump_attempt_id: attemptId,
+ * @mutate src/components/declutter/BumpRow.tsx |   if (item.status !== "live" \|\| boostPurchasePausedHere()) return null; |   if (boostPurchasePausedHere()) return null;
+ * @mutate src/components/declutter/BumpRow.tsx |   if (item.status !== "live" \|\| boostPurchasePausedHere()) return null; |   if (item.status !== "live") return null;
+ * @mutate src/lib/declutter/bump.ts |   const data = await invokeDeclutter("declutter-checkout", { action: "bump", item_id: itemId, days, bump_attempt_id: attemptId, platform: runtimePlatform(), |   const data = await invokeDeclutter("declutter-checkout", { action: "bump", item_id: itemId, days, cents: days * 100, bump_attempt_id: attemptId, platform: runtimePlatform(),
  * @mutate supabase/functions/_shared/declutterBumpReceipt.ts |       subject: "Tu artículo está destacado", |       subject: "Your listing is bumped",
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -93,7 +94,8 @@ describe("Bump: Manage listing row", () => {
     await vi.waitFor(() => expect(opened).toHaveLength(1));
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ action: "bump", item_id: "i1", days: 7 });
-    expect(Object.keys(sent[0]).sort()).toEqual(["action", "bump_attempt_id", "days", "item_id"]);
+    expect(Object.keys(sent[0]).sort()).toEqual(["action", "bump_attempt_id", "days", "item_id", "platform"]);
+    expect(sent[0].platform).toBe("web");
     expect(screen.getByRole("button", { name: "1 day, $1" })).toBeTruthy();
   });
   it("says Bumped until <date> while bumped", async () => {
@@ -107,6 +109,18 @@ describe("Bump: Manage listing row", () => {
   it("is not offered on a listing that is not live", () => {
     const { container } = show({ status: "paused" });
     expect(container.querySelector("[data-bump-row]")).toBeNull();
+  });
+  it("is not offered in the iPhone app (roadmap F5, IOS-04, MON-01), and still is on Android and the website", () => {
+    const w = window as { Capacitor?: unknown };
+    const before = w.Capacitor;
+    try {
+      for (const [platform, shown] of [["ios", false], ["android", true], ["web", true]] as const) {
+        w.Capacitor = { getPlatform: () => platform };
+        const { container, unmount } = show();
+        expect(container.querySelector("[data-bump-row]") !== null, platform).toBe(shown);
+        unmount();
+      }
+    } finally { w.Capacitor = before; }
   });
   it("reads in Spanish", async () => {
     setLang("es");

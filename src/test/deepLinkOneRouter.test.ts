@@ -25,6 +25,7 @@
  */
 // @mutate src/lib/deepLinkRouter.ts | if (isLaunchTwin(rawUrl, source, Date.now())) return; | void isLaunchTwin;
 // @mutate src/lib/deepLinkRouter.ts | if (launch?.url) await routeIncomingUrl(launch.url, "launch", navigate); | if (launch?.url) navigate(launch.url);
+// @mutate src/lib/deepLinkRouter.ts | if ((err as { message?: unknown } \| null)?.message !== "No active window to close!") { | {
 // @mutate src/App.tsx | <Route path="/payment-success" | <Route path="/payment-successx"
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -142,6 +143,22 @@ describe("2. the launch URL and its appUrlOpen twin route once", () => {
     await settle();
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(closeMock).toHaveBeenCalledTimes(1);
+  });
+
+  // IOS-14: error_logs held this at severity error on 12-08, 12-12 and 12-13, each a normal return from the confirm-email
+  // page. The plugin rejects with it when no in-app browser sheet was open.
+  it("coming back with no browser sheet open is not an error; any other close failure still is, and both route", async () => {
+    const mod = await boot();
+    await mod.startDeepLinkRouting(navigate);
+    closeMock.mockRejectedValueOnce(new Error("No active window to close!"));
+    urlListener!({ url: LINK });
+    await settle();
+    expect(reportMock).not.toHaveBeenCalled();
+    closeMock.mockRejectedValueOnce(new Error("bridge gone"));
+    urlListener!({ url: LINK });
+    await settle();
+    expect(reportMock).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledTimes(2);
   });
 
   it("plain launch (no URL), then a link → routed", async () => {

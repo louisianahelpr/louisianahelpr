@@ -15,7 +15,7 @@
 // @mutate scripts/prod-deploy.mjs | if (d.fail) throw | if (false) throw
 // @mutate scripts/prod-deploy.mjs | pendingMigrations: pending, edgeDeploy | pendingMigrations: [], edgeDeploy
 // @mutate .github/workflows/prod-deploy.yml | SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }} | SUPABASE_ACCESS_TOKEN_OFF: x
-// @mutate .github/workflows/prod-freshness.yml | if: github.event_name != 'push' | if: always()
+// @mutate .github/workflows/prod-freshness.yml |     name: Live site is serving this commit or newer\n    if: github.event_name != 'push' |     name: Live site is serving this commit or newer\n    if: always()
 // @mutate scripts/lib/prodDeployDebounce.mjs | if (edgeDeploy.state !== "ok") { | if (false) {
 // @mutate scripts/lib/prodDeployDebounce.mjs | if (!edgeDeploy) { | if (false) {
 // @mutate scripts/lib/prodDeployDebounce.mjs | fail: edgeDeploy.state === "failed", | fail: false,

@@ -9,7 +9,7 @@
  * @mutate src/pages/shops/ShopDashboardPage.tsx |       <FullProfileGate>\n | \n
  * @mutate src/components/FullProfileGate.tsx |     !isProfileComplete(profile, user) && |     false &&
  * @mutate src/components/DesktopTopNav.tsx | {wordInLang("nav.you", "You")}\n | {wordInLang("acct.profile", "Profile")}\n
- * @mutate src/components/ForceUpdateGate.tsx |   const supportUrl = `https://www.louisianahelpr.com/support?topic=other&subject=${supportSubject}`; |   const supportUrl = `mailto:admin@louisianahelpr.com?subject=${supportSubject}`;
+ * @mutate src/components/ForceUpdateScreen.tsx |   const supportUrl = `https://www.louisianahelpr.com/support?topic=other&subject=${supportSubject}`; |   const supportUrl = `mailto:admin@louisianahelpr.com?subject=${supportSubject}`;
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |     .filter((p) => jobsOpen \|\| (p !== "earn" && p !== "hire")) |     .filter(() => true)
  * @mutate src/pages/home/homeDashboard/ComingUpCta.tsx |       {jobs && ( |       {(
  * @mutate src/pages/home/HomeDashboard.tsx | <NearYouBlock userId={user?.id} sell={sellOpen} jobsOpen={jobsOpen} | <NearYouBlock userId={user?.id} sell={sellOpen}
@@ -58,7 +58,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 import { MemoryRouter, Route, Routes, useSearchParams } from "react-router-dom";
 import { FullProfileGate } from "@/components/FullProfileGate";
 import { APP_DROPPED_GUIDE_DIRS, APP_GUIDE_PHOTO_MODULE_RE, absoluteGuidePhotos } from "../../../scripts/lib/appGuidePhotos.mjs";
-import { ForceUpdateGate } from "@/components/ForceUpdateGate";
+import { ForceUpdateWatch } from "@/components/ForceUpdateScreen";
 import { guideSteps } from "@/pages/home/homeDashboard/GetStartedGuide";
 import { ComingUpCta } from "@/pages/home/homeDashboard/ComingUpCta";
 import { QuickReplies } from "@/components/QuickReplies";
@@ -154,8 +154,9 @@ describe("FTU-0171: /profile has one name, You", () => {
 describe("FTU-1624 FTU-1138: the forced-update screen's way to a person works in the app", () => {
   it("FTU-1624 FTU-1138: a full-size Contact support button opens the support form; no mailto; the build line says it is for support", async () => {
     opened.urls = [];
-    render(<ForceUpdateGate><p>app</p></ForceUpdateGate>);
-    expect(screen.queryByText("app")).toBeNull();
+    const onBlocked = vi.fn();
+    render(<ForceUpdateWatch onBlocked={onBlocked} />);
+    expect(onBlocked).toHaveBeenLastCalledWith(true); // ForceUpdateGate unmounts the app on this
     expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
     const button = screen.getByRole("button", { name: "Contact support" });
     expect(button.className.split(/\s+/)).toEqual(expect.arrayContaining(["h-11", "w-full"]));

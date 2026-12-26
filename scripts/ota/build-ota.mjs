@@ -7,8 +7,8 @@
 //    yyyymmddHHMMSS), unless --skip-build (then dist/ must be an iOS build; its
 //    bundle number is read from OTA_BUNDLE, which must be the one it was built with).
 // 2. Hashes every file in dist/ (sourcemaps and dist/ota excluded).
-// 3. A file byte-identical to public/<same path> already ships on the website
-//    at that path, so its url points there. Every other file is copied to
+// 3. A photo, font or PDF byte-identical to public/<same path> already ships on
+//    the website at that path, so its url points there. Every other file is copied to
 //    public/ota/ios/files/<sha256> (content-addressed) and its url points there.
 //    Files no longer referenced are pruned.
 // 4. Signs the manifest (ECDSA P-256 / SHA-256, IEEE P1363) with the release
@@ -26,6 +26,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BUILD_INFO_FILE } from "../lib/liveUpdateInfo.mjs";
 import { otaCanonicalFiles, otaCanonicalPayload } from "../../src/lib/ota/otaCanonical.mjs";
 
 export const OTA_ORIGIN = "https://www.louisianahelpr.com";
@@ -38,6 +39,13 @@ export function sha256Hex(buf) {
 export function bundleNumberFor(date) {
   return Number(date.toISOString().replace(/[^0-9]/g, "").slice(0, 14));
 }
+
+/**
+ * What may be served from its own website path. Only files the website build never rewrites: the live sw.js and
+ * manifest.webmanifest are the web build's own (measured 2026-12-25, both hashes differ from the manifest's), so a
+ * phone whose store build held an older copy would download the wrong bytes and refuse the whole update.
+ */
+const SERVED_FROM_SITE = /\.(webp|png|jpe?g|gif|avif|svg|ico|woff2?|pdf)$/i;
 
 /** Every file under dir, as bundle-relative POSIX paths, minus sourcemaps and ota/. */
 export function listBundleFiles(dir) {
@@ -86,7 +94,7 @@ export function buildManifest({ distDir, publicDir, bundle, minNativeBuild, priv
     // Read once, no exists/stat check first (CodeQL js/file-system-race): a missing file or a directory just throws.
     let pubSha = null;
     try {
-      pubSha = sha256Hex(readFileSync(pub));
+      pubSha = SERVED_FROM_SITE.test(name) ? sha256Hex(readFileSync(pub)) : null;
     } catch {
       pubSha = null;
     }
@@ -156,6 +164,8 @@ function main(argv) {
   // Same boot check the store build runs (ios-beta.yml): the bundle must carry
   // the prod Supabase ref and no other project's, or it could not boot.
   execFileSync("node", ["scripts/verify-bundle-env.mjs", "dist/assets"], { cwd: root, stdio: "inherit" });
+  // What check-live-update-current.mjs compares with the live database (IOS-01).
+  if (!existsSync(join(root, "dist", BUILD_INFO_FILE))) throw new Error(`dist/${BUILD_INFO_FILE} is missing: dist/ is not an iOS build from this commit`);
   const { manifest, hosted } = buildManifest({
     distDir: join(root, "dist"),
     publicDir: join(root, "public"),

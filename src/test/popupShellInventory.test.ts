@@ -249,7 +249,7 @@ const HAND_ROLLED_BY_DESIGN: Record<string, string> = {
     "The lock screen is the whole viewport, deliberately. It must cover the app " +
     "completely and leave the middle clear for the OS biometric sheet to land " +
     "in — a dismissible card is the opposite of what a lock is.",
-  "src/components/ForceUpdateGate.tsx":
+  "src/components/ForceUpdateScreen.tsx":
     "Same class as AppLockGate: a full-viewport block, not a popup. It renders " +
     "OUTSIDE BrowserRouter and above AppLockGate, because the whole point is to " +
     "stop a build whose bundle may be the thing that is broken — so it cannot " +

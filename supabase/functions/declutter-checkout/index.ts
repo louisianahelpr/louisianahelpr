@@ -1509,6 +1509,12 @@ serve(async (req) => {
 
   try {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    // Paid boosts are not sold inside the iPhone app (roadmap F5, Apple's rules), as create-boost-payment refuses job
+    // boosts. `platform` is what the app sends now; the live update already on phones shows the button and sends none,
+    // so the iPhone app's own origin counts too. First, so nobody agrees to new Terms only to be refused.
+    if (body.action === "bump" && (body.platform === "ios" || req.headers.get("Origin") === "capacitor://localhost")) {
+      return json({ error: "bump_website_only" }, 403);
+    }
     // Paying for an item, raising a pay offer, tipping and paying for a Bump are commitments: the
     // caller must have accepted the current Terms (_shared/requireCurrentTerms.ts).
     if (body.action === "pay" || body.action === "raise_pay" || body.action === "delivery_tip" || body.action === "bump") {

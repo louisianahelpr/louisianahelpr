@@ -24,6 +24,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
+import { loadModule, untilReload } from "@/lib/loadModule";
+import { isNativePlatform } from "@/lib/nativeInit";
 import { noteTermsDialogShown, settleTermsRequest, termsRequestPending } from "@/lib/termsGate";
 
 // The dialog's own Terms/Privacy links open these in a new tab, and the dialog
@@ -34,13 +36,31 @@ import { noteTermsDialogShown, settleTermsRequest, termsRequestPending } from "@
 // dialog over it asked the same thing twice in the wrong words.
 export const RECONSENT_EXEMPT_PATHS = ["/legal", "/terms", "/privacy", "/terms/full", "/privacy/full", "/complete-profile"];
 
+/** The Terms as they are now. An app older than them carries only the text it was built with. */
+const WEBSITE_TERMS_URL = "https://www.louisianahelpr.com/terms";
+
+/** In the app: a sheet over this dialog, so reading the Terms does not leave it. */
+async function openWebsiteTerms(e: { preventDefault: () => void }): Promise<void> {
+  e.preventDefault();
+  try {
+    const m = (await loadModule(() => import("@/lib/openExternalUrl"))) ?? (await untilReload());
+    await m.openExternalUrl(WEBSITE_TERMS_URL);
+  } catch (err) {
+    report(err, { tags: { source: "TermsReconsentDialog.openTerms" } });
+  }
+}
+
 /**
  * `requestSeq` changes each time the server refused a commitment for stale
  * Terms (src/lib/termsGate.ts): the accepted version is read again, and the
  * waiting request is answered — sent again after I agree, or handed back
- * refused at once when this build does not see the member as behind.
+ * refused at once when the member is not behind.
+ *
+ * `required` is the version to accept: LATEST_TERMS_VERSION, or a newer one
+ * the server named that this build has never heard of (IOS-01). This build's
+ * own Terms page is then the old text, so the link opens the website's.
  */
-export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number } = {}) {
+export function TermsReconsentDialog({ requestSeq = 0, required = LATEST_TERMS_VERSION }: { requestSeq?: number; required?: string } = {}) {
   useLanguage(); // walk 12-1 #74: re-render when the Spanish dictionary arrives
   const { pathname } = useLocation();
   const { user, profile, refresh } = useCurrentUser();
@@ -80,7 +100,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
         // Fail-closed on read: don't nag the user if the fetch itself is
         // broken. Log so a systemic RLS/schema issue isn't invisible.
         report(error, { tags: { source: "TermsReconsentDialog.load" } });
-        setAcceptedVersion(LATEST_TERMS_VERSION);
+        setAcceptedVersion(required);
       } else {
         setAcceptedVersion((data?.terms_version_accepted as string | null) ?? "");
       }
@@ -91,9 +111,10 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
     return () => {
       cancelled = true;
     };
-  }, [isEligible, userId, requestSeq]);
+  }, [isEligible, userId, requestSeq, required]);
 
-  const isStale = loaded && !termsAcceptanceIsCurrent(acceptedVersion, LATEST_TERMS_VERSION);
+  const isStale = loaded && !termsAcceptanceIsCurrent(acceptedVersion, required);
+  const newer = required !== LATEST_TERMS_VERSION;
   const open = !!isEligible && !!isStale && !RECONSENT_EXEMPT_PATHS.includes(pathname);
 
   // A refused request waits on this dialog: once the column is read, either
@@ -131,7 +152,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
         await supabase
           .from("profiles")
           .update({
-            terms_version_accepted: LATEST_TERMS_VERSION,
+            terms_version_accepted: required,
             terms_accepted_at: nowIso,
           })
           .eq("user_id", userId)
@@ -140,7 +161,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
           action: "record your acceptance of the updated terms",
           rejectedMessage:
             wl("fd.terms.rejected", "We couldn’t record your acceptance. Please try again, or contact support if it keeps happening."),
-          context: { userId, termsVersion: LATEST_TERMS_VERSION },
+          context: { userId, termsVersion: required },
         },
       );
       // Append the re-consent EVENT to the auditable log. Still non-fatal, and
@@ -150,14 +171,14 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
       // Reported, never swallowed.
       const { error: legalErr } = await supabase.from("legal_acceptances").insert({
         user_id: userId,
-        terms_version: LATEST_TERMS_VERSION,
+        terms_version: required,
         privacy_version: LATEST_PRIVACY_VERSION,
       });
       if (legalErr) {
         report(legalErr, { tags: { source: "TermsReconsentDialog.legalAcceptances" } });
       }
       hapticSuccess();
-      setAcceptedVersion(LATEST_TERMS_VERSION);
+      setAcceptedVersion(required);
       // A request the server refused for stale Terms is sent again now.
       settleTermsRequest(true);
       // Refresh so any downstream consumer of the profile sees the change.
@@ -201,7 +222,7 @@ export function TermsReconsentDialog({ requestSeq = 0 }: { requestSeq?: number }
         <DialogBody>
           <p>
             {wl("fd.terms.bodyLead", "We changed our")}{" "}
-            <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>
+            <a href={newer ? WEBSITE_TERMS_URL : "/terms"} onClick={newer && isNativePlatform ? openWebsiteTerms : undefined} target="_blank" rel="noreferrer" className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>
               {wl("fd.terms.tos", "Terms of Service")}
             </a>
             {wl("fd.terms.bodyTail", ". Please read them. To keep using Louisiana Helpr, choose I agree.")}

@@ -51,7 +51,7 @@ const config: CapacitorConfig = {
     appleId: '6754470134',
     sku: 'Helpr',
     version: '1.0.7',
-    build: '9101',
+    build: '9301',
     category: 'public.app-category.lifestyle',
     supportUrl: 'https://www.louisianahelpr.com/support',
     privacyPolicyUrl: 'https://www.louisianahelpr.com/privacy',

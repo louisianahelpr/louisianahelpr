@@ -53,7 +53,8 @@ const VELOCITY_WINDOW_MS = 100;
  * Keyed on location.key, every sign-up that reached /signup by an in-app link after this chunk loaded was sent from
  * Continue back to an empty step 1 (password and consent gone) and never reached Create account (signup-autofill
  * 11-23: prod analytics showed signup_started again with each step-1 Continue and no step-2 event).
- * Under `prefers-reduced-motion` the page does not follow the finger, as before.
+ * Under `prefers-reduced-motion` the page does not follow the finger; the swipe still goes back. Until 2026-12-25 the
+ * gesture never started there, and the app has no native back swipe to fall back on (IOS-12).
  */
 const PageTransition = ({ children, pageKey }: PageTransitionProps) => {
   const navigate = useNavigate();
@@ -69,7 +70,7 @@ const PageTransition = ({ children, pageKey }: PageTransitionProps) => {
     // gesture; anything else is the page's own input. FTU-1622: touch only, so a desktop mouse drag in the left
     // margin (selecting a paragraph of Terms) never slides the page or goes Back.
     if (e.pointerType !== "touch") return;
-    if (reducedMotion || !e.isPrimary || e.button !== 0) return;
+    if (!e.isPrimary || e.button !== 0) return;
     if (e.clientX > EDGE_ZONE_PX) return;
     endGesture.current?.();
 
@@ -83,7 +84,8 @@ const PageTransition = ({ children, pageKey }: PageTransitionProps) => {
     const samples: { t: number; x: number }[] = [{ t: e.timeStamp, x: e.clientX }];
 
     const paint = (offset: number) => {
-      if (offset <= 0) {
+      // Reduce Motion: the swipe still goes back, the page just does not follow the finger (IOS-12).
+      if (offset <= 0 || reducedMotion) {
         el.style.transform = "";
         el.style.opacity = "";
         el.style.userSelect = "";

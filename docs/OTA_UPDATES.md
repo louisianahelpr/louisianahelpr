@@ -29,10 +29,15 @@ stats URLs are blanked in `capacitor.config.ts`, so it never contacts Capgo.
 3. **Downloads in the background**, file by file. The plugin's native code hashes every file
    against its signed sha256 and refuses a mismatch. Files identical to the store build's own
    copy are reused, not downloaded, so an update only fetches what changed.
-4. **Applies on the NEXT cold start** (`next()`), never mid-session.
+4. **Applies when the app next goes to the background, or on the next cold start**, whichever
+   comes first (`next()`; plugin 8.54.2 installs the queued bundle in `appMovedToBackground`).
+   The one exception: a phone stopped at "Update Louisiana Helpr to continue" because its bundle is
+   too old for the database (`client_compat_floor()`) gets the published update at once and restarts
+   into it (`applyPublishedUpdateNow()`); the App Store button shows only when there is none.
 5. **Automatic rollback**: if the new bundle does not call `notifyAppReady()` within 10 s
    (`appReadyTimeout`), the plugin marks it failed, deletes it and goes back to the last good
-   bundle. A failed version is never retried.
+   bundle. A failed version is never retried: the plugin forgets it once deleted, so the app
+   remembers it (`helpr_ota_failed` in the phone's storage).
 6. **A new store binary** drops every OTA bundle (`resetWhenUpdate`) and runs its own.
 
 ## Shipping an update
@@ -54,13 +59,29 @@ OTA_SIGNING_KEY_FILE=~/.lh-ota/ota-signing-key.pem \
 - Commit `public/ota/ios/` and land it with the normal train (`scripts/land.sh`). The next prod
   deploy (prod-deploy.yml, within ~20 min, or `gh workflow run prod-deploy.yml`) serves it.
   Apps download it on their next start and run it on the start after that.
-- Verify: `curl -s https://www.louisianahelpr.com/ota/ios/manifest.json | head` shows the new
+- The script hosts every file the website build may rewrite (the live `sw.js` and
+  `manifest.webmanifest` are not the ones in `public/`); only photos, fonts and PDFs are read from
+  their website paths.
+- Verify: `node scripts/check-live-update-current.mjs` is green, and `curl -s https://www.louisianahelpr.com/ota/ios/manifest.json | head` shows the new
   `bundle`.
 
 The website never loads anything under `/ota/`: page speed is untouched. `vercel.json` gives
 `/ota/` a CORS header (the app's origin is `capacitor://localhost`) and `no-cache`. The iOS
 build drops `dist/ota` (vite plugin `ios-drop-ota-release`) so the app never carries a
 release inside itself.
+
+## When an update is due, and which phones have it
+
+- `scripts/check-live-update-current.mjs` runs hourly (prod-freshness.yml). It is red when the
+  database asks for newer Terms, or a newer data version, than the published bundle knows, or when
+  an app change on main has waited more than 7 days. Every iPhone build carries `build-info.json`
+  (commit, bundle, Terms version, data version) for it. **After any migration that changes
+  `current_terms_version()` or `client_compat_floor()`, publish an update the same day.**
+- An app older than a Terms change still works: the server's refusal names the version, and the app
+  asks for that one and links to the website's Terms.
+- Each phone sends `app_live_update` events (`downloading`, `queued`, `applied`, `failed` with its
+  reason, `skipped`):
+  `select created_at, user_id, properties from analytics_events where event = 'app_live_update' order by created_at desc;`
 
 ## Rolling back
 

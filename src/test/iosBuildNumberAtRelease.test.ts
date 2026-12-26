@@ -11,16 +11,19 @@
  * Info.plist reads the build from the project ($(CURRENT_PROJECT_VERSION)) so there is one number, and an
  * xcodebuild CURRENT_PROJECT_VERSION= override reaches the built app.
  *
- * @mutate fastlane/ios_app_metadata.yml | current_project_version: "9101" | current_project_version: "7112"
+ * @mutate fastlane/ios_app_metadata.yml | current_project_version: "9301" | current_project_version: "7112"
  * @mutate ios/App/App/Info.plist | <string>$(CURRENT_PROJECT_VERSION)</string> | <string>7112</string>
- * @mutate capacitor.config.ts | build: '9101', | build: '7112',
+ * @mutate capacitor.config.ts | build: '9301', | build: '7112',
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
 
-/** The newest build submitted to App Store Connect (1.0.6 build 9101, 11-30 22:15 UTC). Raise it with each submission. */
-const LAST_SUBMITTED_BUILD = 9101;
+/**
+ * The newest build submitted to App Store Connect, from the release record itself (IOS-13, 2026-12-25: a number typed
+ * here stayed at 9101 after 1.0.7 went out as 9301, so this guard agreed with three stale files).
+ */
+const LAST_SUBMITTED_BUILD = (JSON.parse(readFileSync("release/app-review-freeze.json", "utf8")) as { build: number }).build;
 
 const yaml = readFileSync("fastlane/ios_app_metadata.yml", "utf8");
 const pbxproj = readFileSync("ios/App/App.xcodeproj/project.pbxproj", "utf8");
@@ -35,6 +38,7 @@ const plistBuild = plist.match(/<key>CFBundleVersion<\/key>\s*\n\s*<string>([^<]
 describe("iOS build number is at the last submitted build (L14)", () => {
   it("found every build number (inventory)", () => {
     expect(projectBuilds.length).toBeGreaterThan(1);
+    expect(LAST_SUBMITTED_BUILD).toBeGreaterThan(9300);
     expect(Number.isInteger(yamlBuild)).toBe(true);
     expect(Number.isInteger(capBuild)).toBe(true);
     expect(plistBuild).toBeTruthy();

@@ -37,7 +37,7 @@ import { migrationFiles, parseDefs } from "./helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { replayTablePrivileges, type Priv } from "./helpers/tablePrivilegeReplay";
 
-// @mutate release/app-review-freeze.json | "liveClientCompatFloor": 3, | "liveClientCompatFloor": 0,
+// @mutate release/app-review-freeze.json | "liveClientCompatFloor": 4, | "liveClientCompatFloor": 3,
 // @mutate src/test/appReviewFreeze.test.ts |   if (setsMinSupportedBuild(m.code)) hits.push("writes platform_settings.min_supported_build");\n  hits.push( |   hits.push(
 // @mutate src/test/appReviewFreeze.test.ts |     if (createsTable(m.code, t) \|\| createsNewView(m.code, t, files.slice(0, idx))) continue;\n    const word |     if (createsTable(m.code, t) \|\| createsNewView(m.code, t, files.slice(0, idx)) \|\| t === "profiles") continue;\n    const word
 
@@ -249,8 +249,9 @@ describe("while a build is in Apple review, no migration strands it (release/app
     expect(FREEZE.scanFrom).toMatch(/^\d{14}$/);
     expect(Number.isInteger(FREEZE.liveClientCompatFloor)).toBe(true);
     // Checked frozen or not, so the file cannot rot between reviews: the floor
-    // it names is one a migration really set.
-    expect(ALL.map((m) => floorSetIn(m.code)).filter((f) => f !== null)).toContain(FREEZE.liveClientCompatFloor);
+    // it names is the one the newest migration set, which db-deploy puts live.
+    // "One a migration really set" let it stay at 3 after 4 went live (IOS-13).
+    expect(ALL.map((m) => floorSetIn(m.code)).filter((f) => f !== null).slice(-1)[0]).toBe(FREEZE.liveClientCompatFloor);
     // Reads a real migration history and a real client (measured 2026-10-14:
     // 155 migrations from 20261001 on, 114 distinct .rpc() names in src).
     expect(scanned.length).toBeGreaterThan(100);

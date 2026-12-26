@@ -8,6 +8,8 @@
  *   - stripe-webhook: only a PAID bump page reaches declutter_bump_paid with the page and the amount Stripe charged; a
  *     page SQL refuses (wrong page, wrong amount, listing gone) pages staff to refund; a paid bump queues the receipt.
  *
+ * @mutate supabase/functions/declutter-checkout/index.ts | body.platform === "ios" \|\| req.headers.get("Origin") === "capacitor://localhost" | body.platform === "ios"
+ * @mutate supabase/functions/declutter-checkout/index.ts | body.platform === "ios" \|\| req.headers.get("Origin") === "capacitor://localhost" | req.headers.get("Origin") === "capacitor://localhost"
  * @mutate supabase/functions/declutter-checkout/index.ts |   const { data, error } = await asSeller.rpc("declutter_bump_start", |   if (mode !== "test") return json({ error: "bump_test_only" }, 409);\n  const { data, error } = await asSeller.rpc("declutter_bump_start",
  * @mutate supabase/functions/declutter-checkout/index.ts |         unit_amount: row.amount_cents, |         unit_amount: Number(body.cents ?? row.amount_cents),
  * @mutate supabase/functions/declutter-checkout/index.ts |   if (row.status === "paid") return json({ error: "bump_already_paid" }, 409); |
@@ -58,11 +60,11 @@ beforeEach(() => {
 });
 
 describe("declutter-checkout: bump", () => {
-  async function call(body: Record<string, unknown> = {}) {
+  async function call(body: Record<string, unknown> = {}, headers: Record<string, string> = {}) {
     env();
     scenario.authUser = { id: SELLER, email: "seller@test.dev" };
     const fn = await loadEdgeFunction("declutter-checkout");
-    return fn.fetch(fn.request({ headers: { Authorization: "Bearer seller-jwt" },
+    return fn.fetch(fn.request({ headers: { Authorization: "Bearer seller-jwt", ...headers },
       body: { action: "bump", item_id: ITEM, days: 7, bump_attempt_id: ATTEMPT, ...body } }));
   }
   function ready(row: Record<string, unknown> = {}) {
@@ -87,6 +89,23 @@ describe("declutter-checkout: bump", () => {
     const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
     expect(params.line_items[0].price_data.unit_amount).toBe(500);
     expect(rpcs("declutter_bump_attach")[0]?.args).toEqual({ p_bump_id: BUMP, p_session_id: "cs_live_bump" });
+  });
+
+  // Roadmap F5 (Apple's rules): paid boosts sell on the website only. The live update already on phones shows the button
+  // and sends no `platform`, so the app's own origin is refused too.
+  it("the iPhone app is refused before any row or page, and the website is not (IOS-04, MON-01)", async () => {
+    ready();
+    for (const [body, headers] of [
+      [{ platform: "ios" }, {}],
+      [{}, { Origin: "capacitor://localhost" }],
+    ] as Array<[Record<string, unknown>, Record<string, string>]>) {
+      const res = await call(body, headers);
+      expect(res.status).toBe(403);
+      expect(JSON.parse(await res.text()).error).toBe("bump_website_only");
+    }
+    expect(rpcs("declutter_bump_start")).toHaveLength(0);
+    expect(stripeMock.checkout.sessions.create.mock.calls).toHaveLength(0);
+    expect((await call({ platform: "web" }, { Origin: "https://www.louisianahelpr.com" })).status).toBe(200);
   });
 
   it("one platform page for exactly SQL's amount, card only, kind declutter_bump, keyed by the attempt", async () => {

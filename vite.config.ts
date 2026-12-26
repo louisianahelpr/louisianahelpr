@@ -6,12 +6,14 @@ import { stripHtmlComments } from "./scripts/perf/stripHtmlComments.mjs";
 import { isCssStringModule, stripCssStringComments } from "./scripts/perf/stripCssStringComments.mjs";
 import { PRICE_FEED_FILE, buildPriceFeed } from "./scripts/lib/giftGuidePriceFeed.mjs";
 import { buildLiveData } from "./scripts/lib/giftGuideLiveData.mjs";
+import { PDF_WORKER_ID, pdfWorkerForIos15 } from "./scripts/lib/pdfWorkerIos15.mjs";
+import { BUILD_INFO_FILE, readAppVersions } from "./scripts/lib/liveUpdateInfo.mjs";
 import { APP_DROPPED_GUIDE_DIRS, APP_GUIDE_PHOTO_MODULE_RE, absoluteGuidePhotos } from "./scripts/lib/appGuidePhotos.mjs";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { createRequire } from "module";
 import { execSync } from "node:child_process";
-import { readdirSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { VitePWA } from "vite-plugin-pwa";
 import { visualizer } from "rollup-plugin-visualizer";
 import { ITEM_PAGES_PINNED_RE, SHARED_DIR_RE, adminIconFiles, bootModules, clientReachers, bootIconFiles, declutterItemSplit, declutterTabSplit,guestIconSplit, guestBrowseSplit, sellingIconFiles, buyingIconFiles, guidesIconFiles, profileIconFiles, homeIconFiles, homePageRoots, itemIconFiles, jobsBrowseFirstScreenModules, jobsBrowseReach, profileFirstScreenModules, signedInOnlyModules, signedInSplit, staticReach } from "./scripts/perf/bootReach.mjs";
@@ -503,6 +505,25 @@ export default defineConfig(({ mode, command }) => ({
         for (const dir of APP_DROPPED_GUIDE_DIRS) rmSync(path.resolve(__dirname, "dist", dir), { recursive: true, force: true });
       },
     } satisfies Plugin,
+    // IOS-01: what this bundle knows, for scripts/check-live-update-current.mjs to compare with the live database.
+    isCapacitorBuild && {
+      name: "ios-build-info",
+      apply: "build",
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: BUILD_INFO_FILE, source: JSON.stringify({ commit: appCommitFull, bundle: Number(otaBundle), ...readAppVersions(__dirname) }) + "\n" });
+      },
+    } satisfies Plugin,
+    // IOS-02: pdf.js's worker is copied as is (`?url`), past the build target, and holds one static block.
+    {
+      name: "pdf-worker-ios15",
+      apply: "build",
+      enforce: "pre",
+      load(id) {
+        if (!id.endsWith(`${PDF_WORKER_ID}?url`)) return null;
+        const source = pdfWorkerForIos15(readFileSync(id.slice(0, -"?url".length), "utf8"));
+        return `export default "__VITE_ASSET__${this.emitFile({ type: "asset", name: "pdf.worker.min.mjs", source })}__"`;
+      },
+    } satisfies Plugin,
     isCapacitorBuild && {
       name: "ios-guide-photos-from-site",
       enforce: "pre",
@@ -848,10 +869,14 @@ export default defineConfig(({ mode, command }) => ({
     exclude: ["@capacitor-community/in-app-review"],
   },
   build: {
-    // es2022 is Baseline-supported across all evergreen browsers (Chrome 94+,
-    // Safari 16.4+, Firefox 93+) and lets Vite skip down-leveling syntax like
-    // class fields / top-level await. Cuts a few KB of legacy helpers.
-    target: "es2022",
+    // IOS-02 (audit 2026-12-25): "es2022" alone kept class static blocks, which Safari and iOS read only from 16.4. One
+    // in a shared Radix chunk was a syntax error on iOS 15.0-16.3, and Post a job, Messages, Sell, Support, Legal and
+    // member profiles never opened there, while the App Store lets iOS 15.0 install the app.
+    //   app      ios15: also rewrites class fields and private methods, which iOS 15 reads but runs wrongly in places
+    //            (a WebKit bug fixed in 16). The files are on the phone, so the extra helpers cost no download.
+    //   website  safari16: rewrites the static blocks only; the helpers would add over 1 KB gz to every page's boot.
+    // scripts/check-bundle-ios15.mjs reads the built files and fails `npm run build` on anything iOS 15 cannot parse.
+    target: isCapacitorBuild ? ["es2022", "ios15"] : ["es2022", "safari16"],
     cssCodeSplit: true,
     // Vite default emits <link rel="modulepreload"> for the entry AND walks
     // dynamic-import graphs to preload their dependencies too. That meant
@@ -1182,6 +1207,9 @@ export default defineConfig(({ mode, command }) => ({
               priority: 89,
               minSize: 0,
             },
+            // The app build's syntax helpers (build.target ios15): left to themselves they joined the Sentry and zod
+            // chunks, and react-query, which every screen boots with, then loaded both (174 KB gz) before first paint.
+            ...(isCapacitorBuild ? [{ name: "syntax-helpers", test: /@oxc-project[+\\/]runtime/, priority: 120, minSize: 0 }] : []),
             // Vite's dynamic-import preload helper (Q178). Every chunk that
             // lazy-loads imports it, so rolldown parked it inside app-shared —
             // and the entry (src/entry.ts), which exists to be tiny, then

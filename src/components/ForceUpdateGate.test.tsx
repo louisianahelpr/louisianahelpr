@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 
 /**
  * The four cases the owner asked to see, driven end to end through the real
@@ -35,11 +35,19 @@ vi.mock("@capacitor/app", () => ({
 }));
 
 let native = true;
+let ios = false;
 vi.mock("@/lib/nativeInit", () => ({
   get isNativePlatform() {
     return native;
   },
+  get isNativeIos() {
+    return ios;
+  },
 }));
+
+/** The live update (docs/OTA_UPDATES.md): true means one is installed and the app is restarting into it. */
+const applyPublishedUpdateNow = vi.fn<() => Promise<boolean>>();
+vi.mock("@/lib/ota/otaUpdater", () => ({ applyPublishedUpdateNow: () => applyPublishedUpdateNow() }));
 
 // FTU-1624: the support action opens the website's support form in an in-app browser sheet (a mailto does nothing in
 // the app). Captured here, so the test reads the URL the member would land on.
@@ -58,7 +66,7 @@ import { ForceUpdateGate } from "./ForceUpdateGate";
 import { resetMinSupportedBuildCache } from "@/lib/minSupportedBuild";
 import { __resetDeniedSeenForTests } from "@/hooks/useVersionCheck";
 import { CLIENT_COMPAT_EPOCH, resetClientCompatFloorCache } from "@/lib/clientCompat";
-import { PERMISSION_DENIED_EVENT } from "@/lib/permissionDenied";
+import { announcePermissionDenied, clearSessionLost, markSessionLost, markSignedIn, markSignedOut, releaseHeldDenials } from "@/lib/permissionDenied";
 import { APP_STORE_LISTING_LIVE, APP_STORE_URL } from "@/lib/appStore";
 
 const APP_MARKER = "the app rendered";
@@ -69,8 +77,15 @@ const renderGate = () =>
     </ForceUpdateGate>,
   );
 
-/** The app is reachable — the only outcome that matters for a fail-open case. */
+/**
+ * The app is reachable — the only outcome that matters for a fail-open case. In the app the check loads beside it, so
+ * this waits for the check to have run: before that, "the app is there" says nothing.
+ */
 const expectAppRendered = async () => {
+  if (native) {
+    await waitFor(() => expect(getInfo).toHaveBeenCalled());
+    await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
+  }
   await waitFor(() => expect(screen.getByText(APP_MARKER)).toBeInTheDocument());
   expect(screen.queryByText(/Update Louisiana Helpr to continue/i)).not.toBeInTheDocument();
 };
@@ -79,6 +94,11 @@ let warn: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   native = true;
+  ios = false;
+  applyPublishedUpdateNow.mockReset();
+  applyPublishedUpdateNow.mockResolvedValue(false);
+  releaseHeldDenials();
+  clearSessionLost();
   rpc.mockReset();
   getInfo.mockReset();
   addListener.mockClear();
@@ -251,8 +271,12 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
         : { data: [{ min_supported_build: 5000 }], error: null },
     );
 
-  /** A read was refused: the evidence the compat block waits for. */
-  const deny = () => window.dispatchEvent(new CustomEvent(PERMISSION_DENIED_EVENT));
+  /** A read was refused, and the wait for a possible session loss ended without one: the evidence for the block. */
+  const refuse = (status = 403) => announcePermissionDenied({ message: "permission denied for table shops", status });
+  const deny = () => act(() => {
+    refuse();
+    releaseHeldDenials();
+  });
 
   it("below the floor alone does NOT block: no lockout before a read is actually refused", async () => {
     serve(CLIENT_COMPAT_EPOCH + 1);
@@ -301,6 +325,69 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
     }
   });
 
+  // IOS-03 (audit 2026-12-25): the store build carried epoch 3 with the live floor at 4, and one harmless refusal was
+  // enough to lock the whole app behind an App Store button with nothing newer behind it.
+  it("a refusal from signing in, signing out or losing the session is not evidence, and never blocks", async () => {
+    serve(CLIENT_COMPAT_EPOCH + 1);
+    for (const [what, make] of [
+      ["session lost while the read was held", () => { refuse(); markSessionLost(); }],
+      ["session already lost", () => { markSessionLost(); refuse(); }],
+      ["signed out", () => { markSignedOut(); refuse(); }],
+      ["signed in, read sent as a guest", () => { markSignedIn(); refuse(401); }],
+    ] as Array<[string, () => void]>) {
+      resetClientCompatFloorCache();
+      const { unmount } = renderGate();
+      await expectAppRendered();
+      act(() => { make(); releaseHeldDenials(); });
+      await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+      expect(screen.queryByText(/Update Louisiana Helpr to continue/i), what).toBeNull();
+      expect(screen.getByText(APP_MARKER), what).toBeInTheDocument();
+      unmount();
+      clearSessionLost();
+      markSignedOut(Number.NEGATIVE_INFINITY);
+      markSignedIn(Number.NEGATIVE_INFINITY);
+    }
+  });
+
+  it("on iPhone a published live update is installed instead of sending the person to the App Store", async () => {
+    ios = true;
+    applyPublishedUpdateNow.mockResolvedValue(true);
+    serve(CLIENT_COMPAT_EPOCH + 1);
+    renderGate();
+    await expectAppRendered();
+    deny();
+    await screen.findByText("Getting the update");
+    await waitFor(() => expect(applyPublishedUpdateNow).toHaveBeenCalledTimes(1));
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    // The app is restarting: the App Store button never shows.
+    expect(screen.getByText("Getting the update")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /App Store/i })).toBeNull();
+    expect(screen.queryByText(APP_MARKER)).toBeNull();
+  });
+
+  it("with no live update to install, or one that fails, the App Store button is the way out", async () => {
+    ios = true;
+    for (const answer of [() => Promise.resolve(false), () => Promise.reject(new Error("download failed"))]) {
+      resetClientCompatFloorCache();
+      applyPublishedUpdateNow.mockImplementation(answer);
+      serve(CLIENT_COMPAT_EPOCH + 1);
+      const { unmount } = renderGate();
+      await waitFor(() => expect(getInfo).toHaveBeenCalled());
+      await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
+      deny();
+      expect(await screen.findByRole("link", { name: /Update on the App Store/i })).toHaveAttribute("href", APP_STORE_URL);
+      unmount();
+    }
+  });
+
+  it("a build below the operator's minimum goes to the App Store at once: a live update cannot replace the binary", async () => {
+    ios = true;
+    rpc.mockResolvedValue({ data: [{ min_supported_build: 6000 }], error: null });
+    renderGate();
+    await screen.findByRole("link", { name: /Update on the App Store/i });
+    expect(applyPublishedUpdateNow).not.toHaveBeenCalled();
+  });
+
   it("a 42501 re-checks at once, skipping the 60 s cache", async () => {
     serve(CLIENT_COMPAT_EPOCH);
     renderGate();
@@ -312,6 +399,12 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
     await screen.findByText(/Update Louisiana Helpr to continue/i);
   });
 });
+// IOS-03: a harmless refusal is not evidence, and the live update comes before the App Store.
+// @mutate src/hooks/useVersionCheck.ts |       if (harmless(err)) return;\n      holdDenial(() => {\n        if (cancelled \|\| harmless(err)) return; |       holdDenial(() => {\n        if (cancelled) return;
+// @mutate src/hooks/useVersionCheck.ts |       holdDenial(() => {\n        if (cancelled \|\| harmless(err)) return;\n        markDeniedSeen();\n        run(true);\n      }); |       markDeniedSeen();\n      run(true);
+// @mutate src/components/ForceUpdateScreen.tsx | useState(check.reason === "compat" && isNativeIos); | useState(false);
+// @mutate src/components/ForceUpdateScreen.tsx |       if (!gone && !started) setFetching(false); |       if (!gone) setFetching(false);
+// @mutate src/components/ForceUpdateGate.tsx |       {!blocked && children} |       {children}
 // The compat block waits for a refused read: blocking on the number alone locks every native user out.
 // @mutate src/hooks/useVersionCheck.ts | const evidence = deniedSeen \|\| | const evidence = true \|\|
 // NL-05: the block screen's copy names the App Store only, never TestFlight.

@@ -27,7 +27,7 @@
  * @mutate supabase/functions/_shared/photoMetadata.ts |     if (!handler \|\| handler.length < 12) { |     if (!handler) return; if (false) {
  * @mutate supabase/functions/_shared/photoMetadata.ts |     if (!runs) { |     if (!runs) return; if (false) {
  * @mutate supabase/functions/_shared/photoMetadata.ts |     if (type === "gps ") return this.fail(); |
- * @mutate supabase/functions/_shared/photoMetadata.ts |     const unknown = outer && !KNOWN.has(type); |     const unknown = false;
+ * @mutate supabase/functions/_shared/photoMetadata.ts |     const unknown = outer && !FORMAT_BOXES.has(type); |     const unknown = false;
  * @mutate supabase/functions/_shared/photoMetadata.ts |           if (!this.spare \|\| part.some((v) => v !== 0)) this.see(part); |           if (!this.spare) this.see(part);
  * @mutate supabase/functions/_shared/photoMetadata.ts |       if (this.otherTracks.has(track)) this.cuts.push( |       if (false) this.cuts.push(
  */

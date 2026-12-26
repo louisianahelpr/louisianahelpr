@@ -42,7 +42,8 @@ describe("dispute outcome notices", () => {
       expect(line, said).toContain("${READ_OUR_DECISION}`");
     }
     const split = read("supabase/functions/execute-dispute-split/index.ts");
-    expect(split.split("${READ_OUR_DECISION}`").length - 1).toBe(2);
+    // The Helpr's share, the Helpr with a $0 share, and (MSG-05, 12-26) the poster who gets nothing back.
+    expect(split.split("${READ_OUR_DECISION}`").length - 1).toBe(3);
     expect(split.split('agreement ? "" : READ_OUR_DECISION').length - 1).toBe(2);
   });
 

@@ -417,10 +417,31 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
     expect(applyPublishedUpdateNow).toHaveBeenCalledTimes(1);
   });
 
+  /** The person comes back to the app: every resume listener registered so far runs. */
+  const resume = () => {
+    for (const [event, run] of addListener.mock.calls as Array<[string, () => void]>) if (event === "resume") run();
+  };
+  const resumeListeners = () => addListener.mock.calls.filter((c) => c[0] === "resume").length;
+
+  // A live update published while the phone sits on this screen: "none" was true when it was asked, not for good.
+  it("with no update to install yet, coming back to the app looks again and installs one published since", async () => {
+    await blockedOnIphone(async () => "none", async () => "none", async () => "restarting");
+    await screen.findByRole("link", { name: /Update on the App Store/i });
+    await waitFor(() => expect(resumeListeners()).toBe(2)); // the version check's own, and this screen's
+    act(resume);
+    await waitFor(() => expect(applyPublishedUpdateNow).toHaveBeenCalledTimes(2));
+    // Still none: the App Store button is back.
+    await screen.findByRole("link", { name: /Update on the App Store/i });
+    await waitFor(() => expect(resumeListeners()).toBe(3));
+    act(resume);
+    await screen.findByText("Getting the update");
+    await waitFor(() => expect(applyPublishedUpdateNow).toHaveBeenCalledTimes(3));
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(screen.getByText("Getting the update")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /App Store/i })).toBeNull();
+  });
+
   it("an update that could not be fetched is tried again: by the button, on coming back to the app, and when online", async () => {
-    const resume = () => {
-      for (const [event, run] of addListener.mock.calls as Array<[string, () => void]>) if (event === "resume") run();
-    };
     for (const [what, again] of [
       ["Try again", () => fireEvent.click(screen.getByRole("button", { name: "Try again" }))],
       ["back in the app", resume],
@@ -454,6 +475,9 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
     rpc.mockResolvedValue({ data: [{ min_supported_build: 6000 }], error: null });
     renderGate();
     await screen.findByRole("link", { name: /Update on the App Store/i });
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    act(resume);
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
     expect(applyPublishedUpdateNow).not.toHaveBeenCalled();
   });
 
@@ -475,7 +499,10 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
 // @mutate src/components/ForceUpdateScreen.tsx | (check.reason === "compat" && isNativeIos ? "fetching" : "none"); | ("none");
 // @mutate src/components/ForceUpdateScreen.tsx |       if (!gone && outcome !== "restarting") setUpdate(outcome); |       if (!gone) setUpdate(outcome === "restarting" ? "none" : outcome);
 // @mutate src/components/ForceUpdateScreen.tsx |       if (!gone && outcome !== "restarting") setUpdate(outcome); |       if (!gone && outcome !== "restarting") setUpdate("none");
-// @mutate src/components/ForceUpdateScreen.tsx |     window.addEventListener("online", retry); |     void 0;
+// @mutate src/components/ForceUpdateScreen.tsx |     if (update === "failed") window.addEventListener("online", retry); |     void 0;
+// @mutate src/components/ForceUpdateScreen.tsx |     if (update === "failed") window.addEventListener("online", retry); |     window.addEventListener("online", retry);
+// @mutate src/components/ForceUpdateScreen.tsx |     if (fetching \|\| !liveUpdateCanHelp) return; |     if (update !== "failed") return;
+// @mutate src/components/ForceUpdateScreen.tsx |     if (fetching \|\| !liveUpdateCanHelp) return; |     if (fetching) return;
 // @mutate src/components/ForceUpdateScreen.tsx | await App.addListener("resume", retry); | await App.addListener("resume", () => {});
 // @mutate src/components/ForceUpdateGate.tsx |       {!blocked && children} |       {children}
 // The compat block waits for a refused read: blocking on the number alone locks every native user out.

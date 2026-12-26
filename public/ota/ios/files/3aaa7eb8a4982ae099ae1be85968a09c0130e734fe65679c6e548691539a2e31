@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-Oao_pIxl.js"])))=>i.map(i=>d[i]);
+import{Kr as e}from"./app-shared-D-QEXu3V.js";import{c as t}from"./preload-helper-CoVDy--X.js";var n=e(`Share`,{web:()=>t(()=>import(`./web-Oao_pIxl.js`).then(e=>new e.ShareWeb),__vite__mapDeps([0]))});export{n as Share};
